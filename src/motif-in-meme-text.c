@@ -961,7 +961,7 @@ static BOOLEAN_T state_in_freqs(MTEXT_T *parser, const char *line) {
           buffer = str_create(20);
           error(parser, "The %s were ordered %s but for %s "
               "they must be ordered %s to ensure consistancy "
-              "with the motif matricies.", array_name, *letters,
+              "with the motif matrices.", array_name, *letters,
               alph_name(*alph_p), alph_string(*alph_p, buffer));
           str_destroy(buffer, false);
           break;

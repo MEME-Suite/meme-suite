@@ -57,6 +57,7 @@ struct meme_io_xml_callbacks {
   void (*handle_min_width)(void *, int); // min width of motifs
   void (*handle_max_width)(void *, int); // max width of motifs
   void (*handle_minic)(void *, double); // min information content of motifs
+  void (*handle_use_llr)(void *, int); // use_llr
   void (*handle_wg)(void *, double); // wg - TODO investigate (guessing some kind of weight?)
   void (*handle_ws)(void *, double); // ws - TODO investigate (guessing some kind of weight?)
   void (*handle_endgaps)(void *, int); //allow gaps on end (boolean) 
@@ -95,8 +96,8 @@ struct meme_io_xml_callbacks {
   void (*start_motifs)(void *);
   void (*end_motifs)(void *);
   //start motifs
-  void (*start_motif)(void *, char *, char *, int, double, double, //id, name, width, sites, llr
-      double, double, double, double, double, char *); //ic, re TODO, bayes_threshold, e_value (in log10), elpased_time, url
+  void (*start_motif)(void *, char *, char *, char *, int, double, double, //ctx, id, name, alt, width, sites, llr
+      double, double, double, double, double, char *); //ic, re, bayes_threshold, e_value (in log10), elpased_time, url
   void (*end_motif)(void *);
   //start motif
   void (*start_scores)(void *);

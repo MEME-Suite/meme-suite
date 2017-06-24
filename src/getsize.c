@@ -60,16 +60,16 @@ static void usage(char *format, ...) {
 "        getsize <datafile> [options]\n"
 "\n"
 "        <datafile>              file containing sequences in FASTA format\n"
+"        [-dna]                  print DNA frequencies in bfile format\n"
+"        [-rna]                  print RNA frequencies in bfile format\n"
+"        [-prot]                 print protein frequencies in bfile format\n"
+"        [-alph <file>]          use the specified alphabet\n"
+"        [-f]                    print letter frequencies as C array\n"
+"        [-ft]                   print letter frequencies as latex table\n"
 "        [-l]                    just print the length of each sequence\n"
 "        [-nd]                   do not print warnings about duplicate sequences\n"
-"        [-dna]                  print dna frequencies in bfile format\n"
-"        [-prot]                 print protein frequencies in bfile format\n"
-"        [-rna]                  print rna frequencies in bfile format\n"
-"        [-f]                    print letter frequencies\n"
-"        [-ft]                   print letter frequencies as latex table\n"
-"        [-x]                    translate DNA in six frames\n"
-"        [-codons]               print frame0 codon usage (implies -f xlate_dna)\n"
-"        [-alph <alphabet file>] use the specified alphabet\n"
+"        [-x]                    translate DNA in six frames and print freqs as C arrays\n"
+"        [-codons]               print frame freqs and frame0 codon usage as C arrays\n"
 "\n"
 "        Measure statistics of a FASTA file.\n";
   if (format) {
@@ -290,7 +290,7 @@ int main(
 
   // initialize maximum length of sequences
   max_slength = 0;
-  min_slength = 10000000;
+  min_slength = 1e12;
 
   n_samples = 0; // no samples yet
 

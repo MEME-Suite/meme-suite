@@ -203,7 +203,7 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());

@@ -123,13 +123,16 @@ void init_meme(
   DATASET **neg_dataset_p, // dataset of negative examples 
   char *text_filename, // name of the text output file 
   char **output_dirname, // name of the output directory 
-  FILE **text_output // destination for text output 
+  FILE **text_output, // destination for text output
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
 )
 {
   int i, j, len, pos;
   char cc;
   OBJTYPE objfun = Classic; // type of objective function 
-  TESTTYPE test = none; // use Fisher exact test
+  TESTTYPE test = No_testtype; // use Fisher exact test
   MOTYPE mtype; // type of model 
   PTYPE ptype; // type of prior 
   PRIORS *priors; // the prior probabilities model 
@@ -388,23 +391,29 @@ void init_meme(
 
   // Get the statistical test type.
   if (objfun == Classic && strcmp(stat, "")) {
-    fprintf(stderr, "You may only use -test if you use -objfun to specify a non-classic objective function.\n");
+    fprintf(stderr, "You may not use -test if you use -objfun to specify a non-classic objective function.\n");
+    exit(1);
+  }
+  if (objfun == CE && strcmp(stat, "")) {
+    fprintf(stderr, "You may not specify -test with -objfun CE.\n");
     exit(1);
   }
   if (objfun != Classic && !strcmp(stat, "")) stat = "mhg";
   if (!strcmp(stat, "")) {
-    test = none;
+    test = No_testtype;
   } else if (!strcmp(stat, "mhg")) {
     test = mHG;
+  } else if (!strcmp(stat, "mbn")) {
+    test = mBN;
   } else if (!strcmp(stat, "mrs")) {
     test = mRS;
-  } else if (!strcmp(stat, "mbn") || !strcmp(stat, "msn")) {
-    // FIXME: get rid of "msn"; was there for historical reasons
-    test = mBN;
   } else {
     fprintf(stderr, "Unknown statistical test type %s. \n", stat);
     exit(1);
   }
+
+  // Set test type for CE.
+  if (objfun == CE) test = mBN;
 
  // get the model type 
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
@@ -522,7 +531,7 @@ void init_meme(
   }
 
   // Read the primary dataset and set up globals.
-  dataset = read_seq_file(datafile, alph, revcomp, FALSE);
+  dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, FALSE);
   if (!dataset) exit(1);
 
   // Check that all sequences have same length if doing central enrichment and set
@@ -1078,7 +1087,7 @@ void init_meme(
   // Set the high-water mark for restricting the total number of seeds tested.
   // Note: Does not include holdout sets in DE, SmHG, CE or CD modes.
   // Note: uses min_w as requested by user which may get reset below.
-//FIXME: Should be "exclude holdout sets except for NZ", I think.
+  //FIXME: Should be "exclude holdout sets except for NZ", I think.
   int n_seed_seqs = (objfun==DE || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
@@ -1087,7 +1096,7 @@ void init_meme(
     // Find where the last seed word of the minimum width would start.
     int total_res = 0;
     for (i=0; i<n_seed_seqs; i++) {
-      int slen = dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE/CD mode
+      int slen = dataset->samples[i]->length * cefrac;	// adjust for removed flanks in CE/CD mode
       if (total_res + slen - min_w + 1 > max_words) {
         int start_of_central_region = (dataset->samples[i]->length - slen)/2;
         dataset->last_seed_seq = i;
@@ -1097,16 +1106,27 @@ void init_meme(
       total_res += slen-min_w+1;
     }
     n_seed_seqs = dataset->last_seed_seq + 1;
+
+    // Check that at least 1% of the sequences are included in the search
+    // for starting points.
+    double sequence_sampling_percentage = (100.0 * n_seed_seqs) / dataset->n_samples;
+    if (sequence_sampling_percentage < 1.0) {
+      double words_per_seq = dataset->total_res / dataset->n_samples;
+      int seqs_needed = (0.01 * dataset->n_samples) + 1;	// at least 1
+      int words_needed = words_per_seq * seqs_needed;
+      if (!NO_STATUS) 
+	fprintf(stderr, "\nWARNING: Only %.2g%% of your sequences will be sampled for starting points\n", sequence_sampling_percentage);
+	fprintf(stderr, "You should probably increase -maxwords to at least %d.\n\n", words_needed);
+    }
   }
-  if (!NO_STATUS) fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", 
-    dataset->last_seed_seq, dataset->last_seed_pos);
+  if (!NO_STATUS) fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", dataset->last_seed_seq, dataset->last_seed_pos);
 
   // Load balance the search for starting points in parallel mode.
   // Note: This must come after adding in control samples.
   balance_loop(dataset->samples, n_seed_seqs);
 
  // set up scratch models 
-  model->pal = pal; //FIXME jj - this was uninitialised
+  model->pal = pal; 
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;

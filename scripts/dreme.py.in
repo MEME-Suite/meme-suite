@@ -1412,7 +1412,7 @@ def write_xml_motif(fh, index, name, p, n, log_pv, log_ev, log_uev, pwm, matches
     pv_str = sprint_logx(log_pv, 1, _pv_format)
     ev_str = sprint_logx(log_ev, 1, _pv_format)
     uev_str = sprint_logx(log_uev, 1, _pv_format)
-    motif_fmt = ('<motif id="m{0:02d}" seq="{1:s}" length="{2:d}"'
+    motif_fmt = ('<motif id="m{0:02d}" alt="DREME-{0:d}" seq="{1:s}" length="{2:d}"'
             ' nsites="{3:d}" p="{4:d}" n="{5:d}" pvalue="{6:s}"'
             ' evalue="{7:s}" unerased_evalue="{8:s}">\n')
     fh.write(in2 + motif_fmt.format(index, name, pwm.getLen(),

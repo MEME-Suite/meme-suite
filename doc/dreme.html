@@ -30,14 +30,22 @@
 
     <div style='display:inline' id='man_usage'>
       <div class="usage">
-        <h3>Usage:</h3>
+        <h3>Usage (Python 2.7):</h3>
         <code>dreme [options] -p &lt;primary sequence file&gt; [-n &lt;control sequence file&gt;]</code>
+        <p />
+        <h3>Usage (Python 3.x):</h3>
+        <code>dreme-py3 [options] -p &lt;primary sequence file&gt; [-n &lt;control sequence file&gt;]</code>
       </div>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
        <span class="man blurb" data-id="dreme"></span>
+       <p />
+       Two different versions of Dreme are provided: <code>dreme</code> for Python 2.7 and
+       <code>dreme-py3</code> for Python 3.x. The random number generator has changed between Python
+       2.7 and Python 3.x, so results between the two verisons may differ if
+       you don't explicitly provide a control sequence file.
     </div>
 
     <!-- Command Line Version Doc -->
@@ -50,9 +58,12 @@
       </div>
       <h3>Output</h3>
       <div class="indent">
-        <p>DREME writes an XML file to the output folder and converts it into a 
-        minimal MEME-formatted motif file and a human readable html file.</p>
-
+        <p>DREME outputs its results primarily as an HTML file named
+        <a href=examples/dreme_example_output_files/dreme.html><code>dreme.html</code></a>.
+        DREME also outputs a machine-readable XML file and a plain-text versions of its results,
+        named <a href=examples/dreme_example_output_files/dreme.xml><code>dreme.xml</code></a>
+        and <a href=examples/dreme_example_output_files/dreme.txt><code>dreme.txt</code></a>,
+        respectively.</p>
         <p>Additionally DREME can output motif logos if the -png and/or -eps options
         are specified.</p>
       </div>
@@ -122,16 +133,9 @@
                 which does not cover the range of possibilities very well at all.</td>
               <td>The standard DNA alphabet is used.</td>
             </tr>
-            <tr>
-              <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
-              <td>Provide a <a href="alphabet-format.html">custom alphabet definition</a>
-                in the <span class="pdat">alphabet file</span>. Note that DREME
-              works best when there are ambiguous symbols for all likely
-              combinations of core symbols. As DREME is currently implemented it
-              can only access ambiguous symbols that can be built from 2 other
-              already accessible symbols.</td>
-              <td>The standard DNA alphabet is used.</td>
-            </tr>
+            <script>
+              wropt("all-alph", {"ddash": false, "dreme": true});
+            </script>
           </tbody>
           <tbody>
             <tr>

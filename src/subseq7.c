@@ -267,8 +267,6 @@ void subseq7(
         int i, j;
 	for (i=j=0; i<n_maxima; i++) {
 	  if (! model->maxima[i].negative) {
-	    //FIXME
-	    //fprintf(stdout, "maxima: np %d nn %d i %d %s %s %d score %g\n", n_pos_maxima, n_neg_maxima, i, model->maxima[i].negative?"neg":"pos", primary->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, INT_DELOG(model->maxima[i].prob));
 	    int rank = i+1;
 	    model->maxima[i].rank = rank;
 	    model->maxima[i].ranksum = (j==0) ? rank : model->maxima[j-1].ranksum + rank;
@@ -499,7 +497,7 @@ static int global_max(
     for (j=0; j<=last_j; j++) {			/* subsequence */
       if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
         max_j = j;
-        // FIXME: We are assumming that priors are always symmetrical here.
+        // FIXME: We are assuming that priors are always symmetrical here.
 	max = pY[j] + log_not_o[j]; 		// log (pY * Pr(site) * Pr(no overlap))
       } /* new maximum */
     } /* subsequence */
@@ -560,7 +558,7 @@ static int local_max(
     next_j = MIN(w, last_j+1);			/* next possible maximum */
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
-      // FIXME: We are assumming that priors are always symmetrical here.
+      // FIXME: We are assuming that priors are always symmetrical here.
       int prob = pY[j]+log_not_o[j]; 		/* log (pY * Pr(site) * Pr(no overlap)) */
       if (j==next_j) n_maxima++;		/* candidate not exceeded */
       if (j==next_j || prob>max) {		/* create/overwrite */
@@ -764,7 +762,7 @@ int align_top_subsequences(
       // much better, although its kind of a hack.
       // double esw = sw * s->not_o[y];		// Pr(site not overlapped)
       //
-      // FIXME: We are assumming that priors are always symmetrical here.
+      // FIXME: We are assuming that priors are always symmetrical here.
       double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
 
@@ -840,18 +838,9 @@ int align_top_subsequences(
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 
-      // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
-      // CE objfun: replace score with (weighted) number of sites in the central region.
       if (objfun == DE || objfun == SmHG) {
         double log_pv, llr, thresh_out;
         MODEL dummy_model; dummy_model.mtype = mtype;
-//FIXME
-	//char seq[MAXSITE+1];
-        //for (i = 0; i < w; i++) {
-        //  seq[i] = alph_char(dataset->alph, eseq[i]);
-        //}
-        //seq[i] = '\0';
-	//fprintf(stdout, "subseq7: calling get_best_nsites: %s\n", seq);
         int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
           w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &log_pv, &log_pv, &llr, &thresh_out);
         s_points[i_nsites0].nsites0 = nsites;
@@ -860,17 +849,17 @@ int align_top_subsequences(
         for (int k=0; k<nsites; k++) {
           SAMPLE *s = samples[maxima[k].x];		/* sequence */
           int y = maxima[k].y;				/* position of site */
-	  // FIXME: We are assumming that priors are always symmetrical here.
+	  // FIXME: We are assuming that priors are always symmetrical here.
           double sw = s->sw;			/* sequence weight */
 	  double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
 	  wN += esw;				/* total sequence wgt */
         }
         score = log_pv;					// small is good
-	//FIXME
-	//fprintf(stdout, "subseq7: pv %g llr %f thresh %f nsites %d\n", exp(log_pv), llr, thresh_out, nsites);
       } else if (objfun == CD) {
+        // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
         score = wN ? dist_sum/wN : dist_sum;		// small is good
       } if (objfun == CE) {
+        // CE objfun: replace score with (weighted) number of sites in the central region.
         score = -in_region;				// small is good
       }
 

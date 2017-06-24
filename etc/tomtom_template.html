@@ -23,12 +23,12 @@
     </div>
 
     <div class="pop_content" id="pop_query_name">
-      <p>The name of the query motif.</p>
+      <p>The ID of the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_query_alt">
-      <p>The alternate name of the query motif.</p>
+      <p>The alternate ID of the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -79,7 +79,7 @@
     </div>
     
     <div class="pop_content" id="pop_match_name">
-      <p>The name of the matched motif.</p>
+      <p>The ID of the matched motif with the optional alternate ID shown in parentheses.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -117,7 +117,7 @@
     </div>
     
     <div class="pop_content" id="pop_match_offset">
-      <p>The offset of the query motif to the matched motif in the optimal
+      <p>The offset of the query motif relative to the matched motif in the optimal
       alignment.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -125,7 +125,7 @@
     <div class="pop_content" id="pop_match_orientation">
       <p>The orientation of the matched motif that gave the optimal alignment. 
       A value of "normal" means that the matched motif is as it appears in 
-      the database otherwise the matched motif has been reverse complemented.</p>
+      the database. Otherwise, the matched motif has been reverse complemented.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -279,8 +279,8 @@
         <thead>
           <tr>
           <th><span>Database <div class="help" data-topic="pop_query_db"></div></span></th>
-          <th><span>Name <div class="help" data-topic="pop_query_name"></div></span></th>
-          <th><span>Alt. Name <div class="help" data-topic="pop_query_alt"></div></span></th>
+          <th><span>ID<div class="help" data-topic="pop_query_name"></div></span></th>
+          <th><span>Alt. ID<div class="help" data-topic="pop_query_alt"></div></span></th>
           <th><span>Preview <div class="help" data-topic="pop_query_preview"></div></span></th>
           <th><span>Matches <div class="help" data-topic="pop_query_matches"></div></span></th>
           <th><span>List <div class="help" data-topic="pop_query_list"></div></span></th>

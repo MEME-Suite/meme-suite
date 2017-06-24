@@ -455,6 +455,24 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     return value.toString();
   }
 
+  private String describePSMs(List<PsmDataSource> psms) {
+    StringBuilder value = new StringBuilder();
+    value.append("<ul>");
+    for (PsmDataSource psm : psms) {
+      value.append("<li>Matches from the file <span class=\"file\">");
+      value.append(WebUtils.escapeForXML(psm.getOriginalName()));
+      value.append("</span>");
+      if (!psm.getOriginalName().equals(psm.getName())) {
+        value.append(", which was renamed to <span class=\"file\">");
+        value.append(WebUtils.escapeForXML(psm.getName()));
+        value.append("</span>");
+      }
+      value.append("</li>");
+    }
+    value.append("</ul>");
+    return value.toString();
+  }
+
   protected HTMLSub makeVerificationEmail(HTMLTemplate template, E data,
       String jobID, Date submitted, Date expires) throws ServletException {
     HTMLSub email = template.toSub();
@@ -524,6 +542,35 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
           boolean same_name = file.getName().equals(file.getOriginalName());
           String text = (String) item.get(same_name ? "normal" : "rename");
           value = describeFile(file, text);
+        } else if (type.equals("psms")) {
+          @SuppressWarnings("unchecked")
+          List<PsmDataSource> psms = (List<PsmDataSource>) data.getClass().
+              getDeclaredField((String) item.get("key")).get(data);
+          value = describePSMs(psms);
+        } else if (type.equals("filter")) {
+          String filter_field = (String) data.getClass().getDeclaredField((String) item.get("keyField")).get(data);
+          String filter_type = (String) data.getClass().getDeclaredField((String) item.get("keyType")).get(data);
+          String filter_thresh = (String) data.getClass().getDeclaredField((String) item.get("keyThresh")).get(data);
+          String text = (String) item.get("any");
+          text.replace("!!FIELD!!", filter_field);
+
+          if (filter_type.equals("lt")) {
+            text.replace("!!TYPE!!", "&lt;");
+          } else if (filter_type.equals("le")) {
+            text.replace("!!TYPE!!", "&le;");
+          } else if (filter_type.equals("eq")) {
+            text.replace("!!TYPE!!", "=");
+          } else if (filter_type.equals("ge")) {
+            text.replace("!!TYPE!!", "&ge;");
+          } else if (filter_type.equals("gt")) {
+            text.replace("!!TYPE!!", "&gt;");
+          } else {
+            text.replace("!!TYPE!!", "ERROR");
+          }
+
+          text.replace("!!THRESH!!", filter_thresh);
+          value = text;
+
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);

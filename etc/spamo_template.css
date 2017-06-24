@@ -245,7 +245,7 @@ table.sa_summary tr td {
 
 .sa_scroll_up_pos, .sa_scroll_up_neg, .sa_scroll_dn_pos, .sa_scroll_dn_neg {
  width: 500px;
- overflow-x: hidden
+ overflow-x: hidden;
 }
 
 span.sec_best, span.sec_all {

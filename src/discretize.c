@@ -261,7 +261,7 @@ int get_best_nsites(
 	// FIXME: You could do the p_obs trick here, too, I think.
         log_pv = get_dtc_log_pv(dtc, wN, w, slen);
       } else {					// CE
-	// Sign test on the number of sites in the central region.
+	// Binomial test on the number of sites in the central region.
 	int n_trials = wN;				// Round down (weighted) rank.
 	int n_successes = maxima[N-1].in_region;	// Round down (weighted) number of sites in central region.
 	double p_success = ce_success_prob;
@@ -287,7 +287,7 @@ int get_best_nsites(
 	int n_successes = N;
         double p_success = ((double) n_pos_maxima)/(n_pos_maxima+n_neg_maxima);
         p_obs = (double) n_successes/n_trials;
-	// Sign test.
+	// Binomial test.
         // Compute p-value only if p_obs is higher than for more sites.
 	log_pv = (p_obs > best_p_obs) ? log_betai(n_successes, n_trials - n_successes + 1, p_success) : 0;
 	RND(log_pv, RNDDIG, log_pv);

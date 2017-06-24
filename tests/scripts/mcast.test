@@ -1,13 +1,12 @@
-#!/usr/bin/perl test_driver
 # Test mcast (basic)
 &test('mcast1', '',
   'mcast', '',
-  ['-oc', 'results/mcast1', 'meme/meme.lex0.zoops', 'common/lex0.s'],
+  ['-oc', 'results/mcast1', 'meme/meme.lex0.zoops.txt', 'common/lex0.s'],
   [
     {
       output => 'results/mcast1/mcast.txt', 
       reference => 'mcast/lex0.zoops.txt', 
-      type => 'text', ignore => ['^#']
+      type => 'text', ignore => []
     },
     {
       output => 'results/mcast1/mcast.gff', 

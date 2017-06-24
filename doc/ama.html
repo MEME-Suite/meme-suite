@@ -61,29 +61,31 @@
     <div class="indent">
       <h4>Motif File</h4>
       <p>A file containing a list of motifs, in
-      <a href="meme-format.html">MEME format</a>.</p>
+      <a href="meme-format.html">MEME Motif format</a>.</p>
       <h4>Sequence File</h4>
       <p>A file containing a collection of sequences in
       <a href="fasta-format.html">FASTA</a> format.</p>
       <h4>Background File</h4>
       <p>A file containing 0-order Markov Model in
       <a href="bfile-format.html">background model format</a> such as produced
-      by <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>.</p>
-      <p>This is a required option unless <span class="popt">--sdbg</span> is
+      by <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>.
+      <br><b>Note:</b> This is a required option unless <span class="popt">--sdbg</span> is
       specified.</p>
     </div>
     <h3>Outputs</h3>
     <div class="indent">
-      <p>AMA writes to standard out, unless you specify one of
-      <span class="popt">--o</span> or <span class="popt">--oc</span> in which
-      case the <span class="popt">o-format</span> option (if given) is ignored
-      and separate files containing each output format are written to the named
-      directory. The available output formats are
-      <a href="http://www.sanger.ac.uk/Software/formats/GFF">gff</a> and
-      <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>.
+      <p>AMA writes in <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> 
+      format to standard out, unless you specify one of
+      <span class="popt">--o</span> or <span class="popt">--oc</span>. 
+      In that case, the <span class="popt">o-format</span> option (if given) is ignored
+      and two output files are written to the directory you specify.
+      The files are <code>ama.xml</code> in CISML format, and <code>ama.txt</code>
+      in (almost) <a href="http://gmod.org/wikieGFF2">GFF2</a> format.
       </p>
-      <p>gff output has the format: 
-      <pre> &lt;sequence_name&gt; ama sequence 1 &lt;sequence_length&gt; &lt;sequence_score&gt; &lt;sequence_p-value&gt; . . .</pre>
+      <p>AMA's version of the <a href="http://gmod.org/wiki/GFF2">GFF2</a> 
+	format uses the "sequence strand" field (field 7) to hold the <i>p</i>-value of
+	the sequence: 
+      <pre> &lt;sequence_name&gt; ama sequence 1 &lt;sequence_length&gt; &lt;sequence_score&gt; &lt;sequence_p-value&gt; . &lt;motif_id&gt;</pre>
       </p>
     </div>
     <h3>Options</h3>
@@ -180,7 +182,7 @@
             <td>Sequences are processed independently of each other.</td>
           </tr>
           <tr>
-            <td class="popt">--o-format</td><td><span class="popt">gff</span>|<span class="popt">cisml</span></td>
+            <td class="popt">--o-format</td><td><span class="popt">GFF2</span>|<span class="popt">cisml</span></td>
             <td>Set the output file format.</td>
             <td>CISML output format is used.</td>
           </tr>

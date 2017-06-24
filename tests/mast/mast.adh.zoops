@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast15</arg><arg>-nostatus</arg><arg>meme/meme.adh.zoops</arg><arg>common/adh.s</arg></command_line>
+<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast15</arg><arg>-nostatus</arg><arg>meme/meme.adh.zoops.txt</arg><arg>common/adh.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -28,14 +28,14 @@
 		<letter id="Z" symbol="Z" equals="EQ" name="Glutamine or Glutamic acid"/>
 		<letter id="J" symbol="J" equals="IL" name="Leucine or Isoleucine"/>
 	</alphabet>
-	<background from="preset" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
+	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.adh.zoops" last_mod_date="Thu Oct  8 17:30:04 2015">
-			<background A="0.110889" C="0.011988" D="0.04995" E="0.0549451" F="0.035964" G="0.0899101" H="0.017982" I="0.0569431" K="0.0519481" L="0.0919081" M="0.026973" N="0.040959" P="0.040959" Q="0.028971" R="0.048951" S="0.0639361" T="0.0569431" V="0.0829171" W="0.00999001" Y="0.026973"/>
+		<motif_db source="meme/meme.adh.zoops.txt" last_mod_date="Wed Mar  1 17:38:42 2017">
+			<background A="0.110889" C="0.0119884" D="0.0499501" E="0.054945" F="0.0359642" G="0.0899097" H="0.0179823" I="0.056943" K="0.051948" L="0.0919077" M="0.0269733" N="0.0409591" P="0.0409591" Q="0.0289712" R="0.0489511" S="0.0639359" T="0.056943" V="0.0829168" W="0.00999041" Y="0.0269733"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="29" nsites="30" evalue="5.1e-168">
+		<motif db="0" id="KVALVTGASSGIGKATAKALAKEGAKVVL" alt="MEME-1" length="29" nsites="30" evalue="5.1e-168">
 			<pos A="-135" C="-319" D="-212" E="-22" F="-360" G="-140" H="85" I="-362" K="329" L="-140" M="-281" N="-173" P="52" Q="170" R="-22" S="-189" T="-51" V="-355" W="-331" Y="-281"/>
 			<pos A="11" C="121" D="-285" E="-215" F="-278" G="-396" H="72" I="-187" K="34" L="-257" M="-214" N="144" P="-331" Q="-160" R="-47" S="-234" T="18" V="235" W="148" Y="-272"/>
 			<pos A="186" C="-316" D="-673" E="-617" F="-402" G="-655" H="-547" I="99" K="-595" L="-322" M="30" N="-576" P="-598" Q="-547" R="-609" S="-523" T="-72" V="225" W="-507" Y="-475"/>
@@ -66,7 +66,7 @@
 			<pos A="-39" C="108" D="-429" E="-373" F="100" G="-92" H="-279" I="-11" K="-358" L="-108" M="-178" N="-357" P="-362" Q="-307" R="-345" S="-32" T="0" V="266" W="-281" Y="-282"/>
 			<pos A="18" C="-180" D="-484" E="-406" F="0" G="-148" H="-290" I="89" K="-70" L="173" M="-158" N="-362" P="-395" Q="-308" R="-368" S="-83" T="-235" V="174" W="-257" Y="-247"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="29" nsites="31" evalue="2.9e-168">
+		<motif db="0" id="SAYSASKAAVEGLTRSLALELAPYGIRVN" alt="MEME-2" length="29" nsites="31" evalue="2.9e-168">
 			<pos A="82" C="-267" D="-51" E="-166" F="-316" G="-147" H="-170" I="-77" K="-147" L="-304" M="-247" N="-16" P="100" Q="-117" R="-205" S="204" T="136" V="-44" W="-313" Y="12"/>
 			<pos A="106" C="-217" D="-312" E="-241" F="-257" G="-8" H="74" I="-47" K="-220" L="-106" M="30" N="56" P="104" Q="-183" R="-52" S="52" T="-55" V="109" W="-282" Y="-259"/>
 			<pos A="-735" C="-508" D="-715" E="-725" F="-189" G="-735" H="-324" I="-566" K="-670" L="-508" M="22" N="-574" P="-668" Q="-545" R="-619" S="-626" T="-645" V="-620" W="-234" Y="512"/>
@@ -102,7 +102,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.30"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/adh.s" last_mod_date="Fri Oct  9 11:50:46 2015" seq_count="33" residue_count="9996"/>
+		<sequence_db source="common/adh.s" last_mod_date="Wed Jan 20 14:03:15 2016" seq_count="33" residue_count="9996"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="YRTP_BACSU" comment="HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)" length="238">
@@ -618,5 +618,5 @@ SLAANTDGGAYAYRMSKAALNMAVRSMSTDLRPEGFVTVLLHPGWVQTDMGGPDATLPAPDSVRGMLRVIDGLNP
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:45 2015" cycles="1141425" seconds="1.141"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:29 2017" cycles="21403" seconds="0.021"/>
 </mast>

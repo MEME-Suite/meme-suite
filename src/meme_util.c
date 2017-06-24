@@ -872,7 +872,7 @@ bool init_model(
   if (PRINTALL) {
     printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
-    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "",
+    print_theta(0, "", 2, model->nsites_dis, model->theta, model->w, 0, "",
       dataset, stdout);
   }
 

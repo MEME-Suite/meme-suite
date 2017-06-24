@@ -108,7 +108,7 @@ function get_job(job_id) {
 }
 
 function create_job_detail_sequence(item, inputs, even) {
-  var input, value, text, file;
+  var input, value, text, alphabet, file;
   if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
     return null;
   }
@@ -119,15 +119,28 @@ function create_job_detail_sequence(item, inputs, even) {
   } else {
     text = "One";
   }
-  if (input["alphabet"] == "DNA") {
-    text += " DNA";
-  } else if (input["alphabet"] == "RNA") {
-    text += " RNA";
-  } else if (input["alphabet"] == "PROTEIN") {
-    text += " protein";
+  value.appendChild(document.createTextNode(text));
+  text = null;
+  if (typeof input["alphabet"] === "string") {
+    if (input["alphabet"] != "DNA") {
+      text = "DNA";
+    } else if (input["alphabet"] == "RNA") {
+      text = "RNA";
+    } else if (input["alphabet"] == "PROTEIN") {
+      text = "protein";
+    }
+  } else if (input.alphabet != null && typeof input.alphabet === "object" && input.alphabet.name != null) {
+    text = input.alphabet.name;
+  }
+  if (text != null) {
+    alphabet = document.createElement("span");
+    alphabet.className = "alphabet";
+    alphabet.appendChild(document.createTextNode(text));
+    value.appendChild(document.createTextNode(" "));
+    value.appendChild(alphabet);
   }
   if (input["count"] > 1) {
-    text += " sequences, ";
+    text = " sequences, ";
     if (input["min"] === input["max"]) {
       text += "all " + input["min"] + " in length,";
     } else {
@@ -135,7 +148,7 @@ function create_job_detail_sequence(item, inputs, even) {
         " in length (average length " + input["avg"].toFixed(1) + "),";
     }
   } else {
-    text += " sequence, with a length of " + input["min"];
+    text = " sequence, with a length of " + input["min"];
   }
   value.appendChild(document.createTextNode(text));
   if (input["source"] == "file") {
@@ -285,6 +298,52 @@ function create_job_detail_file(item, inputs, even) {
   return create_row(even, item["name"], replace_tokens(text, "!!ORIG-NAME!!", fileOrig, "!!SAFE-NAME!!", fileSafe));
 }
 
+function create_job_detail_psms(item, inputs, even) {
+  var psms = inputs[item["key"]];
+  if (psms == null) return null;
+  var container = document.createElement("ul");
+  var i, psm, li, fileOrig, fileSafe, filterField, filterType, filterThresh, text;
+  for (i = 0; i < psms.length; i++) {
+    psm = psms[i];
+    li = document.createElement("li");
+    text = "Matches from the file !!ORIG-NAME!!";
+    if (psm["safe-file"] != psm["orig-file"]) {
+      text += ", which was renamed to !!SAFE-NAME!!";
+    }
+    if (psm["filter-field"] != null) {
+      text += "; filtered on !!FILTER-FIELD!! !!FILTER-TYPE!! !!FILTER-THRESH!!";
+      filterField = document.createElement("span");
+      filterField.className = "filter_field";
+      filterField.appendChild(document.createTextNode(psm["filter-field"]));
+      filterType = document.createElement("span");
+      filterType.appendChild(
+        document.createTextNode(
+          psm["filter-type"] == "lt" ? "\u003C" :
+          psm["filter-type"] == "le" ? "\u2264" :
+          psm["filter-type"] == "eq" ? "=" :
+          psm["filter-type"] == "ge" ? "\u2265" :
+          psm["filter-type"] == "gt" ? "\u003E" :
+          "ERROR"
+        )
+      );
+      filterThresh = document.createElement("span");
+      filterThresh.appendChild(document.createTextNode(psm["filter-thresh"]));
+    }
+    
+    fileOrig = document.createElement("span");
+    fileOrig.className = "file";
+    fileOrig.appendChild(document.createTextNode(psm["orig-file"]));
+    fileSafe = document.createElement("span");
+    fileSafe.className = "file";
+    fileSafe.appendChild(document.createTextNode(psm["safe-file"]));
+    li.appendChild(replace_tokens(text, "!!ORIG-NAME!!", fileOrig, "!!SAFE-NAME!!",
+          fileSafe, "!!FILTER-FIELD!!", filterField, "!!FILTER-TYPE!!",
+          filterType, "!!FILTER-THRESH!!", filterThresh));
+    container.appendChild(li);
+  }
+  return create_row(even, item["name"], container);
+}
+
 function create_job_detail_choice(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
@@ -340,6 +399,57 @@ function create_job_detail_count_range(item, inputs, even) {
   return create_row(even, item["name"], replace_tokens(text, "!!LOW!!", low, "!!HIGH!!", high));
 }
 
+function create_job_detail_filter(item, inputs, even) {
+  var field, type, thresh, text;
+  if (typeof inputs[item["keyField"]] == "undefined" ||  inputs[item["keyField"]] == null) {
+    return null;
+  }
+  if (typeof inputs[item["keyType"]] == "undefined" ||  inputs[item["keyType"]] == null) {
+    return null;
+  }
+  if (typeof inputs[item["keyThresh"]] == "undefined" ||  inputs[item["keyThresh"]] == null) {
+    return null;
+  }
+  
+  field = inputs[item["keyField"]];
+  type = inputs[item["keyType"]];
+  thresh = inputs[item["keyThresh"]];
+
+  if (typeof field !== "string") throw new Error("Expected string for property value");
+  if (typeof type !== "string") throw new Error("Expected string for property value");
+  if (typeof thresh !== "number") throw new Error("Expected number for property value");
+  
+  text = item["any"];
+//  text = replace_tokens(text, "!!FIELD!!", field);
+//  text = replace_tokens(text, "!!TYPE!!", type);
+//  text = replace_tokens(text, "!!THRESH!!", thresh);
+  
+/*  if (input == 0 && typeof item["zero"] === "string") {
+    text = item["zero"];
+  } else if (input == 1 && typeof item["one"] === "string") {
+    text = item["one"];
+  } else if (typeof item["any"] === "string") {
+    text = item["any"];
+  } else {
+    text = "!!VALUE!!";
+  }
+  return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", input));*/
+  var typeString;
+  if (type == "lt") {
+    typeString = "\u003C";
+  } else if (type == "le") {
+    typeString = "\u2264";
+  } else if (type == "eq") {
+    typeString = "=";
+  } else if (type == "ge") {
+    typeString = "\u2265";
+  } else if (type == "gt") {
+    typeString = "\u003E";
+  }
+  
+  return create_row(even, item["name"], replace_tokens(text, "!!FIELD!!", document.createTextNode(field), "!!TYPE!!", typeString, "!!THRESH!!", thresh));
+}
+
 function create_job_detail_flag(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] != "boolean") return null;
@@ -361,6 +471,8 @@ function create_job_row(item, inputs, even) {
     return create_job_detail_background(item, inputs, even);
   } else if (type == "file") {
     return create_job_detail_file(item, inputs, even);
+  } else if (type == "psms") {
+    return create_job_detail_psms(item, inputs, even);
   } else if (type == "choice") {
     return create_job_detail_choice(item, inputs, even);
   } else if (type == "count" || type == "number") {
@@ -369,6 +481,8 @@ function create_job_row(item, inputs, even) {
     return create_job_detail_count_range(item, inputs, even);
   } else if (type == "flag") {
     return create_job_detail_flag(item, inputs, even);
+  } else if (type == "filter") {
+    return create_job_detail_filter(item, inputs, even);
   }
   return null;
 }
@@ -423,9 +537,10 @@ function viewport_height() {
 }
 
 function resize_preview() {
-  var page, iframe_elems, iframe, rect, scroll;      
-  page = (document.compatMode === "CSS1Compat") ? document.documentElement : document.body;
-  iframe_elems = $("preview_container").getElementsByTagName("iframe");
+  var container, iframe_elems, iframe, rect, scroll;      
+  container = $("preview_container");
+  if (container == null) return;
+  iframe_elems = container.getElementsByTagName("iframe");
   iframe = (iframe_elems.length > 0 ? iframe_elems[0] : null);
   if (iframe == null) return;
 
@@ -526,7 +641,8 @@ function query_status() {
 
 function page_load() {
   resize_preview();
-  if (/\b(pending|active|suspended)\b/.test($("message").className)) {
+  var message = $("message");
+  if (message != null && /\b(pending|active|suspended)\b/.test(message.className)) {
     job_status_timer = setInterval(query_status, job_status_interval);
   }
 }

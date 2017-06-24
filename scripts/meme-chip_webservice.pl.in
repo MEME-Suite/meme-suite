@@ -278,8 +278,7 @@ my $before = &dir_listing_set($workdir);
 
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
-my @args = ('-oc', '.', '-index-name', $memechip_html,
-  '-time', int($MAXTIME / 60));
+my @args = ('-oc', '.', '-time', int($MAXTIME / 60));
 push(@args, '-fdesc', 'description') if (-e 'description');
 if (defined($alphf)) {
   push(@args, '-xalph', $alphf);

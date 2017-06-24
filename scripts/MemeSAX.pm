@@ -294,10 +294,10 @@ sub _struc_alph_matrix {
   );
 }
 sub _struc_motif {
-  my ($motif_num, $name, $width, $sites, $llr, $ic, $re, $bayes_threshold, $evalue, $elapsed_time, $url, @scores, @probs, $regexp);
+  my ($motif_num, $name, $alt, $width, $sites, $llr, $ic, $re, $bayes_threshold, $evalue, $elapsed_time, $url, @scores, @probs, $regexp);
   my $fn_motif_init = sub {
     my ($self, $atrs);
-    ($self, $atrs, $motif_num, $name, $width, $sites, $llr, $ic, $re, $bayes_threshold, $evalue, $elapsed_time, $url) = @_;
+    ($self, $atrs, $motif_num, $name, $alt, $width, $sites, $llr, $ic, $re, $bayes_threshold, $evalue, $elapsed_time, $url) = @_;
   };
   my $fn_scores = sub {
     @scores = @_;
@@ -311,7 +311,7 @@ sub _struc_motif {
   };
   my $fn_start_motif = sub {
     my ($self, $attrs) = @_;
-    return (IDX => $motif_num - 1, NAME => $name, WIDTH => $width, SITES => $sites,
+    return (IDX => $motif_num - 1, NAME => $name, ALT => $alt, WIDTH => $width, SITES => $sites,
       LLR => $llr, IC => $ic, RE => $re, BAYES => $bayes_threshold,
       EVALUE => $evalue, ELAPSED => $elapsed_time, URL => $url,
       REGEXP => $regexp, PSM => \@scores, PWM => \@probs);
@@ -325,6 +325,7 @@ sub _struc_motif {
       ATRS => [
         {ATR => 'id', VAL => qr/^motif_(\d+)$/},
         {ATR => 'name', VAL => $text_re},
+        {ATR => 'alt', VAL => $text_re},
         {ATR => 'width', VAL => $int_re},
         {ATR => 'sites', VAL => $int_re},
         {ATR => 'llr', VAL => $num_re},

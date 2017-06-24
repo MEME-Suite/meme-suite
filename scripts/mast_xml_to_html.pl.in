@@ -147,12 +147,11 @@ sub _handle_translate {
 }
 
 sub _handle_background {
-  my ($info, $from, $file, @probs) = @_;
+  my ($info, $from, @probs) = @_;
   my $wr = $info->{wr};
   $wr->property("background");
   $wr->start_object_value();
   $wr->str_prop("source", $from);
-  $wr->str_prop("file", $file) if (defined($file));
   $wr->num_array_prop("freqs", @probs);
   $wr->end_object_value();
 }

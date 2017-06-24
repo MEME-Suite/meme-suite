@@ -9,6 +9,7 @@
     <script src="motif_logo.js"></script>
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
+    <script src="../share/doc/js/simple-shared-doc.js"></script>
     <script src="meme-chip_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -16,6 +17,42 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)" 
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
+    <div class="pop_content" id="pop_summary">
+      <p>This is a link to a summary of the MEME-ChIP results in an easy-to-parse
+	"tab-separated values" format.  Each line gives values for one motif found by MEME-ChIP.
+	The fields are: <ul>
+	  <li>MOTIF_INDEX -- The index of the motif in the "Motifs in MEME text format" file.
+	  <li>MOTIF_SOURCE -- The name of the program that found the <i>de novo</i> motif, or the
+		name of the motif file containing the known motif.
+	  <li>MOTIF_ID -- The primary ID of the motif.
+	  <li>ALT_ID -- The alternate ID of the motif.
+	  <li>CONSENSUS -- The ID of the <i>de novo</i> motif, or a consensus sequence 
+		computed from the letter frequencies in the known motif (see below).
+	  <li>WIDTH -- The width of the motif.
+	  <li>SITES -- The number of sites reported by the <i>de novo</i> program, or the number
+		of "Total Matches" reported by CentriMo.
+	  <li>E-VALUE -- The statistical significance of the motif.
+	  <li>E-VALUE_SOURCE -- The program that reported the <i>E</i>-value.
+	  <li>MOST_SIMILAR_MOTIF -- The known motif most similar to this motif according to Tomtom.
+          <li>URL -- A link to a description of the most similar motif or to the known motif.
+	</ul>
+      </p>
+      <p id="motif-consensus">  
+        <script>print_doc("motif-consensus", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[ 
+	<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_combined">
+      <p>This is a link to a file containing all the significant motifs found by MEME-ChIP.
+	 The motifs are in MEME text format, and their IDs correspond to the
+	 motif indices given in the "Summary in TSV Format" file.
+	 <b>Note:</b>The "nsites=" and "E=" fields in the motif headers are only 
+	 relevant for the MEME and DREME motifs.  For known motifs, those values do
+	 not refer to the number of sites in the input sequences.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+	<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_source">
       <p>This is a link to the motif in the output of the particular motif 
       discovery (e.g., MEME) or motif enrichment (e.g., CentriMo) program that 
@@ -96,12 +133,28 @@
     </div>
     <div class="pop_content" id="pop_centrimo_group">
       <p>Clicking here takes you to the CentriMo motif enrichment analysis with 
-      the results for this motif and any similar motifs selected.</p>
+      the results for this all the motifs in this group.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_other_prog">
-      <p>This lists links to related content.</p>
+      <p>This lists links to related content, which may include:
+        <ul>
+          <li>Motif Spacing Analysis--SpaMo results using this motif as
+		the "primary" motif, and each of the discovered motifs and
+		motifs in any motif databases specified to MEME-ChIP as 
+		potential "secondary" motifs.  SpaMo reports the secondary
+		motifs whose occurrences are enriched at particular distances relative
+		to the primary motif's occurrences in the input sequences.
+	  <li>Motif Sites in GFF3--FIMO results showing the positions of occurrences
+		of this motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
+		format.  If the input sequences to MEME-ChIP have FASTA headers following
+		the UCSC style ("chromosome_name:starting_position-ending_position"),
+		and the chromosome names are in UCSC (not ENSEMBL) format,
+		the GFF3 output will be suitable for uploading to the UCSC Genome Browser
+		as a custom track.
+        </ul>
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -130,6 +183,14 @@
       <a class="jump" href="#input_sec">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <script> 
+        make_help_button($("summary_help"), "pop_summary"); 
+        make_help_button($("combined_help"), "pop_combined"); 
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>

@@ -74,20 +74,20 @@ clusterid CDATA #IMPLIED
 >
 <program-name>mcast</program-name>
 <parameters>
-<pattern-file>meme/meme.lex0.zoops</pattern-file>
+<pattern-file>meme/meme.lex0.zoops.txt</pattern-file>
 <sequence-file>common/lex0.s</sequence-file>
 <pattern-pvalue-cutoff>0.0005</pattern-pvalue-cutoff>
 <sequence-pvalue-cutoff>1</sequence-pvalue-cutoff>
 </parameters>
 <multi-pattern-scan score="26.0762" pvalue="0.21643">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="recn" name="recn">
 <matched-element start="71" stop="90" pvalue="2.2942e-09">
 <sequence>tactgtatataaaaccagtt</sequence>
 </matched-element>
 </scanned-sequence>
 </pattern>
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="recn" name="recn">
 <matched-element start="111" stop="130" pvalue="7.0073e-07">
 <sequence>taatggtttttcatacagga</sequence>
@@ -98,7 +98,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="23.7281" pvalue="0.24404">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="cloacin-df13" name="cloacin-df13">
 <matched-element start="97" stop="116" pvalue="3.5983e-11">
 <sequence>tactgtgtatatatacagta</sequence>
@@ -109,7 +109,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="20.2864" pvalue="0.30789">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="umu-operon" name="umu-operon">
 <matched-element start="91" stop="110" pvalue="3.9098e-10">
 <sequence>tactgtatataaaaacagta</sequence>
@@ -120,21 +120,21 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="19.166" pvalue="0.32036">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="lexA" name="lexA">
-<matched-element start="14" stop="33" pvalue="9.4971e-05">
+<matched-element start="14" stop="33" pvalue="9.497e-05">
 <sequence>ctctggtttattgtgcagtt</sequence>
 </matched-element>
 </scanned-sequence>
 </pattern>
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="lexA" name="lexA">
 <matched-element start="55" stop="74" pvalue="9.9433e-06">
 <sequence>tgctgtatatactcacagca</sequence>
 </matched-element>
 </scanned-sequence>
 </pattern>
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="lexA" name="lexA">
 <matched-element start="76" stop="95" pvalue="9.4626e-08">
 <sequence>aactgtatatacacccaggg</sequence>
@@ -145,7 +145,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="18.6768" pvalue="0.34072">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="muc-operon" name="muc-operon">
 <matched-element start="49" stop="68" pvalue="1.1931e-09">
 <sequence>tactgtataaataaacagtt</sequence>
@@ -156,7 +156,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="14.9837" pvalue="0.42312">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="reca" name="reca">
 <matched-element start="71" stop="90" pvalue="1.5432e-08">
 <sequence>tactgtatgagcatacagta</sequence>
@@ -167,7 +167,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="15.2076" pvalue="0.43643">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="uvrb" name="uvrb">
 <matched-element start="71" stop="90" pvalue="1.3214e-08">
 <sequence>aactgtttttttatccagta</sequence>
@@ -178,7 +178,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.7984" pvalue="0.47912">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="uvrd" name="uvrd">
 <matched-element start="102" stop="121" pvalue="7.019e-08">
 <sequence>atctgtatatatacccagct</sequence>
@@ -189,7 +189,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.7366" pvalue="0.49555">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="colicin-a" name="colicin-a">
 <matched-element start="34" stop="53" pvalue="7.3262e-08">
 <sequence>tactgtatataaacacatgt</sequence>
@@ -200,7 +200,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.9589" pvalue="0.49616">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="sula" name="sula">
 <matched-element start="85" stop="104" pvalue="6.28e-08">
 <sequence>tactgtacatccatacagta</sequence>
@@ -211,7 +211,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.7366" pvalue="0.5187">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="colicin-ia" name="colicin-ia">
 <matched-element start="99" stop="118" pvalue="7.3262e-08">
 <sequence>tactgtatatgtatccatat</sequence>
@@ -222,7 +222,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="11.9789" pvalue="0.5209">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="uvra" name="uvra">
 <matched-element start="60" stop="79" pvalue="1.2386e-07">
 <sequence>tactgtatattcattcaggt</sequence>
@@ -233,7 +233,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.7366" pvalue="0.52227">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="colicin-ib" name="colicin-ib">
 <matched-element start="99" stop="118" pvalue="7.3262e-08">
 <sequence>tactgtatatgtatccatat</sequence>
@@ -244,7 +244,7 @@ clusterid CDATA #IMPLIED
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="12.3066" pvalue="0.53722">
-<pattern accession="1" name="1">
+<pattern accession="WACTGTATATATATACAGTW" name="WACTGTATATATATACAGTW">
 <scanned-sequence accession="colicin-e1" name="colicin-e1">
 <matched-element start="97" stop="116" pvalue="9.8699e-08">
 <sequence>tgctgtatataaaaccagtg</sequence>

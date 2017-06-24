@@ -251,6 +251,7 @@ const char* htmlwr_replacing(HTMLWR_T* htmlwr) {
 
 /*
  * htmlwr_output
+ * Replaces each <script>file.js</script> with the contents of file.js.
  * Writes until encountering the next script to be replaced with JSON or the end
  * of the primary source. Returns the JSON writer for the next replacement or
  * NULL on EOF.

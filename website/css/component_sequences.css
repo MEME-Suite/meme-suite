@@ -32,6 +32,7 @@ div.sequence_input select.sequence_source {
   margin: 2px;
 }
 
+div.sequence_input.noseq select.sequence_source,
 div.sequence_input.text select.sequence_source,
 div.sequence_input.file select.sequence_source {
   max-width: 12em;

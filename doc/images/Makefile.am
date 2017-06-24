@@ -17,6 +17,7 @@ PROGRAM_ICONS = \
   mcast_icon.png \
   meme_icon.png \
   memechip_icon.png \
+  momo_icon.png \
   spamo_icon.png \
   tomtom_icon.png
 
@@ -31,7 +32,7 @@ OTHER_IMAGES = \
 MEME_IMAGES = $(PROGRAM_ICONS) $(OTHER_IMAGES)
 
 if ! WEBSITE
-memeimgdir = $(prefix)/doc/images
+memeimgdir = $(prefix)/share/doc/images
 memeimg_DATA = $(MEME_IMAGES)
 endif
 

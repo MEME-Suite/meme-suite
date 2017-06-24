@@ -57,7 +57,7 @@ typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
 typedef enum {Classic, NC, SmHG, DE, NZ, LL, CE, CD} OBJTYPE;
-typedef enum {mHG, mRS, mBN, none} TESTTYPE;
+typedef enum {mHG, mRS, mBN, No_testtype} TESTTYPE;
 
 // type of objective function for use during branching search 
 typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
@@ -321,6 +321,7 @@ typedef struct motif_summary {
   double **pssm; // log odds matrix 
   THETA psfm; // frequency matrix 
   char* regexp; // motif as regular expression 
+  char* consensus; // motif as (possibly IUPAC) consensus
   P_PROB sites; // Pointer to array of motif sites 
 } MOTIF_SUMMARY;
 
@@ -497,7 +498,14 @@ typedef struct {
   char *diagram;
 } TILING;
 
-// subroutines 
+// subroutines
+int meme_main(
+  int argc,
+  char *argv[],
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
+);
 
 double exp(double x);
 int em_subseq(
@@ -634,7 +642,10 @@ void init_meme(
   DATASET **neg_dataset_p, // dataset of negative examples OUT 
   char *text_filename, // name of the text output file IN 
   char **output_dirname, // name of the output directory OUT 
-  FILE **text_output // destination for text output OUT 
+  FILE **text_output, // destination for text output OUT
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
 );
 
 int exec_parallel(

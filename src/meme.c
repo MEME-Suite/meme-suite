@@ -54,8 +54,9 @@
         <datafile>      set of samples: [>id sequence]+
 */
 
-
+#ifdef MEME_MAIN
 #define DEFINE_GLOBALS
+#endif
 
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -117,9 +118,12 @@ static inline void ignore_ptr (void* p) { (void) p; }
         main
 */
 /**********************************************************************/
-int main(
+int meme_main(
   int argc,
-  char *argv[]
+  char *argv[],
+  ARRAYLST_T* seq_array,
+  int width,
+  BOOLEAN_T eliminate_repeats
 )
 {
   int i, imotif;
@@ -165,7 +169,7 @@ int main(
   char *output_dirname = NULL;
   init_meme(
     argc, argv, &model, &best_model, &neg_model,
-    &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
+    &dataset, &neg_dataset, text_filename, &output_dirname, &text_output, seq_array, width, eliminate_repeats
   );
   if (model->all_widths)
     fprintf(stderr, "all widths from min to max\n");
@@ -560,7 +564,17 @@ int main(
 #endif
 
   return (output_error ? 1 : 0);
-} // main 
+} // meme_main
+
+#ifdef MEME_MAIN
+int main(
+         int argc,
+         char *argv[]
+         )
+{
+  return meme_main(argc, argv, NULL, 0, FALSE);
+}
+#endif
 
 /**********************************************************************/
 /*
@@ -639,4 +653,3 @@ static bool save_candidate(
     )
   );
 } // save candidates 
-

@@ -98,16 +98,18 @@ typedef struct {
 static void print_sites(
   DATASET *dataset, // the dataset 
   MODEL *model,     // the model 
+  char *consensus,  // single-letter consensus of motif
   int format,       // 0=BLOCKS; 1=FASTA 
   char *com,        // comment to append 
   FILE *outfile     // where to print 
 );
 static void print_log_odds(
   int imotif,         // motif number 
+  char *consensus,    // single-letter consensus
   DATASET *dataset,   // the dataset 
   int w,              // width of motif 
-  bool pair,       // double matrix if true 
-  double **logodds,    // log-odds matrix 
+  bool pair,          // double matrix if true 
+  double **logodds,   // log-odds matrix 
   double bayes,       // threshold 
   double log_ev,      // log E-value of motif 
   FILE *outfile       // where to print 
@@ -214,6 +216,7 @@ static void print_site_diagrams(
   DATASET *dataset,   // the dataset 
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
+  char *consensus,    // single-letter consensus for motif
   LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 );
@@ -232,6 +235,7 @@ void get_aligned_sequence_parts(
 static void align_sites(
   DATASET *dataset,     // the dataset 
   MODEL *model,         // the model 
+  char *consensus,    // single-letter consensus
   LO *lo,               // LO structure 
   double *pv,           // pvalues for scores of this motif 
   FILE *outfile         // stream for output 
@@ -247,9 +251,13 @@ static void print_block_diagrams(
 static char *get_regexp(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
-  int prosite         // prosite ==1 [AK]-E-[EG]. ==0 [AK]E[EG] 
+  bool prosite        // true: [AK]-E-[EG]. false: [AK]E[EG] 
 );
 
+static char *get_single_letter_consensus(
+  MODEL *model,
+  ALPH_T *alphabet
+);
 
 /**********************************************************************/
 /*
@@ -341,7 +349,8 @@ void record_results(
       motif_summaries[imotif].psfm[i][j] = obs(i, j);
     }
   }
-  motif_summaries[imotif].regexp = get_regexp(model, dataset, 0);
+  motif_summaries[imotif].regexp = get_regexp(model, dataset, false);
+  motif_summaries[imotif].consensus = get_single_letter_consensus(model, dataset->alph);
 
   // Record elapsed time 
   motif_summaries[imotif].elapsed_time = myclock()/1E6;
@@ -376,12 +385,15 @@ void print_results(
   double **logodds;
   char *cons = model->cons;
   ARRAY_T *back = dataset->back;
-  int imotif = model->imotif-1;     // index of motif 
   double thresh;        // Bayes optimal threshold 
+  int imotif = model->imotif-1;
   ARRAY_T *rounded_back = NULL;
   rounded_back = allocate_array(alph_size_core(dataset->alph));
 
-  // Get the entropy of the motif. 
+  // Get a single-letter consensus for the motif
+  char *consensus = get_single_letter_consensus(model, dataset->alph);
+
+  // get entropy and E-value of motif 
   calc_entropy(model, dataset);
 
   // Retrieve the array of sites predicted in the model:
@@ -391,8 +403,8 @@ void print_results(
   // If requested, print the final MEME site predictions (for the "best"
   // starting point after EM has been completed):
   if (dataset->print_pred) {
-    fprintf(stdout, "PREDICTED SITES AFTER MEME COMPLETION MOTIF %i\n",
-            model->imotif);
+    fprintf(stdout, "PREDICTED SITES AFTER MEME COMPLETION MOTIF %i-%s\n",
+            model->imotif, consensus);
     print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
     double sig = model->logev;
     fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
@@ -410,8 +422,10 @@ void print_results(
   // print the results for the model as a whole 
   fprintf(
     outfile,
-    "\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
-    stars, model->imotif, w, nsites_dis
+    //"\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
+    //stars, model->imotif, w, nsites_dis
+    "\n\n%s\nMOTIF %s MEME-%d\twidth = %3d  sites = %3d  ",
+    stars, consensus, model->imotif, w, nsites_dis
   );
 
   if (dataset->objfun == Classic || dataset->objfun == NC) {
@@ -457,7 +471,7 @@ void print_results(
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d Description\n", model->imotif);
+  fprintf(outfile, "\tMotif %s MEME-%d Description\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -468,7 +482,7 @@ void print_results(
   logodds = make_log_odds(theta, NULL, back, 0, w, alph_size_core(dataset->alph));
   thresh = LOG2((1-lambda)/lambda); // Bayes' threshold 
   print_theta(
-    0, 2, model->nsites_dis, obs, w, model->logev,
+    0, NULL, 2, model->nsites_dis, obs, w, model->logev,
     str_space, dataset, outfile
   );
   print_entropy(true, model, dataset, str_space, outfile);
@@ -499,10 +513,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  if (!dataset->brief) align_sites(dataset, model, los[imotif], pv[imotif], outfile);
+  align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, los, outfile);
+  print_site_diagrams(dataset, model, model->imotif, consensus, los, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -510,14 +524,14 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  if (!dataset->brief) print_sites(dataset, model, PRINT_FASTA, "", outfile);
+  print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 
   // print the logodds matrix 
   print_log_odds(
-    model->imotif, dataset, w, false, logodds, thresh, model->logev, outfile
+    model->imotif, consensus, dataset, w, false, logodds, thresh, model->logev, outfile
   );
   // destroy logodds matrix
   for (i = 0; i < w; i++) free(logodds[i]);
@@ -525,7 +539,7 @@ void print_results(
 
   // print the observed frequency matrix 
   print_theta(
-    model->imotif, 1, model->nsites_dis, obs, w, model->logev,
+    model->imotif, consensus, 1, model->nsites_dis, obs, w, model->logev,
     str_space, dataset, outfile
   );
 
@@ -534,12 +548,12 @@ void print_results(
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d regular expression\n", model->imotif);
+  fprintf(outfile, "\tMotif %s MEME-%d regular expression\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
   fputc('\n', outfile);
-  regexp = get_regexp(model, dataset, 0);
+  regexp = get_regexp(model, dataset, false);
   fprintf(outfile, "%s\n", regexp);
   free(regexp);
   for (i=0; i<PAGEWIDTH; i++) {
@@ -557,6 +571,7 @@ void print_results(
   fflush(outfile);
 
   free_array(rounded_back);
+  myfree(consensus);
 
 } // print_results 
 
@@ -788,6 +803,7 @@ static void print_meme_scanned_sites_xml(
 /**********************************************************************/
 static void print_log_odds(
   int imotif,       // motif number 
+  char *consensus,  // single-letter consensus
   DATASET *dataset, // the dataset 
   int w,            // width of motif 
   bool pair,        // double matrix if true 
@@ -815,7 +831,7 @@ static void print_log_odds(
   if (pair) w *=2;
 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
-  fprintf(outfile, "\n\tMotif %d position-specific scoring matrix\n", imotif);
+  fprintf(outfile, "\n\tMotif %s MEME-%d position-specific scoring matrix\n", consensus, imotif);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n");
   fprintf(outfile,
@@ -988,6 +1004,7 @@ static void print_logo(
 /**********************************************************************/
 void print_theta(
   int imotif,       // number of motif 
+  char *consensus,  // single-letter consensus of motif
   int format,       // 1 = floating point
                     // 2 = integer 
   int nsites,       // number of sites (discrete) 
@@ -1007,9 +1024,11 @@ void print_theta(
     for (i=0; i<PAGEWIDTH; i++) {
       fputc('-', outfile);
     }
-    fprintf(
-      outfile, "\n\tMotif %d position-specific probability matrix\n", imotif
-    );
+    if (consensus) {
+      fprintf(outfile, "\n\tMotif %s MEME-%d position-specific probability matrix\n", consensus, imotif);
+    } else {
+      fprintf(outfile, "\n\tMotif %d position-specific probability matrix\n", imotif);
+    }
     for (i=0; i<PAGEWIDTH; i++) {
       fputc('-', outfile);
     }
@@ -1201,7 +1220,7 @@ char *get_consensus(
 static char *get_regexp(
   MODEL *model,     	// the model 
   DATASET *dataset,   	// the dataset 
-  int prosite           // prosite ==1 [AK]-E-[EG]. ==0 [AK]E[EG] 
+  bool prosite          // true: [AK]-E-[EG]. false: [AK]E[EG] 
 )
 {
   THETA obs = model->obs; // motif observed theta 
@@ -1217,7 +1236,7 @@ static char *get_regexp(
   int pos = 0;
   for (i=0; i<w; i++) {
     // see if there is more than one letter in consensus for this column 
-    if (i>0 && prosite==1) re[pos++] = '-';
+    if (i>0 && prosite) re[pos++] = '-';
     if (MAXDEPTH > 1 && pcons[w + i] != ' ') re[pos++] = '[';
     for (j=0; j<MAXDEPTH; j++) {  // copy consensus 
       char a = pcons[w*j + i];
@@ -1226,7 +1245,7 @@ static char *get_regexp(
     }
     if (MAXDEPTH > 1 && pcons[w + i] != ' ') re[pos++] = ']';
   }
-  if (prosite==1) re[pos++] = '.';
+  if (prosite) re[pos++] = '.';
   re[pos++] = '\0';
   free(pcons);
 
@@ -1431,7 +1450,9 @@ void print_command_summary(
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
-      : "log likelihood ratio (LLR)"
+      : (dataset->objfun == CE) ? "Central Enrichment binomial test"
+        : (dataset->objfun == CD) ? "mean distance of site from center"
+          : "log likelihood ratio (LLR)"
     );
 
   // Print how strands are handled.
@@ -1623,6 +1644,7 @@ static int lv_compare(
 static void print_sites(
   DATASET *dataset,     // the dataset 
   MODEL *model,		// the model 
+  char *consensus, 	// single-letter consensus of motif
   int format,		// 0=BLOCKS; 1=FASTA 
   char *com,		// comment to append 
   FILE *outfile		// where to print 
@@ -1636,12 +1658,12 @@ static void print_sites(
 
   // print header 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d in %s format%s\n", model->imotif, ftype, com);
+  fprintf(outfile, "\tMotif %s MEME-%d in %s format%s\n", consensus, model->imotif, ftype, com);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
 
   // print the sites 
-  if (format == 0) fprintf(outfile, "BL   MOTIF %d width=%d seqs=%d\n",
-    model->imotif, w, n);
+  if (format == 0) fprintf(outfile, "BL   MOTIF %s width=%d seqs=%d\n",
+    consensus, w, n);
   for (i=0; i<n; i++) {                                  // print each site 
     int seqno = sites[i].x;                              // sequence number 
     SAMPLE *s = dataset->input_order[seqno];             // sequence 
@@ -1888,7 +1910,9 @@ static void print_meme_model_xml(
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
-      : "log likelihood ratio (LLR)",
+      : (dataset->objfun == CE) ? "Central Enrichment binomial test"
+        : (dataset->objfun == CD) ? "mean distance of site from center"
+          : "log likelihood ratio (LLR)",
     model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
@@ -1988,12 +2012,14 @@ static void print_meme_motifs_xml(
   for (i = 0; i < nmotifs; i++) {
     fprintf(
       outfile,
-      "<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
+      //"<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
+      "<motif id=\"motif_%d\" name=\"%s\" alt=\"MEME-%d\" width=\"%d\" sites=\"%d\""
       " ic=\"%.1f\" re=\"%.1f\""
       " llr=\"%.0f\" p_value=\"%3.1fe%+04.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
       " elapsed_time=\"%f\">\n",
       i + 1,
-      i + 1,
+      motif_summaries[i].consensus,	// TLB: new name for motifs
+      i + 1,				// TLB: include alternate name 'MEME-i'
       motif_summaries[i].width,
       motif_summaries[i].num_sites,
       motif_summaries[i].ic,
@@ -2316,6 +2342,7 @@ static void print_site_diagrams(
   DATASET *dataset,   // the dataset 
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
+  char *consensus,    // single-letter consensus for motif
   LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 )
@@ -2358,7 +2385,7 @@ static void print_site_diagrams(
   } // site 
 
   for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
-  fprintf(outfile, "\tMotif %d block diagrams\n", nmotifs);
+  fprintf(outfile, "\tMotif %s MEME-%d block diagrams\n", consensus, model->imotif);
   for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile, f, MSN, "SEQUENCE NAME", "", "POSITION P-VALUE", "MOTIF DIAGRAM");
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
@@ -2423,6 +2450,7 @@ static void print_site_diagrams(
 static void align_sites(
   DATASET *dataset,     // the dataset 
   MODEL *model,         // the model 
+  char *consensus,      // single-letter consensus
   LO *lo,               // LO structure 
   double *pv,           // pvalues for scores of this motif 
   FILE *outfile         // stream for output 
@@ -2439,7 +2467,7 @@ static void align_sites(
   // print header 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile,
-    "\tMotif %d sites sorted by position p-value\n", imotif);
+    "\tMotif %s MEME-%d sites sorted by position p-value\n", consensus, model->imotif);
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
   fprintf(outfile, "%-*.*s%s ", MSN, MSN, "Sequence name",
     invcomp ? " Strand" : "");
@@ -2512,3 +2540,26 @@ static void align_sites(
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
 
 } // align_sites 
+
+/*
+  Get a single-letter consensus from a model.
+*/
+static char *get_single_letter_consensus(
+  MODEL *model,
+  ALPH_T *alphabet
+) {
+  // Create a motif from the model.
+  MATRIX_T *freqs = convert_matrix(model->theta, model->w, model->alength);
+  MOTIF_T *motif = allocate_motif("", "", alphabet, freqs, NULL);
+
+  // Get a string representing the motif consensus.
+  STR_T *id_buf = str_create(10);
+  str_clear(id_buf);
+  motif2consensus(motif, id_buf, true);
+  char *motif_id = str_internal(id_buf);
+
+  // Free space.
+  destroy_motif(motif);
+
+  return(motif_id);
+} // get_single_letter_consensus

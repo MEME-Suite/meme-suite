@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.10.2" release="Wed Mar 25 11:40:43 2015 +1000">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast12</arg><arg>-nostatus</arg><arg>meme/meme.lipocalin.tcm</arg><arg>common/lipocalin.s</arg></command_line>
+<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast12</arg><arg>-nostatus</arg><arg>meme/meme.lipocalin.tcm.txt</arg><arg>common/lipocalin.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -28,14 +28,14 @@
 		<letter id="Z" symbol="Z" equals="EQ" name="Glutamine or Glutamic acid"/>
 		<letter id="J" symbol="J" equals="IL" name="Leucine or Isoleucine"/>
 	</alphabet>
-	<background from="preset" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
+	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.lipocalin.tcm" last_mod_date="Tue Oct  6 14:42:25 2015">
-			<background A="0.072" C="0.029" D="0.068" E="0.077" F="0.043" G="0.057" H="0.026" I="0.048" K="0.086" L="0.087" M="0.018" N="0.053" P="0.033" Q="0.029" R="0.031" S="0.059" T="0.048" V="0.069" W="0.017" Y="0.05"/>
+		<motif_db source="meme/meme.lipocalin.tcm.txt" last_mod_date="Wed Mar  1 17:39:31 2017">
+			<background A="0.0719998" C="0.0290002" D="0.0679998" E="0.0769997" F="0.0430001" G="0.0569999" H="0.0260002" I="0.048" K="0.0859996" L="0.0869996" M="0.0180003" N="0.053" P="0.0330002" Q="0.0290002" R="0.0310002" S="0.0589999" T="0.048" V="0.0689998" W="0.0170003" Y="0.05"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="1" alt="MEME" length="28" nsites="3" evalue="1.5e-004">
+		<motif db="0" id="HDGRCPDVKPVDNFDWSRFAGKWYEIAK" alt="MEME-1" length="28" nsites="3" evalue="1.5e-004">
 			<pos A="-179" C="-268" D="-226" E="-205" F="7" G="-247" H="380" I="-213" K="-160" L="-202" M="-113" N="-104" P="-202" Q="11" R="220" S="-133" T="-151" V="-225" W="-138" Y="188"/>
 			<pos A="-216" C="-386" D="335" E="-73" F="-371" G="-240" H="-199" I="-326" K="-279" L="-356" M="-267" N="-75" P="167" Q="-146" R="-194" S="-181" T="-222" V="-327" W="-393" Y="-369"/>
 			<pos A="-97" C="153" D="-277" E="-331" F="-377" G="372" H="-289" I="-325" K="-338" L="-381" M="-261" N="-219" P="-262" Q="-254" R="-205" S="-136" T="-211" V="-295" W="-366" Y="-400"/>
@@ -65,7 +65,7 @@
 			<pos A="341" C="-132" D="-343" E="-301" F="-283" G="-113" H="-294" I="-208" K="-335" L="-248" M="-145" N="-289" P="-258" Q="-221" R="-205" S="-24" T="-122" V="-116" W="-332" Y="-368"/>
 			<pos A="-326" C="-410" D="-460" E="-401" F="-505" G="-404" H="-333" I="-352" K="339" L="-433" M="-317" N="-335" P="-358" Q="-263" R="42" S="-363" T="-320" V="-436" W="-421" Y="-487"/>
 		</motif>
-		<motif db="0" id="2" alt="MEME" length="42" nsites="2" evalue="9.9e-004">
+		<motif db="0" id="VFWVLATDNKNYIIGYNCDYDPDKKGHQDFVWILSKSKVLEG" alt="MEME-2" length="42" nsites="2" evalue="9.9e-004">
 			<pos A="-79" C="-197" D="-355" E="-318" F="-210" G="-299" H="-268" I="107" K="-341" L="-110" M="-67" N="-322" P="-234" Q="-238" R="-197" S="-229" T="-101" V="331" W="-339" Y="-344"/>
 			<pos A="-137" C="-239" D="-277" E="-259" F="326" G="-239" H="-146" I="-122" K="-264" L="-107" M="-86" N="-234" P="308" Q="-139" R="-142" S="-141" T="-155" V="-151" W="-95" Y="-24"/>
 			<pos A="-243" C="-321" D="-175" E="-279" F="-121" G="-223" H="-96" I="-239" K="-261" L="-226" M="-172" N="228" P="-262" Q="-131" R="-126" S="-166" T="-184" V="-265" W="489" Y="-152"/>
@@ -114,7 +114,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.23"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/lipocalin.s" last_mod_date="Fri Oct  9 11:50:41 2015" seq_count="5" residue_count="903"/>
+		<sequence_db source="common/lipocalin.s" last_mod_date="Wed Jan 20 14:03:15 2016" seq_count="5" residue_count="903"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="BBP_PIEBR" comment="" length="173">
@@ -169,5 +169,5 @@ MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
 			<score strand="both" combined_pvalue="5.98e-02" evalue="0.3"/>
 		</sequence>
 	</sequences>
-	<runtime host="IMB12-009806-LT" when="Fri Oct  9 11:50:40 2015" cycles="1317497" seconds="1.317"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:28 2017" cycles="22127" seconds="0.022"/>
 </mast>

@@ -1,4 +1,3 @@
-#!/usr/bin/perl test_driver
 # qvalue test is failing on some platforms. Issue with platfrom variation
 # in random number generators? FIXME
 &test('qvalue1', '',
@@ -8,12 +7,9 @@
   'results/qvalue1'
 );
 
-if (0) { # TLB; broken test
 &test('qvalue2', '',
   'qvalue', '',
   ['--null', 'qvalue/null.txt', 'qvalue/observed.txt'],
   [{output => '-', reference => 'qvalue/observed.out', type => 'text'}],
   'results/qvalue2'
 );
-}
-

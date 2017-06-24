@@ -1417,3 +1417,23 @@ double pssm_best_match_score(
   return get_unscaled_pssm_score(score, pssm);
 }
 
+// Print a PSSM to standard error.
+void print_pssm(
+  PSSM_T* pssm
+)
+{
+  int motif_offset, motif_length, alphabet_index, alphabet_size;
+  // get the motif length
+  motif_length = get_pssm_w(pssm);
+  //get the alphabet length
+  alphabet_size = get_pssm_alphsize(pssm); 
+  fprintf(stderr, "PSSM:\n");
+  for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
+    for (alphabet_index = 0; alphabet_index < alphabet_size; ++alphabet_index) {
+      double score = get_matrix_cell(motif_offset, alphabet_index, pssm->matrix);
+      fprintf(stderr, "%.3f ", score);
+    }
+    fprintf(stderr, "\n");
+  }
+  fprintf(stderr, "\n");
+} // print_pssm

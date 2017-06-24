@@ -146,6 +146,34 @@ public class WebUtils {
     return null;
   }
 
+  public static File getPartTempFile(Part part) throws IOException {
+    InputStream in = null;
+    OutputStream out = null;
+    File file = null;
+    boolean error = true;
+    try {
+      // copy to a temporary file
+      in = part.getInputStream();
+      file = File.createTempFile("uploaded_", ".tmp");
+      file.deleteOnExit();
+      out = new FileOutputStream(file);
+      byte[] buffer = new byte[10240]; // 10KB
+      int len;
+      while ((len = in.read(buffer)) != -1) {
+        out.write(buffer, 0, len);
+      }
+      out.close();
+      in.close();
+      error = false;
+    } finally {
+      closeQuietly(out);
+      closeQuietly(in);
+      if (error && file != null) //noinspection ResultOfMethodCallIgnored
+        file.delete();
+    }
+    return file;
+  }
+
 
   public static String escapeForXML(String text) {
     StringBuilder out = new StringBuilder(text);
@@ -542,37 +570,10 @@ public class WebUtils {
    */
   public static NamedFileDataSource paramFile(HttpServletRequest request,
       String partFile, FileCoord.Name name) throws ServletException, IOException {
-    InputStream in = null;
-    OutputStream out = null;
-    File file = null;
-    boolean error = true;
-    try {
-      // get the reader from the file part and use the file name if possible
-      Part filePart = request.getPart(partFile);
-      if (filePart == null || filePart.getSize() == 0) {
-        return null;
-      }
-      name.setOriginalName(getPartFilename(filePart));
-      // copy to a temporary file
-      in = filePart.getInputStream();
-      file = File.createTempFile("uploaded_", ".tmp");
-      file.deleteOnExit();
-      out = new FileOutputStream(file);
-      byte[] buffer = new byte[10240]; // 10KB
-      int len;
-      while ((len = in.read(buffer)) != -1) {
-          out.write(buffer, 0, len);
-      }
-      out.close();
-      in.close();
-      error = false;
-    } finally {
-      closeQuietly(out);
-      closeQuietly(in);
-      if (error && file != null) //noinspection ResultOfMethodCallIgnored
-        file.delete();
-    }
-    return new NamedFileDataSource(file, name);
+    Part filePart = request.getPart(partFile);
+    if (filePart == null || filePart.getSize() == 0) return null;
+    name.setOriginalName(getPartFilename(filePart));
+    return new NamedFileDataSource(getPartTempFile(filePart), name);
   }
 
   /**

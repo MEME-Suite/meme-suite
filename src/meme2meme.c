@@ -30,16 +30,6 @@ typedef struct meme2meme_options {
 } OPTIONS_T;
 
 /**************************************************************************
- * Holds a probability for an alphabet index. This is useful because a 
- * list of these can be sorted largest to smallest and the indexes can be
- * extracted.
- **************************************************************************/
-typedef struct alph_prob {
-  uint8_t idx;
-  double prob;
-} AP_T;
-
-/**************************************************************************
  * Holds a list of MOTIF_T.
  **************************************************************************/
 typedef struct motifs {
@@ -191,94 +181,6 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
 }
 
 /**************************************************************************
- * Compares two AP_T and orders largest probability to smallest probability.
- **************************************************************************/
-static int ap_cmp(const void *p1, const void *p2) {
-  AP_T *a1, *a2;
-  a1 = (AP_T*)p1;
-  a2 = (AP_T*)p2;
-  if (a1->prob == a2->prob) {
-    return (a1->idx > a2->idx) - (a1->idx < a2->idx);
-  }
-  return (a1->prob < a2->prob ? 1 : -1);
-}
-
-/**************************************************************************
- * Compares two uint8_t and orders smallest to largest.
- **************************************************************************/
-static int idx_cmp(const void *p1, const void *p2) {
-  return (*((uint8_t*)p1) > *((uint8_t*)p2)) - (*((uint8_t*)p1) < *((uint8_t*)p2));
-}
-
-/**************************************************************************
- * Attempts to make a reasonable consensus representation of a motif.
- **************************************************************************/
-static void motif2consensus(MOTIF_T* motif, STR_T* consensus) {
-  MATRIX_T *freqs;
-  ARRAY_T *row;
-  AP_T *labeled_row;
-  uint8_t *idx_row;
-  ALPH_T *alph;
-  int i, j, k, ncomprise;
-  bool match;
-  alph = get_motif_alph(motif);
-  labeled_row = mm_malloc(sizeof(AP_T) * alph_size_core(alph));
-  idx_row = mm_malloc(sizeof(uint8_t) * alph_size_core(alph));
-  freqs = get_motif_freqs(motif);
-  for (i = 0; i < get_motif_length(motif); i++) {
-    row = get_matrix_row(i, freqs);
-    // create a sortable row where we can recover the labels
-    for (j = 0; j < alph_size_core(alph); j++) {
-      labeled_row[j].idx = j;
-      labeled_row[j].prob = get_array_item(j, row);
-    }
-    // sort the row by the frequency, largest to smallest
-    qsort(labeled_row, alph_size_core(alph), sizeof(AP_T), ap_cmp);
-    // pick any symbols within 0.6 of the best
-    idx_row[0] = labeled_row[0].idx;
-    for (ncomprise = 1; ncomprise < alph_size_core(alph); ncomprise++) {
-      if (labeled_row[ncomprise].prob < (labeled_row[0].prob * 0.5)) break;
-      idx_row[ncomprise] = labeled_row[ncomprise].idx;
-    }
-    // if nothing else is anywhere near as good as the best one print it
-    if (ncomprise == 1) {
-      str_appendf(consensus, "%c", alph_char(alph, labeled_row[0].idx));
-      continue;
-    }
-    // otherwise try to find an ambiguous symbol that exactly matches
-    qsort(idx_row, ncomprise, sizeof(uint8_t), idx_cmp);
-    match = false;
-    for (j = alph_size_core(alph); j < alph_size_full(alph); j++) {
-      if (alph_ncomprise(alph, j) > ncomprise) continue;
-      else if (alph_ncomprise(alph, j) < ncomprise) break;
-      for (k = 0; k < ncomprise; k++) {
-        if (alph_comprise(alph, j, k) != idx_row[k]) break;
-      }
-      if (k == ncomprise) {
-        str_appendf(consensus, "%c", alph_char(alph, j));
-        match = true;
-        break;
-      }
-    }
-    // when we don't find a good match
-    if (!match) {
-      if (ncomprise * 2 > alph_size_core(alph)) {
-        // when there are lots of symbols print the wildcard
-        str_appendf(consensus, "%c", alph_wildcard(alph));
-      } else {
-        // otherwise print up to 3 of the best matching symbols
-        str_append(consensus, "[", 1);
-        for (j = 0; j < ncomprise; j++) {
-          if (j >= 3) break;
-          str_appendf(consensus, "%c", alph_char(alph, labeled_row[j].idx));
-        }
-        str_append(consensus, "]", 1);
-      }
-    }
-  }
-}
-
-/**************************************************************************
  * Print out the name of a symbol
  **************************************************************************/
 static void print_name(FILE *out, const char *name) {
@@ -411,10 +313,10 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
       bool new_id;
       motif = mread_next_motif(mread);
       motif_id = get_motif_id(motif);
-      // rename numbered motifs if the "--consensus" option is set
+      // rename numbered motifs if the "-consensus" option is set
       if (options->use_consensus && regexec_or_die("test num id", &int_re, motif_id, 0, NULL, 0)) {
         str_clear(id_buf);
-        motif2consensus(motif, id_buf);
+        motif2consensus(motif, id_buf, false);
         motif_id = str_internal(id_buf);
       }
       node = rbtree_lookup(all_motifs, motif_id, true, &new_id);

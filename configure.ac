@@ -5,11 +5,12 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.11.2])
+AC_INIT([meme],[4.11.4])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_LINKS([share/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
@@ -25,6 +26,7 @@ AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
+AC_PATH_PROG(PYTHON, python3)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
@@ -434,6 +436,16 @@ AC_ARG_WITH(
     [PYTHON=$withval],
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
+AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
+
+# set path to Python 3
+AC_ARG_WITH(
+    python3,
+    [  --with-python3=NAME     Set path to Python3. Default is to take from user's PATH.],
+    [PYTHON3=$withval],
+    [AC_PATH_PROG(PYTHON3, python3)])
+AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3])
+AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
 
 # set path to convert utility
 AC_ARG_WITH(
@@ -546,9 +558,11 @@ AC_CONFIG_FILES([Makefile \
     tests/mast/Makefile \
     tests/mcast/Makefile \
     tests/meme/Makefile \
+    tests/meme-chip/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/mhmmscan/Makefile \
+    tests/momo/Makefile \
     tests/motiph/Makefile \
     tests/psp-gen/Makefile \
     tests/qvalue/Makefile \
@@ -606,6 +620,7 @@ echo \
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
+  PYTHON3:                    ${PYTHON3}
   CONVERT:                    ${CONVERT}
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
   BUILD LIBXML2:              ${build_libxml2}

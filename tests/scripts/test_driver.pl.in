@@ -197,6 +197,7 @@ sub setup {
   $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_ETC_DIR'} = $etc_dir;
+  $ENV{'MEME_SCRIPT_DIR'} = $scripts_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
   $ENV{'MEME_BIN_DIRS'} = $src_dir . ':' . $scripts_dir;
 }

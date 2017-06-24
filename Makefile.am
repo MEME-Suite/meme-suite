@@ -52,7 +52,7 @@ endif
 endif
 
 dbdir:
-	mkdir -p $(MEME_DB)
+	mkdir -p $(DESTDIR)$(MEME_DB)
 
 all-local:
 if WEBSITE
@@ -64,12 +64,12 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(MEME_LOGS)
-	chmod a+w $(MEME_LOGS)
+	mkdir -p $(DESTDIR)$(MEME_LOGS)
+	chmod a+w $(DESTDIR)$(MEME_LOGS)
 
 distdir = $(PACKAGE)_$(VERSION)
 
-CLEANFILES = MemeSuite.properties
+CLEANFILES = MemeSuite.properties Portfile
 
 distclean-local: clean-local
 clean-local: clean-ac
@@ -84,6 +84,8 @@ clean-ac:
 	rm -rf autom4te.cache
 
 test:
+	cp -f src/parallel/meme src/meme; \
+	cp -f src/parallel/momo src/momo; \
 	cd tests/scripts; $(MAKE) check
 
 # Do not include .hg directories in the distribution
@@ -94,4 +96,13 @@ dist-hook:
 	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
+
+Portfile: dist
+	sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
+	@sed -e 's/@SHA256@/$(sha256)/' \
+	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
+	@mkdir -p ~/ports/science/memesuite
+	@cp Portfile ~/ports/science/memesuite
+	@portindex -f  -o ~/ports ~/ports
+
 

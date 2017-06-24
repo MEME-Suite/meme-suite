@@ -487,8 +487,9 @@ char *create_diagram(
         int w = los[m]->w;
         if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
         // c += sprintf(blocks+c, " %s%d %ld %ld %8.2e,", 
-        c += sprintf(blocks+c, "%s %s%d %ld %ld %8.2f %8.2e\n", 
-          name, strand, los[m]->imotif, i+offset+1, i+offset+los[m]->ws, 
+        c += sprintf(blocks+c, "%s %s%d %s %s %ld %ld %8.2f %8.2e\n", 
+          name, strand, los[m]->imotif, los[m]->meme_name, 
+            strlen(los[m]->meme_id2) ? los[m]->meme_id2 : "-", i+offset+1, i+offset+los[m]->ws, 
             scaled_to_bit(svalues[i], w, scale, off), pvalues[i]);
       } else {
         make_block(los[m]->imotif, strand, frame, thresh, pvalues[i], print_p, tmp);
@@ -740,14 +741,14 @@ ARRAY_T *get_seq_comp(ALPH_T *alph, XLATE_T *xlate, char *sequence) {
 
   // create the frequency array  
   alph = xlate ? xlate_dest_alph(xlate) : alph;
-  freq = allocate_array(alph_size_core(alph));
+  freq = allocate_array(alph_size_full(alph));
   init_array(0, freq);
 
   // count the number of letters of each type 
   if (xlate) {
     for (n=0; sequence[n]; n++) {
       i = xlate_index(xlate, false, sequence+n);
-      if (i > 0 && i < alph_size_core(alph)) incr_array_item(i, 1, freq);
+      if (i > 0 && i < alph_size_full(alph)) incr_array_item(i, 1, freq);
     }
   } else {
     for (n=0; sequence[n]; n++) {

@@ -434,11 +434,9 @@ void read_motifs(
    **********************************************/
 
   if (options->motif_format == MEME_FORMAT) {
-    MREAD_T *mread = mread_create(
-        options->motif_filename, 
-        OPEN_MFILE | CALC_AMBIGS
-      );
-    mread_set_bg_source(mread, "motif-file");
+    MREAD_T *mread = mread_create(options->motif_filename, OPEN_MFILE | CALC_AMBIGS);
+    //mread_set_bg_source(mread, "motif-file");
+    mread_set_bg_source(mread, options->bg_filename);	// TLB; 13-Feb-2017
     mread_set_pseudocount(mread, pseudocount);
     has_reverse_strand = (mread_get_strands(mread) == 2);
     motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);
@@ -1482,7 +1480,8 @@ static void mcast(
   MOTIF_T *motifs,
   DATA_BLOCK_READER_T *fasta_reader,
   DATA_BLOCK_READER_T *psp_reader,
-  PRIOR_DIST_T *prior_dist
+  PRIOR_DIST_T *prior_dist,
+  ARRAY_T *background
 ) {
   time_t start;
   mt_state prng;
@@ -1565,7 +1564,8 @@ static void mcast(
   }
 
   free_array(hmm->background);
-  hmm->background = get_background(hmm->alph, scan_options.bg_filename);
+  //hmm->background = get_background(hmm->alph, scan_options.bg_filename);
+  hmm->background = background;			// TLB 13-Feb-2017
   log_hmm = allocate_mhmm(hmm->alph, hmm->num_states);
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
@@ -1836,13 +1836,14 @@ int main(int argc, char* argv[]) {
     motifs, 
     fasta_reader, 
     psp_reader, 
-    prior_dist
+    prior_dist,
+    background
   );
 
   // Cleanup
 
   free_motif_array(motifs, num_motifs);
-  free_array(background);
+  //free_array(background); // Gets freed in free_mhmm
   free_mhmm(hmm);
   fasta_reader->close(fasta_reader);
   free_data_block_reader(fasta_reader);

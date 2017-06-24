@@ -144,7 +144,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), sequences.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), sequences.getHelp(),
         jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());

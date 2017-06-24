@@ -20,6 +20,7 @@ SOURCE_CONFIG_FILES = \
   MCAST_config.xml.in \
   MEMECHIP_config.xml.in \
   MEME_config.xml.in \
+  MOMO_config.xml.in \
   SPAMO_config.xml.in \
   TOMTOM_config.xml.in
 
@@ -35,6 +36,7 @@ BUILT_CONFIG_FILES = \
   MCAST_$(VERSION).xml \
   MEMECHIP_$(VERSION).xml \
   MEME_$(VERSION).xml \
+  MOMO_$(VERSION).xml \
   SPAMO_$(VERSION).xml \
   TOMTOM_$(VERSION).xml
 
@@ -43,7 +45,6 @@ SOURCE_ETC_FILES = \
   constants.xsl.in \
   logging.conf.in \
   xsl-wrapper.in
-
 
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
@@ -97,6 +98,7 @@ NORMAL_ETC_FILES = \
   meme-chip_template.css \
   meme-chip_template.js \
   motif_logo.js \
+  new_icon.png \
   prior1.plib \
   prior30.plib \
   spamo_graph.js \

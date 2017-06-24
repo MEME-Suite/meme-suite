@@ -1,4 +1,3 @@
-#!/usr/bin/perl test_driver
 # Test mhmms with --maxseqs option (r1635)
 &test('mhmms1', 'test --maxseqs option',
   'mhmms', '',

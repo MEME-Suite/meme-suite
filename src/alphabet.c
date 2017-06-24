@@ -1221,11 +1221,14 @@ ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs, bool translate) {
     values = (translate ? MAST_XPROT_FREQS : MAST_PROT_FREQS);
     syms = MAST_PROT_SYMS;
   } else {
-    value = 1.0 / alph_size_core(alph);
-    for (i = 0; i < alph_size_core(alph); i++) {
-      set_array_item(i, value, freqs);
-    }
-    return freqs;
+    // TLB 1-Feb-2017 changed default when not standard alphabet to MODEL frequencies
+    //value = 1.0 / alph_size_core(alph);
+    //for (i = 0; i < alph_size_core(alph); i++) {
+    //  set_array_item(i, value, freqs);
+    //}
+    //return freqs;
+    myfree(freqs);
+    return NULL;
   }
   for (i = 0; syms[i] != '\0'; i++) {
     index = alph_index(alph, syms[i]);
@@ -1264,7 +1267,10 @@ ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
   } else {
     // well we could make a guess at what alphabet it is and try to use
     // NRDB for dna or protein but I'm not very happy with that option either
-    return get_uniform_frequencies(alph, freqs);
+    // return get_uniform_frequencies(alph, freqs);
+    // TLB 3-Feb-2017; Changed to return NULL so model frequencies will be used for
+    // non-standard alphabets.
+    return(NULL);
   }
   // allocate the array if it is not given
   if (freqs == NULL) freqs = allocate_array(alph->ncore);
@@ -1293,6 +1299,23 @@ ARRAY_T* get_uniform_frequencies(ALPH_T *alph, ARRAY_T *freqs) {
     set_array_item(i, freq, freqs); 
   }
   return freqs;
+}
+
+/*
+ * Add pseudocount and renormalize a frequency array
+*/
+void normalize_frequencies(ALPH_T *alph, ARRAY_T *freqs, double pseudo) {
+  int i;
+  // Get the sum of the frequencies.
+  PROB_T sum = pseudo * alph->ncore;	// sum plus pseudocounts
+  for (i = 0; i < alph->ncore; i++) { 
+    sum += get_array_item(i, freqs);
+  }
+  // Add pseudocount and normalize.
+  for (i = 0; i < alph->ncore; i++) { 
+    PROB_T freq = (get_array_item(i, freqs) + pseudo) / sum;
+    set_array_item(i, freq, freqs);
+  }
 }
 
 /*

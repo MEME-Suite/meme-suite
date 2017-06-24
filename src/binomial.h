@@ -14,6 +14,11 @@
 double binomial_exact(int succ, int trials, double prob);
 
 /**************************************************************************
+ * binomial log
+ **************************************************************************/
+double binomial_log(int succ, int trials, double prob);
+
+/**************************************************************************
  * compute a pvalue by summing the tail of a binomial distribution
  **************************************************************************/
 double one_minus_binomial_cdf(double probability, int successful_trials, int total_trials);

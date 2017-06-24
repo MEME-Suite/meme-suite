@@ -16,6 +16,14 @@ extern DATASET *read_seq_file(
   BOOLEAN use_comp,		/* use complementary strands, too */
   BOOLEAN ignore_dup 		// allow duplicate names
 );
+
+extern DATASET *create_meme_dataset_from_momo(
+  ARRAYLST_T* seq_array,		/* name of file to open */
+  ALPH_T *alph,		/* alphabet used in sequences */
+  int width,
+  BOOLEAN_T eliminate_repeats
+);
+
 extern SAMPLE *get_sample_by_name(
   char *sample_name
 );

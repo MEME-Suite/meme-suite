@@ -107,8 +107,12 @@
     </div>
 
     <div class="pop_content" id="pop_background">
+      <p>The background model normalizes for biased distribution of 
+      letters and groups of letters in your sequences.
+      A 0-order model adjusts for single letter biases, a 1-order model adjusts for
+      dimer biases (e.g., GC content in DNA sequences), etc.</p>
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the input sequences. You may select a markov model order of 0 to 4.
+      the input sequences. You may select a Markov model order of 0 to 4.
       Alternately you may select "Upload background model" and input a file containing
       a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a program named
@@ -285,8 +289,6 @@
           <p style="border: 1px solid black">
           <!--{prefix}-->alphabet<!--{/prefix}--><br>
           <!--{description}-->sequence alphabet<!--{/description}-->
-          <!--{title}-->Select the sequence alphabet<!--{/title}--><br>
-          <!--{subtitle}-->Use sequences with a standard alphabet or specify a custom alphabet.<!--{/subtitle}--><br>
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/alphabet}-->

@@ -123,7 +123,9 @@
     </div>
 
     <div class="pop_content" id="pop_background">
-      <p>By default CentriMo will create a 0-order Markov sequence model from 
+      <p>The background model normalizes for biased distribution of
+      individual letters in your sequences.
+      By default CentriMo will create a 0-order Markov sequence model from 
       the letter frequencies in the primary input sequences.</p>
       <p>Alternatively, you can specify a file containing a sequence model in
       <a href="../doc/bfile-format.html">Markov background model format</a> by 
@@ -270,8 +272,6 @@
           <p style="border: 1px solid black">
           <!--{prefix}-->alphabet<!--{/prefix}--><br>
           <!--{description}-->sequence alphabet<!--{/description}-->
-          <!--{title}-->Select the sequence alphabet<!--{/title}--><br>
-          <!--{subtitle}-->Use sequences with a standard alphabet or specify a custom alphabet.<!--{/subtitle}--><br>
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/alphabet}-->

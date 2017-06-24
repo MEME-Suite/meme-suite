@@ -864,7 +864,7 @@ int bls_score_sequence_in_alignment(
   // a set of temporary CSMl crap instead
   // PATTERN_T* pat = get_scanned_sequence_parent(scanned_seq);
   PATTERN_T *pat = allocate_pattern(motif_id, motif_id);
-  CISML_T *cisml = allocate_cisml("BLS", motif_id, "clustal-w alignment");
+  CISML_T *cisml = allocate_cisml("BLS", "", motif_id, "clustal-w alignment");
   set_cisml_site_pvalue_cutoff(cisml, pthresh);
 
   // Duplicate the above if we need to do inverse scans as well
@@ -874,7 +874,7 @@ int bls_score_sequence_in_alignment(
   if(inverse_models != NULL) { 
         inverse_single_seq_scans = (SCANNED_SEQUENCE_T **) mm_malloc(numSeqs * sizeof(SCANNED_SEQUENCE_T *));
         inverse_pat = allocate_pattern(inverse_motif_id, inverse_motif_id);
-        inverse_cisml = allocate_cisml("BLS", inverse_motif_id, "clustal-w alignment");
+        inverse_cisml = allocate_cisml("BLS", "", inverse_motif_id, "clustal-w alignment");
         set_cisml_site_pvalue_cutoff(inverse_cisml, pthresh);
         //fprintf(stderr, "Inverse Data Structures Created: \n");
   }

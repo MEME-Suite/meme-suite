@@ -188,15 +188,15 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -bgfile <file>   file containing background frequency information\n"
     "                       used to apply pseudocounts to motifs and create the\n"
     "                       scoring matricies; default: calculate from sequences\n"
+    "    -xalph           Convert the alphabet of the secondary motif databases\n"
+    "                       to the alphabet of the primary motif\n"
+    "                       assuming the core symbols of the secondaries motif\n"
+    "                       alphabet are a subset; default: reject differences\n"
     "    -trim <bits>     trim the edges of motifs based on the information\n"
     "                       content; positions on the edges with information\n"
     "                       content less than bits will not be used in\n"
     "                       scanning\n"
     "                       default: 0.25\n"
-    "    -xalph           Convert the alphabet of the secondary motif databases\n"
-    "                       to the alphabet of the primary motif\n"
-    "                       assuming the core symbols of the secondaries motif\n"
-    "                       alphabet are a subset; default: reject differences\n"
     "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
     "                       random number generator used in breaking ties;\n"
     "                       the seed is included in the output so experiments\n"
@@ -502,38 +502,11 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
 }
 
 /**************************************************************************
- * Get the background distribution.
- **************************************************************************/
-static ARRAY_T* load_or_calculate_background(SPAMO_OPTIONS_T *options, ALPH_T *alph) {
-  ARRAY_T *bg;
-  int i;
-  char *source;
-  //calculate the background from the sequences
-  if (options->bg_filename) {
-    bg = get_file_frequencies(alph, options->bg_filename);
-    source = "supplied";
-  } else {
-    bg = calc_bg_from_file(alph, options->sequences_file, false);
-    source = "calculated";
-  }
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Using %s background: ", source);
-    for (i = 0; i < alph_size_core(alph); i++) {
-      if (i != 0) fputs(" ", stderr);
-      fprintf(stderr, "%c %.5f", alph_char(alph, i), get_array_item(i, bg));
-    }
-    fputs("\n", stderr);
-  }
-  return bg;
-}
-
-
-/**************************************************************************
  * Loads the primary motif using the information specified in the options
- * and the pre-calculated background.
+ * and the pre-calculated background or from the options->bg_filename file.
  **************************************************************************/
 static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
-    ARRAY_T *background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
+    ARRAY_T **background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
   int i;
   MREAD_T *mread;
   MOTIF_T *motif;
@@ -542,10 +515,20 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
 
   *primary_db = create_motif_db(0, options->primary_file);
 
-  //load the motifs
+  // Load the motifs and the background.
   mread = mread_create(options->primary_file, OPEN_MFILE);
-  mread_set_background(mread, background);
-  mread_set_pseudocount(mread, options->pseudocount);
+  if (options->bg_filename) {		// background from file or motifs or uniform
+    mread_set_bg_source(mread, options->bg_filename);
+    mread_set_pseudocount(mread, options->pseudocount);
+    *background = mread_get_background(mread);
+    options->bg_filename = mread_get_other_bg_src(mread);
+  } else {				// background from sequences
+    //*background = calculate_background(options, alph);
+    *background = calc_bg_from_file(alph, options->sequences_file, false);
+    mread_set_background(mread, *background); 
+    mread_set_pseudocount(mread, options->pseudocount);
+    options->bg_filename = strdup("--sequences--");
+  }
   mread_set_trim(mread, options->trim_bit_threshold);
 
   *primary_motif = NULL;
@@ -1259,8 +1242,8 @@ static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
   text_file = fopen(file_path, "w");
   free(file_path);
   fputs( //"# WARNING: this file is not sorted!\n"
-    "prim_db\tprim_id\tprim_alt\t"
-    "sec_db\tsec_id\tsec_alt\t"
+    "prim_db\tprim_id\tprim_alt\tprim_cons\t"
+    "sec_db\tsec_id\tsec_alt\tsec_cons\t"
     "trim_left\ttrim_right\t"
     "red_db\tred_id\tred_alt\t"
     "E-value\t"
@@ -1283,9 +1266,11 @@ void end_spamo_text(FILE *text_file) {
     "# prim_db:\tThe name of the database (file name) that contains the primary motif.\n"
     "# prim_id:\tA name for the primary motif that is unique in the motif database file.\n"
     "# prim_alt:\tAn alternate name of the primary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# prim_cons:\tA consensus sequence computed from the primary motif (see doc/motif-consensus.html).\n"
     "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
     "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
     "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
+    "# sec_cons:\tA consensus sequence computed from the secondary motif (see doc/motif-consensus.html).\n"
     "# trim_left:\tNumber of positions trimmed from left of secondary motif\n"
     "# trim_right:\tNumber of positions trimmed from right of secondary motif\n"
     "# If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.\n"
@@ -1707,9 +1692,7 @@ int main(int argc, char **argv) {
 
   create_spamo_output_directory(&options);
 
-  background = load_or_calculate_background(&options, alph);
-
-  load_primary_motif(&options, alph, background, &primary_db, &primary_motif);
+  load_primary_motif(&options, alph, &background, &primary_db, &primary_motif);
 
   calculate_trimmed_filtered_sequences(&options, alph, primary_motif, background, 
       &trimmed_sequence_data, &sequence_db, &sequences);

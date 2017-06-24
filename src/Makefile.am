@@ -133,6 +133,7 @@ libcommon_la_SOURCES = \
   empirical-qvalue.c \
   evomodel.c \
   fasta-io.c \
+  fasta-get-markov.c \
   fitevd.c \
   gendb.c \
   hash_table.c \
@@ -174,6 +175,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   parser-message.c \
+  prealigned-io.c \
   prior-reader-from-psp.c \
   prior-reader-from-wig.c \
   prior-dist.c \
@@ -660,11 +662,18 @@ EXTRA_DIST = \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
+	parser-message.h \
+  prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
   psp.h \
   pssm-distr.h \
   pssm.h \
+  momo.h \
+  momo-html-string.h \
+  momo-output.h \
+  momo-input.h \
+  momo-algorithm.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

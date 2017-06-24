@@ -35,6 +35,7 @@ my $ST_IN_MOTIF = [
 my $ST_IN_MOTIFS = [
   {ELE => 'motif', RPT => $RPT_ANY, TO => $ST_IN_MOTIF, ATRS => [
       {ATR => 'id', VAL => $nospace_re},
+      {ATR => 'alt', VAL => $nospace_re},
       {ATR => 'seq', VAL => $syms_re},
       {ATR => 'length', VAL => $int_re},
       {ATR => 'nsites', VAL => $int_re},
