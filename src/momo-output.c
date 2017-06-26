@@ -139,15 +139,15 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   // filetypes:
   FILETYPE_T fg_filetype = options.fg_filetype;
   FILETYPE_T bg_filetype = options.bg_filetype;
-  if (fg_filetype == tsv) {
-    fprintf(momo_file, "fg filetype: tsv\n");
+  if (fg_filetype == psm) {
+    fprintf(momo_file, "fg filetype: psm\n");
   } else if (fg_filetype == prealigned) {
     fprintf(momo_file, "fg filetype: prealigned\n");
   } else { // fasta
     fprintf(momo_file, "fg filetype: fasta\n");
   }
-  if (bg_filetype == tsv) {
-    fprintf(momo_file, "There was an error since bg filetype: tsv\n");
+  if (bg_filetype == psm) {
+    fprintf(momo_file, "There was an error since bg filetype: psm\n");
   } else if (bg_filetype == prealigned) {
     fprintf(momo_file, "bg filetype: prealigned\n");
   } else { // fasta

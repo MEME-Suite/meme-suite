@@ -23,15 +23,14 @@ typedef enum algorithm {
   none,
   simple,
   motifx,
-  modl,
-  meme
+  modl
 } ALGORITHM_T;
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
   fasta,
   prealigned,
-  tsv,
+  psm,
 } FILETYPE_T;
 
 // Structure for tracking momo command line parameters.
@@ -50,10 +49,9 @@ typedef struct options {
   char* command_line;                   // Full command line
   char* filter_field;                   // Field to filter on
   char* html_path;                      // Path to MOMO HTML output file
-  char* nmotifs;
   char* output_dirname;                 // Name of the output directory
   char* protein_database_filename;      // Name of file file containg protein fasta database.
-  char* sequence_column;                // Sequence column name in tsv file
+  char* sequence_column;                // Sequence column name in psm file
   char* text_path;                      // Path to MOMO plain-text output file
 
   const char* HTML_FILENAME;            // Name of HTML output file.

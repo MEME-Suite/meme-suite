@@ -54,7 +54,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.command_line = NULL;
   options.filter_field = NULL;
   options.html_path = NULL;
-  options.nmotifs = (algorithm  == meme) ? "5" : NULL;
+
   options.output_dirname = "momo_out";
   options.protein_database_filename = NULL;
   options.sequence_column = "sequence";
@@ -63,7 +63,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.filter_threshold = 0.0;
   options.score_threshold = (algorithm == motifx) ? 0.000001 : 0.0;
   
-  options.fg_filetype = tsv;
+  options.fg_filetype = psm;
   options.bg_filetype = fasta;
   
   options.count_threshold = (algorithm == motifx) ? 20 : 0;
@@ -222,23 +222,6 @@ static char* get_usage_message(ALGORITHM_T algorithm) {
     "\n";
   }
   
-  /*else if (algorithm == meme) {
-    return "Usage: momo meme [options] <psm file>+\n"
-    "\n"
-    "   Options:\n"
-    "     --nmotifs [positive integer] (default 5)\n"
-    "     --fg-filetype psm|fasta|prealigned (default psm)\n"
-    "     --o <output dir> (default=momo_out)\n"
-    "     --oc <output dir> (default=momo_out)\n"
-    "     --protein-database <protein fasta file> (default none)\n"
-    "     --remove-unknowns T|F (default T)\n"
-    "     --single-motif-per-mass T|F (default F)\n"
-    "     --verbosity 1|2|3|4 (default 2)\n"
-    "     --version (print the version and exit)\n"
-    "\n";
-
-  }*/
-  
   return "Usage: momo <algorithm> [options] <arguments>\n"
     "\n"
     "momo supports the following algorithms:\n"
@@ -326,20 +309,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
   };
-/*  cmdoption const momo_meme_options[] = {
-    {"eliminate-repeats", REQUIRED_VALUE},
-    {"width", REQUIRED_VALUE},
-    {"nmotifs", REQUIRED_VALUE},
-    {"fg-filetype", REQUIRED_VALUE},
-    {"o", REQUIRED_VALUE},
-    {"oc", REQUIRED_VALUE},
-    {"protein-database", REQUIRED_VALUE},
-    {"remove-unknowns", REQUIRED_VALUE},
-    {"single-motif-per-mass", REQUIRED_VALUE},
-    {"verbosity", REQUIRED_VALUE},
-    {"version", NO_VALUE},
-    {"width", REQUIRED_VALUE},
-  };*/
   
   // Define the usage message.
   options.usage = get_usage_message(algorithm);
@@ -446,9 +415,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
     else if (strcmp(option_name, "min-occurrences") == 0){
       options.min_occurrences = atoi(option_value);
     }
-    else if (strcmp(option_name, "nmotifs") == 0){
-      options.nmotifs = option_value;
-    }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options.output_dirname = option_value;
@@ -503,7 +469,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   }
   
   // Cannot filter on non-psm input
-  if (options.fg_filetype != tsv && options.filter) {
+  if (options.fg_filetype != psm && options.filter) {
     die("Cannot filter on non-tsv input");
   }
   

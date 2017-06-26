@@ -206,29 +206,30 @@ function check() {
     if (!sequences.check()) return false;
   }
   if (!check_job_details()) return false;
-  if (!check_int_range("minimum motif width", "minw", 7,
-        "maximum motif width", "maxw", 7, 2, 300)) return false;
+  if (!check_int_value("motif width", "width", 1, 51, 7)) return false;
   return true;
 }
 
 
 function options_changed() {
   if (!/^\s*5\s*$/.test($("occurs").value)) return true;
-  if (!/^\s*7\s*$/.test($("minw").value)) return true;
-//  if (!/^\s*7\s*$/.test($("maxw").value)) return true;
+  if (!/^\s*7\s*$/.test($("width").value)) return true;
   if ($("single_per_mass").checked) return true;
   if (!$("eliminate_enable").checked) return true;
   if (!/^\s*7\s*$/.test($("eliminate_width").value)) return true;
+  if (!/^\s*20\s*$/.test($("count_threshold").value)) return true;
+  if (!/^\s*0.000001\s*$/.test($("score_threshold").value)) return true;
   return false;
 }
 
 function options_reset(evt) {
   $("occurs").value = 5;
-  $("minw").value = 7;
-//  $("maxw").value = 7;
+  $("width").value = 7;
   $("single_per_mass").checked = false;
   $("eliminate_enable").checked = true;
   $("eliminate_width").value = 7;
+  $("count_threshold").value = 20;
+  $("score_threshold").value = 0.000001;
 }
 
 function fix_reset() {

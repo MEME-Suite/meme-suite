@@ -66,7 +66,6 @@ my $fg_filetype;
 my $psm_column_name;
 my $single_per_mass = 0; # FALSE
 my ($count_threshold, $score_threshold);
-my $nmotifs;
 my $algorithm;
 #status page
 my $status = new StatusPage('MOMO', \@ARGV);
@@ -102,20 +101,16 @@ my $opts_ok = do {
 #  },
   'filter_field=s' => opt_encoded(\$filter_field),
   'filter_type=s' => opt_choice(\$filter_type, 'lt', 'le', 'eq', 'ge', 'gt'),
-  'filter_thresh=f' => opt_number(\$filter_thresh, '>', 0),
   'fg_filetype=s' => opt_choice(\$fg_filetype, 'psm', 'prealigned', 'fasta'),
   'psm_column_name=s' => opt_encoded(\$psm_column_name),
   'flank=s' => opt_db_or_uploaded(\$flank_file, $fasta_db_dir, 'db'),
-#  'purge=f' => \$flank_purge,
   'occurs=i' => opt_integer(\$occurs, 1),
   'eliminate_width=i' => opt_integer(\$eliminate_width, 0, 50),
-  'width=i' => opt_integer(\$width, 1, 50),
+  'width=i' => opt_integer(\$width, 1, 51),
   'count_threshold=i' => opt_integer(\$count_threshold, 1, 50),
   'score_threshold=f' => opt_number(\$score_threshold, '<', 1),
   'score_threshold=f' => opt_number(\$score_threshold, '>', 0),
-  'nmotifs=i' => opt_integer(\$nmotifs, 1, 50),
   'algorithm=s' => opt_choice(\$algorithm, 'alg_simp', 'alg_mtfx', 'alg_modl'),
-#  'algorithm=i' => opt_integer(\$algorithm, '0', '2'),
   'single_per_mass' => \$single_per_mass
   );
 };
@@ -169,7 +164,6 @@ push(@momo_args, '--count-threshold', $count_threshold) if (defined($count_thres
 push(@momo_args, '--score-threshold', $score_threshold) if (defined($score_threshold));
 push(@momo_args, '--fg-filetype', $fg_filetype) if (defined($fg_filetype));
 push(@momo_args, '--sequence-column', $psm_column_name) if (defined($psm_column_name));
-push(@momo_args, '--nmotifs', $nmotifs) if (defined($nmotifs));
 push(@momo_args, '--eliminate-repeats', $eliminate_width);
 push(@momo_args, '--single-motif-per-mass', 'T') if ($single_per_mass != 0);
 for (my $i = 0; $i < scalar(@psms); $i++) {

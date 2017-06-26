@@ -381,16 +381,16 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
   
   // ensure that input file has required columns
   if (*index_of_sequence == -1) {
-    die("Could not find a sequence column inside the tsv file.");
+    die("Could not find a sequence column inside the psm file.");
   }
 /*  if (*index_of_scan == -1) {
-    die("Could not find scan number inside the tsv file.");
+    die("Could not find scan number inside the psm file.");
   }
   if (*index_of_protein == -1) {
-    die("Could not find a protein id column inside the tsv file.");
+    die("Could not find a protein id column inside the psm file.");
   }*/
   if (options->filter && *index_of_filter == -1) {
-    die("Could not find the filter column inside the tsv file.");
+    die("Could not find the filter column inside the psm file.");
   }
 }
 
@@ -515,7 +515,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   int index_of_scan = -1;             // the tab-delimited index of scan;
   int index_of_protein = -1;          // the tab-delimited index of protein id;
 
-  if (options->fg_filetype == tsv) {
+  if (options->fg_filetype == psm) {
     parse_tsv_header(options, &index_of_filter, &index_of_sequence, &index_of_scan, &index_of_protein, fp, &line, &len);
   }
   
@@ -535,7 +535,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* scan = NULL;
     char* protein_id = NULL;
     
-    if (options->fg_filetype == tsv) {
+    if (options->fg_filetype == psm) {
       parse_tsv_bodyline(options, &filter_value, &unprocessed_sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
     } else { // prealigned or prealigned fasta
       if (!(options->fg_filetype == fasta && line != NULL && line[0] == '>')) {
@@ -547,7 +547,7 @@ void add_phospho_file_to_table(char* phospho_filename,
       continue;
     }
     
-    if (options->fg_filetype != tsv) {
+    if (options->fg_filetype != psm) {
       sequence = strdup(unprocessed_sequence);
     } else {
       // PSMs may appear in different formats, we will modify them to be in standard crux
@@ -616,7 +616,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* modless = NULL;
     
     // note that after we obtain the mods, we need to free them.
-    if (options->fg_filetype == tsv) {
+    if (options->fg_filetype == psm) {
       // sequence contains multiple mods
       get_tsv_mod_array(mod_array, &modless, sequence);
     } else { // fg_filetype = prealigned or fasta

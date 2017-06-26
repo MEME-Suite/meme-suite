@@ -179,11 +179,6 @@
               </td>
               <td>Only print motif if pattern occurs at least 5 times.</td>
             </tr>
-            <tr id="nmotifs">
-              <td class="popt">--nmotifs</td><td><span class="popt">num</span></td>
-              <td>MEME will stop searching for motifs after finding num motifs.</td>
-              <td>MEME will find 1 motif.</td>
-            </tr>
             <script>
               wropt("all-o", {"ddash": true, "dir": "momo_out"});
               wropt("all-oc", {"ddash": true, "dir": "momo_out"});
@@ -245,26 +240,16 @@
       document.getElementById("alg_mtfx").addEventListener("click", on_alg_change, false);
       document.getElementById("alg_modl").addEventListener("click", on_alg_change, false);
       on_alg_change();
-//      document.getElementById("alg_meme").addEventListener("click", on_alg_change, false);
       
       function on_alg_change() {
         document.getElementById("count_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
         document.getElementById("min_occurrences").style.display = (document.getElementById('alg_simp').checked ? 'table-row' : 'none');
-        document.getElementById("nmotifs").style.display = 'none';
         document.getElementById("score_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
         
         document.getElementById("max_iterations").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
         document.getElementById("max_motifs").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
         document.getElementById("no_decrease_stop_iteration").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
         
-        /* Keep this in place just in case the meme algorithm will become an option for momo search
-        document.getElementById("bg_filetype").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
-        document.getElementById("count_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
-        document.getElementById("hash_fasta").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
-        document.getElementById("min_occurrences").style.display = (document.getElementById('alg_simp').checked ? 'table-row' : 'none');
-        document.getElementById("nmotifs").style.display = (document.getElementById('alg_meme').checked ? 'table-row' : 'none');
-        document.getElementById("protein_database").style.display = (document.getElementById('alg_meme').checked ? 'none' : 'table-row');
-        document.getElementById("score_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');*/
       }
     </script>
 
