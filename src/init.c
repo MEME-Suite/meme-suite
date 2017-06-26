@@ -174,7 +174,7 @@ void init_meme(
        clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
-     DATA_OPTN(1, objfun, classic|de|smhg|ce, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|de|smhg|cd|ce, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(EXP, objfun, classic|de|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
        obj = _OPTION_);
@@ -1115,7 +1115,7 @@ void init_meme(
       int seqs_needed = (0.01 * dataset->n_samples) + 1;	// at least 1
       int words_needed = words_per_seq * seqs_needed;
       if (!NO_STATUS) 
-	fprintf(stderr, "\nWARNING: Only %.2g%% of your sequences will be sampled for starting points\n", sequence_sampling_percentage);
+	fprintf(stderr, "\nWARNING: Only %.2g%% of your sequences will be sampled for starting points.\n", sequence_sampling_percentage);
 	fprintf(stderr, "You should probably increase -maxwords to at least %d.\n\n", words_needed);
     }
   }
