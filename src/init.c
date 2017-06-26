@@ -147,16 +147,16 @@ void init_meme(
   char *np = NULL;
 
 #ifdef PARALLEL
- // turn off printing if parallel and not the main processor 
+  // turn off printing if parallel and not the main processor 
   no_print = (mpMyID() != 0);
 #endif
 
   *output_dirname = default_output_dirname;
 
- // get the command line arguments 
+  // get the command line arguments 
   i = 1;
 #ifndef lint
- // print the command line 
+  // print the command line 
   argv[0] = "";
   DO_STANDARD_COMMAND_LINE(1,
     USAGE(Usage:\tmeme\t<dataset> [optional arguments]\n);
@@ -180,7 +180,7 @@ void init_meme(
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mbn|mrs, \tstatistical test type (default: mhg),
        stat = _OPTION_);
-// FIXME: Make these two options experimental if it proves better than POP?
+     // FIXME: Make these two options experimental if it proves better than POP?
      FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts in Classic mode,
        use_llr = TRUE);
      FLAG_OPTN(2, use_markov, \t\tuse Markov LLR in search for Classic starts,
@@ -303,14 +303,14 @@ void init_meme(
 #endif
 
 #ifndef PARALLEL
- // check input arguments 
+  // check input arguments 
   if (np != NULL) {
     fprintf(stderr, "-p <np> given but Parallel MEME not configured. Refer to doc/install.html.\n");
     exit(1);
   }
 #endif
 
- // exit if check_syntax is on 
+  // exit if check_syntax is on 
   if (check_syntax) exit(0);
 
   if (show_version) {
@@ -318,7 +318,7 @@ void init_meme(
     exit(EXIT_SUCCESS);
   }
 
- // set random number generators 
+  // set random number generators 
   srand_mt(seed);
   set_randfunc((randfunc_t) random_mt); // for ushuffle
 
@@ -356,7 +356,7 @@ void init_meme(
     PRINT_STARTS = TRUE;
   }
 
-   // check that nmotifs >= 1 
+  // check that nmotifs >= 1 
   if (nmotifs < 1) {
     fprintf(stderr, "You must specify a minimum of 1 or more motifs if you use -nmotifs.\n");
     exit(1);
@@ -367,7 +367,7 @@ void init_meme(
    exit(1);
   }
 
- // get the objective function type 
+  // get the objective function type 
   if (!strcmp(obj, "classic")) {
     objfun = Classic;
   } else if (!strcmp(obj, "nc")) {
@@ -415,7 +415,7 @@ void init_meme(
   // Set test type for CE.
   if (objfun == CE) test = mBN;
 
- // get the model type 
+  // get the model type 
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
     mtype = Tcm;
     if (objfun == CE || objfun == CD) {
@@ -456,7 +456,7 @@ void init_meme(
     }
   }
 
- // check hsfrac 
+  // check hsfrac 
   if (hsfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SmHG)) {
     fprintf(stderr, "hsfrac must be > 0\n");
     exit(1);
@@ -511,7 +511,7 @@ void init_meme(
     }
   }
 
- // find out type of prior 
+  // find out type of prior 
   if (!strcmp(prior, "dirichlet")) {
     ptype = Dirichlet;
     if (beta < 0) beta = 0.01; // default b = 0.01 
@@ -727,7 +727,7 @@ void init_meme(
     set_seq_regions_to_include(dataset, TRUE, TRUE, TRUE);
   }
 
- // check we can actually use the dataset in this mode
+  // check we can actually use the dataset in this mode
   if (n_primary_samples == 1 && mtype != Tcm) {
     fprintf(stderr, "You must specify '-mod anr' to set the motif site model "
         "to 'Any Number of Repetitions [per sequence]' when only providing "
@@ -1125,14 +1125,14 @@ void init_meme(
   // Note: This must come after adding in control samples.
   balance_loop(dataset->samples, n_seed_seqs);
 
- // set up scratch models 
+  // set up scratch models 
   model->pal = pal; 
   model->min_w = min_w;
   model->max_w = max_w;
   model->all_widths = all_widths;
   copy_model(model, best_model, alph);
 
- // put meme parameters in dataset 
+  // put meme parameters in dataset 
   dataset->use_llr = use_llr;
   dataset->priors = priors;
   dataset->p_point = p_point;
@@ -1156,7 +1156,7 @@ void init_meme(
   dataset->hsfrac = hsfrac;
   dataset->shuffle = kmer;
   dataset->nkmotifs = 0;
- // save name of prior library 
+  // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
     for (tmp = base = plib_name; *tmp; tmp++) if (*tmp == '/') base = tmp + 1;

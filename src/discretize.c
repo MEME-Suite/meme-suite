@@ -608,7 +608,6 @@ static void sort_maxima(
       if (d <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region for CE
       model->maxima[i].in_region = in_region;		// (weighted) number of sites in central region for CE
     }
-//FIXME: if there were ties, global_max is probably picking the leftmost site; need to randomize!
   }
 
   if (debug) print_maxima(n_pos_maxima, model);

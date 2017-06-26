@@ -480,6 +480,10 @@ static int global_max(
   int n_maxima = 0;				/* number of maxima found */
   BOOLEAN dummy;				// required by skip_region_if_required macro
 
+  // Create an array to hold candidate positions for max in current sample
+  int *positions = NULL;
+  Resize(positions, dataset->max_slength, int);
+
   /* find the position with maximum pY in each sequence */
   for (i=0; i<n_samples; i++) {			/* sequence */
     SAMPLE *s = samples[i];
@@ -488,21 +492,28 @@ static int global_max(
     int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
     char *pYic = s->pYic;			/* site on - strand */
     int *log_not_o = s->log_not_o;		// Pr(site) * Pr(no overlap)
-    int max_j = 0;				/* best offset */
-    int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
     if (lseq < w) continue;			/* skip if too short */
     skip_group_if_required(dataset, s, i);	// don't score holdout groups
 
+    int n_ties = 0;				// no tied maxima
+    positions[0] = 0;
+    int max = pY[0] + log_not_o[0]; 		/* initial maximum */
     for (j=0; j<=last_j; j++) {			/* subsequence */
-      if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
-        max_j = j;
+      int value = pY[j] + log_not_o[j]; 
+      if (value > max) {			// new maximum found
+        n_ties = 0;				// no ties yet
+        positions[0] = j;			// new maximum postion
         // FIXME: We are assuming that priors are always symmetrical here.
 	max = pY[j] + log_not_o[j]; 		// log (pY * Pr(site) * Pr(no overlap))
+      } else if (value == max) {		// new candidate found 
+        positions[++n_ties] = j;
       } /* new maximum */
     } /* subsequence */
-
+   
     /* record the maximum for this sequence */
+    // If there are tied positions, randomly select one of them.
+    int max_j = n_ties==0 ? positions[0] : positions[rand_int(n_ties)];
     maxima[n_maxima].x = i;
     maxima[n_maxima].y = max_j;
     maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */
@@ -511,6 +522,8 @@ static int global_max(
     maxima[n_maxima].prob = max;
     n_maxima++;
   } /* sequence */
+
+  myfree(positions);
 
   return n_maxima;
 } /* global_max */
