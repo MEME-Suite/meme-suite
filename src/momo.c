@@ -356,11 +356,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   } else if (algorithm == modl) {
     const int num_options = sizeof(momo_modl_options) / sizeof(cmdoption);
     simple_setopt(argc - 1, argv + 1, num_options, momo_modl_options);
-  }
-  /*else if (algorithm == meme) {
-    const int num_options = sizeof(momo_meme_options) / sizeof(cmdoption);
-    simple_setopt(argc - 1, argv + 1, num_options, momo_meme_options);
-  }*/ else { // algorithm == none or algorithm == motifx
+  } else { // algorithm == none or algorithm == motifx
     const int num_options = sizeof(momo_motifx_options) / sizeof(cmdoption);
     simple_setopt(argc - 1, argv + 1, num_options, momo_motifx_options);
   }

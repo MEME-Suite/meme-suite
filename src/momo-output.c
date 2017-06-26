@@ -91,7 +91,8 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   ARRAYLST_T* phospho_filenames = options.phospho_filenames;
   fprintf(momo_file, "phospho filenames: \n");
   for (i = 0; i < arraylst_size(phospho_filenames); ++i) {
-    fprintf(momo_file, "\tfile %d: %s\n", i+1, arraylst_get(i, phospho_filenames));
+    char* phospho_filename = arraylst_get(i, phospho_filenames);
+    fprintf(momo_file, "\tfile %d: %s\n", i+1, phospho_filename);
   }
   
   // Booleans
@@ -210,7 +211,8 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
       fprintf(momo_file, "<ul>\n");
       for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
-       fprintf(momo_file, "<li>%s</li>\n", arraylst_get(k, currmotifinfo->seqs));
+        char* curr_motifinfo_seq = arraylst_get(k, currmotifinfo->seqs);
+       fprintf(momo_file, "<li>%s</li>\n", curr_motifinfo_seq);
       }
       fprintf(momo_file, "</ul>\n");
       fprintf(momo_file, "<br>\n");
