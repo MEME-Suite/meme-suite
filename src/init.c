@@ -534,6 +534,12 @@ void init_meme(
   dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, FALSE);
   if (!dataset) exit(1);
 
+  // If maxsize is 0, set to size of dataset.
+  if (maxsize == 0) {
+    maxsize = dataset->total_res;
+    if (!NO_STATUS) fprintf(stderr, "Setting -maxsize to actual size of primary sequences: %d\n", maxsize); 
+  }
+
   // Check that all sequences have same length if doing central enrichment and set
   // the central region distance threshold and prior probabilities.
   if (objfun == CE || objfun == CD) {

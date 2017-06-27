@@ -483,6 +483,8 @@ static int global_max(
   // Create an array to hold candidate positions for max in current sample
   int *positions = NULL;
   Resize(positions, dataset->max_slength, int);
+  // Re-initialize the random number generator.
+  srand_mt(dataset->seed);
 
   /* find the position with maximum pY in each sequence */
   for (i=0; i<n_samples; i++) {			/* sequence */
@@ -513,7 +515,7 @@ static int global_max(
    
     /* record the maximum for this sequence */
     // If there are tied positions, randomly select one of them.
-    int max_j = n_ties==0 ? positions[0] : positions[rand_int(n_ties)];
+    int max_j = n_ties==0 ? positions[0] : positions[rand_int(n_ties+1)];
     maxima[n_maxima].x = i;
     maxima[n_maxima].y = max_j;
     maxima[n_maxima].ic = ic && pYic[max_j];	/* on - strand */

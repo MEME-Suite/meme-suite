@@ -125,7 +125,8 @@ static inline double get_dtc_log_pv(
   double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
   double z = (dtc - mu) / sd;		// Z-score of dtc
   double log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= dtc)
-fprintf(stderr, "wN %.0f dtc %.2f w %d slen %d mu %.2f sd %.2f z %.2f log_pv %.2g\n", wN, dtc, w, slen, mu, sd, z, log_pv);
+//FIXME
+//fprintf(stderr, "wN %.0f dtc %.2f w %d slen %d mu %.2f sd %.2f z %.2f log_pv %.2g\n", wN, dtc, w, slen, mu, sd, z, log_pv);
   return(log_pv);
 } // get_dtc_log_pv
  
@@ -1347,7 +1348,7 @@ static int get_width_nsites_pvalue(
   if (objfun == SmHG) {
     best_start = smhg_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
     // Done if not using DE to get an unbiased p-value for SmHG.
-    if (dataset->hsfrac==0) return(best_start);
+    if (dataset->hsfrac==0) { return(best_start); }
   } else {
     best_start = greedy_trim_motif(model, dataset, neg_dataset, E_STEP, &best_threshold, &best_nsites);
   }

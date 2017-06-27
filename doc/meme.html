@@ -133,9 +133,10 @@
               <td> 
                  <span class="pdat">classic</span>|&#8203;
                  <span class="pdat">de</span>|&#8203;
-                 <!--<span class="pdat">smhg</span>|&#8203;-->
+                 <span class="pdat">cd</span>|&#8203;
                  <span class="pdat">ce</span> 
               </td>
+                 <!--<span class="pdat">smhg</span>|&#8203;-->
               <td>This option is used to select the objective function that
 		  MEME uses to select the width and number of sites in a motif,
 	          and to choose the best motif in the current iteration.
@@ -158,7 +159,8 @@
 			MEME reserves two subsets of primary sequences---not seen by EM or
 			in the search for EM starts---for use in 1) choosing the width and 
 			number of sites of a given motif, and 2) computing the statistical 
-			significance of the motif, respectively. 
+			significance of the motif, respectively.  
+			(See option <span class="popt">-hsfrac</span>, below.)
                         Motif enrichment is computed (by default) using the multiple 
 			hypergeometric test (see option <span class="popt">-test</span>, below).
 		    </td>
@@ -178,13 +180,35 @@
                   </tr>
 -->
                   <tr>
+                    <td><span class="pdat">cd</span></td><td>Central Distance</td>
+                    <td>This objective function scores motifs based on their
+			tendency to occur near the center of the primary
+			sequences, which must all be of the same length.
+			The width and number of sites of each motif are determined
+			using the Bates distribution applied to the mean of the distances
+			of the best sites from the centers of their sequences.
+                        MEME reserves a subset of primary sequences for use in 
+			computing the statistical significance of the motif.
+			(See option <span class="popt">-hsfrac</span>, below.)
+                        Motif enrichment is computed using the Bates distribution.
+			This objective function is designed for use with sequences
+			from whole genome approaches such as ChIP-seq and CLIP-seq,
+			and the primary sequences should include adequate flanking
+			region around the expected motif sites--e.g., use sequences
+			of 500bp for ChIP-seq.
+                    </td>
+                  </tr>
+                  <tr>
                     <td><span class="pdat">ce</span></td><td>Central Enrichment</td>
                     <td>This objective function scores motifs based on their
-			their enrichment in the central regions of the primary
-			sequences, which must all be of the length.
+			enrichment in the central regions of the primary
+			sequences, which must all be of same the length.
+			(See option <span class="popt">-cefrac</span>, below.)
 			The width and number of sites of each motif are determined
-			using the binomial test.  MEME reserves a subset of primary sequences for use in 
+			using the binomial test.  
+			MEME reserves a subset of primary sequences for use in 
 			computing the statistical significance of the motif.
+			(See option <span class="popt">-hsfrac</span>, below.)
                         Motif enrichment is computed using the binomial test.
 			This objective function is designed for use with sequences
 			from whole genome approaches such as ChIP-seq and CLIP-seq,
@@ -204,7 +228,8 @@
                  <span class="pdat">mrs</span>
               </td>
               <td>The statistical test used for computing motif enrichment
-		  when the objective function is specified as Differential Enrichment (<span class="popt">-objfun</span> <span class="pdat">de</span>).
+		  when the objective function is specified as 
+		  Differential Enrichment (<span class="popt">-objfun</span> <span class="pdat">de</span>).
 <!--
 		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
 -->
@@ -263,7 +288,7 @@
 		  for certain objective functions (see above).  A larger fraction of the
 		  primary sequences may be held out if the size of the primary
 		  sequences exceeds the value specified using the <span class="popt">-maxsize</span> option.
-		  Note that the letter frequencies in the final motifs reported by MEME are based 
+		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
 		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
               <td>MEME reserves 0.5 (50%) of the primary sequences for these purposes
@@ -302,14 +327,20 @@
             <tr>
               <td class="popt">-maxsize</td>
               <td><span class="pdat">maxsize</span></td>
-              <td>Maximum portion of primary sequences (in characters) used in searching for motifs.
+              <td>Maximum portion of primary sequences (in characters) used in 
+		  searching for motifs.
 		  To reduce running time, if the total size of the primary sequences exceeds 
-		  <span class="pdat">maxsize</span> characters, then the search for motifs is performed on a random
-		  sample of the primary sequences of (approximately) size <span class="pdat">maxsize</span>. 
-		  Note that the letter frequencies in the final motifs reported by MEME are based 
-		  on <b>all</b> primary sequences, including those in the holdout set(s).
-	  	  To ensure that the order of the primary sequences has no effect, the sequences are first ordered
+		  <span class="pdat">maxsize</span> characters, 
+		  then the search for motifs is performed on a random
+		  sample of the primary sequences of (approximately) 
+		  size <span class="pdat">maxsize</span>.  Setting 
+		  <span class="pdat">maxsize</span> = 0 will force MEME not to use
+		  all of the sequences (no sampling).
+	  	  To ensure that the order of the primary sequences has no effect, 
+		  the sequences are first ordered
 		  alphabetically (by sequence, not sequence ID) before the sample is chosen.
+		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME 
+		  are based on <b>all</b> primary sequences.
               </td>
               <td>MEME performs sampling if the primary sequences contain more than 100000 characters.
             </tr>
@@ -986,12 +1017,10 @@
 	When the objective function is <b>Central Enrichment</b>,
         the score is the number of sites of the initial motif in the 
 	central regions of the sequences.
-<!--
 	When the objective function is <b>Central Distance</b>,
         the score is the mean distance of the sites of the initial motif from
 	the centers of the sequences.
 	For all </b>other objective functions, 
--->
 	When the objective function is <b>Differential Enrichment</b>,
 	starting points are scored using the likelihood ratio of the sites 
 	predicted by the initial motif: the probability of the

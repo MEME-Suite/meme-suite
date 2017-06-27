@@ -171,7 +171,7 @@ int meme_main(
     argc, argv, &model, &best_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output, seq_array, width, eliminate_repeats
   );
-  if (model->all_widths)
+  if (model->all_widths && !NO_STATUS)
     fprintf(stderr, "all widths from min to max\n");
   nmotifs = dataset->nmotifs; // number of motifs to find 
   Resize(candidates, model->max_w+2, CANDIDATE); // motif candidates; max_w+2 in case -pal given 
@@ -269,6 +269,8 @@ int meme_main(
       // Adjust the p-value by the number of tests and store in E-value of model.
       if (objfun != Classic && objfun != NC) {
         model->logev = model->logpv + log(n_starts);		// n * p
+//FIXME 
+//fprintf(stderr, "i_start %d w0 %d MODEL w = %d PV %.2g\n", i_start, s_point->w0, model->w, exp(model->logpv));
         model->logpv = LOGEV(log(n_starts), model->logpv);	// 1-(1-p)**n
       }
 
