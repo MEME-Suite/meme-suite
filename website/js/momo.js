@@ -15,6 +15,13 @@ function on_alg_change() {
 //  $("num_motifs").style.display = ($('alg_meme').checked ? 'block' : 'none');
 }
 
+function on_filetype_change() {
+  var selectFiletype = document.getElementsByName("fg_filetype")[0];
+  $("sequence_column_name").style.display = (selectFiletype.value == "psm") ? 'block' : 'none';
+  $("summary_table").style.display = (selectFiletype.value == "psm" ? 'block' : 'none');
+  calculateSummary();
+}
+
 function add_psm() {
   "use strict";
   var tbody = $("psm_rows");
@@ -103,6 +110,7 @@ function calculateSummary() {
   var summary = [0, 0];
   var modDict = {}
   
+  var sequence_column_name = document.getElementsByName("psm_column_name")[0];
   var filter_enable = document.getElementsByName("filter_enable")[0];
   var filter_field = document.getElementsByName("filter_field")[0];
 
@@ -124,11 +132,32 @@ function calculateSummary() {
                     var numOfPtms = 0;
                     var fileLines = contents.split('\n');
                     var headerArray = fileLines[0].split('\t');
-                    var indexOfSequence = headerArray.indexOf("sequence");
+                    var indexOfSequence = headerArray.indexOf(sequence_column_name.value);
                     var modPattern = /.\[.*?\]/g;
                     // for each line in the file
                     for (k=1; k < fileLines.length; k++) {
-                      sequence = fileLines[k].split('\t')[indexOfSequence];
+                      unprocessed_sequence = fileLines[k].split('\t')[indexOfSequence];
+                      sequence = unprocessed_sequence;
+                      // if the peptide format is not in tide, we need to modify it...
+                      if (unprocessed_sequence != undefined) {
+                        if (unprocessed_sequence.length > 2 && unprocessed_sequence[1] == '.') {
+                          sequence = "";
+                          if (unprocessed_sequence[0] != '-') {
+                            sequence += unprocessed_sequence[0];
+                          }
+                          sequence += unprocessed_sequence.substring(2, unprocessed_sequence.length-2);
+                          if (unprocessed_sequence[unprocessed_sequence.length-1] != '-') {
+                            sequence += unprocessed_sequence[unprocessed_sequence.length-1];
+                          }
+                        } else {
+                          sequence = unprocessed_sequence;
+                          plusIdx = sequence.indexOf('+');
+                          minusIdx = sequence.indexOf('-');
+                          if ((plusIdx != -1 && sequence[plusIdx-1] != '[') || (minusIdx != -1 && sequence[minusIdx-1] != '[')) {
+                              modPattern = /.[\+|\-][0-9|\.]+/g;
+                          }
+                        }
+                      }
                       while (match = modPattern.exec(sequence)) {
                         matchStr = match[0];
                         modDict[matchStr] = (modDict[matchStr] == undefined) ? 1 : modDict[matchStr]+1;
@@ -177,29 +206,30 @@ function check() {
     if (!sequences.check()) return false;
   }
   if (!check_job_details()) return false;
-  if (!check_int_range("minimum motif width", "minw", 7,
-        "maximum motif width", "maxw", 7, 2, 300)) return false;
+  if (!check_int_value("motif width", "width", 1, 51, 7)) return false;
   return true;
 }
 
 
 function options_changed() {
   if (!/^\s*5\s*$/.test($("occurs").value)) return true;
-  if (!/^\s*7\s*$/.test($("minw").value)) return true;
-//  if (!/^\s*7\s*$/.test($("maxw").value)) return true;
+  if (!/^\s*7\s*$/.test($("width").value)) return true;
   if ($("single_per_mass").checked) return true;
   if (!$("eliminate_enable").checked) return true;
   if (!/^\s*7\s*$/.test($("eliminate_width").value)) return true;
+  if (!/^\s*20\s*$/.test($("count_threshold").value)) return true;
+  if (!/^\s*0.000001\s*$/.test($("score_threshold").value)) return true;
   return false;
 }
 
 function options_reset(evt) {
   $("occurs").value = 5;
-  $("minw").value = 7;
-//  $("maxw").value = 7;
+  $("width").value = 7;
   $("single_per_mass").checked = false;
   $("eliminate_enable").checked = true;
   $("eliminate_width").value = 7;
+  $("count_threshold").value = 20;
+  $("score_threshold").value = 0.000001;
 }
 
 function fix_reset() {

@@ -6,6 +6,8 @@
 #include "motif-spec.h"
 #include "seq-reader-from-fasta.h"
 #include "ceqlogo.h"
+#include "momo-algorithm.h"
+#include "momo-modl.h"
 
 const int MAX_HTML_MATCHES = 1000;
 
@@ -44,8 +46,10 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
         MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
         MOTIF_T* motif = motifinfo->motif;
 
+        unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
+        
         fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
-        fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, num_passing);
+        fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
 
         MATRIX_T* freqs = get_motif_freqs(motif);
         for (k = 0; k < options.width; k++) {
@@ -77,15 +81,18 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   ALGORITHM_T algorithm = options.algorithm;
   if (algorithm == simple) {
     fprintf(momo_file, "algorithm: simple\n");
-  } else { // algorithm == motifx
+  } else if (algorithm == motifx) {
     fprintf(momo_file, "algorithm: motifx\n");
+  } else { // algorithm == modl
+    fprintf(momo_file, "algorithm: modl\n");
   }
   
   // Arraylists
   ARRAYLST_T* phospho_filenames = options.phospho_filenames;
   fprintf(momo_file, "phospho filenames: \n");
   for (i = 0; i < arraylst_size(phospho_filenames); ++i) {
-    fprintf(momo_file, "\tfile %d: %s\n", i+1, arraylst_get(i, phospho_filenames));
+    char* phospho_filename = arraylst_get(i, phospho_filenames);
+    fprintf(momo_file, "\tfile %d: %s\n", i+1, phospho_filename);
   }
   
   // Booleans
@@ -197,12 +204,15 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
         fprintf(momo_file, "final_pattern: %s score: %.12f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
       } else if (options.algorithm == simple) {
         fprintf(momo_file, "final_pattern: %s foreground_size: %d<br>\n", motifid, currmotifinfo->fg_size);
+      } else { // modl
+        fprintf(momo_file, "final_pattern: %s score: %f foreground_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_size);
       }
       
       fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
       fprintf(momo_file, "<ul>\n");
       for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
-       fprintf(momo_file, "<li>%s</li>\n", arraylst_get(k, currmotifinfo->seqs));
+        char* curr_motifinfo_seq = arraylst_get(k, currmotifinfo->seqs);
+       fprintf(momo_file, "<li>%s</li>\n", curr_motifinfo_seq);
       }
       fprintf(momo_file, "</ul>\n");
       fprintf(momo_file, "<br>\n");
@@ -210,6 +220,38 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       // cleanup
       myfree(motif_name);
       myfree(motif_file);
+    }
+    // Print out MoDL log
+    if (options.algorithm == modl) {
+      fprintf(momo_file, "<b>MoDL Log</b><br>\n");
+      fprintf(momo_file, "<ul>\n");
+      MATRIX_T* bg_freqs = NULL;
+      bg_freqs = get_count_matrix(bg_freqs, mod_entry->bg_seq_list, NULL, &options, &summary);
+      for (j = 0; j < options.width; ++j) {
+        for (k = 0; k < strlen(summary.alph_letters); ++k) {
+          set_matrix_cell_defcheck(j,k,get_matrix_cell_defcheck(j,k,bg_freqs)/arraylst_size(mod_entry->bg_seq_list),bg_freqs);
+        }
+      }
+      
+      ARRAYLST_T* modl_ops = mod_entry->modl_ops;
+      ARRAYLST_T* temp_list = arraylst_create();
+      double minDL = INFINITY;
+      for (j = 0; j < arraylst_size(modl_ops); ++j) {
+        MODL_STEP_T* step = arraylst_get(j, modl_ops);
+        fprintf(momo_file, "<li>STEP: %d, DL: %f<br>\n", j, step->score);
+        do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
+        
+        if (step->score < minDL) {
+          minDL = step->score;
+        }
+        
+        for (k = 0; k < arraylst_size(temp_list); ++k) {
+          fprintf(momo_file, "%s<br></li>\n", regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
+        }
+      }
+      fprintf(momo_file, "</ul>\n");
+      fprintf(momo_file, "Final DL: %f<br>\n", minDL);
+      free_matrix(bg_freqs);
     }
   }
   

@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[4.11.4])
+AC_INIT([meme],[4.12.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)

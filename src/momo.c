@@ -54,9 +54,10 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.command_line = NULL;
   options.filter_field = NULL;
   options.html_path = NULL;
-  options.nmotifs = (algorithm  == meme) ? "5" : NULL;
+
   options.output_dirname = "momo_out";
   options.protein_database_filename = NULL;
+  options.sequence_column = "sequence";
   options.text_path = NULL;
 
   options.filter_threshold = 0.0;
@@ -67,7 +68,10 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   
   options.count_threshold = (algorithm == motifx) ? 20 : 0;
   options.eliminate_repeat_width = 7;
+  options.max_iterations = 50;
+  options.max_motifs = 100;
   options.min_occurrences = (algorithm == motifx) ? 0 : 5;
+  options.no_decrease_stop_iteration = 10;
   options.hash_fasta_width = 6;
   options.width = 7;
   return options;
@@ -167,6 +171,7 @@ static char* get_usage_message(ALGORITHM_T algorithm) {
     "     --oc <output dir> (default=momo_out)\n"
     "     --protein-database <protein fasta file> (default none)\n"
     "     --remove-unknowns T|F (default F)\n"
+    "     --sequence-column [column name] (default \"sequence\")\n"
     "     --single-motif-per-mass T|F (default F)\n"
     "     --verbosity 1|2|3|4 (default 2)\n"
     "     --version (print the version and exit)\n"
@@ -187,33 +192,42 @@ static char* get_usage_message(ALGORITHM_T algorithm) {
     "     --protein-database <protein fasta file> (default none)\n"
     "     --remove-unknowns T|F (default T)\n"
     "     --score-threshold [positive value] (default 10E-6)\n"
+    "     --sequence-column [column name] (default \"sequence\")\n"
     "     --single-motif-per-mass T|F (default F)\n"
     "     --verbosity 1|2|3|4 (default 2)\n"
     "     --version (print the version and exit)\n"
     "     --width [positive odd integer] (default 7)\n"
     "\n";
-  } /*else if (algorithm == meme) {
-    return "Usage: momo meme [options] <psm file>+\n"
+  } else if (algorithm == modl) {
+    return "Usage: momo modl [options] <psm file>+\n"
     "\n"
     "   Options:\n"
-    "     --nmotifs [positive integer] (default 5)\n"
+    "     --bg-filetype fasta|prealigned (default fasta)\n"
+    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default 7)\n"
     "     --fg-filetype psm|fasta|prealigned (default psm)\n"
+    "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
+    "     --hash-fasta [positive integer. 0 for linear search] (default 6)\n"
+    "     --max-iterations [positive integer] (default 50)\n"
+    "     --max-motifs [positive integer] (default 100)\n"
+    "     --no-decrease-stop-iteration [positive integer] (default 10)\n"
     "     --o <output dir> (default=momo_out)\n"
     "     --oc <output dir> (default=momo_out)\n"
     "     --protein-database <protein fasta file> (default none)\n"
     "     --remove-unknowns T|F (default T)\n"
+    "     --sequence-column [column name] (default \"sequence\")\n"
     "     --single-motif-per-mass T|F (default F)\n"
     "     --verbosity 1|2|3|4 (default 2)\n"
     "     --version (print the version and exit)\n"
+    "     --width [positive odd integer] (default 7)\n"
     "\n";
-
-  }*/
+  }
   
   return "Usage: momo <algorithm> [options] <arguments>\n"
     "\n"
     "momo supports the following algorithms:\n"
     "simple\n"
     "motifx\n"
+    "modl\n"
     "\n"
     "Options and arguments are specific to each command.\n"
     "Type \'momo <command>\' for details.\n";
@@ -228,13 +242,15 @@ static MOMO_OPTIONS_T process_momo_command_line(
                                               ) {
   
   ALGORITHM_T algorithm = none;
-  if (argc >= 2 && strcmp(argv[1], "simple") == 0) {
-    algorithm = simple;
-  } else if (argc >= 2 && strcmp(argv[1], "motifx") == 0) {
-    algorithm = motifx;
-  }/* else if (argc >= 2 && strcmp(argv[1], "meme") == 0) {
-    algorithm = meme;
-  }*/
+  if (argc >= 2) {
+    if (strcmp(argv[1], "simple") == 0) {
+      algorithm = simple;
+    } else if (strcmp(argv[1], "motifx") == 0) {
+      algorithm = motifx;
+    } else if (strcmp(argv[1], "modl") == 0) {
+      algorithm = modl;
+    }
+  }
   
   MOMO_OPTIONS_T options = init_options(algorithm);
   
@@ -250,6 +266,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
+    {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
@@ -267,25 +284,31 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"protein-database", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"score-threshold", REQUIRED_VALUE},
+    {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
   };
-/*  cmdoption const momo_meme_options[] = {
+  cmdoption const momo_modl_options[] = {
+    {"bg-filetype", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
-    {"width", REQUIRED_VALUE},
-    {"nmotifs", REQUIRED_VALUE},
     {"fg-filetype", REQUIRED_VALUE},
+    {"filter", REQUIRED_VALUE},
+    {"hash-fasta", REQUIRED_VALUE},
+    {"max-iterations", REQUIRED_VALUE},
+    {"max-motifs", REQUIRED_VALUE},
+    {"no-decrease-stop-iteration", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
+    {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
-  };*/
+  };
   
   // Define the usage message.
   options.usage = get_usage_message(algorithm);
@@ -299,10 +322,10 @@ static MOMO_OPTIONS_T process_momo_command_line(
   if (algorithm == simple) {
     const int num_options = sizeof(momo_simple_options) / sizeof(cmdoption);
     simple_setopt(argc - 1, argv + 1, num_options, momo_simple_options);
-  } /*else if (algorithm == meme) {
-    const int num_options = sizeof(momo_meme_options) / sizeof(cmdoption);
-    simple_setopt(argc - 1, argv + 1, num_options, momo_meme_options);
-  }*/ else { // algorithm == none or algorithm == motifx
+  } else if (algorithm == modl) {
+    const int num_options = sizeof(momo_modl_options) / sizeof(cmdoption);
+    simple_setopt(argc - 1, argv + 1, num_options, momo_modl_options);
+  } else { // algorithm == none or algorithm == motifx
     const int num_options = sizeof(momo_motifx_options) / sizeof(cmdoption);
     simple_setopt(argc - 1, argv + 1, num_options, momo_motifx_options);
   }
@@ -380,11 +403,17 @@ static MOMO_OPTIONS_T process_momo_command_line(
       options.hash_fasta_width = atoi(option_value);
       options.hash_fasta = (options.hash_fasta_width > 0) ? TRUE : FALSE;
     }
+    else if (strcmp(option_name, "max-iterations") == 0){
+      options.max_iterations = atoi(option_value);
+    }
+    else if (strcmp(option_name, "max-motifs") == 0){
+      options.max_motifs = atoi(option_value);
+    }
+    else if (strcmp(option_name, "no-decrease-stop-iteration") == 0){
+      options.no_decrease_stop_iteration = atoi(option_value);
+    }
     else if (strcmp(option_name, "min-occurrences") == 0){
       options.min_occurrences = atoi(option_value);
-    }
-    else if (strcmp(option_name, "nmotifs") == 0){
-      options.nmotifs = option_value;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -401,6 +430,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (strcmp(option_name, "score-threshold") == 0){
       options.score_threshold = atof(option_value);
+    }
+    else if (strcmp(option_name, "sequence-column") == 0){
+      options.sequence_column = option_value;
     }
     else if (strcmp(option_name, "single-motif-per-mass") == 0){
       if (!(strcmp(option_value, "T") == 0 || strcmp(option_value, "F") == 0)) {
@@ -438,7 +470,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Cannot filter on non-psm input
   if (options.fg_filetype != psm && options.filter) {
-    die("Cannot filter on non-psm input");
+    die("Cannot filter on non-tsv input");
   }
   
   // Must have peptide-spectrum-match (psm) file name
@@ -448,8 +480,8 @@ static MOMO_OPTIONS_T process_momo_command_line(
   }
   
   // Motif X must have protein database
-  if (algorithm == motifx && ! options.protein_database_filename) {
-    die("Must provide protein-database if using motif-x algorithm");
+  if ((algorithm == motifx || algorithm == modl) && ! options.protein_database_filename) {
+    die("Must provide protein-database if using motif-x or modl algorithm");
   }
   
   // Record the command line

@@ -143,3 +143,34 @@ $out_file = catfile($out_dir, 'momo.txt');
 [{output => $out_file, reference => 'momo/mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.txt', type => 'text', ignore => $momo_ignore}],
 $out_dir, $momo_dir
 );
+
+# Test momo default output w/ msgf file
+$out_dir = 'results/momo15';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo15', '',
+'momo', '',
+['simple', '--oc', $out_dir, '--sequence-column', 'Peptide', 'momo/small-msgf-mod.txt'],
+[{output => $out_file, reference => 'momo/default-msgf-no-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test momo default output comet file
+$out_dir = 'results/momo16';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo16', '',
+'momo', '',
+['simple', '--oc', $out_dir, '--sequence-column', 'modified sequence', 'momo/small-comet-mod.txt'],
+[{output => $out_file, reference => 'momo/default-comet-no-fasta.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+
+# Test momo modl
+$out_dir = 'results/momo17';
+$out_file = catfile($out_dir, 'momo.txt');
+&test('momo17', '',
+'momo', '',
+['modl', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
+[{output => $out_file, reference => 'momo/modl-default.txt', type => 'text', ignore => $momo_ignore}],
+$out_dir, $momo_dir
+);
+

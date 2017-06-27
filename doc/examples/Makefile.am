@@ -17,7 +17,8 @@ EXAMPLES = \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
-  sample-protein-motif.meme
+  sample-protein-motif.meme \
+	small-tide-mod.txt
 
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk

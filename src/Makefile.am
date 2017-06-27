@@ -591,6 +591,14 @@ EXTRA_DIST = \
   mhmms.h \
   mhmmscan.h \
   mhmm-state.h \
+  momo.h \
+  momo-algorithm.h \
+  momo-html-string.h \
+  momo-input.h \
+	momo-modl.h \
+	momo-motifx.h \
+  momo-output.h \
+	momo-simple.h \
   motif.h \
   motif-in.h \
   motif-in-common.h \
@@ -624,11 +632,6 @@ EXTRA_DIST = \
   psp.h \
   pssm-distr.h \
   pssm.h \
-  momo.h \
-  momo-html-string.h \
-  momo-output.h \
-  momo-input.h \
-  momo-algorithm.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

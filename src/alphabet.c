@@ -1044,6 +1044,7 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
 
   // 3) generate n-order ambig frequencies Pr(word . ambig) = Pr(word) * Pr(ambig)
   // now iterate over all 
+  index_word = 0;
   indexes = mm_malloc(sizeof(int) * (order + 1));
   for (len = 2; len <= (order + 1); len++) { // length
     range_start += range_length;
