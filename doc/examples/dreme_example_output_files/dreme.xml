@@ -1,7 +1,7 @@
-<dreme version="4.11.4" release="Thu Mar 30 17:02:08 2017 -0700">
+<dreme version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
   <model>
     <command_line>dreme -oc dreme_example_output_files -png -p Klf1.fna</command_line>
-    <positives name="Klf1" count="904" file="Klf1.fna" last_mod_date="Thu Mar 09 19:29:18 PST 2017" />
+    <positives name="Klf1" count="904" file="Klf1.fna" last_mod_date="Wed Jun 21 16:55:46 PDT 2017" />
     <negatives name="shuffled positive sequences" count="904" from="shuffled"/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -26,8 +26,8 @@
     <ngen>100</ngen>
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
-    <host>glutamine.gs.washington.edu</host>
-    <when>Tue Apr 04 16:05:30 PDT 2017</when>
+    <host>D-69-91-189-176.dhcp4.washington.edu</host>
+    <when>Tue Jun 27 13:37:57 PDT 2017</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="CCMCRCCC" length="8" nsites="454" p="350" n="49" pvalue="1.8e-071" evalue="7.6e-067" unerased_evalue="7.6e-067">
@@ -211,5 +211,5 @@
       <match seq="GACGTGA" p="18" n="3" pvalue="7.0e-004" evalue="2.9e+001"/>
     </motif>
   </motifs>
-  <run_time cpu="885.71" real="892.28" stop="evalue"/>
+  <run_time cpu="485.47" real="489.31" stop="evalue"/>
 </dreme>

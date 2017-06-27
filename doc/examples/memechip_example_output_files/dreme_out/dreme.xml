@@ -1,8 +1,8 @@
-<dreme version="4.11.4" release="Wed Jun 21 14:54:49 2017 -0700">
+<dreme version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
   <model>
     <command_line>dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled</command_line>
-    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Wed Jun 21 16:44:49 PDT 2017" />
-    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Wed Jun 21 16:44:49 PDT 2017" />
+    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Tue Jun 27 13:47:16 PDT 2017" />
+    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Tue Jun 27 13:47:16 PDT 2017" />
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -26,8 +26,8 @@
     <ngen>100</ngen>
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
-    <host>D-128-95-233-198.dhcp4.washington.edu</host>
-    <when>Wed Jun 21 16:48:05 PDT 2017</when>
+    <host>D-69-91-189-176.dhcp4.washington.edu</host>
+    <when>Tue Jun 27 13:54:09 PDT 2017</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="MCRCCCW" length="7" nsites="443" p="369" n="76" pvalue="1.8e-063" evalue="5.8e-059" unerased_evalue="5.8e-059">
@@ -58,5 +58,5 @@
       <match seq="TTATCA" p="114" n="17" pvalue="1.8e-020" evalue="5.6e-016"/>
     </motif>
   </motifs>
-  <run_time cpu="21.43" real="22.01" stop="evalue"/>
+  <run_time cpu="20.67" real="21.33" stop="evalue"/>
 </dreme>

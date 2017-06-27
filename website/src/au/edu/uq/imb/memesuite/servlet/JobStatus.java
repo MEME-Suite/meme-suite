@@ -9,6 +9,7 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import edu.sdsc.nbcr.opal.AppServicePortType;
 import edu.sdsc.nbcr.opal.StatusOutputType;
 import org.globus.gram.GramJob;
+import org.globus.gram.internal.GRAMConstants;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
@@ -125,7 +126,7 @@ public class JobStatus extends HttpServlet {
           }
         }
       }
-      double load = ((double)allRequests + 1.0) / buffer.length;
+      double load = (allRequests + 1.0) / buffer.length;
       Long avgInterval = (intervalCount > 0 ? intervalSum / intervalCount : null);
       if (seen) return new RateLoad(false, load, avgInterval); // reject, seen recently
       if (buffer[current].timestamp >= expired || recentAcceptedRequests > maxPerSec) { // reject, flooded
@@ -186,18 +187,18 @@ public class JobStatus extends HttpServlet {
 
   private static String jobStatus(StatusOutputType status) {
     switch (status.getCode()) {
-      case GramJob.STATUS_UNSUBMITTED:
-      case GramJob.STATUS_PENDING:
-      case GramJob.STATUS_STAGE_IN:
+      case GRAMConstants.STATUS_UNSUBMITTED:
+      case GRAMConstants.STATUS_PENDING:
+      case GRAMConstants.STATUS_STAGE_IN:
         return "pending";
-      case GramJob.STATUS_ACTIVE:
-      case GramJob.STATUS_STAGE_OUT:
+      case GRAMConstants.STATUS_ACTIVE:
+      case GRAMConstants.STATUS_STAGE_OUT:
         return "active";
-      case GramJob.STATUS_SUSPENDED:
+      case GRAMConstants.STATUS_SUSPENDED:
         return "suspended";
-      case GramJob.STATUS_FAILED:
+      case GRAMConstants.STATUS_FAILED:
         return "failed";
-      case GramJob.STATUS_DONE:
+      case GRAMConstants.STATUS_DONE:
         return "done";
       default:
         return "unknown";

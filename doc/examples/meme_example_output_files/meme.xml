@@ -168,7 +168,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="4.11.4" release="Thu Jun 08 16:40:50 2017 -0700">
+<MEME version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
 <training_set datafile="crp0.fna" length="18">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -216,7 +216,7 @@
 </training_set>
 <model>
 <command_line>meme crp0.fna -oc meme_example_output_files -dna -mod zoops -nmotifs 3 -revcomp </command_line>
-<host>D-128-95-233-198.dhcp4.washington.edu</host>
+<host>D-69-91-189-176.dhcp4.washington.edu</host>
 <type>zoops</type>
 <nmotifs>3</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -255,7 +255,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="1.067154">
+<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="1.024926">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -948,7 +948,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="1.782241">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="1.715452">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1087,7 +1087,7 @@ CGG[CT]GGGG
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="GCATCRGRBSAGA" alt="MEME-3" width="13" sites="3" ic="21.7" re="22.9" llr="48" e_value="1.8e+004" bayes_threshold="8.77981" elapsed_time="2.525716">
+<motif id="motif_3" name="GCATCRGRBSAGA" alt="MEME-3" width="13" sites="3" ic="21.7" re="22.9" llr="48" e_value="1.8e+004" bayes_threshold="8.77981" elapsed_time="2.436099">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

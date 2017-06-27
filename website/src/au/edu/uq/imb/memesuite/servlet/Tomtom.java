@@ -327,7 +327,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public Waiter(Process process) {
       this.process = process;
     }
-    public void run() {
+    @Override
+	public void run() {
       try { process.waitFor(); } catch (InterruptedException e) { /* just exit */ }
     }
   }

@@ -162,6 +162,7 @@
         <include name="doc/images/*.ico"/>
         <include name="doc/examples/*.glam2"/>
         <include name="doc/examples/*.meme"/>
+        <include name="doc/examples/small-tide-mod.txt"/>
         <include name="doc/examples/*/*.*"/>
         <include name="doc/examples/*/**/*.*"/>
       </fileset>

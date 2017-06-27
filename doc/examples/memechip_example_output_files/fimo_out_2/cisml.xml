@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>fimo</program-name>
 <parameters>
-<command-line>/net/noble/vol1/home/cegrant/meme_4.11.4/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna</command-line>
+<command-line>/Users/cegrant/meme_4.12.0/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna</command-line>
 <pattern-file>memechip_example_output_files/dreme_out/dreme.xml</pattern-file>
 <sequence-file>memechip_example_output_files/Klf1.fna</sequence-file>
 <site-pvalue-cutoff>0.0001</site-pvalue-cutoff>

@@ -79,7 +79,8 @@ public class ConfigurationLoader implements ServletContextListener {
     return null;
   }
 
-  public void contextInitialized(ServletContextEvent sce) {
+  @Override
+public void contextInitialized(ServletContextEvent sce) {
     try {
       ServletContext context = sce.getServletContext();
       context.setAttribute(CACHE_KEY, new HTMLTemplateCache(context));
@@ -107,7 +108,8 @@ public class ConfigurationLoader implements ServletContextListener {
     }
   }
 
-  public void contextDestroyed(ServletContextEvent sce) {
+  @Override
+public void contextDestroyed(ServletContextEvent sce) {
     try {
       ServletContext context = sce.getServletContext();
       HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);

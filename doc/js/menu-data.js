@@ -379,6 +379,10 @@ MemeMenu.data = {
           "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
           "url": "doc/meme-format.html"
         }, {
+          "title": "Peptide-Spectra Match",
+          "info": "Peptides identified from tandem mass spectra.",
+          "url": "doc/psm-format.html"
+        }, {
           "title": "Custom Alphabet",
           "info": "A custom alphabet can be specified to MEME Suite tools using this custom alphabet definition format.",
           "url": "doc/alphabet-format.html"
