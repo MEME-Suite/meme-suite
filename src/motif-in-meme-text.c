@@ -1371,7 +1371,7 @@ static void dispatch_line(MTEXT_T *parser, const char *line, size_t size, BOOLEA
  * Receives chunks of the file and caches or splits as necessary to get lines 
  * that can be parsed. Complete lines are sent to the dispatch_line method.
  */
-#define MAX_LINE_LEN 1000
+#define MAX_LINE_LEN 5000
 void mtext_update(void *data, const char *chunk, size_t size, short end) {
   assert(data != NULL);
 
