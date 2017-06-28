@@ -1,0 +1,114 @@
+<html>
+<head>
+<title>Troubleshooting MEME Suite in the Cloud</title>
+</head>
+<body>
+<h1>Troubleshooting MEME Suite in the Cloud</h1>
+<p/>
+For general information about administering the MEME Suite in the Amazon EC2
+cloud see <a href="cloud-meme.html">Administering MEME Suite in the Cloud</a>.
+<h2>The MEME Suite Website is Completely Unresponsive</h2>
+<h3>Symptom:</h3>
+Users report that all attempts to connect to the server fail.
+<h3>Possible Causes:</h3>
+<ul>
+<li>An Amazon EC2 outage</li>
+<li>Tomcat has crashed</li>
+</ul>
+<h3>Confirmation:</h3>
+Connect to the Amazon EC2 dashboard.
+Examine the list of running instances.
+Ensure that the <code>master</code> node is running.
+If any of these steps fail, or generate warning messages,
+there may be an Amazon outage.
+Check the <a href="https://status.aws.amazon.com">Amazon EC2 status page</a>.
+We have yet to be affected by an Amazon outage,
+so this is rare.
+<p/>
+More commonly <code>tomcat</code> has crashed.
+To confirm this,
+connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
+Run
+<pre>
+ps ax|grep java
+</pre>
+The <code>tomcat</code> process will look like
+<pre>
+/usr/lib/jvm/java-1.7.0-openjdk-amd64/bin/java \
+  -Djava.util.logging.config.file=/home/meme/tomcat/conf/logging.properties \
+  -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
+  -Djava.endorsed.dirs=/home/meme/tomcat/endorsed \
+  -classpath
+  /home/meme/tomcat/bin/bootstrap.jar:/home/meme/tomcat/bin/tomcat-juli.jar \
+  -Dcatalina.base=/home/meme/tomcat \
+  -Dcatalina.home=/home/meme/tomcat \
+  -Djava.io.tmpdir=/home/meme/tomcat/temp \
+  org.apache.catalina.startup.Bootstrap start
+</pre>
+If no such process is running, Tomcat has crashed.
+It may also be worth checking <code>tomcat/logs/catalina.out</code>
+to see if the Tomcat log file contains obvious error messages.
+<h3>Solution:</h3>
+<code>cd</code> to <code>tomcat</code>.
+Run
+<pre>
+bin/startup.sh
+</pre>
+Monitor <pre>tomcat/logs/catalina.out</pre> to make sure that <code>tomcat</code>
+startup suceeds.
+<h2>All Job Submissions Fail</h2>
+<h3>Symptom:</h3>
+<p/>
+Users report that all job submissions fail, but Tomcat continues to serve static pages and submission forms correctly. If you are lucky, users will include the error message from Tomcat, which will be an exception thrown by launchJob (because it can't submit a job to the SGE queue)...
+
+<h3>Possible Causes:</h3>
+<ul>
+<li>The cluster had lost all of it's execution hosts.</li>
+<li>The SGE queue master has lost communcation with the execution hosts.</li>
+</ul> 
+<p/>
+Once in a while the load balancer will ask Amazon to spin up another worker node, and Amazon will do that, but for unknown reasons, the new node will never get registered with the SGE queue manager as an execution host. This throws off the load balancer’s count of active worker nodes. As usage drops, ALL the functioning worker node end up getting terminated, because the load balancer thinks it has one more worker node then it actually does. Once there are no registered execution hosts, the SGE queue manager won’t accept any more jobs. This causes any call to the launchJob() method in our Java servlets to fail.
+This is unfortunately relatively common, and crops up in bursts.
+We'll go weeks with no problem, and then this will happen three days in a row.
+<p/>
+It's also possible that the SGE queue master daemon has crashed,
+or at least loss communication withe the execution hosts.
+<p/>
+Finally, it's also possible that a spike in the spot market has priced us out of the
+market and Amazon has terminated all of our execution hosts.
+This is rare, but happened once.
+<h3>Confirmation:</h3>
+<p/>
+Run
+<pre>
+qconf  -sel
+</pre>
+This will list all the active execution hosts.
+If there aren't any execution hosts, then this is the problem.
+<p/>
+To check that we aren't being priced out of the spot market, 
+Check the <a href="https://status.aws.amazon.com">Amazon EC2 status page</a>.
+Under the "Spot Requests" menu item check that we have at least one instances 
+status of "fulfilled".
+<h3>Solution:</h3>
+<p/>
+Log in to the cluster as <code>meme</code>, run
+<pre>
+cd src
+starcluster -c meme-web-starcluster-config addnode memewebcluster
+</pre>
+This will start a new node.
+Watch the log messages printed to the terminal until the new node is active.
+Confirm by running <code>qconf -sel</code> again.
+Once the new node shows up as an execution host, you can log out of the cluster.
+Go the the Amazon EC2 Management Console and terminate any worker nodes that EC2
+is running but that don't show up in the list of execution hosts.
+Don't terminate the master node though!
+<p/>
+If you can't successfully start a new node, this means the underlying problem is further down the stack. Check that sge_master is running, and that NFS is working.
+<p/>
+If the problem is that we are priced out of the spot market the only solutions
+are to wait for the market to return to normal demand, or to completely
+regenerate our cluster with a higher bid.
+</body>
+</html>
