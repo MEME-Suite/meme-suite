@@ -861,7 +861,8 @@ int align_top_subsequences(
         s_points[i_nsites0].nsites0 = nsites;
         // Compute the weighted number of sites.
         wN = 0;
-        for (int k=0; k<nsites; k++) {
+        int k;
+        for (k=0; k<nsites; k++) {
           SAMPLE *s = samples[maxima[k].x];		/* sequence */
           int y = maxima[k].y;				/* position of site */
 	  // FIXME: We are assuming that priors are always symmetrical here.

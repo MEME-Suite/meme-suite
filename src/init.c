@@ -364,7 +364,7 @@ void init_meme(
   // check that nmotifs < MAXG
   if (nmotifs >= MAXG) {
     fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
-   exit(1);
+    exit(1);
   }
 
   // get the objective function type 
@@ -420,6 +420,7 @@ void init_meme(
     mtype = Tcm;
     if (objfun == CE || objfun == CD) {
       fprintf (stderr, "-mod anr (or -mod tcm) not allowed with -objfun ce or cd.\n");
+      exit(1);
     }
   } else if (!strcmp(mod, "oops")) {
     mtype = Oops;
@@ -559,6 +560,7 @@ void init_meme(
       obj, cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
   } else if (cefrac != -1) {
     fprintf(stderr, "You may not use '-cefrac' with the selected objective function.\n");
+    exit(1);
   } else {
     cefrac = 1; // so maxsize and highwater mark work
   } 
@@ -852,6 +854,7 @@ void init_meme(
   // check weight on prior on nsites 
   if (wnsites >= 1 || wnsites < 0) {
     fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
+    exit(1);
   }
 
   // set up globals 
@@ -1117,7 +1120,7 @@ void init_meme(
     // for starting points.
     double sequence_sampling_percentage = (100.0 * n_seed_seqs) / dataset->n_samples;
     if (sequence_sampling_percentage < 1.0) {
-      double words_per_seq = dataset->total_res / dataset->n_samples;
+      double words_per_seq = cefrac * dataset->total_res / dataset->n_samples;
       int seqs_needed = (0.01 * dataset->n_samples) + 1;	// at least 1
       int words_needed = words_per_seq * seqs_needed;
       if (!NO_STATUS) 

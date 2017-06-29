@@ -513,10 +513,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
+  if (!dataset->brief) align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  print_site_diagrams(dataset, model, model->imotif, consensus, los, outfile);
+  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, los, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL

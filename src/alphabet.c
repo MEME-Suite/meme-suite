@@ -1986,7 +1986,8 @@ void seq2r(
   int len			// length of sequence
 )
 {
-  for (int i=0; i<len; i++) {
+  int i;
+  for (i=0; i<len; i++) {
     res[i] = alph_encode(alph, seq[i]);
   }
 } // seq2r
