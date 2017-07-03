@@ -390,9 +390,13 @@ void init_meme(
   }
 
   // Get the statistical test type.
-  if (objfun == Classic && strcmp(stat, "")) {
-    fprintf(stderr, "You may not use -test if you use -objfun to specify a non-classic objective function.\n");
-    exit(1);
+  if ((objfun == Classic ||
+       objfun == NC ||
+       objfun == LL ||
+       objfun == CE ||
+       objfun == CD)
+     && strcmp(stat, "")) {
+    fprintf(stderr, "Ignoring -test with objective function obj.\n");
   }
   if (objfun == CE && strcmp(stat, "")) {
     fprintf(stderr, "You may not specify -test with -objfun CE.\n");
@@ -403,7 +407,7 @@ void init_meme(
     test = No_testtype;
   } else if (!strcmp(stat, "mhg")) {
     test = mHG;
-  } else if (!strcmp(stat, "mbn")) {
+  } else if (!strcmp(stat, "mbn") || !strcmp(stat, "msn")) {
     test = mBN;
   } else if (!strcmp(stat, "mrs")) {
     test = mRS;
