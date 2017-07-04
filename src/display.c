@@ -524,7 +524,7 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
+  if (!dataset->brief) print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
@@ -1443,8 +1443,7 @@ void print_command_summary(
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == NZ) ? "Noise-injected"
-	        : (dataset->objfun == LL) ? "LLR"
-	          : "Unknown objective function",
+	        : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
       : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"
@@ -1903,8 +1902,7 @@ static void print_meme_model_xml(
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == NZ) ? "Noise-injected"
-	        : (dataset->objfun == LL) ? "LLR"
-	          : "Unknown objective function",
+	        : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
       : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"

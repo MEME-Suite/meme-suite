@@ -54,7 +54,8 @@ double get_log_sig(
   double log_sig = 0; // return value 
   ARRAY_T *back = dataset->back;
   OBJTYPE objfun = dataset->objfun;
-
+  //FIXME
+  //fprintf(stderr, "score %g N %d wN %f w %d LLR_RANGE %d alph_size %d\n", score, N, wN, w, LLR_RANGE, alph_size_core(dataset->alph));
   if (objfun==Classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
   } else if (objfun==NC) {

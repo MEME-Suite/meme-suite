@@ -136,6 +136,7 @@
                  <span class="pdat">cd</span>|&#8203;
                  <span class="pdat">ce</span> 
               </td>
+                 <!--<span class="pdat">nc</span>|&#8203;-->
                  <!--<span class="pdat">smhg</span>|&#8203;-->
               <td>This option is used to select the objective function that
 		  MEME uses to select the width and number of sites in a motif,
@@ -166,6 +167,15 @@
 		    </td>
                   </tr>
 <!--
+                  <tr>
+                    <td><span class="pdat">nc</span></td><td>p-value of LLR</td>
+                    <td>This objective function is identical to the Classic algorithm except
+			it scores motifs based on the estimate of
+			the p-value of the LLR according to the NC algorithm
+			of Hertz and Stormo, rather than using the estimate based
+			on the product of p-values of the LLR of motif columns.  
+                    </td>
+                  </tr>
                   <tr>
                     <td><span class="pdat">smhg</span></td><td>Selective Multiple Hypergeometric Test</td>
                     <td>This objective function scores motifs based on the

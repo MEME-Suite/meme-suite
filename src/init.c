@@ -378,8 +378,6 @@ void init_meme(
     objfun = NZ;
   } else if (!strcmp(obj, "de") || !strcmp(obj, "hs") || !strcmp(obj, "cv")) { // synonyms
     objfun = DE;
-  } else if (!strcmp(obj, "ll")) {
-    objfun = LL;
   } else if (!strcmp(obj, "ce")) {
     objfun = CE;
   } else if (!strcmp(obj, "cd")) {
@@ -392,11 +390,10 @@ void init_meme(
   // Get the statistical test type.
   if ((objfun == Classic ||
        objfun == NC ||
-       objfun == LL ||
        objfun == CE ||
        objfun == CD)
      && strcmp(stat, "")) {
-    fprintf(stderr, "Ignoring -test with objective function obj.\n");
+    fprintf(stderr, "Ignoring -test with objective function \"%s\".\n", obj);
   }
   if (objfun == CE && strcmp(stat, "")) {
     fprintf(stderr, "You may not specify -test with -objfun CE.\n");
@@ -452,7 +449,7 @@ void init_meme(
 
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
-    if (objfun==DE || objfun==SmHG || objfun==CE || objfun==CD || objfun==LL) {
+    if (objfun==DE || objfun==SmHG || objfun==CE || objfun==CD) {
       hsfrac = 0.5;
     } else if (objfun == NZ) {
       hsfrac = 1.0;
@@ -571,8 +568,8 @@ void init_meme(
 
   // read in the negative dataset if a negative file given 
   if (negfile) {
-    if (objfun!=SmHG && objfun!=DE && objfun!=NZ && objfun!=LL) {
-      fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv', 'smhg' or 'll' with '-neg'.\n");
+    if (objfun!=SmHG && objfun!=DE && objfun!=NZ) {
+      fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv' or 'smhg' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, alph, revcomp, TRUE);
@@ -586,7 +583,7 @@ void init_meme(
 
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving k-mers.
-  if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SmHG || objfun==LL)) {
+  if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SmHG)) {
     if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked

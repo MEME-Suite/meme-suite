@@ -56,7 +56,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
-typedef enum {Classic, NC, SmHG, DE, NZ, LL, CE, CD} OBJTYPE;
+typedef enum {Classic, NC, SmHG, DE, NZ, CE, CD} OBJTYPE;
 typedef enum {mHG, mRS, mBN, No_testtype} TESTTYPE;
 
 // type of objective function for use during branching search 
