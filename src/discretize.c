@@ -751,8 +751,9 @@ static int estep_maxima_nsites(
   // Get the best number of sites and get the p-value.
   //
   if (! (objfun == Classic || objfun == NC) ) {
+    double log_ev;
     nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
-      model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, log_pv, llr, thresh_out);
+      model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, &log_ev, llr, thresh_out);
   }
 
   return(nsites);
@@ -831,7 +832,7 @@ static int classic_get_width_nsites_pvalue(
   // 
   int best_nsites = (min_nsites==max_nsites) ? min_nsites :
     get_best_nsites(model, dataset, min_nsites, max_nsites,
-      model->w, n_maxima, 0, model->maxima, col_scores, &log_ev, &log_ev, &llr, &thresh);
+      model->w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
 
   //
   // Trim the alignment to include the minimum possible number of gaps
@@ -860,11 +861,12 @@ static int classic_get_width_nsites_pvalue(
     and the gap-trimmed width
   */
   (void) get_best_nsites(model, dataset, best_nsites, best_nsites,
-    max_w, n_maxima, 0, model->maxima, col_scores, &log_ev, &log_ev, &llr, &thresh);
+    max_w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
 
   /* 
     find subsequence of columns with best p-value
   */
+  best_log_pv = log_ev;
   if (objfun == Classic) {
     best_log_pv = log_ev = BIG;
     for (w=min_w; w<=max_w; w++) {		/* width */
@@ -908,7 +910,7 @@ static int classic_get_width_nsites_pvalue(
 
   best_nsites =
     get_best_nsites(model, dataset, min_nsites, best_nsites,
-      best_w, n_maxima, 0, model->maxima, col_scores, &log_ev, &log_ev, &llr, &thresh);
+      best_w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
 
   //
   // If some sequences were held out due to maxsize, put them back in
@@ -916,8 +918,8 @@ static int classic_get_width_nsites_pvalue(
   //
   if (dataset->n_group[1] > 0 || dataset->n_group[2] > 0) {
     BOOLEAN p0, p1, p2, c0, c1, c2; 
-    p0 = TRUE; p1 = TRUE; p2 = TRUE;
-    c0 = FALSE; c1 = FALSE; c2 = FALSE;
+    p0=TRUE; p1=TRUE; p2=TRUE;
+    c0=FALSE; c1=FALSE; c2=FALSE;
     double dummy;
     model->w = best_w;				// needs to be set for estep_...
     best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP, p0, p1, p2, c0, c1, c2,
@@ -1155,6 +1157,37 @@ static int greedy_trim_motif(
   int maxsites=0, minsites=0;
 
   //
+  // Set the parameters for scoring this motif.
+  //
+  if (objfun == NZ) {
+    // Set parameters to score motif using mHG on primary group 0,2 vs primary group 1.
+    // Note that group 0 are positive sequences, and groups 1 and 2 are negative sequences.
+    control = dataset;
+    p0=TRUE; p1=FALSE; p2=TRUE;
+    c0=FALSE; c1=TRUE; c2=FALSE;
+    thresh_in = -BIG;
+    scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
+  } else if (objfun == DE) {
+    // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
+    control = neg_dataset;
+    p0=FALSE; p1=TRUE; p2=FALSE;
+    c0=TRUE; c1=FALSE; c2=FALSE; 
+    thresh_in = -BIG;
+    scale = (double) dataset->n_group[1]/dataset->n_samples;
+  } else if (objfun == CE || objfun == CD) {
+    // Set parameters to score motif using CE or CD on group 1.
+    control = NULL;
+    p0=FALSE; p1=TRUE; p2=FALSE;
+    c0=FALSE; c1=FALSE; c2=FALSE;
+    thresh_in = -BIG;
+    scale = (double) dataset->n_group[1]/dataset->n_samples;
+ }
+
+  // Adjust nsites range for sequences added to (NZ) or removed from (DE) primary sequences.
+  minsites = MAX(2,scale*min_nsites);
+  maxsites = MAX(2,scale*max_nsites);
+
+  //
   // Add motif columns in order of decreasing relative entropy.
   // Stop when they span the maximum width.
   //
@@ -1179,38 +1212,8 @@ static int greedy_trim_motif(
     if (small_index > 0) copy_theta(saved_theta+small_index, model->theta, new_w, alph_size_wild(alph));
     model->w = new_w;
 
-    //
-    // Set the parameters for scoring this motif.
-    //
-    if (objfun == NZ) {
-      // Set parameters to score motif using mHG on primary group 0,2 vs primary group 1.
-      // Note that group 0 are positive sequences, and groups 1 and 2 are negative sequences.
-      control = dataset;
-      p0=TRUE; p1=FALSE; p2=TRUE;
-      c0=FALSE; c1=TRUE; c2=FALSE;
-      thresh_in = -BIG;
-      scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
-    } else if (objfun == DE) {
-      // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
-      control = neg_dataset;
-      p0=FALSE; p1=TRUE; p2=FALSE;
-      c0=TRUE; c1=FALSE; c2=FALSE; 
-      thresh_in = -BIG;
-      scale = (double) dataset->n_group[1]/dataset->n_samples;
-    } else if (objfun == CE || objfun == CD) {
-      // Set parameters to score motif using CE on group 0.
-      control = NULL;
-      p0=TRUE; p1=FALSE; p2=FALSE;
-      c0=FALSE; c1=FALSE; c2=FALSE;
-      thresh_in = -BIG;
-      scale = (double) dataset->n_group[0]/dataset->n_samples;
-   }
-
-    // Adjust nsites range for sequences added to (NZ) or removed from (DE) primary sequences.
-    minsites = MAX(2,scale*min_nsites);
-    maxsites = MAX(2,scale*max_nsites);
-
     // Score motif using the parameters set above.
+    thresh_in = -BIG;
     nsites = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2,
       minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
 
@@ -1267,8 +1270,7 @@ static int greedy_trim_motif(
 		NZ: mHG (or mRS or mBN) on groups 0,2 vs. 1
 		DE: mHG (or mRS or mBN) on group 1 vs. control
 		LL: LLR on primary sequences (groups 0,1,2)
-		CE: CE on group 0
-		CD: CD on group 0
+		CE/CD: CE/CD on group 1
 	Note: In OOPS mode, the Wilcoxon rank-sum test replaces
 	mHG.
 
@@ -1287,8 +1289,7 @@ static int greedy_trim_motif(
 		NZ: Fisher exact (or rank-sum) test on group 0 vs. 2 
 		DE: Fisher exact (or rank-sum) test on group 2 vs. control
 		LL: Fisher exact (or rank-sum) test on primary vs. control
-		CE: CE test on holdout groups 1 and 2
-		CD: CD test on holdout groups 1 and 2
+		CE/CD: CE/CD test on holdout group 2
 
 	Sets model->w to the best width.
 	Sets model->nsites_dis to the best value.
@@ -1346,7 +1347,7 @@ static int get_width_nsites_pvalue(
     // Set up parameters to use the Fisher exact (or rank-sum) test with best_threshold on group 0 vs. 2.
     control = dataset;
     p0=TRUE; p1=FALSE; p2=FALSE;
-    c0=FALSE;c1=FALSE; c2=TRUE;
+    c0=FALSE; c1=FALSE; c2=TRUE;
     //FIXME: test1 on crp0.s with 20 runs with seeds [0,..,19] showed using best_threshold rather than best_nsites has 15 wins, 3 ties, 2 losses.
     thresh_in = best_threshold;
     scale = 1;
@@ -1367,13 +1368,12 @@ static int get_width_nsites_pvalue(
     // Fake out estep_maxima_nsites
     dataset->objfun = DE;
   } else if (objfun == CE || objfun == CD) {
-    // Use CE or CD on the two holdout groups.
+    // Use CE or CD on group 2
     control = NULL;
-    p0=FALSE; p1=TRUE; p2=TRUE;
+    p0=FALSE; p1=FALSE; p2=TRUE;
     c0=FALSE ;c1=FALSE; c2=FALSE;
     thresh_in = best_threshold;
-    //thresh_in = -BIG;			// optimize p-value on hold out groups.
-    scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
+    scale = (double) (+dataset->n_group[2])/dataset->n_samples;
   }
 
   //

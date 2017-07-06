@@ -33,6 +33,10 @@
 #define PROTEIN_PLIB "prior30.plib"
 
 #define ROUNDERROR (1E-12)
+// Number of start sequences for there to be 1 on average with 1% sites.
+#define START_SEQS_NEEDED 100
+// Number of EM sequences for there to be 10 on average with 1% sites.
+#define EM_SEQS_NEEDED 1000
 
 // User input parameters 
 static BOOLEAN check_syntax = FALSE; // exit after checking syntax if true 
@@ -536,6 +540,12 @@ void init_meme(
   dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, FALSE);
   if (!dataset) exit(1);
 
+  // Check that there are enough sequences.
+  if (mtype != Tcm && dataset->n_samples < 2) {
+    fprintf(stderr, "Your (primary) dataset must contain at least 2 sequences.\n");
+    exit(1);
+  }
+
   // If maxsize is 0, set to size of dataset.
   if (maxsize == 0) {
     maxsize = dataset->total_res;
@@ -558,7 +568,7 @@ void init_meme(
     dataset->ce_frac = cefrac;
     dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;	// max possible distance to center
     if (!NO_STATUS) fprintf(stderr, "%s: cefrac %.2f length %ld central region %d\n", 
-      obj, cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
+      objfun==CE ? "CE" : "CD", cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
   } else if (cefrac != -1) {
     fprintf(stderr, "You may not use '-cefrac' with the selected objective function.\n");
     exit(1);
@@ -608,17 +618,38 @@ void init_meme(
   // Find out the index of the last sequence where maxsize is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
   int maxsize_nseqs = 0;					// move from here to groups 1&2
+  int maxsize_needed = 0;
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
     // Get sequence index where maxsize is reached or exceeded.
-    if (slen > maxsize) break;
+    if (!maxsize_nseqs && slen >= maxsize) {
+      maxsize_nseqs = i+1;					// number of sequences in group 0
+    }
+    maxsize_needed = slen;
+    if (i+1 >= EM_SEQS_NEEDED) break;				// enough for EM?
   }
-  maxsize_nseqs = i;						// move from here to holdout group(s)
+  if (maxsize_nseqs == 0) maxsize_nseqs = nseqs;
+
+  // Check that there are enough sequences for EM in group 0.
+  if (mtype != Tcm && maxsize_nseqs < nseqs && maxsize_nseqs < EM_SEQS_NEEDED) {
+    if (!NO_STATUS) {
+      fprintf(stderr, "\nWARNING: Only %d sequences will used initially for EM.\n", maxsize_nseqs);
+      fprintf(stderr, "To detect motifs present in only 1%% of your sequences,\nincrease -maxsize to at least %d or use shorter sequences.\n\n", 
+        maxsize_needed);
+    }
+  }
+
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
-  if (!NO_STATUS)fprintf(stderr, "maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
+
+  // Check that there are at least 2 sequences unless TCM.
+  if (mtype != Tcm && maxsize_nseqs < 2) {
+    fprintf(stderr, "Too few sequences will be searched (%d); increase -maxsize.\n", maxsize_nseqs);
+    exit(1);
+  }
+  //if (!NO_STATUS)fprintf(stderr, "EM: maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
   // Put the last (after shuffling order) samples in the hold-out groups for 
   // for all objective functions except NZ.
@@ -640,7 +671,8 @@ void init_meme(
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "%s: n %d group0 %d group1 %d group2 %d (hsfrac %.2f)\n", obj, dataset->n_samples, c0, c1, c2, hsfrac);
+    if (!NO_STATUS) fprintf(stderr, "PRIMARY (%s): n %d group0 %d group1 %d group2 %d (maxsize %d hsfrac %.2f)\n", 
+      obj, dataset->n_samples, c0, c1, c2, maxsize, hsfrac);
     // Check that the groups are large enough
     if (hsfrac != 0) {
 //FIXME: how large should the limit be?
@@ -711,7 +743,7 @@ void init_meme(
     neg_dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     neg_dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     neg_dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "control: n %d group0 %d group1 %d group2 %d\n", neg_dataset->n_samples, c0, c1, c2);
+    if (!NO_STATUS) fprintf(stderr, "CONTROL (%s): n %d group0 %d group1 %d group2 %d\n", obj, neg_dataset->n_samples, c0, c1, c2);
   } // neg_dataset control groups
 
   // Set the number of primary samples.
@@ -975,7 +1007,7 @@ void init_meme(
   for (i = 0; i < n_spcons; i++) {
     uint8_t *e_cons = mm_malloc(sizeof(uint8_t) * MAXSITE); // encoded version 
     if (i >= MAXG) {
-      fprintf(stderr, "Too many starting points.  Increase MAXG and recompile.");
+      fprintf(stderr, "Too many starting points.  Increase MAXG in src/user.h and recompile.");
       exit(1);
     }
     p_point->e_cons0[i] = e_cons;
@@ -1078,6 +1110,49 @@ void init_meme(
     fprintf(stderr, "Setting nmotifs to %d\n", nmotifs);
   }
 
+  // Set the high-water mark for restricting the total number of seeds tested.
+  // Note: Does not include holdout sets in DE, SmHG, CE or CD modes.
+  // Note: uses min_w as requested by user which may get reset below.
+  //FIXME: Should be "exclude holdout sets except for NZ", I think.
+  int n_seed_seqs = (objfun==DE || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
+  dataset->last_seed_seq = n_seed_seqs - 1;
+  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
+  dataset->max_words = max_words;
+  if (max_words > 0 && dataset->total_res > max_words) {
+    // Find where the last seed word of the minimum width would start.
+    int total_res = 0;
+    for (i=0; i<n_seed_seqs; i++) {
+      int slen = dataset->samples[i]->length * cefrac;	// adjust for removed flanks in CE/CD mode
+      if (total_res + slen - min_w + 1 >= max_words) {
+        int start_of_central_region = (dataset->samples[i]->length - slen)/2;
+        dataset->last_seed_seq = i;
+        dataset->last_seed_pos = MAX(0, start_of_central_region + (max_words - total_res - min_w));
+        break;
+      }
+      total_res += slen-min_w+1;
+    }
+    n_seed_seqs = dataset->last_seed_seq + 1;
+
+    // Check that at least START_SEQS_NEEDED sequences are included in the search
+    // for starting points in OOPS and ZOOPS modes.
+    // This value is sufficient for there to be, on average, one
+    // included sequence with a site that occurs in 1% of all sequences.
+    if (mtype != Tcm && dataset->n_samples >= START_SEQS_NEEDED && n_seed_seqs < START_SEQS_NEEDED) {
+      double words_per_seq = (cefrac * dataset->total_res / dataset->n_samples) - min_w + 1;
+      int max_words_needed = words_per_seq * START_SEQS_NEEDED;
+      if (!NO_STATUS) {
+	fprintf(stderr, "\nWARNING: Only %d sequences will be fully sampled for starting points.\n", n_seed_seqs-1);
+	fprintf(stderr, "To detect motifs present in only 1%% of your sequences,\nincrease -maxwords to at least %d or use shorter sequences.\n\n", 
+	  max_words_needed);
+      }
+    }
+  }
+  if (!NO_STATUS) fprintf(stderr, "SEEDS: maxwords %d highwater mark: seq %d pos %d\n", max_words, n_seed_seqs, dataset->last_seed_pos);
+
+  // Load balance the search for starting points in parallel mode.
+  // Note: This must come after adding in control samples.
+  balance_loop(dataset->samples, n_seed_seqs);
+
   // create the model 
   model = create_model(mtype, revcomp, max_w, alph, objfun);
   best_model = create_model(mtype, revcomp, max_w, alph, objfun);
@@ -1093,47 +1168,6 @@ void init_meme(
     nsites = (mtype == Oops || mtype == Zoops) ? MIN(dataset->n_group[0], max_nsites) : max_nsites;
     init_llr_pv_tables(2, nsites, alph_size_core(alph), dataset->back, dataset->pal);
   }
-
-  // Set the high-water mark for restricting the total number of seeds tested.
-  // Note: Does not include holdout sets in DE, SmHG, CE or CD modes.
-  // Note: uses min_w as requested by user which may get reset below.
-  //FIXME: Should be "exclude holdout sets except for NZ", I think.
-  int n_seed_seqs = (objfun==DE || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
-  dataset->last_seed_seq = n_seed_seqs - 1;
-  dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
-  dataset->max_words = max_words;
-  if (max_words > 0 && dataset->total_res > max_words) {
-    // Find where the last seed word of the minimum width would start.
-    int total_res = 0;
-    for (i=0; i<n_seed_seqs; i++) {
-      int slen = dataset->samples[i]->length * cefrac;	// adjust for removed flanks in CE/CD mode
-      if (total_res + slen - min_w + 1 > max_words) {
-        int start_of_central_region = (dataset->samples[i]->length - slen)/2;
-        dataset->last_seed_seq = i;
-        dataset->last_seed_pos = MAX(0, start_of_central_region + (max_words - total_res - min_w));
-        break;
-      }
-      total_res += slen-min_w+1;
-    }
-    n_seed_seqs = dataset->last_seed_seq + 1;
-
-    // Check that at least 1% of the sequences are included in the search
-    // for starting points.
-    double sequence_sampling_percentage = (100.0 * n_seed_seqs) / dataset->n_samples;
-    if (sequence_sampling_percentage < 1.0) {
-      double words_per_seq = cefrac * dataset->total_res / dataset->n_samples;
-      int seqs_needed = (0.01 * dataset->n_samples) + 1;	// at least 1
-      int words_needed = words_per_seq * seqs_needed;
-      if (!NO_STATUS) 
-	fprintf(stderr, "\nWARNING: Only %.2g%% of your sequences will be sampled for starting points.\n", sequence_sampling_percentage);
-	fprintf(stderr, "You should probably increase -maxwords to at least %d.\n\n", words_needed);
-    }
-  }
-  if (!NO_STATUS) fprintf(stderr, "SEEDS: highwater mark: seq %d pos %d\n", dataset->last_seed_seq, dataset->last_seed_pos);
-
-  // Load balance the search for starting points in parallel mode.
-  // Note: This must come after adding in control samples.
-  balance_loop(dataset->samples, n_seed_seqs);
 
   // set up scratch models 
   model->pal = pal; 
