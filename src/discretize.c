@@ -124,7 +124,8 @@ static inline double get_dtc_log_pv(
   double mu = (a + b)/2.0;					// mean of Bates distribution
   double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
   double z = (dtc - mu) / sd;		// Z-score of dtc
-  double log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= dtc)
+  //double log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= dtc)
+  double log_pv = log(0.5) + log_erfc(-z/sqrt(2.0));	// Pr(avg_dist <= dtc)
 //FIXME
 //fprintf(stderr, "wN %.0f dtc %.2f w %d slen %d mu %.2f sd %.2f z %.2f log_pv %.2g\n", wN, dtc, w, slen, mu, sd, z, log_pv);
   return(log_pv);
@@ -134,7 +135,7 @@ static inline double get_dtc_log_pv(
 /*
 	get_best_nsites
 
-	Find the value of nsites that minimizes the significance of the
+	Find the value of nsites that maximizes the significance of the
 	chosen objective function.
 
 	If using a test, break ties using largest nsites, then
@@ -148,7 +149,7 @@ int get_best_nsites(
   MODEL *model,					/* the model */
   DATASET *dataset,				/* the dataset */
   int min_nsites,				/* minimum sites */
-  int max_nsites,				/* minimum sites */
+  int max_nsites,				/* maximum sites */
   int w, 	 				/* width of motif; may differ in model */
   int n_pos_maxima,				/* number of primary maxima in model */
   int n_neg_maxima,				/* number of control maxima in model */
@@ -239,8 +240,10 @@ int get_best_nsites(
   // fact that the p-value will always be better for larger nsites at a given fraction
   // of observed successes (p_obs).  We can therefore skip evaluation if the p_obs
   // is no greater than that previously seen for a larger value of nsites for binomial test and FET.
+  int slen = dataset->min_slength;		// All sequences should be same length for CE.
   double p_obs = 0;				// Fraction of successes at a given threshold
   double best_p_obs = -1;			// Best fraction of successes.
+  double best_dtc = slen;			// Best distance to center.
   for (i=n_nsites-1; i>=0; i--) {		/* starting points */
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: LLR */
     int N = s_points[i].nsites0;
@@ -257,9 +260,7 @@ int get_best_nsites(
       if (objfun == CD) {			// CD
         // Get p-value of average distance less than or equal to that observed.
         double dtc = maxima[N-1].dist;
-        int slen = dataset->min_slength;		// All sequences should be same lenght for CE.
-	// FIXME: You could do the p_obs trick here, too, I think.
-        log_pv = get_dtc_log_pv(dtc, wN, w, slen);
+        log_pv = (dtc < best_dtc) ? get_dtc_log_pv(dtc, wN, w, slen) : 0;
       } else {					// CE
 	// Binomial test on the number of sites in the central region.
 	int n_trials = wN;				// Round down (weighted) rank.
@@ -1165,21 +1166,18 @@ static int greedy_trim_motif(
     control = dataset;
     p0=TRUE; p1=FALSE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=FALSE;
-    thresh_in = -BIG;
     scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
   } else if (objfun == DE) {
     // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
     control = neg_dataset;
     p0=FALSE; p1=TRUE; p2=FALSE;
     c0=TRUE; c1=FALSE; c2=FALSE; 
-    thresh_in = -BIG;
     scale = (double) dataset->n_group[1]/dataset->n_samples;
   } else if (objfun == CE || objfun == CD) {
     // Set parameters to score motif using CE or CD on group 1.
     control = NULL;
     p0=FALSE; p1=TRUE; p2=FALSE;
     c0=FALSE; c1=FALSE; c2=FALSE;
-    thresh_in = -BIG;
     scale = (double) dataset->n_group[1]/dataset->n_samples;
  }
 
@@ -1212,7 +1210,7 @@ static int greedy_trim_motif(
     if (small_index > 0) copy_theta(saved_theta+small_index, model->theta, new_w, alph_size_wild(alph));
     model->w = new_w;
 
-    // Score motif using the parameters set above.
+    // Score motif using the parameters set above and find nsites and threshold.
     thresh_in = -BIG;
     nsites = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2,
       minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);

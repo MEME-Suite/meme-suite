@@ -444,6 +444,7 @@ new_starts_SOURCES = \
   likelihood.c \
   linked-list.c \
   llr.c \
+  log_erfc.c \
   logs.c \
   meme_util.c \
   message.c \

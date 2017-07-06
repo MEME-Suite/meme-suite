@@ -14,11 +14,11 @@
 #ifdef MAIN
 #define DEFINE_GLOBALS
 #endif
+#include <stdio.h>
 #include "dtc.h"
 #include "macros.h"
 #include "general.h"
 #include "io.h"
-#include <stdio.h>
 #include "logs.h"
 #include "message.h"
 

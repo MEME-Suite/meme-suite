@@ -506,8 +506,8 @@ int meme_main(
   int width,
   BOOLEAN_T eliminate_repeats
 );
-
 double exp(double x);
+double log_erfc(double x);
 int em_subseq(
   THETA map, // freq x letter map 
   DATASET *dataset, // the dataset 

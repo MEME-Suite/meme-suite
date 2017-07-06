@@ -36,6 +36,7 @@ meme_SOURCES = \
   ../justlike.c \
   ../likelihood.c \
   ../llr.c \
+  ../log_erfc.c \
   ../logs.c \
   ../meme.c \
   ../meme_util.c \
@@ -72,6 +73,7 @@ momo_SOURCES = ../momo.c ../momo-output.c ../momo-algorithm.c ../momo-input.c \
   ../justlike.c \
   ../likelihood.c \
   ../llr.c \
+  ../log_erfc.c \
   ../logs.c \
   ../meme.c \
   ../meme_util.c \
