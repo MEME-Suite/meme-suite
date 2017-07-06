@@ -1442,15 +1442,16 @@ void print_command_summary(
 	: (dataset->objfun == DE) ? "Differential Enrichment"
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
-	      : (dataset->objfun == NZ) ? "Noise-injected"
-	        : "Unknown objective function",
+	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
+		: (dataset->objfun == NZ) ? "Noise-injected"
+		  : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
       : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
       : (dataset->objfun == CE) ? "Central Enrichment binomial test"
-        : (dataset->objfun == CD) ? "mean distance of site from center"
+        : (dataset->objfun == CD) ? "mean distance of best site from center"
           : "log likelihood ratio (LLR)"
     );
 
@@ -1901,15 +1902,16 @@ static void print_meme_model_xml(
 	: (dataset->objfun == DE) ? "Differential Enrichment"
 	  : (dataset->objfun == SmHG) ? "SmHG"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
-	      : (dataset->objfun == NZ) ? "Noise-injected"
-	        : "Unknown objective function",
+	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
+		: (dataset->objfun == NZ) ? "Noise-injected"
+		  : "Unknown objective function",
     (dataset->test == mHG) ? " mHG"
       : (dataset->test == mBN) ? " mBN"
         : (dataset->test == mRS) ? " mRS"
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
       : (dataset->objfun == CE) ? "Central Enrichment binomial test"
-        : (dataset->objfun == CD) ? "mean distance of site from center"
+        : (dataset->objfun == CD) ? "mean distance of best site from sequence center"
           : "log likelihood ratio (LLR)",
     model->min_w, model->max_w
   );

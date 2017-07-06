@@ -403,6 +403,8 @@ void init_meme(
     fprintf(stderr, "You may not specify -test with -objfun CE.\n");
     exit(1);
   }
+
+  // Set default test type.
   if (objfun != Classic && !strcmp(stat, "")) stat = "mhg";
   if (!strcmp(stat, "")) {
     test = No_testtype;
@@ -419,6 +421,9 @@ void init_meme(
 
   // Set test type for CE.
   if (objfun == CE) test = mBN;
+
+  // Set test type for CD.
+  if (objfun == CD) test = No_testtype;
 
   // get the model type 
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
