@@ -11,6 +11,7 @@
 #include "fisher_exact.h"
 #include "ranksum_test.h"
 #include "binomial.h"
+#include "bates.h"
 
 /* rounding stuff */
 #define RNDEPS 1e-12
@@ -107,30 +108,6 @@ int int_cmp(const void *a, const void *b)
   return *ia  - *ib; 
 } 
 
-/***********************************************************************/
-/*
-	get_dtc_log_pv
-*/
-/***********************************************************************/
-static inline double get_dtc_log_pv(
-  double dtc, 				// (weighted) average distance to center
-  double wN, 				// (weighted) number of sites
-  int w, 				// motif width
-  int slen				// sequence length
-) {
-  BOOLEAN has_zero = (w+slen) % 2 ? FALSE : TRUE;	// 0 dist possible if motif & sequence both odd or even length
-  int a = has_zero ? 0 : 1;	// minimum distance between site and sequence centers; rounded up if not has_zero
-  int b = (slen - w)/2.0 + 0.5;	// maximum distance between site and sequence centers
-  double mu = (a + b)/2.0;					// mean of Bates distribution
-  double sd = wN ? sqrt( ((b-a)*(b-a)) / (12*wN) ) : 100;	// standard deviation of Bates distribution
-  double z = (dtc - mu) / sd;		// Z-score of dtc
-  //double log_pv = log(0.5*erfc(-z/sqrt(2.0)));	// Pr(avg_dist <= dtc)
-  double log_pv = log(0.5) + log_erfc(-z/sqrt(2.0));	// Pr(avg_dist <= dtc)
-//FIXME
-//fprintf(stderr, "wN %.0f dtc %.2f w %d slen %d mu %.2f sd %.2f z %.2f log_pv %.2g\n", wN, dtc, w, slen, mu, sd, z, log_pv);
-  return(log_pv);
-} // get_dtc_log_pv
- 
 /***********************************************************************/
 /*
 	get_best_nsites

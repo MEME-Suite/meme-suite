@@ -30,6 +30,7 @@
 #include "utils.h"
 #include "seq.h"
 #include "fisher_exact.h"
+#include "bates.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
@@ -69,6 +70,7 @@ typedef struct options {
   bool noseq; // Do not store sequences in HTML output
   bool neg_sequences; // Use a set of negative sequences
   bool disc; // Use Fisher's Exact Test
+  bool dist; // Use distance to reference point enrichment
   bool mcc; // Calculate Matthews Corrlelation Coefficent
   bool optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
@@ -113,8 +115,8 @@ typedef struct sites {
 typedef struct best_site {
   double score;
   int sequence_number;
-  int offset; // this is an array index
-  int used; // number of items in array at above index
+  int offset; 		// this is an array index (into best_sites->sites)
+  int used; 		// number of items in array at above index (tied positions)
 } BEST_SITE_T;
 
 typedef struct best_sites {
@@ -125,7 +127,6 @@ typedef struct best_sites {
   int allocated_scores;
   int used_scores;
 } BEST_SITES_T;
-
 
 typedef struct counts {
   long total_sites;
@@ -272,9 +273,11 @@ static void usage(char *format, ...) {
     "     --disc                   use Fisher's exact test instead of the\n"
     "                               binomial test to compare the control and\n"
     "                               the treatment (requires --neg <fasta file>)\n"
-    "     --xalph <alph file>     Name of the file containing a custom alphabet,\n"
-    "                              which specifies that motifs should be converted;\n"
-    "     --bfile <background>    background frequency model for PWMs;\n"
+    "     --dist                   distance to reference point enrichment;\n"
+    "                               default: region enrichment\n"
+    "     --xalph <alph file>      Name of the file containing a custom alphabet,\n"
+    "                               which specifies that motifs should be converted;\n"
+    "     --bfile <background>     background frequency model for PWMs;\n"
     "                               default: base frequencies in input sequences\n"
     "     --local                  compute the enrichment of all regions;\n"
     "                               default: enrichment of central regions only\n"
@@ -334,7 +337,8 @@ static void usage(char *format, ...) {
 enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH};
+  OPT_DISC, OPT_DIST, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH
+  };
 
 /***********************************************************************
  Process command line options
@@ -362,6 +366,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"noseq", no_argument, NULL, OPT_NOSEQ},
     {"neg", required_argument, NULL, OPT_NEG},
     {"disc", no_argument, NULL, OPT_DISC},
+    {"dist", no_argument, NULL, OPT_DIST},
     {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
@@ -378,6 +383,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->noseq = false;
   options->neg_sequences = false;
   options->disc = false;
+  options->dist = false;
   options->mcc = false;
   options->optimize_score = false;
   options->description = NULL;
@@ -466,6 +472,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
       case OPT_DISC:
         options->disc = true;
         options->mcc = true;
+        break;
+      case OPT_DIST:
+        options->dist = true;
         break;
       case OPT_OPTIMIZE_SCORE:
         options->optimize_score = true;
@@ -1310,7 +1319,8 @@ static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
 /*************************************************************************
  * test_counts_sites
  *
- * For a given counts struct, make sure that the sum of each site is equals to total sites value
+ * For a given counts struct, make sure that the sum of each site is equal 
+ * to total_sites.
  *************************************************************************/
 static void test_counts_sites(SITE_COUNTS_T *counts) {
   int i;
@@ -1348,6 +1358,70 @@ static void compute_counts(BEST_SITES_T* best, SITE_COUNTS_T *counts, int* start
   if (start_index) *start_index = i;
   test_counts_sites(counts);
 }
+
+/*************************************************************************
+ * compute_distance_enrichment
+ *
+ * Compute the distance from the center of the best site to the 
+ * reference * point in each sequence. Find the score threshold that gives 
+ * the most significant enrichment of the mean distance.
+ *
+ * Returns the best score threshold, its log p-value and the
+ * total number of sequences with sites above the score threshold.
+ * Also returns the number of times the statistical test was applied.
+ *
+ *************************************************************************/
+static int compute_distance_enrichment(
+  double ref_point,		// reference point in sequence
+  int seq_len,			// sequence length
+  int mlen, 			// motif width
+  BEST_SITES_T* best,		// scored sequences,
+  double *best_thresh,		// best score threshold (OUT)
+  double *best_log_pv,		// best log p-value (OUT)
+  int *n_tests			// number of times Bates applied (OUT)
+) {
+  int i;
+  double total_seqs = 0;
+  int best_seqs = 0;
+
+  // Loop over sequences.
+  double dist_sum = 0;
+  double mean_dist = 0;
+  double log_pv = 0;
+  double previous_score = -BIG;
+  *best_thresh = -BIG;
+  *best_log_pv = 0;
+  *n_tests = 0;
+  for (i = 0; i < best->used_scores; i++) {	
+    BEST_SITE_T *score = best->scores+i;
+    BEST_SITE_T *next_score = score + 1;
+    int j = (score->used==1) ? 0 : rand_int(score->used);
+    double site_pos = best->sites[score->offset + j];
+    double dist = fabs(site_pos - ref_point)/2; 	// distance between site-center and reference point
+    dist_sum += dist;
+    total_seqs++;
+    // Look ahead to see if this is the last of a run of ties.
+    // If it is, compute the significance of the mean distance.
+    if (i==best->used_scores-1 || score->score != next_score->score) {
+      mean_dist = dist_sum/total_seqs;
+//FIXME
+      // Note: this is only correct for CENTRAL enrichment because otherwise
+      // the computation of the Bates mean is wrong!!!
+      log_pv = get_dtc_log_pv(mean_dist, total_seqs, mlen, seq_len);
+      // Save score threshold and p-value if best so far.
+      if (log_pv < *best_log_pv) {
+        *best_log_pv = log_pv;
+        *best_thresh = score->score;
+        best_seqs = total_seqs;
+        (*n_tests)++;
+//FIXME
+fprintf(stderr, "seqs %.0f sequence_no= %d score= %.2f dist= %.2f mean_dist %.1f pv %.2g\n", total_seqs, score->sequence_number, score->score, dist, mean_dist, exp(log_pv));
+      }
+    } // ties
+  } // sequence
+
+  return(best_seqs);
+} // compute_distance_enrichment
 
 /*************************************************************************
  * all_sequences_in_window
@@ -1532,8 +1606,9 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
     BEST_SITES_T* pve_scores, BEST_SITES_T* neg_scores,
-    int seqN, int neg_seqN) {
-  int n_bins, n_minus, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
+    int seqN, int neg_seqN) 
+{
+  int n_bins, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
   int spread, max_spread, pos_first, pos_last, pos;
   int i, pve_index, neg_index;
   long best_total_sites, best_neg_total_sites;
@@ -1621,7 +1696,6 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       compute_counts(neg_scores, buffers->neg_counts, &neg_index, score_thresh_min);
       accumulate_site_counts(buffers->neg_counts, buffers->neg_c_counts);
     }
-
     if (options->local) {
       // calculate the first and last position for a window size of 1
       // pos_first = get_motif_length(motif) - 1;
@@ -1630,7 +1704,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       pos_first = get_motif_length(motif) - 1 + (min_win-1);
       pos_last = 2 * seq_len - get_motif_length(motif) - 1 - (min_win-1);
       // loop over window sizes increasing
-      //for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
+      //for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) 
       //fprintf(stderr, "pos_first %d pos_last %d max_spread %d n_bins %d min_win %d max_win %d\n", pos_first, pos_last, max_spread, n_bins, min_win, max_win);
       for (spread = 2*min_win-1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
         //loop over center positions
@@ -1685,7 +1759,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       }
     }
     arraylst_clear(destroy_window, current_windows);
-  }
+  } // while (1)
+
   // fprintf(stderr, "n_tests %d n_actual %d\n", n_tests, n_actual_tests);
   assert(n_tests == n_actual_tests);
   arraylst_destroy(destroy_window, current_windows);
@@ -1716,8 +1791,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
   return motif_stats;
+  
 } // calculate_best_windows
-
 
 /*************************************************************************
  * Allocates memory for a best sites buffer
@@ -1732,6 +1807,63 @@ BEST_SITES_T* create_best_sites(int seqlen, int seqn) {
   bsites->sites = mm_malloc(sizeof(int) * bsites->allocated_sites);
   return bsites;
 }
+
+/*************************************************************************
+ * calculate_best_distance
+ *
+ *************************************************************************/
+static MOTIF_STATS_T* calculate_best_distance(CENTRIMO_OPTIONS_T* options, 
+    CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
+    MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
+    BEST_SITES_T* pve_scores, int seqN) 
+{
+  int n_ref_points, n_tests, n_actual_tests;
+  int i;
+  long best_total_sites;
+  double best_score_thresh, log_n_tests;
+  MOTIF_STATS_T *motif_stats;
+  double best_log_pv, current_log_pv, best_ignore_count;
+
+  // initilise vars
+  best_total_sites = 0;
+  best_score_thresh = BIG;
+
+  if (pve_scores->used_scores == 0) {
+    // no scores in the positive set, hence no best distance
+    return NULL;
+  }
+
+  //
+  // calculate the multiple test correction
+  //
+  n_ref_points = 1;
+
+  int n_scores = (options->optimize_score ? count_unique_scores(pve_scores, NULL) : 1);
+
+  if (options->local) {
+  } else {
+  }
+  n_tests = n_ref_points * n_scores;
+  log_n_tests = log(n_tests);
+
+  // reset vars
+  best_log_pv = BIG;
+  n_actual_tests = 0;
+
+  //
+  // Get mean distance to reference point of the best site in each sequence.
+  //
+  int mlen = get_motif_length(motif);	// motif length
+  double ref_point = seq_len;		// center: positions are X2
+  if (seq_len+mlen % 2) ref_point--;	// if parity different, adjust down
+  double best_thresh;
+  int nseqs = compute_distance_enrichment(ref_point, seq_len, mlen, pve_scores, &best_thresh, &best_log_pv, &n_actual_tests);
+//FIXME
+ fprintf(stderr, "nseqs %d best_thresh %.2f best_log_pv %.2f n_actual_tests %d\n", nseqs, best_thresh, best_log_pv, n_actual_tests);
+
+  return NULL;
+  
+} // calculate_best_distance
 
 /*************************************************************************
  * Frees memory for a best sites buffer
@@ -1984,9 +2116,17 @@ int main(int argc, char *argv[]) {
       if (options.neg_sequences) {
         score_sequences(&options, buffers.neg_sites, buffers.sites, neg_sequences, neg_seqN, pos_pssm, rev_pssm);
       }
-      // calculate the best windows 
-      motif_stats = calculate_best_windows(&options, &buffers,
-          log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN);
+      if (options.dist) {
+        // Use distance enrichment.
+	motif_stats = calculate_best_distance(&options, &buffers,
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, seqN);
+      } else {
+        // Use region enrichment.
+        // calculate the best windows 
+	motif_stats = calculate_best_windows(&options, &buffers,
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN);
+      }
+
       // If there is a result to ouput
       if (motif_stats) {
         // recalculate the site counts for this specific score

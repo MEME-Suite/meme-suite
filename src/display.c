@@ -1451,7 +1451,7 @@ void print_command_summary(
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
       : (dataset->objfun == CE) ? "Central Enrichment binomial test"
-        : (dataset->objfun == CD) ? "mean distance of best site from center"
+        : (dataset->objfun == CD) ? "Mean distance of best site from center"
           : "log likelihood ratio (LLR)"
     );
 
@@ -1911,7 +1911,7 @@ static void print_meme_model_xml(
           : "", 
     (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
       : (dataset->objfun == CE) ? "Central Enrichment binomial test"
-        : (dataset->objfun == CD) ? "mean distance of best site from sequence center"
+        : (dataset->objfun == CD) ? "Mean distance of best site from sequence center"
           : "log likelihood ratio (LLR)",
     model->min_w, model->max_w
   );

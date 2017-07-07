@@ -119,6 +119,7 @@ libcommon_la_SOURCES = \
   alphabet.c \
   array.c \
   array-list.c \
+  bates.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -147,6 +148,7 @@ libcommon_la_SOURCES = \
   karlin.c \
   linked-list.c \
   log-hmm.c \
+  log_erfc.c \
   logodds.c \
   mast-util.c \
   match.c \
@@ -431,6 +433,7 @@ new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 new_starts_SOURCES = \
   new_starts.c \
   banner.c \
+  bates.c \
   branching_search.c \
   calculate_p_y.c \
   discretize.c \
@@ -540,12 +543,13 @@ EXTRA_DIST = \
   aa.h \
   align.h \
   alignment.h \
-	alph-in.h \
+  alph-in.h \
   alphabet.h \
   ame.h \
   array.h \
   array-list.h \
   banner.h \
+  bates.h \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
@@ -617,6 +621,7 @@ EXTRA_DIST = \
   linked-list.h \
   llr.h \
   log-hmm.h \
+  log_erfc.h \
   logodds.h \
   logs.h \
   macros.h \
@@ -663,7 +668,7 @@ EXTRA_DIST = \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
-	parser-message.h \
+  parser-message.h \
   prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
@@ -717,7 +722,7 @@ EXTRA_DIST = \
   utils.h \
   wiggle-reader.h \
   write-mhmm.h \
-	xlate-in.h \
+  xlate-in.h \
   xml-out.h \
   xml-util.h \
   zscore.h
