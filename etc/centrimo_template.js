@@ -763,7 +763,7 @@ function first_load_setup() {
     $('cb_show_fisherpv').style.display = 'none';
     $('cb_filter_on_fisherpv').style.display = 'none';
   }
-  if (data['options']['disc']) {
+  if (!data['options']['disc']) {
     // negative data set was not used with a discriminative search
     $('cb_show_fisherpv').style.display = 'none';
   }

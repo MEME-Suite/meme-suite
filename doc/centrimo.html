@@ -97,6 +97,19 @@
               wropt("all-oc", {"ddash": true, "dir": "centrimo_out"});
             </script>
             <tr>
+              <td class="popt">--dist</td>
+              <td>&nbsp;</td>
+              <td>Measure enrichment using the average distance between the center of the best site
+	      and the sequence center. The score threshold is varied to optimize the significance
+	      of the (small) distance, which is computed using the Bates distribution.
+	      <b>Note:</b>This option implies the <span class="popt">--optimize_score</span> option,
+		and may not be used with options <span class="popt">--local</span>,
+		<span class="popt">--neg</span>, <span class="popt">--disc</span> or
+		<span class="popt">--score</span>.
+              <td>Enrichment is measured by counting the number of times the best site
+		occurs in the the central region vs. the flanks of the sequence.</td>
+            </tr>
+            <tr>
               <td class="popt">--neg</td><td><span class="pdat">control sequence file</span></td>
               <td>Plot the motif distributions in this set (the control sequences) as well.</td>
               <td>&nbsp</td>

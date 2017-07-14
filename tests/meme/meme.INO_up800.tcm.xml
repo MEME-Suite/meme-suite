@@ -64,6 +64,7 @@
   maxsize,
   csites,
   strands,
+  brief,
   priors_file,
   reason_for_stopping,
   back_order,
@@ -98,6 +99,7 @@
 <!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
+<!ELEMENT brief (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
 <!ELEMENT back_order (#PCDATA)*>
@@ -234,6 +236,7 @@
 <maxsize>100000</maxsize>
 <csites>1000</csites>
 <strands>both</strands>
+<brief>0</brief>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
 <back_order>5</back_order>
@@ -247,7 +250,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="3.251471">
+<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="3.418313">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -608,7 +611,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="6.347569">
+<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="6.662041">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

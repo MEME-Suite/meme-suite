@@ -1188,13 +1188,13 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
   freqs = get_motif_freqs(m);
   fprintf(out, "%s", get_motif_st_id(m));
   for (i = 0; i < alph_size_core(alph); i++) {
-    fprintf(out, "\t%c", alph_char(alph, i));
+    fprintf(out, "\t\t%c", alph_char(alph, i));
   }
   fprintf(out, "\n");
   for (i = 0; i < get_num_rows(freqs); i++) {
     fprintf(out, "%s", get_motif_st_id(m));
     for (j = 0; j < alph_size_core(alph); j++) {
-      fprintf(out, "\t%.4f", get_matrix_cell(i, j, freqs));
+      fprintf(out, "\t%.8f", get_matrix_cell(i, j, freqs));
     }
     fprintf(out, "\n");
   }

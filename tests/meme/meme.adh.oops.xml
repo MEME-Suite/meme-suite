@@ -64,6 +64,7 @@
   maxsize,
   csites,
   strands,
+  brief,
   priors_file,
   reason_for_stopping,
   back_order,
@@ -98,6 +99,7 @@
 <!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
+<!ELEMENT brief (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
 <!ELEMENT back_order (#PCDATA)*>
@@ -285,6 +287,7 @@
 <maxsize>100000</maxsize>
 <csites>1000</csites>
 <strands>none</strands>
+<brief>0</brief>
 <priors_file>prior30.plib</priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
 <back_order>0</back_order>
@@ -314,7 +317,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GKVALVTGAASGJGKATAKAL" alt="MEME-1" width="21" sites="33" ic="47.8" re="38.7" llr="886" p_value="2.9e-209" e_value="4.0e-129" bayes_threshold="8.13893" elapsed_time="1.528907">
+<motif id="motif_1" name="GKVALVTGAASGJGKATAKAL" alt="MEME-1" width="21" sites="33" ic="47.8" re="38.7" llr="886" p_value="2.9e-209" e_value="4.0e-129" bayes_threshold="8.13893" elapsed_time="1.953662">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2144,7 +2147,7 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TIL]AKX[LF]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VGNPGASAYSASKAAVRGLTESLALELAP" alt="MEME-2" width="29" sites="33" ic="52.1" re="44.5" llr="1019" p_value="6.3e-210" e_value="3.1e-130" bayes_threshold="8.09739" elapsed_time="2.890632">
+<motif id="motif_2" name="VGNPGASAYSASKAAVRGLTESLALELAP" alt="MEME-2" width="29" sites="33" ic="52.1" re="44.5" llr="1019" p_value="6.3e-210" e_value="3.1e-130" bayes_threshold="8.09739" elapsed_time="3.787509">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

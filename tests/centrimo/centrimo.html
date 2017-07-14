@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "4.11.3",
-        "revision": "50202ae415e2a326ff31b6ecfc65dd4910dca68c",
-        "release": "Fri Feb 19 13:23:06 2016 -0800",
+        "version": "4.11.4",
+        "revision": "19bf2e57d384ff240ddd59f1a2ec187521c0e454",
+        "release": "Thu Sep 03 15:00:54 2015 -0700",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "-verbosity", "1", "-oc", "results/centrimo", "-flip",
@@ -585,12 +585,12 @@
             "n_tested": 247,
             "score_threshold": 5,
             "pwm": [
-              [0.998952, 0.000344077, 0.000342171, 0.0003618], 
-              [0.000358422, 0.998938, 0.000342171, 0.0003618], 
-              [0.661399, 0.000344077, 0.337895, 0.0003618], 
-              [0.000358422, 0.998938, 0.000342171, 0.0003618], 
-              [0.000358422, 0.998938, 0.000342171, 0.0003618], 
-              [0.000358422, 0.998938, 0.000342171, 0.0003618]
+              [0.998954, 0.000343124, 0.000343124, 0.000360111], 
+              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
+              [0.661401, 0.000343124, 0.337896, 0.000360111], 
+              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
+              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
+              [0.000360111, 0.998937, 0.000343124, 0.000360111]
             ],
             "total_sites": 483,
             "sites": [
@@ -672,12 +672,12 @@
             "n_tested": 247,
             "score_threshold": 5,
             "pwm": [
-              [0.000454257, 0.000436077, 0.00043366, 0.998676], 
-              [0.000454257, 0.000436077, 0.00043366, 0.998676], 
-              [0.998672, 0.000436077, 0.00043366, 0.000458538], 
-              [0.000454257, 0.000436077, 0.00043366, 0.998676], 
-              [0.000454257, 0.998654, 0.00043366, 0.000458538], 
-              [0.356961, 0.000436077, 0.00043366, 0.64217]
+              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
+              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
+              [0.998674, 0.000434868, 0.000434868, 0.000456397], 
+              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
+              [0.000456397, 0.998652, 0.000434868, 0.000456397], 
+              [0.356963, 0.000434868, 0.000434868, 0.642167]
             ],
             "total_sites": 496,
             "sites": [
@@ -755,7 +755,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.0";
+var site_url = "";
 
     </script>
     <script type="text/javascript">
@@ -5682,12 +5682,11 @@ function uniform_weights(n) {
 
     </script>
     <script type="text/javascript">
-
-// Documentation that can be shared between HTML in doc/ and in etc/.
-// In etc/, this file is a soft link.
-
+//
+// simple-shared-doc.js
 //
 // Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+// Easier to read and update than the more flexible approach in shared-doc.js. 
 //
 function print_doc(id, doc_type) {
   switch (doc_type) { 
@@ -6488,7 +6487,7 @@ function first_load_setup() {
     $('cb_show_fisherpv').style.display = 'none';
     $('cb_filter_on_fisherpv').style.display = 'none';
   }
-  if (data['options']['disc']) {
+  if (!data['options']['disc']) {
     // negative data set was not used with a discriminative search
     $('cb_show_fisherpv').style.display = 'none';
   }
@@ -8322,7 +8321,9 @@ div.big.prog_logo {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the most enriched region.
+      <p>The width (in sequence positions) of the most enriched region (default mode),
+	<b>or</b> two times the average distance between the center of the best site
+	and the sequence center (--dist mode).
       A best match to the motif is counted as being in the region if
       the center of the motif falls in the region.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -8330,7 +8331,7 @@ div.big.prog_logo {
     </div>
     <div class="pop_content" id="pop_bin_sites">
       <p>The number of (positive) sequences whose <b>best</b> match to the motif 
-      falls in the reported region.</p>
+      falls in the reported region (default mode), <b>or</b> anywhere in the sequence (--dist mode).</p>
       <p><b>Note:</b> This number may be less than the number of (positive) sequences that
       have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
@@ -8403,7 +8404,8 @@ div.big.prog_logo {
     <div class="pop_content" id="pop_SMmotifs">
       <p>The text box lists the sequence identifiers for sequences which have at
       least one of their best matches in the most significant region of <b>all</b> the
-      selected motifs.</p>
+      selected motifs. (<b>Note:</b> In --dist mode, the <b>entire</b> sequence is
+      considered the "most significant region".)</p>
       <p>The "Intersection" subheading gives the number of identifiers in the
       text box and their percentage out of the total number of input sequences.</p>
       <p>The "Union" subheading lists the number and percentage of
@@ -8590,7 +8592,7 @@ div.big.prog_logo {
                   onclick="help_popup(this, 'pop_id')"></div></th>
               <th class="col_name">Alt ID&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_name')"></div></th>
-              <th class="col_name">Consensus&nbsp;<div class="help" 
+              <th class="col_consensus">Consensus&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_consensus')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
@@ -8684,7 +8686,7 @@ div.big.prog_logo {
               onclick="toggle_filter(this, 'filter_alt')">
               <label for="filter_alt"
                 onclick="enable_filter('filter_on_alt', 'filter_alt')"
-                >Name matches</label>
+                >Alt ID matches</label>
               <input type="text" id="filter_alt" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -8838,7 +8840,7 @@ div.big.prog_logo {
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')">
+            onclick="toggle_column('hide_score')" checked>
             <label for="show_score">Show Score Threshold</label>
           </div>
         </div>

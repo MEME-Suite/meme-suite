@@ -64,6 +64,7 @@
   maxsize,
   csites,
   strands,
+  brief,
   priors_file,
   reason_for_stopping,
   back_order,
@@ -98,6 +99,7 @@
 <!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
+<!ELEMENT brief (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
 <!ELEMENT back_order (#PCDATA)*>
@@ -257,6 +259,7 @@
 <maxsize>100000</maxsize>
 <csites>1000</csites>
 <strands>none</strands>
+<brief>0</brief>
 <priors_file>prior30.plib</priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
 <back_order>0</back_order>
@@ -286,7 +289,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="7.2724" elapsed_time="0.066017">
+<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="7.2724" elapsed_time="0.081242">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1605,7 +1608,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="FWVLDTDYKNY" alt="MEME-2" width="11" sites="5" ic="35.0" re="33.5" llr="116" p_value="7.6e-014" e_value="1.1e-002" bayes_threshold="7.40599" elapsed_time="0.119151">
+<motif id="motif_2" name="FWVLDTDYKNY" alt="MEME-2" width="11" sites="5" ic="35.0" re="33.5" llr="116" p_value="7.6e-014" e_value="1.1e-002" bayes_threshold="7.40599" elapsed_time="0.146020">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

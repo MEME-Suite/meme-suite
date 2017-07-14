@@ -64,6 +64,7 @@
   maxsize,
   csites,
   strands,
+  brief,
   priors_file,
   reason_for_stopping,
   back_order,
@@ -98,6 +99,7 @@
 <!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
+<!ELEMENT brief (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
 <!ELEMENT back_order (#PCDATA)*>
@@ -245,6 +247,7 @@
 <maxsize>100000</maxsize>
 <csites>1000</csites>
 <strands>both</strands>
+<brief>0</brief>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
 <back_order>0</back_order>
@@ -258,7 +261,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" p_value="5.1e-051" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="0.585687">
+<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" p_value="5.1e-051" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="0.625777">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -981,7 +984,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="0.961213">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="1.022634">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

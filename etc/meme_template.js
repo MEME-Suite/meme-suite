@@ -487,7 +487,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_tvar(box, "tvar_sites", make_sites(motif));
+  if (data.options.brief) {
+    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+  } else {
+    set_tvar(box, "tvar_sites", make_sites(motif));
+  }
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
 
@@ -1395,7 +1399,11 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    make_blocks();
+    if (data.options.brief) {
+      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+    } else {
+      make_blocks();
+    }
   } else {
     $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
     $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";

@@ -64,6 +64,7 @@
   maxsize,
   csites,
   strands,
+  brief,
   priors_file,
   reason_for_stopping,
   back_order,
@@ -98,6 +99,7 @@
 <!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
+<!ELEMENT brief (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
 <!ELEMENT back_order (#PCDATA)*>
@@ -245,6 +247,7 @@
 <maxsize>100000</maxsize>
 <csites>1000</csites>
 <strands>both</strands>
+<brief>0</brief>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
 <back_order>0</back_order>
@@ -258,7 +261,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.327371">
+<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.387869">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -951,7 +954,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.543013">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.629864">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

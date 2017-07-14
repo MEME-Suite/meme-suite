@@ -39,7 +39,8 @@
           "ws": 1,
           "noendgaps": false,
           "substring": true,
-          "seed": 0
+          "seed": 0,
+          "brief": 0
         },
         "alphabet": {
           "name": "DNA",
@@ -200,547 +201,560 @@
         "motifs": [
           {
             "db": 0,
-            "id": "WKTGTGARNNASWTCACAWWW",
+            "id": "TGTGAMRTNGHTCAC",
             "alt": "MEME-1",
-            "len": 21,
+            "len": 15,
             "nsites": 18,
-            "evalue": "3.3e-006",
-            "ic": 15.9,
-            "re": 15.3,
-            "llr": 190,
-            "bt": 6.39232,
-            "time": 0.158429,
+            "evalue": "9.6e-007",
+            "ic": 13.4,
+            "re": 13.6,
+            "llr": 170,
+            "bt": 6.49185,
+            "time": 0.166021,
             "psm": [
-              [13, -1081, -82, 87], [-87, -23, 99, -13], 
-              [-245, -182, -82, 135], [-1081, -182, 218, -245], 
-              [-145, -82, -1081, 135], [-13, -1081, 164, -145], 
-              [155, -1081, -82, -1081], [72, 18, 50, -1081], 
-              [-13, 77, 18, -87], [-87, 77, 50, -45], [101, -82, -82, -87], 
-              [-145, 50, 135, -145], [55, -23, -82, -13], 
-              [-1081, -182, 18, 125], [-1081, 235, -1081, -1081], 
-              [155, -1081, -82, -1081], [-87, 199, -1081, -245], 
-              [135, -1081, -23, -245], [-13, -82, -82, 72], 
-              [55, -182, -1081, 72], [72, -82, -1081, 35]
+              [-1081, -82, -1081, 155], [-245, -182, 218, -1081], 
+              [-145, -1081, -1081, 155], [-245, -182, 209, -245], 
+              [163, -1081, -182, -1081], [-45, 118, -23, -87], 
+              [13, -182, 118, -87], [-145, 18, -23, 72], [-13, -23, 18, 13], 
+              [-245, -82, 177, -87], [35, 50, -1081, 13], 
+              [-1081, -1081, 18, 135], [-245, 209, -1081, -145], 
+              [125, -1081, 50, -1081], [-45, 188, -182, -1081]
             ],
             "pwm": [
-              [0.333333, 0.000000, 0.111111, 0.555556], 
-              [0.166667, 0.166667, 0.388889, 0.277778], 
-              [0.055556, 0.055556, 0.111111, 0.777778], 
-              [0.000000, 0.055556, 0.888889, 0.055556], 
-              [0.111111, 0.111111, 0.000000, 0.777778], 
-              [0.277778, 0.000000, 0.611111, 0.111111], 
-              [0.888889, 0.000000, 0.111111, 0.000000], 
-              [0.500000, 0.222222, 0.277778, 0.000000], 
-              [0.277778, 0.333333, 0.222222, 0.166667], 
-              [0.166667, 0.333333, 0.277778, 0.222222], 
-              [0.611111, 0.111111, 0.111111, 0.166667], 
-              [0.111111, 0.277778, 0.500000, 0.111111], 
-              [0.444444, 0.166667, 0.111111, 0.277778], 
-              [0.000000, 0.055556, 0.222222, 0.722222], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.888889, 0.000000, 0.111111, 0.000000], 
-              [0.166667, 0.777778, 0.000000, 0.055556], 
-              [0.777778, 0.000000, 0.166667, 0.055556], 
-              [0.277778, 0.111111, 0.111111, 0.500000], 
-              [0.444444, 0.055556, 0.000000, 0.500000], 
-              [0.500000, 0.111111, 0.000000, 0.388889]
+              [0.000000, 0.111111, 0.000000, 0.888889], 
+              [0.055556, 0.055556, 0.888889, 0.000000], 
+              [0.111111, 0.000000, 0.000000, 0.888889], 
+              [0.055556, 0.055556, 0.833333, 0.055556], 
+              [0.944444, 0.000000, 0.055556, 0.000000], 
+              [0.222222, 0.444444, 0.166667, 0.166667], 
+              [0.333333, 0.055556, 0.444444, 0.166667], 
+              [0.111111, 0.222222, 0.166667, 0.500000], 
+              [0.277778, 0.166667, 0.222222, 0.333333], 
+              [0.055556, 0.111111, 0.666667, 0.166667], 
+              [0.388889, 0.277778, 0.000000, 0.333333], 
+              [0.000000, 0.000000, 0.222222, 0.777778], 
+              [0.055556, 0.833333, 0.000000, 0.111111], 
+              [0.722222, 0.000000, 0.277778, 0.000000], 
+              [0.222222, 0.722222, 0.055556, 0.000000]
             ],
             "sites": [
               {
-                "seq": 9,
-                "pos": 14,
+                "seq": 8,
+                "pos": 11,
                 "rc": false,
-                "pvalue": 1.36e-07,
-                "lflank": "TACCGCCAAT",
-                "match": "TCTGTAACAGAGATCACACAA",
-                "rflank": "AGCGACGGTG"
+                "pvalue": 5.04e-07,
+                "lflank": "ACGCAATTAA",
+                "match": "TGTGAGTTAGCTCAC",
+                "rflank": "TCATTAGGCA"
               }, {
                 "seq": 1,
-                "pos": 54,
+                "pos": 58,
                 "rc": true,
-                "pvalue": 6.88e-07,
-                "lflank": "GGCATAGCAA",
-                "match": "AGTGTGACGCCGTGCAAATAA",
-                "rflank": "TCAATGTGGA"
-              }, {
-                "seq": 15,
-                "pos": 53,
-                "rc": false,
-                "pvalue": 8.63e-07,
-                "lflank": "CACCATATGC",
-                "match": "GGTGTGAAATACCGCACAGAT",
-                "rflank": "GCGTAAGGAG"
-              }, {
-                "seq": 8,
-                "pos": 8,
-                "rc": true,
-                "pvalue": 8.63e-07,
-                "lflank": "GGGTGCCTAA",
-                "match": "TGAGTGAGCTAACTCACATTA",
-                "rflank": "ATTGCGTT"
-              }, {
-                "seq": 3,
-                "pos": 63,
-                "rc": false,
-                "pvalue": 8.63e-07,
-                "lflank": "GTACTGCATG",
-                "match": "TATGCAAAGGACGTCACATTA",
-                "rflank": "CCGTGCAGTA"
-              }, {
-                "seq": 5,
-                "pos": 7,
-                "rc": false,
-                "pvalue": 9.65e-07,
-                "lflank": "AGTGAAT",
-                "match": "TATTTGAACCAGATCGCATTA",
-                "rflank": "CAGTGATGCA"
+                "pvalue": 1.52e-06,
+                "lflank": "CATAGCAAAG",
+                "match": "TGTGACGCCGTGCAA",
+                "rflank": "ATAATCAATG"
               }, {
                 "seq": 11,
-                "pos": 41,
+                "pos": 43,
                 "rc": false,
-                "pvalue": 1.65e-06,
-                "lflank": "AAGATTTGGA",
-                "match": "ATTGTGACACAGTGCAAATTC",
-                "rflank": "AGACACATAA"
+                "pvalue": 3.31e-06,
+                "lflank": "GATTTGGAAT",
+                "match": "TGTGACACAGTGCAA",
+                "rflank": "ATTCAGACAC"
               }, {
-                "seq": 0,
-                "pos": 60,
-                "rc": true,
-                "pvalue": 1.65e-06,
-                "lflank": "GACTTCCATT",
-                "match": "TTTGTGAAAACGATCAAAAAA",
-                "rflank": "ACAGTCTTTC"
+                "seq": 15,
+                "pos": 55,
+                "rc": false,
+                "pvalue": 6.76e-06,
+                "lflank": "CCATATGCGG",
+                "match": "TGTGAAATACCGCAC",
+                "rflank": "AGATGCGTAA"
               }, {
                 "seq": 14,
-                "pos": 16,
-                "rc": true,
-                "pvalue": 1.83e-06,
-                "lflank": "GAATTCTAAT",
-                "match": "TGGGTTAACCACATCACAACA",
-                "rflank": "ATTTCACTCT"
-              }, {
-                "seq": 17,
-                "pos": 78,
+                "pos": 19,
                 "rc": false,
-                "pvalue": 3.34e-06,
-                "lflank": "TGAAAGTTAA",
-                "match": "TTTGTGAGTGGTCGCACATAT",
-                "rflank": "CCTGTT"
+                "pvalue": 7.45e-06,
+                "lflank": "GTGAAATTGT",
+                "match": "TGTGATGTGGTTAAC",
+                "rflank": "CCAATTAGAA"
               }, {
-                "seq": 10,
-                "pos": 60,
-                "rc": true,
-                "pvalue": 3.67e-06,
-                "lflank": "CGCCACGATT",
-                "match": "TTTGCAAGCAACATCACGAAA",
-                "rflank": "TTCCTTACAT"
+                "seq": 9,
+                "pos": 16,
+                "rc": false,
+                "pvalue": 9.01e-06,
+                "lflank": "CCGCCAATTC",
+                "match": "TGTAACAGAGATCAC",
+                "rflank": "ACAAAGCGAC"
               }, {
                 "seq": 4,
-                "pos": 50,
+                "pos": 52,
                 "rc": false,
-                "pvalue": 4.43e-06,
-                "lflank": "CAATCAGCAA",
-                "match": "GGTGTTAAATTGATCACGTTT",
-                "rflank": "TAGACCATTT"
-              }, {
-                "seq": 12,
-                "pos": 48,
-                "rc": false,
-                "pvalue": 5.84e-06,
-                "lflank": "TTTTTTCATA",
-                "match": "TGCCTGACGGAGTTCACACTT",
-                "rflank": "GTAAGTTTTC"
-              }, {
-                "seq": 13,
-                "pos": 70,
-                "rc": true,
-                "pvalue": 6.39e-06,
-                "lflank": "AAATTGTTTA",
-                "match": "AATGTGAATCGAATCACAATC",
-                "rflank": "GTTCGGGGAG"
-              }, {
-                "seq": 2,
-                "pos": 76,
-                "rc": false,
-                "pvalue": 9.06e-06,
-                "lflank": "AAAGTTAATA",
-                "match": "ACTGTGAGCATGGTCATATTT",
-                "rflank": "TTATCAAT"
-              }, {
-                "seq": 7,
-                "pos": 38,
-                "rc": true,
-                "pvalue": 1.75e-05,
-                "lflank": "CAAAGGGAAA",
-                "match": "ATTGAGGGGTTGATCACGTTT",
-                "rflank": "TGTACTGAAT"
-              }, {
-                "seq": 6,
-                "pos": 24,
-                "rc": false,
-                "pvalue": 3.18e-05,
-                "lflank": "GCTAAATTCT",
-                "match": "TGTGTAAACGATTCCACTAAT",
-                "rflank": "TTATTCCATG"
+                "pvalue": 1.09e-05,
+                "lflank": "ATCAGCAAGG",
+                "match": "TGTTAAATTGATCAC",
+                "rflank": "GTTTTAGACC"
               }, {
                 "seq": 16,
-                "pos": 5,
+                "pos": 86,
                 "rc": false,
-                "pvalue": 2.47e-04,
-                "lflank": "CTGTG",
-                "match": "ACGGAAGATCACTTCGCAGAA",
-                "rflank": "TAAATAAATC"
+                "pvalue": 1.43e-05,
+                "lflank": "TTGGCGAAAA",
+                "match": "TGAGACGTTGATCGG",
+                "rflank": "CACG"
+              }, {
+                "seq": 5,
+                "pos": 62,
+                "rc": false,
+                "pvalue": 1.43e-05,
+                "lflank": "TTTCCTTAAT",
+                "match": "TGTGATGTGTATCGA",
+                "rflank": "AGTGTGTTGC"
+              }, {
+                "seq": 3,
+                "pos": 66,
+                "rc": true,
+                "pvalue": 1.43e-05,
+                "lflank": "TGCACGGTAA",
+                "match": "TGTGACGTCCTTTGC",
+                "rflank": "ATACATGCAG"
+              }, {
+                "seq": 0,
+                "pos": 64,
+                "rc": true,
+                "pvalue": 1.43e-05,
+                "lflank": "CTTCCATTTT",
+                "match": "TGTGAAAACGATCAA",
+                "rflank": "AAAAACAGTC"
+              }, {
+                "seq": 17,
+                "pos": 80,
+                "rc": false,
+                "pvalue": 1.85e-05,
+                "lflank": "AAAGTTAATT",
+                "match": "TGTGAGTGGTCGCAC",
+                "rflank": "ATATCCTGTT"
+              }, {
+                "seq": 12,
+                "pos": 50,
+                "rc": false,
+                "pvalue": 1.85e-05,
+                "lflank": "TTTTCATATG",
+                "match": "CCTGACGGAGTTCAC",
+                "rflank": "ACTTGTAAGT"
+              }, {
+                "seq": 7,
+                "pos": 42,
+                "rc": true,
+                "pvalue": 1.85e-05,
+                "lflank": "AAGGGAAAAT",
+                "match": "TGAGGGGTTGATCAC",
+                "rflank": "GTTTTGTACT"
+              }, {
+                "seq": 13,
+                "pos": 74,
+                "rc": true,
+                "pvalue": 2.20e-05,
+                "lflank": "ATTGTTTAAA",
+                "match": "TGTGAATCGAATCAC",
+                "rflank": "AATCGTTCGG"
+              }, {
+                "seq": 10,
+                "pos": 63,
+                "rc": false,
+                "pvalue": 2.59e-05,
+                "lflank": "TAAGGAATTT",
+                "match": "CGTGATGTTGCTTGC",
+                "rflank": "AAAAATCGTG"
+              }, {
+                "seq": 6,
+                "pos": 53,
+                "rc": false,
+                "pvalue": 3.88e-05,
+                "lflank": "ATTTATTCCA",
+                "match": "TGTCACACTTTTCGC",
+                "rflank": "ATCTTTGTTA"
+              }, {
+                "seq": 2,
+                "pos": 79,
+                "rc": true,
+                "pvalue": 5.71e-05,
+                "lflank": "TTGATAAAAA",
+                "match": "TATGACCATGCTCAC",
+                "rflank": "AGTTATTAAC"
               }
             ]
           }, {
             "db": 0,
-            "id": "TAHAAAAA",
+            "id": "CTTTACAR",
             "alt": "MEME-2",
             "len": 8,
             "nsites": 18,
-            "evalue": "2.7e+009",
-            "ic": 10.0,
-            "re": 8.7,
-            "llr": 108,
+            "evalue": "2.4e+008",
+            "ic": 9.2,
+            "re": 8.8,
+            "llr": 109,
             "bt": 6.59991,
-            "time": 0.265257,
+            "time": 0.295854,
             "psm": [
-              [-1081, 18, -23, 101], [172, -1081, -1081, -1081], 
-              [13, 99, -1081, -13], [135, 18, -1081, -1081], 
-              [125, -1081, -82, -87], [125, 50, -1081, -1081], 
-              [172, -1081, -1081, -1081], [163, -1081, -1081, -245]
+              [-1081, 235, -1081, -1081], [-45, -182, -82, 101], 
+              [-1081, -1081, -82, 155], [-87, -182, -182, 125], 
+              [135, 18, -1081, -1081], [-245, 209, -1081, -145], 
+              [163, -1081, -182, -1081], [35, -182, 99, -87]
             ],
             "pwm": [
-              [0.000000, 0.222222, 0.166667, 0.611111], 
-              [1.000000, 0.000000, 0.000000, 0.000000], 
-              [0.333333, 0.388889, 0.000000, 0.277778], 
+              [0.000000, 1.000000, 0.000000, 0.000000], 
+              [0.222222, 0.055556, 0.111111, 0.611111], 
+              [0.000000, 0.000000, 0.111111, 0.888889], 
+              [0.166667, 0.055556, 0.055556, 0.722222], 
               [0.777778, 0.222222, 0.000000, 0.000000], 
-              [0.722222, 0.000000, 0.111111, 0.166667], 
-              [0.722222, 0.277778, 0.000000, 0.000000], 
-              [1.000000, 0.000000, 0.000000, 0.000000], 
-              [0.944444, 0.000000, 0.000000, 0.055556]
+              [0.055556, 0.833333, 0.000000, 0.111111], 
+              [0.944444, 0.000000, 0.055556, 0.000000], 
+              [0.388889, 0.055556, 0.388889, 0.166667]
             ],
             "sites": [
               {
-                "seq": 0,
-                "pos": 15,
-                "rc": true,
-                "pvalue": 1.08e-04,
-                "lflank": "CGCCCGATGC",
-                "match": "CACAAAAA",
-                "rflank": "CCAGCACAAA"
-              }, {
-                "seq": 13,
-                "pos": 39,
-                "rc": false,
-                "pvalue": 1.81e-04,
-                "lflank": "TTATAATCTT",
-                "match": "TAAAAAAA",
-                "rflank": "GCATTTAATA"
-              }, {
-                "seq": 11,
-                "pos": 69,
-                "rc": false,
-                "pvalue": 1.81e-04,
-                "lflank": "TTCAGACACA",
-                "match": "TAAAAAAA",
-                "rflank": "CGTCATCGCT"
-              }, {
-                "seq": 4,
-                "pos": 95,
-                "rc": false,
-                "pvalue": 1.81e-04,
-                "lflank": "GTCGTGAAAC",
-                "match": "TAAAAAAA",
-                "rflank": "CC"
-              }, {
-                "seq": 17,
-                "pos": 2,
-                "rc": true,
-                "pvalue": 2.84e-04,
-                "lflank": "CAAGTTAAAG",
-                "match": "TATAAAAA",
-                "rflank": "TC"
-              }, {
-                "seq": 14,
-                "pos": 62,
-                "rc": false,
-                "pvalue": 2.84e-04,
-                "lflank": "TGACATGTCT",
-                "match": "TACCAAAA",
-                "rflank": "GGTAGAACTT"
-              }, {
-                "seq": 12,
-                "pos": 3,
-                "rc": false,
-                "pvalue": 3.14e-04,
-                "lflank": "GCT",
-                "match": "GACAAAAA",
-                "rflank": "AGATTAAACA"
-              }, {
-                "seq": 1,
-                "pos": 0,
-                "rc": false,
-                "pvalue": 3.14e-04,
-                "lflank": "",
-                "match": "GACAAAAA",
-                "rflank": "CGCGTAACAA"
-              }, {
-                "seq": 6,
-                "pos": 3,
-                "rc": false,
-                "pvalue": 5.61e-04,
-                "lflank": "GCG",
-                "match": "CATAAAAA",
-                "rflank": "ACGGCTAAAT"
-              }, {
-                "seq": 2,
-                "pos": 29,
-                "rc": true,
-                "pvalue": 5.61e-04,
-                "lflank": "TAAAGTTATA",
-                "match": "TATAACAA",
-                "rflank": "ATCCCAATAA"
-              }, {
                 "seq": 7,
-                "pos": 14,
-                "rc": true,
-                "pvalue": 6.58e-04,
-                "lflank": "GAATTGCAGA",
-                "match": "TAACAAAA",
-                "rflank": "AACCCCGCCG"
-              }, {
-                "seq": 10,
                 "pos": 93,
                 "rc": true,
-                "pvalue": 1.18e-03,
-                "lflank": "TGCG",
-                "match": "CACATAAA",
-                "rflank": "ATCGCCACGA"
+                "pvalue": 1.95e-05,
+                "lflank": "ACAG",
+                "match": "CTTTACAG",
+                "rflank": "GGGAGACAAT"
               }, {
-                "seq": 9,
-                "pos": 83,
-                "rc": false,
-                "pvalue": 1.18e-03,
-                "lflank": "GGTTGCCGTA",
-                "match": "TAAAGAAA",
-                "rflank": "CTAGAGTCCG"
-              }, {
-                "seq": 3,
-                "pos": 48,
+                "seq": 17,
+                "pos": 57,
                 "rc": true,
-                "pvalue": 1.18e-03,
-                "lflank": "ATACATGCAG",
-                "match": "TACATCAA",
-                "rflank": "TGTATTACTG"
-              }, {
-                "seq": 16,
-                "pos": 26,
-                "rc": false,
-                "pvalue": 1.31e-03,
-                "lflank": "CTTCGCAGAA",
-                "match": "TAAATAAA",
-                "rflank": "TCCTGGTGTC"
-              }, {
-                "seq": 8,
-                "pos": 91,
-                "rc": false,
-                "pvalue": 1.42e-03,
-                "lflank": "ATTGTGAGCG",
-                "match": "GATAACAA",
-                "rflank": "TTTCAC"
+                "pvalue": 6.25e-05,
+                "lflank": "ACTTTCAATA",
+                "match": "CTTTCCAG",
+                "rflank": "AGTATCGTTA"
               }, {
                 "seq": 5,
-                "pos": 61,
+                "pos": 23,
+                "rc": false,
+                "pvalue": 8.20e-05,
+                "lflank": "AACCAGATCG",
+                "match": "CATTACAG",
+                "rflank": "TGATGCAAAC"
+              }, {
+                "seq": 12,
+                "pos": 93,
+                "rc": false,
+                "pvalue": 1.45e-04,
+                "lflank": "ACGTTGTAGA",
+                "match": "CTTTACAT",
+                "rflank": "CGCC"
+              }, {
+                "seq": 9,
+                "pos": 64,
                 "rc": true,
-                "pvalue": 1.86e-03,
-                "lflank": "CTTCGATACA",
-                "match": "CATCACAA",
-                "rflank": "TTAAGGAAAT"
+                "pvalue": 3.29e-04,
+                "lflank": "ACGGCAACCT",
+                "match": "CTTTCCAT",
+                "rflank": "CCTCCTTGCC"
+              }, {
+                "seq": 8,
+                "pos": 43,
+                "rc": false,
+                "pvalue": 3.29e-04,
+                "lflank": "GCACCCCAGG",
+                "match": "CTTTACAC",
+                "rflank": "TTTATGCTTC"
+              }, {
+                "seq": 0,
+                "pos": 97,
+                "rc": false,
+                "pvalue": 4.06e-04,
+                "lflank": "AGTCCACAGT",
+                "match": "CTTGACAG",
+                "rflank": ""
+              }, {
+                "seq": 4,
+                "pos": 31,
+                "rc": false,
+                "pvalue": 5.39e-04,
+                "lflank": "GCGCATCTTT",
+                "match": "CTTTACGG",
+                "rflank": "TCAATCAGCA"
+              }, {
+                "seq": 14,
+                "pos": 60,
+                "rc": false,
+                "pvalue": 6.30e-04,
+                "lflank": "ATTGACATGT",
+                "match": "CTTACCAA",
+                "rflank": "AAGGTAGAAC"
+              }, {
+                "seq": 3,
+                "pos": 89,
+                "rc": false,
+                "pvalue": 6.30e-04,
+                "lflank": "CATTACCGTG",
+                "match": "CAGTACAG",
+                "rflank": "TTGATAGC"
+              }, {
+                "seq": 6,
+                "pos": 72,
+                "rc": true,
+                "pvalue": 8.47e-04,
+                "lflank": "ATAACCATAG",
+                "match": "CATAACAA",
+                "rflank": "AGATGCGAAA"
+              }, {
+                "seq": 2,
+                "pos": 42,
+                "rc": false,
+                "pvalue": 8.47e-04,
+                "lflank": "TTATATATAA",
+                "match": "CTTTATAA",
+                "rflank": "ATTCCTAAAA"
               }, {
                 "seq": 15,
-                "pos": 88,
+                "pos": 29,
+                "rc": true,
+                "pvalue": 9.49e-04,
+                "lflank": "GGTGCACTCT",
+                "match": "CAGTACAA",
+                "rflank": "TCTGCTCTGA"
+              }, {
+                "seq": 1,
+                "pos": 10,
                 "rc": false,
-                "pvalue": 5.11e-03,
-                "lflank": "AAGGAGAAAA",
-                "match": "TACCGCAT",
-                "rflank": "CAGGCGCTC"
+                "pvalue": 1.05e-03,
+                "lflank": "GACAAAAACG",
+                "match": "CGTAACAA",
+                "rflank": "AAGTGTCTAT"
+              }, {
+                "seq": 10,
+                "pos": 50,
+                "rc": true,
+                "pvalue": 1.09e-03,
+                "lflank": "TCACGAAATT",
+                "match": "CCTTACAT",
+                "rflank": "GACCTCGGTT"
+              }, {
+                "seq": 16,
+                "pos": 0,
+                "rc": true,
+                "pvalue": 1.30e-03,
+                "lflank": "AGTGATCTTC",
+                "match": "CGTCACAG",
+                "rflank": ""
+              }, {
+                "seq": 13,
+                "pos": 36,
+                "rc": false,
+                "pvalue": 1.36e-03,
+                "lflank": "AATTTATAAT",
+                "match": "CTTTAAAA",
+                "rflank": "AAAGCATTTA"
+              }, {
+                "seq": 11,
+                "pos": 91,
+                "rc": true,
+                "pvalue": 1.50e-03,
+                "lflank": "AGAAAC",
+                "match": "CTTTCTAA",
+                "rflank": "TGCAAGCGAT"
               }
             ]
           }
         ],
         "scan": [
           {
-            "pvalue": 7.65e-05,
+            "pvalue": 1.89e-03,
             "sites": [
               {
                 "motif": 0,
-                "pos": 60,
+                "pos": 64,
                 "rc": true,
-                "pvalue": 1.65e-06
+                "pvalue": 1.43e-05
               }
             ]
           }, {
-            "pvalue": 8.99e-05,
+            "pvalue": 5.57e-04,
             "sites": [
               {
                 "motif": 0,
-                "pos": 54,
+                "pos": 58,
                 "rc": true,
-                "pvalue": 6.88e-07
+                "pvalue": 1.52e-06
               }
             ]
           }, {
-            "pvalue": 1.56e-03,
+            "pvalue": 1.18e-02,
             "sites": [
               {
                 "motif": 0,
-                "pos": 76,
-                "rc": false,
-                "pvalue": 9.06e-06
-              }
-            ]
-          }, {
-            "pvalue": 3.45e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 63,
-                "rc": false,
-                "pvalue": 8.63e-07
-              }
-            ]
-          }, {
-            "pvalue": 3.03e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 50,
-                "rc": false,
-                "pvalue": 4.43e-06
-              }
-            ]
-          }, {
-            "pvalue": 5.47e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 7,
-                "rc": false,
-                "pvalue": 9.65e-07
-              }
-            ]
-          }, {
-            "pvalue": 4.77e-03,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 24,
-                "rc": false,
-                "pvalue": 3.18e-05
-              }
-            ]
-          }, {
-            "pvalue": 3.20e-03,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 38,
+                "pos": 79,
                 "rc": true,
-                "pvalue": 1.75e-05
+                "pvalue": 5.71e-05
               }
             ]
           }, {
-            "pvalue": 4.01e-04,
+            "pvalue": 2.75e-03,
             "sites": [
               {
                 "motif": 0,
-                "pos": 8,
+                "pos": 66,
                 "rc": true,
-                "pvalue": 8.63e-07
+                "pvalue": 1.43e-05
               }
             ]
           }, {
-            "pvalue": 6.32e-05,
+            "pvalue": 1.89e-03,
             "sites": [
               {
                 "motif": 0,
-                "pos": 14,
+                "pos": 52,
                 "rc": false,
-                "pvalue": 1.36e-07
+                "pvalue": 1.09e-05
               }
             ]
           }, {
-            "pvalue": 1.28e-03,
+            "pvalue": 4.59e-04,
             "sites": [
               {
-                "motif": 0,
-                "pos": 60,
-                "rc": true,
-                "pvalue": 3.67e-06
-              }
-            ]
-          }, {
-            "pvalue": 1.23e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 41,
+                "motif": 1,
+                "pos": 23,
                 "rc": false,
-                "pvalue": 1.65e-06
-              }
-            ]
-          }, {
-            "pvalue": 6.36e-04,
-            "sites": [
-              {
+                "pvalue": 8.20e-05
+              }, {
                 "motif": 0,
-                "pos": 48,
+                "pos": 62,
                 "rc": false,
-                "pvalue": 5.84e-06
+                "pvalue": 1.43e-05
               }
             ]
           }, {
-            "pvalue": 4.22e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 70,
-                "rc": true,
-                "pvalue": 6.39e-06
-              }
-            ]
-          }, {
-            "pvalue": 2.02e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 16,
-                "rc": true,
-                "pvalue": 1.83e-06
-              }
-            ]
-          }, {
-            "pvalue": 9.56e-04,
+            "pvalue": 8.44e-03,
             "sites": [
               {
                 "motif": 0,
                 "pos": 53,
                 "rc": false,
-                "pvalue": 8.63e-07
+                "pvalue": 3.88e-05
               }
             ]
           }, {
-            "pvalue": 5.29e-02,
-            "sites": []
-          }, {
-            "pvalue": 3.50e-04,
+            "pvalue": 1.58e-04,
             "sites": [
               {
                 "motif": 0,
-                "pos": 78,
+                "pos": 42,
+                "rc": true,
+                "pvalue": 1.85e-05
+              }, {
+                "motif": 1,
+                "pos": 93,
+                "rc": true,
+                "pvalue": 1.95e-05
+              }
+            ]
+          }, {
+            "pvalue": 7.49e-05,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 11,
                 "rc": false,
-                "pvalue": 3.34e-06
+                "pvalue": 5.04e-07
+              }
+            ]
+          }, {
+            "pvalue": 1.04e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 16,
+                "rc": false,
+                "pvalue": 9.01e-06
+              }
+            ]
+          }, {
+            "pvalue": 7.26e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 63,
+                "rc": false,
+                "pvalue": 2.59e-05
+              }
+            ]
+          }, {
+            "pvalue": 1.50e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 43,
+                "rc": false,
+                "pvalue": 3.31e-06
+              }
+            ]
+          }, {
+            "pvalue": 9.66e-04,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 50,
+                "rc": false,
+                "pvalue": 1.85e-05
+              }
+            ]
+          }, {
+            "pvalue": 7.46e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 74,
+                "rc": true,
+                "pvalue": 2.20e-05
+              }
+            ]
+          }, {
+            "pvalue": 1.54e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 19,
+                "rc": false,
+                "pvalue": 7.45e-06
+              }
+            ]
+          }, {
+            "pvalue": 1.98e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 55,
+                "rc": false,
+                "pvalue": 6.76e-06
+              }
+            ]
+          }, {
+            "pvalue": 4.92e-03,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 86,
+                "rc": false,
+                "pvalue": 1.43e-05
+              }
+            ]
+          }, {
+            "pvalue": 4.55e-04,
+            "sites": [
+              {
+                "motif": 1,
+                "pos": 57,
+                "rc": true,
+                "pvalue": 6.25e-05
+              }, {
+                "motif": 0,
+                "pos": 80,
+                "rc": false,
+                "pvalue": 1.85e-05
               }
             ]
           }
@@ -5237,7 +5251,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_tvar(box, "tvar_sites", make_sites(motif));
+  if (data.options.brief) {
+    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+  } else {
+    set_tvar(box, "tvar_sites", make_sites(motif));
+  }
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
 
@@ -6145,7 +6163,11 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    make_blocks();
+    if (data.options.brief) {
+      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+    } else {
+      make_blocks();
+    }
   } else {
     $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
     $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";
@@ -7233,7 +7255,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_ic">
       <p>The information content of the motif in bits. It is equal to the sum
-      of the uncorrected information content, R(), in the columns of the pwm.
+      of the uncorrected information content, R(), in the columns of the motif.
       This is equal relative entropy of the motif relative to a uniform
       background frequency model.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -7557,7 +7579,7 @@ td.on span.substring_on, td.off span.substring_off {
                     <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
                     <td><label for="submit_spamo">SpaMo</label></td>
                     <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
                   </tr>
                 </table>
               </div>

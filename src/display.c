@@ -1353,10 +1353,10 @@ void print_dataset_summary (
     fprintf(outfile, "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n");
   }
 
+  //
+  //  print a table of sequence lengths
+  //
   if (!dataset->brief) {
-    //
-    //  print a table of sequence lengths
-    //
 
     // print table header 
     for (pcol = w; pcol < 80; pcol += w) {
@@ -1741,7 +1741,7 @@ void print_meme_file_xml(
   print_meme_training_set_xml(dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
-  if (nmotifs > 0) {
+  if (nmotifs > 0 && !dataset->brief) {
     print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
   }
   fprintf(outfile, "</MEME>\n");
@@ -1959,6 +1959,8 @@ static void print_meme_model_xml(
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));
+  fprintf(outfile, "<brief>%d</brief>\n", dataset->brief);
+
   fprintf(outfile, "<priors_file>");
   if (dataset->plib_name) {
     fprintf(outfile, "%s", xmlify(dataset->plib_name, b, false));
@@ -2172,7 +2174,7 @@ static void print_meme_contributing_sites_xml(
   alph = dataset->alph;
   b = str_create(10);
   fprintf(outfile, "<contributing_sites>\n");
-  for (i = 0; i < motif_summary->num_sites; i++) {
+  for (i = 0; i < motif_summary->num_sites && !dataset->brief; i++) {
     seqno = motif_summary->sites[i].x;
     s = dataset->input_order[seqno];
     lseq = s->length; // length of sequence 
@@ -2186,8 +2188,6 @@ static void print_meme_contributing_sites_xml(
     // get the aligned sequence parts 
     get_aligned_sequence_parts(alph, motif_start, motif_summary->width,
         ic, lseq, seq, pre, site, post);
-//FIXME 
-//fprintf(stderr, "pre %s site %s post %s\n", pre, site, post);
     fprintf(outfile,
       "<contributing_site sequence_id=\"sequence_%d\" position=\"%d\""
       " strand=\"%s\" pvalue=\"%.2e\" >\n",

@@ -39,7 +39,8 @@
           "ws": 1,
           "noendgaps": false,
           "substring": true,
-          "seed": 0
+          "seed": 0,
+          "brief": 0
         },
         "alphabet": {
           "name": "Protein",
@@ -197,7 +198,7 @@
             "re": 71.2,
             "llr": 247,
             "bt": 8.49185,
-            "time": 0.124796,
+            "time": 0.155872,
             "psm": [
               [
                 -174, -549, 101, 341, -468, -299, -249, -379, -137, -418,
@@ -418,7 +419,7 @@
             "re": 85.0,
             "llr": 295,
             "bt": 8.45533,
-            "time": 0.237810,
+            "time": 0.299892,
             "psm": [
               [
                 -317, 468, -536, -480, -473, -515, -489, -393, -502, -496,
@@ -5307,7 +5308,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_tvar(box, "tvar_sites", make_sites(motif));
+  if (data.options.brief) {
+    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+  } else {
+    set_tvar(box, "tvar_sites", make_sites(motif));
+  }
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
 
@@ -6215,7 +6220,11 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    make_blocks();
+    if (data.options.brief) {
+      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+    } else {
+      make_blocks();
+    }
   } else {
     $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
     $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";
@@ -7303,7 +7312,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_ic">
       <p>The information content of the motif in bits. It is equal to the sum
-      of the uncorrected information content, R(), in the columns of the pwm.
+      of the uncorrected information content, R(), in the columns of the motif.
       This is equal relative entropy of the motif relative to a uniform
       background frequency model.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -7627,7 +7636,7 @@ td.on span.substring_on, td.off span.substring_off {
                     <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
                     <td><label for="submit_spamo">SpaMo</label></td>
                     <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
                   </tr>
                 </table>
               </div>

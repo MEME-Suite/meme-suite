@@ -235,7 +235,9 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the most enriched region.
+      <p>The width (in sequence positions) of the most enriched region (default mode),
+	<b>or</b> two times the average distance between the center of the best site
+	and the sequence center (--dist mode).
       A best match to the motif is counted as being in the region if
       the center of the motif falls in the region.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -243,7 +245,7 @@
     </div>
     <div class="pop_content" id="pop_bin_sites">
       <p>The number of (positive) sequences whose <b>best</b> match to the motif 
-      falls in the reported region.</p>
+      falls in the reported region (default mode), <b>or</b> anywhere in the sequence (--dist mode).</p>
       <p><b>Note:</b> This number may be less than the number of (positive) sequences that
       have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
@@ -316,7 +318,8 @@
     <div class="pop_content" id="pop_SMmotifs">
       <p>The text box lists the sequence identifiers for sequences which have at
       least one of their best matches in the most significant region of <b>all</b> the
-      selected motifs.</p>
+      selected motifs. (<b>Note:</b> In --dist mode, the <b>entire</b> sequence is
+      considered the "most significant region".)</p>
       <p>The "Intersection" subheading gives the number of identifiers in the
       text box and their percentage out of the total number of input sequences.</p>
       <p>The "Union" subheading lists the number and percentage of
@@ -597,7 +600,7 @@
               onclick="toggle_filter(this, 'filter_alt')">
               <label for="filter_alt"
                 onclick="enable_filter('filter_on_alt', 'filter_alt')"
-                >Name matches</label>
+                >Alt ID matches</label>
               <input type="text" id="filter_alt" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -751,7 +754,7 @@
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')">
+            onclick="toggle_column('hide_score')" checked>
             <label for="show_score">Show Score Threshold</label>
           </div>
         </div>

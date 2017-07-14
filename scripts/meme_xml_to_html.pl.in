@@ -219,6 +219,8 @@ sub handle_settings {
   $wr->bool_prop("substring", $settings{substring});
   # Random sampling
   $wr->num_prop("seed", $settings{seed});
+  # Display
+  $wr->num_prop("brief", $settings{brief});
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # These experimental options made it into the XML but
   # are probably not interesting so I've commented them

@@ -73,6 +73,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('maxsize', $int_trim_re),
   &_struc_setting('csites', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('strands', qr/^\s*(both|forward|none)\s*$/),
+  &_struc_setting('brief', $int_trim_re),
   &_struc_setting('priors_file', $trim_re),
   &_struc_setting('reason_for_stopping', $trim_re),
   &_struc_setting('back_order', $int_trim_re),
@@ -169,7 +170,7 @@ sub _struc_contributing_site {
       NAME => 'site',
       HANDLE => $fn_contributing_site,
       WATCH => $fn_init,
-      RPT => $RPT_ALO,
+      RPT => $RPT_ANY,
       ATRS => [
         {ATR => 'sequence_id', VAL => qr/^sequence_(\d+)$/},
         {ATR => 'position', VAL => $int_re},

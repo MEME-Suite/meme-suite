@@ -226,7 +226,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  0.18 secs.
+Time  0.20 secs.
 
 ********************************************************************************
 
@@ -410,7 +410,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.35 secs.
+Time  0.37 secs.
 
 ********************************************************************************
 
