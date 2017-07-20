@@ -1108,7 +1108,7 @@ static void EPS_output2(LP_PARAMS_T* params, FILE *fout) {
   FILE *fin;
   RBTREE_T *tokens;
   tokens = EPS_tokens(params);
-  template = make_path_to_file(get_meme_etc_dir(), TEMPLATE_EPS);
+  template = make_path_to_file(get_meme_data_dir(), TEMPLATE_EPS);
   fin  = F_open(template, "r");
   F_token_replace(tokens, fin, fout, 1000);
   F_close(fin);

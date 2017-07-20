@@ -746,10 +746,10 @@ void print_beadstring_results(
     const char *GFF_FILENAME = "beadstring.gff";
     char *sequence_path = make_path_to_file(options->output_dirname, SEQUENCE_FILENAME);
     char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
-    char *html_stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
-    char *css_stylesheet_path = make_path_to_file(get_meme_etc_dir(), CSS_STYLESHEET);
-    char *text_stylesheet_path = make_path_to_file(get_meme_etc_dir(), TEXT_STYLESHEET);
-    char *gff_stylesheet_path = make_path_to_file(get_meme_etc_dir(), GFF_STYLESHEET);
+    char *html_stylesheet_path = make_path_to_file(get_meme_data_dir(), HTML_STYLESHEET);
+    char *css_stylesheet_path = make_path_to_file(get_meme_data_dir(), CSS_STYLESHEET);
+    char *text_stylesheet_path = make_path_to_file(get_meme_data_dir(), TEXT_STYLESHEET);
+    char *gff_stylesheet_path = make_path_to_file(get_meme_data_dir(), GFF_STYLESHEET);
     char *html_path = make_path_to_file(options->output_dirname, HTML_FILENAME);
     char *text_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
     char *gff_path = make_path_to_file(options->output_dirname, GFF_FILENAME);
