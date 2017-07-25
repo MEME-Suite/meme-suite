@@ -43,9 +43,11 @@
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
       <div class="indent">
-        <p>The program uses a dynamic programming algorithm to convert log-odds
+        <p></p><p>You can define the statistical threshold (<i>p</i>-value) for motifs and whether FIMO 
+        scans just the given sequences or their reverse complements (where applicable), too.
+        The program uses a dynamic programming algorithm to convert log-odds
         scores into p-values, assuming a zero-order background model.
-        By default the program reports all motif occurrences with a p-value less
+        By default the program reports all motif occurrences with a <i>p</i>-value less
         than <code>1e-4</code>. The threshold can be set using the
         <span class="popt">--thresh</span> option.</p>
         
@@ -75,12 +77,13 @@
 
         <div class="citation">
           Gabriel Cuellar-Partida, Fabian A. Buske, Robert C. McLeay,
-          Tom Whitington, William Stafford Noble, and Timothy L. Bailey,<br />
+          Tom Whitington, William Stafford Noble, and Timothy L. Bailey,
           "Epigenetic priors for identifying active transcription factor binding sites",<br />
           <em>Bioinformatics</em> 28(1): 56-62, 2012
-          <a href="http://bioinformatics.oxfordjournals.org/content/28/1/56.full.pdf">[pdf]</a>
+          <a href="http://bioinformatics.oxfordjournals.org/content/28/1/56.full.pdf">[pdf]</a>.
         </div>
         <p/>
+        <p>
         To take advantage of PSPs in
         FIMO you use must provide two command line options. The
         <span class="popt">--psp</span> option is used to set the name of a

@@ -1254,7 +1254,7 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif["max_prob"].toFixed(4), "col_maxprob");
   add_text_cell(row, motif["max_prob_loc"], "col_problocation");
   add_text_cell(row, motif['n_tested'], "col_nbinstested");
-  add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
+  add_text_cell(row, motif['score_threshold'].toExponential(2), "col_score");
   if (motif['peaks'].length > 1) {
     expander = document.createElement('span');
     expander.appendChild(document.createTextNode("\u21A7"));

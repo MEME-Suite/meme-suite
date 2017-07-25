@@ -21,6 +21,7 @@ struct fscope {
   int vminor;
   int vpatch;
   int strands;
+  int brief;
   char *release;
   ARRAY_T *background;
   ARRAYLST_T *scanned_sites;
@@ -801,6 +802,15 @@ int mxml_get_strands(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
   return parser->data->fscope.strands;
+}
+
+/*****************************************************************************
+ * Get the motif brief
+ ****************************************************************************/
+int mxml_get_brief(void *data) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  return parser->data->fscope.brief;
 }
 
 /*****************************************************************************

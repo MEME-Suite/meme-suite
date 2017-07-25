@@ -67,6 +67,7 @@ enum parser_state {
   PS_IN_MAXSIZE,
   PS_IN_CSITES,
   PS_IN_STRANDS,
+  PS_IN_BRIEF,
   PS_IN_PRIORS_FILE,
   PS_IN_REASON_FOR_STOPPING,
   PS_IN_BACK_ORDER,
@@ -144,6 +145,7 @@ static char const * const state_names[] = {
   "IN_MAXSIZE",
   "IN_CSITES",
   "IN_STRANDS",
+  "IN_BRIEF", 
   "IN_PRIORS_FILE",
   "IN_REASON_FOR_STOPPING",
   "IN_BACK_ORDER",
@@ -365,6 +367,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_BACK_ORDER, ES_ONCE);
   meme_push_es(ps, PS_IN_REASON_FOR_STOPPING, ES_ONCE);
   meme_push_es(ps, PS_IN_PRIORS_FILE, ES_ONCE);
+  meme_push_es(ps, PS_IN_BRIEF, ES_ONCE);
   meme_push_es(ps, PS_IN_STRANDS, ES_ONCE);
   meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
@@ -1011,6 +1014,19 @@ static void end_ele_strands(PS_T *ps) {
   }
   if (ps->callbacks->handle_strands && ps->state != PS_ERROR) {
     ps->callbacks->handle_strands(ps->user_data, strands);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /brief
+ ****************************************************************************/
+static void end_ele_brief(PS_T *ps) {
+  int brief;
+  if (ld_int(ps->characters.buffer, &brief)) {
+    error(ps, "Couldn't parse brief from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_brief && ps->state != PS_ERROR) {
+    ps->callbacks->handle_brief(ps->user_data, brief);
   }
 }
 
@@ -1714,6 +1730,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(csites, PS_IN_CSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
+        CHECK_START_ELE(brief, PS_IN_BRIEF, ALL_BUT_SPACE);
         CHECK_START_ELE(priors_file, PS_IN_PRIORS_FILE, ALL_CHARS);
         CHECK_START_ELE(reason_for_stopping, PS_IN_REASON_FOR_STOPPING, ALL_CHARS);
         CHECK_START_ELE(back_order, PS_IN_BACK_ORDER, ALL_BUT_SPACE);
@@ -1898,6 +1915,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
       DO_END_ELE(csites, end_ele_csites, PS_IN_CSITES, PS_IN_MODEL);
       DO_END_ELE(strands, end_ele_strands, PS_IN_STRANDS, PS_IN_MODEL);
+      DO_END_ELE(brief, end_ele_brief, PS_IN_BRIEF, PS_IN_MODEL);
       DO_END_ELE(priors_file, end_ele_priors_file, PS_IN_PRIORS_FILE, PS_IN_MODEL);
       DO_END_ELE(reason_for_stopping, end_ele_reason_for_stopping, PS_IN_REASON_FOR_STOPPING, PS_IN_MODEL);
       DO_END_ELE(back_order, end_ele_back_order, PS_IN_BACK_ORDER, PS_IN_MODEL);

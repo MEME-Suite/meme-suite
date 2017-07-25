@@ -101,11 +101,14 @@
               <td>&nbsp;</td>
               <td>Measure enrichment using the average distance between the center of the best site
 	      and the sequence center. The score threshold is varied to optimize the significance
-	      of the (small) distance, which is computed using the Bates distribution.
-	      <b>Note:</b>This option implies the <span class="popt">--optimize_score</span> option,
+	      of the (small) distance, which is computed using the cumulative Bates distribution.
+	      <b>Note 1:</b> Only sequences with a site at or above the minimum score are considered
+		(see the <span class="popt">--score</span> option, below).
+	      <b>Note 2:</b> If a sequences has ties for best site, their average distance is used.
+	      <b>Note 3:</b> This option implies the <span class="popt">--optimize_score</span> and
+	        <span class="popt">--use_pvalues</span> options,
 		and may not be used with options <span class="popt">--local</span>,
-		<span class="popt">--neg</span>, <span class="popt">--disc</span> or
-		<span class="popt">--score</span>.
+		<span class="popt">--neg</span> or <span class="popt">--disc</span>.
               <td>Enrichment is measured by counting the number of times the best site
 		occurs in the the central region vs. the flanks of the sequence.</td>
             </tr>
@@ -164,17 +167,30 @@
               <th colspan="4">Scanning</th>
             </tr>
             <tr>
+              <td class="popt">--use_pvalues</td> 
+              <td></span></td>   
+              <td>Use the adjusted motif <i>p</i>-value of potential sites for scoring motifs.
+		The <i>p</i>-value of a potential site is adjusted for the number of possible 
+		positions a site could occur in the given sequence.</td>
+              <td>Use the motif log-odds score for scoring motifs.</td>
+            </tr>
+            <tr>
               <td class="popt">--score</td> 
               <td><span class="pdat">S</span></td>   
-              <td>The score threshold for PWMs, in bits. Sequences without a match 
-              with score &ge; <span class="pdat">S</span> are ignored.</td> 
-              <td>A score of 5 is used.</td>
+              <td>The score threshold for predicting motif sites. 
+		By default, motif log-odds scores are used
+		and this threshold is in bits.  If either the <span class="popt">--dist</span>
+                or <span class="popt">--use_pvalues</span> options is given, 
+		adjusted motif <i>p</i>-values are used.  Sequences without a match 
+                with score &ge; <span class="pdat">S</span> (log-odds) or 
+                &le; <span class="pdat">S</span> (<i>p</i>-values) are ignored.</td> 
+              <td>A score of 5 (bits) or 0.05 (<i>p</i>-values).
             </tr>
             <tr>
               <td class="popt">--optimize_score</td><td>&nbsp;</td>
-              <td>Search for the optimal score above the minimum threshold given by
+              <td>Search for the optimal score subject to the constraint given by
               the <span class="popt">--score</span> option.</td>
-              <td>The minimum score threshold is used.</td>
+              <td>The score threshold is used (see option <span class="popt">--score</span>, above.</td>
             </tr>
             <tr>
               <td class="popt">--maxreg</td> 

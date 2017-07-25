@@ -37,6 +37,7 @@
 
 const double DEFAULT_PSEUDOCOUNT = 0.1;
 const double DEFAULT_SCORE_THRESH = 5.0;
+const double DEFAULT_PVALUE_THRESH = 0.05;
 const double DEFAULT_EVALUE_THRESH = 10.0;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
 const char* TEMPLATE_FILENAME = "centrimo_template.html";
@@ -72,6 +73,7 @@ typedef struct options {
   bool disc; // Use Fisher's Exact Test
   bool dist; // Use distance to reference point enrichment
   bool mcc; // Calculate Matthews Corrlelation Coefficent
+  bool use_pvalues;	// Threshold on p-values rather than log-odds scores
   bool optimize_score;
   RBTREE_T *selected_motifs; // IDs of requested motifs.
 
@@ -334,10 +336,12 @@ static void usage(char *format, ...) {
 // An easy way of assigning a number to each option.
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
-enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
+enum Opts {
+  OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, 
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DISC, OPT_DIST, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH
+  OPT_DISC, OPT_DIST, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
+  OPT_VERSION, OPT_XALPH
   };
 
 /***********************************************************************
@@ -367,6 +371,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"neg", required_argument, NULL, OPT_NEG},
     {"disc", no_argument, NULL, OPT_DISC},
     {"dist", no_argument, NULL, OPT_DIST},
+    {"use_pvalues", no_argument, NULL, OPT_USE_PVALUES},
     {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
@@ -385,6 +390,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->disc = false;
   options->dist = false;
   options->mcc = false;
+  options->use_pvalues = false;
   options->optimize_score = false;
   options->description = NULL;
   options->desc_file = NULL;
@@ -394,7 +400,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->seq_source = NULL;
   options->motif_sources = arraylst_create();
   options->seq_len = 0; // get the length from the first sequence
-  options->score_thresh = 0;
+  options->score_thresh = -BIG;
   options->pseudocount = DEFAULT_PSEUDOCOUNT;
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
   options->min_win = 0;
@@ -475,7 +481,11 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         break;
       case OPT_DIST:
         options->dist = true;
+        options->use_pvalues = true;
         options->optimize_score = true;
+        break;
+      case OPT_USE_PVALUES:
+        options->use_pvalues = true;
         break;
       case OPT_OPTIMIZE_SCORE:
         options->optimize_score = true;
@@ -508,13 +518,15 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   if (options->dist && options->neg_sequences) usage("You may not specify --neg with --dist.");
   if (options->dist && options->disc) usage("You may not specify --disc with --dist.");
   if (options->dist && options->local) usage("You may not specify --local with --dist.");
-  if (options->dist && options->score_thresh) usage("You may not specify --score with --dist.");
-  if (! options->score_thresh) options->score_thresh = DEFAULT_SCORE_THRESH;
+  //if (options->dist && options->score_thresh != 0) usage("You may not specify --score with --dist.");
+  if (options->score_thresh == -BIG) {		// no threshold given
+    options->score_thresh = options->use_pvalues ? DEFAULT_PVALUE_THRESH : DEFAULT_SCORE_THRESH;
+  }
+
   // Record the input file names
   options->seq_source = argv[optind++];
   for (; optind < argc; optind++)
     arraylst_add(argv[optind], options->motif_sources);
-
 }
 
 /*************************************************************************
@@ -574,6 +586,7 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   const int L = get_seq_length(sequence);
   const int w = pssm->w;
   const int end = L - w + 1;
+  double log_ntests = options->scan_both_strands ? log(2*end) : log(end);
   // check we got passed stuff
   assert(options != NULL);
   assert(sequence != NULL);
@@ -600,16 +613,24 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   // I assume that unscaling a score will get the same result for the
   // reverse complement as otherwise I can't do this optimisation.
   assert(rev_pssm == NULL || 
-      (get_pssm_scale(rev_pssm) == get_pssm_scale(pssm) && 
-       get_pssm_offset(rev_pssm) == get_pssm_offset(pssm)));
+    (get_pssm_scale(rev_pssm) == get_pssm_scale(pssm) && 
+      get_pssm_offset(rev_pssm) == get_pssm_offset(pssm)));
   // Handle scores that are out of range
   if ((int)seq_sites->best >= get_array_length(pssm->pv)) {
     seq_sites->best = (double)(get_array_length(pssm->pv) - 1);
   }
-  // convert score to unscaled
-  seq_sites->best = get_unscaled_pssm_score(seq_sites->best, pssm);
-  // test that it passes the threshold
-  if (seq_sites->best < options->score_thresh) return;
+  // Convert the scaled score to unscaled or to the adjusted p-value
+  // and test return if it fails the threshold.
+  if (options->use_pvalues) {
+    // convert scaled score to (minus the) p-value
+    double log_pvalue = log(get_pssm_pv((int) seq_sites->best, pssm)); 
+    double adjusted_pvalue = exp(LOGEV(log_ntests, log_pvalue));
+    seq_sites->best = -1 * adjusted_pvalue;
+  } else {
+    // convert scaled score to unscaled score
+    seq_sites->best = get_unscaled_pssm_score(seq_sites->best, pssm);
+  }
+  if (seq_sites->best < options->score_thresh) return;	// score too small or p-value too large
   // Record the position of best site
   if (best->used_scores >= best->allocated_scores) {
     best->allocated_scores *= 2;
@@ -655,8 +676,7 @@ static void score_sequences(CENTRIMO_OPTIONS_T *options,
   best_sites->used_sites = 0;
   best_sites->used_scores = 0;
   for (i = 0; i < seqN; i++) {
-    score_sequence(options, sequences[i], 
-        pos_pssm, rev_pssm, sites, i, best_sites);
+    score_sequence(options, sequences[i], pos_pssm, rev_pssm, sites, i, best_sites);
   }
   qsort(best_sites->scores, best_sites->used_scores, sizeof(BEST_SITE_T), compare_best_site);
 }
@@ -871,7 +891,8 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_start_object_value(json);
   jsonwr_str_prop(json, "bfile", options->bg_source);
   jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
-  jsonwr_dbl_prop(json, "score", options->score_thresh);
+  jsonwr_dbl_prop(json, "score", options->score_thresh * (options->use_pvalues ? -1 : 1));
+  jsonwr_bool_prop(json, "use_pvalues", options->use_pvalues);
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
   jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_lng_prop(json, "minbin", options->min_win);
@@ -883,6 +904,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_bool_prop(json, "noseq", options->noseq);
   jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
   jsonwr_bool_prop(json, "disc", options->disc);
+  jsonwr_bool_prop(json, "dist", options->dist);
   jsonwr_bool_prop(json, "mcc", options->mcc);
   jsonwr_end_object_value(json);
   // output description
@@ -947,10 +969,12 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 /*************************************************************************
  * Output JSON data for a motif.
  *************************************************************************/
-static void output_motif_json(JSONWR_T* json, int sequence_length,
-    MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
-    bool store_sequences, bool negative_sequences,
-    bool discriminative, bool mcc, bool scan_separately) {
+static void output_motif_json(
+  CENTRIMO_OPTIONS_T *options, JSONWR_T* json, int sequence_length,
+  MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
+  bool store_sequences, bool negative_sequences,
+  bool discriminative, bool mcc, bool scan_separately) 
+{
   WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
@@ -970,7 +994,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   if (get_motif_nsites(motif) > 0) jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   jsonwr_lng_prop(json, "n_tested", stats->n_tests);
   //jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-  jsonwr_dbl_prop(json, "score_threshold", stats->score_threshold);
+  jsonwr_dbl_prop(json, "score_threshold", options->use_pvalues ? -stats->score_threshold : stats->score_threshold);
   if (get_motif_url(motif) && *get_motif_url(motif)) jsonwr_str_prop(json, "url", get_motif_url(motif));
   jsonwr_property(json, "pwm");
   jsonwr_start_array_value(json);
@@ -1387,7 +1411,7 @@ static int compute_distance_enrichment(
   int seq_len,			// sequence length
   int mlen, 			// motif width
   BEST_SITES_T* best,		// scored sequences,
-  double *best_thresh,		// best score threshold (OUT)
+  double *best_thresh,		// best score threshold (IN/OUT)
   double *best_dist,		// best mean distance (OUT)
   double *best_log_pv,		// best log p-value (OUT)
   int *n_tests,			// number of times Bates applied (OUT)
@@ -1403,37 +1427,43 @@ static int compute_distance_enrichment(
   double log_pv = 0;
   double previous_score = -BIG;
   BEST_SITE_T *score = best->scores;
-  *best_thresh = -BIG;
   *best_log_pv = 0;
   *n_tests = 0;
-  srand_mt(0);		// Initialize random numbers so motif order won't matter.
-  for (i = 0; i < best->used_scores; i++) {	
+  for (i=0; i < best->used_scores; i++) {	
     score = best->scores+i;
-    BEST_SITE_T *next_score = score + 1;
-    int j = (score->used==1) ? 0 : rand_int(score->used);
-    double site_pos = best->sites[score->offset + j];
+    double site_pos = best->sites[score->offset];
     double dist = fabs(site_pos - ref_point)/2; 	// distance between site-center and reference point
+    // Get the average distance if there are ties in a single sequence.
+    if (score->used > 1) {
+      int j;
+      for (j=1; j<score->used; j++) {
+        site_pos = best->sites[score->offset + j];
+	dist += fabs(site_pos - ref_point)/2; 	// distance between site-center and reference point
+      }
+      dist /= score->used;	// average over ties
+    }
 //FIXME
     //char *name = get_seq_name(sequences[score->sequence_number]);
     //fprintf(stderr, "seqs %.0f sequence_no= %d name= %s score= %.2f site_pos= %.1f dist= %.2f mean_dist %.3f \n", total_seqs, score->sequence_number, name, score->score, site_pos, dist, mean_dist);
-    dist_sum += dist;
+    dist_sum += dist;		// total distance for all sequences up to this score
     total_seqs++;
     // Look ahead to see if this is the last of a run of ties.
     // If it is, compute the significance of the mean distance.
+    BEST_SITE_T *next_score = score + 1;
     if (i==best->used_scores-1 || score->score != next_score->score) {
-      mean_dist = dist_sum/total_seqs;
+      mean_dist = dist_sum/total_seqs;			// average distance for all sequences up to this score
       // Note: this is only correct for CENTRAL enrichment because otherwise
       // the computation of the Bates mean is wrong!!!
       log_pv = get_dtc_log_pv(mean_dist, total_seqs, mlen, seq_len);
+      (*n_tests)++;
       // Save score threshold and p-value if best so far.
       if (*n_tests==0 || log_pv < *best_log_pv) {
         *best_log_pv = log_pv;
         *best_thresh = score->score;
         *best_dist = mean_dist;
-        (*n_tests)++;
         best_seqs = total_seqs;
 //FIXME
-        // fprintf(stderr, "seqs %.0f sequence_no= %d score= %.2f dist= %.2f mean_dist %.1f pv %.2g\n", total_seqs, score->sequence_number, score->score, dist, mean_dist, exp(log_pv));
+        //fprintf(stderr, "seqs %.0f sequence_no= %d score= %.2f dist= %.2f mean_dist %.1f pv %.2g scores %d\n", total_seqs, score->sequence_number, score->score, dist, mean_dist, exp(log_pv), best->used_scores);
       }
     } // ties
   } // sequence
@@ -1853,13 +1883,14 @@ static MOTIF_STATS_T* calculate_best_distance(CENTRIMO_OPTIONS_T* options,
 
   //
   // Optimize the p-value of the mean distance to the reference point
-  // from the best site by adjusting the score threshold.
+  // from the best site by adjusting the score threshold subject to
+  // the minimum threshold given by the user.
   //
   int mlen = get_motif_length(motif);	// motif length
   double ref_point = seq_len;		// center: positions are X2
   if (seq_len+mlen % 2) ref_point--;	// if parity different, adjust down
   double log_pv;
-  double threshold;
+  double threshold = options->score_thresh;	// minimum score for a site to count
   double distance;
   int n_tests;
   int spread = 2*seq_len-1;
@@ -1886,7 +1917,7 @@ static MOTIF_STATS_T* calculate_best_distance(CENTRIMO_OPTIONS_T* options,
   window->n_bins = 2*distance;
   window->sites = pve_sites;
   window->log_pvalue = log_pv;
-  window->log_adj_pvalue = log_pv + log(n_tests);
+  window->log_adj_pvalue = LOGEV(log(n_tests), log_pv);
   arraylst_add(window, motif_stats->windows);
 
   //fprintf(stderr, "nsites %ld distance %.1f best_thresh %.2f best_log_pv %.2f n_actual_tests %d\n", 
@@ -2052,6 +2083,9 @@ int main(int argc, char *argv[]) {
   // command line processing
   process_command_line(argc, argv, &options);
 
+  // If using pvalue scores, multiply score threshold by -1.
+  if (options.use_pvalues) options.score_thresh *= -1;
+
   options.alphabet = NULL;
   if (options.alph_file != NULL) {
     options.alphabet = alph_load(options.alph_file, true);
@@ -2167,7 +2201,7 @@ int main(int argc, char *argv[]) {
         }
         // Output JSON results
         if (json) {
-          output_motif_json(json, seqlen, motif_stats, buffers.pos_counts, 
+          output_motif_json(&options, json, seqlen, motif_stats, buffers.pos_counts, 
               buffers.neg_counts, !options.noseq, options.neg_sequences, 
               options.disc, options.mcc, options.scan_separately); // Write values into HTML file
         }

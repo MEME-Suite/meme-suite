@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+<mast version="4.11.4" release="Thu Sep 03 15:00:54 2015 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast2</arg><arg>-nostatus</arg><arg>meme/meme.crp0.zoops.txt</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.zoops.txt" last_mod_date="Wed Mar  1 17:38:29 2017">
+		<motif_db source="meme/meme.crp0.zoops.txt" last_mod_date="Thu Jul 13 17:35:56 2017">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
@@ -62,7 +62,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.32"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/crp0.s" last_mod_date="Wed Jan 20 14:03:15 2016" seq_count="18" residue_count="1890"/>
+		<sequence_db source="common/crp0.s" last_mod_date="Tue Feb  2 11:33:11 2016" seq_count="18" residue_count="1890"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="male" comment="14" length="105">
@@ -236,5 +236,5 @@ ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Mar  1 17:58:26 2017" cycles="5251" seconds="0.005"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Jul 21 14:54:29 2017" cycles="8207" seconds="0.008"/>
 </mast>

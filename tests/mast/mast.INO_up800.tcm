@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.INO_up800.tcm.txt" last_mod_date="Fri Jun 23 12:25:21 2017">
+		<motif_db source="meme/meme.INO_up800.tcm.txt" last_mod_date="Thu Jul 13 17:36:47 2017">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -196,5 +196,5 @@ ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Mon Jun 26 14:01:53 2017" cycles="6198" seconds="0.006"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Jul 21 14:54:31 2017" cycles="10388" seconds="0.010"/>
 </mast>

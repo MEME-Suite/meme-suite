@@ -25,18 +25,18 @@
       <p>Each "motif probability curve" shows the (estimated) probability of the
       <b>best</b> match to a given motif occurring at a given position in the
       input sequences.  This estimated probability is based only on sequences that
-      contain at least one match with score greater than the minimum score defined
-      for this motif, and is the maximum likelihood estimate of the conditional
-      probability shown below.</p>
+      contain at least one match with score greater (default mode) or less (--dist or --use_pvalues modes)
+      than the score threshold defined for this motif, and is the maximum likelihood 
+      estimate of the conditional probability shown below.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best match occurs at position X | sequence contains a match)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
-      <p>If a negative dataset has been supplied then two lines are drawn for
-      each motif representing both datasets. The normal dataset is plotted with
-      a single unbroken line whereas the negative dataset is plotted with a
-      dashed line.</p>
+      <p>If a negative dataset has been supplied then two curves are drawn for
+      each motif, one for each dataset. The distribution of the motif in the
+      primary dataset is plotted with a single unbroken curve, whereas the distribution in
+      the negative dataset is plotted with a dashed curve.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -194,7 +194,13 @@
       corrected for the number of regions and score thresholds tested ("Multiple Tests").  
       The test assumes that the probability that the best match 
       (if any) falls into a given region is the same for all 
-      positive and negative sequences.
+      positive and negative sequences.</p>
+      <p>When CentriMo is run in --dist mode, the
+      <i>p</i>-value of a region is the probability that the
+	average distance between the best site and the sequence
+	center would be as low or lower than observed, computed
+	using the cumulative Bates distribution.</p>
+
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -226,11 +232,14 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p>This is the score threshold (in bits) for determining if a sequence contains a match to this motif.</p>
+      <p>This is the score threshold for determining if a sequence contains a match to this motif.  By 
+	default scores are log-odds scores (bits), but they are adjusted motif <i>p</i>-values 
+	if the --dist or --use_pvalues option was used.</p>
       <p>When score optimization is enabled, this column lists the score
-      threshold that gives the best <i>p</i>-value. Otherwise it
-      shows the smallest score found that was above the minimum score threshold
-      specified to CentriMo.</p>
+      threshold that gives the best enrichment <i>p</i>-value. Otherwise it
+      shows the smallest score found that was <b>above</b> the score threshold
+      specified to CentriMo (default mode) or the optimum motif <i>p</i>-value threshold 
+      found that was <b>below</b> the score threshold (--dist or --use_pvalues modes).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -267,14 +276,14 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences containing a match to the motif above the
-      score threshold ("Score Threshold").</p>
+      <p>The number of sequences containing a match to the motif above (default mode)
+      or below (--dist or --use_pvalue modes) the score threshold ("Score Threshold").</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_total_sites">
       <p>The number of <b>negative</b> sequences containing a match to the motif
-      above the minimum score threshold. When score optimization is enabled the
+      above the score threshold. When score optimization is enabled the
       score threshold may be raised higher than the minimum.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -412,12 +421,16 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
-              id="ins_score2"></span>)&nbsp;<div class="help" 
-              onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
+          <h4 id="graph_sec">Motif Probability Graph 
+            (<span id="ins_score2"></span>)&nbsp;
+            <div class="help" onclick="help_popup(this, 'pop_prob_graph')"></div>
+          </h4>
           <script>
-            $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
-            "optimal score threshold (bits) for given motif" : data['options']['score'] + " bits";
+            var compare1 = (data['options']['use_pvalues']) ? "motif <i>p</i>-value &le; " : "motif score &ge; ";
+	    var score = (data['options']['optimize_score']) ? "optimal Score Threshold for given motif" : data['options']['score'];
+            var compare2 = (data['options']['use_pvalues']) ? " &le; " : " &ge; ";
+            var thresh = data['options']['score'];
+            $("ins_score2").innerHTML = compare1 + score + (data['options']['optimize_score'] ? compare2 + thresh : "");
           </script>
           <div class="graph_box">
             <div id="pop_peak" class="pop_graph_peak"></div>
@@ -489,11 +502,11 @@
         <div style="float:left; width:70%">
           <h4 id="data_sec">Enriched motifs (<i>E</i>-value &le; 
             <span id="ins_ethresh"></span> using 
-            <span id="ins_test"></span> test)
+            <span id="ins_test"></span> )
           </h4>
           <script>
             $("ins_ethresh").innerHTML = data['options']["ethresh"];
-            $("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher's exact" : "the binomial");
+            $("ins_test").innerHTML = (data['options']['dist'] ? "the cumulative Bates distribution" : ((data['options']['disc']) ? "Fisher's exact test" : "the binomial test"));
           </script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
