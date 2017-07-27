@@ -1316,6 +1316,7 @@ void normalize_frequencies(ALPH_T *alph, ARRAY_T *freqs, double pseudo) {
     PROB_T freq = (get_array_item(i, freqs) + pseudo) / sum;
     set_array_item(i, freq, freqs);
   }
+  normalize_subarray(0, alph->ncore, 0.0, freqs);
 }
 
 /*

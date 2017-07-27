@@ -153,7 +153,7 @@ int main(int argc, char** argv) {
     MREAD_T *mread;
     char *file;
     file = (char*)arraylst_get(i, options.in_files);
-    mread = mread_create(file, OPEN_MFILE);
+    mread = mread_create(file, OPEN_MFILE, false);
     if (alph == NULL) {
       alph = alph_hold(mread_get_alphabet(mread));
     } else if (!alph_equal(alph, mread_get_alphabet(mread))) {

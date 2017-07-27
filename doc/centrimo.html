@@ -107,24 +107,18 @@
 	      <b>Note 2:</b> If a sequences has ties for best site, their average distance is used.
 	      <b>Note 3:</b> This option implies the <span class="popt">--optimize_score</span> and
 	        <span class="popt">--use_pvalues</span> options,
-		and may not be used with options <span class="popt">--local</span>,
-		<span class="popt">--neg</span> or <span class="popt">--disc</span>.
+		and may not be used with options <span class="popt">--local</span> or
+		<span class="popt">--neg</span>.
               <td>Enrichment is measured by counting the number of times the best site
 		occurs in the the central region vs. the flanks of the sequence.</td>
             </tr>
             <tr>
               <td class="popt">--neg</td><td><span class="pdat">control sequence file</span></td>
-              <td>Plot the motif distributions in this set (the control sequences) as well.</td>
-              <td>&nbsp</td>
-            </tr>
-            <tr>
-              <td class="popt">--disc</td>
-              <td>&nbsp;</td>
-              <td>For each enriched region in the primary sequences, the signficance of the 
+              <td>Plot the motif distributions in this set (the control sequences) as well.
+              Also, for each enriched region in the primary sequences, the signficance of the 
               <b>relative</b> enrichment of the motif in that region in the primary
               versus control sequences is evaluated using Fisher's exact test.
-              Requires the control sequences to be supplied with the <span class="popt">--neg</span> option.
-              <td>Use the binomial test on the <b>primary sequences</b> to evaluate motif enrichment.</td>
+              <td>&nbsp;</td>
             </tr>
             <script>
               wropt("all-xalph", {"ddash": true});

@@ -18,7 +18,7 @@ typedef struct mread MREAD_T;
  *  better error messages and hinting the
  *  file type.
  */
-MREAD_T* mread_create(const char *filename, int options);
+MREAD_T* mread_create(const char *filename, int options, bool symmetrical);
 
 /*
  * Free all memory associated with the motif reader

@@ -113,7 +113,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.33"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="-" name="stdin" last_mod_date="Fri Jul 21 14:54:36 2017" seq_count="4" residue_count="397635"/>
+		<sequence_db source="-" name="stdin" last_mod_date="Thu Jul 27 10:32:45 2017" seq_count="4" residue_count="397635"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="gi|7296683|gb|AE003602.1|AE003602" comment="Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, complete sequence" length="195604">
@@ -187,5 +187,5 @@ GCGGTCTTGCTGACGGAATAGGCTCCCAGTAGCTATGCGATTAAGATAACGGAGATAAGCATTGAACAACTGAAC
 			<score strand="both" combined_pvalue="2.14e-01" evalue="0.86" frame="a"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Jul 21 14:54:36 2017" cycles="238764" seconds="0.239"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Thu Jul 27 10:32:45 2017" cycles="152540" seconds="0.153"/>
 </mast>

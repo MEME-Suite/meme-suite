@@ -79,6 +79,7 @@ SEQ_T* read_sequence_from_file
 ARRAY_T* calc_bg_from_file
   (ALPH_T* alph, 
    char* filename, 
+   BOOLEAN symmetrical,          // make background symmetrical
    BOOLEAN_T allow_stdin);
 
 #endif

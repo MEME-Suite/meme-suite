@@ -1,4 +1,3 @@
-
 #include <getopt.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -194,7 +193,7 @@ static void generate_file_logos(OPTIONS_T *options) {
   if (create_output_directory(str_internal(path), TRUE, FALSE)) 
     exit(EXIT_FAILURE);
   // open motif file
-  mread = mread_create(options->motifs_file, OPEN_MFILE);
+  mread = mread_create(options->motifs_file, OPEN_MFILE, true);
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
     if (rbtree_size(options->ids) == 0 || rbtree_find(options->ids, get_motif_id(motif)) != NULL) {

@@ -12,7 +12,7 @@ var shared_doc = {
   /* bfile/bgfile */
   "all-bg-opt": [{"if": "bfile", "yes": "bfile", "no": "bgfile"}],
   "all-bg-val": ["file"],
-  "all-bg-desc": ["Specify the source of a background model for converting a frequency matrix to a log-odds score matrix ",
+  "all-bg-desc": ["Specify the source of a 0-order background model for converting a frequency matrix to a log-odds score matrix ",
     " and for use in estimating the <i>p</i>-values of match scores. ",
     "The background model normalizes for biased distribution of individual letters in the sequences. ",
     "The value of <span class=\"pdat\">file</span> is either the path to a file in ",
@@ -23,11 +23,16 @@ var shared_doc = {
     {"if": "centrimo", "yes": "<b>first</b> "},
     "motif file to be used, ",
     "and <code>--uniform--</code> causes uniform letter frequencies to be used. ",
-    {"if": "mast", "yes": "Note: If the motif file contains score matrices, then the background model is used only in estimating <i>p</i>-values of match scores."}
+    {"if": "mast", "yes": "Note: If the motif file contains score matrices, then the background model is used only in estimating <i>p</i>-values of match scores."},
+    "If the background model in <span class=\"pdat\">file</span> is higher than 0-order, only the 0-order portion is used. ",
+    {"if": "sym", 
+      "yes": "The background model will be modified by averaging the frequencies of letters and their reverse complements. ",
+      "no": "If both strands are being scored, the background model will be modified by averaging the frequencies of letters and their reverse complements."
+    }
   ],
   "all-bg-def": [
     {"if": "sequences",
-      "yes": "The frequencies of the letters in the <b>sequences</b> are used as the background model.",
+      "yes": "The frequencies of the letters in the (primary) <b>sequences</b> are used as the 0-order background model.",
       "no": [ 
         {"if": "dna_only",
           "yes": "Frequencies embedded in the application (from an early version of the non-redundant DNA) are used.", 

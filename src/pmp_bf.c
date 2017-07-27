@@ -213,7 +213,7 @@ int main(int argc, char *argv[]) {
   ARRAYLST_T *motifs;
   ARRAY_T *bg_freqs;
 
-  mread = mread_create(meme_filename, OPEN_MFILE);
+  mread = mread_create(meme_filename, OPEN_MFILE, true);
   mread_set_bg_source(mread, bg_filename);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
@@ -222,8 +222,6 @@ int main(int argc, char *argv[]) {
   bg_freqs = mread_get_background(mread);
   // check
   if (arraylst_size(motifs) == 0) die("No motifs in %s.", meme_filename);
-
-  
 
   // TLB; need to resize bg_freqs array to ALPH_SIZE items
   // or copy array breaks in HB mode.  This throws away

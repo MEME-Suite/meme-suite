@@ -19,6 +19,9 @@ typedef struct pssm PSSM_T;
 #define scaled_to_raw(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define raw_to_scaled(x,w,scale,offset) (nint(((x) - ((w)*offset)) * (scale)))
 
+//
+// Macros to encapsulate PSSM_T structure
+#define pssm_scaled_to_raw(x, pssm) (scaled_to_raw(x, (pssm)->w, (pssm)->scale, (pssm)->offset))
 #define get_pssm_w(pssm) ((pssm)->w)
 #define get_pssm_alph(pssm) ((pssm)->alph)
 #define get_pssm_alphsize(pssm) ((pssm)->alphsize)
@@ -27,6 +30,8 @@ typedef struct pssm PSSM_T;
 #define get_pssm_pv_length(pssm) (get_array_length((pssm)->pv))
 #define get_pssm_pv(score, pssm) (get_array_item(score, (pssm)->pv))
 #define get_pssm_score(row, col, pssm) (get_matrix_cell((row), (col), (pssm)->matrix))
+#define get_pssm_min_pv(pssm) (get_array_item((pssm)->max_score, (pssm)->pv))
+#define get_pssm_max_raw_score(pssm) (pssm_scaled_to_raw((pssm)->max_score, pssm))
 
 //
 // PSSM
@@ -39,7 +44,7 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
-  ALPH_T* alph;          // The alphabet of the pssm
+  ALPH_T* alph;         // The alphabet of the pssm
   int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
@@ -113,21 +118,21 @@ void scale_pssm(
 
 ARRAY_T *scale_prior_dist(
   ARRAY_T *priors, // Distribution of priors (IN/OUT)
-  int range,			 // The desired range. (IN) 
+  int range,	   // The desired range. (IN) 
   double scale,    // The desired scale. (IN)
   double offset    // The desired offset. (IN)
 );
 
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			           // The PSSM.
-  MATRIX_T* background_matrix, // The background model PSSM matrix.
+  PSSM_T* pssm,			// The PSSM.
+  MATRIX_T* background_matrix,  // The background model PSSM matrix.
   ARRAY_T* scaled_prior_dist    // Scaled distribution of priors.
 );
 
 void get_pv_lookup(
-  PSSM_T* pssm,			         // The PSSM.
-  ARRAY_T* background,       // The background model.
-  ARRAY_T* scaled_prior_dist // Scaled distribution of priors.
+  PSSM_T* pssm,			// The PSSM.
+  ARRAY_T* background, 		// The background model.
+  ARRAY_T* scaled_prior_dist	// Scaled distribution of priors.
 );
 
 double get_unscaled_pssm_score(

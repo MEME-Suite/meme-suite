@@ -25,9 +25,9 @@
       <p>Each "motif probability curve" shows the (estimated) probability of the
       <b>best</b> match to a given motif occurring at a given position in the
       input sequences.  This estimated probability is based only on sequences that
-      contain at least one match with score greater (default mode) or less (--dist or --use_pvalues modes)
-      than the score threshold defined for this motif, and is the maximum likelihood 
-      estimate of the conditional probability shown below.</p>
+      contain at least one match with <span id="ins_pop_prob_graph2"></span> <span id="ins_pop_prob_graph1"></span>
+      than the <span id="ins_pop_prob_graph3"></span> threshold defined for this motif, 
+      and is the maximum likelihood estimate of the conditional probability shown below.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best match occurs at position X | sequence contains a match)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
@@ -37,6 +37,11 @@
       each motif, one for each dataset. The distribution of the motif in the
       primary dataset is plotted with a single unbroken curve, whereas the distribution in
       the negative dataset is plotted with a dashed curve.</p>
+      <script>
+	$("ins_pop_prob_graph1").innerHTML = (data['options']['use_pvalues']) ? "below" : "above";
+	$("ins_pop_prob_graph2").innerHTML = (data['options']['use_pvalues']) ? "adjusted motif <i>p</i>-value" : "score";
+	$("ins_pop_prob_graph3").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -179,27 +184,16 @@
     <div class="pop_content" id="pop_pvalue">
       <p>The probability that any tested region would be as enriched for 
       best matches to this motif as the reported region is.</p>
-      <p>By default the <i>p</i>-value is calculated by using the one-tailed
-      binomial test on the number of sequences with a match to the
-      motif ("Total Matches") that have their best match in the reported region ("Region Matches"),
-      corrected for the number of regions and score thresholds tested ("Multiple Tests"). 
-      The test assumes that the probability that the best match in a sequence falls
-      in the region is the region width divided by the number of
-      places a motif can align in the sequence (sequence length minus motif
-      width plus 1).</p>
-      <p>When CentriMo is run in discriminative mode with a negative set of sequences, the
-      <i>p</i>-value of a region is calculated using Fisher's exact test
-      on the enrichment of best matches in the positive sequences ("Region Matches")
-      relative to the negative sequences ("Negative Region Matches"), 
-      corrected for the number of regions and score thresholds tested ("Multiple Tests").  
-      The test assumes that the probability that the best match 
-      (if any) falls into a given region is the same for all 
-      positive and negative sequences.</p>
-      <p>When CentriMo is run in --dist mode, the
-      <i>p</i>-value of a region is the probability that the
-	average distance between the best site and the sequence
-	center would be as low or lower than observed, computed
-	using the cumulative Bates distribution.</p>
+      <p>The enrichment <i>p</i>-value of a region is <span id="ins_pop_pvalue"><span></p>
+      <script>
+        if (data['options']['disc']) {
+	  $("ins_pop_pvalue").innerHTML = 'calculated using Fisher\'s exact test on the enrichment of best matches in the positive sequences ("Region Matches") relative to the negative sequences ("Negative Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match (if any) falls into a given region is the same for all positive and negative sequences.';
+        } else if (data['options']['dist']) {
+	  $("ins_pop_pvalue").innerHTML = 'the probability that the average distance between the best site and the sequence center would be as low or lower than observed, computed using the cumulative Bates distribution.';
+        } else {
+ 	  $("ins_pop_pvalue").innerHTML = 'calculated by using the one-tailed binomial test on the number of sequences with a match to the motif ("Sequence Matches") that have their best match in the reported region ("Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match in a sequence falls in the region is the region width divided by the number of places a motif can align in the sequence (sequence length minus motif width plus 1).';
+        }
+      </script>
 
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -231,18 +225,6 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_score">
-      <p>This is the score threshold for determining if a sequence contains a match to this motif.  By 
-	default scores are log-odds scores (bits), but they are adjusted motif <i>p</i>-values 
-	if the --dist or --use_pvalues option was used.</p>
-      <p>When score optimization is enabled, this column lists the score
-      threshold that gives the best enrichment <i>p</i>-value. Otherwise it
-      shows the smallest score found that was <b>above</b> the score threshold
-      specified to CentriMo (default mode) or the optimum motif <i>p</i>-value threshold 
-      found that was <b>below</b> the score threshold (--dist or --use_pvalues modes).</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_binw">
       <p>The width (in sequence positions) of the most enriched region (default mode),
 	<b>or</b> two times the average distance between the center of the best site
@@ -253,13 +235,16 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of (positive) sequences whose <b>best</b> match to the motif 
-      falls in the reported region (default mode), <b>or</b> anywhere in the sequence (--dist mode).</p>
+      <p>The number of (positive) sequences whose <b>best</b> match to the motif falls 
+      <span id="ins_bin_sites"></span>.</p>
       <p><b>Note:</b> This number may be less than the number of (positive) sequences that
       have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
       best score in a sequence, 1/<i>n</i> is added to the appropriate bin
       for each match.</p>
+      <script>
+	$("ins_bin_sites").innerHTML = (data['options']['dist']) ? "anywhere in the sequence" : "in the reported region";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -276,8 +261,24 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences containing a match to the motif above (default mode)
-      or below (--dist or --use_pvalue modes) the score threshold ("Score Threshold").</p>
+      <p>The number of sequences containing a match to the motif 
+      <b><span id="ins_pop_total_sites1"></span></b> the <span id="ins_pop_total_sites2"></span>
+      threshold ("Score Threshold").</p>
+      <script>
+	$("ins_pop_total_sites1").innerHTML = (data['options']['use_pvalues']) ? "below" : "above";
+	$("ins_pop_total_sites2").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+      </script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_score">
+      <p>This is the <span id="ins_pop_score1"></span> threshold 
+        (<span id="ins_pop_score2"></span>)
+        for determining if a sequence contains a match to this motif.</p>  
+      <script>
+	$("ins_pop_score1").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+	$("ins_pop_score2").innerHTML = (data['options']['use_pvalues']) ? "adjusted motif <i>p</i>-value" : "bits";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -325,17 +326,20 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>The text box lists the sequence identifiers for sequences which have at
-      least one of their best matches in the most significant region of <b>all</b> the
-      selected motifs. (<b>Note:</b> In --dist mode, the <b>entire</b> sequence is
-      considered the "most significant region".)</p>
+      <p>The text box lists the sequence identifiers for sequences that 
+      <span id="ins_pop_SMmotifs"></span> <b>all</b> the
+      selected motifs.
+      <script>
+	$("ins_pop_SMmotifs").innerHTML = (data['options']['dist']) 
+          ? "contain a match to" 
+          : "have at least one of their best matches in the most significant region of";
+      </script>
       <p>The "Intersection" subheading gives the number of identifiers in the
       text box and their percentage out of the total number of input sequences.</p>
       <p>The "Union" subheading lists the number and percentage of
       sequences that have at least one of their best matches in the most
       significant region of <b>any</b> of the selected motifs and their 
       percentage out of the total number of input sequences.</p>
-
       <p>Note that the number of sequences with a match to a given motif in
       its best region may be larger than the value of "Region Matches". This is because
       a sequence may have multiple equally best matches and in that case a
@@ -537,11 +541,11 @@
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
-              <th class="col_tsites">Total Matches&nbsp;<div class="help" 
+              <th class="col_tsites">Sequence Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
               <th class="col_negbsites">Negative Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
-              <th class="col_negtsites">Negative Total Matches&nbsp;<div class="help" 
+              <th class="col_negtsites">Negative Sequence Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
@@ -733,7 +737,7 @@
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')">
-            <label for="show_tsites">Show Total Matches</label>
+            <label for="show_tsites">Show Sequence Matches</label>
           </div>
           <div id='CB_show_negative_binomial'>
             <input type="checkbox" id="show_negative_binomial" value="1" 
@@ -748,7 +752,7 @@
           <div id='CB_show_negtsites'>
             <input type="checkbox" id="show_negtsites" value="1" 
             onclick="toggle_column('hide_negtsites')">
-            <label for="show_negtsites">Show Negative Total Matches</label>
+            <label for="show_negtsites">Show Negative Sequence Matches</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 

@@ -236,5 +236,5 @@ ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Jul 21 14:54:29 2017" cycles="8207" seconds="0.008"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Thu Jul 27 10:32:41 2017" cycles="4913" seconds="0.005"/>
 </mast>

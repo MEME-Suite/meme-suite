@@ -317,7 +317,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="KVALVTGASSGIGKATAKALAKEGAKVVL" alt="MEME-1" width="29" sites="30" ic="65.8" re="53.1" llr="1105" p_value="1.1e-244" e_value="4.9e-168" bayes_threshold="8.12396" elapsed_time="4.373557">
+<motif id="motif_1" name="KVALVTGASSGIGKATAKALAKEGAKVVL" alt="MEME-1" width="29" sites="30" ic="65.8" re="53.1" llr="1105" p_value="1.1e-244" e_value="4.9e-168" bayes_threshold="8.12396" elapsed_time="4.208345">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2658,7 +2658,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="SAYSASKAAVEGLTRSLALELAPYGIRVN" alt="MEME-2" width="29" sites="31" ic="59.4" re="51.5" llr="1107" p_value="3.1e-246" e_value="2.8e-168" bayes_threshold="8.11505" elapsed_time="8.496927">
+<motif id="motif_2" name="SAYSASKAAVEGLTRSLALELAPYGIRVN" alt="MEME-2" width="29" sites="31" ic="59.4" re="51.5" llr="1107" p_value="3.1e-246" e_value="2.8e-168" bayes_threshold="8.11505" elapsed_time="8.179709">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

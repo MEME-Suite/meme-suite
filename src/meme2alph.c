@@ -92,7 +92,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
 ALPH_T* load_alphabet(OPTIONS_T *options) {
   MREAD_T *mread;
   ALPH_T *alph;
-  mread = mread_create(options->motifs_file, OPEN_MFILE);
+  mread = mread_create(options->motifs_file, OPEN_MFILE, false);
   alph = alph_hold(mread_get_alphabet(mread));
   mread_destroy(mread);
   return alph;

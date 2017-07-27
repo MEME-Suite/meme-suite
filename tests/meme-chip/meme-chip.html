@@ -7,9 +7,9 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "4.11.3",
-        "revision": "50202ae415e2a326ff31b6ecfc65dd4910dca68c",
-        "release": "Fri Feb 19 13:23:06 2016 -0800",
+        "version": "4.11.4",
+        "revision": "19bf2e57d384ff240ddd59f1a2ec187521c0e454",
+        "release": "Thu Sep 03 15:00:54 2015 -0700",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.005432,
+            "time": 0.006141,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.036111,
+            "time": 0.036167,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.s 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.043573,
+            "time": 0.045031,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-shuffle-letters results/meme-chip1/seqs-centered results/meme-chip1/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.003775,
+            "time": 0.0043,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -59,7 +59,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 results/meme-chip1/Klf1.100.s results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.00331,
+            "time": 0.003861,
             "outputs": [
               {
                 "name": "Background",
@@ -71,7 +71,7 @@
             "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 14.059959,
+            "time": 15.715911,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -89,7 +89,7 @@
             "cmd": "dreme -v 1 -oc results/meme-chip1/dreme_out -png -dna -p results/meme-chip1/seqs-centered -n results/meme-chip1/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 1.36138,
+            "time": 1.403058,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -107,7 +107,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.475571,
+            "time": 0.463747,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -122,7 +122,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.843074,
+            "time": 1.131715,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -140,7 +140,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile results/meme-chip1/background results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.167234,
+            "time": 0.169568,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -158,7 +158,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.096202,
+            "time": 0.088275,
             "messages_file": "align_msgs.txt",
             "outputs": [
               {
@@ -171,7 +171,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -primary WGGGYGTGGY results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.441162,
+            "time": 0.428756,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -183,7 +183,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_2 -bgfile results/meme-chip1/background -primary WGCYYCHBCCCTCYC results/meme-chip1/Klf1.100.s results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.438561,
+            "time": 0.430392,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -195,7 +195,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_3 -bgfile results/meme-chip1/background -primary MA0140.2 results/meme-chip1/Klf1.100.s meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.41974,
+            "time": 0.416366,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -207,7 +207,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGYGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.05777,
+            "time": 0.058253,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -225,7 +225,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_2 --bgfile results/meme-chip1/background --motif WGCYYCHBCCCTCYC results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.058568,
+            "time": 0.059451,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -243,7 +243,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_3 --bgfile results/meme-chip1/background --motif MA0140.2 meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/Klf1.100.s",
             "status": 0,
             "oot": false,
-            "time": 0.178709,
+            "time": 0.090052,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -378,7 +378,7 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "8",
+                "idx": "14",
                 "id": "MA0493.1",
                 "alt": "Klf1",
                 "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE"
@@ -390,13 +390,13 @@
                 "url": "http://jaspar2014.genereg.net?ID=MA0039.2&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "11",
+                "idx": "19",
                 "id": "MA0599.1",
                 "alt": "KLF5",
                 "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "6",
+                "idx": "10",
                 "id": "MA0472.1",
                 "alt": "EGR2",
                 "url": "http://jaspar2014.genereg.net?ID=MA0472.1&rm=present&collection=CORE"
@@ -696,31 +696,31 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "5",
+                "idx": "9",
                 "id": "MA0471.1",
                 "alt": "E2F6",
                 "url": "http://jaspar2014.genereg.net?ID=MA0471.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "4",
+                "idx": "8",
                 "id": "MA0470.1",
                 "alt": "E2F4",
                 "url": "http://jaspar2014.genereg.net?ID=MA0470.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "9",
+                "idx": "16",
                 "id": "MA0516.1",
                 "alt": "SP2",
                 "url": "http://jaspar2014.genereg.net?ID=MA0516.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "10",
+                "idx": "17",
                 "id": "MA0528.1",
                 "alt": "ZNF263",
                 "url": "http://jaspar2014.genereg.net?ID=MA0528.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "11",
+                "idx": "19",
                 "id": "MA0599.1",
                 "alt": "KLF5",
                 "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
@@ -744,7 +744,7 @@
                 "url": "http://jaspar2014.genereg.net?ID=MA0068.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "7",
+                "idx": "13",
                 "id": "MA0482.1",
                 "alt": "Gata4",
                 "url": "http://jaspar2014.genereg.net?ID=MA0482.1&rm=present&collection=CORE"
@@ -6739,6 +6739,9 @@ div.big.prog_logo {
       <p>This is a link to a file containing all the significant motifs found by MEME-ChIP.
 	 The motifs are in MEME text format, and their IDs correspond to the
 	 motif indices given in the "Summary in TSV Format" file.
+	 <b>Note:</b>The "nsites=" and "E=" fields in the motif headers are only 
+	 relevant for the MEME and DREME motifs.  For known motifs, those values do
+	 not refer to the number of sites in the input sequences.
       </p>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>

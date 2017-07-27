@@ -1,4 +1,3 @@
-
 #include <assert.h>
 #include <errno.h>
 #include <fnmatch.h>
@@ -516,15 +515,15 @@ static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
   *primary_db = create_motif_db(0, options->primary_file);
 
   // Load the motifs and the background.
-  mread = mread_create(options->primary_file, OPEN_MFILE);
+//FIXME
+  mread = mread_create(options->primary_file, OPEN_MFILE, true);
   if (options->bg_filename) {		// background from file or motifs or uniform
     mread_set_bg_source(mread, options->bg_filename);
     mread_set_pseudocount(mread, options->pseudocount);
     *background = mread_get_background(mread);
     options->bg_filename = mread_get_other_bg_src(mread);
   } else {				// background from sequences
-    //*background = calculate_background(options, alph);
-    *background = calc_bg_from_file(alph, options->sequences_file, false);
+    *background = calc_bg_from_file(alph, options->sequences_file, true, false);
     mread_set_background(mread, *background); 
     mread_set_pseudocount(mread, options->pseudocount);
     options->bg_filename = strdup("--sequences--");
@@ -957,7 +956,7 @@ static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ALPH_T *alph,
     //calculate if the primary motif needs to be checked for exclusion in this file
     check_primary = (options->keep_primary == false && strcmp(options->primary_file, file) == 0);
     //load the next set of motifs
-    mread = mread_create(file, OPEN_MFILE);
+    mread = mread_create(file, OPEN_MFILE, true);
     mread_set_trim(mread, options->trim_bit_threshold);
     mread_set_pseudocount(mread, options->pseudocount);
     // check the alphabet
@@ -1647,7 +1646,7 @@ ALPH_T *read_primary_alphabet(char *primary_file) {
   ALPH_T *alph;
   MREAD_T *mread;
   alph = NULL;
-  mread = mread_create(primary_file, OPEN_MFILE);
+  mread = mread_create(primary_file, OPEN_MFILE, true);
   // get the alphabet from the motif file
   if (mread_has_motif(mread)) {
     alph = alph_hold(mread_get_alphabet(mread));

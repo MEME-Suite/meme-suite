@@ -30,8 +30,9 @@ struct mread {
   BOOLEAN_T success;          // Has a reader returned a motif
   FILE *fp;                   // Optional file to read from
   double trim_bits;           // Trim the motifs from the edges
-  BOOLEAN_T trim;             // Should the motif be trimmed
+  BOOLEAN_T trim;             // Should the motif be trimmed?
   int count;                  // The current count of processed motifs
+  bool symmetrical;	      // Should the pseudocount background be made symmetrical if possible?
 };
 
 /*
@@ -144,6 +145,8 @@ static void set_pseudo_bg(MREAD_T *mread) {
     mread->other_bg_src = strdup("--motif--");
     mread->pseudo_bg = mread->motif_bg;
   }
+  // TLB 26-Jul-2017; Make symmetrical if scanning both strands
+  if (alph_has_complement(alph) && mread->symmetrical) average_freq_with_complement(alph, mread->pseudo_bg);
   // TLB 8-Feb-2017; Make sure the background doesn't have any zeros.
   normalize_frequencies(alph, mread->pseudo_bg, 0.0000005);
 }
@@ -342,7 +345,9 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
  * filename to help determine the most
  * likely file type.
  */
-MREAD_T* mread_create(const char *filename, int options) {
+MREAD_T* mread_create(const char *filename, int options, 
+  bool symmetrical	// make background symmetrical if alphabet is complementable
+) {
   MREAD_T * mread = mm_malloc(sizeof(MREAD_T));
   memset(mread, 0, sizeof(MREAD_T));
   if (filename) mread->filename = strdup(filename);
@@ -361,6 +366,7 @@ MREAD_T* mread_create(const char *filename, int options) {
   mread->conv_alph = NULL;
   mread->pseudo_total = 0;
   mread->other_bg_src = strdup("--motif--");
+  mread->symmetrical = symmetrical;
   // create readers of each format
   add_format(mread, "MEME XML", mxml_create, mxml_destroy, mxml_update,
       mxml_has_format_match, mxml_has_warning, mxml_next_warning,
@@ -443,11 +449,11 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
 /*
  * Set the background source to be used for pseudocounts.
  * The background is resolved by the following rules:
- * - If source is:
- *   null or "--nrdb--"       use nrdb frequencies
- *   "--uniform--"            use uniform frequencies
- *   "motif-file"             use frequencies in motif file
- *   file name                read frequencies from bg file
+ *   If source is:
+ *     null or "--nrdb--"       use nrdb frequencies
+ *     "--uniform--"            use uniform frequencies
+ *     "motif-file"             use frequencies in motif file
+ *     file name                read frequencies from bg file
  *
  *   This cancels a conversion alphabet.
  */

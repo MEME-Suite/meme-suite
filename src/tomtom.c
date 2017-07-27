@@ -1799,7 +1799,7 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
     // set the start index of the list
     db->list_index = arraylst_size(motifs);
     // now start reading
-    mread = mread_create(db->source, OPEN_MFILE);
+    mread = mread_create(db->source, OPEN_MFILE, true);
     mread_set_pseudocount(mread, pseudocount);
     if (*bg != NULL) mread_set_background(mread, *bg);
     // check the alphabet

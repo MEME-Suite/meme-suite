@@ -24,12 +24,6 @@
 #	falls in the region is the region width divided by the
 #	number of places a motif
 #	can align in the sequence (sequence length minus motif width plus 1).
-#	When CentriMo is run in discriminative mode with a negative
-#	set of sequences, the p-value of a region is calculated
-#	using the Fisher exact test on the 
-#	enrichment of best matches in the positive sequences relative
-#	to the negative sequences, corrected
-#	for the number of regions and score thresholds tested.
 #	The test assumes that the probability that the best match (if any)
 #	falls into a given region
 #	is the same for all positive and negative sequences.

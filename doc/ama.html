@@ -49,6 +49,7 @@
       <span class="popt">--sdbg</span> option below).</p>
       <p>If the input file contains more than one motif, the motifs will be
       processed consecutively.</p>
+      <p><b>Note:</b> AMA does not score sequence positions that contain ambiguous characters.</p>
       <p>Full details are given in the supplement to the GOMO paper:</p>
       <span class="citation">
       Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey, 
@@ -69,6 +70,8 @@
       <p>A file containing 0-order Markov Model in
       <a href="bfile-format.html">background model format</a> such as produced
       by <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>.
+      If both strands are being scored, the background model will be modified by averaging the 
+      frequencies of letters and their reverse complements.
       <br><b>Note:</b> This is a required option unless <span class="popt">--sdbg</span> is
       specified.</p>
     </div>

@@ -221,7 +221,7 @@ static double score_sequence(
       odds = 1.0;
       // For each position in the motif window
       for (m_pos = 0, iseq = isequence+s_pos; m_pos < w; m_pos++, iseq++) {
-        if (*iseq == -1) {
+        if (*iseq == -1) {		// Skip ambiguous characters
           N_scored--; 
           odds = 0; 
           break; 
@@ -707,7 +707,7 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   // Read the motifs and background model.
   //
   //this reads any meme file, xml, txt and html
-  mread = mread_create(opts->motif_filename, OPEN_MFILE);
+  mread = mread_create(opts->motif_filename, OPEN_MFILE, false);
   mread_set_bg_source(mread, opts->bg_filename);
   mread_set_pseudocount(mread, opts->pseudocount);
 

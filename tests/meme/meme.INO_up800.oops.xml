@@ -250,7 +250,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GSKGCATGTGAAA" alt="MEME-1" width="13" sites="7" ic="19.7" re="20.7" llr="101" p_value="7.7e-024" e_value="1.9e-001" bayes_threshold="9.62022" elapsed_time="0.869151">
+<motif id="motif_1" name="GSKGCATGTGAAA" alt="MEME-1" width="13" sites="7" ic="19.7" re="20.7" llr="101" p_value="7.7e-024" e_value="1.9e-001" bayes_threshold="9.62022" elapsed_time="0.843712">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -554,7 +554,7 @@ G[CG][GT][GC]CATGTGAA[AG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="TTGACWCYTGCYCWG" alt="MEME-2" width="15" sites="7" ic="19.0" re="20.3" llr="99" p_value="2.3e-021" e_value="5.4e+001" bayes_threshold="9.61655" elapsed_time="1.703878">
+<motif id="motif_2" name="TTGACWCYTGCYCWG" alt="MEME-2" width="15" sites="7" ic="19.0" re="20.3" llr="99" p_value="2.3e-021" e_value="5.4e+001" bayes_threshold="9.61655" elapsed_time="1.652053">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

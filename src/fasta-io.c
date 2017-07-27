@@ -439,7 +439,9 @@ SEQ_T* read_sequence_from_file(ALPH_T* alph, char* filename) {
  *  Create a zero order background from the sequences in a FASTA file.
  *  Note that the alphabet must be set in alphabet.h.
  ****************************************************************************/
-ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, BOOLEAN_T allow_stdin)
+ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, 
+  BOOLEAN symmetrical,		// make background symmetrical
+  BOOLEAN_T allow_stdin)
 {
     SEQ_T *seq;
     BGCALC_T *calc;
@@ -469,7 +471,9 @@ ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, BOOLEAN_T allow_stdin)
       }
     }
     fclose(fasta_fp);
-    return calculate_markov_model(alph, order, eplison, join, NULL, &calc);
+    ARRAY_T *bg = calculate_markov_model(alph, order, eplison, join, NULL, &calc);
+    if (symmetrical) average_freq_with_complement(alph, bg);
+    return(bg);
 }
 
 #ifdef MAIN

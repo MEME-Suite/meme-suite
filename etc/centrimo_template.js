@@ -34,7 +34,7 @@ var sort_table = {
       "show": data['options']['neg_sequences'], "pair": "neg_sites"},
     {"name": "Matthew's Correlation Coefficient", "fn": sort_motif_mcc, 
       "show": data['options']['mcc'], "pair": "mcc"},
-    {"name": "Total Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
+    {"name": "Sequence Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
     {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
     {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
     {"name": "Alt ID", "fn": sort_motif_alt, "pair": "evalue"},
@@ -95,7 +95,7 @@ function pre_load_setup() {
   }
   s_count = 0;
   motifs = data["motifs"];
-  if (data["options"]["neg_sequences"]) {
+  if (data["options"]["disc"]) {
     motifs.sort(sort_motif_fisherpv);
   } else {
     motifs.sort(sort_motif_evalue);
@@ -773,6 +773,11 @@ function first_load_setup() {
   if (!data['options']['optimize_score']) {
     // per motif score optimisation turned off, so hide column
     $('show_score').checked = false;
+  }
+  if (data['options']['dist']) {
+    // distance-to-center objective so hide Region Matches and show total matches.
+    $('show_bsites').checked = false;
+    $('show_tsites').checked = true;
   }
 }
 

@@ -275,7 +275,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  1.08 secs.
+Time  1.03 secs.
 
 ********************************************************************************
 
@@ -444,7 +444,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time  1.62 secs.
+Time  1.55 secs.
 
 ********************************************************************************
 

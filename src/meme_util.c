@@ -764,12 +764,13 @@ void init_meme_background (
   ARRAY_T *back; // freq. of tuples 
   char *tmp_bfile = NULL;
 
-  // read in background Markov model or use dataset frequencies (0-order) 
+  // Get the background Markov model
   if (bfile) {				// -bfile given
     // read in background model
     //order = -1; // get the highest order available
     back = load_markov_model(dataset->alph, &order, bfile);
   } else if (order != -1) {		// -markov_order given
+    // use fasta-get-markov to get model of desired order
     char cmd[100]; 
     char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
     tmp_bfile = mktemp(template);
@@ -797,7 +798,7 @@ void init_meme_background (
     back = load_markov_model(dataset->alph, &order, tmp_bfile);
     sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
   } else {			// not -bfile and not -markov_order (old way)
-    // use dataset frequencies + 1 as background model
+    // use dataset frequencies + 1 as 0-order background model
     double *res_freq, wtr;
     int alen_core;
     res_freq = dataset->res_freq; // weighted residue freq 

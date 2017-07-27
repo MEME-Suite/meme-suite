@@ -151,7 +151,7 @@ static void process_command_line(
 
   // Define the usage message.
   const char *usage = 
-    "Usage: mcast [options] <query> <database>\n"
+    "Usage: mcast [options] <motifs> <sequence database>\n"
      "\n"
      "  --alpha <value>               The fraction of all TF binding sites that are binding sites\n"
      "                                  for the TF of interest. Used in the calculation of PSP.\n"
@@ -434,7 +434,7 @@ void read_motifs(
    **********************************************/
 
   if (options->motif_format == MEME_FORMAT) {
-    MREAD_T *mread = mread_create(options->motif_filename, OPEN_MFILE | CALC_AMBIGS);
+    MREAD_T *mread = mread_create(options->motif_filename, OPEN_MFILE | CALC_AMBIGS, true);
     //mread_set_bg_source(mread, "motif-file");
     mread_set_bg_source(mread, options->bg_filename);	// TLB; 13-Feb-2017
     mread_set_pseudocount(mread, pseudocount);

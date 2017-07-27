@@ -388,6 +388,11 @@ SEQ_T* copy_sequence
 /**************************************************************************
  * Convert a sequence to an indexed version. This is a one-way conversion
  * but you can choose to keep the source sequence if you need it
+ *
+ * With no options, ambiguous characters are encoded as numbers > 0, and
+ * any unrecognized letters get encoded the same as the wildcard character.
+ * With SEQ_NOAMBIG, ambiguous characters and unknown characters are encoded
+ * as -1.
  **************************************************************************/
 void index_sequence(SEQ_T* seq, ALPH_T* alph, int options) {
   char *in;

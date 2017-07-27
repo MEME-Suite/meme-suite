@@ -1598,7 +1598,7 @@ static void load_all_motifs(double pseudocount, int input_num, INPUT_T* inputs) 
     filename = (char*)rbtree_key(file);
     ids = (RBTREE_T*)rbtree_value(file);
     // open the motif file to read
-    mread = mread_create(filename, OPEN_MFILE);
+    mread = mread_create(filename, OPEN_MFILE, true);
     mread_set_pseudocount(mread, pseudocount);
     // iterate over motifs in the file
     i = 1;

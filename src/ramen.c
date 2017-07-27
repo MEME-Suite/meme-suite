@@ -441,7 +441,7 @@ ramen_motifs_t* ramen_load_motifs(ALPH_T *alph, ARRAY_T *bg_freqs) {
   memset(motifs, 0, sizeof(ramen_motifs_t));
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
-    mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
+    mread = mread_create(args.motif_filenames[i], OPEN_MFILE, true);
     if (args.bg_format == FILE_BG) {
       mread_set_bg_source(mread, args.bg_filename);
     } else {

@@ -136,7 +136,7 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
   MREAD_T *mread;
   STR_T *buf;
   buf = str_create(10);
-  mread = mread_create(options->motif_file, OPEN_MFILE | SKIP_POST_PROCESSING);
+  mread = mread_create(options->motif_file, OPEN_MFILE | SKIP_POST_PROCESSING, false);
   alph = alph_hold(mread_get_alphabet(mread));
   if (alph == NULL) die("Could not load alphabet from \"%s\"!", options->motif_file);
   strands = mread_get_strands(mread);

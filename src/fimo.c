@@ -349,7 +349,7 @@ static void fimo_read_motifs(
 
   MREAD_T *mread;
 
-  mread = mread_create(options->meme_filename, OPEN_MFILE);
+  mread = mread_create(options->meme_filename, OPEN_MFILE, options->scan_both_strands);
   mread_set_bg_source(mread, options->bg_filename);
   mread_set_pseudocount(mread, options->pseudocount);
 
@@ -371,11 +371,7 @@ static void fimo_read_motifs(
   }
 
   if (options->scan_both_strands == TRUE) {
-    // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(options->alphabet, *bg_freqs);
-    normalize_subarray(0, alph_size_core(options->alphabet), 0.0, *bg_freqs);
-    // Make reverse complement motifs.
-    add_reverse_complements(*motifs);
+    add_reverse_complements(*motifs); // Make reverse complement motifs.
   }
 
 }

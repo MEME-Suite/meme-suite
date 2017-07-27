@@ -1,7 +1,7 @@
 GLAM2: Gapped Local Alignment of Motifs
 Version 1056
 
-/Users/t.bailey/meme_hg/meme/src/glam2 -M -r 3 -n 100 -O results/glam2_1 p At.s
+/Users/t.bailey/meme_hg/discriminative-meme/src/glam2 -M -r 3 -n 100 -O results/glam2_1 p common/At.s
 Sequences: 19
 Greatest sequence length: 1112
 Residue counts: A=538 C=175 D=553 E=721 F=419 G=664 H=244 I=516 K=663 L=1000 M=235 N=484 P=466 Q=340 R=623 S=922 T=503 V=633 W=108 Y=326 x=0

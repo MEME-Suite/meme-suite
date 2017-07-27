@@ -23,10 +23,15 @@
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-	    <li> New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
-	    <li> New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
-	    <li> New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
-		than the log-odds score.</li>
+	    <li>New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
+	    <li>New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
+	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
+	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
+	    <li>AME: increased speed by 38%.</li>
+	    <li>When scanning both strands, all tools now "balance" the background model before using it
+		to create pseudocounts for the motifs.
+	    <li>All tools: Added documentation to each relevant tool (HTML man pages) stating how 
+		they treat ambiguous characters in sequences.
             <li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
               <ul>
                 <li>This objective function causes MEME to search for motifs that are enriched

@@ -267,7 +267,7 @@ static void generate_minimal_meme(OPTIONS_T *options, FILE *out) {
   // loop over all the motif files
   for (i = 0; i < options->motif_file_count; i++) {
     // open motif file
-    mread = mread_create(options->motif_files[i], OPEN_MFILE);
+    mread = mread_create(options->motif_files[i], OPEN_MFILE, false);
     if (i == 0) {
       // get the alphabet and background
       alph = alph_hold(mread_get_alphabet(mread));

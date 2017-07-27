@@ -697,7 +697,7 @@ void rsc_load_motifs() {
   memset(&motifs, 0, sizeof(rsc_motifs_t));
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
-    mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
+    mread = mread_create(args.motif_filenames[i], OPEN_MFILE, true);
     if (alph != NULL) {
       mread_set_conversion(mread, alph, motifs.bg_freqs);
     } else {

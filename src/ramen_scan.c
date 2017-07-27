@@ -110,18 +110,15 @@ static double score_sequence(
       }
 
       // Check for ambiguity codes at this site
-      //TODO: This next call is very expensive - it takes up approx. 10% of a
-      //      programme's running time. It should be fixed up somehow.
       int aindex = alph_index(get_motif_alph(motif), c);
       if (aindex >= asize) {
         break;
       }
+
       if (method == TOTAL_HITS) {
         //If we're in this mode, then we're using LOG ODDS.
         //scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
         scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, m_pssm->matrix);
-if (scaled_log_odds[seq_index] < 0) 
-printf("seq_index %d motif_position %d aindex %d scaled_log_odds %g\n", seq_index, motif_position, aindex, scaled_log_odds[seq_index]);
       } else {
         odd *= get_matrix_cell(motif_position, aindex, m_odds);
       }

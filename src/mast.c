@@ -894,7 +894,7 @@ static ARRAYLST_T* load_motifs(
   MTYPE min, max, value;
   ARRAY_T *motif_bg;
 
-  mread = mread_create(opts->mo_source, OPEN_MFILE);
+  mread = mread_create(opts->mo_source, OPEN_MFILE, (opts->stype==Separate || opts->stype==Combine));
   if (opts->bfile) mread_set_bg_source(mread, opts->bfile); 	// TLB added 2-Feb-2017
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
@@ -931,7 +931,7 @@ static ARRAYLST_T* load_motifs(
     // store the motif
     arraylst_add(motif, motifs);
     continue;
-skip_motif:
+    skip_motif:
     destroy_motif(motif);
   }
   mread_destroy(mread);

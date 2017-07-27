@@ -407,7 +407,7 @@ int main(int argc, char *argv[]) {
   ALPH_T *alph;
 
   // create motif parser
-  mread = mread_create(meme_filename, OPEN_MFILE);
+  mread = mread_create(meme_filename, OPEN_MFILE, scan_both_strands);
   mread_set_bg_source(mread, bg_filename);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
@@ -423,9 +423,6 @@ int main(int argc, char *argv[]) {
   assert(bg_freqs != NULL);
 
   if (scan_both_strands == TRUE ) {
-    // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(alph, bg_freqs);
-    normalize_subarray(0, alph_size_core(alph), 0.0, bg_freqs);
     calc_ambigs(alph, FALSE, bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(motifs);

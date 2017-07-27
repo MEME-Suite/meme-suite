@@ -1963,12 +1963,11 @@ int main(int argc, char *argv[])
     res_dir = NULL;
   }
 
-
   // load motif PWMs
   if (motifs_path) {
     MREAD_T *mread;
     MOTIF_T *pwm;
-    mread = mread_create(motifs_path, OPEN_MFILE);
+    mread = mread_create(motifs_path, OPEN_MFILE, true);
     while (mread_has_motif(mread)) {
       pwm = mread_next_motif(mread);
       m_scores = (AMA_GROUP_T*)rbtree_get(motif_scores, get_motif_id(pwm));

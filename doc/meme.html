@@ -665,7 +665,7 @@
 	      	to normalize for biased distribution of letters and groups of letters in your sequences.
       		A 0-order model adjusts for single letter biases, a 1-order model adjusts for
       		dimer biases (e.g., GC content in DNA sequences), etc.
-                <p style="margin-bottom:0">The background model is used by MEME:</p>
+                <p style="margin-bottom:0">The background model is used by MEME for four purposes:</p>
                   <ol style="margin-top:0">
                     <li>during EM as the "null model",</li>
                     <li>for calculating the log likelihood ratio of a motif,</li>
@@ -678,10 +678,13 @@
                   <p>Note that MEME uses only the 0-order portion (single letter
                   frequencies) of the background model for purpose 4 for all objective
 		  functions other than <span class="pdat">classic</span>, and for purposes
-		  3 and 4 when the objective function is <span class="pdat">classic</span>.
+		  3 and 4 when the objective function is <span class="pdat">classic</span>.<p>
+		  <p>Note that if both strands are being considered, MEME will create a background
+		  model that averages the frequencies of letters (0-order) or words (higher order)
+		  and their reverse complements.</p>
               </td>
-              <td>The 0-order background frequencies are determined from the primary
-                sequences.</td>
+              <td>A background model of the order requested (see <span class="popt">-markov_order</span>)
+		is estimated from the primary sequences.</td>
             </tr>
             <tr>
               <td class="popt">-markov_order</td>
