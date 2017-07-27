@@ -154,31 +154,8 @@ bool test_motif_mark
 }
 
 /***********************************************************************
- * Get the index of the motif in the file. The first motif is indexed 1.
+ * Set the identifier of a motif.
  ***********************************************************************/
-int get_motif_idx
-  (MOTIF_T* motif)
-{
-  return motif->idx;
-}
-
-/***********************************************************************
- * Get or set the identifier of a motif.
- ***********************************************************************/
-char* get_motif_id
-  (MOTIF_T* motif)
-{
-  return motif->id + 1; // without strand indicator
-}
-
-char* get_motif_st_id
-  (MOTIF_T* motif) 
-{
-  // skip strand indicator for alphabets that don't have a complement
-  if (!alph_has_complement(motif->alph)) return motif->id+1;
-  return motif->id; // with strand indicator
-}
-
 void set_motif_id
   (const char* id,
    int len,
@@ -189,12 +166,6 @@ void set_motif_id
   len = (len < MAX_MOTIF_ID_LENGTH ? len : MAX_MOTIF_ID_LENGTH);
   strncpy(motif->id+1, id, len);
   motif->id[len+1] = '\0'; // ensure null termination
-}
-
-char* get_motif_id2
-  (MOTIF_T* motif)
-{
-  return motif->id2;
 }
 
 void set_motif_id2
@@ -208,16 +179,7 @@ void set_motif_id2
 }
 
 /***********************************************************************
- * Get set the consensus of a motif.
- ***********************************************************************/
-char *get_motif_consensus
-  (MOTIF_T* motif)
-{
-  return motif->consensus;
-}
-
-/***********************************************************************
- * Get or set the strand of a motif.
+ * Set the strand of a motif.
  ***********************************************************************/
 void set_motif_strand
   (char strand,
@@ -225,136 +187,6 @@ void set_motif_strand
 {
   assert(strand == '?' || strand == '-' || strand == '+');
   motif->id[0] = strand;
-}
-
-char get_motif_strand
-  (MOTIF_T *motif)
-{
-  return motif->id[0];
-}
-
-/***********************************************************************
- * Set the number of sites of a motif.
- ***********************************************************************/
-void set_motif_nsites
-  (MOTIF_T* motif, int num_sites)
-{
-  motif->num_sites = num_sites;
-}
-
-/***********************************************************************
- * Get the frequencies
- ***********************************************************************/
-MATRIX_T* get_motif_freqs(MOTIF_T* motif){
-  return motif->freqs;
-}
-
-/***********************************************************************
- * Get the scores
- ***********************************************************************/
-MATRIX_T* get_motif_scores(MOTIF_T* motif){
-  return motif->scores;
-}
-
-/***********************************************************************
- * Get the E-value of a motif.
- ***********************************************************************/
-double get_motif_evalue
-  (MOTIF_T* motif)
-{
-  return motif->evalue;
-}
-
-/***********************************************************************
- * Get the log (base 10) E-value of a motif.
- ***********************************************************************/
-double get_motif_log_evalue
-  (MOTIF_T* motif)
-{
-  return motif->log_evalue;
-}
-
-/***********************************************************************
- * Get the complexity of a motif.
- ***********************************************************************/
-double get_motif_complexity
-  (MOTIF_T *motif)
-{
-  return motif->complexity;
-}
-
-/***********************************************************************
- * Get the number of sites of a motif.
- ***********************************************************************/
-double get_motif_nsites
-  (MOTIF_T* motif)
-{
-  return motif->num_sites;
-}
-
-/***********************************************************************
- * Get the motif length
- ***********************************************************************/
-int get_motif_length
-  (const MOTIF_T* motif) 
-{
-  return motif->length;
-}
-
-/***********************************************************************
- * Get the motif alphabet
- ***********************************************************************/
-ALPH_T* get_motif_alph
-  (MOTIF_T* motif) 
-{
-  return motif->alph;
-}
-
-/***********************************************************************
- * Get the motif strands
- * TRUE if the motif was created looking at both strands
- ***********************************************************************/
-BOOLEAN_T get_motif_strands
-  (MOTIF_T *motif)
-{
-  return ((motif->flags & MOTIF_BOTH_STRANDS) != 0);
-}
-
-/***********************************************************************
- * Get the motif length after trimming
- ***********************************************************************/
-int get_motif_trimmed_length
-  (MOTIF_T* motif)
-{
-  return motif->length - motif->trim_left - motif->trim_right;
-}
-
-/***********************************************************************
- * Get the motif alphabet size (non-ambiguous letters)
- ***********************************************************************/
-int get_motif_alph_size
-  (MOTIF_T* motif) 
-{
-  return alph_size_core(motif->alph);
-}
-
-
-/***********************************************************************
- * Get the motif ambiguous alphabet size (only ambiguous letters)
- ***********************************************************************/
-int get_motif_ambiguous_size
-  (MOTIF_T* motif)
-{
-  return (motif->flags & MOTIF_HAS_AMBIGS ? alph_size_ambig(motif->alph) : 0);
-}
-
-/***********************************************************************
- * Get the position specific score for a letter
- ***********************************************************************/
-double get_motif_score
-  (MOTIF_T* motif, int position, int i_alph)
-{
-  return get_matrix_cell(position, i_alph, motif->scores);
 }
 
 /***********************************************************************
@@ -379,15 +211,6 @@ ARRAY_T* get_motif_counts
 }
 
 /***********************************************************************
- * Get the url of a motif
- ***********************************************************************/
-char* get_motif_url
-  (MOTIF_T *motif)
-{
-  return motif->url;
-}
-
-/***********************************************************************
  * Set the url of a motif
  ***********************************************************************/
 void set_motif_url
@@ -399,35 +222,6 @@ void set_motif_url
     motif->url = NULL;
   }
   copy_string(&(motif->url), url);
-}
-
-/***********************************************************************
- * Check if the motif has a URL
- ***********************************************************************/
-BOOLEAN_T has_motif_url
-  (MOTIF_T *motif)
-{
-  if (!motif->url) return FALSE;
-  if (motif->url[0] == '\0') return FALSE;
-  return TRUE;
-}
-
-/***********************************************************************
- * Get the number of positions to trim from the left of the motif
- ***********************************************************************/
-int get_motif_trim_left
-  (MOTIF_T *motif)
-{
-  return motif->trim_left;
-}
-
-/***********************************************************************
- * Get the number of positions to trim from the right of the motif
- ***********************************************************************/
-int get_motif_trim_right
-  (MOTIF_T *motif)
-{
-  return motif->trim_right;
 }
 
 /***********************************************************************
@@ -1188,13 +982,13 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
   freqs = get_motif_freqs(m);
   fprintf(out, "%s", get_motif_st_id(m));
   for (i = 0; i < alph_size_core(alph); i++) {
-    fprintf(out, "\t%c", alph_char(alph, i));
+    fprintf(out, "\t\t%c", alph_char(alph, i));
   }
   fprintf(out, "\n");
   for (i = 0; i < get_num_rows(freqs); i++) {
     fprintf(out, "%s", get_motif_st_id(m));
     for (j = 0; j < alph_size_core(alph); j++) {
-      fprintf(out, "\t%.4f", get_matrix_cell(i, j, freqs));
+      fprintf(out, "\t%.8f", get_matrix_cell(i, j, freqs));
     }
     fprintf(out, "\n");
   }

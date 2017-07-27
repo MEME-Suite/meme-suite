@@ -838,7 +838,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
     json = htmlwr_output(html);
     if (json == NULL) die("Template does not contain data section.\n");
   } else {
-    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file.\n");
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template.\n");
     *html_out = NULL;
     *json_out = NULL;
     return;
@@ -1094,11 +1094,10 @@ static void output_centrimo_text(FILE* text_file, bool scan_separately,
   WIN_STATS_T *window;
   double log_motifN, actual_center, window_prob;
   int pad;
-  char* (*get_id)(MOTIF_T*);
 
-  get_id = (scan_separately ? get_motif_st_id : get_motif_id);
   log_motifN = log(motifN);
   motif = stats->motif;
+  char *motif_id = scan_separately ? get_motif_st_id(motif) : get_motif_id(motif);
   window = arraylst_get(0, stats->windows);
   db = stats->db;
   // convert from the internal coordinate system
@@ -1110,10 +1109,10 @@ static void output_centrimo_text(FILE* text_file, bool scan_separately,
   // write the motif DB
   fprintf(text_file, "%4d\t", db->id + 1);
   // write the motif name and alternate name, pad it so things nicely align
-  pad = 30 - strlen(get_id(motif)) - 1;
+  pad = 30 - strlen(motif_id) - 1;
   if (pad < 0) pad = 0;
   char *alt = get_motif_id2(motif);
-  fprintf(text_file, "%s %*s\t%s\t", get_id(motif), pad, alt[0] ? alt : get_motif_id(motif),
+  fprintf(text_file, "%s %*s\t%s\t", motif_id, pad, alt[0] ? alt : get_motif_id(motif),
     get_motif_consensus(motif));
   // write the best window E-value
   print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);

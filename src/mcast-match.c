@@ -986,7 +986,8 @@ void mcast_print_results_as_html(
     json = htmlwr_output(html);
     if (json == NULL || strcmp("data", htmlwr_replacing(html)) != 0) die("Template does not contain data section.\n");
   } else {
-    if (verbosity >= QUIET_VERBOSE) fprintf(stderr, "Failed to open html template file.\n");
+    if (verbosity >= QUIET_VERBOSE) fprintf(stderr, "Failed to open html template file %s/%s.\n",
+      get_meme_data_dir(), "mcast_template.html");
     return;
   }
   // now output some json

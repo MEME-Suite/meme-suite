@@ -554,17 +554,21 @@ void rsc_getopt(int argc, char *argv[]) {
   }
   if (create_output_directory(args.outputdir, args.clobber, 
         args.verbose > QUIET_VERBOSE)) { // only warn in higher verbose modes
-    fprintf(stderr, "failed to create output directory `%s' or already exists\n", args.outputdir);
+    fprintf(stderr, "Failed to create output directory `%s' or already exists\n", args.outputdir);
     exit(1);
   }
   char *path = make_path_to_file(args.outputdir, text_filename);
   args.text_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
   myfree(path);
   // setup the html output writer 
-  args.html_output = htmlwr_create(get_meme_data_dir(), template_filename, false);
-  htmlwr_set_dest_name(args.html_output, args.outputdir, html_filename);
-  htmlwr_replace(args.html_output, "ame_data.js", "data");
-  args.json_output = htmlwr_output(args.html_output);
+  if ((args.html_output = htmlwr_create(get_meme_data_dir(), template_filename, false))) {
+    htmlwr_set_dest_name(args.html_output, args.outputdir, html_filename);
+    htmlwr_replace(args.html_output, "ame_data.js", "data");
+    args.json_output = htmlwr_output(args.html_output);
+  } else {
+    fprintf(stderr, "Failed to open html template file %s/%s.\n", get_meme_data_dir(), template_filename);
+    exit(1);
+  }
   // write out some information
   jsonwr_str_prop(args.json_output, "version", VERSION);
   jsonwr_str_prop(args.json_output, "revision", REVISION);
