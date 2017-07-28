@@ -52,9 +52,9 @@ def meme_bin(target_program):
     return None
 
 def meme_etc(target_file):
-    """Search the MEME_ETC_DIR environment variable for the file.
+    """Search the MEME_DATA_DIR environment variable for the file.
     Failing that search the baked in path."""
-    dirs = os.environ.get("MEME_ETC_DIR")
+    dirs = os.environ.get("MEME_DATA_DIR")
     if dirs != None:
         return search_dirs(dirs, target_file)
     afile = os.path.join('@APPCONFIGDIR@', target_file)

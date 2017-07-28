@@ -353,7 +353,7 @@ static void build_scan_options_from_mcast_options(
         mcast_options->output_dirname, 
         scan_options->CISML_FILENAME
       );
-  const char *etc_dir = get_meme_etc_dir();
+  const char *etc_dir = get_meme_data_dir();
   scan_options->html_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.html");
   scan_options->gff_path

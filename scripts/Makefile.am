@@ -3,10 +3,11 @@
 ##
 
 # Set installation location for doc files.
+memedatadir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 else
-MEME_DOC_DIR = $(prefix)/doc
+MEME_DOC_DIR = $(memedatadir)/doc
 endif
 
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
@@ -27,7 +28,7 @@ SEDSPEC = \
   -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
   -e 's%@JAVALIBDIR@%$(libdir)/java%' \
   -e 's%@LAM_BIN@%$(LAMBIN)%' \
-  -e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
+  -e 's%@APPCONFIGDIR@%$(memedatadir)%' \
   -e 's%@BINDIR@%$(bindir)%' \
   -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
   -e 's%@MEMEDB@%$(MEME_DB)%' \

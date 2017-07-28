@@ -22,10 +22,11 @@ ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
+memedatadir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}
 
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
-	echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
+	echo '#define DATA_DIR "$(memedatadir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 	echo '#define TEMP_DIR "$(MEME_TEMP)" ' >> $@
 
@@ -641,6 +642,14 @@ EXTRA_DIST = \
   mhmms.h \
   mhmmscan.h \
   mhmm-state.h \
+  momo.h \
+  momo-algorithm.h \
+  momo-html-string.h \
+  momo-input.h \
+	momo-modl.h \
+	momo-motifx.h \
+  momo-output.h \
+	momo-simple.h \
   motif.h \
   motif-in.h \
   motif-in-common.h \
@@ -675,11 +684,6 @@ EXTRA_DIST = \
   psp.h \
   pssm-distr.h \
   pssm.h \
-  momo.h \
-  momo-html-string.h \
-  momo-output.h \
-  momo-input.h \
-  momo-algorithm.h \
   qvalue.h \
   ramen_scan.h \
   ranksum_test.h \

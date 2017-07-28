@@ -1,0 +1,242 @@
+<html>
+<head>
+<title>Troubleshooting MEME Suite in the Cloud</title>
+</head>
+<body>
+<h1>Troubleshooting MEME Suite in the Cloud</h1>
+<p/>
+For general information about administering the MEME Suite in the Amazon EC2
+cloud see <a href="cloud-admin.html">Administering MEME Suite in the Cloud</a>.
+<h2>The MEME Suite Website is Completely Unresponsive</h2>
+<h3>Symptom:</h3>
+Users report that all attempts to connect to the server fail.
+<h3>Possible Causes:</h3>
+<ul>
+<li>An Amazon EC2 outage</li>
+<li>Tomcat has crashed</li>
+</ul>
+<h3>Confirmation:</h3>
+Connect to the Amazon EC2 dashboard.
+Examine the list of running instances.
+Ensure that the <code>master</code> node is running.
+If any of these steps fail, or generate warning messages,
+there may be an Amazon outage.
+Check the <a href="https://status.aws.amazon.com">Amazon EC2 status page</a>.
+We have yet to be affected by an Amazon outage,
+so this is rare.
+<p/>
+More commonly <code>tomcat</code> has crashed.
+To confirm this,
+connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
+Run
+<pre>
+ps ax|grep java
+</pre>
+The <code>tomcat</code> process will look like
+<pre>
+/usr/lib/jvm/java-1.7.0-openjdk-amd64/bin/java \
+  -Djava.util.logging.config.file=/home/meme/tomcat/conf/logging.properties \
+  -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
+  -Djava.endorsed.dirs=/home/meme/tomcat/endorsed \
+  -classpath
+  /home/meme/tomcat/bin/bootstrap.jar:/home/meme/tomcat/bin/tomcat-juli.jar \
+  -Dcatalina.base=/home/meme/tomcat \
+  -Dcatalina.home=/home/meme/tomcat \
+  -Djava.io.tmpdir=/home/meme/tomcat/temp \
+  org.apache.catalina.startup.Bootstrap start
+</pre>
+If no such process is running, Tomcat has crashed.
+It may also be worth checking <code>tomcat/logs/catalina.out</code>
+to see if the Tomcat log file contains obvious error messages.
+<h3>Solution:</h3>
+Run the following commands:
+<pre>
+cd /home/meme/tomcat
+bin/startup.sh
+</pre>
+Monitor <pre>/home/meme/tomcat/logs/catalina.out</pre>
+to make sure that <code>tomcat</code> startup suceeds.
+<p/>
+If the problem is due to an Amazon outage, the only solution is to monitor the
+situation and wait for it to be resolved. 
+You may want to spin up more nodes in the Google Compute Cloud instance of MEME
+Suite.
+<h2>All Job Submissions Fail</h2>
+<h3>Symptom:</h3>
+<p/>
+Users report that all job submissions fail, but Tomcat continues to serve static pages 
+and submission forms correctly.
+If you are lucky,
+users will include the error message from Tomcat,
+which will be an exception thrown by launchJob (because it can't submit a job to the SGE queue).
+
+<h3>Possible Causes:</h3>
+<ul>
+<li>The load balancer has terminated all of the execution hosts.</li>
+<li>The SGE queue master has lost communcation with the execution hosts.</li>
+<li>The Amazon spot market price has risen above our bid.</li>
+</ul> 
+<p/>
+Once in a while the load balancer will ask Amazon to spin up another worker node,
+and Amazon will successfully do that,
+but for unknown reasons,
+the new node will never get registered with the SGE queue manager as an execution host.
+This throws off the load balancer's count of active worker nodes.
+As usage drops,
+ALL the functioning worker node end up getting terminated,
+because the load balancer thinks it has one more worker node then it actually does.
+Once there are no registered execution hosts,
+the SGE queue manager won't accept any more jobs.
+This causes any call to the launchJob() method in our Java servlets to fail.
+This is unfortunately relatively common,
+and crops up in bursts.
+We'll go weeks with no problem, and then this will happen three days in a row.
+<p/>
+It's also possible that the SGE queue master daemon has crashed,
+or at least loss communication withe the execution hosts.
+This is less common, but does  happen from time to time.
+<p/>
+Finally, it's also possible that a spike in the spot market has priced us out of the
+market and Amazon has terminated all of our execution hosts.
+This is rare, but happened once.
+<h3>Confirmation:</h3>
+<p/>
+To check that at least one execution host is running,
+log in to <code>meme@meme-suite.org</code> and run
+<pre>
+qconf  -sel
+</pre>
+This will list all the active execution hosts.
+If there are no active execution hosts,
+then no jobs will be accepted by the SGE queue manager.
+The most common cause of this problem is the load balancer loosing track
+of its execution hosts.
+Generally at this point I would assume that this is the problem
+and not perform further confirmation diagnostics unless the 
+suggested solution fails.
+<h4>Further Confirmation Diagnostics</h4>
+<ul>
+<li>
+Check the load balancer log,
+<code>/home/meme-data/starcluster-stats/nohup.out</code>.
+You should be able to find an instance where the load balancer has tried
+to start an execution host and failed.
+</li>
+<li>
+Check that the SGE qmaster daemon is running.
+<pre>
+ps ax|grep sge
+</pre>
+You should see a line like:
+<pre>
+/opt/sge6/bin/linux-x64/sge_qmaster
+</pre>
+If not, the SGE queue manager has died, and should be restarted.
+</li>
+<li>
+It could also be that the queue manager is running,
+but some error condition is preventing it from communicating
+with the worker nodes.
+Check the SGE queue manager log at
+<code>/opt/sge6/default/spool/qmaster/messages</code>
+</li>
+<li>
+Confirm that execution hosts are able to mount the shared NFS volumes
+from the master node.
+As root, <code>ssh</code> to one of the execution hosts from the master node.
+Check that <code>/opt/sge6</code> directory contains the SGE software,
+and that <code>/home/meme</code> contains the MEME Suite installation.
+If these volumes are mounted by an execution host it may mean that
+the NFS server on the master needs to be restarted,
+and the existing execution hosts need to be terminated and regenerated.
+</li>
+<li>
+To check that we aren't being priced out of the spot market, 
+go to the Amazon EC2 Dashboard.
+Under the "Spot Requests" menu item check that we have at least one instances 
+status of "fulfilled".
+</li>
+</ul>
+<h3>Solution:</h3>
+<ul>
+<li>
+If <code>qconf</code> reports that no execution hosts are running,
+log in to <code>meme@meme-suite.org</code>,
+and run
+<pre>
+cd /home/meme/src
+starcluster -c meme-web-starcluster-config addnode memewebcluster
+</pre>
+This will start a new execution host.
+Watch the log messages printed to the terminal until the new node is active.
+Confirm by running <code>qconf -sel</code> again.
+Once the new node shows up as an execution host, you can log out of the cluster.
+Go the the Amazon EC2 Management Console and terminate any worker nodes that EC2
+is running but that don't show up in the list of execution hosts.
+Don't terminate the master node though!
+<p/>
+If you aren't able start a new execution host,
+this may mean the underlying problem is further down the stack.
+Return to the section on "Further Confirmation Diagnostics".
+</li>
+<li>
+To start the SGE queue manager,
+log in to <code>ubuntu@meme-suite.org</code>
+and run the commands:
+<pre>
+sudo su -
+cd /opt/sge6/default/common
+./sgemaster start
+</pre>
+Monitor the SGE queue master log at
+<code>/opt/sge6/default/spool/qmaster/messages</code>
+to make sure the queue mast comes up correctly.
+</li>
+<li>
+To restart the NFS server on the master node,
+log on to <code>ubuntu@meme-suite.org</code>,
+and run the command:
+<pre>
+sudo service nfs-kernel-server restart
+</pre>
+Use the Amazon EC2 control panel to terminate any existing execution hosts.
+The load balancer should automatically start replacement hosts.
+If not, you may need to restart the load balancer software.
+Run the command,
+<pre>
+ps ax|grep python
+</pre>
+You should see a line like
+<pre>
+/usr/bin/python /usr/local/bin/starcluster
+</pre>
+Kill that process.
+Run the commands:
+<pre>
+cd /home/meme/software
+./load-balance.sh
+</pre>
+</li>
+<li>
+If the problem is that we are priced out of the spot market the only solutions
+are to wait for the market to return to normal demand, or to completely
+regenerate our cluster with a higher spot pricing bid.
+</li>
+</ul>
+<h3>Useful Log Files</h3>
+<pre>
+tomcat              /home/meme/tomcat/logs/catalina.out
+load-balancer       /home/meme-data/starcluster-stats/nohup.out
+SGE queue manager   /opt/sge6/default/spool/qmaster/messages
+SGE execution host  /opt/sge6/default/spool/&lt;node&gt;/messages
+Outgoing email      /var/log/mail.log
+System messages     /var/log/syslog
+</pre>
+<h3>Useful Command References</h3>
+<a href="https://help.ubuntu.com/community/SettingUpNFSHowTo">Ubuntu NFS Administration</a> 
+<p/>
+<a href="http://www.softpanorama.org/HPC/Grid_engine/">SGE Administration</a> 
+<p/>
+<a href="http://star.mit.edu/cluster/">Starcluster</a>
+</body>
+</html>

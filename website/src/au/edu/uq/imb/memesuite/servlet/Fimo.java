@@ -18,8 +18,6 @@ import javax.activation.DataSource;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
-
 public class Fimo extends SubmitJob<Fimo.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;

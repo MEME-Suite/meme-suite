@@ -42,7 +42,7 @@ BUILT_FILES = \
 
 BUILT_SOURCES = $(BUILT_FILES)
 
-docjsdir = $(prefix)/share/doc/js
+docjsdir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}/doc/js
 docjs_DATA =  $(NORMAL_FILES) $(BUILT_FILES) $(SYMLINK_FILES)
 
 CLEANFILES = $(BUILT_FILES) 

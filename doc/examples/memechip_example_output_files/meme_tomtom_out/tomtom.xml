@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="4.11.4" release="Thu Mar 30 17:02:08 2017 -0700">
+<tomtom version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
   <model>
     <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme</command_line>
     <distance_measure value="pearson"/>
@@ -23,14 +23,14 @@
     </alphabet>
     <strands>both</strands>
     <background from="file" A="0.256" C="0.244" G="0.244" T="0.256" file="memechip_example_output_files/background"/>
-    <host>glutamine.gs.washington.edu</host>
-    <when>Tue Apr  4 16:28:13 2017</when>
+    <host>D-69-91-189-176.dhcp4.washington.edu</host>
+    <when>Tue Jun 27 13:54:53 2017</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme" loaded="3" excluded="0" last_mod_date="Tue Apr  4 16:27:23 2017"/>
+    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme" loaded="3" excluded="0" last_mod_date="Tue Jun 27 13:54:08 2017"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR_CORE_2014.meme" name="JASPAR CORE 2014" loaded="593" excluded="0" last_mod_date="Thu Feb  5 15:23:46 2015"/>
+    <db source="JASPAR_CORE_2014.meme" name="JASPAR CORE 2014" loaded="593" excluded="0" last_mod_date="Wed Jun 21 16:55:46 2017"/>
   </target_dbs>
   <queries>
     <motif db="0" id="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" length="29" nsites="6" evalue="2.3e-006">
@@ -299,5 +299,5 @@
       <target idx="7" rc="n" off="-1" pv="1.38e-03" ev="8.21e-01" qv="1.82e-01"/>
     </query>
   </matches>
-  <runtime cycles="10882345" seconds="10.882"/>
+  <runtime cycles="21148989" seconds="21.149"/>
 </tomtom>

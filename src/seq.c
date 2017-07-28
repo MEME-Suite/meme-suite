@@ -523,8 +523,7 @@ void prepare_sequence (
   // Make the integer sequence.
   sequence->intseq = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
-    (sequence->intseq)[i_seq]
-      = alph_encode(alph, (sequence->sequence)[i_seq]);
+    (sequence->intseq)[i_seq] = alph_encode(alph, (sequence->sequence)[i_seq]);
   }
 
   //

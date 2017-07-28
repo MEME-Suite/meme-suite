@@ -29,6 +29,7 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 import edu.sdsc.nbcr.opal.*;
 import org.apache.commons.io.IOUtils;
 import org.globus.gram.GramJob;
+import org.globus.gram.internal.GRAMConstants;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
@@ -571,6 +572,13 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
           text.replace("!!THRESH!!", filter_thresh);
           value = text;
 
+        } else if (type.equals("cname")) {
+          String cname = (String) data.getClass().
+          getDeclaredField((String) item.get("key")).get(data);
+          if (cname == null) continue;
+          String text = (String) item.get("any");
+          text.replace("!!VALUE!!", text);
+          value = text.replace("!!VALUE!!", cname);
         } else if (type.equals("choice")) {
           String choice = (String) data.getClass().
               getDeclaredField((String) item.get("key")).get(data);
@@ -848,7 +856,8 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
       this.feedback = new ArrayList<HTMLSub>();
     }
 
-    public void whine(String message) {
+    @Override
+	public void whine(String message) {
       feedback.add(this.tmplMessage.toSub().set("text", message));
     }
 
@@ -908,15 +917,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
           StatusOutputType status = app.queryStatus(jobId);
           if (status != null) {
             switch (status.getCode()) {
-              case GramJob.STATUS_UNSUBMITTED:
-              case GramJob.STATUS_PENDING:
-              case GramJob.STATUS_STAGE_IN:
-              case GramJob.STATUS_ACTIVE:
-              case GramJob.STATUS_STAGE_OUT:
-              case GramJob.STATUS_SUSPENDED:
+              case GRAMConstants.STATUS_UNSUBMITTED:
+              case GRAMConstants.STATUS_PENDING:
+              case GRAMConstants.STATUS_STAGE_IN:
+              case GRAMConstants.STATUS_ACTIVE:
+              case GRAMConstants.STATUS_STAGE_OUT:
+              case GRAMConstants.STATUS_SUSPENDED:
                 return false;
-              case GramJob.STATUS_FAILED:
-              case GramJob.STATUS_DONE:
+              case GRAMConstants.STATUS_FAILED:
+              case GRAMConstants.STATUS_DONE:
                 finished = true;
                 return true;
             }

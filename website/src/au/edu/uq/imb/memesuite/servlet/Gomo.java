@@ -1,6 +1,5 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alph;
 import au.edu.uq.imb.memesuite.data.MotifDataSource;
 import au.edu.uq.imb.memesuite.db.GomoDB;
 import au.edu.uq.imb.memesuite.db.GomoDBSecondary;

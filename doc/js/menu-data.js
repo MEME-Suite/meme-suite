@@ -22,7 +22,7 @@ MemeMenu.blurbs = {
   "motif_scanning": "Find matches to motif(s) in sequences.",
   "motif_comparison": "Compare query motif(s) to known motifs.",
 
-  "momo": "<dfn>MoMo</dfn> identifies sequence motifs associated with different types of protein post-translational modifications (PTMs). The program takes as input a collection of PTMs identified using protein mass spectrometry.  For each distinct type of PTM, the momo command constructs a motif representing amino acid preferences flanking the modification site.  <br><br><b>Note:</b> MoMo treats all ambiguous characters in sequences as wildcards that match every letter equally well.</footer></footer>",
+  "momo": "<dfn>MoMo</dfn> identifies sequence motifs associated with different types of protein post-translational modifications (PTMs). The program takes as input a collection of PTMs identified using protein mass spectrometry.  For each distinct type of PTM, MoMo uses one of three algorithms to construct a motif representing amino acid preferences flanking the modification site.  <br><br><b>Note:</b> MoMo treats all ambiguous characters in sequences as wildcards that match every letter equally well.</footer></footer>",
   
   "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a> from <a href='http://meme-suite.org/meme-software/example-datasets/crp0.fna'>sequences</a>)</span>. <dfn>MEME</dfn> splits variable-length patterns into two or more separate motifs. <span class=\"manual_link\">See this <a href=\"../doc/meme.html?man_type=web\">Manual</a> for more information.</span> <footer><br><br>A motif is a sequence pattern that occurs repeatedly in a group of related sequences. MEME represents motifs as position-dependent letter-probability matrices which describe the probability of each possible letter at each position in the pattern.  Individual MEME motifs do not contain gaps. Patterns with variable-length gaps are split by MEME into two or more separate motifs. <br><br>MEME takes as input a group of sequences and outputs as many motifs as requested. MEME uses statistical modeling techniques to automatically choose the best width, number of occurrences, and description for each motif. <br><br>MEME on the web can take a second (control) set of input sequences and then discovers motifs that are enriched in the primary set relative to the control set.  This is called discriminative motif discovery.<br><br><b>Note:</b> MEME treats all ambiguous characters in sequences as wildcards that match every letter equally well.</footer>",
 
@@ -379,6 +379,10 @@ MemeMenu.data = {
           "title": "MEME Motif",
           "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
           "url": "doc/meme-format.html"
+        }, {
+          "title": "Peptide-Spectra Match",
+          "info": "Peptides identified from tandem mass spectra.",
+          "url": "doc/psm-format.html"
         }, {
           "title": "Custom Alphabet",
           "info": "A custom alphabet can be specified to MEME Suite tools using this custom alphabet definition format.",

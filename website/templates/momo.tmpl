@@ -32,12 +32,17 @@
     <div class="pop_content" id="pop_">
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-
-    <div class="pop_content" id="pop_sequences">
-      <p>Flanking sequences.</p>
+    <div class="pop_content" id="pop_modified_sequences">
+      <p>List of peptides with modifications. These can be in three formats:</p>
+      <p><b>psm:</b> <a href="../doc/psm-format.html">Tab-delimited Peptide-Spectrum Match file.</a></p>
+      <p><b>prealigned:</b> List of fixed width peptides centered around modification site separated by new lines.</p>
+      <p><b>fasta:</b> List of fixed width peptides centered around modification site in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-
+    <div class="pop_content" id="pop_sequences">
+      <p>Protein database to use for flanking information and background sequences in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_occurs">
       <p>Minimum occurrences of modification required to output a motif. This threshold is applied after filter and eliminate repeats (if applicable).</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -84,26 +89,69 @@
             <label for="alg_simp">Simple</label>
             <input type="radio" name="algorithm" id="alg_mtfx" value="alg_mtfx">
             <label for="alg_mtfx">Motif-X</label>
-<!--            <input type="radio" name="algorithm" id="alg_meme" value="alg_meme">
-            <label for="alg_meme">MEME</label>-->
+            <input type="radio" name="algorithm" id="alg_modl" value="alg_modl">
+            <label for="alg_modl">MoDL</label>
             <div class="help" data-topic="pop_algorithm"></div>
           </div>
           <script>
               $("alg_simp").addEventListener("click", on_alg_change, false);
               $("alg_mtfx").addEventListener("click", on_alg_change, false);
-              $("alg_meme").addEventListener("click", on_alg_change, false);
+              $("alg_modl").addEventListener("click", on_alg_change, false);
           </script>
 
-          <h2 class="meme"><!--{title}-->Input the peptide-spectrum matches<!--{/title}--></h2>
+          <h2 class="meme"><!--{title}-->Input the modification files<!--{/title}--></h2>
           <div class="subcontent">
-            <h4 class="meme"><!--{subtitle}-->Enter the PSM files for generating motifs.<!--{/subtitle}-->
-            <div class="help" data-topic="pop_${prefix}"></div></h4>
+            <h4 class="meme"><!--{subtitle}-->Enter the files with post-translational modifications (PTMs) for generating motifs.<!--{/subtitle}-->
+            <div class="help" data-topic="pop_modified_sequences"></div></h4>
+
+            <table id="filetype_table">
+              <thead id="filetype_body">
+                <tr id="filetype_row">
+                  <th>
+                  <b>PTM File Format:</b>
+                  <select name="fg_filetype">
+                    <option value="fasta">fasta</option>
+                    <option value="prealigned">prealigned</option>
+                    <option selected="selected" value="psm">psm</option>
+                  </select>
+                  </th>
+                <th id="sequence_column_name"><b>Sequence Column Name:</b>
+                  <input type="text" name="psm_column_name" value="sequence">
+                </th>
+                </tr>
+              </thead>
+            </table>
+
+            <script>
+              var selectFiletype = document.getElementsByName("fg_filetype")[0];
+              selectFiletype.addEventListener('change', on_filetype_change, false);
+              var psmColumnName = document.getElementsByName("psm_column_name")[0];
+              psmColumnName.addEventListener('change', calculateSummary, false);
+            </script>
+
             <table id="psm_table">
               <thead>
               <tr>
                 <th>File</th>
               </tr>
               </thead>
+<!--
+              <tbody id="filetype_body">
+                <tr id="filetype_row">
+                <td>
+                  PSM File Format:
+                  <select name="fg_filetype">
+                    <option value="fasta">fasta</option>
+                    <option value="prealigned">prealigned</option>
+                    <option selected="selected" value="psm">psm</option>
+                  </select>
+                </td>
+                <td>Sequence Column Name:
+                  <input type="text" name="psm_column_name" value="sequence">
+                </td>
+                </tr>
+              </tbody>
+-->
               <tbody id="psm_rows">
               <tr id="psm_main_row">
                 <td><input type="file" name="psm_1" multiple></td>
@@ -215,26 +263,12 @@
             </div>
 
             <h3 class="meme">How wide can motifs be?</h3>
-<!--            <span class="pad">-->
             <div>
               <label for="width">Width:</label>
               <input class="meme intonly sz2" type="number" name="width" value="7"
               step="2" min="1" max="300" size="2" id="width">
               <div class="help" data-topic="pop_width"></div>
             </div>
-
-            <div id="num_motifs" style="display:none">
-              <h3 class="meme">How many motifs should be found?</h3>
-              <label for="nomtifs">Number of Motifs:</label>
-              <input class="meme intonly sz2" type="number" name="nmotifs" value="5"
-                step="1" min="1" size="2" id="nmotifs">
-              <div class="help" data-topic="pop_occurs"></div>
-            </div>
-<!--            </span>-->
-
-<!--            <label for="maxw">Maximum width:</label>
-            <input class="meme intonly sz2" type="number" name="maxw" value="7"
-            step="1" min="2" max="300"  size="2" id="maxw">-->
 
             <div id="single_motif_per_mass">
               <h3 class="meme top">Create single motif per mass?</h3>

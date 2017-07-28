@@ -854,7 +854,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   JSONWR_T *json;
   // setup html monolith writer
   json = NULL;
-  if ((html = htmlwr_create(get_meme_etc_dir(), TEMPLATE_FILENAME, false))) {
+  if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
     htmlwr_replace(html, "centrimo_data.js", "data");
     json = htmlwr_output(html);

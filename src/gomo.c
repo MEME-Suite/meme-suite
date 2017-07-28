@@ -2067,7 +2067,7 @@ int main(int argc, char *argv[])
     // html files become to big for non-constrainted q-values
     if (q_threshold <= 0.5) {
       char *stylesheet_path, *html_path;
-      stylesheet_path = make_path_to_file(get_meme_etc_dir(), HTML_STYLESHEET);
+      stylesheet_path = make_path_to_file(get_meme_data_dir(), HTML_STYLESHEET);
       html_path = make_path_to_file(out_dir, HTML_FILENAME);
       if (file_exists(stylesheet_path)) {
         if (! print_xml_filename_to_filename_using_stylesheet(

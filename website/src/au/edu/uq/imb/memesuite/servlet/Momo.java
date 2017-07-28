@@ -52,6 +52,8 @@ public class Momo extends SubmitJob<Momo.Data> {
     public Double scoreThreshold;
     public Integer nmotifs;
     public String algorithm;
+    public String fgFiletype;
+    public String psmColumnName;
 
     public Data() {
       psms = new ArrayList<PsmDataSource>();
@@ -93,7 +95,12 @@ public class Momo extends SubmitJob<Momo.Data> {
         addArgs(args, "-filter_type", filterType);
         addArgs(args, "-filter_thresh", filterThresh);
       }
-//      if (maxw != null) addArgs(args, "-maxw", maxw);
+      
+      if (fgFiletype != null) addArgs(args, "-fg_filetype", fgFiletype);
+      if (fgFiletype.equals("psm")) {
+        if (psmColumnName != null) addArgs(args, "-psm_column_name", escapeOpal(psmColumnName));
+      }
+      
       if (flank != null) {
         if (flank instanceof SequenceDataSource) {
           addArgs(args, "-flank", ((SequenceDataSource) flank).getName());
@@ -107,13 +114,11 @@ public class Momo extends SubmitJob<Momo.Data> {
         addArgs(args, "-psm", psm.getName());
       }
       
-      if (algorithm == "alg_simp") {
+      if (algorithm.equals("alg_simp")) {
         if (occurs != null) addArgs(args, "-occurs", occurs);
-      } else if (algorithm == "alg_mtfx") {
+      } else if (algorithm.equals("alg_mtfx")) {
         if (countThreshold != null) addArgs(args, "-count_threshold", countThreshold);
         if (scoreThreshold != null) addArgs(args, "-score_threshold", scoreThreshold);
-      } else if (algorithm == "alg_meme") {
-        if (nmotifs != null) addArgs(args, "-nmotifs", nmotifs);
       }
       if (algorithm != null) addArgs(args, "-algorithm", algorithm);
       
@@ -144,21 +149,21 @@ public class Momo extends SubmitJob<Momo.Data> {
         out.property("filter_type", filterType);
         out.property("filter_thresh", filterThresh);
       }
-      if (flank != null && algorithm != "alg_meme") {
-        out.property("flank", flank);
+      
+      if (fgFiletype != null) out.property("fg_filetype", fgFiletype);
+      if (fgFiletype == "psm") {
+        if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
       }
       if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
       if (width != null) out.property("width", width);
-//      if (maxw != null) out.property("maxw", maxw);
+      
+      out.property("single_per_mass", singlePerMass);
       
       if (algorithm == "alg_simp") {
         if (occurs != null) out.property("occurs", occurs);
-        out.property("single_per_mass", singlePerMass);
       } else if (algorithm == "alg_mtfx") {
         if (countThreshold != null) out.property("count_threshold", countThreshold);
         if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
-      } else if (algorithm == "alg_meme") {
-        if (nmotifs != null) out.property("nmotifs", nmotifs);
       }
       if (algorithm != null) out.property("algorithm", algorithm);
       
@@ -243,6 +248,8 @@ public class Momo extends SubmitJob<Momo.Data> {
         data.filterThresh = psmFilterThreshold;
       }
 
+      data.fgFiletype = paramChoice(request, "fg_filetype", "psm", "prealigned", "fasta");
+      data.psmColumnName = paramRequire(request, "psm_column_name");
       
       // get the flanking sequences for the PSMs
       data.flank = flanks.getSequences(flankName, request, feedback);
@@ -255,23 +262,12 @@ public class Momo extends SubmitJob<Momo.Data> {
       // get the minimum motif width
       data.width = paramInteger(feedback, "minimum width",
           request, "width", 2, 300, 7);
-      // get the maximum motif width
-/*      data.maxw = paramInteger(feedback, "maximum width",
-          request, "maxw", 2, 300, 7);
-      // check min width is smaller than max width
-      if (data.minw > data.maxw) {
-        feedback.whine("The minimum width (" + data.minw + ") must be " +
-            "less than or equal to the maximum motif width (" + data.maxw +
-            ").");
-      }*/
       data.singlePerMass = paramBool(request, "single_per_mass");
       
       data.countThreshold = paramInteger(feedback, "count_threshold", request, "count_threshold", 1, null, 20);
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
-      data.nmotifs = paramInteger(feedback, "nmotifs", request, "nmotifs", 1, null, 1);
 			
-      data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_meme");
-//      data.algorithm = paramInteger(feedback, "algorithm", request, "algorithm", 0, 2, 0);
+      data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_modl");
       
       error = false;
     } finally {

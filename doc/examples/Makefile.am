@@ -3,8 +3,6 @@
 ##
 
 ##############################################
-# some examples are also used in tests: check
-# scripts/metatest.pl.in before changing
 
 AUTOMAKE_OPTIONS = no-dependencies
 
@@ -17,14 +15,13 @@ EXAMPLES = \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
-  sample-protein-motif.meme
+  sample-protein-motif.meme \
+  small-tide-mod.txt
 
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk
 
-if ! WEBSITE
-exdir = $(prefix)/share/doc/examples
-nobase_dist_ex_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
-endif
+examplesdir = ${memedocdir}/examples
+examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
 
 EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)

@@ -111,6 +111,7 @@ NORMAL_FILES = \
   overview.html \
   pmp_bf.html \
   priority2meme.html \
+	psm-format.html \
   psp-format.html \
   psp-gen.html \
   purge.html \
@@ -134,7 +135,8 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-memedocdir = $(prefix)/share/doc
+memedocdir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}/doc
+export memedocdir
 memedoc_DATA =  $(NORMAL_FILES)
 
 # force the generation of copyright.html when making a website

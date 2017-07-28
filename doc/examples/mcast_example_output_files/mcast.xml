@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="4.11.4" release="Thu Mar 30 17:02:08 2017 -0700">
+<mcast version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
 <command-line>mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.dreme Klf1.fna</command-line>
 <sequence-data num-sequences="904" num-residues="452000" />
 <alphabet>nucleotide</alphabet>
