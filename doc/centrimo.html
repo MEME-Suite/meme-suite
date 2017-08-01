@@ -97,7 +97,7 @@
               wropt("all-oc", {"ddash": true, "dir": "centrimo_out"});
             </script>
             <tr>
-              <td class="popt">--dist</td>
+              <td class="popt">--cd</td>
               <td>&nbsp;</td>
               <td>Measure enrichment using the average distance between the center of the best site
 	      and the sequence center. The score threshold is varied to optimize the significance
@@ -173,7 +173,7 @@
               <td><span class="pdat">S</span></td>   
               <td>The score threshold for predicting motif sites. 
 		By default, motif log-odds scores are used
-		and this threshold is in bits.  If either the <span class="popt">--dist</span>
+		and this threshold is in bits.  If either the <span class="popt">--cd</span>
                 or <span class="popt">--use_pvalues</span> options is given, 
 		adjusted motif <i>p</i>-values are used.  Sequences without a match 
                 with score &ge; <span class="pdat">S</span> (log-odds) or 
@@ -201,8 +201,17 @@
             <tr>
               <td class="popt">--norc</td> 
               <td>&nbsp;</td>   
-              <td>Do not scan with the reverse complement motif.</td> 
-              <td>Scans with the reverse complement motif.</td>
+              <td>Scan only the given strand of sequences.</td> 
+              <td>Scans the given and reverse complement strands of
+		sequences with complementable alphabets.</td>
+            </tr>
+            <tr>
+              <td class="popt">--sep</td> 
+              <td>&nbsp;</td>   
+              <td>Create a reverse complement for each given motif and
+		scan separately with both.  
+		<b>Note: </b>this option implies <span class="popt">--norc</span>.</td> 
+              <td>Scan with the given motifs only.</td>
             </tr>
             <tr>
               <td class="popt">--flip</td> 

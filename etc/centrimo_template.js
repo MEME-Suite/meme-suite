@@ -1949,5 +1949,18 @@ function populate_sort_lists() {
 }
 
 function make_other_settings() {
-  $("opt_score").textContent = data.options.score;
+  $("opt_obj").textContent = data.options.cd ? "central distance enrichment (CD)" : (data.options.local ? "local region enrichment (LE)" : "central region enrichment (CE)");
+  $("opt_xalph").textContent = data.options.xalph != "" ? "Yes: use alphabet in file" + data.options.xalph: "No";
+  $("opt_bfile").textContent = (data.options.bfile == "--uniform--") ? "uniform frequencies" : (data.options.bfile == "motif-file" || data.options.bfile == "--motif--") ? "from (first) motif file" : "letter frequencies in input sequences";
+  $("opt_motif_pseudo").textContent = data.options.motif_pseudo;
+  $("opt_seqlen").textContent = data.options.seqlen == 0 ? "None" : data.options.seqlen;
+  $("opt_use_pvalues").textContent = data.options.use_pvalues ? "p-values" : "log-odds scores";
+  $("opt_score").textContent = data.options.use_pvalues ? data.options.score : data.options.score + " (bits)";
+  $("opt_optimize_score").textContent = data.options.optimize_score ? "Yes" : "No";
+  $("opt_minreg").textContent = data.options.minbin;
+  $("opt_maxreg").textContent = data.options.maxbin;
+  $("opt_strands").textContent = data.options.norc ? (data.options.sep ? "scan with complementary motifs, too" : "scan given strands only") : "scan both strands if alphabet is complementable";
+  $("opt_flip").textContent = data.options.flip ? "'reflected' around sequence centers" : "same as for positive strand";
+  $("opt_noseq").textContent = data.options.noseq ? "No" : "Yes";
+
 }

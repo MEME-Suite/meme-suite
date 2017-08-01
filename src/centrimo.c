@@ -295,7 +295,7 @@ static void usage(char *format, ...) {
     "                               default: use fixed score threshold\n"
     "     --norc                   do not scan with the reverse complement motif\n"
     "     --sep                    scan separately with reverse complement motif;\n"
-    "                               (requires --norc)\n"
+    "                               (implies --norc)\n"
     "     --flip                   'flip' sequences so that matches on the \n"
     "                               reverse strand are 'reflected' around center;\n"
     "                               default: do not flip sequences\n"
@@ -353,7 +353,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"seqlen", required_argument, NULL, OPT_SEQLEN},
     {"score", required_argument, NULL, OPT_SCORE},
     {"motif", required_argument, NULL, OPT_MOTIF},
-    {"motif-pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
+    {"motif_pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
     {"ethresh", required_argument, NULL, OPT_ETHRESH},
     {"minreg", required_argument, NULL, OPT_MINREG},
     {"maxreg", required_argument, NULL, OPT_MAXREG},
@@ -876,21 +876,23 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
+  jsonwr_bool_prop(json, "cd", options->cd);
+  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
+  jsonwr_str_prop(json, "xalph", options->alph_file ? options->alph_file : "");
   jsonwr_str_prop(json, "bfile", options->bg_source);
-  jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
-  jsonwr_dbl_prop(json, "score", options->score_thresh * (options->use_pvalues ? -1 : 1));
+  jsonwr_dbl_prop(json, "motif_pseudo", options->pseudocount);
+  jsonwr_dbl_prop(json, "seqlen", options->seq_len);
   jsonwr_bool_prop(json, "use_pvalues", options->use_pvalues);
+  jsonwr_dbl_prop(json, "score", options->score_thresh * (options->use_pvalues ? -1 : 1));
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
-  jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_lng_prop(json, "minbin", options->min_win);
   jsonwr_lng_prop(json, "maxbin", options->max_win);
-  jsonwr_bool_prop(json, "local", options->local);
   jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
-  jsonwr_bool_prop(json, "sep", !options->scan_separately);
+  jsonwr_bool_prop(json, "sep", options->scan_separately);
   jsonwr_bool_prop(json, "flip", options->flip);
+  jsonwr_bool_prop(json, "local", options->local);
+  jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_bool_prop(json, "noseq", options->noseq);
-  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
-  jsonwr_bool_prop(json, "cd", options->cd);
   jsonwr_bool_prop(json, "mcc", options->mcc);
   jsonwr_end_object_value(json);
   // output description
