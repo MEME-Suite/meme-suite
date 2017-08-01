@@ -9,7 +9,7 @@
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
     <script src="centrimo_graph.js"></script>
-    <script src="../share/doc/js/simple-shared-doc.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -846,7 +846,18 @@
         }
       }
       </script>
+
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Score Threshold</th>
+	  <td id="opt_score"></td>
+	</tr>
+      </table>
+      <script> make_other_settings(); </script>
+
     </div>
+
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>

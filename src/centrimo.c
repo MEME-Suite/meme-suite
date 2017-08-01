@@ -70,7 +70,7 @@ typedef struct options {
   bool local; // Compute the enrichment of all bins
   bool noseq; // Do not store sequences in HTML output
   bool neg_sequences; // Use a set of negative sequences
-  bool dist; // Use distance to reference point enrichment
+  bool cd; // Use distance to center enrichment
   bool mcc; // Calculate Matthews Corrlelation Coefficent
   bool use_pvalues;	// Threshold on p-values rather than log-odds scores
   bool optimize_score;	// Find motif score that optimizes enrichment
@@ -272,7 +272,7 @@ static void usage(char *format, ...) {
     "     --neg <fasta file>       plot motif distributions in this set as well\n"
     "                               in the <sequence file> (positive sequences)\n"
     "                               and compute the relative enrichment\n"
-    "     --dist                   distance to sequence center enrichment;\n"
+    "     --cd                     distance to sequence center enrichment;\n"
     "                               default: region enrichment\n"
     "     --xalph <alph file>      Name of the file containing a custom alphabet,\n"
     "                               which specifies that motifs should be converted;\n"
@@ -337,7 +337,7 @@ enum Opts {
   OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, 
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DIST, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
+  OPT_CD, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
   OPT_VERSION, OPT_XALPH
   };
 
@@ -366,7 +366,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"local", no_argument, NULL, OPT_LOCAL},
     {"noseq", no_argument, NULL, OPT_NOSEQ},
     {"neg", required_argument, NULL, OPT_NEG},
-    {"dist", no_argument, NULL, OPT_DIST},
+    {"cd", no_argument, NULL, OPT_CD},
     {"use_pvalues", no_argument, NULL, OPT_USE_PVALUES},
     {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
@@ -383,7 +383,7 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->local = false;
   options->noseq = false;
   options->neg_sequences = false;
-  options->dist = false;
+  options->cd = false;
   options->mcc = false;
   options->use_pvalues = false;
   options->optimize_score = false;
@@ -470,10 +470,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->negseq_source = optarg;
         options->neg_sequences = true;
         break;
-      case OPT_DIST:
-        options->dist = true;
-        //options->use_pvalues = true;
-        //options->optimize_score = true;
+      case OPT_CD:
+        options->cd = true;
+        options->optimize_score = true;
         break;
       case OPT_USE_PVALUES:
         options->use_pvalues = true;
@@ -503,9 +502,10 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         " to calculate Matthews correlation coefficient (--mcc).");
   if (options->max_win && options->min_win >= options->max_win)
     usage("You must specify --minreg smaller than --maxreg.");
-  if (options->dist && options->neg_sequences) usage("You may not specify --neg with --dist.");
-  if (options->dist && options->local) usage("You may not specify --local with --dist.");
-  //if (options->dist && options->score_thresh != 0) usage("You may not specify --score with --dist.");
+  if (options->cd && options->local) usage("You may not specify --local with --cd.");
+  if (options->cd && options->neg_sequences) usage("You may not specify --neg with --cd.");
+  if (options->cd && options->min_win) usage("You may not specify --minreg with --cd.");
+  if (options->cd && options->max_win) usage("You may not specify --maxreg with --cd.");
   if (options->score_thresh == -BIG) {		// no threshold given
     options->score_thresh = options->use_pvalues ? DEFAULT_PVALUE_THRESH : DEFAULT_SCORE_THRESH;
   }
@@ -890,7 +890,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_bool_prop(json, "flip", options->flip);
   jsonwr_bool_prop(json, "noseq", options->noseq);
   jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
-  jsonwr_bool_prop(json, "dist", options->dist);
+  jsonwr_bool_prop(json, "cd", options->cd);
   jsonwr_bool_prop(json, "mcc", options->mcc);
   jsonwr_end_object_value(json);
   // output description
@@ -1425,9 +1425,6 @@ static int compute_distance_enrichment(
       }
       dist /= score->used;	// average over ties
     }
-//FIXME
-    //char *name = get_seq_name(sequences[score->sequence_number]);
-    //fprintf(stderr, "seqs %.0f sequence_no= %d name= %s score= %.2f site_pos= %.1f dist= %.2f mean_dist %.3f \n", total_seqs, score->sequence_number, name, score->score, site_pos, dist, mean_dist);
     dist_sum += dist;		// total distance for all sequences up to this score
     total_seqs++;
     if (options->optimize_score || i==best->used_scores-1) {
@@ -1446,8 +1443,6 @@ static int compute_distance_enrichment(
 	  if (options->optimize_score) *best_thresh = score->score;
 	  *best_dist = mean_dist;
 	  best_seqs = total_seqs;
-  //FIXME
-	  //fprintf(stderr, "seqs %.0f sequence_no= %d score= %.2f dist= %.2f mean_dist %.1f pv %.2g scores %d\n", total_seqs, score->sequence_number, score->score, dist, mean_dist, exp(log_pv), best->used_scores);
 	} // best so far
       } // ties
     } // optimize score
@@ -1899,9 +1894,6 @@ static MOTIF_STATS_T* calculate_best_distance(
   window->log_adj_pvalue = LOGEV(log(n_tests), log_pv);
   arraylst_add(window, motif_stats->windows);
 
-  //fprintf(stderr, "nsites %ld distance %.1f best_thresh %.2f best_log_pv %.2f n_actual_tests %d\n", 
-  //  motif_stats->sites, distance, motif_stats->score_threshold, window->log_pvalue, motif_stats->n_tests);
-
   return motif_stats;
   
 } // calculate_best_distance
@@ -2161,8 +2153,8 @@ int main(int argc, char *argv[]) {
       if (options.neg_sequences) {
         score_sequences(&options, buffers.neg_sites, buffers.sites, neg_sequences, neg_seqN, pos_pssm, rev_pssm);
       }
-      if (options.dist) {
-        // Use distance enrichment.
+      if (options.cd) {
+        // Use central distance enrichment.
 	motif_stats = calculate_best_distance(&options, &buffers,
 	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, seqN, sequences);
       } else {

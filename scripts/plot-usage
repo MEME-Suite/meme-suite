@@ -209,6 +209,11 @@ NF >= 4 {
   if (max_date &&
     (year > max_year || (year == max_year && imonth > max_month))) {
     ok = 0;
+    # Set -max_date to use this debug code
+    if (ok==0) {
+      print "Error in record ", NR, ":", $0 > "/dev/stderr";
+      print imonth, year > "/dev/stderr";
+    }
   }
 
   # Set the month to minus 1 if doing yearly totals

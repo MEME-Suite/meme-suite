@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "4.11.4",
-        "revision": "19bf2e57d384ff240ddd59f1a2ec187521c0e454",
-        "release": "Thu Sep 03 15:00:54 2015 -0700",
+        "version": "4.12.0",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "-verbosity", "1", "-oc", "results/centrimo", "-flip",
@@ -29,7 +29,7 @@
           "flip": true,
           "noseq": false,
           "neg_sequences": false,
-          "dist": false,
+          "cd": false,
           "mcc": false
         },
         "seqlen": 500,
@@ -7673,6 +7673,10 @@ function populate_sort_lists() {
   motif_sort.addEventListener("change", sync_sort_selection, false);
 }
 
+function make_other_settings() {
+  $("opt_score").textContent = data.options.score;
+}
+
     </script>
     <style type="text/css">
 div.graph_box {
@@ -8938,7 +8942,18 @@ div.big.prog_logo {
         }
       }
       </script>
+
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Score Threshold</th>
+	  <td id="opt_score"></td>
+	</tr>
+      </table>
+      <script> make_other_settings(); </script>
+
     </div>
+
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>

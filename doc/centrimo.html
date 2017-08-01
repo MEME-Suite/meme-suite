@@ -104,11 +104,11 @@
 	      of the (small) distance, which is computed using the cumulative Bates distribution.
 	      <b>Note 1:</b> Only sequences with a site at or above the minimum score are considered
 		(see the <span class="popt">--score</span> option, below).
-	      <b>Note 2:</b> If a sequences has ties for best site, their average distance is used.
-	      <b>Note 3:</b> This option implies the <span class="popt">--optimize_score</span> and
-	        <span class="popt">--use_pvalues</span> options,
-		and may not be used with options <span class="popt">--local</span> or
-		<span class="popt">--neg</span>.
+	      <b>Note 2:</b> If a sequence has ties for best site, their average distance is used.
+	      <b>Note 3:</b> This option implies the <span class="popt">--optimize_score</span> option,
+		and may not be used with options <span class="popt">--local</span>,
+		<span class="popt">--neg</span>, <span class="popt">--minreg</span> or 
+		<span class="popt">--maxreg</span>.
               <td>Enrichment is measured by counting the number of times the best site
 		occurs in the the central region vs. the flanks of the sequence.</td>
             </tr>

@@ -1947,3 +1947,7 @@ function populate_sort_lists() {
   motif_sort.addEventListener("click", sync_sort_selection, false);
   motif_sort.addEventListener("change", sync_sort_selection, false);
 }
+
+function make_other_settings() {
+  $("opt_score").textContent = data.options.score;
+}

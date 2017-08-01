@@ -120,6 +120,7 @@ BUILT_ETC_FILES = \
   logging.conf \
   meme.css.xsl \
   motif_logo_template.js \
+  simple-shared-doc.js \
   utilities.js.xsl
 
 %.xsl: %
