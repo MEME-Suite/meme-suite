@@ -125,6 +125,7 @@ use HtmlMonolithWr;
 my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
+my $meme_bin_dir = undef;		# just may be in subdirectory parallel/
 my $etc_dir = undef;
 my $script_dir = undef;
 my $temp_dir = undef;
@@ -163,6 +164,9 @@ sub initialise {
 
   # setup binary directory
   $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # see if there is a parallel directory under $bin_dir for running meme
+  $meme_bin_dir = (-e "$bin_dir/parallel") ? "$bin_dir/parallel" : $bin_dir;
 
   # setup script directory
   $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@BINDIR@';
@@ -950,7 +954,7 @@ sub meme {
   my @dependencies = ('bg', 'sample_seqs');
   push(@dependencies, 'psp') if (defined($psp));
   &run_job($opts, $registry, 'meme', \@dependencies, 
-      {PROG => 'meme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      {PROG => 'meme', BIN => $meme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0,[{FILE => catfile($meme_dir, 'meme.html'), NAME => 'MEME HTML'}, 
         {FILE => catfile($meme_dir, 'meme.txt'), NAME => 'MEME text'}, 
         {FILE => catfile($meme_dir, 'meme.xml'), NAME => 'MEME XML'}

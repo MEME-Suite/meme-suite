@@ -8,6 +8,7 @@
 #
 # You can change the meme2images directory to check that
 # motifs created in this version of the MEME Suite can be read by another version.
+my $MEME2IMAGES_DIR = $ENV{'MEME_DIST_DIR'};
 # Uncomment and modify the following line to point to a *NEWER VERSION* to do this.
 #$MEME2IMAGES_DIR = "/Users/t.bailey/meme_hg/meme";
 #
