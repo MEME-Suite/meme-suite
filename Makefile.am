@@ -69,8 +69,6 @@ clean-ac:
 	rm -rf autom4te.cache
 
 test:
-	cp -f src/parallel/meme src/meme; \
-	cp -f src/parallel/momo src/momo; \
 	cd tests/scripts; $(MAKE) check
 
 install-data-hook: dbdir

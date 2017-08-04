@@ -1,7 +1,7 @@
 #!/usr/bin/perl test_driver
 
 $momo_ignore = ['MEME version'];
-my $momo_dir = 'src';
+my $momo_dir = 'src/parallel';
 
 # Test momo default output
 $out_dir = 'results/momo1';
