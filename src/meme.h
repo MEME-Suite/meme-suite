@@ -56,7 +56,7 @@ typedef enum {Mega, MegaP, Dmix, Dirichlet, Addone} PTYPE;
 typedef enum {Combine, Separate, Norc, Unstranded} STYPE;
 
 // type of objective function for MEME
-typedef enum {Classic, NC, SmHG, DE, NZ, CE, CD} OBJTYPE;
+typedef enum {Classic, NC, SE, DE, NZ, CE, CD} OBJTYPE;
 typedef enum {mHG, mRS, mBN, No_testtype} TESTTYPE;
 
 // type of objective function for use during branching search 
@@ -379,10 +379,10 @@ typedef struct Dataset {
   ALPH_T *alph; // alphabet 
   int total_res; // total size of dataset 
   double wgt_total_res; // weighted (sw*slen) total size of dataset
-  int n_samples; // number samples 
-  int n_group[3]; // number samples in groups 0, 1, 2
-  int group_last_idx[3]; // index of last sample in groups 0, 1, 2
-  SAMPLE **samples; // array of (pointers to) samples 
+  int n_samples; // number of sequences in primary dataset
+  int n_group[3]; // number sequences in groups 0, 1, 2
+  int group_last_idx[3]; // index of last sequence in groups 0, 1, 2
+  SAMPLE **samples; // array of (pointers to) sequences
   SAMPLE **input_order; // samples in input order
   double *seq_weights; // array of sequence weights from input file
   int n_wgts; // number of sequence weights given
@@ -434,6 +434,8 @@ typedef struct Dataset {
   char *bfile; // name of background model file 
   char *datafile; // name of the dataset file 
   char *negfile; // name of negative examples file 
+  int neg_n_samples; // number of sequences in negfile
+  char *pspfile; // name of position-specific priors file 
   char *command; // command line 
   OBJTYPE objfun; // objective function 
   THETA pairwise; // contains score matrix for pairwise scores 

@@ -56,7 +56,6 @@
   beta,
   maxiter,
   distance,
-  num_sequences,
   num_positions,
   seed,
   hsfrac,
@@ -90,7 +89,6 @@
 <!ELEMENT beta (#PCDATA)*>
 <!ELEMENT maxiter (#PCDATA)*>
 <!ELEMENT distance (#PCDATA)*>
-<!ELEMENT num_sequences (#PCDATA)*>
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>

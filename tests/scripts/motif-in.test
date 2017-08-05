@@ -1,10 +1,18 @@
-# This smoke test is special because it doesn't use the convience method "test".
+# This smoke test is special because it doesn't use the convinience method "test".
 # This test runs MEME and DREME to generate text, XML and HTML outputs and then
 # attempts to parse them. 
 # If for some reason this test fails to run MEME or DREME or they fail to
 # generate one of the outputs then the test for that output is skipped not failed.
 # However any motif outputs that seem to have been generated from a successful
 # run of MEME should parse without errors or this test will consider it a failure.
+#
+
+# You can change the meme2images directory to check that
+# motifs created in this version of the MEME Suite can be read by another version.
+my $MEME2IMAGES_DIR = $ENV{'MEME_DIST_DIR'};
+# Uncomment and modify the following line to point to a *NEWER VERSION* to do this.
+#$MEME2IMAGES_DIR = "/Users/t.bailey/meme_hg/meme";
+#
 
 my @inputs = (
   {
@@ -53,7 +61,7 @@ foreach my $input (@inputs) {
   if ($input->{prog} eq 'meme') {
     %opts = (
       PROG => 'meme',
-      BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src'),
+      BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src/parallel'),
       ARGS => ['-oc', $motif_work_dir, '-nostatus', @{$input->{args}}],
       ALL_VAR => \$messages
     );
@@ -65,6 +73,7 @@ foreach my $input (@inputs) {
     %opts = (
       PROG => 'dreme',
       BIN => catdir($ENV{'MEME_DIST_DIR'}, 'scripts'),
+      #BIN => catdir("/Users/t.bailey/meme_hg/meme", 'scripts'), # for testing backward compatibility
       ARGS => ['-oc', $motif_work_dir, @{$input->{args}}],
       ALL_VAR => \$messages
     );
@@ -81,6 +90,9 @@ foreach my $input (@inputs) {
   my $status = &ExecUtils::invoke(%opts);
   print $tlog_fh $messages;
   # now try to parse each motif
+  if ($MEME2IMAGES_DIR ne $ENV{'MEME_DIST_DIR'}) { 
+    print STDERR "Testing that motifs can be read by version of MEME Suite in directory $MEME2IMAGES_DIR.\n"
+  }
   foreach my $motif (@motifs) {
     my $name = "motif-in.$input->{prog}.$input->{dset}.$motif->{type}";
     my $description = '';
@@ -94,7 +106,8 @@ foreach my $input (@inputs) {
       # setup options
       %opts = (
         PROG => 'meme2images',
-        BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src'),
+        #BIN => catdir($ENV{'MEME_DIST_DIR'}, 'src'),
+        BIN => catdir($MEME2IMAGES_DIR, 'src'),
         ARGS => ['-eps', catfile($motif_work_dir, $motif->{file}), $test_work_dir],
         ALL_VAR => \$messages
       );

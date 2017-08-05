@@ -133,11 +133,11 @@
               <td> 
                  <span class="pdat">classic</span>|&#8203;
                  <span class="pdat">de</span>|&#8203;
+                 <span class="pdat">se</span>|&#8203;
                  <span class="pdat">cd</span>|&#8203;
-                 <span class="pdat">ce</span> 
+                 <span class="pdat">ce</span>|&#8203;
+                 <span class="pdat">nc</span>
               </td>
-                 <!--<span class="pdat">nc</span>|&#8203;-->
-                 <!--<span class="pdat">smhg</span>|&#8203;-->
               <td>This option is used to select the objective function that
 		  MEME uses to select the width and number of sites in a motif,
 	          and to choose the best motif in the current iteration.
@@ -166,29 +166,17 @@
 			hypergeometric test (see option <span class="popt">-test</span>, below).
 		    </td>
                   </tr>
-<!--
                   <tr>
-                    <td><span class="pdat">nc</span></td><td>p-value of LLR</td>
-                    <td>This objective function is identical to the Classic algorithm except
-			it scores motifs based on the estimate of
-			the p-value of the LLR according to the NC algorithm
-			of Hertz and Stormo, rather than using the estimate based
-			on the product of p-values of the LLR of motif columns.  
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><span class="pdat">smhg</span></td><td>Selective Multiple Hypergeometric Test</td>
+                    <td><span class="pdat">se</span></td><td>Selective Differential Enrichment</td>
                     <td>This objective function scores motifs based on the
 			enrichment of their sites in the primary sequences
-			compared with the control sequences. 
-			The width and number of sites of each motif are determined using
-			the selective multiple hypergeometric test on the same primary sequences
-			used for EM and in the search for EM starts.
-			MEME reserves a subset of primary sequences for use in 
-			computing the statistical significance of the motif.
+			compared with the control sequences.  It is very similar to
+			the <span class="pdat">de</span> objective function,
+			but determines the best motif width by masking
+			all but a <b>selected</b> set of highest-information
+			motif columns.  (See the discussion of <b>Motif Refinement</b>, below.
                     </td>
                   </tr>
--->
                   <tr>
                     <td><span class="pdat">cd</span></td><td>Central Distance</td>
                     <td>This objective function scores motifs based on their
@@ -225,6 +213,16 @@
 			and the primary sequences should include adequate flanking
 			region around the expected motif sites--e.g., use sequences
 			of 500bp for ChIP-seq.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="pdat">nc</span></td><td>Numerically Correct</td>
+                    <td>This objective function is identical to the Classic algorithm except
+			it scores motifs based on the estimate of
+			the <i>p</i>-value of the LLR according to the NC algorithm
+			of Hertz and Stormo, rather than using the estimate based
+			on the product of <i>p</i>-values of the LLR of motif columns.  
+			<b>Note: </b>Using this function causes MEME to run very slowly.
                     </td>
                   </tr>
                 </table>
@@ -955,9 +953,9 @@
             <tr>
               <td class="popt">-brief</td><td></td>
               <td>Reduce the size of the HTML, XML and text output files.  Suppresses the 
-		inclusion of the motif sites and scanned sites in the HTML and XML outputs.
+		inclusion of the sequence names, motif sites and scanned sites in the HTML and XML outputs.
 	        Suppresses the tables of sequence lengths, sites and block diagrams in the text output.</td>
-              <td>Include motif sites and scanned sites in HTML and XML output, 
+              <td>Include sequence names, motif sites and scanned sites in HTML and XML output, 
 		and include all tables in the text output.</td>
             </tr>
             <tr>
@@ -1061,13 +1059,10 @@
 	the motif, sorts them, and then applies the objective function to the sorted sites.
 	With the <b>Classic</b> objective function, MEME tests all possible sub-motifs consisting
 	of consecutive columns of the motif in this way.  
-<!--
-        With the <b>SmHG</b> objective function,
-	trims the motif to a single width by
-	masking all but the highest <code>nkeep</code> columns (setting them to the background
-	frequencies), where <code>nkeep = max(6, 6 + floor(width-6/3)</code>.
--->
-	With all other objective functions, 
+        With the <b>SE</b> objective function, trims the motif to a single width by
+        <b>selecting</b> the highest <code>nkeep</code> columns and masking
+	the remainder by setting them to the background frequencies, 
+	where <code>nkeep = max(6, 6 + floor(width-6/3)</code>.
 	MEME uses a greedy search over sub-motifs with high information content.
 	First, it sorts the columns of the motif by information content.  
 	Then MEME tests the sub-motifs spanned
@@ -1110,21 +1105,17 @@
 	observed (or better) LLR, and this <i>p</i>-value is then multiplied
 	by an estimate of the number of possible motifs to give the <i>E</i>-value.
         </p>
-	<p>The <b>HS</b> 
-<!--	and <b>SmHG</b> objective functions are 
--->
-	objective function is based on the
-	ability of the motif to <b>discriminate</b> predicted sites in the primary sequences
+	<p>The <b>DE</b> and <b>SE</b> objective functions are 
+	based on the ability of the motif to <b>discriminate</b> 
+	predicted sites in the primary sequences
 	from those in the control sequences.  The motif is used to predict sites
 	in a held-out set primary sequences and in the control sequences.  The sites are
 	sorted by their likelihood ratio scores.  A statistical test is then
 	applied to the sites in the sorted list above and below each possible score threshold.
-<!--
-	With the <b>SmHG</b> objective function, the best <i>p</i>-value among the 
+	With the <b>SE</b> objective function, the best <i>p</i>-value among the 
 	tests is then multiplied by the total number of motifs and thresholds tested to give 
 	the <i>E</i>-value of the final motif.  
--->
-        With the <b>HS</b> objective function,
+        With the <b>DE</b> objective function,
 	the best motif is selected as above, and then a second holdout set of
 	primary sequences is used for computing the final i>E</i>-value. 
 	The statistical validity of the <i>E</i>-value is ensured

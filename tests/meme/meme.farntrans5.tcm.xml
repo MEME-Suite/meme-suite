@@ -13,7 +13,8 @@
 >
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
-<!ATTLIST training_set datafile CDATA #REQUIRED length CDATA #REQUIRED>
+<!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED
+  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED>
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -56,7 +57,6 @@
   beta,
   maxiter,
   distance,
-  num_sequences,
   num_positions,
   seed,
   hsfrac,
@@ -65,9 +65,9 @@
   csites,
   strands,
   brief,
+  psp_file,
   priors_file,
   reason_for_stopping,
-  back_order,
   background_frequencies
 )>
 <!ELEMENT command_line (#PCDATA)*>
@@ -91,20 +91,19 @@
 <!ELEMENT beta (#PCDATA)*>
 <!ELEMENT maxiter (#PCDATA)*>
 <!ELEMENT distance (#PCDATA)*>
-<!ELEMENT num_sequences (#PCDATA)*>
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
 <!ELEMENT maxwords (#PCDATA)*>
-<!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
 <!ELEMENT brief (#PCDATA)*>
+<!ELEMENT psp_file (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
 <!ELEMENT reason_for_stopping (#PCDATA)*>
-<!ELEMENT back_order (#PCDATA)*>
 <!ELEMENT background_frequencies (alphabet_array)>
-<!ATTLIST background_frequencies source CDATA #REQUIRED>
+<!ATTLIST background_frequencies source CDATA #REQUIRED
+		   order CDATA #REQUIRED>
 
 <!-- Motif elements -->
 <!ELEMENT motifs (motif*)>
@@ -170,8 +169,8 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="4.11.4" release="Thu Sep 03 15:00:54 2015 -0700">
-<training_set datafile="common/farntrans5.s" length="5">
+<MEME version="4.12.0" release="Thu Jul 27 17:36:34 2017 -0700">
+<training_set primary_sequences="common/farntrans5.s" primary_count="5" control_sequences="--none--" control_count="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
 <letter id="C" symbol="C" name="Cysteine" colour="0000CC"/>
@@ -205,26 +204,26 @@
 <sequence id="sequence_4" name="CAL1_YEAST" length="376" weight="1.000000" />
 <letter_frequencies>
 <alphabet_array>
-<value letter_id="A">0.061</value>
-<value letter_id="C">0.037</value>
-<value letter_id="D">0.062</value>
-<value letter_id="E">0.061</value>
-<value letter_id="F">0.044</value>
-<value letter_id="G">0.075</value>
-<value letter_id="H">0.030</value>
-<value letter_id="I">0.053</value>
-<value letter_id="K">0.051</value>
+<value letter_id="A">0.0611</value>
+<value letter_id="C">0.0368</value>
+<value letter_id="D">0.0616</value>
+<value letter_id="E">0.0605</value>
+<value letter_id="F">0.0437</value>
+<value letter_id="G">0.0753</value>
+<value letter_id="H">0.03</value>
+<value letter_id="I">0.0526</value>
+<value letter_id="K">0.0505</value>
 <value letter_id="L">0.114</value>
-<value letter_id="M">0.021</value>
-<value letter_id="N">0.034</value>
-<value letter_id="P">0.041</value>
-<value letter_id="Q">0.038</value>
-<value letter_id="R">0.041</value>
-<value letter_id="S">0.078</value>
-<value letter_id="T">0.046</value>
-<value letter_id="V">0.057</value>
-<value letter_id="W">0.018</value>
-<value letter_id="Y">0.041</value>
+<value letter_id="M">0.0205</value>
+<value letter_id="N">0.0337</value>
+<value letter_id="P">0.0411</value>
+<value letter_id="Q">0.0384</value>
+<value letter_id="R">0.0405</value>
+<value letter_id="S">0.0779</value>
+<value letter_id="T">0.0458</value>
+<value letter_id="V">0.0574</value>
+<value letter_id="W">0.0179</value>
+<value letter_id="Y">0.0411</value>
 </alphabet_array>
 </letter_frequencies>
 </training_set>
@@ -251,7 +250,6 @@
 <beta>9500</beta>
 <maxiter>50</maxiter>
 <distance>1e-05</distance>
-<num_sequences>5</num_sequences>
 <num_positions>1900</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
@@ -260,36 +258,36 @@
 <csites>1000</csites>
 <strands>none</strands>
 <brief>0</brief>
+<psp_file></psp_file>
 <priors_file>prior30.plib</priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
-<back_order>0</back_order>
-<background_frequencies source="dataset with add-one prior applied">
+<background_frequencies source="--sequences--" order="0">
 <alphabet_array>
-<value letter_id="A">0.061</value>
+<value letter_id="A">0.0609</value>
 <value letter_id="C">0.037</value>
-<value letter_id="D">0.061</value>
-<value letter_id="E">0.060</value>
-<value letter_id="F">0.044</value>
+<value letter_id="D">0.0615</value>
+<value letter_id="E">0.0604</value>
+<value letter_id="F">0.0437</value>
 <value letter_id="G">0.075</value>
-<value letter_id="H">0.030</value>
-<value letter_id="I">0.053</value>
-<value letter_id="K">0.051</value>
+<value letter_id="H">0.0302</value>
+<value letter_id="I">0.0526</value>
+<value letter_id="K">0.0505</value>
 <value letter_id="L">0.113</value>
-<value letter_id="M">0.021</value>
-<value letter_id="N">0.034</value>
-<value letter_id="P">0.041</value>
-<value letter_id="Q">0.039</value>
-<value letter_id="R">0.041</value>
-<value letter_id="S">0.078</value>
-<value letter_id="T">0.046</value>
-<value letter_id="V">0.057</value>
-<value letter_id="W">0.018</value>
-<value letter_id="Y">0.041</value>
+<value letter_id="M">0.0208</value>
+<value letter_id="N">0.0339</value>
+<value letter_id="P">0.0411</value>
+<value letter_id="Q">0.0385</value>
+<value letter_id="R">0.0406</value>
+<value letter_id="S">0.0776</value>
+<value letter_id="T">0.0458</value>
+<value letter_id="V">0.0573</value>
+<value letter_id="W">0.0182</value>
+<value letter_id="Y">0.0411</value>
 </alphabet_array>
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GGFGGRPGKEVDLCYTYCALAALAJLGSLD" alt="MEME-1" width="30" sites="24" ic="57.4" re="51.4" llr="854" p_value="2.4e-148" e_value="2.2e-094" bayes_threshold="6.12445" elapsed_time="1.029398">
+<motif id="motif_1" name="GGFGGRPGKEVDLCYTYCALAALAJLGSLD" alt="MEME-1" width="30" sites="24" ic="57.4" re="51.4" llr="854" p_value="2.4e-148" e_value="2.2e-094" bayes_threshold="6.12445" elapsed_time="1.051475">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2488,7 +2486,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="JNKEKLLEYILSCQ" alt="MEME-2" width="14" sites="21" ic="28.1" re="26.3" llr="383" p_value="1.1e-069" e_value="6.1e-021" bayes_threshold="7.42721" elapsed_time="1.550650">
+<motif id="motif_2" name="JNKEKLLEYILSCQ" alt="MEME-2" width="14" sites="21" ic="28.1" re="26.3" llr="383" p_value="1.1e-069" e_value="6.1e-021" bayes_threshold="7.42721" elapsed_time="1.585640">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

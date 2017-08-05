@@ -563,6 +563,10 @@ table.hide_psp td.col_psp, table.hide_psp th.col_psp {
   display: none;
 }
 
+table.hide_control td.col_control, table.hide_control th.col_control {
+  display: none;
+}
+
 /* program settings */
 span.mod_oops, span.mod_zoops, span.mod_anr {
   display: none;

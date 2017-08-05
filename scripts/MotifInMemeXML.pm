@@ -97,8 +97,8 @@ sub _settings {
 
 sub _background {
   my $self = shift;
-  my ($source, $freqs) = @_;
-  my %bg = (alph => $self->{alph}, source => $source);
+  my ($source, $order, $freqs) = @_;
+  my %bg = (alph => $self->{alph}, source => $source, order => $order);
   for (my $i = 0; $i < $self->{alph}->size_core(); $i++) {
     $bg{$self->{alph}->char($i)} = $freqs->[$i];
   }

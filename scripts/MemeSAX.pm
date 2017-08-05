@@ -61,11 +61,11 @@ my $ST_IN_MODEL = [
   &_struc_setting('wnsites', $num_trim_re),
   &_struc_setting('spmap', qr/^\s*(pam|uni)\s*$/),
   &_struc_setting('spfuzz', $num_trim_re),
-  &_struc_setting('prior', qr/^\s*(addone|dirichlet|dmix|megadmix|megap)\s*$/),
+  &_struc_setting('prior', qr/^\s*(addone|dirichlet|dmix|mega|megap)\s*$/),
   &_struc_setting('beta', $num_trim_re),
   &_struc_setting('maxiter', $int_trim_re),
   &_struc_setting('distance', $num_trim_re),
-  &_struc_setting('num_sequences', $int_trim_re),
+  #&_struc_setting('num_sequences', $int_trim_re),
   &_struc_setting('num_positions', $int_trim_re),
   &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('hsfrac', $num_trim_re),
@@ -74,14 +74,16 @@ my $ST_IN_MODEL = [
   &_struc_setting('csites', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('strands', qr/^\s*(both|forward|none)\s*$/),
   &_struc_setting('brief', $int_trim_re),
+  &_struc_setting('psp_file', $trim_re),
   &_struc_setting('priors_file', $trim_re),
   &_struc_setting('reason_for_stopping', $trim_re),
-  &_struc_setting('back_order', $int_trim_re),
-  &_struc_alph_freqs('background_frequencies', [{ATR => 'source', VAL => $text_re}])
+  #&_struc_setting('back_order', $int_trim_re),
+  &_struc_alph_freqs('background_frequencies', [{ATR => 'source', VAL => $text_re},
+	{ATR => 'order', VAL => $int_trim_re}])
 ];
 my $ST_IN_TRSET = [ # training set
   &_struc_alphabet(ID2SYM_AS => 'id_to_sym', SYM2ID_AS => 'sym_to_id', ALPH_AS => 'alph'),
-  {ELE => 'sequence', RPT => $RPT_ALO, ATRS => [
+  {ELE => 'sequence', RPT => $RPT_ANY, ATRS => [
       {ATR => 'id', VAL => qr/^sequence_(\d+)$/},
       {ATR => 'name', VAL => $text_re},
       {ATR => 'length', VAL => $int_re},
@@ -90,8 +92,10 @@ my $ST_IN_TRSET = [ # training set
 ];
 my $ST_IN_MEME = [
   {ELE => 'training_set', TO => $ST_IN_TRSET, ATRS => [
-      {ATR => 'datafile', VAL => $text_re},
-      {ATR => 'length', VAL => $int_re}]},
+      {ATR => 'primary_sequences', VAL => $text_re},
+      {ATR => 'primary_count', VAL => $int_re},
+      {ATR => 'control_sequences', VAL => $text_re},
+      {ATR => 'control_count', VAL => $int_re}]},
   {ELE => 'model', TO => $ST_IN_MODEL, SILENT => 1, END => \&_call_handle_settings},
   {ELE => 'motifs', TO => [&_struc_motif()]},
   {ELE => 'scanned_sites_summary', RPT => $RPT_OPT, TO => $ST_IN_SSS, ATRS => [

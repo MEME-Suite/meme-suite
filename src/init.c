@@ -144,6 +144,7 @@ void init_meme(
   ALPH_T *alph; // alphabet for dataset 
   MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
+  int neg_n_samples=0;	// number of samples in negative dataset
   double evt = BIG; // no E-value cutoff 
   BOOLEAN no_print = FALSE; // turn off printing if parallel and not main 
   char *plib_name = NULL; // use default library 
@@ -376,8 +377,8 @@ void init_meme(
     objfun = Classic;
   } else if (!strcmp(obj, "nc")) {
     objfun = NC;
-  } else if (!strcmp(obj, "smhg")) {
-    objfun = SmHG;
+  } else if (!strcmp(obj, "se") || !strcmp(obj, "smhg")) {
+    objfun = SE;
   } else if (!strcmp(obj, "nz")) {
     objfun = NZ;
   } else if (!strcmp(obj, "de") || !strcmp(obj, "hs") || !strcmp(obj, "cv")) { // synonyms
@@ -399,13 +400,17 @@ void init_meme(
      && strcmp(stat, "")) {
     fprintf(stderr, "Ignoring -test with objective function \"%s\".\n", obj);
   }
-  if (objfun == CE && strcmp(stat, "")) {
-    fprintf(stderr, "You may not specify -test with -objfun CE.\n");
+  if ((objfun == CE || objfun == CD) && strcmp(stat, "")) {
+    fprintf(stderr, "You may not specify -test with -objfun %s.\n", obj);
     exit(1);
   }
 
   // Set default test type.
-  if (objfun != Classic && !strcmp(stat, "")) stat = "mhg";
+  if (!strcmp(stat, "") && (objfun == DE || objfun == NZ || objfun == SE)) {
+     stat = "mhg";	// default test for DE, NZ, SE
+  } else if (objfun == CE) { 
+     stat = "mbn";	// only test for CE
+  }
   if (!strcmp(stat, "")) {
     test = No_testtype;
   } else if (!strcmp(stat, "mhg")) {
@@ -418,12 +423,6 @@ void init_meme(
     fprintf(stderr, "Unknown statistical test type %s. \n", stat);
     exit(1);
   }
-
-  // Set test type for CE.
-  if (objfun == CE) test = mBN;
-
-  // Set test type for CD.
-  if (objfun == CD) test = No_testtype;
 
   // get the model type 
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
@@ -458,7 +457,7 @@ void init_meme(
 
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
-    if (objfun==DE || objfun==SmHG || objfun==CE || objfun==CD) {
+    if (objfun==DE || objfun==SE || objfun==CE || objfun==CD) {
       hsfrac = 0.5;
     } else if (objfun == NZ) {
       hsfrac = 1.0;
@@ -468,10 +467,10 @@ void init_meme(
   }
 
   // check hsfrac 
-  if (hsfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SmHG)) {
+  if (hsfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SE)) {
     fprintf(stderr, "hsfrac must be > 0\n");
     exit(1);
-  } else if (hsfrac < 0 && objfun == SmHG) {
+  } else if (hsfrac < 0 && objfun == SE) {
     fprintf(stderr, "hsfrac must be >= 0\n");
     exit(1);
   } else if (hsfrac > 1) {
@@ -535,6 +534,10 @@ void init_meme(
     ptype = MegaP; // discretization uses b=0 
   } else if (!strcmp(prior, "addone")) {
     ptype = Addone;
+    if (beta != -1) {
+      fprintf(stderr, "You may not specify -b with prior 'addone'.\n");
+      exit(1);
+    }
   } else {
     ptype = Dirichlet; // prevent warning 
     fprintf(stderr, "Unknown type of prior: %s!\n", prior);
@@ -583,12 +586,13 @@ void init_meme(
 
   // read in the negative dataset if a negative file given 
   if (negfile) {
-    if (objfun!=SmHG && objfun!=DE && objfun!=NZ) {
+    if (objfun!=SE && objfun!=DE && objfun!=NZ) {
       fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv' or 'smhg' with '-neg'.\n");
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, alph, revcomp, TRUE);
     if (!neg_dataset) exit(1);
+    neg_n_samples = neg_dataset->n_samples;
   }
 
   // Sort the samples alphabetically by their integer-encoding,
@@ -598,7 +602,7 @@ void init_meme(
 
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving k-mers.
-  if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SmHG)) {
+  if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SE)) {
     if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
@@ -610,6 +614,7 @@ void init_meme(
     // Shuffle the order of the sequences, then their letters.
     shuffle_dataset_order(neg_dataset);
     shuffle_dataset_letters(neg_dataset, kmer, revcomp);
+    neg_n_samples = dataset->n_samples;
   } else {
     kmer = -1;
   }
@@ -640,8 +645,8 @@ void init_meme(
   // Check that there are enough sequences for EM in group 0.
   if (mtype != Tcm && maxsize_nseqs < nseqs && maxsize_nseqs < EM_SEQS_NEEDED) {
     if (!NO_STATUS) {
-      fprintf(stderr, "\nWARNING: Only %d sequences will used initially for EM.\n", maxsize_nseqs);
-      fprintf(stderr, "To detect motifs present in only 1%% of your sequences,\nincrease -maxsize to at least %d or use shorter sequences.\n\n", 
+      fprintf(stderr, "\nWARNING: Only %d sequences will be used initially for EM.\n", maxsize_nseqs);
+      fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\nincrease -maxsize to at least %d or use shorter sequences.\n\n", 
         maxsize_needed);
     }
   }
@@ -755,9 +760,9 @@ void init_meme(
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
   // Initialize which sequence groups to use for starts and EM.
-  if (objfun == Classic || objfun == NC || objfun == DE || objfun == SmHG || objfun == CE || objfun == CD) {
+  if (objfun == Classic || objfun == NC || objfun == DE || objfun == SE || objfun == CE || objfun == CD) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
-    if (objfun == DE || objfun == SmHG) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
+    if (objfun == DE || objfun == SE) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
   } else if (objfun == NZ) {
     set_seq_groups_to_include(dataset, TRUE, FALSE, TRUE);
   } else {
@@ -814,10 +819,9 @@ void init_meme(
       } else {
         fprintf(
           stderr, 
-          "WARNING: When using DNA or a custom alphabet, "
-          "and specifiying a prior type of\n"
-          "'dmix', 'mega' or 'megap', a prior library must be provided.\n"
-          "No prior library was provided, so a simple Dirichlet prior will be used.\n"
+          "WARNING: When using DNA or a custom alphabet and specifiying a prior type of\n"
+          "  'dmix', 'mega' or 'megap', a prior library must be provided.\n"
+          "  No prior library was provided, so a simple Dirichlet prior will be used.\n"
         );
         prior = "dirichlet";
         ptype = Dirichlet;
@@ -1116,10 +1120,10 @@ void init_meme(
   }
 
   // Set the high-water mark for restricting the total number of seeds tested.
-  // Note: Does not include holdout sets in DE, SmHG, CE or CD modes.
+  // Note: Does not include holdout sets in DE, SE, CE or CD modes.
   // Note: uses min_w as requested by user which may get reset below.
   //FIXME: Should be "exclude holdout sets except for NZ", I think.
-  int n_seed_seqs = (objfun==DE || objfun==SmHG || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
+  int n_seed_seqs = (objfun==DE || objfun==SE || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
   dataset->max_words = max_words;
@@ -1147,7 +1151,7 @@ void init_meme(
       int max_words_needed = words_per_seq * START_SEQS_NEEDED;
       if (!NO_STATUS) {
 	fprintf(stderr, "\nWARNING: Only %d sequences will be fully sampled for starting points.\n", n_seed_seqs-1);
-	fprintf(stderr, "To detect motifs present in only 1%% of your sequences,\nincrease -maxwords to at least %d or use shorter sequences.\n\n", 
+	fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\nincrease -maxwords to at least %d or use shorter sequences.\n\n", 
 	  max_words_needed);
       }
     }
@@ -1205,6 +1209,14 @@ void init_meme(
   dataset->hsfrac = hsfrac;
   dataset->shuffle = kmer;
   dataset->nkmotifs = 0;
+  // save name of psp file
+  if (pspfile) {
+    char *tmp, *base; // remove the directory, leaving just the file name
+    for (tmp = base = pspfile; *tmp; tmp++) if (*tmp == '/') base = tmp + 1;
+    dataset->pspfile = strdup(base); // copy the name
+  } else {
+    dataset->pspfile = NULL;
+  }
   // save name of prior library 
   if (plib_name) {
     char *tmp, *base; // remove the directory, leaving just the file name
@@ -1215,13 +1227,16 @@ void init_meme(
   }
   dataset->datafile = sf ? sf : datafile; // name to print 
   if (kmer == -1) {
-    dataset->negfile = negfile;
+    dataset->negfile = negfile ? negfile : "--none--";
+    if (neg_dataset) neg_dataset->datafile = negfile;
   } else {
     char *tmp = NULL; 
     Resize(tmp, 60, char);
     snprintf(tmp, 60, "Primary sequences shuffled preserving %d-mers", kmer);
     dataset->negfile = tmp;
+    if (neg_dataset) neg_dataset->datafile = tmp;
   }
+  dataset->neg_n_samples = neg_n_samples;
   dataset->bfile = bfile;
   dataset->max_time = max_time;
 

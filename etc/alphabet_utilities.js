@@ -39,13 +39,13 @@ function make_alpha_bg_table(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
-      if (freqs != null) add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -53,8 +53,8 @@ function make_alpha_bg_table(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;

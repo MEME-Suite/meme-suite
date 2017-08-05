@@ -1451,19 +1451,12 @@ static void print_xml_model(FILE *xml_output,
   alph_print_xml(alph, "alphabet", "    ", "  ", xml_output);
   fprintf(xml_output, "    <strands>%s</strands>\n",  
       (alph_has_complement(alph) ? (rc ? "both" : "forward") : "none"));
-  bg_from_file = (bg_file != NULL && strcmp(bg_file, "motif-file") != 0);
-  fprintf(xml_output, "    <background from=\"%s\"",
-      (bg_from_file ? "file" : "first_target"));
+  fprintf(xml_output, "    <background from=\"%s\"", xmlify(bg_file, b, true));
   for (i = 0; i < alph_size_core(alph); i++) {
     fprintf(xml_output, " %s=\"%g\"", alph_xml_id(alph, i, b),
         get_array_item(i, bg_freqs_target));
   }
-
-  if (bg_from_file) {
-    fprintf(xml_output, " file=\"%s\"/>\n", xmlify(bg_file, b, true));
-  } else {
-    fprintf(xml_output, "/>\n");
-  }
+  fprintf(xml_output, "/>\n");
 
   fprintf(xml_output, "    <host>%s</host>\n", hostname());
   fprintf(xml_output, "    <when>%s</when>\n", strtok(ctime(&now),"\n"));
@@ -2238,7 +2231,10 @@ int main(int argc, char *argv[]) {
   // load background from a file
   // **********************************************
   bg = NULL;
-  if (opts.bg_file != NULL && strcmp(opts.bg_file, "--motif--") != 0 && strcmp(opts.bg_file, "motif-file") != 0) {
+  // set the name and load background file if given
+  if (opts.bg_file == NULL || strcmp(opts.bg_file, "motif-file") == 0 || strcmp(opts.bg_file, "--motif--") == 0) {
+      opts.bg_file = strdup("--query--"); 
+  } else if (opts.bg_file) {
     int order = 0;
     char *syms = NULL;
     bg = load_markov_model_without_alph(opts.bg_file, &order, &syms); // load 0-order bg

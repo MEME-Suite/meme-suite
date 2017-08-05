@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.11.4" release="Thu Sep 03 15:00:54 2015 -0700">
+<mast version="4.12.0" release="Thu Jul 27 17:36:34 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nostatus</arg><arg>meme/meme.INO_up800.zoops.txt</arg><arg>common/INO_up800.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.INO_up800.zoops.txt" last_mod_date="Thu Jul 13 17:36:40 2017">
+		<motif_db source="meme/meme.INO_up800.zoops.txt" last_mod_date="Tue Aug  1 15:47:16 2017">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -186,5 +186,5 @@ GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Thu Jul 27 10:32:42 2017" cycles="5362" seconds="0.005"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Tue Aug  1 16:49:14 2017" cycles="5350" seconds="0.005"/>
 </mast>

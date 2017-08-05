@@ -46,9 +46,8 @@ void mpInit(
     char processor_name[MPI_MAX_PROCESSOR_NAME];
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Get_processor_name(processor_name,&namelen);
-
 #undef fprintf
-    fprintf(stderr, "howdy %d %s\n", rank, processor_name);
+    fprintf(stderr, "RANK %d PROCESSOR %s\n", rank, processor_name);
   }
 #endif
 } /* mpInit */

@@ -692,7 +692,7 @@ static void init_theta_1(
 	The scoring method depends on the objective function:
 	  Classic--
 	    -log product of p-values (default) or LLR of the first nsites0 sites.
-	  DE / SmHG --
+	  DE / SE --
 	    Ignores nsites0 and finds the the value of nsites
 	    that maximizes minus the p-value of the Fisher exact test.
 	    Sets the best value of nsites0 in the starting point object.
@@ -742,7 +742,7 @@ int align_top_subsequences(
   double in_region = 0;				// weighted sum of sites in central region
 
   /* calculate the objective function for the top nsite0 probability positions 
-     Note: for DE and SmHG there is just one SP and nsites0=0 so this loop is skipped.
+     Note: for DE and SE there is just one SP and nsites0=0 so this loop is skipped.
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
@@ -853,7 +853,7 @@ int align_top_subsequences(
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 
-      if (objfun == DE || objfun == SmHG) {
+      if (objfun == DE || objfun == SE) {
         double log_pv, llr, thresh_out;
         MODEL dummy_model; dummy_model.mtype = mtype;
         int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,

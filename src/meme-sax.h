@@ -81,6 +81,7 @@ struct meme_io_xml_callbacks {
   void (*handle_csites)(void *, double); //csites TODO
   void (*handle_strands)(void *, int); // strands 0 = NA, 1 = Forward strand only, 2 = Both strands
   void (*handle_brief)(void *, int); // brief 0 = normal output, 1 = suppress output of large tables
+  void (*handle_psp_file)(void *, char *); // PSP file
   void (*handle_priors_file)(void *, char *); // priors file
   void (*handle_reason_for_stopping)(void *, char *); // reason for stopping
   void (*handle_back_order)(void *, int); // Markov background model order

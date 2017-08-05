@@ -110,9 +110,12 @@ sub end_meme {
 }
 # start_training_set
 sub start_training_set {
-  my ($info, $datafile, $length) = @_;
+  my ($info, $primary_sequences, $primary_count, $control_sequences, $control_count) = @_;
   $info->{sequence_db} = {};
-  $info->{sequence_db}->{source} = $datafile;
+  $info->{sequence_db}->{primary_source} = $primary_sequences;
+  $info->{sequence_db}->{primary_count} = $primary_count;
+  $info->{sequence_db}->{control_source} = $control_sequences;
+  $info->{sequence_db}->{control_count} = $control_count;
   $info->{sequence_db}->{temp} = tempfile("seq_db_info_XXXXXX", 
     SUFFIX => '.tsv', DIR => $temp_dir, UNLINK => 1);
   $info->{counter} = 0;
@@ -146,8 +149,8 @@ sub handle_letter_frequencies {
 }
 # handle_background_frequencies
 sub handle_background_frequencies {
-  my ($info, $source, $freqs) = @_;
-  $info->{bg} = {source => $source, freqs => $freqs};
+  my ($info, $source, $order, $freqs) = @_;
+  $info->{bg} = {source => $source, order => $order, freqs => $freqs};
 }
 # end_model
 sub handle_settings {
@@ -206,6 +209,7 @@ sub handle_settings {
   $wr->num_prop("hsfrac", $settings{hsfrac});
   # EM algorithm
   $wr->str_prop("prior", $settings{prior});
+  $wr->str_prop("priors_source", $settings{priors_file}) if ($settings{priors_file} =~ m/\S/);
   $wr->num_prop("b", $settings{beta});
   $wr->num_prop("maxiter", $settings{maxiter});
   $wr->num_prop("distance", $settings{distance});
@@ -238,38 +242,44 @@ sub handle_settings {
   $info->{alph}->to_json($wr);
   $wr->property("background");
   $wr->start_object_value();
-  unless ($info->{bg}->{source} =~ m/^dataset with add-one prior applied$/) {
-    $wr->str_prop("source", $info->{bg}->{source});
-  }
+  $wr->str_prop("source", $info->{bg}->{source});
+  $wr->num_prop("order", $info->{bg}->{order});
   $wr->num_array_prop("freqs", @{$info->{bg}->{freqs}});
   $wr->end_object_value();
+
   $wr->property("sequence_db");
   $wr->start_object_value();
-  $wr->str_prop("source", $info->{sequence_db}->{source});
-  $wr->str_prop("psp_source", $settings{priors_file}) if ($settings{priors_file} =~ m/\S/);
+  $wr->str_prop("primary_source", $info->{sequence_db}->{primary_source});
+  $wr->num_prop("primary_count", $info->{sequence_db}->{primary_count});
+  $wr->str_prop("control_source", $info->{sequence_db}->{control_source});
+  $wr->num_prop("control_count", $info->{sequence_db}->{control_count});
+  $wr->str_prop("psp_source", $settings{psp_file}) if ($settings{psp_file} =~ m/\S/);
   $wr->num_array_prop("freqs", @{$info->{sequence_db}->{freqs}});
-  $wr->property("sequences");
-  $wr->start_array_value();
-  my $fh = $info->{sequence_db}->{temp};
-  seek($fh, 0, SEEK_SET);
-  while (<$fh>) {
-    chomp($_);
-    my ($name, $len, $weight) = split(/\t/, $_);
-    $wr->start_object_value();
-    $wr->str_prop("name", $name);
-    $wr->num_prop("length", $len);
-    $wr->num_prop("weight", $weight);
-    $wr->end_object_value();
+  if ($info->{counter} > 0) {
+    $wr->property("sequences");
+    $wr->start_array_value();
+    my $fh = $info->{sequence_db}->{temp};
+    seek($fh, 0, SEEK_SET);
+    while (<$fh>) {
+      chomp($_);
+      my ($name, $len, $weight) = split(/\t/, $_);
+      $wr->start_object_value();
+      $wr->str_prop("name", $name);
+      $wr->num_prop("length", $len);
+      $wr->num_prop("weight", $weight);
+      $wr->end_object_value();
+    }
+    $wr->end_array_value();
+    $info->{sequence_db}->{temp} = undef;
+    close($fh);
   }
-  $wr->end_array_value();
   $wr->end_object_value();
-  $info->{sequence_db}->{temp} = undef;
-  close($fh);
 }
 # start_background_frequencies
 sub start_background_frequencies {
-  my ($info, $source) = @_;
+  my ($info, $source, $order) = @_;
   $info->{background_source} = $source;
+  $info->{background_order} = $order;
 }
 # end_background_frequencies
 sub end_background_frequencies {
@@ -403,8 +413,6 @@ sub handle_scanned_site {
   $wr->num_prop("pvalue", $pvalue);
   $wr->end_object_value();
 }
-
-
 
 sub transform_data {
   my ($opts, $jsonwr) = @_;

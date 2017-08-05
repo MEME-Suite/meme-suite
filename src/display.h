@@ -15,9 +15,7 @@
 
 extern void print_results(
   DATASET *dataset,      /* the dataset IN */
-  DATASET *neg_dataset,  /* negative examples IN */
   MODEL *model,          /* the model */
-  MODEL *neg_model,      /* negative model IN */
   CANDIDATE *candidates, /* candidate models found IN */
   FILE* outfile          /* file for text output IN */
 );

@@ -718,7 +718,6 @@ function make_blocks() {
 
   container.appendChild(outer_tbl);
 
-  
   seq_count = data["sequence_db"]["sequences"].length;
   in_view = Math.max(Math.ceil(view_height / 25), 1);
   i = append_blocks_entries(tbody, 0, in_view);
@@ -1358,12 +1357,14 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  for (i = 0; i < sequences.length; i++) {
-    sequence = sequences[i];
-    sequence["sites"] = [];
-    if (sequence["length"] > max_seq_len) {
-      max_seq_len = sequence["length"];
-    }
+  if (sequences) {		// no sequences if --brief
+    for (i = 0; i < sequences.length; i++) {
+      sequence = sequences[i];
+      sequence["sites"] = [];
+      if (sequence["length"] > max_seq_len) {
+	max_seq_len = sequence["length"];
+      }
+   }
   }
   data["sequence_db"]["max_length"] = max_seq_len;
   // use hsl colours

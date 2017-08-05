@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.3 (Release date: Fri Feb 19 13:23:06 2016 -0800)
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -28,7 +28,8 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= ../common/lex0.s
+PRIMARY SEQUENCES= ../common/lex0.s
+CONTROL SEQUENCES= --none--
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -48,24 +49,26 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -dna -pal ../common/lex0.s 
+command: meme -dna -pal ../common/lex0.s -text 
 
 model:  mod=         zoops    nmotifs=         1    evt=           inf
-object function=  E-value of product of p-values
+objective function:           em=       E-value of product of p-values
+                              starts=   E-value of product of p-values
+strands: +
 width:  minw=            8    maxw=           50
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=       16    wnsites=       0.8
 theta:  spmap=         uni    spfuzz=        0.5
-global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=            3067    N=              16    shuffle=        -1
-strands: +
-sample: seed=            0    ctfrac=         -1    maxwords=       -1
+trim:   wg=             11    ws=              1    endgaps=       yes
+data:   n=            3067    N=              16
+sample: seed=            0    hsfrac=          0    maxwords=       -1
+        maxsize=    100000    csites=       1000
 Letter frequencies in dataset:
 A 0.296 C 0.207 G 0.213 T 0.283 
-Background letter frequencies (from dataset with add-one prior applied):
+Background letter frequencies (from file dataset with add-one prior applied):
 A 0.296 C 0.207 G 0.213 T 0.283 
+Background model order: 0
 ********************************************************************************
 
 
@@ -223,7 +226,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 14 E= 1.9e-024
 
 
 
-Time  0.84 secs.
+Time  1.00 secs.
 
 ********************************************************************************
 

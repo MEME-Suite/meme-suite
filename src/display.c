@@ -364,9 +364,7 @@ void record_results(
 /**********************************************************************/
 void print_results(
   DATASET *dataset,      // the dataset IN 
-  DATASET *neg_dataset,  // negative examples IN 
   MODEL *model,          // the model 
-  MODEL *neg_model,      // negative model IN 
   CANDIDATE *candidates, // candidate models found IN 
   FILE* outfile          // file for text output IN 
 )
@@ -1440,7 +1438,7 @@ void print_command_summary(
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
 	: (dataset->objfun == DE) ? "Differential Enrichment"
-	  : (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == SE) ? "Selective"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
 		: (dataset->objfun == NZ) ? "Noise-injected"
@@ -1801,51 +1799,65 @@ static void print_meme_training_set_xml(
   int nmotifs,      // number of motifs IN 
   FILE* outfile     // file for output IN 
 ) {
-  STR_T *buffer;
   int i = 0;
-  STR_T *b;
+
   // allocate a buffer for create ids and escaping XML
-  b = str_create(10);
+  STR_T *b = str_create(10);
+
   // Print training set
+  // Have to split print to keep from overwriting xmlify buffer.
   fprintf(
     outfile,
-    "<training_set datafile=\"%s\" length=\"%d\">\n",
+    "<training_set primary_sequences=\"%s\" primary_count=\"%d\" ", 
     xmlify(dataset->datafile, b, true),
     dataset->n_samples
   );
+  fprintf(
+    outfile,
+    "control_sequences=\"%s\" control_count=\"%d\">\n",
+    xmlify(dataset->negfile, b, true),
+    dataset->neg_n_samples
+  );
+
   alph_print_xml(dataset->alph, "alphabet", "", "", outfile);
-  // Print sequences in training set
-  // Handle noise samples in NZ mode.
-  int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
-  for(i = 0; i < n_samples; i++) {
-    SAMPLE *s = dataset->input_order[i];
-    char *name = s->sample_name;
-    fprintf(
-      outfile,
-      "<sequence "
-      "id=\"sequence_%d\" "
-      "name=\"%s\" "
-      "length=\"%ld\" "
-      "weight=\"%f\" "
-      "/>\n",
-      i,
-      xmlify(name, b, true),
-      dataset->input_order[i]->length,
-      dataset->input_order[i]->sw
-    );
-  }
+
+  // Don't print sequences in --brief mode
+  if (! dataset->brief) {
+    // Print sequences in training set
+    // Handle noise samples in NZ mode.
+    int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
+    for(i = 0; i < n_samples; i++) {
+      SAMPLE *s = dataset->input_order[i];
+      char *name = s->sample_name;
+      fprintf(
+	outfile,
+	"<sequence "
+	"id=\"sequence_%d\" "
+	"name=\"%s\" "
+	"length=\"%ld\" "
+	"weight=\"%f\" "
+	"/>\n",
+	i,
+	xmlify(name, b, true),
+	dataset->input_order[i]->length,
+	dataset->input_order[i]->sw
+      );
+    }
+  } // not --brief
+
   fprintf(outfile, "<letter_frequencies>\n");
   fprintf(outfile, "<alphabet_array>\n");
   for(i = 0; i < alph_size_core(dataset->alph); i++) {
     fprintf(
       outfile,
-      "<value letter_id=\"%s\">%4.3f</value>\n",
-      alph_xml_id(dataset->alph, i, b),
-      dataset->res_freq[i]
-    );
+      "<value letter_id=\"%s\">%.3g</value>\n",
+	alph_xml_id(dataset->alph, i, b),
+	dataset->res_freq[i]
+      );
   }
   fprintf(outfile, "</alphabet_array>\n");
   fprintf(outfile, "</letter_frequencies>\n");
+
   fprintf(outfile, "</training_set>\n");
   str_destroy(b, false);
 }
@@ -1900,7 +1912,7 @@ static void print_meme_model_xml(
     (dataset->objfun == Classic) ? "E-value of product of p-values"
       : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
 	: (dataset->objfun == DE) ? "Differential Enrichment"
-	  : (dataset->objfun == SmHG) ? "SmHG"
+	  : (dataset->objfun == SE) ? "Selective"
 	    : (dataset->objfun == CE) ? "Central Enrichment"
 	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
 		: (dataset->objfun == NZ) ? "Noise-injected"
@@ -1943,7 +1955,6 @@ static void print_meme_model_xml(
     "<beta>%g</beta>\n"
     "<maxiter>%d</maxiter>\n"
     "<distance>%g</distance>\n"
-    "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
     "<hsfrac>%g</hsfrac>\n"
@@ -1953,7 +1964,7 @@ static void print_meme_model_xml(
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, 
+    dataset->total_res, dataset->seed, 
     dataset->hsfrac, dataset->max_words, dataset->max_size,
     dataset->classic_max_nsites
   );
@@ -1961,11 +1972,20 @@ static void print_meme_model_xml(
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));
   fprintf(outfile, "<brief>%d</brief>\n", dataset->brief);
 
+  // The position-specific priors file.
+  fprintf(outfile, "<psp_file>");
+  if (dataset->pspfile) {
+    fprintf(outfile, "%s", xmlify(dataset->pspfile, b, false));
+  }
+  fprintf(outfile, "</psp_file>\n");
+
+  // The model priors file.
   fprintf(outfile, "<priors_file>");
   if (dataset->plib_name) {
     fprintf(outfile, "%s", xmlify(dataset->plib_name, b, false));
   }
   fprintf(outfile, "</priors_file>\n");
+
   // Replace any newlines in stopping_reason with spaces.
   char *t = stopping_reason;
   while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
@@ -1974,17 +1994,16 @@ static void print_meme_model_xml(
     "<reason_for_stopping>%s</reason_for_stopping>\n",
     stopping_reason
   );
-  fprintf(outfile, "<back_order>%d</back_order>\n", dataset->back_order);
-  char *bfile = dataset->bfile ? dataset->bfile
-                               : "dataset with add-one prior applied";
-  fprintf(outfile, "<background_frequencies source=\"%s\">\n", 
-      xmlify(bfile, b, true));
+  char *bfile = dataset->bfile ? dataset->bfile : "--sequences--";
+  fprintf(outfile, "<background_frequencies source=\"%s\" order=\"%d\">\n", 
+      xmlify(bfile, b, true),
+      dataset->back_order);
   fprintf(outfile, "<alphabet_array>\n");
   int i;
   for (i = 0; i < alph_size_core(dataset->alph); i++) {
     fprintf(
       outfile,
-      "<value letter_id=\"%s\">%4.3f</value>\n",
+      "<value letter_id=\"%s\">%.3g</value>\n",
       alph_xml_id(dataset->alph, i, b),
       get_array_item(i, dataset->back)
     );

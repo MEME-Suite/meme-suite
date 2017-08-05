@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.4 (Release date: Thu Sep 03 15:00:54 2015 -0700)
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -29,6 +29,7 @@ AAAI Press, Menlo Park, California, 1994.
 TRAINING SET
 ********************************************************************************
 PRIMARY SEQUENCES= common/lipocalin.s
+CONTROL SEQUENCES= --none--
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -224,7 +225,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.36 secs.
+Time  0.37 secs.
 
 ********************************************************************************
 
@@ -408,7 +409,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.70 secs.
+Time  0.71 secs.
 
 ********************************************************************************
 

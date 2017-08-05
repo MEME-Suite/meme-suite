@@ -1037,23 +1037,26 @@ void mcast_print_results_as_html(
   alph_print_json(options->alphabet, json);
 
   // determine background source
+  char *bg_source = options->bg_filename ? options->bg_filename : "--nrdb--";
+#ifdef FRED
   char *bg_source;
   bool bg_file = false;
   if (options->bg_filename == NULL || strcmp(options->bg_filename, "--nrdb--") == 0) {
-    bg_source = "nrdb";
+    bg_source = "--nrdb--";
   } else if (strcmp(options->bg_filename, "--uniform--") == 0) {
-    bg_source = "uniform";
+    bg_source = "--uniform--";
   } else if (strcmp(options->bg_filename, "--motif--") == 0) {
-    bg_source = "motif";
+    bg_source = "--motif--";
   } else {
     bg_source = "file";
     bg_file = true;
   }
+#endif
   // background
   jsonwr_property(json, "background");
   jsonwr_start_object_value(json);
   jsonwr_str_prop(json, "source", bg_source);
-  if (bg_file) jsonwr_str_prop(json, "file", options->bg_filename);
+  //if (bg_file) jsonwr_str_prop(json, "file", options->bg_filename);
   jsonwr_property(json, "freqs");
   jsonwr_start_array_value(json);
   for (i = 0; i < alph_size_core(options->alphabet); i++) {

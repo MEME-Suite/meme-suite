@@ -327,8 +327,10 @@
     </div>
     <div class="box">
       <h4 id="motif_databases">Alphabet</h4>
+      <span id="bg_source"></span>
       <div class="pad" id="alph_container"></div>
       <script> 
+        $("bg_source").appendChild(make_background_source("Background Source", data.background.source));
         (function() {
          var container = $("alph_container");
          container.innerHTML = "";

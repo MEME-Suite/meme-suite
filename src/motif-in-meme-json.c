@@ -1,5 +1,3 @@
-
-
 #include "json-checker.h"
 #include "alph-in.h"
 #include "linked-list.h"
@@ -690,8 +688,9 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         )
       ),
       jd_pobj("background", false, NULL,
-        jd_obj(NULL, NULL, NULL, false, 2,
+        jd_obj(NULL, NULL, NULL, false, 3,
           jd_pstr("source", false, NULL),
+          jd_pnum("order", false, NULL),	// not present in old format 4-Aug-2017
           jd_plst("freqs", true, mhtml2_bgfreqs,
             jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
           )

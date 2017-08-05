@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.4 (Release date: Thu Sep 03 15:00:54 2015 -0700)
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -29,6 +29,7 @@ AAAI Press, Menlo Park, California, 1994.
 TRAINING SET
 ********************************************************************************
 PRIMARY SEQUENCES= common/INO_up800.s
+CONTROL SEQUENCES= --none--
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -192,7 +193,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 
 
 
-Time  3.29 secs.
+Time  3.39 secs.
 
 ********************************************************************************
 
@@ -340,7 +341,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 12 E= 2.0e+000
 
 
 
-Time  6.40 secs.
+Time  6.61 secs.
 
 ********************************************************************************
 

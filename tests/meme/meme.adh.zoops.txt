@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.11.4 (Release date: Thu Sep 03 15:00:54 2015 -0700)
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -29,6 +29,7 @@ AAAI Press, Menlo Park, California, 1994.
 TRAINING SET
 ********************************************************************************
 PRIMARY SEQUENCES= common/adh.s
+CONTROL SEQUENCES= --none--
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -321,7 +322,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 
 
 
-Time  4.21 secs.
+Time  4.27 secs.
 
 ********************************************************************************
 
@@ -566,7 +567,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.8e-168
 
 
 
-Time  8.18 secs.
+Time  8.29 secs.
 
 ********************************************************************************
 

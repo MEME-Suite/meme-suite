@@ -538,16 +538,21 @@ sub test {
     my $diff;
     if ($type eq 'xml') {
       unless ($noxml) {
-        $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+        print $test_log_fh "reference $reference output $output\n";
+        #$diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+        $diff = &DiffXML::diff_xml($output, $reference, @{$ignore});
       }
     } elsif ($type eq 'json') {
-      $diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
+      print $test_log_fh "reference $reference output $output\n";
+      #$diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
+      $diff = &DiffJSON::diff_json($output, $reference, @{$ignore});
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";
       foreach my $item (@{$ignore}) {
         $ignore_string .= "-I \"$item\" ";
       }
+      print $test_log_fh "reference $reference output $output\n";
       $diff = `diff $ignore_string $reference $output`;
     }
     # see if any differences were found

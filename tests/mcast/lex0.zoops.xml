@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="4.11.4" release="Thu Sep 03 15:00:54 2015 -0700">
+<mcast version="4.12.0" release="Thu Jul 27 17:36:34 2017 -0700">
 <command-line>/Users/t.bailey/meme_hg/discriminative-meme/src/mcast -oc results/mcast1 meme/meme.lex0.zoops.txt common/lex0.s</command-line>
 <sequence-data num-sequences="16" num-residues="3067" />
 <alphabet>nucleotide</alphabet>

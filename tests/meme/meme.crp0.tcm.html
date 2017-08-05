@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "4.11.4",
-        "release": "Thu Sep 03 15:00:54 2015 -0700",
+        "version": "4.12.0",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/crp0.s", "-oc", "results/meme3", "-mod", "tcm",
@@ -117,10 +117,15 @@
           ]
         },
         "background": {
+          "source": "--sequences--",
+          "order": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304]
         },
         "sequence_db": {
-          "source": "common/crp0.s",
+          "primary_source": "common/crp0.s",
+          "primary_count": 18,
+          "control_source": "--none--",
+          "control_count": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304],
           "sequences": [
             {
@@ -210,7 +215,7 @@
             "re": 15.9,
             "llr": 198,
             "bt": 6.5452,
-            "time": 0.596002,
+            "time": 0.607470,
             "psm": [
               [55, -82, -1081, 55], [72, -1081, -82, 35], 
               [13, -1081, -1081, 113], [72, -23, -23, -87], 
@@ -403,7 +408,7 @@
             "re": 17.5,
             "llr": 24,
             "bt": 9.783,
-            "time": 0.976034,
+            "time": 0.994940,
             "psm": [
               [-765, 235, -765, -765], [-765, -765, 235, -765], 
               [-765, -765, 235, -765], [-765, 135, -765, 71], 
@@ -1278,6 +1283,23 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
 }
 </script>
     <script>
@@ -4610,13 +4632,13 @@ function make_alpha_bg_table(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
-      if (freqs != null) add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -4624,8 +4646,8 @@ function make_alpha_bg_table(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;
@@ -5353,7 +5375,6 @@ function make_blocks() {
 
   container.appendChild(outer_tbl);
 
-  
   seq_count = data["sequence_db"]["sequences"].length;
   in_view = Math.max(Math.ceil(view_height / 25), 1);
   i = append_blocks_entries(tbody, 0, in_view);
@@ -5993,12 +6014,14 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  for (i = 0; i < sequences.length; i++) {
-    sequence = sequences[i];
-    sequence["sites"] = [];
-    if (sequence["length"] > max_seq_len) {
-      max_seq_len = sequence["length"];
-    }
+  if (sequences) {		// no sequences if --brief
+    for (i = 0; i < sequences.length; i++) {
+      sequence = sequences[i];
+      sequence["sites"] = [];
+      if (sequence["length"] > max_seq_len) {
+	max_seq_len = sequence["length"];
+      }
+   }
   }
   data["sequence_db"]["max_length"] = max_seq_len;
   // use hsl colours
@@ -7001,6 +7024,10 @@ table.hide_psp td.col_psp, table.hide_psp th.col_psp {
   display: none;
 }
 
+table.hide_control td.col_control, table.hide_control th.col_control {
+  display: none;
+}
+
 /* program settings */
 span.mod_oops, span.mod_zoops, span.mod_anr {
   display: none;
@@ -7257,7 +7284,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
 
     <div class="pop_content" id="pop_seq_source">
-      <p>The name of the file of sequences input to MEME.</p>
+      <p>The name of the file(s) of sequences input to MEME.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7272,7 +7299,7 @@ td.on span.substring_on, td.off span.substring_off {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_count">
-      <p>The number of sequences provided as input to MEME.</p>
+      <p>The number of FASTA sequences provided in this input file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7283,8 +7310,7 @@ td.on span.substring_on, td.off span.substring_off {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_freq">
-      <p>The frequency of the alphabet symbol in the dataset with a pseudocount
-      so it is never zero.</p>
+      <p>The frequency of the alphabet symbol in the dataset.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7608,23 +7634,39 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
         </tr>
+        <tr class="col_control">
+          <td class="col_control">Control Sequences</td>
+          <td id="ins_control_source" class="col_control"></td>
+          <td id="ins_control_psp" class="col_control col_psp"></td>
+          <td id="ins_control_alphabet" class="col_control"></td>
+          <td id="ins_control_count" class="col_control"></td>
+        </tr>
       </table>
       <script>
       {
         var db = data.sequence_db;
-        $("ins_seq_source").innerHTML = db.source;
+        $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
-        $("ins_seq_count").innerHTML = db.sequences.length;
-        if (db.psp) {
-          $("ins_seq_psp").innerHTML = db.psp;
+        $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_control_source").innerHTML = db.control_source;
+        $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_control_count").innerHTML = db.control_count;
+        if (db.psp_source) {
+          $("ins_seq_psp").innerHTML = db.psp_source;
         }
-        toggle_class($("seq_info"), "hide_psp", !(db.psp));
+        toggle_class($("seq_info"), "hide_psp", !(db.psp_source));
+        toggle_class($("seq_info"), "hide_control", (db.control_source == "--none--"));
       }
       </script>
-      <h4>Background</h4>
+      <h4>Background Model</h4>
+      <span id="bg_source"></span>
+      <span id="bg_order"></span>
       <span id="alpha_bg"></span>
       <script>
       {
+        $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
+        $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
+          (data.background.order>0 ? " (only order-0 shown)" : "");
         $("alpha_bg").appendChild(make_alpha_bg_table(meme_alphabet, data.sequence_db.freqs));
       }
       </script>
@@ -7691,6 +7733,10 @@ td.on span.substring_on, td.off span.substring_off {
             <span class="prior_megap">Mega-weight Dirichlet Mixture Plus</span>
             <span class="prior_addone">Add One</span>
           </td>
+        </tr>
+        <tr class="advanced">
+          <th>Sequence Prior Source</th>
+	  <td id="opt_prior_source"></td>
         </tr>
         <tr class="advanced">
           <th>Sequence Prior Strength</th>
@@ -7762,7 +7808,12 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_spmap").className = data.options.spmap;
         $("opt_spfuzz").textContent = data.options.spfuzz;
         $("opt_prior").className = data.options.prior;
-        $("opt_b").textContent = data.options.b;
+        if (data.options.prior == "dirichlet") {
+          $("opt_prior_source").textContent = make_background_source("Source", data.background.source, true);
+        } else {
+          $("opt_prior_source").textContent = (data.options.prior == "addone") ? "motif observed frequencies" : data.options.priors_source;
+        }
+        $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         if (typeof data.options.wg != "undefined") {

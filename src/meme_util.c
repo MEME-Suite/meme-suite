@@ -767,8 +767,13 @@ void init_meme_background (
   // Get the background Markov model
   if (bfile) {				// -bfile given
     // read in background model
-    //order = -1; // get the highest order available
+    // if order==-1, get the highest order available
+    int old_order = order;
     back = load_markov_model(dataset->alph, &order, bfile);
+    if (old_order != -1 && old_order != order) {
+      fprintf(stderr, "WARNING: background order %d requested by the given file only contains order %d.\n",
+	order, old_order);
+    }
   } else if (order != -1) {		// -markov_order given
     // use fasta-get-markov to get model of desired order
     char cmd[100]; 
@@ -834,6 +839,9 @@ void init_meme_background (
         dataset->alph, true, dataset->back_order, dataset->back, s->seq,
         s->logcumback);
   } // sequence 
+
+  if (! NO_STATUS) fprintf(stderr, "BACKGROUND: using background model of order %d\n", order);
+
 } // init_meme_background 
 
 /**********************************************************************/

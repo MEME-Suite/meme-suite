@@ -349,9 +349,7 @@ int meme_main(
     if (!no_print) {
       print_results(
         dataset,
-        neg_dataset,
         model,
-        neg_model,
         candidates,
         text_output
       );

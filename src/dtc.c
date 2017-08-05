@@ -239,9 +239,7 @@ double get_dtc_pv(
     double sd = sqrt( ((b-a)*(b-a) ) / (12.0*n) );	// standard deviation of Bates distribution
     double z = (dtc - mu) / sd;				// Z-score of dtc
     double bates_pv = 0.5*erfc(-z/sqrt(2.0));		// Normal approximation to Pr(avg_dist <= x)
-    printf("howdy: pv %g\n", bates_pv); fflush(stdout);
     return(bates_pv == 0 ? LOGZERO : log(bates_pv));	// return log p-value
-    printf("ddody\n"); fflush(stdout);
 
   } else {
     // Use the precomputed (exact) table of p-values.
