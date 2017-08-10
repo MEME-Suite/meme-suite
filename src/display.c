@@ -18,7 +18,6 @@
 
 #include <assert.h>
 #include "display.h"
-#include "display_globals.h"            // isolate the global variables
 #include "meme-dtd.h"
 #include "mast.h"
 #include "projrel.h"
@@ -35,13 +34,14 @@
 #endif
 #include "xml-out.h"
 
- // FIXME ??? 
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
 
 static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
+static LO **los = NULL;		/* logodds structure for each motif */
+static double **pv = NULL;	/* p-value tables for each motif */
 
 // number of different integral score values for computing p-values 
 #define PVAL_RANGE 100
@@ -206,9 +206,8 @@ static void print_meme_contributing_sites_xml(
 static void print_meme_scanned_sites_xml(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],   // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
 );
 
@@ -217,7 +216,6 @@ static void print_site_diagrams(
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
   char *consensus,    // single-letter consensus for motif
-  LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 );
 
@@ -243,9 +241,8 @@ static void align_sites(
 static void print_block_diagrams(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],   // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
 );
 static char *get_regexp(
@@ -490,6 +487,7 @@ void print_results(
   fprintf(outfile, "\n\n");
 
   // create an LO structure and store it in the local array 
+  Resize(los, imotif+1, LO*);
   los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, false, thresh);
 
   // round background so p-values are same as for MAST
@@ -502,6 +500,7 @@ void print_results(
 
   // create a table of p-values and store it in the array 
   // pv[imotif] = calc_cdf(los[imotif], PVAL_RANGE, dataset->back);
+  Resize(pv, imotif+1, double*);
   pv[imotif] = calc_pssm_cdf(
     los[imotif]->w, alph_size_core(los[imotif]->alph), PVAL_RANGE,
     los[imotif]->logodds, rounded_back
@@ -514,7 +513,7 @@ void print_results(
   if (!dataset->brief) align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, los, outfile);
+  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -639,10 +638,9 @@ static LO *create_lo(
 /**********************************************************************/
 static void print_block_diagrams(
   MODEL *model,       // the model 
-  DATASET *dataset,     // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
+  DATASET *dataset,   // the dataset 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],     // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
 )
 {
@@ -712,9 +710,8 @@ static void print_block_diagrams(
 static void print_meme_scanned_sites_xml(
   MODEL *model,     // the model 
   DATASET *dataset, // the dataset 
-  LO *los[MAXG],    // logodds structures for motifs 
   int nmotifs,      // number of motifs 
-  double *pv[MAXG], // p-value tables for each motif 
+  double **pv,      // p-value tables for each motif 
   FILE *outfile     // write XML to this file handle 
 )
 {
@@ -923,7 +920,6 @@ static void print_entropy(
 
 } // print_entropy 
 
-
 /**********************************************************************/
 /*
   print_logo
@@ -1091,7 +1087,7 @@ void print_zij(
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
   for (i=0; i<n_samples; i++) {         // sequence 
     int lseq = samples[i]->length;
-    double *zi = samples[i]->z;		// zi[j], j in [-lseq...+lseq]
+    Z_T *zi = samples[i]->z;		// zi[j], j in [-lseq...+lseq]
     int w = model->w;
     fprintf(out, ">%s\nz : ", samples[i]->sample_name);
     for (j=0; j<lseq-w+1; j++) {    	// position 
@@ -1138,7 +1134,7 @@ void print_wij(
   printf("w_ij:\n");
   for (i=0; i<n_samples; i++) {               // sequence 
     int len = samples[i]->length;
-    double *weights = samples[i]->weights;
+    WEIGHTS_T *weights = samples[i]->weights;
     printf(">%s\n", samples[i]->sample_name);
     for (j=0; j<len; j++) {                   // position 
       int w = NINT(10 * weights[j]);
@@ -1704,15 +1700,13 @@ static void print_sites(
 void print_summary(
   MODEL *model,     // the model IN 
   DATASET *dataset, // the dataset IN 
-  LO **los,         // the LO structures IN 
   int nmotifs,      // number of motifs IN 
-  double **pv,      // p-value of score distribution IN 
   FILE *outfile     // where to print IN 
 )
 {
   // print the motif block diagrams using all the motifs 
   fprintf(outfile, "\n\n%s\nSUMMARY OF MOTIFS\n%s\n\n", stars, stars);
-  print_block_diagrams(model, dataset, los, nmotifs, pv, outfile);
+  print_block_diagrams(model, dataset, nmotifs, pv, outfile);
   fprintf(outfile, "%s\n\n", stars);
 } // print_summary 
 
@@ -1725,7 +1719,6 @@ void print_summary(
 void print_meme_file_xml(
   MODEL *model,                   // the model IN 
   DATASET *dataset,               // the dataset IN 
-  LO *los[MAXG],                  // logodds structures for motifs 
   int nmotifs,                    // number of motifs IN 
   MOTIF_SUMMARY *motif_summaries, // list of final motif properties IN 
   char *stopping_reason,          // description of reason for stopping IN 
@@ -1740,7 +1733,7 @@ void print_meme_file_xml(
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
   if (nmotifs > 0 && !dataset->brief) {
-    print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
+    print_meme_scanned_sites_xml(model, dataset, nmotifs, pv, outfile);
   }
   fprintf(outfile, "</MEME>\n");
   fclose(outfile);
@@ -2362,7 +2355,6 @@ static void print_site_diagrams(
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
   char *consensus,    // single-letter consensus for motif
-  LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 )
 {

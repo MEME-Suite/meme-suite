@@ -22,6 +22,7 @@
 #include "io.h"
 #include "psp.h"
 #include "ushuffle.h"
+#include "string-list.h"
 
 #ifndef EXP
 #define EXP 0
@@ -86,8 +87,7 @@ static double map_scale=-1;   /* scale of sequence to theta mapping:
           Pam - PAM distance (120)
            Default set in init_em.
         */
-static int n_spcons = 0; // number of specified start points 
-static char *spcons[MAXG]; // starting point consensus strings 
+static STRING_LIST_T *spcons = NULL; // list of starting point consensus strings 
 static int main_hs = HSIZE; // size of heap at "main" w values 
 static double hs_decrease = HS_DECREASE; // Rate of decrease for heap size 
 static BOOLEAN x_branch = FALSE; // Use x_branch regardless of seq model 
@@ -151,6 +151,8 @@ void init_meme(
   BOOLEAN show_version = FALSE;
   char *np = NULL;
 
+  spcons = new_string_list();	// initialize the consensus sequence list
+
 #ifdef PARALLEL
   // turn off printing if parallel and not the main processor 
   no_print = (mpMyID() != 0);
@@ -179,9 +181,9 @@ void init_meme(
        clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
-     DATA_OPTN(1, objfun, classic|de|smhg|cd|ce, \tobjective function (default: classic),
+     DATA_OPTN(1, objfun, classic|de|se|cd|ce, \tobjective function (default: classic),
        obj = _OPTION_);
-     DATA_OPTN(EXP, objfun, classic|de|smhg|nc|ce|cd|nz, \tobjective function (default: classic),
+     DATA_OPTN(EXP, objfun, classic|de|se|ce|cd|nc|nz, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mbn|mrs, \tstatistical test type (default: mhg),
        stat = _OPTION_);
@@ -270,7 +272,7 @@ void init_meme(
      DATA_OPTN(1, spmap, uni|pam, \tstarting point seq to theta mapping type,
        mapname = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from,
-       spcons[n_spcons++] = _OPTION_);
+       add_string(_OPTION_, spcons));
      DATA_OPTN(EXP, heapsize, <hs>,
                \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
                main_hs = atoi(_OPTION_));
@@ -310,7 +312,7 @@ void init_meme(
 #ifndef PARALLEL
   // check input arguments 
   if (np != NULL) {
-    fprintf(stderr, "-p <np> given but Parallel MEME not configured. Refer to doc/install.html.\n");
+    fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Refer to doc/install.html.\n");
     exit(1);
   }
 #endif
@@ -363,12 +365,7 @@ void init_meme(
 
   // check that nmotifs >= 1 
   if (nmotifs < 1) {
-    fprintf(stderr, "You must specify a minimum of 1 or more motifs if you use -nmotifs.\n");
-    exit(1);
-  }
-  // check that nmotifs < MAXG
-  if (nmotifs >= MAXG) {
-    fprintf(stderr, "-nmotifs larger than MAXG-1.  Use smaller -nmotifs or recompile with larger MAXG.\n");
+    fprintf(stderr, "Option '-nmotifs' must be >= 1.\n");
     exit(1);
   }
 
@@ -388,28 +385,20 @@ void init_meme(
   } else if (!strcmp(obj, "cd")) {
     objfun = CD;
   } else {
-    fprintf(stderr, "Unknown objective function type %s. \n", obj);
+    fprintf(stderr, "Unknown objective function type %s.\n", obj);
     exit(1);
   }
 
   // Get the statistical test type.
-  if ((objfun == Classic ||
-       objfun == NC ||
-       objfun == CE ||
-       objfun == CD)
-     && strcmp(stat, "")) {
-    fprintf(stderr, "Ignoring -test with objective function \"%s\".\n", obj);
-  }
-  if ((objfun == CE || objfun == CD) && strcmp(stat, "")) {
-    fprintf(stderr, "You may not specify -test with -objfun %s.\n", obj);
-    exit(1);
+  if ((objfun == Classic || objfun == NC || objfun == CE || objfun == CD) && strcmp(stat, "")) {
+    fprintf(stderr, "Ignoring option '-test' with option '-objfun %s'.\n", obj);
   }
 
   // Set default test type.
   if (!strcmp(stat, "") && (objfun == DE || objfun == NZ || objfun == SE)) {
-     stat = "mhg";	// default test for DE, NZ, SE
+    stat = "mhg";	// default test for DE, NZ, SE
   } else if (objfun == CE) { 
-     stat = "mbn";	// only test for CE
+    stat = "mbn";	// only test for CE
   }
   if (!strcmp(stat, "")) {
     test = No_testtype;
@@ -428,7 +417,7 @@ void init_meme(
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
     mtype = Tcm;
     if (objfun == CE || objfun == CD) {
-      fprintf (stderr, "-mod anr (or -mod tcm) not allowed with -objfun ce or cd.\n");
+      fprintf (stderr, "Option '-mod %s' not allowed with option '-objfun %s'.\n", mod, obj);
       exit(1);
     }
   } else if (!strcmp(mod, "oops")) {
@@ -437,23 +426,24 @@ void init_meme(
     mtype = Zoops;
   } else {
     mtype = Zoops; // prevent warning 
-    fprintf(stderr, "Unknown model type %s. \n", mod);
+    fprintf(stderr, "Unknown model type '-mod %s'. \n", mod);
     exit(1);
   }
 
   // Check that model and objective function permitted for PSP.
   if (pspfile) {
     if (mtype == Tcm) {
-      fprintf(stderr, "-mod anr (-mod tcm) not yet supported with -psp.\n");
+      fprintf(stderr, "Option '-mod %s' not yet supported with option '-psp'.\n", mod);
       exit(1);
     } else if (objfun != Classic) {
-      fprintf(stderr, "-psp only supported for -objfun classic.\n");
+      fprintf(stderr, "Option '-psp' only supported for '-objfun classic'.\n");
       exit(1);
     }
   }
 
   // turn off multiple alignment trimming unless Classic mode
   if (objfun != Classic) ma_trim = FALSE;
+
 
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
@@ -464,17 +454,23 @@ void init_meme(
     } else if (objfun == Classic || objfun == NC) {
       hsfrac = 0;
     }
+  } else {
+    // Don't allow hsfrac if Classic
+    if (objfun==Classic) {
+      fprintf(stderr, "Option '-hsfrac' requires you to specify a non-classic objective function with '-objfun'.\n");
+      exit(1);
+    }
   }
 
   // check hsfrac 
   if (hsfrac == 0 && !(objfun == Classic || objfun == NC || objfun == SE)) {
-    fprintf(stderr, "hsfrac must be > 0\n");
+    fprintf(stderr, "Option '-hsfrac' must be > 0 with option '-objfun %s'.\n", obj);
     exit(1);
   } else if (hsfrac < 0 && objfun == SE) {
-    fprintf(stderr, "hsfrac must be >= 0\n");
+    fprintf(stderr, "Option '-hsfrac' must be >= 0 with option '-objfun %s'.\n", obj);
     exit(1);
   } else if (hsfrac > 1) {
-    fprintf(stderr, "hsfrac must be <= 1\n");
+    fprintf(stderr, "Option '-hsfrac' must be <= 1 with option '-objfun %s'.\n", obj);
     exit(1);
   }
 
@@ -504,7 +500,7 @@ void init_meme(
     if (!mapname) mapname = "uni";// uniform prior mapping
     if (!prior) prior = "dirichlet"; // simple dirichlet prior
   } else {
-    fprintf(stderr, "Unknown alphabet type.\n");
+    fprintf(stderr, "Unknown alphabet type '%s'.\n", alpha);
     exit(1);
   }
 
@@ -512,11 +508,11 @@ void init_meme(
   if (!alph_has_complement(alph)) {
     if (revcomp) {
       fprintf(stderr,
-        "You must use a complementable alphabet if using -revcomp !\n");
+        "You must use a complementable alphabet with option '-revcomp'.\n");
       exit(1);
     }
     if (pal) {
-      fprintf(stderr, "You must use a complementable alphabet if using -pal !\n");
+      fprintf(stderr, "You must use a complementable alphabet with option '-pal'.\n");
       exit(1);
     }
   }
@@ -535,7 +531,7 @@ void init_meme(
   } else if (!strcmp(prior, "addone")) {
     ptype = Addone;
     if (beta != -1) {
-      fprintf(stderr, "You may not specify -b with prior 'addone'.\n");
+      fprintf(stderr, "You may not specify '-b' with option '-prior addone'.\n");
       exit(1);
     }
   } else {
@@ -557,7 +553,7 @@ void init_meme(
   // If maxsize is 0, set to size of dataset.
   if (maxsize == 0) {
     maxsize = dataset->total_res;
-    if (!NO_STATUS) fprintf(stderr, "Setting -maxsize to actual size of primary sequences: %d\n", maxsize); 
+    if (!NO_STATUS) fprintf(stderr, "Setting '-maxsize' to actual size of primary sequences: %d\n", maxsize); 
   }
 
   // Check that all sequences have same length if doing central enrichment and set
@@ -566,11 +562,11 @@ void init_meme(
     if (cefrac == -1) {
        cefrac = 0.25;
     } else if (cefrac <= 0 || cefrac >= 1) {
-      fprintf(stderr, "You must specify a value between 0 and 1 with '-cefrac'.\n");
+      fprintf(stderr, "You must specify a value between 0 and 1 with option '-cefrac'.\n");
       exit(1);
     }
     if (dataset->min_slength != dataset->max_slength) {
-      fprintf(stderr, "All sequences must have the same length with '-objfun' as 'ce'.\n");
+      fprintf(stderr, "All sequences must have the same length with option '-objfun %s'.\n", obj);
       exit(1);
     }
     dataset->ce_frac = cefrac;
@@ -578,7 +574,7 @@ void init_meme(
     if (!NO_STATUS) fprintf(stderr, "%s: cefrac %.2f length %ld central region %d\n", 
       objfun==CE ? "CE" : "CD", cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
   } else if (cefrac != -1) {
-    fprintf(stderr, "You may not use '-cefrac' with the selected objective function.\n");
+    fprintf(stderr, "You may not use option '-cefrac' with option '-objfun %s'.\n", obj);
     exit(1);
   } else {
     cefrac = 1; // so maxsize and highwater mark work
@@ -587,7 +583,7 @@ void init_meme(
   // read in the negative dataset if a negative file given 
   if (negfile) {
     if (objfun!=SE && objfun!=DE && objfun!=NZ) {
-      fprintf(stderr, "You must specify '-objfun' as 'nz', 'cv' or 'smhg' with '-neg'.\n");
+      fprintf(stderr, "You may use option '-neg' with option '-objfun %s'.\n", obj);
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, alph, revcomp, TRUE);
@@ -608,7 +604,7 @@ void init_meme(
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
     if (kmer < 2 || kmer > 6) {
-      fprintf(stderr, "-shuf <kmer> : <kmer> must be in the range [2,..,6].\n");
+      fprintf(stderr, "Option '-shuf' must be in the range [2,..,6].\n");
       exit(1);
     }
     // Shuffle the order of the sequences, then their letters.
@@ -634,11 +630,8 @@ void init_meme(
   for (i=0; i<nseqs; i++) {
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
     // Get sequence index where maxsize is reached or exceeded.
-    if (!maxsize_nseqs && slen >= maxsize) {
-      maxsize_nseqs = i+1;					// number of sequences in group 0
-    }
+    if (!maxsize_nseqs && slen >= maxsize) maxsize_nseqs = i+1;	// number of sequences in group 0
     maxsize_needed = slen;
-    if (i+1 >= EM_SEQS_NEEDED) break;				// enough for EM?
   }
   if (maxsize_nseqs == 0) maxsize_nseqs = nseqs;
 
@@ -646,17 +639,19 @@ void init_meme(
   if (mtype != Tcm && maxsize_nseqs < nseqs && maxsize_nseqs < EM_SEQS_NEEDED) {
     if (!NO_STATUS) {
       fprintf(stderr, "\nWARNING: Only %d sequences will be used initially for EM.\n", maxsize_nseqs);
-      fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\nincrease -maxsize to at least %d or use shorter sequences.\n\n", 
+      fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\n"
+        "  increase '-maxsize' to at least %d or use shorter sequences.\n\n", 
         maxsize_needed);
     }
   }
 
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
-  if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) maxsize_nseqs = classic_max_nsites;
+  if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) 
+    maxsize_nseqs = classic_max_nsites;
 
   // Check that there are at least 2 sequences unless TCM.
   if (mtype != Tcm && maxsize_nseqs < 2) {
-    fprintf(stderr, "Too few sequences will be searched (%d); increase -maxsize.\n", maxsize_nseqs);
+    fprintf(stderr, "Too few sequences will be searched (%d); increase '-maxsize'.\n", maxsize_nseqs);
     exit(1);
   }
   //if (!NO_STATUS)fprintf(stderr, "EM: maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
@@ -689,13 +684,13 @@ void init_meme(
 #define DEMIN 2
       if (nseqs < 3*DEMIN) {
 	fprintf(stderr, 
-	  "You can only use '-%s' if the dataset has at least %d sequences.\n", obj, 3*DEMIN);
+	  "You can only use option '-objfun %s' if the dataset has at least %d sequences.\n", obj, 3*DEMIN);
 	exit(1);
       }
       if (c1 < DEMIN || c2 < DEMIN) {
 	double min_hsfrac = (2.0*DEMIN)/nseqs;
 	fprintf(stderr, 
-	  "You must specify '-hsfrac <hsfrac>' at least %g with this dataset.\n", min_hsfrac);
+	  "You must specify '-hsfrac' at least %g with this dataset.\n", min_hsfrac);
 	exit(1);
       }
     }
@@ -715,17 +710,17 @@ void init_meme(
     if (n < 2*NZMIN) {			// not enough sequences
       if (negfile) {
 	fprintf(stderr, 
-	  "You can only use '-nz' if the control dataset has at least %d sequences.\n", 2*NZMIN);
+	  "You can only use '-objfun nz' if the control dataset has at least %d sequences.\n", 2*NZMIN);
       } else {
         fprintf(stderr, 
-	  "You can only use '-nz' if the dataset has at least %d sequences.\n", 2*NZMIN);
+	  "You can only use '-objfun nz' if the dataset has at least %d sequences.\n", 2*NZMIN);
       }
       exit(1);
     }
     if (nct < NZMIN) {			// not enough control sequences
       double min_hsfrac = (2.0*NZMIN)/n;
       fprintf(stderr, 
-        "You must specify '-hsfrac <hsfrac>' at least %g with this dataset.\n", min_hsfrac);
+        "You must specify '-hsfrac' at least %g with this dataset.\n", min_hsfrac);
       exit(1);
     }
     add_control_samples(dataset, neg_dataset, nct, nct, revcomp);
@@ -768,9 +763,9 @@ void init_meme(
   } else {
     set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
   }
-  // Initialize which sequence regions to use for starts and EM.
+  // Initialize which sequence regions to use as source of starting words and for EM.
   if (objfun == CE || objfun == CD) {
-    set_seq_regions_to_include(dataset, FALSE, TRUE, FALSE);
+    set_seq_regions_to_include(dataset, FALSE, TRUE, FALSE);	// Only get starts and do EM in central region
     dataset->region_last_pos[0] = dataset->min_slength/2 - dataset->ce_max_dist - 1;	// left
     dataset->region_last_pos[1] = dataset->min_slength/2 + dataset->ce_max_dist - 1;	// center
     dataset->region_last_pos[2] = dataset->min_slength - 1;				// right
@@ -839,7 +834,7 @@ void init_meme(
   // set number of occurrences of sites 
   if (nsites != 0) {
     if (mtype == Oops) {
-      fprintf(stderr, "You may not specify -sites with -mod oops\n");
+      fprintf(stderr, "You may not specify option '-sites' with option '-mod oops'.\n");
       exit(1);
     }
     min_nsites = max_nsites = nsites;
@@ -895,7 +890,7 @@ void init_meme(
 
   // check weight on prior on nsites 
   if (wnsites >= 1 || wnsites < 0) {
-    fprintf(stderr, "<wnsites> must be in range [0..1).\n"); exit(1);
+    fprintf(stderr, "You must specify option '-wnsites' in the range [0..1).\n"); exit(1);
     exit(1);
   }
 
@@ -906,12 +901,9 @@ void init_meme(
   }
 
   // check that no sequence too short 
-  //if (dataset->min_slength < MIN_W) {
   if (dataset->min_slength < min_w) {
     fprintf(stderr,
-     "All sequences must be at least %d characters long.  Set -w or -minw or remove ",
-        //MIN_W);
-        min_w);
+     "All sequences must be at least %d characters long.  Set '-w' or '-minw' or remove ", min_w);
     fprintf(stderr, "shorter sequences\nand rerun.\n");
     exit(1);
   }
@@ -920,19 +912,19 @@ void init_meme(
   if (mtype == Oops && max_w > dataset->min_slength) {
     max_w = dataset->min_slength;
     fprintf(stderr,
-      "maxw > length of shortest sequence (%ld).", dataset->min_slength);
+      "Option '-maxw' is greater than the length of shortest sequence (%ld).", dataset->min_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
   // all models: limit max_w to longest seq 
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
     fprintf(stderr,
-      "maxw > length of longest sequence (%ld).", dataset->max_slength);
+      "Option '-maxw' is greather than the length of longest sequence (%ld).", dataset->max_slength);
     fprintf(stderr, "  Setting maxw to %d.\n", max_w);
   }
   if (max_w > MAXSITE) {
     fprintf(stderr,
-      "maxw too large (> %d).  Recompile with larger MAXSITE.\n", MAXSITE);
+      "Option '-maxw' is larger than MAXSITE (%d).  Recompile with larger MAXSITE in user.h.\n", MAXSITE);
     exit(1);
   }
   if (max_w < 0) { // use default 
@@ -942,7 +934,7 @@ void init_meme(
   // check that min_w <= max_w 
   if (min_w > max_w) {
     if (pspfile) {
-      fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger -maxw.\n",
+      fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger '-maxw'.\n",
               dataset->psp_w, max_w);
       exit(1);
     }
@@ -953,12 +945,12 @@ void init_meme(
   // check that min_w and max_w are at least ABS_MIN_W 
   if (min_w < ABS_MIN_W) {
     fprintf(stderr,
-      "Minimum width must be >= %d.  Respecify larger -w or -minw.\n",
+      "Minimum width must be >= %d.  Respecify larger '-w' or '-minw'.\n",
       ABS_MIN_W);
     exit(1);
   } else if (max_w < ABS_MIN_W) {
     fprintf(stderr,
-      "Maximum width must be >= %d.  Respecify larger -w or -maxw.\n",
+      "Maximum width must be >= %d.  Respecify larger '-w' or '-maxw'.\n",
       ABS_MIN_W);
     exit(1);
   }
@@ -994,7 +986,7 @@ void init_meme(
     map_type = Pam;
     if (map_scale == -1) map_scale = 120; // default PAM 120 
   } else {
-    fprintf(stderr, "Unknown mapping type %s. \n", mapname);
+    fprintf(stderr, "Unknown mapping type '-spmap %s'. \n", mapname);
     exit(1);
   }
 
@@ -1003,42 +995,38 @@ void init_meme(
   dataset->lomap = init_map(map_type, map_scale, alph, dataset->back, TRUE);
 
   // set up p_point: previously learned components start points 
+  int ncons = get_num_strings(spcons); 		// number of specified starts 
   p_point = (P_POINT *) mymalloc(sizeof(P_POINT));
-  p_point->c = n_spcons; // number of specified starts 
-  // the default starting points 
-  for (i=0; i<MAXG; i++) {
-    p_point->e_cons0[i] = NULL;
-    p_point->w[i] = max_w;
-    p_point->nsites[i] = nsites;
+  p_point->c = ncons;
+  if (ncons > 0) {
+    p_point->w = NULL; Resize(p_point->w, ncons, int);
+    p_point->nsites = NULL; Resize(p_point->nsites, ncons, double);
+    p_point->e_cons0 = NULL; Resize(p_point->e_cons0, ncons, uint8_t*);
   }
 
   // setup user-specified start points 
-  for (i = 0; i < n_spcons; i++) {
-    uint8_t *e_cons = mm_malloc(sizeof(uint8_t) * MAXSITE); // encoded version 
-    if (i >= MAXG) {
-      fprintf(stderr, "Too many starting points.  Increase MAXG in src/user.h and recompile.");
-      exit(1);
-    }
+  for (i = 0; i < p_point->c; i++) {
+    char *cons = get_nth_string(i, spcons);
+    int len = strlen(cons);					// length of starting point
+    uint8_t *e_cons = NULL; Resize(e_cons, len, uint8_t);
     p_point->e_cons0[i] = e_cons;
     // encode as integer 
-    for (j = 0; (cc = spcons[i][j]) != '\0'; j++) {
+    for (j = 0; (cc = cons[j]) != '\0'; j++) {
       if (alph_is_known(alph, cc)) {
         // encode to core + wildcard
         e_cons[j] = alph_encodec(alph, cc);
       } else {
-        fprintf(stderr, "Illegal letter %c in consensus string!\n", cc);
+        fprintf(stderr, "Illegal letter %c in consensus string '-cons %s'.\n", cc, cons);
         exit(1);
       }
     }
     // set width to length of consensus unless -w specified 
     if (w == 0) p_point->w[i] = j;
-    // pad out the consensus sequence with A's 
-    for ( ; j < MAXSITE; j++) e_cons[j] = 0;
   }
 
   // Setup heap size for storage of starting points:
   if (main_hs < 1) {
-    fprintf(stderr, "Heap size must be >= 1.\n");
+    fprintf(stderr, "Option '-heapsize' must be >= 1.\n");
     exit(1);
   } else {
     dataset->main_hs = main_hs;
@@ -1051,7 +1039,7 @@ void init_meme(
 
   // Setup branching factor for branching search:
   if (bfactor < 1) {
-    fprintf(stderr, "bfactor must be >= 1.\n");
+    fprintf(stderr, "Option '-bfactor' must be >= 1.\n");
     exit(1);
   } else {
     branch_params->bfactor = bfactor;
@@ -1068,37 +1056,37 @@ void init_meme(
   }
 
   if (FALSE) {
-  // FIXME: This code can be used to set branching as the default 
-  // for different alphabets/sequence models using the -x_branch
-  // and -no_x_branch switches. Currently the default is set to
-  // no branching (in previous if statement).
-  /* Record whether the user wants x_branching carried out. The result
-     is recorded in the "point_branch" attribute of branch_params. Note
-     that the user is only able to specify x_branching or no x_branching.
-     This is because we found ACGT (ie regular) branching to be of little
-     benefit. */
-  if (x_branch) {
-    // User has specified they want x-branching... 
-    if (no_x_branch) {
-      // Invalid to specify x_branch and no_branch simultaneously:
-      fprintf(stderr, "x_branch and no_branch cannot be specified"\
-                      "at the same time");
-      exit(1);
-    }
-    else {
-      branch_params->point_branch = X_ONLY;
-    }
-  } else if (no_x_branch) {
-    branch_params->point_branch = NO_POINT_B;
-  } else {
-    // User did not specify x_branching => Decide based on sequence model:
-    // NOTE: branching is the default for oops for DNA only
-    if (mtype == Oops && !strcmp(alpha, "DNA")) {
-      branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
+    // FIXME: This code can be used to set branching as the default 
+    // for different alphabets/sequence models using the -x_branch
+    // and -no_x_branch switches. Currently the default is set to
+    // no branching (in previous if statement).
+    /* Record whether the user wants x_branching carried out. The result
+       is recorded in the "point_branch" attribute of branch_params. Note
+       that the user is only able to specify x_branching or no x_branching.
+       This is because we found ACGT (ie regular) branching to be of little
+       benefit. */
+    if (x_branch) {
+      // User has specified they want x-branching... 
+      if (no_x_branch) {
+	// Invalid to specify x_branch and no_branch simultaneously:
+	fprintf(stderr, "Options '-x_branch' and '-no_branch' cannot be specified"\
+			"at the same time");
+	exit(1);
+      }
+      else {
+	branch_params->point_branch = X_ONLY;
+      }
+    } else if (no_x_branch) {
+      branch_params->point_branch = NO_POINT_B;
     } else {
-      branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
-    }
-  } // Deciding branch_params->x_branch
+      // User did not specify x_branching => Decide based on sequence model:
+      // NOTE: branching is the default for oops for DNA only
+      if (mtype == Oops && !strcmp(alpha, "DNA")) {
+	branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
+      } else {
+	branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
+      }
+    } // Deciding branch_params->x_branch
   } // end if 
 
   // Store the branching parameters for future reference:
@@ -1114,9 +1102,9 @@ void init_meme(
   dataset->brief = brief;
 
   // make sure nmotifs is as large as the number of starting points 
-  if (nmotifs < n_spcons) {
-    nmotifs = n_spcons;
-    fprintf(stderr, "Setting nmotifs to %d\n", nmotifs);
+  if (nmotifs < p_point->c) {
+    nmotifs = p_point->c;
+    fprintf(stderr, "Setting '-nmotifs' to %d.\n", nmotifs);
   }
 
   // Set the high-water mark for restricting the total number of seeds tested.
@@ -1151,7 +1139,7 @@ void init_meme(
       int max_words_needed = words_per_seq * START_SEQS_NEEDED;
       if (!NO_STATUS) {
 	fprintf(stderr, "\nWARNING: Only %d sequences will be fully sampled for starting points.\n", n_seed_seqs-1);
-	fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\nincrease -maxwords to at least %d or use shorter sequences.\n\n", 
+	fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\nincrease '-maxwords' to at least %d or use shorter sequences.\n\n", 
 	  max_words_needed);
       }
     }
@@ -1208,7 +1196,7 @@ void init_meme(
   dataset->seed = seed;
   dataset->hsfrac = hsfrac;
   dataset->shuffle = kmer;
-  dataset->nkmotifs = 0;
+  dataset->motifs = NULL;
   // save name of psp file
   if (pspfile) {
     char *tmp, *base; // remove the directory, leaving just the file name

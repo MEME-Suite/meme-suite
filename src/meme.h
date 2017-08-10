@@ -10,6 +10,7 @@
 #include "prior.h"
 #include "logodds.h"
 #include "string-list.h"
+#include "data_types.h"
 
 // conventions:
 //  ALL_CAPS  user defined type
@@ -160,23 +161,27 @@ typedef struct sample {
   uint8_t *res; // integer-coded sequence 
   uint8_t *resic; // integer-coded inverse complement 
   double sw; // sequence weight 
-  double *weights; // Pr[pos not contained in previous site] 
+  WEIGHTS_T *weights; // Pr[pos not contained in previous site] 
   double *not_o; // P[no site in [x_{i,j}...x_{i,j+w}] 
   int *log_not_o; // log (not_o) 
   int **pY; // p(Y_j | theta_g) scratch spaces 
   char *pYic; // pY2 > pY1 (site on ic strand if != 0) 
-  double *z; // tlb 6-21-99; E[z_ij] 
-  double *z_buf; // memory allocated for z (as z can be offset)
+  //double *z; // tlb 6-21-99; E[z_ij] 
+  //double *z_buf; // memory allocated for z (as z can be offset); 
+  Z_T *z; // tlb 6-21-99; E[z_ij] 
+  Z_T *z_buf; // memory allocated for z (as z can be offset); 
+		 // Free this, not z.
   double *psp_original; // PSP for this sample; only used to set log_psp;
                         // derived for motif width: dataset->psp_w;
                         // NULL if using uniform priors in this sequence
+  double *psp_original_buf; // Free this, not psp_original.
   double *log_psp; // P_ij: log PSP for this sequence, 1 <= i <= length;
 		   // P_i0: probability of not site in this sequence;
 		   // normalized to width dataset->psp_current_w
   double max_log_psp; // always equal to largest value in log_psp for sequence
   double *log_psp_buf; // memory allocated for log_psp (as log_psp can be offset)
   double *counts; // counts of each character (X causes frac.) 
-  double *logcumback; /*  log cumulative background probabilities
+  LCB_T *logcumback; /*  log cumulative background probabilities
         logcumback[i] = 0 if i=1
                       = log Pr(s_{i-1} | H_0) otherwise
         */
@@ -263,10 +268,10 @@ typedef struct Model {
 
 // user-input starting points 
 typedef struct p_point {
-  int c; // number of components 
-  int w[MAXG]; // widths for motifs 
-  double nsites[MAXG]; // nsites for motif 
-  uint8_t *e_cons0[MAXG]; // integer encoded starting subsequence 
+  int c; 			// number of starting points provided by user
+  int *w; 			// widths for motifs 
+  double *nsites; 		// nsites for motif 
+  uint8_t **e_cons0; 		// integer encoded starting subsequence 
 } P_POINT;
 
 // starting point 
@@ -335,7 +340,7 @@ typedef struct Priors {
 
 // a known motif 
 typedef struct motif {
-  char name[MNAME]; // names of motif 
+  char *name; // names of motif 
   int width; // (known) width of motif 
   int pos; // # positive samples this motif 
   double roc; // best roc for this motif 
@@ -404,8 +409,7 @@ typedef struct Dataset {
   bool pal;                  
   THETA map; // letter to frequency vector mapping 
   THETA lomap; // letter to logodds vector mapping 
-  MOTIF motifs[NMOTIFS]; // known motifs in dataset 
-  int nkmotifs; // number of known motifs in dataset 
+  MOTIF *motifs; // known motifs in dataset 
   NEGTYPE negtype; // how to use negative examples 
   int back_order; // order of Markov background model 
   ARRAY_T *back; // Markov background model
@@ -665,15 +669,6 @@ double min_sites(
   double nu, // degrees of freedom 
   double alpha, // significance level 
   double max_h // maximum entropy 
-);
-
-int read_motifs (
-  ALPH_T *alph,
-  FILE *fdata, // opened dataset file 
-  char *filename, // motif file 
-  MOTIF motif[NMOTIFS], // motif info 
-  bool save_dataset, // return dataset in memory 
-  DATASET *dataset // integer-encoded dataset 
 );
 
 SITE *get_sites(

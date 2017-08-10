@@ -170,7 +170,6 @@ libcommon_la_SOURCES = \
   motif-in-meme-xml.c \
   motif.c \
   motif_regexp.c \
-  motifs.c \
   motiph-scoring.c \
   mtwist.c \
   object-list.c \
@@ -564,8 +563,8 @@ EXTRA_DIST = \
   cisml-sax.h \
   clustalw-io.h \
   curves.h \
+  data_types.h \
   diagram.h \
-  display_globals.h \
   display.h \
   dpalign.h \
   dp.h \
@@ -646,10 +645,10 @@ EXTRA_DIST = \
   momo-algorithm.h \
   momo-html-string.h \
   momo-input.h \
-	momo-modl.h \
-	momo-motifx.h \
+  momo-modl.h \
+  momo-motifx.h \
   momo-output.h \
-	momo-simple.h \
+  momo-simple.h \
   motif.h \
   motif-in.h \
   motif-in-common.h \
@@ -661,7 +660,6 @@ EXTRA_DIST = \
   motif-in-meme-xml.h \
   motif-spec.h \
   motif_regexp.h \
-  motifs.h \
   motiph-scoring.h \
   mp.h \
   mtwist.h \
@@ -677,7 +675,6 @@ EXTRA_DIST = \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
-  parser-message.h \
   prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \

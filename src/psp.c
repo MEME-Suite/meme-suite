@@ -82,6 +82,7 @@ void read_psp_file(
   double *pospriors = NULL;
   int N = 0;
   BOOLEAN first_record = TRUE;
+  double *psp_original_buf = NULL;
 
   FILE *prior_file = fopen(psp_filename,"r");
   if (!prior_file) {
@@ -113,7 +114,6 @@ void read_psp_file(
     if ((sample=get_sample_by_name(sample_name)) == NULL) {
       fprintf(stderr, "Warning: PSP record ID: `%s' doesn't match any sequence's ID.\n",
         sample_name);
-      //exit(1);
       continue;
     }
 
@@ -132,6 +132,7 @@ void read_psp_file(
       for (i=0; i<length; i++) psp[i+1] = pospriors[i];
       myfree(pospriors);
       pospriors = psp;
+      psp_original_buf = psp;
       length += 1;
     }
 
@@ -173,9 +174,19 @@ void read_psp_file(
     //
     length = sample->length;
 
+    // Create log PSP arrays for this sample.
+    if (meme_revcomp) {
+      sample->log_psp_buf = mymalloc(sizeof(double) * (2*length+1));
+      sample->log_psp = (sample->log_psp_buf)+length;
+    } else {
+      sample->log_psp_buf = mymalloc(sizeof(double) * (length+1));
+      sample->log_psp = sample->log_psp_buf;
+    }
+
     // Add priors for negative strand if needed, scaled by 1/2.  
     if (meme_revcomp && !psp_revcomp) {
       double *psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+      psp_original_buf = psp - length;
       psp[0] = pospriors[0]; 	// middle element is now probability of no site
       for (i=1; i<=length; i++) psp[i] = psp[-i] = pospriors[i]/2;
       myfree(pospriors);	// replace pospriors with psp
@@ -191,6 +202,7 @@ void read_psp_file(
     }
 
     // Set 0 index of psp_original to P_{i,0}
+    sample->psp_original_buf = psp_original_buf;
     if (meme_revcomp && psp_revcomp) { 	// index from middle
       sample->psp_original = &(pospriors[length]);
     } else {	// index from left end or middle set already
@@ -375,7 +387,7 @@ void add_psp_to_log_not_o(
   for (i=0; i<n_samples; i++){		/* sequence */
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    double *weights = s->weights;       /* prb not in a previous site */
+    WEIGHTS_T *weights = s->weights;       /* prb not in a previous site */
     double *not_o = s->not_o;		/* prb not overlapping a site */
     int *log_not_o = s->log_not_o;	/* log prb not overlapping a site */
     double max_log_psp = s->max_log_psp;	/* max pos-specific prior prob */

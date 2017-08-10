@@ -101,7 +101,6 @@ S_POINT *get_starts(
   int n_ws;
   int *central_ws =
     make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal, model->all_widths);
-  //FIXME
   if (!NO_STATUS) {
     int i;
     fprintf(stderr, "SEED WIDTHS:");
@@ -223,53 +222,57 @@ static void global_search (
   // been evaluated...
   HASH_TABLE evaluated_seed_ht = NULL;
 
-  // Maximum number of entries in hash table (after branching search has
-  // also been performed) is:
-  // (Number of seeds evaluated in substring search) +
-  // (Number of seeds evaluated during branching search).
-  //
-  // Calculate rough upper bound on the number of novel seeds that could be
-  // found by substring search and branching search...
+  if (primary->branch_params->w_branch == true ||
+     primary->branch_params->point_branch != NO_POINT_B) {
 
-  // NOTE: The same branching factor is currently used for width-branching and
-  //  x-branching alike. This was done because w-branching is not a default
-  //  parameter, and so its performance has not been optimised.
-  int bfactor = primary->branch_params->bfactor;
-  int n_central_w = get_num_central_widths(sp_matrix);
-  int n_nsites = sp_get_num_cols(sp_matrix);
-  // Get the number of letters that can be branched to moves tried in point
-  // branching:
-  int point_br_alen;
-  if (primary->branch_params->point_branch == NORMAL) {
-    point_br_alen = alph_size_core(primary->alph);
-  } else if (primary->branch_params->point_branch == ALL) {
-    point_br_alen = alph_size_wild(primary->alph);
-  } else if (primary->branch_params->point_branch == NO_POINT_B) {
-    point_br_alen = 0;
-  } else {
-    point_br_alen = 1; // X only branching
+    // Maximum number of entries in hash table (after branching search has
+    // also been performed) is:
+    // (Number of seeds evaluated in substring search) +
+    // (Number of seeds evaluated during branching search).
+    //
+    // Calculate rough upper bound on the number of novel seeds that could be
+    // found by substring search and branching search...
+
+    // NOTE: The same branching factor is currently used for width-branching and
+    //  x-branching alike. This was done because w-branching is not a default
+    //  parameter, and so its performance has not been optimised.
+    int bfactor = primary->branch_params->bfactor;
+    int n_central_w = get_num_central_widths(sp_matrix);
+    int n_nsites = sp_get_num_cols(sp_matrix);
+    // Get the number of letters that can be branched to moves tried in point
+    // branching:
+    int point_br_alen;
+    if (primary->branch_params->point_branch == NORMAL) {
+      point_br_alen = alph_size_core(primary->alph);
+    } else if (primary->branch_params->point_branch == ALL) {
+      point_br_alen = alph_size_wild(primary->alph);
+    } else if (primary->branch_params->point_branch == NO_POINT_B) {
+      point_br_alen = 0;
+    } else {
+      point_br_alen = 1; // X only branching
+    }
+    // Calculate max novel seeds generated for each seed branched from:
+    double avg_w =
+      (((double)get_max_width(sp_matrix) + get_min_width(sp_matrix))/2);
+    int seeds_per_branch = (avg_w*point_br_alen);
+    if (primary->branch_params->w_branch) {
+      seeds_per_branch = seeds_per_branch + (2 * alph_size_wild(primary->alph));
+    }
+
+    // Calculate approximate upper bound on number of novel seeds produced:
+    int max_novel =
+      (primary->total_res*n_central_w) +
+      3*primary->main_hs*bfactor*n_central_w*n_nsites*seeds_per_branch;
+    // make the number odd, in the hope of landing on a prime number
+    // because prime numbers apparently cause less hash collisions
+    if (max_novel % 2 == 0) max_novel += 1;
+    // Placing an upper limit on the amount of memory used by the hashtable bins.
+    // Note that a dynamically-resized hashtable could also be used to deal with
+    // memory usage concerns. This did not appear necessary in our studies.
+    int n_bins = MIN(max_novel, MAX_BINS);
+    evaluated_seed_ht = hash_create(n_bins, NULL);
   }
-  // Calculate max novel seeds generated for each seed branched from:
-  double avg_w =
-    (((double)get_max_width(sp_matrix) + get_min_width(sp_matrix))/2);
-  int seeds_per_branch = (avg_w*point_br_alen);
-  if (primary->branch_params->w_branch) {
-    seeds_per_branch = seeds_per_branch + (2 * alph_size_wild(primary->alph));
-  }
-
-  // Calculate approximate upper bound on number of novel seeds produced:
-  int max_novel =
-    (primary->total_res*n_central_w) +
-    3*primary->main_hs*bfactor*n_central_w*n_nsites*seeds_per_branch;
-  // make the number odd, in the hope of landing on a prime number
-  // because prime numbers apparently cause less hash collisions
-  if (max_novel % 2 == 0) max_novel += 1;
-  // Placing an upper limit on the amount of memory used by the hashtable bins.
-  // Note that a dynamically-resized hashtable could also be used to deal with
-  // memory usage concerns. This did not appear necessary in our studies.
-  int n_bins = MIN(max_novel, MAX_BINS);
-  evaluated_seed_ht = hash_create(n_bins, NULL);
-
+  
   // Perform substring search:
   substring_search(sp_matrix, primary, control, evaluated_seed_ht, model);
 
@@ -299,7 +302,7 @@ static void global_search (
   }
 
   // Branching has finished => free the memory associated with the hash table.
-  hash_destroy(evaluated_seed_ht);
+  if (evaluated_seed_ht) hash_destroy(evaluated_seed_ht);
 
   // At this stage, the top of each of the heaps of the s_points contains the
   // (hopefully) best starting point for the respective combination of w and
@@ -312,9 +315,9 @@ static void global_search (
  * Use the specified consensus string as the EM seed, for all nsites values.
  */
 static void use_input_cons(
-  ALPH_T *alph, // alphabet
-  SP_MATRIX *sp_matrix, // The s_point matrix that will be filled up
-  uint8_t *e_cons // This seed will be placed at every central s_point
+  ALPH_T *alph, 		// alphabet
+  SP_MATRIX *sp_matrix,		// The s_point matrix that will be filled up
+  uint8_t *e_cons 		// This seed will be placed at every central s_point
 )
 {
   int w_idx, n_idx, lett_idx;

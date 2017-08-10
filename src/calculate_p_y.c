@@ -224,7 +224,6 @@ void evaluate_seed_DP (
   if (!ic) {
     //fprintf(stderr, "NPY....\n");
     next_pY_branching(lmotif, s_diffs, dataset, 0);
-    //get_pY(dataset, lmotif, s_diffs->length_new, 0);
   } else {
     next_pY_branching(lmotif, s_diffs, dataset, 1);
     next_pY_branching(lmotif, s_diffs, dataset, 2);

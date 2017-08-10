@@ -69,9 +69,9 @@ double tcm_e_step(
   for (i=0; i < n_samples; i++) {       /* sequence */
     SAMPLE *s = dataset->samples[i];
     int lseq = s->length;
-    double *zi = s->z;                  /* Pr(z_ij=1 | X_i, \theta) */
+    Z_T *zi = s->z;                  /* Pr(z_ij=1 | X_i, \theta) */
     double *not_o = s->not_o;           /* Pr(V_ij = 1) */
-    double *lcb = s->logcumback;        /* cumulative background probability */
+    LCB_T *lcb = s->logcumback;      /* cumulative background probability */
     double log_pXij;                    // log Pr(X_ij | \phi)
     double log_pXi = 0;                 // log Pr(X_i | \phi)
 
@@ -177,7 +177,7 @@ static double smooth(
     int ioff;
     SAMPLE *sample = samples[i];        /* sample i */
     int lseq = sample->length;
-    double *zi= sample->z;              /* z */
+    Z_T *zi= sample->z;              /* z */
     int max_o = lseq - w + 1;           /* largest possible offset */
 
     if (lseq < w) continue;             /* sequence too short for motif */

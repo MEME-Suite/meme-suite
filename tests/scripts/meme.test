@@ -1,21 +1,20 @@
-#my @objfuns = ('classic', 'cv', 'nz');
 my @objfuns = ('classic');
 my @datasets = ('crp0', 'adh');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin');
+  push(@objfuns, 'cv', 'cd');
 }
 my @models = ('oops', 'zoops', 'tcm');
 my %params = (
   'crp0' => ['-dna', '-revcomp'], 
-  #'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq'), '-x_branch'],
   'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq')],
   'farntrans5' => ['-protein'], 'lipocalin' => ['-protein'], 'adh' => ['-protein']
 );
 my %obj_params = (
   'classic' => ['-minw', 8],
-  'cv' => ['-objfun', 'cv', '-w', 18, '-ctfrac', 0.6, '-maxwords', 3000, '-shuf', 3],
-  'nz' => ['-objfun', 'nz', '-maxw', 30, '-ctfrac', 0.8, '-maxwords', 2000, '-shuf', 3]
+  'cv' => ['-objfun', 'cv', '-w', 18, '-hsfrac', 0.6, '-maxwords', 3000, '-shuf', 3],
+  'cd' => ['-objfun', 'cd', '-maxw', 30, '-hsfrac', 0.8, '-maxwords', 2000, '-shuf', 3]
 );
 
 # extensions for each type of data
@@ -57,9 +56,11 @@ my $counter = 1;
 foreach my $obj (@objfuns) {
   my $i_dset;
   for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
-    if ($obj eq "cv" && $i_dset >= $n_basic_dsets) { next; }    # skip CV in small datasets (<15 seqs)
+    next if ($obj eq "cv" && $i_dset >= $n_basic_dsets); # skip CV in small datasets (<15 seqs)
     my $dset = $datasets[$i_dset];
     foreach my $mod (@models) {
+      next if ($obj eq 'cd' && $mod eq 'tcm');		 # skip CD for tcm models
+      next if ($obj eq 'cd' && $dset ne 'crp0');	 # skip CD for tcm models
       my $reference_root = ($obj eq 'classic') ? 
         catfile('meme', 'meme.'.$dset.'.'.$mod) : 
         catfile('meme', 'meme.'.$dset.'.'.$mod.'.'.$obj);

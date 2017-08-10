@@ -35,7 +35,6 @@ extern void record_results(
 extern void print_meme_file_xml(
   MODEL *model,                   /* the model IN */
   DATASET *dataset,               /* the dataset IN */
-  LO *los[MAXG],                  /* logodds structures for motifs */
   int nmotifs,                    /* number of motifs IN */
   MOTIF_SUMMARY *motif_summaries, /* list of final motif properties IN */
   char *stopping_reason,          /* description of reason for stopping IN */
@@ -99,9 +98,7 @@ extern void print_dataset_summary (
 extern void print_summary(
   MODEL *model,     /* the model IN */
   DATASET *dataset, /* the dataset IN */
-  LO **los,         /* the LO structures IN */
   int nmotifs,      /* number of motifs IN */
-  double **pv,      /* p-value of score distribution IN */
   FILE *outfile     /* where to print IN */
 );
 

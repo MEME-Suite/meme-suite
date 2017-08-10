@@ -1,0 +1,628 @@
+********************************************************************************
+MEME - Motif discovery tool
+********************************************************************************
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
+
+For further information on how to interpret these results or to get
+a copy of the MEME software please access http://meme-suite.org .
+
+This file may be used as input to the MAST algorithm for searching
+sequence databases for matches to groups of motifs.  MAST is available
+for interactive use and downloading at http://meme-suite.org .
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+If you use this program in your research, please cite:
+
+Timothy L. Bailey and Charles Elkan,
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
+********************************************************************************
+
+
+********************************************************************************
+TRAINING SET
+********************************************************************************
+PRIMARY SEQUENCES= common/adh.s
+CONTROL SEQUENCES= Primary sequences shuffled preserving 3-mers
+ALPHABET= ACDEFGHIKLMNPQRSTVWY
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+2BHD_STREX               1.0000    255  3BHD_COMTE               1.0000    253  
+ADH_DROME                1.0000    255  AP27_MOUSE               1.0000    244  
+BA72_EUBSP               1.0000    249  BDH_HUMAN                1.0000    343  
+BPHB_PSEPS               1.0000    275  BUDC_KLETE               1.0000    241  
+DHES_HUMAN               1.0000    327  DHGB_BACME               1.0000    262  
+DHII_HUMAN               1.0000    292  DHMA_FLAS1               1.0000    270  
+ENTA_ECOLI               1.0000    248  FIXR_BRAJA               1.0000    278  
+GUTD_ECOLI               1.0000    259  HDE_CANTR                1.0000    906  
+HDHA_ECOLI               1.0000    255  LIGD_PSEPA               1.0000    305  
+NODG_RHIME               1.0000    245  RIDH_KLEAE               1.0000    249  
+YINL_LISMO               1.0000    248  YRTP_BACSU               1.0000    238  
+CSGA_MYXXA               1.0000    166  DHB2_HUMAN               1.0000    387  
+DHB3_HUMAN               1.0000    310  DHCA_HUMAN               1.0000    276  
+FABI_ECOLI               1.0000    262  FVT1_HUMAN               1.0000    332  
+HMTR_LEIMA               1.0000    287  MAS1_AGRRA               1.0000    476  
+PCR_PEA                  1.0000    399  RFBB_NEIGO               1.0000    346  
+YURA_MYXXA               1.0000    258  
+********************************************************************************
+
+********************************************************************************
+COMMAND LINE SUMMARY
+********************************************************************************
+This information can also be useful in the event you wish to report a
+problem with the MEME software.
+
+command: meme common/adh.s -oc results/meme19 -mod oops -protein -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+
+model:  mod=          oops    nmotifs=         2    evt=           inf
+objective function:           em=       Differential Enrichment mHG
+                              starts=   log likelihood ratio (LLR)
+width:  minw=           18    maxw=           18
+nsites: minsites=       33    maxsites=       33    wnsites=       0.8
+theta:  spmap=         pam    spfuzz=        120
+em:     prior=        dmix    b=               0    maxiter=        50
+        distance=    1e-05
+data:   n=            9996    N=              33
+sample: seed=            0    hsfrac=        0.6    maxwords=     3000
+        maxsize=    100000    csites=         -1
+Dirichlet mixture priors file: prior30.plib
+Letter frequencies in dataset:
+A 0.111 C 0.012 D 0.050 E 0.055 F 0.036 G 0.090 H 0.018 I 0.057 K 0.052 
+L 0.092 M 0.027 N 0.041 P 0.041 Q 0.029 R 0.049 S 0.064 T 0.057 V 0.083 
+W 0.010 Y 0.027 
+Background letter frequencies (from file dataset with add-one prior applied):
+A 0.111 C 0.012 D 0.050 E 0.055 F 0.036 G 0.090 H 0.018 I 0.057 K 0.052 
+L 0.092 M 0.027 N 0.041 P 0.041 Q 0.029 R 0.049 S 0.064 T 0.057 V 0.083 
+W 0.010 Y 0.027 
+Background model order: 0
+********************************************************************************
+
+
+********************************************************************************
+MOTIF LDLSGKVVJVTGAASGJG MEME-1	width =  18  sites =  33  llr = 694  p-value = 2.4e-002  E-value = 2.4e-002
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 Description
+--------------------------------------------------------------------------------
+Simplified        A  :::1::23:::143:1::
+pos.-specific     C  ::::::::::::::1:::
+probability       D  13:11::::::::1::::
+matrix            E  11:1::::::::::::::
+                  F  1:1:::::::::::::1:
+                  G  1::2511::::83228:8
+                  H  ::::::::::::::::::
+                  I  ::1::::224::::::5:
+                  K  2::1151:::::::11::
+                  L  2:5::1::4:::::::3:
+                  M  1:::::::::::::::::
+                  N  1:::1:2:::1:::::::
+                  P  :1::1:::::::::1:::
+                  Q  1::2:1::::::::::::
+                  R  12:1:11:1:::::1:::
+                  S  :1:21:::::::123::1
+                  T  :1:1::1:::8:::::::
+                  V  1:1:::24161:11::11
+                  W  ::::::::1:::::::::
+                  Y  ::::::::::::::::::
+
+         bits    6.7                   
+                 6.0                   
+                 5.4                   
+                 4.7                   
+Relative         4.0                   
+Entropy          3.4           *       
+(30.4 bits)      2.7          ***   * *
+                 2.0      * * ***   ***
+                 1.3  ** ** ***********
+                 0.7 ******************
+                 0.0 ------------------
+
+Multilevel           XDLXGKVVLVTGAASGIG
+consensus                   AII  GGG L 
+sequence                    I     S    
+                                       
+                                       
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name             Start   P-value                   Site     
+-------------             ----- ---------            ------------------
+ENTA_ECOLI                    1  2.66e-17          . MDFSGKNVWVTGAGKGIG YATALAFVEA
+DHII_HUMAN                   30  2.40e-15 YYSANEEFRP EMLQGKKVIVTGASKGIG REMAYHLAKM
+3BHD_COMTE                    2  3.64e-14          T NRLQGKVALVTGGASGVG LEVVKLLLGE
+YINL_LISMO                    1  4.87e-14          . MTIKNKVIIITGASSGIG KATALLLAEK
+2BHD_STREX                    2  6.48e-14          M NDLSGKTVIITGGARGLG AEAARQAVAA
+HDHA_ECOLI                    7  1.94e-13     MFNSDN LRLDGKCAIITGAGAGIG KEIAITFATA
+DHMA_FLAS1                   10  1.94e-13  TTAGVSRRP GRLAGKAAIVTGAAGGIG RATVEAYLRE
+YRTP_BACSU                    2  5.42e-13          M QSLQHKTALITGGGRGIG RATALALAKE
+HDE_CANTR                     4  5.42e-13        MSP VDFKDKVVIITGAGGGLG KYYSLEFAKL
+DHGB_BACME                    3  8.87e-13         MY KDLEGKVVVITGSSTGLG KSMAIRFATE
+RIDH_KLEAE                   10  1.27e-12  MKHSVSSMN TSLSGKVAAITGAASGIG LECARTLLGA
+PCR_PEA                      82  2.86e-12 AVNKSSSEGK KTLRKGNVVITGASSGLG LATAKALAES
+AP27_MOUSE                    3  3.21e-12         MK LNFSGLRALVTGAGKGIG RDTVKALHAS
+BPHB_PSEPS                    1  4.01e-12          . MKLKGEAVLITGGASGLG RALVDRFVAE
+NODG_RHIME                    2  3.62e-11          M FELTGRKALVTGASGAIG GAIARVLHAQ
+DHB2_HUMAN                   78  5.90e-11 MYTYLSGQEL LPVDQKAVLVTGGDCGLG HALCKYLDEL
+DHB3_HUMAN                   44  6.49e-11 NYYKVLPKSF LRSMGQWAVITGAGDGIG KAYSFELAKR
+BDH_HUMAN                    51  6.49e-11 IGRRTYASAA EPVGSKAVLVTGCDSGFG FSLAKHLHSK
+LIGD_PSEPA                    2  1.04e-10          M KDFQDQVAFITGGASGAG FGQAKVFGQA
+FVT1_HUMAN                   28  1.14e-10 MVSPLISPKP LALPGAHVVVTGGSSGIG KCIAIECYKQ
+RFBB_NEIGO                    2  1.98e-10          M QTEGKKNILVTGGAGFIG SAVVRHIIQN
+FIXR_BRAJA                   32  4.78e-10 RLVDAVNARV DRGEPKVMLLTGASRGIG HATAKLFSEA
+FABI_ECOLI                    2  9.42e-10          M GFLSGKRILVTGVASKLS IAYGIAQAMH
+HMTR_LEIMA                  209  1.90e-08 ALEGLTRSAA LELAPLQIRVNGVGPGLS VLVDDMPPAV
+ADH_DROME                     2  2.35e-08          S FTLTNKNVIFVAGLGGIG LDTSKELLKR
+DHES_HUMAN                  130  2.52e-08 RMLQAFLPDM KRRGSGRVLVTGSVGGLM GLPFNDVYCA
+BUDC_KLETE                  168  3.82e-08 AVRGLTQTAA RDLAPLGITVNGFCPGIV KTPMWAEIDR
+YURA_MYXXA                  176  5.03e-08 FLSTFMESLR VDLRGTGVRVTCIYPGFV KSELTATNNF
+MAS1_AGRRA                  301  9.80e-08 EWLHYARFDA EDHGTMAAWVTAAVEKFG RIDGLVNNAG
+BA72_EUBSP                  173  1.12e-07 SVIGLTHGLG REIIRKNIRVVGVAPGVV NTDMTNGNPP
+DHCA_HUMAN                   78  1.36e-06 SIRALRDFLR KEYGGLDVLVNNAGIAFK VADPTPFHIQ
+CSGA_MYXXA                   13  2.66e-06 AFATNVCTGP VDVLINNAGVSGLWCALG DVDYADMART
+GUTD_ECOLI                  130  3.13e-06 AREFSRLMIR DGIQGRIIQINSKSGKVG SKHNSGYSAA
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+ENTA_ECOLI                        2.7e-17  [1]_230
+DHII_HUMAN                        2.4e-15  29_[1]_245
+3BHD_COMTE                        3.6e-14  1_[1]_234
+YINL_LISMO                        4.9e-14  [1]_230
+2BHD_STREX                        6.5e-14  1_[1]_236
+HDHA_ECOLI                        1.9e-13  6_[1]_231
+DHMA_FLAS1                        1.9e-13  9_[1]_243
+YRTP_BACSU                        5.4e-13  1_[1]_219
+HDE_CANTR                         5.4e-13  3_[1]_885
+DHGB_BACME                        8.9e-13  2_[1]_242
+RIDH_KLEAE                        1.3e-12  9_[1]_222
+PCR_PEA                           2.9e-12  81_[1]_300
+AP27_MOUSE                        3.2e-12  2_[1]_224
+BPHB_PSEPS                          4e-12  [1]_257
+NODG_RHIME                        3.6e-11  1_[1]_226
+DHB2_HUMAN                        5.9e-11  77_[1]_292
+DHB3_HUMAN                        6.5e-11  43_[1]_249
+BDH_HUMAN                         6.5e-11  50_[1]_275
+LIGD_PSEPA                          1e-10  1_[1]_286
+FVT1_HUMAN                        1.1e-10  27_[1]_287
+RFBB_NEIGO                          2e-10  1_[1]_327
+FIXR_BRAJA                        4.8e-10  31_[1]_229
+FABI_ECOLI                        9.4e-10  1_[1]_243
+HMTR_LEIMA                        1.9e-08  208_[1]_61
+ADH_DROME                         2.3e-08  1_[1]_236
+DHES_HUMAN                        2.5e-08  129_[1]_180
+BUDC_KLETE                        3.8e-08  167_[1]_56
+YURA_MYXXA                          5e-08  175_[1]_65
+MAS1_AGRRA                        9.8e-08  300_[1]_158
+BA72_EUBSP                        1.1e-07  172_[1]_59
+DHCA_HUMAN                        1.4e-06  77_[1]_181
+CSGA_MYXXA                        2.7e-06  12_[1]_136
+GUTD_ECOLI                        3.1e-06  129_[1]_112
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF LDLSGKVVJVTGAASGJG width=18 seqs=33
+ENTA_ECOLI               (    1) MDFSGKNVWVTGAGKGIG  1 
+DHII_HUMAN               (   30) EMLQGKKVIVTGASKGIG  1 
+3BHD_COMTE               (    2) NRLQGKVALVTGGASGVG  1 
+YINL_LISMO               (    1) MTIKNKVIIITGASSGIG  1 
+2BHD_STREX               (    2) NDLSGKTVIITGGARGLG  1 
+HDHA_ECOLI               (    7) LRLDGKCAIITGAGAGIG  1 
+DHMA_FLAS1               (   10) GRLAGKAAIVTGAAGGIG  1 
+YRTP_BACSU               (    2) QSLQHKTALITGGGRGIG  1 
+HDE_CANTR                (    4) VDFKDKVVIITGAGGGLG  1 
+DHGB_BACME               (    3) KDLEGKVVVITGSSTGLG  1 
+RIDH_KLEAE               (   10) TSLSGKVAAITGAASGIG  1 
+PCR_PEA                  (   82) KTLRKGNVVITGASSGLG  1 
+AP27_MOUSE               (    3) LNFSGLRALVTGAGKGIG  1 
+BPHB_PSEPS               (    1) MKLKGEAVLITGGASGLG  1 
+NODG_RHIME               (    2) FELTGRKALVTGASGAIG  1 
+DHB2_HUMAN               (   78) LPVDQKAVLVTGGDCGLG  1 
+DHB3_HUMAN               (   44) LRSMGQWAVITGAGDGIG  1 
+BDH_HUMAN                (   51) EPVGSKAVLVTGCDSGFG  1 
+LIGD_PSEPA               (    2) KDFQDQVAFITGGASGAG  1 
+FVT1_HUMAN               (   28) LALPGAHVVVTGGSSGIG  1 
+RFBB_NEIGO               (    2) QTEGKKNILVTGGAGFIG  1 
+FIXR_BRAJA               (   32) DRGEPKVMLLTGASRGIG  1 
+FABI_ECOLI               (    2) GFLSGKRILVTGVASKLS  1 
+HMTR_LEIMA               (  209) LELAPLQIRVNGVGPGLS  1 
+ADH_DROME                (    2) FTLTNKNVIFVAGLGGIG  1 
+DHES_HUMAN               (  130) KRRGSGRVLVTGSVGGLM  1 
+BUDC_KLETE               (  168) RDLAPLGITVNGFCPGIV  1 
+YURA_MYXXA               (  176) VDLRGTGVRVTCIYPGFV  1 
+MAS1_AGRRA               (  301) EDHGTMAAWVTAAVEKFG  1 
+BA72_EUBSP               (  173) REIIRKNIRVVGVAPGVV  1 
+DHCA_HUMAN               (   78) KEYGGLDVLVNNAGIAFK  1 
+CSGA_MYXXA               (   13) VDVLINNAGVSGLWCALG  1 
+GUTD_ECOLI               (  130) DGIQGRIIQINSKSGKVG  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 8.1542 E= 2.4e-002 
+  -268   -317     27     77     52    -68   -150   -358    147     75    149     59   -296    112     34   -185    -59     -5   -331   -279 
+  -142   -318    220    110    -40   -150   -149   -360    -14   -347      5    -14     41    -91    169      6     97   -353   -331   -279 
+  -351   -220   -499   -116    140   -186     38     58   -389    255   -128   -395   -405   -309    -96   -121   -279      4   -281     -8 
+   -30   -318     27     34   -355     52   -149    -97     88   -150      5   -170    -46    222     34    113     13   -352   -331   -279 
+  -276   -324     25   -147   -365    227     72    -99     42   -358   -291     58     93     39    -41      3    -63   -363   -339   -288 
+  -146   -331   -225    -33   -372    -68   -161   -373    317     21      5    -17   -311    112     38   -201    -62   -366   -343   -293 
+    32    107    -48   -138   -353    -68     75    -96     45   -344   -277    196   -296     44     81   -186     13    110    140   -278 
+   151   -363   -750   -711   -470   -764   -708    194   -701   -359     15   -675   -690   -676   -742   -647   -463    234   -648   -585 
+  -154   -192   -495   -417    -11   -160   -301    182   -384    186   -169   -373   -406     -2     71   -314    -65     61    247   -259 
+  -546   -375   -767   -729    -26   -791   -728    266   -722   -129   -360   -697   -703   -685   -760   -681   -477    276   -628   -586 
+  -388   -252   -432   -462   -436   -530   -366   -349   -378   -465   -323    120   -438   -320   -392    -27    375    -72   -409   -456 
+  -137     46   -319   -381   -489    326   -344   -508   -363   -551   -454    -91   -428   -378   -368   -142   -412   -493   -381   -433 
+   230     93   -405   -354    -78     84   -321   -114   -131   -168   -237   -352   -429   -314   -354    -10   -237    -23   -300   -332 
+   137    119      3   -342   -260    115   -285   -195   -320   -115   -200   -333   -397   -274   -342    169   -246    -29    141      5 
+  -142    203    -47    -28   -355     98   -150    -97     88   -347   -280   -170    134    -91     81    189    -59   -352   -331   -279 
+   -92   -336   -320   -381   -109    320   -344   -508     -2   -551   -454   -275   -429   -377   -367   -296   -412   -493   -381   -433 
+  -184   -369   -726   -665    169   -716   -569    296   -641    170   -266   -628   -633   -556   -639   -589   -456     27   -469   -476 
+  -325   -336   -318   -379   -487    320   -343   -505   -139   -549    -71   -274   -428   -376   -366    -70   -412    -75   -379   -432 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 20 w= 18 nsites= 33 E= 2.4e-002 
+ 0.000000  0.000000  0.060606  0.090909  0.060606  0.060606  0.000000  0.000000  0.151515  0.181818  0.090909  0.060606  0.000000  0.060606  0.060606  0.000000  0.030303  0.090909  0.000000  0.000000 
+ 0.030303  0.000000  0.272727  0.121212  0.030303  0.030303  0.000000  0.000000  0.030303  0.000000  0.030303  0.030303  0.060606  0.000000  0.181818  0.060606  0.121212  0.000000  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  0.030303  0.121212  0.030303  0.030303  0.090909  0.000000  0.515152  0.000000  0.000000  0.000000  0.000000  0.030303  0.030303  0.000000  0.090909  0.000000  0.030303 
+ 0.090909  0.000000  0.060606  0.060606  0.000000  0.151515  0.000000  0.030303  0.090909  0.030303  0.030303  0.000000  0.030303  0.151515  0.060606  0.151515  0.060606  0.000000  0.000000  0.000000 
+ 0.000000  0.000000  0.060606  0.000000  0.000000  0.515152  0.030303  0.030303  0.060606  0.000000  0.000000  0.060606  0.090909  0.030303  0.030303  0.060606  0.030303  0.000000  0.000000  0.000000 
+ 0.030303  0.000000  0.000000  0.030303  0.000000  0.060606  0.000000  0.000000  0.545455  0.121212  0.030303  0.030303  0.000000  0.060606  0.060606  0.000000  0.030303  0.000000  0.000000  0.000000 
+ 0.151515  0.030303  0.030303  0.000000  0.000000  0.060606  0.030303  0.030303  0.060606  0.000000  0.000000  0.181818  0.000000  0.030303  0.090909  0.000000  0.060606  0.212121  0.030303  0.000000 
+ 0.333333  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.212121  0.000000  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.424242  0.000000  0.000000 
+ 0.030303  0.000000  0.000000  0.000000  0.030303  0.030303  0.000000  0.212121  0.000000  0.363636  0.000000  0.000000  0.000000  0.030303  0.090909  0.000000  0.030303  0.121212  0.060606  0.000000 
+ 0.000000  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.363636  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.575758  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.121212  0.000000  0.000000  0.000000  0.030303  0.787879  0.060606  0.000000  0.000000 
+ 0.060606  0.030303  0.000000  0.000000  0.000000  0.848485  0.000000  0.000000  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000 
+ 0.424242  0.030303  0.000000  0.000000  0.030303  0.272727  0.000000  0.030303  0.030303  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.060606  0.000000  0.090909  0.000000  0.000000 
+ 0.272727  0.030303  0.060606  0.000000  0.000000  0.242424  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.242424  0.000000  0.060606  0.030303  0.030303 
+ 0.030303  0.060606  0.030303  0.030303  0.000000  0.212121  0.000000  0.030303  0.090909  0.000000  0.000000  0.000000  0.121212  0.000000  0.090909  0.272727  0.030303  0.000000  0.000000  0.000000 
+ 0.090909  0.000000  0.000000  0.000000  0.030303  0.787879  0.000000  0.000000  0.090909  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000 
+ 0.030303  0.000000  0.000000  0.000000  0.121212  0.000000  0.000000  0.454545  0.000000  0.303030  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.090909  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  0.000000  0.000000  0.787879  0.000000  0.000000  0.030303  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000  0.060606  0.000000  0.090909  0.000000  0.000000 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif LDLSGKVVJVTGAASGJG MEME-1 regular expression
+--------------------------------------------------------------------------------
+XDLXGKV[VAI][LI][VI]TG[AG][AGS][SG]G[IL]G
+--------------------------------------------------------------------------------
+
+
+
+
+Time  0.08 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+MOTIF YSASKAAVASLTEALAFE MEME-2	width =  18  sites =  33  llr = 608  p-value = 4.2e-003  E-value = 4.2e-003
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 Description
+--------------------------------------------------------------------------------
+Simplified        A  :253144122121214::
+pos.-specific     C  :1:::::::::::1::::
+probability       D  ::::::::1:::1::::2
+matrix            E  ::::::::1:::21:::4
+                  F  1::::21:::11::::2:
+                  G  :21::12::21:1::1:1
+                  H  :::::::1:1::::::::
+                  I  ::1::1:1::::::::::
+                  K  ::::8:::::2:2:::::
+                  L  :::11::11:5::13:2:
+                  M  ::1::::1:1:1::2:11
+                  N  1::::::::1:::1::::
+                  P  :11:::::::::::::::
+                  Q  :::::::::::::::11:
+                  R  ::::::::2:::2::21:
+                  S  :325:::112:2:11::1
+                  T  :1111:::1::2:11:11
+                  V  ::1::::31::2:2::1:
+                  W  :::::1::::::::::::
+                  Y  8:::::2:::::::::1:
+
+         bits    6.7                   
+                 6.0                   
+                 5.4                   
+                 4.7                   
+Relative         4.0 *                 
+Entropy          3.4 *                 
+(26.6 bits)      2.7 *   *             
+                 2.0 *  ** *           
+                 1.3 ******** **** ****
+                 0.7 ******************
+                 0.0 ------------------
+
+Multilevel           YSASKAAVXGLTEALAFE
+consensus               A  G  S AR M   
+sequence                               
+                                       
+                                       
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name             Start   P-value                   Site     
+-------------             ----- ---------            ------------------
+FVT1_HUMAN                  186  5.24e-15 GQLGLFGFTA YSASKFAIRGLAEALQME VKPYNVYITV
+YRTP_BACSU                  155  1.81e-13 GQRGAAVTSA YSASKFAVLGLTESLMQE VRKHNIRVSA
+YINL_LISMO                  154  2.85e-13 GLKAYPGGAV YGATKWAVRDLMEVLRME SAQEGTNIRT
+AP27_MOUSE                  149  4.44e-13 AHVTFPNLIT YSSTKGAMTMLTKAMAME LGPHKIRVNS
+DHB3_HUMAN                  198  1.05e-12 ALFPWPLYSM YSASKAFVCAFSKALQEE YKAKEVIIQV
+2BHD_STREX                  152  1.05e-12 GLMGLALTSS YGASKWGVRGLSKLAAVE LGTDRIRVNS
+3BHD_COMTE                  151  1.38e-12 SWLPIEQYAG YSASKAAVSALTRAAALS CRKQGYAIRV
+HDHA_ECOLI                  159  1.58e-12 AENKNINMTS YASSKAAASHLVRNMAFD LGEKNIRVNG
+DHB2_HUMAN                  232  2.38e-12 GGAPMERLAS YGSSKAAVTMFSSVMRLE LSKWGIKVAS
+RFBB_NEIGO                  165  2.71e-12 ETTPYAPSSP YSASKAAADHLVRAWQRT YRLPSIVSNC
+HDE_CANTR                   467  5.21e-12 GIYGNFGQAN YSSSKAGILGLSKTMAIE GAKNNIKVNI
+DHES_HUMAN                  155  1.25e-11 GLMGLPFNDV YCASKFALEGLCESLAVL LLPFGVHLSL
+DHMA_FLAS1                  165  2.03e-11 SFMAEPEAAA YVAAKGGVAMLTRAMAVD LARHGILVNM
+FIXR_BRAJA                  189  2.29e-11 SRVHPFAGSA YATSKAALASLTRELAHD YAPHGIRVNA
+BPHB_PSEPS                  153  2.58e-11 GFYPNGGGPL YTAAKQAIVGLVRELAFE LAPYVRVNGV
+BDH_HUMAN                   208  4.60e-11 GRMANPARSP YCITKFGVEAFSDCLRYE MYPLGVKVSV
+RIDH_KLEAE                  160  1.12e-10 GVVPVIWEPV YTASKFAVQAFVHTTRRQ VAQYGVRVGA
+GUTD_ECOLI                  154  1.92e-10 GKVGSKHNSG YSAAKFGGVGLTQSLALD LAEYGITVHS
+DHGB_BACME                  160  5.38e-10 WKIPWPLFVH YAASKGGMKLMTETLALE YAPKGIRVNN
+CSGA_MYXXA                   88  2.08e-09 AANTDGGAYA YRMSKAALNMAVRSMSTD LRPEGFVTVL
+LIGD_PSEPA                  157  4.73e-09 GFMGSALAGP YSAAKAASINLMEGYRQG LEKYGIGVSV
+DHCA_HUMAN                  193  4.93e-08 HQKEGWPSSA YGVTKIGVTVLSRIHARK LSEQRKGDKI
+ENTA_ECOLI                   19  5.76e-08 WVTGAGKGIG YATALAFVEAGAKVTGFD QAFTQEQYPF
+HMTR_LEIMA                   31  1.43e-07 SIAEGLHAEG YAVCLHYHRSAAEANALS ATLNARRPNS
+BA72_EUBSP                   20  1.92e-07 IITGGTRGIG FAAAKIFIDNGAKVSIFG ETQEEVDTAL
+PCR_PEA                     268  2.76e-07 NSSAMIDGGD FDGAKAYKDSKVCNMLTM QEFHRRYHEE
+MAS1_AGRRA                  163  1.09e-06 ERDFGKHEGG YGPLKMFEDNYPDCEDTE MFSLRVAKAL
+FABI_ECOLI                   22  2.85e-06 TGVASKLSIA YGIAQAMHREGAELAFTY QNDKLKGRVE
+DHII_HUMAN                  177  2.85e-06 VVSSLAGKVA YPMVAAYSASKFALDGFF SSIRKEYSVS
+ADH_DROME                   162  5.92e-06 YSGTKAAVVN FTSSLAKLAPITGVTAYT VNPGITRTTL
+NODG_RHIME                  146  2.60e-05 NVTSVAGAIG NPGQTNYCASKAGMIGFS KSLAQEIATR
+YURA_MYXXA                  154  8.61e-05 VGVSSLAGFR GLPATRYSASKAFLSTFM ESLRVDLRGT
+BUDC_KLETE                  146  1.28e-04 NACSQAGHVG NPELAVYSSSKFAVRGLT QTAARDLAPL
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+FVT1_HUMAN                        5.2e-15  185_[2]_129
+YRTP_BACSU                        1.8e-13  154_[2]_66
+YINL_LISMO                        2.8e-13  153_[2]_77
+AP27_MOUSE                        4.4e-13  148_[2]_78
+DHB3_HUMAN                          1e-12  197_[2]_95
+2BHD_STREX                          1e-12  151_[2]_86
+3BHD_COMTE                        1.4e-12  150_[2]_85
+HDHA_ECOLI                        1.6e-12  158_[2]_79
+DHB2_HUMAN                        2.4e-12  231_[2]_138
+RFBB_NEIGO                        2.7e-12  164_[2]_164
+HDE_CANTR                         5.2e-12  466_[2]_422
+DHES_HUMAN                        1.3e-11  154_[2]_155
+DHMA_FLAS1                          2e-11  164_[2]_88
+FIXR_BRAJA                        2.3e-11  188_[2]_72
+BPHB_PSEPS                        2.6e-11  152_[2]_105
+BDH_HUMAN                         4.6e-11  207_[2]_118
+RIDH_KLEAE                        1.1e-10  159_[2]_72
+GUTD_ECOLI                        1.9e-10  153_[2]_88
+DHGB_BACME                        5.4e-10  159_[2]_85
+CSGA_MYXXA                        2.1e-09  87_[2]_61
+LIGD_PSEPA                        4.7e-09  156_[2]_131
+DHCA_HUMAN                        4.9e-08  192_[2]_66
+ENTA_ECOLI                        5.8e-08  18_[2]_212
+HMTR_LEIMA                        1.4e-07  30_[2]_239
+BA72_EUBSP                        1.9e-07  19_[2]_212
+PCR_PEA                           2.8e-07  267_[2]_114
+MAS1_AGRRA                        1.1e-06  162_[2]_296
+FABI_ECOLI                        2.8e-06  21_[2]_223
+DHII_HUMAN                        2.8e-06  176_[2]_98
+ADH_DROME                         5.9e-06  161_[2]_76
+NODG_RHIME                        2.6e-05  145_[2]_82
+YURA_MYXXA                        8.6e-05  153_[2]_87
+BUDC_KLETE                        0.00013  145_[2]_78
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF YSASKAAVASLTEALAFE width=18 seqs=33
+FVT1_HUMAN               (  186) YSASKFAIRGLAEALQME  1 
+YRTP_BACSU               (  155) YSASKFAVLGLTESLMQE  1 
+YINL_LISMO               (  154) YGATKWAVRDLMEVLRME  1 
+AP27_MOUSE               (  149) YSSTKGAMTMLTKAMAME  1 
+DHB3_HUMAN               (  198) YSASKAFVCAFSKALQEE  1 
+2BHD_STREX               (  152) YGASKWGVRGLSKLAAVE  1 
+3BHD_COMTE               (  151) YSASKAAVSALTRAAALS  1 
+HDHA_ECOLI               (  159) YASSKAAASHLVRNMAFD  1 
+DHB2_HUMAN               (  232) YGSSKAAVTMFSSVMRLE  1 
+RFBB_NEIGO               (  165) YSASKAAADHLVRAWQRT  1 
+HDE_CANTR                (  467) YSSSKAGILGLSKTMAIE  1 
+DHES_HUMAN               (  155) YCASKFALEGLCESLAVL  1 
+DHMA_FLAS1               (  165) YVAAKGGVAMLTRAMAVD  1 
+FIXR_BRAJA               (  189) YATSKAALASLTRELAHD  1 
+BPHB_PSEPS               (  153) YTAAKQAIVGLVRELAFE  1 
+BDH_HUMAN                (  208) YCITKFGVEAFSDCLRYE  1 
+RIDH_KLEAE               (  160) YTASKFAVQAFVHTTRRQ  1 
+GUTD_ECOLI               (  154) YSAAKFGGVGLTQSLALD  1 
+DHGB_BACME               (  160) YAASKGGMKLMTETLALE  1 
+CSGA_MYXXA               (   88) YRMSKAALNMAVRSMSTD  1 
+LIGD_PSEPA               (  157) YSAAKAASINLMEGYRQG  1 
+DHCA_HUMAN               (  193) YGVTKIGVTVLSRIHARK  1 
+ENTA_ECOLI               (   19) YATALAFVEAGAKVTGFD  1 
+HMTR_LEIMA               (   31) YAVCLHYHRSAAEANALS  1 
+BA72_EUBSP               (   20) FAAAKIFIDNGAKVSIFG  1 
+PCR_PEA                  (  268) FDGAKAYKDSKVCNMLTM  1 
+MAS1_AGRRA               (  163) YGPLKMFEDNYPDCEDTE  1 
+FABI_ECOLI               (   22) YGIAQAMHREGAELAFTY  1 
+DHII_HUMAN               (  177) YPMVAAYSASKFALDGFF  1 
+ADH_DROME                (  162) FTSSLAKLAPITGVTAYT  1 
+NODG_RHIME               (  146) NPGQTNYCASKAGMIGFS  1 
+YURA_MYXXA               (  154) GLPATRYSASKAFLSTFM  1 
+BUDC_KLETE               (  146) NPELAVYSSSKFAVRGLT  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 8.1542 E= 4.2e-003 
+  -646   -455   -631   -629    147   -162   -259   -533   -595   -487   -492     52   -616   -492   -560   -548   -582   -573   -194    487 
+    59    209    -57   -180   -335     80   -185   -307   -162   -140   -266   -208     97   -131    -47    192     62   -127   -331   -290 
+   240    -73   -390   -145   -312   -101   -319    -58   -338   -309     36   -345    -33   -306   -347     72    -46    -69   -307   -347 
+   114    119   -495   -478   -387   -426   -395   -341   -435    -68   -335   -358   -427    -10   -436    284    109   -134   -404   -400 
+  -100   -442   -508   -371   -587   -544   -285   -504    382    -19   -439   -361   -500     16   -133   -414     -4   -521   -453   -458 
+   180   -188   -408   -336    212    -17     60     23   -312   -224     26    -48   -389      1    -73   -266   -241    -86    242   -266 
+   185   -333   -566   -522    176    115   -307   -353    -79   -381     16   -455   -525   -413   -475   -407   -402   -379   -241    274 
+   -79    125   -482    -93   -230   -160    156    111    -81     44    113   -367   -403   -312   -373     79   -245    190   -270   -259 
+    55    107    112     77   -355   -358   -150    -97    -14    -69   -279    -14   -295     44    145     51     61    -57   -331   -279 
+    32   -316    -47    -28   -353     98    159   -355   -121   -149    189    107    -46    -92   -183    156   -210   -139   -331   -279 
+   -88   -205   -498   -419    156    -22   -309    -38    128    234     31   -383   -409   -318   -380   -327   -261   -196   -276      9 
+    81    125   -498   -426     70   -458   -314   -173   -392   -225    113   -375    -52   -327   -389    137    199    109   -285   -276 
+   -75    107     27    196    -40    -68     75   -360    170   -347   -280   -170   -296     44    207    -60   -209   -353   -331   -279 
+    81    217   -462      0   -232   -160   -291    -35   -356     44     32     44   -400   -298   -363     80     63    109   -271   -260 
+   -30   -275    -56    -41   -312   -377     72    -78   -153    149    270    -22   -316   -122    -45      2     61   -290    143      9 
+   186   -212    -67   -181    -44     14   -186    -93   -164   -147      0   -210   -326    143    132    -63    -69   -278   -316   -287 
+  -314   -193   -477    -92    239   -457     63    -33   -369     94    166   -364   -403     91     72   -309    101     27   -269    106 
+  -268   -318    165    250    -40    -68   -150   -359    -14   -150     94   -171   -296     44   -181     51     61   -352   -331      6 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 20 w= 18 nsites= 33 E= 4.2e-003 
+ 0.000000  0.000000  0.000000  0.000000  0.090909  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.060606  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.818182 
+ 0.181818  0.060606  0.030303  0.000000  0.000000  0.181818  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.090909  0.000000  0.030303  0.272727  0.090909  0.030303  0.000000  0.000000 
+ 0.454545  0.000000  0.000000  0.030303  0.000000  0.060606  0.000000  0.060606  0.000000  0.000000  0.060606  0.000000  0.060606  0.000000  0.000000  0.151515  0.060606  0.060606  0.000000  0.000000 
+ 0.272727  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.060606  0.000000  0.000000  0.000000  0.030303  0.000000  0.454545  0.121212  0.030303  0.000000  0.000000 
+ 0.060606  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.757576  0.090909  0.000000  0.000000  0.000000  0.030303  0.000000  0.000000  0.060606  0.000000  0.000000  0.000000 
+ 0.424242  0.000000  0.000000  0.000000  0.181818  0.090909  0.030303  0.060606  0.000000  0.000000  0.030303  0.030303  0.000000  0.030303  0.030303  0.000000  0.000000  0.030303  0.060606  0.000000 
+ 0.424242  0.000000  0.000000  0.000000  0.121212  0.212121  0.000000  0.000000  0.030303  0.000000  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.181818 
+ 0.060606  0.030303  0.000000  0.030303  0.000000  0.030303  0.060606  0.121212  0.030303  0.121212  0.060606  0.000000  0.000000  0.000000  0.000000  0.121212  0.000000  0.333333  0.000000  0.000000 
+ 0.181818  0.030303  0.121212  0.090909  0.000000  0.000000  0.000000  0.030303  0.030303  0.060606  0.000000  0.030303  0.000000  0.030303  0.151515  0.090909  0.090909  0.060606  0.000000  0.000000 
+ 0.151515  0.000000  0.030303  0.030303  0.000000  0.212121  0.060606  0.000000  0.000000  0.030303  0.121212  0.090909  0.030303  0.000000  0.000000  0.212121  0.000000  0.030303  0.000000  0.000000 
+ 0.060606  0.000000  0.000000  0.000000  0.121212  0.090909  0.000000  0.030303  0.151515  0.484848  0.030303  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.030303 
+ 0.212121  0.030303  0.000000  0.000000  0.060606  0.000000  0.000000  0.000000  0.000000  0.000000  0.060606  0.000000  0.030303  0.000000  0.000000  0.181818  0.242424  0.181818  0.000000  0.000000 
+ 0.060606  0.030303  0.060606  0.242424  0.030303  0.060606  0.030303  0.000000  0.181818  0.000000  0.000000  0.000000  0.000000  0.030303  0.242424  0.030303  0.000000  0.000000  0.000000  0.000000 
+ 0.212121  0.060606  0.000000  0.060606  0.000000  0.030303  0.000000  0.030303  0.000000  0.121212  0.030303  0.060606  0.000000  0.000000  0.000000  0.121212  0.090909  0.181818  0.000000  0.000000 
+ 0.090909  0.000000  0.030303  0.030303  0.000000  0.000000  0.030303  0.030303  0.000000  0.303030  0.212121  0.030303  0.000000  0.000000  0.030303  0.060606  0.090909  0.000000  0.030303  0.030303 
+ 0.424242  0.000000  0.030303  0.000000  0.030303  0.121212  0.000000  0.030303  0.000000  0.030303  0.030303  0.000000  0.000000  0.090909  0.151515  0.030303  0.030303  0.000000  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  0.030303  0.212121  0.000000  0.030303  0.030303  0.000000  0.181818  0.090909  0.000000  0.000000  0.060606  0.090909  0.000000  0.121212  0.090909  0.000000  0.060606 
+ 0.000000  0.000000  0.181818  0.363636  0.030303  0.060606  0.000000  0.000000  0.030303  0.030303  0.060606  0.000000  0.000000  0.030303  0.000000  0.090909  0.090909  0.000000  0.000000  0.030303 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif YSASKAAVASLTEALAFE MEME-2 regular expression
+--------------------------------------------------------------------------------
+YSA[SA]KA[AG]VX[GS]L[TA][ER]A[LM]AFE
+--------------------------------------------------------------------------------
+
+
+
+
+Time  0.15 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+SUMMARY OF MOTIFS
+********************************************************************************
+
+--------------------------------------------------------------------------------
+	Combined block diagrams: non-overlapping sites with p-value < 0.0001
+--------------------------------------------------------------------------------
+SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+2BHD_STREX                       1.84e-19  1_[1(6.48e-14)]_132_[2(1.05e-12)]_\
+    86
+3BHD_COMTE                       1.35e-19  1_[1(3.64e-14)]_56_[1(1.81e-05)]_57_\
+    [2(1.38e-12)]_85
+ADH_DROME                        6.78e-09  1_[1(2.35e-08)]_132_[2(2.22e-07)]_\
+    86
+AP27_MOUSE                       3.31e-18  2_[1(3.21e-12)]_128_[2(4.44e-13)]_\
+    78
+BA72_EUBSP                       1.46e-09  1_[1(9.80e-08)]_[2(1.92e-07)]_119_\
+    [2(1.13e-08)]_75
+BDH_HUMAN                        1.16e-14  50_[1(6.49e-11)]_139_[2(4.60e-11)]_\
+    118
+BPHB_PSEPS                       2.79e-16  [1(4.01e-12)]_134_[2(2.58e-11)]_105
+BUDC_KLETE                       1.76e-13  74_[1(5.88e-05)]_59_[2(2.71e-12)]_\
+    72
+DHES_HUMAN                       9.74e-13  129_[1(2.52e-08)]_7_[2(1.25e-11)]_\
+    155
+DHGB_BACME                       1.12e-15  2_[1(8.87e-13)]_139_[2(5.38e-10)]_\
+    85
+DHII_HUMAN                       3.35e-17  29_[1(2.40e-15)]_135_[2(4.33e-09)]_\
+    92
+DHMA_FLAS1                       1.10e-17  9_[1(1.94e-13)]_54_[1(7.70e-05)]_65_\
+    [2(2.03e-11)]_88
+ENTA_ECOLI                       2.51e-18  [1(2.66e-17)]_[2(5.76e-08)]_107_\
+    [2(3.89e-08)]_87
+FIXR_BRAJA                       2.67e-14  31_[1(4.78e-10)]_139_[2(2.29e-11)]_\
+    72
+GUTD_ECOLI                       8.83e-10  129_[1(3.13e-06)]_6_[2(1.92e-10)]_\
+    88
+HDE_CANTR                        9.30e-17  3_[1(5.42e-13)]_141_[2(3.18e-07)]_3_\
+    [2(5.18e-05)]_116_[1(1.31e-11)]_131_[2(5.21e-12)]_422
+HDHA_ECOLI                       8.09e-19  6_[1(1.94e-13)]_134_[2(1.58e-12)]_\
+    79
+LIGD_PSEPA                       1.30e-12  1_[1(1.04e-10)]_137_[2(4.73e-09)]_\
+    131
+NODG_RHIME                       1.61e-16  1_[1(3.62e-11)]_108_[1(4.33e-06)]_6_\
+    [2(2.08e-12)]_76
+RIDH_KLEAE                       3.10e-16  9_[1(1.27e-12)]_132_[2(1.12e-10)]_\
+    72
+YINL_LISMO                       3.67e-20  [1(4.87e-14)]_135_[2(2.85e-13)]_77
+YRTP_BACSU                       2.28e-19  1_[1(5.42e-13)]_135_[2(1.81e-13)]_\
+    66
+CSGA_MYXXA                       2.93e-09  12_[1(2.66e-06)]_57_[2(2.08e-09)]_\
+    61
+DHB2_HUMAN                       7.58e-16  77_[1(5.90e-11)]_136_[2(2.38e-12)]_\
+    138
+DHB3_HUMAN                       2.37e-16  43_[1(6.49e-11)]_136_[2(1.05e-12)]_\
+    95
+DHCA_HUMAN                       9.08e-08  77_[1(1.36e-06)]_97_[2(4.93e-08)]_\
+    66
+FABI_ECOLI                       3.79e-09  1_[1(9.42e-10)]_2_[2(2.85e-06)]_223
+FVT1_HUMAN                       2.69e-18  27_[1(1.14e-10)]_64_[1(4.27e-05)]_\
+    58_[2(5.24e-15)]_129
+HMTR_LEIMA                       1.95e-11  1_[1(2.80e-05)]_11_[2(1.43e-07)]_\
+    144_[2(4.86e-10)]_77
+MAS1_AGRRA                       4.18e-07  162_[2(1.09e-06)]_60_[1(5.35e-06)]_\
+    42_[1(9.80e-08)]_73_[2(2.85e-06)]_67
+PCR_PEA                          3.55e-12  81_[1(2.86e-12)]_168_[2(2.76e-07)]_\
+    114
+RFBB_NEIGO                       2.23e-15  1_[1(1.98e-10)]_145_[2(2.71e-12)]_\
+    164
+YURA_MYXXA                       8.77e-12  153_[2(8.61e-05)]_4_[1(5.03e-08)]_\
+    65
+--------------------------------------------------------------------------------
+
+********************************************************************************
+
+
+********************************************************************************
+Stopped because requested number of motifs (2) found.
+********************************************************************************
+
+CPU: Timothys-iMac.rd.unr.edu
+
+********************************************************************************

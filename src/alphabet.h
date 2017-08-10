@@ -17,6 +17,8 @@
 #include <assert.h>
 #include <limits.h>
 
+#include "data_types.h"
+
 /*
  * Defines a alphabet
  *
@@ -574,7 +576,7 @@ void extrapolate_markov_model(int asize0, int asize1, double ambig_fraction, ARR
  *    a_cp[s2i(wa)] = Pr(a | w).
  */
 double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only,
-    int order, ARRAY_T *a_cp, const char *seq, double *logcumback);
+    int order, ARRAY_T *a_cp, const char *seq, LCB_T *logcumback);
 
 /*
  * Get a background distribution

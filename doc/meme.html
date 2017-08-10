@@ -193,7 +193,10 @@
 			from whole genome approaches such as ChIP-seq and CLIP-seq,
 			and the primary sequences should include adequate flanking
 			region around the expected motif sites--e.g., use sequences
-			of 500bp for ChIP-seq.
+			of 500bp for ChIP-seq.  <b>Note: </b>The search for starting
+			points and their optimization are limited to the 
+			central regions of sequences, as deterimined by the 
+			<span class="popt">-cefrac</span> option, below.
                     </td>
                   </tr>
                   <tr>
@@ -291,7 +294,7 @@
             <tr>
               <td class="popt">-hsfrac</td>
               <td><span class="pdat">hsfrac</span></td>
-              <td>The minimum fraction of the primary sequences that will be held out for
+              <td>The <b>minimum</b> fraction of the primary sequences that will be held out for
 		  estimating the width, number of sites and significance of motifs
 		  for certain objective functions (see above).  A larger fraction of the
 		  primary sequences may be held out if the size of the primary
@@ -299,8 +302,8 @@
 		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
 		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
-              <td>MEME reserves 0.5 (50%) of the primary sequences for these purposes
-		  for objective functions that require holdout set(s).
+              <td>MEME reserves 0.5 (50%) of the primary sequences for estimating the width, number
+		  of sites and significance of motifs with objective functions that require holdout set(s).
               <td>
             </tr>
             <tr>
@@ -310,7 +313,14 @@
 		  MEME uses for computing central enrichment of motifs when the 
 		  Central Enrichment objective function 
 		  (<span class="popt">-objfun</span> <span class="pdat">ce</span>)
-		  is specified.
+		  is specified.  
+		  <b>Note: </b>Candidate starting points and EM are also
+		  restricted to this portion of the sequences with both the
+		  Central Enrichment
+		  (<span class="popt">-objfun</span> <span class="pdat">ce</span>)
+		  and Central Distance 
+		  (<span class="popt">-objfun</span> <span class="pdat">cd</span>)
+		  objective functions.
               </td>
               <td>MEME uses a central region consisting of the middle 0.25 (25%) of 
 		  each sequence with the Central Enrichment objective function.

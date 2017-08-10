@@ -2014,7 +2014,14 @@ void seq2r(
 // order, n, and the conditional probabilities, a_cp, where
 //    a_cp[s2i(wa)] = Pr(a | w).
 //*************************************************************************
-double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
+double calculate_log_cumulative_background(
+  ALPH_T *alph, 
+  bool wildcard_only, 
+  int order, 
+  ARRAY_T *a_cp, 
+  const char *seq, 
+  LCB_T *logcumback) 
+{
   int i, j, index, asize, *history;
   double log_pwa;
   uint8_t *encode;

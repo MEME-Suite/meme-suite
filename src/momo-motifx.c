@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"

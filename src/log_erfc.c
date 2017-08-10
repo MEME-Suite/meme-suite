@@ -4,7 +4,7 @@
 *       All Rights Reserved.                                            *
 *       Author: Timothy L. Bailey
 ************************************************************************/
-#include "meme.h"
+#include <math.h>
 
 //
 // from gsl-2.4/specfunc/erfc.c

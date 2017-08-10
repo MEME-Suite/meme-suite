@@ -98,10 +98,6 @@ extern inline int compare_samples_by_res (
   const void *elem2
 );
 
-static void free_sample(
-  SAMPLE *s			// sample to free
-);
-
 static SAMPLE *create_sample(
   ALPH_T *alph,		/* the alphabet */
   long length,		/* length of sequence */
@@ -156,7 +152,7 @@ DATASET *create_meme_dataset_from_momo(
   dataset->samples = NULL;		/* no samples */
   dataset->n_samples = 0;		/* no samples yet */
   dataset->n_group[0] = dataset->n_group[1] = dataset->n_group[2] = 0;
-  dataset->seq_weights = NULL;		// user-proved sequence weights
+  dataset->seq_weights = NULL;		// user-provideed sequence weights
   dataset->n_wgts = 0;
   /* initialize maximum length of sequences */
   dataset->max_slength = 0;
@@ -194,13 +190,6 @@ DATASET *create_meme_dataset_from_momo(
       Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
     }
     dataset->samples[dataset->n_samples++] = sample;
-    //    hash_entry = hash_lookup_str(sample_name, ht_seq_names);
-    //    if (!hash_entry) {
-    //      fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
-    //      error = TRUE;
-    //      break;
-    //    }
-    //    hash_set_entry_value(sample, hash_entry);
     
     /* cleanup sequence (create_sample copies it) */
     myfree(sequence);
@@ -347,6 +336,7 @@ DATASET *read_seq_file(
 
     /* cleanup sequence (create_sample copies it) */
     myfree(sequence);
+    myfree(sample_de);
     
   } /* sequences */
   if (length < 0) error = TRUE;			/* read_sequence error */
@@ -450,7 +440,7 @@ extern void add_control_samples (
   for (i=0; i<n_control; i++) {
     // Copy the sample
     SAMPLE *s = control->samples[i];
-    // FIXME: Because create_sample doesn't initialize log_cum_back
+    // FIXME: Because create_sample doesn't initialize logcumback
     // we need to do a direct link.  That means never free the control dataset.
     SAMPLE *sample = s;
     
@@ -592,14 +582,14 @@ void shuffle_dataset_letters(
       SAMPLE *s = samples[i];
       int length = s->length;
       // Replace the sequence with its reverse complement if it is smaller.
-      // Need to do this on the integer-encoded sequence due to aliases.
+      // Check this using the integer-encoded sequence due to letter aliases.
       if (revcomp && compare_res(s->resic, s->length, s->res, s->length) < 0) {
-	char *rc = NULL;
-	Resize(rc, length+1, char);
+	char *rc = NULL; Resize(rc, length+1, char);
         for (j=0, k=length-1; j<length; j++, k--) rc[j] = comp_sym(dataset->alph, s->seq[k]);
         rc[length] = '\0';
         SAMPLE *new = create_sample(dataset->alph, s->length, s->sample_name, rc, s->descript, revcomp);
-        myfree(s);				// free larger sample
+        myfree(rc);				// free local storage
+        free_sample(s);				// free larger sample
         s = new;				// replace the sample
       }
       // Create the new sample name.
@@ -614,7 +604,9 @@ void shuffle_dataset_letters(
       SAMPLE *new = create_sample(dataset->alph, length, name, shuf, s->descript, revcomp);
       // Replace sample with a shuffled version.
       samples[i] = new;
-      free_sample(s);				// free old sample
+      myfree(name);			// free local storage
+      myfree(shuf);			// free local storage
+      free_sample(s);			// free old sample
     }
   }
 } // shuffle_dataset_letters
@@ -683,40 +675,6 @@ inline int compare_samples_by_res (
 
 /**********************************************************************/
 /*
-	free_sample
-*/
-/**********************************************************************/
-static void free_sample(
-  SAMPLE *s			// sample to free
-)
-{
-  BOOLEAN revcomp = (s->resic != NULL);
-  myfree(s->sample_name);
-  myfree(s->descript);
-  myfree(s->seq);
-  myfree(s->res);
-  myfree(s->resic);
-  myfree(s->weights);
-  myfree(s->not_o);
-  myfree(s->log_not_o);
-  myfree(s->pY);
-  myfree(s->pYic);
-  if (revcomp) {
-    s->z -= s->length;
-    s->log_psp -= s->length;
-  }
-  myfree(s->z);
-  myfree(s->psp_original);
-  myfree(s->log_psp);
-  myfree(s->counts);
-  myfree(s->logcumback);
-  myfree(s->sites);
-
-  myfree(s);
-} // free_sample
-
-/**********************************************************************/
-/*
 	create_sample
 
 	Create a sample.
@@ -728,9 +686,9 @@ static void free_sample(
 static SAMPLE *create_sample(
   ALPH_T *alph,		/* the alphabet */
   long length,		/* length of sequence */
-  char *name,		/* name of sample */
-  char *sequence,       /* the sequence */
-  char *descript,	// Description of the sample
+  char *name,		/* name of sample (is duplicated here) */
+  char *sequence,       /* the sequence (is duplicated here) */
+  char *descript,	// Description of the sample (is duplicated here)
   BOOLEAN revcomp	// make space for reverse complement
 )
 {
@@ -750,8 +708,8 @@ static SAMPLE *create_sample(
   /* assign the name and sequence data */
   new1->sample_name = strdup(name);
   new1->descript = strdup(descript);
-  new1->length = length;
   new1->seq = strdup(sequence);
+  new1->length = length;
   new1->sw = 1;
 
   /* set up encoded version of sequence and weights */
@@ -761,7 +719,7 @@ static SAMPLE *create_sample(
   } else {
     new1->resic = NULL;
   }
-  new1->weights = (double *) mymalloc(length * sizeof(double));
+  new1->weights = (WEIGHTS_T *) mymalloc(length * sizeof(WEIGHTS_T));
   for (i=0; i<length; i++) { 
     // convert anything that's not a core alphabet symbol into wildcard
     int e = alph_encodec(alph, sequence[i]);
@@ -782,17 +740,14 @@ static SAMPLE *create_sample(
   /* Set up Z array and log_psp arrays */
   if (revcomp) {
     // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
-    new1->z_buf = mm_malloc(sizeof(double) * (2*length+1));
+    new1->z_buf = mm_malloc(sizeof(Z_T) * (2*length+1));
     new1->z = (new1->z_buf)+length;
-    new1->log_psp_buf = mm_malloc(sizeof(double) * (2*length+1));
-    new1->log_psp = (new1->log_psp_buf)+length;
   } else {
-    new1->z_buf = mm_malloc(sizeof(double) * (length+1));
+    new1->z_buf = mm_malloc(sizeof(Z_T) * (length+1));
     new1->z = new1->z_buf;
-    new1->log_psp_buf = mm_malloc(sizeof(double) * (length+1));
-    new1->log_psp = new1->log_psp_buf;
   }
-  new1->psp_original = NULL;
+  new1->log_psp_buf = new1->log_psp = NULL;
+  new1->psp_original_buf = new1->psp_original = NULL;
   new1->max_log_psp = LOG(0);
 
   /* set up array to hold character counts and get character counts */
@@ -804,7 +759,7 @@ static SAMPLE *create_sample(
     }
   }
 
-  new1->logcumback = (double *) mymalloc((length+1) * sizeof(double));
+  new1->logcumback = (LCB_T *) mymalloc((length+1) * sizeof(LCB_T));
 
   new1->nsites = 0;
   new1->sites = NULL;
@@ -814,23 +769,23 @@ static SAMPLE *create_sample(
   return new1;
 } /* create_sample */
 
-void destroy_sample(SAMPLE *sample) {
-  free(sample->sample_name);
-  free(sample->seq);
-  free(sample->descript);
-  free(sample->res);
-  free(sample->resic);
-  free(sample->pYic);
-  free(sample->weights);
-  free(sample->not_o);
-  free(sample->log_not_o);
-  free(sample->logcumback);
-  free(sample->sites);
-  //free(sample->psp_original); // seems to be freed elsewhere
+void free_sample(SAMPLE *sample) {
+  myfree(sample->sample_name);
+  myfree(sample->descript);
+  myfree(sample->seq);
+  myfree(sample->res);
+  myfree(sample->resic);
+  myfree(sample->pYic);
+  myfree(sample->weights);
+  myfree(sample->not_o);
+  myfree(sample->log_not_o);
+  myfree(sample->logcumback);
+  myfree(sample->sites);
   free_2array(sample->pY, 3);
-  free(sample->counts);
-  free(sample->z_buf);
-  free(sample->log_psp_buf);
-  memset(sample, 0, sizeof(SAMPLE));
+  myfree(sample->counts);
+  myfree(sample->z_buf);	// Note: don't ever free ->z
+  myfree(sample->psp_original_buf); // Note: don't ever free ->psp_original
+  myfree(sample->log_psp_buf);	// Note: don't ever free ->log_psp
+  myfree(sample->logcumback);
   free(sample);
-} // destroy_sample
+} // free_sample

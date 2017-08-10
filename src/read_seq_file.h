@@ -42,5 +42,5 @@ extern void shuffle_dataset_letters(
   int kmer,		// preserve k-mer counts in each sequence
   int revcomp		// include reverse complements of sequences
 );
-extern void destroy_sample(SAMPLE *sample);
+extern void free_sample(SAMPLE *sample);
 #endif

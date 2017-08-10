@@ -101,7 +101,7 @@ void subseq7(
   int n_nsites0,		/* number of nsites0 values to try */
   S_POINT s_points[],           /* array of starting points: 1 per nsites0 */
   HASH_TABLE evaluated_seed_ht 	/* A hash table used for remembering which seeds
-                                   have been evaluated previously */
+                                   have been evaluated previously or NULL */
 )
 {
   MOTYPE mtype = model->mtype;		/* type of model */
@@ -142,7 +142,7 @@ void subseq7(
 
   // Set up log_not_o: log_not_o[site] is:
   // log ( Pr(site not overlapped) * scaled_to_one_Pr(site) )
-  if (model->mtype != Tcm) {
+  if (primary->pspfile && model->mtype != Tcm) {
     add_psp_to_log_not_o(primary, w, model->invcomp, model->mtype);
   }
 
@@ -316,7 +316,7 @@ void subseq7(
          hash_table, for all nsites0, unless that seed was already in the
          hash_table:
       */
-      hash_insert_str(str_seed, evaluated_seed_ht);
+      if (evaluated_seed_ht) hash_insert_str(str_seed, evaluated_seed_ht);
       update_s_point_heaps(s_points, str_seed, n_nsites0);
       myfree(str_seed);
     } /* subsequence */
@@ -767,7 +767,7 @@ int align_top_subsequences(
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
       uint8_t *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
-      double *lcb = s->logcumback;		// cumulative backgnd. prob.
+      LCB_T *lcb = s->logcumback;		// cumulative backgnd. prob.
 
       //
       // TLB: Note that log_not_o contains Pr(site) scaled to have max=1

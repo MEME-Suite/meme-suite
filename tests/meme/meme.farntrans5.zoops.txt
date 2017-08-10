@@ -215,7 +215,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.31 secs.
+Time  0.30 secs.
 
 ********************************************************************************
 
@@ -421,7 +421,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  0.61 secs.
+Time  0.59 secs.
 
 ********************************************************************************
 

@@ -227,7 +227,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  0.08 secs.
+Time  0.07 secs.
 
 ********************************************************************************
 

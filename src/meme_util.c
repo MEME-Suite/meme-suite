@@ -78,7 +78,7 @@ void get_not_o(
   for (i=0; i<n_samples; i++){ // sequence 
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    double *weights = s->weights; // prb not in a previous site 
+    WEIGHTS_T *weights = s->weights; // prb not in a previous site 
     double *not_o = s->not_o; // prb not overlapping a site 
     int *log_not_o = s->log_not_o; // log prb not overlapping a site 
 
@@ -252,7 +252,7 @@ SITE *get_sites(
       int lseq = s->length; // length of sequence 
       double max_zij = -1; // flag no z_ij found 
       int best_j = 0; // position of site (1..m) 
-      double *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
+      Z_T *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue; // sequence to short for motif 
 
@@ -289,7 +289,7 @@ SITE *get_sites(
     for (i=0; i<n_samples; i++) { // sequence 
       SAMPLE *s = samples[i]; // sample 
       int lseq = s->length; // length of sequence 
-      double *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
+      Z_T *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue; // sequence to short for motif 
 
@@ -661,9 +661,9 @@ void erase(
      reflects the independence assumption among motifs.
   */
   for (i=0; i<n_samples; i++)           { // sequence 
-    double *weights = samples[i]->weights; // w_ij 
+    WEIGHTS_T *weights = samples[i]->weights; // w_ij 
     int lseq = samples[i]->length; // seq length 
-    double *zi = samples[i]->z;                 // zi[j], j in [-lseq...+lseq]
+    Z_T *zi = samples[i]->z;                 // zi[j], j in [-lseq...+lseq]
 
     if (lseq < w) continue; // sample too short for motif 
 

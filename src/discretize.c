@@ -236,6 +236,7 @@ int get_best_nsites(
       wN = maxima[N-1].wN;
       if (objfun == CD) {			// CD
         // Get p-value of average distance less than or equal to that observed.
+        // This optimization works because we are working backwards through ranks.
         double dtc = maxima[N-1].dist;
         log_pv = (dtc < best_dtc) ? get_dtc_log_pv(dtc, wN, w, slen) : 0;
       } else {					// CE
@@ -252,6 +253,7 @@ int get_best_nsites(
       if (model->mtype == Oops || use_ranksum) {
         // OOPS model uses ranksum test
 	int rank = maxima[N-1].rank;
+        // This optimization works because we are working backwards through ranks.
         double ta_obs = maxima[N-1].ranksum;// sum of positive ranks
         int n = n_pos_maxima + n_neg_maxima;
         int na = N;				// number of positives
@@ -345,7 +347,7 @@ void set_z (
     int lseq = s->length;			/* length of sequence */
     int min_j = invcomp ? -lseq : 0;		// minimum Z_i
     int max_j = lseq;				// maximum Z_i
-    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
+    Z_T *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
     for (j=min_j; j<=max_j; j++) {		// Z_i = j
       Zi(j) = 0;
     }
@@ -356,7 +358,7 @@ void set_z (
     SAMPLE *s = samples[maxima[i].x];		/* sample */
     if (maxima[i].negative){printf("NSITE %d is a negative !\n", i); exit(1);}
     int y = maxima[i].y;			/* position of site */
-    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
+    Z_T *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
     int j = maxima[i].ic ? -(y+1) : y+1;	// value of Z_i
     Zi(j) = 1.0;
   }
@@ -389,7 +391,7 @@ static void set_pY(
     SAMPLE *s = samples[i];			/* sequence i */
     int lseq = s->length;			/* sequence length */
     int last_j = lseq-w;			/* last start */
-    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
+    Z_T *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
     double sw = s->sw;				/* weight of sequence */
     int *pY = s->pY[0];				/* p(Y_j | theta_1) both */
     char *pYic = s->pYic;			/* site on - strand */
@@ -509,13 +511,13 @@ static void sort_maxima(
 // TLB: I left this alone to keep Classic identical with v4.10.2
 // if sequence order shuffling is not done.
     if (dataset->objfun == Classic) {
-      double *zi = s->z;			// Zi[j], j in [-lseq...+lseq]
+      Z_T *zi = s->z;	 			// Zi[j], j in [-lseq...+lseq]
       int j = y + 1;				// Z_i = j
       score = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
     } else {
       // Use the (erased) LLR of sites for sorting maxima.
       int w = model->w;
-      double *lcb = s->logcumback;		/* log cumulative bkg. probability */
+      LCB_T *lcb = s->logcumback;		/* log cumulative bkg. probability */
       THETA logtheta1 = model->logtheta;	/* motif log(theta) */
       double *not_o = s->not_o;			/* Pr(V_ij = 1) */
       double init = -Log_back(lcb, y, w) + LOG(not_o[y]);

@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994-2015, The Regents of the University of California    *
+*       Copyright 1994-2017, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -84,10 +84,10 @@ void m_step(
     SAMPLE *s = samples[i]; // array of samples 
     int lseq = s->length; // length this seq 
     double sw = s->sw; // sequence weight 
-    double *lcb = s->logcumback; // cumulative backgnd. prob. 
+    LCB_T *lcb = s->logcumback; // cumulative backgnd. prob. 
     double qi = 0; // sum of z_ij 
     int m = lseq - w + 1;               // number of positions for site
-    double *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
+    Z_T *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
 
     if (lseq < w) continue; // skip sequence; too short 
     skip_group_if_required(dataset, s, i);
@@ -237,9 +237,11 @@ double e_step(
     SAMPLE *s = dataset->samples[i]; // sequence struct 
     int lseq = s->length; // length of the sequence 
     int m = lseq - w + 1; // number of possible sites 
-    double *zi = s->z; // log Pr(Z_i=j | X_i, \phi)
+    int ns = invcomp ? 2*m : m; // possible sites on 1 or 2 strands
+    double log_uniform = LOG(1.0/ns); // (log) uniform prior
+    Z_T *zi = s->z; // log Pr(Z_i=j | X_i, \phi)
     double *not_o = s->not_o; // Pr(V_ij = 1) 
-    double *lcb = s->logcumback; // log cumulative bkg. probability 
+    LCB_T *lcb = s->logcumback; // log cumulative bkg. probability 
     double *log_Pij = s->log_psp; // log Pr(Z_i=j)
     double log_gamma = LOG(gamma); // log Pr(Z_i != 0)
     double log_pXijtheta1 = 0; // log Pr(X_i | Z_i > 0, \theta1)
@@ -261,7 +263,7 @@ double e_step(
     // initialize log Pr(X_i | \phi) to =Pr(X_i|Z_i=0,phi)PR(Z_i=0|phi)
     // log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
     log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + 
-      MEME_LOG_SUM(log_1mgamma, log_gamma+log_Pij[0]);
+      MEME_LOG_SUM(log_1mgamma, log_gamma+(log_Pij ? log_Pij[0] : LOG(0)));
 
     // calculate P(X_i | Z_i=j, \phi)
     //for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
@@ -272,9 +274,9 @@ double e_step(
       // Initialize log Pr(X_i | Z_i=j, \theta1):
       // with erasing, priors and probability outside of site
       double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
-      log_pXijtheta1 = init + log_Pij[j];
+      log_pXijtheta1 = init + (log_Pij ? log_Pij[j] : log_uniform);
       // Initialize log Pr(X_i | Z_i=-j, \theta1)
-      if (invcomp) log_pXijtheta1n = init + log_Pij[-j];
+      if (invcomp) log_pXijtheta1n = init + (log_Pij ? log_Pij[-j] : log_uniform);
 
       // calculate the probability of positions in the site on both strands
       // and use to compute z_ij and Pr(X_i | \phi)

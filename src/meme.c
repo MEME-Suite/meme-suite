@@ -68,7 +68,6 @@
 #include "sp_matrix.h"
 #include "utils.h"
 #include "xml-util.h"
-#include "display_globals.h"
 #include "string-builder.h"
 
 #ifndef PARALLEL
@@ -145,6 +144,8 @@ int meme_main(
   char * html_filename = "meme.html";
   FILE *text_output = NULL; // File for text output 
 
+  int min_w, max_w;
+
 #ifdef PARALLEL
   int start_start, incr;
   (void) exec_parallel(argc, argv);     // Relaunch using MPI if -p <np> given.
@@ -171,6 +172,9 @@ int meme_main(
     argc, argv, &model, &best_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output, seq_array, width, eliminate_repeats
   );
+  // Save the minimum and maximum widths.
+  min_w = model->min_w;
+  max_w = model->max_w;
   if (model->all_widths && !NO_STATUS)
     fprintf(stderr, "all widths from min to max\n");
   nmotifs = dataset->nmotifs; // number of motifs to find 
@@ -203,14 +207,21 @@ int meme_main(
 
   // Find a concept and erase it loop 
   OBJTYPE objfun = dataset->objfun;
+  int ncons = dataset->p_point->c;			// number of consensus sequences provided by user
   for (imotif=1; imotif<=nmotifs; imotif++) {
-    S_POINT *s_points = NULL; // array of starting points 
-    int i_start; // index in s_points 
-    uint8_t *e_cons = dataset->p_point->e_cons0[imotif-1]; // consensus sequence 
-    int best_w = 0; // best width 
-    double best_sig; // motif significance 
+    S_POINT *s_points = NULL; 		// array of starting points 
+    int i_start; 			// index in s_points 
+    uint8_t *e_cons = NULL;
+    int best_w = 0; 			// best width 
+    double best_sig; 			// motif significance 
     double best_llr;                    /* motif LLR */
-    int iter = 0; // total number of EM iterations 
+    int iter = 0; 			// total number of EM iterations 
+    model->min_w = min_w;		// Reset in case they were changed below.
+    model->max_w = max_w;
+
+    // Initialize from consensus?
+    if (ncons >= imotif) e_cons = dataset->p_point->e_cons0[imotif-1]; 	// consensus sequence 
+    if (ncons >= imotif) model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
 
     // 29-05-06: Also print motif number if printing of sites is requested:
     if (!NO_STATUS) {
@@ -260,6 +271,9 @@ int meme_main(
       // Count iters per loop. 
       model->iter = 0;
 
+      // don't optimize width if -cons given
+      if (ncons >= imotif) model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
+
       // Run EM from the starting model 
       em(model, dataset, neg_dataset, s_point);
 
@@ -269,8 +283,6 @@ int meme_main(
       // Adjust the p-value by the number of tests and store in E-value of model.
       if (objfun != Classic && objfun != NC) {
         model->logev = model->logpv + log(n_starts);		// n * p
-//FIXME 
-//fprintf(stderr, "i_start %d w0 %d MODEL w = %d PV %.2g\n", i_start, s_point->w0, model->w, exp(model->logpv));
         model->logpv = LOGEV(log(n_starts), model->logpv);	// 1-(1-p)**n
       }
 
@@ -398,7 +410,7 @@ int meme_main(
   fprintf(stderr, "%d: At print summary\n", mpMyID()); fflush(stderr);
 #endif
   if (!no_print && imotif && !dataset->brief)
-    print_summary(model, dataset, los, imotif, pv, text_output);
+    print_summary(model, dataset, imotif, text_output);
 
   // Record the reason for stopping
 #ifdef DEBUG_PARALLEL
@@ -484,7 +496,6 @@ int meme_main(
     print_meme_file_xml(
       model,
       dataset,
-      los,
       imotif,
       motif_summaries,
       stopping_reason,
@@ -545,14 +556,21 @@ int meme_main(
   free_2array(dataset->map, alph_size_wild(dataset->alph));
   free_2array(dataset->lomap, alph_size_wild(dataset->alph));
   free(dataset->command);
-  for (i = 0; i < dataset->p_point->c; i++) myfree(dataset->p_point->e_cons0[i]);
+  if (dataset->p_point->c > 0) {
+    for (i = 0; i < dataset->p_point->c; i++) {
+      myfree(dataset->p_point->e_cons0[i]);
+    }
+    myfree(dataset->p_point->w);
+    myfree(dataset->p_point->nsites);
+    myfree(dataset->p_point->e_cons0);
+  }
   free(dataset->p_point);
   free_PriorLib(dataset->priors->plib);
   free(dataset->priors);
   free_array(dataset->back);
   free(dataset->branch_params);
   free(dataset->res_freq);
-  for (i = 0; i < dataset->n_samples; i++) destroy_sample(dataset->samples[i]);
+  for (i = 0; i < dataset->n_samples; i++) free_sample(dataset->samples[i]);
   free(dataset->samples);
   free(dataset);
 

@@ -18,7 +18,7 @@
   LOGODDS matrices
 */
  // number of log-odds matrices allowed 
-#define MAXLO MAXG
+#define MAXLO 101
 /* 
   single-letter logodds matrix 
 */

@@ -606,7 +606,6 @@ void update_s_point_heaps(
 )
 {
 
-
   int sp_idx;
   for (sp_idx = 0; sp_idx < n_nsites0; sp_idx++) {
     /* The S_POINT object holds the score and the sequence for the current

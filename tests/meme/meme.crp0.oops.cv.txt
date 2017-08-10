@@ -1,0 +1,450 @@
+********************************************************************************
+MEME - Motif discovery tool
+********************************************************************************
+MEME version 4.12.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
+
+For further information on how to interpret these results or to get
+a copy of the MEME software please access http://meme-suite.org .
+
+This file may be used as input to the MAST algorithm for searching
+sequence databases for matches to groups of motifs.  MAST is available
+for interactive use and downloading at http://meme-suite.org .
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+If you use this program in your research, please cite:
+
+Timothy L. Bailey and Charles Elkan,
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
+********************************************************************************
+
+
+********************************************************************************
+TRAINING SET
+********************************************************************************
+PRIMARY SEQUENCES= common/crp0.s
+CONTROL SEQUENCES= Primary sequences shuffled preserving 3-mers
+ALPHABET= ACGT
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+ce1cg                    1.0000    105  ara                      1.0000    105  
+bglr1                    1.0000    105  crp                      1.0000    105  
+cya                      1.0000    105  deop2                    1.0000    105  
+gale                     1.0000    105  ilv                      1.0000    105  
+lac                      1.0000    105  male                     1.0000    105  
+malk                     1.0000    105  malt                     1.0000    105  
+ompa                     1.0000    105  tnaa                     1.0000    105  
+uxu1                     1.0000    105  pbr322                   1.0000    105  
+trn9cat                  1.0000    105  tdc                      1.0000    105  
+********************************************************************************
+
+********************************************************************************
+COMMAND LINE SUMMARY
+********************************************************************************
+This information can also be useful in the event you wish to report a
+problem with the MEME software.
+
+command: meme common/crp0.s -oc results/meme16 -mod oops -dna -revcomp -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+
+model:  mod=          oops    nmotifs=         2    evt=           inf
+objective function:           em=       Differential Enrichment mHG
+                              starts=   log likelihood ratio (LLR)
+strands: + -
+width:  minw=           18    maxw=           18
+nsites: minsites=       18    maxsites=       18    wnsites=       0.8
+theta:  spmap=         uni    spfuzz=        0.5
+em:     prior=   dirichlet    b=            0.01    maxiter=        50
+        distance=    1e-05
+data:   n=            1890    N=              18
+sample: seed=            0    hsfrac=        0.6    maxwords=     3000
+        maxsize=    100000    csites=         -1
+Letter frequencies in dataset:
+A 0.304 C 0.196 G 0.196 T 0.304 
+Background letter frequencies (from file dataset with add-one prior applied):
+A 0.304 C 0.196 G 0.196 T 0.304 
+Background model order: 0
+********************************************************************************
+
+
+********************************************************************************
+MOTIF AAMNHWWBTVDTGHRMGB MEME-1	width =  18  sites =  18  llr = 127  p-value = 1.9e-001  E-value = 1.9e-001
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 Description
+--------------------------------------------------------------------------------
+Simplified        A  97433641144213671:
+pos.-specific     C  :2623::312::1313:4
+probability       G  1::31:221322713:62
+matrix            T  :11224448:36131:34
+
+         bits    2.4                   
+                 2.1                   
+                 1.9                   
+                 1.6                   
+Relative         1.4                   
+Entropy          1.2 *                 
+(10.2 bits)      0.9 * *         *  *  
+                 0.7 ***  *  *   *  ** 
+                 0.5 ***  *  ** ** ****
+                 0.2 ***  ******** ****
+                 0.0 ------------------
+
+Multilevel           AACGAAATTAATGAAAGC
+consensus              AACTTC GTG CGCTT
+sequence                TT  G CG  T   G
+                                       
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value                   Site     
+-------------            ------  ----- ---------            ------------------
+lac                          +      1  3.91e-08          . AACGCAATTAATGTGAGT TAGCTCACTC
+malt                         -     85  5.59e-07        AGA AACCTTTCTAATGCAAGC GATGACGTTT
+tdc                          +     49  2.19e-06 TAATTGTAAT AACGATACTCTGGAAAGT ATTGAAAGTT
+malk                         +     41  1.34e-05 CTGTGAACTA AACCGAGGTCATGTAAGG AATTTCGTGA
+pbr322                       -     39  2.54e-05 GGTATTTCAC ACCGCATATGGTGCACTC TCAGTACAAT
+uxu1                         +     88  2.54e-05 CTTATACGCC ATCTCATCCGATGCAAGC           
+deop2                        -     51  4.08e-05 TTCGATACAC ATCACAATTAAGGAAATC TACTTACAAG
+bglr1                        +     13  5.70e-05 AAATCCCAAT AACTTAATTATTGGGATT TGTTATATAT
+male                         +     85  7.85e-05 GTTGCCGTAT AAAGAAACTAGAGTCCGT TTA       
+tnaa                         +     68  2.25e-04 TTGCTCCCCG AACGATTGTGATTCGATT CACATTTAAA
+gale                         -     34  2.25e-04 GTGTGACATG GAATAAATTAGTGGAATC GTTTACACAA
+ilv                          -     64  2.91e-04 GAGACAATGG AAAATTTTTCAGCAAAGG GAAAATTGAG
+ara                          -      8  3.16e-04 CGTGATTATA GACACTTTTGTTACGCGT TTTTGTC   
+crp                          +     56  9.07e-04 ACATTGATGT ACTGCATGTATGCAAAGG ACGTCACATT
+cya                          -     66  1.42e-03 TTCACGACGA AAAAATGGTCTAAAACGT GATCAATTTA
+ompa                         -     60  1.60e-03 ACGTAGTTGA AAACTTACAAGTGTGAAC TCCGTCAGGC
+trn9cat                      +     84  3.36e-03 CTTTTGGCGA AAATGAGACGTTGATCGG CACG      
+ce1cg                        +     77  4.77e-03 GATCGTTTTC ACAAAAATGGAAGTCCAC AGTCTTGACA
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+lac                               3.9e-08  [+1]_87
+malt                              5.6e-07  84_[-1]_3
+tdc                               2.2e-06  48_[+1]_39
+malk                              1.3e-05  40_[+1]_47
+pbr322                            2.5e-05  38_[-1]_49
+uxu1                              2.5e-05  87_[+1]
+deop2                             4.1e-05  50_[-1]_37
+bglr1                             5.7e-05  12_[+1]_75
+male                              7.8e-05  84_[+1]_3
+tnaa                              0.00022  67_[+1]_20
+gale                              0.00022  33_[-1]_54
+ilv                               0.00029  63_[-1]_24
+ara                               0.00032  7_[-1]_80
+crp                               0.00091  55_[+1]_32
+cya                                0.0014  65_[-1]_22
+ompa                               0.0016  59_[-1]_28
+trn9cat                            0.0034  83_[+1]_4
+ce1cg                              0.0048  76_[+1]_11
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF AAMNHWWBTVDTGHRMGB width=18 seqs=18
+lac                      (    1) AACGCAATTAATGTGAGT  1 
+malt                     (   85) AACCTTTCTAATGCAAGC  1 
+tdc                      (   49) AACGATACTCTGGAAAGT  1 
+malk                     (   41) AACCGAGGTCATGTAAGG  1 
+pbr322                   (   39) ACCGCATATGGTGCACTC  1 
+uxu1                     (   88) ATCTCATCCGATGCAAGC  1 
+deop2                    (   51) ATCACAATTAAGGAAATC  1 
+bglr1                    (   13) AACTTAATTATTGGGATT  1 
+male                     (   85) AAAGAAACTAGAGTCCGT  1 
+tnaa                     (   68) AACGATTGTGATTCGATT  1 
+gale                     (   34) GAATAAATTAGTGGAATC  1 
+ilv                      (   64) AAAATTTTTCAGCAAAGG  1 
+ara                      (    8) GACACTTTTGTTACGCGT  1 
+crp                      (   56) ACTGCATGTATGCAAAGG  1 
+cya                      (   66) AAAAATGGTCTAAAACGT  1 
+ompa                     (   60) AAACTTACAAGTGTGAAC  1 
+trn9cat                  (   84) AAATGAGACGTTGATCGG  1 
+ce1cg                    (   77) ACAAAAATGGAAGTCCAC  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 6.44294 E= 1.9e-001 
+   155  -1081    -82  -1081 
+   125    -23  -1081   -145 
+    35    150  -1081   -245 
+   -13    -23     77    -45 
+    13     77    -82    -45 
+   101  -1081  -1081     35 
+    55  -1081    -23     35 
+  -145     50     18     35 
+  -245    -82   -182    135 
+    55     18     77  -1081 
+    55  -1081     18     13 
+   -87  -1081     18    101 
+  -145    -82    188   -245 
+    13     50    -82    -13 
+    87    -82     50   -245 
+   113     77  -1081  -1081 
+  -145  -1081    164    -13 
+ -1081     99     18     35 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.9e-001 
+ 0.888889  0.000000  0.111111  0.000000 
+ 0.722222  0.166667  0.000000  0.111111 
+ 0.388889  0.555556  0.000000  0.055556 
+ 0.277778  0.166667  0.333333  0.222222 
+ 0.333333  0.333333  0.111111  0.222222 
+ 0.611111  0.000000  0.000000  0.388889 
+ 0.444444  0.000000  0.166667  0.388889 
+ 0.111111  0.277778  0.222222  0.388889 
+ 0.055556  0.111111  0.055556  0.777778 
+ 0.444444  0.222222  0.333333  0.000000 
+ 0.444444  0.000000  0.222222  0.333333 
+ 0.166667  0.000000  0.222222  0.611111 
+ 0.111111  0.111111  0.722222  0.055556 
+ 0.333333  0.277778  0.111111  0.277778 
+ 0.555556  0.111111  0.277778  0.055556 
+ 0.666667  0.333333  0.000000  0.000000 
+ 0.111111  0.000000  0.611111  0.277778 
+ 0.000000  0.388889  0.222222  0.388889 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif AAMNHWWBTVDTGHRMGB MEME-1 regular expression
+--------------------------------------------------------------------------------
+AA[CA][GAT][ACT][AT][AT][TCG]T[AGC][ATG][TG]G[ACT][AG][AC][GT][CTG]
+--------------------------------------------------------------------------------
+
+
+
+
+Time  0.01 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+MOTIF TVKMTYAMHYAHWMVGYD MEME-2	width =  18  sites =  18  llr = 116  p-value = 7.4e-001  E-value = 7.4e-001
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 Description
+--------------------------------------------------------------------------------
+Simplified        A  13:43:9341835421:4
+pos.-specific     C  13131414331314416:
+probability       G  2362:::1:22:213713
+matrix            T  7131661234:4321242
+
+         bits    2.4                   
+                 2.1                   
+                 1.9                   
+                 1.6                   
+Relative         1.4                   
+Entropy          1.2       *           
+(9.3 bits)       0.9   *  **   *     * 
+                 0.7   *  **   *    ** 
+                 0.5 * * *** * **   ***
+                 0.2 ******************
+                 0.0 ------------------
+
+Multilevel           TAGATTACATATAACGCA
+consensus             CTCAC ACC CTCG TG
+sequence              G      T  A  A  T
+                                       
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value                   Site     
+-------------            ------  ----- ---------            ------------------
+pbr322                       +      2  3.38e-07          C TGGCTTAACTATGCGGCA TCAGAGCAGA
+lac                          +     19  8.88e-07 TAATGTGAGT TAGCTCACTCATTAGGCA CCCCAGGCTT
+deop2                        -     85  6.25e-06        TAT TCTAACATCTACTCCGCA ACACACTTCG
+malk                         -     23  2.11e-05 GACCTCGGTT TAGTTCACAGAAGCCGTG TTCTCATCCT
+male                         -      8  5.47e-05 TTGTGTGATC TCTGTTACAGAATTGGCG GTAATGT   
+ara                          +     51  9.41e-05 AAAGTCCACA TTGATTATTTGCACGGCG TCACACTTTG
+uxu1                         -     20  1.04e-04 GAATTCTAAT TGGGTTAACCACATCACA ACAATTTCAC
+crp                          -     88  1.04e-04          . GCTATCAACTGTACTGCA CGGTAATGTG
+ompa                         +     11  1.72e-04 GCTGACAAAA AAGATTAAACATACCTTA TACAAGACTT
+gale                         -     66  3.00e-04 GAAATAACCA TAGCATAACAAAGATGCG AAAAGTGTGA
+tdc                          -     76  3.90e-04 CAGGATATGT GCGACCACTCACAAATTA ACTTTCAATA
+ilv                          +     86  4.61e-04 AATTTTCCAT TGTCTCCCCTGTAAAGCT GT        
+tnaa                         -     22  6.38e-04 GCTTTTTTTA AAGATTATAAATTACGTA AGAATTTTAA
+malt                         +     38  1.01e-03 AATAAAGATT TGGAATTGTGACACAGTG CAAATTCAGA
+trn9cat                      +     22  1.75e-03 GATCACTTCG CAGAATAAATAAATCCTG GTGTCCCTGT
+ce1cg                        -     39  4.51e-03 AAAAAAACAG TCTTTCACACCACGCGCT ATTCTCGCCC
+bglr1                        -     68  5.27e-03 ATATGACCAT GCTCACAGTTATTAACTT TGTGTAATTT
+cya                          -      9  5.82e-03 TAAAGAAAGA TGCGCTACATACAAGTGT AGCACCGT  
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+pbr322                            3.4e-07  1_[+2]_86
+lac                               8.9e-07  18_[+2]_69
+deop2                             6.3e-06  84_[-2]_3
+malk                              2.1e-05  22_[-2]_65
+male                              5.5e-05  7_[-2]_80
+ara                               9.4e-05  50_[+2]_37
+uxu1                               0.0001  19_[-2]_68
+crp                                0.0001  87_[-2]
+ompa                              0.00017  10_[+2]_77
+gale                               0.0003  65_[-2]_22
+tdc                               0.00039  75_[-2]_12
+ilv                               0.00046  85_[+2]_2
+tnaa                              0.00064  21_[-2]_66
+malt                                0.001  37_[+2]_50
+trn9cat                            0.0018  21_[+2]_66
+ce1cg                              0.0045  38_[-2]_49
+bglr1                              0.0053  67_[-2]_20
+cya                                0.0058  8_[-2]_79
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF TVKMTYAMHYAHWMVGYD width=18 seqs=18
+pbr322                   (    2) TGGCTTAACTATGCGGCA  1 
+lac                      (   19) TAGCTCACTCATTAGGCA  1 
+deop2                    (   85) TCTAACATCTACTCCGCA  1 
+malk                     (   23) TAGTTCACAGAAGCCGTG  1 
+male                     (    8) TCTGTTACAGAATTGGCG  1 
+ara                      (   51) TTGATTATTTGCACGGCG  1 
+uxu1                     (   20) TGGGTTAACCACATCACA  1 
+crp                      (   88) GCTATCAACTGTACTGCA  1 
+ompa                     (   11) AAGATTAAACATACCTTA  1 
+gale                     (   66) TAGCATAACAAAGATGCG  1 
+tdc                      (   76) GCGACCACTCACAAATTA  1 
+ilv                      (   86) TGTCTCCCCTGTAAAGCT  1 
+tnaa                     (   22) AAGATTATAAATTACGTA  1 
+malt                     (   38) TGGAATTGTGACACAGTG  1 
+trn9cat                  (   22) CAGAATAAATAAATCCTG  1 
+ce1cg                    (   39) TCTTTCACACCACGCGCT  1 
+bglr1                    (   68) GCTCACAGTTATTAACTT  1 
+cya                      (    9) TGCGCTACATACAAGTGT  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 6.44294 E= 7.4e-001 
+  -145   -182    -23    113 
+    13     77     50   -245 
+ -1081   -182    164     13 
+    55     50    -23   -145 
+   -13    -82  -1081    101 
+ -1081    118  -1081     87 
+   155   -182  -1081   -245 
+    13     99    -82    -87 
+    35     77  -1081    -13 
+  -145     50    -23     55 
+   135   -182    -23  -1081 
+   -13     77  -1081     35 
+    72   -182    -23    -13 
+    35     99   -182    -87 
+   -45     99     50   -145 
+  -245    -82    177    -87 
+ -1081    150   -182     35 
+    55  -1081     77    -45 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 7.4e-001 
+ 0.111111  0.055556  0.166667  0.666667 
+ 0.333333  0.333333  0.277778  0.055556 
+ 0.000000  0.055556  0.611111  0.333333 
+ 0.444444  0.277778  0.166667  0.111111 
+ 0.277778  0.111111  0.000000  0.611111 
+ 0.000000  0.444444  0.000000  0.555556 
+ 0.888889  0.055556  0.000000  0.055556 
+ 0.333333  0.388889  0.111111  0.166667 
+ 0.388889  0.333333  0.000000  0.277778 
+ 0.111111  0.277778  0.166667  0.444444 
+ 0.777778  0.055556  0.166667  0.000000 
+ 0.277778  0.333333  0.000000  0.388889 
+ 0.500000  0.055556  0.166667  0.277778 
+ 0.388889  0.388889  0.055556  0.166667 
+ 0.222222  0.388889  0.277778  0.111111 
+ 0.055556  0.111111  0.666667  0.166667 
+ 0.000000  0.555556  0.055556  0.388889 
+ 0.444444  0.000000  0.333333  0.222222 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif TVKMTYAMHYAHWMVGYD MEME-2 regular expression
+--------------------------------------------------------------------------------
+T[ACG][GT][AC][TA][TC]A[CA][ACT][TC]A[TCA][AT][AC][CGA]G[CT][AGT]
+--------------------------------------------------------------------------------
+
+
+
+
+Time  0.02 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+SUMMARY OF MOTIFS
+********************************************************************************
+
+--------------------------------------------------------------------------------
+	Combined block diagrams: non-overlapping sites with p-value < 0.0001
+--------------------------------------------------------------------------------
+SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+ce1cg                            3.74e-01  105
+ara                              7.14e-03  50_[+2(9.41e-05)]_37
+bglr1                            2.80e-02  12_[+1(5.70e-05)]_75
+crp                              1.86e-02  105
+cya                              4.20e-01  105
+deop2                            1.00e-04  50_[-1(4.08e-05)]_16_[-2(6.25e-06)]_\
+    3
+gale                             1.44e-02  105
+ilv                              2.55e-02  105
+lac                              2.33e-08  [+1(3.91e-08)]_[+2(8.88e-07)]_69
+male                             1.31e-03  7_[-2(5.47e-05)]_59_[+1(7.85e-05)]_\
+    3
+malk                             1.11e-04  22_[-2(2.11e-05)]_[+1(1.34e-05)]_47
+malt                             1.93e-04  84_[-1(5.59e-07)]_3
+ompa                             4.34e-02  105
+tnaa                             2.68e-02  105
+uxu1                             8.46e-04  87_[+1(2.54e-05)]
+pbr322                           4.29e-06  1_[+2(3.38e-07)]_19_[-1(2.54e-05)]_\
+    49
+trn9cat                          3.72e-01  105
+tdc                              2.95e-04  48_[+1(2.19e-06)]_39
+--------------------------------------------------------------------------------
+
+********************************************************************************
+
+
+********************************************************************************
+Stopped because requested number of motifs (2) found.
+********************************************************************************
+
+CPU: Timothys-iMac.rd.unr.edu
+
+********************************************************************************

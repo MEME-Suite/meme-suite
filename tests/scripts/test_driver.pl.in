@@ -21,9 +21,11 @@ test_driver - Custom test driver for MEME Suite
 test_driver [options] <TEST>+
 
   Options:
+    --test=NAME
+      The name of the test to run.  Default: Run all tests.
+
     --test-name=NAME
-      The name of the test to report in logging. This program does not make use
-      of this option but it is required by the API.
+      The name to log for the test.
 
     --log-file=PATH.log
       The name of the log file to create. If this is not specified then a log
@@ -79,6 +81,7 @@ test_driver [options] <TEST>+
 
 =cut
 
+my $test_only = undef;
 my $test_name = undef;
 my $log_fh = undef;
 my $trs_fh = undef;
@@ -143,6 +146,7 @@ sub setup {
   my $log_filename = undef;
   my $trs_filename = undef;
   GetOptions(
+    "test=s" => \$test_only,
     "test-name=s" => \$test_name,
     "log-file=s" => \$log_filename,
     "trs-file=s" => \$trs_filename,
@@ -376,6 +380,7 @@ sub test {
     # don't actually do anything on a dry run.
     return 1 if ($dry_run);
   }
+  return 1 if (defined($test_only) && $name ne $test_only);
   return 1 if (defined($update) && $name ne $update);
   my ($status, $stdout_fh, $stdout_fn);
   my $failed = 1; #TRUE

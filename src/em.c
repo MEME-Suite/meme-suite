@@ -53,6 +53,7 @@ void em(
   void (*M_STEP)(MODEL *, DATASET *, PRIORS *, double);
   bool converged = false; // EM has converged 
 
+
   // create a place to save old value of theta 
   create_2array(theta_save, double, max_w, alength);
 
@@ -73,8 +74,6 @@ void em(
       exit(1);
       break;
   }
-  // use like_e_step to set z matrix on iteration 0 if motifs were given 
-  if (dataset->nkmotifs > 0) {E_STEP0 = E_STEP; E_STEP = like_e_step;}
 
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif; used in E_STEP.
@@ -82,7 +81,7 @@ void em(
   get_not_o(dataset, model->w);
 
   // renormalize the PSP to the current motif width.
-  if (model->mtype != Tcm) {
+  if (dataset->pspfile && model->mtype != Tcm) {
     psp_renormalize(dataset, model->w, model->invcomp, model->mtype);
     if (neg_dataset) { // set PSP to uniform for control dataset
       psp_renormalize(neg_dataset, model->w, model->invcomp, model->mtype);
@@ -93,8 +92,6 @@ void em(
   for (iter=0; iter < maxiter; iter++) {
     int w = model->w;           // width of motif 
     THETA theta = model->theta; // final theta of motif 
-
-    if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
 
     if (PRINTALL) { printf("\niter %d\n", iter); }
     if ((!NO_STATUS) && ((iter % 10) == 0)) {
