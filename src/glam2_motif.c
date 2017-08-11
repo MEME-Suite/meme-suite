@@ -17,8 +17,8 @@ void aln2mot(motif *m, const alignment *a, int alph_size, const int *encode) {
   const int columns = strlen(a->key_positions);
   const int width = strcnt(a->key_positions, '*');
   int **residue_counts = xcalloc2(width, alph_size, sizeof(int));  /* zero */
-  int *delete_counts = xcalloc(width, sizeof(int));  /* zero fill */
-  int *insert_counts = xcalloc(width, sizeof(int));  /* zero fill */
+  int *delete_counts = mm_calloc(width, sizeof(int));  /* zero fill */
+  int *insert_counts = mm_calloc(width, sizeof(int));  /* zero fill */
   int i, j, k;
 
   for (i = 0; i != a->seq_num; ++i) {

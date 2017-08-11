@@ -145,7 +145,7 @@ DATASET *create_meme_dataset_from_momo(
   BOOLEAN error=FALSE;		/* none yet */
   
   /* create a dataset */
-  DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
+  DATASET *dataset = (DATASET *) mm_malloc(sizeof(DATASET));
   dataset->alph = alph_hold(alph);
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
@@ -248,7 +248,7 @@ DATASET *read_seq_file(
   if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
   /* create a dataset */
-  DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));
+  DATASET *dataset = (DATASET *) mm_malloc(sizeof(DATASET));
   dataset->alph = alph_hold(alph);
   dataset->invcomp = use_comp;
   dataset->psp_w = 0;			// indicates no PSP was read
@@ -703,7 +703,7 @@ static SAMPLE *create_sample(
   }
 
   /* create the record to hold the sample and its associated data */
-  new1 = (SAMPLE *) mymalloc(sizeof(SAMPLE));
+  new1 = (SAMPLE *) mm_malloc(sizeof(SAMPLE));
 
   /* assign the name and sequence data */
   new1->sample_name = strdup(name);
@@ -713,13 +713,13 @@ static SAMPLE *create_sample(
   new1->sw = 1;
 
   /* set up encoded version of sequence and weights */
-  new1->res = (uint8_t *) mymalloc(length * sizeof(char));
+  new1->res = (uint8_t *) mm_malloc(length * sizeof(char));
   if (revcomp) {
-    new1->resic = (uint8_t *) mymalloc(length * sizeof(char));
+    new1->resic = (uint8_t *) mm_malloc(length * sizeof(char));
   } else {
     new1->resic = NULL;
   }
-  new1->weights = (WEIGHTS_T *) mymalloc(length * sizeof(WEIGHTS_T));
+  new1->weights = (WEIGHTS_T *) mm_malloc(length * sizeof(WEIGHTS_T));
   for (i=0; i<length; i++) { 
     // convert anything that's not a core alphabet symbol into wildcard
     int e = alph_encodec(alph, sequence[i]);
@@ -730,12 +730,12 @@ static SAMPLE *create_sample(
   }
 
   /* set up erasing arrays */
-  new1->not_o = (double *) mymalloc(length * sizeof(double));
-  new1->log_not_o = (int *) mymalloc(length * sizeof(int));
+  new1->not_o = (double *) mm_malloc(length * sizeof(double));
+  new1->log_not_o = (int *) mm_malloc(length * sizeof(int));
 
   /* set up arrays to hold posterior probabilities */
   create_2array(new1->pY, int, 3, length);
-  new1->pYic = (char *) mymalloc(length * sizeof(char));
+  new1->pYic = (char *) mm_malloc(length * sizeof(char));
 
   /* Set up Z array and log_psp arrays */
   if (revcomp) {
@@ -759,7 +759,7 @@ static SAMPLE *create_sample(
     }
   }
 
-  new1->logcumback = (LCB_T *) mymalloc((length+1) * sizeof(LCB_T));
+  new1->logcumback = (LCB_T *) mm_malloc((length+1) * sizeof(LCB_T));
 
   new1->nsites = 0;
   new1->sites = NULL;

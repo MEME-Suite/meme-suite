@@ -3,7 +3,7 @@ my @datasets = ('crp0', 'adh');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin');
-  push(@objfuns, 'cv', 'cd');
+  push(@objfuns, 'de', 'cd');
 }
 my @models = ('oops', 'zoops', 'tcm');
 my %params = (
@@ -13,7 +13,7 @@ my %params = (
 );
 my %obj_params = (
   'classic' => ['-minw', 8],
-  'cv' => ['-objfun', 'cv', '-w', 18, '-hsfrac', 0.6, '-maxwords', 3000, '-shuf', 3],
+  'de' => ['-objfun', 'de', '-w', 18, '-hsfrac', 0.6, '-maxwords', 3000, '-shuf', 3],
   'cd' => ['-objfun', 'cd', '-maxw', 30, '-hsfrac', 0.8, '-maxwords', 2000, '-shuf', 3]
 );
 
@@ -56,7 +56,7 @@ my $counter = 1;
 foreach my $obj (@objfuns) {
   my $i_dset;
   for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
-    next if ($obj eq "cv" && $i_dset >= $n_basic_dsets); # skip CV in small datasets (<15 seqs)
+    next if ($obj eq "de" && $i_dset >= $n_basic_dsets); # skip CV in small datasets (<15 seqs)
     my $dset = $datasets[$i_dset];
     foreach my $mod (@models) {
       next if ($obj eq 'cd' && $mod eq 'tcm');		 # skip CD for tcm models

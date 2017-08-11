@@ -100,7 +100,7 @@ char* make_path_to_file(const char *directory, const char* filename) {
     size_t directory_length = strlen(directory);
     size_t filename_length = strlen(filename);
     size_t max_path_length = directory_length + filename_length  + 2;
-    char *path = mymalloc(max_path_length);
+    char *path = mm_malloc(max_path_length);
     strncpy(path, directory, max_path_length);
     // Check if the terminating '/' is present in the directory
     // if not add it to the path.
@@ -123,7 +123,7 @@ char* concat_string(const char *string1, const char* string2) {
     size_t string1_len = strlen(string1);
     size_t string2_len = strlen(string2);
     size_t max_length = string1_len + string2_len  + 1;
-    char *c = mymalloc(max_length);
+    char *c = mm_malloc(max_length);
     strncpy(c, string1, max_length);
     strncat(c, string2, max_length - string1_len);
     return c;
@@ -379,6 +379,7 @@ void *mm_malloc
     size++;
 
   temp_ptr = malloc(size);
+  //memset(temp_ptr, '\0', size);		// Set this to see RAM requirements.
 
   if (temp_ptr == NULL)
     die("Memory exhausted.  Cannot allocate %d bytes.", (int)size);

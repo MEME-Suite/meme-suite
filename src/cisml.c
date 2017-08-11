@@ -672,7 +672,7 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
 CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml) {
 
 
-  CISML_MATCH_IT_T *it = mymalloc(sizeof(CISML_MATCH_IT_T));
+  CISML_MATCH_IT_T *it = mm_malloc(sizeof(CISML_MATCH_IT_T));
   it->cisml = cisml;
   it->pattern_match_indices = calloc(cisml->num_patterns, sizeof(int));
   it->pattern_match_limits = calloc(cisml->num_patterns, sizeof(int));

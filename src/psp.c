@@ -127,7 +127,7 @@ void read_psp_file(
 
     // shift -psp prior right and add zero at start
     if (!psp_revcomp) {
-      double *psp = (double *) mymalloc((length+1) * (int) sizeof(double));
+      double *psp = (double *) mm_malloc((length+1) * (int) sizeof(double));
       psp[0] = 0;
       for (i=0; i<length; i++) psp[i+1] = pospriors[i];
       myfree(pospriors);
@@ -176,16 +176,16 @@ void read_psp_file(
 
     // Create log PSP arrays for this sample.
     if (meme_revcomp) {
-      sample->log_psp_buf = mymalloc(sizeof(double) * (2*length+1));
+      sample->log_psp_buf = mm_malloc(sizeof(double) * (2*length+1));
       sample->log_psp = (sample->log_psp_buf)+length;
     } else {
-      sample->log_psp_buf = mymalloc(sizeof(double) * (length+1));
+      sample->log_psp_buf = mm_malloc(sizeof(double) * (length+1));
       sample->log_psp = sample->log_psp_buf;
     }
 
     // Add priors for negative strand if needed, scaled by 1/2.  
     if (meme_revcomp && !psp_revcomp) {
-      double *psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+      double *psp = length + (double *) mm_malloc((2*length+1) * (int) sizeof(double));
       psp_original_buf = psp - length;
       psp[0] = pospriors[0]; 	// middle element is now probability of no site
       for (i=1; i<=length; i++) psp[i] = psp[-i] = pospriors[i]/2;

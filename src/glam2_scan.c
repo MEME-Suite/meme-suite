@@ -48,8 +48,8 @@ void init_alignment(alignment *aln, const data *d, int strand) {
   const int deletions = width - sum_int(hm, width);
   const int aln_size = end - start + deletions;
   char *name = xstrdup(d->f.title);
-  int *seq1 = xmalloc(aln_size * sizeof(int));
-  int *seq2 = xmalloc(aln_size * sizeof(int));
+  int *seq1 = mm_malloc(aln_size * sizeof(int));
+  int *seq2 = mm_malloc(aln_size * sizeof(int));
   int aln_pos = 0;
   int seq_pos = start;
   int mot_pos;
@@ -288,7 +288,7 @@ int main(int argc, char **argv) {
     // allocate memory for the command
     glam2scan2htmllen = (glam2scan2html != NULL ? strlen(glam2scan2html) : 0);
     command_length = glam2scan2htmllen + strlen(d.txt_filename) + strlen(d.html_filename) + 50;
-    command = xmalloc(command_length);
+    command = mm_malloc(command_length);
     if (glam2scan2html != NULL) {
       // run glam2scan2html
       sprintf(command, "%s < %s > %s",  glam2scan2html, d.txt_filename, d.html_filename);

@@ -237,7 +237,7 @@ void evaluate_seed_DP (
   // Get a list of "maxima" under the specified sequence model. These maxima
   // will indicate where the pY values are highest:
   int n_maxima = ps(dataset, new_seed_len); // upper bound on # maxima
-  P_PROB maxima = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
+  P_PROB maxima = (P_PROB) mm_malloc(n_maxima * sizeof(p_prob));
   n_maxima = get_max(mtype, dataset, FALSE, new_seed_len, 0, maxima, ic, TRUE);
   
   // Obtain the S_POINT array of the new seed's length, from the s_point matrix:

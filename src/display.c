@@ -321,8 +321,7 @@ void record_results(
   motif_summaries[imotif].p_value_exp = e1;
   motif_summaries[imotif].e_value_mant = m2;
   motif_summaries[imotif].e_value_exp = e2;
-  // motif_summaries[imotif].sites = model->maxima; //FIXME CEG Copy this memory properly
-  motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
+  motif_summaries[imotif].sites = mm_malloc(model->nsites_dis * sizeof(p_prob));
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
   // make the log-odds matrices 

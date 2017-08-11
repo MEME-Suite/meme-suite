@@ -331,7 +331,7 @@ static void F_copy_to_stdout(const char *file_path) {
     len         : Maximum line length in input file.
 */
 static void F_token_replace(RBTREE_T* tokens, FILE *fin, FILE *fout, size_t len) {
-  char *line = (char*)mymalloc(len*sizeof(char));
+  char *line = (char*)mm_malloc(len*sizeof(char));
 
   if(fin && fout) {
     while(fgets( line, len, fin ) != NULL ) {   /* Read input lines */
@@ -394,7 +394,7 @@ static void F_check() {
     LP_free(params);
 */
 static LP_PARAMS_T* LP_create() {
-  LP_PARAMS_T* params = (LP_PARAMS_T*)mymalloc(sizeof(LP_PARAMS_T));
+  LP_PARAMS_T* params = (LP_PARAMS_T*)mm_malloc(sizeof(LP_PARAMS_T));
   memset(params, 0, sizeof(LP_PARAMS_T));
   params->l_num = 0;
   params->lines = NULL;
@@ -627,7 +627,7 @@ static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
     LS_free(lstack);
 */
 static LSTACK_T* LS_create(size_t size) {
-  return (LSTACK_T*)mymalloc(sizeof(LSTACK_T) * size);
+  return (LSTACK_T*)mm_malloc(sizeof(LSTACK_T) * size);
 }
 
 /*

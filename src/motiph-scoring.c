@@ -882,7 +882,7 @@ int bls_score_sequence_in_alignment(
   MATCHED_ELEMENT_T *** posElements = (MATCHED_ELEMENT_T ***) mm_malloc(numSeqs * sizeof(MATCHED_ELEMENT_T **));
   MATCHED_ELEMENT_T *** negElements = (MATCHED_ELEMENT_T ***) mm_malloc(numSeqs * sizeof(MATCHED_ELEMENT_T **));
   MATCHED_ELEMENT_T *** allElements = (MATCHED_ELEMENT_T ***) mm_malloc(numSeqs * sizeof(MATCHED_ELEMENT_T **));
-  int *numHits = malloc( sizeof(int) * numSeqs); //int[numSeqs];
+  int *numHits = mm_malloc( sizeof(int) * numSeqs); //int[numSeqs];
 
   for(i=0;i<numSeqs; i++) {
         single_seq_scans[i] = allocate_scanned_sequence("TEMP", "TEMP", pat);

@@ -212,9 +212,6 @@ DEXTERN(char *, __crash_x__, NULL);
 	Malloc stuff for improved debugging
 */
 
-/* make a better malloc function */
-#define mymalloc(x) ((x) > 0 ? malloc(x) : NULL)
-
 #ifdef MALLOC_DEBUG			/* debug mode */
 
 /* make a better free function */

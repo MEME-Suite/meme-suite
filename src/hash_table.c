@@ -100,11 +100,11 @@ HASH_TABLE hash_create(
   assert(n>0);
 
   int i;
-  HASH_TABLE ht = (HASH_TABLE) mymalloc(sizeof(struct hash_table));
+  HASH_TABLE ht = (HASH_TABLE) mm_malloc(sizeof(struct hash_table));
 
   /* initialize hash table */
   ht->n = n;
-  ht->table = (HASH_TABLE_ENTRY **) mymalloc(n * sizeof(HASH_TABLE_ENTRY *));
+  ht->table = (HASH_TABLE_ENTRY **) mm_malloc(n * sizeof(HASH_TABLE_ENTRY *));
   ht->n_entries = 0;
   for (i=0; i<n; i++) ht->table[i] = NULL;
   ht->free_value = free_value;
@@ -289,9 +289,9 @@ BOOLEAN hash_insert_value(
 
   if ((hte = hash_lookup_internal(key1, key2, ht, &hash_value)) == NULL) {
     /* make a hash-table entry */
-    hte = (HASH_TABLE_ENTRY *) mymalloc(sizeof(HASH_TABLE_ENTRY));
+    hte = (HASH_TABLE_ENTRY *) mm_malloc(sizeof(HASH_TABLE_ENTRY));
     if (key1) {
-      hte->key1 = (char *) mymalloc (strlen(key1) + 1);
+      hte->key1 = (char *) mm_malloc (strlen(key1) + 1);
       strcpy(hte->key1, key1);
     } else {
       hte->key1 = NULL;

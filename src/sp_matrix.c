@@ -95,7 +95,7 @@ SP_MATRIX *create_spoint_matrix (
 
   // Create an SP_MATRIX object containing all the relevant information:
   SP_MATRIX *sp_matrix = NULL;
-  sp_matrix = (SP_MATRIX *)mymalloc(sizeof(SP_MATRIX));
+  sp_matrix = (SP_MATRIX *)mm_malloc(sizeof(SP_MATRIX));
   sp_matrix->matrix = matrix;
   sp_matrix->central_ws = central_ws;
   sp_matrix->n_ws = n_ws;

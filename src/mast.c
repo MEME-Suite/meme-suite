@@ -576,9 +576,9 @@ static void add_strand(ARRAYLST_T *strand_scores, SSEQ_T *sseq, int strand, doub
   score->Pvalue = pvalue;
   score->strand = strand;
   if (sseq->comp) { // only needed if adjusting for sequence composition
-    score->best_scores = mymalloc(nmotifs * sizeof(double));
+    score->best_scores = mm_malloc(nmotifs * sizeof(double));
     memcpy(score->best_scores, best_score, nmotifs * sizeof(double));
-    score->best_location = mymalloc(nmotifs * sizeof(int));
+    score->best_location = mm_malloc(nmotifs * sizeof(int));
     memcpy(score->best_location, best_loc, nmotifs * sizeof(int));
   } else {
     score->best_scores = NULL;
@@ -643,7 +643,7 @@ static void get_scores(
       file_pos = (database->save != NULL) ? ftell(database->save) : ftell(database->file);
       continue;
     }
-    sseq = (SSEQ_T*)mymalloc(sizeof(SSEQ_T));
+    sseq = (SSEQ_T*)mm_malloc(sizeof(SSEQ_T));
     sseq->db_index = database->index;
     sseq->index = sample_index;
     sseq->length = sample_len;
@@ -743,7 +743,7 @@ static void get_scores(
         (sseq->neg_strand == NULL || (sseq->neg_strand->Pvalue * (*nseqs) > opts->e_max))) continue;       
 
     // calculate p-values of all integer score values in range [0...w*MAST_RANGE] 
-    pv = (double**)mymalloc(nmotifs * sizeof(double*));
+    pv = (double**)mm_malloc(nmotifs * sizeof(double*));
     for (j=0; j<nmotifs; j++) {
       pv[j] = calc_pssm_cdf(los[j]->w, los[j]->alen, MAST_RANGE, los[j]->logodds, sseq->comp);
     }
@@ -1655,8 +1655,8 @@ void output_mast_xml(
     LO *motif = good_motifs[i];
     if (motif->w > longest_motif_len) longest_motif_len = motif->w;
   }
-  matches = mymalloc(sizeof(char) * (longest_motif_len + 1));
-  translation = mymalloc(sizeof(char) * (longest_motif_len + 1));
+  matches = mm_malloc(sizeof(char) * (longest_motif_len + 1));
+  translation = mm_malloc(sizeof(char) * (longest_motif_len + 1));
   //output each high scoring sequence
   for (i = 0; i < arraylst_size(sequence_scores); i++) {
     FILE *seq_file;

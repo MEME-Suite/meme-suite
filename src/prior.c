@@ -19,22 +19,22 @@ PriorLib *alloc_PriorLib(int l, ALPH_T *alph)
   PriorLib *temp;
   int i;
 
-  temp = (PriorLib *)mymalloc(sizeof(PriorLib));
+  temp = (PriorLib *)mm_malloc(sizeof(PriorLib));
   temp->alph = alph_hold(alph);
   temp->L = l;
 
-  temp->Mix = (double *)mymalloc(sizeof(double)*l);
-  temp->B = (double *)mymalloc(sizeof(double)*l);
-  temp->FullUpdate = (int *)mymalloc(sizeof(int)*l);
-  temp->QUpdate = (int *)mymalloc(sizeof(int)*l);
+  temp->Mix = (double *)mm_malloc(sizeof(double)*l);
+  temp->B = (double *)mm_malloc(sizeof(double)*l);
+  temp->FullUpdate = (int *)mm_malloc(sizeof(int)*l);
+  temp->QUpdate = (int *)mm_malloc(sizeof(int)*l);
 
-  temp->StructID = (char **)mymalloc(sizeof(char *)*l);
-  temp->Comment = (char **)mymalloc(sizeof(char *)*l);
-  temp->Distr = (double **)mymalloc(sizeof(double *)*l);
+  temp->StructID = (char **)mm_malloc(sizeof(char *)*l);
+  temp->Comment = (char **)mm_malloc(sizeof(char *)*l);
+  temp->Distr = (double **)mm_malloc(sizeof(double *)*l);
   for (i = 0; i < l; i++) {
-    temp->Distr[i] = (double *)mymalloc(sizeof(double) * (alph_size_wild(alph)));
-    temp->StructID[i] = (char *)mymalloc(sizeof(char) * MAXS);
-    temp->Comment[i] = (char *)mymalloc(sizeof(char) * MAXS);
+    temp->Distr[i] = (double *)mm_malloc(sizeof(double) * (alph_size_wild(alph)));
+    temp->StructID[i] = (char *)mm_malloc(sizeof(char) * MAXS);
+    temp->Comment[i] = (char *)mm_malloc(sizeof(char) * MAXS);
   } // endfor 
 
   return(temp);

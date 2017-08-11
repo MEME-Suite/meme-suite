@@ -437,7 +437,7 @@ ramen_motifs_t* ramen_load_motifs(ALPH_T *alph, ARRAY_T *bg_freqs) {
   int i;
   int j;
 
-  motifs = malloc(sizeof(ramen_motifs_t));
+  motifs = mm_malloc(sizeof(ramen_motifs_t));
   memset(motifs, 0, sizeof(ramen_motifs_t));
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
@@ -515,9 +515,9 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
   *seq_fscores_p = allocate_array(num_seqs);
 
   //Allocate the required space for results
-  results = malloc(sizeof(double*) * motifs->num);
+  results = mm_malloc(sizeof(double*) * motifs->num);
   for (i=0;i<motifs->num;i++) {
-    results[i] = malloc(sizeof(double)*num_seqs);
+    results[i] = mm_malloc(sizeof(double)*num_seqs);
   }
 
   for (j=0;j<num_seqs;j++) {
@@ -588,10 +588,10 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
   ramen_result_t* r;
 
   //Allocate memory or set initial values
-  r = malloc(sizeof(ramen_result_t)); //allocate space, as a ptr to this will go in the array later
+  r = mm_malloc(sizeof(ramen_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
-  x = malloc(sizeof(double)*seq_num);
-  y = malloc(sizeof(double)*seq_num);
+  x = mm_malloc(sizeof(double)*seq_num);
+  y = mm_malloc(sizeof(double)*seq_num);
 
   //Now we need to copy the scores into two double arrays
   //Use LOG macro so that log(0) 'works'
@@ -618,7 +618,7 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
   if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
-    filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
+    filename = mm_malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
     sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, get_motif_id(motif_at(motifs->motifs, motif_index)));
 
     fh = fopen(filename, "w");
@@ -677,7 +677,7 @@ ramen_result_t** ramen_get_scores(ramen_motifs_t *motifs, ARRAY_T *seq_fscores, 
   int i;
 
   //allocate space for final one result per motif array.
-  rsr = malloc(sizeof(ramen_result_t*)*motifs->num);
+  rsr = mm_malloc(sizeof(ramen_result_t*)*motifs->num);
 
   for(i = 0; i < motifs->num; i++) {
     fprintf(stderr, "\rScoring %i of %i motifs...", i+1, motifs->num);

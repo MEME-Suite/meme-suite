@@ -37,6 +37,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ushuffle.h"
+#include "utils.h"
 
 // set random function 
 
@@ -65,18 +66,6 @@ static int n_vertices;
 static int *indices = NULL;
 static int root;
 
-// memory utility 
-
-static void *malloc0(size_t size) {
-  void *mem;
-
-  if ((mem = malloc(size)) == NULL) {
-    fprintf(stderr, "malloc0: malloc failed\n");
-    exit(1);
-  }
-  return memset(mem, 0, size);
-}
-
 // hashtable utility 
 
 typedef struct hentry {
@@ -104,8 +93,8 @@ static int hcode(int i_sequence) {
 }
 
 static void hinit(int size) {
-  entries = malloc0(size * sizeof(hentry));
-  htable = malloc0(size * sizeof(hentry *));
+  entries = mm_malloc(size * sizeof(hentry));
+  htable = mm_malloc(size * sizeof(hentry *));
   htablesize = size;
   hmagic = (sqrt(5.0) - 1.0) / 2.0;
 }
@@ -154,7 +143,7 @@ void ushuffle1(const char *s, int l, int k) {
   root = entries[n_lets - 1].i_vertices; // the last let 
   if (vertices)
     free(vertices);
-  vertices = malloc0(n_vertices * sizeof(vertex));
+  vertices = mm_malloc(n_vertices * sizeof(vertex));
 
   // set i_sequence and n_indices for each vertex 
   for (i = 0; i < n_lets; i++) { // for each let 
@@ -169,7 +158,7 @@ void ushuffle1(const char *s, int l, int k) {
   // distribute indices for each vertex 
   if (indices)
     free(indices);
-  indices = malloc0((n_lets - 1) * sizeof(int));
+  indices = mm_malloc((n_lets - 1) * sizeof(int));
   j = 0;
   for (i = 0; i < n_vertices; i++) { // for each vertex 
     vertex *v = &vertices[i];

@@ -264,41 +264,17 @@ void die(const char *fmt, ...) {
 }
 #endif
 
-void *xmalloc(size_t size) {
-  void *p = malloc(size);
-  if (p == NULL && size != 0)
-    die("%s: error allocating %lu bytes: %s\n",
-	prog_name, (unsigned long)size, strerror(errno));
-  return p;
-}
-
-void *xcalloc(size_t nmemb, size_t size) {
-  void *p = calloc(nmemb, size);
-  if (p == NULL && nmemb != 0 && size != 0)
-    die("%s: error calculated-allocating %lu * %lu bytes: %s\n",
-        prog_name, (unsigned long)nmemb, (unsigned long)size, strerror(errno));
-  return p;
-}
-
-void *xrealloc(void *p, size_t size) {
-  void *q = realloc(p, size);
-  if (q == NULL && size != 0)
-    die("%s: error reallocating %lu bytes: %s\n",
-	prog_name, (unsigned long)size, strerror(errno));
-  return q;
-}
-
 char *xstrdup(const char *cs) {
   char *t;
   assert(cs != NULL);
-  t = xmalloc(strlen(cs) + 1);
+  t = mm_malloc(strlen(cs) + 1);
   return strcpy(t, cs);
 }
 
 void *xmemdup(const void *cs, size_t n) {
   char *t;
   assert(cs != NULL);
-  t = xmalloc(n);
+  t = mm_malloc(n);
   return memcpy(t, cs, n);
 }
 
@@ -322,7 +298,7 @@ void *xmalloc2(size_t rows, size_t cols) {
 
   XMALLOC(ptrs, rows);
   for (i = 0; i < rows; ++i)
-    ptrs[i] = xmalloc(cols);
+    ptrs[i] = mm_malloc(cols);
   return ptrs;
 }
 
@@ -336,7 +312,7 @@ void *xcalloc2(size_t rows, size_t cols, size_t size) {
 
   XMALLOC(ptrs, rows);
   for (i = 0; i < rows; ++i)
-    ptrs[i] = xcalloc(cols, size);
+    ptrs[i] = mm_calloc(cols, size);
   return ptrs;
 }
 

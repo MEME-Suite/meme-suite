@@ -346,7 +346,7 @@ void subseq7(
                 "PREDICTED SITES AFTER SUBSEQUENCE SEARCH WITH W = %i "
                 "NSITES = %i MOTIF = %i\n", w, nsites0, primary->imotif);
         int n_maxima = ps(primary, w); // upper bound on number of maxima
-        P_PROB psites = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
+        P_PROB psites = (P_PROB) mm_malloc(n_maxima * sizeof(p_prob));
         n_maxima = get_pred_sites(psites, mtype, w, seed, ltheta[1], lmap,
                                   primary, ic);
         print_site_array(psites, nsites0, stdout, w, primary);

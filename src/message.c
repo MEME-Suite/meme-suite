@@ -47,7 +47,7 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   int iseq, inode, seq_start, seq_end;
 
   /* Allocate storage for the sequence parameters. */
-  start_n_end = (SEQ_PARAMS *)mymalloc(sizeof(SEQ_PARAMS));
+  start_n_end = (SEQ_PARAMS *)mm_malloc(sizeof(SEQ_PARAMS));
 
   /* First count how many residues we have. */
   for (iseq = 0, n_residues = 0; iseq < n_samples; iseq++)

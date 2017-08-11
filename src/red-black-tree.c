@@ -821,7 +821,7 @@ int rbtree_charcmp(const void *p1, const void *p2) {
  * rbtree_charcpy
  * Utility function for using the red-black tree with pointers to characters.
  * Note that the free function can be used as the counterpart.
- * Returns a malloc'ed copy of the passed char.
+ * Returns a mm_malloc'ed copy of the passed char.
  */
 void* rbtree_charcpy(void *p) {
   char *copy = (char*)mm_malloc(sizeof(char));
@@ -870,7 +870,7 @@ int rbtree_longcmp(const void *p1, const void *p2) {
  * rbtree_intcpy
  * Utility function for using the red-black tree with pointers to integers.
  * Note that the free function can be used as the counterpart.
- * Returns a malloc'ed copy of the passed int.
+ * Returns a mm_malloc'ed copy of the passed int.
  */
 void* rbtree_intcpy(void *p) {
   int *copy = (int*)mm_malloc(sizeof(int));
@@ -882,7 +882,7 @@ void* rbtree_intcpy(void *p) {
  * rbtree_longcpy
  * Utility function for using the red-black tree with pointers to integers.
  * Note that the free function can be used as the counterpart.
- * Returns a malloc'ed copy of the passed int.
+ * Returns a mm_malloc'ed copy of the passed int.
  */
 void* rbtree_longcpy(void *p) {
   long *copy = (long*)mm_malloc(sizeof(long));
@@ -894,7 +894,7 @@ void* rbtree_longcpy(void *p) {
  * rbtree_dblcpy
  * Utility function for using the red-black tree with pointers to doubles.
  * Note that the free function can be used as the counterpart.
- * Returns a malloc'ed copy of the passed double.
+ * Returns a mm_malloc'ed copy of the passed double.
  */
 void* rbtree_dblcpy(void *p) {
   double *copy = (double*)mm_malloc(sizeof(double));

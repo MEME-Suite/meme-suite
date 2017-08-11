@@ -53,7 +53,6 @@ void em(
   void (*M_STEP)(MODEL *, DATASET *, PRIORS *, double);
   bool converged = false; // EM has converged 
 
-
   // create a place to save old value of theta 
   create_2array(theta_save, double, max_w, alength);
 

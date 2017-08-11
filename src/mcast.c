@@ -1162,7 +1162,7 @@ double get_min_max_pvalue(
 
   // Create an array of max pvalues (one for each GC bin)
   int num_gc_bins = evd_set.n;
-  double* max_pvalues = malloc(num_gc_bins * sizeof(double));
+  double* max_pvalues = mm_malloc(num_gc_bins * sizeof(double));
   int i;
   for (i = 0; i < num_gc_bins; ++i) {
     max_pvalues[i] = 0.0;

@@ -1286,7 +1286,7 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
   int t, q, index_1, index_2;
   double *one_col, quantile;
   // allocate space
-  one_col = malloc(targets_len * sizeof(double));
+  one_col = mm_malloc(targets_len * sizeof(double));
   // determine the indexes we'll use for calculating the quantile
   // Note that by default shift_quant is set to 0.5 so we're selecting
   // the median here (well not quite - it's actually off by 1 position,

@@ -165,7 +165,7 @@ typedef struct motif_and_pssm {
 static double score_sequence(
   ALPH_T*       alph,         // alphabet (IN)
   SEQ_T*        seq,          // sequence to scan (IN)
-  double        *logcumback,  // cumulative bkg probability of sequence (IN)
+  LCB_T         *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T   *pssm_pair,   // pos and neg pssms (IN)
   SCORING_EN    method,       // method used for scoring (IN)
   int           last,         // score only last <n> or score all if <n> 
@@ -287,7 +287,7 @@ static double score_sequence(
 void ama_sequence_scan(
   ALPH_T*     alph,         // alphabet
   SEQ_T       *sequence,    // the sequence to scan (IN)
-  double      *logcumback,  // cumulative bkg probability of sequence (IN)
+  LCB_T       *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T *pssm_pair,   // the pos/neg pssms (IN)
   int         scoring,      // AVG_ODDS or MAX_ODDS (IN)
   BOOLEAN_T   pvalues,      // compute p-values (IN)
@@ -800,10 +800,10 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   return motifs;
 }
 
-static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
+static LCB_T *log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
   BGCALC_T *calc;
   ARRAY_T *cp;
-  double *logcumback;
+  LCB_T *logcumback;
   const char *raw_seq;
   int i;
   if (sdbg_order < 0) die("No such thing as a negative background order");
@@ -843,7 +843,7 @@ int main(int argc, char **argv) {
   SEQ_T *sequence;
   RBTREE_T *seq_ids;
   RBNODE_T *seq_node;
-  double *logcumback;
+  LCB_T *logcumback;
   ALPH_T *alph;
 
   // process the command

@@ -339,7 +339,7 @@ int read_log_odds(
       ++len;
     }
     // set the name of the motif to be the order in which it was loaded 
-    lo->meme_name = mymalloc(len*sizeof(char));
+    lo->meme_name = mm_malloc(len*sizeof(char));
     snprintf(lo->meme_name, len, "%d", nmotifs+1);
     lo->imotif = nmotifs+1;     // loading order of motif 
 

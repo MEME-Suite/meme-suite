@@ -996,7 +996,7 @@ void init_meme(
 
   // set up p_point: previously learned components start points 
   int ncons = get_num_strings(spcons); 		// number of specified starts 
-  p_point = (P_POINT *) mymalloc(sizeof(P_POINT));
+  p_point = (P_POINT *) mm_malloc(sizeof(P_POINT));
   p_point->c = ncons;
   if (ncons > 0) {
     p_point->w = NULL; Resize(p_point->w, ncons, int);
@@ -1035,7 +1035,7 @@ void init_meme(
 
   // Setup a struct recording the desired parameters for branching search:
   BRANCH_PARAMS *branch_params = NULL;
-  branch_params = mymalloc(sizeof(BRANCH_PARAMS));
+  branch_params = mm_malloc(sizeof(BRANCH_PARAMS));
 
   // Setup branching factor for branching search:
   if (bfactor < 1) {

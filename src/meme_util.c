@@ -116,7 +116,7 @@ MODEL *create_model(
   OBJTYPE objfun // MEME objective function
 )
 {
-  MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
+  MODEL *model = (MODEL *) mm_malloc(sizeof(MODEL));
 
   model->mtype = mtype;
   model->invcomp = invcomp;

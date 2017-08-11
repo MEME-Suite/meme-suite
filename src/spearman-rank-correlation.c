@@ -9,6 +9,7 @@
 
 #include "macros.h"
 #include "spearman-rank-correlation.h"
+#include "utils.h"
 
 static int compare_spearman_rank_t_data(const void *a, const void *b);
 static int compare_spearman_rank_t_orig_rank(const void *a, const void *b);
@@ -28,8 +29,8 @@ double spearman_rank_correlation(
 	double sumx, sumxsq, sumxy, sumy, sumysq;
 	sumx = sumxsq = sumxy = sumy = sumysq = 0;
 
-	sx = malloc(n*sizeof(spearman_rank_t));
-	sy = malloc(n*sizeof(spearman_rank_t));
+	sx = mm_malloc(n*sizeof(spearman_rank_t));
+	sy = mm_malloc(n*sizeof(spearman_rank_t));
 
 	//Copy into the array of structs and the pointer array
 	for (i=0;i<n;i++) {

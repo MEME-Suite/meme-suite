@@ -540,7 +540,7 @@ void rsc_getopt(int argc, char *argv[]) {
   for (i = 0; i < argc; i++)
     line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
   // add on argc to allow one char per word for separating space + terminal '\0'
-  args.commandline = (char*) malloc(sizeof(char)*(line_length+argc));
+  args.commandline = (char*) mm_malloc(sizeof(char)*(line_length+argc));
   int nextpos = 0;
   for (i = 0; i < argc; i++) {
     // been here before? put in a space before adding the next word
@@ -656,7 +656,7 @@ void rsc_load_motifs() {
   ALPH_T *alph;
   BOOLEAN_T use_rc;
 
-  db_sizes = malloc(sizeof(int) * args.number_motif_files);
+  db_sizes = mm_malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
 
   if (args.alph_filename != NULL) {
@@ -771,16 +771,16 @@ void rsc_load_motifs() {
 
   // Allocate a pssm, odds matrix and db index for each
   // including reverse complements.
-  motifs.pssms = malloc(sizeof(PSSM_T) * num_motifs_after_rc);
-  motifs.odds = malloc(sizeof(MATRIX_T*) * num_motifs_after_rc); 
-  motifs.db_idx = malloc(sizeof(int) * num_motifs_after_rc);
+  motifs.pssms = mm_malloc(sizeof(PSSM_T) * num_motifs_after_rc);
+  motifs.odds = mm_malloc(sizeof(MATRIX_T*) * num_motifs_after_rc); 
+  motifs.db_idx = mm_malloc(sizeof(int) * num_motifs_after_rc);
   memset(motifs.pssms, 0, sizeof(PSSM_T) * num_motifs_after_rc);
   memset(motifs.odds, 0, sizeof(MATRIX_T*) * num_motifs_after_rc);
   memset(motifs.db_idx, 0, sizeof(int) * num_motifs_after_rc);
 
   //Allocate our pv_lookup space if required.
   if (TOTAL_HITS == args.scoring) {
-    motifs.pv_lookup = malloc(sizeof(ARRAY_T*) * num_motifs_before_rc); 
+    motifs.pv_lookup = mm_malloc(sizeof(ARRAY_T*) * num_motifs_before_rc); 
   }
 
   // We need to create odds matrices if we're doing AMA-type scoring
@@ -958,9 +958,9 @@ void rsc_scan_sequences() {
   // Score all the sequences using all the arrays and store in Global results[motif][seq].
 
   //Allocate the required space for results
-  results = malloc(sizeof(double*) * motifs.num_b4_rc);
+  results = mm_malloc(sizeof(double*) * motifs.num_b4_rc);
   for (i=0;i<motifs.num_b4_rc;i++) {
-    results[i] = malloc(sizeof(double)*num_seqs);
+    results[i] = mm_malloc(sizeof(double)*num_seqs);
   }
 
   // Score each sequence.
@@ -1032,7 +1032,7 @@ void rsc_scan_sequences() {
   double min_sequence_score = +1e300;
   double max_sequence_score = -1e300;
   double max_median_sequence_score = -1e300;
-  double *all_scores = malloc(sizeof(double) * num_seqs); 
+  double *all_scores = mm_malloc(sizeof(double) * num_seqs); 
   for (i=0;i<motifs.num_b4_rc;i++) {
     for (j=0;j<num_seqs;j++) {
       if (results[i][j] < min_sequence_score) min_sequence_score = results[i][j];
@@ -1065,15 +1065,15 @@ void rsc_get_scores(int argc, char *argv[]) {
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   //allocate space for final one result per motif array.
-  rsr = malloc(sizeof(rsc_result_t*)*motifs.num_b4_rc);
+  rsr = mm_malloc(sizeof(rsc_result_t*)*motifs.num_b4_rc);
 
   for(i=0;i<motifs.num_b4_rc;i++) {
     double highest_score = 0; //We use this to make sure that a PWM has scored on at least 1 seq.
 
     //Create the list of ranks
-    rankings = malloc(sizeof(rsc_rank_t*)*seq_num);
+    rankings = mm_malloc(sizeof(rsc_rank_t*)*seq_num);
     for (j=0; j < seq_num; j++) {
-      rankings[j] = malloc(sizeof(rsc_rank_t));
+      rankings[j] = mm_malloc(sizeof(rsc_rank_t));
       rankings[j]->pwm_score = results[i][j];
       if (results[i][j] > highest_score)
         highest_score = results[i][j]; //keep track of the PWM high score.
@@ -1249,10 +1249,10 @@ rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index) {
 
   //Allocate memory or set initial values
   seq_num = get_num_strings(seq_ids); //number of sequences
-  lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
+  lowest_motif_result = mm_malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
-  x = malloc(sizeof(double)*seq_num);
-  y = malloc(sizeof(double)*seq_num);
+  x = mm_malloc(sizeof(double)*seq_num);
+  y = mm_malloc(sizeof(double)*seq_num);
 
   //Now we need to copy the scores into two double arrays
   //Use LOG macro so that log(0) 'works'
@@ -1316,10 +1316,10 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
 
   //Allocate memory or set initial values
   seq_num = get_num_strings(seq_ids); //number of sequences
-  lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
+  lowest_motif_result = mm_malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
-  x = malloc(sizeof(double)*seq_num);
-  y = malloc(sizeof(double)*seq_num);
+  x = mm_malloc(sizeof(double)*seq_num);
+  y = mm_malloc(sizeof(double)*seq_num);
 
   //Now we need to copy the scores into two double arrays
   //Use LOG macro so that log(0) 'works'
@@ -1346,7 +1346,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
   if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
-    filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
+    filename = mm_malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
     sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, 
         get_motif_st_id(motif_at(motifs.motifs, adj_motif_index)));
 
@@ -1422,7 +1422,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
   n = seq_num;
   na = ta_obs = 0;
   lowest_pval = 1; //1 is highest possible pval
-  lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
+  lowest_motif_result = mm_malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
   // By default "rankings" is sorted in the original order of the sequences.
@@ -1499,7 +1499,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   lowest_pval = 100; //a large number.
-  lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
+  lowest_motif_result = mm_malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
   //Used for testing so that we can be sure that we've initialised this variable
@@ -1629,7 +1629,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
 
   seq_num = get_num_strings(seq_ids); //number of sequences
   lowest_pval = 100; //a large number.
-  lowest_motif_result = malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
+  lowest_motif_result = mm_malloc(sizeof(rsc_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
 
   //Used for testing so that we can be sure that we're initialised this variable
@@ -2087,7 +2087,7 @@ char * my_strdup(const char *s1) {
   if (s1) {
     return strdup (s1);
   } else {
-    char * newstr = malloc(sizeof(char));
+    char * newstr = mm_malloc(sizeof(char));
     newstr[0] = '\0';
     return newstr;
   }
@@ -2104,7 +2104,7 @@ rsc_result_t * init_result (rsc_result_t *new_result,
     double pright,
     double pboth,
     double u) {
-  if (!new_result) new_result = malloc(sizeof(rsc_result_t));
+  if (!new_result) new_result = mm_malloc(sizeof(rsc_result_t));
   new_result->u = u;
   new_result->split = split;
   new_result->pleft = pleft;

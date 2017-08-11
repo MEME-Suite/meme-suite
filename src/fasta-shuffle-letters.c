@@ -257,7 +257,7 @@ static void output_seq(FILE *out, ALPH_T *alph, int line, int kmer, int copies, 
     }
   }
   // Create space for shuffled copy of sequence.
-  shuf = malloc(sizeof(char) * (str_len(seq) + 1));
+  shuf = mm_malloc(sizeof(char) * (str_len(seq) + 1));
   if (shuf == NULL) {
     fprintf(stderr, "Failed to allocate memory for shuffled sequence");
     exit(EXIT_FAILURE);
@@ -424,7 +424,7 @@ static void process(OPTIONS_T *opts, ALPH_T *alph, FILE *in_fh, FILE *out_fh) {
   state.out = out_fh;
   // allocate 1MB buffer
   buffer_len =  (1 << 20);
-  buffer = malloc(sizeof(char) * buffer_len);
+  buffer = mm_malloc(sizeof(char) * buffer_len);
   if (buffer == NULL) {
     fprintf(stderr, "Unable to allocate buffer\n");
     exit(EXIT_FAILURE);

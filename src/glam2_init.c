@@ -38,9 +38,9 @@ void init_seqs(mfasta *seqs, const data *d) {
 void init_background(prob_vec *bg, const data *d) {
   const int alph_size = d->alph.size;
   const double bg_pseudo = d->a.bg_pseudo * alph_size;
-  int *counts = xcalloc(alph_size+1, sizeof(int));  /* zero fill */
-  double *probs = xmalloc(alph_size * sizeof(double));
-  double *log_probs = xmalloc(alph_size * sizeof(double));
+  int *counts = mm_calloc(alph_size+1, sizeof(int));  /* zero fill */
+  double *probs = mm_malloc(alph_size * sizeof(double));
+  double *log_probs = mm_malloc(alph_size * sizeof(double));
   int tot;
   int i;
 

@@ -66,7 +66,7 @@ void fisher_exact_init(int len) {
   double* p;
   int i;
 
-  p = malloc(sizeof(double) * (len + 1));
+  p = mm_malloc(sizeof(double) * (len + 1));
   p[0] = 0;
   for (i = 1; i <= len; i++) {
     p[i] = log(i) + p[i - 1];

@@ -33,7 +33,7 @@ char *get_exe_path(char *argv0) {
 #elif __APPLE__ || __linux || __unix || __posix
   //printf("I'm Apple\n");
   //(void) _NSGetExecutablePath(NULL, &size);
-  //path = (void *) malloc(size);
+  //path = (void *) mm_malloc(size);
   //if (_NSGetExecutablePath(path, &size) != 0) path = NULL;
   //printf("I'm Linux\n");
   //#include<unistd.h>
@@ -41,13 +41,13 @@ char *get_exe_path(char *argv0) {
   //while (size <= bufsize+1) {
   //  size += 1024;
   //  if (path) free(path);
-  //  path = (void *) malloc(size);
+  //  path = (void *) mm_malloc(size);
   //  bufsize = readlink("/proc/self/exe", path, size-1);
   //  if (bufsize == -1) { path = NULL; break;}
   //  path[bufsize] = '\0';
   // }
   int cmd_len = strlen(argv0) + 6;
-  char *cmd = (void *) malloc(cmd_len+1);
+  char *cmd = (void *) mm_malloc(cmd_len+1);
   sprintf(cmd, "which %s", argv0);
   FILE *file = popen(cmd, "r");
   free(cmd);
@@ -61,7 +61,7 @@ char *get_exe_path(char *argv0) {
   //fputs("Executable path is: ", stderr); fputs(path, stderr); fputs("\n", stderr);
 
   // Now resolve links--probably isn't really necessary.
-  char *resolved_path = malloc(PATH_MAX*sizeof(char)+1);
+  char *resolved_path = mm_malloc(PATH_MAX*sizeof(char)+1);
   if (realpath(path, resolved_path) == 0) { 
     fputs("realpath failed in exec_parallel.c\n", stderr);
     exit(1);
@@ -110,7 +110,7 @@ int exec_parallel(
  
   if (np != NULL) {
     // Convert MPI_CMD and np to a string. 
-    char *mpi_cmd = (char*) malloc(strlen(xstr(MPI_CMD))+strlen(np)+2);
+    char *mpi_cmd = (char*) mm_malloc(strlen(xstr(MPI_CMD))+strlen(np)+2);
     sprintf(mpi_cmd, "%s %s", xstr(MPI_CMD), np);
     //fputs("MPI_CMD is: ", stderr); fputs(mpi_cmd, stderr); fputs("\n", stderr);
 

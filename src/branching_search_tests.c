@@ -73,15 +73,15 @@ static void npyb_tests_basic() {
   ALPH_T *alph;
   alph = alph_dna();
   // Objects required during tests...
-  DATASET *test_ds = (DATASET *) mymalloc(sizeof(DATASET));
+  DATASET *test_ds = (DATASET *) mm_malloc(sizeof(DATASET));
   test_ds->samples = NULL;
   test_ds->n_samples = 1;
   // Just one sequence, of length 5:
   int length = 5;
   Resize(test_ds->samples, 1, SAMPLE *);
-  SAMPLE *test_s = (SAMPLE *) mymalloc(sizeof(SAMPLE));
+  SAMPLE *test_s = (SAMPLE *) mm_malloc(sizeof(SAMPLE));
   test_s->seq = "ACGTA";
-  test_s->res = (char *) mymalloc(length * (int) sizeof(char));
+  test_s->res = (char *) mm_malloc(length * (int) sizeof(char));
   test_s->length = length;
   int i;
   for (i=0; i<length; i++) { 
