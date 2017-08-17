@@ -79,17 +79,10 @@ S_POINT *get_starts(
   double max_nsites = primary->max_nsites;        // max. allowed sites
   OBJTYPE objfun = primary->objfun;
 
-  if (objfun == DE || objfun == SE) {
-    // Best value of nsites for starting point found by optimization of FET.
-    min_nsites = max_nsites = 0;
-  } else if (objfun == CE || objfun == CD) {
-    // Scale min/max nsites to reduce to account for holdout sets.
-    if (model->mtype == Oops) {
-      min_nsites = max_nsites = primary->n_group[0];
-    } else {
-      min_nsites = scale_min_nsites_to_group(primary, 0, min_nsites);
-      max_nsites = scale_max_nsites_to_group(primary, 0, max_nsites);
-    }
+  if (objfun == DE || objfun == SE || objfun == CD || objfun == CE) {
+    // Best value of nsites for starting point found by optimization of statistical test.
+    //min_nsites = max_nsites = 0;
+    min_nsites = max_nsites = (model->mtype == Oops) ? primary->n_group[0] : 0;
   }
   
   // Generate geometric progressions over width and nsites. Make these
@@ -114,17 +107,17 @@ S_POINT *get_starts(
     create_spoint_matrix(central_ws, n_ws, central_ns, n_ns, primary);
 
   // Fill in the starting points with the subsequence to use
-  if (!e_cons) { // sample subsequences (and do branching)
+  if (e_cons) { 	// don't sample subsequences
+    // Use the specified consensus sequence, "e_cons", in order to fill in
+    // the sp_matrix:
+    use_input_cons(primary->alph, sp_matrix, e_cons);
+  } else { 		// sample subsequences (and do branching)
     // Perform "global search" in order to find starting points for EM.
     // global_search() will establish a string, from which EM will be
     // performed, for a number of S_POINT objects in the matrix (one string per
     // S_POINT). This process results in S_POINTS in the matrix being filled
     // in:
     global_search(sp_matrix, primary, control, model);
-  } else { // don't sample subsequences
-    // Use the specified consensus sequence, "e_cons", in order to fill in
-    // the sp_matrix:
-    use_input_cons(primary->alph, sp_matrix, e_cons);
   }
 
   // Choose (from the matrix) which S_POINTS em will be executed from:
@@ -404,6 +397,7 @@ static void substring_search (
 	  SEED *best_seed = (SEED *)get_node(heap, get_best_node(heap));
 	  printf("w0=%3d, nsites0=%5.0f\n", curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0);
 	  print_seed(stdout, best_seed);
+          //fprintf(stdout, "%d: p-value sp_idx %d seed=%s score=%f w0=%3d, nsites0=%5.0f\n", mpMyID(), sp_idx, best_seed->str_seed, best_seed->score, curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0); fflush(stderr);
 	}
       } // best seed
     } // print

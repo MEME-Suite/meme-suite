@@ -694,7 +694,7 @@ static void init_theta_1(
 	    -log product of p-values (default) or LLR of the first nsites0 sites.
 	  DE / SE --
 	    Ignores nsites0 and finds the the value of nsites
-	    that maximizes minus the p-value of the Fisher exact test.
+	    that maximizes minus the p-value of the chosen test.
 	    Sets the best value of nsites0 in the starting point object.
 	  CE --
             the number of times the top nsites0 sites are in the central region
@@ -737,21 +737,14 @@ int align_top_subsequences(
   for (i=0; i<w; i++) 
     for (j=0; j < alength; j++) { counts[i][j] = 0; }
 
-  // Set up parameters for CE/CD.
-  double dist_sum = 0;				// weighted sum of distance between site and sequence centers
-  double in_region = 0;				// weighted sum of sites in central region
-
-  /* calculate the objective function for the top nsite0 probability positions 
-     Note: for DE and SE there is just one SP and nsites0=0 so this loop is skipped.
+  /* Calculate the objective function for the top nsite0 probability positions. 
   */
   double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     /* don't score this start if not enough maxima found */
     nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
-    if (n_pos_maxima < nsites0) {
-      continue;
-    }
+    if (n_pos_maxima < nsites0) continue;		// Not enough maxima found.
     n_starts++;					/* number of nsites0 tried */
 
     /* Align the next highest probability sites 
@@ -759,6 +752,7 @@ int align_top_subsequences(
 	   of the motif and, 
         2) compute the log likelihood of the sites under the background model
     */
+    // Note: for DE, SE, CD, and CE there is just one SP and nsites0=0 so this loop is skipped.
     for (k=next_site; k<nsites0; k++) {		/* site */
       int jj;
       BOOLEAN ic = maxima[k].ic;		/* on - strand */
@@ -780,11 +774,6 @@ int align_top_subsequences(
       // FIXME: We are assuming that priors are always symmetrical here.
       double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
-
-      // For CE/CD objfun:
-      double dist = fabs((y+w/2.0) - (s->length/2.0));	// distance between site-center and sequence-center
-      dist_sum += esw * dist;				// (weighted) sum of site distances from center
-      if (dist <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
 
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */
@@ -853,30 +842,13 @@ int align_top_subsequences(
         score += loglike0; 		// -1 * log [Pr(sites|alignment) / Pr(sites | Markov background)]
       }
 
-      if (objfun == DE || objfun == SE) {
+      if (objfun == DE || objfun == SE || objfun == CD || objfun == CE) {
         double log_pv, llr, thresh_out;
         MODEL dummy_model; dummy_model.mtype = mtype;
         int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
-          w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &log_pv, &log_pv, &llr, &thresh_out);
-        s_points[i_nsites0].nsites0 = nsites;
-        // Compute the weighted number of sites.
-        wN = 0;
-        int k;
-        for (k=0; k<nsites; k++) {
-          SAMPLE *s = samples[maxima[k].x];		/* sequence */
-          int y = maxima[k].y;				/* position of site */
-	  // FIXME: We are assuming that priors are always symmetrical here.
-          double sw = s->sw;			/* sequence weight */
-	  double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
-	  wN += esw;				/* total sequence wgt */
-        }
+          w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &wN, &log_pv, &log_pv, &llr, &thresh_out);
+        s_points[i_nsites0].nsites0 = nsites;		// optimized value of nsites
         score = log_pv;					// small is good
-      } else if (objfun == CD) {
-        // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
-        score = wN ? dist_sum/wN : dist_sum;		// small is good
-      } if (objfun == CE) {
-        // CE objfun: replace score with (weighted) number of sites in the central region.
-        score = -in_region;				// small is good
       }
 
       RND(score, RNDDIG, score);
@@ -901,6 +873,8 @@ int align_top_subsequences(
 
       /* save the best start */
       if (-score > s_points[i_nsites0].score) {
+//FIXME
+//fprintf(stdout, "%d: p-value new nsites0=%d score %f iseq %d ioff %d i_nsites0 %d best_score %f\n", mpMyID(), nsites0, score, iseq, ioff, i_nsites0, s_points[i_nsites0].score); fflush(stderr);
 	/* Save the starting point and offset so we can re-calculate
 	   eseq later. */
 	s_points[i_nsites0].iseq = iseq;

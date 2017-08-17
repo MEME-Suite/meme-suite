@@ -50,7 +50,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme17 -mod zoops -dna -revcomp -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/crp0.s -oc results/meme17 -mod zoops -dna -revcomp -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -153,7 +153,7 @@ malk                     (   65) TTTTGCAAGCAACATCAC  1
 --------------------------------------------------------------------------------
 	Motif WWHTGTGABHDAKHTCAC MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 8.08801 E= 2.9e-001 
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 7.90087 E= 2.9e-001 
     55   -982   -982     87 
     55   -982   -982     87 
     13     18   -982     55 
@@ -213,129 +213,126 @@ Time  0.01 secs.
 
 
 ********************************************************************************
-MOTIF WCAAATMHCAAYAACDTA MEME-2	width =  18  sites =   7  llr = 85  p-value = 4.6e-001  E-value = 4.6e-001
+MOTIF ACAMATCMMMAYWAMTKA MEME-2	width =  18  sites =   6  llr = 80  p-value = 3.4e-001  E-value = 3.4e-001
 ********************************************************************************
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 Description
+	Motif ACAMATCMMMAYWAMTKA MEME-2 Description
 --------------------------------------------------------------------------------
-Simplified        A  61977:4437a:7913:9
-pos.-specific     C  16:3::6373:4::6::1
-probability       G  :11::::::::::1131:
-matrix            T  31::3a:3:::63:149:
+Simplified        A  82a75::535827852:8
+pos.-specific     C  28:32:a575:3::32:2
+probability       G  ::::2::::::::2:23:
+matrix            T  ::::2a::::253:257:
 
-         bits    2.4                   
-                 2.1                   
-                 1.9                   
-                 1.6      *    *       
-Relative         1.4      *  * *       
-Entropy          1.2   *  ** * *  *  **
-(17.6 bits)      0.9   ***** ******  **
-                 0.7   ***** ******  **
-                 0.5 ******* ******* **
+         bits    2.4       *           
+                 2.1       *           
+                 1.9       *           
+                 1.6  **  **           
+Relative         1.4  **  **           
+Entropy          1.2 ***  ** * *  *   *
+(19.3 bits)      0.9 **** ******  *  **
+                 0.7 **** ****** **  **
+                 0.5 **** ********** **
                  0.2 ******************
                  0.0 ------------------
 
-Multilevel           ACAAATCACAATAACTTA
-consensus            T  CT ACAC CT  A  
-sequence                    T       G  
+Multilevel           ACAAATCACAATAAATTA
+consensus               C   CAC CT C G 
+sequence                               
                                        
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 sites sorted by position p-value
+	Motif ACAMATCMMMAYWAMTKA MEME-2 sites sorted by position p-value
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                   Site     
 -------------            ------  ----- ---------            ------------------
-bglr1                        +      1  3.78e-10          . ACAAATCCCAATAACTTA ATTATTGGGA
-lac                          -     69  2.00e-07 TTATCCGCTC ACAATTCCACACAACATA CGAGCCGGAA
-uxu1                         -     12  1.38e-06 ATTGGGTTAA CCACATCACAACAATTTC ACTCTCATGG
-deop2                        -     55  1.38e-06 ACACTTCGAT ACACATCACAATTAAGGA AATCTACTTA
-tdc                          -     14  2.06e-06 TTAAATACCT TTAAATATCAACAAGTTA AAGTATAAAA
-gale                         -     77  2.21e-06 GCTTATGGTA TGAAATAACCATAGCATA ACAAAGATGC
-tnaa                         -     22  1.24e-05 GCTTTTTTTA AAGATTATAAATTACGTA AGAATTTTAA
+bglr1                        +      1  7.99e-10          . ACAAATCCCAATAACTTA ATTATTGGGA
+deop2                        -     55  9.61e-08 ACACTTCGAT ACACATCACAATTAAGGA AATCTACTTA
+lac                          -     69  2.90e-07 TTATCCGCTC ACAATTCCACACAACATA CGAGCCGGAA
+uxu1                         -     12  8.43e-07 ATTGGGTTAA CCACATCACAACAATTTC ACTCTCATGG
+malt                         -      9  1.04e-06 ATCTTTATTA ACAACTCACCTAAAACGA CGCTGATC  
+ara                          +     40  2.06e-06 ATCACGGCAG AAAAGTCCACATTGATTA TTTGCACGGC
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 block diagrams
+	Motif ACAMATCMMMAYWAMTKA MEME-2 block diagrams
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-bglr1                             3.8e-10  [+2]_87
-lac                                 2e-07  68_[-2]_19
-uxu1                              1.4e-06  11_[-2]_76
-deop2                             1.4e-06  54_[-2]_33
-tdc                               2.1e-06  13_[-2]_74
-gale                              2.2e-06  76_[-2]_11
-tnaa                              1.2e-05  21_[-2]_66
+bglr1                               8e-10  [+2]_87
+deop2                             9.6e-08  54_[-2]_33
+lac                               2.9e-07  68_[-2]_19
+uxu1                              8.4e-07  11_[-2]_76
+malt                                1e-06  8_[-2]_79
+ara                               2.1e-06  39_[+2]_48
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 in BLOCKS format
+	Motif ACAMATCMMMAYWAMTKA MEME-2 in BLOCKS format
 --------------------------------------------------------------------------------
-BL   MOTIF WCAAATMHCAAYAACDTA width=18 seqs=7
+BL   MOTIF ACAMATCMMMAYWAMTKA width=18 seqs=6
 bglr1                    (    1) ACAAATCCCAATAACTTA  1 
+deop2                    (   55) ACACATCACAATTAAGGA  1 
 lac                      (   69) ACAATTCCACACAACATA  1 
 uxu1                     (   12) CCACATCACAACAATTTC  1 
-deop2                    (   55) ACACATCACAATTAAGGA  1 
-tdc                      (   14) TTAAATATCAACAAGTTA  1 
-gale                     (   77) TGAAATAACCATAGCATA  1 
-tnaa                     (   22) AAGATTATAAATTACGTA  1 
+malt                     (    9) ACAACTCACCTAAAACGA  1 
+ara                      (   40) AAAAGTCCACATTGATTA  1 
 //
 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 position-specific scoring matrix
+	Motif ACAMATCMMMAYWAMTKA MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 7.81561 E= 4.6e-001 
-    91    -45   -945     -9 
-  -109    154    -45   -109 
-   149   -945    -45   -945 
-   123     54   -945   -945 
-   123   -945   -945     -9 
-  -945   -945   -945    172 
-    49    154   -945   -945 
-    49     54   -945     -9 
-    -9    187   -945   -945 
-   123     54   -945   -945 
-   172   -945   -945   -945 
-  -945    113   -945     91 
-   123   -945   -945     -9 
-   149   -945    -45   -945 
-  -109    154    -45   -109 
-    -9   -945     54     49 
-  -945   -945    -45    149 
-   149    -45   -945   -945 
+log-odds matrix: alength= 4 w= 18 n= 1584 bayes= 8.48784 E= 3.4e-001 
+   145    -23   -923   -923 
+   -87    209   -923   -923 
+   172   -923   -923   -923 
+   113     77   -923   -923 
+    72    -23    -23    -87 
+  -923   -923   -923    172 
+  -923    235   -923   -923 
+    72    135   -923   -923 
+    13    177   -923   -923 
+    72    135   -923   -923 
+   145   -923   -923    -87 
+   -87     77   -923     72 
+   113   -923   -923     13 
+   145   -923    -23   -923 
+    72     77   -923    -87 
+   -87    -23    -23     72 
+  -923   -923     77    113 
+   145    -23   -923   -923 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 position-specific probability matrix
+	Motif ACAMATCMMMAYWAMTKA MEME-2 position-specific probability matrix
 --------------------------------------------------------------------------------
-letter-probability matrix: alength= 4 w= 18 nsites= 7 E= 4.6e-001 
- 0.571429  0.142857  0.000000  0.285714 
- 0.142857  0.571429  0.142857  0.142857 
- 0.857143  0.000000  0.142857  0.000000 
- 0.714286  0.285714  0.000000  0.000000 
- 0.714286  0.000000  0.000000  0.285714 
- 0.000000  0.000000  0.000000  1.000000 
- 0.428571  0.571429  0.000000  0.000000 
- 0.428571  0.285714  0.000000  0.285714 
- 0.285714  0.714286  0.000000  0.000000 
- 0.714286  0.285714  0.000000  0.000000 
+letter-probability matrix: alength= 4 w= 18 nsites= 6 E= 3.4e-001 
+ 0.833333  0.166667  0.000000  0.000000 
+ 0.166667  0.833333  0.000000  0.000000 
  1.000000  0.000000  0.000000  0.000000 
- 0.000000  0.428571  0.000000  0.571429 
- 0.714286  0.000000  0.000000  0.285714 
- 0.857143  0.000000  0.142857  0.000000 
- 0.142857  0.571429  0.142857  0.142857 
- 0.285714  0.000000  0.285714  0.428571 
- 0.000000  0.000000  0.142857  0.857143 
- 0.857143  0.142857  0.000000  0.000000 
+ 0.666667  0.333333  0.000000  0.000000 
+ 0.500000  0.166667  0.166667  0.166667 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.500000  0.500000  0.000000  0.000000 
+ 0.333333  0.666667  0.000000  0.000000 
+ 0.500000  0.500000  0.000000  0.000000 
+ 0.833333  0.000000  0.000000  0.166667 
+ 0.166667  0.333333  0.000000  0.500000 
+ 0.666667  0.000000  0.000000  0.333333 
+ 0.833333  0.000000  0.166667  0.000000 
+ 0.500000  0.333333  0.000000  0.166667 
+ 0.166667  0.166667  0.166667  0.500000 
+ 0.000000  0.000000  0.333333  0.666667 
+ 0.833333  0.166667  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-	Motif WCAAATMHCAAYAACDTA MEME-2 regular expression
+	Motif ACAMATCMMMAYWAMTKA MEME-2 regular expression
 --------------------------------------------------------------------------------
-[AT]CA[AC][AT]T[CA][ACT][CA][AC]A[TC][AT]AC[TAG]TA
+ACA[AC]ATC[AC][CA][AC]A[TC][AT]A[AC]T[TG]A
 --------------------------------------------------------------------------------
 
 
@@ -355,27 +352,27 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ce1cg                            2.39e-03  60_[+1(1.88e-06)]_27
-ara                              1.55e-02  105
-bglr1                            4.08e-10  [+2(3.78e-10)]_61_[-1(1.35e-06)]_8
-crp                              7.09e-01  105
-cya                              3.13e-01  105
-deop2                            1.11e-06  10_[-1(1.47e-06)]_26_[-2(1.38e-06)]_\
+ce1cg                            1.54e-03  60_[+1(1.88e-06)]_27
+ara                              2.03e-04  39_[+2(2.06e-06)]_48
+bglr1                            8.38e-10  [+2(7.99e-10)]_61_[-1(1.35e-06)]_8
+crp                              7.65e-01  105
+cya                              4.01e-01  105
+deop2                            8.86e-08  10_[-1(1.47e-06)]_26_[-2(9.61e-08)]_\
     33
-gale                             1.10e-03  76_[-2(2.21e-06)]_11
-ilv                              9.52e-02  105
-lac                              2.30e-09  8_[+1(1.54e-08)]_42_[-2(2.00e-07)]_\
+gale                             3.05e-01  105
+ilv                              5.20e-02  105
+lac                              3.28e-09  8_[+1(1.54e-08)]_42_[-2(2.90e-07)]_\
     19
-male                             7.97e-04  13_[+1(4.41e-07)]_74
-malk                             2.46e-03  64_[-1(2.52e-06)]_23
-malt                             1.99e-03  40_[+1(2.18e-06)]_47
-ompa                             6.22e-02  105
-tnaa                             2.39e-03  21_[-2(1.24e-05)]_66
-uxu1                             3.25e-04  11_[-2(1.38e-06)]_76
-pbr322                           1.78e-03  56_[-1(1.13e-06)]_31
-trn9cat                          9.34e-01  105
-tdc                              2.78e-07  13_[-2(2.06e-06)]_46_[+1(2.29e-07)]_\
-    10
+male                             4.93e-04  13_[+1(4.41e-07)]_74
+malk                             3.24e-03  64_[-1(2.52e-06)]_23
+malt                             1.22e-06  8_[-2(1.04e-06)]_14_[+1(2.18e-06)]_\
+    47
+ompa                             4.58e-01  105
+tnaa                             1.87e-01  105
+uxu1                             2.07e-04  11_[-2(8.43e-07)]_76
+pbr322                           1.09e-03  56_[-1(1.13e-06)]_31
+trn9cat                          8.60e-01  105
+tdc                              5.09e-05  77_[+1(2.29e-07)]_10
 --------------------------------------------------------------------------------
 
 ********************************************************************************

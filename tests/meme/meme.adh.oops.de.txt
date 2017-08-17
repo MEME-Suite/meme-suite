@@ -58,7 +58,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme19 -mod oops -protein -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme19 -mod oops -protein -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -537,7 +537,7 @@ YSA[SA]KA[AG]VX[GS]L[TA][ER]A[LM]AFE
 
 
 
-Time  0.15 secs.
+Time  0.14 secs.
 
 ********************************************************************************
 

@@ -216,7 +216,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme16 -mod oops -dna -revcomp -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme16 -mod oops -dna -revcomp -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
@@ -256,7 +256,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AAMNHWWBTVDTGHRMGB" alt="MEME-1" width="18" sites="18" ic="11.0" re="10.2" llr="127" p_value="1.9e-001" e_value="1.9e-001" bayes_threshold="6.44294" elapsed_time="0.011410">
+<motif id="motif_1" name="AAMNHWWBTVDTGHRMGB" alt="MEME-1" width="18" sites="18" ic="11.0" re="10.2" llr="127" p_value="1.9e-001" e_value="1.9e-001" bayes_threshold="6.44294" elapsed_time="0.011446">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -919,7 +919,7 @@ AA[CA][GAT][ACT][AT][AT][TCG]T[AGC][ATG][TG]G[ACT][AG][AC][GT][CTG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="TVKMTYAMHYAHWMVGYD" alt="MEME-2" width="18" sites="18" ic="9.7" re="9.3" llr="116" p_value="7.4e-001" e_value="7.4e-001" bayes_threshold="6.44294" elapsed_time="0.018603">
+<motif id="motif_2" name="TVKMTYAMHYAHWMVGYD" alt="MEME-2" width="18" sites="18" ic="9.7" re="9.3" llr="116" p_value="7.4e-001" e_value="7.4e-001" bayes_threshold="6.44294" elapsed_time="0.018605">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

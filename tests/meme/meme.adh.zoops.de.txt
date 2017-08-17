@@ -58,7 +58,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme20 -mod zoops -protein -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme20 -mod zoops -protein -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -236,7 +236,7 @@ RFBB_NEIGO               (    9) ILVTGGAGFIGSAVVRHI  1
 --------------------------------------------------------------------------------
 	Motif VLVTGASSGIGKAIAKAL MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 9.64113 E= 1.4e-004 
+log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 9.21938 E= 1.4e-004 
    176   -294   -644   -585   -375   -626   -508    112   -562   -300     44   -544   -568   -512   -573   -491    -58    226   -470   -442 
   -159   -288   -600   -523   -256   -587   -418    186   -495    257   -177   -496   -501   -409   -481   -447   -360     79    175   -361 
   -517   -345   -738   -704   -447   -767   -730    294   -698   -107   -356   -670   -682   -680   -749   -657   -447    261   -649   -579 
@@ -450,7 +450,7 @@ ENTA_ECOLI               (  142) SAYGASKAALKSLALSVG  1
 --------------------------------------------------------------------------------
 	Motif AAYSASKAAVRGLTRSLA MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 9.61686 E= 2.0e-005 
+log-odds matrix: alength= 20 w= 18 n= 9434 bayes= 9.35345 E= 2.0e-005 
     99   -199    -56   -270   -242   -407   -233    -30   -248   -223   -181   -272    117   -207   -285    177    153     38   -271     33 
    101   -207   -289   -218   -251     43     86    -38   -198    -97     40     68    -31   -162    -39     64    -44     96   -273   -249 
   -853   -619   -754   -824   -409   -743   -513   -777   -783   -714   -744   -715   -700   -688   -731   -754   -767   -811   -438    520 

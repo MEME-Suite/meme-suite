@@ -216,7 +216,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme18 -mod tcm -dna -revcomp -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme18 -mod tcm -dna -revcomp -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>tcm</type>
 <nmotifs>2</nmotifs>
@@ -256,236 +256,236 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="YBYMHYTATKCSGCAHCH" alt="MEME-1" width="18" sites="8" ic="14.8" re="15.9" llr="88" p_value="6.6e-001" e_value="6.6e-001" bayes_threshold="6.12338" elapsed_time="0.013453">
+<motif id="motif_1" name="YKYMHYTATKCSGCAHCM" alt="MEME-1" width="18" sites="7" ic="16.1" re="17.2" llr="84" p_value="7.5e-001" e_value="7.5e-001" bayes_threshold="7.05785" elapsed_time="0.013468">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">-128</value>
-<value letter_id="C">94</value>
-<value letter_id="G">-65</value>
-<value letter_id="T">30</value>
+<value letter_id="A">-109</value>
+<value letter_id="C">113</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-128</value>
-<value letter_id="C">35</value>
-<value letter_id="G">35</value>
-<value letter_id="T">30</value>
+<value letter_id="A">-109</value>
+<value letter_id="C">-45</value>
+<value letter_id="G">54</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">135</value>
-<value letter_id="G">-65</value>
-<value letter_id="T">30</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">154</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">72</value>
-<value letter_id="C">135</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">91</value>
+<value letter_id="C">113</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-28</value>
-<value letter_id="C">94</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">30</value>
+<value letter_id="A">-9</value>
+<value letter_id="C">54</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">135</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">72</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">154</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">35</value>
-<value letter_id="G">-65</value>
-<value letter_id="T">104</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">54</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">123</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">130</value>
-<value letter_id="C">-65</value>
-<value letter_id="G">-65</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">123</value>
+<value letter_id="C">-45</value>
+<value letter_id="G">-45</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">35</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">130</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">54</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">123</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-128</value>
-<value letter_id="C">-65</value>
-<value letter_id="G">135</value>
-<value letter_id="T">-28</value>
+<value letter_id="A">-109</value>
+<value letter_id="C">-45</value>
+<value letter_id="G">113</value>
+<value letter_id="T">-9</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-128</value>
-<value letter_id="C">216</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">-109</value>
+<value letter_id="C">213</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">94</value>
-<value letter_id="G">167</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">113</value>
+<value letter_id="G">154</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">-65</value>
-<value letter_id="G">216</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">-45</value>
+<value letter_id="G">213</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">194</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">-28</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">213</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">-109</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">152</value>
-<value letter_id="C">-65</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">-965</value>
+<value letter_id="A">149</value>
+<value letter_id="C">-45</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">-945</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-28</value>
-<value letter_id="C">35</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">72</value>
+<value letter_id="A">-9</value>
+<value letter_id="C">54</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">49</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-965</value>
-<value letter_id="C">194</value>
-<value letter_id="G">-965</value>
-<value letter_id="T">-28</value>
+<value letter_id="A">-945</value>
+<value letter_id="C">213</value>
+<value letter_id="G">-945</value>
+<value letter_id="T">-109</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-28</value>
-<value letter_id="C">94</value>
-<value letter_id="G">-65</value>
-<value letter_id="T">-28</value>
+<value letter_id="A">-9</value>
+<value letter_id="C">113</value>
+<value letter_id="G">-45</value>
+<value letter_id="T">-109</value>
 </alphabet_array>
 </alphabet_matrix>
 </scores>
 <probabilities>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">0.125000</value>
-<value letter_id="C">0.375000</value>
-<value letter_id="G">0.125000</value>
-<value letter_id="T">0.375000</value>
+<value letter_id="A">0.142857</value>
+<value letter_id="C">0.428571</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.125000</value>
-<value letter_id="C">0.250000</value>
-<value letter_id="G">0.250000</value>
-<value letter_id="T">0.375000</value>
+<value letter_id="A">0.142857</value>
+<value letter_id="C">0.142857</value>
+<value letter_id="G">0.285714</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.500000</value>
-<value letter_id="G">0.125000</value>
-<value letter_id="T">0.375000</value>
+<value letter_id="C">0.571429</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.500000</value>
-<value letter_id="C">0.500000</value>
+<value letter_id="A">0.571429</value>
+<value letter_id="C">0.428571</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.250000</value>
-<value letter_id="C">0.375000</value>
+<value letter_id="A">0.285714</value>
+<value letter_id="C">0.285714</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.375000</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.500000</value>
+<value letter_id="C">0.571429</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.500000</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.250000</value>
-<value letter_id="G">0.125000</value>
-<value letter_id="T">0.625000</value>
+<value letter_id="C">0.285714</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.714286</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.750000</value>
-<value letter_id="C">0.125000</value>
-<value letter_id="G">0.125000</value>
+<value letter_id="A">0.714286</value>
+<value letter_id="C">0.142857</value>
+<value letter_id="G">0.142857</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.250000</value>
+<value letter_id="C">0.285714</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.750000</value>
+<value letter_id="T">0.714286</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.125000</value>
-<value letter_id="C">0.125000</value>
-<value letter_id="G">0.500000</value>
-<value letter_id="T">0.250000</value>
+<value letter_id="A">0.142857</value>
+<value letter_id="C">0.142857</value>
+<value letter_id="G">0.428571</value>
+<value letter_id="T">0.285714</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.125000</value>
-<value letter_id="C">0.875000</value>
+<value letter_id="A">0.142857</value>
+<value letter_id="C">0.857143</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.375000</value>
-<value letter_id="G">0.625000</value>
+<value letter_id="C">0.428571</value>
+<value letter_id="G">0.571429</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.125000</value>
-<value letter_id="G">0.875000</value>
+<value letter_id="C">0.142857</value>
+<value letter_id="G">0.857143</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.750000</value>
+<value letter_id="C">0.857143</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.250000</value>
+<value letter_id="T">0.142857</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.875000</value>
-<value letter_id="C">0.125000</value>
+<value letter_id="A">0.857143</value>
+<value letter_id="C">0.142857</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.250000</value>
-<value letter_id="C">0.250000</value>
+<value letter_id="A">0.285714</value>
+<value letter_id="C">0.285714</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.500000</value>
+<value letter_id="T">0.428571</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.750000</value>
+<value letter_id="C">0.857143</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.250000</value>
+<value letter_id="T">0.142857</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.250000</value>
-<value letter_id="C">0.375000</value>
-<value letter_id="G">0.125000</value>
-<value letter_id="T">0.250000</value>
+<value letter_id="A">0.285714</value>
+<value letter_id="C">0.428571</value>
+<value letter_id="G">0.142857</value>
+<value letter_id="T">0.142857</value>
 </alphabet_array>
 </alphabet_matrix>
 </probabilities>
 <regular_expression>
-[CT][TCG][CT][AC][CTA][CT][TC]A[TC][GT]C[GC]G[CT]A[TAC][CT][CAT]
+[CT][TG][CT][AC][TAC][CT][TC]A[TC][GT]C[GC]GCA[TAC]C[CA]
 </regular_expression>
 <contributing_sites>
-<contributing_site sequence_id="sequence_15" position="4" strand="plus" pvalue="4.24e-08" >
+<contributing_site sequence_id="sequence_15" position="4" strand="plus" pvalue="1.76e-08" >
 <left_flank>CTGG</left_flank>
 <site>
 <letter_ref letter_id="C"/>
@@ -509,7 +509,7 @@
 </site>
 <right_flank>GAGCAGATTG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_9" position="73" strand="minus" pvalue="6.59e-07" >
+<contributing_site sequence_id="sequence_9" position="73" strand="minus" pvalue="3.05e-07" >
 <left_flank>CGGACTCTAG</left_flank>
 <site>
 <letter_ref letter_id="T"/>
@@ -533,7 +533,7 @@
 </site>
 <right_flank>TCTTTCCATC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_9" position="40" strand="minus" pvalue="9.15e-07" >
+<contributing_site sequence_id="sequence_9" position="40" strand="minus" pvalue="4.23e-07" >
 <left_flank>CCATCCTCCT</left_flank>
 <site>
 <letter_ref letter_id="T"/>
@@ -557,7 +557,7 @@
 </site>
 <right_flank>TCGCTTTGTG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_8" position="21" strand="plus" pvalue="1.12e-06" >
+<contributing_site sequence_id="sequence_8" position="21" strand="plus" pvalue="6.93e-07" >
 <left_flank>TGTGAGTTAG</left_flank>
 <site>
 <letter_ref letter_id="C"/>
@@ -581,31 +581,7 @@
 </site>
 <right_flank>CAGGCTTTAC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_15" position="59" strand="minus" pvalue="4.11e-06" >
-<left_flank>TTTCTCCTTA</left_flank>
-<site>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-</site>
-<right_flank>CACACCGCAT</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_5" position="81" strand="minus" pvalue="1.26e-05" >
+<contributing_site sequence_id="sequence_5" position="81" strand="minus" pvalue="2.45e-06" >
 <left_flank>TATTCT</left_flank>
 <site>
 <letter_ref letter_id="A"/>
@@ -629,7 +605,7 @@
 </site>
 <right_flank>CACTTCGATA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_10" position="3" strand="minus" pvalue="1.63e-05" >
+<contributing_site sequence_id="sequence_10" position="3" strand="minus" pvalue="8.51e-06" >
 <left_flank>GAAGCCGTGT</left_flank>
 <site>
 <letter_ref letter_id="T"/>
@@ -653,17 +629,17 @@
 </site>
 <right_flank>TCC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_15" position="85" strand="minus" pvalue="2.07e-05" >
-<left_flank>GA</left_flank>
+<contributing_site sequence_id="sequence_15" position="59" strand="minus" pvalue="9.54e-06" >
+<left_flank>TTTCTCCTTA</left_flank>
 <site>
-<letter_ref letter_id="G"/>
 <letter_ref letter_id="C"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="C"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
 <letter_ref letter_id="C"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="C"/>
@@ -675,266 +651,273 @@
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="T"/>
 </site>
-<right_flank>TCTCCTTACG</right_flank>
+<right_flank>CACACCGCAT</right_flank>
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="TWATTGTRAKYDDTTTYR" alt="MEME-2" width="18" sites="15" ic="14.7" re="13.1" llr="136" p_value="1.0e-001" e_value="1.0e-001" bayes_threshold="5.84967" elapsed_time="0.025147">
+<motif id="motif_2" name="AASTYAATTAATGWRAKB" alt="MEME-2" width="18" sites="6" ic="20.0" re="18.7" llr="78" p_value="9.4e-001" e_value="9.4e-001" bayes_threshold="7.85762" elapsed_time="0.021068">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">-219</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">44</value>
-<value letter_id="T">113</value>
+<value letter_id="A">172</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">-923</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">62</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">81</value>
+<value letter_id="A">145</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">-87</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">98</value>
-<value letter_id="C">-55</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">-19</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-119</value>
-<value letter_id="C">-55</value>
-<value letter_id="G">3</value>
-<value letter_id="T">81</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1055</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">172</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1055</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">203</value>
-<value letter_id="T">-60</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-219</value>
-<value letter_id="C">-55</value>
-<value letter_id="G">-55</value>
-<value letter_id="T">113</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">62</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">144</value>
-<value letter_id="T">-1055</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">162</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">-219</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1055</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">125</value>
-<value letter_id="T">81</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-219</value>
-<value letter_id="C">144</value>
-<value letter_id="G">-55</value>
-<value letter_id="T">-19</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">40</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">3</value>
-<value letter_id="T">40</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-19</value>
-<value letter_id="C">-55</value>
+<value letter_id="A">-923</value>
+<value letter_id="C">177</value>
 <value letter_id="G">77</value>
-<value letter_id="T">-19</value>
+<value letter_id="T">-923</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-60</value>
-<value letter_id="C">-155</value>
-<value letter_id="G">3</value>
-<value letter_id="T">81</value>
+<value letter_id="A">-87</value>
+<value letter_id="C">-23</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">72</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-60</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">-55</value>
-<value letter_id="T">113</value>
+<value letter_id="A">-923</value>
+<value letter_id="C">77</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">72</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-60</value>
-<value letter_id="C">-1055</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">139</value>
+<value letter_id="A">172</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">-923</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-119</value>
-<value letter_id="C">125</value>
-<value letter_id="G">-1055</value>
-<value letter_id="T">40</value>
+<value letter_id="A">145</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">-923</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">81</value>
-<value letter_id="C">3</value>
-<value letter_id="G">44</value>
-<value letter_id="T">-1055</value>
+<value letter_id="A">-923</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">145</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-87</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">145</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">113</value>
+<value letter_id="C">-23</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">-87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">72</value>
+<value letter_id="C">-23</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">-87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-923</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">145</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-923</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">235</value>
+<value letter_id="T">-923</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">13</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-23</value>
+<value letter_id="T">72</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">13</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">177</value>
+<value letter_id="T">-923</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">145</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">-923</value>
+<value letter_id="T">-87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-923</value>
+<value letter_id="C">-923</value>
+<value letter_id="G">177</value>
+<value letter_id="T">13</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-923</value>
+<value letter_id="C">77</value>
+<value letter_id="G">77</value>
+<value letter_id="T">13</value>
 </alphabet_array>
 </alphabet_matrix>
 </scores>
 <probabilities>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">0.066667</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.266667</value>
-<value letter_id="T">0.666667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.466667</value>
+<value letter_id="A">1.000000</value>
 <value letter_id="C">0.000000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.533333</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.600000</value>
-<value letter_id="C">0.133333</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.266667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.133333</value>
-<value letter_id="C">0.133333</value>
-<value letter_id="G">0.200000</value>
-<value letter_id="T">0.533333</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.000000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">1.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.000000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.800000</value>
-<value letter_id="T">0.200000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.066667</value>
-<value letter_id="C">0.133333</value>
-<value letter_id="G">0.133333</value>
-<value letter_id="T">0.666667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.466667</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.533333</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.933333</value>
+<value letter_id="A">0.833333</value>
 <value letter_id="C">0.000000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.066667</value>
+<value letter_id="T">0.166667</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.466667</value>
-<value letter_id="T">0.533333</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.066667</value>
-<value letter_id="C">0.533333</value>
-<value letter_id="G">0.133333</value>
-<value letter_id="T">0.266667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.400000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.200000</value>
-<value letter_id="T">0.400000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.266667</value>
-<value letter_id="C">0.133333</value>
+<value letter_id="C">0.666667</value>
 <value letter_id="G">0.333333</value>
-<value letter_id="T">0.266667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.066667</value>
-<value letter_id="G">0.200000</value>
-<value letter_id="T">0.533333</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.133333</value>
-<value letter_id="T">0.666667</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.800000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.133333</value>
-<value letter_id="C">0.466667</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.400000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.533333</value>
-<value letter_id="C">0.200000</value>
-<value letter_id="G">0.266667</value>
 <value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.166667</value>
+<value letter_id="C">0.166667</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.500000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.333333</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.500000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">1.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.833333</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.833333</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.166667</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.833333</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.666667</value>
+<value letter_id="C">0.166667</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.166667</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.500000</value>
+<value letter_id="C">0.166667</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.166667</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.833333</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">1.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.333333</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.166667</value>
+<value letter_id="T">0.500000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.333333</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.666667</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.833333</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.166667</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.666667</value>
+<value letter_id="T">0.333333</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.333333</value>
+<value letter_id="G">0.333333</value>
+<value letter_id="T">0.333333</value>
 </alphabet_array>
 </alphabet_matrix>
 </probabilities>
 <regular_expression>
-[TG][TA][AT][TG]T[GT]T[GA]A[TG][CT][ATG][GAT][TAG][TA][TA][CT][AGC]
+AA[CG]T[TC]AATTAATG[TA][GA]A[GT][CGT]
 </regular_expression>
 <contributing_sites>
-<contributing_site sequence_id="sequence_5" position="58" strand="plus" pvalue="1.06e-06" >
-<left_flank>TAGATTTCCT</left_flank>
+<contributing_site sequence_id="sequence_8" position="0" strand="plus" pvalue="2.63e-09" >
+<left_flank></left_flank>
 <site>
-<letter_ref letter_id="T"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
 <letter_ref letter_id="C"/>
 <letter_ref letter_id="G"/>
+<letter_ref letter_id="C"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="T"/>
 </site>
-<right_flank>AAGTGTGTTG</right_flank>
+<right_flank>TAGCTCACTC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_2" position="74" strand="plus" pvalue="1.41e-06" >
-<left_flank>ACAAAGTTAA</left_flank>
+<contributing_site sequence_id="sequence_2" position="67" strand="plus" pvalue="1.19e-07" >
+<left_flank>AAATTACACA</left_flank>
 <site>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="A"/>
@@ -946,369 +929,139 @@
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
 </site>
-<right_flank>TATTTTTATC</right_flank>
+<right_flank>ATGGTCATAT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_5" position="11" strand="minus" pvalue="3.14e-06" >
-<left_flank>TTGCATCACT</left_flank>
+<contributing_site sequence_id="sequence_2" position="12" strand="plus" pvalue="1.86e-07" >
+<left_flank>AAATCCCAAT</left_flank>
 <site>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
 <letter_ref letter_id="C"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
 <letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="T"/>
 </site>
-<right_flank>AATAATTCAC</right_flank>
+<right_flank>TGTTATATAT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_0" position="59" strand="plus" pvalue="3.14e-06" >
-<left_flank>TGAAAGACTG</left_flank>
+<contributing_site sequence_id="sequence_17" position="71" strand="plus" pvalue="9.95e-07" >
+<left_flank>AAAGTATTGA</left_flank>
 <site>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="G"/>
 </site>
-<right_flank>CAAAAATGGA</right_flank>
+<right_flank>TCGCACATAT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_9" position="18" strand="minus" pvalue="6.45e-06" >
-<left_flank>CCACCGTCGC</left_flank>
+<contributing_site sequence_id="sequence_10" position="40" strand="plus" pvalue="1.95e-06" >
+<left_flank>CTGTGAACTA</left_flank>
 <site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="C"/>
+<letter_ref letter_id="C"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="C"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
 <letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="G"/>
+<letter_ref letter_id="G"/>
 </site>
-<right_flank>CAGAATTGGC</right_flank>
+<right_flank>AATTTCGTGA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_2" position="19" strand="plus" pvalue="8.04e-06" >
-<left_flank>AATAACTTAA</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-</site>
-<right_flank>TATAACTTTA</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_6" position="26" strand="minus" pvalue="1.11e-05" >
-<left_flank>ATGGAATAAA</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-</site>
-<right_flank>CAAGAATTTA</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_8" position="79" strand="plus" pvalue="2.00e-05" >
-<left_flank>ATGTTGTGTG</left_flank>
-<site>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-</site>
-<right_flank>AATTTCAC</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_12" position="5" strand="minus" pvalue="2.64e-05" >
-<left_flank>TTGTATAAGG</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-</site>
-<right_flank>TCAGC</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_10" position="47" strand="plus" pvalue="3.15e-05" >
-<left_flank>CTAAACCGAG</left_flank>
-<site>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-</site>
-<right_flank>TGATGTTGCT</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_10" position="65" strand="minus" pvalue="3.73e-05" >
-<left_flank>ATCGCCACGA</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="A"/>
-</site>
-<right_flank>CGAAATTCCT</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_17" position="64" strand="plus" pvalue="8.68e-05" >
-<left_flank>ACTCTGGAAA</left_flank>
-<site>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-</site>
-<right_flank>TGAGTGGTCG</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_5" position="38" strand="plus" pvalue="1.06e-04" >
-<left_flank>CAGTGATGCA</left_flank>
+<contributing_site sequence_id="sequence_5" position="50" strand="minus" pvalue="3.88e-06" >
+<left_flank>TTCGATACAC</left_flank>
 <site>
 <letter_ref letter_id="A"/>
+<letter_ref letter_id="T"/>
+<letter_ref letter_id="C"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="C"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="A"/>
 <letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
 <letter_ref letter_id="G"/>
 <letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
+<letter_ref letter_id="A"/>
+<letter_ref letter_id="A"/>
 <letter_ref letter_id="T"/>
 <letter_ref letter_id="C"/>
 </site>
-<right_flank>CTTAATTGTG</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_2" position="55" strand="minus" pvalue="1.75e-04" >
-<left_flank>TCACAGTTAT</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-</site>
-<right_flank>GGAATTTATA</right_flank>
-</contributing_site>
-<contributing_site sequence_id="sequence_17" position="38" strand="plus" pvalue="2.31e-04" >
-<left_flank>TAAAGGTATT</left_flank>
-<site>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-<letter_ref letter_id="G"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="T"/>
-<letter_ref letter_id="A"/>
-<letter_ref letter_id="C"/>
-</site>
-<right_flank>TCTGGAAAGT</right_flank>
+<right_flank>TACTTACAAG</right_flank>
 </contributing_site>
 </contributing_sites>
 </motif>
 </motifs>
 <scanned_sites_summary p_thresh="0.0001">
-<scanned_sites sequence_id="sequence_0" pvalue="4.55e-04" num_sites="1"><scanned_site motif_id="motif_2" strand="plus" position="59" pvalue="3.14e-06"/>
+<scanned_sites sequence_id="sequence_0" pvalue="8.75e-02" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_1" pvalue="1.73e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_2" pvalue="2.28e-04" num_sites="2"><scanned_site motif_id="motif_2" strand="plus" position="12" pvalue="1.86e-07"/>
+<scanned_site motif_id="motif_2" strand="plus" position="67" pvalue="1.19e-07"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_1" pvalue="3.40e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_2" pvalue="2.22e-03" num_sites="2"><scanned_site motif_id="motif_2" strand="plus" position="19" pvalue="8.04e-06"/>
-<scanned_site motif_id="motif_2" strand="plus" position="74" pvalue="1.41e-06"/>
+<scanned_sites sequence_id="sequence_3" pvalue="5.93e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_4" pvalue="9.89e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_5" pvalue="4.73e-06" num_sites="2"><scanned_site motif_id="motif_2" strand="minus" position="50" pvalue="3.88e-06"/>
+<scanned_site motif_id="motif_1" strand="minus" position="81" pvalue="2.45e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_3" pvalue="3.07e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_4" pvalue="7.06e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_5" pvalue="6.51e-06" num_sites="3"><scanned_site motif_id="motif_2" strand="minus" position="11" pvalue="3.14e-06"/>
-<scanned_site motif_id="motif_2" strand="plus" position="58" pvalue="1.06e-06"/>
-<scanned_site motif_id="motif_1" strand="minus" position="81" pvalue="1.26e-05"/>
+<scanned_sites sequence_id="sequence_6" pvalue="5.15e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_7" pvalue="8.09e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_8" pvalue="1.39e-09" num_sites="2"><scanned_site motif_id="motif_2" strand="plus" position="0" pvalue="2.63e-09"/>
+<scanned_site motif_id="motif_1" strand="plus" position="21" pvalue="6.93e-07"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_6" pvalue="1.29e-02" num_sites="1"><scanned_site motif_id="motif_2" strand="minus" position="26" pvalue="1.11e-05"/>
+<scanned_sites sequence_id="sequence_9" pvalue="1.58e-04" num_sites="2"><scanned_site motif_id="motif_1" strand="minus" position="40" pvalue="4.23e-07"/>
+<scanned_site motif_id="motif_1" strand="minus" position="73" pvalue="3.05e-07"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_7" pvalue="6.59e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_8" pvalue="1.06e-05" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="21" pvalue="1.12e-06"/>
-<scanned_site motif_id="motif_2" strand="plus" position="79" pvalue="2.00e-05"/>
+<scanned_sites sequence_id="sequence_10" pvalue="7.97e-06" num_sites="2"><scanned_site motif_id="motif_1" strand="minus" position="3" pvalue="8.51e-06"/>
+<scanned_site motif_id="motif_2" strand="plus" position="40" pvalue="1.95e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_9" pvalue="2.22e-06" num_sites="3"><scanned_site motif_id="motif_2" strand="minus" position="18" pvalue="6.45e-06"/>
-<scanned_site motif_id="motif_1" strand="minus" position="40" pvalue="9.15e-07"/>
-<scanned_site motif_id="motif_1" strand="minus" position="73" pvalue="6.59e-07"/>
+<scanned_sites sequence_id="sequence_11" pvalue="7.68e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_12" pvalue="8.14e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_13" pvalue="2.52e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_14" pvalue="1.57e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_15" pvalue="4.24e-05" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="4" pvalue="1.76e-08"/>
+<scanned_site motif_id="motif_1" strand="minus" position="59" pvalue="9.54e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_10" pvalue="1.91e-04" num_sites="3"><scanned_site motif_id="motif_1" strand="minus" position="3" pvalue="1.63e-05"/>
-<scanned_site motif_id="motif_2" strand="plus" position="47" pvalue="3.15e-05"/>
-<scanned_site motif_id="motif_2" strand="minus" position="65" pvalue="3.73e-05"/>
-</scanned_sites>
-<scanned_sites sequence_id="sequence_11" pvalue="6.07e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_12" pvalue="2.38e-02" num_sites="1"><scanned_site motif_id="motif_2" strand="minus" position="5" pvalue="2.64e-05"/>
-</scanned_sites>
-<scanned_sites sequence_id="sequence_13" pvalue="1.43e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_14" pvalue="5.74e-02" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_15" pvalue="8.71e-05" num_sites="3"><scanned_site motif_id="motif_1" strand="plus" position="4" pvalue="4.24e-08"/>
-<scanned_site motif_id="motif_1" strand="minus" position="59" pvalue="4.11e-06"/>
-<scanned_site motif_id="motif_1" strand="minus" position="85" pvalue="2.07e-05"/>
-</scanned_sites>
-<scanned_sites sequence_id="sequence_16" pvalue="6.15e-01" num_sites="0"></scanned_sites>
-<scanned_sites sequence_id="sequence_17" pvalue="5.88e-02" num_sites="1"><scanned_site motif_id="motif_2" strand="plus" position="64" pvalue="8.68e-05"/>
+<scanned_sites sequence_id="sequence_16" pvalue="5.82e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_17" pvalue="1.43e-03" num_sites="1"><scanned_site motif_id="motif_2" strand="plus" position="71" pvalue="9.95e-07"/>
 </scanned_sites>
 </scanned_sites_summary>
 </MEME>

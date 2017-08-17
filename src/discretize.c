@@ -132,6 +132,7 @@ int get_best_nsites(
   int n_neg_maxima,				/* number of control maxima in model */
   P_PROB maxima,				// sorted maxima
   double *col_scores,				/* column scores */
+  double *best_wN,				// best weighted number of sites
   double *best_log_pv,				/* best p-value */
   double *best_log_ev,				/* best E-value */
   double *best_llr,  				/* LLR of best p-value */
@@ -224,16 +225,14 @@ int get_best_nsites(
   for (i=n_nsites-1; i>=0; i--) {		/* starting points */
     double score = s_points[i].score;		/* Classic: -log_pop; Otherwise: LLR */
     int N = s_points[i].nsites0;
-    double wN = s_points[i].wgt_nsites; 
-    double prob = maxima[N-1].prob;		// site probability score
+    double wN = maxima[N-1].wN;
+    double prob = maxima[N-1].prob;		// site probability score (threshold)
     double log_pv, log_ev;
     if (objfun==Classic || objfun==NC) {	// Classic or NC
-      wN = s_points[i].wgt_nsites; 
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
     } else if (objfun == CE || objfun == CD) {
-      wN = maxima[N-1].wN;
       if (objfun == CD) {			// CD
         // Get p-value of average distance less than or equal to that observed.
         // This optimization works because we are working backwards through ranks.
@@ -284,8 +283,6 @@ int get_best_nsites(
 	// Fisher Exact test.  Save time if it won't beat previous best threshold.
         // This optimization works because we are working backwards through ranks.
 	log_pv = (p_obs > best_p_obs) ? getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE) : 0;
-        // FIXME
-        //fprintf(stdout, "N %d rank %d pos_succ %d pos %d neg_succ %d neg %d p_obs %f best_p_obs %f pv %f\n", N, rank, pos_succ, pos, neg_succ, neg, p_obs, best_p_obs, exp(log_pv));
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       }
@@ -309,6 +306,7 @@ int get_best_nsites(
       )
     ) {
       best_nsites = N;				/* number of sites */
+      *best_wN = wN;
       *best_log_pv = log_pv;
       *best_log_ev = log_ev;
       *best_llr = score;
@@ -548,8 +546,6 @@ static void sort_maxima(
   //
   if (n_neg_maxima > 0) {
     for (i=j=0; i<n_maxima; i++) {
-//FIXME
-//printf("maxima: np %d nn %d i %d %s %s %d score %g\n", n_pos_maxima, n_neg_maxima, i, model->maxima[i].negative?"neg":"pos", dataset->samples[model->maxima[i].x]->sample_name, model->maxima[i].y, model->maxima[i].prob);
       if (! model->maxima[i].negative) {
         int rank = i+1;
 	model->maxima[i].rank = rank;
@@ -560,23 +556,28 @@ static void sort_maxima(
   }
 
   //
-  // Set the average distance from the sequence center of the sites up to each rank for objfun CD.
-  // Set the count of sites within the central region up to each rank for objfun CE.
+  // Get the weighted number of sites for each maxima.
+  // Also, get the CD and CE metrics if appropriate.
   //
-  if (dataset->objfun == CE || dataset->objfun == CD) {
-    SAMPLE **samples = dataset->samples;  	/* the sequences */
-    double dist = 0;				// average distance of sites from center
-    double wN = 0;				// weighted number of sites
-    double in_region = 0;			// weighted sum of sites in central region
-    for (i=0; i<n_maxima; i++) {
-      int x = model->maxima[i].x;
-      int y = model->maxima[i].y;
-      SAMPLE *s = samples[x];				/* sequence */
-      double sw = s->sw;				/* sequence weight */
-      // FIXME: We are assumming that priors are always symmetrical here.
-      double esw = sw * INT_DELOG(s->log_not_o[y]);     // Pr(site not overlapped) * Pr(site)
-      wN += esw;                                	/* total sequence wgt */
-      model->maxima[i].wN = wN;				// weighted rank
+  SAMPLE **samples = dataset->samples;  	/* the sequences */
+  double dist = 0;				// average distance of sites from center
+  double wN = 0;				// weighted number of sites
+  double in_region = 0;				// weighted sum of sites in central region
+  for (i=0; i<n_maxima; i++) {
+    //
+    // Compute the weighted number of sites for each rank.
+    int x = model->maxima[i].x;
+    int y = model->maxima[i].y;
+    SAMPLE *s = samples[x];				/* sequence */
+    double sw = s->sw;					/* sequence weight */
+    // FIXME: We are assumming that priors are always symmetrical here.
+    double esw = sw * INT_DELOG(s->log_not_o[y]);     	// Pr(site not overlapped) * Pr(site)
+    wN += esw;                                		/* total sequence wgt */
+    model->maxima[i].wN = wN;				// weighted rank
+    //
+    // Set the average distance from the sequence center of the sites up to each rank for objfun CD.
+    // Set the count of sites within the central region up to each rank for objfun CE.
+    if (dataset->objfun == CE || dataset->objfun == CD) {
       int w = model->w;
       //int d = fabs((y+w/2.0) - (s->length/2.0)) + 0.5;// distance between site-center and sequence-center
       int d = fabs(y + (w - s->length)/2.0) + 0.5; 	// distance between site-center and sequence-center
@@ -586,8 +587,9 @@ static void sort_maxima(
       model->maxima[i].dist = wN ? dist/wN : dist;	// average distance to center up to this rank for CD
       if (d <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region for CE
       model->maxima[i].in_region = in_region;		// (weighted) number of sites in central region for CE
-    }
-  }
+    } // CE or CD
+
+  } // maxima
 
   if (debug) print_maxima(n_pos_maxima, model);
 
@@ -673,6 +675,7 @@ static int estep_maxima_nsites(
   double col_scores[MAXSITE];			/* column scores */
   int n_pos_maxima = 0;
   int n_neg_maxima = 0;
+  double wN = 0;
 
   // Do an E_STEP and get the maxima on the primary dataset.
   set_seq_groups_to_include(primary, primary0, primary1, primary2);
@@ -733,7 +736,7 @@ static int estep_maxima_nsites(
   if (! (objfun == Classic || objfun == NC) ) {
     double log_ev;
     nsites = get_best_nsites(model, primary, min_nsites, max_nsites,
-      model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, log_pv, &log_ev, llr, thresh_out);
+      model->w, n_pos_maxima, n_neg_maxima, model->maxima, col_scores, &wN, log_pv, &log_ev, llr, thresh_out);
   }
 
   return(nsites);
@@ -773,6 +776,7 @@ static int classic_get_width_nsites_pvalue(
   MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
   double score;					// score of motif (-log_pop or LLR)
+  double wN;					// weighted number of sites
   double log_pv, best_log_pv;			/* log p-value of motif */
   double log_ev;				/* log E-value of score */
   double llr;					// LLR of best E-value
@@ -812,7 +816,7 @@ static int classic_get_width_nsites_pvalue(
   // 
   int best_nsites = (min_nsites==max_nsites) ? min_nsites :
     get_best_nsites(model, dataset, min_nsites, max_nsites,
-      model->w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
+      model->w, n_maxima, 0, model->maxima, col_scores, &wN, &log_pv, &log_ev, &llr, &thresh);
 
   //
   // Trim the alignment to include the minimum possible number of gaps
@@ -841,7 +845,7 @@ static int classic_get_width_nsites_pvalue(
     and the gap-trimmed width
   */
   (void) get_best_nsites(model, dataset, best_nsites, best_nsites,
-    max_w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
+    max_w, n_maxima, 0, model->maxima, col_scores, &wN, &log_pv, &log_ev, &llr, &thresh);
 
   /* 
     find subsequence of columns with best p-value
@@ -889,7 +893,7 @@ static int classic_get_width_nsites_pvalue(
   */
   best_nsites =
     get_best_nsites(model, dataset, min_nsites, best_nsites,
-      best_w, n_maxima, 0, model->maxima, col_scores, &log_pv, &log_ev, &llr, &thresh);
+      best_w, n_maxima, 0, model->maxima, col_scores, &wN, &log_pv, &log_ev, &llr, &thresh);
 
   //
   // If some sequences were held out due to maxsize, put them back in
@@ -909,8 +913,6 @@ static int classic_get_width_nsites_pvalue(
     set the best motif info in the model
   */
   model->w = best_w;				/* best width */
-  //FIXME: put in for testing
-  //model->nsites_dis = best_nsites;		/* after discretization */
   model->nsites_dis = MAX(MINSITES, best_nsites);		/* after discretization */
   model->logpv = best_log_pv;			/* p-value */
   model->logev = log_ev;			/* E-value */
@@ -998,8 +1000,6 @@ static int smhg_trim_motif(
   if (n_keep < model->min_w) n_keep = model->min_w;	
   // How many columns to mask:
   int n_mask = model->w - n_keep;
-  //FIXME
-  //printf("n_keep = %d n_mask = %d model->w %d\n", n_keep, n_mask, model->w);
 
   // Mask non-selected, low-RE columns.
   double f = 1.0/alph_size_core(alph);		// uniform frequency
@@ -1213,8 +1213,6 @@ static int greedy_trim_motif(
       best_log_pv = log_pv;
       best_llr = llr;
       best_threshold = thresh_out;
-//FIXME
-//printf("nsites = %d best_score = %.1f best_threshold %.1f\n", nsites, model->maxima[nsites-1].prob, thresh_out);
     }
 
     // Done if span is same as initial motif width;
@@ -1331,14 +1329,14 @@ static int get_width_nsites_pvalue(
     //FIXME: test1 on crp0.s with 20 runs with seeds [0,..,19] showed using best_threshold rather than best_nsites has 15 wins, 3 ties, 2 losses.
     thresh_in = best_threshold;
     scale = 1;
-  } else if (objfun == DE) {
+  } else if (objfun == DE) {	// discriminative enrichment
     // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control groups 1&2.
     control = neg_dataset;
     p0=FALSE; p1=FALSE; p2=TRUE;
     c0=FALSE; c1=TRUE; c2=TRUE;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh_in = best_threshold;
-  } else if (objfun == SE) {
+  } else if (objfun == SE) {	// SmHG, SmBN, SmRS
     // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control groups 1&2.
     control = neg_dataset;
     p0=FALSE; p1=TRUE; p2=TRUE;
@@ -1347,13 +1345,13 @@ static int get_width_nsites_pvalue(
     thresh_in = best_threshold;
     // Fake out estep_maxima_nsites
     dataset->objfun = DE;
-  } else if (objfun == CE || objfun == CD) {
+  } else if (objfun == CE || objfun == CD) {	// central enrichment, central distance
     // Use CE or CD on group 2
     control = NULL;
     p0=FALSE; p1=FALSE; p2=TRUE;
     c0=FALSE ;c1=FALSE; c2=FALSE;
     thresh_in = best_threshold;
-    scale = (double) (+dataset->n_group[2])/dataset->n_samples;
+    scale = (double) (dataset->n_group[2])/dataset->n_samples;
   }
 
   //
@@ -1397,7 +1395,7 @@ static int get_width_nsites_pvalue(
   maxsites = max_nsites;
   model->nsites_dis = estep_maxima_nsites(model, dataset, control, E_STEP, p0, p1, p2, c0, c1, c2,
     minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
-  if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection score %g final pv %1g full score %g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, model->logev, exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
+  if (debug) printf("TUNED NSITES using ALL: ini_w %3d w %3d offset %4d selection p-value %.4g unbiased pv %.4g pv on full %.2g new llr %g selection nsites %3d full nsites %3d\n\n", ini_w, model->w, best_start, exp(model->logev), exp(model->logpv), exp(log_pv), llr, best_nsites, model->nsites_dis);
 
   //
   // Restore objfun (if needed).
@@ -1470,14 +1468,13 @@ void discretize(
     exit(1);
   }
   
-//FIXME
-    if (!NO_STATUS) {
+  if (!NO_STATUS) {
 #if defined(PARALLEL) && defined(DEBUG_PARALLEL)
       printf("\nnode %d FINAL: ini_w %d w %d nsites %d selection %.17g pv %g llr %g\n", mpMyID(), ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #else
-      //printf("\nFINAL: ini_w %d w %d nsites %d selection %g pv %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
+      if (debug) printf("\nFINAL: ini_w %d w %d nsites %d selection %g p-value %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #endif
-    }
+  }
 
   //
   // Discretize the sites in Z from the maxima stored in the model.

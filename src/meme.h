@@ -724,6 +724,7 @@ int get_best_nsites(
   int n_neg_maxima,				/* number of control maxima in model */
   P_PROB maxima,				// sorted maxima
   double *col_scores,				/* column scores */
+  double *best_wN,				// best weighted number of sites
   double *best_log_pv,				/* best p-value */
   double *best_log_ev,				/* best E-value */
   double *best_llr,  				/* LLR of best p-value */
@@ -824,7 +825,8 @@ void init_meme_background (
   char *alph_file, // alphabet file
   char *alph_str, // alphabet name
   int order, // (maximum) order of Markov model to load or order to create
-  char *seqfile // name of a sequence file (required)
+  char *seqfile, // name of a sequence file (required)
+  bool status // print status message
 );
 
 #include "new_starts.h"

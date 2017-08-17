@@ -259,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.367556">
+<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.371802">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -952,7 +952,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.596413">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.603351">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

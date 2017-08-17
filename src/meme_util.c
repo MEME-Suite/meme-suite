@@ -755,7 +755,8 @@ void init_meme_background (
   char *alph_file, // alphabet file
   char *alph_str, // alphabet name
   int order, // (maximum) order of Markov model to load or order to create
-  char *seqfile	// name of a sequence file (required)
+  char *seqfile,	// name of a sequence file (required)
+  bool status // print status message
 )
 {
   int i, j;
@@ -840,7 +841,7 @@ void init_meme_background (
         s->logcumback);
   } // sequence 
 
-  if (! NO_STATUS) fprintf(stderr, "BACKGROUND: using background model of order %d\n", order);
+  if (! NO_STATUS && status) fprintf(stderr, "BACKGROUND: using background model of order %d\n", order);
 
 } // init_meme_background 
 

@@ -256,7 +256,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/adh.s -oc results/meme20 -mod zoops -protein -nmotifs 2 -objfun cv -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
+<command_line>meme common/adh.s -oc results/meme20 -mod zoops -protein -nmotifs 2 -objfun de -w 18 -hsfrac 0.6 -maxwords 3000 -shuf 3 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -312,7 +312,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="VLVTGASSGIGKAIAKAL" alt="MEME-1" width="18" sites="27" ic="47.9" re="39.2" llr="733" p_value="1.4e-004" e_value="1.4e-004" bayes_threshold="9.64113" elapsed_time="0.093653">
+<motif id="motif_1" name="VLVTGASSGIGKAIAKAL" alt="MEME-1" width="18" sites="27" ic="47.9" re="39.2" llr="733" p_value="1.4e-004" e_value="1.4e-004" bayes_threshold="9.21938" elapsed_time="0.094503">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1767,7 +1767,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AAYSASKAAVRGLTRSLA" alt="MEME-2" width="18" sites="28" ic="42.4" re="36.4" llr="707" p_value="2.0e-005" e_value="2.0e-005" bayes_threshold="9.61686" elapsed_time="0.171404">
+<motif id="motif_2" name="AAYSASKAAVRGLTRSLA" alt="MEME-2" width="18" sites="28" ic="42.4" re="36.4" llr="707" p_value="2.0e-005" e_value="2.0e-005" bayes_threshold="9.35345" elapsed_time="0.171601">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

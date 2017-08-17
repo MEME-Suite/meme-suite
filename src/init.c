@@ -444,7 +444,6 @@ void init_meme(
   // turn off multiple alignment trimming unless Classic mode
   if (objfun != Classic) ma_trim = FALSE;
 
-
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
     if (objfun==DE || objfun==SE || objfun==CE || objfun==CD) {
@@ -616,10 +615,10 @@ void init_meme(
   }
 
   // initialize the background model 
-  init_meme_background(bfile, revcomp, dataset, alph_file, alpha, markov_order, datafile);
+  init_meme_background(bfile, revcomp, dataset, alph_file, alpha, markov_order, datafile, 1);
   // Note: use primary sequences to insure that both background models are the
   // same or spurious motifs will be found.
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alpha, markov_order, datafile);  // not negfile!
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alpha, markov_order, datafile, 0);  // not negfile!
 
   // Find out the index of the last sequence where maxsize is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
@@ -659,6 +658,7 @@ void init_meme(
   // Put the last (after shuffling order) samples in the hold-out groups for 
   // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
+    int nseqs = dataset->n_samples;		// number of primary sequences
     int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
     // split control sequences 50:50
     int c1 = (nseqs - c0)/2;	
@@ -675,9 +675,9 @@ void init_meme(
     // Set the group last indices.
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
-    dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
+    dataset->group_last_idx[2] = nseqs-1; // index of last sequence in group 2
     if (!NO_STATUS) fprintf(stderr, "PRIMARY (%s): n %d group0 %d group1 %d group2 %d (maxsize %d hsfrac %.2f)\n", 
-      obj, dataset->n_samples, c0, c1, c2, maxsize, hsfrac);
+      obj, nseqs, c0, c1, c2, maxsize, hsfrac);
     // Check that the groups are large enough
     if (hsfrac != 0) {
 //FIXME: how large should the limit be?
@@ -731,7 +731,7 @@ void init_meme(
   // Split (after shuffling order) the control samples into three groups
   // for all objective functions except NZ.
   if (neg_dataset && objfun != NZ) {		// objfun != NZ
-    int nseqs = neg_dataset->n_samples;
+    int nseqs = neg_dataset->n_samples;		// number of control sequences
     int c0 = 0.5*nseqs;
     int c1 = 0.25*nseqs;
     int c2 = nseqs-c0-c1;
@@ -747,8 +747,8 @@ void init_meme(
     // Set the group last indices.
     neg_dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     neg_dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
-    neg_dataset->group_last_idx[2] = dataset->n_samples-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "CONTROL (%s): n %d group0 %d group1 %d group2 %d\n", obj, neg_dataset->n_samples, c0, c1, c2);
+    neg_dataset->group_last_idx[2] = nseqs-1;   // index of last sequence in group 2
+    if (!NO_STATUS) fprintf(stderr, "CONTROL (%s): n %d group0 %d group1 %d group2 %d\n", obj, nseqs, c0, c1, c2);
   } // neg_dataset control groups
 
   // Set the number of primary samples.
