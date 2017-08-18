@@ -340,7 +340,7 @@ int main(
     int n;
     for (n=minn; n<=maxn; n++) { 		// number of sequences
       int sum;
-      double x, bates_pv, log_pv, ratio;
+      double x=0, bates_pv=0, log_pv=0, ratio=0;
       for (sum=n*maxd; sum >= 0; sum--) { 
         x = ((double) sum)/n;			// average distance to center
         bates_pv = get_dtc_pv(x, n, maxd, has_zero);
