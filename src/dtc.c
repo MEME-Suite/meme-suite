@@ -318,7 +318,7 @@ int main(
   );
   if (i <= 5) { fprintf(stderr, "You need 5 command line arguments.\n"); exit(1);}
 
-  double m1, e1, m2, e2;
+  double m1=0, e1=0, m2=0, e2=0;
 
   init_log();
   init_exp();
