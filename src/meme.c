@@ -200,7 +200,7 @@ int meme_main(
   print_command_summary(model, dataset, text_output);
 
   if (!NO_STATUS) {
-    fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
+    fprintf(stderr, "\nseqs=%6d, min_w=%4ld, max_w=%5ld, total_size=%9d\n",
       dataset->n_samples, dataset->min_slength, dataset->max_slength,
       dataset->total_res);
   }

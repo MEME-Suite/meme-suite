@@ -630,7 +630,8 @@ void init_meme(
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
     // Get sequence index where maxsize is reached or exceeded.
     if (!maxsize_nseqs && slen >= maxsize) maxsize_nseqs = i+1;	// number of sequences in group 0
-    maxsize_needed = slen;
+    // Get maxsize needed for there to be 1000 sequences in group 0 (1000seq * 0.01sites/seq = 10 sites)
+    if (!maxsize_needed && i > 1000) maxsize_needed = slen;	// number of sequences in group 0
   }
   if (maxsize_nseqs == 0) maxsize_nseqs = nseqs;
 

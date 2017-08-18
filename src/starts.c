@@ -79,12 +79,19 @@ S_POINT *get_starts(
   double max_nsites = primary->max_nsites;        // max. allowed sites
   OBJTYPE objfun = primary->objfun;
 
-  if (objfun == DE || objfun == SE || objfun == CD || objfun == CE) {
-    // Best value of nsites for starting point found by optimization of statistical test.
-    //min_nsites = max_nsites = 0;
-    min_nsites = max_nsites = (model->mtype == Oops) ? primary->n_group[0] : 0;
+  if (objfun == DE || objfun == SE) {
+    // Best value of nsites for starting point found by optimization of FET.
+    min_nsites = max_nsites = 0;
+  } else if (objfun == CE || objfun == CD) {
+    // Scale min/max nsites to reduce to account for holdout sets.
+    if (model->mtype == Oops) {
+      min_nsites = max_nsites = primary->n_group[0];
+    } else {
+      min_nsites = scale_min_nsites_to_group(primary, 0, min_nsites);
+      max_nsites = scale_max_nsites_to_group(primary, 0, max_nsites);
+    }
   }
-  
+
   // Generate geometric progressions over width and nsites. Make these
   // progressions identical to those used in original meme:
   int n_ns;
@@ -108,15 +115,13 @@ S_POINT *get_starts(
 
   // Fill in the starting points with the subsequence to use
   if (e_cons) { 	// don't sample subsequences
-    // Use the specified consensus sequence, "e_cons", in order to fill in
-    // the sp_matrix:
+    // Use the specified consensus sequence, "e_cons", in order to fill in the sp_matrix:
     use_input_cons(primary->alph, sp_matrix, e_cons);
   } else { 		// sample subsequences (and do branching)
     // Perform "global search" in order to find starting points for EM.
     // global_search() will establish a string, from which EM will be
     // performed, for a number of S_POINT objects in the matrix (one string per
-    // S_POINT). This process results in S_POINTS in the matrix being filled
-    // in:
+    // S_POINT). This process results in S_POINTS in the matrix being filled in:
     global_search(sp_matrix, primary, control, model);
   }
 
