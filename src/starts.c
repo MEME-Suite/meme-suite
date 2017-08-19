@@ -81,7 +81,8 @@ S_POINT *get_starts(
 
   if (objfun == DE || objfun == SE) {
     // Best value of nsites for starting point found by optimization of FET.
-    min_nsites = max_nsites = 0;
+//FIXME
+    //min_nsites = max_nsites = 0;
   } else if (objfun == CE || objfun == CD) {
     // Scale min/max nsites to reduce to account for holdout sets.
     if (model->mtype == Oops) {
