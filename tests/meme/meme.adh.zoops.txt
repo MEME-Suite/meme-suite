@@ -322,7 +322,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 
 
 
-Time  4.13 secs.
+Time  4.12 secs.
 
 ********************************************************************************
 

@@ -421,7 +421,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  0.60 secs.
+Time  0.59 secs.
 
 ********************************************************************************
 

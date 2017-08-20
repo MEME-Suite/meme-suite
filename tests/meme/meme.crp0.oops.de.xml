@@ -256,7 +256,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AAMNHWWBTVDTGHRMGB" alt="MEME-1" width="18" sites="18" ic="11.0" re="10.2" llr="127" p_value="1.9e-001" e_value="1.9e-001" bayes_threshold="6.44294" elapsed_time="0.011446">
+<motif id="motif_1" name="AAMNHWWBTVDTGHRMGB" alt="MEME-1" width="18" sites="18" ic="11.0" re="10.2" llr="127" p_value="1.9e-001" e_value="1.9e-001" bayes_threshold="6.44294" elapsed_time="0.011688">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -919,7 +919,7 @@ AA[CA][GAT][ACT][AT][AT][TCG]T[AGC][ATG][TG]G[ACT][AG][AC][GT][CTG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="TVKMTYAMHYAHWMVGYD" alt="MEME-2" width="18" sites="18" ic="9.7" re="9.3" llr="116" p_value="7.4e-001" e_value="7.4e-001" bayes_threshold="6.44294" elapsed_time="0.018605">
+<motif id="motif_2" name="TVKMTYAMHYAHWMVGYD" alt="MEME-2" width="18" sites="18" ic="9.7" re="9.3" llr="116" p_value="7.4e-001" e_value="7.4e-001" bayes_threshold="6.44294" elapsed_time="0.018880">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

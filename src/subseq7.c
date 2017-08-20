@@ -853,14 +853,12 @@ int align_top_subsequences(
       }
 
       if (objfun == DE || objfun == SE) {
-//FIXME
-        //double log_pv, llr, thresh_out;
-        //MODEL dummy_model; dummy_model.mtype = mtype;
-        //int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
-        //  w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &wN, &log_pv, &log_pv, &llr, &thresh_out);
-        //s_points[i_nsites0].nsites0 = nsites;		// optimized value of nsites
-        //score = log_pv;					// small is good
-        score = maxima[nsites0-1].rank;		// small is good
+        double log_pv, llr, thresh_out;
+        MODEL dummy_model; dummy_model.mtype = mtype;
+        int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
+          w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &wN, &log_pv, &log_pv, &llr, &thresh_out);
+        s_points[i_nsites0].nsites0 = nsites;		// optimized value of nsites
+        score = log_pv;					// small is good
       } else if (objfun == CD) {
         // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
         score = wN ? dist_sum/wN : dist_sum;		// small is good
