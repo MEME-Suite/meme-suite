@@ -369,7 +369,7 @@ static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
     ps->callbacks->start_training_set(ps->user_data, primary_sequences, primary_count);
   }
   meme_push_es(ps, PS_IN_LETTER_FREQUENCIES, ES_ONCE);
-  meme_push_es(ps, PS_IN_SEQUENCE, ES_ONE_OR_MORE);
+  meme_push_es(ps, PS_IN_SEQUENCE, ES_ANY);		// Allow to be missing if -brief
   meme_push_es(ps, PS_IN_AMBIGS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_ALPHABET, ES_ONCE);
 }
@@ -1343,7 +1343,7 @@ static void start_ele_contributing_sites(PS_T *ps, const xmlChar **attrs) {
   if (ps->callbacks->start_contributing_sites && ps->state != PS_ERROR) {
     ps->callbacks->start_contributing_sites(ps->user_data);
   }
-  meme_push_es(ps, PS_IN_CONTRIBUTING_SITE, ES_ONE_OR_MORE);
+  meme_push_es(ps, PS_IN_CONTRIBUTING_SITE, ES_ANY);	// allow to be missing if -brief
 }
 
 /*****************************************************************************

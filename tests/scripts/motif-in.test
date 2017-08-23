@@ -18,7 +18,7 @@ my @inputs = (
   {
     prog => 'meme',
     dset => 'crp0',
-    args => ['-dna', '-nmotifs', 3, catfile('common', 'crp0.s')]
+    args => ['-dna', '-brief', '-nmotifs', 3, catfile('common', 'crp0.s')]
   }, {
     prog => 'meme',
     dset => 'lipocalin',
