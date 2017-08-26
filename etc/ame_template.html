@@ -29,11 +29,16 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_split">
-      <p>For statistical test methods, splitting the sorted input sequences into two partitions at this rank gives the optimal <i>p</i>-value.
-      Sequences at and above this rank were treated as "positives", and sequences with larger rank
-      were treated as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
-      For <code>linreg</code>), the optimal split is the one that yields
-      the minimum mean squared error.
+      <p>For statistical tests, splitting the sorted input sequences into two partitions at this Y rank,
+      and then classifying them using the X score threshold gives the optimal <i>p</i>-value.
+      Sequences at and above this rank were labeled as "positives", and sequences with larger rank
+      were labeled as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
+      <br /> <br />
+      For the Fisher Exact test with a fixed partition or control sequences given, sequences
+      are labeled using the FASTA rank or score, sorted by motif score, and classified as 'positive' if
+      their motif score rank is as good as or better than this rank.
+      <br /> <br />
+      For <code>linreg</code>, the optimal split is the one that yields the minimum mean squared error.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -163,24 +168,30 @@
         }
 
         // Statistical test stuff.
+	var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
+	var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
         if (data['options']['pvalue_method'] != 'linear regression' 
           && data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
-          document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + '<br>');
-          if (!data['options']['fix_partition']) {
+          var extra = fisher_partition ? " (optimized over partitions)" : fisher_motif ? " (optimized over motif scores)" : "";
+          document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + extra + '<br>');
+          if (!(data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'])) {
             document.write('Positive order based on: ' + data['options']['positive_list'] + '<br>');
+          } else if (1) {
           }
         } else {
           document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
         }
 
         // Special for Fisher's test
-        if (data['options']['pvalue_method'] == "Fisher's exact test" && 
-            !data['options']['fix_partition']
-        ) {
+        if (data['options']['pvalue_method'] == "Fisher's exact test") {
           if (data['options']['positive_list'] == 'FASTA') {
-	    document.write('Negative threshold: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+	    document.write('Minimum motif score for sequence to be a positive: ' + data['options']['fisher_pwm_threshold'] + '<br>');
           } else {
-            document.write('Negative threshold: ' + data['options']['fisher_fasta_threshold'] + '<br>');
+            if (data['options']['fix_partition']) {
+              document.write('Maximum FASTA rank for sequence to be a positive: ' + data['sequence_db']['count'] + '<br>');
+            } else {
+              document.write('Maximum FASTA score for sequence to be a positive: ' + data['options']['fisher_fasta_threshold'] + '<br>');
+            }
           }
         }
 
@@ -204,19 +215,26 @@
         }
 
 	// General stuff.
-        if (data['options']['pvalue_method'] == "Fisher's exact test") {
-	  document.write("Minimum sequence score for a sequence to be a 'true positive': " + 
-	    data['options']['fisher_pwm_threshold'] + '<br>');
-          document.write('Observed sequence scores (maximum median of all motifs):' + data['max_median_sequence_score'] + '</br>');
+	var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
+	var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
+        if (fisher_partition) {
+          document.write('Observed sequence scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
         if (data['options']['pvalue_method'] != 'linear regression' && 
           data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
-	  document.write('Threshold <i>p</i>-value for reporting results: ' + 
+	  document.write('Adjusted <i>p</i>-value threshold for reporting results: ' + 
 	    data['options']['pvalue_report_threshold'] + '<br>');
-          var t = (data['options']['fix_partition'] ? 1 : data['sequence_db']['count']);
-          document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' + 
-            ' #PartitionsTested = ' + data['motif_dbs']['count'] + 
-            ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
+          if (fisher_motif) {
+            var t =  data['sequence_db']['count'];
+            document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' +
+              ' #MotifScoresTested = ' + data['motif_dbs']['count'] +
+              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
+          } else {
+            var t = data['options']['fix_partition'] ? 1 : data['sequence_db']['count'];
+            document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' +
+              ' #PartitionsTested = ' + data['motif_dbs']['count'] +
+              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
+          }
         } else if (data['pvalue_method'] == 'linear regression') {
           document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
         }
@@ -261,33 +279,26 @@
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">
       <h4>Sequences</h4>
-      <table class="inputs">
-        <tr><th>Primary Sequences</th><th>Number</th>
-          <script>
+        <!-- This script prints the whole table so things will be "balanced". -->
+	<script>
           {
             var db = data['sequence_db'];
-	    if (data['control_db']) {
-              document.write("<th>Control Sequences</th><th>Number</th></tr>");
+            document.write("<table class=\"inputs\">\n");
+            if (data['control_db']) {
+              document.write("<tr><th>Primary Sequences</th><th>Number</th><th>Control Sequences</th><th>Number</th></tr>");
             } else {
-              document.write("</tr>");
+              document.write("<tr><th>Primary Sequences</th><th>Number</th></tr>");
             }
-          }
-          </script>
-        <tr>
-          <script>
-          {
-            <!--document.write("<td>"  + db['name'] + "</td>"); -->
-            document.write("<td>" + db['source'] + "</td>");
+            document.write("<tr><td>" + db['source'] + "</td>");
             document.write("<td>" + db['count'] + "</td>");
-	    if (data['control_db']) {
+            if (data['control_db']) {
               var db = data['control_db'];
-	      document.write("<td>" + db['source'] + "</td>");
-	      document.write("<td>" + db['count'] + "</td>");
-	    }
+              document.write("<td>" + db['source'] + "</td>");
+              document.write("<td>" + db['count'] + "</td>");
+            }
+            document.write("</tr></table>");
           }
-          </script>
-        </tr>
-      </table>
+	</script>
       <h4>Motifs</h4>
       <table class="inputs">
         <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
@@ -311,20 +322,16 @@
         <h5 id="version">AME version</h5>
         <script>document.write(data["version"]);</script> 
         (Release date: <script>document.write(data["release"]);</script>)<br>
-        Copyright &copy; Robert McLeay 
-        <a href="mailto:r.mcleay@imb.uq.edu.au">r.mcleay@imb.uq.edu.au</a> &amp; 
-        Timothy Bailey 
-        <a href="mailto:t.bailey@imb.uq.edu.au">t.bailey@imb.uq.edu.au</a>, 2009.
+        Copyright &copy; Robert McLeay &amp; Timothy Bailey 
+        <a href="mailto:meme-suite@uw.edu">meme-suite@uw.edu</a>, 2009.
       </div>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+      <div class="subsection">
+	<h5 id="command">Command line summary</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>
   </body>
 </html>
-

@@ -117,7 +117,6 @@ static double score_sequence(
 
       if (method == TOTAL_HITS) {
         //If we're in this mode, then we're using LOG ODDS.
-        //scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, get_motif_freqs(motif));
         scaled_log_odds[seq_index] += get_matrix_cell(motif_position, aindex, m_pssm->matrix);
       } else {
         odd *= get_matrix_cell(motif_position, aindex, m_odds);
@@ -151,7 +150,6 @@ static double score_sequence(
       } 
       double pvalue = get_array_item((int) scaled_log_odds[seq_index], pv_lookup);
 
-      //Figure out how to calculate the p-value of a hit
       //fprintf(stderr, "m: %s pv_l len: %i scaled_log_odds: %g seq index: %i pvalue: %g\n", 
       //    get_motif_id(motif), get_array_length(pv_lookup), scaled_log_odds[seq_index], seq_index, pvalue);
 
@@ -175,7 +173,7 @@ static double score_sequence(
 /**********************************************************************
   ramen_sequence_scan()
 
-  scan a given sequence with a specified motif using either
+  Scan a given sequence with a specified motif using either
   average motif affinity scoring or maximum one. In addition z-scores
   may be calculated.
 

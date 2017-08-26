@@ -144,33 +144,33 @@ RSR_T* run_ranksum_test_on_ordered_dataset(
 );
 
 /**********************************************************************
-  RSR_get_p_left()
+  RSR_get_log_p_left()
 
-  returns the p-value for the left side (lesser)
+  returns the log p-value for the left side (lesser)
 **********************************************************************/
-double RSR_get_p_left(RSR_T* ranksum_result);
+double RSR_get_log_p_left(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_right()
+  RSR_get_log_p_right()
 
-  returns the p-value for the right side (greater)
+  returns the log p-value for the right side (greater)
 **********************************************************************/
-double RSR_get_p_right(RSR_T* ranksum_result);
+double RSR_get_log_p_right(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_onetailed()
+  RSR_get_log_p_onetailed()
 
-  returns the p-value for the one tailed side (the smaller one of left
+  returns the log p-value for the one tailed side (the smaller one of left
   and right)
 **********************************************************************/
-double RSR_get_p_onetailed(RSR_T* ranksum_result);
+double RSR_get_log_p_onetailed(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_twotailed()
+  RSR_get_log_p_twotailed()
 
-  returns the p-value for the twotailed test
+  returns the log p-value for the twotailed test
 **********************************************************************/
-double RSR_get_p_twotailed(RSR_T* ranksum_result);
+double RSR_get_log_p_twotailed(RSR_T* ranksum_result);
 
 /**********************************************************************
   RSR_get_u()

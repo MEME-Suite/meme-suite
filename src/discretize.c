@@ -258,7 +258,7 @@ int get_best_nsites(
         int na = N;				// number of positives
         // Rank-sum test.
         RSR_T *r = ranksum_from_stats(n, na, ta_obs);
-        log_pv = log(RSR_get_p_left(r));
+        log_pv = RSR_get_log_p_left(r);
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       } else if (use_binom) {

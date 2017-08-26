@@ -4,7 +4,7 @@
 *       Author: Timothy L. Bailey                                       *
 *                                                                       *
 *       Copyright                                                       *
-*       (1994 - 2015) The Regents of the University of California.      *
+*       (1994 - 2017) The Regents of the University of California.      *
 *       All Rights Reserved.                                            *
 *                                                                       *
 *       Permission to use, copy, modify, and distribute any part of     *

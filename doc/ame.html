@@ -45,28 +45,36 @@
       <div class="indent">
 	 <p>The command-line version of AME supports a wide variety of methods for scoring motif enrichment and
          many methods of testing the scored motif enrichment for significance.  
-         If a set of control sequences is provided, AME determines if each motif is 
+         For each motif, AME determines if the sequences at the top of the list are significantly 
+         enriched for matches to it.  If a set of control sequences is provided, AME determines if each motif is 
 	 enriched in the primary set compared to the control set.
-         If no control sequence set is given, the primary sequences are assumed to be <b>sorted</b> 
-         in decreasing order of 'importance' according to some secondary criterion.  For each motif, 
-         AME determines if the sequences at the top of the list are significantly enriched for matches to it.  
-         With no control sequences, by default AME performs unconstrained partition maximization, 
-         looking for the pair of thresholds (on motif score and the secondary criterion, respectively) 
-         that yields the most significant result. 
+         If no control sequence set is given, the primary sequences are assumed to contain
+         a <b>score</b> ("FASTA score") at the start of each FASTA sequence descriptor, or to be <b>sorted</b> 
+         in decreasing order of 'importance' according to some secondary criterion. (<b>Note 1: </b><i>Smaller</i>
+	 FASTA scores are assumed to be more 'important'. <b>Note 2:</b> If no control set is provided,
+         the FASTA scores are ignored.)
+	 <b>Caution: </b>If you are not providing a control set, make sure that all sequences either
+	 contain a valid FASTA score, or that none do.
         <p>
       </div>
       <h3>Input</h3>
       <div class="indent">
         <h4>Sequence File</h4>
         <p>A set of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
-        The sequences must be sorted by <b>increasing</b> value of some secondary
-        criterion (e.g., expression level, peak height, fluorescence score).  
-        In this documentation, we refer to this secondary criterion as
-        the "FASTA score".  This score can <b>optionally</b> be placed in the FASTA ID line.
-        If present, the FASTA score must come immediately after the sequence ID.  
-        For example, if the FASTA ID line is 
-        <ul><code>&gt;seq_1 0.123</code></ul>
+        The sequences may contain an optional "FASTA score" in the FASTA ID field
+        representing some characteristic such as expression level, 
+	peak height, fluorescence score etc., with <b>smaller</b>
+	values being assumed to be more 'important'.
+        For example, if the FASTA ID line is <ul><code>&gt;seq_1 0.123</code></ul>
         then <code>0.123</code> is the FASTA score for that sequence.
+	However, if a set of control sequences is given 
+	(see <span class="popt">--control</span>, below), 
+	then the FASTA scores will be ignored.
+	If no control sequences are given, the sequences will be
+        sorted by <b>increasing</b> value of the FASTA score, unless
+	<b>no</b> sequence contains a FASTA score or all the FASTA scores are identical.
+        <b>Note: </b>If you do not provide FASTA scores or a control set of sequences,
+	AME assumes that the primary sequences are already sorted by <b>increasing</b> 'importance'.
         <h4>Motif File</h4>
         <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
         Outputs from MEME and DREME are supported, as well as Minimal MEME
@@ -121,7 +129,9 @@
               <td>If no control sequences are provided, AME searches for position <i>N</i> in the list
 		of primary sequences (a "partition") such that the given motif is maximally enriched in the first <i>N</i>
 		sequences relative to the remaining primary sequences.
-		Consequently, without a control set of sequences, the order of the sequences in the primary set matters.</td>
+		Consequently, without a control set of sequences, the order of the sequences in the primary set matters,
+		unless you provide FASTA scores for each primary sequence, in which case AME will sort the
+		primary sequences in increasing order by their FASTA scores.</td>
             </tr>
             <tr>
               <td class="popt">--method</td><td><span
@@ -135,7 +145,16 @@
               <td>Select the association function for testing motif enrichment
               significance. 
                 <dl>
-                  <dt><code>fisher</code> -</dt> <dd>one-tailed Fisher's Exact test</dd>
+                  <dt><code>fisher</code> -</dt> <dd>one-tailed Fisher's Exact test. 
+		    Multiple tests are performed, optimizing either over the classification
+		    score threshold (the sequence motif score), or over the labeling
+		    of positives (partition maximization). The motif score threshold is
+		    optimized if you specify either <span class="popt">--control </span> 
+ 		    or <span class="popt">--fix_partition</span>.  Otherwise partition
+		    maximization is performed, and the results 
+		    will depend strongly on either 
+		    <span class="popt">--pwm_threshold</span> or
+		    <span class="popt">--fasta_threshold</span> (see below).</dd>
                   <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as 
                     the Mann-Whitney U test</dd>
                   <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
@@ -146,19 +165,21 @@
                     if only one sequence file is given) are considered significant by these tests.</dd>
                   <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
                     and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
-                    <code>--control</code>.
-                    Not valid with <code>--fix-partition</code>; always uses all input sequences.</dd>
+                    <code>--control</code> or <code>--fix-partition</code>. Always uses all input sequences.</dd>
                   <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the 
                     motif score and the FASTA score (in the FASTA IDs of the sequences).  
                     Note that the FASTA ID lines <b>must</b> each contain a FASTA score with this function.
-                    Not valid with <code>--control</code>.  Using this function, AME reports raw values only.  
+		    When doing partition maximization, only the sequences labeled as 'positive' are
+		    included in the regression, and the split giving the minimum mean-squared error is reported.
+                    Not valid with <code>--control</code>.  Requires <span class="popt">--scoring totalhits</span>.  
+		    Using these methods, AME reports raw values only.  
                     For the full approach used in the paper, please use the tool RAMEN, which is also 
                     included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>
                 </dl> 
                   All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
-                  alternative hypothesis that high motif scores are enriched in the primary sequences 
-                  (or among the first sequences if only one set is given).  Note that linear 
-                  regression and Spearman rank correlation tests do not calculate <i>p</i>-values. 
+                  alternative hypothesis that high motif scores are enriched in the primary sequences,
+                  or among the first sequences (or those with low FASTA scores) if no control sequences are given.
+		  Note that linear regression and Spearman rank correlation tests do not calculate <i>p</i>-values. 
                   Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
               </td>
               <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
@@ -227,22 +248,29 @@
             </tr>
             <tr>
               <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
-              <td>For the Fisher's exact test only. This is the <i>minimum</i> motif-based sequence score
-                for a sequence to be a 'positive'.</td>
-              <td>A minimum motif score of 1 is used to call a sequence a 'positive'.</td>
+              <td>For the Fisher's exact test only when <code>--poslist fasta</code> is used. 
+	        Sequences will be sorted by FASTA score, and those above the partition
+		rank will be <b>labeled</b> as positives. Sequences with motif scores <b>above</b> 
+		<span class="pdat">score</span> will be <b>classified</b> as 'positives'.</td>
+              <td>A minimum motif score of 1 is used to classify a sequence as 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
-              <td>For the Fisher's exact test only when <code>--poslist</code> is used.
-              This is the <i>maximum</i> FASTA score to call a sequence a
-              'positive'.</td>
-              <td>A maximum FASTA score of 0.001 is used to call a sequence a 'positive'.</td>
+              <td>For the Fisher's exact test only when <code>--poslist pwm</code> is used.
+	        Sequences will be sorted by motif score, and those above the partition
+		rank will be <b>labeled</b> as positives. Sequences with FASTA scores <b>below</b> 
+		<span class="pdat">score</span> will be <b>classified</b> as 'positives'.</td>
+              <td>A maximum FASTA score of 0.001 is used to classify a sequence as 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
-              <td>Number of positive sequences; the remainder are the negative sequences.</td>
-              <td>If no control set is provided, partition maximization is performed over the (sorted) input sequences.  
-		The partition with the lowest <i>p</i>-value is used.</td>
+              <td>AME will assume that <span class="pdat">num</span> of the the primary
+		sequences are 'positive' sequences, and that the rest are 'negative' sequences.
+		May not be use with <span class="popt">--control</span>.
+	      </td>
+              <td>If no control set is provided, partition maximization is performed over the input sequences
+		sorted by FASTA score (or by PWM score if <span class="popt">--poslist pwm</span> is given).
+		The partition with the lowest <i>p</i>-value is reported.</td>
             </tr>
             <tr>
               <td class="popt">--rsmethod</td><td><span class="popt">better</span>|<span class="popt">quick</span></td>
@@ -257,13 +285,14 @@
             <tr>
               <td class="popt">--poslist</td><td><span class="popt">pwm</span>|<span class="popt">fasta</span></td>
               <td>For partition maximization, test thresholds on either X (motif)
-              or Y (FASTA score). Only applies for partition maximization
-              and for the Ranksum test.
+              or Y (FASTA score). May not be used with <span class="popt">--control</span> or
+	      <span class="popt">--fix-partition</span>.
+	      <!--Only applies for partition maximization and for the Ranksum test.-->
                 <dl>
                   <dt><code>pwm</code> -</dt><dd>Use motif score (X).<dd>
                   <dt><code>fasta</code> -</dt><dd>Use FASTA score (Y).<dd>
                 </dl>
-              <b>Hint:</b> Be careful when switching the <code>poslist</code>. It switches between
+              <b>Hint:</b> Be careful switching the <code>poslist</code>. It switches between
               using X and Y for determining true positives in the contingency matrix,
               in addition to switching which of X and Y is used for partition maximization.</td>
               </td>

@@ -99,7 +99,7 @@ function toExp(num, prec) {
 function make_results_table() {
   // clear the table and add the items
   var tbl = $("results");
-  if (data['options']['fix_partition']) {
+  if (data['options']['fix_partition'] && data['options']['pvalue_method'] != "Fisher's exact test") {
     tbl.className += " fixed";
   }
   if (data['options']['pvalue_method'] == "Spearman's correlation coefficient") { 
@@ -131,8 +131,8 @@ function make_results_table() {
     add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
     add_text_cell(row, motif['alt'], 'col_name');
     add_text_cell(row, motif['split'], 'col_split');
-    add_text_cell(row, toExp(motif['pvalue'], 2), 'col_pvalue');
-    add_text_cell(row, toExp(motif['corrected_pvalue'], 2), 'col_corrected_pvalue');
+    add_text_cell(row, motif['pvalue'], 'col_pvalue');
+    add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
     add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
     add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');
     add_text_cell(row, toExp(motif['m'], 2), 'col_m');

@@ -112,13 +112,14 @@ typedef struct {
   int db_idx;
   MOTIF_T *motif;
   int split;
-  double pleft;
-  double pright;
-  double pboth;
+  double log_pleft;
+  double log_pright;
+  double log_pboth;
   double u;
 } rsc_result_t;
 
 typedef struct {
+  int seq_idx;
   int f_rank;
   double f_score;
   int pwm_rank;
@@ -141,7 +142,7 @@ void rsc_terminate(int status);
 int rsc_compare_doubles (const void *a, const void *b);
 int rsc_compare_scores (const void *a, const void *b);
 int rsc_compare_mse (const void *a, const void *b);
-int rsc_compare_ranks_f_rank (const void *a, const void *b);
+int rsc_compare_ranks_fasta_score (const void *a, const void *b);
 int rsc_compare_ranks_pwm_score (const void *a, const void *b);
 void rsc_dump_motif(MOTIF_T* m);
 rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index);

@@ -1061,21 +1061,6 @@ static void end_json(HTMLWR_T* html, JSONWR_T* json) {
 }
 
 /*************************************************************************
- * Output a log value in scientific notation
- *************************************************************************/
-static void print_log_value(FILE *file, double loge_val, int prec) {
-  double log10_val, e, m;
-  log10_val = loge_val / log(10);
-  e = floor(log10_val);
-  m = pow(10.0, (log10_val - e));
-  if ((m + (0.5 * pow(10, -prec))) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  fprintf(file, "%.*fe%04.0f", prec, m, e);
-}
-
-/*************************************************************************
  * CentriMo sites (create file)
  *************************************************************************/
 static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {

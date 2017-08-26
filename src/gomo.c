@@ -1217,7 +1217,7 @@ double *calculate_ranksum_pvalues(
     // can not calculate if all are in one classification 
     if (class_a < seq_count && class_a > 0) {
       RSR_T *ranksum_result = ranksum_from_stats(seq_count, class_a, ta_obs);
-      go_scores[i] = RSR_get_p_left(ranksum_result);
+      go_scores[i] = exp(RSR_get_log_p_left(ranksum_result));
       destroy_rsr(ranksum_result);
     } else {
       //no data
