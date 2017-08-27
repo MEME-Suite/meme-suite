@@ -172,6 +172,8 @@
 		    When doing partition maximization, only the sequences labeled as 'positive' are
 		    included in the regression, and the split giving the minimum mean-squared error is reported.
                     Not valid with <code>--control</code>.  Requires <span class="popt">--scoring totalhits</span>.  
+		    <b>Note: </b> With this function, it is advisable to use <span class="popt">--fix-partition nseqs</class>,
+		    where <code>nseqs</code> is the number of primary sequences.
 		    Using these methods, AME reports raw values only.  
                     For the full approach used in the paper, please use the tool RAMEN, which is also 
                     included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>

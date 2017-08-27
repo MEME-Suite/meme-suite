@@ -1410,7 +1410,6 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
     free(filename);
   }
 
-
   //We start with a minimum of three sequences so that the data
   //is over-described.
   int min = 3;
