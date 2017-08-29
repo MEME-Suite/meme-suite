@@ -23,14 +23,12 @@ table.results * td.logo {
 }
 
 table.fixed .col_split,
-table.spearman .col_pvalue, 
-table.spearman .col_corrected_pvalue, 
+table.linreg .col_spearmans_rho,
+table.spearman .col_pearsons_rho,
 table.spearman .col_mean_square_error, 
 table.spearman .col_m, 
 table.spearman .col_b,
-table.linreg .col_pvalue,
-table.linreg .col_corrected_pvalue,
-table.linreg .col_spearmans_rho,
+table.pvalue .col_pearsons_rho,
 table.pvalue .col_spearmans_rho,
 table.pvalue .col_mean_square_error, 
 table.pvalue .col_m, 

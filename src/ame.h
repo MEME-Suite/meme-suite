@@ -116,6 +116,7 @@ typedef struct {
   double log_pright;
   double log_pboth;
   double u;
+  double rho;
 } rsc_result_t;
 
 typedef struct {
@@ -148,7 +149,7 @@ void rsc_dump_motif(MOTIF_T* m);
 rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index);
 rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index);
 rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index);
-rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index);
+rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index, bool use_ranks);
 rsc_result_t* rsc_do_spearman_test(rsc_rank_t** rankings, int motif_index);
 unsigned long long choose(unsigned n, unsigned k);
 long double logchoose(unsigned n, unsigned k);

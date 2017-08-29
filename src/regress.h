@@ -26,5 +26,23 @@ double w_regress(
   double *b                     /* y intercept */
 );
 
+/******************************************************************************
+*       pearson_correlation
+*
+*       Returns the sample Pearson correlation coefficient of two sets of points
+*       and computes an estimate of its significance (that it is large, one-tailed)
+*       using the Fisher transform.  Also computes the regression line
+*       and its mean-squared error.
+*
+******************************************************************************/
+double pearson_correlation(
+  int n,                        /* number of points */
+  double *x,                    /* x values */
+  double *y,                    /* y values */
+  double *m,                    /* slope */
+  double *b,                    /* intercept */
+  double *mse,                  /* mean-squared error */
+  double *log_pv                /* log of Fisher transform p-value */
+);
+
 #endif
- 

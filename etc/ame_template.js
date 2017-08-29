@@ -133,6 +133,7 @@ function make_results_table() {
     add_text_cell(row, motif['split'], 'col_split');
     add_text_cell(row, motif['pvalue'], 'col_pvalue');
     add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
+    add_text_cell(row, toExp(motif['pearsons_rho'], 2), 'col_pearsons_rho');
     add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
     add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');
     add_text_cell(row, toExp(motif['m'], 2), 'col_m');

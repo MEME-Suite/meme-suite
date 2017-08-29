@@ -29,7 +29,16 @@
 	    <li>New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
-	    <li>AME: increased speed by 38%.</li>
+	    <li>AME:
+              <ul>
+                <li>increased speed by 38%.</li>
+	        <li>made p-value computions in log space</li>
+	        <li>fisher method: now performs optimization over motif score thresholds
+			in --fix-partition or --control modes
+		<li>linreg method: now computes p-values and reports Pearson's correlation coefficient
+		<li>spearmans method: now does partition maximization and computes p-values
+              </ul>
+            </li>
 	    <li>When scanning both strands, all tools now "balance" the background model before using it
 		to create pseudocounts for the motifs.
 	    <li>All tools: Added documentation to each relevant tool (HTML man pages) stating how 

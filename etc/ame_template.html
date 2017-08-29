@@ -59,13 +59,34 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_rho">
-      <p>The value of Spearman's rank correlation coefficient (&rho;).  It varies between -1 and +1.
-      Low values of &rho; indicate high correlation between the ranks of sequences
-      sorted by motif scores (decreasing) or FASTA scores (increasing).  So,
-      assuming small FASTA scores are "good", a low value of &rho; indicates that
-      a motif is enriched in the "good" sequences.
+    <div class="pop_content" id="pop_pearsons_rho">
+      <p>The value of Pearson's correlation coefficient (&rho;).  
+      It varies between -1 and +1.
+      High values of &rho; indicate strong correlation between the 
+      sequence motif scores and the sequence FASTA scores.
+      Note that positive &rho; means that sequence motif scores go <b>up</b>
+      when sequence FASTA scores go <b>down</b>.  
+      The <i>p</i>-value of this method is the probability that &rho; is at least as
+      large as the observed value assuming there is no relation between the scores.
       </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_spearmans_rho">
+      <p>The value of Spearman's rank correlation coefficient (&rho;).  
+      It varies between -1 and +1.
+      High values of &rho; indicate strong correlation between the 
+      sequence motif score ranks and the sequence FASTA score ranks.
+      Note that positive &rho; means that sequence motif scores go <b>up</b>
+      when sequence FASTA scores go <b>down</b>.
+      The <i>p</i>-value of this method is the probability that &rho; is at least as
+      large as the observed value assuming there is no relation between the scores.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_mse">
+      <p>The value of the mean squared error of the linear regression of X vs Y.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -220,8 +241,7 @@
         if (fisher_partition) {
           document.write('Observed sequence scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
-        if (data['options']['pvalue_method'] != 'linear regression' && 
-          data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
+        if (data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
 	  document.write('Adjusted <i>p</i>-value threshold for reporting results: ' + 
 	    data['options']['pvalue_report_threshold'] + '<br>');
           if (fisher_motif) {
@@ -254,14 +274,17 @@
             <!-- Used by partition maximization mode -->
             <th class="col_split">Split&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_split')"></div></th>
-            <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD -->
+            <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD, LINREG_METHOD -->
             <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pvalue')"></div></th>
             <th class="col_corrected_pvalue">Adjusted <i>p</i>-value&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_cpvalue')"></div></th>
+            <!-- Used by: LINREG_METHOD -->
+            <th class="col_pearsons_rho">Pearsons's CC (&rho;) &nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_pearsons_rho')"></div></th>
             <!-- Used by: SPEARMAN_METHOD -->
             <th class="col_spearmans_rho">Spearman's Rank CC (&rho;) &nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_rho')"></div></th>
+                onclick="help_popup(this, 'pop_spearmans_rho')"></div></th>
             <!-- Used by: LINREG_METHOD -->
             <th class="col_mean_square_error">Mean squared error&nbsp;<div 
                 class="help" onclick="help_popup(this, 'pop_mse')"></div></th>

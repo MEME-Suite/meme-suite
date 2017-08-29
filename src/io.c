@@ -154,20 +154,19 @@ int create_output_directory(
  * file pointer, or return a string (that must be freed by caller).
  *************************************************************************/
 char *print_log_value(FILE *file, double loge_val, int prec) {
-  double log10_val, e, m;
-  log10_val = loge_val / log(10);
-  e = floor(log10_val);
-  m = pow(10.0, (log10_val - e));
+  double log10_val = loge_val / log(10);
+  int e = floor(log10_val);
+  double m = pow(10.0, (log10_val - e));
   if ((m + (0.5 * pow(10, -prec))) >= 10) {
     m = 1;
     e += 1;
   }
   if (file == NULL) {
     char *str = NULL; Resize(str, 100, char);
-    snprintf(str, 100, "%.*fe%04.0f", prec, m, e);
+    snprintf(str, 100, "%.*fe%d", prec, m, e);
     return(str);
   } else {
-    fprintf(file, "%.*fe%04.0f", prec, m, e);
+    fprintf(file, "%.*fe%d", prec, m, e);
     return(NULL);
   }
 } // print_log_value

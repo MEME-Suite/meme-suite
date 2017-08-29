@@ -150,9 +150,8 @@
 		    score threshold (the sequence motif score), or over the labeling
 		    of positives (partition maximization). The motif score threshold is
 		    optimized if you specify either <span class="popt">--control </span> 
- 		    or <span class="popt">--fix_partition</span>.  Otherwise partition
-		    maximization is performed, and the results 
-		    will depend strongly on either 
+ 		    or <span class="popt">--fix_partition</span>.  Otherwise, partition
+		    maximization is performed, and the results will depend strongly on either 
 		    <span class="popt">--pwm_threshold</span> or
 		    <span class="popt">--fasta_threshold</span> (see below).</dd>
                   <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as 
@@ -165,24 +164,21 @@
                     if only one sequence file is given) are considered significant by these tests.</dd>
                   <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
                     and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
-                    <code>--control</code> or <code>--fix-partition</code>. Always uses all input sequences.</dd>
-                  <dt><code>linreg</code> -</dt> <dd>mean-squared error of the linear regression of the 
-                    motif score and the FASTA score (in the FASTA IDs of the sequences).  
+                    <code>--control</code>.</dd>
+                  <dt><code>linreg</code> -</dt> <dd>significance of the correlation coefficient
+                    between the motif score and the FASTA score (in the FASTA IDs of the sequences).  
+		    If there are fewer than 30 sequences, the mean-squared error of the linear regression
+                    between the motif score and the FASTA score is used instead.
                     Note that the FASTA ID lines <b>must</b> each contain a FASTA score with this function.
 		    When doing partition maximization, only the sequences labeled as 'positive' are
-		    included in the regression, and the split giving the minimum mean-squared error is reported.
-                    Not valid with <code>--control</code>.  Requires <span class="popt">--scoring totalhits</span>.  
-		    <b>Note: </b> With this function, it is advisable to use <span class="popt">--fix-partition nseqs</class>,
-		    where <code>nseqs</code> is the number of primary sequences.
-		    Using these methods, AME reports raw values only.  
-                    For the full approach used in the paper, please use the tool RAMEN, which is also 
-                    included in the MEME Suite. RAMEN also supports estimation of p-values.</dd>
+		    included in the regression, and the split giving the minimum <i>p</i>-value 
+		    (or the minimum mean-squared error if there are fewer than 30 sequences) is reported.
+                    Not valid with <code>--control</code>.  </dd>
                 </dl> 
                   All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
                   alternative hypothesis that high motif scores are enriched in the primary sequences,
                   or among the first sequences (or those with low FASTA scores) if no control sequences are given.
-		  Note that linear regression and Spearman rank correlation tests do not calculate <i>p</i>-values. 
-                  Please use RAMEN if you desire to use linear regression with <i>p</i>-values.
+		  Note that the Spearman rank correlation test does not calculate <i>p</i>-values. 
               </td>
               <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
             </tr>
@@ -271,7 +267,7 @@
 		May not be use with <span class="popt">--control</span>.
 	      </td>
               <td>If no control set is provided, partition maximization is performed over the input sequences
-		sorted by FASTA score (or by PWM score if <span class="popt">--poslist pwm</span> is given).
+		sorted by FASTA score (or by motif score if <span class="popt">--poslist pwm</span> is given).
 		The partition with the lowest <i>p</i>-value is reported.</td>
             </tr>
             <tr>
