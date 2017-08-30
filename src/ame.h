@@ -77,7 +77,7 @@ typedef struct  {
   double fisher_pwm_threshold;
   double fisher_fasta_threshold;
   double pvalue_threshold; //threshold for the mhg test with pwms.
-  double pvalue_report_threshold; //threshold for reporting a motif in output.
+  double evalue_report_threshold; //threshold for reporting a motif in output.
   bool length_correction;
   bool log_fscores;
   bool log_pwmscores;
@@ -111,7 +111,10 @@ typedef struct {
 typedef struct {
   int db_idx;
   MOTIF_T *motif;
-  int split;
+  int pos;
+  int neg;
+  int tp;
+  int fp;
   double log_pleft;
   double log_pright;
   double log_pboth;

@@ -48,7 +48,7 @@
          For each motif, AME determines if the sequences at the top of the list are significantly 
          enriched for matches to it.  If a set of control sequences is provided, AME determines if each motif is 
 	 enriched in the primary set compared to the control set.
-         If no control sequence set is given, the primary sequences are assumed to contain
+         If you don't give a control sequence set, the primary sequences are assumed to contain
          a <b>score</b> ("FASTA score") at the start of each FASTA sequence descriptor, or to be <b>sorted</b> 
          in decreasing order of 'importance' according to some secondary criterion. (<b>Note 1: </b><i>Smaller</i>
 	 FASTA scores are assumed to be more 'important'. <b>Note 2:</b> If no control set is provided,
@@ -67,10 +67,10 @@
 	values being assumed to be more 'important'.
         For example, if the FASTA ID line is <ul><code>&gt;seq_1 0.123</code></ul>
         then <code>0.123</code> is the FASTA score for that sequence.
-	However, if a set of control sequences is given 
+	However, if you give a set of control sequences
 	(see <span class="popt">--control</span>, below), 
 	then the FASTA scores will be ignored.
-	If no control sequences are given, the sequences will be
+	If you do not give control sequences, the sequences will be
         sorted by <b>increasing</b> value of the FASTA score, unless
 	<b>no</b> sequence contains a FASTA score or all the FASTA scores are identical.
         <b>Note: </b>If you do not provide FASTA scores or a control set of sequences,
@@ -156,28 +156,28 @@
 		    <span class="popt">--fasta_threshold</span> (see below).</dd>
                   <dt><code>ranksum</code> -</dt> <dd>one-tailed Wilcoxon rank-sum test, also known as 
                     the Mann-Whitney U test</dd>
-                  <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
-                    described in McLeay and Bailey, 
-                    "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-                    BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
-                    the primary or control sequences (or at the top or bottom of the primary sequences 
-                    if only one sequence file is given) are considered significant by these tests.</dd>
-                  <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;) between the motif score 
-                    and the FASTA score (in the FASTA IDs of the sequences).  Not valid with 
-                    <code>--control</code>.</dd>
                   <dt><code>linreg</code> -</dt> <dd>significance of the correlation coefficient
                     between the motif score and the FASTA score (in the FASTA IDs of the sequences).  
-		    If there are fewer than 30 sequences, the mean-squared error of the linear regression
-                    between the motif score and the FASTA score is used instead.
+		    If there are fewer than 30 sequences, AME uses the mean-squared error of the linear regression
+                    between the motif score and the FASTA score instead.
                     Note that the FASTA ID lines <b>must</b> each contain a FASTA score with this function.
 		    When doing partition maximization, only the sequences labeled as 'positive' are
 		    included in the regression, and the split giving the minimum <i>p</i>-value 
 		    (or the minimum mean-squared error if there are fewer than 30 sequences) is reported.
                     Not valid with <code>--control</code>.  </dd>
+                  <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;).
+		    This function is identical to <code>linreg</code> (above), except that regression is done
+		    on score ranks rather than scores, and the same comments and restrictions apply.
+                  <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
+                    described in McLeay and Bailey, 
+                    "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
+                    BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
+                    the primary or control sequences (or at the top or bottom of the primary sequences 
+                    if you only give one sequence file) are considered significant by these tests.</dd>
                 </dl> 
                   All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
                   alternative hypothesis that high motif scores are enriched in the primary sequences,
-                  or among the first sequences (or those with low FASTA scores) if no control sequences are given.
+                  or among the first sequences (or those with low FASTA scores) if you do not give control sequences.
 		  Note that the Spearman rank correlation test does not calculate <i>p</i>-values. 
               </td>
               <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
@@ -194,10 +194,11 @@
                   <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds scores, not log-odds scores)</dd>
                   <dt><code>max</code> -</dt> <dd>the maximum motif score of any position in the sequence</dd>
                   <dt><code>sum</code> -</dt> <dd>the sum of the motif (odds) scores over the sequence</dd>
-              <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score p-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
+              <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score 
+		<i>p</i>-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
                 </dl>
               </td>
-              <td>The <code>totalhits</code> scoring method is used.</td>
+              <td>The <code>avg</code> scoring method is used.</td>
             </tr>
             <script>
               wropt("all-xalph", {"ddash": true});
@@ -228,46 +229,50 @@
               <td class="popt">--pvalue-threshold</td><td><span class="pdat">pvalue</span></td>
               <td>Threshold to consider single motif hit significant; only valid with <code>totalhits</code>
               scoring method.</td>
-              <td>A p-value threshold of 0.0002 is used.</td>
+              <td>A <i>p</i>-value threshold of 0.0002 is used.</td>
             </tr>
             <tr>
               <td class="popt">--length-correction</td><td>&nbsp;</td>
               <td>Correct for length bias by making the hit <i>p</i>-value threshold more stringent
-		for longer sequences.  Note: This option is only valid with the <code>totalhits</code>
-		scoring method, which is the default scoring method.
+		for longer sequences;  only valid with the <code>totalhits</code> scoring method.
                 </td>
               <td>The same <i>p</i>-value threshold (set with option <span class="popt">--pvalue-threshold</span>)
 		is used for determining hits regardless of sequence length.</td>
             </tr>
             <tr>
-              <td class="popt">--pvalue-report-threshold</td><td><span class="pdat">pvalue</span></td>
-              <td>Corrected <i>p</i>-value threshold for reporting a motif as significantly enriched.</td>
+              <td class="popt">--evalue-report-threshold</td><td><span class="pdat">pvalue</span></td>
+              <td><i>E</i>-value threshold for reporting a motif as significantly enriched.</td>
               <td>The threshold of 0.05 is used for reporting a motif.</td>
             </tr>
             <tr>
               <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
-              <td>For the Fisher's exact test only when <code>--poslist fasta</code> is used. 
-	        Sequences will be sorted by FASTA score, and those above the partition
-		rank will be <b>labeled</b> as positives. Sequences with motif scores <b>above</b> 
-		<span class="pdat">score</span> will be <b>classified</b> as 'positives'.</td>
-              <td>A minimum motif score of 1 is used to classify a sequence as 'positive'.</td>
+              <td>For the Fisher's exact test only when you use <code>--poslist fasta</code>,
+		and you do not use <code>--control</code> or <code>--fix-partition</code>.
+	        AME will sort sequences by FASTA score, and will <b>label</b> those above the partition
+		rank as positives. AME will <b>classify</b> sequences with motif scores <b>above</b> 
+		<span class="pdat">score</span> as 'positives'.</td>
+              <td>A minimum motif score of 1 is used by AME to classify a sequence as 'positive'.</td>
             </tr>
             <tr>
-              <td class="popt">--fasta-threshold</td><td><span class="pdat">p-value</span></td>
-              <td>For the Fisher's exact test only when <code>--poslist pwm</code> is used.
-	        Sequences will be sorted by motif score, and those above the partition
-		rank will be <b>labeled</b> as positives. Sequences with FASTA scores <b>below</b> 
-		<span class="pdat">score</span> will be <b>classified</b> as 'positives'.</td>
-              <td>A maximum FASTA score of 0.001 is used to classify a sequence as 'positive'.</td>
+              <td class="popt">--fasta-threshold</td><td><span class="pdat">score</span></td>
+              <td>For the Fisher's exact test only when you use <code>--poslist pwm</code>,
+		and you do not use <code>--control</code> <code>--fix-partition</code>.
+	        AME will sort sequences by motif score, and will <b>label</b> those above the partition
+		rank as positives. AME will <b>classify</b> sequences with FASTA scores <b>below</b> 
+		<span class="pdat">score</span> as 'positives'.</td>
+              <td>A maximum FASTA score of 0.001 is used by AME to classify a sequence as 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fix-partition</td><td><span class="pdat">num</span></td>
-              <td>AME will assume that <span class="pdat">num</span> of the the primary
+              <td>AME will assume that the first <span class="pdat">num</span> primary
 		sequences are 'positive' sequences, and that the rest are 'negative' sequences.
-		May not be use with <span class="popt">--control</span>.
+		If you give FASTA scores in the sequence IDs, AME will first 
+		sort the primary sequences in order of <b>increasing</b> FASTA score 
+		before labeling the 'positives'.  May not be use with <span class="popt">--control</span> 
+		or <span class="popt">--poslist pwn</span>.
 	      </td>
               <td>If no control set is provided, partition maximization is performed over the input sequences
-		sorted by FASTA score (or by motif score if <span class="popt">--poslist pwm</span> is given).
+		sorted by FASTA score (or by motif score if you specify <span class="popt">--poslist pwm</span>).
 		The partition with the lowest <i>p</i>-value is reported.</td>
             </tr>
             <tr>
@@ -292,7 +297,7 @@
                 </dl>
               <b>Hint:</b> Be careful switching the <code>poslist</code>. It switches between
               using X and Y for determining true positives in the contingency matrix,
-              in addition to switching which of X and Y is used for partition maximization.</td>
+              in addition to switching which of X and Y AME uses for partition maximization.</td>
               </td>
               <td>Use the FASTA score.</td>
             </tr>
@@ -325,7 +330,7 @@
             <tr>
               <td class="popt">--verbose</td><td>1|2|3|4|5</td>
               <td>A number that regulates the verbosity level of the output 
-              information messages. If set to 1 (quiet) then it will only 
+              information messages. If set to 1 (quiet) then AME will only 
               output error messages whereas the other extreme 5 (dump) 
               outputs lots of mostly useless information. This option is
               best placed first. At verbosity level 3, AME will report

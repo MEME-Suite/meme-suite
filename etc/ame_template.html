@@ -28,34 +28,28 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_split">
-      <p>For statistical tests, splitting the sorted input sequences into two partitions at this Y rank,
-      and then classifying them using the X score threshold gives the optimal <i>p</i>-value.
-      Sequences at and above this rank were labeled as "positives", and sequences with larger rank
-      were labeled as "negatives" when applying the statistical test that gives the optimal <i>p</i>-value.
-      <br /> <br />
-      For the Fisher Exact test with a fixed partition or control sequences given, sequences
-      are labeled using the FASTA rank or score, sorted by motif score, and classified as 'positive' if
-      their motif score rank is as good as or better than this rank.
-      <br /> <br />
-      For <code>linreg</code>, the optimal split is the one that yields the minimum mean squared error.
+    <div class="pop_content" id="pop_pos">
+      <p>Labeling this number of sequences as 'positive' was found by AME
+	 to be optimal.  The sequences were chosen as described above under "Labeling positives".
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      <p>The (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_cpvalue">
-      <p>The adjusted (optimal) enrichment <i>p</i>-value of the motif according to the statistical test.
-      This is the best <i>p</i>-value for the motif, adjusted for multiple tests using a Bonferroni
-	correction.  The number of multiple tests is given at the start of this section.  If the 
-	<i>p</i>-value is <i>p</i> and the number of multiple tests is <i>n</i>, then the adjusted
+      <p>The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
+        adjusted for multiple tests using a Bonferroni correction.  The number of multiple tests 
+	is given at the start of this section.  If the best <i>p</i>-value is <i>p</i> before adjustment, 
+	and the number of multiple tests is <i>n</i>, then the (adjusted)
 	<i>p</i>-value is 1 - (1-<i>p</i>)**<i>n</i>.
 	
       </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_evalue">
+      <p>The expected number of motifs that would be as enriched in the
+ 	(primary) sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
+	multiplied by the number of motifs in the motif file(s).</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -157,15 +151,13 @@
       <!-- messages -->
       <p>
       <script>
-        // Partition maximization stuff.
-        if (!data['options']['fix_partition']) {
-          document.write('In partition maximization mode.<br><br>');
-        } else {
-          document.write('Fixed partition size: ' + data['options']['partition'] + ' (' + data['sequence_db']['count'] + ')<br><br>');
-        }
-
         // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
+	if (data['options']['scoring'] == 'total_hits') {
+	  document.write('Motif hit threshold (<i>p</i>-value): ' + data['options']['pvalue_threshold'] + '<br>');
+          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
+            data['options']['length_correction'] + '<br>');
+        }
         if (data['background']['source'] == 'file') {
 	  document.write('Background model source: file ' + data['background']['file'] + '<br>');
         } else if (data['background']['source'] == 'motif') {
@@ -176,49 +168,54 @@
 	document.write('Background model frequencies: ' + data['background']['frequencies'] + '<br>');
 	document.write('Total pseudocount added to a motif column: ' + data['options']['pseudocount'] + '<br>');
        
-        if (data['options']['scoring'] == 'total_hits' && (
-	    data['options']['pvalue_method'] == "Fisher's exact test" ||
-	    data['options']['pvalue_method'] == 'mhg' ||
-	    data['options']['pvalue_method'] == '4dmhg' ||
-	    data['options']['pvalue_method'] == 'Wilcoxon rank-sum test'
-            )
-          ) {
-          document.write('Motif match threshold (p-value): ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
-            data['options']['length_correction'] + '<br>');
-        }
-
         // Statistical test stuff.
-	var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
-	var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
-        if (data['options']['pvalue_method'] != 'linear regression' 
-          && data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
+        if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
+          document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
+        } else {
+	  var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
+	  var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
           var extra = fisher_partition ? " (optimized over partitions)" : fisher_motif ? " (optimized over motif scores)" : "";
           document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + extra + '<br>');
-          if (!(data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'])) {
-            document.write('Positive order based on: ' + data['options']['positive_list'] + '<br>');
-          } else if (1) {
+        }
+
+        // Test modifiers
+        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        }
+
+	// Labeling positives
+        if (data['control_db']) {
+          document.write('Labeling positives: all primary sequences (' + data['sequence_db']['count'] + ') are labeled as positive<br>');
+        } else if (data['options']['fix_partition']) {
+          if (data['options']['positive_list'] == 'FASTA') {
+            document.write('Labeling positives: the ' + data['options']['partition'] + ' primary sequences with the lowest FASTA scores are labeled as positive<br>');
+          } else {
+            document.write('Labeling positives: the ' + data['options']['partition'] + ' primary sequences with the highest motif scores are labeled as positive<br>');
           }
         } else {
-          document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
-        }
-
-        // Special for Fisher's test
-        if (data['options']['pvalue_method'] == "Fisher's exact test") {
           if (data['options']['positive_list'] == 'FASTA') {
-	    document.write('Minimum motif score for sequence to be a positive: ' + data['options']['fisher_pwm_threshold'] + '<br>');
+            document.write('Labeling positives: first N sequences with the lowest FASTA scores are labeled as positive (N=1..' +
+              (data['sequence_db']['count']-1) + ')<br>');
           } else {
-            if (data['options']['fix_partition']) {
-              document.write('Maximum FASTA rank for sequence to be a positive: ' + data['sequence_db']['count'] + '<br>');
-            } else {
-              document.write('Maximum FASTA score for sequence to be a positive: ' + data['options']['fisher_fasta_threshold'] + '<br>');
-            }
+            document.write('Labeling positives: first N sequences with the highest motif scores are labeled as positive (N=1..' +
+              (data['sequence_db']['count']-1) + ')<br>');
           }
         }
 
-        // Special for Wilcoxon rank-sum
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Ranksum method: ' + data['options']['rs_method'] + '<br>');
+        // Classifying positives
+        if (data['options']['pvalue_method'] == "Fisher's exact test") {
+          if (data['options']['fix_partition']) {
+            document.write('Classifying positives: first N sequences with the highest motif scores are classified as positive (N=1..' +
+              (data['sequence_db']['count'] + (data['control_db'] ? data['control_db']['count'] : 0) - 1) + ') <br>');
+          } else {
+            if (data['options']['positive_list'] == "FASTA") {
+              document.write('Classifying positives: sequences with motif score &ge; ' + data['options']['fisher_pwm_threshold'] + ' are classified as positive<br>');
+            } else {
+              document.write('Classifying positives: sequences with FASTA score &le; ' + data['options']['fisher_fasta_threshold'] + ' are classified as positive<br>');
+            }
+          }
+        } else {
+          document.write('Classifying positives: not applicable; the test is based on all sequences <br>');
         }
 
         // Special for no-threshold methods
@@ -239,25 +236,11 @@
 	var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
 	var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
         if (fisher_partition) {
-          document.write('Observed sequence scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
+          document.write('Observed sequence motif scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
-        if (data['options']['pvalue_method'] != "Spearman's correlation coefficient") {
-	  document.write('Adjusted <i>p</i>-value threshold for reporting results: ' + 
-	    data['options']['pvalue_report_threshold'] + '<br>');
-          if (fisher_motif) {
-            var t =  data['sequence_db']['count'];
-            document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' +
-              ' #MotifScoresTested = ' + data['motif_dbs']['count'] +
-              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
-          } else {
-            var t = data['options']['fix_partition'] ? 1 : data['sequence_db']['count'];
-            document.write('Number of multiple tests for Bonferroni correction: #Motifs &times;' +
-              ' #PartitionsTested = ' + data['motif_dbs']['count'] +
-              ' &times; ' + t + ' = ' + (t * data['motif_dbs']['count']));
-          }
-        } else if (data['pvalue_method'] == 'linear regression') {
-          document.write('Except for very specific cases, RAMEN is highly recommended instead for linear regression.');
-        }
+	document.write('<br><i>E</i>-value threshold for reporting results: ' + 
+	  data['options']['evalue_report_threshold'] + '<br>');
+	document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
       </script>
 
       </p>
@@ -271,14 +254,19 @@
                 onclick="help_popup(this, 'pop_id')"></div></th>
             <th class="col_name">Alt ID&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_name')"></div></th>
-            <!-- Used by partition maximization mode -->
-            <th class="col_split">Split&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_split')"></div></th>
-            <!-- Used by: RANKSUM_METHOD, FISHER_METHOD, MULTIHG_METHOD, LONG_MULTIHG_METHOD, LINREG_METHOD -->
-            <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_pvalue')"></div></th>
-            <th class="col_corrected_pvalue">Adjusted <i>p</i>-value&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_cpvalue')"></div></th>
+            <!-- Used by: all methods -->
+            <th class="col_pos">Pos&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_pos')"></div></th>
+            <th class="col_neg">Neg&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_neg')"></div></th>
+            <th class="col_tp">%TP&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_tp')"></div></th>
+            <th class="col_fp">%FP&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_fp')"></div></th>
+            <th class="col_corrected_pvalue"><i>p</i>-value&nbsp;<div 
+                class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
+            <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_evalue')"></div></th>
             <!-- Used by: LINREG_METHOD -->
             <th class="col_pearsons_rho">Pearsons's CC (&rho;) &nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pearsons_rho')"></div></th>

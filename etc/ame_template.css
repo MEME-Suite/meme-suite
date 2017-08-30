@@ -22,17 +22,17 @@ table.results * td.logo {
   height: 20px;
 }
 
-table.fixed .col_split,
+table.fixed .col_pos,
 table.linreg .col_spearmans_rho,
 table.spearman .col_pearsons_rho,
 table.spearman .col_mean_square_error, 
 table.spearman .col_m, 
 table.spearman .col_b,
-table.pvalue .col_pearsons_rho,
-table.pvalue .col_spearmans_rho,
-table.pvalue .col_mean_square_error, 
-table.pvalue .col_m, 
-table.pvalue .col_b {
+table.other .col_pearsons_rho,
+table.other .col_spearmans_rho,
+table.other .col_mean_square_error, 
+table.other .col_m, 
+table.other .col_b {
   display: none;
 }
 
