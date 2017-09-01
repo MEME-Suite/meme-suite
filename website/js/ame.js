@@ -118,6 +118,11 @@ function on_ch_method() {
 function on_ch_scoring() {
   var scoring_value = $('scoring').value;
   $('hits_area').style.display = /(totalhits)/.test(scoring_value) ? 'block' : 'none';
+  var method_value = $('method').value;
+  if (! /(totalhits)/.test(scoring_value) && /(3dmhg|4dmhg)/.test(method_value)) {
+    $('method').selectIndex = 1;
+    $('method').value = 'fisher';
+  }
 }
 
 function on_load() {
