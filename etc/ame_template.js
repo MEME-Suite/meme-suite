@@ -99,9 +99,17 @@ function toExp(num, prec) {
 function make_results_table() {
   // clear the table and add the items
   var tbl = $("results");
-  if (data['options']['fix_partition'] && data['options']['pvalue_method'] != "Fisher's exact test") {
-    tbl.className += " fixed";
-  }
+  // Non-fisher methods:
+  if (data['options']['pvalue_method'] != "Fisher's exact test") {
+    // Non-fisher methods only use the positive sequences.
+    tbl.className += " no_neg"
+    // If the partition is fixed, the number of positives doesn't change.
+    if (data['options']['fix_partition']) {
+      tbl.className += " no_pos";
+    }
+    // Non-fisher methods don't classify the sequences.
+    tbl.className += " no_tp_fp";
+  } 
   if (data['options']['pvalue_method'] == "Spearman's correlation coefficient") { 
     tbl.className += " spearman";
   } else if (data['options']['pvalue_method'] == "linear regression") { 
@@ -123,19 +131,19 @@ function make_results_table() {
     row['motif'] = motif;
     var canvas = document.createElement('canvas');
     var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
-        motif['motif_nsites'], motif['motif_evalue']);
+	motif['motif_nsites'], motif['motif_evalue']);
     var logo = logo_1(ame_alphabet, '', pspm);
     draw_logo_on_canvas(logo, canvas, false, 0.5);
     add_cell(row, canvas, 'col_logo');
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
     add_text_cell(row, motif['alt'], 'col_name');
+    add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
+    add_text_cell(row, motif['evalue'], 'col_evalue');
     add_text_cell(row, motif['pos'].toFixed(0), 'col_pos');
     add_text_cell(row, motif['neg'].toFixed(0), 'col_neg');
     add_text_cell(row, (100*motif['tp']/motif['pos']).toFixed(1), 'col_tp');
     add_text_cell(row, (100*motif['fp']/motif['neg']).toFixed(1), 'col_fp');
-    add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
-    add_text_cell(row, motif['evalue'], 'col_evalue');
     add_text_cell(row, toExp(motif['pearsons_rho'], 2), 'col_pearsons_rho');
     add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
     add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');

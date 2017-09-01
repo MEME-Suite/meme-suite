@@ -34,13 +34,19 @@
                 <li>increased speed by 38%.</li>
 	        <li>made p-value computions in log space</li>
 	        <li>fisher method: now performs optimization over motif score thresholds
-			in --fix-partition or --control modes
+		    in --fix-partition or --control modes
 		<li>linreg method: now computes p-values and reports Pearson's correlation coefficient
 		<li>spearmans method: now does partition maximization and computes p-values
-		<li>make "average odds" the default scoring method
 		<li>report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
 			instead of raw p-value and p-value adjusted for tests+motifs
-		<li>change --pvalue-report-threshold to --evalue-report-threshold
+		<li>changed --pvalue-report-threshold to --evalue-report-threshold
+              </ul>
+            </li>
+	    <li>AME Website:
+              <ul>
+		<li>Added "NONE" as choice for control sequences.
+		<li>Added all remaining association functions to menu: linear, spearman, 3dmhg, 4dmhg.
+		<li>Changed default association function to "fisher".
               </ul>
             </li>
 	    <li>When scanning both strands, all tools now "balance" the background model before using it

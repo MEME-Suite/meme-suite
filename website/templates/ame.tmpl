@@ -30,7 +30,9 @@
         created by AME by shuffling the input sequences.  Shuffling is
         done preserving the dinucleotide frequencies of the sequences.</p>
       <p>The sequences may be of varying lengths.  The control sequences
-        may be of different lengths than the input sequences.</p>
+        may be of different lengths than the input sequences, but should
+	have a similar length distribution to the primary sequences
+	or motif enrichment <i>p</i>-values will be inaccurate.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -54,8 +56,12 @@
         Select the association function for testing motif enrichment significance.
       </p>
       <ul>
-        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</li>
         <li>Fisher's exact test - one-tailed Fisher's exact test</li>
+        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</li>
+	<li>Pearson CC (linear regression) - correlation of sequence motif scores and FASTA scores</li>
+	<li>Spearman CC (linear regression on ranks) - correlation of sequence motif score ranks and FASTA (score) ranks</li>
+	<li>
+	<li>
       </ul>
       <p>
         All statistical tests use the alternative hypothesis that high motif scores are 
@@ -75,9 +81,9 @@
           in the sequence
         <li>Maximum odds score - the maximum motif score of the sequence
         <li>Total odds score - the sum of the motif scores of the sequence
-        <li>Total matches - the total number of positions in the sequence 
-          whose motif score <i>p</i>-value is less (more significant) 
           than the motif match threshold. 
+        <li>Total hits - the total number of positions in the sequence 
+          whose motif score <i>p</i>-value is less (more significant) 
       </ul>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -85,6 +91,7 @@
     <div class="pop_content" id="pop_pwm_threshold">
       <p>For the <code>Fisher's exact test</code> enrichment method only. 
         This is the minimum motif-based sequence score for a sequence to be a 'true positive'.
+	(This value is <b>ignored</b> unless you specify "NONE" for the control sequences.)
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -96,16 +103,15 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_pvalue_report_threshold">
+    <div class="pop_content" id="pop_evalue_report_threshold">
       <p>Threshold for reporting enriched motifs. Only motifs
-        with adjusted enrichment <i>p</i>-values no greater than this number
-        will be reported in AME's output.   The <i>p</i>-values are
-        adjusted for the number of tests, which is equal
-        to the number motifs in the input.
+        with enrichment <i>E</i>-values no greater than this number
+        will be reported in AME's output. (The <i>E</i>-value is 
+        the motif <i>p</i>-value multiplied by the the number motifs in the input.)
         <br>Reduce the threshold value if you want AME to report fewer,
         more significantly enriched motifs.
-        Set the threshold value to 1 if you want AME to report the
-        adjusted enrichment <i>p</i>-values of all input motifs.
+        Set the threshold value to the total number of motifs in your input
+	if you want AME to report the enrichment of all input motifs.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -138,13 +144,15 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform standard (non-local) motif enrichment analysis.</p>
 
-          <!-- mode -->
+	  <!-- mode -->
           <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
-            <input type="radio" name="generate" id="generate_on" value="1" checked>
+            <input type="radio" name="control_type" id="generate_on" value="shuffle" checked>
             <label for="generate_on">Shuffled input sequences</label>
-            <input type="radio" name="generate" id="generate_off" value="0">
+            <input type="radio" name="control_type" id="generate_off" value="user">
             <label for="generate_off">User-provided control sequences</label>
+            <input type="radio" name="control_type" id="generate_none" value="none">
+            <label for="generate_none">NONE</label>
             <div class="help" data-topic="pop_generate"></div>
           </div>
           <!-- /mode -->
@@ -200,7 +208,7 @@
                 <option value="avg" selected>Average odds score</option>
                 <option value="max">Maximum odds score</option>
                 <option value="sum">Total odds score</option>
-                <option value="totalhits">Total matches</option>
+                <option value="totalhits">Total hits</option>
               </select>
               <div class="help" data-topic="pop_scoring"></div>
             <!-- /scoring  -->
@@ -218,8 +226,12 @@
             <!-- method -->
             <h3 class="meme">Select the motif enrichment test</h3>
             <select class="meme" name="method" id="method">
-              <option value="ranksum" selected>Ranksum test</option>
-              <option value="fisher">Fisher's exact test</option>
+              <option value="fisher" selected>Fisher's exact test</option>
+              <option value="ranksum">Ranksum test</option>
+              <option value="linreg">Pearson CC (linear regression)</option>
+              <option value="spearman">Spearman CC (linear regression on ranks)</option>
+              <option value="3dmhg">3dmhg (3-dimensional multi-hypergeometric test)</option>
+              <option value="4dmhg">4dmhg (4-dimensional multi-hypergeometric test)</option>
             </select>
             <div class="help" data-topic="pop_method"></div>
             <!-- /method -->
@@ -235,11 +247,11 @@
             <!-- /pwm_threshold-->
 
             <!-- reporting threshold-->
-            <h3 class="meme">Set the <i>p</i>-value threshold for reporting enriched motifs</h3>
-            <label for="pvalue_report_threshold">adjusted <i>p</i>-value &le;</label>
-            <input class="meme numonly sz5" type="text" id="pvalue_report_threshold"
-                name="pvalue_report_threshold" size="5" value="0.05" min="0" max="1" step="any">
-            <div class="help" data-topic="pop_pvalue_report_threshold"></div>
+            <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched motifs</h3>
+            <label for="evalue_report_threshold"><i>E</i>-value &le;</label>
+            <input class="meme numonly sz5" type="text" id="evalue_report_threshold"
+                name="evalue_report_threshold" size="5" value="10" min="0" max="1e300" step="any">
+            <div class="help" data-topic="pop_evalue_report_threshold"></div>
             <!-- /reporting threshold-->
 
             <!--{bfile}-->

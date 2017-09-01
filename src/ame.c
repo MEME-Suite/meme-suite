@@ -43,6 +43,7 @@
 #include "simple-getopt.h"
 #include "spearman-rank-correlation.h"
 #include "string-list.h"
+#include "utils.h"
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
@@ -129,7 +130,7 @@ void rsc_set_defaults() {
   default_args.fisher_pwm_threshold = 1;
   default_args.fisher_fasta_threshold = 1e-3;
   default_args.pvalue_threshold = 2e-4;
-  default_args.evalue_report_threshold = 0.05;
+  default_args.evalue_report_threshold = 10.0;
   default_args.length_correction = FALSE;
   default_args.log_pwmscores = FALSE;
   default_args.log_fscores = FALSE;
@@ -162,6 +163,9 @@ int main(int argc, char *argv[]) {
     t0 = time(NULL);
     c0 = clock();
   }
+
+  // Initialize random number generator.
+  srand_mt(0);
 
   rsc_set_defaults(); 		// Set default cmd line args.
   rsc_getopt(argc, argv); 	// Get command line args.
@@ -238,9 +242,6 @@ static void record_result(rsc_result_t* result, double log_corrected_pvalue) {
   jsonwr_end_array_value(args.json_output);
     
   // Stuff for partitioning or for optimizing over PWM in Fisher method
-  //if (args.fix_partition <= 0 || args.pvalue_method == FISHER_METHOD) {
-   // jsonwr_lng_prop(args.json_output, "pos", result->pos);
-  //}
   jsonwr_lng_prop(args.json_output, "pos", result->pos);
   jsonwr_lng_prop(args.json_output, "neg", result->neg);
   jsonwr_lng_prop(args.json_output, "tp", result->tp);
@@ -411,7 +412,7 @@ void rsc_getopt(int argc, char *argv[]) {
         args.pvalue_method = RANKSUM_METHOD;
       } else if (strcmp(option_value,"fisher") == 0) {
         args.pvalue_method = FISHER_METHOD;
-      } else if (strcmp(option_value,"mhg") == 0) {
+      } else if (strcmp(option_value,"3dmhg") == 0) {
         args.pvalue_method = MULTIHG_METHOD;
       } else if (strcmp(option_value,"4dmhg") == 0) {
         args.pvalue_method = LONG_MULTIHG_METHOD;
@@ -542,7 +543,7 @@ void rsc_getopt(int argc, char *argv[]) {
     fprintf(stderr, "Error: Sequence file not specified.\n");
     bad_options = TRUE;
   } else if (!file_exists(args.sequence_filename)) {
-    fprintf(stderr, "Error: Specified sequence file does not exist.\n");
+    fprintf(stderr, "Error: Specified sequence file '%s' does not exist.\n", args.sequence_filename);
     bad_options = TRUE;
   }
 
@@ -553,7 +554,7 @@ void rsc_getopt(int argc, char *argv[]) {
 
   if ((args.pvalue_method == MULTIHG_METHOD || args.pvalue_method == LONG_MULTIHG_METHOD ) 
       && args.scoring != TOTAL_HITS) {
-    fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method mhg' or '--method 4dmhg'.\n");
+    fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method 3dmhg' or '--method 4dmhg'.\n");
     bad_options = TRUE;
   }
 
@@ -656,7 +657,7 @@ const char* rsc_get_usage() {
     "     --o                       <output dir> output directory; default=ame_out\n"
     "     --oc                      <output dir> overwrite output; default=ame_out\n"
     "     --control                 <control file> control sequences in FASTA format\n"
-    "     --method                  [fisher|mhg|4dmhg|ranksum|linreg|spearman]\n"
+    "     --method                  [fisher|3dmhg|4dmhg|ranksum|linreg|spearman]\n"
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
     "                                 default: totalhits\n"
@@ -1142,6 +1143,7 @@ void rsc_get_scores(int argc, char *argv[]) {
   
   // Process each motif.
   for(i=0;i<motifs.num_b4_rc;i++) {
+    double highest_score = 0; //We use this to make sure that a PWM has scored on at least 1 seq.
 
     // Create the list of ranks.
     rankings = mm_malloc(sizeof(rsc_rank_t*)*seq_num);
@@ -1149,33 +1151,43 @@ void rsc_get_scores(int argc, char *argv[]) {
       rankings[j] = mm_malloc(sizeof(rsc_rank_t));
       rankings[j]->seq_idx = j;
       rankings[j]->pwm_score = results[i][j];
+      if (results[i][j] > highest_score) highest_score = results[i][j]; //keep track of the PWM high score.
       // Set FASTA score to input order if no scores were given or they were all the same.
       rankings[j]->f_score = fasta_scores ? get_array_item(j, seq_fscores) : j+1;
-      rankings[j]->f_rank = j+1;
+      rankings[j]->f_rank = j+1;	// initialize f-ranks to input sequence order
+      rankings[j]->rand = drand_mt();	// random number
     }
 
-    // Get the ranking according to the FASTA score; don't sort if no scores were given.
+    // Get the ranking according to the FASTA score. 
+    // Don't sort if no FASTA scores were given.
     // Don't sort if a control set was given.
     if (fasta_scores) {
       qsort(rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_fasta_score);
       for (j=0; j<seq_num; j++) rankings[j]->f_rank = j+1;
     }
 
-    // Get the ranking according to PWM score.
-    qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score);
+    // Get the ranking according to PWM score. 
+    if (POS_FL == args.positive_list && 
+      (args.pvalue_method == FISHER_METHOD && (args.control_filename || args.fix_partition > 0))) {
+      // Break ties by putting *larger* f-ranks first so negatives come first.
+      qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score_fasta);
+    } else {
+      // Break ties randomly.
+      qsort (rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_pwm_score_random);
+    }
     for (j=0; j<seq_num; j++) rankings[j]->pwm_rank = j+1;
 
     // Re-sort via FASTA score if necessary.
-    if (args.pvalue_method == FISHER_METHOD && (args.control_filename || args.fix_partition > 0)) {
-      // Don't resort by FASTA if FISHER and fixed partition.
+    // Don't resort by FASTA if FISHER and fixed partition since we are
+    // going to optimize over motif score.
+    if (POS_FL == args.positive_list && 
+      (args.pvalue_method == FISHER_METHOD && (args.control_filename || args.fix_partition > 0))) {
+      // Don't re-sort via FASTA score.
+      if (i == 0) fprintf(stderr, "Sorting sequences by motif score.\n");
     } else {
-      if (POS_FL == args.positive_list) {
-        // Re-sort via FASTA score.
-	if (i == 0) fprintf(stderr, "Sorting sequences by FASTA score.\n");
-	qsort(rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_fasta_score);
-      } else {
-	if (i == 0) fprintf(stderr, "Sorting sequences by motif score.\n");
-      }
+      // Re-sort via FASTA score.
+      if (i == 0) fprintf(stderr, "Sorting sequences by FASTA score.\n");
+      qsort(rankings, seq_num, sizeof(rsc_rank_t*), rsc_compare_ranks_fasta_score);
    }
 
     ///Debugging code.
@@ -1196,30 +1208,37 @@ void rsc_get_scores(int argc, char *argv[]) {
 	  if (i == 0) fprintf(stderr, "Optimizing over sequence motif score threshold.\n");
 	} else {
 	  if (i == 0) fprintf(stderr, "Performing partition-maximization over %s score thresholds.\n", 
-	    POS_FL == args.positive_list == POS_FL ? "FASTA" : "motif");
+	    POS_FL == args.positive_list ? "FASTA" : "motif");
 	}
       } else {
 	if (i == 0 && args.fix_partition <= 0) 
 	  fprintf(stderr, "Performing partition-maximization over %s score thresholds.\n", 
-	    POS_FL == args.positive_list == POS_FL ? "FASTA" : "motif");
+	    POS_FL == args.positive_list ? "FASTA" : "motif");
       }
     }
 
     // Apply the selected method.
-    number_of_tests = 0;
-    if (FISHER_METHOD == args.pvalue_method) {
-      rsr[i] = rsc_do_fisher_test(rankings, i);
-    } else if (RANKSUM_METHOD == args.pvalue_method) {
-      rsr[i] = rsc_do_ranksum_test(rankings, i);
-    } else if (LINREG_METHOD == args.pvalue_method || SPEARMAN_METHOD == args.pvalue_method) {
-      bool use_ranks = SPEARMAN_METHOD == args.pvalue_method;
-      rsr[i] = rsc_do_linreg_test(rankings, i, use_ranks);
-    } else if (MULTIHG_METHOD == args.pvalue_method || LONG_MULTIHG_METHOD == args.pvalue_method) {
-      rsr[i] = rsc_do_multihg_test(rankings, i);
+    if (highest_score > 0) {
+      number_of_tests = 0;
+      if (FISHER_METHOD == args.pvalue_method) {
+	rsr[i] = rsc_do_fisher_test(rankings, i);
+      } else if (RANKSUM_METHOD == args.pvalue_method) {
+	rsr[i] = rsc_do_ranksum_test(rankings, i);
+      } else if (LINREG_METHOD == args.pvalue_method || SPEARMAN_METHOD == args.pvalue_method) {
+	bool use_ranks = SPEARMAN_METHOD == args.pvalue_method;
+	rsr[i] = rsc_do_linreg_test(rankings, i, use_ranks);
+      } else if (MULTIHG_METHOD == args.pvalue_method || LONG_MULTIHG_METHOD == args.pvalue_method) {
+	rsr[i] = rsc_do_multihg_test(rankings, i);
+      }
+    } else {
+      // If no sequence has scored at all, then we give a null result.
+      rsr[i] = init_result(NULL, motifs.db_idx[i], motif_at(motifs.motifs, i), seq_num, 0, 0, 0, 0, 
+       0,	//log_pv = log(1)
+       0, 0, 0);
     }
     if (number_of_tests == 0) number_of_tests = 1;
     //FIXME
-    fprintf(stderr, "number_of_tests %.0f\n", number_of_tests);
+    //fprintf(stderr, "number_of_tests %.0f\n", number_of_tests);
 
     // Free up some space - TODO: Move this into a more appropriate place
     for (j=0; j<seq_num-1; j++) free(rankings[j]);
@@ -1240,13 +1259,14 @@ void rsc_get_scores(int argc, char *argv[]) {
   jsonwr_property(args.json_output, "motifs");
   jsonwr_start_array_value(args.json_output);
   for (i = 0; i < motifs.num_b4_rc; ++i) {
-    double log_corrected_p_val = -BIG;
+    double log_corrected_pval = rsc_bonferroni_correction(result->log_pright, number_of_tests);
+    double log_evalue = log_corrected_pval + log(motifs.num_b4_rc);
 
     result = rsr[i];
 
     if (RANKSUM_METHOD == args.pvalue_method) {
-      log_corrected_p_val = rsc_bonferroni_correction(result->log_pright, number_of_tests);
-      if (log_corrected_p_val <= log(args.evalue_report_threshold)) {
+      log_evalue = rsc_bonferroni_correction(result->log_pright, number_of_tests + motifs.num_b4_rc);
+      if (log_evalue <= log(args.evalue_report_threshold)) {
         rsc_print_results("%i. Ranksum p-values of motif %s %s (%s) top %i seqs ",
           i+1, 
           get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif), 
@@ -1263,14 +1283,13 @@ void rsc_get_scores(int argc, char *argv[]) {
         rsc_print_results(" ");
         print_log_value(args.text_output, rsc_bonferroni_correction(result->log_pright, number_of_tests), 2); 
         rsc_print_results(" ");
-        print_log_value(args.text_output, log_corrected_p_val, 2);
+        print_log_value(args.text_output, log_corrected_pval, 2);
         rsc_print_results(")\n");
-        record_result(result, log_corrected_p_val);
+        record_result(result, log_corrected_pval);
       }
     } else if (FISHER_METHOD == args.pvalue_method || MULTIHG_METHOD == args.pvalue_method
       || LONG_MULTIHG_METHOD == args.pvalue_method) {
-      log_corrected_p_val = rsc_bonferroni_correction(result->log_pright, number_of_tests);
-      if (log_corrected_p_val <= log(args.evalue_report_threshold)) {
+      if (log_evalue <= log(args.evalue_report_threshold)) {
         rsc_print_results("%i. %s p-value of motif %s %s (%s) top %i seqs: ",
 	  i+1, 
           args.pvalue_method==FISHER_METHOD ? "Fisher's exact test" : 
@@ -1279,32 +1298,30 @@ void rsc_get_scores(int argc, char *argv[]) {
 	  result->pos);
         print_log_value(args.text_output, result->log_pright, 2);
         rsc_print_results(" (Corrected p-value:");
-        print_log_value(args.text_output, log_corrected_p_val, 2);
+        print_log_value(args.text_output, log_corrected_pval, 2);
         rsc_print_results(")\n");
-        record_result(result, log_corrected_p_val);
+        record_result(result, log_corrected_pval);
       }
     } else if (LINREG_METHOD == args.pvalue_method) {
-      log_corrected_p_val = rsc_bonferroni_correction(result->log_pright, number_of_tests);
-      if (log_corrected_p_val <= log(args.evalue_report_threshold)) {
+      if (log_evalue <= log(args.evalue_report_threshold)) {
 	rsc_print_results("%i. LinReg p-value of motif %s %s (%s) top %i seqs: ",
 	  i+1,
 	  get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
 	  result->pos);
-	  print_log_value(args.text_output, log_corrected_p_val, 2);
+	  print_log_value(args.text_output, log_corrected_pval, 2);
 	  rsc_print_results(" (rho: %.3g m: %.3g b: %.3g mse: %.3g)\n",
 	  result->rho, result->log_pleft, result->log_pboth, result->u);
-	record_result(result, log_corrected_p_val);
+	record_result(result, log_corrected_pval);
       }
     } else if (SPEARMAN_METHOD == args.pvalue_method) {
-      log_corrected_p_val = rsc_bonferroni_correction(result->log_pright, number_of_tests);
-      if (log_corrected_p_val <= log(args.evalue_report_threshold)) {
+      if (log_evalue <= log(args.evalue_report_threshold)) {
 	rsc_print_results("%i. Spearman p-value of motif %s %s (%s) top %i seqs: ",
 	  i+1,
 	  get_motif_id(result->motif), get_motif_id2(result->motif), get_motif_consensus(result->motif),
 	  result->pos);
-	  print_log_value(args.text_output, log_corrected_p_val, 2);
+	  print_log_value(args.text_output, log_corrected_pval, 2);
 	  rsc_print_results(" (rho: %.3g)\n", result->rho);
-	record_result(result, log_corrected_p_val);
+	record_result(result, log_corrected_pval);
        }
     }
   }
@@ -1406,7 +1423,8 @@ rsc_result_t *rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index, bool us
     m = -m;
 
     if (args.verbose >= HIGH_VERBOSE) {
-      fprintf(stderr, "LinReg p-value of motif %s top %i seqs: ",
+      fprintf(stderr, "%s p-value of motif %s top %i seqs: ",
+        use_ranks ? "Spearman CC" : "LinReg",
         get_motif_st_id(motif_at(motifs.motifs,adj_motif_index)), j);
       print_log_value(stderr, log_pv, 2);
       fprintf(stderr, " (m: %.4g b: %.4g rho: %.4g mse: %.4g)\n", m, b, rho, mse);
@@ -1418,11 +1436,11 @@ rsc_result_t *rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index, bool us
 	lowest_mse = mse;
         init_result(lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index), 
 	  j,		// pos
-	  seq_num - j,	// neg
+	  0,		// neg; non-positives ignored
 	  -1, 		// tp
 	  -1, 		// fp
           m,
-	  0, // log_pv = log(1)
+	  0, 		// log_pv = log(1)
 	  b, mse, rho);	
       }
     } else {			// enough samples; optimize significance
@@ -1431,7 +1449,7 @@ rsc_result_t *rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index, bool us
 	lowest_log_pv = log_pv;
         init_result(lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index),
 	  j,		// pos
-	  seq_num - j,	// neg
+	  0,		// neg; non-positives ignored
 	  -1, 		// tp
 	  -1, 		// fp
 	  m,
@@ -1472,8 +1490,8 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 
   // By default "rankings" is sorted in the original order of the sequences.
   // The top of the rankings list are considered "positives".
-  for (j=0; j < seq_num - 1; j++) {
-    /* We now are not going to compare about ties for right now - instead we'll just
+  for (j=0; j < seq_num; j++) {
+    /* We now are not going to worry about ties for right now - instead we'll just
      * count them up.
      * We need to keep track of:
      *      int n,          number of samples
@@ -1487,12 +1505,9 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
       ta_obs += rankings[j]->pwm_rank; //We consider the PWM to tell us what's positive
     }
 
-    // Compute p-value if at allowed partition point
-    // Fixed bug: was stopping at j==args.fix_partition.
+    // Compute p-value if at allowed partition point.
     if (args.fix_partition <= 0 || j == args.fix_partition-1) {
       if (QUICK_RS == args.rs_method) {
-	//This thing is working backwards.
-	// Should be: r = ranksum_from_stats(n, na, ta_obs);
 	// Note: 1.0 is needed to force float arithmetic to avoid overflow
 	r = ranksum_from_stats(n, n - na, n*(n+1.0)/2 - ta_obs);
       } else {
@@ -1515,7 +1530,7 @@ rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index) {
 	lowest_log_pval = RSR_get_log_p_right(r);
 	init_result(lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs, adj_motif_index), 
 	    j+1,		// pos
-	    seq_num - (j+1),	// neg
+	    0,			// neg; non-positives ignored
 	    -1,			// tp
 	    -1,			// fp
 	    RSR_get_log_p_left(r), RSR_get_log_p_right(r), RSR_get_log_p_twotailed(r),
@@ -1772,7 +1787,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
                       factorial_array[B1] + factorial_array[B2]))
                   )
                 );
-            fprintf(stderr, "Current log_p for i0: %i i1 %i i2 %i: %g\n",i0,i1,i2,log_p);
+            //fprintf(stderr, "Current log_p for i0: %i i1 %i i2 %i: %g\n",i0,i1,i2,log_p);
           }
         }
       }
@@ -1833,7 +1848,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
     init_result(lowest_motif_result, motifs.db_idx[adj_motif_index],
       motif_at(motifs.motifs, adj_motif_index), 
       i+1,			// pos
-      seq_num - (i+1),		// neg
+      0,			// neg; non-positives ignored
       -1, 			// tp
       -1, 			// fp
       lowest_motif_result->log_pleft, 
@@ -1844,7 +1859,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
   } else {
 
     //TODO: Make this not n^2
-    for (i=0; i < seq_num - 1; i++) {
+    for (i=0; i < seq_num; i++) {
       /* Need to do count table:
        *
        *     a0 - above threshold, 0 hits
@@ -1967,7 +1982,7 @@ rsc_result_t* rsc_do_multihg_test(rsc_rank_t** rankings, int motif_index) {
         init_result(lowest_motif_result, motifs.db_idx[adj_motif_index],
 	  motif_at(motifs.motifs, adj_motif_index),
 	  i+1,			// pos
-	  seq_num - (i+1),	// neg
+	  0,		 	// neg; non-positives are ignored
 	  -1, 			// tp
 	  -1, 			// fp
 	  lowest_motif_result->log_pleft,
@@ -2020,6 +2035,7 @@ int rsc_compare_scores (const void *a, const void *b)
   //  return (int) (r2.pright - r1.pright);
 }
 
+//This compares it in reverse order
 int rsc_compare_mse (const void *a, const void *b)
 {
   rsc_result_t r1 = **(rsc_result_t**)a;
@@ -2031,48 +2047,65 @@ int rsc_compare_mse (const void *a, const void *b)
   } else {
     return 0;
   }
-  //This compares it in reverse order
-  //  return (int) (r2.pright - r1.pright);
 }
 
+//This does it in reverse order
 int rsc_compare_doubles (const void *a, const void *b)
 {
-  //This does it in reverse order
   return (int) (*(double *)b - *(double *)a);
 }
 
+// This compares it smallest first.
+// Breaks ties by preserving sequence order.
 int rsc_compare_ranks_fasta_score (const void *a, const void *b) {
   rsc_rank_t r1 = **(rsc_rank_t**)a;
   rsc_rank_t r2 = **(rsc_rank_t**)b;
-
-  //fprintf(stderr, "Comparing: %i to %i\n", r1.f_rank, r2.f_rank);
 
   if (r2.f_score - r1.f_score < 0.0) {
     return 1;
   } else if (r2.f_score - r1.f_score > 0.0){
     return -1;
   } else {
-    //return 0;
-    return(r2.seq_idx - r1.seq_idx);	// keep sequence order
+    // keeps sequence order if all scores are the same
+    // so that input order of sequences matters
+    return(r2.seq_idx - r1.seq_idx);
   }
-  //This compares it smallest first
 }
 
-int rsc_compare_ranks_pwm_score (const void *a, const void *b) {
+//This compares it largest first, breaking ties randomly.
+int rsc_compare_ranks_pwm_score_random (const void *a, const void *b) {
   rsc_rank_t r1 = **(rsc_rank_t**)a;
   rsc_rank_t r2 = **(rsc_rank_t**)b;
 
-  //fprintf(stderr, "\nComparing: %g to %g", r1.pwm_score, r2.pwm_score);
+  if (r1.pwm_score - r2.pwm_score < 0.0) {
+    return 1;
+  } else if (r1.pwm_score - r2.pwm_score > 0.0) {
+    return -1;
+  } else if (r2.rand - r1.rand < 0.0) {
+    return 1;
+  } else if (r2.rand - r1.rand > 0.0) {
+    return -1;
+  } else {
+    // Just in case 2 random numbers are the same!
+    return(r2.seq_idx - r1.seq_idx);
+  }
+}
+
+// This compares it largest first, putting *larger* FASTA ranks 
+// first so that runs of equal PWM have negatives first.
+int rsc_compare_ranks_pwm_score_fasta (const void *a, const void *b) {
+  rsc_rank_t r1 = **(rsc_rank_t**)a;
+  rsc_rank_t r2 = **(rsc_rank_t**)b;
 
   if (r1.pwm_score - r2.pwm_score < 0.0) {
     return 1;
   } else if (r1.pwm_score - r2.pwm_score > 0.0){
     return -1;
   } else {
-    //return 0;
-    return(r2.seq_idx - r1.seq_idx);
+    // breaks ties putting *larger* FASTA ranks first
+    // so that runs of equal PWM have negatives first
+    return(r2.f_rank - r1.f_rank);
   }
-  //This compares it largest first
 }
 
 /*

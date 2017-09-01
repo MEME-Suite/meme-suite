@@ -52,7 +52,7 @@ function check() {
   }
   if (!check_num_value("sequence match threshold", "pwm_threshold", null, null, 1)) return false;
   if (!check_num_value("motif match threshold", "pvalue_threshold", 0, 1, 0.0002)) return false;
-  if (!check_num_value("p-value report threshold", "pvalue_report_threshold", 0, 1, 0.05)) return false;
+  if (!check_num_value("E-value report threshold", "evalue_report_threshold", 0, 1e300, 10)) return false;
   if (!check_job_details()) return false;
   if (background != null && !background.check(alphs)) return false;
   return true;
@@ -61,9 +61,9 @@ function check() {
 function options_changed() {
   if ($("scoring").value != "avg") return true;
   if ($("pvalue_threshold").value != 0.0002) return true;
-  if ($("method").value != "ranksum") return true;
+  if ($("method").value != "fisher") return true;
   if ($("pwm_threshold").value != 1) return true;
-  if (!/^\s*0.05\s*$/.test($("pvalue_report_threshold").value)) return true;
+  if (!/^\s*10\s*$/.test($("evalue_report_threshold").value)) return true;
   if (background != null && background.changed()) return true;
   return false;
 }
@@ -73,10 +73,10 @@ function options_reset(evt) {
   $("scoring").value = "avg";
   $("pvalue_threshold").value = 0.0002;
   $('hits_area').style.display = 'none';
-  $("method").value = "ranksum";
+  $("method").value = "fisher";
   $("pwm_threshold").value = 1;
   $('fisher_pwm_area').style.display = 'none';
-  $("pvalue_report_threshold").value = 0.05;
+  $("evalue_report_threshold").value = 10;
   if (background != null) background.reset();
 }
 
@@ -99,16 +99,20 @@ function on_form_reset(evt) {
 
 function on_ch_generate() {
   $('control').style.display = $('generate_off').checked ? 'block' : 'none';
+  // Only allow setting fisher pwm threshold if there is no control sequence file.
+  var method_value = $('method').value;
+  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
 }
 
 function on_ch_method() {
+  // Only allow setting fisher pwm threshold if there is no control sequence file.
   var method_value = $('method').value;
-  //$('scoring_area').style.display = /(fisher)/.test(method_value) ? 'block' : 'none';
-}
-
-function on_ch_method() {
-  var method_value = $('method').value;
-  $('fisher_pwm_area').style.display = /(fisher)/.test(method_value) ? 'block' : 'none';
+  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
+  // Only allow 'totalhits' with 3dmhg and 4dmhg methods
+  if (/(3dmhg|4dmhg)/.test(method_value)) {
+    $('scoring').selectIndex = 4;
+    $('scoring').value = 'totalhits';
+  }
 }
 
 function on_ch_scoring() {
@@ -120,6 +124,7 @@ function on_load() {
   // add listeners for the control generation mode
   $("generate_off").addEventListener("click", on_ch_generate, false);
   $("generate_on").addEventListener("click", on_ch_generate, false);
+  $("generate_none").addEventListener("click", on_ch_generate, false);
   // add listener to the form to check the fields before submit
   $("ame_form").addEventListener("submit", on_form_submit, false);
   $("ame_form").addEventListener("reset", on_form_reset, false);

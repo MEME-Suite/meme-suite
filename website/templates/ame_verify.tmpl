@@ -22,6 +22,11 @@ var verify =
       "key": "control"
     },
     {
+      "type" : "cname",
+      "name": "Control sequences",
+      "key": "shuffled_control"
+    },
+    {
       "type": "motifs",
       "name": "Motifs",
       "key": "motifs"
@@ -36,13 +41,17 @@ var verify =
       "name": "Motif Enrichment Test",
       "key": "method",
       "options": {
+        "fisher": "Fisher's exact test",
         "ranksum": "Ranksum test",
-        "fisher": "Fisher's exact test"
+	"linreg": "Pearson CC (linear regression)",
+	"spearman": "Spearman CC (linear regression on ranks)",
+        "3dmhg": "3-dimensional multi-hypergeometric test",
+        "4dmhg": "4-dimensional multi-hypergeometric test"
       }
     },
     {
       "type": "number",
-      "name": "Fisher exact test threshold",
+      "name": "Fisher's exact test threshold",
       "key": "pwm_threshold",
       "any": "True positive sequences must have a score &ge; !!VALUE!!."
     },

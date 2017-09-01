@@ -61,20 +61,23 @@
       <div class="indent">
         <h4>Sequence File</h4>
         <p>A set of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
-        The sequences may contain an optional "FASTA score" in the FASTA ID field
-        representing some characteristic such as expression level, 
-	peak height, fluorescence score etc., with <b>smaller</b>
-	values being assumed to be more 'important'.
-        For example, if the FASTA ID line is <ul><code>&gt;seq_1 0.123</code></ul>
+	If you also provide control sequences (see <span class="popt">--control</span>, below),
+	AME measures the enrichment of each motif in the primary sequences relative to the
+	control sequences.  Otherwise, AME measures motif enrichment after labeling some of the
+	sequences as 'positive', and the rest as 'negative'.  
+	By default, this labeling is based on the <b>order</b> of the sequences in the Sequence File, and
+	AME estimates motif enrichment after labeling the <b>first</b> <i>N</i> sequences as 'positive', 
+	testing values of <i>N</i> from 1 to the total number of sequences.
+        However, the sequences may contain an optional "FASTA score" in the FASTA ID line, which
+        represents some characteristic such as expression level, peak height, fluorescence score, etc.
+	In that case, unless all the FASTA scores are identical,
+	AME will first <b>sort</b> the sequences by <b>increasing</b> value of the FASTA score.
+	(The process of testing motif enrichment for different values of the number of positive sequences,
+	<i>N</i>, is referred to below as 'partition maximization'.)
+        If you provide FASTA scores, they each must come directly after the sequence name in the FASTA ID line.
+	For example, if the FASTA ID line is <ul><code>&gt;seq_1 0.123</code></ul>
         then <code>0.123</code> is the FASTA score for that sequence.
-	However, if you give a set of control sequences
-	(see <span class="popt">--control</span>, below), 
-	then the FASTA scores will be ignored.
-	If you do not give control sequences, the sequences will be
-        sorted by <b>increasing</b> value of the FASTA score, unless
-	<b>no</b> sequence contains a FASTA score or all the FASTA scores are identical.
-        <b>Note: </b>If you do not provide FASTA scores or a control set of sequences,
-	AME assumes that the primary sequences are already sorted by <b>increasing</b> 'importance'.
+
         <h4>Motif File</h4>
         <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
         Outputs from MEME and DREME are supported, as well as Minimal MEME
@@ -126,8 +129,8 @@
 		as the primary sequences or AME may fail to correctly detect enriched motifs and will report 
 		inaccurate <i>p</i>-values.
               </td>
-              <td>If no control sequences are provided, AME searches for position <i>N</i> in the list
-		of primary sequences (a "partition") such that the given motif is maximally enriched in the first <i>N</i>
+              <td>If no control sequences are provided, AME searches for position <i>P</i> in the list
+		of primary sequences (a 'partition') such that the given motif is maximally enriched in the first <i>P</i>
 		sequences relative to the remaining primary sequences.
 		Consequently, without a control set of sequences, the order of the sequences in the primary set matters,
 		unless you provide FASTA scores for each primary sequence, in which case AME will sort the
@@ -137,7 +140,7 @@
               <td class="popt">--method</td><td><span
                   class="popt">fisher</span>|<span 
                   class="popt">ranksum</span>|<span 
-                  class="popt">mhg</span>|<span 
+                  class="popt">3dmhg</span>|<span 
                   class="popt">4dmhg</span>|<span 
                   class="popt">spearman</span>|<span
                   class="popt">linreg</span>
@@ -167,15 +170,21 @@
                     Not valid with <code>--control</code>.  </dd>
                   <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;).
 		    This function is identical to <code>linreg</code> (above), except that regression is done
-		    on score ranks rather than scores, and the same comments and restrictions apply.
-                  <dt><code>mhg</code> and <code>4dmhg</code> -</dt> <dd><b>two-tailed tests</b>
-                    described in McLeay and Bailey, 
+		    on score ranks rather than scores, and the same comments and restrictions apply, except
+		    that you may omit FASTA scores from the FASTA ID lines; in that case the FASTA ranks
+		    will be determined by the input order of the sequences.
+                  <dt><code>3dmhg</code> and <code>4dmhg</code> -</dt> 
+		    <dd>The 3-dimensional (<code>3dmhg</code>) and 4-dimensional (<code>4dmhg</code>)
+		    multi-hypergeometric tests are <b>two-tailed tests</b> described in McLeay and Bailey, 
                     "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
-                    BMC Bioinformatics <b>11</b>:165, 2010.  <b>Note:</b> Motifs enriched in <i>either</i> 
+                    BMC Bioinformatics <b>11</b>:165, 2010. These tests require <code>--scoring totalhits</code>;
+		    <code>3dmhg</code> function discriminates among sequences with 0, 1 or &ge; 2 hits, and
+		    <code>4dmhg</code> function discriminates among sequences with 0, 1, 2 or &ge; 3 hits.
+		    <b>Note:</b> Motifs enriched in <i>either</i> 
                     the primary or control sequences (or at the top or bottom of the primary sequences 
                     if you only give one sequence file) are considered significant by these tests.</dd>
                 </dl> 
-                  All statistical tests except <code>mhg</code> and <code>4dmhg</code> use the 
+                  All statistical tests except <code>3dmhg</code> and <code>4dmhg</code> use the 
                   alternative hypothesis that high motif scores are enriched in the primary sequences,
                   or among the first sequences (or those with low FASTA scores) if you do not give control sequences.
 		  Note that the Spearman rank correlation test does not calculate <i>p</i>-values. 
@@ -242,7 +251,7 @@
             <tr>
               <td class="popt">--evalue-report-threshold</td><td><span class="pdat">pvalue</span></td>
               <td><i>E</i>-value threshold for reporting a motif as significantly enriched.</td>
-              <td>The threshold of 0.05 is used for reporting a motif.</td>
+              <td>The threshold of 10 is used for reporting a motif.</td>
             </tr>
             <tr>
               <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>

@@ -28,8 +28,14 @@ double regress(
     sxy += x[i]*y[i];
   }
 
-  *m = (n*sxy - sy*sx) / (n*sxx - sx*sx);
-  *b = (sy - *m*sx)/n;
+  double denom = n*sxx - sx*sx;
+  if (denom != 0) {
+    *m = (n*sxy - sy*sx) / denom;
+    *b = (sy - *m*sx)/n;
+  } else {
+    *m = 0;
+    *b = 0;
+  }
 
   for (i=0; i<n; i++) {
     double err = y[i] - (*m*x[i] + *b);
@@ -70,8 +76,14 @@ double w_regress(
     sxy += x[i]*y[i]*ww;
   }
 
-  *m = (s*sxy - sx*sy) / (s*sxx - sx*sx);
-  *b = (sxx*sy - sx*sxy)/(s*sxx - sx*sx);
+  double denom = s*sxx - sx*sx;
+  if (denom != 0) {
+    *m = (s*sxy - sx*sy) / denom;
+    *b = (sxx*sy - sx*sxy)/ denom;
+  } else {
+    *m = 0;
+    *b = 0;
+  }
 
   for (i=0; i<n; i++) {
     double err = (y[i] - (*m*x[i] + *b)) * w[i];
@@ -118,8 +130,14 @@ double pearson_correlation(
 
   // Get regression line.
   if (m != NULL && b != NULL) {
-    *m = (n*sxy - sy*sx) / (n*sxx - sx*sx);
-    *b = (sy - *m*sx)/n;
+    double denom = n*sxx - sx*sx;
+    if (denom != 0) {
+      *m = (n*sxy - sx*sy) / denom;
+      *b = (sy - *m*sx) / n;
+    } else {
+      *m = 0;
+      *b = 0;
+    }
 
     // Get mean-squared error.
     if (mse != NULL) {
@@ -133,7 +151,10 @@ double pearson_correlation(
   }
 
   // Pearson sample correlation coefficient
-  r = (n*sxy - sx*sy) / sqrt((n*sxx - sx*sx) * (n*syy - sy*sy));
+  double denom = (n*sxx - sx*sx) * (n*syy - sy*sy);
+  r = denom == 0 ? 0 : (n*sxy - sx*sy) / sqrt(denom);
+//FIXME
+//fprintf(stderr, "(n*sxx - sx*sx) %g (n*syy - sy*sy) %g r %g (1-r) %g\n", (n*sxx - sx*sx) , (n*syy - sy*sy), r, 1-r);
 
   // Estimate the signficance.
   if (n < 3) {
@@ -144,6 +165,8 @@ double pearson_correlation(
   } else {
     *log_pv = -BIG;		// p-value is 0
   }
+//FIXME
+//fprintf(stderr, "(n*sxx - sx*sx) %g (n*syy - sy*sy) %g r %g (1-r) %g\n", (n*sxx - sx*sx) , (n*syy - sy*sy), r, 1-r);
 
   return r;
 }

@@ -30,7 +30,18 @@
     </div>
     <div class="pop_content" id="pop_pos">
       <p>Labeling this number of sequences as 'positive' was found by AME
-	 to be optimal.  The sequences were chosen as described above under "Labeling positives".
+	 to be optimal (or your primary sequence file contains
+	 this number of sequences and you also provided a control sequence file).  
+	 The sequences were chosen as described above under "Labeling positives".
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_neg">
+      <p>Labeling this number of sequences as 'negative' was found by AME
+	 to be optimal (or you provided a control sequence file containing
+	 this number of sequences).  The sequences are those remaining after the
+	 'positive' sequences were chosen as described above under "Labeling positives".
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -169,11 +180,12 @@
 	document.write('Total pseudocount added to a motif column: ' + data['options']['pseudocount'] + '<br>');
        
         // Statistical test stuff.
+	var fisher_method = data['options']['pvalue_method'] == "Fisher's exact test";
+	var fisher_partition = fisher_method && ! data['options']['fix_partition'];
+	var fisher_motif = fisher_method && data['options']['fix_partition'];
         if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
           document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
         } else {
-	  var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
-	  var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
           var extra = fisher_partition ? " (optimized over partitions)" : fisher_motif ? " (optimized over motif scores)" : "";
           document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + extra + '<br>');
         }
@@ -185,25 +197,26 @@
 
 	// Labeling positives
         if (data['control_db']) {
-          document.write('Labeling positives: all primary sequences (' + data['sequence_db']['count'] + ') are labeled as positive<br>');
+          document.write('Labeling positives: all primary sequences (' + data['sequence_db']['count'] + ") are labeled as 'positive'<br>");
         } else if (data['options']['fix_partition']) {
           if (data['options']['positive_list'] == 'FASTA') {
-            document.write('Labeling positives: the ' + data['options']['partition'] + ' primary sequences with the lowest FASTA scores are labeled as positive<br>');
+            document.write('Labeling positives: the ' + data['options']['partition'] + " sequences with the lowest FASTA scores (or first "
+              + data['options']['partition'] + " sequences if you did not provide FASTA scores) are labeled as 'positive'<br>");
           } else {
-            document.write('Labeling positives: the ' + data['options']['partition'] + ' primary sequences with the highest motif scores are labeled as positive<br>');
+            document.write('Labeling positives: the ' + data['options']['partition'] + ' sequences with the highest motif scores are labeled as positive<br>');
           }
         } else {
           if (data['options']['positive_list'] == 'FASTA') {
-            document.write('Labeling positives: first N sequences with the lowest FASTA scores are labeled as positive (N=1..' +
-              (data['sequence_db']['count']-1) + ')<br>');
+            document.write("Labeling positives: the N sequences with the lowest FASTA scores (or the first N sequences if you did not provide FASTA scores) are labeled as 'positive' (N=1.." +
+              (data['sequence_db']['count'] - (fisher_method ? 1 : 0)) + ')<br>');
           } else {
-            document.write('Labeling positives: first N sequences with the highest motif scores are labeled as positive (N=1..' +
-              (data['sequence_db']['count']-1) + ')<br>');
+            document.write("Labeling positives: first N sequences with the highest motif scores are labeled as 'positive' (N=1.." +
+              (data['sequence_db']['count'] - (fisher_method ? 1 : 0)) + ')<br>');
           }
         }
 
         // Classifying positives
-        if (data['options']['pvalue_method'] == "Fisher's exact test") {
+        if (fisher_method) {
           if (data['options']['fix_partition']) {
             document.write('Classifying positives: first N sequences with the highest motif scores are classified as positive (N=1..' +
               (data['sequence_db']['count'] + (data['control_db'] ? data['control_db']['count'] : 0) - 1) + ') <br>');
@@ -215,7 +228,7 @@
             }
           }
         } else {
-          document.write('Classifying positives: not applicable; the test is based on all sequences <br>');
+          document.write("Classifying positives: not applicable; the test is based on only the 'positive' sequences; the remaining sequences are ignored <br>");
         }
 
         // Special for no-threshold methods
@@ -233,14 +246,14 @@
         }
 
 	// General stuff.
-	var fisher_partition = data['options']['pvalue_method'] == "Fisher's exact test" && ! data['options']['fix_partition'];
-	var fisher_motif = data['options']['pvalue_method'] == "Fisher's exact test" && data['options']['fix_partition'];
         if (fisher_partition) {
           document.write('Observed sequence motif scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
-	document.write('<br><i>E</i>-value threshold for reporting results: ' + 
-	  data['options']['evalue_report_threshold'] + '<br>');
-	document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
+        if (data['motifs'].length != 0) {
+          document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
+	  document.write('<br><i>E</i>-value threshold for reporting results: ' + 
+	    data['options']['evalue_report_threshold'] + '<br>');
+        }
       </script>
 
       </p>
@@ -255,6 +268,10 @@
             <th class="col_name">Alt ID&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_name')"></div></th>
             <!-- Used by: all methods -->
+            <th class="col_corrected_pvalue"><i>p</i>-value&nbsp;<div 
+                class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
+            <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_evalue')"></div></th>
             <th class="col_pos">Pos&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pos')"></div></th>
             <th class="col_neg">Neg&nbsp;<div class="help" 
@@ -263,10 +280,6 @@
                 onclick="help_popup(this, 'pop_tp')"></div></th>
             <th class="col_fp">%FP&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_fp')"></div></th>
-            <th class="col_corrected_pvalue"><i>p</i>-value&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
-            <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_evalue')"></div></th>
             <!-- Used by: LINREG_METHOD -->
             <th class="col_pearsons_rho">Pearsons's CC (&rho;) &nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pearsons_rho')"></div></th>
@@ -285,7 +298,13 @@
         <tbody>
         </tbody>
       </table>
-      <script>make_results_table();</script>
+      <script>
+        if (data['motifs'].length > 0) {
+          make_results_table();
+        } else {
+          document.write("<br><b>No motifs passed the <i>E</i>-value threshold (" + data['options']['evalue_report_threshold'] + ").</b>");
+        }
+      </script>
     </div>
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">

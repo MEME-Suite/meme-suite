@@ -128,6 +128,7 @@ typedef struct {
   double f_score;
   int pwm_rank;
   double pwm_score;
+  double rand;
 } rsc_rank_t;
 
 
@@ -147,7 +148,8 @@ int rsc_compare_doubles (const void *a, const void *b);
 int rsc_compare_scores (const void *a, const void *b);
 int rsc_compare_mse (const void *a, const void *b);
 int rsc_compare_ranks_fasta_score (const void *a, const void *b);
-int rsc_compare_ranks_pwm_score (const void *a, const void *b);
+int rsc_compare_ranks_pwm_score_fasta (const void *a, const void *b);
+int rsc_compare_ranks_pwm_score_random (const void *a, const void *b);
 void rsc_dump_motif(MOTIF_T* m);
 rsc_result_t* rsc_do_ranksum_test(rsc_rank_t** rankings, int motif_index);
 rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index);

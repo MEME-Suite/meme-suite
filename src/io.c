@@ -161,6 +161,7 @@ char *print_log_value(FILE *file, double loge_val, int prec) {
     m = 1;
     e += 1;
   }
+  if (m == 0) e = 0;		// handle zero
   if (file == NULL) {
     char *str = NULL; Resize(str, 100, char);
     snprintf(str, 100, "%.*fe%d", prec, m, e);
