@@ -20,17 +20,6 @@
 /*debugging macros {{{*/
 extern VERBOSE_T verbosity;
 
-#define DEBUG_MSG(debug_level, debug_msg) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg); \
-  } \
-}
-
-#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
-  } \
-}
 /*}}}*/
 
 /*parser state {{{*/

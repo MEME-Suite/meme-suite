@@ -321,13 +321,18 @@ void copy_motif
 }
 
 /***********************************************************************
- * Allocates a new matrix with the columns rearranged to suite the target
+ * Allocates a new matrix with the columns rearranged to suit the target
  * alphabet. Any missing columns are filled in with the specified value.
  *
  * Note that the target alphabet must have all the primary core symbols
  * of the source alphabet defined as a core symbol.
  ***********************************************************************/
-MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph, ALPH_T *target_alph) {
+MATRIX_T* convert_matrix_alphabet(
+  MATRIX_T *in, 
+  MTYPE value, 
+  ALPH_T *source_alph, 
+  ALPH_T *target_alph
+) {
   MATRIX_T *out;
   int i_col_from, i_col_to, num_rows, i_row;
   uint32_t bitset[4] = {0, 0, 0, 0};
@@ -340,7 +345,7 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
     // find the new index
     i_col_to = alph_indexc(target_alph, alph_char(source_alph, i_col_from));
     if (i_col_to < 0) {
-      die("Failed to promote matrix from %s to %s because %c is missing.",
+      die("Failed to promote matrix from '%s' to '%s' because %c is missing.",
           alph_name(source_alph), alph_name(target_alph),
           alph_char(source_alph, i_col_from));
       return NULL; // placate compiler
@@ -350,7 +355,7 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
     }
     // track which columns we've used
     if ((bitset[i_col_to / 32] & (1 << (i_col_to % 32))) != 0) {
-      die("Failed to promote matrix from %s to %s because %c is becomes the "
+      die("Failed to promote matrix from '%s' to '%s' because %c becomes the "
           "same column as another core symbol.",
           alph_name(source_alph), alph_name(target_alph),
           alph_char(source_alph, i_col_from));
@@ -362,8 +367,13 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
       set_matrix_cell(i_row, i_col_to, get_matrix_cell(i_row, i_col_from, in), out);
     }
   }
+  // Normalize the matrix to ensure it is a valid frequency matrix.
+  int target_asize = alph_size_core(target_alph);
+  for (i_row = 0; i_row < num_rows; i_row++) {
+    normalize_subarray(0, target_asize, 0.0, get_matrix_row(i_row, out));
+  }
   return out;
-}
+} // convert_matrix_alphabet
 
 /***********************************************************************
  * Shuffle the positions of the motif
@@ -500,7 +510,7 @@ MATRIX_T* convert_scores_into_freqs
   }
 
   return freqs;
-}
+} // convert_scores_into_freqs
 
 /***********************************************************************
  * Turn a given motif into its own reverse complement.
@@ -546,9 +556,11 @@ void reverse_complement_motif
 /***********************************************************************
  * Apply a pseudocount to the motif pspm.
  ***********************************************************************/
-void apply_pseudocount_to_motif
-  (MOTIF_T* motif, ARRAY_T *background, double pseudocount)
-{
+void apply_pseudocount_to_motif(
+  MOTIF_T* motif, 
+  ARRAY_T *background, 
+  double pseudocount
+) {
   int pos, letter, len, asize, sites;
   double prob, count, total;
   ARRAY_T *temp;
@@ -600,9 +612,10 @@ void calc_motif_ambigs
 /***********************************************************************
  * Normalize the motif's pspm
  ***********************************************************************/
-void normalize_motif
-  (MOTIF_T *motif, double tolerance)
-{
+void normalize_motif(
+  MOTIF_T *motif, 
+  double tolerance
+) {
   int i_row, asize;
   asize = alph_size_core(motif->alph);
   for (i_row = 0; i_row < motif->length; ++i_row) {
@@ -1016,7 +1029,7 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
           if (xalph) {
             switch(alph_core_subset(db_alph, *alph)) {
               case 0:
-                die("The motifs in \"%s\" have the %s alphabet which is not "
+                die("The motifs in '%s' are in the '%s' alphabet which is not "
                     "a subset of the %s alphabet.", db_source, 
                     alph_name(db_alph), alph_name(*alph));
                 break;
@@ -1030,8 +1043,8 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
             // so we use the uniform background
             mread_set_conversion(mread, *alph, NULL);
           } else {
-            die("The motifs in \"%s\" have the %s alphabet which is not "
-                "the same as the expected %s alphabet.", db_source, 
+            die("The motifs in '%s' are in the '%s' alphabet which is not "
+                "the same as the expected '%s' alphabet.", db_source, 
                 alph_name(db_alph), alph_name(*alph));
           }
         }

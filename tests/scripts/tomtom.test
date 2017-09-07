@@ -1,3 +1,9 @@
+# parts to ignore in Tomtom output
+my $tomtom_json_ignore = [
+    '^data:(version|release|host|when|cmd|runtime)',
+    ':last_modified'
+];
+
 my @mode = ("allr", "ed", "kullback",
   "pearson", "sandelin", "blic1", "blic5");
 
@@ -7,7 +13,8 @@ for (my $complete = 0; $complete <= 1; $complete++) {
   my $com = ($complete ? 'complete.' : '');
   my @incom = ($complete ? () : ('-incomplete-scores'));
   foreach my $score (@mode) {
-    my $dir = 'tomtom.'. $com . 'out.' . $score;
+    my $txt = 'tomtom.'. $com . 'out.' . $score;
+    my $html = 'tomtom.'. $com . 'out.' . $score . '.html';
     my $out_dir = catdir('results', 'tomtom'.$counter);
     my @args = ('-verbosity', 1,
       #'-dist', $score, '-text', @incom, 
@@ -18,10 +25,15 @@ for (my $complete = 0; $complete <= 1; $complete++) {
       'tomtom', '', \@args, 
       [
         {
-          #output => '-', 
           output => catfile($out_dir, 'tomtom.txt'),
-          reference => 'tomtom/' . $dir, 
+          reference => 'tomtom/' . $txt, 
           type => 'text'
+        },
+        {
+          output => catfile($out_dir, 'tomtom.html'),
+          reference => 'tomtom/' . $html, 
+          type => 'json',
+	  ignore => $tomtom_json_ignore
         }
       ],
       #'results/' . $dir

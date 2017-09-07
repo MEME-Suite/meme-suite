@@ -170,6 +170,7 @@ libcommon_la_SOURCES = \
   motif-in-meme-xml.c \
   motif.c \
   motif_regexp.c \
+  motifs-and-background.c \
   motiph-scoring.c \
   mtwist.c \
   object-list.c \
@@ -660,6 +661,7 @@ EXTRA_DIST = \
   motif-in-meme-xml.h \
   motif-spec.h \
   motif_regexp.h \
+  motifs-and-background.h \
   motiph-scoring.h \
   mp.h \
   mtwist.h \

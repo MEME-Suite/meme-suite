@@ -24,6 +24,7 @@ table.results * td.logo {
 
 table.no_tp_fp .col_fp,
 table.no_tp_fp .col_tp,
+table.no_thresh .col_threshold,
 table.no_pos .col_pos,
 table.no_neg .col_neg,
 table.linreg .col_spearmans_rho,

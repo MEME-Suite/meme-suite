@@ -109,6 +109,7 @@ void destroy_sequence_db(SEQUENCE_DB_T *db) {
   free(db);
 }
 
+#ifdef FIXME
 /**************************************************************************
  * Creates a structure to hold the motif database information.
  * All strings are copied.
@@ -143,6 +144,7 @@ MOTIF_DB_T* create_motif_db(int id, char *file) {
   db->excluded = 0;
   return db;
 }
+#endif
 
 /**************************************************************************
  * Destroy the motif db.

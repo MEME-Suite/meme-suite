@@ -119,9 +119,12 @@ void add_format(
  * Sets the background for the pseudo-counts
  * but requires the alphabet to do it.
  */
-static void set_pseudo_bg(MREAD_T *mread) {
-  ALPH_T* alph;
-  alph = mread->formats->get_alphabet(mread->formats->data);
+static void set_pseudo_bg(
+  MREAD_T *mread,
+  ALPH_T *alph
+) {
+  //ALPH_T* alph;
+  if (!alph) alph = mread->formats->get_alphabet(mread->formats->data);
   assert(alph != NULL);
   if (!mread->other_bg) {
     // no change to other_bg
@@ -146,16 +149,18 @@ static void set_pseudo_bg(MREAD_T *mread) {
     mread->pseudo_bg = mread->motif_bg;
   }
   // TLB 26-Jul-2017; Make symmetrical if scanning both strands
-  if (alph_has_complement(alph) && mread->symmetrical) average_freq_with_complement(alph, mread->pseudo_bg);
+  if (alph_has_complement(alph) && mread->symmetrical) 
+    average_freq_with_complement(alph, mread->pseudo_bg);
   // TLB 8-Feb-2017; Make sure the background doesn't have any zeros.
   normalize_frequencies(alph, mread->pseudo_bg, 0.0000005);
-}
-
+} // set_pseudo_bg
 
 /*
  * When the parser has been selected do some processing
  */
-static void parser_selected(MREAD_T *mread) {
+static void parser_selected(
+  MREAD_T *mread
+) {
   ALPH_T* alph;
   MFORMAT_T* format;
   format = mread->formats;
@@ -167,7 +172,7 @@ static void parser_selected(MREAD_T *mread) {
   } else {
     mread->motif_bg = get_uniform_frequencies(alph, mread->motif_bg);
   }
-  set_pseudo_bg(mread);
+  set_pseudo_bg(mread, alph);
 }
 
 /*
@@ -175,8 +180,13 @@ static void parser_selected(MREAD_T *mread) {
  * if an error occurs or the parser produces a motif
  * and is selected.
  */
-static void update_parser(MREAD_T *mread, MFORMAT_T *format,  
-  const char *buffer, size_t size, short end) {
+static void update_parser(
+  MREAD_T *mread, 
+  MFORMAT_T *format,  
+  const char *buffer, 
+  size_t size, 
+  short end
+) {
   // update the parser
   format->update(format->data, buffer, size, end);
   // reorganise the parser list
@@ -205,7 +215,7 @@ static void update_parser(MREAD_T *mread, MFORMAT_T *format,
     mread->success = TRUE;
     parser_selected(mread);
   }
-}
+} // update_parser
 
 /*
  * loop through all the warnings in the format
@@ -338,7 +348,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   motif->consensus = str_internal(cons_buf);
 
   return motif;
-}
+} // post_process_motif
 
 /*
  * create the reader passing an optional
@@ -398,7 +408,11 @@ MREAD_T* mread_create(const char *filename, int options,
  *
  * This cancels any previously set background option.
  */
-void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
+void mread_set_conversion(
+  MREAD_T *mread, 
+  ALPH_T *alph, 
+  const ARRAY_T *bg
+) {
   // clean up old bg
   if (mread->other_bg != NULL) free_array(mread->other_bg);
   mread->other_bg = NULL;
@@ -406,6 +420,7 @@ void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
   mread->other_bg_src = NULL;
   // copy bg
   if (bg != NULL) {
+fprintf(stderr, "Copying background in mread_set_conversion\n");
     if (get_array_length(bg) < alph_size_core(alph)) {
       die("Background too short for alphabet %s. "
           "Has %d entries but needs at least %d.", alph_name(alph),
@@ -420,8 +435,8 @@ void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
   // copy alphabet
   mread->conv_alph = alph_hold(alph);
   // check if we've chosen a parser already
-  if (mread->success) set_pseudo_bg(mread);
-}
+  if (mread->success) set_pseudo_bg(mread, mread->conv_alph);
+} // mread_set_conversion
 
 /*
  * Set the background to be used for pseudocounts.
@@ -443,7 +458,8 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
     copy_array(bg, mread->other_bg);
   }
   // check if we've chosen a parser already
-  if (mread->success) set_pseudo_bg(mread);
+  if (mread->success) set_pseudo_bg(mread, NULL);
+
 }
 
 /*
@@ -457,7 +473,10 @@ void mread_set_background(MREAD_T *mread, const ARRAY_T *bg) {
  *
  *   This cancels a conversion alphabet.
  */
-void mread_set_bg_source(MREAD_T *mread, const char *source) {
+void mread_set_bg_source(
+  MREAD_T *mread, 
+  const char *source
+) {
   // clean up old bg
   if (mread->other_bg != NULL) free_array(mread->other_bg);
   mread->other_bg = NULL;
@@ -471,8 +490,8 @@ void mread_set_bg_source(MREAD_T *mread, const char *source) {
     mread->other_bg_src = strdup(source);
   }
   // check if we've chosen a parser already
-  if (mread->success) set_pseudo_bg(mread);
-}
+  if (mread->success) set_pseudo_bg(mread, NULL);
+} // mread_set_bg_source
 
 /*
  * Set the pseudo-count to be applied to the motifs.

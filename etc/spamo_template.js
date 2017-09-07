@@ -395,7 +395,7 @@ function make_sdb_table() {
   // count how many motifs
   pm_count = [];
   rm_count = [];
-  for (i = 0; i < data.sequence_dbs.length; i++) {
+  for (i = 0; i < data.secondary_dbs.length; i++) {
     pm_count[i] = 0;
     rm_count[i] = 0;
   }

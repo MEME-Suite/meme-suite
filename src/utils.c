@@ -111,7 +111,6 @@ char* make_path_to_file(const char *directory, const char* filename) {
     return path;
 }
 
-
 /************************************************************************
  * char* concat
  *
@@ -221,7 +220,6 @@ static FILE* run_program
   return(return_value);
 }
 
-
 /*************************************************************************
  * Attempt to run a given program in a given directory with the given
  * arguments, and check that it gives the expected one-line reply.
@@ -266,7 +264,6 @@ static BOOLEAN_T try_to_run
   return(return_value);
 }
 
-
 /*************************************************************************
  * Open a read-only pipe using a given command line.
  *************************************************************************/
@@ -304,7 +301,6 @@ FILE* open_command_pipe
   return(return_value);
 }
 
-
 /********************************************************************
  * See .h file for description.
  ********************************************************************/
@@ -327,7 +323,6 @@ void die
   exit(1);
 #endif
 }
-
 
 /**************************************************************************
  * See .h file for description.
@@ -496,7 +491,6 @@ double get_next_larger_double(double x) {
   *(long long *) &x = *(long long *) &x + 1;
   return x;
 }
-
 
 /**************************************************************************
  * See .h file for description.
@@ -969,7 +963,6 @@ void get_non_blank
   } while ((*a_char == ' ') || (*a_char == '\n') || (*a_char == '\t'));
 }
 
-
 /************************************************************************
  *  Is the next character in the file the eoln character
  ************************************************************************/
@@ -1048,7 +1041,6 @@ BOOLEAN_T file_executable(char* file_path) {
   if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return FALSE;
   return TRUE;
 }
-
 
 /******************************************************************
  * This function copies the contents of the file named by the first
@@ -1387,6 +1379,56 @@ void shuffle(void *base, size_t n, size_t size) {
     memswap((char *)base + (n-1) * size, (char *)base + r * size, size);
   }
 }
+
+/*****************************************************************************
+ * Outputs the file name when given a path to that file.
+ *
+ * Searches the path string for '/' chars.  Removes the extension
+ * if requested.  Replaces underscores with spaces if requested.
+ *
+ * This is not intended to be perfect as I'm sure there's some valid way to have
+ * a '/' in a file name but I expect it will work most of the time.
+ *****************************************************************************/
+char *file_name_from_path(
+  char *path, 
+  bool remove_ext, 
+  bool remove_meme_ext, 
+  bool replace_underscores
+) {
+
+  // scan forwards and find the last '/'
+  char *start = path;
+  char *where = path;
+  for (; *where != '\0'; where++) {
+    if (*where == '/') start = where+1;
+  }
+  char *end = where;		// at null at end of string
+
+  // Remove extension if requested.
+  // Work backwards and find the last '.' after the last '/'
+  if (remove_ext || remove_meme_ext) {
+    for (; where > start; where--) {
+      if (*where == '.') {
+        if (!remove_meme_ext || strcmp(where, ".meme")==0) {
+	  end = where;
+        }
+	break;
+      }
+    }
+  }
+  int len = end - start;
+
+  // Create name.
+  char *name = mm_malloc(sizeof(char) * (len + 1));
+  char *c;
+  int i;
+  for (i = 0, c = start; c < end; c++, i++) {
+    name[i] = (replace_underscores && *c == '_') ? ' ' : *c;
+  }
+  name[len] = '\0';
+
+  return name;
+} // file_name_from_path
 
 /*
  * Local Variables:

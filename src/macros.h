@@ -436,6 +436,20 @@ typedef bool BOOLEAN;
 #define MAKE_STRING(x) MAKE_STRING1(x)
 #define MAKE_STRING1(x) #x
 
+// output a message provided the verbosity is set appropriately
+#define DEBUG_MSG(debug_level, debug_msg) { \
+  if (verbosity >= debug_level) { \
+    fprintf(stderr, debug_msg); \
+  } \
+}
+
+// output a formatted message provided the verbosity is set appropriately
+#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
+  if (verbosity >= debug_level) { \
+    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
+  } \
+}
+
 
 /* end of Perl2C stuff */
 
@@ -464,6 +478,6 @@ typedef bool BOOLEAN;
 #else
 #endif
 
-
 #define exit(x) {mpFinalize(); exit(x);}
+
 #endif

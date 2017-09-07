@@ -39,7 +39,6 @@ public class Ame extends SubmitJob<Ame.Data> {
   
   protected class Data extends SubmitJob.JobData {
     public String control_type;
-    public String shuffled_control;
     public String email;
     public String description;
     public String method;
@@ -63,6 +62,7 @@ public class Ame extends SubmitJob<Ame.Data> {
       out.property("background", background);
       out.property("method", method);
       out.property("scoring", scoring);
+      if (control_type != null) out.property("control_type", control_type);
       if (pvalue_threshold != null) out.property("pvalue_threshold", pvalue_threshold);
       if (pwm_threshold != null) out.property("pwm_threshold", pwm_threshold);
       if (evalue_report_threshold != null) out.property("evalue_report_threshold", evalue_report_threshold);
@@ -267,12 +267,8 @@ public class Ame extends SubmitJob<Ame.Data> {
     data.control_type = WebUtils.paramChoice(request, "control_type", "shuffle", "user", "none");
     if (data.control_type == "user") {
       data.control = (SequenceDataSource)control.getSequences(alph, controlName, request, feedback);
-      data.shuffled_control = null;
-    } else if (data.control_type == "shuffle") {
-      data.shuffled_control = "Shuffled versions of the input sequences, preserving 2-mer frequencies";
     } else {
       data.control = null;
-      data.shuffled_control = null;
     }
     data.method = WebUtils.paramChoice(request, "method", "fisher", "ranksum", "linreg", "spearman", "3dmhg", "4dmhg");
     data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
@@ -290,6 +286,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     // get advanced options
     data.evalue_report_threshold = paramNumber(feedback, "E-value report threshold", request, "evalue_report_threshold", 0.0, 1e300, 10.0);
     data.background = background.getBfile(backgroundName, request, feedback);
+
     return data;
   }
 }

@@ -449,7 +449,7 @@ static void print_name(FILE *out, const char *name) {
 }
 
 /*
- * print_name
+ * print_symbol
  * Print out the symbol details
  */
 static void print_symbol(FILE *out, const char symbol, const char *name, int32_t colour) {
@@ -664,7 +664,7 @@ int alph_size_pairs(const ALPH_T *a) {
  */
 bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
   int i, j;
-  // both must be defined or they can not be considered equal
+  // both must be defined or they cannot be considered equal
   if (a1 == NULL || a2 == NULL) return false;
   // An alphabet is equal to itself!
   if (a1 == a2) return true;

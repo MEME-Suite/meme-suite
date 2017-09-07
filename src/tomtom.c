@@ -25,6 +25,7 @@
 #include "dir.h"
 #include "macros.h"
 #include "motif.h"       // Needed for complement_dna_freqs.
+#include "motifs-and-background.h"
 #include "matrix.h"      // Routines for floating point matrices.
 #include "array.h"       // Routines for floating point arrays.
 #include "alphabet.h"    // The alphabet.
@@ -90,21 +91,6 @@ typedef struct {
   bool complete_scores;
   time_t now;
 } TOMTOM_T;
-
-/**************************************************************************
- * An object for storing information about a file containing a set of motifs
- **************************************************************************/
-typedef struct {
-  int id; //an id assigned to the database based on the order it was listed
-  char *source;
-  char *name;
-  time_t last_mod;
-  int loaded;
-  int excluded;
-  int list_index;//the index that in that list of motifs that this db starts at
-  int list_entries;//the number of entries in the list of motifs from this db
-  RBTREE_T *matched_motifs;
-} MOTIF_DB_T;
 
 /**************************************************************************
  * An object for storing the list of unique motif lengths in the target motifs
@@ -217,31 +203,6 @@ static int compare_tomtom_id(const void *p1, const void *p2) {
 }
 
 /**************************************************************************
- * Create a new motif database entry.
- * Makes a copy of the strings so there is no confusion on what can be
- * freed later.
- **************************************************************************/
-static MOTIF_DB_T* create_motif_db(int id, char *source, char *name, time_t last_mod) {
-  MOTIF_DB_T *db;
-
-  assert(source != NULL);
-  assert(name != NULL);
-
-  db = mm_malloc(sizeof(MOTIF_DB_T));
-  memset(db, 0, sizeof(MOTIF_DB_T));
-  db->id = id;
-  copy_string(&(db->source), source);
-  copy_string(&(db->name), name);
-  db->last_mod = last_mod;
-  // the strings that I will be using are fixed size buffers of the MOTIF_T object
-  // and they won't be deallocated in the life of the database entry so I don't need
-  // a key copy or key free function.
-  db->matched_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-
-  return db;
-}
-
-/**************************************************************************
  * Destroys the motif database entry.
  **************************************************************************/
 void destroy_motif_db(void *ptr) {
@@ -253,79 +214,39 @@ void destroy_motif_db(void *ptr) {
   free(db);
 }
 
-/*****************************************************************************
- * outputs the file name when given a path to that file.
- *
- * searches the path string for '/' chars and returns the pointer to the position
- * after the last '/'. Note that the path is not copied or modified in any way.
- * This is not intended to be perfect as I'm sure there's some valid way to have 
- * a '/' in a file name but I expect it will work most of the time.
- *****************************************************************************/
-static char* file_name_from_path(char *path) {
-  char *where, *start, *end, *name, *c;
-  int i, len;
-  // scan forwards and find the last '/'
-  start = path;
-  for (where = path; *where != '\0'; where++) {
-    if (*where == '/') start = where+1;
-  }
-  // now work backwards and find the last '.' after the last '/'
-  end = where;
-  for (; where > start; where--) {
-    if (*where == '.') {
-      end = where;
-      break;
-    }
-  }
-  len = end - start;
-  name = mm_malloc(sizeof(char) * (len + 1));
-  for (i = 0, c = start; c < end; c++, i++) {
-    name[i] = (*c == '_' ? ' ' : *c);
-  }
-  name[len] = '\0';
-  return name;
-}
-
 /**************************************************************************
  * Creates motif database entries from the file names.
  **************************************************************************/
 static ARRAYLST_T* create_motif_dbs(ARRAYLST_T *files, char *type, time_t now, bool *stdin_used) {
-  ARRAYLST_T *dbs;
-  char *path, *name;
-  time_t last_mod;
-  struct stat stbuf;
-  int i, result;
 
-  dbs = arraylst_create_sized(arraylst_size(files));
+  // Create list of motif DBs.
+  ARRAYLST_T *dbs = arraylst_create_sized(arraylst_size(files));
+
+  int i;
   for (i = 0; i < arraylst_size(files); i++) {
-    path = (char*)arraylst_get(i, files);
-    if (strcmp(path, "-") == 0) {
-      if (*stdin_used) {
+    char *path = (char*)arraylst_get(i, files);
+ 
+    // Check that only one file uses stdin.
+    if (strcmp(path, "-") == 0 && *stdin_used) {
         die("Database file %s %d made use of standard input when it is "
             "already in use for another file.\n", type, i+1);
-      }
-      *stdin_used = true;
-      name = strdup("standard input");
-      last_mod = now;
-    } else {
-      // check if the path exists and determine last modified time
-      errno = 0;
-      if (stat(path, &stbuf) == -1) {
-        if (errno == ENOENT) { // File not found
-          die("Database file %s %d points to the path \"%s\" which does "
-              "not exist.\n", type, i+1, path);
-        } else { // stat failed for some other reason
-          die("Unable to check for status of file '%s'.\nError: %s.\n",
-            path, strerror(errno));
-        }
-      }
-      last_mod = stbuf.st_mtime;
-      // get the file name from the path
-      name = file_name_from_path(path);
     }
-    arraylst_add(create_motif_db(i, path, name, last_mod), dbs);
-    free(name);
+
+   // Create a motif DB.
+    MOTIF_DB_T *motif_db =
+      create_motif_db(
+        i, 			// label
+        path, 			// path to motifs
+        NULL,			// motifs
+        0,			// motifs included
+        0,			// motifs excluded
+	true,			// remove extension from name
+	false,			// don't remove ".meme" extension from name
+	false			// don't replace underscores in name
+      );
+    arraylst_add(motif_db, dbs);
   }
+
   return dbs;
 }
 
@@ -1901,8 +1822,6 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
   }
   return motifs;
 }
-
-
 
 /*****************************************************************************
  * Tomtom program

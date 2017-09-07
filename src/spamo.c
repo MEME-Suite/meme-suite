@@ -21,6 +21,7 @@
 #include "macros.h"
 #include "motif-in.h"
 #include "motif.h"
+#include "motifs-and-background.h"
 #include "projrel.h"
 #include "spamo-matches.h"
 #include "spamo-output.h"
@@ -38,19 +39,6 @@
 
 // default verbosity
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-// output a message provided the verbosity is set appropriately
-#define DEBUG_MSG(debug_level, debug_msg) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg); \
-  } \
-}
-
-#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
-  } \
-}
 
 typedef struct SPAMO_OPTIONS {
   // pseudo random number generator seed
@@ -433,10 +421,10 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case 'a':           //-xalph
         options->xalph = true;
         break;
-      case 'i':           //-include <pattern>
+      case 'i':           //-inc <pattern>
         arraylst_add(optarg, options->include_patterns);
         break;
-      case 'x':           //-exclude <pattern>
+      case 'x':           //-exc <pattern>
         arraylst_add(optarg, options->exclude_patterns);
         break;
       case TEXT_ONLY:           //-text
@@ -474,6 +462,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   if (!file_exists(options->sequences_file))
     usage(options, "Sequences file \"%s\" does not exist!", options->sequences_file);
 
+  // set index to -1 if primary motif name given
+  if (options->primary_name) options->primary_index = -1;
+
   // get primary motif file
   if (option_index >= argc) usage(options, "No primary motif file!");
   options->primary_file = argv[option_index++];
@@ -504,71 +495,46 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
  * Loads the primary motif using the information specified in the options
  * and the pre-calculated background or from the options->bg_filename file.
  **************************************************************************/
-static void load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
-    ARRAY_T **background, MOTIF_DB_T **primary_db, MOTIF_T **primary_motif) {
-  int i;
-  MREAD_T *mread;
-  MOTIF_T *motif;
+static MOTIF_DB_T *load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
+    ARRAY_T **background, MOTIF_T **primary_motif) {
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading Primary Motif\n");
-
-  *primary_db = create_motif_db(0, options->primary_file);
-
-  // Load the motifs and the background.
-//FIXME
-  mread = mread_create(options->primary_file, OPEN_MFILE, true);
-  if (options->bg_filename) {		// background from file or motifs or uniform
-    mread_set_bg_source(mread, options->bg_filename);
-    mread_set_pseudocount(mread, options->pseudocount);
-    *background = mread_get_background(mread);
-    options->bg_filename = mread_get_other_bg_src(mread);
-  } else {				// background from sequences
-    *background = calc_bg_from_file(alph, options->sequences_file, true, false);
-    mread_set_background(mread, *background); 
-    mread_set_pseudocount(mread, options->pseudocount);
-    options->bg_filename = strdup("--sequences--");
-  }
-  mread_set_trim(mread, options->trim_bit_threshold);
-
-  *primary_motif = NULL;
-  i = 0;
+  // Load the primary motif and the background.
   if (options->primary_name) {
-    // select a motif with the requested name
-    while (mread_has_motif(mread)) {
-      motif = mread_next_motif(mread);
-      if (strcmp(get_motif_id(motif), options->primary_name) == 0) {
-        *primary_motif = motif;
-        break;
-      } else {
-        destroy_motif(motif);
-      }
-      i++;
-    }
+    DEBUG_FMT(NORMAL_VERBOSE, "Loading Primary Motif (name=%s)\n", options->primary_name);
+  } else if (options->primary_index) {
+    DEBUG_FMT(NORMAL_VERBOSE, "Loading Primary Motif (index=%d)\n", options->primary_index+1);
   } else {
-    // select a motif at the selected index
-    motif = mread_next_motif(mread);
-    for (; i < options->primary_index; ++i) {
-      if (!mread_has_motif(mread)) break;
-      destroy_motif(motif);
-      motif = mread_next_motif(mread);
-    }
-    *primary_motif = motif;
-    if (motif != NULL) ++i;
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading Primary Motif\n");
   }
-  // count and destroy the remaining motifs
-  while (mread_has_motif(mread)) {
-    destroy_motif(mread_next_motif(mread));
-    i++;
-  }
-  mread_destroy(mread);
-  (*primary_db)->loaded = i;
-  (*primary_db)->excluded = (*primary_db)->loaded - 1;
-  if (*primary_motif == NULL) die("No acceptable primary motif found.\n");
-  if (!alph_equal(alph, get_motif_alph(*primary_motif))) {
-    die("Primary motif uses a %s alphabet when a %s alphabet was expected.\n",
-        alph_name(get_motif_alph(*primary_motif)), alph_name(alph));
-  }
-}
+  MOTIF_DB_T *primary_db = read_motifs_and_background(
+    0,				// index to give DB
+    options->primary_file,	// motif file name (or special word)
+    options->primary_name,	// get one motif by name
+    options->primary_index+1,	// get one motif by index
+    NULL,			// get set of motifs by name
+    NULL,			// exclude set of motifs by name
+    true,			// create RC copies, interleaved
+    false,			// create RC copies, appended
+    options->pseudocount,	// multiply times background model
+    true,			// set_trim
+    options->trim_bit_threshold,// trim_bit_threshold
+    true,			// get background
+    &(options->bg_filename),	// may be changed
+    background,			// will be set if id==0
+    options->sequences_file,	// sequence file name
+    alph,			// sequence alphabet
+    false,			// set motif conversion alphabet
+    false,			// don't remove extension from name
+    true,			// remove ".meme" extension from name
+    false			// don't replace underscores in name
+  );
+
+  // Get the primary motif from the database.
+  *primary_motif = (MOTIF_T *)arraylst_get(0, primary_db->motifs);
+  assert(*primary_motif);
+
+  return(primary_db);
+} // load_primary_motif
 
 /**************************************************************************
  * Loads the sequences, finds the primary motif matches and trims
@@ -865,11 +831,11 @@ static void calculate_trimmed_filtered_sequences(
   rbtree_alter_value_free(seqs, destroy_sequence);
 
   // Erase any extra primary matches.
+  int erased_count = 0;
   if (! options->keep_primary) {
     DEBUG_MSG(NORMAL_VERBOSE, "Erasing Extra Primary Matches\n");
     // scan the trimmed sequences with the primary motif 
     scan_spamo_primary(0, options->score_threshold, background, primary_motif, seqs, true);
-    int erased_count = 0;
     node = rbtree_first(seqs);
     while (node != NULL) {
       next = rbtree_next(node);
@@ -889,8 +855,8 @@ static void calculate_trimmed_filtered_sequences(
       node = next;
     }
     DEBUG_FMT(NORMAL_VERBOSE, "Erased %d Extra Primary Matches\n", erased_count);
-    (*sequence_db)->erased_primary_matches = erased_count;
   }
+  (*sequence_db)->erased_primary_matches = erased_count;
 
   //deallocate the SEQ_T sequences
   DEBUG_MSG(NORMAL_VERBOSE, "Freeing Unneeded Sequences\n");
@@ -927,111 +893,83 @@ static inline void clump_warning(int *current, int type, char *msg, char *file, 
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
-static void load_secondary_motifs(SPAMO_OPTIONS_T *options, ALPH_T *alph,
-    ARRAY_T *background, ARRAYLST_T **secondary_dbs, RBTREE_T **secondary_motifs) {
-  bool check_primary, keep, created;
-  RBNODE_T *node;
-  MREAD_T *mread;
-  int i, j, index, warn_type; 
-  SECONDARY_KEY_T key;
-  MOTIF_DB_T *db;
-  MOTIF_T *motif;
-  char *file, *name_pattern;
+static void load_secondary_motifs(
+  SPAMO_OPTIONS_T *options, 
+  ALPH_T *alph,
+  ARRAY_T *background, 
+  ARRAYLST_T **secondary_dbs, 
+  RBTREE_T **secondary_motifs
+) {
+  int i;
   
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading Secondary Motifs\n");
-  //load all the motifs
   *secondary_dbs = arraylst_create_sized(arraylst_size(options->secondary_files));
-  *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, 
-      free, NULL, destroy_secondary_motif);
+  *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, free, NULL, destroy_secondary_motif);
+
   for (i = 0; i < arraylst_size(options->secondary_files); ++i) {//loop over the motif db files
-    //reset the warning type for the warning clumping
-    warn_type = NO_WARNING;
-    //get the file name of the next motif db
-    file = (char*)arraylst_get(i, options->secondary_files);
-    //create a store of information about this motif database
-    db = create_motif_db(i+1, file);//start the id at 1 because we use 0 for the primary
-    arraylst_add(db, *secondary_dbs);
-    //update the key to use this database
-    key.db_id = db->id;
-    //calculate if the primary motif needs to be checked for exclusion in this file
-    check_primary = (options->keep_primary == false && strcmp(options->primary_file, file) == 0);
-    //load the next set of motifs
-    mread = mread_create(file, OPEN_MFILE, true);
-    mread_set_trim(mread, options->trim_bit_threshold);
-    mread_set_pseudocount(mread, options->pseudocount);
-    // check the alphabet
-    if (!alph_equal(alph, mread_get_alphabet(mread))) {
-      if (options->xalph) {
-        mread_set_conversion(mread, alph, background);
-      } else {
-        die("Secondary motif database uses a %s alphabet when a %s alphabet was expected.\n",
-          alph_name(mread_get_alphabet(mread)), alph_name(alph));
-      }
-    } else {
-      mread_set_background(mread, background);
-    }
-    //scan the arraylist
-    for (index = 0; mread_has_motif(mread); ++index) {//loop over the motifs
-      db->loaded += 1;
-      //get the current motif
-      motif = mread_next_motif(mread);
-      //update the key to use this motif
-      key.motif_id = get_motif_id(motif);
-      //check if it is the primary motif (and should be excluded)
-      if (check_primary) {
-        if (options->primary_name) {
-          if (strcmp(get_motif_id(motif), options->primary_name) == 0)
-            goto destroy_motif;
-        } else if (index == options->primary_index) {
-          goto destroy_motif;
-        }
-      }
-      //check for inclusion
-      keep = (arraylst_size(options->include_patterns) == 0);
-      for (j = 0; j < arraylst_size(options->include_patterns); j++) {
-        name_pattern = (char*)arraylst_get(j, options->include_patterns);
-        if (fnmatch(name_pattern, get_motif_id(motif), 0) == 0) {
-          keep = true;
-          break;
-        }
-      }
-      if (!keep) goto destroy_motif;
-      //check for exclusion
-      for (j = 0; j < arraylst_size(options->exclude_patterns); j++) {
-        name_pattern = (char*)arraylst_get(j, options->exclude_patterns);
-        if (fnmatch(name_pattern, get_motif_id(motif), 0) == 0) {
-          goto destroy_motif;
-        }
-      }
-      //check that it fits in the margin
+    SECONDARY_KEY_T key;
+
+    // Get the file name of the next motif db.
+    char *secondary_file = (char*)arraylst_get(i, options->secondary_files);
+    DEBUG_FMT(NORMAL_VERBOSE, "Loading Secondary Motifs from file '%s'\n", secondary_file);
+
+    // Load the motifs from this file.
+    MOTIF_DB_T *secondary_db = read_motifs_and_background(
+      i+1, 			// start the id at 1 because we use 0 for the primary
+      secondary_file,		// motif file name (or special word)
+      NULL,			// get one motif by name
+      -1,			// get one motif by index
+      options->include_patterns,// get set of motifs by name (or NULL)
+      options->exclude_patterns,// exclude this set of motifs by name (or NULL)
+      true,			// create RC copies, interleaved
+      false,			// create RC copies, appended
+      options->pseudocount,	// multiply times background model
+      true,			// set_trim
+      options->trim_bit_threshold,// trim_bit_threshold
+      false,			// get background
+      &(options->bg_filename),	// may be changed
+      &background,		// will be set if id==0
+      options->sequences_file,	// sequence file name
+      alph,			// sequence alphabet
+      options->xalph,		// set motif conversion alphabet
+      false,			// don't remove extension from name
+      true,			// remove ".meme" extension from name
+      false			// don't replace underscores in name
+    );
+
+    // Post-process the motifs to make them the secondary motif type.
+    int i, warn_type;
+    key.db_id = secondary_db->id;
+    for (i=0; i<arraylst_size(secondary_db->motifs); i++) {
+      // Reset the warning type for the warning clumping.
+      warn_type = NO_WARNING;
+      MOTIF_T *motif = arraylst_get(i, secondary_db->motifs);
+      // Check that the motif fits in the sequence margin.
       if ((options->margin - get_motif_trimmed_length(motif) + 1) < 1) {
         clump_warning(&warn_type, MARGIN_WARNING, "Warning, the following "
-            "secondary motifs in \"%s\" were excluded as they didn't fit in "
-            "the margin:", file, get_motif_id(motif));
-        goto destroy_motif;
+	  "secondary motifs in '%s' were excluded as they didn't fit in "
+	  "the margin:", secondary_file, get_motif_id(motif));
+        destroy_motif(motif);
+        continue;
       }
-      //check for duplicate ids
-      node = rbtree_lookup(*secondary_motifs, &key, true, &created);
+      // Check for duplicate ids.
+      bool created;
+      key.motif_id = get_motif_id(motif);
+      RBNODE_T *node = rbtree_lookup(*secondary_motifs, &key, true, &created);
       if (!created) {
         clump_warning(&warn_type, DUPLICATE_WARNING, "Warning, the following "
-            "duplicate secondary motifs in \"%s\" were excluded:", file, 
-            get_motif_id(motif));
-        goto destroy_motif;
+          "duplicate secondary motifs in '%s' were excluded:", secondary_file, get_motif_id(motif));
+        destroy_motif(motif);
+        continue;
       }
-      //success!
-      rbtree_set(*secondary_motifs, node, 
-          create_secondary_motif(options->margin, options->bin, db, motif));
-      continue;
-destroy_motif:
-      //motif is not wanted
-      destroy_motif(motif);
-      db->excluded++;
+      rbtree_set(*secondary_motifs, node, create_secondary_motif(options->margin, options->bin, secondary_db, motif));
     }
+    arraylst_add(secondary_db, *secondary_dbs);
     if (warn_type && verbosity >= NORMAL_VERBOSE) fprintf(stderr, "\n");
-    mread_destroy(mread);
-  }
+  } // secondary_files
+
   //check that we found suitable motifs
   if (rbtree_size(*secondary_motifs) == 0) die("No acceptable secondary motifs found.");
+
 }
 
 
@@ -1496,7 +1434,8 @@ void output_html(
   clock_t end_clock;
   // setup html monolith writer
   json = NULL;
-  if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, true))) {
+  bool compress = true;
+  if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, compress))) {
     htmlwr_set_dest_name(html, options->outdir, HTML_FILENAME);
     htmlwr_replace(html, DATA_FILENAME, "data");
     json = htmlwr_output(html);
@@ -1684,6 +1623,7 @@ int main(int argc, char **argv) {
   process_arguments(argc, argv, &options);
 
   alph = read_primary_alphabet(options.primary_file);
+
   // Check that all the motif files have the same alphabet and get it.
   read_motif_alphabets(options.secondary_files, options.xalph, &alph);
   
@@ -1691,10 +1631,13 @@ int main(int argc, char **argv) {
 
   create_spamo_output_directory(&options);
 
-  load_primary_motif(&options, alph, &background, &primary_db, &primary_motif);
+  primary_db = load_primary_motif(&options, alph, &background, &primary_motif);
+
+  // Add the primary motif to the exclude list if requested.
+  if (!options.keep_primary) arraylst_add(get_motif_id(primary_motif), options.exclude_patterns);
 
   calculate_trimmed_filtered_sequences(&options, alph, primary_motif, background, 
-      &trimmed_sequence_data, &sequence_db, &sequences);
+    &trimmed_sequence_data, &sequence_db, &sequences);
 
   load_secondary_motifs(&options, alph, background, &secondary_dbs, &secondary_motifs);
 

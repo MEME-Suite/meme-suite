@@ -59,13 +59,15 @@
  */
 
 typedef struct  {
-  char* alph_filename; // file containing xalph
-  char* bg_filename; //file to get base freqs from
+  char* alph_file; // file containing xalph
+  ALPH_T *alphabet; // the alphabet
+  char* bg_source; //file to get base freqs from
   char* outputdir; // where to send outputs
-  int bg_format; //whether it's fasta, meme, etc.
-  char** motif_filenames; //filenames of the motif library
-  int number_motif_files; //how many files comprise motif library
-  char* sequence_filename; //(primary) input sequences in fasta format
+  ARRAYLST_T *motif_sources; //filenames of the motif library
+  RBTREE_T *selected_motifs; // IDs of requested motifs
+  bool scan_both_strands; // scan both strands
+  bool scan_separately; // scan strands separately
+  char* seq_source; //(primary) input sequences in fasta format
   char* control_filename; //control input sequences in fasta format
   char* commandline; // command line with path stripped from program name
   float pseudocount; //add to the motif frequency counts
@@ -115,6 +117,7 @@ typedef struct {
   int neg;
   int tp;
   int fp;
+  double thresh;
   double log_pleft;
   double log_pright;
   double log_pboth;
@@ -131,6 +134,11 @@ typedef struct {
   double rand;
 } rsc_rank_t;
 
+typedef struct motif_db {
+  int id;
+  char* source;
+  ARRAYLST_T* motifs;
+} MOTIF_DB_T;
 
 /*
  *  Function definitions
@@ -138,11 +146,11 @@ typedef struct {
 
 void rsc_getopt(int argc, char *argv[]);
 const char* rsc_get_usage();
-ARRAY_T* rsc_load_background();
-void rsc_load_motifs();
+void rsc_load_motifs_old();
+ARRAY_T *rsc_load_motifs_and_background(rsc_arg_t *args);
 void rsc_scan_sequences();
 void rsc_get_scores();
-void rsc_usage();
+void rsc_usage(char *format, ...);
 void rsc_terminate(int status);
 int rsc_compare_doubles (const void *a, const void *b);
 int rsc_compare_scores (const void *a, const void *b);

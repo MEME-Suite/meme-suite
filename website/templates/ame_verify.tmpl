@@ -22,9 +22,14 @@ var verify =
       "key": "control"
     },
     {
-      "type" : "cname",
+      "type" : "choice",
       "name": "Control sequences",
-      "key": "shuffled_control"
+      "key": "control_type",
+      "options": {
+	//"user": "this choice should be ignored and nothing put in status message",
+        "shuffle": "Shuffled versions of the primary sequences, preserving 2-mer frequencies.",
+        "none": "None.  Only one set of sequences will be input to AME."
+      }
     },
     {
       "type": "motifs",

@@ -27,8 +27,21 @@
 	    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
 	    <li>New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
 	    <li>New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
+	    <li>New --exc switch to CentriMo to allow excluding motifs whose names match a pattern.</li>
+	    <li>New --inc switch to CentriMo to allow including motifs whose names match a pattern.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
+            <li>SpaMo:
+	      <ul>
+		<li>Fixed bug in -xalph that caused the wrong background for secondary motifs.
+		<li>Fixed bug in HTML display of number of significant motifs when >1 secondary DBs.
+		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.
+		<li>Clarified use of -inc and -exc; they only affect secondary motifs.
+	      </ul>
+	    <li>TOMTOM:
+	      <ul>
+		<li>Added HTML to smoke tests.
+	      </ul>
 	    <li>AME:
               <ul>
                 <li>increased speed by 38%.</li>
@@ -40,6 +53,8 @@
 		<li>report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
 			instead of raw p-value and p-value adjusted for tests+motifs
 		<li>changed --pvalue-report-threshold to --evalue-report-threshold
+		<li>added Pos, Neg, %TP, %FP and Score columns to Fisher test output.
+		<li>changed "--method mhg" to "--method 3dmhg"
               </ul>
             </li>
 	    <li>AME Website:

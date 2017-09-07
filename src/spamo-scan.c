@@ -256,7 +256,7 @@ void scan_spamo_secondary(
   // prepare a reverse complement of the motif
   motif_rc = (revcomp ? dup_rc_motif(motif) : NULL);
   // convert the motif and the reverse complement into PSSMs
-  pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  pssm = build_motif_pssm(motif, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE) : NULL);
   // if the score threshold is between 0 and -1 then compute a threshold from the pssm
   if (score_threshold < 0 && score_threshold >= -1) {

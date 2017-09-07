@@ -1,9 +1,18 @@
-Not in partition maximization mode. Fixing partition at the number of primary sequences (169).
+Not in partition maximization mode. Fixing partition at the number of primary sequences (-1).
 
-Threshold p-value for reporting results: 0.05
+Adjusted p-value threshold for reporting results: 100
+Setting FASTA scores to be the input order of sequences.
 Motif p-values are corrected by #Motifs * #ThresholdsTested - (12 * 1 = 12)
 
-1. Fisher's exact test p-value of motif MA0039.2 Klf4 (DGGGYGKGGC) top 169 seqs: 3.06e-09 (Corrected p-value: 3.672e-08)
-2. Fisher's exact test p-value of motif MA0140.1 Tal1::Gata1 (CUGBNNNNNDSAGAUAAG) top 169 seqs: 7.343e-08 (Corrected p-value: 8.811e-07)
-3. Fisher's exact test p-value of motif MA0035.2 Gata1 (DSAGAUAAGVV) top 169 seqs: 1.245e-05 (Corrected p-value: 0.0001493)
-4. Fisher's exact test p-value of motif MA0300.1 GAT1 (YYGAUAAG) top 169 seqs: 0.0007454 (Corrected p-value: 0.008908)
+1. Fisher's exact test p-value of motif MA0039.2 Klf4 (DGGGYGKGGC) top 169 seqs: 7.67e-14 (Corrected p-value:2.59e-11)
+2. Fisher's exact test p-value of motif MA0140.1 Tal1::Gata1 (CTGBNNNNNDSAGATAAG) top 169 seqs: 3.41e-11 (Corrected p-value:1.15e-8)
+3. Fisher's exact test p-value of motif MA0035.2 Gata1 (DSAGATAAGVV) top 169 seqs: 1.88e-6 (Corrected p-value:6.37e-4)
+4. Fisher's exact test p-value of motif MA0300.1 GAT1 (YYGATAAG) top 169 seqs: 4.95e-6 (Corrected p-value:1.67e-3)
+5. Fisher's exact test p-value of motif MA0309.1 GZF3 (YGATAASR) top 169 seqs: 4.97e-5 (Corrected p-value:1.67e-2)
+6. Fisher's exact test p-value of motif MA0091.1 TAL1::TCF3 (NSAMCATCTGKT) top 169 seqs: 1.44e-3 (Corrected p-value:3.85e-1)
+7. Fisher's exact test p-value of motif MA0270.1 AFT2 (SACACCCB) top 169 seqs: 4.10e-3 (Corrected p-value:7.50e-1)
+8. Fisher's exact test p-value of motif MA0079.1 SP1 (KRGGCDGGGT) top 169 seqs: 4.76e-3 (Corrected p-value:8.00e-1)
+9. Fisher's exact test p-value of motif MA0443.1 btd (RRGGGGCGKR) top 169 seqs: 9.22e-3 (Corrected p-value:9.56e-1)
+10. Fisher's exact test p-value of motif MA0079.2 SP1 (CCCCKCCCCC) top 169 seqs: 1.12e-2 (Corrected p-value:9.77e-1)
+11. Fisher's exact test p-value of motif MA0039.1 Klf4 (WARRGRAAGG) top 169 seqs: 2.45e-1 (Corrected p-value:1.00e0)
+12. Fisher's exact test p-value of motif MA0163.1 PLAG1 (GGGGCCCWAGGGGG) top 169 seqs: 6.89e-1 (Corrected p-value:1.00e0)

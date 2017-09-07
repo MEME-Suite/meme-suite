@@ -46,6 +46,31 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_tp">
+      <p>The percentage of sequences labeled as 'positive' (Pos) and classified as 'positive' (TP), 
+	</br />&nbsp;&nbsp;&nbsp;&nbsp; %TP = 100 * TP/Pos.<br />
+	Labeling of sequences as 'positive' is described in the help bubble for "Pos".
+        Classification is described above under "Classifying positives".
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_fp">
+      <p>The percentage of sequences labeled as 'negative' (Neg) but classified as 'positive' (FP), 
+	<br />&nbsp;&nbsp;&nbsp;&nbsp; %FP = 100 * FP/Neg.<br />
+	Labeling of sequences as 'negative' is described in the help bubble for "Neg".
+        Classification is described above under "Classifying positives".
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_threshold">
+      <p>The (optimal) sequence motif score threshold for classifying sequences as 'positive' determined by AME.
+	The true positive and false positive sequences are those with sequence motif scores &ge; the value shown.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_pvalue">
       <p>The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
         adjusted for multiple tests using a Bonferroni correction.  The number of multiple tests 
@@ -280,6 +305,8 @@
                 onclick="help_popup(this, 'pop_tp')"></div></th>
             <th class="col_fp">%FP&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_fp')"></div></th>
+            <th class="col_threshold">Score &ge; &nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_threshold')"></div></th>
             <!-- Used by: LINREG_METHOD -->
             <th class="col_pearsons_rho">Pearsons's CC (&rho;) &nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_pearsons_rho')"></div></th>

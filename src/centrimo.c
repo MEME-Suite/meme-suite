@@ -31,6 +31,7 @@
 #include "seq.h"
 #include "fisher_exact.h"
 #include "bates.h"
+#include "motifs-and-background.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
@@ -46,18 +47,6 @@ const char* TEXT_FILENAME = "centrimo.txt"; // Name of plain-text centrimo outpu
 const char* HTML_FILENAME = "centrimo.html"; // Name of HTML centrimo output
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-// output a message provided the verbosity is set appropriately
-#define DEBUG_MSG(debug_level, debug_msg) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg); \
-  } \
-}
-
-#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
-  } \
-}
 
 // Structure for tracking centrimo command line parameters.
 typedef struct options {
@@ -74,7 +63,8 @@ typedef struct options {
   bool mcc; // Calculate Matthews Corrlelation Coefficent
   bool use_pvalues;	// Threshold on p-values rather than log-odds scores
   bool optimize_score;	// Find motif score that optimizes enrichment
-  RBTREE_T *selected_motifs; // IDs of requested motifs.
+  ARRAYLST_T *include_patterns; // Wildcard patterns of motif names to include
+  ARRAYLST_T *exclude_patterns; // Wildcard patterns of motif names to exclude
 
   char* description; // description of job
   char* desc_file; // file containing description
@@ -94,12 +84,6 @@ typedef struct options {
   int min_win; // Minimum considered central window size
   int max_win; // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
-
-typedef struct motif_db {
-  int id;
-  char* source;
-  ARRAYLST_T* motifs;
-} MOTIF_DB_T;
 
 typedef struct site {
   int start;
@@ -253,7 +237,8 @@ static int compare_best_site(const void *a, const void *b) {
  ***********************************************************************/
 static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
   alph_release(options->alphabet);
-  rbtree_destroy(options->selected_motifs);
+  arraylst_destroy(NULL, options->include_patterns);
+  arraylst_destroy(NULL, options->exclude_patterns);
   arraylst_destroy(NULL, options->motif_sources);
 }
 
@@ -334,7 +319,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, 
+  OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, OPT_INC, OPT_EXC,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
   OPT_CD, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
@@ -353,7 +338,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"seqlen", required_argument, NULL, OPT_SEQLEN},
     {"score", required_argument, NULL, OPT_SCORE},
     {"motif", required_argument, NULL, OPT_MOTIF},
-    {"motif_pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
+    {"inc", required_argument, NULL, OPT_INC},
+    {"exc", required_argument, NULL, OPT_EXC},
+    {"motif-pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
     {"ethresh", required_argument, NULL, OPT_ETHRESH},
     {"minreg", required_argument, NULL, OPT_MINREG},
     {"maxreg", required_argument, NULL, OPT_MAXREG},
@@ -400,7 +387,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
   options->min_win = 0;
   options->max_win = 0;
-  options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
+  options->include_patterns = arraylst_create();
+  options->exclude_patterns = arraylst_create();
   verbosity = NORMAL_VERBOSE;
   // process arguments
   while (1) {
@@ -428,7 +416,11 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->score_thresh = atof(optarg);
         break;
       case OPT_MOTIF:
-        rbtree_put(options->selected_motifs, optarg, NULL);
+      case OPT_INC:
+        arraylst_add(optarg, options->include_patterns);
+        break;
+      case OPT_EXC:
+        arraylst_add(optarg, options->exclude_patterns);
         break;
       case OPT_MOTIF_PSEUDO:
         options->pseudocount = atof(optarg);
@@ -1199,97 +1191,39 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
 }
 
 /*************************************************************************
- * Read a motif database
+ * Read a motif database and set the background model.
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(CENTRIMO_OPTIONS_T *options, int id,
-  char* motif_source, ARRAY_T** bg) 
-{
-  // vars
-  int read_motifs, i;
-  MOTIF_DB_T* motifdb;
-  MREAD_T *mread;
-  MOTIF_T *motif;
-  ARRAYLST_T *motifs;
-  RBTREE_T *seen;
-  ALPH_T *db_alph;
+static MOTIF_DB_T* centrimo_read_motifs_and_background(
+  CENTRIMO_OPTIONS_T *options, 
+  int id,
+  char* motif_source, 
+  ARRAY_T** bg
+) {
 
-  // Load the motifs and the background.
-  mread = mread_create(motif_source, OPEN_MFILE, options->scan_both_strands);
-  mread_set_pseudocount(mread, options->pseudocount);
-  if (id == 0) { 			// Get background first time only
-    if (options->bg_source) {           // background from file or motifs or uniform
-      mread_set_bg_source(mread, options->bg_source);
-      options->bg_source = mread_get_other_bg_src(mread);
-      *bg = mread_get_background(mread);
-    } else {				// background from sequences
-      options->bg_source = strdup("--sequences--");
-      *bg = calc_bg_from_file(options->alphabet, options->seq_source, options->scan_both_strands, false);
-      mread_set_background(mread, *bg);
-    }
-  } else {				// Use previously read background.
-    mread_set_background(mread, *bg);
-  }
+  return read_motifs_and_background(
+    0,				// db_index
+    motif_source, 		// motif file name (or special word)
+    NULL,			// select one motif by name
+    -1,				// select one motif by index
+    options->include_patterns,	// include only motif with names matching these patterns
+    options->exclude_patterns,	// exclude motifs with names matching these patterns
+    options->scan_both_strands, // create RC copies, interleaved
+    options->scan_separately, 	// create RC copies, appended
+    options->pseudocount,	// multiply times background model
+    false,			// set_trim
+    0,				// trim_bit_threshold (not used)
+    (id == 0), 			// get background
+    &(options->bg_source),	// may be changed
+    bg,				// will be set if id==0
+    options->seq_source,	// sequence file name
+    options->alphabet,		// sequence alphabet
+    true,			// set conversion alphabet
+    false,			// don't remove extension from name
+    false,			// don't remove '.meme' extension from name
+    false			// don't replace underscores in name
+  );
 
-  if (!alph_equal(options->alphabet, mread_get_alphabet(mread))) {
-    mread_set_conversion(mread, options->alphabet, *bg);
-  }
-
-  // load motifs
-  read_motifs = 0;
-  if (rbtree_size(options->selected_motifs) > 0) {
-    motifs = arraylst_create();
-    while (mread_has_motif(mread)) {
-      motif = mread_next_motif(mread);
-      read_motifs++;
-      if (rbtree_find(options->selected_motifs, get_motif_id(motif))) {
-        arraylst_add(motif, motifs);
-      } else {
-        DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (not selected).\n",
-            get_motif_id(motif), motif_source);
-        destroy_motif(motif);
-      }
-    }
-  } else {
-    motifs = mread_load(mread, NULL);
-    read_motifs = arraylst_size(motifs);    
-  }
-  // remove duplicate ID motifs
-  seen = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, NULL);
-  for (i = 0; i < arraylst_size(motifs); i++) {
-    motif = (MOTIF_T*)arraylst_get(i, motifs);
-    if (!rbtree_make(seen, get_motif_id(motif), NULL)) {
-      DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (non-unique ID).\n",
-          get_motif_id(motif), motif_source);
-      arraylst_remove(i--, motifs);
-      destroy_motif(motif);
-    }
-  }
-  rbtree_destroy(seen);
-
-  // Add reverse complements if scanning strands separately
-  if (options->scan_separately) add_reverse_complements(motifs);
-
-  arraylst_fit(motifs);
-  if (read_motifs > 0) {
-    // check the alphabet
-    if (!alph_equal(options->alphabet, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
-      die("Expected %s alphabet motifs\n", alph_name(options->alphabet));
-    }
-    // get the background
-    if (*bg == NULL) *bg = mread_get_background(mread);
-  } else {
-    fprintf(stderr, "Warning: Motif file %s contains no motifs.\n", motif_source);
-  }
-  // clean up motif reader
-  mread_destroy(mread);
-  // create motif db
-  motifdb = mm_malloc(sizeof(MOTIF_DB_T));
-  memset(motifdb, 0, sizeof(MOTIF_DB_T));
-  motifdb->id = id;
-  motifdb->source = strdup(motif_source);
-  motifdb->motifs = motifs;
-  return motifdb;
-}
+} // centrimo_read_motifs_and_background
 
 /*************************************************************************
  * Free a motif database
@@ -2048,7 +1982,7 @@ int main(int argc, char *argv[]) {
 
   if (!alph_has_complement(options.alphabet)) {
     if (options.scan_separately)
-      usage("The option --sep can not be used with an unstranded alphabet.");
+      usage("The option --sep cannot be used with an unstranded alphabet.");
     options.scan_both_strands = false;
   }
 
@@ -2061,7 +1995,7 @@ int main(int argc, char *argv[]) {
   // load the negative sequences
   if (options.neg_sequences) {
     read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
-        &neg_seqN, &neg_seq_skipped, &seqlen);
+      &neg_seqN, &neg_seq_skipped, &seqlen);
   } else {
     neg_seqN = 0;
     neg_seq_skipped = 0;
@@ -2074,9 +2008,10 @@ int main(int argc, char *argv[]) {
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
+    dbs[i] = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs);
     motifN += arraylst_size(dbs[i]->motifs);
   }
+
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to

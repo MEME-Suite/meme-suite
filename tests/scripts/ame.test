@@ -1,25 +1,22 @@
-# Whacky use of a change of alphabet (dna->rna) just to make sure it works.
 my @methods = ('fisher', 'ranksum');
 #my @methods = ('fisher');
 my @scorings = ('totalhits', 'avg');
 if (&is_comprehensive()) {
-  push(@methods, 'mhg', '4dmhg', 'linreg', 'spearman');
+  push(@methods, '3dmhg', '4dmhg', 'linreg', 'spearman');
   push(@scorings, 'max', 'sum');
 }
 
 my $counter = 1;
 foreach my $method (@methods) {
   foreach my $scoring (@scorings) {
-    #next if ($method eq 'mhg' && $scoring ne 'totalhits');
+    next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
     my @args = ();
     if ($method ne 'linreg' && $method ne 'spearman') { push(@args, '--control', 'common/Klf1-200-100-shuffled.s'); }
     if ($scoring eq 'sum') { push(@args, '--pwm-threshold', '100'); }
-    if ($scoring eq 'max') { push(@args, '--pvalue-report-threshold', '0.5'); }
     &test('ame'.$counter, '',
       'ame', '',
-      ['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', 1, 
-	'--bgformat', 0, '--xalph', 'common/alphabet_rna.txt', @args,
-	'common/Klf1-200-100.s', 'common/Jaspar-subset.meme'
+      ['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', 1, '--evalue-report-threshold', '100',
+	'--bgformat', 0, @args, 'common/Klf1-200-100.s', 'common/Jaspar-subset.meme'
       ],
       [
         {

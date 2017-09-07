@@ -11,15 +11,15 @@
         "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "CentriMo",
         "cmd": [
-          "centrimo", "-verbosity", "1", "-oc", "results/centrimo", "-flip",
-          "common/Klf1.s", "centrimo/dreme-Klf1.xml"
+          "centrimo", "-verbosity", "1", "-oc", "results/centrimo1", "-flip",
+          "--motif-pseudo", "1", "common/Klf1.s", "centrimo/dreme-Klf1.xml"
         ],
         "options": {
           "cd": false,
           "neg_sequences": false,
           "xalph": "",
           "bfile": "--sequences--",
-          "motif_pseudo": 0.1,
+          "motif_pseudo": 1,
           "seqlen": 0,
           "use_pvalues": false,
           "score": 5,
@@ -588,12 +588,12 @@
             "n_tested": 247,
             "score_threshold": 5,
             "pwm": [
-              [0.998954, 0.000343124, 0.000343124, 0.000360111], 
-              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
-              [0.661401, 0.000343124, 0.337896, 0.000360111], 
-              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
-              [0.000360111, 0.998937, 0.000343124, 0.000360111], 
-              [0.000360111, 0.998937, 0.000343124, 0.000360111]
+              [0.989667, 0.00338835, 0.00338835, 0.0035561], 
+              [0.0035561, 0.989499, 0.00338835, 0.0035561], 
+              [0.656334, 0.00338835, 0.336722, 0.0035561], 
+              [0.0035561, 0.989499, 0.00338835, 0.0035561], 
+              [0.0035561, 0.989499, 0.00338835, 0.0035561], 
+              [0.0035561, 0.989499, 0.00338835, 0.0035561]
             ],
             "total_sites": 483,
             "sites": [
@@ -675,12 +675,12 @@
             "n_tested": 247,
             "score_threshold": 5,
             "pwm": [
-              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
-              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
-              [0.998674, 0.000434868, 0.000434868, 0.000456397], 
-              [0.000456397, 0.000434868, 0.000434868, 0.998674], 
-              [0.000456397, 0.998652, 0.000434868, 0.000456397], 
-              [0.356963, 0.000434868, 0.000434868, 0.642167]
+              [0.00449191, 0.00428002, 0.00428002, 0.986948], 
+              [0.00449191, 0.00428002, 0.00428002, 0.986948], 
+              [0.986948, 0.00428002, 0.00428002, 0.00449191], 
+              [0.00449191, 0.00428002, 0.00428002, 0.986948], 
+              [0.00449191, 0.986736, 0.00428002, 0.00449191], 
+              [0.355369, 0.00428002, 0.00428002, 0.636071]
             ],
             "total_sites": 496,
             "sites": [
@@ -758,7 +758,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -1404,6 +1404,23 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
 }
 
     </script>

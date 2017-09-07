@@ -562,6 +562,19 @@ int rand_int(const unsigned n);
 /* n must be > 0; Mersenne Twist */
 double rand_dbl(const double n);
 
-
+/*****************************************************************************
+ * Outputs the file name when given a path to that file.
+ *
+ * Searches the path string for '/' chars.  Removes the extension
+ * if requested.  Replaces underscores with spaces if requested.
+ *
+ * This is not intended to be perfect as I'm sure there's some valid way to have
+ * a '/' in a file name but I expect it will work most of the time.
+ *****************************************************************************/
+char *file_name_from_path(
+  char *path, 
+  bool remove_ext, 
+  bool remove_meme_ext,
+  bool replace_underscores
+);
 #endif
-
