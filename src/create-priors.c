@@ -33,15 +33,15 @@ typedef struct seq_info {
 // create-prior command line parameters.
 typedef struct options {
 
-  BOOLEAN_T allow_clobber;
+  bool allow_clobber;
   double alpha;
   double beta;
   size_t num_bins;
   char *command_line;
   char *output_dirname;
-  BOOLEAN_T output_psp;
-  BOOLEAN_T output_version;
-  BOOLEAN_T parse_genomic_coord;
+  bool output_psp;
+  bool output_version;
+  bool parse_genomic_coord;
   char *usage;
   char *fasta_filename;
   char *wiggle_filename;
@@ -90,19 +90,19 @@ static void process_command_line(
     "\n";
 
   // Set options to NULL or defaults.
-  options->allow_clobber = TRUE;
+  options->allow_clobber = true;
   options->alpha = 1.0;
   options->beta = 10000.0;
   options->num_bins = 100;
   options->output_dirname = "create-priors_out";
-  options->output_psp = FALSE;
-  options->output_version = FALSE;
-  options->parse_genomic_coord = FALSE;
+  options->output_psp = false;
+  options->output_version = false;
+  options->parse_genomic_coord = false;
 
   simple_setopt(argc, argv, num_options, createpriors_options);
 
   // Parse the command line.
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -129,24 +129,24 @@ static void process_command_line(
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options->output_dirname = option_value;
-      options->allow_clobber = FALSE;
+      options->allow_clobber = false;
     }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       options->output_dirname = option_value;
-      options->allow_clobber = TRUE;
+      options->allow_clobber = true;
     }
     else if (strcmp(option_name, "parse-genomic-coord") == 0){
-      options->parse_genomic_coord = TRUE;
+      options->parse_genomic_coord = true;
     }
     else if (strcmp(option_name, "psp") == 0){
-      options->output_psp = TRUE;
+      options->output_psp = true;
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = strtod(option_value, NULL);
     }
     else if (strcmp(option_name, "version") == 0){
-      options->output_version = TRUE;
+      options->output_version = true;
     }
   }
 
@@ -183,7 +183,7 @@ static double sum_priors(
   double beta
 ) {
 
-  BOOLEAN_T found_format_line;
+  bool found_format_line;
   char *chrom = NULL;
   size_t start = 0;
   size_t step = 0;
@@ -196,7 +196,7 @@ static double sum_priors(
   INPUT_FMT_T format = INVALID_FMT;
 
   // Loop over all sequences
-  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
+  while (go_to_next_sequence_in_wiggle(reader) == true) {
 
     // Loop over all positions in the sequence
     while (
@@ -208,7 +208,7 @@ static double sum_priors(
         &span,
         &value,
         &found_format_line
-      ) == TRUE
+      ) == true
     ) {
       double prior = score_to_prior_transform(value, y_min, y_max, seq_size, beta);
       prior_sum += (span * prior);
@@ -281,7 +281,7 @@ static void get_score_stats(
   *max_value = -DBL_MAX;
   *seq_covered = 0;
 
-  BOOLEAN_T found_format_line;
+  bool found_format_line;
   char *chrom = NULL;
   size_t start = 0;
   size_t step = 0;
@@ -294,7 +294,7 @@ static void get_score_stats(
   RESERVOIR_SAMPLER_T *sampler = new_reservoir_sampler(MAX_SAMPLES, NULL);
   
   // Loop over all sequences
-  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
+  while (go_to_next_sequence_in_wiggle(reader) == true) {
 
     // Loop over all positions in the sequence
     while (
@@ -306,7 +306,7 @@ static void get_score_stats(
         &span,
         &value,
         &found_format_line
-      ) == TRUE
+      ) == true
     ) {
 
       // Track min and max wiggle values
@@ -463,7 +463,7 @@ static void create_priors(
   double sum_priors,
   double alpha,
   double beta,
-  BOOLEAN_T produce_psp,
+  bool produce_psp,
   STRING_LIST_T *seq_names,
   ARRAYLST_T *seq_info
 ) {
@@ -495,7 +495,7 @@ static void create_priors(
   // Open PSP wiggle output file
   char* psp_path = make_path_to_file(output_dir, "create-priors.psp");
   FILE *psp_out = NULL;
-  if (produce_psp == TRUE) {
+  if (produce_psp == true) {
     errno = 0;
     psp_out = fopen(psp_path, "wb");
     if (!psp_out) {
@@ -517,10 +517,10 @@ static void create_priors(
 
   // Loop over all sequences
   int prev_fasta_seq_index = 0;
-  while (go_to_next_sequence_in_wiggle(reader) == TRUE) {
+  while (go_to_next_sequence_in_wiggle(reader) == true) {
 
-    BOOLEAN_T first_line = TRUE;
-    BOOLEAN_T found_format_line = FALSE;
+    bool first_line = true;
+    bool found_format_line = false;
 
     chrom = get_wiggle_seq_name(reader);
     span = get_wiggle_span(reader);
@@ -539,7 +539,7 @@ static void create_priors(
     size_t old_span = 0;
     size_t old_step = 0;
 
-    if (produce_psp == TRUE) {
+    if (produce_psp == true) {
       // PSP requires a prior for each position so
       // if step given it has to equal the span have
       if (step && step != span) {
@@ -563,7 +563,7 @@ static void create_priors(
         &span,
         &value,
         &found_format_line
-      ) == TRUE
+      ) == true
     ) {
 
       // Print wiggle format line as needed
@@ -608,7 +608,7 @@ static void create_priors(
         die("Found unrecongized wiggle format when writing priors\n");
       }
 
-      if (produce_psp == TRUE) {
+      if (produce_psp == true) {
         // PSP requires a prior for each position so repeatedly
         // print the prior for each position in the span
         int span_idx;
@@ -618,7 +618,7 @@ static void create_priors(
         fputc('\n', psp_out);
       }
 
-      first_line = FALSE;
+      first_line = false;
     }
     myfree(chrom);
 
@@ -698,7 +698,7 @@ size_t read_sequences_from_fasta(
     if (options.parse_genomic_coord) {
       char *parsed_name = NULL;
       size_t parsed_name_size = 0;
-      BOOLEAN_T result = parse_genomic_coordinates_helper(
+      bool result = parse_genomic_coordinates_helper(
         sample_name,
         &parsed_name,
         &parsed_name_size,
@@ -787,7 +787,7 @@ int main(int argc, char *argv[]) {
   if (create_output_directory(
        options.output_dirname,
        options.allow_clobber,
-       FALSE /* Don't print warning messages */
+       false /* Don't print warning messages */
       )
     ) {
     // Failed to create output directory.

@@ -1,7 +1,8 @@
 #ifndef IO_H
 #define IO_H
 
-#include "utils.h"
+#include <stdio.h>
+#include <stdbool.h>
 
 extern char *getline2(
   FILE *stream 						/* input stream */
@@ -9,8 +10,8 @@ extern char *getline2(
 
 int create_output_directory(
   char *output_dirname,	/* Name of the output directory to create */
-  BOOLEAN_T clobber,	/* Whether or not to overwrite an existing dir */
-  BOOLEAN_T warn	/* Print warning/informative messages to stderr? */
+  bool clobber,	/* Whether or not to overwrite an existing dir */
+  bool warn	/* Print warning/informative messages to stderr? */
 );
 
 /*************************************************************************

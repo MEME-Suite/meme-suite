@@ -34,8 +34,8 @@ int main
   // Read the alignment.
   ALIGNMENT_T* big_alignment = read_alignment_from_file(
     alignment_filename,
-		FALSE, 
-    FALSE, 
+		false, 
+    false, 
     NULL // pointer to ref_seq_index, not used.
   );
   fprintf(stderr, "Read alignment of %d sequences and %d columns.\n",
@@ -57,7 +57,7 @@ int main
 	  get_alignment_length(small_alignment));
 
   // Print the alignment.
-  print_clustalw(stdout, FALSE, small_alignment);
+  print_clustalw(stdout, false, small_alignment);
 
   // Free locally allocated memory.
   free_alignment(big_alignment);

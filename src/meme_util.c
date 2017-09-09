@@ -750,7 +750,7 @@ PRIORS *create_priors(
 /***************************************************************************/
 void init_meme_background (
   char *bfile, // background model file 
-  BOOLEAN rc, // average reverse comps 
+  bool rc, // average reverse comps 
   DATASET *dataset, // the dataset 
   char *alph_file, // alphabet file
   char *alph_str, // alphabet name

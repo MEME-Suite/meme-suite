@@ -14,7 +14,7 @@ double get_dtc_pv(
   double dtc,                   // average, weighted distance to center
   double n,                     // (weighted) number of sequences
   int maxd,                     // maximum possible distance to center
-  BOOLEAN has_zero              // true if zero distance is possible
+  bool has_zero              // true if zero distance is possible
 );
 
 #endif

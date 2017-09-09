@@ -40,32 +40,32 @@
 #define EM_SEQS_NEEDED 1000
 
 // User input parameters 
-static BOOLEAN check_syntax = FALSE; // exit after checking syntax if true 
+static bool check_syntax = false; // exit after checking syntax if true 
 static char *datafile = NULL; // positive examples 
 static char *sf = NULL; // name to print for datafile 
 static char *negfile = NULL; // negative examples 
 static char *obj = "classic"; // objective function 
-static BOOLEAN use_llr = FALSE; // use POP for starts in classic, not likelihood ratio
+static bool use_llr = false; // use POP for starts in classic, not likelihood ratio
 static char *stat = ""; // statistical test
 static char *bfile = NULL; // use default background Markov model file 
 static int markov_order = -1;	// use highest-order background Markov model in bfile 
 				// or 0-order model (add-1 prior) if no bfile given
 static char *pspfile = NULL; // use positional priors 
-static BOOLEAN psp2 = FALSE; // true if 2-stranded positional priors 
+static bool psp2 = false; // true if 2-stranded positional priors 
 static char *default_output_dirname = "meme_out";  /* default name of output
                                                    directory */
-static BOOLEAN clobber = FALSE; // default is not to overwrite existing files 
+static bool clobber = false; // default is not to overwrite existing files 
 static char *mod = "zoops"; // model type input string; default ZOOPS 
 static char *alpha = "PROTEIN"; // default alphabet IUPAC protein 1-letter 
 static char *alph_file = NULL; // default use built-in alphabet
-static BOOLEAN revcomp = FALSE; // don't use reverse complement strand of DNA 
+static bool revcomp = false; // don't use reverse complement strand of DNA 
 static int pal = 0;   /* = 0, no palindromes
            = 1, force DNA palindromes,
         */
-static BOOLEAN ma_trim = TRUE; // trim width using multiple alignment method 
+static bool ma_trim = true; // trim width using multiple alignment method 
 static double wg = 11; // default gap weight 
 static double ws = 1; // default space weight 
-static BOOLEAN endgaps = TRUE; // count end gaps in multiple alignment 
+static bool endgaps = true; // count end gaps in multiple alignment 
 static double distance = 1e-5; // squared euclidean distance for convergence 
 static char *prior = NULL; // prior type input string 
 static double beta = -1; // scale factor for prior; defaults differ 
@@ -77,8 +77,8 @@ static int max_nsites = 0; // maximum nsites0 to try
 static double wnsites = 0.8; // weight on prior on nsites 
 static int w = 0; // width of motifs 
 static int min_w = MIN_W; // minimum W0 to try 
-static BOOLEAN all_widths = FALSE; // all widths between min and max 
-static BOOLEAN min_w_set; // if set on command line don't override 
+static bool all_widths = false; // all widths between min and max 
+static bool min_w_set; // if set on command line don't override 
 static int max_w = MAX_W; // maximum W0 to try 
 static MAP_TYPE map_type; // type of sequence to theta mapping 
 static char *mapname = NULL; // map type input string 
@@ -90,14 +90,14 @@ static double map_scale=-1;   /* scale of sequence to theta mapping:
 static STRING_LIST_T *spcons = NULL; // list of starting point consensus strings 
 static int main_hs = HSIZE; // size of heap at "main" w values 
 static double hs_decrease = HS_DECREASE; // Rate of decrease for heap size 
-static BOOLEAN x_branch = FALSE; // Use x_branch regardless of seq model 
-static BOOLEAN no_x_branch = FALSE; /* Don't use x_branch, regardless of seq
+static bool x_branch = false; // Use x_branch regardless of seq model 
+static bool no_x_branch = false; /* Don't use x_branch, regardless of seq
                                    model */
-static BOOLEAN w_branch = FALSE; // Controls whether width branching occurs 
-static BOOLEAN print_heaps = FALSE; // Print heaps after branching rounds
-static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
+static bool w_branch = false; // Controls whether width branching occurs 
+static bool print_heaps = false; // Print heaps after branching rounds
+static bool print_pred = false; /* Print out the predicted sites after each
                                    round of MEME search (eg subsequence, EM) */
-static BOOLEAN brief = FALSE;	// print seq lengths and sites in .txt output
+static bool brief = false;	// print seq lengths and sites in .txt output
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
@@ -130,7 +130,7 @@ void init_meme(
   FILE **text_output, // destination for text output
   ARRAYLST_T* seq_array,
   int width,
-  BOOLEAN_T eliminate_repeats
+  bool eliminate_repeats
 )
 {
   int i, j, len, pos;
@@ -146,9 +146,9 @@ void init_meme(
   DATASET *dataset=NULL, *neg_dataset=NULL;
   int neg_n_samples=0;	// number of samples in negative dataset
   double evt = BIG; // no E-value cutoff 
-  BOOLEAN no_print = FALSE; // turn off printing if parallel and not main 
+  bool no_print = false; // turn off printing if parallel and not main 
   char *plib_name = NULL; // use default library 
-  BOOLEAN show_version = FALSE;
+  bool show_version = false;
   char *np = NULL;
 
   spcons = new_string_list();	// initialize the consensus sequence list
@@ -178,9 +178,9 @@ void init_meme(
        *output_dirname = _OPTION_);
      DATA_OPTN(1, oc, <output dir>,
        \tname of directory for output files\n\t\t\t\twill replace existing directory,
-       clobber=TRUE; *output_dirname = _OPTION_);
+       clobber=true; *output_dirname = _OPTION_);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
-       TEXT_ONLY = TRUE);
+       TEXT_ONLY = true);
      DATA_OPTN(1, objfun, classic|de|se|cd|ce, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(EXP, objfun, classic|de|se|ce|cd|nc|nz, \tobjective function (default: classic),
@@ -189,9 +189,9 @@ void init_meme(
        stat = _OPTION_);
      // FIXME: Make these two options experimental if it proves better than POP?
      FLAG_OPTN(1, use_llr, \t\tuse LLR in search for starts in Classic mode,
-       use_llr = TRUE);
+       use_llr = true);
      FLAG_OPTN(2, use_markov, \t\tuse Markov LLR in search for Classic starts,
-       use_llr = TRUE);
+       use_llr = true);
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing control sequences, negfile = _OPTION_);
      DATA_OPTN(1, shuf, <kmer>, \t\tpreserve frequencies of k-mers of size <kmer> \n\t\t\t\twhen shuffling (default: 2),
@@ -215,7 +215,7 @@ void init_meme(
      DATA_OPTN(1, alph, <alph file>, \tsequences use custom alphabet,
        alph_file = _OPTION_; alpha = "CUSTOM");
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
-       revcomp = TRUE);
+       revcomp = true);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
      DATA_OPTN(1, mod, oops|zoops|anr, \tdistribution of motifs, mod = _OPTION_);
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
@@ -233,22 +233,22 @@ void init_meme(
        max_nsites=atoi(_OPTION_));
      DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
        wnsites=atof(_OPTION_));
-     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_); min_w_set=TRUE);
+     DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_); min_w_set=true);
      DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
-               min_w = atoi(_OPTION_); min_w_set=TRUE);
+               min_w = atoi(_OPTION_); min_w_set=true);
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
      FLAG_OPTN(1, allw, \t\t\ttest starts of all widths from minw to maxw,
-               all_widths=TRUE);
+               all_widths=true);
      FLAG_OPTN(1, nomatrim,
        \t\tdo not adjust motif width using multiple\n\t\t\t\talignment,
-       ma_trim = FALSE);
+       ma_trim = false);
      DATA_OPTN(1, wg, <wg>, \t\tgap opening cost for multiple alignments,
        wg=atof(_OPTION_));
      DATA_OPTN(1, ws, <ws>, \t\tgap extension cost for multiple alignments,
        ws=atof(_OPTION_));
      FLAG_OPTN(1, noendgaps, \t\tdo not count end gaps in multiple alignments,
-       endgaps = FALSE);
+       endgaps = false);
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
      DATA_OPTN(1, markov_order, <order>, \t(maximum) order of Markov model to use or create,
@@ -256,7 +256,7 @@ void init_meme(
      DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file,
        pspfile = _OPTION_);
      DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
-       pspfile = _OPTION_;psp2 = TRUE);
+       pspfile = _OPTION_;psp2 = true);
      DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
        maxiter = atoi(_OPTION_));
      DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
@@ -276,36 +276,36 @@ void init_meme(
      DATA_OPTN(EXP, heapsize, <hs>,
                \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
                main_hs = atoi(_OPTION_));
-     FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=TRUE);
+     FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=true);
      FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
-               no_x_branch=TRUE);
-     FLAG_OPTN(EXP, w_branch, \t\tperform width branching, w_branch=TRUE);
+               no_x_branch=true);
+     FLAG_OPTN(EXP, w_branch, \t\tperform width branching, w_branch=true);
      DATA_OPTN(EXP, bfactor, <bf>,
        \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
      FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
-       print_pred = TRUE);
+       print_pred = true);
      FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
-       print_heaps = TRUE);
+       print_heaps = true);
      FLAG_OPTN(1,brief, \t\tomit sites and sequence tables in .txt output,
-       brief = TRUE);
+       brief = true);
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
-       NO_STATUS = TRUE);
+       NO_STATUS = true);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
-       check_syntax = TRUE);
-     FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
-     FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = TRUE);
-     FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = TRUE);
+       check_syntax = true);
+     FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = true);
+     FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = true);
+     FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = true);
      FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
-       PRINTALL = TRUE);
-     FLAG_OPTN(EXP, print_w, \t\tprint erasure matrix, PRINT_W = TRUE);
+       PRINTALL = true);
+     FLAG_OPTN(EXP, print_w, \t\tprint erasure matrix, PRINT_W = true);
      FLAG_OPTN(EXP, print_z, \t\tprint missing information matrix,
-       PRINT_Z = TRUE);
+       PRINT_Z = true);
      FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM,
-       PRINT_LL = TRUE);
+       PRINT_LL = true);
      FLAG_OPTN(EXP, print_starts, \t\tprint starting points, 
-       PRINT_STARTS = TRUE);
+       PRINT_STARTS = true);
   )
 #endif
 
@@ -329,7 +329,7 @@ void init_meme(
   srand_mt(seed);
   set_randfunc((randfunc_t) random_mt); // for ushuffle
 
-  if (TEXT_ONLY == TRUE) {
+  if (TEXT_ONLY == true) {
     // Legacy: plain text output to standard out.
     *text_output = stdout;
   }
@@ -337,7 +337,7 @@ void init_meme(
     if (!no_print) {
       // allow clobbering of the default output directory
       if (*output_dirname == default_output_dirname) { 
-        clobber = TRUE;
+        clobber = true;
       } 
       if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) {
         // Failed to create output directory.
@@ -357,10 +357,10 @@ void init_meme(
 
   // set all the print flags appropriately 
   if (PRINTALL) {
-    PRINT_W = TRUE;
-    PRINT_Z = TRUE;
-    PRINT_LL = TRUE;
-    PRINT_STARTS = TRUE;
+    PRINT_W = true;
+    PRINT_Z = true;
+    PRINT_LL = true;
+    PRINT_STARTS = true;
   }
 
   // check that nmotifs >= 1 
@@ -442,7 +442,7 @@ void init_meme(
   }
 
   // turn off multiple alignment trimming unless Classic mode
-  if (objfun != Classic) ma_trim = FALSE;
+  if (objfun != Classic) ma_trim = false;
 
   // hsfrac not given; set defaults
   if (hsfrac == -1) {
@@ -540,7 +540,7 @@ void init_meme(
   }
 
   // Read the primary dataset and set up globals.
-  dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, FALSE);
+  dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, false);
   if (!dataset) exit(1);
 
   // Check that there are enough sequences.
@@ -585,7 +585,7 @@ void init_meme(
       fprintf(stderr, "You may use option '-neg' with option '-objfun %s'.\n", obj);
       exit(1);
     }
-    neg_dataset = read_seq_file(negfile, alph, revcomp, TRUE);
+    neg_dataset = read_seq_file(negfile, alph, revcomp, true);
     if (!neg_dataset) exit(1);
     neg_n_samples = neg_dataset->n_samples;
   }
@@ -599,7 +599,7 @@ void init_meme(
   // in a new copy of the primary dataset and shuffling preserving k-mers.
   if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SE)) {
     if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
-    neg_dataset = read_seq_file(datafile, alph, revcomp, TRUE);
+    neg_dataset = read_seq_file(datafile, alph, revcomp, true);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
     if (kmer < 2 || kmer > 6) {
@@ -757,21 +757,21 @@ void init_meme(
 
   // Initialize which sequence groups to use for starts and EM.
   if (objfun == Classic || objfun == NC || objfun == DE || objfun == SE || objfun == CE || objfun == CD) {
-    set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
-    if (objfun == DE || objfun == SE) set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
+    set_seq_groups_to_include(dataset, true, false, false);
+    if (objfun == DE || objfun == SE) set_seq_groups_to_include(neg_dataset, true, false, false);
   } else if (objfun == NZ) {
-    set_seq_groups_to_include(dataset, TRUE, FALSE, TRUE);
+    set_seq_groups_to_include(dataset, true, false, true);
   } else {
-    set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
+    set_seq_groups_to_include(dataset, true, true, true);
   }
   // Initialize which sequence regions to use as source of starting words and for EM.
   if (objfun == CE || objfun == CD) {
-    set_seq_regions_to_include(dataset, FALSE, TRUE, FALSE);	// Only get starts and do EM in central region
+    set_seq_regions_to_include(dataset, false, true, false);	// Only get starts and do EM in central region
     dataset->region_last_pos[0] = dataset->min_slength/2 - dataset->ce_max_dist - 1;	// left
     dataset->region_last_pos[1] = dataset->min_slength/2 + dataset->ce_max_dist - 1;	// center
     dataset->region_last_pos[2] = dataset->min_slength - 1;				// right
   } else {
-    set_seq_regions_to_include(dataset, TRUE, TRUE, TRUE);
+    set_seq_regions_to_include(dataset, true, true, true);
   }
 
   // check we can actually use the dataset in this mode
@@ -992,8 +992,8 @@ void init_meme(
   }
 
   // set up the sequence to theta mapping matrix for starts 
-  dataset->map = init_map(map_type, map_scale, alph, dataset->back, FALSE);
-  dataset->lomap = init_map(map_type, map_scale, alph, dataset->back, TRUE);
+  dataset->map = init_map(map_type, map_scale, alph, dataset->back, false);
+  dataset->lomap = init_map(map_type, map_scale, alph, dataset->back, true);
 
   // set up p_point: previously learned components start points 
   int ncons = get_num_strings(spcons); 		// number of specified starts 
@@ -1056,7 +1056,7 @@ void init_meme(
     branch_params->point_branch = NO_POINT_B;
   }
 
-  if (FALSE) {
+  if (false) {
     // FIXME: This code can be used to set branching as the default 
     // for different alphabets/sequence models using the -x_branch
     // and -no_x_branch switches. Currently the default is set to

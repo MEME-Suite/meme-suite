@@ -137,13 +137,13 @@ void rsc_set_defaults() {
   default_args.fisher_fasta_threshold = 1e-3;
   default_args.pvalue_threshold = 2e-4;
   default_args.evalue_report_threshold = 10.0;
-  default_args.length_correction = FALSE;
-  default_args.log_pwmscores = FALSE;
-  default_args.log_fscores = FALSE;
-  default_args.linreg_normalise = FALSE;
-  default_args.linreg_switchxy = TRUE;
-  default_args.clobber = TRUE;
-  default_args.silent = FALSE;
+  default_args.length_correction = false;
+  default_args.log_pwmscores = false;
+  default_args.log_fscores = false;
+  default_args.linreg_normalise = false;
+  default_args.linreg_switchxy = true;
+  default_args.clobber = true;
+  default_args.silent = false;
   default_args.fix_partition = -1; //i.e. disabled.
   default_args.text_output = NULL;
   default_args.html_output = NULL;
@@ -337,7 +337,7 @@ void rsc_getopt(int argc, char *argv[]) {
   char* option_name = NULL;
   char* option_value = NULL;
   const char * message = NULL;
-  BOOLEAN_T bad_options = FALSE;
+  bool bad_options = false;
   int i;
 
   if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
@@ -362,7 +362,7 @@ void rsc_getopt(int argc, char *argv[]) {
       args.outputdir = option_value;
     } else if (strcmp(option_name, "oc") == 0) {
       args.outputdir = option_value;
-      args.clobber = TRUE;
+      args.clobber = true;
     } else if (strcmp(option_name, "rsmethod") == 0) {
       if (strcmp(option_value,"quick")==0) {
         args.rs_method = QUICK_RS;
@@ -436,20 +436,20 @@ void rsc_getopt(int argc, char *argv[]) {
         rsc_terminate(1);
       }
     } else if (strcmp(option_name, "silent") == 0) {
-      args.silent = TRUE; // omit from usage message: for generating test output
+      args.silent = true; // omit from usage message: for generating test output
     } else if (strcmp(option_name, "length-correction") == 0) {
-      args.length_correction = TRUE;
+      args.length_correction = true;
     } else if (strcmp(option_name, "log-fscores") == 0) {
-      args.log_fscores = TRUE;
+      args.log_fscores = true;
     } else if (strcmp(option_name, "log-pwmscores") == 0) {
-      args.log_pwmscores = TRUE;
+      args.log_pwmscores = true;
     } else if (strcmp(option_name, "normalise-affinity") == 0) {
-      args.linreg_normalise = TRUE;
+      args.linreg_normalise = true;
       DEBUG_MSG(NORMAL_VERBOSE, "Normalising per-motif scores.\n");
     } else if (strcmp(option_name, "fix-partition") == 0) {
       args.fix_partition = atoi(option_value);
     } else if (strcmp(option_name, "linreg-switchxy") == 0) {
-      args.linreg_switchxy = FALSE;
+      args.linreg_switchxy = false;
     } else if (strcmp(option_name, "help") == 0 || strcmp(option_name, "h") == 0) {
       rsc_usage(NULL);
       rsc_terminate(0);
@@ -499,77 +499,77 @@ void rsc_getopt(int argc, char *argv[]) {
 
   if (args.control_filename && args.fix_partition > 0) {
     fprintf(stderr, "Error: You may not specify '--fix-partition' and '--control'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.control_filename && args.pvalue_method == SPEARMAN_METHOD) {
     fprintf(stderr, "Error: You may not specify '-control' and '--method spearman'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.control_filename && args.pvalue_method == LINREG_METHOD) {
     fprintf(stderr, "Error: You may not specify '--control' and '--method linreg'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.control_filename && args.positive_list == POS_PWM) {
     fprintf(stderr, "Error: You may not specify '--control' and '--poslist pwm'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.fix_partition > 0 && args.positive_list == POS_PWM) {
     fprintf(stderr, "Error: You may not specify '--fix_partition' and '--poslist pwm'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.motif_sources == NULL) {
     fprintf(stderr, "Error: Motif file not specified.\n");
-    bad_options = TRUE;
+    bad_options = true;
   } else {
     int i;
     int number_motif_files = arraylst_size(args.motif_sources);
     for (i = 0; i < number_motif_files; i++) {
       if (!file_exists(arraylst_get(i, args.motif_sources))) {
         fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", arraylst_get(i, args.motif_sources));
-        bad_options = TRUE;
+        bad_options = true;
       }
     }
   }
 
   if (args.seq_source == NULL) {
     fprintf(stderr, "Error: Sequence file not specified.\n");
-    bad_options = TRUE;
+    bad_options = true;
   } else if (!file_exists(args.seq_source)) {
     fprintf(stderr, "Error: Specified sequence file '%s' does not exist.\n", args.seq_source);
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.positive_list == POS_PWM && args.rs_method == BETTER_RS) {
     fprintf(stderr, "Error: You may not specify '--rsmethod better' with '--poslist pwm'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if ((args.pvalue_method == MULTIHG_METHOD || args.pvalue_method == LONG_MULTIHG_METHOD ) 
       && args.scoring != TOTAL_HITS) {
     fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method 3dmhg' or '--method 4dmhg'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.length_correction && args.scoring != TOTAL_HITS) {
     fprintf(stderr, "Error: You must use '--scoring totalhits' with '--length-correction'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   } else if (args.length_correction) {
     DEBUG_MSG(NORMAL_VERBOSE, "Enabling length correction mode for total hits scoring.\n");
   }
 
   if (args.log_pwmscores && args.pvalue_method != LINREG_METHOD) {
     fprintf(stderr, "Error: You may only specify '--log-pwmscores' with '--method linreg'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.log_fscores && args.pvalue_method != LINREG_METHOD) {
     fprintf(stderr, "Error: You may only specify '--log-fscores' with '--method linreg'.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (bad_options) {
@@ -928,7 +928,7 @@ ARRAY_T *rsc_load_motifs_and_background(
     if (TOTAL_HITS == args->scoring) {
       // Build and scale PSSM for each motif
       PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, FALSE);
+          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, false);
       motifs.pssms[i] = *newpssm;
       // If using reverse complements check that RC matrix has same number or rows
       if (use_rc && (i % 2 != 0)) {
@@ -962,7 +962,7 @@ void rsc_load_motifs_old() {
   int *db_sizes;
   char *bg_src;
   ALPH_T *alph = NULL;
-  BOOLEAN_T use_rc;
+  bool use_rc;
 
   db_sizes = mm_malloc(sizeof(int) * arraylst_size(args.motif_sources));
   before_count = 0;
@@ -1062,7 +1062,7 @@ bg_src = NULL; // make compiler happy
   use_rc = alph_has_complement(alph);
   if (use_rc) {
     add_reverse_complements(read_motifs);        
-    motifs.revcomp = TRUE;
+    motifs.revcomp = true;
   }
 
   //Allocate array for the motifs
@@ -1104,7 +1104,7 @@ bg_src = NULL; // make compiler happy
     if (TOTAL_HITS == args.scoring) {
       // Build and scale PSSM for each motif
       PSSM_T *newpssm = build_motif_pssm(motif_at(motifs.motifs, i),
-          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, FALSE);
+          motifs.bg_freqs, motifs.bg_freqs, NULL, 1.0, range, gcbins, false);
       motifs.pssms[i] = *newpssm;
       // If using reverse complements check that RC matrix has same number or rows
       if (use_rc && (i % 2 != 0)) {
@@ -1144,7 +1144,7 @@ void rsc_scan_sequences() {
   double scaled_pvalue_threshold = args.pvalue_threshold;
   double avg_seq_length = 0;
   ALPH_T *alph;
-  BOOLEAN_T use_rc = motifs.revcomp;
+  bool use_rc = motifs.revcomp;
 
   // get the alphabet from the global motifs
   alph = NULL;
@@ -1154,14 +1154,14 @@ void rsc_scan_sequences() {
   assert(alph != NULL);
 
   //Open the (primary) sequence file.
-  if (open_file(args.seq_source, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
+  if (open_file(args.seq_source, "r", false, "FASTA", "sequences", &seq_file) == 0) {
     fprintf(stderr, "Error: Couldn't open the (primary) sequences file %s.\n", args.seq_source);
     rsc_terminate(1);
   }
 
   //Open the control sequence file.
   if (args.control_filename &&
-      open_file(args.control_filename, "r", FALSE, "FASTA", "sequences", &control_file) == 0) {
+      open_file(args.control_filename, "r", false, "FASTA", "sequences", &control_file) == 0) {
     fprintf(stderr, "Error: Couldn't open the control sequences file %s.\n", args.control_filename);
     rsc_terminate(1);
   }
@@ -1272,7 +1272,7 @@ void rsc_scan_sequences() {
     seq_len = get_seq_length(sequence);
     set_array_item(j,atof(get_seq_description(sequence)),seq_fscores);
 
-    BOOLEAN_T needs_postprocessing; // ama_sequence_scan always sets this to TRUE
+    bool needs_postprocessing; // ama_sequence_scan always sets this to true
     // Score current sequence with each motif.
     for (i = 0;i<motifs.num_b4_rc;i++) {
       results[i][j] = 0;
@@ -1302,7 +1302,7 @@ void rsc_scan_sequences() {
             args.scoring, 0, use_rc,
             0, motifs.bg_freqs);
 
-        if (TRUE == args.linreg_normalise) {
+        if (true == args.linreg_normalise) {
           int k, sym, len;
           double maxscore;
           MATRIX_T *odds;
@@ -1612,13 +1612,13 @@ rsc_result_t *rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index, bool us
   // Use times -x so pearson_correlation will give significance level
   // for positive correlation coefficient.
   for (j=0; j < seq_num; j++) {
-    if (args.log_fscores == TRUE) {
+    if (args.log_fscores == true) {
       x[j] = -LOG(rankings[j]->f_score);
     } else {
       x[j] = use_ranks ? rankings[j]->f_rank : -rankings[j]->f_score;
     }
 
-    if (args.log_pwmscores == TRUE) {
+    if (args.log_pwmscores == true) {
       y[j] = LOG(rankings[j]->pwm_score);
     } else {
       y[j] = use_ranks ? rankings[j]->pwm_rank : rankings[j]->pwm_score;

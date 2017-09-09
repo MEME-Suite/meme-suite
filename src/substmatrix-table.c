@@ -199,7 +199,7 @@ static int populate_substmatrix_array(
 ) {
   // Recursively descend the tree, depth first
   int num_children = get_num_children(tree);
-  if (is_leaf(tree) != TRUE) {
+  if (is_leaf(tree) != true) {
     int c = 0;
     for (c = 0; c < num_children; c++) {
       TREE_T* child = get_nth_child(c, tree);

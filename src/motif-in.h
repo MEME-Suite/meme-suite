@@ -42,7 +42,7 @@ ARRAYLST_T* mread_load(MREAD_T *mread, ARRAYLST_T *motifs);
 /*
  * Is there another motif to return
  */
-BOOLEAN_T mread_has_motif(MREAD_T *mread);
+bool mread_has_motif(MREAD_T *mread);
 
 /*
  * Get the next motif. If there is no motif ready then

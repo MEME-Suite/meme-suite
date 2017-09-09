@@ -226,7 +226,7 @@ static double pruning_algorithm(
   double sum = 0.0; // Sum for normal case.
   double min = 0.0; // Minimum for min_gap strategy.
   double result = 0.0;
-  if (is_leaf(tree) == TRUE) {
+  if (is_leaf(tree) == true) {
     // End of recursion, get character at this leaf
     new_root_base = get_base_from_node(
       tree, 
@@ -352,7 +352,7 @@ static double old_pruning_algorithm(ALPH_T* alph,
   TREE_T* child = NULL;
   MATRIX_T* prob_matrix = NULL;
 
-  if (is_leaf(tree) == TRUE) {
+  if (is_leaf(tree) == true) {
     // End of recursion, get character at this leaf
     name = get_label(tree);
     i = get_index_in_string_list(name, seq_names);
@@ -682,19 +682,19 @@ int score_sequence_in_alignment(
 
     
     // Decide whether to skip this window.
-    BOOLEAN_T skip_window = FALSE;
+    bool skip_window = false;
     for (j = 0; j < window_size; j++) {
-      if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
+      if ((alignment_site_has_gaps(i + j, alignment) == true) && 
         (gap_support == SKIP_GAPS)) {
-        skip_window = TRUE;
+        skip_window = true;
         if (verbosity >= DUMP_VERBOSE) {
          fprintf(stderr, "Skipping sequence %s position %d (%s) due to gap at %d.\n",
          full_name, i, window_seq, i+j);
         }
         break;
       }
-      if (alignment_site_ambiguous(alph, i + j, alignment) == TRUE) {
-        skip_window = TRUE;
+      if (alignment_site_ambiguous(alph, i + j, alignment) == true) {
+        skip_window = true;
         if (verbosity >= DUMP_VERBOSE) {
           fprintf(
             stderr, 
@@ -705,7 +705,7 @@ int score_sequence_in_alignment(
         break;
       }
     }
-    if (skip_window == TRUE) {
+    if (skip_window == true) {
       if (verbosity >= DUMP_VERBOSE) {
         fprintf(
           stderr, 
@@ -723,7 +723,7 @@ int score_sequence_in_alignment(
 
         //fprintf(stderr, "HERE 2.1\n");
       // Check for gaps at this site
-      if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
+      if ((alignment_site_has_gaps(i + j, alignment) == true) && 
          (gap_support == FIXED_GAP_COST)) {
          log_odds -= gap_cost;
       }
@@ -792,8 +792,8 @@ int score_sequence_in_alignment(
         allocate_matched_element_with_score(start, stop, log_odds, pvalue, scanned_seq);
       add_scanned_sequence_scanned_position(scanned_seq);
       PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
-      BOOLEAN_T added = add_pattern_matched_element(pattern, element);
-      if (added == TRUE) {
+      bool added = add_pattern_matched_element(pattern, element);
+      if (added == true) {
         // Sub-set of raw sequence copied to matched element
         set_matched_element_sequence(element, window_seq);
       }
@@ -972,7 +972,7 @@ int bls_score_sequence_in_alignment(
 
 
         if(numHits[i] > 0)
-           sort_matched_elements(TRUE, numHits[i], allElements[i]);
+           sort_matched_elements(true, numHits[i], allElements[i]);
 
         // fprintf(stderr, "Scored %d positions in sequence %d with %d matches \n", temp_scored, i, numHits[i]);
   }

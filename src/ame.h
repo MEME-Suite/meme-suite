@@ -85,7 +85,7 @@ typedef struct  {
   bool log_pwmscores;
   bool linreg_normalise;
   bool linreg_switchxy;
-  bool clobber; // TRUE if we can replace existing output directory
+  bool clobber; // true if we can replace existing output directory
   bool silent; // suppress version and command line output; for testing: discourage in normal use
   char* linreg_dump_dir;
   int fix_partition;
@@ -97,8 +97,8 @@ typedef struct  {
 
 typedef struct {
   char* filename;
-  BOOLEAN_T revcomp;	// reverse complements included.
-  MOTIF_T* motifs;	// If revcomp==TRUE, every other
+  bool revcomp;	// reverse complements included.
+  MOTIF_T* motifs;	// If revcomp==true, every other
 			// index contains the RC copy of the 
 			// preceding motif.
   PSSM_T* pssms;

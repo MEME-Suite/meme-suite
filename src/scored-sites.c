@@ -35,7 +35,7 @@ struct scored_sites_t {
   int             num_sites; // Number of sites in this list.
   int             max_sites; // Allocated space in this list.
   int             total_sites; // Sites in list, plus those that weren't saved.
-  BOOLEAN_T       has_qvalues; // Does the list contain qvalues?
+  bool       has_qvalues; // Does the list contain qvalues?
   SCORED_SITE_T** sites;
 };
 
@@ -54,7 +54,7 @@ SCORED_SITES_T* new_scored_sites
   new_sites->num_sites = 0;
   new_sites->max_sites = INITIAL_MAX_SITES;
   new_sites->total_sites = 0;
-  new_sites->has_qvalues = FALSE;
+  new_sites->has_qvalues = false;
   return(new_sites);
 }
 
@@ -200,7 +200,7 @@ static int site_compare_by_id
  * Sort a given set of sites by pvalue or by sequence ID and position.
  *************************************************************************/
 static void sort_sites
-  (BOOLEAN_T sort_by_pvalue,
+  (bool sort_by_pvalue,
    SCORED_SITES_T* site_list)
 {
   check_null_sites(site_list);
@@ -251,7 +251,7 @@ void convert_pvalues_to_qvalues
   }
 
   // Sort by p-value.
-  sort_sites(TRUE, site_list);
+  sort_sites(true, site_list);
 
   // Extract the p-values into an array.
   ARRAY_T* pvalues = allocate_array(num_sites);
@@ -262,8 +262,8 @@ void convert_pvalues_to_qvalues
 
   // Convert them to q-values.
   compute_qvalues(
-    FALSE, // Don't stop with FDR.
-		TRUE, // Don't estimate pi-zero.
+    false, // Don't stop with FDR.
+		true, // Don't estimate pi-zero.
 		NULL, // Don't store pi-zero in a file.
 		NUM_BOOTSTRAPS,
 		NUM_BOOTSTRAP_SAMPLES,
@@ -278,10 +278,10 @@ void convert_pvalues_to_qvalues
   for (i_site = 0; i_site < num_sites; i_site++) {
     site_list->sites[i_site]->qvalue = get_array_item(i_site, pvalues);
   }
-  site_list->has_qvalues = TRUE;
+  site_list->has_qvalues = true;
 
   // Sort by sequence ID and position.
-  sort_sites(FALSE, site_list);
+  sort_sites(false, site_list);
 
 }
 
@@ -316,7 +316,7 @@ void print_scored_sites
     SCORED_SITE_T* this_site = site_list->sites[i_site];
 
     // Are we at the start of a new sequence?
-    BOOLEAN_T new_sequence
+    bool new_sequence
       = ((current_sequence == NULL) ||
 	 (strcmp(current_sequence, this_site->seq_name) != 0));
 

@@ -22,8 +22,8 @@
 #include "meme.h"
 #include "logs.h"
 
-static BOOLEAN init_log_done = FALSE;
-static BOOLEAN init_exp_done = FALSE;
+static bool init_log_done = false;
+static bool init_exp_done = false;
 
 /**********************************************************************/
 /*

@@ -290,7 +290,7 @@ void linklst_sort(int (*comparator)(void*, void*), LINKLST_T *linklst) {
   if (linklst->size <= 1) return;
   k = 1;
   p = linklst->first;
-  while (TRUE) {
+  while (true) {
     q = p;
     for (i = 0; q != NULL && i < k; ++i) q = q->after; 
     psize = i;

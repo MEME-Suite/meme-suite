@@ -14,6 +14,7 @@
 #include "string-list.h"
 #include "object-list.h"
 #include "clustalw-io.h"
+#include "macros.h"	// for myfree
 
 #define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
@@ -81,7 +82,7 @@ ALIGNMENT_T* allocate_alignment(
   int seq_length = strlen(get_raw_sequence(sequences[0]));
   int i;
   for (i = 0; i < num_sequences; i++) {
-    myassert(TRUE,
+    myassert(true,
 	     strlen(get_raw_sequence(sequences[i])) == seq_length,
 	     "Sequence #1 (%s) is length=%d, but sequence #%d (%s) is length=%d.\n<%s>\n",
 	     get_seq_name(sequences[0]), seq_length, i, 
@@ -456,7 +457,7 @@ static ARRAY_T* build_alignment_column_counts(
 OBJECT_LIST_T* get_alignment_column_freqs_list
   (ALPH_T* alph, 
    STRING_LIST_T* filenames,
-  BOOLEAN_T remove_allgap_seqs) 
+  bool remove_allgap_seqs) 
 {
   int file_index;
   int num_filenames = get_num_strings(filenames);
@@ -482,7 +483,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
     // Read the alignment
     int ref_seq_index = 0;
     ALIGNMENT_T* alignment = 
-      read_alignment_from_file(filename, TRUE, remove_allgap_seqs, &ref_seq_index);
+      read_alignment_from_file(filename, true, remove_allgap_seqs, &ref_seq_index);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
 
     // Try to retrieve the counts so far for this list of species.
@@ -660,29 +661,29 @@ int* get_cumulative_gap_count(int seqIndex, ALIGNMENT_T* alignment) {
 /****************************************************************************
  *  Does a column of an alignment contain gaps?
  ****************************************************************************/
-BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
+bool alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
 
   int i = 0;
   for (i = 0; i < alignment->num_sequences; i++) {
     char c = get_seq_char(index, alignment->sequences[i]);
     if (c == '-' || c == '.') {
-      return(TRUE);
+      return(true);
     }
   }
-  return(FALSE);
+  return(false);
 }
 
 /****************************************************************************
  *  Does a column of an alignment contain any ambiguity codes?
  ****************************************************************************/
-BOOLEAN_T alignment_site_ambiguous(ALPH_T* alph, int index, ALIGNMENT_T* alignment) {
+bool alignment_site_ambiguous(ALPH_T* alph, int index, ALIGNMENT_T* alignment) {
 
   int i;
   for (i = 0; i < alignment->num_sequences; i++) {
     char c = get_seq_char(index, alignment->sequences[i]);
-    if (!alph_is_concrete(alph, c)) return(TRUE);
+    if (!alph_is_concrete(alph, c)) return(true);
   }
-  return(FALSE);
+  return(false);
 }
 
 /****************************************************************************
@@ -1021,8 +1022,8 @@ static ALIGNMENT_T* remove_allgap_sequences(ALIGNMENT_T* alignment)
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file
   (char *filename, 
-   BOOLEAN_T sort,
-   BOOLEAN_T remove_allgap_seqs,
+   bool sort,
+   bool remove_allgap_seqs,
    int* ref_seq_index
   )
 {

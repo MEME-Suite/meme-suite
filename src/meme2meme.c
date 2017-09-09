@@ -158,7 +158,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
         options->xalph = true;
         break;
       case '?':           //unrecognised or ambiguous argument
-        bad_argument = TRUE;
+        bad_argument = true;
     }
   }
   if (bad_argument) usage("One or more unknown or ambiguous options were supplied.");

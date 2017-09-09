@@ -198,7 +198,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
       strncat(motif_file, "/", 1);
       strncat(motif_file, motifid, strlen(motifid));
-      CL_create1(currmotif, FALSE, FALSE, "MOMO", motif_file, FALSE, TRUE);
+      CL_create1(currmotif, false, false, "MOMO", motif_file, false, true);
       
       if (options.algorithm == Motifx) {
         fprintf(momo_file, "final_pattern: %s score: %.12f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
@@ -303,7 +303,7 @@ void print_momo_html_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
 
 void create_directory(MOMO_OPTIONS_T options) {
   
-  const BOOLEAN_T PRINT_WARNINGS = FALSE;
+  const bool PRINT_WARNINGS = false;
   if (create_output_directory(
                               options.output_dirname,
                               options.allow_clobber,

@@ -30,7 +30,7 @@ typedef struct reduction_packet {
   double s_nsites;			/* starting nsites */
   double width;				// width of motif
   double llr;				// LLR of motif
-  double classic;			// TRUE if Classic objective function
+  double classic;			// true if Classic objective function
   double ID; /* Use a double so the MPI type handle is simple. */
 } REDUCE_PACKET;
 
@@ -95,7 +95,7 @@ EXTERN SEQ_PARAMS *start_n_end;
 #ifdef PARALLEL
 #define load_balance_llr(nsites, pal) (llr_node((nsites),(pal)) == mpMyID())
 #else
-#define load_balance_llr(nsites, pal) TRUE
+#define load_balance_llr(nsites, pal) true
 #endif
 
 /***************************************************************************/

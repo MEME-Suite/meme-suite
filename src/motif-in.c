@@ -1,4 +1,3 @@
-
 #include <assert.h>
 #include <string.h>
 
@@ -27,10 +26,10 @@ struct mread {
   MFORMAT_T *formats;         // The motif readers
   int valid;                  // The count of valid readers left
   int total;                  // The total readers left
-  BOOLEAN_T success;          // Has a reader returned a motif
+  bool success;          // Has a reader returned a motif
   FILE *fp;                   // Optional file to read from
   double trim_bits;           // Trim the motifs from the edges
-  BOOLEAN_T trim;             // Should the motif be trimmed?
+  bool trim;             // Should the motif be trimmed?
   int count;                  // The current count of processed motifs
   bool symmetrical;	      // Should the pseudocount background be made symmetrical if possible?
 };
@@ -41,7 +40,7 @@ struct mread {
 struct mformat {
   char *name;
   void *data;
-  BOOLEAN_T valid; // is the parser still valid
+  bool valid; // is the parser still valid
   void (*destroy)(void *data);
   void (*update)(void *data, const char *buffer, size_t size, short end);
   short (*match_score)(void *data); // larger number means better match
@@ -53,7 +52,7 @@ struct mformat {
   MOTIF_T* (*next_motif)(void *data);
   ALPH_T* (*get_alphabet)(void *data);
   int (*get_strands)(void *data);
-  BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg);
+  bool (*get_bg)(void *data, ARRAY_T **bg);
   void* (*motif_optional)(void *data, int option); // optional component at motif scope
   void* (*file_optional)(void *data, int option); // optional component at file scope
 };
@@ -86,7 +85,7 @@ void add_format(
   MOTIF_T* (*next_motif)(void *data),
   ALPH_T* (*get_alphabet)(void *data),
   int (*get_strands)(void *data),
-  BOOLEAN_T (*get_bg)(void *data, ARRAY_T **bg),
+  bool (*get_bg)(void *data, ARRAY_T **bg),
   void* (*motif_optional)(void *data, int option), // optional component at motif scope
   void* (*file_optional)(void *data, int option) // optional component at file scope
 ) {
@@ -98,7 +97,7 @@ void add_format(
 
   format->name = name;
   format->data = init(mread->filename, mread->options);
-  format->valid = TRUE;
+  format->valid = true;
   format->destroy = destroy;
   format->update = update;
   format->match_score = match_score;
@@ -192,7 +191,7 @@ static void update_parser(
   // reorganise the parser list
   if (format->has_error(format->data)) {
     // error occurred! parser not valid
-    format->valid = FALSE;
+    format->valid = false;
     if (format != mread->formats+(mread->valid - 1)) {
       // not the last valid in the list so we have to swap
       MFORMAT_T temp;
@@ -212,7 +211,7 @@ static void update_parser(
       mread->formats[0] = temp;
     }
     mread->valid = 1;
-    mread->success = TRUE;
+    mread->success = true;
     parser_selected(mread);
   }
 } // update_parser
@@ -355,7 +354,9 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
  * filename to help determine the most
  * likely file type.
  */
-MREAD_T* mread_create(const char *filename, int options, 
+MREAD_T* mread_create(
+  const char *filename, 
+  int options, 
   bool symmetrical	// make background symmetrical if alphabet is complementable
 ) {
   MREAD_T * mread = mm_malloc(sizeof(MREAD_T));
@@ -420,7 +421,6 @@ void mread_set_conversion(
   mread->other_bg_src = NULL;
   // copy bg
   if (bg != NULL) {
-fprintf(stderr, "Copying background in mread_set_conversion\n");
     if (get_array_length(bg) < alph_size_core(alph)) {
       die("Background too short for alphabet %s. "
           "Has %d entries but needs at least %d.", alph_name(alph),
@@ -506,7 +506,7 @@ void mread_set_pseudocount(MREAD_T *mread, double pseudocount) {
  */
 void mread_set_trim(MREAD_T *mread, double trim_bits) {
   mread->trim_bits = trim_bits;
-  mread->trim = TRUE;
+  mread->trim = true;
 }
 
 void mread_destroy(MREAD_T *mread) {
@@ -529,13 +529,13 @@ void mread_destroy(MREAD_T *mread) {
   free(mread);
 }
 
-static BOOLEAN_T motif_avaliable(MREAD_T *mread) {
+static bool motif_avaliable(MREAD_T *mread) {
   // check that we know the format
   if (mread->success) {
     MFORMAT_T *format = mread->formats;
     return format->valid && format->has_motif(format->data);
   }
-  return FALSE;
+  return false;
 }
 
 #define MREAD_BUFFER_SIZE 100
@@ -556,7 +556,7 @@ static inline void attempt_read_motif(MREAD_T *mread) {
 /*
  * Is there another motif to return
  */
-BOOLEAN_T mread_has_motif(MREAD_T *mread) {
+bool mread_has_motif(MREAD_T *mread) {
   attempt_read_motif(mread);
   return motif_avaliable(mread);
 }
@@ -657,7 +657,7 @@ ARRAY_T *mread_get_background(MREAD_T *mread) {
   if (mread->pseudo_bg) {
     bg = allocate_array(get_array_length(mread->pseudo_bg));
     copy_array(mread->pseudo_bg, bg);
-    if (mread->options & CALC_AMBIGS) calc_ambigs(alph, FALSE, bg);
+    if (mread->options & CALC_AMBIGS) calc_ambigs(alph, false, bg);
     return bg;
   }
   return NULL;

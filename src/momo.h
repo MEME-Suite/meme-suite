@@ -39,12 +39,12 @@ typedef struct options {
   
   ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
   
-  BOOLEAN_T allow_clobber;              // Allow overwritting of files in output directory.
-  BOOLEAN_T eliminate_repeats;          // Eliminate Repeats ?
-  BOOLEAN_T filter;                     // Filter?
-  BOOLEAN_T hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
-  BOOLEAN_T remove_unknowns;                 // Remove sequences with unknown flanks
-  BOOLEAN_T single_motif_per_mass;      // Create a single motif per mass ?
+  bool allow_clobber;              // Allow overwritting of files in output directory.
+  bool eliminate_repeats;          // Eliminate Repeats ?
+  bool filter;                     // Filter?
+  bool hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
+  bool remove_unknowns;                 // Remove sequences with unknown flanks
+  bool single_motif_per_mass;      // Create a single motif per mass ?
   
   char* command_line;                   // Full command line
   char* filter_field;                   // Field to filter on
@@ -106,7 +106,7 @@ typedef struct modinfo {
   HASH_TABLE bg_seq_table;
   ARRAYLST_T * bg_seq_list;
   ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
-  BOOLEAN_T* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
+  bool* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
                                                   // amino acid. false otherwise.
   ARRAYLST_T* modl_ops;                           // Only used for MoDL algorithm. Contains a list of MODL_STEP_T*.
 } MOD_INFO_T;

@@ -16,6 +16,7 @@
 #include "red-black-tree.h"
 #include "xlate-in.h"
 
+#include <string.h>
 #include <assert.h>
 #include <ctype.h>
 #include <limits.h>
@@ -1961,11 +1962,11 @@ bool is_palindrome(
   int w = strlen(word);         // length of word
 
   // check if word is palindromic
-  bool pal = TRUE;
+  bool pal = true;
   char *s1, *s2;
   for (s1=word,s2=word+w-1; pal && s1<s2; s1++, s2--) {
     if (*s1 != comp_sym(alph, *s2)) {
-      pal = FALSE;
+      pal = false;
       break;
     }
   }

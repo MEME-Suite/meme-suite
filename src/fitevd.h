@@ -49,7 +49,7 @@ typedef struct score {
   double gc;				// GC content around match.
   int nhits;				/* number of hits in match (repeated match) */
   int span;				/* length of match (repeated match) */
-  BOOLEAN_T ok_span;			// Span not too long?
+  bool ok_span;			// Span not too long?
   double pv;				/* p-value of score */
   char *id;				/* optional string identifier */
 } SCORE;
@@ -62,7 +62,7 @@ typedef struct score_set {
   SCORE *scores;                        /* array containing X = {(s_i,t_i)} */
   int max_t;                            /* maximum target length (t_i) */
   int q;                                /* length of query */
-  BOOLEAN_T negatives_only;		// All negatives?
+  bool negatives_only;		// All negatives?
   int max_gap;				// Maximum gap allowed.
   double total_length;   		// Total size of database.
   double min_e;				// Mininum E-value of scores.
@@ -109,7 +109,7 @@ typedef struct evd_set {
   int non_outliers;			// Total non-outliers among scores.
   int N;				// E = N p.
   DISTR_T dtype;			// Type of Score Distribution
-  BOOLEAN_T negatives_only;		// Distribution from synthetiic sequences.
+  bool negatives_only;		// Distribution from synthetiic sequences.
   double min_e;				// Minimum Evalue.
   double sum_log_e;			// Sum log(Evalue < 1).
   char msg[100];			// Success/failure message.
@@ -301,7 +301,7 @@ extern SCORE_SET *set_up_score_set(
   PROB_T p_threshold,           // P-value threshold for motif hits.
   PROB_T dp_threshold,          // Score threshold for DP.
   int    max_gap,               // Maximum gap length to allow in matches.
-  BOOLEAN_T negatives_only,     // Negatives only in score set?
+  bool negatives_only,     // Negatives only in score set?
   MHMM_T* the_hmm               // The HMM itself.
 );
 

@@ -417,7 +417,7 @@ function make_sdb_table() {
     row = sdb_row.cloneNode(true);
     row.querySelector(".sdb_name").appendChild(document.createTextNode(sdb_db.name));
     row.querySelector(".sdb_last_modified").appendChild(document.createTextNode(sdb_db.last_modified));
-    row.querySelector(".sdb_loaded").appendChild(document.createTextNode(sdb_db.loaded - sdb_db.excluded));
+    row.querySelector(".sdb_loaded").appendChild(document.createTextNode(sdb_db.loaded));
     row.querySelector(".sdb_sig_motifs").appendChild(document.createTextNode(pm_count[i]));
     row.querySelector(".sdb_redundant_motifs").appendChild(document.createTextNode(rm_count[i]));
     sdb_tbody.appendChild(row);

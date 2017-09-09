@@ -17,9 +17,9 @@
 VERBOSE_T verbosity = QUIET_VERBOSE;
 
 typedef struct meme2images_options {
-  BOOLEAN_T png;
-  BOOLEAN_T eps;
-  BOOLEAN_T rc;
+  bool png;
+  bool eps;
+  bool rc;
   char *dir;
   char *motifs_file;
   RBTREE_T *ids;
@@ -65,7 +65,7 @@ static void usage(char *format, ...) {
  **************************************************************************/
 void process_arguments(int argc, char **argv, OPTIONS_T *options) {
   int option_index = 1;
-  BOOLEAN_T bad_argument = FALSE;
+  bool bad_argument = false;
 
   struct option meme2images_options[] = {
     {"motif", required_argument, NULL, 'm'},
@@ -77,9 +77,9 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
   };
 
   // set defaults
-  options->png = FALSE;
-  options->eps = FALSE;
-  options->rc = FALSE;
+  options->png = false;
+  options->eps = false;
+  options->rc = false;
   options->dir = NULL;
   options->motifs_file = NULL;
   options->ids = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
@@ -93,19 +93,19 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
         rbtree_make(options->ids, optarg, NULL);
         break;
       case 'e':    //-eps
-        options->eps = TRUE;
+        options->eps = true;
         break;
       case 'p':    //-png
-        options->png = TRUE;
+        options->png = true;
         break;
       case 'r':    //-rc
-        options->rc = TRUE;
+        options->rc = true;
         break;
       case 'h':           //-help
         usage(NULL);
         break;
       case '?':           //unrecognised or ambiguous argument
-        bad_argument = TRUE;
+        bad_argument = true;
     }
   }
   if (bad_argument) usage("One or more unknown or ambiguous options were supplied.");
@@ -123,8 +123,8 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
 
   // if no option is set then output both png and eps
   if (!(options->png || options->eps)) {
-    options->png = TRUE;
-    options->eps = TRUE;
+    options->png = true;
+    options->eps = true;
   }
 }
 
@@ -164,14 +164,14 @@ static void generate_motif_logos(OPTIONS_T *options, STR_T *path, MOTIF_T *motif
   path_len = str_len(path);
   
   str_appendf(path, "logo%s", name);
-  CL_create1(motif, FALSE, FALSE, "MEME (no SSC)", str_internal(path), 
+  CL_create1(motif, false, false, "MEME (no SSC)", str_internal(path), 
       options->eps, options->png);
 
   if (options->rc) {
     str_truncate(path, path_len);
     str_appendf(path, "logo_rc%s", name);
     reverse_complement_motif(motif);
-    CL_create1(motif, FALSE, FALSE, "MEME (no SSC)", str_internal(path), 
+    CL_create1(motif, false, false, "MEME (no SSC)", str_internal(path), 
         options->eps, options->png);
   }
 
@@ -190,7 +190,7 @@ static void generate_file_logos(OPTIONS_T *options) {
   str_append(path, options->dir, strlen(options->dir));
   if (str_char(path, -1) != '/') str_append(path, "/", 1);
   // create output directory
-  if (create_output_directory(str_internal(path), TRUE, FALSE)) 
+  if (create_output_directory(str_internal(path), true, false)) 
     exit(EXIT_FAILURE);
   // open motif file
   mread = mread_create(options->motifs_file, OPEN_MFILE, true);
@@ -202,7 +202,7 @@ static void generate_file_logos(OPTIONS_T *options) {
     destroy_motif(motif);
   }
   mread_destroy(mread);
-  str_destroy(path, FALSE);
+  str_destroy(path, false);
 }
 
 /**************************************************************************

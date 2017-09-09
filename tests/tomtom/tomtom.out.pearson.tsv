@@ -1,4 +1,4 @@
-#Query ID	Target ID	Optimal offset	p-value	E-value	q-value	Overlap	Query consensus	Target consensus	Orientation
+Query ID	Target ID	Optimal offset	p-value	E-value	q-value	Overlap	Query consensus	Target consensus	Orientation
 V_MYOD_01	V_MYOD_01	0	3.05501e-18	1.52751e-17	3.05501e-17	12	CAACAGGTGGTG	CAACAGGTGGTG	+
 V_MYOD_01	V_E47_01	1	0.000472507	0.00236253	0.00236253	12	CAACAGGTGGTG	ACGGCAGGTGTCCCC	+
 V_MYOD_01	V_AP4_01	2	0.0437744	0.218872	0.109436	12	CAACAGGTGGTG	AGAACCAGCTGCGGTCAG	+

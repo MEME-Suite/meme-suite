@@ -7,16 +7,40 @@ my $tomtom_json_ignore = [
 my @mode = ("allr", "ed", "kullback",
   "pearson", "sandelin", "blic1", "blic5");
 
+my $verbosity = 1;
+
+&test('tomtom1', '-m, -mi, -xalph, -bfile, -evalue, -thresh',
+  'tomtom', '',
+  ['-oc', 'results/tomtom1', '-verbosity', $verbosity, '-evalue', '-thresh', 10,
+    '-m', 'TGCm1C', '-mi', 3, '-xalph', '-bfile', 'common/dna_with_covalent.bg',
+    'common/dna_with_covalent.meme', 'common/dna_with_covalent.meme', 'common/Jaspar-subset.meme'
+  ],
+  [
+    {
+      output => 'results/tomtom1/tomtom.tsv',
+      reference => 'tomtom/tomtom.dna_with_covalent.tsv',
+      type => 'text'
+    },
+    {
+      output => 'results/tomtom1/tomtom.html',
+      reference => 'tomtom/tomtom.dna_with_covalent.html',
+      type => 'json',
+      ignore => $tomtom_json_ignore
+    }
+  ],
+  'results/tomtom1'
+);
+
 # Test tomtom (7 distance measures, 2 scoring modes)
-my $counter = 1;
+my $counter = 2;
 for (my $complete = 0; $complete <= 1; $complete++) {
   my $com = ($complete ? 'complete.' : '');
   my @incom = ($complete ? () : ('-incomplete-scores'));
   foreach my $score (@mode) {
-    my $txt = 'tomtom.'. $com . 'out.' . $score;
+    my $tsv = 'tomtom.'. $com . 'out.' . $score . '.tsv';
     my $html = 'tomtom.'. $com . 'out.' . $score . '.html';
     my $out_dir = catdir('results', 'tomtom'.$counter);
-    my @args = ('-verbosity', 1,
+    my @args = ('-verbosity', $verbosity,
       #'-dist', $score, '-text', @incom, 
       '-dist', $score, '-oc', $out_dir, @incom, 
       'common/sample.meme', 'common/sample.meme');
@@ -25,8 +49,8 @@ for (my $complete = 0; $complete <= 1; $complete++) {
       'tomtom', '', \@args, 
       [
         {
-          output => catfile($out_dir, 'tomtom.txt'),
-          reference => 'tomtom/' . $txt, 
+          output => catfile($out_dir, 'tomtom.tsv'),
+          reference => 'tomtom/' . $tsv, 
           type => 'text'
         },
         {
@@ -39,6 +63,6 @@ for (my $complete = 0; $complete <= 1; $complete++) {
       #'results/' . $dir
       $out_dir
     );
-    $counter++
+    $counter++;
   }
 }

@@ -31,7 +31,7 @@ STRING_LIST_T *create_mask_list(
   int max_w,                    // maximum word length
   int min_key,                  // mininum key length
   int max_key,                  // maximum key length
-  BOOLEAN revcomp               // TRUE if scoring both DNA strands
+  bool revcomp               // true if scoring both DNA strands
 );
 
 HIST *create_seq_length_hist (
@@ -58,10 +58,10 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   double *hist,			// site count histogram
   int w,			// width of motif
   int len,  			// (maximum) sequence length
-  BOOLEAN central		// just consider central regions if TRUE
+  bool central		// just consider central regions if true
 );
 
-BOOLEAN check_sequence_length_distribution(
+bool check_sequence_length_distribution(
   DATASET *pos_dataset,
   DATASET *neg_dataset
 );

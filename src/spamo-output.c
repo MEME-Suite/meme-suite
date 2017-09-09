@@ -100,13 +100,13 @@ void output_secondary_motif_txt(FILE *txt_output,
  *
  **************************************************************************/
 static void dump_sequence_matches(FILE *out, int margin, int bin, 
-    double sigthresh, BOOLEAN_T sig_only, RBTREE_T *sequences,
+    double sigthresh, bool sig_only, RBTREE_T *sequences,
     MOTIF_T *primary_motif, SECONDARY_MOTIF_T *secondary_motif,
     ARRAY_T **matches) {
   RBNODE_T *node;
   SEQUENCE_T *sequence;
   int idx, seqlen, i, j, start, end, secondary, secondary_pos, primary_len, secondary_len, distance;
-  BOOLEAN_T primary_rc, secondary_rc, downstream; 
+  bool primary_rc, secondary_rc, downstream; 
   char *buffer, *seq, *primary_match, *secondary_match;
   ARRAY_T *secondary_array;
   ALPH_T *alph;
@@ -262,7 +262,7 @@ static char* make_pattern_file_name(char *prefix, char *ext, MOTIF_T* primary, S
  * Create an output file and dump the sequence matches to file.
  **************************************************************************/
 void output_sequence_matches(char *dir, int margin, int bin, double sigthresh,
-    BOOLEAN_T sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif,
+    bool sig_only, RBTREE_T *sequences, MOTIF_T *primary_motif,
     SECONDARY_MOTIF_T *secondary_motif, ARRAY_T **matches) {
   FILE *out;
   int file_name_len;

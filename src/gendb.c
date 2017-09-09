@@ -4488,9 +4488,9 @@ static void process_arguments(int argc, char** argv, GENDB_T *config) {
         if (*endptr != '\0') {
           usage("Background model order \"%s\" was not a number", optarg);
         } else if (config->bg_order < 0) {
-          usage("Background model order \"%s\" can not be negative", optarg);
+          usage("Background model order \"%s\" cannot be negative", optarg);
         } else if (config->bg_order > MAX_ORDER) {
-          usage("Background model order \"%s\" can not exceed %d", optarg, MAX_ORDER);
+          usage("Background model order \"%s\" cannot exceed %d", optarg, MAX_ORDER);
         }
         break;
       case 'f': // ambiguous character frequency
@@ -4498,7 +4498,7 @@ static void process_arguments(int argc, char** argv, GENDB_T *config) {
         if (*endptr != '\0') {
           usage("Ambiguous character frequency \"%s\" was not a number", optarg);
         } else if (config->ambig < 0) {
-          usage("Ambiguous character frequency \"%s\" can not be negative", optarg);
+          usage("Ambiguous character frequency \"%s\" cannot be negative", optarg);
         }
         break;
       case 'm': // minimum sequence length
@@ -4507,7 +4507,7 @@ static void process_arguments(int argc, char** argv, GENDB_T *config) {
         if ((errno != 0 && config->min == 0) || *endptr != '\0') {
           usage("Minimum sequence length \"%s\" was not a number", optarg);
         } else if (config->min < 0) {
-          usage("Minimum sequence length \"%s\" can not be negative", optarg);
+          usage("Minimum sequence length \"%s\" cannot be negative", optarg);
         } else if (config->max != -1 && config->max < config->min) {
           usage("Minimum sequence length (%d) must be smaller than or equal to "
               "the maximum sequence length (%d)", config->min, config->max);
@@ -4519,7 +4519,7 @@ static void process_arguments(int argc, char** argv, GENDB_T *config) {
         if ((errno != 0 && config->max == 0) || *endptr != '\0') {
           usage("Maximum sequence length \"%s\" was not a number", optarg);
         } else if (config->max < 0) {
-          usage("Maximum sequence length \"%s\" can not be negative", optarg);
+          usage("Maximum sequence length \"%s\" cannot be negative", optarg);
         } else if (config->min != -1 && config->min > config->max) {
           usage("Maximum sequence length (%d) must be larger than or equal to "
               "the minimum sequence length (%d)", config->max, config->min);

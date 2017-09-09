@@ -26,7 +26,7 @@ static const double c_def = 1.44;  /* seems to work well, so does 1.21 */
 static const double u_def = 0.1;
 static const double q_def = 1e99;
 static const unsigned s_def = 1;
-static const int Q_def = FALSE;
+static const int Q_def = false;
 
 static void usage(void) {
   die("\
@@ -233,7 +233,7 @@ void getargs(args *a, int argc, char **argv) {
       a->seed = xatou(optarg);
       break;
     case 'Q':
-      a->quiet = TRUE;
+      a->quiet = true;
       break;
     case 'M':
       a->embed = "M";

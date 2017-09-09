@@ -53,7 +53,7 @@ static double choose
 #define LINE_LENGTH 70
 static void emit_sequence
   (FILE*     outfile,
-   BOOLEAN_T print_motifs, // Print motif IDs rather than sequence.
+   bool print_motifs, // Print motif IDs rather than sequence.
    char*     seqname,
    MHMM_T*   the_hmm)
 {
@@ -74,7 +74,7 @@ static void emit_sequence
 
     /* Emit a character.
      *
-     * N.B. We must do this even with print_motifs=TRUE, so that the
+     * N.B. We must do this even with print_motifs=true, so that the
      * number of calls to drand_mt() is the same.  Otherwise, two
      * different runs with the same random seed but with and without
      * print_motifs turned on would not yield the same results.
@@ -117,7 +117,7 @@ int main(int argc, char *argv[])
 
   // Set default options.
   int       num_seqs = 1;
-  BOOLEAN_T print_motifs = FALSE;
+  bool print_motifs = false;
   long      seed = time(0);
 
   // Define command line options.
@@ -160,7 +160,7 @@ int main(int argc, char *argv[])
     if (strcmp(option_name, "numseq") == 0) {
       num_seqs = atoi(option_value);
     } else if (strcmp(option_name, "occurs") == 0) {
-      print_motifs = TRUE;
+      print_motifs = true;
     } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     }

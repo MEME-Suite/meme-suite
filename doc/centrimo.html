@@ -141,25 +141,12 @@
               </td>
               <td>The program applies a pseudocount of 0.1.</td>
             </tr>
-	    <tr>
-	      <td class='popt'>--inc</td><td><span class="pdat">pattern</span></td>
-	      <td>Select motifs with names matching the pattern. The pattern can
-	      contain shell like wildcards (e.g., '*') though they must be escaped
-	      or quoted to prevent the shell from auto-expanding them. This option
-	      may be may be repeated and all the patterns will be used. Note:
-	      <code>--motif</code> is a synonym for <code>--inc</code>.</td>
-	      <td>Unless the <span class='popt'>--exc</span> option has been specified,
-	      all the motifs are used.</td>
-	    </tr>
-	    <tr>
-	      <td class='popt'>--exc</td><td><span class="pdat">pattern</span></td>
-	      <td>Exclude the motifs with names matching the pattern. The pattern
-	      can contain shell like wildcards (e.g., '*') though they must be
-	      escaped or quoted to prevent the shell from auto-expanding them. This
-	      option may be may be repeated and all the patterns will be used.</td>
-	      <td>Unless the <span class='popt'>--inc</span> option has been specified,
-	      all the motifs are used.</td>
-	    </tr>
+            <script>
+              wropt("all-inc", {"inc": true, "ddash": true, "centrimo": true});
+            </script>
+            <script>
+              wropt("all-inc", {"inc": false, "ddash": true, "centrimo": true});
+            </script>
             <tr>
               <td class="popt">--seqlen</td><td><span class="pdat">length</span></td>
               <td>Use sequences with the length <span class="pdat">length</span> 

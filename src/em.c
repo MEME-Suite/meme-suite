@@ -153,8 +153,8 @@ void em(
       seq[i] = alph_char(dataset->alph, s_point->e_cons0[i]);
     }
     seq[s_point->w0] = '\0';
-    BOOLEAN start_in_motif = FALSE;
-    BOOLEAN cons_given = iseq < 0;		// true if -cons was given
+    bool start_in_motif = false;
+    bool cons_given = iseq < 0;		// true if -cons was given
     int w = cons_given ? strlen(s_point->cons0) : 0;
     for (i=0; i<model->nsites; i++) {
       if (cons_given) {
@@ -163,13 +163,13 @@ void em(
         ioff = model->maxima[i].y;
 //FIXME: handle wild cards
         if (!strncmp(s_point->cons0, dataset->samples[iseq]->seq+ioff, w)) {
-	  start_in_motif = TRUE;
+	  start_in_motif = true;
 	  break;
         }
       } else {
         // Check if start position is one of sites.
 	if (model->maxima[i].x == iseq && model->maxima[i].y == ioff) {
-	  start_in_motif = TRUE;
+	  start_in_motif = true;
 	  break;
 	}
       }
@@ -191,9 +191,9 @@ void em(
   */
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   if (dataset->objfun==NZ) {
-    set_seq_groups_to_include(dataset, TRUE, FALSE, FALSE);
+    set_seq_groups_to_include(dataset, true, false, false);
   } else {
-    set_seq_groups_to_include(dataset, TRUE, TRUE, TRUE);
+    set_seq_groups_to_include(dataset, true, true, true);
   }
   M_STEP(model, dataset, priors, wnsites);
   restore_seq_groups_to_include(dataset);

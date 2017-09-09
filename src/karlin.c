@@ -91,16 +91,16 @@ Boolean	karlin(long low,long high,double *pr,double *lambda,double *K,double *H)
 
 	if (low>=0) {
 	   fprintf(stderr,"Lowest score must be negative.\n");
-	   return FALSE;
+	   return false;
 	}
 	for (i=range=high-low;i> -low && !pr[i];--i);
 	if (i<= -low) {
 	   fprintf(stderr,"A positive score must be possible.\n");
-	   return FALSE;
+	   return false;
 	}
 	for (sum=i=0;i<=range;sum+=pr[i++]) if (pr[i]<0) {
 	   fprintf(stderr,"Negative probabilities not allowed.\n");
-	   return FALSE;
+	   return false;
 	}
 	if (sum<0.99995 || sum>1.00005)
 	   fprintf(stderr,"Probabilities sum to %.4f.  Normalizing.\n",sum);
@@ -109,7 +109,7 @@ Boolean	karlin(long low,long high,double *pr,double *lambda,double *K,double *H)
 	if (Sum>=0) {
 	   fprintf(stderr,"Invalid (non-negative) expected score:  %.3f\n",Sum);
 	   free(p);
-	   return FALSE;
+	   return false;
 	}
 
 	/* Calculate the parameter lambda */
@@ -162,7 +162,7 @@ Boolean	karlin(long low,long high,double *pr,double *lambda,double *K,double *H)
 	*K = (j*exp(-2*Sum))/(av*(1.0-exp(- *lambda*j)));
 	free(p);
 	free(P);
-	return TRUE;		/* Parameters calculated successfully */
+	return true;		/* Parameters calculated successfully */
 }
 
 double ExpectedInformation(a_type A, double lambda, double *freq)

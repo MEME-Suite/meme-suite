@@ -74,7 +74,7 @@ extern void evaluate_seed_DP (
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   MOTYPE mtype,       ///< The type of sequence model evaluation is performed
                      ///< under.
-  BOOLEAN ic,        ///< Consider inverse complement in DNA.
+  bool ic,        ///< Consider inverse complement in DNA.
   DATASET *dataset,  ///< The dataset, containing the sequences used during
                      ///< evaluation of the current seed.
   SP_MATRIX *sp_mat  ///< A matrix of starting points, into which the evaluated

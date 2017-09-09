@@ -41,7 +41,7 @@ struct ranksum_result{
 struct ranksum_datapoint{
 	double score;   // measurement
 	double rank;	// the rank
-	BOOLEAN_T group;// group
+	bool group;// group
 };
 
 /**********************************************************************
@@ -83,7 +83,7 @@ RSD_T *allocate_and_init_ranksum_data(unsigned int size);
 
   Constructor for the ranksum data structure
 **********************************************************************/
-RSDP_T *allocate_ranksum_datapoint(double score, BOOLEAN_T group);
+RSDP_T *allocate_ranksum_datapoint(double score, bool group);
 
 /**********************************************************************
   allocate_ranksum_datapoint()
@@ -130,7 +130,7 @@ RSR_T *allocate_ranksum_result(){
 **********************************************************************/
 RSDP_T *allocate_ranksum_datapoint(
 		double score,
-		BOOLEAN_T group
+		bool group
 ){
 	// Allocate memory and initialize fields
 	RSDP_T *datapoint = mm_malloc(sizeof(RSDP_T));
@@ -280,7 +280,7 @@ RSD_T *get_ranksum_dataset2(
 	void* samples,  	/* the sample set, allows NULL */
   double (*get_sample)(const void*, int), /* sample accessor */
 	void* group,	/* set of the group each samples belongs to, allows NULL */
-  BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
+  bool (*get_group)(const void*, int), /* group accessor */
 	int size 			/* the size of sample set  */
 ){
 	assert(size > 0);
@@ -303,8 +303,8 @@ RSD_T *get_ranksum_dataset2(
 double double_array_get(const void *array, int index) {
   return ((double*)array)[index];
 }
-BOOLEAN_T boolean_array_get(const void *array, int index) {
-  return ((BOOLEAN_T*)array)[index];
+bool boolean_array_get(const void *array, int index) {
+  return ((bool*)array)[index];
 }
 
 /**********************************************************************
@@ -322,7 +322,7 @@ BOOLEAN_T boolean_array_get(const void *array, int index) {
 **********************************************************************/
 RSD_T *get_ranksum_dataset(
 	double* samples,  	/* the sample set */
-	BOOLEAN_T* group,	/* set of the group each samples belongs to */
+	bool* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 ){
   assert(samples != NULL);
@@ -337,7 +337,7 @@ RSD_T *get_ranksum_dataset(
 **********************************************************************/
 RSR_T *ranksum_from_groups(
 		double* samples,  	/* the sample set */
-		BOOLEAN_T* group,	/* set of the group each samples belongs to */
+		bool* group,	/* set of the group each samples belongs to */
 		int size 			/* the size of sample set  */
 ){
 	assert(samples != NULL);
@@ -386,11 +386,11 @@ RSR_T *ranksum_from_sets(
 
 	/* Fill data structure */
 	for (i=0;i<size_a;++i){
-		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_a[i], TRUE);
+		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_a[i], true);
 		add_ranksum_datapoint(dataset, datapoint);
 	}
 	for (i=0;i<size_b;++i){
-		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_b[i], FALSE);
+		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_b[i], false);
 		add_ranksum_datapoint(dataset, datapoint);
 	}
 
@@ -427,7 +427,7 @@ RSR_T* run_ranksum_test(
   run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
   does not change between the ranksum tests but the groups (classes) do.
 **********************************************************************/
-void set_ranksum_groups(RSD_T *dataset, BOOLEAN_T* groups){
+void set_ranksum_groups(RSD_T *dataset, bool* groups){
 	int i;
 	for (i=0;i<dataset->size;++i){
 		dataset->data_points[i]->group = groups[i];
@@ -444,7 +444,7 @@ void set_ranksum_groups(RSD_T *dataset, BOOLEAN_T* groups){
   run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
   does not change between the ranksum tests but the groups (classes) do.
 **********************************************************************/
-void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group){
+void set_ranksum_group(RSD_T *dataset, int position, bool group){
   dataset->data_points[position]->group = group;
 }
 

@@ -85,7 +85,7 @@ static void read_mhmm_state(
     normalize(0.00001, this_state->emit);
 
     /* Calculate probabilities for ambiguous characters. */
-    calc_ambigs(alph, FALSE, this_state->emit);
+    calc_ambigs(alph, false, this_state->emit);
   }
 
   /* Assign 1.0 probabilities to start and end emissions. */
@@ -114,8 +114,8 @@ static void read_mhmm_trans(
 #ifndef NO_RENORMALIZE
   int       one_col;       /* Index of the column in which 1.0 appears. */
   MTYPE     row_sum;       /* Sum of given row (except for the 1.0 entry). */
-  BOOLEAN_T found_one;     /* Does this column contain an entry of 1.0? */
-  BOOLEAN_T found_nonzero; /* ... or an entry other than 0.0? */
+  bool found_one;     /* Does this column contain an entry of 1.0? */
+  bool found_nonzero; /* ... or an entry other than 0.0? */
 #endif
   MTYPE     matrix_item;
 
@@ -139,15 +139,15 @@ static void read_mhmm_trans(
   for (i_row = 0; i_row < num_states; i_row++) {
 
     /* Find out if there's a 1.0 and something nonzero in this row. */
-    found_one = FALSE;
-    found_nonzero = FALSE;
+    found_one = false;
+    found_nonzero = false;
     one_col = 0; /* To prevent compiler warning. */
     for (i_col = 0; i_col < num_states; i_col++) {
       if (get_matrix_cell(i_row, i_col, trans) == 1.0) {
-        found_one = TRUE;
+        found_one = true;
         one_col = i_col;
       } else if (get_matrix_cell(i_row, i_col, trans) != 0.0) {
-	      found_nonzero = TRUE;
+	      found_nonzero = true;
       }
       if (found_one && found_nonzero) {
 	      break;
@@ -246,7 +246,7 @@ static void read_state_emission_prob_from_xml(
     normalize(0.00001, emission_probs);
 
     /* Calculate probabilities for ambiguous characters. */
-    calc_ambigs(alph, FALSE, emission_probs);
+    calc_ambigs(alph, false, emission_probs);
   }
   else {
     /* Assign 1.0 probabilities to start and end emissions. */
@@ -505,7 +505,7 @@ static void read_mhmm_from_xml(
   }
 
   // Fill in ambiguous characters.
-  calc_ambigs(alph, FALSE, (*the_hmm)->background);
+  calc_ambigs(alph, false, (*the_hmm)->background);
 
 
 }
@@ -516,7 +516,7 @@ static void read_mhmm_from_xml(
  * IN: model_file - 
  * OUT: the_hmm - 
  *************************************************************************/
-BOOLEAN_T read_mhmm_xml_file(
+bool read_mhmm_xml_file(
   char*    model_filename, /* The name of the file to be read from. */
   MHMM_T** the_hmm         /* The HMM (not pre-allocated). */
 ) {
@@ -546,7 +546,7 @@ BOOLEAN_T read_mhmm_xml_file(
     if (verbosity > NORMAL_VERBOSE) {
       fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
     }
-    return FALSE;
+    return false;
   } else {
     // Did it validate as a MEME_HMM document?
     if (ctxt->valid == 0 || strcmp((char *) ctxt->intSubName, "MEME_HMM") != 0) {
@@ -572,7 +572,7 @@ BOOLEAN_T read_mhmm_xml_file(
   alph_release(alph);
 
   /* Compute the state-by-state incoming and outgoing transitions. */
-  compute_ins_and_outs(*the_hmm, FALSE);
+  compute_ins_and_outs(*the_hmm, false);
 
   /* free up the resulting document */
   xmlXPathFreeContext(xpath_ctxt);
@@ -580,7 +580,7 @@ BOOLEAN_T read_mhmm_xml_file(
   xmlFreeParserCtxt(ctxt);
   xmlCleanupParser();
 
-  return TRUE;
+  return true;
 
 }
 /*************************************************************************
@@ -607,7 +607,7 @@ void read_mhmm(
   ARRAY_T* motif_widths;	// Array to hold motif widths 
 
   // Begin by assuming that it is an MHMM XML file.
-  BOOLEAN_T result = read_mhmm_xml_file(hmm_filename, the_hmm);
+  bool result = read_mhmm_xml_file(hmm_filename, the_hmm);
   if (result) {
     // If that worked, we're done!
     return;
@@ -615,7 +615,7 @@ void read_mhmm(
 
   // Open the file for reading.
   FILE* hmm_file;
-  if (open_file(hmm_filename, "r", TRUE, "HMM", "HMM", &hmm_file) == 0) {
+  if (open_file(hmm_filename, "r", true, "HMM", "HMM", &hmm_file) == 0) {
     exit(1);
   }
 
@@ -677,7 +677,7 @@ void read_mhmm(
   }
 
   // Extend the distribution to account for ambiguous characters.
-  calc_ambigs(alph, FALSE, (*the_hmm)->background);
+  calc_ambigs(alph, false, (*the_hmm)->background);
 
   // Read the optional fields.
   if (fscanf(hmm_file, " description: %[^\n]", buffer) == 1) {
@@ -728,7 +728,7 @@ void read_mhmm(
 
   /* Read the transition matrix. */
   read_mhmm_trans(hmm_file, num_states, (*the_hmm)->trans);
-  assert(verify_trans_matrix(FALSE, num_states, (*the_hmm)->trans));
+  assert(verify_trans_matrix(false, num_states, (*the_hmm)->trans));
 
   // note the original version of this only used the fscanf but it was 
   // impossible to tell if the fscanf call worked because it had no fields.
@@ -737,7 +737,7 @@ void read_mhmm(
   }
 
   /* Compute the state-by-state incoming and outgoing transitions. */
-  compute_ins_and_outs(*the_hmm, FALSE);
+  compute_ins_and_outs(*the_hmm, false);
 
   // done with alphabet
   alph_release(alph);

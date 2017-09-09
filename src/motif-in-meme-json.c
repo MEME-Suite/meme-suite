@@ -896,7 +896,7 @@ int mhtml2_get_strands(void *data) {
 /*****************************************************************************
  * 
  ****************************************************************************/
-BOOLEAN_T mhtml2_get_bg(void *data, ARRAY_T **bg) {
+bool mhtml2_get_bg(void *data, ARRAY_T **bg) {
   MHTML2_T *parser;
   parser = (MHTML2_T*)data;
   if (parser->data->background == NULL) return false;
@@ -934,7 +934,7 @@ void* mhtml2_file_optional(void *data, int option) {
   if (parser->data->options_found & option) {
     if (parser->data->options_returned & option) {
       die("Sorry, optional values are only returned once. "
-          "This is because we can not guarantee that the "
+          "This is because we cannot guarantee that the "
           "previous caller did not deallocate the memory. "
           "Hence this is a feature to avoid memory bugs.\n");
       return NULL;

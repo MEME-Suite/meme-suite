@@ -50,7 +50,7 @@ static void hash_entry_destroy(
 					// caller must free them if NULL
 );
 
-BOOLEAN hash_insert_str(
+bool hash_insert_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 );
@@ -68,31 +68,31 @@ void hash_set_entry_value(
   HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */
 );
 
-BOOLEAN hash_insert(
+bool hash_insert(
   char *key1,    		/* character key */
   int key2,			/* integer key */
   HASH_TABLE ht         	/* the hash table */
 );
 
-BOOLEAN hash_insert_str_value(
+bool hash_insert_str_value(
   char *key1,			/* character key */
   void *value,			/* the value */
   HASH_TABLE ht			/* the hash table */
 );
 
-BOOLEAN hash_insert_value(
+bool hash_insert_value(
   char *key1,    		/* character key */
   int key2,			/* integer key */
   void *value,			/* the value */
   HASH_TABLE ht         	/* the hash table */
 );
 
-BOOLEAN hash_remove_str(
+bool hash_remove_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 );
 
-BOOLEAN hash_remove(
+bool hash_remove(
   char *key1,                   /* character key */
   int key2,                     /* integer key */
   HASH_TABLE ht                 /* the hash table */

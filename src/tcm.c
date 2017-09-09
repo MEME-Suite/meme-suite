@@ -49,7 +49,7 @@ double tcm_e_step(
   THETA logtheta1_rc = model->logtheta_rc;// motif log(theta) reverse complement
   int w = model->w;                     /* motif width */
   int n_samples = dataset->n_samples;   /* number of sequences */
-  BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
+  bool invcomp = model->invcomp;     /* use reverse complement strand, too */
   double log_sigma = invcomp ? log(0.5) : 0;    /* log \sigma */
   double lambda = model->lambda;        /* \lambda of tcm model */
   double log_lambda = LOG(lambda);      /* log \lambda */
@@ -171,7 +171,7 @@ static double smooth(
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   double p_sum = 0.0;
-  BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
+  bool invcomp = model->invcomp;     /* use reverse complement strand, too */
 
   for (i=0; i<n_samples; i++) {         /* sequence */
     int ioff;

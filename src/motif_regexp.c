@@ -39,7 +39,7 @@ ARRAYLST_T* read_regexp_file(
   bg = get_uniform_frequencies(alph, NULL);
 
   // Open the given MEME file.
-  if (open_file(filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
+  if (open_file(filename, "r", true, "motif", "motifs", &motif_file) == 0)
     exit(1);
 
   while (fscanf(motif_file, pattern, motif_name, motif_regexp) == 2) {
@@ -76,7 +76,7 @@ ARRAYLST_T* read_regexp_file(
           set_matrix_cell(i, alph_comprise(alph, sym_index, j), freq, m->freqs);
         }
       }
-      calc_ambigs(alph, FALSE, get_matrix_row(i, m->freqs));
+      calc_ambigs(alph, false, get_matrix_row(i, m->freqs));
     }
     // Compute and store the motif complexity.
     m->complexity = compute_motif_complexity(m);

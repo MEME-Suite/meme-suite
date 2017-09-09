@@ -35,7 +35,7 @@ struct seq {
   double* priors;               // The priors corresponding to the sequence.
   int*  gc;                     // Cumulative counts of the second complementary pair (G & C in DNA); note: 2Gb size limit.
   double total_gc;              // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
-  BOOLEAN_T is_complete;        // Is this the end of the sequence?
+  bool is_complete;        // Is this the end of the sequence?
 };
 
 
@@ -64,7 +64,7 @@ SEQ_T* allocate_seq
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
   new_sequence->num_priors = 0;
-  new_sequence->is_complete = FALSE;
+  new_sequence->is_complete = false;
 
   // Store the name, truncating if necessary.
   new_sequence->name[0] = 0;
@@ -236,7 +236,7 @@ char* get_raw_subsequence
 
 void set_raw_sequence(
   char *raw_sequence,
-  BOOLEAN_T is_complete,
+  bool is_complete,
   SEQ_T* a_sequence
 ) {
   assert(a_sequence != NULL);
@@ -425,14 +425,14 @@ void index_sequence(SEQ_T* seq, ALPH_T* alph, int options) {
  * sequence object corresponds to the end of the actual sequence.
  **************************************************************************/
 void set_complete
-  (BOOLEAN_T is_complete,
+  (bool is_complete,
    SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
   a_sequence->is_complete = is_complete;
 }
 
-BOOLEAN_T is_complete
+bool is_complete
   (SEQ_T* a_sequence)
 {
   assert(a_sequence != NULL);
@@ -487,7 +487,7 @@ void remove_flanking_xs
 void prepare_sequence (
     SEQ_T* sequence, 
     ALPH_T* alph,
-    BOOLEAN_T hard_mask
+    bool hard_mask
 )
 {
   int i_seq;        // Index in the sequence.
@@ -667,7 +667,7 @@ void set_sequence_weights
 
   /* Read the weights from a file. */
   else {
-    if (open_file(weight_filename, "r", FALSE, "weight", "weights",
+    if (open_file(weight_filename, "r", false, "weight", "weights",
 		  &weight_file) == 0)
       exit(1);
     read_array(weight_file, weights);

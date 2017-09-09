@@ -547,7 +547,7 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
   char sym_str[2];
   if (symbol == '?') {
     add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-          "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
+          "symbol '?' is reserved as a wildcard and cannot be defined to have any other meaning"));
   }
   sym = alph_sym_create(symbol, name, colour, complement, NULL);
   sym_str[0] = symbol;
@@ -622,7 +622,7 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
     // check it is a wildcard
     if (strlen(comprise) != rbtree_size(reader->core)) {
       add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-            "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
+            "symbol '?' is reserved as a wildcard and cannot be defined to have any other meaning"));
     }
   }
   sym_str[0] = symbol;
@@ -700,7 +700,7 @@ ALPH_READER_T* alph_reader_create() {
   reader->seen_upper_case = false;
   reader->messages = linklst_create();
   return reader;
-}
+} // alph_reader_create
 
 /*
  * alph_reader_destroy

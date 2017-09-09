@@ -5,7 +5,7 @@
 #define RCHUNK 100
 
 /* local functions */
-static BOOLEAN read_psp(
+static bool read_psp(
   FILE *data_file,              /* file containing PSP data */
   char **sample_name,           /* unique identifier of saple == positional prior */
   int *w,			/* PSP motif width */
@@ -19,12 +19,12 @@ static long read_psp_data(
 );
 static char *numberstring(
   FILE *data_file,		/* data file */
-  BOOLEAN point,		/* allow '.' at start? */
+  bool point,		/* allow '.' at start? */
   char *name,			/* name of sequence */
-  BOOLEAN skipToEOL             /* if TRUE skip rest of line */
+  bool skipToEOL             /* if true skip rest of line */
 );
-static BOOLEAN all_zeros (
-  BOOLEAN forward,
+static bool all_zeros (
+  bool forward,
   double* data_end,
   int N
 );
@@ -70,8 +70,8 @@ POSPRIORS format:
 void read_psp_file(
   char *psp_filename,		// PSP file name
   DATASET *dataset,		// the dataset
-  BOOLEAN psp_revcomp, 		// PSP file contains both strands
-  BOOLEAN meme_revcomp,		// MEME using both strands
+  bool psp_revcomp, 		// PSP file contains both strands
+  bool meme_revcomp,		// MEME using both strands
   MOTYPE mtype			// model type
 )
 {
@@ -81,7 +81,7 @@ void read_psp_file(
   char *sample_name = NULL;
   double *pospriors = NULL;
   int N = 0;
-  BOOLEAN first_record = TRUE;
+  bool first_record = true;
   double *psp_original_buf = NULL;
 
   FILE *prior_file = fopen(psp_filename,"r");
@@ -103,7 +103,7 @@ void read_psp_file(
     // Check that width hasn't changed.
     if (first_record) {
       dataset->psp_w = new_w;
-      first_record = FALSE;
+      first_record = false;
     } else if (new_w != dataset->psp_w) {
       fprintf(stderr, "PSP width W: `%d' in PSP record with ID: `%s'.\n"
         "doesn't match initial record's W: `%d'.\n", new_w, sample_name, dataset->psp_w);
@@ -254,7 +254,7 @@ void read_psp_file(
 void psp_renormalize(
   DATASET *dataset,		/* the dataset */
   int new_w,			/* new motif width */
-  BOOLEAN revcomp,		/* reverse complement? */
+  bool revcomp,		/* reverse complement? */
   MOTYPE mtype			/* OOPS, ZOOPS or TCM? */
 )
 {
@@ -373,7 +373,7 @@ void psp_renormalize(
 void add_psp_to_log_not_o(
   DATASET *dataset,		/* the dataset */
   int w,			/* motif width */
-  BOOLEAN invcomp,		/* reverse complement? */
+  bool invcomp,		/* reverse complement? */
   MOTYPE mtype 			/* model type */
 )
 {
@@ -420,7 +420,7 @@ void add_psp_to_log_not_o(
  read_psp
  
  Read position-specific priors for a single sequence from the data file.
- Returns FALSE on EOF or bad sequence data.
+ Returns false on EOF or bad sequence data.
  
  If PSP format, expect length to match equivalently named sequence length.
  If PSP2 format, expect length = 2*sequence length.
@@ -438,7 +438,7 @@ void add_psp_to_log_not_o(
  */
 /**********************************************************************/
 
-static BOOLEAN read_psp(
+static bool read_psp(
   FILE *psp_file,		/* file containing PSP */
   char **sample_name,           /* unique ID of sample == positional prior */
   int *w,                       /* width of motifs in prior */
@@ -449,7 +449,7 @@ static BOOLEAN read_psp(
   int i, c;
   char *name = NULL;
 
-  *length = -1;			// In case of error, return TRUE with illegal length set.
+  *length = -1;			// In case of error, return true with illegal length set.
 
   /* skip anything until first positional prior name */
   c = ' '; 
@@ -459,7 +459,7 @@ static BOOLEAN read_psp(
     } 
     Skip_eol(c, psp_file);		/* go to end of line */
   }
-  if (c==EOF) return FALSE;		/* no more sequences */
+  if (c==EOF) return false;		/* no more sequences */
   
   /* get the sample name */
   /* read to first blank/tab/ or end of line/file */
@@ -482,14 +482,14 @@ static BOOLEAN read_psp(
   if (c != '\n' && c != '\r' && c != EOF) { 
     char *number;
     Skip_whi(c, psp_file);		/* skip whitespace to W */
-    number = numberstring(psp_file, FALSE, name, TRUE); // ignore anything after W
+    number = numberstring(psp_file, false, name, true); // ignore anything after W
 
     // Check that W is a number and is legal (>0)
     if (number==NULL || sscanf(number, "%d", w) != 1 || *w <= 0) {
       fprintf(stderr, "\nIllegal value for W: `%s' in PSP record with ID: `%s'.\n", 
         number, name);
       if (number != NULL) myfree(number);
-      return(TRUE);			// bad W
+      return(true);			// bad W
     }
   }
   
@@ -499,12 +499,12 @@ static BOOLEAN read_psp(
   /* sequence had bad data */
   if (*length < 0) {
     myfree(name);
-    return FALSE;			// bad prior data format
+    return false;			// bad prior data format
   }
   
   *sample_name = name;
   
-  return TRUE;
+  return true;
 } /* read_psp */
 
 /**********************************************************************/
@@ -545,7 +545,7 @@ static long read_psp_data(
       break;
     /* start of number; allow a '.' at start */		
     // want everything on the line this time
-    number = numberstring (psp_file, TRUE, name, FALSE); 
+    number = numberstring (psp_file, true, name, false); 
     if (!number) {
       fprintf(stderr, "\nUnable to find valid number in PSP sequence %ld.\n", N+1);
       fprintf(stderr, "Fix PSP file.\n");
@@ -583,9 +583,9 @@ static long read_psp_data(
 /**********************************************************************/
 static char *numberstring(
   FILE *data_file,		/* data file */
-  BOOLEAN point,		/* allow '.' at start? */
+  bool point,		/* allow '.' at start? */
   char *name,			/* name of sequence */
-  BOOLEAN skipToEOL             /* if TRUE skip rest of line */
+  bool skipToEOL             /* if true skip rest of line */
 )
 {
   char *number,
@@ -630,12 +630,12 @@ static char *numberstring(
 /*
  all_zeros
  
- TRUE if the given range of the data is all zeros, false otherwise.
+ true if the given range of the data is all zeros, false otherwise.
  
  */
 /**********************************************************************/
-static BOOLEAN all_zeros (
-  BOOLEAN forward,
+static bool all_zeros (
+  bool forward,
   double* data_end,
   int N
 )
@@ -645,13 +645,13 @@ static BOOLEAN all_zeros (
     if (data_end[(forward? j : -j)] != 0.0) {
       int k, m;
       fprintf(stderr,"all_zeros: forward = %s j = %d, N = %d, data_end[(forward? j : -j)] = %lf\n",
-	      (forward?"TRUE":"FALSE"), j, N, data_end[(forward? j : -j)]);
+	      (forward?"true":"false"), j, N, data_end[(forward? j : -j)]);
       for (k = 0, m = 0; k < N; k++, m--)
 	fprintf(stderr,"data_end[%d] = %lf ",
 		(forward? m : -m), data_end[(forward? m : -m)]);
       fprintf(stderr,"\n");
-      return FALSE;
+      return false;
     }
-  return TRUE;
+  return true;
 } /* all_zeros */
 

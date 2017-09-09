@@ -236,7 +236,7 @@ void clear_motif_trim
 
 /***********************************************************************
  * Check the motif to see it it has any probabilities that are zero.
- * Some algorithms can not handle motifs with probabilities that are zero.
+ * Some algorithms cannot handle motifs with probabilities that are zero.
  ***********************************************************************/
 bool has_motif_zeros
   (MOTIF_T *motif)
@@ -256,7 +256,7 @@ bool has_motif_zeros
 /***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
-BOOLEAN_T have_motif
+bool have_motif
   (char*    motif_id,
    int      num_motifs,
    MOTIF_T* motifs)
@@ -265,11 +265,11 @@ BOOLEAN_T have_motif
 
   for (i_motif = 0; i_motif < num_motifs; i_motif++) {
     if (strcmp(motifs[i_motif].id, motif_id) == 0) {
-      return(TRUE);
+      return(true);
     }
   }
   
-  return(FALSE);
+  return(false);
 
 }
 
@@ -589,7 +589,7 @@ void apply_pseudocount_to_motif(
     }
     if (motif->flags & MOTIF_HAS_AMBIGS) {
       // recalculate ambiguous symbol values
-      calc_ambigs(motif->alph, FALSE, get_matrix_row(pos, motif->freqs));
+      calc_ambigs(motif->alph, false, get_matrix_row(pos, motif->freqs));
     }
   }
   if (temp) free_array(temp);
@@ -605,7 +605,7 @@ void calc_motif_ambigs
   resize_matrix(motif->length, alph_size_full(motif->alph), 0, motif->freqs);
   motif->flags |= MOTIF_HAS_AMBIGS;
   for (i_row = 0; i_row < motif->length; ++i_row) {
-    calc_ambigs(motif->alph, FALSE, get_matrix_row(i_row, motif->freqs));
+    calc_ambigs(motif->alph, false, get_matrix_row(i_row, motif->freqs));
   }
 }
 
@@ -710,7 +710,7 @@ double compute_motif_complexity
  *
  ***********************************************************************/
 int get_info_content_position
-  (BOOLEAN_T from_start, // Count from start?  Otherwise, count from end.
+  (bool from_start, // Count from start?  Otherwise, count from end.
    float     threshold,  // Information content threshold (in 0-100).
    ARRAY_T*  background, // Background distribution.
    MOTIF_T*  a_motif)

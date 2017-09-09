@@ -50,7 +50,7 @@ MATRIX_T* get_model_prob_matrix(ALPH_T* alph, const double t, const EVOMODEL_T* 
 MATRIX_T* old_get_model_prob_matrix(ALPH_T* alph, const EVOMODEL_T* model, double t);
 MATRIX_T* get_model_rate_matrix(EVOMODEL_T* model);
 MATRIX_T* matrix_exponential(const double t, MATRIX_T *a);
-BOOLEAN_T uses_halpern_bruno(const EVOMODEL_T* model);
+bool uses_halpern_bruno(const EVOMODEL_T* model);
 
 /*******************************************************************
  * Build a set of evolutionary models for the positions of a motif. 
@@ -63,7 +63,7 @@ EVOMODEL_T** make_motif_models(
   double bg_rate,
   double purine_pyrimidine,
   double transition_transversion,
-  BOOLEAN_T use_halpern_bruno
+  bool use_halpern_bruno
 ); 
 
 /*******************************************************************

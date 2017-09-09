@@ -12,7 +12,7 @@
 /**************************************************************************
  * Scans specified regions of a sequence with a PSSM and its reverse 
  * complement and returns a list of matches (positions) that score above
- * the specified threshold.  If best_hit_only is TRUE,
+ * the specified threshold.  If best_hit_only is true,
  * it returns the  single best match or randomly selects among ties.
  * The strand of each match is encoded in its position: negative
  * means opposite strand.
@@ -25,7 +25,7 @@ static inline ARRAY_T* best_in_region(
   double score_threshold,   // the minimum score considered a hit
   int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
   int hits_size,            // the size of the pre-allocatted hits cache.
-  BOOLEAN_T best_hit_only   // old SpaMo: used best hit only
+  bool best_hit_only   // old SpaMo: used best hit only
 ) {
   int i, region_index, position_index, motif_offset, motif_length, region_end;
   int aindex, success, hit_count;
@@ -65,7 +65,7 @@ static inline ARRAY_T* best_in_region(
     region_end = regions[region_index+1] - motif_length + 1;
     for (position_index = regions[region_index]; position_index <= region_end; ++position_index) {
       //scan a position
-      success = TRUE; // assume success
+      success = true; // assume success
       lo = 0; //reset sums to zero
       lo_rc = 0;
       for (motif_offset = 0; motif_offset < motif_length; ++motif_offset) {
@@ -73,7 +73,7 @@ static inline ARRAY_T* best_in_region(
 
         // Check for gaps and ambiguity codes at this site
         if(!alph_is_core(alph, c)) {
-          success = FALSE;
+          success = false;
           break;
         }
         //note these scores are scaled
@@ -173,7 +173,7 @@ void scan_spamo_primary(
   ARRAY_T *background, 
   MOTIF_T *motif, 
   RBTREE_T *sequences,
-  BOOLEAN_T trimmed
+  bool trimmed
 ) {
   MOTIF_T *motif_rc;
   PSSM_T *pssm, *pssm_rc;
@@ -193,8 +193,8 @@ void scan_spamo_primary(
   //prepare a reverse complement of the motif
   motif_rc = (revcomp ? dup_rc_motif(motif) : NULL);
   //convert the motif and the reverse complement into PSSMs
-  pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
-  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE) : NULL);
+  pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, false);
+  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, false) : NULL);
   // if the score threshold is between 0 and -1 then compute a threshold from the pssm
   if (score_threshold < 0 && score_threshold >= -1) {
     score_threshold = pssm_best_match_score(pssm) * (-score_threshold);
@@ -209,9 +209,9 @@ void scan_spamo_primary(
     // Scan only the margins to find the best hit there.
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
     if (trimmed) {
-      sequence->trimmed_primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, FALSE);
+      sequence->trimmed_primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, false);
     } else {
-      sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, TRUE);
+      sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, true);
     }
   }
   //clean up the PSSMs
@@ -230,7 +230,7 @@ void scan_spamo_primary(
 void scan_spamo_secondary(
   int margin, 
   double score_threshold,
-  BOOLEAN_T use_best_secondary,
+  bool use_best_secondary,
   ARRAY_T *background, 
   MOTIF_T *motif,
   RBTREE_T *sequences, 
@@ -256,8 +256,8 @@ void scan_spamo_secondary(
   // prepare a reverse complement of the motif
   motif_rc = (revcomp ? dup_rc_motif(motif) : NULL);
   // convert the motif and the reverse complement into PSSMs
-  pssm = build_motif_pssm(motif, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
-  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE) : NULL);
+  pssm = build_motif_pssm(motif, background, background, NULL, 0, PSSM_RANGE, 0, false);
+  pssm_rc = (revcomp ? build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, false) : NULL);
   // if the score threshold is between 0 and -1 then compute a threshold from the pssm
   if (score_threshold < 0 && score_threshold >= -1) {
     score_threshold = pssm_best_match_score(pssm) * (-score_threshold);

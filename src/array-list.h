@@ -57,7 +57,7 @@ void arraylst_fit(ARRAYLST_T *arraylst);
  * arraylst_is_empty
  * Returns true if the array list is empty.
  */
-BOOLEAN_T arraylst_is_empty(ARRAYLST_T *arraylst);
+bool arraylst_is_empty(ARRAYLST_T *arraylst);
 
 /*
  * arraylst_size

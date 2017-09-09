@@ -40,7 +40,7 @@ MOD_INFO_T* init_modinfo(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
   modinfo->seq_table = (options->eliminate_repeats) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
   modinfo->seq_list = arraylst_create();
   modinfo->motifinfos = arraylst_create();
-  modinfo->amino_acids = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN) * strlen(alph_letters));
+  modinfo->amino_acids = (bool*) mm_malloc(sizeof(bool) * strlen(alph_letters));
   for (i = 0; i < strlen(alph_letters); ++i) {
     modinfo->amino_acids[i] = false;
   }
@@ -195,7 +195,7 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
  * Returns whether the given value in the filter field passes
  * the filter threshold specified by the user
  */
-BOOLEAN_T check_filter_threshold(char* value_str,
+bool check_filter_threshold(char* value_str,
                                  MOMO_OPTIONS_T* options) {
   if (!options->filter) {
     return true;
@@ -285,7 +285,7 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
   char* motif_str = mm_malloc(motif_width + 1);
   set_kmer(&motif_str, sequence, idx - motif_width/2, motif_width);
   
-  BOOLEAN_T contains_unknowns = strchr(motif_str, 'X');
+  bool contains_unknowns = strchr(motif_str, 'X');
   
   // Store the sequence.
   if (!(options->remove_unknowns && contains_unknowns)) {
@@ -321,7 +321,7 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
                     int num_sequences,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
-                    BOOLEAN_T passes_threshold) {
+                    bool passes_threshold) {
   int i;
   
   // Set up variables
@@ -594,7 +594,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     }
     
     // check whether or not this psm passes the filter threshold.
-    BOOLEAN_T passes_threshold = options->fg_filetype == prealigned || options->fg_filetype == fasta || check_filter_threshold(filter_value, options);
+    bool passes_threshold = options->fg_filetype == prealigned || options->fg_filetype == fasta || check_filter_threshold(filter_value, options);
     
     // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
     // and simply [mod_mass] when we create a single mod per mass.
@@ -708,7 +708,7 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       modinfo->bg_seq_table = bg_seq_table;
       
       // amino acids for this mod
-      BOOLEAN_T* amino_acids = modinfo->amino_acids;
+      bool* amino_acids = modinfo->amino_acids;
       
       // for each sequence
       for (j = 0; j < num_sequences; ++j) {

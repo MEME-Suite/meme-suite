@@ -83,7 +83,7 @@ static void parse_sequence_weights(
 
 void set_database_freq_and_entropy(
   DATASET *dataset,
-  BOOLEAN use_comp  		/* use complementary strands, too */
+  bool use_comp  		/* use complementary strands, too */
 );
 
 static inline int compare_res(
@@ -104,7 +104,7 @@ static SAMPLE *create_sample(
   char *name,		/* name of sample */
   char *sequence,  	/* the sequence */
   char *descript,	// Description of the sample
-  BOOLEAN revcomp	// make space for reverse complement
+  bool revcomp	// make space for reverse complement
 );
 
 /* local variables */
@@ -136,13 +136,13 @@ DATASET *create_meme_dataset_from_momo(
                                        ARRAYLST_T* seq_array,		/* name of file to open */
                                        ALPH_T *alph,		/* alphabet used in sequences */
                                        int width,
-                                       BOOLEAN_T eliminate_repeats) {
+                                       bool eliminate_repeats) {
   int i, j;
   char *sample_name;                      /* name of sample read */
   char *sample_de;                        /* descriptor text for sample */
   char *sequence;                         /* sequence read */
   long length = (long) width;			/* length of sequence */
-  BOOLEAN error=FALSE;		/* none yet */
+  bool error=false;		/* none yet */
   
   /* create a dataset */
   DATASET *dataset = (DATASET *) mm_malloc(sizeof(DATASET));
@@ -169,8 +169,8 @@ DATASET *create_meme_dataset_from_momo(
     //    HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
     
     /* create the sample */
-    SAMPLE *sample = create_sample(alph, length, sample_name, sequence, sample_de, FALSE);
-    if (sample == NULL) {error = TRUE; continue;}
+    SAMPLE *sample = create_sample(alph, length, sample_name, sequence, sample_de, false);
+    if (sample == NULL) {error = true; continue;}
     
     // Record the original index of the sample so we can
     // access it after the dataset is shuffled.
@@ -195,13 +195,13 @@ DATASET *create_meme_dataset_from_momo(
     myfree(sequence);
     
   } /* sequences */
-  if (length < 0) error = TRUE;			/* read_sequence error */
+  if (length < 0) error = true;			/* read_sequence error */
   
   /* check that datafile contained at least one sample */
   if (!error) {
     if (dataset->n_samples == 0) {
       fprintf(stderr, "No sequences found in files.  Check file format.\n");
-      error = TRUE;
+      error = true;
     }
   }
   
@@ -215,7 +215,7 @@ DATASET *create_meme_dataset_from_momo(
   dataset->input_order = NULL;
   
   // Set the frequencies and entropies of the database.
-  set_database_freq_and_entropy(dataset, FALSE);
+  set_database_freq_and_entropy(dataset, false);
   
   return dataset;
 }
@@ -233,8 +233,8 @@ DATASET *create_meme_dataset_from_momo(
 DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   ALPH_T *alph,			/* alphabet used in sequences */
-  BOOLEAN use_comp,		/* use complementary strands, too */
-  BOOLEAN ignore_dup 		// allow duplicate names
+  bool use_comp,		/* use complementary strands, too */
+  bool ignore_dup 		// allow duplicate names
 )
 {
   int i, j;
@@ -242,7 +242,7 @@ DATASET *read_seq_file(
   char *sample_de;		/* descriptor text for sample */
   char *sequence;		/* sequence read */
   long length;			/* length of sequence */
-  BOOLEAN error=FALSE;		/* none yet */
+  bool error=false;		/* none yet */
 
   /* create a hash table of sequence names */
   if (!ht_seq_names) ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
@@ -308,7 +308,7 @@ DATASET *read_seq_file(
 
     /* create the sample */
     SAMPLE *sample = create_sample(alph, length, sample_name, sequence, sample_de, use_comp);
-    if (sample == NULL) {error = TRUE; continue;}
+    if (sample == NULL) {error = true; continue;}
 
     // Record the original index of the sample so we can
     // access it after the dataset is shuffled.
@@ -329,7 +329,7 @@ DATASET *read_seq_file(
     hash_entry = hash_lookup_str(sample_name, ht_seq_names);
     if (!hash_entry) {
       fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
-      error = TRUE;
+      error = true;
       break;
     }
     hash_set_entry_value(sample, hash_entry);
@@ -339,14 +339,14 @@ DATASET *read_seq_file(
     myfree(sample_de);
     
   } /* sequences */
-  if (length < 0) error = TRUE;			/* read_sequence error */
+  if (length < 0) error = true;			/* read_sequence error */
   
   /* check that datafile contained at least one sample */
   if (!error) {
     if (dataset->n_samples == 0) {
       fprintf(stderr, "No sequences found in file `%s'.  Check file format.\n",
 	      file_name);
-      error = TRUE;
+      error = true;
     }
   }
 
@@ -427,7 +427,7 @@ extern void add_control_samples (
   DATASET *control,			// control dataset
   int c1,				// size of control group 1
   int c2,				// size of control group 2
-  BOOLEAN use_comp			// consider both strands
+  bool use_comp			// consider both strands
 )
 {
   int i;
@@ -515,7 +515,7 @@ static void parse_sequence_weights(
 /**********************************************************************/
 void set_database_freq_and_entropy(
   DATASET *dataset,
-  BOOLEAN use_comp  		/* use complementary strands, too */
+  bool use_comp  		/* use complementary strands, too */
 )
 {
   int i, j;
@@ -689,7 +689,7 @@ static SAMPLE *create_sample(
   char *name,		/* name of sample (is duplicated here) */
   char *sequence,       /* the sequence (is duplicated here) */
   char *descript,	// Description of the sample (is duplicated here)
-  BOOLEAN revcomp	// make space for reverse complement
+  bool revcomp	// make space for reverse complement
 )
 {
   long i, j; 

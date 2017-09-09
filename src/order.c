@@ -267,7 +267,7 @@ void add_occurrence
  * given motif index (where index counts from 1). Note reverse complement
  * motifs are given negative numbers.
  ***********************************************************************/
-BOOLEAN_T order_contains
+bool order_contains
   (int motif_i, ORDER_T* order)
 {
   return rbtree_find(order->distinct, &motif_i) != NULL;
@@ -374,16 +374,16 @@ void reorder_motifs
 
   // Copy the original motifs into the temporary space in the right order.
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
-    BOOLEAN_T found_motif_token = FALSE;
+    bool found_motif_token = false;
     char *order_motif_token = get_nth_string(i_order, order->motif_occurs);
     for (i_motif = 0; i_motif < arraylst_size(motifs); i_motif++) {
       if (strcmp(motifs[i_motif].id, order_motif_token) == 0) {
-        found_motif_token = TRUE;
+        found_motif_token = true;
         copy_motif(&(motifs[i_motif]), &(temp_motifs[i_order]));
         break;
       }
     }
-    if (found_motif_token == FALSE) {
+    if (found_motif_token == false) {
       die(
           "The motif %s in the order string was not "
           "found in the set of allowed motifs.",

@@ -90,7 +90,7 @@ ENRICHMENT_STATS *get_most_enriched_region_from_histogram(
   double *hist,			// site count histogram
   int w,			// width of motif
   int len, 			// (maximum) sequence length
-  BOOLEAN central		// just consider central regions if TRUE
+  bool central		// just consider central regions if true
 ) {
 
   int i, rw;
@@ -282,16 +282,16 @@ void update_position_list (
 		2) z_ij = s_ij / (1 - s_ij)
 		3) z_ij : renormalize to sum to 1 for each sequence X_i.
 	If called multiple times, the PSP is based on the sum of 
-	-log(p-values) for the given word.  Calling with first_time==TRUE
+	-log(p-values) for the given word.  Calling with first_time==true
 	resets the PSP to zero before updating it.  Normalization
-	is one only if normalize==TRUE.
+	is one only if normalize==true.
 
 	Returns the word with the best psp.
 */
 /**********************************************************************/
 char *create_psp_log_p(
-  BOOLEAN first_time,			// initialize TRUE to zero if TRUE
-  BOOLEAN normalize,			// normalize the PSP if TRUE
+  bool first_time,			// initialize true to zero if true
+  bool normalize,			// normalize the PSP if true
   HASH_TABLE ht,			// hash table of words
   DATASET *dataset, 			// sequence dataset to update
   char *mask,				// word mask
@@ -305,7 +305,7 @@ char *create_psp_log_p(
 //FIXME:
 fprintf(stderr, "entering create_psp first_time %d normalize %d\n", first_time, normalize);
 
-  BOOLEAN revcomp = dataset->invcomp;		// use both DNA strands
+  bool revcomp = dataset->invcomp;		// use both DNA strands
   // Create an index from the mask.
   int w = strlen(mask);
   int *key_indices = NULL;	// list of indices
@@ -522,7 +522,7 @@ HIST *create_seq_length_hist (
 	objective function (in pos_dataset).
 */
 /**********************************************************************/
-BOOLEAN check_sequence_length_distribution(
+bool check_sequence_length_distribution(
   DATASET *pos_dataset,
   DATASET *neg_dataset
 ) {
@@ -551,7 +551,7 @@ BOOLEAN check_sequence_length_distribution(
 
   // Free.
 
-  return(TRUE);
+  return(true);
 } // check_sequence_length_distribution
 
 /**********************************************************************/
@@ -571,11 +571,11 @@ static void count_sequences_with_words_both_strands (
   int w,			// width of word
   int w_key,			// width of masked word (# "care" positions in mask)
   int *key_indices, 		// list of "care" positions in mask
-  BOOLEAN sym_mask,		// TRUE if mask symmetrical
+  bool sym_mask,		// true if mask symmetrical
   HASH_TABLE ht			// hash table to update
 ) {
   int i, ii, j, k;
-  BOOLEAN revcomp = dataset->invcomp;		// use both DNA strands
+  bool revcomp = dataset->invcomp;		// use both DNA strands
 
   // create space for a masked word key
   char *key = NULL;		// (masked) word
@@ -702,9 +702,9 @@ static HASH_TABLE count_sequences_with_words (
   for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
 
   // Determine if mask is symmetrical.
-  BOOLEAN sym_mask = TRUE;
+  bool sym_mask = true;
   for (i=0; sym_mask && i<w/2; i++) {
-    if (mask[i] != mask[w-i-1]) sym_mask = FALSE;
+    if (mask[i] != mask[w-i-1]) sym_mask = false;
   }
 
   // Count the number of sequences containing each (masked) word in the given sequences
@@ -791,11 +791,11 @@ HASH_TABLE get_word_positions_both_strands (
   int w,			// width of word
   int w_key,			// width of masked word (# "care" positions in mask)
   int *key_indices, 		// list of "care" positions in mask
-  BOOLEAN sym_mask, 		// TRUE if mask symmetrical
+  bool sym_mask, 		// true if mask symmetrical
   int *index			// array where index[i] = i FIXME: use a stack!
 ) {
   int i, ii, j, k;
-  BOOLEAN revcomp = dataset->invcomp;		// use both DNA strands
+  bool revcomp = dataset->invcomp;		// use both DNA strands
   int alength = alph_size_core(dataset->alph);
 
   // Create a hash table for the words positions.
@@ -921,9 +921,9 @@ static HASH_TABLE get_word_positions (
   for (i=w_key=0; i<w; i++) if (mask[i] == 'X') key_indices[w_key++] = i;
 
   // Determine if mask is symmetrical.
-  BOOLEAN sym_mask = TRUE;
+  bool sym_mask = true;
   for (i=0; sym_mask && i<w/2; i++) {
-    if (mask[i] != mask[w-i-1]) sym_mask = FALSE;
+    if (mask[i] != mask[w-i-1]) sym_mask = false;
   }
 
   // Count the times each (masked) word occurs at each position in the given sequences
@@ -1066,7 +1066,7 @@ static HASH_TABLE differential_sequence_enrichment (
   assert(pos_dataset != NULL);
 
   int i;
-  BOOLEAN fast_fisher = TRUE;	// Use shortcut for high p-values.
+  bool fast_fisher = true;	// Use shortcut for high p-values.
 
   // Get the numbers of sequences
   int npos = pos_dataset->n_samples;
@@ -1156,7 +1156,7 @@ static HASH_TABLE local_enrichment (
 
   int i, j;
 
-  BOOLEAN central = (pos_dataset->objfun == CE);
+  bool central = (pos_dataset->objfun == CE);
 
   // Create an array containing integers.  FIXME: use stack!!!
   int *index = NULL;
@@ -1355,7 +1355,7 @@ STRING_LIST_T *create_mask_list(
   int max_w,			// maximum word length
   int min_key,			// mininum key length
   int max_key,			// maximum key length
-  BOOLEAN revcomp 		// TRUE if scoring both DNA strands
+  bool revcomp 		// true if scoring both DNA strands
 ) {
   int i, w, w_key;
 
@@ -1469,7 +1469,7 @@ static void run_em_from_word(
   sp.score = score;
 
   if (!NO_STATUS) fprintf(stderr, "Initializing model (%s %d)...\n", word, nsites0);
-  BOOLEAN ok = init_model(&sp, model, pos_dataset, 1);
+  bool ok = init_model(&sp, model, pos_dataset, 1);
   myfree(sp.cons0);
   myfree(sp.e_cons0);
 
@@ -1478,7 +1478,7 @@ static void run_em_from_word(
   double wN = 0;
   double col_scores[MAXSITE];
   model->llr =
-    -compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, TRUE, TRUE, TRUE, &wN, col_scores);
+    -compute_llr_from_sites(model->maxima, model->nsites_dis, model->w, pos_dataset, true, true, true, &wN, col_scores);
  model->llr = 0;
  model->logev = model->logpv;		// needs final adjustment
 
@@ -1506,13 +1506,13 @@ static void run_em_from_word(
 */
 /**********************************************************************/
 char *sum_neg_logp_of_masked_words(
-  BOOLEAN first_time,		// first time for current width
+  bool first_time,		// first time for current width
   DATASET *dataset,		// the (positive) sequences
   HASH_TABLE ht,		// enrichment hash table
   char *mask			// word mask
 ) {
 
-  BOOLEAN revcomp = dataset->invcomp;		// use both DNA strands
+  bool revcomp = dataset->invcomp;		// use both DNA strands
 
   // Create an index from the mask.
   int w = strlen(mask);
@@ -1622,7 +1622,7 @@ void new_starts(
 )
 {
 
-  BOOLEAN revcomp = pos_dataset->invcomp;
+  bool revcomp = pos_dataset->invcomp;
   double best_logev = BIG;
   MODEL *best_model = create_model(Zoops, pos_dataset->invcomp, model->max_w, pos_dataset->alph, pos_dataset->objfun);
   copy_model(model, best_model, pos_dataset->alph);
@@ -1642,7 +1642,7 @@ void new_starts(
   MASK_TYPE mtype = pos_dataset->mask_type;
 
   //FIXME
-  BOOLEAN combine_masks = TRUE;
+  bool combine_masks = true;
 
   for (w=min_w; w<=max_w; w++) {	// for each width
 
@@ -1715,7 +1715,7 @@ void new_erase(
 
   // Get all positions that match the model over the threshold and store
   // them in model->maxima for use by erase().
-  get_pY_over_thresh(TRUE, model, dataset);
+  get_pY_over_thresh(true, model, dataset);
 
   // Erase the sites.
   erase(dataset, model);
@@ -1843,7 +1843,7 @@ void get_start_from_mask_and_run_em(
 #ifdef FIXME
     double min_psp = pos_dataset->psp_slack/2.0;
     double max_psp = 1 - min_psp;
-    if (pos_dataset->use_psp) create_psp_log_p(TRUE, TRUE, pos_words, pos_dataset, mask, min_psp, max_psp);
+    if (pos_dataset->use_psp) create_psp_log_p(true, true, pos_words, pos_dataset, mask, min_psp, max_psp);
     // Free pos_words.
     hash_destroy(pos_words);
 #endif
@@ -1899,14 +1899,14 @@ int main(
   int min_key = 6;	// minimum key width to try 
   int max_key = 7;	// maximum key width to try 
   int seed = 0;		/* random number seed */
-  BOOLEAN revcomp = TRUE;	/* use reverse complement strand of DNA */
+  bool revcomp = true;	/* use reverse complement strand of DNA */
   static double distance = 1e-5;  /* squared euclidean distance for convergence */
   char *mask = NULL;
   static int kmer = 2;		// kmer size to conserve when shuffling
   static int nmotifs = 1;   /* number of motifs to find */
   static int maxiter = 50;        /* max number iterations of EM on best start */
   static char *obj = NULL;
-  static BOOLEAN use_psp = TRUE;
+  static bool use_psp = true;
   static double psp_slack = 0.2;	// scale PSP to range [0.1,0.9]
   static char *start_word = NULL;
 
@@ -1928,13 +1928,13 @@ int main(
      DATA_OPTN(1, neg, <negdataset>,
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(1, f, de|ce, \tmotif objective function, obj = _OPTION_);
-     FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = FALSE);
+     FLAG_OPTN(1, no_psp, \t\tdo not create PSP from word logp, use_psp = false);
      DATA_OPTN(1, slack, <slack>, \t\tscale PSP to range [slack/2 1-slack/2], psp_slack=atof(_OPTION_));
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph_str = "DNA");
      FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
        alph_str = "PROTEIN");
      FLAG_OPTN(1, norc, \t\t\tonly allow sites given DNA strand,
-       revcomp = FALSE);
+       revcomp = false);
      DATA_OPTN(1, nmotifs, <nmotifs>, \tmaximum number of motifs to find,
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, mask, <mask>, \t\tword mask, mask = _OPTION_);
@@ -1964,9 +1964,9 @@ int main(
        distance = atof(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\tseed for random numbers in sampling,
        seed = atoi(_OPTION_));
-     FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = TRUE);
-     FLAG_OPTN(1, print_ll, \t\tprint log-likelihood during EM, PRINT_LL = TRUE);
-     FLAG_OPTN(1, print_all, \t\tprint model stuff, PRINTALL = TRUE);
+     FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = true);
+     FLAG_OPTN(1, print_ll, \t\tprint log-likelihood during EM, PRINT_LL = true);
+     FLAG_OPTN(1, print_all, \t\tprint model stuff, PRINTALL = true);
   )
 #endif
 
@@ -2046,15 +2046,15 @@ int main(
   }
 
   /* read the sequences and set up globals */
-  pos_dataset = read_seq_file(posfile, alph, revcomp, FALSE);
+  pos_dataset = read_seq_file(posfile, alph, revcomp, false);
   if (!pos_dataset) exit(1);
 
   /* initialize the background model */
   init_meme_background(bfile, revcomp, pos_dataset, NULL, alph_str, markov_order, posfile);
 
   /* set up the sequence to theta mapping matrix for starts */
-  pos_dataset->map = init_map(map_type, map_scale, alph, pos_dataset->back, FALSE);
-  pos_dataset->lomap = init_map(map_type, map_scale, alph, pos_dataset->back, TRUE);
+  pos_dataset->map = init_map(map_type, map_scale, alph, pos_dataset->back, false);
+  pos_dataset->lomap = init_map(map_type, map_scale, alph, pos_dataset->back, true);
 
   /* get the name of the directory where MEME is installed */
   char *meme_directory = MEME_DIR;
@@ -2106,24 +2106,24 @@ int main(
   pos_dataset->max_key = max_key;
   //pos_dataset->use_psp = use_psp;
   //pos_dataset->psp_slack = psp_slack;
-  pos_dataset->meme_classic = FALSE;
+  pos_dataset->meme_classic = false;
   pos_dataset->seed = seed;
   pos_dataset->shuffle = kmer;
   pos_dataset->n_group[0] = pos_dataset->n_samples;
   pos_dataset->n_group[1] = 0;
   pos_dataset->n_group[2] = 0;
-  set_seq_groups_to_include(pos_dataset, TRUE, FALSE, FALSE);
+  set_seq_groups_to_include(pos_dataset, true, false, false);
 
   // Get the negative sequences if file given and set up negative dataset.
   if (negfile) {
-    neg_dataset = read_seq_file(negfile, alph, revcomp, FALSE);
+    neg_dataset = read_seq_file(negfile, alph, revcomp, false);
   //} else if (objfun == DSE) {
   } else if (objfun == DE) {
     // Create negative dataset by shuffling positive dataset.
     // FIXME: input n_copies
     int n_copies = 1;
     fprintf(stderr, "Creating negative dataset...\n");
-    neg_dataset = read_seq_file(posfile, alph, revcomp, TRUE);
+    neg_dataset = read_seq_file(posfile, alph, revcomp, true);
     fprintf(stderr, "Done creating negative dataset...\n");
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
@@ -2144,11 +2144,11 @@ int main(
     neg_dataset->wnsites = wnsites;
     neg_dataset->distance = distance;
     neg_dataset->objfun = objfun;
-    neg_dataset->meme_classic = FALSE;
+    neg_dataset->meme_classic = false;
     neg_dataset->n_group[0] = neg_dataset->n_samples;
     neg_dataset->n_group[1] = 0;
     neg_dataset->n_group[2] = 0;
-    set_seq_groups_to_include(neg_dataset, TRUE, FALSE, FALSE);
+    set_seq_groups_to_include(neg_dataset, true, false, false);
   }
 
   // Check that sequence lengths are OK.
@@ -2165,7 +2165,7 @@ int main(
   // Just run from consensus if requested.
   if (start_word) {
     fprintf(stderr, "Start word %s\n", start_word);
-    //pos_dataset->use_psp = FALSE;
+    //pos_dataset->use_psp = false;
     run_em_from_word(model, pos_dataset, neg_dataset, start_word, _word_nsites, 0);
     fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
     return(0); 

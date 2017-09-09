@@ -49,7 +49,7 @@ static void usage(char *format, ...) {
  * options structure.
  **************************************************************************/
 void process_arguments(int argc, char **argv, OPTIONS_T *options) {
-  BOOLEAN_T bad_argument = FALSE;
+  bool bad_argument = false;
 
   struct option meme2alph_options[] = {
     {"help", no_argument, NULL, 'h'},
@@ -69,7 +69,7 @@ void process_arguments(int argc, char **argv, OPTIONS_T *options) {
         usage(NULL);
         break;
       case '?':           //unrecognised or ambiguous argument
-        bad_argument = TRUE;
+        bad_argument = true;
     }
   }
   if (bad_argument) usage("One or more unknown or ambiguous options were supplied.");

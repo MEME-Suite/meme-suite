@@ -26,7 +26,7 @@ TREE_T* allocate_tree();
 /*************************************************************************
  * Is the given tree a leaf node?
  *************************************************************************/
-BOOLEAN_T is_leaf
+bool is_leaf
   (TREE_T * const a_tree);
 
 /*************************************************************************
@@ -38,7 +38,7 @@ char * get_label
 /*************************************************************************
  * Is there a label at the root of the given tree?
  *************************************************************************/
-BOOLEAN_T has_label
+bool has_label
   (TREE_T * const a_tree);
 
 /*************************************************************************
@@ -67,7 +67,7 @@ int get_num_children
  * Get the total number of leaf descendants under a given root node.
  *************************************************************************/
 int get_num_descendants
-  (TREE_T * const a_tree, BOOLEAN_T force);
+  (TREE_T * const a_tree, bool force);
 
 /*************************************************************************
  * Get the total number of edges under in a tree
@@ -108,8 +108,8 @@ TREE_T * get_nth_child
  *************************************************************************/
 void remove_nth_child
   (const VERBOSE_T verbosity,
-   const BOOLEAN free_child,    // free child node?
-   const BOOLEAN_T free_children, /* Boolean: Free children as well? */
+   const bool free_child,    // free child node?
+   const bool free_children, /* Boolean: Free children as well? */
    const int       n,
    TREE_T *        a_tree);
 
@@ -173,7 +173,7 @@ STRING_LIST_T * make_leaf_list
  * Remove leaves from a given tree.
  *************************************************************************/
 TREE_T* trim_tree
-(BOOLEAN_T      allocate,
+(bool      allocate,
  TREE_T*        the_tree,
  STRING_LIST_T* the_leaves);
 
@@ -226,7 +226,7 @@ float get_subtree_length (
  * Free dynamic memory used by a tree.
  *************************************************************************/
 void free_tree
-  (const BOOLEAN_T free_children, /* Free children as well? */
+  (const bool free_children, /* Free children as well? */
    TREE_T * a_tree);
 
 #endif

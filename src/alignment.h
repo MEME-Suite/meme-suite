@@ -110,7 +110,7 @@ MATRIX_T* get_freq_matrix_from_alignment(ALPH_T* alph, ALIGNMENT_T* alignment);
 OBJECT_LIST_T* get_alignment_column_freqs_list
   (ALPH_T* alph, 
    STRING_LIST_T* filenames,
-  BOOLEAN_T remove_allgap_seqs);
+  bool remove_allgap_seqs);
 
 
 /****************************************************************************
@@ -121,12 +121,12 @@ int* get_cumulative_gap_count(int seqIndex, ALIGNMENT_T* alignment);
 /****************************************************************************
  *  Does a column of an alignment contain gaps?
  ****************************************************************************/
-BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* an_alignment);
+bool alignment_site_has_gaps(int index, ALIGNMENT_T* an_alignment);
 
 /****************************************************************************
  *  Does a column of an alignment contain any ambiguity codes?
  ****************************************************************************/
-BOOLEAN_T alignment_site_ambiguous(ALPH_T* alph, int index, ALIGNMENT_T* alignment);
+bool alignment_site_ambiguous(ALPH_T* alph, int index, ALIGNMENT_T* alignment);
 
 /****************************************************************************
  * Create a lookup table for converting an index into an alignment to an index
@@ -185,8 +185,8 @@ ALIGNMENT_T* remove_alignment_seqs
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file
   (char *filename, 
-   BOOLEAN_T sort,
-   BOOLEAN_T remove_allgap_seqs,
+   bool sort,
+   bool remove_allgap_seqs,
    int* ref_seq_index
   );
 

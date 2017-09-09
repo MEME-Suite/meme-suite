@@ -816,13 +816,13 @@ int mxml_get_brief(void *data) {
 /*****************************************************************************
  * Get the motif background
  ****************************************************************************/
-BOOLEAN_T mxml_get_bg(void *data, ARRAY_T **bg) {
+bool mxml_get_bg(void *data, ARRAY_T **bg) {
   MXML_T *parser;
   parser = (MXML_T*)data;
-  if (parser->data->fscope.background == NULL) return FALSE;
+  if (parser->data->fscope.background == NULL) return false;
   *bg = resize_array(*bg, get_array_length(parser->data->fscope.background));
   copy_array(parser->data->fscope.background, *bg);
-  return TRUE;
+  return true;
 }
 
 /*****************************************************************************
@@ -856,7 +856,7 @@ void* mxml_file_optional(void *data, int option) {
   if (parser->data->fscope.options_found & option) {
     if (parser->data->fscope.options_returned & option) {
       die("Sorry, optional values are only returned once. "
-          "This is because we can not guarantee that the "
+          "This is because we cannot guarantee that the "
           "previous caller did not deallocate the memory. "
           "Hence this is a feature to avoid memory bugs.\n");
       return NULL;

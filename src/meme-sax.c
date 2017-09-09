@@ -270,7 +270,7 @@ int meme_update_es(PS_T *ps, PS_EN next_state) {
       case ES_ONE_OR_MORE:
         if (old_es.found < 1) {
           error(ps, "Expected state %s not found!\n", state_names[old_es.state]);
-          return FALSE;
+          return false;
         }
     }
   }
@@ -282,16 +282,16 @@ int meme_update_es(PS_T *ps, PS_EN next_state) {
       case ES_ZERO_OR_ONE:
         if (es->found > 1) {
           error(ps, "Expected state %s only once!\n", state_names[es->state]);
-          return FALSE;
+          return false;
         }
       default:
         break;
     }
   } else {
     error(ps, "The state %s was not expected!\n", state_names[next_state]);
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 /*****************************************************************************
@@ -304,8 +304,8 @@ static void start_ele_meme(PS_T *ps, const xmlChar **attrs) {
   char* names[2] = {"release", "version"};
   int (*parsers[2])(char*, void*) = {ld_str, ld_version};
   void *data[2] = {&release, &ver};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  bool required[2] = {true, true};
+  bool done[2];
 
   parse_attributes(meme_attr_parse_error, ps, "meme", attrs, 2, names, parsers, data, required, done);
   
@@ -350,8 +350,8 @@ static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
   };
   int (*parsers[6])(char*, void*) = {ld_int, ld_str, ld_str, ld_int, ld_int, ld_str};
   void *data[6] = {&control_count, &control_sequences, &primary_sequences, &primary_count, &primary_count, &primary_sequences};
-  BOOLEAN_T required[6] = {FALSE, FALSE, FALSE, FALSE, FALSE, FALSE};
-  BOOLEAN_T done[6];
+  bool required[6] = {false, false, false, false, false, false};
+  bool done[6];
 
   parse_attributes(meme_attr_parse_error, ps, "training_set", attrs, 6, names, parsers, data, required, done);
 
@@ -466,8 +466,8 @@ static void start_ele_scanned_sites_summary(PS_T *ps, const xmlChar **attrs) {
   char* names[1] = {"p_thresh"};
   int (*parsers[1])(char*, void*) = {ld_double};
   void *data[1] = {&p_thresh};
-  BOOLEAN_T required[1] = {TRUE};
-  BOOLEAN_T done[1];
+  bool required[1] = {true};
+  bool done[1];
 
   parse_attributes(meme_attr_parse_error, ps, "scanned_sites_summary", attrs, 1, names, parsers, data, required, done);
 
@@ -504,8 +504,8 @@ static void start_ele_alphabet(PS_T *ps, const xmlChar **attrs) {
   char* names[4] = {"id", "length", "like", "name"};
   int (*parsers[4])(char*, void*) = {ld_multi, ld_int, ld_multi, ld_str};
   void *data[4] = {&type_multi, &length, &extends_multi, &name};
-  BOOLEAN_T required[4] = {FALSE, FALSE, FALSE, FALSE};
-  BOOLEAN_T done[4];
+  bool required[4] = {false, false, false, false};
+  bool done[4];
 
   // defaults
   type = MEME_IO_XML_ALPH_CUSTOM;
@@ -584,8 +584,8 @@ static void start_ele_sequence(PS_T *ps, const xmlChar **attrs) {
   char* names[4] = {"id", "length", "name", "weight"};
   int (*parsers[4])(char*, void*) = {ld_str, ld_int, ld_str, ld_double};
   void *data[4] = {&id, &length, &name, &weight};
-  BOOLEAN_T required[4] = {TRUE, TRUE, TRUE, TRUE};
-  BOOLEAN_T done[4];
+  bool required[4] = {true, true, true, true};
+  bool done[4];
 
   parse_attributes(meme_attr_parse_error, ps, "sequence", attrs, 4, names, parsers, data, required, done);
 
@@ -775,7 +775,7 @@ static void end_ele_ws(PS_T *ps) {
 static void end_ele_endgaps(PS_T *ps) {
   int use_endgaps;
   char* endgaps_options[2] = {"no", "yes"};
-  int endgaps_values[2] = {FALSE, TRUE}; 
+  int endgaps_values[2] = {false, true}; 
   MULTI_T endgaps_multi = {.count = 2, .options = endgaps_options, .outputs = endgaps_values, .target = &(use_endgaps)};
   if (ld_multi(ps->characters.buffer, &endgaps_multi)) {
     error(ps, "Couldn't parse endgaps from \"%s\"\n", ps->characters.buffer);
@@ -791,7 +791,7 @@ static void end_ele_endgaps(PS_T *ps) {
 static void end_ele_substring(PS_T *ps) {
   int use_substring;
   char* substring_options[2] = {"no", "yes"};
-  int substring_values[2] = {FALSE, TRUE}; 
+  int substring_values[2] = {false, true}; 
   MULTI_T substring_multi = {.count = 2, .options = substring_options, .outputs = substring_values, .target = &(use_substring)};
   if (ld_multi(ps->characters.buffer, &substring_multi)) {
     error(ps, "Couldn't parse substring from \"%s\"\n", ps->characters.buffer);
@@ -1109,8 +1109,8 @@ static void start_ele_background_frequencies(PS_T *ps, const xmlChar **attrs) {
   char* names[1] = {"source"};
   int (*parsers[1])(char*, void*) = {ld_str};
   void *data[1] = {&bgsource};
-  BOOLEAN_T required[1] = {TRUE};
-  BOOLEAN_T done[1];
+  bool required[1] = {true};
+  bool done[1];
 
   parse_attributes(meme_attr_parse_error, ps, "background_frequencies", attrs, 1, names, parsers, data, required, done);
 
@@ -1144,9 +1144,9 @@ static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
     ld_double, ld_str, ld_double, ld_str, ld_double, ld_int, ld_str, ld_int};
   void *data[12] = {&alt, &bayes_threshold, &log10evalue, &elapsed_time, 
     &ic, &id, &llr, &name, &re, &sites, &url, &width};
-  BOOLEAN_T required[12] = {FALSE, TRUE, TRUE, TRUE, 
-    TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[12];
+  bool required[12] = {false, true, true, true, 
+    true, true, true, true, true, true, false, true};
+  bool done[12];
 
   // set url & alt defaults
   url = "";
@@ -1185,8 +1185,8 @@ static void start_ele_scanned_sites(PS_T *ps, const xmlChar **attrs) {
   char* names[3] = {"num_sites", "pvalue", "sequence_id"};
   int (*parsers[3])(char*, void*) = {ld_int, ld_log10_pv, ld_str};
   void *data[3] = {&num_sites, &log10pvalue, &sequence_id};
-  BOOLEAN_T required[3] = {TRUE, TRUE, TRUE};
-  BOOLEAN_T done[3];
+  bool required[3] = {true, true, true};
+  bool done[3];
 
   parse_attributes(meme_attr_parse_error, ps, "scanned_sites", attrs, 3, names, parsers, data, required, done);
 
@@ -1215,8 +1215,8 @@ static void start_ele_alphabet_letter(PS_T *ps, const xmlChar **attrs) {
   char* names[7] = {"aliases", "colour", "complement", "equals", "id", "name", "symbol"};
   int (*parsers[7])(char*, void*) = {ld_str, ld_hex, ld_char, ld_str, ld_str, ld_str, ld_char};
   void *data[7] = {&aliases, &colour, &complement, &equals, &id, &name, &symbol};
-  BOOLEAN_T required[7] = {FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, TRUE};
-  BOOLEAN_T done[7];
+  bool required[7] = {false, false, false, false, true, false, true};
+  bool done[7];
 
   aliases = NULL;
   name = NULL;
@@ -1241,8 +1241,8 @@ static void start_ele_ambigs_letter(PS_T *ps, const xmlChar **attrs) {
   char* names[2] = {"id", "symbol"};
   int (*parsers[2])(char*, void*) = {ld_str, ld_char};
   void *data[2] = {&id, &symbol};
-  BOOLEAN_T required[2] = {TRUE, TRUE};
-  BOOLEAN_T done[2];
+  bool required[2] = {true, true};
+  bool done[2];
 
   parse_attributes(meme_attr_parse_error, ps, "letter", attrs, 2, names, parsers, data, required, done);
 
@@ -1371,8 +1371,8 @@ static void start_ele_scanned_site(PS_T *ps, const xmlChar **attrs) {
   char* names[4] = {"motif_id", "position", "pvalue", "strand"};
   int (*parsers[4])(char*, void*) = {ld_str, ld_int, ld_log10_pv, ld_multi};
   void *data[4] = {&motif_id, &position, &log10pvalue, &strand_multi};
-  BOOLEAN_T required[4] = {TRUE, TRUE, TRUE, FALSE};
-  BOOLEAN_T done[4];
+  bool required[4] = {true, true, true, false};
+  bool done[4];
 
   parse_attributes(meme_attr_parse_error, ps, "scanned_site", attrs, 4, names, parsers, data, required, done);
 
@@ -1394,8 +1394,8 @@ static void start_ele_value(PS_T *ps, const xmlChar **attrs) {
   char* names[1] = {"letter_id"};
   int (*parsers[1])(char*, void*) = {ld_str};
   void *data[1] = {&letter_id};
-  BOOLEAN_T required[1] = {TRUE};
-  BOOLEAN_T done[1];
+  bool required[1] = {true};
+  bool done[1];
 
   parse_attributes(meme_attr_parse_error, ps, "value", attrs, 1, names, parsers, data, required, done);
 
@@ -1488,8 +1488,8 @@ static void start_ele_contributing_site(PS_T *ps, const xmlChar **attrs) {
   char* names[4] = {"position", "pvalue", "sequence_id", "strand"};
   int (*parsers[4])(char*, void*) = {ld_int, ld_log10_pv, ld_str, ld_multi};
   void *data[4] = {&position, &log10pvalue, &sequence_id, &strand_multi};
-  BOOLEAN_T required[4] = {TRUE, TRUE, TRUE, FALSE};
-  BOOLEAN_T done[4];
+  bool required[4] = {true, true, true, false};
+  bool done[4];
 
   parse_attributes(meme_attr_parse_error, ps, "contributing_site", attrs, 4, names, parsers, data, required, done);
 
@@ -1623,8 +1623,8 @@ static void start_ele_letter_ref(PS_T *ps, const xmlChar **attrs) {
   char* names[1] = {"letter_id"};
   int (*parsers[1])(char*, void*) = {ld_str};
   void *data[1] = {&letter_id};
-  BOOLEAN_T required[1] = {TRUE};
-  BOOLEAN_T done[1];
+  bool required[1] = {true};
+  bool done[1];
 
   parse_attributes(meme_attr_parse_error, ps, "letter_ref", attrs, 1, names, parsers, data, required, done);
 

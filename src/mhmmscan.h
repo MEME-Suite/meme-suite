@@ -37,28 +37,28 @@ extern MATCH_T*  partial_match;  // One partial match.
 
 typedef struct mhmmscan_options {
 
-  BOOLEAN_T allow_clobber;       // Allow existing output files to be overwritten
-  BOOLEAN_T allow_weak_motifs;   // Allow motifs with min p-value > p-thresh?
-  BOOLEAN_T beta_set;            // User provided beta
-  BOOLEAN_T both_strands;        // Score both DNA strands.
-  BOOLEAN_T egcost_set;          // User provided egcost value
-  BOOLEAN_T gap_extend_set;      // User provided gap_extend value
-  BOOLEAN_T gap_open_set;        // User provided gap_open value
-  BOOLEAN_T hard_mask;           // Apply hard masking - lower case convert to wildcard
-  BOOLEAN_T use_obs_gc;          // Use observed gc content to generate synth. seq.
-  BOOLEAN_T max_gap_set;         // User provided map_gap value
-  BOOLEAN_T min_score_set;       // User provided min_score value
-  BOOLEAN_T motif_scoring;       // Perform motif-scoring.
-  BOOLEAN_T pam_distance_set;    // User provided PAM distance
-  BOOLEAN_T print_fancy;         // Print Viterbi alignments? 
-  BOOLEAN_T print_header;        // Print header information? 
-  BOOLEAN_T print_params;        // Print program parameters? 
-  BOOLEAN_T print_time;          // Print timing info? 
-  BOOLEAN_T sort_output;         // Sort output scores? 
-  BOOLEAN_T text_only;           // Produce text output?
-  BOOLEAN_T use_pvalues;         // Use p-value scoring?
-  BOOLEAN_T use_synth;           // Use synthetic scores for distribution.
-  BOOLEAN_T zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
+  bool allow_clobber;       // Allow existing output files to be overwritten
+  bool allow_weak_motifs;   // Allow motifs with min p-value > p-thresh?
+  bool beta_set;            // User provided beta
+  bool both_strands;        // Score both DNA strands.
+  bool egcost_set;          // User provided egcost value
+  bool gap_extend_set;      // User provided gap_extend value
+  bool gap_open_set;        // User provided gap_open value
+  bool hard_mask;           // Apply hard masking - lower case convert to wildcard
+  bool use_obs_gc;          // Use observed gc content to generate synth. seq.
+  bool max_gap_set;         // User provided map_gap value
+  bool min_score_set;       // User provided min_score value
+  bool motif_scoring;       // Perform motif-scoring.
+  bool pam_distance_set;    // User provided PAM distance
+  bool print_fancy;         // Print Viterbi alignments? 
+  bool print_header;        // Print header information? 
+  bool print_params;        // Print program parameters? 
+  bool print_time;          // Print timing info? 
+  bool sort_output;         // Sort output scores? 
+  bool text_only;           // Produce text output?
+  bool use_pvalues;         // Use p-value scoring?
+  bool use_synth;           // Use synthetic scores for distribution.
+  bool zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
 
   ALPH_T*   alphabet;            // Alpahbet specified by MEME file
   char*     bg_filename;         // File containing background frequencies. 

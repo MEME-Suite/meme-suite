@@ -43,12 +43,12 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.algorithm = algorithm;
   options.phospho_filenames = arraylst_create();
   
-  options.allow_clobber = FALSE;
-  options.eliminate_repeats = TRUE;
-  options.filter = FALSE;
-  options.hash_fasta = TRUE;
-  options.remove_unknowns = (algorithm == Motifx) ? TRUE : FALSE;
-  options.single_motif_per_mass = FALSE;
+  options.allow_clobber = false;
+  options.eliminate_repeats = true;
+  options.filter = false;
+  options.hash_fasta = true;
+  options.remove_unknowns = (algorithm == Motifx) ? true : false;
+  options.single_motif_per_mass = false;
   
   options.command_line = NULL;
   options.filter_field = NULL;
@@ -329,7 +329,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   }
   
   // Parse the command line.
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -350,7 +350,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
       }
       if (strcmp(option_value, "prealigned") == 0) {
         options.bg_filetype = prealigned;
-        options.hash_fasta = FALSE;
+        options.hash_fasta = false;
       }
     }
     else if (strcmp(option_name, "count-threshold") == 0) {
@@ -369,14 +369,14 @@ static MOMO_OPTIONS_T process_momo_command_line(
       }
       if (strcmp(option_value, "fasta") == 0) {
         options.fg_filetype = fasta;
-        options.hash_fasta = FALSE;
+        options.hash_fasta = false;
       } else if (strcmp(option_value, "prealigned") == 0) {
         options.fg_filetype = prealigned;
-        options.hash_fasta = FALSE;
+        options.hash_fasta = false;
       }
     }
     else if (strcmp(option_name, "filter") == 0){
-      options.filter = TRUE;
+      options.filter = true;
       char * value = strdup(option_value);
       char * pch = strtok(value, ",");
       options.filter_field = pch;
@@ -399,7 +399,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (strcmp(option_name, "hash-fasta") == 0){
       options.hash_fasta_width = atoi(option_value);
-      options.hash_fasta = (options.hash_fasta_width > 0) ? TRUE : FALSE;
+      options.hash_fasta = (options.hash_fasta_width > 0) ? true : false;
     }
     else if (strcmp(option_name, "max-iterations") == 0){
       options.max_iterations = atoi(option_value);
@@ -416,12 +416,12 @@ static MOMO_OPTIONS_T process_momo_command_line(
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options.output_dirname = option_value;
-      options.allow_clobber = FALSE;
+      options.allow_clobber = false;
     }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       options.output_dirname = option_value;
-      options.allow_clobber = TRUE;
+      options.allow_clobber = true;
     }
     else if (strcmp(option_name, "protein-database") == 0){
       options.protein_database_filename = option_value;

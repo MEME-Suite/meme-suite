@@ -67,7 +67,7 @@ void m_step(
   double loglike0 = 0; // log-likelihood of sites under null 
   double loglike1; // log-likelihood of sites undr motif 
   double *p_count = priors->prior_count; // pseudo counts 
-  BOOLEAN dummy;	// needed by skip_region_if_required macro
+  bool dummy;	// needed by skip_region_if_required macro
 
   // M step 
 
@@ -247,7 +247,7 @@ double e_step(
     double log_pXijtheta1 = 0; // log Pr(X_i | Z_i > 0, \theta1)
     double log_pXijtheta1n = 0; // log Pr(X_i | Z_i < 0, \theta1)
     double log_pXiphi; // log Pr(X_i | \phi)
-    BOOLEAN dummy;		// needed by skip_region_if_required macro
+    bool dummy;		// needed by skip_region_if_required macro
 
     if (lseq < w) continue; // skip sequence; too short 
     skip_group_if_required(dataset, s, i);

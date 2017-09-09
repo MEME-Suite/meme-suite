@@ -156,8 +156,8 @@ void check_sq_matrix(MATRIX_T *sq, int expected_size) {
  * Verify that the rows of a transition matrix sum to 1.0. 
  *************************************************************************/
 #define SLOP 5E-6
-BOOLEAN_T verify_trans_matrix
-  (BOOLEAN_T log_form,    /* Is the transition matrix in log form? */
+bool verify_trans_matrix
+  (bool log_form,    /* Is the transition matrix in log form? */
    int       num_states,  /* Number of states in the (square) matrix. */
    MATRIX_T* trans)       /* The matrix. */
 {
@@ -175,7 +175,7 @@ BOOLEAN_T verify_trans_matrix
 	fprintf(stderr,
 		"Warning: Row %d of transition matrix differs from 0.0 by %g.\n",
 		i_state, EXP2(total));
-	return(FALSE);
+	return(false);
       }
     } else {
       total = array_total(get_matrix_row(i_state, trans));
@@ -185,7 +185,7 @@ BOOLEAN_T verify_trans_matrix
 	fprintf(stderr,
 		"Warning: Row %d of transition matrix differs from 1.0 by %g.\n",
 		i_state, 1.0 - total);
-	return(FALSE);
+	return(false);
       }
     }
 
@@ -195,17 +195,17 @@ BOOLEAN_T verify_trans_matrix
       fprintf(stderr,
 	      "Warning: Transition %d from end state is non-zero (%g).\n", 
 	      i_state, get_matrix_cell(num_states - 1, i_state, trans));
-      return(FALSE);
+      return(false);
     } else if (!(log_form) &&
 	       (!almost_equal(get_matrix_cell(num_states - 1, i_state, trans), 
 			      0.0, SLOP))) {
       fprintf(stderr,
 	      "Warning: Transition %d from end state is non-zero (%g).\n", 
 	      i_state, get_matrix_cell(num_states - 1, i_state, trans));
-      return(FALSE);
+      return(false);
     }
   }
-  return(TRUE);
+  return(true);
 }  
 
 /*************************************************************************
@@ -247,7 +247,7 @@ static void build_transition_matrix
 		      the_hmm->trans);
     }
   }
-  assert(verify_trans_matrix(FALSE, the_hmm->num_states, the_hmm->trans));
+  assert(verify_trans_matrix(false, the_hmm->num_states, the_hmm->trans));
 }
 
 
@@ -437,7 +437,7 @@ void build_linear_hmm
    ORDER_T*  order_spacing,
    int       spacer_states, 
    RBTREE_T* motifs, // motifs with key as in order_spacing
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T**  the_hmm)
 {
   ALPH_T*   alph;
@@ -651,7 +651,7 @@ static int spacer_index
 				 (0=start,n+1=end). */
    const int to_motif,        /* Index of motif following this spacer
 			         (0=start,n+1=end). */
-   const BOOLEAN_T end_state, /* Is this an end state? */
+   const bool end_state, /* Is this an end state? */
    const int nmotifs,         /* Total number of motifs in the model. */
    const int spacer_states)   /* Number of states per spacer in the model. */
 {
@@ -694,7 +694,7 @@ static int spacer_index
  *************************************************************************/
 static int motif_index
   (const int       motif_num,
-   const BOOLEAN_T start_or_end,
+   const bool start_or_end,
    const int       num_spacers,
    const int       spacer_states,
    const MOTIF_T*  motifs,
@@ -825,7 +825,7 @@ static void build_complete_state
     a_state->trans_in = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_in[j_motif]
-        = spacer_index(j_motif, i_motif + 1, TRUE, nmotifs, spacer_states);
+        = spacer_index(j_motif, i_motif + 1, true, nmotifs, spacer_states);
       set_array_item(j_motif, 
                      get_matrix_cell(j_motif, i_motif + 1, transp_freq), 
                      a_state->trans_in);
@@ -838,7 +838,7 @@ static void build_complete_state
     a_state->trans_in = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
       a_state->itrans_in[j_motif] = spacer_index(j_motif + 1,
-                                                 nmotifs + 1, TRUE,
+                                                 nmotifs + 1, true,
                                                  nmotifs, spacer_states);
       set_array_item(j_motif, 
                      get_matrix_cell(j_motif + 1, nmotifs + 1, transp_freq), 
@@ -861,7 +861,7 @@ static void build_complete_state
     if (i_position != 0)
       a_state->itrans_in[0] = i_state - 1;
     else 
-      a_state->itrans_in[0] = motif_index(prev_motif, TRUE, num_spacers,
+      a_state->itrans_in[0] = motif_index(prev_motif, true, num_spacers,
                                           spacer_states, motifs, nmotifs);
     // The other transition is a self-transition.
     a_state->itrans_in[1] = i_state;
@@ -882,7 +882,7 @@ static void build_complete_state
     a_state->itrans_out = (int *)mm_malloc(sizeof(int) * nmotifs);
     a_state->trans_out = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
-      a_state->itrans_out[j_motif] = spacer_index(0, j_motif + 1, FALSE,
+      a_state->itrans_out[j_motif] = spacer_index(0, j_motif + 1, false,
                                                   nmotifs, spacer_states);
       set_array_item(j_motif,
                      get_matrix_cell(0, j_motif + 1, transp_freq),
@@ -896,7 +896,7 @@ static void build_complete_state
     a_state->trans_out = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_out[j_motif] = spacer_index(i_motif + 1,
-                                                  j_motif + 1, FALSE,
+                                                  j_motif + 1, false,
                                                   nmotifs, spacer_states);
       set_array_item(j_motif,
                      get_matrix_cell(i_motif + 1, j_motif + 1, transp_freq),
@@ -921,7 +921,7 @@ static void build_complete_state
     if (i_position < spacer_states - 1)
       a_state->itrans_out[1] = i_state + 1;
     else 
-      a_state->itrans_out[1] = motif_index(next_motif, FALSE, num_spacers,
+      a_state->itrans_out[1] = motif_index(next_motif, false, num_spacers,
                                            spacer_states, motifs, nmotifs);
     set_array_item(0, self_trans(expected_length), a_state->trans_out);
     set_array_item(1, 1.0 - self_trans(expected_length), a_state->trans_out);
@@ -947,7 +947,7 @@ void build_complete_hmm
    int nmotifs,
    MATRIX_T *transp_freq,
    MATRIX_T *spacer_ave,
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T **the_hmm)
 {
   ALPH_T*   alph;
@@ -1244,7 +1244,7 @@ static void build_star_state (
         a_state->itrans_in[j_motif+2] = 
           motif_index(
             j_motif+1, 
-            TRUE, 
+            true, 
             num_spacers, 
             spacer_states, 
             motifs, 
@@ -1297,7 +1297,7 @@ static void build_star_state (
         a_state->itrans_out[j_motif+1] = 
           motif_index(
             j_motif+1,
-            FALSE,
+            false,
             num_spacers,
             spacer_states,
             motifs,
@@ -1307,7 +1307,7 @@ static void build_star_state (
       }
       // Out to end state.
       a_state->itrans_out[j_motif+1] = 
-        motif_index(nmotifs, TRUE, num_spacers, spacer_states, motifs, nmotifs) + 1;
+        motif_index(nmotifs, true, num_spacers, spacer_states, motifs, nmotifs) + 1;
       set_array_item(j_motif+1, out_p, a_state->trans_out);
     }
     break;
@@ -1327,7 +1327,7 @@ void build_star_hmm
    int       spacer_states, 
    MOTIF_T*  motifs,
    int       nmotifs,
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T**  the_hmm)
 {
   ALPH_T*   alph;

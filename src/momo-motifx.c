@@ -228,10 +228,10 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, summary, options);
   
   // If any of the characters are not X, then we have found a pattern
-  BOOLEAN_T found_pattern = FALSE;
+  bool found_pattern = false;
   for (i = 0; i < options->width; ++i) {
     if (pattern[i] != 'X') {
-      found_pattern = TRUE;
+      found_pattern = true;
     }
   }
   

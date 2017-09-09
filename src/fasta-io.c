@@ -27,9 +27,9 @@
  * and *description will point to a buffer containing the description. 
  * The caller is * responsible for freeing the memory in these buffers.
  *
- * The return value is TRUE if a title line was read and FALSE otherwise.
+ * The return value is true if a title line was read and false otherwise.
  ****************************************************************************/
-static BOOLEAN_T read_title_line
+static bool read_title_line
   (FILE* fasta_file,
    char** name,
    char** description)
@@ -43,7 +43,7 @@ static BOOLEAN_T read_title_line
 
   if (id_line == NULL) {
     // We never found a title line
-    return FALSE;
+    return false;
   }
 
   // id_line will contain trailing '\n'
@@ -96,7 +96,7 @@ static BOOLEAN_T read_title_line
   }
 
   myfree(id_line);
-  return(TRUE);
+  return(true);
 }
 
 /****************************************************************************
@@ -106,7 +106,7 @@ static BOOLEAN_T read_title_line
  *
  * Return: Was the sequence read completely?
  ****************************************************************************/
-static BOOLEAN_T read_raw_sequence
+static bool read_raw_sequence
   (ALPH_T* alph,
    FILE* fasta_file,   // Input Fasta file.
    char* name,         // Sequence ID (used in error messages).
@@ -116,7 +116,7 @@ static BOOLEAN_T read_raw_sequence
   // tlb; change a_char to integer so it will compile on SGI
   int a_char;
   int i_seq;
-  BOOLEAN_T return_value = TRUE;
+  bool return_value = true;
 
   // Start at the end of the given sequence.
   i_seq = strlen(raw_sequence);
@@ -150,7 +150,7 @@ static BOOLEAN_T read_raw_sequence
       i_seq++;
     }
     if (i_seq >= max_chars) {
-      return_value = FALSE;
+      return_value = false;
       break;
     }
   }
@@ -164,7 +164,7 @@ static BOOLEAN_T read_raw_sequence
  *
  * Return: Was a sequence successfully read?
  ****************************************************************************/
-BOOLEAN_T read_one_fasta
+bool read_one_fasta
   (ALPH_T*   alph,
    FILE*     fasta_file,
    int       max_seq_length,
@@ -176,7 +176,7 @@ BOOLEAN_T read_one_fasta
 
   // Read the title line.
   if (!read_title_line(fasta_file, &name, &desc)) {
-    return(FALSE);
+    return(false);
   }
   
   // Create local static storage space.
@@ -202,7 +202,7 @@ BOOLEAN_T read_one_fasta
 	    "Read sequence %s of length %d.\n",
 	    get_seq_name(*sequence), get_seq_length(*sequence));
   }
-  return(TRUE);
+  return(true);
 }
 
 /****************************************************************************
@@ -212,7 +212,7 @@ BOOLEAN_T read_one_fasta
  *
  * Return: Was a sequence segment successfully read?
  ****************************************************************************/
-BOOLEAN_T read_one_fasta_segment
+bool read_one_fasta_segment
   (ALPH_T*   alph,
    FILE*     fasta_file,
    int       max_chars,
@@ -222,7 +222,7 @@ BOOLEAN_T read_one_fasta_segment
   char *desc;     // Just the comment field.
   int         offset = 0;             // Offset of this sequence.
   char*       new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
-  BOOLEAN_T   is_complete;  // Is this a complete sequence?
+  bool   is_complete;  // Is this a complete sequence?
 
   // Extract information from the current sequence.
   if (*sequence != NULL) {
@@ -247,7 +247,7 @@ BOOLEAN_T read_one_fasta_segment
   else {
     if (!read_title_line(fasta_file, &name, &desc)) {
       myfree(new_sequence);
-      return(FALSE);
+      return(false);
     }
   }
 
@@ -262,7 +262,7 @@ BOOLEAN_T read_one_fasta_segment
   myfree(desc);
   myfree(new_sequence);
 
-  return(TRUE);
+  return(true);
 }
 
 /****************************************************************************
@@ -332,18 +332,18 @@ void new_read_many_fastas
 
   // Allocate the DATA_BLOCK_READER
   DATA_BLOCK_READER_T *fasta_reader
-    = new_seq_reader_from_fasta(TRUE /*parse genomic coord.*/, alph, fasta_filename);
+    = new_seq_reader_from_fasta(true /*parse genomic coord.*/, alph, fasta_filename);
 
   /* Read the sequences one by one. */
   i_seq = 0;
   while (
-    fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
+    fasta_reader->go_to_next_sequence(fasta_reader) != false
   ) {
     char *fasta_seq_name = NULL;
-    BOOLEAN_T fasta_result
+    bool fasta_result
       = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
     DATA_BLOCK_T *seq_block = new_sequence_block(max_seq);
-    BOOLEAN_T more_to_read = 
+    bool more_to_read = 
       fasta_reader->get_next_block(fasta_reader, seq_block);
     int start = get_start_pos_for_data_block(seq_block);
     if (more_to_read) {
@@ -410,7 +410,7 @@ void print_fasta
  ****************************************************************************/
 SEQ_T* read_sequence_from_file(ALPH_T* alph, char* filename) {
   
-  BOOLEAN_T result = FALSE;
+  bool result = false;
   FILE* seq_file = NULL;
   SEQ_T* seq = NULL;
 
@@ -422,10 +422,10 @@ SEQ_T* read_sequence_from_file(ALPH_T* alph, char* filename) {
     "sequence", 
     &seq_file
   );
-  if (result != TRUE) {
+  if (result != true) {
     die("Couldn't open the file %s.\n", filename);
   }
-  if (read_one_fasta(alph, seq_file, MAX_SEQ, &seq) == FALSE) {
+  if (read_one_fasta(alph, seq_file, MAX_SEQ, &seq) == false) {
     die("Error while reading %s as a FASTA file.\n", filename);
   } 
   if (seq_file != NULL) {
@@ -439,10 +439,12 @@ SEQ_T* read_sequence_from_file(ALPH_T* alph, char* filename) {
  *  Create a zero order background from the sequences in a FASTA file.
  *  Note that the alphabet must be set in alphabet.h.
  ****************************************************************************/
-ARRAY_T* calc_bg_from_file(ALPH_T* alph, char* filename, 
-  BOOLEAN symmetrical,		// make background symmetrical
-  BOOLEAN_T allow_stdin)
-{
+ARRAY_T* calc_bg_from_file(
+  ALPH_T* alph, 
+  char* filename, 
+  bool symmetrical,		// make background symmetrical
+  bool allow_stdin
+) {
     SEQ_T *seq;
     BGCALC_T *calc;
     FILE *fasta_fp;
@@ -492,9 +494,9 @@ int main(int argc, char *argv[])
   SEQ_T**   sequences;
   int       num_seqs;
   int       i_seq;
-  BOOLEAN_T seq_reader = FALSE;
-  BOOLEAN_T many = FALSE;
-  BOOLEAN_T dna = FALSE;
+  bool seq_reader = false;
+  bool many = false;
+  bool dna = false;
   int       max_chars = -1;
   ALPH_T*   alph;
 
@@ -540,11 +542,11 @@ int main(int argc, char *argv[])
     }
 
     if (strcmp(option_name, "seq-reader") == 0) {
-      seq_reader = TRUE;
+      seq_reader = true;
     } else if (strcmp(option_name, "many") == 0) {
-      many = TRUE;
+      many = true;
     } else if (strcmp(option_name, "dna") == 0) {
-      dna = TRUE;
+      dna = true;
     } else if (strcmp(option_name, "blocksize") == 0) {
       max_chars = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -566,7 +568,7 @@ int main(int argc, char *argv[])
   }
 
   // Open the file for reading.
-  if (open_file(fasta_filename, "r", TRUE, "FASTA", "sequences", &fasta_file)
+  if (open_file(fasta_filename, "r", true, "FASTA", "sequences", &fasta_file)
       == 0) {
     exit(1);
   }

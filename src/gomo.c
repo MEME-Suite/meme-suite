@@ -67,7 +67,7 @@
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a<b)?b:a
-#define bool2txt(b)   (b) ?"TRUE":"FALSE"
+#define bool2txt(b)   (b) ?"true":"false"
 
 /*********************************************************************************
  * Constants 
@@ -91,7 +91,7 @@ static const char *LOGO_SUFFIX = ".png";
  * Globals
  ********************************************************************************/
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-BOOLEAN_T status = TRUE;
+bool status = true;
 time_t status_last = 0; //last time a status message was output
 time_t status_delay = 5; //minimum time between status messages
 
@@ -615,9 +615,9 @@ void start_xml_output(FILE *xml_output,
     char *go_map_file,
     ARRAYLST_T *ama_paths,
     char *outdir,
-    BOOLEAN_T clobber,
-    BOOLEAN_T text_only,
-    BOOLEAN_T use_e_values,
+    bool clobber,
+    bool text_only,
+    bool use_e_values,
     double score_e_thresh,
     int min_gene_count,
     ARRAYLST_T *motifs,
@@ -685,8 +685,8 @@ double get_ama_score(const void *scores_ptr, int index) {
   AMA_LIST_T *scores = (AMA_LIST_T*)scores_ptr;
   return scores->list[index].score; 
 }
-BOOLEAN_T get_false(const void *ignore1, int ignore2) {
-  return FALSE; 
+bool get_false(const void *ignore1, int ignore2) {
+  return false; 
 }
 
 /*
@@ -731,7 +731,7 @@ int ama_score_compar(const void *v1, const void *v2) {
  */
 AMA_LIST_T* create_ama_score_list(
     PATTERN_T *pattern,     // pattern to copy data from 
-    BOOLEAN_T use_e_values, // choose between the score source
+    bool use_e_values, // choose between the score source
     double ama_e_threshold, // if the score source is converted p-values
                             // then this is the threshold at which the e-values
                             // are set to the maximum (meaning no association)
@@ -742,7 +742,7 @@ AMA_LIST_T* create_ama_score_list(
   AMA_SCORE_T *input;
   SCANNED_SEQUENCE_T *sseq;
   int i, seq_count, seq_loading_num;
-  BOOLEAN_T created;
+  bool created;
   RBNODE_T *node;
   
   //find out how many scored sequences there are 
@@ -760,7 +760,7 @@ AMA_LIST_T* create_ama_score_list(
     char * sseq_name;
     copy_string(&sseq_name, get_scanned_sequence_name(sseq));
     //lookup the seq id
-    node = rbtree_lookup(seq_ids, sseq_name, TRUE, &created);
+    node = rbtree_lookup(seq_ids, sseq_name, true, &created);
     if (created) {// assign it a loading number
       rbtree_set(seq_ids, node, &seq_loading_num);
       ++seq_loading_num;
@@ -898,14 +898,14 @@ char* read_chunk(BUF_T *buffer, FILE *fp, int len) {
  * keep skipping until encounting something that isn't a newline or a tab
  * returns true if encountering a new line, false if we only find tabs
  */
-BOOLEAN_T skip_seperators(BUF_T *buffer, FILE *fp) {
-  BOOLEAN_T newline;
+bool skip_seperators(BUF_T *buffer, FILE *fp) {
+  bool newline;
   int c;
-  newline = FALSE;
-  while (TRUE) {
+  newline = false;
+  while (true) {
     while ((c = buf_getc(buffer)) != -1) {
       if (c == '\n' || c == '\r') {
-        newline = TRUE;
+        newline = true;
       } else if (c != '\t') {
         //put back non seperator
         buf_set_position(buffer, buf_position(buffer) - 1);
@@ -947,7 +947,7 @@ SEQ_LIST_T* load_map(
   int i, term_loading_num, seq_loading_num, size, *seq_load_num;
   char *token;
   ARRAYLST_T *term_seq_load_nums;
-  BOOLEAN_T created, newline;
+  bool created, newline;
   SEQ_LIST_T *map;
   RBNODE_T *term_node, *seq_node;
 
@@ -968,13 +968,13 @@ SEQ_LIST_T* load_map(
   term_node = NULL;
   term_loading_num = 0;
   seq_loading_num = 0;
-  *gene_url = buf_fread_token(buffer, fp, is_newline, NULL, FALSE, NULL, 0, NULL);
+  *gene_url = buf_fread_token(buffer, fp, is_newline, NULL, false, NULL, 0, NULL);
   if (*gene_url == NULL) {
     die("Error while reading file \"%s\", error was given as %s\n", go_map, strerror(ferror(fp)));
   }
   newline = skip_seperators(buffer,fp);
   while (!feof(fp) || buf_remaining(buffer)) {
-    token = buf_fread_token(buffer, fp, is_tab_or_nl, NULL, FALSE, NULL, 0, NULL);
+    token = buf_fread_token(buffer, fp, is_tab_or_nl, NULL, false, NULL, 0, NULL);
     if (token == NULL) {
       die("Error while reading file \"%s\", error was given as %s\n", go_map, strerror(ferror(fp)));
     }
@@ -998,7 +998,7 @@ SEQ_LIST_T* load_map(
         arraylst_clear(NULL, term_seq_load_nums);
       }
       //lookup the term id
-      term_node = rbtree_lookup(*go_ids, token, TRUE, &created);
+      term_node = rbtree_lookup(*go_ids, token, true, &created);
       if (!created) {
         die("Term '%s' appears more than once!", token);
       }
@@ -1007,7 +1007,7 @@ SEQ_LIST_T* load_map(
       ++term_loading_num;
     } else { //tab was previous char
       //lookup the seq id
-      seq_node = rbtree_lookup(*seq_ids, token, TRUE, &created);
+      seq_node = rbtree_lookup(*seq_ids, token, true, &created);
       if (created) {// assign it a loading number
         rbtree_set(*seq_ids, seq_node, &seq_loading_num);
         ++seq_loading_num;
@@ -1053,7 +1053,7 @@ SEQ_LIST_T* load_map(
  *****************************************************************************/
 void load_ama_scores(
     ARRAYLST_T *ama_paths,      // the list of score files to source ama scores
-    BOOLEAN_T use_e_values,     // the type of score to extract from the CisML file
+    bool use_e_values,     // the type of score to extract from the CisML file
     double ama_e_threshold,     // the threshold for considering random for a e-value
     ARRAYLST_T *filter_motifs,  // the motifs to limit analysis to, or null
     RBTREE_T *seq_ids,          // the already loaded sequence ids
@@ -1070,7 +1070,7 @@ void load_ama_scores(
   char *accession, *ama_file;
   AMA_GROUP_T *m_scores;
   RBNODE_T *node;
-  BOOLEAN_T created;
+  bool created;
   CISML_T *file;
   // load shared motifs 
   *motifs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, destroy_ama_score_group);
@@ -1100,7 +1100,7 @@ void load_ama_scores(
         // make a copy of everything useful in the pattern
         m_scores->species[0] = create_ama_score_list(pattern, use_e_values, ama_e_threshold, seq_ids);
         // associate the per-species sequence scores with the motif
-        node = rbtree_lookup(*motifs, accession, TRUE, &created);
+        node = rbtree_lookup(*motifs, accession, true, &created);
         if (!created) {
           // the motif already has scores, this is strange so we should warn the user
           fprintf(stderr, "Pattern %s appears more than once in CisML file '%s'."
@@ -1117,7 +1117,7 @@ void load_ama_scores(
         pattern = get_cisml_patterns(file)[j];  
         accession = get_pattern_accession(pattern);
         // check the motif has been in previous cisml files, otherwise skip
-        if ((node = rbtree_lookup(*motifs, accession, FALSE, NULL)) != NULL) {
+        if ((node = rbtree_lookup(*motifs, accession, false, NULL)) != NULL) {
           // we've seen this motif before, which is good
           m_scores = rbtree_value(node);
           if (m_scores->species[i-1] == NULL) {
@@ -1162,7 +1162,7 @@ double *calculate_ranksum_pvalues(
     SEQ_LIST_T *go_map,
     AMA_LIST_T *seq_scores,
     SHUFFLER_T *shuffler,
-    BOOLEAN_T null_score
+    bool null_score
   ) 
 {
   double ta_obs;
@@ -1214,7 +1214,7 @@ double *calculate_ranksum_pvalues(
         ++class_a;
       }
     }
-    // can not calculate if all are in one classification 
+    // cannot calculate if all are in one classification 
     if (class_a < seq_count && class_a > 0) {
       RSR_T *ranksum_result = ranksum_from_stats(seq_count, class_a, ta_obs);
       go_scores[i] = exp(RSR_get_log_p_left(ranksum_result));
@@ -1266,7 +1266,7 @@ void calculate_scores_and_bin(
     RBTREE_T *go_ids, 
     SEQ_LIST_T* go_map, 
     AMA_GROUP_T *m_scores, //all the scores for the motif
-    BOOLEAN_T is_nmod,
+    bool is_nmod,
     SHUFFLER_T *shuffler,
     BINS_T *bins 
   ) 
@@ -1349,7 +1349,7 @@ void calculate_qvalues_and_output(
     BINS_T *bins, 
     FILE *txt_output,
     FILE *xml_output,
-    BOOLEAN_T text_only,
+    bool text_only,
     double q_threshold,
     SEQ_LIST_T* go_map, // map
     AMA_LIST_T *seq_scores, // sequence scores for the last species
@@ -1391,8 +1391,8 @@ void calculate_qvalues_and_output(
   }
   // compute the qvalues
   compute_qvalues(
-    FALSE, // Don't stop with FDR.
-    TRUE,  // Do estimate pi-zero.
+    false, // Don't stop with FDR.
+    true,  // Do estimate pi-zero.
     NULL,  // Don't store pi-zero in a file.
     NUM_BOOTSTRAPS,
     NUM_BOOTSTRAP_SAMPLES,
@@ -1512,10 +1512,10 @@ void process_cmd_line(
     char *argv[], 
     uint32_t *seed,
     char **out_dir, 
-    BOOLEAN_T *clobber, 
-    BOOLEAN_T *text_only,
+    bool *clobber, 
+    bool *text_only,
     ARRAYLST_T **filter_motifs, 
-    BOOLEAN_T *use_E_values, 
+    bool *use_E_values, 
     double *score_E_thresh,
     int *shuffle_scores,
     int *min_gene_count,
@@ -1528,10 +1528,10 @@ void process_cmd_line(
 {
   // set defaults
   *out_dir = default_out_dir;
-  *clobber = TRUE;
-  *text_only = FALSE;
+  *clobber = true;
+  *text_only = false;
   *filter_motifs = NULL;
-  *use_E_values = TRUE;
+  *use_E_values = true;
   *score_E_thresh = 0.0;
   *shuffle_scores = DEFAULT_SHUFFLES;
   *min_gene_count = DEFAULT_MIN_GENE_COUNT;
@@ -1615,7 +1615,7 @@ void process_cmd_line(
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -1632,12 +1632,12 @@ void process_cmd_line(
     //output directory if not already
     if (strcmp(option_name, "o") == 0) {
       *out_dir = option_value;
-      *clobber = FALSE;
+      *clobber = false;
     }
     //output to directory always
     else if (strcmp(option_name, "oc") == 0) {
       *out_dir = option_value;
-      *clobber = TRUE;
+      *clobber = true;
     }
     // dag
     else if (strcmp(option_name, "dag") == 0) {
@@ -1648,7 +1648,7 @@ void process_cmd_line(
       *motifs_path = option_value;
     }
     else if (strcmp(option_name, "text") == 0) {
-      *text_only = TRUE;  
+      *text_only = true;  
     }
     //only calculate for selected motifs
     else if (strcmp(option_name, "motif") == 0) {
@@ -1730,7 +1730,7 @@ void process_cmd_line(
     }
     //use gene scores instead of converting p-values into e-values
     else if (strcmp(option_name, "gs") == 0) {
-      *use_E_values = FALSE;
+      *use_E_values = false;
     }
     else if (strcmp(option_name, "seed") == 0) {
       if (sscanf(option_value, "%" SCNu32, seed) == 1) {
@@ -1739,7 +1739,7 @@ void process_cmd_line(
     }
     //don't report any status information
     else if (strcmp(option_name, "nostatus") == 0) {
-      status = FALSE;
+      status = false;
     }
     //the level of output
     else if (strcmp(option_name, "verbosity") == 0) {
@@ -1795,7 +1795,7 @@ void process_cmd_line(
  * duplicate_file
  * copies the source file to the destination file
  */
-BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN_T warn) {
+bool duplicate_file(const char *source_file, const char *dest_file, bool warn) {
   BUF_T *buffer;
   FILE *fp_in, *fp_out;
 
@@ -1804,7 +1804,7 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
     if (warn)
       fprintf(stderr, "Unable to open source file \"%s\" for duplicating to \"%s\", error given as %s\n", 
           source_file, dest_file, strerror(errno));
-    return FALSE;
+    return false;
   }
 
   fp_out = fopen(dest_file, "w");
@@ -1812,7 +1812,7 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
     if (warn)
       fprintf(stderr, "Unable to open destination file \"%s\" for duplication of \"%s\", error given as %s\n", 
           dest_file, source_file, strerror(errno));
-    return FALSE;
+    return false;
   }
 
   buffer = buf_create(100);
@@ -1826,7 +1826,7 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
       fclose(fp_out);
       fclose(fp_in);
       buf_destroy(buffer);
-      return FALSE;
+      return false;
     }
     buf_flip(buffer);
     buf_fwrite(buffer, fp_out);
@@ -1837,7 +1837,7 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
       fclose(fp_in);
       fclose(fp_out);
       buf_destroy(buffer);
-      return FALSE;
+      return false;
     }
     buf_compact(buffer);
   }
@@ -1846,7 +1846,7 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
       fprintf(stderr, "Source file \"%s\" closed badly, error given as %s\n", source_file, strerror(errno));
     fclose(fp_out);
     buf_destroy(buffer);
-    return FALSE;
+    return false;
   }
   buf_flip(buffer);
   while (buf_remaining(buffer)) {
@@ -1857,16 +1857,16 @@ BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN
             dest_file, source_file, strerror(ferror(fp_out)));
       fclose(fp_out);
       buf_destroy(buffer);
-      return FALSE;
+      return false;
     }
   }
   buf_destroy(buffer);
   if (fclose(fp_out)) {
     if (warn)
       fprintf(stderr, "Destination file \"%s\" closed badly, error given as %s\n", dest_file, strerror(errno));
-    return FALSE;
+    return false;
   }
-  return TRUE; 
+  return true; 
 }
 
 /*************************************************************************
@@ -1879,7 +1879,7 @@ int main(int argc, char *argv[])
   char *out_dir, *map_path, *txt_path, *xml_path, *res_dir, *dag_path, 
     *motifs_path, *gene_url, *motif_id;
   STR_T *logo_name, *logo_path;
-  BOOLEAN_T clobber, text_only, use_Evalues;
+  bool clobber, text_only, use_Evalues;
   RBTREE_T *go_ids, *seq_ids, *motif_scores;
   RBNODE_T *node;
   ARRAYLST_T *filter_motifs, *ama_paths;
@@ -1994,14 +1994,14 @@ int main(int argc, char *argv[])
     bins = bins_create(0, NULL);
     
     shuffler_identity(shuffler);
-    calculate_scores_and_bin(go_ids, map, m_scores, FALSE, shuffler, bins);
+    calculate_scores_and_bin(go_ids, map, m_scores, false, shuffler, bins);
     bins_sort(bins);
 
     DISPLAY_STATUS("Generating null model scores for motif %s \n", motif_id);
     
     for (j = 1; j <= shuffle_scores; ++j) {
       shuffler_shuffle(shuffler);
-      calculate_scores_and_bin(go_ids, map, m_scores, TRUE, shuffler, bins);
+      calculate_scores_and_bin(go_ids, map, m_scores, true, shuffler, bins);
       SKIPABLE_STATUS("Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));  
     }
 

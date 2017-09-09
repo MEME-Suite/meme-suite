@@ -17,8 +17,8 @@
 #define RNDEPS 1e-12
 
 //FIXME:
-//BOOLEAN debug = TRUE;
-BOOLEAN debug = FALSE;
+//bool debug = true;
+bool debug = false;
 
 static int ma_adjust(
   P_PROB sites,                                 /* the sites */
@@ -58,7 +58,7 @@ static void print_maxima(
   for (i=0; i<n_maxima; i++) {
     int x = model->maxima[i].x;
     int y = model->maxima[i].y;
-    BOOLEAN neg = model->maxima[i].negative;
+    bool neg = model->maxima[i].negative;
     int rank = model->maxima[i].rank;
     double prob = model->maxima[i].prob;
     printf("max %d %15.12f x %d y %d set %s rank %d\n", 
@@ -145,8 +145,8 @@ int get_best_nsites(
   int best_nsites;				// best value of nsites
   S_POINT *s_points = NULL;			/* for use with align_top...*/
   OBJTYPE objfun = dataset->objfun;		// objective function
-  BOOLEAN use_ranksum = (dataset->test==mRS);
-  BOOLEAN use_binom = (dataset->test==mBN);
+  bool use_ranksum = (dataset->test==mRS);
+  bool use_binom = (dataset->test==mBN);
 
   // Return p-value = 1 if min_nsites too large.
   if (min_nsites > n_pos_maxima) {
@@ -169,7 +169,7 @@ int get_best_nsites(
     if (nsites == max_nsites || next_rank != rank+1) {
       s_points[j].nsites0 = nsites;	/* number of sites */
       s_points[j].score = LITTLE;	/* no score yet */
-      s_points[j].evaluate = TRUE;	/* Evaluate at every s_point */
+      s_points[j].evaluate = true;	/* Evaluate at every s_point */
       j++;				// n_nsites 
     }
   }
@@ -191,8 +191,8 @@ int get_best_nsites(
        align the top nsites sorted subsequences and compute the 
        log_pop or LLR function on each alignment with nsites in [min_nsites,max_nsites]
     */
-    BOOLEAN orig_use_llr = dataset->use_llr;	// What to compute on alignment?
-    dataset->use_llr = FALSE;			// Causes log_pop to be used in Classic mode.
+    bool orig_use_llr = dataset->use_llr;	// What to compute on alignment?
+    dataset->use_llr = false;			// Causes log_pop to be used in Classic mode.
     (void) align_top_subsequences(model->mtype, w, dataset, 0, 0, 0, 0, n_nsites, 
       n_pos_maxima, 0, maxima, col_scores, s_points);
     dataset->use_llr = orig_use_llr;		// Restore setting.
@@ -282,7 +282,7 @@ int get_best_nsites(
         p_obs = (double) pos_succ/rank;
 	// Fisher Exact test.  Save time if it won't beat previous best threshold.
         // This optimization works because we are working backwards through ranks.
-	log_pv = (p_obs > best_p_obs) ? getLogFETPvalue(pos_succ, pos, neg_succ, neg, FALSE) : 0;
+	log_pv = (p_obs > best_p_obs) ? getLogFETPvalue(pos_succ, pos, neg_succ, neg, false) : 0;
 	RND(log_pv, RNDDIG, log_pv);
 	log_ev = log_pv;			// Not real E-value.
       }
@@ -337,7 +337,7 @@ void set_z (
   P_PROB maxima = model->maxima;		/* the maxima positions */
   int n_samples = dataset->n_samples;		/* number of sequences */
   SAMPLE **samples = dataset->samples;		/* sequences */
-  BOOLEAN invcomp = model->invcomp;
+  bool invcomp = model->invcomp;
 
   /* set all z to 0 */
   for (i=0; i<n_samples; i++) {			/* sequence */
@@ -372,8 +372,8 @@ void set_z (
 /***********************************************************************/
 static void set_pY(
   int w, 				/* motif width */
-  BOOLEAN invcomp, 			/* use reverse complement strand, too */
-  BOOLEAN pal,				/* force palindrome */
+  bool invcomp, 			/* use reverse complement strand, too */
+  bool pal,				/* force palindrome */
   DATASET *dataset,			/* the dataset */
   int off				/* offset to shift motif */
 )
@@ -491,7 +491,7 @@ static void sort_maxima(
 )
 {
   int i, j;
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
+  bool invcomp = model->invcomp;     	/* reverse complement strand */
   int n_maxima = n_pos_maxima + n_neg_maxima;	// total possible real/control sites
 
   //
@@ -501,7 +501,7 @@ static void sort_maxima(
   //
   for (i=0; i<n_maxima; i++) {
     int x = model->maxima[i].x;
-    BOOLEAN neg = model->maxima[i].negative;
+    bool neg = model->maxima[i].negative;
     SAMPLE *s = neg ? control->samples[x] : dataset->samples[x];
     int y = model->maxima[i].y;
     double score;
@@ -650,12 +650,12 @@ static int estep_maxima_nsites(
   DATASET *primary,			/* the primary dataset */
   DATASET *control,			/* the control dataset */
   double (*E_STEP)(MODEL *, DATASET *),	// E_STEP function
-  BOOLEAN primary0,			// include group 0 in primary
-  BOOLEAN primary1,			// include group 1 in primary
-  BOOLEAN primary2,			// include group 2 in primary
-  BOOLEAN control0,			// include group 0 in control
-  BOOLEAN control1,			// include group 1 in control
-  BOOLEAN control2,			// include group 2 in control
+  bool primary0,			// include group 0 in primary
+  bool primary1,			// include group 1 in primary
+  bool primary2,			// include group 2 in primary
+  bool control0,			// include group 0 in control
+  bool control1,			// include group 1 in control
+  bool control2,			// include group 2 in control
   int min_nsites,			/* minimum nsites */
   int max_nsites,		 	/* maximum nsites */
   double thresh_in,			// restrict to maxima
@@ -668,8 +668,8 @@ static int estep_maxima_nsites(
 {
   int i, j;
   int nsites = 0;
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  bool invcomp = model->invcomp;     	/* reverse complement strand */
+  bool pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
   OBJTYPE objfun = primary->objfun;		// objective function
   double col_scores[MAXSITE];			/* column scores */
@@ -679,22 +679,22 @@ static int estep_maxima_nsites(
 
   // Do an E_STEP and get the maxima on the primary dataset.
   set_seq_groups_to_include(primary, primary0, primary1, primary2);
-  set_seq_regions_to_include(primary, TRUE, TRUE, TRUE);	// Include all sequence regions
+  set_seq_regions_to_include(primary, true, true, true);	// Include all sequence regions
   get_not_o(primary, model->w);
   model->ll = E_STEP(model, primary);		// set z using model
   set_pY(model->w, invcomp, pal, primary, 0);
-  n_pos_maxima = get_max(mtype, primary, FALSE, model->w, 0, model->maxima, invcomp, FALSE);
+  n_pos_maxima = get_max(mtype, primary, false, model->w, 0, model->maxima, invcomp, false);
   restore_seq_groups_to_include(primary);
   restore_seq_regions_to_include(primary);
 
   // Do an E_STEP and get the maxima on the control dataset.
   if (control) {
     set_seq_groups_to_include(control, control0, control1, control2);
-    set_seq_regions_to_include(control, TRUE, TRUE, TRUE);	// Include all sequence regions
+    set_seq_regions_to_include(control, true, true, true);	// Include all sequence regions
     get_not_o(control, model->w);		// Not set yet so initialize.
     E_STEP(model, control);
     set_pY(model->w, invcomp, pal, control, 0);
-    n_neg_maxima = get_max(mtype, control, TRUE, model->w, n_pos_maxima, model->maxima, invcomp, FALSE);
+    n_neg_maxima = get_max(mtype, control, true, model->w, n_pos_maxima, model->maxima, invcomp, false);
     n_neg_maxima -= n_pos_maxima;
     restore_seq_groups_to_include(control);
     restore_seq_regions_to_include(control);
@@ -771,8 +771,8 @@ static int classic_get_width_nsites_pvalue(
   int n_maxima; 				/* number of possible sites */
   int min_nsites = dataset->min_nsites;		/* minimum nsites */
   int max_nsites = dataset->max_nsites;		/* maximum nsites */
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  bool invcomp = model->invcomp;     	/* reverse complement strand */
+  bool pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
   double score;					// score of motif (-log_pop or LLR)
@@ -795,7 +795,7 @@ static int classic_get_width_nsites_pvalue(
   //
   // Get the maxima.
   //
-  n_maxima = get_max(mtype, dataset, FALSE, model->w, 0, model->maxima, invcomp, FALSE);
+  n_maxima = get_max(mtype, dataset, false, model->w, 0, model->maxima, invcomp, false);
 
   if (n_maxima < min_nsites) return 0; 		// Exit if not enough sites.
 
@@ -832,7 +832,7 @@ static int classic_get_width_nsites_pvalue(
       update the maxima positions by shifting them
     */
     for (i=0; i<best_nsites; i++) {
-      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+      bool ic = model->maxima[i].ic;			/* on - strand */
       model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
     }
   } /* ma_adj */
@@ -883,7 +883,7 @@ static int classic_get_width_nsites_pvalue(
       update the maxima positions by shifting them
     */
     for (i=0; i<best_nsites; i++) {
-      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+      bool ic = model->maxima[i].ic;			/* on - strand */
       model->maxima[i].y += (ic ? ma_w-best_w-best_off : best_off);
     }
   }
@@ -900,9 +900,9 @@ static int classic_get_width_nsites_pvalue(
   // and get a better value of nsites using the score threshold found above.
   //
   if (dataset->n_group[1] > 0 || dataset->n_group[2] > 0) {
-    BOOLEAN p0, p1, p2, c0, c1, c2; 
-    p0=TRUE; p1=TRUE; p2=TRUE;
-    c0=FALSE; c1=FALSE; c2=FALSE;
+    bool p0, p1, p2, c0, c1, c2; 
+    p0=true; p1=true; p2=true;
+    c0=false; c1=false; c2=false;
     double dummy;
     model->w = best_w;				// needs to be set for estep_...
     best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP, p0, p1, p2, c0, c1, c2,
@@ -952,10 +952,10 @@ static int smhg_trim_motif(
 {
   int i, j;
   int min_w = model->min_w;			/* minimum width */
-  BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  bool invcomp = model->invcomp;     	/* reverse complement strand */
+  bool pal = model->pal;     		/* force DNA palindromes */
   ALPH_T *alph = dataset->alph;			// alphabet
-  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
+  bool p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
   int min_nsites = dataset->min_nsites;		/* minimum nsites */
   int max_nsites = dataset->max_nsites;		/* maximum nsites */
   double log_pv;				/* log p-value of score */
@@ -1044,8 +1044,8 @@ static int smhg_trim_motif(
   // Use the mHG test to determine the best number of sites using the *masked* motif
   // and to get a (biased) p-value for the motif. 
   //
-  p0=TRUE; p1=FALSE; p2=FALSE;
-  c0=TRUE; c1=FALSE; c2=FALSE;
+  p0=true; p1=false; p2=false;
+  c0=true; c1=false; c2=false;
   double thresh_in = -BIG;
   double thresh_out;
   int best_nsites = estep_maxima_nsites(model, dataset, neg_dataset, E_STEP, 
@@ -1097,7 +1097,7 @@ static int greedy_trim_motif(
   int ini_w = model->w;				// initial motif width
   DATASET *control = NULL;
   OBJTYPE objfun = dataset->objfun;		// objective function
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  bool pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
   int min_nsites = dataset->min_nsites;		/* minimum nsites */
   int max_nsites = dataset->max_nsites;		/* maximum nsites */
@@ -1105,7 +1105,7 @@ static int greedy_trim_motif(
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
   int nsites;
-  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// include flags for primary/control
+  bool p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// include flags for primary/control
   double thresh_in;				// site threshold (for input)
   double thresh_out;				// site threshold (for output)
   double scale=0;				// for adjusing min and max nsites
@@ -1142,22 +1142,22 @@ static int greedy_trim_motif(
     // Set parameters to score motif using mHG on primary group 0,2 vs primary group 1.
     // Note that group 0 are positive sequences, and groups 1 and 2 are negative sequences.
     control = dataset;
-    p0=TRUE; p1=FALSE; p2=TRUE;
-    c0=FALSE; c1=TRUE; c2=FALSE;
+    p0=true; p1=false; p2=true;
+    c0=false; c1=true; c2=false;
     scale = (double) (dataset->n_group[0] + dataset->n_group[2])/dataset->n_group[0];
     thresh_in = -BIG;
   } else if (objfun == DE) {
     // Set parameters to score motif using mHG on group 1 (holdout 1) vs. control group 0.
     control = neg_dataset;
-    p0=FALSE; p1=TRUE; p2=FALSE;
-    c0=TRUE; c1=FALSE; c2=FALSE; 
+    p0=false; p1=true; p2=false;
+    c0=true; c1=false; c2=false; 
     scale = (double) dataset->n_group[1]/dataset->n_samples;
     thresh_in = -BIG;
   } else if (objfun == CE || objfun == CD) {
     // Set parameters to score motif using CE or CD on group 1.
     control = NULL;
-    p0=FALSE; p1=TRUE; p2=FALSE;
-    c0=FALSE; c1=FALSE; c2=FALSE;
+    p0=false; p1=true; p2=false;
+    c0=false; c1=false; c2=false;
     scale = (double) dataset->n_group[1]/dataset->n_samples;
     thresh_in = -BIG;
     //thresh_in = 10;
@@ -1290,7 +1290,7 @@ static int get_width_nsites_pvalue(
   int ini_w = model->w;				// initial motif width
   DATASET *control = NULL;
   OBJTYPE objfun = dataset->objfun;		// objective function
-  BOOLEAN pal = model->pal;     		/* force DNA palindromes */
+  bool pal = model->pal;     		/* force DNA palindromes */
   MOTYPE mtype = model->mtype;			/* type of model */
   int min_nsites = dataset->min_nsites;		/* minimum nsites */
   int max_nsites = dataset->max_nsites;		/* maximum nsites */
@@ -1298,7 +1298,7 @@ static int get_width_nsites_pvalue(
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
   int nsites;
-  BOOLEAN p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
+  bool p0=0, p1=0, p2=0, c0=0, c1=0, c2=0;	// skip flags for primary/control
   double thresh_in = -BIG;			// site threshold (for input)
   double thresh_out = -BIG;			// site threshold (for output)
   double scale=0;				// for adjusing min and max nsites
@@ -1324,23 +1324,23 @@ static int get_width_nsites_pvalue(
   if (objfun == NZ) {
     // Set up parameters to use the Fisher exact (or rank-sum) test with best_threshold on group 0 vs. 2.
     control = dataset;
-    p0=TRUE; p1=FALSE; p2=FALSE;
-    c0=FALSE; c1=FALSE; c2=TRUE;
+    p0=true; p1=false; p2=false;
+    c0=false; c1=false; c2=true;
     //FIXME: test1 on crp0.s with 20 runs with seeds [0,..,19] showed using best_threshold rather than best_nsites has 15 wins, 3 ties, 2 losses.
     thresh_in = best_threshold;
     scale = 1;
   } else if (objfun == DE) {	// discriminative enrichment
     // Set up parameters to use the Fisher exact (or rank-sum) test on group 2 (holdout2) vs. control groups 1&2.
     control = neg_dataset;
-    p0=FALSE; p1=FALSE; p2=TRUE;
-    c0=FALSE; c1=TRUE; c2=TRUE;
+    p0=false; p1=false; p2=true;
+    c0=false; c1=true; c2=true;
     scale = (double) dataset->n_group[2]/dataset->n_samples;
     thresh_in = best_threshold;
   } else if (objfun == SE) {	// SmHG, SmBN, SmRS
     // Set up parameters to use the Fisher exact (or rank-sum) test on groups 1&2 (holdout1+holdout2) vs. control groups 1&2.
     control = neg_dataset;
-    p0=FALSE; p1=TRUE; p2=TRUE;
-    c0=FALSE; c1=TRUE; c2=TRUE;
+    p0=false; p1=true; p2=true;
+    c0=false; c1=true; c2=true;
     scale = (double) (dataset->n_group[1]+dataset->n_group[2])/dataset->n_samples;
     thresh_in = best_threshold;
     // Fake out estep_maxima_nsites
@@ -1348,8 +1348,8 @@ static int get_width_nsites_pvalue(
   } else if (objfun == CE || objfun == CD) {	// central enrichment, central distance
     // Use CE or CD on group 2
     control = NULL;
-    p0=FALSE; p1=FALSE; p2=TRUE;
-    c0=FALSE ;c1=FALSE; c2=FALSE;
+    p0=false; p1=false; p2=true;
+    c0=false ;c1=false; c2=false;
     thresh_in = best_threshold;
     scale = (double) (dataset->n_group[2])/dataset->n_samples;
   }
@@ -1371,20 +1371,20 @@ static int get_width_nsites_pvalue(
   if (objfun == NZ) {
     // Set up to use mHG on group 0 vs. groups 1,2. 
     control = dataset;
-    p0=TRUE; p1=FALSE; p2=FALSE;
-    c0=FALSE; c1=TRUE; c2=TRUE;
+    p0=true; p1=false; p2=false;
+    c0=false; c1=true; c2=true;
     thresh_in = -BIG;
   } else if (objfun == DE || objfun == SE) {
     // Set up to use mHG on groups 0,1,2 vs. control.
     control = neg_dataset;
-    p0=TRUE; p1=TRUE ; p2=TRUE;
-    c0=TRUE; c1=TRUE; c2=TRUE;
+    p0=true; p1=true ; p2=true;
+    c0=true; c1=true; c2=true;
     thresh_in = -BIG;
   } else if (objfun == CE || objfun == CD) {
     // Set up to use CE or CD on groups 0,1,2 (all primary sequences)
     control = NULL;
-    p0=TRUE; p1=TRUE ; p2=TRUE;
-    c0=FALSE; c1=FALSE; c2=FALSE;
+    p0=true; p1=true ; p2=true;
+    c0=false; c1=false; c2=false;
     thresh_in = -BIG;
   }
 

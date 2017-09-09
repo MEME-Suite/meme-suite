@@ -187,7 +187,7 @@ S_POINT *create_spoint_row (
     // If branch_W search is to occur, then evaluation should occur at
     // every s_point. Otherwise it should only occur at central s_points:
     if (dataset->branch_params->w_branch && (lowest_n_dist == 0)) {
-      s_point_row[col_idx].evaluate = TRUE;
+      s_point_row[col_idx].evaluate = true;
     } else {
       // Initially only evaluate seeds at this s_point if the s_point is
       // central:
@@ -973,7 +973,7 @@ void reduce_across_heaps(
     MPI_Type_commit(&seed_packet_type);
 
     // set the MPI reduction operation
-    MPI_Op_create(union_seed_packets, FALSE, &union_seed_packets_op);
+    MPI_Op_create(union_seed_packets, false, &union_seed_packets_op);
   } // initialise MPI
 
   // do a reduction for each s_point in the s_point list

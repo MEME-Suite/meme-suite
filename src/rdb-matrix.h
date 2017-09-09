@@ -95,10 +95,10 @@ void add_col_name
  ***********************************************************************/
 RDB_MATRIX_T* read_rdb_matrix
   (char* sep,			 /* token separator */
-   BOOLEAN_T has_corner_string,  /* is there a corner string? */
+   bool has_corner_string,  /* is there a corner string? */
    int num_cols,                // no column hdrs if >0 and this is number
                                 // of data columns (not counting row names)
-   BOOLEAN_T format_line,
+   bool format_line,
    char* missing_marker,         /* String to identify missing value */
    FILE* infile);
 
@@ -107,7 +107,7 @@ RDB_MATRIX_T* read_rdb_matrix
  ***********************************************************************/
 void print_rdb_matrix
   (RDB_MATRIX_T*  rdb_matrix,    /* Matrix to be printed. */
-   BOOLEAN_T      format_line,   /* Print format line? */
+   bool      format_line,   /* Print format line? */
    int            width,         /* Width of each cell. */
    int            precision,     /* Precision of each cell. */
    FILE*          outfile);      /* File to which to write. */

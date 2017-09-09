@@ -22,8 +22,8 @@
  * are replaced by their corresponding q-values.
  *************************************************************************/
 void compute_qvalues_empirical
-  (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
-   BOOLEAN_T good_score_is_low,
+  (bool compute_fdr,      // If true, only compute FDR, not q-value.
+   bool good_score_is_low,
    ARRAY_T*  null_scores,
    ARRAY_T*  observed_scores)
 {
@@ -125,11 +125,11 @@ int main
 {
 
   // Default parameter settings.
-  BOOLEAN_T good_score_is_low = FALSE; // By default, good score is high.
-  BOOLEAN_T compute_fdr = FALSE;  // By default, compute q-value.
+  bool good_score_is_low = false; // By default, good score is high.
+  bool compute_fdr = false;  // By default, compute q-value.
   int       num_header_lines = 0;
   int       score_column = 0; // Indexed from 0.
-  BOOLEAN_T append_output = FALSE; // Append q-values to end of input line?
+  bool append_output = false; // Append q-values to end of input line?
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
@@ -176,22 +176,22 @@ int main
 
     if (strcmp(option_name, "good-score") == 0) {
       if (strcmp(option_value, "high") == 0) {
-	good_score_is_low = FALSE;
+	good_score_is_low = false;
       } else if (strcmp(option_value, "low") == 0) {
-	good_score_is_low = TRUE;
+	good_score_is_low = true;
       } else {
 	fprintf(stderr, "Invalid option (--good-score %s)\n",
 		option_value);
 	exit(1);
       }
     } else if (strcmp(option_name, "fdr") == 0) {
-      compute_fdr = TRUE;
+      compute_fdr = true;
     } else if (strcmp(option_name, "header") == 0) {
       num_header_lines = atoi(option_value);
     } else if (strcmp(option_name, "column") == 0) {
       score_column = atoi(option_value) - 1; // User inputs indexed from 1.
     } else if (strcmp(option_name, "append") == 0) {
-      append_output = TRUE;
+      append_output = true;
     } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -240,7 +240,7 @@ int main
       fprintf(stderr, "Sorting observed scores.\n");
     }
     sort_array(!good_score_is_low, observed_scores);
-    if (append_output == TRUE) {
+    if (append_output == true) {
       sort_string_list_by_score(input_lines, !good_score_is_low);
     }
   }

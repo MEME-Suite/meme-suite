@@ -9,8 +9,8 @@
 int verbosity = NORMAL_VERBOSE;
 
 typedef struct transfac2meme_options {
-  BOOLEAN_T use_numbers;
-  BOOLEAN_T use_accession;
+  bool use_numbers;
+  bool use_accession;
   char *ids_filename;
   char *bg_filename;
   char *matrix_filename;
@@ -79,8 +79,8 @@ static void process_command_line(
 ) {
 
   // Set default values for command line arguments
-  options->use_numbers = FALSE;
-  options->use_accession = FALSE;
+  options->use_numbers = false;
+  options->use_accession = false;
   options->ids_filename = NULL;
   options->bg_filename = NULL;
   options->matrix_filename = NULL;
@@ -153,7 +153,7 @@ static void process_command_line(
     } else if (strcmp(option_name, "ids") == 0) {
       options->ids_filename = option_value;
     } else if (strcmp(option_name, "numbers") == 0) {
-      options->use_numbers = TRUE;
+      options->use_numbers = true;
     } else if (strcmp(option_name, "pseudo") == 0) {
       options->pseudocount = atof(option_value);
     } else if (strcmp(option_name, "skip") == 0) {
@@ -161,7 +161,7 @@ static void process_command_line(
     } else if (strcmp(option_name, "species") == 0) {
       options->species = option_value;
     } else if (strcmp(option_name, "use_acc") == 0) {
-      options->use_accession = TRUE;
+      options->use_accession = true;
     } else if (strcmp(option_name, "version") == 0) {
       fprintf(stderr, "MEME suite version %s\n", VERSION);
       exit(0);
@@ -186,7 +186,7 @@ int main(int argc, char* argv[]) {
   int num_bases = 4;
   double bg[] = { 0.25, 0.25, 0.25, 0.25 }; // TODO duplicate of background?
   int pseudo_total = 0; // default total pseudocounts
-  char *id_type = options.use_accession == TRUE ? "AC" : "ID";
+  char *id_type = options.use_accession == true ? "AC" : "ID";
 
   // Create an empty list for species
   STRING_LIST_T *species_list = new_string_list();
@@ -202,11 +202,11 @@ int main(int argc, char* argv[]) {
   if (open_file(
         options.matrix_filename, 
         "r", 
-        TRUE, // Allow '-' for stdin
+        true, // Allow '-' for stdin
         "transfac file", 
         "",
         &matrix_file
-      ) == FALSE) {
+      ) == false) {
     exit(1);
   }
 
@@ -277,7 +277,7 @@ int main(int argc, char* argv[]) {
       int motif_position = 0;
       int num_seqs = 0;
       MATRIX_T *motif_counts = allocate_matrix(40,4);
-      while (TRUE) {
+      while (true) {
 
         line = getline2(matrix_file);
         if (line == NULL) {
@@ -337,7 +337,7 @@ int main(int argc, char* argv[]) {
       // Decide whether to print the motif.
 
       // If no criteria are given, then print it.
-      BOOLEAN_T print_it = TRUE;
+      bool print_it = true;
 
       // If we were given a list,
       if (id_list != NULL) {
@@ -354,14 +354,14 @@ int main(int argc, char* argv[]) {
 
       // Were we explicitly asked to skip this one?
       if (have_string(matrix_name, options.skip_ids)) {
-        print_it = FALSE;
+        print_it = false;
       } 
       
       // Print the motif.
-      if (print_it == TRUE) {
+      if (print_it == true) {
         num_motifs++;
         fprintf(stderr, "Printing motif %s %s.\n", matrix_name, this_name);
-        if (options.use_numbers == TRUE) {
+        if (options.use_numbers == true) {
           printf("MOTIF %d %s\n\n", num_motifs, matrix_name);
           printf("BL   MOTIF %d width=%d seqs=%d\n", num_motifs, motif_width, num_seqs);
         } else {

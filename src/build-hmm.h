@@ -18,8 +18,8 @@
 /*************************************************************************
  * Verify that the rows of a transition matrix sum to 1.0. 
  *************************************************************************/
-BOOLEAN_T verify_trans_matrix
-  (BOOLEAN_T log_form,    /* Is the transition matrix in log form? */
+bool verify_trans_matrix
+  (bool log_form,    /* Is the transition matrix in log form? */
    int       num_states,  /* Number of states in the (square) matrix. */
    MATRIX_T* trans);      /* The matrix. */
 
@@ -31,7 +31,7 @@ void build_linear_hmm
    ORDER_T*  order_spacing,
    int       spacer_length, 
    RBTREE_T* motifs,
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T**  the_hmm);
 
 /*************************************************************************
@@ -44,7 +44,7 @@ void build_complete_hmm
    int       nmotifs,
    MATRIX_T* transp_freq,
    MATRIX_T* spacer_ave,
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T**  the_hmm);
 
 /*************************************************************************
@@ -55,7 +55,7 @@ void build_star_hmm
    int       spacer_length,
    MOTIF_T*  motifs,
    int       nmotifs,
-   BOOLEAN_T fim,
+   bool fim,
    MHMM_T**  the_hmm);
 
 #endif

@@ -101,7 +101,7 @@ extern char **aa_keys(
 }
 
 /* see if a key is defined in an associative array */
-#define aa_defined(aa, key) ( aa_lookup((aa), (key)) ? TRUE : FALSE )
+#define aa_defined(aa, key) ( aa_lookup((aa), (key)) ? true : false )
 
 #endif
 

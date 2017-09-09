@@ -268,7 +268,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   }
   if (bad_argument) usage(options, "One or more unknown or ambiguous options were supplied.");
 
-  if (options->order < 0) usage(options, "Model order can not be less than zero.");
+  if (options->order < 0) usage(options, "Model order cannot be less than zero.");
   if (options->pseudo < 0) usage(options, "Pseudo-count must be positive.");
 
   if (optind < argc) options->fasta = argv[optind++];

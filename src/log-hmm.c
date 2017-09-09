@@ -26,8 +26,8 @@
  **************************************************************************/
 static void convert_to_from_log_state(
   ALPH_T* alph,
-  BOOLEAN_T to_log, 
-  BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+  bool to_log, 
+  bool zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
   ARRAY_T*  background,          // Background emission distribution.
   MATRIX_T* target_freq,         // Target frequency matrix.
   double beta,                   // Weight on pseudocounts.
@@ -131,7 +131,7 @@ static void convert_to_from_log_state(
   // Set the odds for the ambiguous characters as the (unweighted) average
   // of the odds for the characters they match.
   //FIXME: should be weighted average for statistics to really be kosher.
-  calc_ambigs(alph, FALSE, target_state->emit_odds);
+  calc_ambigs(alph, false, target_state->emit_odds);
 
   // Copy the remaining stuff.
   target_state->i_motif = source_state->i_motif;
@@ -209,8 +209,8 @@ static void set_gap_costs(
  * Convert an HMM to or from log form.
  **************************************************************************/
 void convert_to_from_log_hmm (
-   BOOLEAN_T to_log,              // Convert to log form?
-   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+   bool to_log,              // Convert to log form?
+   bool zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
    double    gap_open,            // Cost to open a gap; ignored if < 0
    double    gap_extend,          // Cost to extend a gap; ignored if < 0
    ARRAY_T*  background,          // The background distribution.

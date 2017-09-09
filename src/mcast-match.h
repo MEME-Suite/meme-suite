@@ -427,7 +427,7 @@ void print_mcast_match(FILE *output, void *m);
   Print an array of mcast_matches as CisML XML
 **********************************************************************/
 void mcast_print_results_as_cisml(
-  BOOLEAN_T stats_available,
+  bool stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
@@ -439,7 +439,7 @@ void mcast_print_results_as_cisml(
   Print an array of mcast_matches as gff.
 **********************************************************************/
 void mcast_print_results_as_gff(
-  BOOLEAN_T stats_available,
+  bool stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options
@@ -480,7 +480,7 @@ void mcast_print_results_as_html(
   Print an array of mcast_matches as plain text.
 **********************************************************************/
 void mcast_print_results_as_text(
-  BOOLEAN_T stats_available,
+  bool stats_available,
   int num_matches,
   MCAST_MATCH_T **mcast_matches,
   MHMMSCAN_OPTIONS_T *options

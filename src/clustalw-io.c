@@ -22,11 +22,11 @@
  * Read and parse the header line from a CLUSTALW file.
  * We ignore the remainder of the line.
  *
- * Returns TRUE if the correct header line was found, FALSE otherwise.
+ * Returns true if the correct header line was found, false otherwise.
  ****************************************************************************/
-static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
+static bool read_clustalw_header(FILE* clustalw_file)
 {
-  BOOLEAN_T result = FALSE;
+  bool result = false;
   static char line[LONGEST_LINE];
 
   assert(clustalw_file != NULL);
@@ -38,7 +38,7 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
     // start with the words "CLUSTAL " or "CLUSTALW"
     if ((strncmp(line, "CLUSTAL ", 8) == 0) ||
         (strncmp(line, "CLUSTALW", 8) == 0)) {
-      result = TRUE;
+      result = true;
 
       /***********************************************************
       // We are not going to parse the remainder of the line
@@ -62,7 +62,7 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
           i++;
         }
         if (i >= length) {
-          result = FALSE;
+          result = false;
           break;
         }
         // Skip over white space
@@ -71,21 +71,21 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
           i++;
         }
         if (i >= length) {
-          result = FALSE;
+          result = false;
           break;
         }
         // We've found the type
         segments[segment_index] = &(line[i]);
       }
-      if (result == TRUE) {
+      if (result == true) {
         copy_string(name, segments[0]);
-        if (name == NULL) result = FALSE;
+        if (name == NULL) result = false;
         copy_string(type, segments[1]);
-        if (type == NULL) result = FALSE;
+        if (type == NULL) result = false;
         copy_string(version, segments[2]);
-        if (version == NULL) result = FALSE;
+        if (version == NULL) result = false;
         copy_string(description, segments[3]);
-        if (description == NULL) result = FALSE;
+        if (description == NULL) result = false;
       }
       **********************************************************/
     }
@@ -98,9 +98,9 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
  * Parse a line of sequence data from an alignment block in a CLUSTALW file
  * Adds sequence name and sequence string to the caller provided string lists.
  *
- * Returns TRUE if parse was successful, FALSE otherwise.
+ * Returns true if parse was successful, false otherwise.
  ****************************************************************************/
-BOOLEAN_T parse_clustalw_sequence_line(
+bool parse_clustalw_sequence_line(
     char *line,
     int length,
     STRING_LIST_T* names,
@@ -108,7 +108,7 @@ BOOLEAN_T parse_clustalw_sequence_line(
     int*  num_columns
 )
 {
-  BOOLEAN_T result = TRUE;
+  bool result = true;
   char *segments[3];
   int i = 0; 
   int name_index = 0;
@@ -123,7 +123,7 @@ BOOLEAN_T parse_clustalw_sequence_line(
 
   if (isspace(line[0])) {
     // A sequence line can't start with white space
-    result = FALSE;
+    result = false;
   } else {
 
     // Parse the sequence line. It should consist of two
@@ -139,7 +139,7 @@ BOOLEAN_T parse_clustalw_sequence_line(
       }
       // Have we gone too far?
       if (i >= length) {
-        result = FALSE;
+        result = false;
         break;
       }
       if (segment_index == 1) {
@@ -158,12 +158,12 @@ BOOLEAN_T parse_clustalw_sequence_line(
       }
       // Have we gone too far?
       if (i >= length) {
-        if (segment_index == 0) result = FALSE;
+        if (segment_index == 0) result = false;
         break;
       }
     }
 
-    if (result == TRUE) {
+    if (result == true) {
       // We parsed the line, search for the
       // sequence name in the list of known names
       num_names = get_num_strings(names);
@@ -207,8 +207,8 @@ static int read_clustalw_block(
    char**  consensus_string
 )
 {
-  BOOLEAN_T got_block = FALSE;
-  BOOLEAN_T in_block = FALSE;
+  bool got_block = false;
+  bool in_block = false;
   static char line[LONGEST_LINE]; 
   int num_columns = 0;
   int offset = 0;
@@ -241,7 +241,7 @@ static int read_clustalw_block(
         copy_string(consensus_string, line + offset);
         if (*consensus_string != NULL) { 
           // We've successfully reached the end of the block
-          got_block = TRUE;
+          got_block = true;
         }
       } else {
         // This file is not in the correct format
@@ -254,11 +254,11 @@ static int read_clustalw_block(
       if (parse_clustalw_sequence_line(line, length, sequence_names, 
             sequence_strings, &num_columns)) {
         // The line parsed
-        in_block = TRUE;
+        in_block = true;
         num_sequences++;
       } else {
         // The line didn't parse
-        got_block = FALSE;
+        got_block = false;
         break;
       }
     }
@@ -285,12 +285,12 @@ static int read_clustalw_block(
  *
  * Return: Was an alignment successfully read?
  ****************************************************************************/
-BOOLEAN_T read_clustalw(
+bool read_clustalw(
    FILE*     clustalw_file,
    ALIGNMENT_T** alignment
 )
 {
-  BOOLEAN_T result = TRUE;
+  bool result = true;
   char* name = NULL;
   char* description = NULL;
   char *consensus_fragment = NULL;
@@ -320,7 +320,7 @@ BOOLEAN_T read_clustalw(
     if (got_block == -1) {
       // An error occured while trying to read a clustal block.
       fprintf(stderr, "Error reading CLUSTAL W block.\n");
-      result = FALSE;
+      result = false;
     } else {
       // Build the array of sequences for the alignment.
       aligned_sequences = (SEQ_T**) mm_malloc(get_num_strings(sequences) 
@@ -351,7 +351,7 @@ BOOLEAN_T read_clustalw(
 
 ALIGNMENT_T* read_alignment_from_clustalw_file(char* filename) {
 
-  BOOLEAN_T result = FALSE;
+  bool result = false;
   char* align_name = NULL;
   FILE* align_file = NULL;
   ALIGNMENT_T* alignment = NULL;
@@ -359,17 +359,17 @@ ALIGNMENT_T* read_alignment_from_clustalw_file(char* filename) {
   result = open_file(
     filename, 
     "r", 
-    TRUE, 
+    true, 
     "alignment", 
     "alignment", 
     &align_file
   );
-  if (result == FALSE) {
+  if (result == false) {
     die("Couldn't open the file %s.\n", filename);
   }
 
   // File should be a CLUSTALW alignment file.
-  if (read_clustalw(align_file, &alignment) == TRUE) {
+  if (read_clustalw(align_file, &alignment) == true) {
     align_name = strrchr(filename, '/');
     if (align_name) {
       align_name++;
@@ -391,7 +391,7 @@ ALIGNMENT_T* read_alignment_from_clustalw_file(char* filename) {
  ****************************************************************************/
 void print_clustalw(
    FILE* outfile,
-   BOOLEAN_T show_residue_count,
+   bool show_residue_count,
    ALIGNMENT_T* an_alignment
 )
 {
@@ -491,17 +491,17 @@ int main(int argc, char *argv[]) {
   clustalw_filename = argv[1];
 
   // Open the file for reading.
-  if (open_file(clustalw_filename, "r", TRUE, "CLUSTAL", "alignment", 
+  if (open_file(clustalw_filename, "r", true, "CLUSTAL", "alignment", 
         &clustalw_file) == 0) {
     exit(1);
   }
 
   // Read the alignment
   ALIGNMENT_T* alignment = NULL;
-  BOOLEAN_T result = read_clustalw(clustalw_file, &alignment);
+  bool result = read_clustalw(clustalw_file, &alignment);
   if (result) {
-    print_clustalw(stdout, TRUE, alignment);
-    print_clustalw(stdout, FALSE, alignment);
+    print_clustalw(stdout, true, alignment);
+    print_clustalw(stdout, false, alignment);
     free_alignment(alignment);
   } else {
     fprintf(stderr, "Unable to parse an alignment from the file %s.\n",

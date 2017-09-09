@@ -31,17 +31,17 @@ void add_train_type
 /***************************************************************************
  * Are any of the emission distributions being trained?
  ***************************************************************************/
-BOOLEAN_T train_emissions();
+bool train_emissions();
 
 /***************************************************************************
  * Are any of the transition distributions being trained?
  ***************************************************************************/
-BOOLEAN_T train_transitions();
+bool train_transitions();
 
 /***************************************************************************
  * Is a particular parameter subset being trained?
  ***************************************************************************/
-BOOLEAN_T do_train
+bool do_train
   (TRAIN_T train_what);
 
 /***************************************************************************
@@ -52,12 +52,12 @@ char*  train_string();
 /***************************************************************************
  * Determine whether transitions from a given state should be trained.
  ***************************************************************************/
-BOOLEAN_T train_state_transition
+bool train_state_transition
   (MHMM_STATE_T * this_state);
 
 /***************************************************************************
  * Determine whether emissions from a given state should be trained.
  ***************************************************************************/
-BOOLEAN_T train_state_emissions
+bool train_state_emissions
   (MHMM_STATE_T * this_state);
 

@@ -202,7 +202,7 @@ void evaluate_seed_DP (
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   MOTYPE mtype,       ///< The type of sequence model evaluation is performed
                      ///< under.
-  BOOLEAN ic,        ///< Consider inverse complement in DNA.
+  bool ic,        ///< Consider inverse complement in DNA.
   DATASET *dataset,  ///< The dataset, containing the sequences used during
                      ///< evaluation of the current seed.
   SP_MATRIX *sp_mat  ///< A matrix of starting points, into which the evaluated
@@ -238,7 +238,7 @@ void evaluate_seed_DP (
   // will indicate where the pY values are highest:
   int n_maxima = ps(dataset, new_seed_len); // upper bound on # maxima
   P_PROB maxima = (P_PROB) mm_malloc(n_maxima * sizeof(p_prob));
-  n_maxima = get_max(mtype, dataset, FALSE, new_seed_len, 0, maxima, ic, TRUE);
+  n_maxima = get_max(mtype, dataset, false, new_seed_len, 0, maxima, ic, true);
   
   // Obtain the S_POINT array of the new seed's length, from the s_point matrix:
   S_POINT *sp_arr = get_sp_arr(sp_mat, new_seed_len);

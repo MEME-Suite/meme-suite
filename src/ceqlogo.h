@@ -44,8 +44,8 @@
   Global Var.   : Uses GS_PATH 
 
   Example       :
-    CL_create2(motif1, "Motif", NULL, NULL, FALSE, FALSE, 0, "MEME (no SSC)", 
-        "myfolder/logo", TRUE, TRUE);
+    CL_create2(motif1, "Motif", NULL, NULL, false, false, 0, "MEME (no SSC)", 
+        "myfolder/logo", true, true);
 */
 void CL_create2(
   MOTIF_T *motif1,
@@ -81,7 +81,7 @@ void CL_create2(
   Global Var.   : Uses GS_PATH
 
   Example       :
-    CL_create1(motif, FALSE, FALSE, "MEME (no ssc)", "myfolder/logo", TRUE, TRUE);
+    CL_create1(motif, false, false, "MEME (no ssc)", "myfolder/logo", true, true);
 */
 void CL_create1(
   MOTIF_T *motif, 

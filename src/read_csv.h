@@ -14,7 +14,7 @@
  * 	Supports CSV formats.
  ********************************************************************/
 
-BOOLEAN read_csv(
+bool read_csv(
   FILE *data_file,		/* file containing sequences */
   char comment,			/* the character that define a comment line */
   char separator,		/* the character used for splitting a line */

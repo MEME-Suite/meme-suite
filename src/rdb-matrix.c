@@ -237,7 +237,7 @@ void add_col_name
 /***********************************************************************
  * Is the given line a comment?
  ***********************************************************************/
-static BOOLEAN_T is_comment
+static bool is_comment
   (char* one_line)
 {
   int  i_char;
@@ -279,10 +279,10 @@ static char *read_one_row
 #define MAX_ROW 325000
 RDB_MATRIX_T* read_rdb_matrix
   (char* sep,			/* token separator */
-   BOOLEAN_T has_corner_string,	/* is there a corner string? */
+   bool has_corner_string,	/* is there a corner string? */
    int num_cols,		// no column hdrs if >0 and this is number
 				// of data columns (not counting row names)
-   BOOLEAN_T format_line,
+   bool format_line,
    char* missing_marker,
    FILE* infile)
 {
@@ -300,8 +300,8 @@ RDB_MATRIX_T* read_rdb_matrix
   ARRAY_T*  this_row = NULL;    /* One row of the matrix. */
   RDB_MATRIX_T* return_value;   /* The RDB matrix being created. */
   char      missing[MAX_ROW];   /* Storage space for missing values. */
-  BOOLEAN_T failed;             /* Flag for improper read. */
-  BOOLEAN_T row_read = FALSE;	// Flag for line already read.
+  bool failed;             /* Flag for improper read. */
+  bool row_read = false;	// Flag for line already read.
 
   /* Make sure the file is valid. */
   if (infile == NULL) {
@@ -351,7 +351,7 @@ RDB_MATRIX_T* read_rdb_matrix
 
   // Add dummy column names and mark row as read already.
   else {
-    row_read = TRUE;
+    row_read = true;
     for (i_column=0; i_column<num_cols; i_column++) 
       add_string("dummy", col_names);
   }
@@ -385,7 +385,7 @@ RDB_MATRIX_T* read_rdb_matrix
     add_string(string_ptr, row_names);
 
     /* Read the row. */
-    failed = FALSE;
+    failed = false;
     for (i_column = 0; i_column < num_cols; i_column++) {
 
       /* Read the first value. */
@@ -393,14 +393,14 @@ RDB_MATRIX_T* read_rdb_matrix
 
       /* Make sure we got a valid string. */
       if (string_ptr == NULL) {
-	failed = TRUE;
+	failed = true;
         break;
       }
 
       /* Extract a number */
       num_scanned = sscanf(string_ptr, MSCAN, &one_value);
       if (num_scanned == EOF) {
-	failed = TRUE;
+	failed = true;
         break;
       }
 
@@ -410,13 +410,13 @@ RDB_MATRIX_T* read_rdb_matrix
 	if ((missing_marker == NULL) ||
 	    (num_scanned == 0) ||
             (strcmp(missing, missing_marker) != 0)) {
-	  failed = TRUE;
+	  failed = true;
           break;
         }
 	if (strcmp(ATYPENAME, "double") != 0) {
           fprintf(stderr,
             "Missing values only permitted in double type array.\n");
-          failed = TRUE;
+          failed = true;
           break;
         }
 	one_value = NAN;
@@ -433,7 +433,7 @@ RDB_MATRIX_T* read_rdb_matrix
     /* Add this row to the matrix. */
     grow_matrix(this_row, matrix);
   
-    row_read = FALSE;
+    row_read = false;
   }
   num_rows = i_row - 1;
 
@@ -486,7 +486,7 @@ void print_rdb_array
  ***********************************************************************/
 void print_rdb_matrix
   (RDB_MATRIX_T*  rdb_matrix,    /* Matrix to be printed. */
-   BOOLEAN_T      format_line,   /* Print format line? */
+   bool      format_line,   /* Print format line? */
    int            width,         /* Width of each cell. */
    int            precision,     /* Precision of each cell. */
    FILE*          outfile)       /* File to which to write. */

@@ -15,7 +15,7 @@ void print_site_as_text(
   SCANNED_SEQUENCE_T *scanned_seq
 ) {
 
-  static BOOLEAN_T print_header = TRUE;
+  static bool print_header = true;
 
   if (print_header) {
     fprintf(
@@ -31,7 +31,7 @@ void print_site_as_text(
       "\tq-value"
       "\tmatched_sequence\n"
       );
-    print_header = FALSE;
+    print_header = false;
   }
 
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
@@ -192,7 +192,7 @@ void print_fimo_xml_file(
       get_motif_length(motif),
       best_possible_match
     );
-    if (options.scan_both_strands == TRUE) {
+    if (options.scan_both_strands == true) {
       // Skip RC motif
       ++i;
     }
@@ -750,7 +750,7 @@ void print_fimo_results(
   long num_residues
 ) {
 
-  const BOOLEAN_T PRINT_WARNINGS = FALSE;
+  const bool PRINT_WARNINGS = false;
   if (create_output_directory(
        options.output_dirname,
        options.allow_clobber,
@@ -766,7 +766,7 @@ void print_fimo_results(
   if (!cisml_file) {
     die("Couldn't open file %s for output.\n", options.cisml_path);
   }
-  print_cisml(cisml_file, cisml, TRUE, NULL, TRUE);
+  print_cisml(cisml_file, cisml, true, NULL, true);
   fclose(cisml_file);
 
   // Print XML.

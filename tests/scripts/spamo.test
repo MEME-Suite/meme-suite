@@ -15,8 +15,13 @@ my $spamo_json_ignore = [
       output => 'results/spamo1/spamo.html',
       reference => 'spamo/limits.html',
       type => 'json', ignore => $spamo_json_ignore
-    }
-  ],
+    },
+    {
+      output => 'results/spamo1/spamo.tsv',
+      reference => 'spamo/limits.tsv',
+      type => 'text', ignore => ['^#']
+    },
+   ],
   'results/spamo1'
 );
 # test spamo with a random (but unambiguous test)
@@ -30,24 +35,35 @@ my $spamo_json_ignore = [
       output => 'results/spamo2/spamo.html',
       reference => 'spamo/random.html',
       type => 'json', ignore => $spamo_json_ignore
+    },
+    {
+      output => 'results/spamo2/spamo.tsv',
+      reference => 'spamo/random.tsv',
+      type => 'text', ignore => ['^#']
     }
   ],
   'results/spamo2'
 );
 # test spamo with -xalph and selecting motif and keeping primary.
-&test('spamo3', 'xalph and motif select and default (sequence) bg',
+&test('spamo3', '-xalph, sequence bg, -inc, -exc, -primary',
   'spamo', '',
   ['-oc', 'results/spamo3', '-verbosity', 1,
     '-xalph', '-primary', 'TGCm1C', '-keepprimary',
     '-margin', '20', '-shared', '1',
-    '-inc', 'MA00*', '-inc', 'T*',
+    '-inc', 'MA00*', '-inc', 'T*', '-exc', 'MA007*',
     'common/dna_with_covalent.fa', 'common/dna_with_covalent.meme', 
-    'common/Jaspar-subset.meme', 'common/dna_with_covalent.meme'],
+    'common/Jaspar-subset.meme', 'common/dna_with_covalent.meme',
+    'common/dna_with_covalent.meme'],
   [
     {
       output => 'results/spamo3/spamo.html',
       reference => 'spamo/dna_with_covalent.html',
       type => 'json', ignore => $spamo_json_ignore
+    },
+    {
+      output => 'results/spamo3/spamo.tsv',
+      reference => 'spamo/dna_with_covalent.tsv',
+      type => 'text', ignore => ['^#']
     }
   ],
   'results/spamo3'

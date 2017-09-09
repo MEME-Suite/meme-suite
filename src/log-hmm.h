@@ -22,8 +22,8 @@
  * Allocate space when converting to log form. FIXME
  **************************************************************************/
 void convert_to_from_log_hmm (
-   BOOLEAN_T to_log,              // Convert to log form?
-   BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+   bool to_log,              // Convert to log form?
+   bool zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
    double    gap_open,            // Cost to open a gap; ignored if < 0
    double    gap_extend,          // Cost to extend a gap; ignored if < 0
    ARRAY_T*  background,          // The background distribution.

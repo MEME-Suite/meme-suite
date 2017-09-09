@@ -9,6 +9,38 @@ var shared_doc = {
 
   /* Fairly common options  */
 
+  /* inc */
+  "all-inc-opt": [{"if": "inc", "yes": "inc", "no": "exc"}],
+  "all-inc-val": ["pattern"],
+  "all-inc-desc": [
+    {"if": "inc", "yes": "Use <b>only</b> the ", "no": "Exclude any "},
+    {"if": "spamo", "yes": "<b>secondary</b> "},
+    {"if": "centrimo", "yes": ""},
+    "motifs with names matching the pattern. The pattern can ",
+    "contain shell like wildcards (e.g., '*') though they must be escaped ",
+    "or quoted to prevent the shell from auto-expanding them. ",
+    "This option may be may be repeated, and ",
+    {"if": "inc", "yes": "<b>only</b> ", "no": "any "},
+    "motifs with names matching at least one pattern will be ",
+    {"if": "inc", "yes": "used. ", "no": "excluded. "},
+    {"if": "centrimo", "yes": [
+        {"if": "inc", "yes": "Note: <code>--motif</code> is a synonym for <code>--inc</code>."}
+      ]
+    },
+  ],
+  "all-inc-def": [
+    {"if": "inc", 
+      "yes": ["Unless the <span class='popt'>",
+          {"if": "ddash", "yes": "-"},
+          "-exc</span> option has been specified, all the motifs are used."
+        ],
+      "no": ["Unless the <span class='popt'>",
+          {"if": "ddash", "yes": "-"},
+          "-inc</span> option has been specified, all the motifs will be used."
+        ]
+    }
+  ],
+
   /* bfile/bgfile */
   "all-bg-opt": [{"if": "bfile", "yes": "bfile", "no": "bgfile"}],
   "all-bg-val": ["file"],
@@ -75,13 +107,9 @@ var shared_doc = {
   /* xalph */
   "all-xalph-opt": ["xalph"],
   "all-xalph-val": [
-    {"if": "spamo",
-      "yes" : "",
-      "no": 
-        {"if": "tomtom",
-          "yes" : "",
-          "no": ["alphabet file"]
-        }
+    {"if": "nofile",
+      "yes": "",
+      "no": ["alphabet file"]
     }
   ],
   "all-xalph-desc": [

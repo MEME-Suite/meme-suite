@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-BOOLEAN read_csv(
+bool read_csv(
   FILE *data_file,		/* file containing sequences */
   char comment,			/* the character that define a comment line */
   char separator,		/* the character used for splitting a line */
@@ -88,8 +88,8 @@ BOOLEAN read_csv(
     if (line != NULL)
     	free_string_list(line);
     myfree(*content);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 } /* read_csv */

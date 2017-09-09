@@ -63,7 +63,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  int print_dist_matrix = FALSE;
+  int print_dist_matrix = false;
 
   const int num_options = 1;
   cmdoption const options[] = {
@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) { 
+  while (true) { 
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -104,7 +104,7 @@ int main(int argc, char *argv[]) {
     }
     
     if (strcmp(option_name, "dist-matrix") == 0) {
-      print_dist_matrix = TRUE;
+      print_dist_matrix = true;
     }  
   }
 
@@ -150,7 +150,7 @@ int main(int argc, char *argv[]) {
 
   // Generate pairwise distance matrix for tree.
   RDB_MATRIX_T* distances = get_leaf_distances(tree);
-  print_rdb_matrix(distances, FALSE, 5, 2, stdout);
+  print_rdb_matrix(distances, false, 5, 2, stdout);
   fprintf(
     stderr, 
     "Mean pairwise distance for complet tree: %f\n", 

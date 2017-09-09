@@ -1,4 +1,3 @@
-
 #include <errno.h>
 #include <float.h>
 #include <sys/types.h>
@@ -104,55 +103,6 @@ SEQUENCE_DB_T* create_sequence_db(char *file) {
  * Destroy the sequence db
  **************************************************************************/
 void destroy_sequence_db(SEQUENCE_DB_T *db) {
-  free(db->source);
-  free(db->name);
-  free(db);
-}
-
-#ifdef FIXME
-/**************************************************************************
- * Creates a structure to hold the motif database information.
- * All strings are copied.
- **************************************************************************/
-MOTIF_DB_T* create_motif_db(int id, char *file) {
-  MOTIF_DB_T* db;
-  struct stat stbuf;
-  char *c;
-  int len, i, stat_result;
-  //allocate memory
-  db = (MOTIF_DB_T*)mm_malloc(sizeof(MOTIF_DB_T));
-  //copy the id
-  db->id = id;
-  //copy the source
-  copy_string(&(db->source), file);
-  //copy the name, assumes unix style file separator
-  copy_string(&(db->name), ((c = strrchr(file, '/')) ? c+1 : file));
-  //clean up the name
-  len = strlen(db->name);
-  //if it ends with .meme then truncate the string
-  if (len > 5 && strcmp(db->name+(len - 5), ".meme") == 0) db->name[len-5] = '\0';
-  //replace underscores; Removed by TLB.
-  //for (c = db->name; *c != '\0'; c++) if (*c == '_') *c = ' ';
-  //stat the file and get the last modified date
-  if (stat(file, &stbuf) < 0) {
-    //an error occured
-    die("Failed to stat file \"%s\", error given as: %s\n", file, strerror(errno));
-  }
-  db->last_mod = stbuf.st_mtime;
-  //initilize defaults
-  db->loaded = 0;
-  db->excluded = 0;
-  return db;
-}
-#endif
-
-/**************************************************************************
- * Destroy the motif db.
- **************************************************************************/
-void destroy_motif_db(void *secondary_db) {
-  MOTIF_DB_T *db;
-
-  db = (MOTIF_DB_T*)secondary_db;
   free(db->source);
   free(db->name);
   free(db);
@@ -452,7 +402,7 @@ void create_alignment_motifs(
 
     // Free space for temporary sequence.
     myfree(tmp_seq);
-    myassert(TRUE, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
+    myassert(true, i == num_seqs, "The number of sequences (%d) should be (%d).\n", i, num_seqs);
 
     // Create the alignment.
     ALIGNMENT_T *alignment = allocate_alignment("", "", num_seqs, contr_seqs, "");
@@ -539,9 +489,9 @@ MOTIF_T *create_inferred_secondary_motif(
       int primary_start = center - (plength/2);
       int primary_end = primary_start + plength - 1;
       int primary_match = (int) get_array_item(0, sequence->primary_matches);
-      BOOLEAN_T rc = ( (primary_match>0 && STRAND(quad)==OPPO) || 
+      bool rc = ( (primary_match>0 && STRAND(quad)==OPPO) || 
         (primary_match<0 && STRAND(quad)==SAME) );
-      BOOLEAN_T up = ( (primary_match>0 && SIDE(quad)==LEFT) ||
+      bool up = ( (primary_match>0 && SIDE(quad)==LEFT) ||
         (primary_match<0 && SIDE(quad)==RIGHT) );
       //int trim = ((up && rc) || (!up && !rc)) ? trim_left : trim_right;
       int trim = 0;
@@ -558,7 +508,7 @@ MOTIF_T *create_inferred_secondary_motif(
   } // quad
 
   // Create the alignment.
-  //myassert(TRUE, num_seqs == nseqs, "The total number of sequences (%d) should be (%d).\n", nseqs, num_seqs);
+  //myassert(true, num_seqs == nseqs, "The total number of sequences (%d) should be (%d).\n", nseqs, num_seqs);
   ALIGNMENT_T *alignment = allocate_alignment("", "", nseqs, contr_seqs, "");
 
   // Convert alignment to frequency matrix.

@@ -14,14 +14,14 @@ const char *threshold_type_to_string(THRESHOLD_TYPE type);
 // Structure for tracking fimo command line parameters.
 typedef struct options {
 
-  BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
-  BOOLEAN_T compute_qvalues;    // Compute q-values
-  BOOLEAN_T parse_genomic_coord;// Parse genomic coord. from seq. headers.
-  BOOLEAN_T text_only;          // Generate only plain text output
-  BOOLEAN_T max_strand;         // When scores available for both strands
+  bool allow_clobber;      // Allow overwritting of files in output directory.
+  bool compute_qvalues;    // Compute q-values
+  bool parse_genomic_coord;// Parse genomic coord. from seq. headers.
+  bool text_only;          // Generate only plain text output
+  bool max_strand;         // When scores available for both strands
                                 // print only the max of the two strands.
-  BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
-  BOOLEAN_T skip_matched_sequence;  // Don't report matched sequence in --text mode
+  bool scan_both_strands;  // Scan forward and reverse strands
+  bool skip_matched_sequence;  // Don't report matched sequence in --text mode
 
   char* bg_filename;            // Name of file file containg background freq.
   char* command_line;           // Full command line

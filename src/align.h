@@ -24,7 +24,7 @@ extern int align(
   double threshold,			/* align sites above this */
   char *sample_name,			/* name of sample */
   char *eseq,				/* integer-coded sequence */
-  BOOLEAN d[4],				/* strand directions to use */
+  bool d[4],				/* strand directions to use */
   int lseq,				/* length of sequence */
   int w,				/* length of site */
   double *scores,			/* array to put scores in */

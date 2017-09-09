@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
   double pseudocount = 0.1;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
-  BOOLEAN_T use_halpern_bruno = FALSE;
+  bool use_halpern_bruno = false;
   char* ustar_label = NULL;	// TLB; create uniform star tree
   int i;
 
@@ -103,7 +103,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) { 
+  while (true) { 
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -139,7 +139,7 @@ int main(int argc, char *argv[]) {
         die("Unknown model: %s\n", option_value);
       }
     } else if (strcmp(option_name, "hb") == 0){
-        use_halpern_bruno = TRUE;
+        use_halpern_bruno = true;
     } else if (strcmp(option_name, "ustar") == 0){	// TLB; create uniform star tree
         ustar_label = option_value;
     } else if (strcmp(option_name, "pur-pyr") == 0){
@@ -245,7 +245,7 @@ int main(int argc, char *argv[]) {
         // The selected  motif id won't included a strand indicator.
         bare_motif_id++;
       }
-      if (have_string(bare_motif_id, selected_motifs) == FALSE) {
+      if (have_string(bare_motif_id, selected_motifs) == false) {
         continue;
       }
     }
@@ -303,7 +303,7 @@ int main(int argc, char *argv[]) {
 	double value = get_matrix_cell(i, j, get_motif_freqs(motif));
 	set_array_item(j, value, site_specific_freqs);
       }
-      if (use_halpern_bruno == FALSE) {
+      if (use_halpern_bruno == false) {
 	models[0] = make_model(
 	  model_type,
 	  fg_rate,
@@ -402,7 +402,7 @@ int main(int argc, char *argv[]) {
   // CEG has not been able to reproduce it. valgrind says all is well.
   alph_release(alph);
   free_array(bg_freqs);
-  free_tree(TRUE, tree);
+  free_tree(true, tree);
   free_string_list(selected_motifs);
 
   return(0);

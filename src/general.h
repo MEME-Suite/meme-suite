@@ -18,7 +18,7 @@
 		X=1, execute statement
 		X=2, execute statement but omit from usage message
 	The possible statements are as follows.
-	  SIMPLE_FLAG_OPTN(X,s,desc,var), which sets var to TRUE on
+	  SIMPLE_FLAG_OPTN(X,s,desc,var), which sets var to true on
 	    encountering the flag -s (s is an unquoted string of
 	    letters and digits).
 	  FLAG_OPTN(X,s,desc,stmt), which executes stmt on encountering -s.
@@ -55,7 +55,7 @@
 */
 
 #define SIMPLE_FLAG_OPTN(X,string,desc,var) \
-  FLAG_OPTN(X, string, desc, (var) = TRUE)
+  FLAG_OPTN(X, string, desc, (var) = true)
 
 #define FLAG_OPTN(X,string,desc,stmt) \
   if (X) { \

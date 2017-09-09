@@ -291,6 +291,10 @@ static void usage(char *format, ...) {
     "                               default: scan with all motifs\n"
     "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
     "                               default: %.3g\n"
+    "     --inc <pattern>          name pattern to select as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
+    "     --exc <pattern>          name pattern to exclude as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
     "     --ethresh <thresh>       evalue threshold for including in results;\n"
     "                               default: %g\n"
     "     --desc <description>     include the description in the output;\n"
@@ -1197,30 +1201,34 @@ static MOTIF_DB_T* centrimo_read_motifs_and_background(
   CENTRIMO_OPTIONS_T *options, 
   int id,
   char* motif_source, 
-  ARRAY_T** bg
+  ARRAY_T** bg,
+  bool *stdin_used			// IN/OUT check and set if path is "-"
 ) {
 
   return read_motifs_and_background(
-    0,				// db_index
+    id,				// db_index
     motif_source, 		// motif file name (or special word)
+    "Query motifs", 		// type of DB for error messages
     NULL,			// select one motif by name
-    -1,				// select one motif by index
+    NULL,			// select one motif by index
     options->include_patterns,	// include only motif with names matching these patterns
     options->exclude_patterns,	// exclude motifs with names matching these patterns
-    options->scan_both_strands, // create RC copies, interleaved
+    true,			// allow motifs with zero probability entries
     options->scan_separately, 	// create RC copies, appended
     options->pseudocount,	// multiply times background model
     false,			// set_trim
     0,				// trim_bit_threshold (not used)
     (id == 0), 			// get background
     &(options->bg_source),	// may be changed
+    options->scan_both_strands, // make bg symmetrical if alph complementable
     bg,				// will be set if id==0
     options->seq_source,	// sequence file name
     options->alphabet,		// sequence alphabet
     true,			// set conversion alphabet
     false,			// don't remove extension from name
     false,			// don't remove '.meme' extension from name
-    false			// don't replace underscores in name
+    false,			// don't replace underscores in name
+    stdin_used			// IN/OUT check and set if path is "-"
   );
 
 } // centrimo_read_motifs_and_background
@@ -2005,10 +2013,11 @@ int main(int argc, char *argv[]) {
   DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
   bg_freqs = NULL;
   dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
+  bool stdin_used = false;
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs);
+    dbs[i] = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs, &stdin_used);
     motifN += arraylst_size(dbs[i]->motifs);
   }
 

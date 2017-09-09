@@ -291,13 +291,13 @@ void max_packets(void *f_data, void *f_result, int *f_length,
   double d_w = ((REDUCE_PACKET *)f_data)->width;
   double r_llr = ((REDUCE_PACKET *)f_result)->llr;
   double d_llr = ((REDUCE_PACKET *)f_data)->llr;
-  BOOLEAN classic = ((REDUCE_PACKET *)f_result)->classic == 1;
+  bool classic = ((REDUCE_PACKET *)f_result)->classic == 1;
 
   /* Compare the data in the two packets. */
   // These rules must agree with discretize() and
   // the logic of save_candidate() or serial and
   // parallel results can differ.
-  BOOLEAN data_wins;
+  bool data_wins;
   if (
     (d_sig < r_sig)
     || (!classic 			// not Classic
@@ -315,9 +315,9 @@ void max_packets(void *f_data, void *f_result, int *f_length,
       )
     )
   ) {
-    data_wins = TRUE;
+    data_wins = true;
   } else {
-    data_wins = FALSE;
+    data_wins = false;
   }
 
   // Now do the reduction if data wins.
@@ -381,7 +381,7 @@ void reduce_across_models(
     init = 1;
     MPI_Type_contiguous(8, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
-    MPI_Op_create(max_packets, TRUE, &max_packets_op);
+    MPI_Op_create(max_packets, true, &max_packets_op);
   }
 
   /* Do the reduction. */
@@ -453,13 +453,13 @@ void max_s_packets(void *f_data, void *f_result, int *f_length,
 
     /* Compare the two scores breaking ties so that starting points
        tested first in serial mode win. */
-    int data_wins = FALSE;
+    int data_wins = false;
     if (ds > rs || (ds == rs && di < ri) || (ds == rs && di == ri && dj < rj)) {
       /* Copy the new data into the result location. */
       ((S_POINT_PACKET *)f_result + i_nsites0)->score = ds;
       ((S_POINT_PACKET *)f_result + i_nsites0)->iseq = di;
       ((S_POINT_PACKET *)f_result + i_nsites0)->ioff = dj;
-      data_wins = TRUE;
+      data_wins = true;
     }
 
   }
@@ -518,7 +518,7 @@ void reduce_across_s_points(
     init = 1;
     MPI_Type_contiguous(3, MPI_DOUBLE, &s_point_packet_type);
     MPI_Type_commit(&s_point_packet_type);
-    MPI_Op_create(max_s_packets, TRUE, &max_s_packets_op);
+    MPI_Op_create(max_s_packets, true, &max_s_packets_op);
   }
 
   /* Do the reduction. */

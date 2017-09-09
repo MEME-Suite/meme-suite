@@ -76,7 +76,7 @@
 	and can be viewed with a web browser. The <code>tomtom.html</code> file is created from the
         <a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> file. 
 	An additional file, 
-        <a href=examples/tomtom_example_output_files/tomtom.txt><code>tomtom.txt</code></a>,
+        <a href=examples/tomtom_example_output_files/tomtom.tsv><code>tomtom.tsv</code></a>,
         contains a simplified, text-only version of the output. (See
         <code>-text</code>, below, for the text output format.)</p>
         
@@ -152,7 +152,7 @@
               <td>A pseudocount of 0.1 is added to the motifs.</td>
             </tr>
 	    <script>
-              wropt("all-xalph", {ddash: false, "tomtom": true, "nospan": true});
+              wropt("all-xalph", {ddash: false, "tomtom": true, "nofile": true, "nospan": true});
 	    </script>
           </tbody>
           <tbody>
@@ -227,7 +227,7 @@
               <td class="popt">-thresh</td><td><span class="pdat">value</span></td>
               <td>Only report matches with significance values &le; 
               <span class="pdat">value</span>. Unless the <code>-evalue</code>
-              option is specifed then this value must be smaller than or equal to
+              option is specifed, this value must be smaller than or equal to
               1.</td>
               <td>A threshold of 0.5 is used.</td>
             </tr>

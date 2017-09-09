@@ -1,7 +1,7 @@
 #include "meme.h"
 #define MAXS    200
 #define EPS 1e-6
-static BOOLEAN first_time = TRUE;
+static bool first_time = true;
 // for getting rid of gcc's annoying warn_unused_result
 static inline void ignore_value (int i) { (void) i; }
 static inline void ignore_ptr (void* p) { (void) p; } 
@@ -321,7 +321,7 @@ double logpygaj(double *y, double *a, int AlphLength) {
       lgam_array2[i] = lgamma(x);
       lgam_array2[i] = lgam_array2[i];
     }
-    first_time = FALSE;
+    first_time = false;
   }
 
   temp=0.0;

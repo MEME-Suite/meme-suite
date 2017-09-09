@@ -61,10 +61,10 @@ int find_last_unmatched_position
 /**************************************************************************
  * Extract from a match object the first local match that occurs to
  * the right of the given position.  If no match is found, returns
- * FALSE.
+ * false.
  **************************************************************************/
-BOOLEAN_T find_next_match
-  (BOOLEAN_T is_complete,       // This match is versus a complete sequence.
+bool find_next_match
+  (bool is_complete,       // This match is versus a complete sequence.
    int start_pos,	 	// Start looking for match here.
    MATRIX_T* dp_matrix,
    MHMM_T*   the_log_hmm,   	// Needed for counting motif hits.
@@ -78,15 +78,15 @@ BOOLEAN_T find_next_match
  * The sequence score and match are returned in this_match, which must
  * be pre-allocated.
  *
- * Returns TRUE iff the score is non-zero.
+ * Returns true iff the score is non-zero.
  **************************************************************************/
-BOOLEAN_T traceback_and_scoring
+bool traceback_and_scoring
   (SEARCH_T  search_type,    // What kind of search was performed?
-   BOOLEAN_T compute_trace,  // Save path?
+   bool compute_trace,  // Save path?
    int       num_states,     // Number of rows in matrix.
    int       seq_length,     // Number of columns in matrix.
    MHMM_T*   the_log_hmm,    // Needed for motif widths.
-   BOOLEAN_T motif_scoring,  // Is motif-scoring in effect?
+   bool motif_scoring,  // Is motif-scoring in effect?
    MATRIX_T* dp_matrix,      // DP matrix.
    MATRIX_T* trace_matrix,   // Corresponding traceback matrix.
    MATCH_T*  this_match);    // [Out] Trace for this match.

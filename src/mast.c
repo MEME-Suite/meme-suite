@@ -1319,7 +1319,7 @@ static int score_asc(const void *v1, const void *v2) {
  * Returns 0 if there is nothing in this chunk, returns 1 if there is
  * something in this chunk but it does not overlap, returns n if there
  * is something in this chunk and at minimum it would overlap a further
- * n-1 chunks. Assumes that hits can not overlap the end of the sequence.
+ * n-1 chunks. Assumes that hits cannot overlap the end of the sequence.
  */
 /**********************************************************************/
 static int check_chunk(int length, int *hits, LO **motifs, int start, int chunk) {
@@ -2273,7 +2273,7 @@ int main(int argc, char *argv[])
             "have failed to create HTML output.\n");
       }
 
-      str_destroy(cmd, FALSE);
+      str_destroy(cmd, false);
       free(prog);
     } else {
       output_error = true;
@@ -2303,7 +2303,7 @@ int main(int argc, char *argv[])
             "have failed to create text output.\n");
       }
 
-      str_destroy(cmd, FALSE);
+      str_destroy(cmd, false);
       free(prog);
     } else {
       output_error = true;

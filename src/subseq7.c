@@ -51,17 +51,17 @@ static void init_theta_1(
 );
 static int global_max(
   DATASET *dataset,	/* the dataset */
-  BOOLEAN negative,	// control dataset?
+  bool negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
-  BOOLEAN ic 		/* use reverse complement, too */
+  bool ic 		/* use reverse complement, too */
 );
 static int local_max(
   DATASET *dataset,	/* the dataset */
-  BOOLEAN negative,	// control dataset?
+  bool negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima,  	/* array of encoded site starts of local maxima */
-  BOOLEAN ic 		/* use reverse complement, too */
+  bool ic 		/* use reverse complement, too */
 );
 
 /**********************************************************************/
@@ -105,7 +105,7 @@ void subseq7(
 )
 {
   MOTYPE mtype = model->mtype;		/* type of model */
-  BOOLEAN ic = model->invcomp;		/* use reverse complement strand of DNA, too */
+  bool ic = model->invcomp;		/* use reverse complement strand of DNA, too */
   THETA map = primary->map;		/* freq x letter map */
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
   int iseq, ioff;
@@ -193,7 +193,7 @@ void subseq7(
       Loop over all subsequences in the current sequence testing them
       each as "starting points" (inital values) for theta
     */
-    BOOLEAN new_seq = TRUE;
+    bool new_seq = true;
     for (ioff = init_off; ioff <= max_off; ioff++) {/* subsequence */ 
       if (iseq == primary->last_seed_seq && ioff > primary->last_seed_pos) break; // limit seed words
       skip_region_if_required(primary, ioff, new_seq);	// Skip non-scored sequence regions.
@@ -220,7 +220,7 @@ void subseq7(
 	    get_pY(control, &ltheta[1][0], w, 2);
           }
         }
-        new_seq = FALSE;
+        new_seq = false;
 
       } else {					/* same sequence */
         
@@ -254,11 +254,11 @@ void subseq7(
 
       /* get a sorted list of the maxima of pY */
       if (! control) {
-        n_pos_maxima = get_max(mtype, primary, FALSE, w, 0, model->maxima, ic, TRUE);
+        n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
       } else {
-        set_seq_groups_to_include(control, TRUE, FALSE, FALSE);
-        n_pos_maxima = get_max(mtype, primary, FALSE, w, 0, model->maxima, ic, FALSE);
-        int n_maxima = get_max(mtype, control, TRUE, w, n_pos_maxima, model->maxima, ic, FALSE);
+        set_seq_groups_to_include(control, true, false, false);
+        n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, false);
+        int n_maxima = get_max(mtype, control, true, w, n_pos_maxima, model->maxima, ic, false);
         restore_seq_groups_to_include(control);
         n_neg_maxima = n_maxima - n_pos_maxima;
 	// Sort primary and control maxima together.
@@ -433,12 +433,12 @@ static void next_pY(
 int get_max(
   MOTYPE mtype,		/* the model type */
   DATASET *dataset,	/* the dataset */
-  BOOLEAN negative,	// control dataset?
+  bool negative,	// control dataset?
   int w,		/* width of sites */ 
   int n_maxima,		// number of maxima already in array
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
-  BOOLEAN ic, 		/* use reverse complement, too */
-  BOOLEAN sort		/* sort the maxima */
+  bool ic, 		/* use reverse complement, too */
+  bool sort		/* sort the maxima */
 )
 {
 
@@ -468,17 +468,17 @@ int get_max(
 /**********************************************************************/
 static int global_max(
   DATASET *dataset,	/* the dataset */
-  BOOLEAN negative,	// control dataset?
+  bool negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
-  BOOLEAN ic 		/* use reverse complement, too */
+  bool ic 		/* use reverse complement, too */
 )
 {
   int i, j;
   SAMPLE **samples = dataset->samples;		/* datset samples */
   int n_samples = dataset->n_samples;		/* number samples in dataset */
   int n_maxima = 0;				/* number of maxima found */
-  BOOLEAN dummy;				// required by skip_region_if_required macro
+  bool dummy;				// required by skip_region_if_required macro
 
   // Create an array to hold candidate positions for max in current sample
   int *positions = NULL;
@@ -544,10 +544,10 @@ static int global_max(
 /**********************************************************************/
 static int local_max(
   DATASET *dataset,	/* the dataset */
-  BOOLEAN negative,	// control dataset?
+  bool negative,	// control dataset?
   int w,		/* length of sites */ 
   P_PROB maxima,  	/* array of encoded site starts of local maxima */
-  BOOLEAN ic		/* use reverse complement, too */
+  bool ic		/* use reverse complement, too */
 )
 {
   int i, j, k, next_j, n_maxima;
@@ -760,7 +760,7 @@ int align_top_subsequences(
     // Note: for DE and SE there is just one SP and nsites0=0 so this loop is skipped.
     for (k=next_site; k<nsites0; k++) {		/* site */
       int jj;
-      BOOLEAN ic = maxima[k].ic;		/* on - strand */
+      bool ic = maxima[k].ic;		/* on - strand */
       int y = maxima[k].y;			/* position of site */
       SAMPLE *s = samples[maxima[k].x];		/* sequence */
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */

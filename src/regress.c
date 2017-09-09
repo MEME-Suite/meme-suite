@@ -1,5 +1,6 @@
 #include "macros.h"
 #include "log_erfc.h"
+#include "io.h"
 
 /*
 	regress
@@ -153,8 +154,6 @@ double pearson_correlation(
   // Pearson sample correlation coefficient
   double denom = (n*sxx - sx*sx) * (n*syy - sy*sy);
   r = denom == 0 ? 0 : (n*sxy - sx*sy) / sqrt(denom);
-//FIXME
-//fprintf(stderr, "(n*sxx - sx*sx) %g (n*syy - sy*sy) %g r %g (1-r) %g\n", (n*sxx - sx*sx) , (n*syy - sy*sy), r, 1-r);
 
   // Estimate the signficance.
   if (n < 3) {
@@ -165,8 +164,77 @@ double pearson_correlation(
   } else {
     *log_pv = -BIG;		// p-value is 0
   }
-//FIXME
-//fprintf(stderr, "(n*sxx - sx*sx) %g (n*syy - sy*sy) %g r %g (1-r) %g\n", (n*sxx - sx*sx) , (n*syy - sy*sy), r, 1-r);
 
   return r;
 }
+
+#ifdef PEARSON_MAIN
+/************************************************************************/
+/*
+	Reads [<x> <y>]+ from named file or '-' (standard input)
+	and prints the Pearson correlation coefficient and its p-value.
+*/
+/************************************************************************/
+#define BUFSIZE 100
+int main(int argc, char **argv) {
+  FILE *fp = NULL;
+  char *line = NULL;
+  size_t len = 0;
+  ssize_t read;
+  int i = 0; 
+  int n = 0;
+  int asize = 0;
+  double *x = NULL, *y = NULL;
+
+  if (argc != 2) {
+    fprintf(stderr, "Usage: pearson <filename>\n"
+	"\tReads [<x> <y>]+ from named file or '-' (standard input)\n"
+	"\tand prints the Pearson correlation coefficient and its p-value.\n"
+    );
+    return(1);
+  }
+  char *filename = argv[1];
+
+  if (strcmp(filename, "-") == 0) {
+    fp = stdin;
+  } else {
+    fp = fopen(filename, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Error: Cannot open file '%s' for reading.\n", filename);
+      return(1);
+    }
+  }
+
+  while ((read = getline(&line, &len, fp)) != -1) {
+    i++;
+    if (line[0] == '#') continue;               /* skip comments */
+    if (n >= asize) {
+      asize += BUFSIZE;
+      Resize(x, asize, double);
+      Resize(y, asize, double);
+    }
+    if (sscanf(line, "%lf %lf", &(x[n]), &(y[n])) != 2) {
+      fprintf(stderr, "Error: line %d does not have the format '<x> <y>'\n%s\n", i, line);
+      return(1);
+    }
+    if (0) fprintf(stderr, "n %d X %f Y %f asize %d\n", n, x[n], y[n], asize);
+    n++;
+  }
+  if (line) free(line);
+  double m, b, mse, log_pv;
+  double cc = pearson_correlation(
+    n,			/* number of points */
+    x,			/* x values */
+    y,			/* y values */
+    &m,			/* slope */
+    &b,			/* intercept */
+    &mse,		/* mean-squared error */
+    &log_pv 		/* log of Fisher transform p-value */
+  );
+  fprintf(stdout, "Pearson CC %.3f p-value ", cc);
+  print_log_value(stdout, log_pv, 2);
+  fprintf(stdout, "\n");
+
+  return(0);
+} // main
+#endif

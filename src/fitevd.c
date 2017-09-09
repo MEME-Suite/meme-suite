@@ -118,7 +118,7 @@ static void init_score_set(SCORE_SET *score_set) {
   score_set->scores = NULL; // array containing X = {(s_i,t_i)}
   score_set->max_t = 0;     // maximum target length (t_i)
   score_set->q = 0;         // length of query
-  score_set->negatives_only = FALSE; // All negatives?
+  score_set->negatives_only = false; // All negatives?
   score_set->max_gap = 0;   // Maximum gap allowed.
   score_set->total_length = 0.0; // Total size of database.
   score_set->min_e = 0.0; // Mininum E-value of scores.
@@ -301,7 +301,7 @@ SCORE_SET *set_up_score_set(
   PROB_T p_threshold,       // P-value threshold for motif hits.
   PROB_T dp_threshold,      // Score threshold for DP.
   int    max_gap,           // Maximum gap length to allow in matches.
-  BOOLEAN_T negatives_only, // Negatives only in score set?
+  bool negatives_only, // Negatives only in score set?
   MHMM_T* the_hmm           // The HMM itself.
 )
 {
@@ -309,7 +309,7 @@ SCORE_SET *set_up_score_set(
   int i_state;
   int n_motifs = the_hmm->num_motifs;  // number of motifs in model
   SCORE_SET *score_set = NULL;    // Scores for calculating distribution.
-  BOOLEAN_T need_max_gap = max_gap < 0;  // Need to estimate max_gap?
+  bool need_max_gap = max_gap < 0;  // Need to estimate max_gap?
 
   //
   // Initialize everything.

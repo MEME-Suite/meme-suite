@@ -147,7 +147,7 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 #define skip_region_if_required(dataset, s_pos, new_seq) \
   { \
      int region = (s_pos <= dataset->region_last_pos[0]) ? 0 : ( (s_pos <= dataset->region_last_pos[1]) ? 1 : 2 ); 	\
-     if (! dataset->include_region[region]) {s_pos = dataset->region_last_pos[region]; new_seq = TRUE; continue;}			\
+     if (! dataset->include_region[region]) {s_pos = dataset->region_last_pos[region]; new_seq = true; continue;}			\
   }
 #define regions_are_skipped(dataset) \
   (dataset->n_region[0] != dataset->max_slength)
@@ -214,7 +214,7 @@ typedef struct p_prob {
   int x; // sequence # 
   int y; // position # 
   bool ic; // on inverse complement strand 
-  BOOLEAN negative;	// TRUE if from control dataset
+  bool negative;	// true if from control dataset
   int rank;		// rank when sorted with control sites; or weighted rank for objfun==CE
   double ranksum;	// sum of ranks of primary sites
   double dist;		// (weighted) average distance to center up to this rank
@@ -402,7 +402,7 @@ typedef struct Dataset {
   // 0 means need to normalize first time
   double *res_freq; // average letter frequencies 
   // *** MEME parameters ***
-  BOOLEAN invcomp; // use both strands if true
+  bool invcomp; // use both strands if true
   // DNA palindrome flag:
   //  0 : no palindromes
   //  1 : force DNA palindromes
@@ -460,11 +460,11 @@ typedef struct Dataset {
   bool print_pred; // Print the sites predicted by MEME 
   char *correct_seed; // motif known to be in all sequences 
   double pseu[MAXALPH]; // letter pseudo-counts for use in GLAM fn 
-  BOOLEAN include_group[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
-  BOOLEAN save_include_group[3];	// Saves previous state of skip[].
-  BOOLEAN include_region[3];		// Which sequence regions to include in search for stats and EM 
+  bool include_group[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
+  bool save_include_group[3];	// Saves previous state of skip[].
+  bool include_region[3];		// Which sequence regions to include in search for stats and EM 
 					// (0:l_flank, 1:center, 2:r_flank)
-  BOOLEAN save_include_region[3];	// Saves previous state of include_region
+  bool save_include_region[3];	// Saves previous state of include_region
   int last_seed_seq;		// Last sequence to search for seed words.
   int last_seed_pos;		// Last position to search for seed words.
   int max_words;		// Maximum number of seed words to test as EM starts.
@@ -472,7 +472,7 @@ typedef struct Dataset {
   int classic_max_nsites;	// Limit number of sites in Classic & NC for speed
   int imotif;                   /* # of the current motif being elucidated */
   // New Starts
-  BOOLEAN meme_classic;         // TRUE if this is not NEW MEME
+  bool meme_classic;         	// true if this is not NEW MEME
   HIST *seq_len_hist;           // histogram of sequence lengths
   STRING_LIST_T *masks;         // starting point masks
   MASK_TYPE mask_type;          // type of masks to use in search for starts
@@ -510,7 +510,7 @@ int meme_main(
   char *argv[],
   ARRAYLST_T* seq_array,
   int width,
-  BOOLEAN_T eliminate_repeats
+  bool eliminate_repeats
 );
 double exp(double x);
 int em_subseq(
@@ -650,7 +650,7 @@ void init_meme(
   FILE **text_output, // destination for text output OUT
   ARRAYLST_T* seq_array,
   int width,
-  BOOLEAN_T eliminate_repeats
+  bool eliminate_repeats
 );
 
 int exec_parallel(
@@ -690,7 +690,7 @@ double **make_log_odds(
 int get_max(
   MOTYPE mtype, // the model type 
   DATASET *dataset, // the dataset 
-  BOOLEAN negative,     // control dataset?
+  bool negative,     // control dataset?
   int w, // length of sites 
   int n_maxima, // number of maxima already in array
   P_PROB maxima, // array of encoded site starts of local maxima 
@@ -820,7 +820,7 @@ PRIORS *create_priors(
 
 void init_meme_background (
   char *bfile, // background model file
-  BOOLEAN rc, // average reverse comps
+  bool rc, // average reverse comps
   DATASET *dataset, // the dataset
   char *alph_file, // alphabet file
   char *alph_str, // alphabet name

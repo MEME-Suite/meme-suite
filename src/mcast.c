@@ -58,11 +58,11 @@ const int IGNORE_QUERY_LENGTH = 1;
 
 typedef struct mcast_options {
 
-  BOOLEAN_T allow_clobber; // Allow overwritting of files in output directory.
-  BOOLEAN_T hard_mask; // Convert nucleotides in lower case to wildcard.
-  BOOLEAN_T parse_genomic_coord; // Parse genomic coord. from seq. headers.
-  BOOLEAN_T use_synth; // Generate synthetic sequence if needed to calc. E-values.
-  BOOLEAN_T text_only; // Don't generate XML/HTML
+  bool allow_clobber; // Allow overwritting of files in output directory.
+  bool hard_mask; // Convert nucleotides in lower case to wildcard.
+  bool parse_genomic_coord; // Parse genomic coord. from seq. headers.
+  bool use_synth; // Generate synthetic sequence if needed to calc. E-values.
+  bool text_only; // Don't generate XML/HTML
 
   char *bg_filename; // Name of file file containg background freq.
   char *motif_filename; // Name of file containg motifs.
@@ -100,11 +100,11 @@ static void process_command_line(
 ) {
 
   // Set default values for command line arguments
-  options->allow_clobber = TRUE;
-  options->hard_mask = FALSE;
+  options->allow_clobber = true;
+  options->hard_mask = false;
   options->motif_format = MEME_FORMAT;
-  options->parse_genomic_coord = FALSE;
-  options->text_only = FALSE;
+  options->parse_genomic_coord = false;
+  options->text_only = false;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
@@ -119,7 +119,7 @@ static void process_command_line(
   options->q_thresh = 1.0;
   options->output_thresh_type = EVALUE;
   options->motif_pthresh = 0.0005;
-  options->use_synth = FALSE;
+  options->use_synth = false;
   options->seed = 42;
 
   int option_index = 0;
@@ -208,7 +208,7 @@ static void process_command_line(
     if (strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
     } else if (strcmp(option_name, "hardmask") == 0) {
-      options->hard_mask = TRUE;
+      options->hard_mask = true;
     } else if (strcmp(option_name, "max-gap") == 0) {
       options->max_gap = atoi(option_value);
       if (options->max_gap < 0) {
@@ -227,11 +227,11 @@ static void process_command_line(
     } else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options->output_dirname = option_value;
-      options->allow_clobber = FALSE;
+      options->allow_clobber = false;
     } else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       options->output_dirname = option_value;
-      options->allow_clobber = TRUE;
+      options->allow_clobber = true;
     } else if (strcmp(option_name, "output-ethresh") == 0) {
       options->output_thresh_type = EVALUE;
       options->e_thresh = atof(option_value);
@@ -262,19 +262,19 @@ static void process_command_line(
         die("q-value threshold must be between 0.0 and 1.0!");
       }
     } else if (strcmp(option_name, "parse-genomic-coord") == 0) {
-      options->parse_genomic_coord = TRUE;
+      options->parse_genomic_coord = true;
     } else if (strcmp(option_name, "psp") == 0) {
       options->psp_filename = option_value;
     } else if (strcmp(option_name, "prior-dist") == 0) {
       options->prior_distribution_filename = option_value;
     } else if (strcmp(option_name, "synth") == 0) {
-      options->use_synth = TRUE;
+      options->use_synth = true;
     } else if (strcmp(option_name, "seed") == 0) {
       if (sscanf(optarg, "%" SCNu32, &(options->seed)) != 1) {
         die("Seed \"%s\" could not be interpreted as an unsigned 32bit integer", option_value);
       }
     } else if (strcmp(option_name, "text") == 0) {
-      options->text_only = TRUE;
+      options->text_only = true;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -362,20 +362,20 @@ static void build_scan_options_from_mcast_options(
     = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
 
   scan_options->seq_filename = mcast_options->seq_filename;
-  scan_options->allow_weak_motifs = TRUE;
+  scan_options->allow_weak_motifs = true;
   scan_options->beta = 4.0;
   scan_options->egcost = 1;
   scan_options->hard_mask = mcast_options->hard_mask;
   scan_options->max_gap = mcast_options->max_gap;
-  scan_options->max_gap_set = TRUE;
+  scan_options->max_gap_set = true;
   scan_options->motif_pthresh = mcast_options->motif_pthresh;
-  scan_options->motif_scoring = TRUE;
+  scan_options->motif_scoring = true;
   scan_options->e_thresh = mcast_options->e_thresh;
   scan_options->p_thresh = mcast_options->p_thresh;
   scan_options->q_thresh = mcast_options->q_thresh;
   scan_options->output_thresh_type = mcast_options->output_thresh_type;
   scan_options->text_only = mcast_options->text_only;
-  scan_options->use_pvalues = TRUE;
+  scan_options->use_pvalues = true;
   scan_options->use_synth = mcast_options->use_synth;
 
 }
@@ -421,7 +421,7 @@ void read_motifs(
   ALPH_T **alph             // OUT
 ) {
 
-  BOOLEAN_T has_reverse_strand;
+  bool has_reverse_strand;
   ARRAYLST_T *meme_motifs;
   double pseudocount = 0.0;
 
@@ -462,7 +462,7 @@ void read_motifs(
     *alph = alph_dna();
     *background = get_background(*alph, options->bg_filename);
     ARRAYLST_T *meme_motifs = convert_transfac_motifs_to_meme_motifs(
-        TRUE, 
+        true, 
         pseudocount, 
         *background, 
         tfac_motifs
@@ -506,7 +506,7 @@ static void build_hmm_from_motifs(
     DEFAULT_SPACER_STATES,
     motif_array,
     num_motifs,
-    FALSE, // fim
+    false, // fim
     hmm
   );
   copy_string(&((*hmm)->motif_file), options->motif_filename);
@@ -586,21 +586,21 @@ static double purge_match_heap(HEAP *match_heap) {
  *
  * Returns a flag indicating whether or distributions have been computed.
  **************************************************************************/
-BOOLEAN_T calc_init_distr(
+bool calc_init_distr(
     SCORE_SET* score_set,
     EVD_SET* evd_set,
     HEAP* mcast_match_heap,
     double dp_threshold
   ) {
-  BOOLEAN_T got_evd = FALSE;
+  bool got_evd = false;
   *evd_set = calc_distr(
     *score_set, // Set of scores.  
     D_GCEXP,    // Exponential score distribution
-    TRUE        // Use match E-values.
+    true        // Use match E-values.
   );
 
   if (evd_set->n > 0) {
-    got_evd = TRUE;
+    got_evd = true;
 
     // Assign provisional p-values to all the matches we've alredy seen
     // First, convert heap into an array of mcast matches, 
@@ -647,7 +647,7 @@ static double mcast_read_and_score(
   int *num_seqs // Number of sequences read.
 ) {
 
-  BOOLEAN_T got_evd = FALSE; // Have distribution?
+  bool got_evd = false; // Have distribution?
   int num_segments = 0; // Number of sequence segments processed.
   int num_matches = 0;  // Number of matches found.
   int start_pos = 0;    // Search from here.
@@ -674,7 +674,7 @@ static double mcast_read_and_score(
 
   while (sequence != NULL) {
 
-    BOOLEAN_T is_complete_seq = is_complete(sequence);
+    bool is_complete_seq = is_complete(sequence);
 
     // Let the user know what's going on.
     if (verbosity > HIGHER_VERBOSE) {
@@ -786,13 +786,13 @@ static double mcast_read_and_score(
       if (viterbi_score > LOG_SMALL) {          /* don't save tiny scores */
 
         int score_index = 0;
-        BOOLEAN_T sample_score = FALSE;
+        bool sample_score = false;
         ++score_set->num_scores_seen;
 
         if (score_set->n < score_set->max_scores_saved) {
           // The first samples go directly into the reservoir
           // until it is filled.
-          sample_score = TRUE;
+          sample_score = true;
           score_index = score_set->n;
           ++score_set->n;
         }
@@ -800,7 +800,7 @@ static double mcast_read_and_score(
           // Now we're sampling
           score_index = score_set->num_scores_seen * drand_mt();
           if (score_index < score_set->max_scores_saved) {
-            sample_score = TRUE;
+            sample_score = true;
           }
         }
 
@@ -829,7 +829,7 @@ static double mcast_read_and_score(
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n >= score_set->max_scores_saved && got_evd == FALSE) {
+      if (score_set->n >= score_set->max_scores_saved && got_evd == false) {
         fputs("Initial distribution calculation\n", stderr);
         got_evd = calc_init_distr(
           score_set,
@@ -841,7 +841,7 @@ static double mcast_read_and_score(
 
       double pvalue = NAN;
       int gc_bin = -1;
-      if (got_evd == TRUE) {
+      if (got_evd == true) {
         gc_bin = evd_set_bin(gc, evd_set);
         pvalue = evd_set_pvalue(viterbi_score, gc, 1, evd_set);
       }
@@ -862,7 +862,7 @@ static double mcast_read_and_score(
 
           // Are we at the start of a motif?
           if (this_state->type == START_MOTIF_STATE) {
-            char *motif_id = get_state_motif_id(FALSE, this_state);
+            char *motif_id = get_state_motif_id(false, this_state);
             int start = seq_offset + i_match - 1; // subtract 1 to account for the X added at the front of the sequence
             int stop = start + this_state->w_motif - 1;
             char strand = get_strand(this_state);
@@ -1048,7 +1048,7 @@ void calc_pq_values (
     double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
     set_array_item(i, pvalue, sampled_pvalues);
   }
-  sort_array(FALSE, sampled_pvalues);
+  sort_array(false, sampled_pvalues);
 
   // Calculate p-values for the stored scores.
   for (i = 0; i < num_matches; ++i) {
@@ -1081,8 +1081,8 @@ void calc_pq_values (
 
   // Calculate q-values.
   compute_qvalues(
-    FALSE, // Don't stop with FDR
-    TRUE, // Try to esimate pi0
+    false, // Don't stop with FDR
+    true, // Try to esimate pi0
     NULL, // Don't store pi-zero in a file.
     NUM_BOOTSTRAPS,
     NUM_BOOTSTRAP_SAMPLES,
@@ -1125,7 +1125,7 @@ static EVD_SET calculate_statistics(
    EVD_SET evd_set = calc_distr(
     *score_set, // Set of scores.
     D_GCEXP,
-    TRUE // Use match E-values.
+    true // Use match E-values.
   );
 
   // Distribution based on synthetic scores?
@@ -1206,14 +1206,14 @@ static void mcast_print_results(
   MHMMSCAN_OPTIONS_T *options 
 ) {
 
-  bool stats_available = evd_set.n > 0 ? TRUE : FALSE;
+  bool stats_available = evd_set.n > 0 ? true : false;
 
   if (!options->text_only) {
     // Create output directory
     if (create_output_directory(
          options->output_dirname,
          options->allow_clobber,
-         FALSE /* Don't print warning messages */
+         false /* Don't print warning messages */
         )
       ) {
       // Failed to create output directory.
@@ -1391,7 +1391,7 @@ SCORE_SET *mcast_generate_synth_seq(
     );
 
     DATA_BLOCK_READER_T *synth_fasta_reader = new_seq_reader_from_fasta(
-      FALSE, // no genomic coord
+      false, // no genomic coord
       alph,
       synth_seq_filename
     );
@@ -1414,7 +1414,7 @@ SCORE_SET *mcast_generate_synth_seq(
       scan_options->motif_pthresh, 
       scan_options->dp_thresh, 
       scan_options->max_gap, 
-      TRUE, // Negative examples only
+      true, // Negative examples only
       log_hmm
     );
     // Set up storage for unscaled score and sequence length for calculating EVD.
@@ -1488,7 +1488,7 @@ static void mcast(
   MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
   EVD_SET   evd_set;                 // EVD data structure 
   evd_set.evds = NULL;
-  BOOLEAN_T got_evd = FALSE;         // no EVD found yet 
+  bool got_evd = false;         // no EVD found yet 
   SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
   SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
 
@@ -1505,7 +1505,7 @@ static void mcast(
     if (create_output_directory(
          mcast_options->output_dirname,
          mcast_options->allow_clobber,
-         FALSE /* Don't print warning messages */
+         false /* Don't print warning messages */
         )
       ) {
       // Failed to create output directory.
@@ -1535,7 +1535,7 @@ static void mcast(
         scan_options.motif_pthresh, 
         scan_options.dp_thresh, 
         scan_options.max_gap, 
-        FALSE,
+        false,
         hmm
       );
       scan_options.dp_thresh = 
@@ -1551,7 +1551,7 @@ static void mcast(
     //
     scan_options.gap_extend = scan_options.dp_thresh/scan_options.max_gap;
     scan_options.gap_open = scan_options.gap_extend;
-    scan_options.zero_spacer_emit_lo = TRUE;
+    scan_options.zero_spacer_emit_lo = true;
   }
 
   if (scan_options.pam_distance == -1) {
@@ -1568,7 +1568,7 @@ static void mcast(
   hmm->background = background;			// TLB 13-Feb-2017
   log_hmm = allocate_mhmm(hmm->alph, hmm->num_states);
   convert_to_from_log_hmm(
-    TRUE, // Convert to logs.
+    true, // Convert to logs.
     scan_options.zero_spacer_emit_lo,
     scan_options.gap_open,
     scan_options.gap_extend,
@@ -1608,7 +1608,7 @@ static void mcast(
     scan_options.motif_pthresh, 
     scan_options.dp_thresh, 
     scan_options.max_gap, 
-    FALSE, // Positives and negatives
+    false, // Positives and negatives
     log_hmm
   );
 
@@ -1654,7 +1654,7 @@ static void mcast(
     evd_set = calculate_statistics(&scan_options, score_set);
   }
 
-  if (mcast_options->use_synth == TRUE && evd_set.n <= 0) {  
+  if (mcast_options->use_synth == true && evd_set.n <= 0) {  
     // Didn't find enough matches to compute E-values
     // Generate and score synthetic sequences.
     synth_score_set = mcast_generate_synth_seq(

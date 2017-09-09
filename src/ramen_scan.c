@@ -193,7 +193,7 @@ double ramen_sequence_scan(
     MATRIX_T* rev_odds,
     int scoring,        // the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
     int zscoring,       // the number of shuffled sequences used for z-score computation INPUT
-    BOOLEAN_T scan_both_strands, //Should we scan with both motifs and combine scores
+    bool scan_both_strands, //Should we scan with both motifs and combine scores
     double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T* bg_freqs   //background model
     ){

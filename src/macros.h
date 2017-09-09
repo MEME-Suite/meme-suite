@@ -1,16 +1,3 @@
-/*
- * $Id: macros.h 1048 2006-07-06 20:07:44Z cegrant $
- *
- * $Log$
- * Revision 1.1  2005/07/29 18:43:23  nadya
- * Initial revision
- *
- */
-
-/*
-	Handy macros for general C programming
-*/
-
 /* 7-14-99 tlb; add LOGEV */
 /* 7-12-99 tlb; add DELOG and INT_DELOG */
 /* 7-09-99 tlb; fix documentation for exp10_logx; added LOGZERO check to LOG_SUM
@@ -150,8 +137,12 @@ DEXTERN(char *, __crash_x__, NULL);
 #define MAXASCII 256 				/* number of ASCII codes */
 
 /* max and min for all seasons */
-#define MIN(X,Y) ((X) < (Y) ? (X) : (Y))
-#define MAX(X,Y) ((X) > (Y) ? (X) : (Y))
+#ifndef MIN
+  #define MIN(X,Y) ((X) < (Y) ? (X) : (Y))
+#endif
+#ifndef MAX
+  #define MAX(X,Y) ((X) > (Y) ? (X) : (Y))
+#endif
 
 /* swapping any two items x and y of type "type"*/
 #define SWAP(type, x, y) {type tmp; tmp = (x); (x) = (y); (y) = (tmp);}
@@ -287,9 +278,6 @@ DEXTERN(char *, __crash_x__, NULL);
 }
 
 /* Useful data types and constants */
-typedef bool BOOLEAN;
-#define FALSE false
-#define TRUE true
 
 /* macros to create and destroy an r x c array;
    avoids problems with multiply subscripted C array elements
@@ -462,7 +450,7 @@ typedef bool BOOLEAN;
 
 /* print a debug message once only */
 #ifdef DEBUG
-#define print_once(msg) {static BOOLEAN ft; if (!ft) printf(msg); ft=1;}
+#define print_once(msg) {static bool ft; if (!ft) printf(msg); ft=1;}
 #else
 #define print_once(msg) {}
 #endif

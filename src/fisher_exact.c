@@ -342,7 +342,7 @@ double getLogFETPvalue(
   double P, // positives
   double n, // negative successes
   double N, // negatives
-  int fast // if TRUE and p-value > 0.5, return log(1)
+  int fast // if true and p-value > 0.5, return log(1)
 ) {
   double log_pvalue;
   // if doing fast, check if p-value is greater than 0.5

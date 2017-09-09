@@ -70,7 +70,7 @@ void fix_trans_in(MHMM_T* the_hmm) {
     for (i_row = 0; i_row < n; i_row++) {
       double p = get_matrix_cell(i_row, i_col, trans);	// The transition probability.
       int m = 0;
-      if (!is_zero(p, FALSE)) {
+      if (!is_zero(p, false)) {
         MHMM_STATE_T * in_state = &(the_hmm->states[i_col]);
         assert(m < in_state->ntrans_in);
         set_array_item(m, p, in_state->trans_in);
@@ -88,7 +88,7 @@ MHMM_T* build_linear_model(OPTIONS_T *options) {
 
   int num_motifs = 0;              // The number of motifs in the model.
   RBTREE_T  *motifs; // The motifs.
-  BOOLEAN_T has_reverse_strand = FALSE; // MEME file contained both strands
+  bool has_reverse_strand = false; // MEME file contained both strands
   ARRAY_T* background = NULL;      // Background probs for alphabet.
   ORDER_T* order_spacing = NULL;   // Linear HMM order and spacing.
   MATRIX_T* transp_freq = NULL;    // Matrix of inter-motif transitions freqs.
@@ -116,7 +116,7 @@ MHMM_T* build_linear_model(OPTIONS_T *options) {
       options->motif_pseudo,
       options->trans_pseudo,
       options->spacer_pseudo,
-      FALSE, // keep unused motifs
+      false, // keep unused motifs
       &(options->alphabet),
       &motifs,
       &background,
@@ -161,14 +161,14 @@ MHMM_T* build_linear_model(OPTIONS_T *options) {
 
 void search_with_model(
  MHMM_T* the_mhmm,
- BOOLEAN_T* got_evd,
+ bool* got_evd,
  OPTIONS_T *options,
  PATTERN_T *pattern
 ) {
 
-  BOOLEAN_T viterbi = FALSE;
-  BOOLEAN_T use_pvalues = FALSE;
-  BOOLEAN_T both_strands = FALSE;
+  bool viterbi = false;
+  bool use_pvalues = false;
+  bool both_strands = false;
   EVD_SET evd_set;      // EVD data structure
   evd_set.evds = NULL;  // Initialize pointer to evds.
 
@@ -178,14 +178,14 @@ void search_with_model(
 
   // Figure out what kind of scoring to do.
   if (options->paths == SINGLE) {
-    viterbi = TRUE;
+    viterbi = true;
   } else {
-    viterbi = FALSE;
+    viterbi = false;
   }
 
   // Force p-value scoring if p-value threshold given.
   if (options->p_threshold != 0) {
-    use_pvalues = TRUE;
+    use_pvalues = true;
   }
 
   // Check p-threshold is in range [0<p<=1].
@@ -204,7 +204,7 @@ void search_with_model(
   // Convert the model to log space.
   MHMM_T* the_log_hmm = allocate_mhmm(the_mhmm->alph, the_mhmm->num_states);
   convert_to_from_log_hmm(
-    TRUE, // Convert to logs.
+    true, // Convert to logs.
     options->zselo,
     options->gap_open,
     options->gap_extend,
@@ -236,7 +236,7 @@ void search_with_model(
     options->p_threshold,
     -1,    // dp_threshold,
     -1,    // max_gap
-    FALSE, // negatives_only
+    false, // negatives_only
     the_log_hmm
   );
 
@@ -249,7 +249,7 @@ void search_with_model(
   if (open_file(
         options->seq_filename,
         "r",
-        TRUE,
+        true,
         "sequence",
         "sequences",
         &seq_file
@@ -343,7 +343,7 @@ void search_with_model(
         get_int_sequence(sequence),
         seq_length,
         the_log_hmm,
-        TRUE,  // Save Viterbi path?
+        true,  // Save Viterbi path?
         motif_score_matrix,
         dp_matrix,
         trace_matrix,
@@ -366,7 +366,7 @@ void search_with_model(
     store_sequence(
       options->alphabet,
       options->motif_scoring,
-      FALSE, // Don't print in mhmmscan format.
+      false, // Don't print in mhmmscan format.
       DEFAULT_OUTPUT_WIDTH,
       sequence,
       this_match,
@@ -376,11 +376,11 @@ void search_with_model(
       score_set,
       *got_evd,
       evd_set,
-      //FALSE, // store the Viterbi trace
-      TRUE, // store the Viterbi trace
+      //false, // store the Viterbi trace
+      true, // store the Viterbi trace
       the_log_hmm,
       motif_score_matrix,
-      FALSE, // Store GFF?,
+      false, // Store GFF?,
       scanned_seq
     );
 
@@ -389,13 +389,13 @@ void search_with_model(
      * descriptions of low-scoring sequences to not be stored.  The
      * distribution will be recomputed using all saved scores when all
      * sequences have been read.  */
-    if (score_set->n == EVD_NUM_SEQS && *got_evd == FALSE) {
+    if (score_set->n == EVD_NUM_SEQS && *got_evd == false) {
       evd_set = calc_distr(
         *score_set,			// Set of scores.
         use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
-        FALSE				// Use sequence E-values.
+        false				// Use sequence E-values.
       );
-      if (evd_set.n > 0) *got_evd = TRUE;
+      if (evd_set.n > 0) *got_evd = true;
     }
 
     // Free the memory used by this sequence.
@@ -430,7 +430,7 @@ void search_with_model(
   evd_set = calc_distr(
     *score_set,				// Set of scores.
     use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
-    FALSE         			// Use sequence E-values.
+    false         			// Use sequence E-values.
   );
   if (evd_set.n > 0) {
     int q, t, N;
@@ -439,9 +439,9 @@ void search_with_model(
     N = evd_set.non_outliers;    // Use number of non-outliers.
     evd_set.N = N;
     calc_evalues(&evd_set, N, q, t);
-    *got_evd = TRUE;
+    *got_evd = true;
   }
-  evd_set.negatives_only = FALSE;  // Used real sequences.
+  evd_set.negatives_only = false;  // Used real sequences.
 
   /* Tie up loose ends. */
   myfree(evd_set.evds);
@@ -621,7 +621,7 @@ void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
 
   // Open the FASTA file for reading.
   FILE* fasta_file = NULL;
-  if (open_file(options->seq_filename, "r", TRUE, "FASTA", "sequences", &fasta_file) == 0) {
+  if (open_file(options->seq_filename, "r", true, "FASTA", "sequences", &fasta_file) == 0) {
     die("Couldn't open the file %s.\n", options->seq_filename);
   }
 
@@ -701,7 +701,7 @@ static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  c
  ***********************************************************************/
 void print_beadstring_results(
   MHMM_T* the_hmm,
-  BOOLEAN_T got_evd,
+  bool got_evd,
   OPTIONS_T* options,
   CISML_T *cisml
 ) {
@@ -710,7 +710,7 @@ void print_beadstring_results(
   if (create_output_directory(
        options->output_dirname,
        options->allow_clobber,
-       FALSE /* Don't print warning messages */
+       false /* Don't print warning messages */
       )
     ) {
     // Failed to create output directory.
@@ -788,7 +788,7 @@ void print_beadstring_results(
     if (!cisml_file) {
       die("Couldn't open file %s for output.\n", cisml_path);
     }
-    print_cisml(cisml_file, cisml, TRUE, NULL, TRUE);
+    print_cisml(cisml_file, cisml, true, NULL, true);
     fclose(cisml_file);
 
     // Output HTML
@@ -828,15 +828,15 @@ void print_beadstring_results(
 
     /*
     sort_and_print_scores(
-      FALSE, // print fancy
-      TRUE,  // print_header,
+      false, // print fancy
+      true,  // print_header,
       got_evd,
       options->motif_scoring,
-      FALSE, // Don't print in mhmmscan format.
+      false, // Don't print in mhmmscan format.
       options->max_seq, // Maximum number of sequences to print
       DEFAULT_OUTPUT_WIDTH,
       options->e_threshold,
-      TRUE, // Sort output
+      true, // Sort output
       NULL, // FIXME: GFF output?
       text_file
     );
@@ -952,14 +952,14 @@ static void process_command_line(
   options->seq_filename = NULL;
   options->model_filename = NULL;
   options->order_string = NULL;
-  options->allow_weak_motifs = FALSE;
-  options->allow_clobber = TRUE;
-  options->fim = FALSE;
-  options->local_scoring = TRUE;
-  //options->motif_scoring = TRUE; // Always do this (not really an option).
-  options->motif_scoring = FALSE;
-  options->synth = FALSE;
-  options->zselo = FALSE;
+  options->allow_weak_motifs = false;
+  options->allow_clobber = true;
+  options->fim = false;
+  options->local_scoring = true;
+  //options->motif_scoring = true; // Always do this (not really an option).
+  options->motif_scoring = false;
+  options->synth = false;
+  options->zselo = false;
   options->max_seq = -1;
   options->pam_distance = -1;
   options->paths = SINGLE;
@@ -968,7 +968,7 @@ static void process_command_line(
   options->gap_open = -1.0;
   options->e_threshold = 0.01;
   options->p_threshold = 0.0;
-  options->perform_search = TRUE;
+  options->perform_search = true;
   options->progress = 0.0;
   options->request_nums = rbtree_create(rbtree_intcmp, rbtree_intcpy, free, rbtree_intcpy, free);
   options->request_ids = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, rbtree_intcpy, free);
@@ -1007,13 +1007,13 @@ static void process_command_line(
     } else if (strcmp(option_name, "model-file") == 0) {
       options->model_filename = option_value;
     } else if (strcmp(option_name, "no-search") == 0) {
-      options->perform_search = FALSE;
+      options->perform_search = false;
     } else if (strcmp(option_name, "o") == 0) {
       options->output_dirname = option_value;
-      options->allow_clobber = FALSE;
+      options->allow_clobber = false;
     } else if (strcmp(option_name, "oc") == 0) {
       options->output_dirname = option_value;
-      options->allow_clobber = TRUE;
+      options->allow_clobber = true;
     } else if (strcmp(option_name, "progress") == 0) {
       options->progress = atof(option_value);
     } else if (strcmp(option_name, "score-file") == 0) {
@@ -1043,7 +1043,7 @@ static void process_command_line(
       options->order_string = option_value;
 
     } else if (strcmp(option_name, "fim") == 0) {
-      options->fim = TRUE;
+      options->fim = true;
     } else if (strcmp(option_name, "gap-extend") == 0) {
       options->gap_extend = atof(option_value);
     } else if (strcmp(option_name, "gap-open") == 0) {
@@ -1057,14 +1057,14 @@ static void process_command_line(
     } else if (strcmp(option_name, "trans-pseudo") == 0) {
       options->trans_pseudo = atof(option_value);
     } else if (strcmp(option_name, "zselo") == 0) {
-      options->zselo = TRUE;
+      options->zselo = true;
 
     } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
-      options->allow_weak_motifs =  TRUE;
+      options->allow_weak_motifs =  true;
     } else if (strcmp(option_name, "global") == 0) {
-      options->local_scoring = FALSE;
+      options->local_scoring = false;
     } else if (strcmp(option_name, "motif-scoring") == 0) {
-      options->motif_scoring = TRUE;
+      options->motif_scoring = true;
     } else if (strcmp(option_name, "pam") == 0) {
       options->pam_distance = atoi(option_value);
     } else if (strcmp(option_name, "paths") == 0) {
@@ -1159,7 +1159,7 @@ int main(int argc, char *argv[]) {
   add_cisml_pattern(cisml, pattern);
 
   // Perform the actual search.
-  BOOLEAN_T got_evd = FALSE;
+  bool got_evd = false;
   if (options.perform_search) {
     search_with_model(the_hmm, &got_evd, &options, pattern);
   }

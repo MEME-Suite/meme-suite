@@ -54,13 +54,13 @@ typedef struct mhmm_options {
   double    p_threshold;        /* p-value threshold for motif occurences. */
   char*     order_string;       /* Motif order and spacing. */
   int       spacer_states;      /* Number of states in each spacer. */
-  BOOLEAN_T fim;                /* Represent spacers as free insertion modules? */
-  BOOLEAN_T keep_unused;        // Drop unused inter-motif transitions?
+  bool fim;                /* Represent spacers as free insertion modules? */
+  bool keep_unused;        // Drop unused inter-motif transitions?
   double    trans_pseudo;       /* Transition pseudocount. */
   double    spacer_pseudo;      // Spacer (self-loop) pseudocount. */
   char*     description;        // Descriptive text to be stored in model.
-  BOOLEAN_T print_header;       /* Print file header? */
-  BOOLEAN_T print_params;       /* Print parameter summary? */
+  bool print_header;       /* Print file header? */
+  bool print_params;       /* Print parameter summary? */
 } MHMM_OPTIONS_T;
 
 /**********************************************
@@ -134,13 +134,13 @@ static void process_command_line(
   options->p_threshold = 0.0;
   options->order_string = NULL;
   options->spacer_states = DEFAULT_SPACER_STATES,
-  options->fim = FALSE;
-  options->keep_unused = FALSE;
+  options->fim = false;
+  options->keep_unused = false;
   options->trans_pseudo = DEFAULT_TRANS_PSEUDO;
   options->spacer_pseudo = DEFAULT_SPACER_PSEUDO;
   options->description = NULL;
-  options->print_header = TRUE;
-  options->print_params = TRUE;
+  options->print_header = true;
+  options->print_params = true;
 
 	simple_setopt(argc, argv, option_count, cmdoptions);
 
@@ -194,9 +194,9 @@ static void process_command_line(
     } else if (strcmp(option_name, "nspacer") == 0) {
       options->spacer_states = atoi(option_value);
     } else if (strcmp(option_name, "fim") == 0) {
-      options->fim = TRUE;
+      options->fim = true;
     } else if (strcmp(option_name, "keep-unused") == 0) {
-      options->keep_unused = TRUE;
+      options->keep_unused = true;
     } else if (strcmp(option_name, "transpseudo") == 0) {
       options->trans_pseudo = atof(option_value);
     } else if (strcmp(option_name, "spacerpseudo") == 0) {
@@ -204,11 +204,11 @@ static void process_command_line(
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = (VERBOSE_T)atoi(option_value);
     } else if (strcmp(option_name, "noheader") == 0) {
-      options->print_header = FALSE;
+      options->print_header = false;
     } else if (strcmp(option_name, "noparams") == 0) {
-      options->print_params = FALSE;
+      options->print_params = false;
     } else if (strcmp(option_name, "quiet") == 0) {
-      options->print_header = options->print_params = FALSE;
+      options->print_header = options->print_params = false;
       verbosity = QUIET_VERBOSE;
     }
   }
@@ -335,7 +335,7 @@ static int motif_num_cmp(const void *p1, const void *p2) {
 static void compute_transitions_and_spacers(
   RBTREE_T  *motifs,              // Tree of motifs keyed by file order (1 and up) IN
   ARRAYLST_T*  motif_occurrences, // List of motif occurences IN
-  BOOLEAN_T  has_reverse_strand,  // File included both strands? IN
+  bool  has_reverse_strand,  // File included both strands? IN
   double     p_threshold,         // P-value to include motif occurences. IN 
   ORDER_T**  order_spacing,       // Motif order and spacing (linear HMM) IN OUT
   MATRIX_T** transp_freq,         // Motif-to-motif transitions. OUT
@@ -343,7 +343,7 @@ static void compute_transitions_and_spacers(
 ) {
   RBNODE_T *node;
   ORDER_T *new_order;      // New order and spacing. 
-  BOOLEAN_T find_order;     // Should we look for the motif order? 
+  bool find_order;     // Should we look for the motif order? 
   int *m_nums;
   int m_count, i;
 
@@ -357,9 +357,9 @@ static void compute_transitions_and_spacers(
 
   // If we already have a motif order and spacing, don't find any more. 
   if (*order_spacing == NULL) {
-    find_order = TRUE;
+    find_order = true;
   } else {
-    find_order = FALSE;
+    find_order = false;
   }
   new_order = NULL;
   
@@ -521,7 +521,7 @@ static void compute_naive_transitions_and_spacers
 static void normalize_spacer_counts(
   double    trans_pseudo,
   double    spacer_pseudo,    // Pseudocount for self-loop.
-  BOOLEAN_T keep_unused,
+  bool keep_unused,
   MATRIX_T* transp_freq,
   MATRIX_T* spacer_ave
 ) {
@@ -655,7 +655,7 @@ void load_filter_process_motifs_for_hmm
   double motif_pseudo, // IN pseudocount applied to motifs
   double trans_pseudo,  // IN pseudocount applied to transitions
   double spacer_pseudo, // IN pseudocount applied to spacers
-  BOOLEAN_T keep_unused, // IN keep the unused motifs
+  bool keep_unused, // IN keep the unused motifs
   ALPH_T **alphabet, // OUT alphabet of the motifs
   RBTREE_T **motifs, // OUT motifs with file position as key
   ARRAY_T **background, // OUT background from motif file
@@ -672,7 +672,7 @@ void load_filter_process_motifs_for_hmm
   MREAD_T *mread;
   MOTIF_T *motif;
   int motif_i, rc_motif_i, strands, i;
-  BOOLEAN_T created, has_reverse_strand;
+  bool created, has_reverse_strand;
   ARRAYLST_T *motif_occurrences;
 
   /**********************************************
@@ -798,25 +798,25 @@ void load_filter_process_motifs_for_hmm
  * have been requested.
  * Returns true on success.
  *************************************************************************/
-BOOLEAN_T store_requested_num(RBTREE_T *request_nums, const char *value) {
+bool store_requested_num(RBTREE_T *request_nums, const char *value) {
   int strands, motif_i;
   char *end;
   RBNODE_T *node;
-  BOOLEAN_T created;
+  bool created;
 
   strands = MOTIF_PLUS;
   motif_i = strtol(value, &end, 10);
   if (*end != '\0' || motif_i == 0) {
-    return FALSE;
+    return false;
   }
   if (motif_i < 0) {
     strands = MOTIF_MINUS;
     motif_i = -motif_i;
   }
-  node = rbtree_lookup(request_nums, &motif_i, TRUE, &created);
+  node = rbtree_lookup(request_nums, &motif_i, true, &created);
   if (!created) strands |= *((int*)rbtree_value(node));
   rbtree_set(request_nums, node, &strands);
-  return TRUE;
+  return true;
 }
 
 /*************************************************************************
@@ -824,10 +824,10 @@ BOOLEAN_T store_requested_num(RBTREE_T *request_nums, const char *value) {
  * have been requested.
  * Returns true on success.
  *************************************************************************/
-BOOLEAN_T store_requested_id(RBTREE_T *request_ids, char *value) {
+bool store_requested_id(RBTREE_T *request_ids, char *value) {
   int strands;
   RBNODE_T *node;
-  BOOLEAN_T created;
+  bool created;
 
   strands = MOTIF_PLUS; // assume positive strand
   if (value[0] == '+') {
@@ -836,11 +836,11 @@ BOOLEAN_T store_requested_id(RBTREE_T *request_ids, char *value) {
     value++;
     strands = MOTIF_MINUS;
   }
-  if (value[0] == '\0') return FALSE;
-  node = rbtree_lookup(request_ids, value, TRUE, &created);
+  if (value[0] == '\0') return false;
+  node = rbtree_lookup(request_ids, value, true, &created);
   if (!created) strands |= *((int*)rbtree_value(node));
   rbtree_set(request_ids, node, &strands);
-  return TRUE;
+  return true;
 }
 
 #ifdef MAIN
@@ -871,7 +871,7 @@ int main(int argc, char *argv[])
   /* Local variables. */
   int motif_i, strands, i;
   RBNODE_T *node;
-  BOOLEAN_T created;
+  bool created;
 
   /**********************************************
    * LOADING THE MOTIFS

@@ -54,7 +54,7 @@ extern void hash_insert(
   HASH_TABLE ht         /* the hash table */
 );
 
-extern BOOLEAN hash_lookup(
+extern bool hash_lookup(
   char *key1,		/* character key */
   int key2, 		/* integer key */
   HASH_TABLE ht         /* the hash table */

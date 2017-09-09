@@ -122,7 +122,7 @@ int meme_main(
   char *argv[],
   ARRAYLST_T* seq_array,
   int width,
-  BOOLEAN_T eliminate_repeats
+  bool eliminate_repeats
 )
 {
   int i, imotif;
@@ -540,7 +540,7 @@ int meme_main(
             "have failed to create HTML output.\n");
       }
 
-      str_destroy(cmd, FALSE);
+      str_destroy(cmd, false);
       free(prog);
     } else {
       output_error = true;
@@ -590,7 +590,7 @@ int main(
          char *argv[]
          )
 {
-  return meme_main(argc, argv, NULL, 0, FALSE);
+  return meme_main(argc, argv, NULL, 0, false);
 }
 #endif
 
@@ -616,7 +616,7 @@ static bool save_candidate(
 )
 {
   int w = model->w; // final motif w 
-  BOOLEAN classic = (dataset->objfun==Classic); // Classic meme
+  bool classic = (dataset->objfun==Classic); // Classic meme
 
   /* objective function value */
   double sig = model->logev;
@@ -658,7 +658,7 @@ static bool save_candidate(
     candidates[w].llr = llr;
   }
 
-  // Return TRUE if this model has the best significance,
+  // Return true if this model has the best significance,
   // breaking ties with 1) width and 2) LLR.
   // This rule must match that in max_packets().
   return (

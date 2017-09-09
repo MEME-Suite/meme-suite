@@ -167,11 +167,11 @@ static void hash_entry_destroy(
         that string will correctly recognise the prior presence of the
         string.
 
-	Returns TRUE if successful.
-	Returns FALSE if the item already is present.
+	Returns true if successful.
+	Returns false if the item already is present.
 */
 /**********************************************************************/
-BOOLEAN hash_insert_str(
+bool hash_insert_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 ) {
@@ -235,11 +235,11 @@ char* hash_get_entry_key(
         that string will correctly recognise the prior presence of the
         string.
 
-	Returns TRUE if successful.
-	Returns FALSE if the item already is present.
+	Returns true if successful.
+	Returns false if the item already is present.
 */
 /**********************************************************************/
-BOOLEAN hash_insert_str_value(
+bool hash_insert_str_value(
   char *key1,			/* character key */
   void *value,			/* the value */
   HASH_TABLE ht			/* the hash table */
@@ -253,11 +253,11 @@ BOOLEAN hash_insert_str_value(
 
 	Insert a <string, int> item into a hash table.
 
-	Returns TRUE if successful.
-	Returns FALSE if the item already is present.
+	Returns true if successful.
+	Returns false if the item already is present.
 */
 /**********************************************************************/
-BOOLEAN hash_insert(
+bool hash_insert(
   char *key1,			/* character key */
   int key2,			/* integer key */
   HASH_TABLE ht			/* the hash table */
@@ -273,11 +273,11 @@ BOOLEAN hash_insert(
 
 	Insert a <string, int> item with a value into a hash table.
 
-	Returns TRUE if successful.
-	Returns FALSE if the item already is present.
+	Returns true if successful.
+	Returns false if the item already is present.
 */
 /**********************************************************************/
-BOOLEAN hash_insert_value(
+bool hash_insert_value(
   char *key1,			/* character key */
   int key2,			/* integer key */
   void *value,			/* the value */
@@ -310,9 +310,9 @@ BOOLEAN hash_insert_value(
     // to the new entry.
     if (ht->table[hash_value] != NULL) ht->table[hash_value]->prev = hte;
     ht->table[hash_value] = hte;	// now put at head of list
-    return(TRUE);
+    return(true);
   } else {
-    return(FALSE);
+    return(false);
   }
 } // hash_insert
 
@@ -325,11 +325,11 @@ BOOLEAN hash_insert_value(
 	ATTENTION: If a value was passed to the hash_table the user has to
 	ensure that the memory for this value is/will be freed by himself!
 
-	Returns TRUE if successful.
-	Returns FALSE if the item was not present.
+	Returns true if successful.
+	Returns false if the item was not present.
 */
 /**********************************************************************/
-BOOLEAN hash_remove(
+bool hash_remove(
   char *key1,			/* character key */
   int key2,			/* integer key */
   HASH_TABLE ht			/* the hash table */
@@ -355,9 +355,9 @@ BOOLEAN hash_remove(
     // Keep count of the number of entries in the hash table:
     ht->n_entries--;
 
-    return(TRUE);
+    return(true);
   } else {
-    return(FALSE);
+    return(false);
   }
 } // hash_insert
 
@@ -374,11 +374,11 @@ BOOLEAN hash_remove(
 	ATTENTION: If a value was passed to the hash_table the user has to
 	ensure that the memory for this value is/will be freed by himself!
 
-	Returns TRUE if successful.
-	Returns FALSE if the item was not present.
+	Returns true if successful.
+	Returns false if the item was not present.
 */
 /**********************************************************************/
-BOOLEAN hash_remove_str(
+bool hash_remove_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 ) {

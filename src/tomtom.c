@@ -58,7 +58,7 @@ static const char *XML_FILENAME = "tomtom.xml";
 static const char *HTML_STYLESHEET = "tomtom-to-html.xsl";
 static const char *HTML_FILENAME = "tomtom.html";
 static const char *OLD_HTML_FILENAME = "old_tomtom.html";
-static const char *TXT_FILENAME = "tomtom.txt";
+static const char *TSV_FILENAME = "tomtom.tsv";
 const char* tomtom_dtd = 
 "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n";
 
@@ -203,54 +203,6 @@ static int compare_tomtom_id(const void *p1, const void *p2) {
 }
 
 /**************************************************************************
- * Destroys the motif database entry.
- **************************************************************************/
-void destroy_motif_db(void *ptr) {
-  MOTIF_DB_T *db = (MOTIF_DB_T*)ptr;
-  rbtree_destroy(db->matched_motifs);
-  free(db->source);
-  free(db->name);
-  memset(db, 0, sizeof(MOTIF_DB_T));
-  free(db);
-}
-
-/**************************************************************************
- * Creates motif database entries from the file names.
- **************************************************************************/
-static ARRAYLST_T* create_motif_dbs(ARRAYLST_T *files, char *type, time_t now, bool *stdin_used) {
-
-  // Create list of motif DBs.
-  ARRAYLST_T *dbs = arraylst_create_sized(arraylst_size(files));
-
-  int i;
-  for (i = 0; i < arraylst_size(files); i++) {
-    char *path = (char*)arraylst_get(i, files);
- 
-    // Check that only one file uses stdin.
-    if (strcmp(path, "-") == 0 && *stdin_used) {
-        die("Database file %s %d made use of standard input when it is "
-            "already in use for another file.\n", type, i+1);
-    }
-
-   // Create a motif DB.
-    MOTIF_DB_T *motif_db =
-      create_motif_db(
-        i, 			// label
-        path, 			// path to motifs
-        NULL,			// motifs
-        0,			// motifs included
-        0,			// motifs excluded
-	true,			// remove extension from name
-	false,			// don't remove ".meme" extension from name
-	false			// don't replace underscores in name
-      );
-    arraylst_add(motif_db, dbs);
-  }
-
-  return dbs;
-}
-
-/**************************************************************************
  * Creates a logo of the aligned target and query motif
  **************************************************************************/
 static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
@@ -276,7 +228,6 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
   myfree(logo_path);
   str_destroy(logo_filename, false);
 }
-
 
 /**************************************************************************
  * Create a lookup table for the pv.
@@ -408,7 +359,6 @@ static char* get_cons(MOTIF_T *motif) {
   cons[len] = '\0';
   return cons;
 }
-
 
 /**************************************************************************
  * Computes the score for a particular configuration
@@ -1689,139 +1639,83 @@ static void destroy_mlen(MLEN_T *mlen) {
 }
 
 /*****************************************************************************
- * Load motifs from a list of databases.
+ * Load motifs from a list of paths to motif files.
  * Optionally filter if ids or idxs are specified.
  * Store/check alphabet with alph.
  * Optionally store first motif db background in bg.
+ * Returns the list of databases.
  *****************************************************************************/
-static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool allow_zeros, double pseudocount, bool xalph, ALPH_T **alph, ARRAY_T **bg) {
-  ARRAYLST_T *motifs;
-  MOTIF_DB_T *db;
-  MREAD_T *mread;
-  MOTIF_T *motif;
-  RBTREE_T *dups;
-  ALPH_T *db_alph;
-  int i, idx;
-  bool printed_id_warn, printed_zeros_warn;
-  printed_id_warn = false;
-  printed_zeros_warn = false;
-  // create motif array
-  motifs = arraylst_create();
-  for (i = 0; i < arraylst_size(dbs); i++) {
-    // get the db
-    db = (MOTIF_DB_T*)arraylst_get(i, dbs);
-    // set the start index of the list
-    db->list_index = arraylst_size(motifs);
-    // now start reading
-    mread = mread_create(db->source, OPEN_MFILE, true);
-    mread_set_pseudocount(mread, pseudocount);
-    if (*bg != NULL) mread_set_background(mread, *bg);
-    // check the alphabet
-    db_alph = mread_get_alphabet(mread);
-    if (*alph != NULL) {
-      // check if the target motif has an alphabet that matches the query motif
-      if (mread_has_motif(mread) && !alph_equal(*alph, db_alph)) {
-        if (xalph) {
-          // the alphabet does not match but we have been told to convert it so
-          // we must check that such a thing is possible
-          switch(alph_core_subset(db_alph, *alph)) {
-            case 0:
-              die("The motifs in \"%s\" have the %s alphabet which is not "
-                  "a subset of the %s alphabet.", db->name, 
-                  alph_name(db_alph), alph_name(*alph));
-              break;
-            case -1:
-              fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
-                  " requires changing complementing rules.\n", 
-                  alph_name(db_alph), alph_name(*alph));
-              break;
-          }
-          mread_set_conversion(mread, *alph, *bg);
-        } else {
-          die("The motifs in \"%s\" have the %s alphabet which is not "
-              "the same as the expected %s alphabet.", db->name, 
-              alph_name(db_alph), alph_name(*alph));
-        }
-      }
-    } else {
-      // store the alphabet of the query motif
-      *alph = alph_hold(db_alph);
+static ARRAYLST_T *load_motifs(
+  ARRAYLST_T *paths,		// paths of the motif files
+  char *type,			// type of DB for error messages
+  RBTREE_T *ids, 		// motifs to include by name
+  RBTREE_T *idxs, 		// motifs to include by index
+  bool allow_zeros, 
+  double pseudocount, 
+  bool xalph, 
+  ALPH_T *query_alph, 		// the query alphabet
+  ARRAY_T **bg,			// IN/OUT the background
+  bool *stdin_used,		// IN/OUT check and set if any path is "-"
+  ARRAYLST_T **motifs		// OUT The motifs.
+) {
+  int i, j;
+
+  // Create the empty list of motif databases.
+  ARRAYLST_T *dbs = arraylst_create_sized(arraylst_size(paths));
+
+  // Create the empty list of motifs.
+  *motifs = arraylst_create();
+
+  // Process each motif database path.
+  for (i = 0; i < arraylst_size(paths); i++) {
+
+    // Get the name of the next DB file.
+    char *path = (char *)arraylst_get(i, paths);
+
+    // Load the motifs from this file.
+    MOTIF_DB_T *db = read_motifs_and_background(
+      i,                        // id of DB
+      path,                     // motif file
+      type,                     // type of database for error messages
+      ids,                      // motifs to include by name
+      idxs,                     // motifs to exclude index
+      NULL,			// get set of motifs by name (or NULL)
+      NULL,			// exclude this set of motifs by name (or NULL)
+      allow_zeros,		// allow zeros in motif entries
+      false,                    // don't create RC copies, appended
+      pseudocount,		// multiply times background model
+      true,                     // set_trim
+      0,			// trim_bit_threshold (not used)
+      false,                    // do not get the background model
+      NULL,			// no bg file name
+      true,                     // make background symmetrical if alph complementable
+      bg,			// background model
+      NULL,  			// there is no sequence file name
+      query_alph,		// the query alphabet
+      xalph,			// set motif conversion alphabet
+      false,                    // don't remove extension from name
+      true,                     // remove ".meme" extension from name
+      false,                    // don't replace underscores in name
+      stdin_used                // IN/OUT check and set if path is "-"
+    );
+
+    // Add the DB struct to the DB list.
+    arraylst_add(db, dbs);
+
+    // Set the start index of in the motif list of this DB's motifs.
+    db->list_index = arraylst_size(*motifs);
+
+    // Append the new DB's motifs to the motif list.
+    for (j=0; j<arraylst_size(db->motifs); j++) {
+      arraylst_add(arraylst_get(j, db->motifs), *motifs);
     }
-    // store the background (should happen on query motif)
-    if (*bg == NULL) *bg = mread_get_background(mread);
-    // create lookup for duplicate checking within the database
-    dups = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
-    printed_id_warn = false;
-    // now read each motif
-    while (mread_has_motif(mread)) {
-      // read one motif
-      motif = mread_next_motif(mread);
-      db->loaded += 1;
-      // check that this motif has a unique identifier
-      if (!rbtree_make(dups, get_motif_id(motif), NULL)) {
-        // duplicate motif ID!
-        if (printed_zeros_warn) {
-          fprintf(stderr, "\n");
-          printed_zeros_warn = false;
-        }
-        if (!printed_id_warn) {
-          fprintf(stderr, "Warning, the following motifs in \"%s\" were "
-              "removed because they had a duplicate name:", db->name);
-          printed_id_warn = true;
-        }
-        fprintf(stderr, " %s", get_motif_id(motif));
-        destroy_motif(motif);
-        db->excluded += 1;
-        continue;
-      }
-      // check that this motif has not been filtered
-      if ((ids && rbtree_size(ids) > 0) || (idxs && rbtree_size(idxs) > 0)) {
-        idx = get_motif_idx(motif);
-        if (ids && rbtree_find(ids, get_motif_id(motif))) {
-          // keep motif as the ID is selected
-        } else if (idxs && rbtree_find(idxs, &idx)) {
-          // keep motif as the index is selected
-        } else {
-          // not in the selected motifs
-          destroy_motif(motif);
-          db->excluded += 1;
-          continue;
-        }
-      }
-      if (!allow_zeros && has_motif_zeros(motif)) {
-        if (printed_id_warn) {
-          fprintf(stderr, "\n");
-          printed_id_warn = false;
-        }
-        if (!printed_zeros_warn) {
-          fprintf(stderr, "Warning, the following motifs in \"%s\" were "
-              "removed because they contained probabilities of zero in some "
-              "columns (add pseudocounts and rerun!):", db->name);
-          printed_zeros_warn = true;
-        }
-        fprintf(stderr, " %s", get_motif_id(motif));
-        destroy_motif(motif);
-        db->excluded += 1;
-        continue;
-      }
-      // add the motif to the list
-      arraylst_add(motif, motifs);
-    }
-    if (printed_zeros_warn || printed_id_warn) {
-      fprintf(stderr, "\n");
-    }
-    db->list_entries = db->loaded - db->excluded;
-    if (db->list_entries == 0) {
-      fprintf(stderr, "Warning: the database \"%s\" did not contain ANY "
-          "loadable motifs!\n", db->name);
-    }
-    //destroy the set of ids for this database
-    rbtree_destroy(dups);
-    // destroy the motif file reader for this database
-    mread_destroy(mread);
-  }
-  return motifs;
-}
+
+  } // path
+
+  // Return motif DBs.
+  return(dbs);
+
+} // load_motifs
 
 /*****************************************************************************
  * Tomtom program
@@ -1974,7 +1868,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         config->bg_file = optarg;
         break;
       case OPT_M:
-        rbtree_put(config->ids, optarg, NULL); 
+        rbtree_make(config->ids, optarg, optarg); 
         break;
       case OPT_MI:
         errno = 0;
@@ -1982,9 +1876,9 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         if ((errno != 0 && num == 0) || *endptr != '\0') {
           usage("Option -mi \"%s\" was not a number", optarg);
         } else if (num <= 0) {
-          usage("Option -mi \"%s\" can not be zero or negative", optarg);
+          usage("Option -mi \"%s\" cannot be zero or negative", optarg);
         }
-        rbtree_put(config->idxs, &num, NULL); 
+        rbtree_make(config->idxs, &num, &num); 
         break;
       case OPT_TEXT:
         config->text_only = true;
@@ -2000,7 +1894,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         if (*endptr != '\0') {
           usage("Option -thresh \"%s\" was not a number", optarg);
         } else if (config->sig_thresh < 0) {
-          usage("Option -thresh \"%s\" can not be negative", optarg);
+          usage("Option -thresh \"%s\" cannot be negative", optarg);
         }
         break;
       case OPT_EVALUE:
@@ -2044,7 +1938,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         if ((errno != 0 && num == 0) || *endptr != '\0') {
           usage("Option -min-overlap \"%s\" was not a number", optarg);
         } else if (num < 0) {
-          usage("Option -min-overlap \"%s\" can not be negative", optarg);
+          usage("Option -min-overlap \"%s\" cannot be negative", optarg);
         }
         config->min_overlap = num;
         break;
@@ -2053,7 +1947,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         if (*endptr != '\0') {
           usage("Option -motif-pseudo \"%s\" was not a number", optarg);
         } else if (config->pseudo < 0) {
-          usage("Option -motif-pseudo \"%s\" can not be negative", optarg);
+          usage("Option -motif-pseudo \"%s\" cannot be negative", optarg);
         }
         break;
       case OPT_COLSCORES: // DEV only option
@@ -2130,7 +2024,6 @@ int main(int argc, char *argv[]) {
   MLEN_T *t_mlen;
   FILE *text_output; // where to write legacy output
   FILE *match_tmp = NULL;
-  ALPH_T *alph;
   ARRAY_T *bg;
   bool stdin_used;
   int i, j, query_count, target_count, targets_len, qdb_i, qdb_remain;
@@ -2162,25 +2055,52 @@ int main(int argc, char *argv[]) {
   // check databases
   // **********************************************
   stdin_used = false;
-  query_dbs = create_motif_dbs(opts.q_files, "query", opts.now, &stdin_used);
-  target_dbs = create_motif_dbs(opts.t_files, "target", opts.now, &stdin_used);
   // **********************************************
   // load motifs
   // **********************************************
-  alph = (opts.dist_dna_only ? alph_dna() : NULL);
-  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, opts.dist_allow_zeros, opts.pseudo, false, &alph, &bg);
-  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.dist_allow_zeros, opts.pseudo, opts.xalph, &alph, &bg);
+  ALPH_T *query_alph = (opts.dist_dna_only ? alph_dna() : NULL);
+  query_dbs = load_motifs(
+    opts.q_files,		// paths of the motif files
+    "Query motifs",		// type of DB file for error messages
+    opts.ids,	 		// motifs to include by name
+    opts.idxs,	 		// motifs to include by index
+    opts.dist_allow_zeros, 	// allow zeros in motif entries
+    opts.pseudo, 		// pseudocount
+    false,			// xalph 
+    query_alph,	 		// the query alphabet
+    &bg,			// IN/OUT the background
+    &stdin_used,		// IN/OUT check and set if any path is "-"
+    &query_motifs		// OUT The motifs
+  );
+  // Get the query motif alphabet if it isn't already set.
+  if (!query_alph) {
+    MOTIF_DB_T *query_db = (MOTIF_DB_T *)arraylst_get(0, query_dbs);
+    query_alph = get_motif_alph((MOTIF_T*)arraylst_peek(query_db->motifs));
+  }
+  target_dbs = load_motifs(
+    opts.t_files,		// paths of the motif files
+    "Target motifs",		// type of DB file for error messages
+    NULL,	 		// motifs to include by name
+    NULL,	 		// motifs to include by index
+    opts.dist_allow_zeros, 	// allow zeros in motif entries
+    opts.pseudo, 		// pseudocount
+    opts.xalph,			// xalph 
+    query_alph,	 		// the query alphabet
+    &bg,			// IN/OUT the background
+    &stdin_used,		// IN/OUT check and set if any path is "-"
+    &target_motifs		// OUT The motifs
+  );
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
     fprintf(stderr,
-        "Warning: Target database size too small (%d). "
-        "Provide at least %d motifs for accurate p-value computation\n",
-        arraylst_size(target_motifs), MIN_TARGET_DATABASE_SIZE);
+      "Warning: Target database size too small (%d) for accurate p-value computation.\n"
+      "Provide at least %d motifs for accurate p-value computation.\n",
+      arraylst_size(target_motifs), MIN_TARGET_DATABASE_SIZE);
   }
   // **********************************************
   // Reverse complement the target motifs
   // **********************************************
-  if (!alph_has_complement(alph)) opts.rc = false; // check for alphabet support
+  if (!alph_has_complement(query_alph)) opts.rc = false; // check for alphabet support
   if (opts.rc) {
     add_reverse_complements(target_motifs); // add RC motifs at odd indexes
     for (i = 0; i < arraylst_size(target_dbs); ++i) { // double db sizes
@@ -2206,7 +2126,7 @@ int main(int argc, char *argv[]) {
       die("Unable to create output directory %s.\n", opts.outdir);
     }
     // Create the name of the output files (text, XML, HTML) and open them
-    path = make_path_to_file(opts.outdir, TXT_FILENAME);
+    path = make_path_to_file(opts.outdir, TSV_FILENAME);
     if ((text_output = fopen(path, "w")) == NULL) {
       die("Unable to open \"%s\" for writing.\n", path);
     }
@@ -2218,7 +2138,7 @@ int main(int argc, char *argv[]) {
   // ********************************************
   // Start text output
   // ********************************************
-  fprintf(text_output, "#Query ID\tTarget ID\tOptimal offset\tp-value\tE-value"
+  fprintf(text_output, "Query ID\tTarget ID\tOptimal offset\tp-value\tE-value"
       "\tq-value\tOverlap\tQuery consensus\tTarget consensus\tOrientation\n");
   // ********************************************
   // Setup for the query loop
@@ -2449,7 +2369,7 @@ int main(int argc, char *argv[]) {
     print_xml_results(
         xml_output,
         argc, argv,
-        alph,
+        query_alph,
         opts.rc,
         opts.dist_name, opts.sig_type_q, opts.sig_thresh,
         opts.bg_file, bg,
@@ -2500,7 +2420,7 @@ int main(int argc, char *argv[]) {
   free_motifs(query_motifs);
   free_motifs(target_motifs);
   free_array(bg);
-  alph_release(alph);
+  alph_release(query_alph);
   cleanup_arguments(&opts);
   return output_error ? EXIT_FAILURE : EXIT_SUCCESS;
 }/* Main tomtom*/

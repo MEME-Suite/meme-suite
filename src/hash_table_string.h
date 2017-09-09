@@ -58,23 +58,23 @@ void hash_entry_destroy(
   HASH_TABLE_STRING_ENTRY *hte         /* hash table entry to destroy */
 );
 
-BOOLEAN hash_insert_str(
+bool hash_insert_str(
   char *key1,			/* character key */
   HASH_TABLE_STRING ht			/* the hash table */
 );
 
-BOOLEAN hash_insert(
+bool hash_insert(
   char *key1,    	/* character key */
   int key2,			/* integer key */
   HASH_TABLE_STRING ht         /* the hash table */
 );
 
-BOOLEAN hash_remove_str(
+bool hash_remove_str(
   char *key1,			/* character key */
   HASH_TABLE_STRING ht			/* the hash table */
 );
 
-BOOLEAN hash_remove(
+bool hash_remove(
   char *key1,                   /* character key */
   int key2,                     /* integer key */
   HASH_TABLE_STRING ht                 /* the hash table */

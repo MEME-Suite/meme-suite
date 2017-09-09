@@ -97,7 +97,7 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
  * Caller is responsible for freeing the returned ARRAYLST
  ***********************************************************************/
 ARRAYLST_T *convert_transfac_motifs_to_meme_motifs(
-  BOOLEAN_T use_accession,
+  bool use_accession,
   int pseudocount,
   ARRAY_T *bg,
   ARRAYLST_T *tfac_motifs

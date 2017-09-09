@@ -44,7 +44,7 @@ int getrusage(int who, struct rusage *rusage);
 
 double mysysclock()
 {
-  static BOOLEAN_T first_time = TRUE;
+  static bool first_time = true;
   static double    start_time;
   double           elapsed;
   struct rusage    ru;
@@ -52,7 +52,7 @@ double mysysclock()
   if (first_time) {
     getrusage(RUSAGE_SELF, &ru);
     start_time = (ru.ru_stime.tv_sec * 1.0E6) + ru.ru_stime.tv_usec;
-    first_time = FALSE;
+    first_time = false;
     return 0;
 
   } else {
@@ -65,7 +65,7 @@ double mysysclock()
 
 double myclock()
 {
-  static BOOLEAN_T first_time = TRUE;
+  static bool first_time = true;
   static double    start_time;
   double           elapsed;
   struct rusage    ru;
@@ -73,7 +73,7 @@ double myclock()
   if (first_time) {
     getrusage(RUSAGE_SELF, &ru);
     start_time = (ru.ru_utime.tv_sec * 1.0E6) + ru.ru_utime.tv_usec;
-    first_time = FALSE;
+    first_time = false;
     return 0;
 
   } else {
@@ -131,17 +131,17 @@ char* concat_string(const char *string1, const char* string2) {
 /************************************************************************
  * See .h file for description.
  ************************************************************************/
-BOOLEAN_T open_file
+bool open_file
   (const char *    filename,            /* Name of the file to be opened. */
    const char *    file_mode,           /* Mode to be passed to fopen. */
-   BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
+   bool allow_stdin,         /* If true, filename "-" is stdin. */
    const char *    file_description,
    const char *    content_description,
    FILE **         afile)               /* Pointer to the open file. */
 {
   if (filename == NULL) {
     fprintf(stderr, "Error: No %s filename specified.\n", file_description);
-    return(FALSE);
+    return(false);
   } else if ((allow_stdin) && (strcmp(filename, "-") == 0)) {
     if (strchr(file_mode, 'r') != NULL) {
       fprintf(stderr, "Reading %s from stdin.\n", content_description);
@@ -152,13 +152,13 @@ BOOLEAN_T open_file
     } else {
       fprintf(stderr, "Sorry, I can't figure out whether to use stdin ");
       fprintf(stderr, "or stdout for %s.\n", content_description);
-      return(FALSE);
+      return(false);
     }
   } else if ((*afile = fopen(filename, file_mode)) == NULL) {
     fprintf(stderr, "Error opening file %s.\n", filename);
-    return(FALSE);
+    return(false);
   }
-  return(TRUE);
+  return(true);
 }
 
 /*************************************************************************
@@ -224,7 +224,7 @@ static FILE* run_program
  * Attempt to run a given program in a given directory with the given
  * arguments, and check that it gives the expected one-line reply.
  *************************************************************************/
-static BOOLEAN_T try_to_run
+static bool try_to_run
   (char*      program,          // The program to run in the pipe.
    char*      directory,        // Directory to look in.
    char*      test_arguments,   // Arguments used when searching for program.
@@ -232,7 +232,7 @@ static BOOLEAN_T try_to_run
 {
   char* reply;
   FILE* pipe;
-  BOOLEAN_T return_value;
+  bool return_value;
 
 
   // Allocate space for the reply.
@@ -243,19 +243,19 @@ static BOOLEAN_T try_to_run
 
   // Check the pipe.
   if (pipe == NULL) {
-    return_value = FALSE;
+    return_value = false;
   } else {
 
     // Read from the pipe.
     if (fgets(reply, strlen(expected_reply) + 1, pipe) == NULL) {
-      return_value = FALSE;
+      return_value = false;
     } else {
       return_value = (strcmp(reply, expected_reply) == 0);
     }
 
     // Close the pipe.
     if (pclose(pipe) == -1) {
-      return_value = FALSE;
+      return_value = false;
     }
   }
 
@@ -273,7 +273,7 @@ FILE* open_command_pipe
    char*     test_arguments,   // Arguments used when searching for program.
    char*     expected_reply,   // Expected reply from search.
    char*     real_arguments,   // Arguments used when running the program.
-   BOOLEAN_T stdout_on_error,  // If command fails, return STDOUT?
+   bool stdout_on_error,  // If command fails, return STDOUT?
    char*     error_message)    // Error or warning if command fails.
 {
   FILE* return_value;
@@ -318,6 +318,11 @@ void die
   fflush(stderr);
 
 #ifdef DEBUG
+/*
+  Cause a crash
+*/
+  char *crash = NULL;
+  *crash = 'x';
   abort();
 #else
   exit(1);
@@ -328,8 +333,8 @@ void die
  * See .h file for description.
  **************************************************************************/
 void myassert
-  (BOOLEAN_T die_on_error,
-   BOOLEAN_T test,
+  (bool die_on_error,
+   bool test,
    char * const    format,
    ...)
 {
@@ -495,31 +500,31 @@ double get_next_larger_double(double x) {
 /**************************************************************************
  * See .h file for description.
  **************************************************************************/
-BOOLEAN_T is_zero
+bool is_zero
   (double    value,
-   BOOLEAN_T log_form)
+   bool log_form)
 {
   if ((log_form) && (value < LOG_SMALL)) {
-    return(TRUE);
+    return(true);
   } else if ((!log_form) && (value == 0.0)) {
-    return(TRUE);
+    return(true);
   } else {
-    return(FALSE);
+    return(false);
   }
 }
 
 /**************************************************************************
  * See .h file for description.
  **************************************************************************/
-BOOLEAN_T almost_equal
+bool almost_equal
   (double value1,
    double value2,
    double slop)
 {
   if ((value1 - slop > value2) || (value1 + slop < value2)) {
-    return(FALSE);
+    return(false);
   } else {
-    return(TRUE);
+    return(true);
   }
 }
 
@@ -527,21 +532,21 @@ BOOLEAN_T almost_equal
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
 const char* boolean_to_string
- (BOOLEAN_T the_boolean) {
-  return the_boolean == TRUE ? "true" : "false";
+ (bool the_boolean) {
+  return the_boolean == true ? "true" : "false";
 }
 
-BOOLEAN_T boolean_from_string
+bool boolean_from_string
   (char* true_or_false)
 {
   if (strcmp(true_or_false, "true") == 0) {
-    return(TRUE);
+    return(true);
   } else if (strcmp(true_or_false, "false") == 0) {
-    return(FALSE);
+    return(false);
   } else {
     die("Invalid input to boolean_from_string (%s)\n", true_or_false);
   }
-  return(FALSE); /* Unreachable. */
+  return(false); /* Unreachable. */
 }
 
 /*************************************************************************
@@ -762,7 +767,7 @@ char* log10_evalue_to_string2(double log10_ev, int prec,
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/
-BOOLEAN_T char_in_string
+bool char_in_string
   (const char* a_string,
    char        a_char)
 {
@@ -773,12 +778,12 @@ BOOLEAN_T char_in_string
   string_char = a_string[i_string];
   while (string_char != '\0') {
     if (string_char == a_char) {
-      return(TRUE);
+      return(true);
     }
     i_string++;
     string_char = a_string[i_string];
   }
-  return(FALSE);
+  return(false);
 }
 
 /**************************************************************************
@@ -834,7 +839,7 @@ const char* hostname
 {
   FILE *           hostname_stream;
   static char      the_hostname[HOST_LENGTH];
-  static BOOLEAN_T first_time = TRUE;
+  static bool first_time = true;
   int              num_scanned;
 
   if (first_time) {
@@ -855,7 +860,7 @@ const char* date_and_time
 {
   FILE *           date_stream;
   static char      the_date[HOST_LENGTH];
-  static BOOLEAN_T first_time = TRUE;
+  static bool first_time = true;
 
   if (first_time) {
     char *date_str;
@@ -868,7 +873,7 @@ const char* date_and_time
     assert(date_str[strlen(date_str)-1] == '\n');
     date_str[strlen(date_str)-1] = '\0';
     /* Use cached value next time */
-    first_time = FALSE;
+    first_time = false;
   }
 
   return(the_date);
@@ -914,10 +919,10 @@ void copy_string
  * Test whether a string is empty or contains only white space
  * Assumes a null terminated string.
  ************************************************************************/
-BOOLEAN_T is_empty_string
+bool is_empty_string
   (char *s)
 {
-  BOOLEAN_T result = TRUE;
+  bool result = true;
 
   assert(s != NULL);
 
@@ -926,7 +931,7 @@ BOOLEAN_T is_empty_string
       s++;
     } else {
       // Found a non-white space character
-      result = FALSE;
+      result = false;
       break;
     }
   };
@@ -966,14 +971,14 @@ void get_non_blank
 /************************************************************************
  *  Is the next character in the file the eoln character
  ************************************************************************/
-BOOLEAN_T is_eoln
+bool is_eoln
   (FILE * infile)
 {
   register long ch;
 
   ch = getc(infile);
   if (ch == EOF) {
-    return(TRUE);
+    return(true);
   }
   ungetc(ch, infile);
   return(ch == '\n');
@@ -982,16 +987,16 @@ BOOLEAN_T is_eoln
 /************************************************************************
  *  Does a file exist?
  ************************************************************************/
-BOOLEAN_T file_exists(char* file_path) {
+bool file_exists(char* file_path) {
 
   struct stat stat_buffer;
-  BOOLEAN_T result = FALSE;
+  bool result = false;
 
   // Does the file exist?
   if (stat(file_path, &stat_buffer)) {
     if (errno == ENOENT) {
       // stat failed because the path doesn't exist.
-      result = FALSE;
+      result = false;
     }
     else {
       // stat failed for some other reason
@@ -1004,7 +1009,7 @@ BOOLEAN_T file_exists(char* file_path) {
     }
   }
   else {
-    result = TRUE;
+    result = true;
   }
 
   return result;
@@ -1013,20 +1018,20 @@ BOOLEAN_T file_exists(char* file_path) {
 /************************************************************************
  *  Is a file executable?
  ************************************************************************/
-BOOLEAN_T file_executable(char* file_path) {
+bool file_executable(char* file_path) {
 
   struct stat file_status;
 
   // Is there a path at all?
   if (file_path == NULL) {
-    return FALSE;
+    return false;
   }
   
   // Does the file exist?
   if (stat(file_path, &file_status)) {
     if (errno == ENOENT) {
       // stat failed because the path doesn't exist.
-      return FALSE;
+      return false;
     } else {
       // stat failed for some other reason
       die(
@@ -1038,36 +1043,36 @@ BOOLEAN_T file_executable(char* file_path) {
     }
   }
   //stat worked, now check if it's a regular executable
-  if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return FALSE;
-  return TRUE;
+  if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return false;
+  return true;
 }
 
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
  *
- * Returns TRUE if successful, FALSE otherwise.
+ * Returns true if successful, false otherwise.
 ******************************************************************/
-BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
+bool copy_file(char *from_filename, char *to_filename) {
 
   FILE *from = NULL;
   FILE *to = NULL;
   int c = 0;
-  int result = FALSE;
+  int result = false;
 
   // Open the files
   from = fopen(from_filename, "r");
   if (!from) {
     // Couldn't open the input file.
     fprintf(stderr, "Couldn't open %s for input.\n", from_filename);
-    return FALSE;
+    return false;
   }
   to = fopen(to_filename, "w");
   if (!to) {
     // Couldn't open the output file.
     fprintf(stderr, "Couldn't open %s for output.\n", to_filename);
     fclose(from);
-    return FALSE;
+    return false;
   }
 
   // Copy the bytes
@@ -1081,7 +1086,7 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
   // Should be at EOF for input with no errors on output.
   if (feof(from) && !ferror(to)) {
     // Success
-    result = TRUE;
+    result = true;
   }
   else {
     //  Failure
@@ -1091,7 +1096,7 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
     if (ferror(to)) {
       fprintf(stderr, "Error writing to %s.\n", to_filename);
     }
-    result = FALSE;
+    result = false;
   }
 
   fclose(from);

@@ -16,12 +16,12 @@
 // Flags to pass to convert when a modern version of Ghostscript is unavaliable
 #define CONVERT_FLAGS ""
 
-static inline BOOLEAN_T is_exe(char *path) {
+static inline bool is_exe(char *path) {
   struct stat file_status;
-  if (stat(path, &file_status) != 0) return FALSE;
-  if (!(S_ISREG(file_status.st_mode))) return FALSE;
-  if (access(path, X_OK) != 0) return FALSE;
-  return TRUE;
+  if (stat(path, &file_status) != 0) return false;
+  if (!(S_ISREG(file_status.st_mode))) return false;
+  if (access(path, X_OK) != 0) return false;
+  return true;
 }
 
 /**************************************************************************
@@ -42,7 +42,7 @@ static float ghostscript_version() {
     cmd = str_create(0);
     str_appendf(cmd, "%s --version", GHOSTSCRIPT_PATH);
     pipe = popen(str_internal(cmd), "r");
-    str_destroy(cmd, FALSE);
+    str_destroy(cmd, false);
     if (fscanf(pipe, "%f", &version) != 1) {
       fputs("Ghostscript did not return a number when the version was "
           "queried.\n", stderr);
@@ -56,27 +56,27 @@ static float ghostscript_version() {
 /**************************************************************************
  * Check if convert is avaliable
  **************************************************************************/
-static BOOLEAN_T convert_avaliable() {
-  static BOOLEAN_T checked = FALSE;
-  static BOOLEAN_T avaliable = FALSE;
+static bool convert_avaliable() {
+  static bool checked = false;
+  static bool avaliable = false;
   if (checked) return avaliable;
   if (CONVERT_PATH == NULL || CONVERT_PATH[0] == '\0') {
-    avaliable = FALSE;
+    avaliable = false;
   } else if (!is_exe(CONVERT_PATH)) {
     fprintf(stderr, "The given convert \"%s\" is not an executable file.\n",
         CONVERT_PATH);
-    avaliable = FALSE;
+    avaliable = false;
   } else {
-    avaliable = TRUE;
+    avaliable = true;
   }
-  checked = TRUE;
+  checked = true;
   return avaliable;
 }
 
 /**************************************************************************
  * Check if converting an eps into a png is plausible
  **************************************************************************/
-BOOLEAN_T eps_to_png_possible() {
+bool eps_to_png_possible() {
   return (ghostscript_version() > 9 || convert_avaliable());
 }
 
@@ -111,7 +111,7 @@ void eps_to_png2(const char *eps_path, const char *png_path) {
     fprintf(stderr, "Warning: Can not convert EPS file to PNG as no install "
         "of Image Magick or Ghostscript is usable.\n");
   }
-  str_destroy(cmd, FALSE);
+  str_destroy(cmd, false);
 }
 
 /**************************************************************************
@@ -123,6 +123,6 @@ void eps_to_png(char *path) {
   eps_path = str_create(0); str_appendf(eps_path, "%s.eps", path);
   png_path = str_create(0); str_appendf(png_path, "%s.png", path);
   eps_to_png2(str_internal(eps_path), str_internal(png_path));
-  str_destroy(eps_path, FALSE);
-  str_destroy(png_path, FALSE);
+  str_destroy(eps_path, false);
+  str_destroy(png_path, false);
 }

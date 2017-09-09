@@ -98,7 +98,7 @@ typedef struct {
   double min_pvalue; //minimum p-value of spacings
   int best_orient; // keep track of the best orient (in case no spacings pass threshold)
   int best_bin; // keep track of the best bin (in case no spacings pass threshold)
-  BOOLEAN passes_evalue_cutoff;
+  bool passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
 } SECONDARY_MOTIF_T;
@@ -230,7 +230,7 @@ void copy_string_with_rc(
   char *from_str,       // Start of segment to copy.
   char *to_str,         // Destination for copy.
   int length,           // The number of characters to copy.
-  BOOLEAN_T rc          // Copy the reverse complement of the segment.
+  bool rc          // Copy the reverse complement of the segment.
 );
 
 #endif

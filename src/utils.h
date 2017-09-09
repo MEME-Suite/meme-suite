@@ -16,10 +16,6 @@
 #include <float.h>
 #include "macros.h"
 
-#define FALSE false
-#define TRUE true
-typedef bool BOOLEAN_T;
-
 typedef int VERBOSE_T;
 #define INVALID_VERBOSE 0
 #define QUIET_VERBOSE 1
@@ -91,10 +87,10 @@ char* concat_string( const char *string1, const char* string2);
  *
  * RETURN: Was the open successful?
  ************************************************************************/
-BOOLEAN_T open_file
+bool open_file
   (const char*     filename,            /* Name of the file to be opened. */
    const char*     file_mode,           /* Mode to be passed to fopen. */
-   BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
+   bool allow_stdin,         /* If true, filename "-" is stdin. */
    const char*     file_description,
    const char*     content_description,
    FILE **         afile);              /* Pointer to the open file. */
@@ -123,7 +119,7 @@ FILE* open_command_pipe
    char*     test_arguments,   // Arguments used when searching for program.
    char*     expected_reply,   // Expected reply from search.
    char*     real_arguments,   // Arguments used when running the program.
-   BOOLEAN_T stdout_on_error,  // If command fails, return STDOUT?
+   bool stdout_on_error,  // If command fails, return STDOUT?
    char*     error_message);   // Error or warning if command fails.
 
 
@@ -155,14 +151,14 @@ void die
 /**************************************************************************
  * Make an assertion, and print the given message if the assertion fails.
  *
- * If the first parameter is set to TRUE, then die if the assertion
+ * If the first parameter is set to true, then die if the assertion
  * doesn't go through.  Otherwise, just issue the warning.
  *
  * On exit, dump core if DEBUG is defined.
  **************************************************************************/
 void myassert
-  (BOOLEAN_T die_on_error,
-   BOOLEAN_T test,
+  (bool die_on_error,
+   bool test,
    char*  const    format,
    ...);
 
@@ -293,14 +289,14 @@ double get_next_larger_double(double x);
 /**************************************************************************
  * Test for zero on a value that may be either a log or a raw float.
  **************************************************************************/
-BOOLEAN_T is_zero
+bool is_zero
   (double    value,
-   BOOLEAN_T log_form);
+   bool log_form);
 
 /**************************************************************************
  * Test to see if two values are approximately equal.
  **************************************************************************/
-BOOLEAN_T almost_equal
+bool almost_equal
   (double value1,
    double value2,
    double slop);
@@ -308,9 +304,9 @@ BOOLEAN_T almost_equal
 /*************************************************************************
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
-const char*  boolean_to_string(BOOLEAN_T the_boolean);
+const char*  boolean_to_string(bool the_boolean);
 
-BOOLEAN_T boolean_from_string(char* true_or_false);
+bool boolean_from_string(char* true_or_false);
 
 /*************************************************************************
  * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
@@ -374,7 +370,7 @@ char* log10_evalue_to_string2(double log10_ev, int prec,
 /**************************************************************************
  * Does a given character appear in a given string?
  **************************************************************************/
-BOOLEAN_T char_in_string
+bool char_in_string
   (const char* a_string,
    char        a_char);
 
@@ -427,7 +423,7 @@ void copy_string
  * Test whether a string is empty or contains only white space
  * Assumes a null terminated string.
  ************************************************************************/
-BOOLEAN_T is_empty_string
+bool is_empty_string
   (char *s);
 
 /************************************************************************
@@ -449,26 +445,26 @@ void get_non_blank
 /************************************************************************
  *  Is the next character in the file the eoln character
  ************************************************************************/
-BOOLEAN_T is_eoln
+bool is_eoln
   (FILE * infile);
 
 /************************************************************************
  *  Does a file exist?
  ************************************************************************/
-BOOLEAN_T file_exists(char* file_path);
+bool file_exists(char* file_path);
 
 /************************************************************************
  *  Is a file executable?
  ************************************************************************/
-BOOLEAN_T file_executable(char* file_path);
+bool file_executable(char* file_path);
 
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
  *
- * Returns TRUE if successful, FALSE otherwise.
+ * Returns true if successful, false otherwise.
 ******************************************************************/
-BOOLEAN_T copy_file(char *from_filename, char *to_filename);
+bool copy_file(char *from_filename, char *to_filename);
 
 /******************************************************************
  * This function checks the environment for a variable pointing

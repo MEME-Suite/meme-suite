@@ -17,7 +17,7 @@ static int read_sequence_de(
         read_sequence
 
         Read a single sequence from the data file.
-        Returns FALSE on EOF or bad sequence data.
+        Returns false on EOF or bad sequence data.
 
         Supports FASTA and SWISSPROT formats.
 
@@ -25,7 +25,7 @@ static int read_sequence_de(
         setup_hash_alphabet must have been called prior to first call to this.
 */
 /**********************************************************************/
-BOOLEAN read_sequence(
+bool read_sequence(
   ALPH_T *alph,
   FILE *data_file,                /* file containing sequences */
   char **sample_name,                /* unique identifier of sequence */
@@ -53,7 +53,7 @@ BOOLEAN read_sequence(
     } 
     Skip_eol(c, data_file);                /* go to end of line */
   }
-  if (c==EOF) return FALSE;                /* no more sequences */
+  if (c==EOF) return false;                /* no more sequences */
 
   /* get the sample name */
   /* read to first blank/tab/ or end of line/file */
@@ -107,7 +107,7 @@ BOOLEAN read_sequence(
   if (*length < 0) {
     myfree(name);
     myfree(*sample_de);
-    return FALSE;
+    return false;
   }
 
   *sample_name = name;
@@ -117,7 +117,7 @@ BOOLEAN read_sequence(
     (*sample_de)[0] = '\0';
   }
 
-  return TRUE;
+  return true;
 }
 
 /**********************************************************************/

@@ -473,7 +473,7 @@
 	    wropt("all-bg", {"ddash": false, "spamo": true, "sequences": true, "sym": true});
 	  </script>
           <script>
-            wropt("all-xalph", {"ddash": false, "spamo": true, "nospan": true});
+            wropt("all-xalph", {"ddash": false, "spamo": true, "nofile": true, "nospan": true});
           </script>
           <tr>
             <td class='popt'>-trim</td><td><span class="pdat">bits</span></td>
@@ -506,24 +506,12 @@
             <td>The primary motif is excluded from the secondaries if the same
             file is used for the primary and secondary motifs.</td>
           </tr>
-          <tr>
-            <td class='popt'>-inc</td><td><span class="pdat">pattern</span></td>
-            <td>Select the secondary motifs with names matching the pattern. The pattern can
-            contain shell like wildcards (e.g., '*') though they must be escaped
-            or quoted to prevent the shell from auto-expanding them. This option
-            may be may be repeated and all the patterns will be used.</td> 
-            <td>Unless the <span class='popt'>-exc</span> option has been specified, 
-	    all the secondary motifs are used.</td>
-          </tr>
-          <tr>
-            <td class='popt'>-exc</td><td><span class="pdat">pattern</span></td>
-            <td>Exclude the secondary motifs with names matching the pattern. The pattern
-            can contain shell like wildcards (e.g., '*') though they must be
-            escaped or quoted to prevent the shell from auto-expanding them. This
-            option may be may be repeated and all the patterns will be used.</td> 
-            <td>Unless the <span class='popt'>-inc</span> option has been specified, 
-            all the secondary motifs are used.</td>
-          </tr>
+            <script>
+              wropt("all-inc", {"inc": true, "ddash": false, "spamo": true});
+            </script>
+            <script>
+              wropt("all-inc", {"inc": false, "ddash": false, "spamo": true});
+            </script>
         </tbody>
         <tbody>
           <tr>

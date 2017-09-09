@@ -170,7 +170,7 @@ static double score_sequence(
   SCORING_EN    method,       // method used for scoring (IN)
   int           last,         // score only last <n> or score all if <n> 
                               //                                  is zero (IN)
-  BOOLEAN_T* isFeasible       // FLAG indicated if there is at least one position
+  bool* isFeasible       // FLAG indicated if there is at least one position
                               // where the motif could be matched against (OUT)
 )
 {
@@ -290,18 +290,18 @@ void ama_sequence_scan(
   LCB_T       *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T *pssm_pair,   // the pos/neg pssms (IN)
   int         scoring,      // AVG_ODDS or MAX_ODDS (IN)
-  BOOLEAN_T   pvalues,      // compute p-values (IN)
+  bool   pvalues,      // compute p-values (IN)
   int         last,         // use only last <n> sequence positions
                             // or 0 if all positions should be used
   SCANNED_SEQUENCE_T* scanned_seq,// the scanned sequence results (OUT)
-  BOOLEAN_T* need_postprocessing // Flag indicating the need for postprocessing (OUT)
+  bool* need_postprocessing // Flag indicating the need for postprocessing (OUT)
 )
 {
   assert(sequence != NULL);
   assert(pssm_pair != NULL);
 
   // FLAG indicates if sequence was suitable for motif matching
-  BOOLEAN_T isFeasible = true;
+  bool isFeasible = true;
 
   // Score the sequence.
   double odds = score_sequence(alph, sequence, logcumback, 
@@ -425,7 +425,7 @@ void print_score(CISML_T* cisml, FILE* gff_file) {
  
  adjust/normalize scores and p-values
  **********************************************************************/
-void post_process(CISML_T* cisml, ARRAYLST_T* motifs, BOOLEAN_T normalize_scores){
+void post_process(CISML_T* cisml, ARRAYLST_T* motifs, bool normalize_scores){
   int m_index, seq_index;
   MOTIF_AND_PSSM_T *combo;
   for (m_index = 0; m_index < get_cisml_num_patterns(cisml); ++m_index) {
@@ -663,7 +663,7 @@ static void process_command_line(int argc, char **argv, AMA_OPTIONS_T *options) 
   if (argc > optind) options->bg_filename = argv[optind++];
 
   if (options->sdbg_order >= 0) {
-    if (options->bg_filename) usage("A background file can not be used together with --sdbg.");
+    if (options->bg_filename) usage("A background file cannot be used together with --sdbg.");
   } else {
     if (!options->bg_filename) usage("You must provide a background file unless you specify --sdbg.");
   }

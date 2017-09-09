@@ -118,7 +118,7 @@ void clear_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
 
   Does a cisml object have a pattern_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
+bool has_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   get_cisml_pattern_pvalue_cutoff
@@ -150,7 +150,7 @@ void clear_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 
   Does a cisml object have a sequence_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
+bool has_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   get_cisml_sequence_pvalue_cutoff
@@ -179,7 +179,7 @@ void clear_cisml_site_pvalue_cutoff(CISML_T *cisml);
 
   Does a cisml object have a pattern_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml);
+bool has_cisml_site_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   get_cisml_site_pvalue_cutoff
@@ -208,7 +208,7 @@ void clear_cisml_site_qvalue_cutoff(CISML_T *cisml);
 
   Does a cisml object have a site_qvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml);
+bool has_cisml_site_qvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   get_cisml_site_qvalue_cutoff
@@ -333,7 +333,7 @@ void set_multi_pattern_score(MULTI_PATTERN_T *multi_pattern, double score);
 
   Does a multi_pattern object have a score?
 **********************************************************************/
-BOOLEAN_T has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern);
+bool has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern);
 
 /**********************************************************************
   clear_multi_pattern_score
@@ -361,7 +361,7 @@ void set_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern, double pvalue);
 
   Does a multi_pattern object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
+bool has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
 
 /**********************************************************************
   clear_multi_pattern_pvalue
@@ -513,11 +513,11 @@ void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern);
   if it's greater the pvalues we've already thrown away, we refuse to
   add it. Also, check max_stored_matches. If we've
   hit the limit, purge the heap of the least significian matched elements.
-  Set to FALSE the Boolean that indicates that set of matched elements
+  Set to false the Boolean that indicates that set of matched elements
   is complete.
 
 **********************************************************************/
-BOOLEAN_T add_pattern_matched_element(
+bool add_pattern_matched_element(
   PATTERN_T *pattern,
   MATCHED_ELEMENT_T *element
 );
@@ -532,9 +532,9 @@ BOOLEAN_T add_pattern_matched_element(
 
   It fails if the new max is smaller than the current max_stored_matches.
 
-  Returns TRUE if successful, FALSE otherwise.
+  Returns true if successful, false otherwise.
 **********************************************************************/
-BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max);
+bool set_pattern_max_stored_matches(PATTERN_T *pattern, int max);
 
 /**********************************************************************
   set_pattern_max_pvalue_retained
@@ -568,7 +568,7 @@ int get_pattern_num_stored_matches(PATTERN_T *pattern);
   longer available and all matched elements are stored in an array
   of matched element pointers, sorted by p-value.
 **********************************************************************/
-BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern);
+bool get_pattern_is_complete(PATTERN_T *pattern);
 
 /**********************************************************************
   set_pattern_is_complete
@@ -622,7 +622,7 @@ void clear_pattern_pvalue(PATTERN_T *pattern);
 
   Does a pattern object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_pattern_pvalue(PATTERN_T *pattern);
+bool has_pattern_pvalue(PATTERN_T *pattern);
 
 /**********************************************************************
   get_pattern_pvalue
@@ -636,7 +636,7 @@ double get_pattern_pvalue(PATTERN_T* pattern);
 
   Does the matched-elements for the pattern have qvalues available?
 **********************************************************************/
-BOOLEAN_T has_pattern_qvalues(PATTERN_T *pattern);
+bool has_pattern_qvalues(PATTERN_T *pattern);
 
 /**********************************************************************
   set_pattern_score
@@ -657,7 +657,7 @@ void clear_pattern_pvalue(PATTERN_T *pattern);
 
   Does a pattern object have a score?
 **********************************************************************/
-BOOLEAN_T has_pattern_score(PATTERN_T *pattern);
+bool has_pattern_score(PATTERN_T *pattern);
 
 /**********************************************************************
   get_pattern_score
@@ -825,7 +825,7 @@ void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
 
   Does a scanned_sequence object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
+bool has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
 
 /**********************************************************************
   get_scanned_sequence_pvalue
@@ -856,7 +856,7 @@ void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
 
   Does a scanned_sequence object have a score?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
+bool has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
 
 /**********************************************************************
   get_scanned_sequence_score
@@ -887,7 +887,7 @@ void clear_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence);
 
   Does a scanned_sequence object have a length?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence);
+bool has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence);
 
 /**********************************************************************
   get_scanned_sequence_length
@@ -1100,7 +1100,7 @@ void set_matched_element_score(
 
   Does a matched_element object have a score?
 **********************************************************************/
-BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element);
+bool has_matched_element_score(MATCHED_ELEMENT_T *element);
 
 /**********************************************************************
   get_matched_element_score
@@ -1124,7 +1124,7 @@ void set_matched_element_pvalue(
 
   Does a matched_element object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element);
+bool has_matched_element_pvalue(MATCHED_ELEMENT_T *element);
 
 /**********************************************************************
   get_matched_element_pvalue
@@ -1138,7 +1138,7 @@ double get_matched_element_pvalue(MATCHED_ELEMENT_T* element);
 
   Does a matched_element object have a qvalue?
 **********************************************************************/
-BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element);
+bool has_matched_element_qvalue(MATCHED_ELEMENT_T *element);
 
 /**********************************************************************
   get_matched_element_qvalue
@@ -1212,7 +1212,7 @@ void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq);
  * because I needed the matched elements sorted for the BLS implementation
  *************************************************************************/
 void sort_matched_elements(
-  BOOLEAN_T sort_by_pvalue,
+  bool sort_by_pvalue,
   int num_elements,
   MATCHED_ELEMENT_T **elements
 );
@@ -1225,9 +1225,9 @@ void sort_matched_elements(
 void print_cisml_start(
   FILE* out, 
   char *program_name, 
-  BOOLEAN_T print_header,
+  bool print_header,
   const char *stylesheet, 
-  BOOLEAN_T print_namespace
+  bool print_namespace
 );
 
 /**********************************************************************
@@ -1252,9 +1252,9 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml);
 void print_cisml(
 		FILE* out,                /* The target file IN */
 		CISML_T *cisml,           /* The cisml data structure to save IN */
-		BOOLEAN_T print_header,   /* FLAG indicates if the header should be printed IN */
+		bool print_header,   /* FLAG indicates if the header should be printed IN */
 		const char *stylesheet,   /* the stylesheet file IN */
-		BOOLEAN_T print_namespace /* FLAG indicates if the namespace should be printed IN */
+		bool print_namespace /* FLAG indicates if the namespace should be printed IN */
 );
 
 /**********************************************************************
@@ -1326,8 +1326,8 @@ bool print_full_results(
   char *html_filename,
   char *text_filename,
   char *gff_filename,
-  BOOLEAN_T allow_clobber,
-  BOOLEAN_T print_namespace
+  bool allow_clobber,
+  bool print_namespace
 );
 
 /**********************************************************************

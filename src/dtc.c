@@ -82,7 +82,7 @@ void init_dtc_pv_tables(
   //for (maxd=min_maxd; maxd<=max_maxd; maxd++) {
   for (w=minw; w<=maxw; w++) {				// motif width
     int maxd = (slen - w)/2.0 + 0.5;			// Maximum distance for this width motif
-    BOOLEAN has_zero = (slen+w) % 2 ? FALSE : TRUE; 		// Is zero distance possible?
+    bool has_zero = (slen+w) % 2 ? false : true; 		// Is zero distance possible?
     double prob = has_zero ? log(2.0/(2*maxd + 1)) : log(1.0/maxd);	// prob. of any distance
 
     // Set up underlying distribution for this value of maxd.
@@ -223,7 +223,7 @@ double get_dtc_pv(
   double dtc,			// average, weighted distance to center
   double n,			// (weighted) number of sequences
   int maxd,			// maximum possible distance to center
-  BOOLEAN has_zero		// true if zero distance is possible
+  bool has_zero		// true if zero distance is possible
 )
 {
   int i;
@@ -332,7 +332,7 @@ int main(
   int w;
   for (w=minw; w<=maxw; w++) {
     int maxd = (slen - w)/2.0 + 0.5;		// Maximum distance for this width motif, rounded up for non-zero case.
-    BOOLEAN has_zero = (slen + w) % 2 ? FALSE : TRUE;
+    bool has_zero = (slen + w) % 2 ? false : true;
 
     printf("#  w  slen  maxd   N   sum         p     cdf     AvgDist   Bates   Ratio\n");
 
