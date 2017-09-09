@@ -1191,7 +1191,7 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
  **************************************************************************/
 static void print_columnwise_scores(char *cs_file, MATRIX_T *cs) {
   FILE* out;
-  fprintf(stderr, "Storing %d by %d matrix of column scores in %s.\n",
+  DEBUG_FMT(NORMAL_VERBOSE, "Storing %d by %d matrix of column scores in %s.\n",
       get_num_rows(cs), get_num_cols(cs), cs_file);
   if (!open_file(cs_file, "w", false, "column scores", "column scores", &out)) {
     exit(1);
@@ -1884,10 +1884,8 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         config->text_only = true;
         break;
       case OPT_QTHRESH:
-        if (verbosity >= NORMAL_VERBOSE) {
-          fprintf(stderr, "Warning: -thresh should be used in preference to "
-              "-q-thresh as -q-thresh is deprecated.\n");
-        }
+        DEBUG_MSG(NORMAL_VERBOSE, "Warning: -thresh should be used in preference to "
+          "-q-thresh as -q-thresh is deprecated.\n");
         // fall through
       case OPT_THRESH:
         config->sig_thresh = strtod(optarg, &endptr);
@@ -2092,7 +2090,7 @@ int main(int argc, char *argv[]) {
   );
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
-    fprintf(stderr,
+    DEBUG_FMT(NORMAL_VERBOSE,
       "Warning: Target database size too small (%d) for accurate p-value computation.\n"
       "Provide at least %d motifs for accurate p-value computation.\n",
       arraylst_size(target_motifs), MIN_TARGET_DATABASE_SIZE);
@@ -2161,7 +2159,7 @@ int main(int argc, char *argv[]) {
     MOTIF_T *query_motif, *target_motif, *original_motif;
     MATRIX_T* all_columnwise_scores, *reference_matrix, *pv_lookup_matrix, *pmf_matrix;
     // report progress
-    if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Processing query %d out of %d \n", i + 1, query_count);
+    DEBUG_FMT(NORMAL_VERBOSE, "Processing query %d out of %d \n", i + 1, query_count);
     // get the query database
     while (qdb_remain <= 0) {
       query_db = arraylst_get(++qdb_i, query_dbs);
