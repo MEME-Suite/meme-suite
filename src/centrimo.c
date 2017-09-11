@@ -31,7 +31,7 @@
 #include "seq.h"
 #include "fisher_exact.h"
 #include "bates.h"
-#include "motifs-and-background.h"
+#include "motif-db.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
@@ -1234,16 +1234,6 @@ static MOTIF_DB_T* centrimo_read_motifs_and_background(
 } // centrimo_read_motifs_and_background
 
 /*************************************************************************
- * Free a motif database
- *************************************************************************/
-static void free_db(MOTIF_DB_T* db) {
-  free(db->source);
-  arraylst_destroy(destroy_motif, db->motifs);
-  memset(db, 0, sizeof(MOTIF_DB_T));
-  free(db);
-}
-
-/*************************************************************************
  * Make a PSSM for centrimo
  *************************************************************************/
 static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
@@ -2140,7 +2130,7 @@ int main(int argc, char *argv[]) {
     free(neg_sequences);
   }
   for (i = 0; i < arraylst_size(options.motif_sources); i++) {
-    free_db(dbs[i]);
+    destroy_motif_db(dbs[i]);
   }
   free(dbs);
   free_array(bg_freqs);

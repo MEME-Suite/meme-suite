@@ -161,6 +161,8 @@ libcommon_la_SOURCES = \
   mhmms.c \
   mhmmscan.c \
   mhmm-state.c \
+  motif.c \
+  motif-db.c \
   motif-in.c \
   motif-in-common.c \
   motif-in-dreme-xml.c \
@@ -168,9 +170,7 @@ libcommon_la_SOURCES = \
   motif-in-meme-json.c \
   motif-in-meme-text.c \
   motif-in-meme-xml.c \
-  motif.c \
   motif_regexp.c \
-  motifs-and-background.c \
   motiph-scoring.c \
   mtwist.c \
   object-list.c \
@@ -651,6 +651,7 @@ EXTRA_DIST = \
   momo-output.h \
   momo-simple.h \
   motif.h \
+  motif-db.h \
   motif-in.h \
   motif-in-common.h \
   motif-in-dreme-xml.h \
@@ -661,7 +662,6 @@ EXTRA_DIST = \
   motif-in-meme-xml.h \
   motif-spec.h \
   motif_regexp.h \
-  motifs-and-background.h \
   motiph-scoring.h \
   mp.h \
   mtwist.h \

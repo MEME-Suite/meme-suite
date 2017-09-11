@@ -4,7 +4,7 @@
 #include "red-black-tree.h"
 #include "linked-list.h"
 #include "motif.h"
-#include "motifs-and-background.h"
+#include "motif-db.h"
 
 // constants that can be ORd together to create the 4 quadrants
 #define LEFT 0

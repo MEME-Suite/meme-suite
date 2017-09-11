@@ -25,7 +25,7 @@
 #include "dir.h"
 #include "macros.h"
 #include "motif.h"       // Needed for complement_dna_freqs.
-#include "motifs-and-background.h"
+#include "motif-db.h"
 #include "matrix.h"      // Routines for floating point matrices.
 #include "array.h"       // Routines for floating point arrays.
 #include "alphabet.h"    // The alphabet.

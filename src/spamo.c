@@ -21,7 +21,7 @@
 #include "macros.h"
 #include "motif-in.h"
 #include "motif.h"
-#include "motifs-and-background.h"
+#include "motif-db.h"
 #include "projrel.h"
 #include "spamo-matches.h"
 #include "spamo-output.h"
