@@ -21,17 +21,17 @@ typedef struct pssm PSSM_T;
 
 //
 // Macros to encapsulate PSSM_T structure
-#define pssm_scaled_to_raw(x, pssm) (scaled_to_raw(x, (pssm)->w, (pssm)->scale, (pssm)->offset))
+#define pssm_scaled_to_raw(x, pssm) (scaled_to_raw((x), (pssm)->w, (pssm)->scale, (pssm)->offset))
 #define get_pssm_w(pssm) ((pssm)->w)
 #define get_pssm_alph(pssm) ((pssm)->alph)
 #define get_pssm_alphsize(pssm) ((pssm)->alphsize)
 #define get_pssm_scale(pssm) ((pssm)->scale)
 #define get_pssm_offset(pssm) ((pssm)->offset)
 #define get_pssm_pv_length(pssm) (get_array_length((pssm)->pv))
-#define get_pssm_pv(score, pssm) (get_array_item(score, (pssm)->pv))
+#define get_pssm_pv(score, pssm) (get_array_item((score), (pssm)->pv))
 #define get_pssm_score(row, col, pssm) (get_matrix_cell((row), (col), (pssm)->matrix))
 #define get_pssm_min_pv(pssm) (get_array_item((pssm)->max_score, (pssm)->pv))
-#define get_pssm_max_raw_score(pssm) (pssm_scaled_to_raw((pssm)->max_score, pssm))
+#define get_pssm_max_raw_score(pssm) (pssm_scaled_to_raw((pssm)->max_score, (pssm)))
 
 //
 // PSSM
@@ -44,7 +44,7 @@ typedef struct pssm PSSM_T;
 //
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
-  ALPH_T* alph;         // The alphabet of the pssm
+  ALPH_T *alph;		// The alphabet of the pssm
   int alphsize;         // The size of the alphabet after hashing
   int w;		// Width of PSSM.
   bool matrix_is_log;	// True if matrix is log likelihood ratio.
@@ -57,7 +57,7 @@ struct pssm {
   ARRAY_T **gc_pv;	// P-value tables for different GC contents: [gc_bin, score].
   int min_score;	// Smallest index with non-zero pdf.
   int max_score;	// Largest index with non-zero pdf.
-  MOTIF_T * motif;      // may be NULL but can be useful e.g. for id
+  MOTIF_T *motif;	// may be NULL but can be useful e.g. for id
 };
 
 //

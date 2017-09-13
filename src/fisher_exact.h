@@ -9,9 +9,10 @@
  * It does not use a gamma table.
  * Algorithmic order is O( max(b-a ; d-c)*n + n)
  ********************************************************************/
-
 #ifndef FISHER_EXACT_H_
 #define FISHER_EXACT_H_
+#include <stdbool.h>
+
 double* log_factorial;
 void fisher_exact_init(int len);
 double fet(int a, int b, int c, int d);
@@ -34,7 +35,7 @@ double getLogFETPvalue(
   double P,     // positives
   double n,     // negative successes
   double N,     // negatives
-  int fast 	// if true and p-value > 0.5, return log(1)
+  bool fast 	// if true and p-value > 0.5, return log(1)
 );
 
 #endif /* FISHER_EXACT_H_ */

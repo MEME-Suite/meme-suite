@@ -331,5 +331,23 @@ destroy_motif:
   motif_db->excluded = motifs_read - motifs_found;
 
   return(motif_db);
-
 } // read_motifs_and_background
+
+/**************************************************************************
+ * Clumps together multiple motifs that have the same warning message.
+ * Used by load_secondary_motifs.
+ **************************************************************************/
+inline void clump_motif_db_warning(int *current, int type, char *msg, char *file, char *motif_id) {
+  if (*current != type) {//clump warnings of the same type
+    if (verbosity >= NORMAL_VERBOSE) {
+      //add a new line after a warning of a previous type
+      if (*current)  fprintf(stderr, "\n");
+      //output the message
+      fprintf(stderr, msg, file);
+    }
+    *current = type;
+  }
+  if (verbosity >= NORMAL_VERBOSE) 
+    fprintf(stderr, " %s", motif_id);
+}
+

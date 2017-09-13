@@ -1,8 +1,17 @@
-#ifndef MOTIFS_AND_BACKGROUND_H
-#define MOTIFS_AND_BACKGROUND_H
+#ifndef MOTIF_DB_H
+#define MOTIF_DB_H
 #include "array.h"
 #include "alphabet.h"
 #include "motif-in.h"
+
+#define NO_WARNING 0
+#define DUPLICATE_WARNING 1
+#define MARGIN_WARNING 2
+
+/**************************************************************************
+ * Clump warning messages of the same type together.
+ **************************************************************************/
+inline void clump_motif_db_warning(int *current, int type, char *msg, char *file, char *motif_id);
 
 /**************************************************************************
  * An object for storing information about a file containing a set of motifs

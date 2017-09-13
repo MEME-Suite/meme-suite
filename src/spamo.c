@@ -885,30 +885,9 @@ static void calculate_trimmed_filtered_sequences(
 }
 
 /**************************************************************************
- * Clumps together multiple motifs that have the same warning message.
- * Used by load_secondary_motifs.
- **************************************************************************/
-static inline void clump_warning(int *current, int type, char *msg, char *file, char *motif_id) {
-  if (*current != type) {//clump warnings of the same type
-    if (verbosity >= NORMAL_VERBOSE) {
-      //add a new line after a warning of a previous type
-      if (*current)  fprintf(stderr, "\n");
-      //output the message
-      fprintf(stderr, msg, file);
-    }
-    *current = type;
-  }
-  if (verbosity >= NORMAL_VERBOSE) 
-    fprintf(stderr, " %s", motif_id);
-}
-
-/**************************************************************************
  * Loads the secondary motifs filtering them with the information in the
  * options structure.  Returs a list of MOTIF_DB_T.
  **************************************************************************/
-#define NO_WARNING 0
-#define DUPLICATE_WARNING 1
-#define MARGIN_WARNING 2
 static ARRAYLST_T *load_secondary_motifs(
   SPAMO_OPTIONS_T *options, 
   ALPH_T *alph,
@@ -956,14 +935,14 @@ static ARRAYLST_T *load_secondary_motifs(
     );
 
     // Post-process the motifs to make them the secondary motif type.
+    // Reset the warning type for the warning clumping.
     int i;
     int warn_type = NO_WARNING;
     for (i=0; i<arraylst_size(secondary_db->motifs); i++) {
-      // Reset the warning type for the warning clumping.
       MOTIF_T *motif = arraylst_get(i, secondary_db->motifs);
       // Check that the motif fits in the sequence margin.
       if ((options->margin - get_motif_trimmed_length(motif) + 1) < 1) {
-        clump_warning(&warn_type, MARGIN_WARNING, "Warning: The following "
+        clump_motif_db_warning(&warn_type, MARGIN_WARNING, "Warning: The following "
 	  "secondary motifs in '%s' were excluded as they didn't fit in "
 	  "the margin:\n  ", secondary_file, get_motif_id(motif));
         destroy_motif(motif);
@@ -979,7 +958,7 @@ static ARRAYLST_T *load_secondary_motifs(
       bool created;
       RBNODE_T *node = rbtree_lookup(secondary_names, get_motif_id(motif), true, &created);
       if (!created) {
-        clump_warning(&warn_type, DUPLICATE_WARNING, "Warning: The following "
+        clump_motif_db_warning(&warn_type, DUPLICATE_WARNING, "Warning: The following "
           "duplicate secondary motifs in '%s' were excluded:\n  ", secondary_file, get_motif_id(motif));
         destroy_motif(motif);
         secondary_db->loaded--;
@@ -1003,7 +982,6 @@ static ARRAYLST_T *load_secondary_motifs(
 
   return(secondary_dbs);
 }
-
 
 /**************************************************************************
  * Loads the matches to the secondary motifs by

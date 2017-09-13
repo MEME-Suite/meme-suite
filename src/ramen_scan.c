@@ -64,8 +64,7 @@ static double score_sequence(
     int method,         // method used for scoring (IN)
     double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T *bg_freqs   //background model
-    )
-{
+) {
 
   assert(seq != NULL);
   assert(motif != NULL);
@@ -168,7 +167,7 @@ static double score_sequence(
   myfree(scaled_log_odds);
   myfree(window_seq);
   return requested_odds;
-}
+} // score_sequence
 
 /**********************************************************************
   ramen_sequence_scan()
@@ -177,7 +176,7 @@ static double score_sequence(
   average motif affinity scoring or maximum one. In addition z-scores
   may be calculated.
 
-  The motif has to be converted to log odds in advance (in order
+  The motif has to be converted to odds in advance (in order
   to speed up the scanning). Either use convert_to_odds_matrix() once for each
   motif and pass in the motif freqs to the odds, or use create_odds_matrix()
   and pass in that matrix as odds.
@@ -192,7 +191,7 @@ double ramen_sequence_scan(
     MATRIX_T* odds,
     MATRIX_T* rev_odds,
     int scoring,        // the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
-    int zscoring,       // the number of shuffled sequences used for z-score computation INPUT
+    int zscoring,       // the number of shuffled sequences used for z-score computation INPUT (obsolete)
     bool scan_both_strands, //Should we scan with both motifs and combine scores
     double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T* bg_freqs   //background model
@@ -235,4 +234,4 @@ double ramen_sequence_scan(
 
   return odds_sc;
 
-}
+} // ramen_sequence_scan

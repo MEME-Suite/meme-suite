@@ -842,7 +842,7 @@ static void output_site_counts(FILE* fh, bool scan_separately,
  *************************************************************************/
 static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
     ARRAY_T* bg_freqs, SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
-    int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
+    int neg_seq_skipped, ARRAYLST_T* dbs, int motifN, int seqlen,
     HTMLWR_T** html_out, JSONWR_T** json_out) {
   int i;
   MOTIF_DB_T* db;
@@ -926,7 +926,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_property(json, "motif_dbs");
   jsonwr_start_array_value(json);
   for (i = 0; i < arraylst_size(options->motif_sources); i++) {
-    db = dbs[i];
+    db = arraylst_get(i, dbs);
     jsonwr_start_object_value(json);
     jsonwr_str_prop(json, "source", db->source);
     jsonwr_lng_prop(json, "count", arraylst_size(db->motifs));
@@ -1160,15 +1160,21 @@ static void output_centrimo_text(FILE* text_file, bool scan_separately,
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T
  *************************************************************************/
-static void read_sequences(ALPH_T *alph, char *seq_file_name,
-    SEQ_T ***sequences, int *seq_num, int *seq_skipped, int *seq_len) {
+static void centrimo_read_sequences(
+  ALPH_T *alph, 
+  char *seq_file_name,
+  SEQ_T ***sequences, 
+  int *seq_num, 
+  int *seq_skipped, 
+  int *seq_len
+) {
   const int max_sequence = 32768; // unlikely to be this big
   int i, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
-  if (!seq_fh) die("failed to open sequence file `%s'", seq_file_name);
+  if (!seq_fh) die("Failed to open sequence file `%s'", seq_file_name);
   *seq_num = 0;
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
-  if (fclose(seq_fh) != 0) die("failed to close sequence file\n");
+  if (fclose(seq_fh) != 0) die("Failed to close sequence file '%s'\n", seq_file_name);
   if (*seq_len == 0) *seq_len = get_seq_length((*sequences)[0]);
   // remove sequences that don't match the seq_len value
   move = 0;
@@ -1179,9 +1185,8 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
       // move to fill gaps in array
       if (move > 0) (*sequences)[i - move] = (*sequences)[i];
     } else {
-      fprintf(stderr, "Skipping sequence %s as its length (%d) does not "
-          "match the expected length (%d).\n", get_seq_name((*sequences)[i]), 
-          get_seq_length((*sequences)[i]), *seq_len);
+      fprintf(stderr, "Skipping sequence %s as its length (%d) does not match the expected length (%d).\n", 
+        get_seq_name((*sequences)[i]), get_seq_length((*sequences)[i]), *seq_len);
       free_seq((*sequences)[i]);
       move++;
     }
@@ -1190,9 +1195,8 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
   *seq_skipped = move;
   for (i--; i >= *seq_num; i--) (*sequences)[i] = NULL;
   *sequences = mm_realloc(*sequences, sizeof(SEQ_T*) * (*seq_num));
-  if (*seq_num == 0) die("Failed to find a single sequence with the"
-      " expected length %d\n", *seq_len);  
-}
+  if (*seq_num == 0) die("Failed to find ANY sequences with the expected length %d\n", *seq_len);  
+} // read_sequences
 
 /*************************************************************************
  * Read a motif database and set the background model.
@@ -1224,7 +1228,7 @@ static MOTIF_DB_T* centrimo_read_motifs_and_background(
     bg,				// will be set if id==0
     options->seq_source,	// sequence file name
     options->alphabet,		// sequence alphabet
-    true,			// set conversion alphabet
+    true,			// set motif conversion alphabet
     false,			// don't remove extension from name
     false,			// don't remove '.meme' extension from name
     false,			// don't replace underscores in name
@@ -1234,19 +1238,24 @@ static MOTIF_DB_T* centrimo_read_motifs_and_background(
 } // centrimo_read_motifs_and_background
 
 /*************************************************************************
- * Make a PSSM for centrimo
+ * Make a PSSM for CentriMo.
  *************************************************************************/
-static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
+static PSSM_T* centrimo_make_pssm(
+  ARRAY_T* bg_freqs, 
+  MOTIF_T *motif
+) {
   PSSM_T *pssm;
-
   // Build PSSM for motif and tables for p-value calculation.
-  // p-values are not used in centrimo, only scores
-  pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, //p-value background
-      NULL, // prior distribution
-      ALPHA, //non-motif specific scale factor
-      PSSM_RANGE, 0, // no GC bins
-      false // make log-likelihood pssm
-      );
+  // p-values are not used in CentriMo, only scores
+  pssm = build_motif_pssm(
+    motif, 
+    bg_freqs, 
+    bg_freqs, 		//p-value background
+    NULL, 		// prior distribution
+    ALPHA, 		//non-motif specific scale factor
+    PSSM_RANGE, 0, 	// no GC bins
+    false 		// make log-likelihood pssm
+  );
   return pssm;
 }
 
@@ -1954,7 +1963,8 @@ int main(int argc, char *argv[]) {
   double log_pvalue_thresh, log_half;
   SEQ_T **sequences, **neg_sequences;
   ARRAY_T* bg_freqs;
-  MOTIF_DB_T **dbs, *db;
+  MOTIF_DB_T *db;
+  ARRAYLST_T *dbs = NULL;
   MOTIF_STATS_T *motif_stats;
   MOTIF_T *motif, *rev_motif;
   PSSM_T *pos_pssm, *rev_pssm;
@@ -1976,39 +1986,43 @@ int main(int argc, char *argv[]) {
   }
 
   // Read all the alphabets and make sure they are the same.
+  DEBUG_FMT(NORMAL_VERBOSE, "Checking alphabets in %d motif files.\n", arraylst_size(options.motif_sources));
   read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
 
+  // Set the alphabet "pseudo-option".
   if (!alph_has_complement(options.alphabet)) {
     if (options.scan_separately)
       usage("The option --sep cannot be used with an unstranded alphabet.");
     options.scan_both_strands = false;
   }
 
-  // load the positive sequences
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
-  seqlen = options.seq_len;
-  read_sequences(options.alphabet, options.seq_source, &sequences, &seqN, 
-      &seq_skipped, &seqlen);
-
-  // load the negative sequences
-  if (options.neg_sequences) {
-    read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
-      &neg_seqN, &neg_seq_skipped, &seqlen);
-  } else {
-    neg_seqN = 0;
-    neg_seq_skipped = 0;
-  }
-
   // load the motifs and get the background model
   DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
   bg_freqs = NULL;
-  dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
+  dbs = arraylst_create_sized(arraylst_size(options.motif_sources));
   bool stdin_used = false;
   for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
     char* db_source;
     db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs, &stdin_used);
-    motifN += arraylst_size(dbs[i]->motifs);
+    MOTIF_DB_T *db = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs, &stdin_used);
+    arraylst_add(db, dbs);
+    motifN += arraylst_size(db->motifs);
+  }
+
+  // load the positive sequences
+  DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", options.neg_sequences ? "primary" : "");
+  seqlen = options.seq_len;
+  centrimo_read_sequences(options.alphabet, options.seq_source, &sequences, &seqN, 
+      &seq_skipped, &seqlen);
+
+  // load the negative sequences
+  if (options.neg_sequences) {
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
+    centrimo_read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
+      &neg_seqN, &neg_seq_skipped, &seqlen);
+  } else {
+    neg_seqN = 0;
+    neg_seq_skipped = 0;
   }
 
   // convert the evalue threshold into a pvalue threshold
@@ -2023,7 +2037,7 @@ int main(int argc, char *argv[]) {
 
   // Create output directory
   if (create_output_directory(options.output_dirname, options.allow_clobber,
-        (verbosity >= NORMAL_VERBOSE))) {
+    (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
@@ -2031,7 +2045,7 @@ int main(int argc, char *argv[]) {
   sites_file = start_centrimo_sites(&options);
   text_out = start_centrimo_text(&options);
   start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
-      neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
+    neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
   // initialize local variables
   create_buffers(&options, &buffers, seqlen, seqN, neg_seqN);
@@ -2041,15 +2055,15 @@ int main(int argc, char *argv[]) {
   // calculate and output the best windows for each motif
   int n_motifs_skipped = 0;
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
-    db = dbs[db_i];
+    db = arraylst_get(db_i, dbs);
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // create the pssm
-      pos_pssm = make_pssm(bg_freqs, motif);
+      pos_pssm = centrimo_make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
       if (options.scan_both_strands) {
         rev_motif = dup_rc_motif(motif);
-        rev_pssm = make_pssm(bg_freqs, rev_motif);
+        rev_pssm = centrimo_make_pssm(bg_freqs, rev_motif);
       }
       double log_ntests = options.scan_both_strands ? log(2*seqlen) : log(seqlen);
       double log_min_pvalue = log(get_pssm_min_pv(pos_pssm));
@@ -2096,8 +2110,8 @@ int main(int argc, char *argv[]) {
         // Output JSON results
         if (json) {
           output_motif_json(&options, json, seqlen, motif_stats, buffers.pos_counts, 
-              buffers.neg_counts, !options.noseq, options.neg_sequences, 
-              options.mcc, options.scan_separately); // Write values into HTML file
+	    buffers.neg_counts, !options.noseq, options.neg_sequences, 
+	    options.mcc, options.scan_separately); // Write values into HTML file
         }
         output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts, buffers.neg_counts);
         // Note: Fisher's stuff is computed in output_motif_json so it better be called!
@@ -2129,10 +2143,7 @@ int main(int argc, char *argv[]) {
     }
     free(neg_sequences);
   }
-  for (i = 0; i < arraylst_size(options.motif_sources); i++) {
-    destroy_motif_db(dbs[i]);
-  }
-  free(dbs);
+  arraylst_destroy(destroy_motif_db, dbs);
   free_array(bg_freqs);
   cleanup_options(&options);
   if (n_motifs_skipped > 0) {

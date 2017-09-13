@@ -200,9 +200,9 @@
               <td>Method of scoring a single sequence for matches to a motif. The score assigned to a sequence
               is either: 
                 <dl>
-                  <dt><code>avg</code> -</dt> <dd>the average motif score of the sequence (note: motif scores are odds scores, not log-odds scores)</dd>
-                  <dt><code>max</code> -</dt> <dd>the maximum motif score of any position in the sequence</dd>
-                  <dt><code>sum</code> -</dt> <dd>the sum of the motif (odds) scores over the sequence</dd>
+                  <dt><code>avg</code> -</dt> <dd>the average motif odds score of all positions in the sequence</dd>
+                  <dt><code>max</code> -</dt> <dd>the maximum motif odds score of any position in the sequence</dd>
+                  <dt><code>sum</code> -</dt> <dd>the sum of the motif odds scores of all positions in the sequence</dd>
               <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score 
 		<i>p</i>-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
                 </dl>
@@ -233,6 +233,21 @@
 	      This option overrides the <span class="popt">--bgformat</span> option.</td>
               <td>Use frequencies based on the (first) motif file. See also
               <span class="popt">--bgformat</span>.</td>
+            </tr>
+            <tr>
+              <td class="popt">--pseudocount</td>
+              <td><span class="pdat">pseudocount</span></td>
+              <td>Add a this total pseudocount to the counts in each motif column
+                when converting a frequency matrix to a log-odds score matrix.
+                The pseudocount added to each count is <span class="pdat">pseudocount</span>
+                times the background frequency of the letter (see option
+                <span class="popt">--bgfile</span>, above).
+                <b>Note:</b> Counts are computed from
+                <a href=meme-format.html>MEME formatted motifs</a> by multiplying the
+                the frequency of the letter times the value of <code>nsites</code> given
+                in the motif <code>letter-probability matrix</code> header line.
+              </td>
+              <td>The program applies a pseudocount of 0.25.</td>
             </tr>
             <tr>
               <td class="popt">--pvalue-threshold</td><td><span class="pdat">pvalue</span></td>

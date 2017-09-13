@@ -958,14 +958,12 @@ PSSM_T* build_motif_pssm(
   ARRAY_T* bg_freqs, // background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
   PRIOR_DIST_T* prior_dist, // Distribution of priors. May be NULL (IN)
-  // Scale factor for non-specific priors. 
-  // Unused if prior_dist is NULL.
-  double alpha, 
+  double alpha, // Scale factor for non-specific priors. Unused if prior_dist is NULL.
   int range, // range of scaled scores is [0..w*range]
   // create pv tables for this number of GC bins
   // instead of using the pv_bg_freqs
   int num_gc_bins, 
-  bool no_log // make likelihood ratio pssm
+  bool no_log // make likelihood ratio 
 )
 {
   assert(motif != NULL);
@@ -980,7 +978,7 @@ PSSM_T* build_motif_pssm(
   const int w = get_motif_length(motif) - trim_left - trim_right;
 
   PSSM_T* pssm = allocate_pssm(alph, w, a_size, num_gc_bins);
-  pssm->matrix_is_log = true;
+  pssm->matrix_is_log = no_log ? false : true;
   pssm->matrix_is_scaled = true;
 
   // Process in column major order to avoid re-calculating bg_likelihood
