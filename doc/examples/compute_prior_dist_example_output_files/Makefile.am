@@ -7,9 +7,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 EXAMPLES = \
   prior.dist.txt
 
-if ! WEBSITE
-exdir = $(prefix)/share/doc/examples/compute_prior_dist_example_output_files
+exdir = ${examplesdir}/compute_prior_dist_example_output_files
 ex_DATA = $(EXAMPLES)
-endif
 
 EXTRA_DIST = $(EXAMPLES)

@@ -135,7 +135,7 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-memedocdir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}/doc
+memedocdir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}/doc
 export memedocdir
 memedoc_DATA =  $(NORMAL_FILES)
 

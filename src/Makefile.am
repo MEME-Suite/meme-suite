@@ -22,7 +22,6 @@ ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
-memedatadir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}
 
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@

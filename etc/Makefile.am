@@ -145,7 +145,7 @@ motif_logo_template.js: template.eps
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
 
-memedatadir = $(datadir)/$(PACKAGE_NAME)$(PACKAGE_VERSION)
+memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
 
 if WEBSERVICE

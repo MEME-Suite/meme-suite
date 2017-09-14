@@ -3,7 +3,6 @@
 ##
 
 # Set installation location for doc files.
-memedatadir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 else

@@ -15,10 +15,10 @@ long_description    MEME-Suite is a collection of tools for the analysis of \
 homepage            http://meme-suite.org
 master_sites        http://meme-suite.org/meme-software/macports \
                     http://alternate.meme-suite.org/meme-software/macports
-distfiles           meme_4.11.3.tar.gz
+distfiles           meme-4.12.0.tar.gz
 
 worksrcdir          meme_4.11.3
-checksums           sha256  2906d3bf35b77d8f9ffb91199ca3e50ed981027a55c387406faef1f75e611ba5
+checksums           sha256  
 
 depends_lib         port:ghostscript \
                     port:libxml2 \

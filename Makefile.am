@@ -4,7 +4,9 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-distdir = $(PACKAGE_NAME)$(PACKAGE_VERSION)
+distdir = $(PACKAGE_NAME)-${PACKAGE_VERSION}
+memedatadir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+export memedatadir
 
 SUBDIRS = src scripts tests doc etc
 
@@ -41,7 +43,7 @@ MemeSuite.properties: MemeSuite.properties.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 dbdir:
-	mkdir -p $(DESTDIR)$(MEME_DB)
+	mkdir -p $(MEME_DB)
 
 all-local:
 if WEBSITE
@@ -53,8 +55,8 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(DESTDIR)$(MEME_LOGS)
-	chmod a+w $(DESTDIR)$(MEME_LOGS)
+	mkdir -p $(MEME_LOGS)
+	chmod a+w $(MEME_LOGS)
 
 distclean-local: clean-local
 clean-local: clean-ac

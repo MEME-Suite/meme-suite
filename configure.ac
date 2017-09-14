@@ -10,7 +10,7 @@ AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
-AC_CONFIG_LINKS([share/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js])
+AC_CONFIG_LINKS([etc/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
@@ -405,14 +405,14 @@ AC_ARG_WITH(
     db,
     [  --with-db=DBDIR         Set path to databases. Default $prefix/share/meme${version}/db.],
     [MEME_DB=$withval],
-    [MEME_DB="\${prefix}/share/\${PACKAGE_NAME}\${PACKAGE_VERSION}/db"])
+    [MEME_DB="\${prefix}/share/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db"])
 
 # set logs location
 AC_ARG_WITH(
     logs,
     [  --with-logs=LOGDIR      Set path to logs. Default $prefix/var/meme${version}/LOGS.],
     [MEME_LOGS=$withval],
-    [MEME_LOGS="\${prefix}/var/\${PACKAGE_NAME}\${PACKAGE_VERSION}/LOGS"])
+    [MEME_LOGS="\${prefix}/var/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS"])
 
 # set tempfile location
 AC_ARG_WITH(
