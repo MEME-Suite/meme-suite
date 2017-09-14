@@ -1027,7 +1027,7 @@ static bool state_in_motif(MTEXT_T *parser, const char *line) {
     assert(parser->mscope.motif != NULL);
     if (parser->mscope.motif->freqs != NULL) {
       error(parser, "Repeated \"letter-probability matrix\" section in motif %s.\n", 
-          get_motif_id(parser->mscope.motif));
+        get_motif_id(parser->mscope.motif));
       return true;
     }
     substr = line+(matches[1].rm_so);
@@ -1041,7 +1041,7 @@ static bool state_in_motif(MTEXT_T *parser, const char *line) {
     assert(parser->mscope.motif != NULL);
     if (parser->mscope.motif->scores != NULL) {
       error(parser, "Repeated \"log-odds matrix\" section in motif %s.\n", 
-          get_motif_id(parser->mscope.motif));
+        get_motif_id(parser->mscope.motif));
       return true;
     }
     substr = line+(matches[1].rm_so);
@@ -1059,7 +1059,7 @@ static bool state_in_motif(MTEXT_T *parser, const char *line) {
     return false;
   }
   return true;
-}
+} // state_in_motif
 
 static bool state_in_pspm(MTEXT_T *parser, const char *line) {
   ARRAY_T *row;
@@ -1398,7 +1398,7 @@ void mtext_update(void *data, const char *chunk, size_t size, short end) {
         str_truncate(parser->line, -1);
       }
       dispatch_line(parser, str_internal(parser->line), str_len(parser->line), 
-          (end && i >= size - 1));
+        (end && i >= size - 1));
       // don't allow it to shrink the buffer
       str_ensure(parser->line, str_len(parser->line));
       str_clear(parser->line);
@@ -1408,7 +1408,7 @@ void mtext_update(void *data, const char *chunk, size_t size, short end) {
   if (size == 0 && end) {
     dispatch_line(parser, str_internal(parser->line), str_len(parser->line), 1);
   }
-}
+} // mtext_update
 
 short mtext_has_format_match(void *data) {
   return ((MTEXT_T*)data)->format_match;

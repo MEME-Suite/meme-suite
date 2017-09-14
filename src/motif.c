@@ -294,8 +294,8 @@ void copy_motif
   dest->complexity = source->complexity;
   if (source->freqs) {
     size = (dest->flags & MOTIF_HAS_AMBIGS ?
-        alph_size_full(dest->alph) : 
-        alph_size_core(dest->alph));
+      alph_size_full(dest->alph) : 
+      alph_size_core(dest->alph));
     // Allocate memory for the matrix.
     dest->freqs = allocate_matrix(dest->length, size);
     // Copy the matrix.
@@ -1149,5 +1149,7 @@ void motif2consensus(MOTIF_T* motif, STR_T* consensus, bool single_letter) {
       }
     }
   }
+  free(idx_row);
+  free(labeled_row);
 }
 

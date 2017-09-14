@@ -114,13 +114,13 @@ void free_rsd(RSD_T *dataset);
   Constructor for the ranksum result data structure
 **********************************************************************/
 RSR_T *allocate_ranksum_result(){
-	// Allocate memory and initialize fields
-	RSR_T *data = mm_malloc(sizeof(RSR_T));
-	data->u = 0.0;
-	data->log_p_left = -BIG;
-	data->log_p_right = -BIG;
-	data->log_p_twotailed = -BIG;
-	return data;
+  // Allocate memory and initialize fields
+  RSR_T *data = mm_malloc(sizeof(RSR_T));
+  data->u = 0.0;
+  data->log_p_left = -BIG;
+  data->log_p_right = -BIG;
+  data->log_p_twotailed = -BIG;
+  return data;
 };
 
 /**********************************************************************
@@ -146,13 +146,13 @@ RSDP_T *allocate_ranksum_datapoint(
   Constructor for the ranksum data structure
 **********************************************************************/
 RSD_T *allocate_ranksum_data(){
-	// Allocate memory and initialize fields
-	RSD_T *data = mm_malloc(sizeof(RSD_T));
+  // Allocate memory and initialize fields
+  RSD_T *data = mm_malloc(sizeof(RSD_T));
 
-	data->size = 0;
-	data->allocated_size = 0;
-	data->data_points = NULL;
-	return data;
+  data->size = 0;
+  data->allocated_size = 0;
+  data->data_points = NULL;
+  return data;
 }
 
 /**********************************************************************
@@ -162,13 +162,13 @@ RSD_T *allocate_ranksum_data(){
   up to size datapoints
 **********************************************************************/
 RSD_T *allocate_and_init_ranksum_data(unsigned int size){
-	// Allocate memory and initialize fields
-	RSD_T *data = mm_malloc(sizeof(RSD_T));
+  // Allocate memory and initialize fields
+  RSD_T *data = mm_malloc(sizeof(RSD_T));
 
-	data->size = 0;
-	data->allocated_size = size;
-	data->data_points = (RSDP_T **) mm_malloc(data->allocated_size * sizeof(RSDP_T *));
-	return data;
+  data->size = 0;
+  data->allocated_size = size;
+  data->data_points = (RSDP_T **) mm_malloc(data->allocated_size * sizeof(RSDP_T *));
+  return data;
 }
 
 /**********************************************************************
@@ -563,9 +563,9 @@ double RSR_get_u(RSR_T*  ranksum_result){
   instead.
 **********************************************************************/
 void free_rsd(RSD_T *dataset){
-	myfree(dataset->data_points);
-	dataset->size = 0;
-	myfree(dataset);
+  myfree(dataset->data_points);
+  dataset->size = 0;
+  myfree(dataset);
 }
 
 /**********************************************************************
@@ -576,14 +576,14 @@ void free_rsd(RSD_T *dataset){
   instead.
 **********************************************************************/
 void destroy_rsd(RSD_T *dataset){
-	while(dataset->size > 0) {
-		RSDP_T *dp = dataset->data_points[--dataset->size] ;
-		myfree(dp);
-	}
-	myfree(dataset->data_points);
-	dataset->size = 0;
+  while(dataset->size > 0) {
+    RSDP_T *dp = dataset->data_points[--dataset->size] ;
+    myfree(dp);
+  }
+  myfree(dataset->data_points);
+  dataset->size = 0;
 
-	myfree(dataset);
+  myfree(dataset);
 }
 
 /**********************************************************************
@@ -592,7 +592,7 @@ void destroy_rsd(RSD_T *dataset){
   Frees the memory of a RSR_T* data structure
 **********************************************************************/
 void destroy_rsr(RSR_T *dataset){
-	myfree(dataset);
+  myfree(dataset);
 }
 
 /*****************************************************************************

@@ -345,6 +345,7 @@ static MOTIF_T* post_process_motif(MREAD_T *mread, MOTIF_T *motif) {
   str_clear(cons_buf);
   motif2consensus(motif, cons_buf, true);
   motif->consensus = str_internal(cons_buf);
+  free(cons_buf);
 
   return motif;
 } // post_process_motif
