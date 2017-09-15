@@ -95,7 +95,6 @@
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
 <!ELEMENT maxwords (#PCDATA)*>
-<!ELEMENT maxsites (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
 <!ELEMENT priors_file (#PCDATA)*>
@@ -168,7 +167,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="4.11.3" release="Fri Feb 19 13:23:06 2016 -0800">
+<MEME version="4.12.0" release="Thu Sep 14 17:44:22 2017 -0700">
 <training_set datafile="common/crp0.s" length="18">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -216,7 +215,7 @@
 </training_set>
 <model>
 <command_line>meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nmotifs 2 -minw 8 -nostatus </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Newton-2.local</host>
 <type>tcm</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -229,7 +228,7 @@
 <endgaps>yes</endgaps>
 <substring>yes</substring>
 <minsites>2</minsites>
-<maxsites>50</maxsites>
+<maxsites>90</maxsites>
 <wnsites>0.8</wnsites>
 <spmap>uni</spmap>
 <spfuzz>0.5</spfuzz>
@@ -255,7 +254,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="0.495632">
+<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="2.726186">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -978,7 +977,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="0.830177">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="4.068741">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
