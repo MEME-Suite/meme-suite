@@ -67,7 +67,7 @@ typedef struct  {
   int scoring; //AVG_ODDS or MAX_ODDS
   int verbose;
   int rs_method; //QUICK_RS or BETTER_RS
-  int positive_list; //POS_FL or POS_PWM
+  int positive_list; //POS_FASTA or POS_PWM
   int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
   double fisher_pwm_threshold;
   double fisher_fasta_threshold;
@@ -97,7 +97,8 @@ typedef struct {
   int neg;
   int tp;
   int fp;
-  double thresh;
+  double p_thresh;
+  double tp_thresh;
   double log_pleft;
   double log_pright;
   double log_pboth;
@@ -153,7 +154,7 @@ void ame_set_defaults() {
   default_options.scoring = AVG_ODDS; 
   default_options.verbose = NORMAL_VERBOSE;
   default_options.rs_method = QUICK_RS;
-  default_options.positive_list = POS_FL;
+  default_options.positive_list = POS_FASTA;
   default_options.pvalue_method = FISHER_METHOD; 
   default_options.fisher_pwm_threshold = 1;
   default_options.fisher_fasta_threshold = 1e-3;
@@ -182,8 +183,8 @@ void ame_set_defaults() {
 void print_rsr(AME_RESULT_T *rsr){
   fprintf(stderr, "db_idx %d motif %s pos %d neg %d tp %d fp %d\n", 
     rsr->db_idx, get_motif_st_id(rsr->motif), rsr->pos, rsr->neg, rsr->tp, rsr->fp);
-  fprintf(stderr, "thresh %g log_pleft %g log_pright %g log_pboth %g u %g rho %g\n",
-    rsr->thresh, rsr->log_pleft, rsr->log_pright, rsr->log_pboth, rsr->u, rsr->rho);
+  fprintf(stderr, "p_thresh %g tp_thresh %g log_pleft %g log_pright %g log_pboth %g u %g rho %g\n",
+    rsr->p_thresh, rsr->tp_thresh, rsr->log_pleft, rsr->log_pright, rsr->log_pboth, rsr->u, rsr->rho);
 }
 
 /***********************************************************************
@@ -198,7 +199,8 @@ AME_RESULT_T *init_result(AME_RESULT_T *new_result,
   int neg,
   int tp,
   int fp,
-  double thresh,
+  double p_thresh,
+  double tp_thresh,
   double log_pleft,
   double log_pright,
   double log_pboth,
@@ -212,7 +214,8 @@ AME_RESULT_T *init_result(AME_RESULT_T *new_result,
   new_result->neg = neg;
   new_result->tp = tp;
   new_result->fp = fp;
-  new_result->thresh = thresh;
+  new_result->p_thresh = p_thresh;
+  new_result->tp_thresh = tp_thresh;
   new_result->log_pleft = log_pleft;
   new_result->log_pright = log_pright;
   new_result->log_pboth = log_pboth;
@@ -239,7 +242,7 @@ static void ame_start_output(
   char** argv, 
   ARRAY_T* bg_freqs, 
   SEQ_T** sequences, 
-  int num_seqs, 
+  int pos_num_seqs, 
   int num_skipped, 
   int neg_num_seqs, 
   int neg_num_skipped, 
@@ -272,7 +275,7 @@ static void ame_start_output(
   jsonwr_start_object_value(options.json_output);
   jsonwr_str_prop(options.json_output, "scoring", SCORING_METHOD_NAMES[options.scoring]);
   jsonwr_str_prop(options.json_output, "rs_method", (options.rs_method ? "better" : "quick"));
-  jsonwr_str_prop(options.json_output, "positive_list", (options.positive_list == POS_FL) ? "FASTA" : "MOTIF");
+  jsonwr_str_prop(options.json_output, "positive_list", (options.positive_list == POS_FASTA) ? "FASTA" : "MOTIF");
   jsonwr_str_prop(options.json_output, "pvalue_method", PVALUE_METHOD_NAMES[options.pvalue_method]);
   jsonwr_dbl_prop(options.json_output, "pseudocount", options.pseudocount);
   jsonwr_dbl_prop(options.json_output, "fisher_pwm_threshold", options.fisher_pwm_threshold);
@@ -312,6 +315,8 @@ static void ame_start_output(
   // Write the background model to json data.
   jsonwr_property(options.json_output, "background");
   jsonwr_start_object_value(options.json_output);
+  jsonwr_str_prop(options.json_output, "source", options.bg_source);
+  if (!strcmp(options.bg_source, "--sequences--")) jsonwr_str_prop(options.json_output, "file", options.seq_source);
   jsonwr_property(options.json_output, "frequencies");
   jsonwr_start_array_value(options.json_output);
   for (i = 0; i < alph_size_core(options.alphabet); i++) {
@@ -324,7 +329,7 @@ static void ame_start_output(
   jsonwr_property(options.json_output, "sequence_db");
   jsonwr_start_object_value(options.json_output);
   jsonwr_str_prop(options.json_output, "source", options.seq_source);
-  jsonwr_lng_prop(options.json_output, "count", num_seqs);
+  jsonwr_lng_prop(options.json_output, "count", pos_num_seqs);
   jsonwr_lng_prop(options.json_output, "skipped", num_skipped);
   jsonwr_end_object_value(options.json_output);
   if (options.control_filename) {
@@ -433,7 +438,8 @@ static void output_json_result(
   jsonwr_lng_prop(options.json_output, "neg", result->neg);
   jsonwr_lng_prop(options.json_output, "tp", result->tp);
   jsonwr_lng_prop(options.json_output, "fp", result->fp);
-  jsonwr_dbl_prop(options.json_output, "score_threshold", result->thresh);
+  jsonwr_dbl_prop(options.json_output, "positive_thresh", result->p_thresh);
+  jsonwr_dbl_prop(options.json_output, "true_positive_thresh", result->tp_thresh);
 
   // Stuff for all methods
   jsonwr_dbl_prop(options.json_output, "number_of_tests", result->num_tests);
@@ -761,7 +767,7 @@ void ame_getopt(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "poslist") == 0) {
       if (strcmp(option_value,"fasta") == 0) {
-        options.positive_list = POS_FL;
+        options.positive_list = POS_FASTA;
       } else if (strcmp(option_value,"pwm") == 0) {
         options.positive_list = POS_PWM;
       } else {
@@ -876,14 +882,35 @@ void ame_getopt(int argc, char *argv[]) {
     bad_options = true;
   }
 
-  if (options.control_filename && options.positive_list == POS_PWM) {
-    fprintf(stderr, "Error: You may not specify '--control' and '--poslist pwm'.\n");
-    bad_options = true;
+  if (options.fisher_fasta_threshold != default_options.fisher_fasta_threshold) {
+    if (options.pvalue_method != FISHER_METHOD && options.positive_list != POS_PWM) { 
+      fprintf(stderr, "Error: '--fasta-threshold' requires '--method fisher' and '--poslist pwm'.\n");
+      bad_options = true;
+    }
+  }
+  if (options.fisher_pwm_threshold != default_options.fisher_pwm_threshold) {
+    if (options.pvalue_method != FISHER_METHOD && options.positive_list != POS_FASTA) { 
+      fprintf(stderr, "Error: '--pwm-threshold' requires '--method fisher' and '--poslist fasta'.\n");
+      bad_options = true;
+    }
   }
 
-  if (options.fix_partition > 0 && options.positive_list == POS_PWM) {
-    fprintf(stderr, "Error: You may not specify '--fix_partition' and '--poslist pwm'.\n");
-    bad_options = true;
+  if (options.positive_list == POS_PWM) {
+    if (options.control_filename) {
+      fprintf(stderr, "Error: You may not specify '--control' and '--poslist pwm'.\n");
+      bad_options = true;
+    }
+    if (options.fix_partition > 0) {
+      fprintf(stderr, "Error: You may not specify '--fix-partition' and '--poslist pwm'.\n");
+      bad_options = true;
+    }
+  } 
+
+  if (options.pvalue_method != FISHER_METHOD && options.fisher_pwm_threshold != default_options.fisher_pwm_threshold) {
+    fprintf(stderr, "Error: '--pwm-threshold' requires '--method fisher'.\n");
+  }
+  if (options.pvalue_method != FISHER_METHOD && options.fisher_fasta_threshold != default_options.fisher_fasta_threshold) {
+    fprintf(stderr, "Error: '--fasta-threshold' requires '--method fisher'.\n");
   }
 
   if (options.motif_sources == NULL) {
@@ -1358,7 +1385,6 @@ AME_RESULT_T *ame_do_linreg_test(
   double lowest_log_pv = 1;
   int num_tests = 0;			// number of statistical tests
   for (i=min; i <= max; i++) {
-
     double m = 0;
     double b = 0;
     double rho = 0;
@@ -1397,6 +1423,7 @@ AME_RESULT_T *ame_do_linreg_test(
     }
 
     // Add to our motif list if best so far.
+    double p_thresh = (POS_FASTA == options.positive_list) ? rankings[i-1]->f_score : rankings[i-1]->pwm_score;
     if (i < MIN_LINREG_SAMPLES) {	// not enough samples for p-values yet; optimize MSE
       if (mse < lowest_mse) {
 	lowest_mse = mse;
@@ -1408,7 +1435,8 @@ AME_RESULT_T *ame_do_linreg_test(
 	  0, // neg; non-positives ignored
 	  -1, // tp
 	  -1, // fp
-	  0, // thresh
+	  p_thresh, // p_thresh
+	  0, // tp_thresh
 	  m, // log_pleft: m (slope)
 	  0, // log_pright: log_pv = log(1)
 	  b, // log_pboth: b (intercept)
@@ -1428,7 +1456,8 @@ AME_RESULT_T *ame_do_linreg_test(
 	  0, // neg; non-positives ignored
 	  -1, // tp
 	  -1, // fp
-	  0, // thresh
+	  p_thresh, // p_thresh
+	  0, // tp_thresh
 	  m, // log_pleft: m (slope)
 	  log_pv, // log_pright: log_pv
 	  b, // log_pboth: b (intercept)
@@ -1502,6 +1531,7 @@ AME_RESULT_T *ame_do_ranksum_test(
 
       // Add to our motif list
       num_tests++;
+      double p_thresh = (POS_FASTA == options.positive_list) ? rankings[i]->f_score : rankings[i]->pwm_score;
       if (lowest_log_pval >= RSR_get_log_p_right(r)) {
 	lowest_log_pval = RSR_get_log_p_right(r);
 	init_result(
@@ -1512,7 +1542,8 @@ AME_RESULT_T *ame_do_ranksum_test(
 	  0, // neg; non-positives ignored
 	  -1, // tp
 	  -1, // fp
-	  0, // thresh
+	  p_thresh, // p_thresh
+	  0, // tp_thresh
 	  RSR_get_log_p_left(r), // log_pleft
 	  RSR_get_log_p_right(r), // log_pright
 	  RSR_get_log_p_twotailed(r), // log_pboth
@@ -1525,7 +1556,7 @@ AME_RESULT_T *ame_do_ranksum_test(
       if (options.fix_partition > 0) break;  
     } // possible partition
 
-  } // ame_do_ranksum_test
+  } // split
 
   // Record the number of tests
   lowest_motif_result->num_tests = max(1, num_tests);
@@ -1548,6 +1579,7 @@ AME_RESULT_T *ame_do_fisher_test(
   RSR_T* r;
   AME_RESULT_T* lowest_motif_result;
   int tp,fn,fp,tn;
+  double p_thresh = BIG, tp_thresh;
 
   // Allocate space, as a ptr to this will go in the array later.
   // That's why we don't free it in this loop.
@@ -1556,7 +1588,7 @@ AME_RESULT_T *ame_do_fisher_test(
   //Used for testing so that we can be sure that we've initialised this variable
   lowest_motif_result->u = 0;
 
-  lowest_log_pval = 100;	// A large number.
+  lowest_log_pval = 100;		// A large number.
 
   int num_tests = 0;			// number of statistical tests
   if (options.fix_partition > 0) {
@@ -1576,11 +1608,14 @@ AME_RESULT_T *ame_do_fisher_test(
         fp++;
       }
       // Add to our motif list if most signficant so far.
+      // --poslist is not allowed with --fix-partition or control
+      // so p_thresh is on FASTA and tp_thresh is on motif scores.
+      if (rankings[i]->f_rank == split) p_thresh = rankings[i]->f_score; // save true p_thresh
+      tp_thresh = rankings[i]->pwm_score;
       log_pright = getLogFETPvalue(tp, pos, fp, neg, false);
       num_tests++;
       if (lowest_log_pval >= log_pright) {
 	lowest_log_pval = log_pright;
-        double thresh = (POS_FL == options.positive_list) ? rankings[i]->pwm_score : rankings[i]->f_score;
 	init_result(
           lowest_motif_result, 
           db_id,
@@ -1589,7 +1624,8 @@ AME_RESULT_T *ame_do_fisher_test(
 	  neg,	// neg
 	  tp,	// tp
 	  fp, 	// fp
-	  thresh, // threshold
+	  p_thresh, // p_thresh
+	  tp_thresh, // tp_thresh
 	  0, // log_pleft
           lowest_log_pval, // log_pright
           0, // log_pboth 
@@ -1618,14 +1654,14 @@ AME_RESULT_T *ame_do_fisher_test(
 	for (i=0; i<num_seqs; i++) {
 	  if (i < split) {
 	    // Positive sequence
-	    if (POS_FL == options.positive_list) {
+	    if (POS_FASTA == options.positive_list) {
 	      (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? tp++ : fn++;
 	    } else {
 	      (rankings[i]->f_score <= options.fisher_fasta_threshold) ? tp++ : fn++;
 	    }
 	  } else {
 	    // Negative sequence
-	    if (POS_FL == options.positive_list) {
+	    if (POS_FASTA == options.positive_list) {
 	      (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? fp++ : tn++;
 	    } else {
 	      (rankings[i]->f_score <= options.fisher_fasta_threshold) ? fp++ : tn++;
@@ -1634,7 +1670,7 @@ AME_RESULT_T *ame_do_fisher_test(
 	} // sequence
       } else {			// use DP to compute next values
 	i = split - 1;		// update values for this sequence
-	if (POS_FL == options.positive_list) {
+	if (POS_FASTA == options.positive_list) {
 	  // It used to be a negative sequence:
 	  (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? fp-- : tn--;
 	  // It now is a positive sequence:
@@ -1648,6 +1684,13 @@ AME_RESULT_T *ame_do_fisher_test(
       }
 
       // Add to our motif list if most signficant so far.
+      if (POS_FASTA == options.positive_list) {
+        p_thresh = rankings[split]->f_score;
+        tp_thresh = options.fisher_pwm_threshold;
+      } else {
+        p_thresh = rankings[split]->pwm_score;
+        tp_thresh = options.fisher_fasta_threshold;
+      }
       log_pright = getLogFETPvalue(tp, tp+fn, fp, tn+fp, false);
       num_tests++;
       if (lowest_log_pval >= log_pright) {
@@ -1660,7 +1703,8 @@ AME_RESULT_T *ame_do_fisher_test(
 	  num_seqs - split, // neg
 	  tp, // tp
 	  fp, // fp
-	  0, // threshold
+	  p_thresh, // p_thresh
+	  tp_thresh, // tp_thresh
 	  0,
           lowest_log_pval, // log_pright
 	  0,
@@ -1679,6 +1723,8 @@ AME_RESULT_T *ame_do_fisher_test(
 
   // Record the number of tests
   lowest_motif_result->num_tests = max(1, num_tests);
+  // Record the correct value of p_thresh if in fixed partition mode.
+  if (options.fix_partition > 0) lowest_motif_result->p_thresh = p_thresh;
   assert(lowest_motif_result != NULL);
   assert(lowest_motif_result->u != 0);
   return lowest_motif_result;
@@ -1841,8 +1887,9 @@ AME_RESULT_T *ame_do_multihg_test(
       print_log_value(stderr, log_p, 2);
       fprintf(stderr, "\n");
     }
-    num_tests++;
+    double p_thresh = (POS_FASTA == options.positive_list) ? rankings[i]->f_score : rankings[i]->pwm_score;
     lowest_log_pval = log_p;
+    num_tests++;
     init_result(
       lowest_motif_result, 
       db_id,
@@ -1851,7 +1898,8 @@ AME_RESULT_T *ame_do_multihg_test(
       0, // neg; non-positives ignored
       -1, // tp
       -1, // fp
-      0, // thresh
+      p_thresh, // p_thresh
+      0, 	// tp_thresh
       lowest_motif_result->log_pleft, // log_pleft
       log_p, // log_pright
       lowest_motif_result->log_pboth, // log_pboth
@@ -1971,6 +2019,7 @@ AME_RESULT_T *ame_do_multihg_test(
         print_log_value(stderr, log_p, 2);
         fprintf(stderr, "\n"); 
       }
+      double p_thresh = (POS_FASTA == options.positive_list) ? rankings[i]->f_score : rankings[i]->pwm_score;
       num_tests++;
       if (lowest_log_pval >= log_p) {
         lowest_log_pval = log_p;
@@ -1982,7 +2031,8 @@ AME_RESULT_T *ame_do_multihg_test(
 	  0,		 	// neg; non-positives are ignored
 	  -1, 			// tp
 	  -1, 			// fp
-          0,			// thresh
+	  p_thresh,		// p_thresh
+	  0,			// tp_thresh
 	  lowest_motif_result->log_pleft, // log_pleft
 	  log_p, // log_pright
 	  lowest_motif_result->log_pboth, // log_pboth
@@ -2069,24 +2119,25 @@ AME_RESULT_T *ame_get_motif_score(
   // Don't sort if no FASTA scores were given.
   // Don't sort if a control set was given.
   if (fasta_scores) {
+    if (id==0) DEBUG_MSG(NORMAL_VERBOSE, "\nSorting sequences by FASTA score to get FASTA ranks; breaking ties to conserve input order.\n");
     qsort(rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_fasta_score);
     for (i=0; i<num_seqs; i++) rankings[i]->f_rank = i+1;
   }
 
   // Get the ranking according to PWM score. 
   // FIXME: TLB I need to understand if this is the right logic.  Why not always put larger f-ranks first?
-  if (POS_FL == options.positive_list && 
+  if (POS_FASTA == options.positive_list && 
     (
       (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0)) 
       //|| (options.pvalue_method == RANKSUM_METHOD)  // without this ranksum results vary randomly due to ties
     )
   ) {
     // Break ties by putting *larger* f-ranks first so negatives come first.
-    if (id==0) DEBUG_MSG(NORMAL_VERBOSE, "\nSorting by sequence motif score; breaking ties to put negatives first.\n");
+    if (id==0) DEBUG_MSG(NORMAL_VERBOSE, "\nSorting by sequence motif score to get PWM ranks; breaking ties to put negatives first.\n");
     qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_fasta);
   } else {
     // Break ties randomly.
-    if (id==0) DEBUG_MSG(NORMAL_VERBOSE, "\nSorting by sequence motif score; breaking ties randomly.\n");
+    if (id==0) DEBUG_MSG(NORMAL_VERBOSE, "\nSorting by sequence motif score to get PWM ranks; breaking ties randomly.\n");
     qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_random);
   }
   for (i=0; i<num_seqs; i++) rankings[i]->pwm_rank = i+1;
@@ -2094,10 +2145,11 @@ AME_RESULT_T *ame_get_motif_score(
   // Re-sort via FASTA score if necessary.
   // Don't resort by FASTA if FISHER and fixed partition since we are
   // going to optimize over motif score.
-  if (POS_FL == options.positive_list && 
-    (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0))) {
+  if (POS_PWM == options.positive_list || 
+    (POS_FASTA == options.positive_list && 
+    (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0)))) {
     // Don't re-sort via FASTA score.
-    if (id == 0) DEBUG_MSG(NORMAL_VERBOSE, "Resorting sequences by motif score.\n");
+    if (id == 0) DEBUG_MSG(NORMAL_VERBOSE, "Leaving sequences sorted by motif score.\n");
   } else {
     // Re-sort via FASTA score.
     if (fasta_scores) {
@@ -2125,7 +2177,7 @@ AME_RESULT_T *ame_get_motif_score(
 	&& (options.fix_partition > 0 || options.control_filename) ) {
 	  DEBUG_MSG(NORMAL_VERBOSE, "Optimizing over sequence motif score threshold.\n");
       } else if (options.fix_partition <= 0) {
-	if (POS_FL == options.positive_list) {
+	if (POS_FASTA == options.positive_list) {
 	  if (fasta_scores) {
 	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition-maximization over FASTA score thresholds.\n");
 	  } else {
@@ -2160,7 +2212,8 @@ AME_RESULT_T *ame_get_motif_score(
       0, // neg
       0, // tp
       0, // fp
-      0, // thresh
+      0, // p_thresh
+      0, // tp_thresh
       0, // log_pleft
       0, // log_pright: log_pv = log(1)
       0, // log_pboth
@@ -2181,17 +2234,24 @@ AME_RESULT_T *ame_get_motif_score(
 *****************************************************************************/
 void output_tsv_result(
   AME_RESULT_T *result,
-  int rank			// rank of result
+  int rank,			// rank of result
+  char *db_source		// name of motif DB
 ) {
   const char *RANK = "rank";
+  const char *DB = "motif DB";
   const char *ID = "motif ID";
   const char *ID2 = "motif_alt_ID";
-  const char *CONS = "motif_consensus";
+  const char *CONS = "consensus";
   const char *PVALUE = "p-value"; 
   const char *ADJ_PVALUE = "adj_p-value";
   const char *EVALUE = "E-value";
-  const char *POS = "positive_sequences";
-  const char *NUM_TESTS = "number_of_tests";
+  const char *NUM_TESTS = "tests";
+  const char *POS = "pos";
+  const char *NEG = "neg";
+  const char *TP = "%TP";
+  const char *FP = "%FP";
+  const char *FASTA = "FASTA <=";
+  const char *PWM = "PWM >=";
   const char *PLEFT = "pleft";
   const char *PRIGHT = "pright";
   const char *PBOTH = "pboth";
@@ -2201,22 +2261,29 @@ void output_tsv_result(
   const char *ADJ_PBOTH = "adj_pboth";
   const char *PRHO = "Pearson's CC";
   const char *SRHO = "Spearmans's CC";
+  const char *MSE = "mean_squared_error";
   const char *M = "slope";
   const char *B = "intercept";
-  const char *MSE = "mean_squared_error";
 
   // Create the list of headers for the given method.
   ARRAYLST_T *headers = arraylst_create();
   arraylst_add((char *)RANK, headers);
+  arraylst_add((char *)DB, headers);
   arraylst_add((char *)ID, headers);
   arraylst_add((char *)ID2, headers);
   arraylst_add((char *)CONS, headers);
   arraylst_add((char *)PVALUE, headers);
   arraylst_add((char *)ADJ_PVALUE, headers);
   arraylst_add((char *)EVALUE, headers);
-  arraylst_add((char *)POS,  headers);
   arraylst_add((char *)NUM_TESTS, headers);
-  if (RANKSUM_METHOD == options.pvalue_method) {
+  if (!options.control_filename) arraylst_add((POS_FASTA == options.positive_list) ? (char *)FASTA : (char *)PWM, headers);
+  arraylst_add((char *)POS,  headers);
+  arraylst_add((char *)NEG,  headers);
+  if (FISHER_METHOD == options.pvalue_method) {
+    arraylst_add((POS_FASTA == options.positive_list) ? (char *)PWM : (char *)FASTA, headers);
+    arraylst_add((char *)TP,  headers);
+    arraylst_add((char *)FP,  headers);
+  } else if (RANKSUM_METHOD == options.pvalue_method) {
     arraylst_add((char *)U, headers); 
     arraylst_add((char *)PLEFT,headers);
     arraylst_add((char *)PRIGHT, headers);
@@ -2226,9 +2293,9 @@ void output_tsv_result(
     arraylst_add((char *)ADJ_PBOTH, headers);
   } else if (LINREG_METHOD == options.pvalue_method) {
     arraylst_add((char *)PRHO, headers);
+    arraylst_add((char *)MSE, headers);	
     arraylst_add((char *)M, headers);
     arraylst_add((char *)B, headers);
-    arraylst_add((char *)MSE, headers);	
   } else if (SPEARMAN_METHOD == options.pvalue_method) {
     arraylst_add((char *)SRHO, headers);
   }
@@ -2244,8 +2311,9 @@ void output_tsv_result(
   arraylst_destroy(NULL, headers);
 
   // Start result line.
-  tsvwr("%i\t%s\t%s\t%s\t",
+  tsvwr("%i\t%s\t%s\t%s\t%s\t",
     rank,
+    db_source,
     get_motif_id(result->motif),
     get_motif_id2(result->motif),
     get_motif_consensus(result->motif)
@@ -2255,10 +2323,17 @@ void output_tsv_result(
   print_log_value(options.tsv_output, result->log_corrected_pvalue, 2);
   tsvwr("\t");
   print_log_value(options.tsv_output, result->log_evalue, 2);
-  tsvwr("\t%i\t%i", result->pos, result->num_tests);
+  tsvwr("\t%i", result->num_tests);
+  if (!options.control_filename) tsvwr("\t%.3g", result->p_thresh);
+  tsvwr("\t%i", result->pos);
+  tsvwr("\t%i", result->neg);
 
   // Finish with extra columns for some methods.
-  if (RANKSUM_METHOD == options.pvalue_method) {
+  if (FISHER_METHOD == options.pvalue_method) {
+    tsvwr("\t%.3g", result->tp_thresh);
+    tsvwr("\t%.2f", (100.0 * result->tp)/result->pos);
+    tsvwr("\t%.2f", (100.0 * result->fp)/result->neg);
+  } else if (RANKSUM_METHOD == options.pvalue_method) {
     tsvwr("\t%.4g\t", result->u);
     print_log_value(options.tsv_output, result->log_pleft, 2);
     tsvwr("\t");
@@ -2274,9 +2349,9 @@ void output_tsv_result(
   } else if (LINREG_METHOD == options.pvalue_method) {
     tsvwr("\t%.3g\t%.3g\t%.3g\t%.3g",
       result->rho, 		// correlation coefficient
+      result->u,		// mse
       result->log_pleft,	// m
-      result->log_pboth, 	// b
-      result->u			// mse
+      result->log_pboth  	// b
     );
   } else if (SPEARMAN_METHOD == options.pvalue_method) {
     tsvwr("\t%.3g",
@@ -2315,9 +2390,10 @@ void ame_finish_output(
     AME_RESULT_T *result = rsr[i];
     result->log_corrected_pvalue = ame_bonferroni_correction(result->log_pright, result->num_tests);
     result->log_evalue = result->log_corrected_pvalue + log(num_motifs);
+    MOTIF_DB_T *db = arraylst_get(result->db_idx, dbs);
     if (result->log_evalue <= log(options.evalue_report_threshold)) {
       output_json_result(result);
-      output_tsv_result(result, i+1);
+      output_tsv_result(result, i+1, db->source);
     }
   }
   jsonwr_end_array_value(options.json_output);
@@ -2474,6 +2550,7 @@ int main(int argc, char *argv[]) {
   DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", type);
   int num_seqs = 0, num_skipped = 0;
   ame_read_sequences(max_width, options.alphabet, options.seq_source, type, &num_seqs, &num_skipped, &sequences);
+  int pos_num_seqs = num_seqs;
 
   // Append the control sequences.
   int neg_num_seqs = 0;
@@ -2516,7 +2593,7 @@ int main(int argc, char *argv[]) {
     argv, 
     background,
     sequences, 
-    num_seqs, 
+    pos_num_seqs, 
     num_skipped, 
     neg_num_seqs, 
     neg_num_skipped, 

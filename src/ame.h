@@ -49,7 +49,7 @@
 #define QUICK_RS 0      //use my bodgy way of doing the ranksum
 #define BETTER_RS 1     //use fabian's correct way of doing the ranksum
 
-#define POS_FL 0  //use the fluorescence sort as positive indicator
+#define POS_FASTA 0  //use the fluorescence sort as positive indicator
 #define POS_PWM 1 //use the PWM sort as positive indicator
 
 #define RANKSUM_METHOD 0        //use the ranksum test

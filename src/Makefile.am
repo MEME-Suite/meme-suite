@@ -231,8 +231,8 @@ ama_SOURCES = \
   ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
+ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

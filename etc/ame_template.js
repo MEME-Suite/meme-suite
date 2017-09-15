@@ -1,7 +1,6 @@
 pre_load_setup();
 var ame_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 
-
 /*
  * name_from_source
  *
@@ -99,21 +98,20 @@ function toExp(num, prec) {
 function make_results_table() {
   // clear the table and add the items
   var tbl = $("results");
-  // Non-fisher methods:
-  if (data['options']['pvalue_method'] != "Fisher's exact test") {
+  // If the partition is fixed, the number of positives doesn't change.
+  if (data['options']['fix_partition']) {
+    tbl.className += " no_pos no_neg no_p_thresh";
+  }
+  if (data['options']['pvalue_method'] == "Fisher's exact test") {
+    // Fisher only shows the optimal score if the partition is fixed.
+    if (! data['options']['fix_partition']) tbl.className += " no_tp_thresh";
+  } else {
     // Non-fisher methods only use the positive sequences.
     tbl.className += " no_neg"
-    // If the partition is fixed, the number of positives doesn't change.
-    if (data['options']['fix_partition']) {
-      tbl.className += " no_pos";
-    }
     // Non-fisher methods don't classify the sequences.
     tbl.className += " no_tp_fp";
     // Non-fisher methods don't show a score threshold.
-    tbl.className += " no_thresh";
-  } else {
-    // Fisher only shows the optimal score if the partition is fixed.
-    if (! data['options']['fix_partition']) tbl.className += " no_thresh";
+    tbl.className += " no_tp_thresh";
   }
   if (data['options']['pvalue_method'] == "Spearman's correlation coefficient") { 
     tbl.className += " spearman";
@@ -145,11 +143,12 @@ function make_results_table() {
     add_text_cell(row, motif['alt'], 'col_name');
     add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
     add_text_cell(row, motif['evalue'], 'col_evalue');
+    add_text_cell(row, (motif['positive_thresh']).toFixed(2), 'col_p_thresh');
     add_text_cell(row, motif['pos'].toFixed(0), 'col_pos');
     add_text_cell(row, motif['neg'].toFixed(0), 'col_neg');
+    add_text_cell(row, (motif['true_positive_thresh']).toFixed(2), 'col_tp_thresh');
     add_text_cell(row, (100*motif['tp']/motif['pos']).toFixed(1) + "%", 'col_tp');
     add_text_cell(row, (100*motif['fp']/motif['neg']).toFixed(1) + "%", 'col_fp');
-    add_text_cell(row, (motif['score_threshold']).toFixed(2), 'col_threshold');
     add_text_cell(row, toExp(motif['pearsons_rho'], 2), 'col_pearsons_rho');
     add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
     add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');

@@ -1,42 +1,67 @@
 my $verbose = 1;
 my @methods = ('fisher', 'ranksum');
-#my @methods = ('fisher');
 my @scorings = ('totalhits', 'avg');
+my @controls = ('no', 'yes', 'fix');
+#my @controls = ('no');
 if (&is_comprehensive()) {
   push(@methods, '3dmhg', '4dmhg', 'linreg', 'spearman');
   push(@scorings, 'max', 'sum');
 }
+my $primary_only = 'common/Klf1-200-100.combined.fa';
+my $primary_only_nofasta = 'common/Klf1-200-100.combined.nofasta.fa';
+my $primary = 'common/Klf1-200-100.fa';
+my $primary = 'common/Klf1-200-100.fa';
+my $control = 'common/Klf1-200-100-shuffled.fa';
+my @sequences = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
 
 my $counter = 1;
 foreach my $method (@methods) {
   foreach my $scoring (@scorings) {
-    next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
-    my @args = ();
-    if ($method ne 'linreg' && $method ne 'spearman') { push(@args, '--control', 'common/Klf1-200-100-shuffled.s'); }
-    if ($scoring eq 'sum') { push(@args, '--pwm-threshold', '100'); }
-    &test('ame'.$counter, '',
-      'ame', '',
-      ['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', $verbose, '--evalue-report-threshold', '100',
-	#'--bgformat', 0, @args, 'common/Klf1-200-100.s', 'common/Jaspar-subset.meme'
-	'--bgfile', '--uniform--', @args, 'common/Klf1-200-100.s', 'common/Jaspar-subset.meme'
-      ],
-      [
-        {
-          output => 'results/ame'.$counter.'/ame.tsv', 
-          reference => 'ame/ame'.$counter.'.tsv',
-          type => 'text', ignore => ['^#']
-        },
-	{
-	  output => 'results/ame'.$counter.'/ame.html',
-	  reference => 'ame/ame'.$counter.'.html',
-	  type => 'json', ignore => [
-	    'data:(version|revision|release|cmd)',
-	    'data:sequence_db:source'
-	  ]
-	}
-      ],
-      catdir('results', 'ame' . $counter)
-    );
-    $counter++;
+    foreach my $cntrl (@controls) {
+      next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
+      next if ($method =~ /linreg/ && $cntrl eq 'fix');
+      my @args = ();
+      # these args must come last
+      my $cntrl_str;
+      if ($cntrl eq 'yes') {
+        next if ($method eq 'linreg' || $method eq 'spearman'); 
+        push(@args, '--bgfile', '--motif--');
+        push(@args, '--control', $control, $primary);
+        $cntrl_str = 'control';
+      } elsif ($cntrl eq 'no') {
+        push(@args, '--bgfile', '--uniform--');
+        if ($scoring eq 'sum') { push(@args, '--poslist', 'pwm', '--fasta-threshold', -7.3); }
+        push(@args, $primary_only);
+        $cntrl_str = 'no_control';
+      } elsif ($cntrl eq 'fix') {
+        push(@args, '--fix-partition', 100);
+        push(@args, $primary_only_nofasta);
+        $cntrl_str = 'fix-partition';
+      }
+      my $out = 'ame.'.$method.'.'.$scoring.'.'.$cntrl_str;
+      &test('ame'.$counter, '',
+	'ame', '',
+	['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', $verbose, '--evalue-report-threshold', '100',
+	  @args, @sequences
+	],
+	[
+	  {
+	    output => 'results/ame'.$counter.'/ame.tsv', 
+	    reference => 'ame/'.$out.'.tsv',
+	    type => 'text', ignore => ['^#']
+	  },
+	  {
+	    output => 'results/ame'.$counter.'/ame.html',
+	    reference => 'ame/'.$out.'.html',
+	    type => 'json', ignore => [
+	      'data:(version|revision|release|cmd)',
+	      'data:sequence_db:source'
+	    ]
+	  }
+	],
+	catdir('results', 'ame' . $counter)
+      );
+      $counter++;
+    } # control
   } # scoring
 } # method
