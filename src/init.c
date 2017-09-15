@@ -816,7 +816,7 @@ void init_meme(
     if (!max_nsites) max_nsites = n_primary_samples; // default 
   } else { // TCM model 
     if (min_nsites<2) min_nsites = 2; // default 
-    if (!max_nsites) max_nsites = MIN(5*n_primary_samples, 50);
+    if (!max_nsites) max_nsites = MIN(5*n_primary_samples, 600);
   }
 
   // check that max number of sites >= min number of sites 
