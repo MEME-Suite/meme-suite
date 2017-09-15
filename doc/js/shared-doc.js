@@ -49,7 +49,7 @@ var shared_doc = {
     "The background model normalizes for biased distribution of individual letters in the sequences. ",
     "The value of <span class=\"pdat\">file</span> is either the path to a file in ",
     "<a href=\"bfile-format.html\">Markov Background Model Format</a>, or one of the keywords ",
-    "<code>motif-file</code>, <code>--motif--</code> or <code>--uniform--</code>. ",
+    "<code>--motif--</code>, <code>motif-file</code> or <code>--uniform--</code>. ",
     "The first two keywords cause the 0-order letter frequencies contained in the ",
     {"if": "spamo", "yes": "<b>primary</b> "},
     {"if": "centrimo", "yes": "<b>first</b> "},
@@ -72,6 +72,24 @@ var shared_doc = {
         }
       ]
     }
+  ],
+
+  /* pseudocount */
+  "all-pseudo-opt": ["motif-pseudo"],
+  "all-pseudo-val": ["pseudocount"],
+  "all-pseudo-desc": [
+    "Add a this total pseudocount to the counts in each motif column when converting a frequency matrix to a log-odds score matrix. ",
+    "The pseudocount added to each count is <span class=\"pdat\">pseudocount</span> times the background frequency of the letter (see option ",
+    "<span class=\"popt\">", 
+      {"if": "ddash", "yes": "--", "no": "-"},
+      {"if": "bfile", "yes": "bfile", "no": "bgfile"}, 
+    "</span>, above). ",
+    "<b>Note:</b> Counts are computed from <a href=meme-format.html>MEME formatted motifs</a> by multiplying ",
+    "the frequency of the letter times the value of <code>nsites</code> given in the motif <code>letter-probability matrix</code> header line. ",
+      {"if": "legacy", "yes": "<b>Note:</b> The synomym <span class=\"popt\">--pseudocount</span> is also allowed. "},
+  ],
+  "all-pseudo-def": [
+    "The program applies a pseudocount of 0.1."
   ],
 
   /* alph */

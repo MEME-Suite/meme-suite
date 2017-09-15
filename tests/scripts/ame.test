@@ -1,4 +1,4 @@
-my $verbose = 1;
+my $verbose = 2;
 my @methods = ('fisher', 'ranksum');
 my @scorings = ('totalhits', 'avg');
 my @controls = ('no', 'yes', 'fix');
@@ -21,20 +21,23 @@ foreach my $method (@methods) {
       next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
       next if ($method =~ /linreg/ && $cntrl eq 'fix');
       my @args = ();
+      #push (@args, '--rsmethod', 'better') if ($method eq 'ranksum');  # not yet supported
       # these args must come last
       my $cntrl_str;
       if ($cntrl eq 'yes') {
-        next if ($method eq 'linreg' || $method eq 'spearman'); 
-        push(@args, '--bgfile', '--motif--');
+        next if ($method eq 'linreg' || $method eq 'spearman' || $method eq '3dmhg' || $method eq '4dmhg'); 
+        push(@args, '--bgfile', '--motif--', '-motif-pseudo', '0') if ($scoring ne 'sum');
+        push(@args, '--bgfile', '--motif--', '-pseudocount', '0.25') if ($scoring eq 'sum');
         push(@args, '--control', $control, $primary);
         $cntrl_str = 'control';
       } elsif ($cntrl eq 'no') {
         push(@args, '--bgfile', '--uniform--');
-        if ($scoring eq 'sum') { push(@args, '--poslist', 'pwm', '--fasta-threshold', -7.3); }
+        push(@args, '--poslist', 'pwm', '--fasta-threshold', -7.3) if ($scoring eq 'sum');
+        push(@args, '--poslist', 'fasta', '--pwm-threshold', 60) if ($scoring ne 'sum' && $scoring ne 'totalhits');
         push(@args, $primary_only);
         $cntrl_str = 'no_control';
       } elsif ($cntrl eq 'fix') {
-        push(@args, '--fix-partition', 100);
+        push(@args, '--fix-partition', 123);
         push(@args, $primary_only_nofasta);
         $cntrl_str = 'fix-partition';
       }
@@ -45,6 +48,11 @@ foreach my $method (@methods) {
 	  @args, @sequences
 	],
 	[
+	  {
+	    output => 'results/ame'.$counter.'/sequences.tsv', 
+	    reference => 'ame/'.$out.'.sequences.tsv',
+	    type => 'text', ignore => ['^#']
+	  },
 	  {
 	    output => 'results/ame'.$counter.'/ame.tsv', 
 	    reference => 'ame/'.$out.'.tsv',

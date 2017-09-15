@@ -153,7 +153,7 @@
 		    score threshold (the sequence motif score), or over the labeling
 		    of positives (partition maximization). The motif score threshold is
 		    optimized if you specify either <span class="popt">--control </span> 
- 		    or <span class="popt">--fix_partition</span>.  Otherwise, partition
+ 		    or <span class="popt">--fix-partition</span>.  Otherwise, partition
 		    maximization is performed, and the results will depend strongly on either 
 		    <span class="popt">--pwm_threshold</span> or
 		    <span class="popt">--fasta_threshold</span> (see below).</dd>
@@ -173,6 +173,7 @@
 		    on score ranks rather than scores, and the same comments and restrictions apply, except
 		    that you may omit FASTA scores from the FASTA ID lines; in that case the FASTA ranks
 		    will be determined by the input order of the sequences.
+                    Not valid with <code>--control</code>.  </dd>
                   <dt><code>3dmhg</code> and <code>4dmhg</code> -</dt> 
 		    <dd>The 3-dimensional (<code>3dmhg</code>) and 4-dimensional (<code>4dmhg</code>)
 		    multi-hypergeometric tests are <b>two-tailed tests</b> described in McLeay and Bailey, 
@@ -182,12 +183,12 @@
 		    <code>4dmhg</code> function discriminates among sequences with 0, 1, 2 or &ge; 3 hits.
 		    <b>Note:</b> Motifs enriched in <i>either</i> 
                     the primary or control sequences (or at the top or bottom of the primary sequences 
-                    if you only give one sequence file) are considered significant by these tests.</dd>
+                    if you only give one sequence file) are considered significant by these tests.
+                    Not valid with <code>--control</code>.  </dd>
                 </dl> 
                   All statistical tests except <code>3dmhg</code> and <code>4dmhg</code> use the 
                   alternative hypothesis that high motif scores are enriched in the primary sequences,
                   or among the first sequences (or those with low FASTA scores) if you do not give control sequences.
-		  Note that the Spearman rank correlation test does not calculate <i>p</i>-values. 
               </td>
               <td>The Fisher's Exact test (<code>fisher</code>) is used for testing motif enrichment.</td>
             </tr>
@@ -211,44 +212,11 @@
             </tr>
             <script>
               wropt("all-xalph", {"ddash": true});
+              wropt("all-bg", {"ddash": true, "centrimo": true, "sequences": true});
+              wropt("all-pseudo", {"ddash": true, "legacy": true});
+              wropt("all-inc", {"inc": true, "ddash": true, "centrimo": true});
+              wropt("all-inc", {"inc": false, "ddash": true, "centrimo": true});
             </script>
-            <tr>
-              <td class="popt">--bgformat</td><td>0|1|2</td>
-              <td>Select the background source.
-                <dl>
-                  <dt>0 - uniform background</dt>
-                  <dt>1 - motif file</dt>
-                  <dt>2 - background file (see the <span class="popt">--bgfile</span> option)</dt>
-                </dl>
-              </td>
-              <td>The background specified in the (first) motif file is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">--bgfile</td><td><span class="pdat">bfile</span></td>
-              <td>Use the 0-order frequencies in the specified file in
-              <a href="bfile-format.html">Markov Background Model format</a>
-	      as the background model for converting the position-specific probability
-	      matrix (PSPM) motifs into position-specific log-odds scoring matrices (PSSM).
-	      The background model normalizes for biased distribution of single letters in the sequences.
-	      This option overrides the <span class="popt">--bgformat</span> option.</td>
-              <td>Use frequencies based on the (first) motif file. See also
-              <span class="popt">--bgformat</span>.</td>
-            </tr>
-            <tr>
-              <td class="popt">--pseudocount</td>
-              <td><span class="pdat">pseudocount</span></td>
-              <td>Add a this total pseudocount to the counts in each motif column
-                when converting a frequency matrix to a log-odds score matrix.
-                The pseudocount added to each count is <span class="pdat">pseudocount</span>
-                times the background frequency of the letter (see option
-                <span class="popt">--bgfile</span>, above).
-                <b>Note:</b> Counts are computed from
-                <a href=meme-format.html>MEME formatted motifs</a> by multiplying the
-                the frequency of the letter times the value of <code>nsites</code> given
-                in the motif <code>letter-probability matrix</code> header line.
-              </td>
-              <td>The program applies a pseudocount of 0.25.</td>
-            </tr>
             <tr>
               <td class="popt">--pvalue-threshold</td><td><span class="pdat">pvalue</span></td>
               <td>Threshold to consider single motif hit significant; only valid with <code>totalhits</code>
@@ -293,7 +261,7 @@
 		If you give FASTA scores in the sequence IDs, AME will first 
 		sort the primary sequences in order of <b>increasing</b> FASTA score 
 		before labeling the 'positives'.  May not be use with <span class="popt">--control</span> 
-		or <span class="popt">--poslist pwn</span>.
+		or <span class="popt">--poslist pwm</span>.
 	      </td>
               <td>If no control set is provided, partition maximization is performed over the input sequences
 		sorted by FASTA score (or by motif score if you specify <span class="popt">--poslist pwm</span>).

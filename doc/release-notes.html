@@ -27,10 +27,8 @@
 	    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
 	    <li>New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
 	    <li>New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
-	    <li>New --exc switch to CentriMo to allow excluding motifs whose names match a pattern.</li>
-	    <li>New --inc switch to CentriMo to allow including motifs whose names match a pattern.</li>
+	    <li>New --inc and --exc switches to CentriMo and AME allow choosing motifs whose names match a pattern.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
-	    <li>New --inc and --exc switches to CentriMo to allow choosing a subset of query motifs.
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
 	    <li>Tomtom:
 	      <ul>
@@ -53,13 +51,17 @@
 	        <li>made p-value computions in log space</li>
 	        <li>fisher method: now performs optimization over motif score thresholds
 		    in --fix-partition or --control modes
-		<li>linreg method: now computes p-values and reports Pearson's correlation coefficient
+		<li>linreg method: now computes p-values and optimizes the p-value of the
+			Pearson's correlation coefficient, rather than mean squared error
 		<li>spearmans method: now does partition maximization and computes p-values
 		<li>report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
 			instead of raw p-value and p-value adjusted for tests+motifs
 		<li>changed --pvalue-report-threshold to --evalue-report-threshold
 		<li>added Pos, Neg, %TP, %FP and Score columns to Fisher test output.
 		<li>changed "--method mhg" to "--method 3dmhg"
+		<li>removed "--bgformat" option and made selection of background model identical to CentriMo's method
+                <li>changed the default pseudocount to 0.1 (like CentriMo) and changed the option
+			from "--pseudocount" to "--motif-pseudo" (like CentriMo).
               </ul>
             </li>
 	    <li>AME Website:

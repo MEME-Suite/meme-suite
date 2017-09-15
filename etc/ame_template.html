@@ -217,6 +217,9 @@
         }
 	document.write('Background model frequencies: ' + data['background']['frequencies'] + '<br>');
 	document.write('Total pseudocount added to a motif column: ' + data['options']['pseudocount'] + '<br>');
+        if (!data['control_db'] && !data['options']['fix_partition']) {
+          document.write('FASTA scores provided: ' +  (data['sequence_db']['fasta_scores'] ? 'yes' : 'no') + '<br>');
+        }
        
         // Statistical test stuff.
 	var fisher_method = data['options']['pvalue_method'] == "Fisher's exact test";
@@ -235,18 +238,28 @@
         }
 
 	// Labeling positives
+        var fasta_scores = data['sequence_db']['fasta_scores'];
         if (data['control_db']) {
-          document.write("Labeling positives: all primary sequences (" + data['sequence_db']['count'] + ") are labeled as 'positive'<br>");
+          document.write("Labeling positives: all " + data['sequence_db']['count'] + " primary sequences are labeled as 'positive';" 
+            + " all " + data['control_db']['count'] + " control sequences are labeled as 'negative'<br>");
         } else if (data['options']['fix_partition']) {
           if (data['options']['positive_list'] == 'FASTA') {
-            document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the lowest FASTA scores (or first "
-              + data['options']['partition'] + " sequences if you did not provide FASTA scores) are labeled as 'positive'<br>");
+            var extra1 = fasta_scores ? " sequences with the lowest FASTA scores" : " sequences";
+            if (fasta_scores) {
+              document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the lowest FASTA scores are labeled as 'positive' (fixed partition)<br>");
+            } else {
+              document.write("Labeling positives: the first " + data['options']['partition'] + " sequences are labeled as 'positive' (fixed partition)<br>");
+            }
           } else {
-            document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the highest motif scores are labeled as 'positive'<br>");
+            document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the highest motif scores are labeled as 'positive (fixed partition)'<br>");
           }
         } else {
           if (data['options']['positive_list'] == 'FASTA') {
-            document.write("Labeling positives: sequences with FASTA scores (or input ranks if you did not provide FASTA scores) &le; 'Pos Thresh' are labeled as 'positive'</br>");
+            if (fasta_scores) {
+              document.write("Labeling positives: sequences with FASTA scores &le; 'Pos Thresh' are labeled as 'positive'</br>");
+            } else {
+              document.write("Labeling positives: sequences with input ranks &le; 'Pos Thresh' are labeled as 'positive'</br>");
+            }
           } else {
             document.write("Labeling positives: sequences with the sequence motif scores &ge; 'Pos Thresh' are labeled as 'positive'<br>");
           }
@@ -264,7 +277,7 @@
             }
           }
         } else {
-          document.write("Classifying positives: not applicable; the test is based on only the 'positive' sequences; the remaining sequences are ignored <br>");
+          document.write("Classifying positives: not applicable; the test is based on only the 'positive' sequences and the remaining sequences are ignored <br>");
         }
 
         // Special for no-threshold methods
