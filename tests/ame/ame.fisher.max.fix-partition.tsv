@@ -1,0 +1,18 @@
+rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA <=	pos	neg	PWM >=	TP	%TP	FP	%FP
+1	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	7.54e-9	2.55e-6	3.31e-5	338	123	123	215	18.4	73	59.35	59	27.44
+2	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	1.43e-7	4.83e-5	6.28e-4	338	123	123	215	42.6	64	52.03	51	23.72
+3	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	2.01e-6	6.81e-4	8.85e-3	338	123	123	215	320	30	24.39	13	6.05
+4	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	2.07e-6	7.01e-4	9.11e-3	338	123	123	215	146	54	43.90	42	19.53
+5	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	1.12e-5	3.79e-3	4.92e-2	338	123	123	215	138	36	29.27	22	10.23
+6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	6.59e-5	2.20e-2	2.86e-1	338	123	123	215	1.53e+03	30	24.39	18	8.37
+7	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	5.19e-4	1.61e-1	2.09e0	338	123	123	215	248	26	21.14	17	7.91
+8	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	5.19e-4	1.61e-1	2.09e0	338	123	123	215	248	26	21.14	17	7.91
+9	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	6.31e-4	1.92e-1	2.50e0	338	123	123	215	415	29	23.58	21	9.77
+10	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	1.24e-2	9.85e-1	1.28e1	338	123	123	215	23.8	73	59.35	99	46.05
+11	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	2.78e-2	1.00e0	1.30e1	338	123	123	215	3.1	40	32.52	48	22.33
+12	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	9.61e-2	1.00e0	1.30e1	338	123	123	215	3.35e-05	118	95.93	197	91.63
+13	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	1.35e-1	1.00e0	1.30e1	338	123	123	215	164	33	26.83	45	20.93
+
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 15 2017 at 18:19:22
+# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
+# ame --method fisher --scoring max --oc results/ame9 --silent --verbose 2 --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

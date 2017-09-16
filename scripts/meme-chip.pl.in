@@ -1142,7 +1142,7 @@ sub tomtom {
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'Tomtom HTML'},
-        {FILE => catfile($tomtom_dir, 'tomtom.txt'), NAME => 'Tomtom text'},
+        {FILE => catfile($tomtom_dir, 'tomtom.tsv'), NAME => 'Tomtom TSV'},
         {FILE => catfile($tomtom_dir, 'tomtom.xml'), NAME => 'Tomtom XML'}
       ]);
 

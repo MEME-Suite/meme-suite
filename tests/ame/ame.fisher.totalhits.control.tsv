@@ -1,0 +1,6 @@
+rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	pos	neg	PWM >=	TP	%TP	FP	%FP
+1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	7.67e-14	2.59e-11	3.37e-10	338	169	169	1	67	39.64	11	6.51
+
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 15 2017 at 18:19:22
+# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
+# ame --method fisher --scoring totalhits --oc results/ame2 --silent --verbose 2 --evalue-report-threshold 100 --bgfile --motif-- -motif-pseudo 0 --control common/Klf1-200-100-shuffled.fa common/Klf1-200-100.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

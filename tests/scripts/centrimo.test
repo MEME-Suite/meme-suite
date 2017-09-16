@@ -3,7 +3,7 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo1', '-flip',
     '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.s', 'centrimo/dreme-Klf1.xml'],
+    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
   [
     {
       output => 'results/centrimo1/site_counts.txt', 
@@ -31,7 +31,7 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo2', '-flip',
     '-bfile', '--motif--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.s', 'centrimo/dreme-Klf1.xml'],
+    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
   [
     {
       output => 'results/centrimo2/site_counts.txt', 
@@ -59,7 +59,7 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['-verbosity', 1, '-oc', 'results/centrimo3', '-flip',
     '-bfile', '--uniform--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.s', 'centrimo/dreme-Klf1.xml'],
+    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
   [
     {
       output => 'results/centrimo3/site_counts.txt', 

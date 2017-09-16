@@ -1,0 +1,18 @@
+rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA <=	pos	neg	Spearmans's CC
+1	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	3.32e-1	3.32e-1	4.32e0	1	123	123	0	0.0395
+2	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	3.66e-1	3.66e-1	4.76e0	1	123	123	0	0.0313
+3	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	3.96e-1	3.96e-1	5.15e0	1	123	123	0	0.0241
+4	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	4.23e-1	4.23e-1	5.49e0	1	123	123	0	0.0178
+5	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	5.53e-1	5.53e-1	7.19e0	1	123	123	0	-0.0122
+6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	5.58e-1	5.58e-1	7.25e0	1	123	123	0	-0.0132
+7	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	6.01e-1	6.01e-1	7.81e0	1	123	123	0	-0.0233
+8	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	7.15e-1	7.15e-1	9.29e0	1	123	123	0	-0.0517
+9	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	7.33e-1	7.33e-1	9.53e0	1	123	123	0	-0.0567
+10	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	8.03e-1	8.03e-1	1.04e1	1	123	123	0	-0.0776
+11	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	8.43e-1	8.43e-1	1.10e1	1	123	123	0	-0.0916
+12	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	9.04e-1	9.04e-1	1.17e1	1	123	123	0	-0.118
+13	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	9.43e-1	9.43e-1	1.23e1	1	123	123	0	-0.143
+
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 15 2017 at 18:19:22
+# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
+# ame --method spearman --scoring max --oc results/ame38 --silent --verbose 2 --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
