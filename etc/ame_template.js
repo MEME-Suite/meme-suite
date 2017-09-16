@@ -147,8 +147,8 @@ function make_results_table() {
     add_text_cell(row, motif['pos'].toFixed(0), 'col_pos');
     add_text_cell(row, motif['neg'].toFixed(0), 'col_neg');
     add_text_cell(row, (motif['true_positive_thresh']).toFixed(2), 'col_tp_thresh');
-    add_text_cell(row, (100*motif['tp']/motif['pos']).toFixed(1) + "%", 'col_tp');
-    add_text_cell(row, (100*motif['fp']/motif['neg']).toFixed(1) + "%", 'col_fp');
+    add_text_cell(row, motif['tp'].toFixed(0) + ' (' + (motif['pos']!=0 ? (100*motif['tp']/motif['pos']).toFixed(1) : '0') + "%)", 'col_tp');
+    add_text_cell(row, motif['fp'].toFixed(0) + ' (' + (motif['neg']!=0 ? (100*motif['fp']/motif['neg']).toFixed(1) : '0') + "%)", 'col_fp');
     add_text_cell(row, toExp(motif['pearsons_rho'], 2), 'col_pearsons_rho');
     add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
     add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');

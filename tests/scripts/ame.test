@@ -2,7 +2,6 @@ my $verbose = 2;
 my @methods = ('fisher', 'ranksum');
 my @scorings = ('totalhits', 'avg');
 my @controls = ('no', 'yes', 'fix');
-#my @controls = ('no');
 if (&is_comprehensive()) {
   push(@methods, '3dmhg', '4dmhg', 'linreg', 'spearman');
   push(@scorings, 'max', 'sum');
@@ -42,31 +41,37 @@ foreach my $method (@methods) {
         $cntrl_str = 'fix-partition';
       }
       my $out = 'ame.'.$method.'.'.$scoring.'.'.$cntrl_str;
+      my $check_html =
+	{
+	  output => 'results/ame'.$counter.'/ame.html',
+	  reference => 'ame/'.$out.'.html',
+	  type => 'json', ignore => [
+	    'data:(version|revision|release|cmd)',
+	    'data:sequence_db:source'
+	  ]
+	};
+      my $check_tsv =
+	{
+	  output => 'results/ame'.$counter.'/ame.tsv', 
+	  reference => 'ame/'.$out.'.tsv',
+	  type => 'text', ignore => ['^#']
+	};
+      my $check_seq = 
+	{
+	  output => 'results/ame'.$counter.'/sequences.tsv', 
+	  reference => 'ame/'.$out.'.sequences.tsv',
+	  type => 'text', ignore => ['^#']
+	};
+
+      # Only fisher creates a sequence TSV file.
+      my $checks = ($method eq "fisher") ? [$check_html, $check_tsv, $check_seq] : [$check_html, $check_tsv];
+
       &test('ame'.$counter, '',
 	'ame', '',
 	['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', $verbose, '--evalue-report-threshold', '100',
 	  @args, @sequences
 	],
-	[
-	  {
-	    output => 'results/ame'.$counter.'/sequences.tsv', 
-	    reference => 'ame/'.$out.'.sequences.tsv',
-	    type => 'text', ignore => ['^#']
-	  },
-	  {
-	    output => 'results/ame'.$counter.'/ame.tsv', 
-	    reference => 'ame/'.$out.'.tsv',
-	    type => 'text', ignore => ['^#']
-	  },
-	  {
-	    output => 'results/ame'.$counter.'/ame.html',
-	    reference => 'ame/'.$out.'.html',
-	    type => 'json', ignore => [
-	      'data:(version|revision|release|cmd)',
-	      'data:sequence_db:source'
-	    ]
-	  }
-	],
+        $checks,
 	catdir('results', 'ame' . $counter)
       );
       $counter++;

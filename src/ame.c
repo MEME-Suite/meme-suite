@@ -460,7 +460,7 @@ void seqwr (char* format, ...) {
 /*****************************************************************************
 * Output the TP and FP sequences in TSV format.
 *****************************************************************************/
-void output_sequences(
+void output_tp_fp_sequences(
   bool first_motif,		// true if first motif ever
   char *db_source,		// filename of the motif DB
   MOTIF_T *motif,		// the motif
@@ -471,7 +471,7 @@ void output_sequences(
 ) {
   int i;
 
-  // Print the header line.
+  // Open the file and print the header line.
   if (first_motif) {
     const char *MOTIF_DB = "motif_DB";
     const char *MOTIF_ID = "motif_ID";
@@ -489,6 +489,12 @@ void output_sequences(
     arraylst_add((char *)TP_SCORE, headers);
     arraylst_add((char *)CLASS, headers);
 
+    // Open the output file;
+    char *path = make_path_to_file(options.outputdir, SEQ_FILENAME);
+    options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+    myfree(path);
+
+    // Print the header line.
     for (i=0; i<arraylst_size(headers); i++) {
       seqwr(i==0?"%s":"\t%s", arraylst_get(i, headers));
     }
@@ -497,6 +503,7 @@ void output_sequences(
   }
 
   // Print the true and false positives;
+  int n_found = 0;
   bool pos_fasta = (POS_FASTA == options.positive_list);
   for (i=0; i<num_seqs; i++) {
     bool label_pos;
@@ -507,7 +514,6 @@ void output_sequences(
       tp_score = rankings[i]->pwm_score;
       label_pos = (p_score <= result->p_thresh);
       class_pos = (tp_score >= result->tp_thresh);
-fprintf(stderr, "howdy p_score %f result->p_thresh %f label_pos %d\n", p_score, result->p_thresh, label_pos);
     } else {
       p_score = rankings[i]->pwm_score;
       tp_score = rankings[i]->f_score;
@@ -516,6 +522,7 @@ fprintf(stderr, "howdy p_score %f result->p_thresh %f label_pos %d\n", p_score, 
     }
     // Print only classified positives (tp and fp);
     if (class_pos) {
+      n_found++;
       seqwr("%s\t%s\t%s\t%.3g\t%.3g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
@@ -526,7 +533,8 @@ fprintf(stderr, "howdy p_score %f result->p_thresh %f label_pos %d\n", p_score, 
       );
     }
   } // seqs
-} // output_sequences
+  if (n_found) seqwr("#\n");
+} // output_tp_fp_sequences
 
 /*****************************************************************************
  * Write a motif result to JSON.
@@ -1124,9 +1132,6 @@ void ame_getopt(int argc, char *argv[]) {
   }
   char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
   options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
-  myfree(path);
-  path = make_path_to_file(options.outputdir, SEQ_FILENAME);
-  options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
   myfree(path);
 } // ame_getopt
 
@@ -1826,10 +1831,10 @@ AME_RESULT_T *ame_do_fisher_test(
 
       // Add to our motif list if most signficant so far.
       if (POS_FASTA == options.positive_list) {
-        p_thresh = rankings[split]->f_score;
+        p_thresh = rankings[split-1]->f_score;
         tp_thresh = options.fisher_pwm_threshold;
       } else {
-        p_thresh = rankings[split]->pwm_score;
+        p_thresh = rankings[split-1]->pwm_score;
         tp_thresh = options.fisher_fasta_threshold;
       }
       log_pright = getLogFETPvalue(tp, tp+fn, fp, tn+fp, false);
@@ -2315,6 +2320,22 @@ AME_RESULT_T *ame_get_motif_score(
     } else if (MULTIHG_METHOD == options.pvalue_method || LONG_MULTIHG_METHOD == options.pvalue_method) {
       rsr = ame_do_multihg_test(rankings, num_seqs, db_id, motif);
     }
+    // Set the adjusted p-value, E-value and if result is printable.
+    rsr->log_corrected_pvalue = ame_bonferroni_correction(rsr->log_pright, rsr->num_tests);
+    rsr->log_evalue = rsr->log_corrected_pvalue + log(num_motifs);
+    rsr->is_significant = (rsr->log_evalue <= log(options.evalue_report_threshold));
+    // Print the TP and FP sequences to the sequence TSV file.
+   if (FISHER_METHOD == options.pvalue_method) {
+      output_tp_fp_sequences(
+	first,		// first motif ever
+	db_source,	// filename of motif DB
+	motif,		// the motif
+	rsr,		// the motif's result
+	num_seqs,	// number of sequences in rankings
+	sequences,	// the sequences
+	rankings	// sequence rankings
+      ); 
+    }
   } else {
     // If no sequence has scored at all, then we give a null result.
     rsr = init_result(
@@ -2325,8 +2346,8 @@ AME_RESULT_T *ame_get_motif_score(
       0, // neg
       0, // tp
       0, // fp
-      0, // p_thresh
-      0, // tp_thresh
+      -1, // p_thresh
+      -1, // tp_thresh
       0, // log_pleft
       0, // log_pright: log_pv = log(1)
       0, // log_pboth
@@ -2334,23 +2355,10 @@ AME_RESULT_T *ame_get_motif_score(
       0,  // rho
       1 // num_tests
     );
+    rsr->log_corrected_pvalue = 0;
+    rsr->log_evalue = 0;
+    rsr->is_significant = false;
   }
-
-  // Set the adjusted p-value, E-value and if result is printable.
-  rsr->log_corrected_pvalue = ame_bonferroni_correction(rsr->log_pright, rsr->num_tests);
-  rsr->log_evalue = rsr->log_corrected_pvalue + log(num_motifs);
-  rsr->is_significant = (rsr->log_evalue <= log(options.evalue_report_threshold));
-
-  // Print the TP and FP sequences to the sequence TSV file.
-  output_sequences(
-    first,	// first motif ever
-    db_source,	// filename of motif DB
-    motif,	// the motif
-    rsr,	// the motif's result
-    num_seqs,	// number of sequences in rankings
-    sequences,	// the sequences
-    rankings	// sequence rankings
-  ); 
 
   // Free up some space - TODO: Move this into a more appropriate place
   for (i=0; i<num_seqs; i++) free(rankings[i]);
@@ -2378,8 +2386,10 @@ void output_tsv_result(
   const char *NUM_TESTS = "tests";
   const char *POS = "pos";
   const char *NEG = "neg";
-  const char *TP = "%TP";
-  const char *FP = "%FP";
+  const char *TP = "TP";
+  const char *TP_PCT = "%TP";
+  const char *FP = "FP";
+  const char *FP_PCT = "%FP";
   const char *FASTA = "FASTA <=";
   const char *PWM = "PWM >=";
   const char *PLEFT = "pleft";
@@ -2412,7 +2422,9 @@ void output_tsv_result(
   if (FISHER_METHOD == options.pvalue_method) {
     arraylst_add((POS_FASTA == options.positive_list) ? (char *)PWM : (char *)FASTA, headers);
     arraylst_add((char *)TP,  headers);
+    arraylst_add((char *)TP_PCT,  headers);
     arraylst_add((char *)FP,  headers);
+    arraylst_add((char *)FP_PCT,  headers);
   } else if (RANKSUM_METHOD == options.pvalue_method) {
     arraylst_add((char *)U, headers); 
     arraylst_add((char *)PLEFT,headers);
@@ -2461,7 +2473,9 @@ void output_tsv_result(
   // Finish with extra columns for some methods.
   if (FISHER_METHOD == options.pvalue_method) {
     tsvwr("\t%.3g", result->tp_thresh);
+    tsvwr("\t%i", result->tp);
     tsvwr("\t%.2f", result->pos > 0 ? (100.0 * result->tp)/result->pos : 0);
+    tsvwr("\t%i", result->fp);
     tsvwr("\t%.2f", result->neg > 0 ? (100.0 * result->fp)/result->neg : 0);
   } else if (RANKSUM_METHOD == options.pvalue_method) {
     tsvwr("\t%.4g\t", result->u);
