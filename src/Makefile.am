@@ -210,6 +210,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
+  ushuffle.c \
   wiggle-reader.c \
   write-mhmm.c \
   xlate-in.c \

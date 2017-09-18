@@ -7,16 +7,16 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
-        "release": "Thu Jul 27 17:36:34 2017 -0700",
+        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
+        "release": "Wed Apr 20 18:32:06 2016 +1000",
         "program": "AME",
         "cmd": [
           "ame", "--method", "fisher", "--scoring", "totalhits", "--oc",
-          "results/ame2", "--silent", "--verbose", "2",
+          "results/ame2", "--silent", "--verbose", "1",
           "--evalue-report-threshold", "100", "--bgfile", "--motif--",
-          "-motif-pseudo", "0", "--control",
-          "common/Klf1-200-100-shuffled.fa", "common/Klf1-200-100.fa",
-          "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
+          "-motif-pseudo", "0", "--control", "--shuffle--", "--kmer", "1",
+          "common/Klf1-200-100.fa", "common/Jaspar-subset.meme",
+          "common/Jaspar-subset2.meme"
         ],
         "options": {
           "scoring": "total_hits",
@@ -130,7 +130,7 @@
           "fasta_scores": false
         },
         "control_db": {
-          "source": "common/Klf1-200-100-shuffled.fa",
+          "source": "--shuffle--",
           "count": 169,
           "skipped": 0
         },
@@ -161,18 +161,18 @@
             "pos": 169,
             "neg": 169,
             "tp": 67,
-            "fp": 11,
+            "fp": 9,
             "positive_thresh": 169,
             "true_positive_thresh": 1,
             "number_of_tests": 338,
-            "corrected_pvalue": "2.59e-11",
-            "evalue": "3.37e-10"
+            "corrected_pvalue": "1.25e-12",
+            "evalue": "1.62e-11"
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_4.11.1";
 
     </script>
     <script type="text/javascript">

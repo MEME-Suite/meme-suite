@@ -12,6 +12,7 @@
 #include <string.h>
 #include "alphabet.h"
 #include "utils.h"
+#include "ushuffle.h"
 #include "seq.h"
 
 #define MAX_SEQ_NAME 100     // Longest sequence ID.
@@ -27,27 +28,27 @@ struct seq {
   unsigned int length;              // Sequence length.
   unsigned int offset;              // Offset from the start of complete sequence.
   unsigned int starting_coord;      // Starting coord of the start of complete sequence.
-  float weight;                 // Sequence weight.
-  char* sequence;               // The actual sequence.
-  int8_t* isequence;           // indexed sequence
-  int*  intseq;                 // The sequence in integer format.
-  unsigned int num_priors;      // Number of priors
-  double* priors;               // The priors corresponding to the sequence.
-  int*  gc;                     // Cumulative counts of the second complementary pair (G & C in DNA); note: 2Gb size limit.
-  double total_gc;              // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
-  bool is_complete;        // Is this the end of the sequence?
+  float weight;                     // Sequence weight.
+  char *sequence;                   // The actual sequence.
+  int8_t *isequence;                // indexed sequence
+  int *intseq;                      // The sequence in integer format.
+  unsigned int num_priors;          // Number of priors
+  double *priors;                   // The priors corresponding to the sequence.
+  int *gc;                          // Cumulative counts of the second complementary pair (G & C in DNA); note: 2Gb size limit.
+  double total_gc;                  // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
+  bool is_complete;                 // Is this the end of the sequence?
 };
 
 
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
-SEQ_T* allocate_seq
-  (char* name,
-   char* description,
-   unsigned int offset,
-   char* sequence)
-{
+SEQ_T* allocate_seq(
+  char* name,
+  char* description,
+  unsigned int offset,
+  char* sequence
+) {
   SEQ_T* new_sequence;
 
   // Allocate the sequence object.
@@ -319,8 +320,8 @@ void set_seq_priors
 /**************************************************************************
  * Copy a sequence object.  Memory must be freed by caller.
  **************************************************************************/
-SEQ_T* copy_sequence
-  (SEQ_T* source_sequence)
+SEQ_T *copy_sequence
+  (SEQ_T *source_sequence)
 {
   // Allocate the sequence object.
   SEQ_T* new_sequence;
@@ -514,7 +515,7 @@ void prepare_sequence (
   if (badchar) {
     fprintf(stderr, "Warning: converted %d non-alphabetic ", badchar);
     fprintf(stderr, "characters to %c in sequence %s.\n", wildcard, 
-        get_seq_name(sequence));
+      get_seq_name(sequence));
   }
 
   // Add flanking X's.
@@ -687,7 +688,6 @@ void set_sequence_weights
   free_array(weights);
 }
 
-
 /****************************************************************************
  *  Return an array containing the frequencies in the sequence for each
  *  character of the alphabet. Characters not in the alphabet are not
@@ -735,6 +735,35 @@ ARRAY_T* get_sequence_freqs
 
   return freqs;
 }
+
+/****************************************************************************
+ * Shuffle the letters of a sequence.
+ ****************************************************************************/
+SEQ_T *shuffle_seq (
+  SEQ_T *seq,		// a sequence
+  int kmer,		// preserve the frequencies of words of size kmer
+  int i_copy		// a number to add to the new sequence name
+) {
+
+  // Create the new sequence.
+  SEQ_T *new_seq = copy_sequence(seq);
+
+  // Shuffle the  sequence.
+  ushuffle(seq->sequence, new_seq->sequence, seq->length, kmer);
+
+  // Create the new name, shortening if necessary.
+  int pad = log(i_copy)/log(10) + 1;	// number of digits in the copy number
+  char name[MAX_SEQ_NAME+1];
+  int len = strlen(seq->name);
+  strncpy(name, seq->name, MAX_SEQ_NAME);
+  if (len > MAX_SEQ_NAME - pad) {
+    len = MAX_SEQ_NAME - pad;
+    name[len] = '\0';
+  }
+  sprintf(new_seq->name, "%s_shuf_%-3i", seq->name, i_copy);
+
+  return(new_seq);
+} // shuffle_seq
 
 /****************************************************************************
  * Free one sequence object.

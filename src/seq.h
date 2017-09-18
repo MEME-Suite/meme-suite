@@ -12,6 +12,7 @@
 #include "alphabet.h"
 #include "array.h"
 #include "utils.h"
+#include "ushuffle.h"
 
 // A sequence object.
 typedef struct seq SEQ_T;
@@ -197,6 +198,15 @@ ARRAY_T* get_sequence_freqs
  * Extract a subsequence string from a seq object.
  ****************************************************************************/
 char* get_raw_subsequence(int start, int stop, SEQ_T* a_sequence);
+
+/****************************************************************************
+ * Shuffle the letters of a sequence.
+ ****************************************************************************/
+SEQ_T *shuffle_seq (
+  SEQ_T* seq,		// a sequence
+  int kmer,		// preserve the frequencies of words of size kmer
+  int i_copy		// a number to add to the new sequence name
+);
 
 /****************************************************************************
  * Free one sequence object.

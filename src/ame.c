@@ -10,7 +10,6 @@
  * of genes that have been found by an experimental method that
  * provides ranks, such as microarray or ChIP-chip.
  ********************************************************************/
-
 #include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -62,6 +61,8 @@ typedef struct  {
   bool scan_separately; // scan strands separately
   char* seq_source; //(primary) input sequences in fasta format
   char* control_filename; //control input sequences in fasta format
+  int kmer;		// preserve counts of words of this size when shuffling
+  int seed;		// random number seed
   char* commandline; // command line with path stripped from program name
   float pseudocount; //add to the motif frequency counts
   int scoring; //AVG_ODDS or MAX_ODDS
@@ -152,6 +153,7 @@ void ame_set_defaults() {
   default_options.scan_separately = false;
   default_options.seq_source = NULL;
   default_options.control_filename = NULL;
+  default_options.kmer = 2;
   default_options.commandline = NULL;
   default_options.pseudocount = 0.1;
   default_options.scoring = AVG_ODDS; 
@@ -364,7 +366,7 @@ ARRAY_T *check_fasta_scores(
   bool scores_found = false;
   ARRAY_T *seq_fscores = allocate_array(num_seqs);
 
-  if (!options.control_filename) {
+  if (! options.control_filename) {
     // Initialize the global seq_fscores and test for not all scores equal.
     for (i=0; i<num_seqs; i++) {
       double fscore = atof(get_seq_description(sequences[i]));
@@ -804,10 +806,11 @@ void ame_usage(char *format, ...) {
 * Get and process the command line options.
 *****************************************************************************/
 void ame_getopt(int argc, char *argv[]) {
-  const int num_options = 26; // change this if the number of options changes
+  const int num_options = 27; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
+    {"kmer", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -857,6 +860,8 @@ void ame_getopt(int argc, char *argv[]) {
       options.alph_file = option_value;
     } else if (strcmp(option_name, "control") == 0) {
       options.control_filename = option_value;
+    } else if (strcmp(option_name, "kmer") == 0) {
+      options.kmer = atoi(option_value);
     } else if (strcmp(option_name, "bgfile") == 0) {
       options.bg_source = option_value;
     } else if (strcmp(option_name, "o") == 0) {
@@ -2652,8 +2657,9 @@ int main(int argc, char *argv[]) {
   ame_set_defaults(); 		// Set default cmd line options.
   ame_getopt(argc, argv); 	// Get command line options.
 
-  // Initialize random number generator.
-  srand_mt(0);
+  // set random number generators
+  srand_mt(options.seed);
+  set_randfunc((randfunc_t) random_mt); // for ushuffle
 
   /* Record the execution start and end times */
   if (verbosity >= HIGH_VERBOSE) {
@@ -2704,13 +2710,24 @@ int main(int argc, char *argv[]) {
   int neg_num_seqs = 0;
   int neg_num_skipped = 0;
   if (options.control_filename) {
-    DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
     options.fix_partition = num_seqs;
-    get_fasta_scores = false;
-    ame_read_sequences(max_width, options.alphabet, options.control_filename, "control", 
-      &num_seqs, &neg_num_skipped, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
-    neg_num_seqs = num_seqs - options.fix_partition;
-  }
+    if (strcmp(options.control_filename, "--shuffle--") == 0) {
+      DEBUG_FMT(NORMAL_VERBOSE, "Creating control sequences by shuffling input sequences preserving %i-mers.\n", options.kmer);
+      sequences = (SEQ_T**)mm_realloc(sequences, sizeof(SEQ_T*) * 2 * num_seqs);
+      int i;
+      for (i=0; i<num_seqs; i++) {
+        sequences[num_seqs+i] = shuffle_seq(sequences[i], options.kmer, options.kmer);
+      }
+      neg_num_seqs = num_seqs;
+      num_seqs *= 2;
+    } else {
+      DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
+      get_fasta_scores = false;
+      ame_read_sequences(max_width, options.alphabet, options.control_filename, "control", 
+	&num_seqs, &neg_num_skipped, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
+      neg_num_seqs = num_seqs - options.fix_partition;
+    }
+  } // control
 
   // Check that fix_partition value is legal.
   if (options.fix_partition > num_seqs) {
