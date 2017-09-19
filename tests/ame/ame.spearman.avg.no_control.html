@@ -7,20 +7,18 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
-        "release": "Wed Apr 20 18:32:06 2016 +1000",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "AME",
         "cmd": [
-          "ame", "--method", "spearman", "--scoring", "avg", "--oc",
-          "results/ame35", "--silent", "--verbose", "1",
-          "--evalue-report-threshold", "100", "--bgfile", "--uniform--",
-          "--poslist", "fasta", "--pwm-threshold", "60",
-          "common/Klf1-200-100.combined.fa", "common/Jaspar-subset.meme",
-          "common/Jaspar-subset2.meme"
+          "ame", "--verbose", "1", "--method", "spearman", "--scoring", "avg",
+          "--oc", "results/ame35", "--silent", "--evalue-report-threshold",
+          "100", "--bgfile", "--uniform--", "--poslist", "fasta",
+          "--pwm-threshold", "60", "common/Klf1-200-100.combined.fa",
+          "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
           "scoring": "avg_odds",
-          "rs_method": "quick",
           "positive_list": "FASTA",
           "pvalue_method": "Spearman's correlation coefficient",
           "pseudocount": 0.1,
@@ -33,7 +31,8 @@
           "log_pwmscores": false,
           "linreg_normalise": false,
           "linreg_switchxy": true,
-          "fix_partition": false
+          "fix_partition": false,
+          "kmer": 2
         },
         "motif_dbs": [
           {
@@ -161,7 +160,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "2.58e-16",
             "evalue": "3.36e-15",
-            "spearmans_rho": 0.688242
+            "spearmans_rho": 0.688249
           }, {
             "db": 0,
             "id": "MA0270.1",
@@ -188,8 +187,8 @@
             "true_positive_thresh": 0,
             "number_of_tests": 309,
             "corrected_pvalue": "4.88e-7",
-            "evalue": "6.35e-6",
-            "spearmans_rho": 0.457062
+            "evalue": "6.34e-6",
+            "spearmans_rho": 0.457067
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -217,9 +216,9 @@
             "positive_thresh": -27.4915,
             "true_positive_thresh": 0,
             "number_of_tests": 309,
-            "corrected_pvalue": "3.29e-2",
+            "corrected_pvalue": "3.30e-2",
             "evalue": "4.28e-1",
-            "spearmans_rho": 0.324119
+            "spearmans_rho": 0.324099
           }, {
             "db": 0,
             "id": "MA0035.2",
@@ -250,7 +249,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "1.04e-1",
             "evalue": "1.35e0",
-            "spearmans_rho": 0.240862
+            "spearmans_rho": 0.240839
           }, {
             "db": 0,
             "id": "MA0300.1",
@@ -278,7 +277,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "1.87e-1",
             "evalue": "2.43e0",
-            "spearmans_rho": 0.242542
+            "spearmans_rho": 0.242535
           }, {
             "db": 0,
             "id": "MA0140.1",
@@ -314,9 +313,9 @@
             "positive_thresh": -7.9741,
             "true_positive_thresh": 0,
             "number_of_tests": 309,
-            "corrected_pvalue": "2.20e-1",
-            "evalue": "2.86e0",
-            "spearmans_rho": 0.22726
+            "corrected_pvalue": "2.22e-1",
+            "evalue": "2.88e0",
+            "spearmans_rho": 0.227068
           }, {
             "db": 0,
             "id": "MA0079.2",
@@ -346,7 +345,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "2.67e-1",
             "evalue": "3.47e0",
-            "spearmans_rho": 0.261637
+            "spearmans_rho": 0.261641
           }, {
             "db": 0,
             "id": "MA0309.1",
@@ -374,7 +373,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "5.44e-1",
             "evalue": "7.07e0",
-            "spearmans_rho": 0.215375
+            "spearmans_rho": 0.215366
           }, {
             "db": 0,
             "id": "MA0163.1",
@@ -408,7 +407,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "9.96e-1",
             "evalue": "1.29e1",
-            "spearmans_rho": 0.181928
+            "spearmans_rho": 0.181905
           }, {
             "db": 0,
             "id": "MA0443.1",
@@ -416,6 +415,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465947, 0.100498, 0.233388, 0.200166], 
               [0.333056, 0.000830565, 0.665283, 0.000830565], 
@@ -437,7 +437,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "9.97e-1",
             "evalue": "1.30e1",
-            "spearmans_rho": 0.186421
+            "spearmans_rho": 0.186414
           }, {
             "db": 1,
             "id": "MA0443.1",
@@ -445,6 +445,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465947, 0.100498, 0.233388, 0.200166], 
               [0.333056, 0.000830565, 0.665283, 0.000830565], 
@@ -466,7 +467,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "9.97e-1",
             "evalue": "1.30e1",
-            "spearmans_rho": 0.186388
+            "spearmans_rho": 0.186414
           }, {
             "db": 1,
             "id": "MA0039.1",
@@ -496,7 +497,7 @@
             "number_of_tests": 309,
             "corrected_pvalue": "1.00e0",
             "evalue": "1.30e1",
-            "spearmans_rho": 0.121421
+            "spearmans_rho": 0.121387
           }, {
             "db": 0,
             "id": "MA0091.1",
@@ -534,7 +535,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.1";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -4561,9 +4562,9 @@ div.big.prog_logo {
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4704,7 +4705,11 @@ div.big.prog_logo {
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

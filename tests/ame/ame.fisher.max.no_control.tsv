@@ -7,12 +7,7 @@ rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 6	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	4.50e-5	1.51e-2	1.96e-1	337	-20.1	146	192	60	60	41.10	40	20.83
 7	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	7.01e-5	2.33e-2	3.03e-1	337	-48.4	44	294	60	19	43.18	46	15.65
 8	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	1.37e-4	4.50e-2	5.86e-1	337	-242	7	331	60	7	100.00	90	27.19
-9	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	1.40e-2	9.91e-1	1.29e1	337	-44.1	60	278	60	10	16.67	18	6.47
-10	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	5.73e-2	1.00e0	1.30e1	337	-38.8	84	254	60	50	59.52	124	48.82
-11	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	5.73e-2	1.00e0	1.30e1	337	-49.5	40	298	60	11	27.50	47	15.77
-12	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	5.73e-2	1.00e0	1.30e1	337	-49.5	40	298	60	11	27.50	47	15.77
-13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	8.62e-2	1.00e0	1.30e1	337	13	245	93	60	12	4.90	1	1.08
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 17 2017 at 20:05:54
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 18 2017 at 19:12:18
 # Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
-# ame --method fisher --scoring max --oc results/ame7 --silent --verbose 1 --evalue-report-threshold 100 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
+# ame --verbose 1 --method fisher --scoring max --oc results/ame7 --silent --evalue-report-threshold 2 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
+        <code>fimo [options] &lt;motif file&gt; &lt;sequence file&gt;</code>
       </div>
     </div>
 
@@ -100,15 +100,14 @@
         The <a href="psp-format.html">MEME PSP file format</a> requires that a
         PSP be included for every position in the sequence to be scanned.
         This format is usually only practical for relatively small sequence
-        databases.
-        The
+        files.  The
         <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
         accommodates sequence segments with missing PSP values.
         When no PSP is available for a given position, FIMO will use the median PSP from the PSP
         distribution file.
         The
         <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
-        will work with large sequence databases, including full genomes.
+        will work with large sequence files, including full genomes.
         </p>
 
         <p>
@@ -120,15 +119,15 @@
       <h3>Input</h3>
       <div class="indent">
         
-        <h4>Motifs</h4>
-        <p>A file containing <a href="meme-format.html">MEME formatted motifs</a>.
+      <h4><span class='popt'>&lt;motif file&gt;</h4>
+        <p>The name of a file containing <a href="meme-format.html">MEME formatted motifs</a>.
         Outputs from MEME and DREME are supported, as well as Minimal MEME
         Format. You can convert many other motif formats to MEME format
         using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
         available with the MEME Suite.</p>
 
-        <h4>Database</h4>
-        <p>A file containing a collection of sequences in
+        <h4><span class='popt'>&lt;sequence file&gt;</h4>
+        <p>The name of a file containing a collection of sequences in
         <a href="fasta-format.html">FASTA format</a>.</p>
         
         <p>If only one motif is supplied to FIMO then a hyphen ('<code>-</code>')
@@ -351,7 +350,7 @@
               <td class="popt">--text</td><td></td>
               <td>Limits output to plain text sent to standard out. For FIMO,
               the text output is unsorted, and q-values are not reported. This
-              mode allows the program to search an arbitrarily large database,
+              mode allows the program to search an arbitrarily large file,
               because results are not stored in memory.</td>
               <td></td>
             </tr>

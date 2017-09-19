@@ -233,9 +233,9 @@
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -376,7 +376,11 @@
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

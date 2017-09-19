@@ -114,9 +114,9 @@ typedef struct {
 
 typedef struct {
   int seq_idx;
-  int f_rank;
+  double f_rank;
   double f_score;
-  int pwm_rank;
+  double pwm_rank;
   double pwm_score;
   double rand;
 } AME_RANK_T;
@@ -154,6 +154,7 @@ void ame_set_defaults() {
   default_options.seq_source = NULL;
   default_options.control_filename = NULL;
   default_options.kmer = 2;
+  default_options.seed = 1;
   default_options.commandline = NULL;
   default_options.pseudocount = 0.1;
   default_options.scoring = AVG_ODDS; 
@@ -283,7 +284,7 @@ static void ame_start_output(
   jsonwr_property(options.json_output, "options");
   jsonwr_start_object_value(options.json_output);
   jsonwr_str_prop(options.json_output, "scoring", SCORING_METHOD_NAMES[options.scoring]);
-  jsonwr_str_prop(options.json_output, "rs_method", (options.rs_method ? "better" : "quick"));
+  //jsonwr_str_prop(options.json_output, "rs_method", (options.rs_method ? "better" : "quick"));
   jsonwr_str_prop(options.json_output, "positive_list", (options.positive_list == POS_FASTA) ? "FASTA" : "MOTIF");
   jsonwr_str_prop(options.json_output, "pvalue_method", PVALUE_METHOD_NAMES[options.pvalue_method]);
   jsonwr_dbl_prop(options.json_output, "pseudocount", options.pseudocount);
@@ -302,6 +303,7 @@ static void ame_start_output(
   } else if (options.fix_partition > 0) {
     jsonwr_lng_prop(options.json_output, "partition", options.fix_partition);
   }
+  jsonwr_dbl_prop(options.json_output, "kmer", options.kmer); 
   jsonwr_end_object_value(options.json_output);
 
   // output the motif dbs
@@ -490,11 +492,6 @@ void output_tp_fp_sequences(
     arraylst_add((char *)P_SCORE, headers);
     arraylst_add((char *)TP_SCORE, headers);
     arraylst_add((char *)CLASS, headers);
-
-    // Open the output file;
-    char *path = make_path_to_file(options.outputdir, SEQ_FILENAME);
-    options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
-    myfree(path);
 
     // Print the header line.
     for (i=0; i<arraylst_size(headers); i++) {
@@ -751,7 +748,8 @@ void ame_usage(char *format, ...) {
     "\n"
     "     --o                       <output dir> output directory; default=ame_out\n"
     "     --oc                      <output dir> overwrite output; default=ame_out\n"
-    "     --control                 <control file> control sequences in FASTA format\n"
+    "     --control                 <control file> control sequences in FASTA format or the keyword\n"
+    "                               '--shuffle--' to use shuffled versions of the primary sequences\n"
     "     --method                  [fisher|3dmhg|4dmhg|ranksum|linreg|spearman]\n"
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
@@ -770,13 +768,15 @@ void ame_usage(char *format, ...) {
     "                                 (requires --poslist fasta); default: %g\n" 
     "     --fasta-threshold         <ft> minimum FASTA score for sequence to be positive;\n"
     "                                 (requires --poslist pwm); default: %g\n"
-    "     --rsmethod                [better|quick] ranksum test method (requires --method ranksum);\n"
-    "                                 default: quick\n"
+//    "     --rsmethod                [better|quick] ranksum test method (requires --method ranksum);\n"
+//    "                                 default: quick\n"
     "     --normalise-affinity      normalize FASTA scores (requires --method linreg or spearman)\n"
     "     --linreg-switchxy         switch roles of X=FASTA scores and Y=motif scores\n"
     "     --log-fscores             regress log of FASTA scores (linreg) or log of ranks (spearman)\n"
     "     --log-pwmscores           regress on log of motif scores\n"
     "     --motif-pseudo            <pc> pseudocount for creating PWMs from motifs; default: %g\n"
+    "     --kmer <k>                preserve k-mer frequencies when shuffling letters; default: %d\n"
+    "     --seed <s>                random number seed (integer); default: %d\n"
     "     --verbose                 [1|2|3|4|5] controls program verbosity (5=maximum verbosity);\n"
     "                                 default: %d\n"
     "     --help                    print this message and exit\n"
@@ -795,6 +795,8 @@ void ame_usage(char *format, ...) {
     default_options.fisher_pwm_threshold,
     default_options.fisher_fasta_threshold,
     default_options.pseudocount,
+    default_options.kmer,
+    default_options.seed,
     default_options.verbose
   );
 
@@ -806,11 +808,12 @@ void ame_usage(char *format, ...) {
 * Get and process the command line options.
 *****************************************************************************/
 void ame_getopt(int argc, char *argv[]) {
-  const int num_options = 27; // change this if the number of options changes
+  const int num_options = 28; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
     {"kmer", REQUIRED_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -822,7 +825,7 @@ void ame_getopt(int argc, char *argv[]) {
     {"evalue-report-threshold", REQUIRED_VALUE},
     {"scoring", REQUIRED_VALUE},
     {"method", REQUIRED_VALUE},
-    {"rsmethod", REQUIRED_VALUE},
+    //{"rsmethod", REQUIRED_VALUE},//
     {"poslist", REQUIRED_VALUE},
     {"verbose", REQUIRED_VALUE},
     {"silent", NO_VALUE},
@@ -862,6 +865,8 @@ void ame_getopt(int argc, char *argv[]) {
       options.control_filename = option_value;
     } else if (strcmp(option_name, "kmer") == 0) {
       options.kmer = atoi(option_value);
+    } else if (strcmp(option_name, "seed") == 0) {
+      options.seed = atoi(option_value);
     } else if (strcmp(option_name, "bgfile") == 0) {
       options.bg_source = option_value;
     } else if (strcmp(option_name, "o") == 0) {
@@ -869,18 +874,18 @@ void ame_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "oc") == 0) {
       options.outputdir = option_value;
       options.clobber = true;
-    } else if (strcmp(option_name, "rsmethod") == 0) {
-      if (strcmp(option_value,"quick")==0) {
-        options.rs_method = QUICK_RS;
-	DEBUG_MSG(NORMAL_VERBOSE, "Using quick ranksum calculation method.\n");
-      } else if (strcmp(option_value,"better") == 0) {
-        options.rs_method = BETTER_RS;
-        fprintf(stderr, "More accurate ranksum calculation method not yet supported.\n");
-        exit(EXIT_FAILURE);
-      } else {
-        ame_usage(NULL);
-        ame_terminate(1);
-      }
+    //} else if (strcmp(option_name, "rsmethod") == 0) {
+    //  if (strcmp(option_value,"quick")==0) {
+    //    options.rs_method = QUICK_RS;
+    //	DEBUG_MSG(NORMAL_VERBOSE, "Using quick ranksum calculation method.\n");
+    //  } else if (strcmp(option_value,"better") == 0) {
+    //    options.rs_method = BETTER_RS;
+    //    fprintf(stderr, "More accurate ranksum calculation method not yet supported.\n");
+    //    exit(EXIT_FAILURE);
+    //  } else {
+    //    ame_usage(NULL);
+    //    ame_terminate(1);
+    //  }
     } else if (strcmp(option_name, "motif-pseudo") == 0
       || strcmp(option_name, "pseudocount") == 0) {
       options.pseudocount = atof(option_value);
@@ -1080,10 +1085,10 @@ void ame_getopt(int argc, char *argv[]) {
     bad_options = true;
   }
 
-  if (options.positive_list == POS_PWM && options.rs_method == BETTER_RS) {
-    fprintf(stderr, "Error: You may not specify '--rsmethod better' with '--poslist pwm'.\n");
-    bad_options = true;
-  }
+  //if (options.positive_list == POS_PWM && options.rs_method == BETTER_RS) {
+  //  fprintf(stderr, "Error: You may not specify '--rsmethod better' with '--poslist pwm'.\n");
+  //  bad_options = true;
+  // }
 
   if (options.scoring != TOTAL_HITS) {
     if ((options.pvalue_method == MULTIHG_METHOD || options.pvalue_method == LONG_MULTIHG_METHOD ) ) {
@@ -1131,13 +1136,17 @@ void ame_getopt(int argc, char *argv[]) {
     nextpos += strlen (nextword);
   }
 
+  // Open the output files.
   if (create_output_directory(options.outputdir, options.clobber, 
      options.verbose > QUIET_VERBOSE)) { // only warn in higher verbose modes
     die("Failed to create output directory `%s' or already exists.\n", options.outputdir);
   }
   char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
   options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+  path = make_path_to_file(options.outputdir, SEQ_FILENAME);
+  options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
   myfree(path);
+
 } // ame_getopt
 
 /*************************************************************************
@@ -1465,7 +1474,6 @@ double *ame_scan_sequences(
     char *seq_name = get_seq_name(sequence);
   } // sequence
 
-  DEBUG_MSG(NORMAL_VERBOSE, "\n");
   return(scores);
 } // ame_scan_sequences
 
@@ -2205,6 +2213,71 @@ AME_RESULT_T *ame_do_multihg_test(
 } // ame_do_multihg_test
 
 /*****************************************************************************
+* Assign ranks to a set of scores in a rankings array.
+*****************************************************************************/
+void ame_assign_ranks(
+  AME_RANK_T **rankings,	// array of rankings
+  int num_seqs,			// the number of sequences (hence, rankings)
+  int type,			// 1: FASTA 2: PWM
+  bool handle_ties,		// assign ties the average rank if true
+  bool first			// print status messages if true
+) {
+  int i, j;
+  int prev_i;
+  double prev_score;
+  double tied_rank_sum;
+  double avg_tied_rank;
+
+  if (handle_ties) {
+    // Handle tied scores by assigning average rank.
+    if (type == 1) {	// FASTA
+      if (first) DEBUG_MSG(NORMAL_VERBOSE, "Assigning tied FASTA scores the average rank.\n");
+      prev_i = 0;
+      prev_score = rankings[0]->f_score;
+      tied_rank_sum = 1;
+      for (i=1; i<num_seqs; i++) {
+	if (prev_score == rankings[i]->f_score) {
+	  tied_rank_sum += (i+1);
+	} else {
+	  double avg_tied_rank = tied_rank_sum / (i-prev_i);
+	  for (j=prev_i; j<i; j++) rankings[j]->f_rank = avg_tied_rank;
+	  prev_i = i;
+	  prev_score = rankings[i]->f_score;
+	  tied_rank_sum = (i+1);
+	}
+      }
+      avg_tied_rank = tied_rank_sum / (i-prev_i);
+      for (j=prev_i; j<i; j++) rankings[j]->f_rank = avg_tied_rank;
+     } else {		// PWM
+      if (first) DEBUG_MSG(NORMAL_VERBOSE, "Assigning tied PWM scores the average rank.\n");
+      prev_i = 0;
+      prev_score = rankings[0]->pwm_score;
+      tied_rank_sum = 1;
+      for (i=1; i<num_seqs; i++) {
+	if (prev_score == rankings[i]->pwm_score) {
+	  tied_rank_sum += (i+1);
+	} else {
+	  double avg_tied_rank = tied_rank_sum / (i-prev_i);
+	  for (j=prev_i; j<i; j++) rankings[j]->pwm_rank = avg_tied_rank;
+	  prev_i = i;
+	  prev_score = rankings[i]->pwm_score;
+	  tied_rank_sum = (i+1);
+	}
+      }
+      avg_tied_rank = tied_rank_sum / (i-prev_i);
+      for (j=prev_i; j<i; j++) rankings[j]->pwm_rank = avg_tied_rank;
+    }
+  } else {
+    // Don't handle ties.
+    if (type == 1) {	// FASTA
+      for (i=0; i<num_seqs; i++) rankings[i]->f_rank = (i+1);
+    } else {		// PWM
+      for (i=0; i<num_seqs; i++) rankings[i]->pwm_rank = (i+1);
+    }
+  }
+} // ame_assign ranks
+
+/*****************************************************************************
 * Get the enrichment score for a motif.
 *****************************************************************************/
 AME_RESULT_T *ame_get_motif_score(
@@ -2224,6 +2297,8 @@ AME_RESULT_T *ame_get_motif_score(
 				// Note that both odds scores and totalhits are >= 0.
   bool first = (id==0 && db_id==0);	// first motif ever?
   AME_RESULT_T *rsr = NULL;
+  int handle_ties = (SPEARMAN_METHOD == options.pvalue_method || RANKSUM_METHOD == options.pvalue_method);
+  int type;
 
   // Create the list of ranks.
   AME_RANK_T **rankings = mm_malloc(sizeof(AME_RANK_T*)*num_seqs);
@@ -2234,7 +2309,7 @@ AME_RESULT_T *ame_get_motif_score(
     rankings[i]->pwm_score = scores[i];
     // Set FASTA score to input order if no scores were given or they were all the same.
     rankings[i]->f_score = fasta_scores ? get_array_item(i, seq_fscores) : i+1;
-    rankings[i]->f_rank = i+1;		// initialize f-ranks to input sequence order
+    rankings[i]->f_rank = (i+1);	// initialize f-ranks to input sequence order
     rankings[i]->rand = drand_mt();	// random number
   }
 
@@ -2244,15 +2319,16 @@ AME_RESULT_T *ame_get_motif_score(
   if (fasta_scores) {
     if (first) DEBUG_MSG(NORMAL_VERBOSE, "Sorting sequences by FASTA score to get FASTA ranks; breaking ties to conserve input order.\n");
     qsort(rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_fasta_score);
-    for (i=0; i<num_seqs; i++) rankings[i]->f_rank = i+1;
+    type = 1;	// FASTA
+    ame_assign_ranks(rankings, num_seqs, type, handle_ties, first);
   }
 
-  // Get the ranking according to PWM score. 
+  // Get the ranking according to PWM score if it is required. 
   // FIXME: TLB I need to understand if this is the right logic.  Why not always put larger f-ranks first?
   if (POS_FASTA == options.positive_list && 
     (
       (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0)) 
-      //|| (options.pvalue_method == RANKSUM_METHOD)  // without this ranksum results vary randomly due to ties
+      || (options.pvalue_method == RANKSUM_METHOD)  // without this ranksum results vary randomly due to ties
     )
   ) {
     // Break ties by putting *larger* f-ranks first so negatives come first.
@@ -2263,7 +2339,8 @@ AME_RESULT_T *ame_get_motif_score(
     if (first) DEBUG_MSG(NORMAL_VERBOSE, "Sorting sequences by sequence motif score to get PWM ranks; breaking ties randomly.\n");
     qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_random);
   }
-  for (i=0; i<num_seqs; i++) rankings[i]->pwm_rank = i+1;
+  type = 2;	// PWM
+  ame_assign_ranks(rankings, num_seqs, type, handle_ties, first);
 
   // Re-sort via FASTA score if necessary.
   // Don't resort by FASTA if FISHER and fixed partition since we are
@@ -2281,13 +2358,13 @@ AME_RESULT_T *ame_get_motif_score(
       if (id == 0) DEBUG_MSG(NORMAL_VERBOSE, "Resorting sequences to their original input order.\n");
     }
     qsort(rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_fasta_score);
- }
+  }
 
   // Debugging code.
   if (options.verbose >= HIGHER_VERBOSE) {
     fprintf(stderr, "\n");
     for (i=0; i < num_seqs; i++) {
-      fprintf(stderr, "M2: %s - Seq: %s Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", 
+      fprintf(stderr, "M2: %s - Seq: %s Rankings[%i] -\tpwm: %.8f\tprank: %f\tf: %.8f\tfrank: %f\n", 
 	get_motif_st_id(motif), get_seq_name(sequences[rankings[i]->seq_idx]), i,
 	rankings[i]->pwm_score, rankings[i]->pwm_rank, rankings[i]->f_score, rankings[i]->f_rank);
     }
@@ -2302,12 +2379,12 @@ AME_RESULT_T *ame_get_motif_score(
       } else if (options.fix_partition <= 0) {
 	if (POS_FASTA == options.positive_list) {
 	  if (fasta_scores) {
-	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition-maximization over FASTA score thresholds.\n");
+	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over FASTA score thresholds.\n");
 	  } else {
-	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition-maximization over the sequence input order.\n");
+	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over the sequence input order.\n");
 	  }
 	} else {
-	  DEBUG_MSG(NORMAL_VERBOSE, "Performing partition-maximization over sequence motif score thresholds.\n"); 
+	  DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over sequence motif score thresholds.\n"); 
 	}
       }
     }
@@ -2330,7 +2407,7 @@ AME_RESULT_T *ame_get_motif_score(
     rsr->log_evalue = rsr->log_corrected_pvalue + log(num_motifs);
     rsr->is_significant = (rsr->log_evalue <= log(options.evalue_report_threshold));
     // Print the TP and FP sequences to the sequence TSV file.
-   if (FISHER_METHOD == options.pvalue_method) {
+    if (FISHER_METHOD == options.pvalue_method && rsr->is_significant) {
       output_tp_fp_sequences(
 	first,		// first motif ever
 	db_source,	// filename of motif DB
@@ -2641,6 +2718,8 @@ AME_RESULT_T **compute_motif_enrichment(
     } // motif
   } // motif DB
 
+  DEBUG_MSG(NORMAL_VERBOSE, "\n");
+
   assert(total_motifs == id);
   *n_motifs = total_motifs;
   return(rsr);
@@ -2713,13 +2792,17 @@ int main(int argc, char *argv[]) {
     options.fix_partition = num_seqs;
     if (strcmp(options.control_filename, "--shuffle--") == 0) {
       DEBUG_FMT(NORMAL_VERBOSE, "Creating control sequences by shuffling input sequences preserving %i-mers.\n", options.kmer);
-      sequences = (SEQ_T**)mm_realloc(sequences, sizeof(SEQ_T*) * 2 * num_seqs);
-      int i;
-      for (i=0; i<num_seqs; i++) {
-        sequences[num_seqs+i] = shuffle_seq(sequences[i], options.kmer, options.kmer);
+      int i, j;
+      int n_copies = (1000/num_seqs)+1;
+      sequences = (SEQ_T**)mm_realloc(sequences, sizeof(SEQ_T*) * (n_copies+1) * num_seqs);
+      for (i=1; i<=n_copies; i++) {
+        int start = i * num_seqs;
+	for (j=0; j<num_seqs; j++) {
+	  sequences[start+j] = shuffle_seq(sequences[j], options.kmer, i);
+	}
       }
-      neg_num_seqs = num_seqs;
-      num_seqs *= 2;
+      neg_num_seqs = num_seqs * n_copies;
+      num_seqs += neg_num_seqs;
     } else {
       DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
       get_fasta_scores = false;

@@ -18,35 +18,36 @@
 
     <div class="usage">
       <h3>Usage:</h3>
-      <code>iupac2meme [options] &lt;iupac_motifs&gt;+</code>
+      <code>iupac2meme [options] &lt;consensus_sequence&gt;+</code>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Convert an IUPAC motif into MEME motif format
+      <p>Convert an consensus sequence into a motif in MEME motif format
       suitable for use with MEME Suite programs.</p>
     </div>
 
     <h3>Inputs</h3>
     <div class="indent">
       <h4>IUPAC Motifs</h4>
+      <h4><span class=popt>&lt;consensus_sequence&gt;+</span></h4>
       <div class="indent">
-        <p>The program accepts 1 or more IUPAC motifs.</p>
-        <p>An IUPAC motif represents frequencies by using either an exact letter
-        meaning that letter occurs in all sites, or ambiguous letters, representing
-        an equal frequency of all the letters representing by that letter. This
-        program additionally supports regular expression bracket expressions (character classes)
+        <p>One or more consensus sequences over an extended alphabet (such as IUPAC), 
+	each representing a motif.<p>
+        <p>The consensus sequences can be over either the nucleotide or protein
+	<a href=iupac.html>IUPAC</a> alphabets, or over a user-defined alphabet.
+        This program additionally supports regular expression bracket expressions (character classes)
         where multiple letters can be grouped in one with the use of square brackets.
         Negated character classes are also supported and are by indicated using
-        a caret ('^') immediately following the opening bracket.</p>
-
-        <p>A background frequency file modifies the assumption of equal
-        probability of all alternative letters.</p>
+        a caret ('^') immediately following the opening bracket.
 
         <p>A probability matrix and optionally a log-odds matrix are output for each
-        motif provided on the command line. The probability matrix is computed using
-        pseudo-counts consisting of the background frequency (see -bg, below)
-        multiplied by the total pseudocounts (see -pseudo, below). The log-odds
+        consensus sequence provided on the command line. For each position in the consensus sequence,
+	a count of <span class='pdat'>count</span> is assigned to each letter the symbol at that position matches
+	(see option <span class='popt'>-numseqs</span>, below).
+        The probability matrix is computed using pseudo-counts consisting of the 
+        background frequency (see option <span class='popt'>-bg</span>, below)
+        multiplied by the total pseudocounts (see <span class='popt'>-pseudo</span>, below). The log-odds
         matrix uses the background frequencies in the denominator and is log
         base 2.</p>
 
@@ -97,7 +98,7 @@
           </tr>
           <tr>
             <td class="popt">-numseqs</td><td><span class="pdat">count</span></td>
-            <td>Assume frequences based on <span class="pdat">count</span>
+            <td>Assume frequencies based on <span class="pdat">count</span>
             sequence sites.</td>
             <td>The motif is created as if it was made from 20 sequence sites.</td>
           </tr>

@@ -43,43 +43,28 @@
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
       <div class="indent">
-	 <p>The command-line version of AME supports a wide variety of methods for scoring motif enrichment and
-         many methods of testing the scored motif enrichment for significance.  
-         For each motif, AME determines if the sequences at the top of the list are significantly 
-         enriched for matches to it.  If a set of control sequences is provided, AME determines if each motif is 
-	 enriched in the primary set compared to the control set.
-         If you don't give a control sequence set, the primary sequences are assumed to contain
-         a <b>score</b> ("FASTA score") at the start of each FASTA sequence descriptor, or to be <b>sorted</b> 
-         in decreasing order of 'importance' according to some secondary criterion. (<b>Note 1: </b><i>Smaller</i>
-	 FASTA scores are assumed to be more 'important'. <b>Note 2:</b> If no control set is provided,
-         the FASTA scores are ignored.)
-	 <b>Caution: </b>If you are not providing a control set, make sure that all sequences either
-	 contain a valid FASTA score, or that none do.
-        <p>
       </div>
       <h3>Input</h3>
       <div class="indent">
-        <h4>Sequence File</h4>
-        <p>A set of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
+        <h4><span class='popt'><b>&lt;sequence file&gt;</b></span></h4>
+        <p>The name of a file containing a set of (primary) sequences in <a href="fasta-format.html">FASTA</a> format.  
 	If you also provide control sequences (see <span class="popt">--control</span>, below),
 	AME measures the enrichment of each motif in the primary sequences relative to the
-	control sequences.  Otherwise, AME measures motif enrichment after labeling some of the
-	sequences as 'positive', and the rest as 'negative'.  
-	By default, this labeling is based on the <b>order</b> of the sequences in the Sequence File, and
+	control sequences.</p> 
+        <p>When there are no control sequences, AME measures motif enrichment after labeling some of the
+	sequences as 'positive', and the rest as 'negative'.  If you provide scores in the FASTA headers
+	of your sequences (see above), AME will sort the sequences by <b>increasing</b> order of the score;
+        otherwise AME assumes the sequences are already sorted in this order.  (The scores might represent
+	the some secondary characteristic such as expression level, peak height or fluorescence score.)
 	AME estimates motif enrichment after labeling the <b>first</b> <i>N</i> sequences as 'positive', 
 	testing values of <i>N</i> from 1 to the total number of sequences.
-        However, the sequences may contain an optional "FASTA score" in the FASTA ID line, which
-        represents some characteristic such as expression level, peak height, fluorescence score, etc.
 	In that case, unless all the FASTA scores are identical,
 	AME will first <b>sort</b> the sequences by <b>increasing</b> value of the FASTA score.
 	(The process of testing motif enrichment for different values of the number of positive sequences,
 	<i>N</i>, is referred to below as 'partition maximization'.)
-        If you provide FASTA scores, they each must come directly after the sequence name in the FASTA ID line.
-	For example, if the FASTA ID line is <ul><code>&gt;seq_1 0.123</code></ul>
-        then <code>0.123</code> is the FASTA score for that sequence.
 
-        <h4>Motif File</h4>
-        <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
+        <h4><span class='popt'><b>&lt;motif file&gt;+</b></span></h4>
+        <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
         Outputs from MEME and DREME are supported, as well as Minimal MEME
         Format. You can convert many other motif formats to MEME format
         using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
@@ -89,10 +74,13 @@
       <div class="indent">
         <p>AME writes to a directory, <code>ame_out</code>, unless a different 
         directory name is specified on the command line. The output directory
-        contains outputs in two formats: HTML and plain text, in files named
-        respectively <a href=examples/ame_example_output_files/ame.html><code>ame.html</code></a>
-        and <a href=examples/ame_example_output_files/ame.txt><code>ame.txt</code></a>.  
-	The text output includes a <a href=motif-consensus.html>consensus sequence</a> 
+        contains outputs in (up to) three formats: overall results in HTML and TSV (tab-separated values) formats,
+        <a href=examples/ame_example_output_files/ame.html><code>ame.html</code></a>
+        and <a href=examples/ame_example_output_files/ame.tsv><code>ame.tsv</code></a>,
+	respectively; and true- and false-positive sequences in TSV format,
+        <a href=examples/ame_example_output_files/sequences.tsv><code>sequences.tsv</code></a>
+        (<span class='popt'>--method fisher</span> only).
+	The results TSV output includes a <a href=motif-consensus.html>consensus sequence</a> 
 	computed for each significant motif.</p>
       </div>
       <h3>Options</h3>
@@ -116,15 +104,13 @@
             </script>
             <tr>
               <td class="popt">--control</td><td><span class="pdat">file</span></td>
-              <td>A set of control sequences in <a href="fasta-format.html">FASTA</a> format.  
-                If a set of control sequences is provided, AME determines if each motif 
-                is enriched in the primary set compared to the control set.  
-		With this option, the <b>order</b> of the sequences in the primary and control 
-		sets <b>does not</b> affect the results.
-		Depending on the biological application, the control sequences might be, for example, 
-		randomly chosen genome regions or shuffled sequences (the utility 
-	        <a href=fasta-shuffle-letters.html>fasta-shuffle-letters</a> can be used to create these
-	        from the primary sequences).
+              <td>A set of control sequences in <a href="fasta-format.html">FASTA</a> format
+		or the keyword <span class='pdat'>--shuffle--</span>, which will
+		cause AME to create a minimum of 1000 control sequences by shuffling the letters in each
+		primary sequence while preserving the frequencies of k-mers 
+		(see option <span class='popt'>--kmer</span>, below).
+                AME will determine if each motif is enriched in the primary set compared to the control set.
+		(The control sequences might be, for example, randomly chosen genomic regions.)
 		 <b>Note: </b>The control sequences should have (approximately) the same distribution of lengths
 		as the primary sequences or AME may fail to correctly detect enriched motifs and will report 
 		inaccurate <i>p</i>-values.
@@ -267,6 +253,7 @@
 		sorted by FASTA score (or by motif score if you specify <span class="popt">--poslist pwm</span>).
 		The partition with the lowest <i>p</i>-value is reported.</td>
             </tr>
+<!--
             <tr>
               <td class="popt">--rsmethod</td><td><span class="popt">better</span>|<span class="popt">quick</span></td>
               <td>Select how to compute the Wilcoxon rank-sum test:
@@ -277,6 +264,18 @@
               </td>
               <td>Use the heuristic version of the test (<code>quick</code>).</td>
             </tr>
+-->
+            <tr>
+	      <td class="popt">-kmer</td><td><span class="pdat">k</span></td>
+	      <td>Preserve the frequencies of <span class="pdat">k</span>-mers when creating
+		a control dataset by shuffling the letters of each primary sequence.</td>
+	      <td>A value of 2 is used.</td>
+            </tr>
+            <tr>
+	      <td class="popt">-seed</td><td><span class="pdat">s</span></td>
+	      <td>Use <span class="pdat">s</span> as the initial random number seed.
+		This affects shuffling of sequence letters.</td>
+	      <td>A value of 1 is used.</td>
             <tr>
               <td class="popt">--poslist</td><td><span class="popt">pwm</span>|<span class="popt">fasta</span></td>
               <td>For partition maximization, test thresholds on either X (motif)

@@ -44,21 +44,20 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Input</h3>
       <div class="indent">
-        <h4>Motif File(s)</h4>
+        <h4><span class='popt'>&lt;primary sequence file&gt;</span></h4>
         <div class="indent">
-          <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>The name of a file containing <a href="fasta-format.html">FASTA formatted sequences</a>,
+          ideally all of the same length. The sequences in this file are referred to as the
+          "primary sequences" when a second set of (control) sequences is provided using
+          the <span class="popt">--neg</span> option (see below).</p>
+        </div>
+        <h4><span class='popt'>&lt;motif file&gt;+</span></h4>
+        <div class="indent">
+          <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.</p>
-        </div>
-
-        <h4>Sequence File</h4>
-        <div class="indent">
-          <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>,
-          ideally all of the same length. The sequences in this file are referred to as the
-          "primary sequences" when a second set of (control) sequences is provided using
-          the <span class="popt">--neg</span> option (see below).</p>
         </div>
       </div>
 

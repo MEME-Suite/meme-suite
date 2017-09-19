@@ -45,9 +45,9 @@
 
       <h3>Input</h3>
       <div class="indent">
-	<h4>GO Term Database</h4>
+        <h4><span class='popt'>&lt;go-term database&gt;</span></h4>
 	<div class="indent">
-	  <p>A collection of GO terms mapped to to the sequences in the scoring
+	  <p>The name of a file containing GO terms mapped to to the sequences in the scoring
 	  file. Database are provided by the webservices and are formated using a
 	  simple tab separated values (tsv) format:<br /></p>
 	  <pre>"GO-term" "Sequence identifiers separated by tabs"</pre>
@@ -61,17 +61,17 @@
           </p>
 	</div>
 
-	<h4>Scoring File</h4>
+        <h4><span class='popt'>&lt;scoring file&gt;+</span></h4>
 	<div class="indent">
-	  <p>An XML file which contains for each motif the sequences and their
-	  score. The XML file uses the 
+	  <p>The names of one or more XML files.  Each file contains motif scores for a 
+          set of sequences from a genome following the 
 	  <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-	  schema. When scoring data is available for multiple related species GOMo
+	  schema. When scoring data is available for multiple related species, GOMo
 	  can take multiple scoring files where the true sequence identifiers have
 	  been mapped to their orthologs in the reference species for which the
-	  go-term database was supplied.</p>
+	  GO-term database was supplied (see <span class='popt'>&lt;go-term database&gt;</span>, above).</p>
 	  <p>
-	  Scoring files may easily be created using the AMA utility
+	  Scoring files may easily be created using the <a href=ama.html>AMA</a> utility
 	  that is part of the downloadable MEME Suite.  A typical command to
 	  create a scoring file named "<code>ama_out/ama.xml</code>" using AMA would be:</p>
 	  <pre>
@@ -109,7 +109,7 @@
         output its tab-separated values format to standard output.  The tab-separated
         values format contains the following columns:<br /></p>
         <pre>
-	"Motif Identifier" "GO Term Identifier" "GOMo Score" "<i>p</i>-value" "<i>q</i>-value"
+	Motif_Identifier GO_Term_Identifier GOMo_Score <i>p</i>-value <i>q</i>-value
         </pre>
       </div>
 

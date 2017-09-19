@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>glam2scan [options] &lt;alphabet&gt; &lt;glam2 motif&gt; &lt;sequences&gt;</code>
+        <code>glam2scan [options] &lt;alphabet&gt; &lt;glam2 motif file&gt; &lt;sequence file&gt;</code>
       </div>
     </div>
 
@@ -44,21 +44,21 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Input</h3>
       <div class="indent">
-        <h4>Alphabet</h4>
+       <h4><span class='popt'>&lt;alphabet&gt;</h4>
         <p>The alphabet of the motif and sequences. This can be 'p' for protein
         sequences, 'n' for nucleotide sequences or the name of an
         <a href="glam2_alphabet.html">GLAM2 alphabet file</a>.</p>
 
-        <h4>GLAM2 Motif</h4>
-        <p>A file containing a GLAM2 motif. If the file contains multiple motifs
+        <h4><span class='popt'>&lt;glam2 motif file&gt;</h4>
+        <p>The name of a file containing a GLAM2 motif. If the file contains multiple motifs
         then GLAM2SCAN only considers the top one.  The file may be either GLAM2's plain
         text (<code>glam2.txt</code>) or HTML (<code>glam2.html</code>) output.</p>
         <p>The minimal component of the GLAM2 motif is shown in this
         <a href="examples/sample-dna-aln.glam2">GLAM2 DNA motif</a> and
         <a href="examples/sample-protein-aln.glam2">GLAM2 protein motif</a>.</p>
 
-        <h4>Sequences</h4>
-        <p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>.</p>
+        <h4><span class='popt'>&lt;sequence file&gt;</h4>
+        <p>The name of a file containing <a href="fasta-format.html">FASTA formatted sequences</a>.</p>
       </div>
 
       <h3>Output</h3>

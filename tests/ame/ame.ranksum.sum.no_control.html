@@ -7,20 +7,18 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
-        "release": "Wed Apr 20 18:32:06 2016 +1000",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "AME",
         "cmd": [
-          "ame", "--method", "ranksum", "--scoring", "sum", "--oc",
-          "results/ame22", "--silent", "--verbose", "1",
-          "--evalue-report-threshold", "100", "--bgfile", "--uniform--",
-          "--poslist", "pwm", "--fasta-threshold", "-7.3",
-          "common/Klf1-200-100.combined.fa", "common/Jaspar-subset.meme",
-          "common/Jaspar-subset2.meme"
+          "ame", "--verbose", "1", "--method", "ranksum", "--scoring", "sum",
+          "--oc", "results/ame22", "--silent", "--evalue-report-threshold",
+          "100", "--bgfile", "--uniform--", "--poslist", "pwm",
+          "--fasta-threshold", "-7.3", "common/Klf1-200-100.combined.fa",
+          "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
           "scoring": "sum_odds",
-          "rs_method": "quick",
           "positive_list": "MOTIF",
           "pvalue_method": "Wilcoxon rank-sum test",
           "pseudocount": 0.1,
@@ -33,7 +31,8 @@
           "log_pwmscores": false,
           "linreg_normalise": false,
           "linreg_switchxy": true,
-          "fix_partition": false
+          "fix_partition": false,
+          "kmer": 2
         },
         "motif_dbs": [
           {
@@ -403,6 +402,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465947, 0.100498, 0.233388, 0.200166], 
               [0.333056, 0.000830565, 0.665283, 0.000830565], 
@@ -431,6 +431,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465947, 0.100498, 0.233388, 0.200166], 
               [0.333056, 0.000830565, 0.665283, 0.000830565], 
@@ -521,7 +522,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.1";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -4548,9 +4549,9 @@ div.big.prog_logo {
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4691,7 +4692,11 @@ div.big.prog_logo {
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

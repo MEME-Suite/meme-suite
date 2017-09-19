@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-	<code>mcast [options] &lt;motifs&gt; &lt;sequence database&gt;</code>
+	<code>mcast [options] &lt;motif file&gt; &lt;sequence file&gt;</code>
       </div>
     </div>
 
@@ -113,9 +113,9 @@
 
       <h3>Input</h3>
       <div class="indent">
-	<h4>Motifs</h4>
+        <h4><span class='popt'>&lt;motif file&gt;</h4>
 	<div class="indent">
-	  <p>A file containing DNA motifs in <a href="meme-format.html">MEME formatted</a>.
+	  <p>The name of a file containing DNA motifs in <a href="meme-format.html">MEME formatted</a>.
 	  Outputs from MEME and DREME are supported, as well as Minimal MEME
 	  Format. You can also input DNA motifs in TRANSFAC format if you 
 	  specify the <code>--transfac</code>.  You can convert many other motif formats to MEME format
@@ -124,9 +124,9 @@
 	  sequences.</p>
 	</div>
 
-	<h4>Sequence Database</h4>
+        <h4><span class='popt'>&lt;sequence file&gt;</h4>
 	<div class="indent">
-	  <p>A collection of DNA sequences in
+	  <p>The name of a file of DNA sequences in
 	  <a href="fasta-format.html">FASTA</a> format.</p>
 	</div>
       </div>

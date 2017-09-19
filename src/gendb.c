@@ -4402,7 +4402,7 @@ static void usage(char *format, ...) {
   va_list argp;
   char *usage = 
     "Usage:\n" 
-    "  gendb [options] [<sequence count>]\n"
+    "  gendb [options] <sequence count>\n"
     "Options:\n"
     "  -alph <alphabet file>    Set the alphabet (overrides -type)\n"
     "  -ambig <ambig fraction>  Set the fraction of symbols that\n"

@@ -1,6 +1,8 @@
 my $verbose = 1;
 my @methods = ('fisher', 'ranksum');
+#@methods = ('fisher');
 my @scorings = ('totalhits', 'avg');
+#@scorings = ('avg');
 my @controls = ('no', 'yes', 'fix');
 if (&is_comprehensive()) {
   push(@methods, '3dmhg', '4dmhg', 'linreg', 'spearman');
@@ -20,14 +22,16 @@ foreach my $method (@methods) {
       next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
       next if ($method =~ /linreg/ && $cntrl eq 'fix');
       my @args = ();
-      #push (@args, '--rsmethod', 'better') if ($method eq 'ranksum');  # not yet supported
+      push(@args, '--evalue-report-threshold', '2') if ($method eq 'fisher');
+      push(@args, '--evalue-report-threshold', '100') if ($method ne 'fisher');
       # these args must come last
       my $cntrl_str;
       if ($cntrl eq 'yes') {
         next if ($method eq 'linreg' || $method eq 'spearman' || $method eq '3dmhg' || $method eq '4dmhg'); 
         push(@args, '--bgfile', '--motif--', '-motif-pseudo', '0') if ($scoring ne 'sum');
         push(@args, '--bgfile', '--motif--', '-pseudocount', '0.25') if ($scoring eq 'sum');
-        push(@args, '--control', '--shuffle--', '--kmer', '1', $primary) if ($method eq 'fisher');
+        push(@args, '--control', '--shuffle--', '--kmer', '1', $primary) if ($method eq 'fisher' && $scoring eq 'avg');
+        push(@args, '--control', '--shuffle--', '--seed', '5', $primary) if ($method eq 'fisher' && $scoring ne 'avg');
         push(@args, '--control', $control, $primary) if ($method ne 'fisher');
         $cntrl_str = 'control';
       } elsif ($cntrl eq 'no') {
@@ -69,7 +73,7 @@ foreach my $method (@methods) {
 
       &test('ame'.$counter, '',
 	'ame', '',
-	['--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent', '--verbose', $verbose, '--evalue-report-threshold', '100',
+	['--verbose', $verbose, '--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent',
 	  @args, @sequences
 	],
         $checks,

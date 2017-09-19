@@ -7,34 +7,34 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
-        "release": "Wed Apr 20 18:32:06 2016 +1000",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "AME",
         "cmd": [
-          "ame", "--method", "fisher", "--scoring", "totalhits", "--oc",
-          "results/ame2", "--silent", "--verbose", "1",
-          "--evalue-report-threshold", "100", "--bgfile", "--motif--",
-          "-motif-pseudo", "0", "--control", "--shuffle--", "--kmer", "1",
+          "ame", "--verbose", "1", "--method", "fisher", "--scoring",
+          "totalhits", "--oc", "results/ame2", "--silent",
+          "--evalue-report-threshold", "2", "--bgfile", "--motif--",
+          "-motif-pseudo", "0", "--control", "--shuffle--", "--seed", "5",
           "common/Klf1-200-100.fa", "common/Jaspar-subset.meme",
           "common/Jaspar-subset2.meme"
         ],
         "options": {
           "scoring": "total_hits",
-          "rs_method": "quick",
           "positive_list": "FASTA",
           "pvalue_method": "Fisher's exact test",
           "pseudocount": 0,
           "fisher_pwm_threshold": 1,
           "fisher_fasta_threshold": 0.001,
           "pvalue_threshold": 0.0002,
-          "evalue_report_threshold": 100,
+          "evalue_report_threshold": 2,
           "length_correction": false,
           "log_fscores": false,
           "log_pwmscores": false,
           "linreg_normalise": false,
           "linreg_switchxy": true,
           "fix_partition": true,
-          "partition": "number of primary sequences"
+          "partition": "number of primary sequences",
+          "kmer": 2
         },
         "motif_dbs": [
           {
@@ -131,7 +131,7 @@
         },
         "control_db": {
           "source": "--shuffle--",
-          "count": 169,
+          "count": 1014,
           "skipped": 0
         },
         "min_sequence_score": 0,
@@ -159,20 +159,20 @@
               [0.058742, 0.660962, 0.064755, 0.215541]
             ],
             "pos": 169,
-            "neg": 169,
+            "neg": 1014,
             "tp": 67,
-            "fp": 9,
+            "fp": 49,
             "positive_thresh": 169,
             "true_positive_thresh": 1,
-            "number_of_tests": 338,
-            "corrected_pvalue": "1.25e-12",
-            "evalue": "1.62e-11"
+            "number_of_tests": 1183,
+            "corrected_pvalue": "6.16e-29",
+            "evalue": "8.00e-28"
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.1";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -4199,9 +4199,9 @@ div.big.prog_logo {
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4342,7 +4342,11 @@ div.big.prog_logo {
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

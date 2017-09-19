@@ -17,7 +17,7 @@
     <h2>sites2meme</h2>
     <div class="usage">
       <h3>Usage:</h3>
-      <code>sites2meme [options] &lt;directory of files containg sites&gt;</code>
+      <code>sites2meme [options] &lt;directory&gt;</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -27,10 +27,12 @@
     <h3>Input</h3>
     <div class="indent">
       <h4></h4>
-      <p>A directory which contains files of sites. A motif will be generated for
-      each file with the expected file extension (default ".txt"). The motif
+      <h4><span class='popt'>&lt;directory&gt;</h4>
+      <p>The name of a directory that contains 'sites' files, which have
+        the format described below. A MEME formatted motif will be generated for
+      each file that has the expected 'sites' file extension (default ".txt"). The motif
       will use the name of the file, minus the file extension, as the identifier.</p>
-      <h5>Example Sites file</h5>
+      <h5>Example 'sites' file</h5>
       <pre>AAGGTCA
 AAGGTCA
 AAGGTCA

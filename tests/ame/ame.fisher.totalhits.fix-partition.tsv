@@ -2,17 +2,7 @@ rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 1	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	2.01e-6	6.78e-4	8.82e-3	338	123	123	215	1	31	25.20	14	6.51
 2	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	3.17e-5	1.07e-2	1.39e-1	338	123	123	215	1	44	35.77	34	15.81
 3	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	1.88e-4	6.15e-2	8.00e-1	338	123	123	215	1	18	14.63	7	3.26
-4	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	1.06e-3	3.02e-1	3.93e0	338	123	123	215	1	24	19.51	16	7.44
-5	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	1.67e-3	4.31e-1	5.60e0	338	123	123	215	1	13	10.57	5	2.33
-6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	3.38e-2	1.00e0	1.30e1	338	123	123	215	1	13	10.57	10	4.65
-7	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	5.74e-2	1.00e0	1.30e1	338	123	123	215	1	15	12.20	14	6.51
-8	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	5.74e-2	1.00e0	1.30e1	338	123	123	215	1	15	12.20	14	6.51
-9	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	1.44e-1	1.00e0	1.30e1	338	123	123	215	1	10	8.13	10	4.65
-10	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	2.16e-1	1.00e0	1.30e1	338	123	123	215	1	9	7.32	10	4.65
-11	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	3.13e-1	1.00e0	1.30e1	338	123	123	215	1	13	10.57	18	8.37
-12	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	3.64e-1	1.00e0	1.30e1	338	123	123	215	3	1	0.81	0	0.00
-13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	7.44e-1	1.00e0	1.30e1	338	123	123	215	2	1	0.81	2	0.93
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 17 2017 at 20:05:54
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 18 2017 at 19:12:18
 # Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
-# ame --method fisher --scoring totalhits --oc results/ame3 --silent --verbose 1 --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
+# ame --verbose 1 --method fisher --scoring totalhits --oc results/ame3 --silent --evalue-report-threshold 2 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

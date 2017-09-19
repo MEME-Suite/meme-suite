@@ -1,18 +1,6 @@
 rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA <=	pos	neg	PWM >=	TP	%TP	FP	%FP
 1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	5.28e-37	1.78e-34	2.31e-33	337	-57.4	35	303	60	32	91.43	4	1.32
-2	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	1.22e-3	3.37e-1	4.38e0	337	-52.9	37	301	60	3	8.11	0	0.00
-3	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	6.92e-2	1.00e0	1.30e1	337	-46.9	50	288	60	3	6.00	4	1.39
-4	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	1.24e-1	1.00e0	1.30e1	337	-32.9	106	232	60	8	7.55	9	3.88
-5	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	3.22e-1	1.00e0	1.30e1	337	-49.2	41	297	60	1	2.44	2	0.67
-6	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	6.80e-1	1.00e0	1.30e1	337	7.35	230	108	60	1	0.43	0	0.00
-7	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	6.80e-1	1.00e0	1.30e1	337	7.35	230	108	60	1	0.43	0	0.00
-8	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
-9	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
-10	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
-11	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
-12	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
-13	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	1.00e0	1.00e0	1.30e1	337	49.6	337	1	60	0	0.00	0	0.00
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 17 2017 at 20:05:54
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 18 2017 at 19:12:18
 # Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
-# ame --method fisher --scoring avg --oc results/ame4 --silent --verbose 1 --evalue-report-threshold 100 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
+# ame --verbose 1 --method fisher --scoring avg --oc results/ame4 --silent --evalue-report-threshold 2 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

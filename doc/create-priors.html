@@ -17,7 +17,7 @@
     <h2>create-priors</h2>
     <div class="usage">
       <h3>Usage:</h3>
-      <code>create-priors [options] &lt;FASTA file&gt; &lt;wiggle file&gt;</code>
+      <code>create-priors [options] &lt;sequence file&gt; &lt;wiggle file&gt;</code>
     </div>
     <h3>Description</h3>
     <div class="indent">
@@ -46,11 +46,10 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <h4>FASTA file</h4>
-      This file should contain all the sequences that the priors will be
-      computed for.
-      <h4>Wiggle File</h4>
-      <p>A file in <a
+      <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
+      The name of a file he name of a file containing <a href="fasta-format.html">FASTA formatted sequences</a>.
+      <h4><span class='popt'>&lt;wiggle file&gt;</span></h4>
+      <p>The name of a file in <a
       href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
       <!-- 
       or 
@@ -59,8 +58,8 @@
       containing the scores that will be converted to priors.
       <p/>
       The sequences in the wiggle file should be a subset of the sequences included
-      in the FASTA file. The wiggle file need not contain scores for every
-      position in the FASTA file, but the sequences must be in the same order.
+      in the sequence file. The wiggle file need not contain scores for every
+      position in the sequence file, but the sequences must be in the same order.
       Any positions missing from the input wiggle file
       will be assigned the median prior computed from the observed scores.
     </div>

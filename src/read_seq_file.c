@@ -598,6 +598,7 @@ void shuffle_dataset_letters(
       // Create a shuffled copy of the sequence.
       char *shuf = NULL; Resize(shuf, length+1, char);
       shuf[length] = '\0';
+      //FIXME replace with simple call to ushuffle()
       ushuffle1(s->seq, length, kmer);
       ushuffle2(shuf);
       // Create a new sample.

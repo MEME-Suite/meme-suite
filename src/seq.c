@@ -745,6 +745,8 @@ SEQ_T *shuffle_seq (
   int i_copy		// a number to add to the new sequence name
 ) {
 
+  assert(i_copy >= 1);
+
   // Create the new sequence.
   SEQ_T *new_seq = copy_sequence(seq);
 

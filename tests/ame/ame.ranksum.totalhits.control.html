@@ -7,12 +7,12 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
-        "release": "Wed Apr 20 18:32:06 2016 +1000",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "AME",
         "cmd": [
-          "ame", "--method", "ranksum", "--scoring", "totalhits", "--oc",
-          "results/ame14", "--silent", "--verbose", "1",
+          "ame", "--verbose", "1", "--method", "ranksum", "--scoring",
+          "totalhits", "--oc", "results/ame14", "--silent",
           "--evalue-report-threshold", "100", "--bgfile", "--motif--",
           "-motif-pseudo", "0", "--control",
           "common/Klf1-200-100-shuffled.fa", "common/Klf1-200-100.fa",
@@ -20,7 +20,6 @@
         ],
         "options": {
           "scoring": "total_hits",
-          "rs_method": "quick",
           "positive_list": "FASTA",
           "pvalue_method": "Wilcoxon rank-sum test",
           "pseudocount": 0,
@@ -34,7 +33,8 @@
           "linreg_normalise": false,
           "linreg_switchxy": true,
           "fix_partition": true,
-          "partition": "number of primary sequences"
+          "partition": "number of primary sequences",
+          "kmer": 2
         },
         "motif_dbs": [
           {
@@ -165,14 +165,14 @@
             "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "6.55e-7",
-            "evalue": "8.51e-6"
+            "corrected_pvalue": "4.95e-8",
+            "evalue": "6.43e-7"
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.1";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -4199,9 +4199,9 @@ div.big.prog_logo {
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4342,7 +4342,11 @@ div.big.prog_logo {
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

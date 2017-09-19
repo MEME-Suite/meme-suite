@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>meme-chip [options] [-db &lt;motif database&gt;]* &lt;sequences&gt;</code>
+        <code>meme-chip [options] [-db &lt;motif file&gt;]* &lt;sequence file&gt;</code>
       </div>
     </div>
 
@@ -44,18 +44,18 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Input</h3>
       <div class="indent">
-        <h4>Motif Database (optional but recommended)</h4>
+        <h4><span class='popt'>[-db &lt;motif file&gt;]*</span></h4>
         <div class="indent">
-          <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>(Optional but recommended) The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.
-          These database(s) will used by Tomtom and CentriMo.</p>
+          These motif file(s) will used by Tomtom and CentriMo.</p>
         </div>
-        <h4>Sequences</h4>
+        <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
         <div class="indent">
-          <p>A set of sequences in <a href="fasta-format.html">FASTA format</a>.
+          <p>The name of a file of sequences in <a href="fasta-format.html">FASTA format</a>.
           Ideally the sequences should be all
           the same length, between 100 and 500 base-pairs long and centrally
           enriched for motifs. The immediate regions around individual ChIP-seq 
@@ -99,11 +99,11 @@
             </script>
             <tr>
               <td class="popt">-db</td><td><span class="pdat">file</span></td>
-              <td>Use <span class="pdat">file</span> containing a database of DNA
+              <td>Use <span class="pdat">file</span> containing DNA
               motifs in <a href="meme-format.html">MEME format</a>.
-              This database will used by Tomtom and CentriMo.
-              This option may be used multiple times to pass multiple databases.</td>
-              <td>When no databases are provided Tomtom can't suggest similar motifs
+              This file will used by Tomtom and CentriMo.
+              This option may be used multiple times to pass multiple files.</td>
+              <td>When no files are provided, Tomtom can't suggest similar motifs
               and CentriMo is limited to the discovered motifs.</td>
             </tr>
             </tr>
@@ -128,28 +128,28 @@
             </tr>
             <tr>
               <td class="popt">-dna</td><td>&nbsp;</td>
-              <td>Use the standard DNA alphabet. Any motif databases provided 
+              <td>Use the standard DNA alphabet. Any motif files provided 
                 must use the DNA alphabet.</td>
               <td>The standard DNA alphabet is used.
-                  Motif databases retain their native alphabet.</td>
+                  Motif files retain their native alphabet.</td>
             </tr>
             <tr>
               <td class="popt">-rna</td><td>&nbsp;</td>
-              <td>Use the standard RNA alphabet. Any motif databases provided
+              <td>Use the standard RNA alphabet. Any motif files provided
                 must use the RNA alphabet.</td>
               <td>The standard DNA alphabet is used.
-                  Motif databases retain their native alphabet.</td>
+                  Motif files retain their native alphabet.</td>
             </tr>
             <tr>
               <td class="popt">-protein</td><td>&nbsp;</td>
               <td><span class="experimental">Not recommended</span>
-                Use the standard Protein alphabet. Any motif databases provided
+                Use the standard Protein alphabet. Any motif files provided
                 must use the Protein alphabet. Note that while MEME-ChIP does
                 work with protein sequences it was not originally designed to and
                 some of the called programs like DREME don't work well with the
                 protein alphabet.</td>
               <td>The standard DNA alphabet is used.
-                  Motif databases retain their native alphabet.</td>
+                  Motif files retain their native alphabet.</td>
             </tr>
               <script>
 		wropt("all-alph", {"ddash": false});

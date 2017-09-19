@@ -39,7 +39,10 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <p>Sequences in <a href="fasta-format.html">FASTA format</a> from a file.</p>
+      <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
+      <p>The name of a file of sequences in <a href="fasta-format.html">FASTA format</a> from a file.</p>
+      <h4><span class='popt'>&lt;output file&gt;</span></h4>
+      <p>(Optional) The name of a file to receive the shuffled sequences.
     </div>
 
     <h3>Output</h3>
@@ -64,17 +67,17 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-kmer</td><td><span class="pdat">num</span></td>
-            <td>Shuffle the sequences so groups of <span class="pdat">num</span>
-            symbols appear with exactly the same frequencies. Note that in setting
-            this number you must maintain a balance - the larger the number the
-            more realistic the sequence will be however too large and it will not
-            be shuffled at all! A value of 2 is used by MEME-ChIP. For values
-            larger than 1 specifing the alphabet is highly recommended because
+            <td class="popt">-kmer</td><td><span class="pdat">k</span></td>
+            <td>Shuffle the sequences so that the frequencies of all
+	    words of length <span class="pdat">k</span> are preserved. Note that in setting
+            this number you must maintain a balance--the larger the number the
+            more realistic the resulting sequences will be,  but setting <span class="pdat">k</span>
+            too large will prevent the sequences from being shuffled at all! 
+	     A value of 2 is used by MEME-ChIP. For values
+            larger than 1, specifing the alphabet is highly recommended because
             it allows for the translation of aliases which may be important in
             some cases like soft-masked sequence.</td>
-            <td>A value of 1 is used which allows the shuffle to be completely
-            random.</td>
+            <td>A value of 1 is used.</td>
           </tr>
           <tr>
             <td class="popt">-copies</td><td><span class="pdat">num</span></td>

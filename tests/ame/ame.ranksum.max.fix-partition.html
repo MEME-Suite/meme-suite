@@ -7,19 +7,18 @@
       //@JSON_VAR data
       var data = {
         "version": "4.12.0",
-        "revision": "c0fe49be724a42a00b04afb92b27afe677e7c0c2",
-        "release": "Wed Apr 20 18:32:06 2016 +1000",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "AME",
         "cmd": [
-          "ame", "--method", "ranksum", "--scoring", "max", "--oc",
-          "results/ame21", "--silent", "--verbose", "1",
-          "--evalue-report-threshold", "100", "--fix-partition", "123",
+          "ame", "--verbose", "1", "--method", "ranksum", "--scoring", "max",
+          "--oc", "results/ame21", "--silent", "--evalue-report-threshold",
+          "100", "--fix-partition", "123",
           "common/Klf1-200-100.combined.nofasta.fa",
           "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
           "scoring": "max_odds",
-          "rs_method": "quick",
           "positive_list": "FASTA",
           "pvalue_method": "Wilcoxon rank-sum test",
           "pseudocount": 0.1,
@@ -33,7 +32,8 @@
           "linreg_normalise": false,
           "linreg_switchxy": true,
           "fix_partition": true,
-          "partition": 123
+          "partition": 123,
+          "kmer": 2
         },
         "motif_dbs": [
           {
@@ -168,8 +168,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "3.59e-7",
-            "evalue": "4.67e-6"
+            "corrected_pvalue": "3.64e-7",
+            "evalue": "4.74e-6"
           }, {
             "db": 0,
             "id": "MA0035.2",
@@ -198,8 +198,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.32e-6",
-            "evalue": "5.62e-5"
+            "corrected_pvalue": "4.29e-6",
+            "evalue": "5.57e-5"
           }, {
             "db": 0,
             "id": "MA0300.1",
@@ -225,8 +225,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "2.38e-5",
-            "evalue": "3.10e-4"
+            "corrected_pvalue": "2.98e-5",
+            "evalue": "3.87e-4"
           }, {
             "db": 0,
             "id": "MA0309.1",
@@ -252,8 +252,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.56e-5",
-            "evalue": "5.93e-4"
+            "corrected_pvalue": "5.16e-5",
+            "evalue": "6.71e-4"
           }, {
             "db": 0,
             "id": "MA0039.2",
@@ -281,8 +281,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "7.92e-5",
-            "evalue": "1.03e-3"
+            "corrected_pvalue": "7.79e-5",
+            "evalue": "1.01e-3"
           }, {
             "db": 1,
             "id": "MA0443.1",
@@ -290,6 +290,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465942, 0.100504, 0.233394, 0.200161], 
               [0.333051, 0.000835739, 0.665288, 0.000825391], 
@@ -309,8 +310,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "1.24e-3",
-            "evalue": "1.61e-2"
+            "corrected_pvalue": "1.32e-3",
+            "evalue": "1.72e-2"
           }, {
             "db": 0,
             "id": "MA0443.1",
@@ -318,6 +319,7 @@
             "len": 10,
             "motif_evalue": 0,
             "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
               [0.465942, 0.100504, 0.233394, 0.200161], 
               [0.333051, 0.000835739, 0.665288, 0.000825391], 
@@ -337,8 +339,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "1.28e-3",
-            "evalue": "1.67e-2"
+            "corrected_pvalue": "1.32e-3",
+            "evalue": "1.72e-2"
           }, {
             "db": 0,
             "id": "MA0270.1",
@@ -364,8 +366,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "3.90e-3",
-            "evalue": "5.06e-2"
+            "corrected_pvalue": "5.59e-3",
+            "evalue": "7.26e-2"
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -393,8 +395,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "8.61e-2",
-            "evalue": "1.12e0"
+            "corrected_pvalue": "8.39e-2",
+            "evalue": "1.09e0"
           }, {
             "db": 1,
             "id": "MA0039.1",
@@ -422,8 +424,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "1.11e-1",
-            "evalue": "1.44e0"
+            "corrected_pvalue": "1.10e-1",
+            "evalue": "1.43e0"
           }, {
             "db": 0,
             "id": "MA0091.1",
@@ -453,8 +455,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "2.03e-1",
-            "evalue": "2.64e0"
+            "corrected_pvalue": "2.16e-1",
+            "evalue": "2.81e0"
           }, {
             "db": 0,
             "id": "MA0079.2",
@@ -482,8 +484,8 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.88e-1",
-            "evalue": "6.34e0"
+            "corrected_pvalue": "4.85e-1",
+            "evalue": "6.31e0"
           }, {
             "db": 0,
             "id": "MA0163.1",
@@ -515,14 +517,14 @@
             "positive_thresh": 123,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "6.09e-1",
-            "evalue": "7.92e0"
+            "corrected_pvalue": "6.26e-1",
+            "evalue": "8.13e0"
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.11.1";
+var site_url = "http://localhost:8080/meme_4.12.0";
 
     </script>
     <script type="text/javascript">
@@ -4549,9 +4551,9 @@ div.big.prog_logo {
         }
 
         // Test modifiers
-        if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-          document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        }
+        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
+        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
+        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4692,7 +4694,11 @@ div.big.prog_logo {
             document.write("<td>" + db['count'] + "</td>");
             if (data['control_db']) {
               var db = data['control_db'];
-              document.write("<td>" + db['source'] + "</td>");
+              if (db['source'] == '--shuffle--') {
+		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
+              } else {
+		document.write("<td>" + db['source'] + "</td>");
+              }
               document.write("<td>" + db['count'] + "</td>");
             }
             document.write("</tr></table>");

@@ -85,7 +85,7 @@ my $motif_pseudo = 1;
 
 &test('centrimo4', '-cd, -xalph, sequence bg, -inc, -exc, -noseq',
   'centrimo', '',
-  ['-oc', 'results/centrimo4', '-verbosity', 2,
+  ['-oc', 'results/centrimo4', '-verbosity', 1,
     '-cd', '-xalph', 'common/dna_with_covalent.alph', '-noseq',
     '-inc', 'MA00*', '-inc', 'MA04*', '-exc', 'MA007*', '-inc', 'T*',
     'common/dna_with_covalent.fa', 'common/Jaspar-subset.meme',

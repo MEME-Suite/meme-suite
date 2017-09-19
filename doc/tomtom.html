@@ -31,8 +31,8 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>tomtom [options] &lt;query&nbsp;motifs&gt; 
-          &lt;target&nbsp;motif&nbsp;database&gt;+</code>
+        <code>tomtom [options] &lt;query&nbsp;motif&nbsp;file&gt; 
+          &lt;target&nbsp;motif&nbsp;file&gt;+</code>
       </div>
     </div>
 
@@ -45,18 +45,18 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Inputs</h3>
       <div class="indent">
-        <h4>Query Motifs</h4>
+        <h4><span class='popt'>&lt;query motif file&gt;</h4>
         <div class="indent">
-          <p>A file containing one or more motifs in <a href="meme-format.html"
+          <p>The name of a file containing one or more motifs in <a href="meme-format.html"
           >MEME format</a> or the HTML (<code>.html</code>) or plain text (<code>.txt</code>) 
           output of MEME or DREME. Each of these motifs will be searched against the
-          target databases. If you only wish to search with a subset of these
+          target files. If you only wish to search with a subset of these
           motifs then look into the <span class="popt">-m</span> and
           <span class="popt">-mi</span> options.</p>
         </div>
-        <h4>Target Motif Databases</h4>
+        <h4><span class='popt'>&lt;target motif file&gt;+</h4>
         <div class="indent">
-          <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
@@ -136,7 +136,7 @@
               </td>
               <td>Background frequencies will be loaded from the <b>query</b> motif file.
               Note this was changed from previous versions that used the first
-              target motif database because that design choice could not work
+              target motif file because that design choice could not work
               with the <span class="popt">-xalph</span> option.</td>
             </tr>
             <tr>
