@@ -115,12 +115,12 @@
 		as the primary sequences or AME may fail to correctly detect enriched motifs and will report 
 		inaccurate <i>p</i>-values.
               </td>
-              <td>If no control sequences are provided, AME searches for position <i>P</i> in the list
-		of primary sequences (a 'partition') such that the given motif is maximally enriched in the first <i>P</i>
-		sequences relative to the remaining primary sequences.
-		Consequently, without a control set of sequences, the order of the sequences in the primary set matters,
-		unless you provide FASTA scores for each primary sequence, in which case AME will sort the
-		primary sequences in increasing order by their FASTA scores.</td>
+              <td>If no control sequences are provided, AME looks for a score in the header of each sequence
+		('FASTA scores'), and then sorts the sequences in <b>increasing</b> order according to this score.
+                If not all sequences contain a valid score, AME uses the original order of the input sequences.
+                By default, AME searches for position <i>P</i> in the (sorted) list of sequences 
+		(a 'partition') such that the given motif is maximally enriched in the first <i>P</i>
+		sequences relative to the remaining sequences.</td>
             </tr>
             <tr>
               <td class="popt">--method</td><td><span
@@ -153,7 +153,7 @@
 		    When doing partition maximization, only the sequences labeled as 'positive' are
 		    included in the regression, and the split giving the minimum <i>p</i>-value 
 		    (or the minimum mean-squared error if there are fewer than 30 sequences) is reported.
-                    Not valid with <code>--control</code>.  </dd>
+                    Not valid with <code>--control</code>.  Requires FASTA scores in the sequence headers.</dd>
                   <dt><code>spearman</code> -</dt> <dd>Spearman's rank coefficient (&rho;).
 		    This function is identical to <code>linreg</code> (above), except that regression is done
 		    on score ranks rather than scores, and the same comments and restrictions apply, except
@@ -165,10 +165,10 @@
 		    multi-hypergeometric tests are <b>two-tailed tests</b> described in McLeay and Bailey, 
                     "Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data", 
                     BMC Bioinformatics <b>11</b>:165, 2010. These tests require <code>--scoring totalhits</code>;
-		    <code>3dmhg</code> function discriminates among sequences with 0, 1 or &ge; 2 hits, and
-		    <code>4dmhg</code> function discriminates among sequences with 0, 1, 2 or &ge; 3 hits.
+		    the <code>3dmhg</code> function discriminates among sequences with 0, 1 or &ge; 2 hits, and
+		    the <code>4dmhg</code> function discriminates among sequences with 0, 1, 2 or &ge; 3 hits.
 		    <b>Note:</b> Motifs enriched in <i>either</i> 
-                    the primary or control sequences (or at the top or bottom of the primary sequences 
+                    the primary or control sequences (or at the top or bottom of the sequences 
                     if you only give one sequence file) are considered significant by these tests.
                     Not valid with <code>--control</code>.  </dd>
                 </dl> 
@@ -245,7 +245,7 @@
               <td>AME will assume that the first <span class="pdat">num</span> primary
 		sequences are 'positive' sequences, and that the rest are 'negative' sequences.
 		If you give FASTA scores in the sequence IDs, AME will first 
-		sort the primary sequences in order of <b>increasing</b> FASTA score 
+		sort the sequences in order of <b>increasing</b> FASTA score 
 		before labeling the 'positives'.  May not be use with <span class="popt">--control</span> 
 		or <span class="popt">--poslist pwm</span>.
 	      </td>

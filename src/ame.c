@@ -355,10 +355,11 @@ static void ame_start_output(
 } // ame_start_output
 
 /*****************************************************************************
-* Check if all the FASTA scores (from the sequence ID's) are the same.
-* Ignore FASTA scores if a control file is given.
+* Get the FASTA scores.
+* Check if all sequences have FASTA scores in their ID lines.
+* Set FASTA scores equal to input order if not all sequences have them.
 *****************************************************************************/
-ARRAY_T *check_fasta_scores(
+ARRAY_T *read_fasta_scores(
   int num_seqs,			// the number of sequences
   SEQ_T **sequences, 		// the sequences
   bool *fasta_scores		// OUT set to true if FASTA scores were given
@@ -366,29 +367,39 @@ ARRAY_T *check_fasta_scores(
   int i;
 
   bool scores_found = false;
+  int n_found = 0;
   ARRAY_T *seq_fscores = allocate_array(num_seqs);
 
-  if (! options.control_filename) {
-    // Initialize the global seq_fscores and test for not all scores equal.
-    for (i=0; i<num_seqs; i++) {
-      double fscore = atof(get_seq_description(sequences[i]));
-      set_array_item(i, fscore, seq_fscores);
-      if (!scores_found && fscore != get_array_item(0, seq_fscores)) scores_found = true;
-    }
+  // Read in the FASTA scores.
+  for (i=0; i<num_seqs; i++) {
+    char *endptr;
+    double fscore = strtod(get_seq_description(sequences[i]), &endptr);
+    if (endptr != get_seq_description(sequences[i])) n_found++;
+    set_array_item(i, fscore, seq_fscores);
   }
 
-  DEBUG_FMT(NORMAL_VERBOSE, "FASTA scores were%s read from the sequence ID lines.\n", scores_found ? "" : " not");
+  // Check.
+  if (n_found == 0) {
+    DEBUG_MSG(NORMAL_VERBOSE, "No FASTA scores were read from sequence ID lines.\n");
+  } else if (n_found < num_seqs) {
+    DEBUG_FMT(NORMAL_VERBOSE, "Only %d of %d sequences contained FASTA scores in their ID lines.\n", n_found, num_seqs);
+  } else {
+    DEBUG_MSG(NORMAL_VERBOSE, "FASTA scores were read from the sequence ID lines.\n");
+    scores_found = (n_found == num_seqs);
+  }
+
+  // See if scores were required.
   if (!scores_found) {
     if (LINREG_METHOD == options.pvalue_method) {
       die("You must specify scores in the FASTA IDs of your sequences with --method linreg.\n");
     }
-    DEBUG_MSG(NORMAL_VERBOSE, "Setting FASTA scores to be the input order of sequences.\n");
+    DEBUG_MSG(NORMAL_VERBOSE, "Setting FASTA scores equal to the input order of the sequence.\n");
     for (i=0; i<num_seqs; i++) set_array_item(i, i+1, seq_fscores);
   }
 
   *fasta_scores = scores_found;
   return(seq_fscores);
-} // check_fasta_scores
+} // read_fasta_scores
 
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T *.
@@ -437,7 +448,7 @@ static void ame_read_sequences(
   }
   *num_skipped = *num_seqs - j;	// number of sequences skipped (from this file)
   *num_seqs = j;		// number of sequences saved (from all files)
-  if (get_fasta_scores) *seq_fscores = check_fasta_scores(*num_seqs, *sequences, fasta_scores);
+  if (get_fasta_scores) *seq_fscores = read_fasta_scores(*num_seqs, *sequences, fasta_scores);
 
 } // ame_read_sequences
 
@@ -1651,22 +1662,21 @@ AME_RESULT_T *ame_do_ranksum_test(
   lowest_log_pval = 0; 	// 0 is largest possible log_pval
   lowest_motif_result = mm_malloc(sizeof(AME_RESULT_T)); 
 
-  // By default "rankings" is sorted in the original order of the sequences.
   // The top of the rankings list are considered "positives".
   int num_tests = 0;			// number of statistical tests
   for (i=0; i < num_seqs; i++) {
-    /* We now are not going to worry about ties for right now - instead we'll just
-     * count them up.
+     /*
      * We need to keep track of:
      *      int n,          number of samples
             int na,         number of positives
             double ta_obs   sum of ranks of positives
      */
     na++;
+    // Use the rank according to the "other" score (the one not used for sorting).
     if (POS_PWM == options.positive_list) {
-      ta_obs += rankings[i]->f_rank;	// We consider FASTA score to tell us what's positive
+      ta_obs += rankings[i]->f_rank;
     } else {
-      ta_obs += rankings[i]->pwm_rank;	// We consider the PWM to tell us what's positive
+      ta_obs += rankings[i]->pwm_rank;
     }
 
     // Compute p-value if at allowed partition point.
@@ -2313,9 +2323,7 @@ AME_RESULT_T *ame_get_motif_score(
     rankings[i]->rand = drand_mt();	// random number
   }
 
-  // Get the ranking according to the FASTA score. 
-  // Don't sort if no FASTA scores were given.
-  // Don't sort if a control set was given.
+  // Get the ranking according to the FASTA score if they were given.
   if (fasta_scores) {
     if (first) DEBUG_MSG(NORMAL_VERBOSE, "Sorting sequences by FASTA score to get FASTA ranks; breaking ties to conserve input order.\n");
     qsort(rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_fasta_score);
@@ -2323,22 +2331,11 @@ AME_RESULT_T *ame_get_motif_score(
     ame_assign_ranks(rankings, num_seqs, type, handle_ties, first);
   }
 
-  // Get the ranking according to PWM score if it is required. 
-  // FIXME: TLB I need to understand if this is the right logic.  Why not always put larger f-ranks first?
-  if (POS_FASTA == options.positive_list && 
-    (
-      (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0)) 
-      || (options.pvalue_method == RANKSUM_METHOD)  // without this ranksum results vary randomly due to ties
-    )
-  ) {
-    // Break ties by putting *larger* f-ranks first so negatives come first.
-    if (first) DEBUG_MSG(NORMAL_VERBOSE, "Sorting sequences by sequence motif score to get PWM ranks; breaking ties to put negatives first.\n");
-    qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_fasta);
-  } else {
-    // Break ties randomly.
-    if (first) DEBUG_MSG(NORMAL_VERBOSE, "Sorting sequences by sequence motif score to get PWM ranks; breaking ties randomly.\n");
-    qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_random);
-  }
+  // Get the ranking according to PWM score.
+  // Break ties by putting *larger* f-ranks first so negatives come first.
+  if (first) DEBUG_MSG(NORMAL_VERBOSE, 
+    "Sorting sequences by sequence motif score to get PWM ranks; breaking ties to put negatives first.\n");
+  qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_fasta);
   type = 2;	// PWM
   ame_assign_ranks(rankings, num_seqs, type, handle_ties, first);
 
@@ -2805,7 +2802,7 @@ int main(int argc, char *argv[]) {
       num_seqs += neg_num_seqs;
     } else {
       DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
-      get_fasta_scores = false;
+      get_fasta_scores = false;		// Never read FASTA scores from control sequences.
       ame_read_sequences(max_width, options.alphabet, options.control_filename, "control", 
 	&num_seqs, &neg_num_skipped, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
       neg_num_seqs = num_seqs - options.fix_partition;
