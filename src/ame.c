@@ -44,7 +44,7 @@
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-#define MIN_LINREG_SAMPLES 30		// Don't trust p-value estimate below 30 samples.
+#define MIN_PEARSON_SAMPLES 30		// Don't trust p-value estimate below 30 samples.
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
@@ -77,11 +77,10 @@ typedef struct  {
   bool length_correction;
   bool log_fscores;
   bool log_pwmscores;
-  bool linreg_normalise;
   bool linreg_switchxy;
   bool clobber; // true if we can replace existing output directory
   bool silent; // suppress version and command line output; for testing: discourage in normal use
-  char* linreg_dump_dir;
+  char* pearson_dump_dir;
   int fix_partition;
   ARRAYLST_T *include_patterns; // Wildcard patterns of motif names to include
   ARRAYLST_T *exclude_patterns; // Wildcard patterns of motif names to exclude
@@ -135,7 +134,7 @@ static const char *SEQ_FILENAME = "sequences.tsv";
 static const char *HTML_FILENAME = "ame.html";
 static const char *TEMPLATE_FILENAME = "ame_template.html";
 const char *PVALUE_METHOD_NAMES[] = {"Wilcoxon rank-sum test", "Fisher's exact test", "multihg", 
-  "long_multihg", "linear regression", "Spearman's correlation coefficient"};
+  "long_multihg", "Pearson's correlation coefficient", "Spearman's correlation coefficient"};
 const char *SCORING_METHOD_NAMES[] = {"avg_odds", "max_odds", "sum_odds", 
   "total_hits"};
 
@@ -169,7 +168,6 @@ void ame_set_defaults() {
   default_options.length_correction = false;
   default_options.log_pwmscores = false;
   default_options.log_fscores = false;
-  default_options.linreg_normalise = false;
   default_options.linreg_switchxy = true;
   default_options.clobber = true;
   default_options.silent = false;
@@ -295,7 +293,6 @@ static void ame_start_output(
   jsonwr_bool_prop(options.json_output, "length_correction", options.length_correction);
   jsonwr_bool_prop(options.json_output, "log_fscores", options.log_fscores);
   jsonwr_bool_prop(options.json_output, "log_pwmscores", options.log_pwmscores);
-  jsonwr_bool_prop(options.json_output, "linreg_normalise", options.linreg_normalise);
   jsonwr_bool_prop(options.json_output, "linreg_switchxy", options.linreg_switchxy);
   jsonwr_bool_prop(options.json_output, "fix_partition", (options.control_filename || options.fix_partition > 0));
   if (options.control_filename) {
@@ -390,8 +387,8 @@ ARRAY_T *read_fasta_scores(
 
   // See if scores were required.
   if (!scores_found) {
-    if (LINREG_METHOD == options.pvalue_method) {
-      die("You must specify scores in the FASTA IDs of your sequences with --method linreg.\n");
+    if (PEARSON_METHOD == options.pvalue_method) {
+      die("You must specify scores in the FASTA IDs of your sequences with --method pearson.\n");
     }
     DEBUG_MSG(NORMAL_VERBOSE, "Setting FASTA scores equal to the input order of the sequence.\n");
     for (i=0; i<num_seqs; i++) set_array_item(i, i+1, seq_fscores);
@@ -431,12 +428,13 @@ static void ame_read_sequences(
   int i, j;
   for (i=j=old_num_seqs; i < *num_seqs; i++) {
     int length = get_seq_length((*sequences)[i]);
+      char *name1 = get_seq_name((*sequences)[i]);
     if (length < max_width) {
       char *name = get_seq_name((*sequences[i]));
       DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d)\n", 
 	type, name, seq_source, length, max_width);
     } else {
-      sequences[j++] = sequences[i];
+      (*sequences)[j++] = (*sequences)[i];
     }
   }
 
@@ -486,13 +484,15 @@ void output_tp_fp_sequences(
 ) {
   int i;
 
+  bool pos_fasta = (POS_FASTA == options.positive_list);
+
   // Open the file and print the header line.
   if (first_motif) {
     const char *MOTIF_DB = "motif_DB";
     const char *MOTIF_ID = "motif_ID";
     const char *SEQ_ID = "seq_ID";
-    const char *P_SCORE = "p_score"; 
-    const char *TP_SCORE = "tp_score";
+    const char *FASTA_SCORE = "FASTA_score"; 
+    const char *PWM_SCORE = "PWM_score";
     const char *CLASS = "class";
 
     // Create the list of headers for the given method.
@@ -500,8 +500,13 @@ void output_tp_fp_sequences(
     arraylst_add((char *)MOTIF_DB, headers);
     arraylst_add((char *)MOTIF_ID, headers);
     arraylst_add((char *)SEQ_ID, headers);
-    arraylst_add((char *)P_SCORE, headers);
-    arraylst_add((char *)TP_SCORE, headers);
+    if (pos_fasta) {
+      arraylst_add((char *)FASTA_SCORE, headers);
+      arraylst_add((char *)PWM_SCORE, headers);
+    } else {
+      arraylst_add((char *)PWM_SCORE, headers);
+      arraylst_add((char *)FASTA_SCORE, headers);
+    }
     arraylst_add((char *)CLASS, headers);
 
     // Print the header line.
@@ -514,7 +519,6 @@ void output_tp_fp_sequences(
 
   // Print the true and false positives;
   int n_found = 0;
-  bool pos_fasta = (POS_FASTA == options.positive_list);
   for (i=0; i<num_seqs; i++) {
     bool label_pos;
     bool class_pos;
@@ -597,8 +601,8 @@ static void output_json_result(
   myfree(corrected_pvalue);
   myfree(evalue);
 
-  // Extra stuff for LINREG_METHOD
-  if (options.pvalue_method == LINREG_METHOD) {
+  // Extra stuff for PEARSON_METHOD
+  if (options.pvalue_method == PEARSON_METHOD) {
     jsonwr_dbl_prop(options.json_output, "pearsons_rho", result->rho);
     jsonwr_dbl_prop(options.json_output, "m", result->log_pleft);
     jsonwr_dbl_prop(options.json_output, "b", result->log_pboth);
@@ -761,12 +765,12 @@ void ame_usage(char *format, ...) {
     "     --oc                      <output dir> overwrite output; default=ame_out\n"
     "     --control                 <control file> control sequences in FASTA format or the keyword\n"
     "                               '--shuffle--' to use shuffled versions of the primary sequences\n"
-    "     --method                  [fisher|3dmhg|4dmhg|ranksum|linreg|spearman]\n"
+    "     --method                  [fisher|3dmhg|4dmhg|ranksum|pearson|spearman]\n"
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
     "                                 default: avg\n"
     "     --xalph                   <alph file> motifs will be converted to this custom alphabet\n"
-    "     --bgfile                  <bfile> background model file; default: motif file freqs\n"
+    "     --bfile                   <bfile> background model file; default: motif file freqs\n"
     "     --length-correction       adjust PWM scores for sequence length;\n"
     "                                 default: don't correct for sequence length\n"
     "     --pvalue-threshold        <pvt> PWM hit threshold; default: %g\n"
@@ -775,16 +779,13 @@ void ame_usage(char *format, ...) {
     "                                 default: unconstrained partition maximization\n"
     "     --poslist                 [fasta|pwm] partition on affinity (fasta) or motif (pwm) scores;\n"
     "                                 default: fasta\n"
-    "     --pwm-threshold           <pwmt> PWM threshold for sequence to be positive\n"
+    "     --pwm-threshold           <pwmt> minimum PWM score for sequence to be positive\n"
     "                                 (requires --poslist fasta); default: %g\n" 
-    "     --fasta-threshold         <ft> minimum FASTA score for sequence to be positive;\n"
+    "     --fasta-threshold         <ft> maximum FASTA score for sequence to be positive\n"
     "                                 (requires --poslist pwm); default: %g\n"
-//    "     --rsmethod                [better|quick] ranksum test method (requires --method ranksum);\n"
-//    "                                 default: quick\n"
-    "     --normalise-affinity      normalize FASTA scores (requires --method linreg or spearman)\n"
-    "     --linreg-switchxy         switch roles of X=FASTA scores and Y=motif scores\n"
-    "     --log-fscores             regress log of FASTA scores (linreg) or log of ranks (spearman)\n"
-    "     --log-pwmscores           regress on log of motif scores\n"
+    "     --linreg-switchxy         switch roles of X=FASTA scores and Y=PWM scores\n"
+    "     --log-fscores             use log of FASTA scores (pearson) or log of ranks (spearman)\n"
+    "     --log-pwmscores           use log of log of PWM scores\n"
     "     --motif-pseudo            <pc> pseudocount for creating PWMs from motifs; default: %g\n"
     "     --kmer <k>                preserve k-mer frequencies when shuffling letters; default: %d\n"
     "     --seed <s>                random number seed (integer); default: %d\n"
@@ -825,6 +826,7 @@ void ame_getopt(int argc, char *argv[]) {
     {"control", REQUIRED_VALUE},
     {"kmer", REQUIRED_VALUE},
     {"seed", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -844,7 +846,6 @@ void ame_getopt(int argc, char *argv[]) {
     {"linreg-switchxy", NO_VALUE},
     {"log-fscores", NO_VALUE},
     {"log-pwmscores", NO_VALUE},
-    {"normalise-affinity", NO_VALUE},
     {"fix-partition", REQUIRED_VALUE},
     {"h", NO_VALUE},
     {"help", NO_VALUE},
@@ -878,7 +879,7 @@ void ame_getopt(int argc, char *argv[]) {
       options.kmer = atoi(option_value);
     } else if (strcmp(option_name, "seed") == 0) {
       options.seed = atoi(option_value);
-    } else if (strcmp(option_name, "bgfile") == 0) {
+    } else if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0) {
       options.bg_source = option_value;
     } else if (strcmp(option_name, "o") == 0) {
       options.outputdir = option_value;
@@ -943,8 +944,8 @@ void ame_getopt(int argc, char *argv[]) {
         options.pvalue_method = MULTIHG_METHOD;
       } else if (strcmp(option_value,"4dmhg") == 0) {
         options.pvalue_method = LONG_MULTIHG_METHOD;
-      } else if (strcmp(option_value,"linreg") == 0) {
-        options.pvalue_method = LINREG_METHOD;
+      } else if (strcmp(option_value,"pearson") == 0 || strcmp(option_value,"linreg") == 0) {
+        options.pvalue_method = PEARSON_METHOD;
       } else if (strcmp(option_value,"spearman") == 0) {
         options.pvalue_method = SPEARMAN_METHOD;
       } else {
@@ -966,9 +967,6 @@ void ame_getopt(int argc, char *argv[]) {
       options.log_fscores = true;
     } else if (strcmp(option_name, "log-pwmscores") == 0) {
       options.log_pwmscores = true;
-    } else if (strcmp(option_name, "normalise-affinity") == 0) {
-      options.linreg_normalise = true;
-      DEBUG_MSG(NORMAL_VERBOSE, "Normalising per-motif scores.\n");
     } else if (strcmp(option_name, "fix-partition") == 0) {
       options.fix_partition = atoi(option_value);
     } else if (strcmp(option_name, "linreg-switchxy") == 0) {
@@ -987,12 +985,12 @@ void ame_getopt(int argc, char *argv[]) {
     option_index++;
   }
 
-  if (options.pvalue_method == LINREG_METHOD || options.pvalue_method == SPEARMAN_METHOD) {
+  if (options.pvalue_method == PEARSON_METHOD || options.pvalue_method == SPEARMAN_METHOD) {
     if (options.linreg_switchxy) {
-      DEBUG_MSG(NORMAL_VERBOSE, "In LR/Spearman mode, x=motif score, y=FASTA score\n");
+      DEBUG_MSG(NORMAL_VERBOSE, "In LR/Spearman mode, x=PWM score, y=FASTA score\n");
     } else {
       //Standard mode
-      DEBUG_MSG(NORMAL_VERBOSE, "In LR/Spearman mode, x=FASTA score, y=motif score\n");
+      DEBUG_MSG(NORMAL_VERBOSE, "In LR/Spearman mode, x=FASTA score, y=PWM score\n");
     }
   }
 
@@ -1013,7 +1011,7 @@ void ame_getopt(int argc, char *argv[]) {
    *
    * Illegal combinations are:
    *   - (control or spearman) and fix-partition
-   *   - control and (spearman or linreg)
+   *   - control and (spearman or pearson)
    *   - sequence bg and no sequence
    *   - no motif
    *   - no sequences
@@ -1021,8 +1019,8 @@ void ame_getopt(int argc, char *argv[]) {
    */
 
   if (options.control_filename) {
-    if (options.pvalue_method == LINREG_METHOD) {
-      fprintf(stderr, "Error: You may not specify '--method linreg' and '--control'.\n");
+    if (options.pvalue_method == PEARSON_METHOD) {
+      fprintf(stderr, "Error: You may not specify '--method pearson' and '--control'.\n");
       bad_options = true;
     }
     if (options.pvalue_method == SPEARMAN_METHOD) {
@@ -1043,13 +1041,6 @@ void ame_getopt(int argc, char *argv[]) {
     }
     if (options.positive_list == POS_PWM) {
       fprintf(stderr, "Error: You may not specify '--poslist pwm' and '--control'.\n");
-      bad_options = true;
-    }
-  }
-
-  if (options.linreg_normalise) {
-    if (! (options.pvalue_method == LINREG_METHOD || options.pvalue_method == SPEARMAN_METHOD) ) {
-      fprintf(stderr, "Error: '--normalise-affinity' requires '--method linreg' or '--method spearman'.\n");
       bad_options = true;
     }
   }
@@ -1112,13 +1103,13 @@ void ame_getopt(int argc, char *argv[]) {
     }
   }
 
-  if (options.log_pwmscores && options.pvalue_method != LINREG_METHOD) {
-    fprintf(stderr, "Error: You may only specify '--log-pwmscores' with '--method linreg'.\n");
+  if (options.log_pwmscores && options.pvalue_method != PEARSON_METHOD) {
+    fprintf(stderr, "Error: You may only specify '--log-pwmscores' with '--method pearson'.\n");
     bad_options = true;
   }
 
-  if (options.log_fscores && options.pvalue_method != LINREG_METHOD) {
-    fprintf(stderr, "Error: You may only specify '--log-fscores' with '--method linreg'.\n");
+  if (options.log_fscores && options.pvalue_method != PEARSON_METHOD) {
+    fprintf(stderr, "Error: You may only specify '--log-fscores' with '--method pearson'.\n");
     bad_options = true;
   }
 
@@ -1173,6 +1164,7 @@ double inline ame_bonferroni_correction(double log_p, double numtests) {
  *************************************************************************/
 ARRAYLST_T *ame_load_motifs_and_background(
   bool separate_namespaces,	// keep motif DB namespaces separate
+  bool xalph,			// convert motifs to alphabet specified in options
   ARRAY_T **background,		// OUT the background
   int *max_width		// OUT maximum motif width
 ) 
@@ -1200,20 +1192,19 @@ ARRAYLST_T *ame_load_motifs_and_background(
       "Query motifs",		// type of database for error messages
       NULL,			// get one motif by name
       NULL,			// get one motif by index
-      options.include_patterns,// get set of motifs by name (or NULL)
-      options.exclude_patterns,// exclude this set of motifs by name (or NULL)
+      options.include_patterns,	// get set of motifs by name (or NULL)
+      options.exclude_patterns,	// exclude this set of motifs by name (or NULL)
       true,			// allow motifs with zero probability entries
       false,			// don't create RC copies, appended
       options.pseudocount,	// multiply times background model
       false,			// set_trim
       0,			// trim_bit_threshold
-      (i == 0),			// get background
-      &(options.bg_source),	// may be changed
+      &(options.bg_source),	// background file; may be changed
       true, 			// make bg symmetrical if alph complementable
       background,		// will be set if id==0
       options.seq_source,	// sequence file name
       alph,			// sequence alphabet
-      true,			// set motif conversion alphabet
+      xalph,			// set motif conversion alphabet
       false,			// don't remove extension from name
       false,			// don't remove ".meme" extension from name
       false,			// don't replace underscores in name
@@ -1464,24 +1455,6 @@ double *ame_scan_sequences(
       bg_freqs	//background model
     );
 
-    if (options.scoring != TOTAL_HITS && options.linreg_normalise) {
-      // Get the maximum odds score in the PSSM and use it to normalize the scores.
-      double maxscore = 1;
-      int w = get_pssm_w(pssm);
-      int asize = get_pssm_alphsize(pssm);
-      for (int k = 0; k < w; k++) {
-	double maxp = 0;
-	for (int sym = 0; sym < asize; sym++) {
-          double entry = get_pssm_score(k, sym, pssm);
-	  if (maxp < entry) maxp = entry;
-	}
-	maxscore *= maxp;
-      }
-      scores[i] /= maxscore;
-      if (i==0) DEBUG_FMT(NORMAL_VERBOSE, "Scaling scores for motif '%s' by 1 / %.4g\n", 
-        get_motif_st_id(motif), maxscore);
-    } // linreg normalize
-
     char *seq_name = get_seq_name(sequence);
   } // sequence
 
@@ -1489,9 +1462,9 @@ double *ame_scan_sequences(
 } // ame_scan_sequences
 
 /*************************************************************************
- * Linear regression (Pearson CC) or Spearman CC.
+ * Pearson CC or Spearman CC.
  *************************************************************************/
-AME_RESULT_T *ame_do_linreg_test(
+AME_RESULT_T *ame_do_pearson_test(
   AME_RANK_T** rankings, 
   int num_seqs,
   int db_id,
@@ -1533,8 +1506,8 @@ AME_RESULT_T *ame_do_linreg_test(
     }
 
     if (options.verbose >= HIGHER_VERBOSE) {
-      fprintf(stderr, "Rank %i: LR F-Score %.4g (%.4g) LR motif-Score: %.4g "
-	"(%.4g)\n", i, x[i], rankings[i]->f_score, y[i], 
+      fprintf(stderr, "Rank %i: LR F-Score %.3g (%.3g) LR motif-Score: %.3g "
+	"(%.3g)\n", i, x[i], rankings[i]->f_score, y[i], 
 	rankings[i]->pwm_score);
     }
   }
@@ -1585,12 +1558,12 @@ AME_RESULT_T *ame_do_linreg_test(
       fprintf(stderr, "%s p-value of motif '%s' top %i seqs: ",
         use_ranks ? "Spearman CC" : "LinReg", get_motif_st_id(motif), i);
       print_log_value(stderr, log_pv, 2);
-      fprintf(stderr, " (m: %.4g b: %.4g rho: %.4g mse: %.4g)\n", m, b, rho, mse);
+      fprintf(stderr, " (m: %.3g b: %.3g rho: %.3g mse: %.3g)\n", m, b, rho, mse);
     }
 
     // Add to our motif list if best so far.
     double p_thresh = (POS_FASTA == options.positive_list) ? rankings[i-1]->f_score : rankings[i-1]->pwm_score;
-    if (i < MIN_LINREG_SAMPLES) {	// not enough samples for p-values yet; optimize MSE
+    if (i < MIN_PEARSON_SAMPLES) {	// not enough samples for p-values yet; optimize MSE
       if (mse < lowest_mse) {
 	lowest_mse = mse;
         init_result(
@@ -1638,7 +1611,7 @@ AME_RESULT_T *ame_do_linreg_test(
   // Record the number of tests.
   lowest_motif_result->num_tests = max(1, num_tests);
   return lowest_motif_result;
-} // ame_do_linreg_test
+} // ame_do_pearson_test
 
 /*************************************************************************
  * Ranksum test.
@@ -1691,7 +1664,7 @@ AME_RESULT_T *ame_do_ranksum_test(
       if (options.verbose >= HIGH_VERBOSE) {
         double ta_neg = n*(n+1.0)/2 - ta_obs;
 	fprintf(stderr, "Ranksum p-values of motif '%s' top %i seqs "
-	  "(left,right,twotailed): %g %g %g U-value: %.4g Ranksum pos %.4g neg %.4g\n",
+          "(left,right,twotailed): %g %g %g U-value: %.4g Ranksum pos %.4g neg %.4g\n",
 	  get_motif_st_id(motif), i+1,
 	  exp(RSR_get_log_p_left(r)), exp(RSR_get_log_p_right(r)), exp(RSR_get_log_p_twotailed(r)), RSR_get_u(r), ta_obs, ta_neg);
       }
@@ -1762,7 +1735,7 @@ AME_RESULT_T *ame_do_fisher_test(
   if (options.fix_partition > 0) {
     // Fixed-partition mode.
     // Positive sequences are those with low FASTA rank.
-    // Sequences are sorted by motif score.
+    // Sequences are sorted by PWM score.
     // Find best motif threshold.
     int pos = options.fix_partition;
     int neg = num_seqs - pos;
@@ -1777,7 +1750,7 @@ AME_RESULT_T *ame_do_fisher_test(
       }
       // Add to our motif list if most signficant so far.
       // --poslist is not allowed with --fix-partition or control
-      // so p_thresh is on FASTA and tp_thresh is on motif scores.
+      // so p_thresh is on FASTA and tp_thresh is on PWM scores.
       if (rankings[i]->f_rank == split) p_thresh = rankings[i]->f_score; // save true p_thresh
       tp_thresh = rankings[i]->pwm_score;
       log_pright = getLogFETPvalue(tp, pos, fp, neg, false);
@@ -1815,7 +1788,7 @@ AME_RESULT_T *ame_do_fisher_test(
   } else {
     // Partition-maximization mode.
     // Loop over possible partitions.
-    // Sequences are sorted by FASTA or by motif score.
+    // Sequences are sorted by FASTA or by PWM score.
     tp = fn = fp = tn = 0;	// counts
     int split;
     for (split=1; split<=num_seqs-1; split++) {	// rank of split
@@ -2297,7 +2270,7 @@ AME_RESULT_T *ame_get_motif_score(
   char *db_source,		// filename of the motif DB
   int num_seqs,			// number of sequences
   SEQ_T **sequences,		// the sequences
-  double *scores,		// sequence motif scores for this motif
+  double *scores,		// sequence PWM scores for this motif
   int num_motifs,		// the number of motifs (for E-value)
   bool fasta_scores,		// FASTA scores given?
   ARRAY_T *seq_fscores		// FASTA scores for sequences
@@ -2334,19 +2307,19 @@ AME_RESULT_T *ame_get_motif_score(
   // Get the ranking according to PWM score.
   // Break ties by putting *larger* f-ranks first so negatives come first.
   if (first) DEBUG_MSG(NORMAL_VERBOSE, 
-    "Sorting sequences by sequence motif score to get PWM ranks; breaking ties to put negatives first.\n");
+    "Sorting sequences by sequence PWM score to get PWM ranks; breaking ties to put negatives first.\n");
   qsort (rankings, num_seqs, sizeof(AME_RANK_T*), ame_compare_ranks_pwm_score_fasta);
   type = 2;	// PWM
   ame_assign_ranks(rankings, num_seqs, type, handle_ties, first);
 
   // Re-sort via FASTA score if necessary.
   // Don't resort by FASTA if FISHER and fixed partition since we are
-  // going to optimize over motif score.
+  // going to optimize over PWM score.
   if (POS_PWM == options.positive_list || 
     (POS_FASTA == options.positive_list && 
     (options.pvalue_method == FISHER_METHOD && (options.control_filename || options.fix_partition > 0)))) {
     // Don't re-sort via FASTA score.
-    if (id == 0) DEBUG_MSG(NORMAL_VERBOSE, "Leaving sequences sorted by motif score.\n");
+    if (id == 0) DEBUG_MSG(NORMAL_VERBOSE, "Leaving sequences sorted by PWM score.\n");
   } else {
     // Re-sort via FASTA score.
     if (fasta_scores) {
@@ -2372,7 +2345,7 @@ AME_RESULT_T *ame_get_motif_score(
     if (id == 0) {
       if (FISHER_METHOD == options.pvalue_method
 	&& (options.fix_partition > 0 || options.control_filename) ) {
-	  DEBUG_MSG(NORMAL_VERBOSE, "Optimizing over sequence motif score threshold.\n");
+	  DEBUG_MSG(NORMAL_VERBOSE, "Optimizing over sequence PWM score threshold.\n");
       } else if (options.fix_partition <= 0) {
 	if (POS_FASTA == options.positive_list) {
 	  if (fasta_scores) {
@@ -2381,7 +2354,7 @@ AME_RESULT_T *ame_get_motif_score(
 	    DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over the sequence input order.\n");
 	  }
 	} else {
-	  DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over sequence motif score thresholds.\n"); 
+	  DEBUG_MSG(NORMAL_VERBOSE, "Performing partition maximization over sequence PWM score thresholds.\n"); 
 	}
       }
     }
@@ -2393,9 +2366,9 @@ AME_RESULT_T *ame_get_motif_score(
       rsr = ame_do_fisher_test(rankings, num_seqs, db_id, motif);
     } else if (RANKSUM_METHOD == options.pvalue_method) {
       rsr = ame_do_ranksum_test(rankings, num_seqs, scores, db_id, motif);
-    } else if (LINREG_METHOD == options.pvalue_method || SPEARMAN_METHOD == options.pvalue_method) {
+    } else if (PEARSON_METHOD == options.pvalue_method || SPEARMAN_METHOD == options.pvalue_method) {
       bool use_ranks = SPEARMAN_METHOD == options.pvalue_method;
-      rsr = ame_do_linreg_test(rankings, num_seqs, db_id, motif, use_ranks);
+      rsr = ame_do_pearson_test(rankings, num_seqs, db_id, motif, use_ranks);
     } else if (MULTIHG_METHOD == options.pvalue_method || LONG_MULTIHG_METHOD == options.pvalue_method) {
       rsr = ame_do_multihg_test(rankings, num_seqs, db_id, motif);
     }
@@ -2512,7 +2485,7 @@ void output_tsv_result(
     arraylst_add((char *)ADJ_PLEFT, headers);
     arraylst_add((char *)ADJ_PRIGHT,headers);
     arraylst_add((char *)ADJ_PBOTH, headers);
-  } else if (LINREG_METHOD == options.pvalue_method) {
+  } else if (PEARSON_METHOD == options.pvalue_method) {
     arraylst_add((char *)PRHO, headers);
     arraylst_add((char *)MSE, headers);	
     arraylst_add((char *)M, headers);
@@ -2569,7 +2542,7 @@ void output_tsv_result(
     print_log_value(options.tsv_output, ame_bonferroni_correction(result->log_pright, result->num_tests), 2); 
     tsvwr("\t");
     print_log_value(options.tsv_output, ame_bonferroni_correction(result->log_pboth, result->num_tests), 2); 
-  } else if (LINREG_METHOD == options.pvalue_method) {
+  } else if (PEARSON_METHOD == options.pvalue_method) {
     tsvwr("\t%.3g\t%.3g\t%.3g\t%.3g",
       result->rho, 		// correlation coefficient
       result->u,		// mse
@@ -2692,7 +2665,7 @@ AME_RESULT_T **compute_motif_enrichment(
         db->source,	// filename of the motif DB
 	num_seqs,	// number of sequences
         sequences,	// the sequences
-	scores,		// sequence motif scores for this motif
+	scores,		// sequence PWM scores for this motif
         total_motifs,	// the number of motifs (for E-value)
 	fasta_scores,	// FASTA scores given?
 	seq_fscores	// FASTA scores for sequences
@@ -2746,15 +2719,16 @@ int main(int argc, char *argv[]) {
   DEBUG_FMT(NORMAL_VERBOSE, "Adjusted p-value threshold for reporting results: %g\n", options.evalue_report_threshold);
 
   // Set the alphabet "pseudo-option".
+  bool xalph = (options.alph_file != NULL);
   options.alphabet = NULL;
-  if (options.alph_file != NULL) {
+  if (xalph) {
     options.alphabet = alph_load(options.alph_file, true);
     if (options.alphabet == NULL) exit(EXIT_FAILURE);
   }
 
   // Read all the alphabets and make sure they are the same.
   DEBUG_FMT(NORMAL_VERBOSE, "Checking alphabets in %d motif files.\n", arraylst_size(options.motif_sources));
-  read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
+  read_motif_alphabets(options.motif_sources, xalph, &(options.alphabet));
 
   if (!alph_has_complement(options.alphabet)) {
     if (options.scan_separately)
@@ -2766,12 +2740,13 @@ int main(int argc, char *argv[]) {
   int max_width;
   dbs = ame_load_motifs_and_background(
     true,		// keep motif DB namespaces separate
+    xalph,		// convert motifs to the user-specified alphabet
     &background,	// OUT background model
     &max_width		// OUT maximum motif width
-  ); 
+  );
 
   // Load the primary sequences.
-  SEQ_T **sequences; 
+  SEQ_T **sequences = NULL; 
   char *type = options.control_filename ? "primary " : "single set of ";
   DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", type);
   int num_seqs = 0, num_skipped = 0;

@@ -725,7 +725,7 @@ void load_filter_process_motifs_for_hmm
    **********************************************/
 
   mread = mread_create(motif_filename, OPEN_MFILE | CALC_AMBIGS | SCANNED_SITES, true);
-  mread_set_bg_source(mread, bg_source);
+  mread_set_bg_source(mread, bg_source, NULL);
   mread_set_pseudocount(mread, motif_pseudo);
 
   has_reverse_strand = (mread_get_strands(mread) == 2);

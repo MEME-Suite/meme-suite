@@ -63,6 +63,7 @@ function options_changed() {
   if ($("pvalue_threshold").value != 0.0002) return true;
   if ($("method").value != "fisher") return true;
   if ($("pwm_threshold").value != 1) return true;
+  if ($("kmer").value != 2) return true;
   if (!/^\s*10\s*$/.test($("evalue_report_threshold").value)) return true;
   if (background != null && background.changed()) return true;
   return false;
@@ -75,6 +76,7 @@ function options_reset(evt) {
   $('hits_area').style.display = 'none';
   $("method").value = "fisher";
   $("pwm_threshold").value = 1;
+  $("kmer").value = 2;
   $('fisher_pwm_area').style.display = 'none';
   $("evalue_report_threshold").value = 10;
   if (background != null) background.reset();
@@ -98,21 +100,34 @@ function on_form_reset(evt) {
 }
 
 function on_ch_generate() {
+  var method_value = $('method').value;
   $('control').style.display = $('generate_off').checked ? 'block' : 'none';
   // Only allow setting fisher pwm threshold if there is no control sequence file.
-  var method_value = $('method').value;
   $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
+  // Only allow setting kmer value if using a shuffled control.
+  $('kmer_area').style.display = $('generate_on').checked ? 'block' : 'none';
+  // Allow a control set only with fisher and ranksum methods.
+  if (! $('generate_none').checked && (! (/(fisher|ranksum)/.test(method_value)))) {
+    $('method').selectIndex = 1;
+    $('method').value = 'fisher';
+  }
 }
 
 function on_ch_method() {
-  // Only allow setting fisher pwm threshold if there is no control sequence file.
   var method_value = $('method').value;
-  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
   // Only allow 'totalhits' with 3dmhg and 4dmhg methods
   if (/(3dmhg|4dmhg)/.test(method_value)) {
     $('scoring').selectIndex = 4;
     $('scoring').value = 'totalhits';
   }
+  // Allow a control set only with fisher and ranksum methods.
+  if (! (/(fisher|ranksum)/.test(method_value))) {
+    $('generate_none').checked = true;
+  }
+  // Only allow setting fisher pwm threshold if there is no control sequence file.
+  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
+  // Only allow setting kmer value if using a shuffled control.
+  $('kmer_area').style.display = $('generate_on').checked ? 'block' : 'none';
 }
 
 function on_ch_scoring() {

@@ -426,7 +426,7 @@ static void compare_motifs (
     int overlap, i_start, i_stop, pv_index;
     // Compute the score for the current configuration
     temp_score = compute_overlap_score(scores, query_len, target_len,
-        target_offset, configuration, &i_start, &i_stop);
+      target_offset, configuration, &i_start, &i_stop);
     // Compute the pvalue of the score
     overlap = i_stop - i_start + 1;
     assert(overlap > 0);
@@ -1654,6 +1654,7 @@ static ARRAYLST_T *load_motifs(
   double pseudocount, 
   bool xalph, 
   ALPH_T *query_alph, 		// the query alphabet
+  char *bg_src,			// the background source
   ARRAY_T **bg,			// IN/OUT the background
   bool *stdin_used,		// IN/OUT check and set if any path is "-"
   ARRAYLST_T **motifs		// OUT The motifs.
@@ -1686,8 +1687,7 @@ static ARRAYLST_T *load_motifs(
       pseudocount,		// multiply times background model
       true,                     // set_trim
       0,			// trim_bit_threshold (not used)
-      false,                    // do not get the background model
-      NULL,			// no bg file name
+      &bg_src,			// the background source
       true,                     // make background symmetrical if alph complementable
       bg,			// background model
       NULL,  			// there is no sequence file name
@@ -1986,6 +1986,17 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
         usage(NULL);
     }
   }
+  if (config->bg_file && 
+    (
+      (strcmp(config->dist_name, "ed") == 0) 
+      || (strcmp(config->dist_name, "kullback") == 0) 
+      || (strcmp(config->dist_name, "pearson") == 0) 
+      || (strcmp(config->dist_name, "sandelin") == 0) 
+      ) 
+    ){
+    usage("Option '-bfile' is not allowed with '-dist %s'.", config->dist_name);
+  }
+
   if (config->sig_type_q && config->sig_thresh > 1) {
     usage("Option -thresh (%g) must be less than 1 unless -evalue is specified",
         config->sig_thresh);
@@ -2022,8 +2033,6 @@ int main(int argc, char *argv[]) {
   MLEN_T *t_mlen;
   FILE *text_output; // where to write legacy output
   FILE *match_tmp = NULL;
-  ARRAY_T *bg;
-  bool stdin_used;
   int i, j, query_count, target_count, targets_len, qdb_i, qdb_remain;
   TOMTOM_MATCH_T *match, **match_list;
   RBTREE_T *seen;
@@ -2038,25 +2047,12 @@ int main(int argc, char *argv[]) {
   // **********************************************
   process_arguments(argc, argv, &opts);
   // **********************************************
-  // load background from a file
+  // load motifs, alphabet and background
   // **********************************************
-  bg = NULL;
-  // set the name and load background file if given
-  if (opts.bg_file == NULL || strcmp(opts.bg_file, "motif-file") == 0 || strcmp(opts.bg_file, "--motif--") == 0) {
-      opts.bg_file = strdup("--query--"); 
-  } else if (opts.bg_file) {
-    int order = 0;
-    char *syms = NULL;
-    bg = load_markov_model_without_alph(opts.bg_file, &order, &syms); // load 0-order bg
-  }
-  // **********************************************
-  // check databases
-  // **********************************************
-  stdin_used = false;
-  // **********************************************
-  // load motifs
-  // **********************************************
+  bool stdin_used = false;
   ALPH_T *query_alph = (opts.dist_dna_only ? alph_dna() : NULL);
+  if (opts.bg_file == NULL || strcmp(opts.bg_file, "motif-file") == 0 || strcmp(opts.bg_file, "--motif--") == 0) opts.bg_file = strdup("--query--");
+  ARRAY_T *bg = NULL;
   query_dbs = load_motifs(
     opts.q_files,		// paths of the motif files
     "Query motifs",		// type of DB file for error messages
@@ -2066,6 +2062,7 @@ int main(int argc, char *argv[]) {
     opts.pseudo, 		// pseudocount
     false,			// xalph 
     query_alph,	 		// the query alphabet
+    opts.bg_file,		// the background source
     &bg,			// IN/OUT the background
     &stdin_used,		// IN/OUT check and set if any path is "-"
     &query_motifs		// OUT The motifs
@@ -2084,6 +2081,7 @@ int main(int argc, char *argv[]) {
     opts.pseudo, 		// pseudocount
     opts.xalph,			// xalph 
     query_alph,	 		// the query alphabet
+    NULL,			// the background source
     &bg,			// IN/OUT the background
     &stdin_used,		// IN/OUT check and set if any path is "-"
     &target_motifs		// OUT The motifs

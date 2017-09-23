@@ -1010,7 +1010,7 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
 /***********************************************************************
  *
  * Check that all alphabets are the same or convertible in a set of
- * motif files
+ * motif files.
  *
  ***********************************************************************/
 void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) {
@@ -1030,13 +1030,13 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
             switch(alph_core_subset(db_alph, *alph)) {
               case 0:
                 die("The motifs in '%s' are in the '%s' alphabet which is not "
-                    "a subset of the %s alphabet.", db_source, 
-                    alph_name(db_alph), alph_name(*alph));
+		  "a subset of the %s alphabet.", db_source, 
+		  alph_name(db_alph), alph_name(*alph));
                 break;
               case -1:
                 fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
-                    " requires changing complementing rules.", 
-                    alph_name(db_alph), alph_name(*alph));
+		  " requires changing complementing rules.", 
+		  alph_name(db_alph), alph_name(*alph));
                 break;
             }
             // since we're not applying pseudocounts the background doesn't matter
@@ -1044,8 +1044,8 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
             mread_set_conversion(mread, *alph, NULL);
           } else {
             die("The motifs in '%s' are in the '%s' alphabet which is not "
-                "the same as the expected '%s' alphabet.", db_source, 
-                alph_name(db_alph), alph_name(*alph));
+	      "the same as the expected '%s' alphabet.", db_source, 
+	      alph_name(db_alph), alph_name(*alph));
           }
         }
       } else {

@@ -10,7 +10,7 @@
 	and sequence center using the Bates distribution.
 */
 /***********************************************************************/
-inline double get_dtc_log_pv(
+double get_dtc_log_pv(
   double dtc,                           // (weighted) average distance to center
   double wN,                            // (weighted) number of sites
   int w,                                // motif width

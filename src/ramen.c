@@ -443,9 +443,9 @@ ramen_motifs_t* ramen_load_motifs(ALPH_T *alph, ARRAY_T *bg_freqs) {
   for (i = 0; i < args.number_motif_files; i++) {
     mread = mread_create(args.motif_filenames[i], OPEN_MFILE, true);
     if (args.bg_format == FILE_BG) {
-      mread_set_bg_source(mread, args.bg_filename);
+      mread_set_bg_source(mread, args.bg_filename, NULL);
     } else {
-      mread_set_background(mread, bg_freqs);
+      mread_set_background(mread, bg_freqs, NULL);
     }
     mread_set_pseudocount(mread, args.pseudocount);
 

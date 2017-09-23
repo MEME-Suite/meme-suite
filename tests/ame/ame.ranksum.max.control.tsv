@@ -13,6 +13,6 @@ rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset2.meme	MA0039.1	Klf4	WAARGRAAGG	4.93e-2	4.93e-2	6.41e-1	1	169	0	1.28e+04	9.51e-1	4.93e-2	9.86e-2	9.51e-1	4.93e-2	9.86e-2
 13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCAAGGGGG	4.45e-1	4.45e-1	5.78e0	1	169	0	1.416e+04	5.55e-1	4.45e-1	8.89e-1	5.55e-1	4.45e-1	8.89e-1
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 18 2017 at 19:12:18
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 19 2017 at 16:50:57
 # Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
 # ame --verbose 1 --method ranksum --scoring max --oc results/ame20 --silent --evalue-report-threshold 100 --bgfile --motif-- -motif-pseudo 0 --control common/Klf1-200-100-shuffled.fa common/Klf1-200-100.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

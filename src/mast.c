@@ -754,27 +754,11 @@ static void get_scores(
       STRAND_T *st = sseq->pos_strand;
       st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
           st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
-#ifdef DEBUG
-      if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
-            sseq->index, st->strand, st->Pvalue); 
-        for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), get_array_item(j, sseq->comp));
-        abort();
-      }
-#endif
     }
     if (sseq->neg_strand) { // for the negative strand
       STRAND_T *st = sseq->neg_strand;
       st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
           st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
-#ifdef DEBUG
-      if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
-            sseq->index, st->strand, st->Pvalue); 
-        for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), get_array_item(j, sseq->comp));
-        abort();
-      }
-#endif
     }
     /* 
       print progress report
@@ -895,7 +879,7 @@ static ARRAYLST_T* load_motifs(
   ARRAY_T *motif_bg;
 
   mread = mread_create(opts->mo_source, OPEN_MFILE, (opts->stype==Separate || opts->stype==Combine));
-  if (opts->bfile) mread_set_bg_source(mread, opts->bfile); 	// TLB added 2-Feb-2017
+  if (opts->bfile) mread_set_bg_source(mread, opts->bfile, NULL); 	// TLB added 2-Feb-2017
   alph = alph_hold(mread_get_alphabet(mread));
   if (xlate != NULL && !alph_equal(alph, xlate_dest_alph(xlate))) {
     die("Motif alphabet does not match the output alphabet of the sequence translator.\n");

@@ -133,6 +133,14 @@
 		in <a href=bfile-format.html>Markov Background Model Format</a>.
 		The background model will be modified by averaging the frequencies of 
 		letters and their reverse complements.
+		<b>Note 1:</b> The background model must be for the same alphabet as specified
+		in the query motif file.
+		<b>Note 2:</b> Not allowed with 
+			<span class='popt'>-dist ed</span>,
+			<span class='popt'>-dist kullback</span>,
+			<span class='popt'>-dist pearson</span>, or
+			<span class='popt'>-dist sandelin</span>,
+		as those distance measures are based only on the motif frequencies.
               </td>
               <td>Background frequencies will be loaded from the <b>query</b> motif file.
               Note this was changed from previous versions that used the first

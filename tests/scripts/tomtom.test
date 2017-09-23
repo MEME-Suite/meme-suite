@@ -9,10 +9,11 @@ my @mode = ("allr", "ed", "kullback",
 
 my $verbosity = 1;
 
-&test('tomtom1', '-m, -mi, -xalph, -bfile, -evalue, -thresh',
+&test('tomtom1', '-m, -mi, -xalph, -bfile, -evalue, -thresh, -dist allr',
   'tomtom', '',
   ['-oc', 'results/tomtom1', '-verbosity', $verbosity, '-evalue', '-thresh', 10,
     '-m', 'TGCm1C', '-mi', 3, '-xalph', '-bfile', 'common/dna_with_covalent.bg',
+    '-dist', 'allr',
     'common/dna_with_covalent.meme', 'common/dna_with_covalent.meme', 'common/Jaspar-subset.meme'
   ],
   [

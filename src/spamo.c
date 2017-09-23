@@ -532,12 +532,11 @@ static MOTIF_DB_T *load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
     options->pseudocount,	// multiply times background model
     true,			// set_trim
     options->trim_bit_threshold,// trim_bit_threshold
-    true,			// get background
-    &(options->bg_filename),	// may be changed
+    &(options->bg_filename),	// background source; may be changed
     true, 			// make bg symmetrical if alph complementable
     background,			// will be set if id==0
     options->sequences_file,	// sequence file name
-    alph,			// sequence alphabet
+    alph,			// primary motif alphabet
     false,			// set motif conversion alphabet
     false,			// don't remove extension from name
     true,			// remove ".meme" extension from name
@@ -921,12 +920,11 @@ static ARRAYLST_T *load_secondary_motifs(
       options->pseudocount,	// multiply times background model
       true,			// set_trim
       options->trim_bit_threshold,// trim_bit_threshold
-      false,			// get background
-      &(options->bg_filename),	// may be changed
+      NULL,			// background source
       true, 			// make bg symmetrical if alph complementable
       &background,		// will be set if id==0
-      options->sequences_file,	// sequence file name
-      alph,			// sequence alphabet
+      NULL,			// sequence file name
+      alph,			// primary motif alphabet
       options->xalph,		// set motif conversion alphabet
       false,			// don't remove extension from name
       true,			// remove ".meme" extension from name
@@ -1635,7 +1633,8 @@ int main(int argc, char **argv) {
 
   alph = read_primary_alphabet(options.primary_file);
 
-  // Check that all the motif files have the same alphabet and get it.
+  // Check that all the motif files have the same alphabet or can
+  // be converted to that of the primary, and get it.
   read_motif_alphabets(options.secondary_files, options.xalph, &alph);
   
   srand(options.prng_seed);

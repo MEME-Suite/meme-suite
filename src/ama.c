@@ -708,8 +708,6 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   //
   //this reads any meme file, xml, txt and html
   mread = mread_create(opts->motif_filename, OPEN_MFILE, false);
-  mread_set_bg_source(mread, opts->bg_filename);
-  mread_set_pseudocount(mread, opts->pseudocount);
 
   // sanity check, since the rest of the code relies on the motifs being complementable
   alph = alph_hold(mread_get_alphabet(mread));
@@ -721,6 +719,10 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
     fprintf(stderr, "Warning: The motif alphabet does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
     opts->num_gc_bins = 1;
   }
+
+  // read the background
+  mread_set_bg_source(mread, opts->bg_filename, alph);
+  mread_set_pseudocount(mread, opts->pseudocount);
 
   pos_bg_freqs = mread_get_background(mread);
   rev_bg_freqs = NULL;

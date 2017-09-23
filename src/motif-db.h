@@ -71,7 +71,6 @@ MOTIF_DB_T *read_motifs_and_background(
   double pseudocount,		// total counts added to motif PSPM column
   bool set_trim,		// set trimming of motifs
   double trim_bit_threshold,	// trimming threshold (used by SpaMo)
-  bool get_background,		// get and set the background model
   char **bg_source,		// (IN/OUT) name of background file, special string, 
 				// or NULL -> from sequences
   bool bg_symmetrical,		// make background symmetrical if alphabet complementable

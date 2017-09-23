@@ -56,8 +56,8 @@
 #define FISHER_METHOD  1        //use Fisher's exact test
 #define MULTIHG_METHOD  2       //use Fisher's exact test modified to label with 0,1, or 2.
 #define LONG_MULTIHG_METHOD  3  //use Fisher's exact test modified to label with 0,1,2, or 3.
-#define LINREG_METHOD 4         //use linear regression test to minimise MSE.
-#define SPEARMAN_METHOD 5       //use the spearman rank correlation co-efficient to calculate a score.
+#define PEARSON_METHOD 4        //use the significance of the pearson correlation coefficient
+#define SPEARMAN_METHOD 5       //use the significance of the Spearman rank correlation coefficient
 
 #else
 #endif

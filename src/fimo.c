@@ -102,6 +102,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   // Define command line options.
   cmdoption const fimo_options[] = {
     {"alpha", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
     {"max-strand", NO_VALUE},
@@ -130,7 +131,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
-    "     --bgfile <background file> (DNA and protein use NRDB by default)\n"
+    "     --bfile <background file> (DNA and protein use NRDB by default)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -151,8 +152,8 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   When scanning with a single motif use \'-\' for <sequence file> to\n"
     "     read the database from standard input.\n"
-    "   Use \'--bgfile --motif--\' to read the background from the motif file.\n"
-    "   Use \'--bgfile --uniform--\' to use a uniform background.\n"
+    "   Use \'--bfile --motif--\' to read the background from the motif file.\n"
+    "   Use \'--bfile --uniform--\' to use a uniform background.\n"
     "\n";
 
   int option_index = 0;
@@ -205,7 +206,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "bgfile") == 0){
+    if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0){
       options.bg_filename = option_value;
     }
     else if (strcmp(option_name, "psp") == 0){
@@ -350,7 +351,7 @@ static void fimo_read_motifs(
   MREAD_T *mread;
 
   mread = mread_create(options->meme_filename, OPEN_MFILE, options->scan_both_strands);
-  mread_set_bg_source(mread, options->bg_filename);
+  mread_set_bg_source(mread, options->bg_filename, NULL);
   mread_set_pseudocount(mread, options->pseudocount);
 
   *motifs = mread_load(mread, NULL);

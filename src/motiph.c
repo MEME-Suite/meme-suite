@@ -103,9 +103,10 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 28;
+  int n_options = 29;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"bls-dist", REQUIRED_VALUE},
     {"column-freqs", REQUIRED_VALUE},
@@ -161,7 +162,7 @@ int main(int argc, char *argv[]) {
   "     --motif <id> (default=all)\n"
 
   // Miscellaneous parameters
-  "     --bgfile <background> (default from motif file)\n"
+  "     --bfile <background> (default from motif file)\n"
   "     --list\n"
   "     --no-qvalue (default false)\n"
   "     --norc (default false)\n"
@@ -207,7 +208,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
     }
-    else if (strcmp(option_name, "bgfile") == 0){
+    else if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     }     
     else if (strcmp(option_name, "bls-dist") == 0){
@@ -408,7 +409,7 @@ int main(int argc, char *argv[]) {
 
   // create motif parser
   mread = mread_create(meme_filename, OPEN_MFILE, scan_both_strands);
-  mread_set_bg_source(mread, bg_filename);
+  mread_set_bg_source(mread, bg_filename, NULL);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
   motifs = mread_load(mread, NULL);

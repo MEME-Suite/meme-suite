@@ -65,6 +65,7 @@ SEQ_T* allocate_seq(
   new_sequence->intseq = NULL;
   new_sequence->gc = NULL;
   new_sequence->num_priors = 0;
+  new_sequence->total_gc = 0;
   new_sequence->is_complete = false;
 
   // Store the name, truncating if necessary.

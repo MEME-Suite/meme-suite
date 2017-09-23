@@ -45,6 +45,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     public String scoring;
     public Double pvalue_threshold;
     public Double pwm_threshold;
+    public Integer kmer;
     public Double evalue_report_threshold;
     public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
@@ -65,6 +66,7 @@ public class Ame extends SubmitJob<Ame.Data> {
       if (control_type != null) out.property("control_type", control_type);
       if (pvalue_threshold != null) out.property("pvalue_threshold", pvalue_threshold);
       if (pwm_threshold != null) out.property("pwm_threshold", pwm_threshold);
+      if (kmer != null) out.property("kmer", kmer);
       if (evalue_report_threshold != null) out.property("evalue_report_threshold", evalue_report_threshold);
       out.endObject();
     }
@@ -102,6 +104,9 @@ public class Ame extends SubmitJob<Ame.Data> {
       }
       if (pwm_threshold != null) {
         addArgs(args, "-pwm-threshold", pwm_threshold);
+      }
+      if (kmer != null) {
+        addArgs(args, "-kmer", kmer);
       }
       if (evalue_report_threshold != null) {
         addArgs(args, "-evalue-report-threshold", evalue_report_threshold);
@@ -270,7 +275,13 @@ public class Ame extends SubmitJob<Ame.Data> {
     } else {
       data.control = null;
     }
-    data.method = WebUtils.paramChoice(request, "method", "fisher", "ranksum", "linreg", "spearman", "3dmhg", "4dmhg");
+    // get the value of kmer
+    if (data.control_type == "shuffle") {
+      data.kmer = WebUtils.paramInteger(feedback, "shuffling preserves frequencies of words this size", request, "kmer", 1, 10, 2);
+    } else {
+      data.kmer = null;
+   }
+    data.method = WebUtils.paramChoice(request, "method", "fisher", "ranksum", "pearson", "spearman", "3dmhg", "4dmhg");
     data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
     if (data.scoring.equals("totalhits")) {
       data.pvalue_threshold = WebUtils.paramNumber(feedback, "motif match threshold", request, "pvalue_threshold", 0.0, 1.0, 0.0002);

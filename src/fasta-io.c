@@ -199,8 +199,8 @@ bool read_one_fasta
   // Tell the user what's up.
   if (verbosity >= DUMP_VERBOSE) {
     fprintf(stderr, 
-	    "Read sequence %s of length %d.\n",
-	    get_seq_name(*sequence), get_seq_length(*sequence));
+	"Read sequence %s of length %d.\n",
+	get_seq_name(*sequence), get_seq_length(*sequence));
   }
   return(true);
 }

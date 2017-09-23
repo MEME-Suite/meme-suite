@@ -126,7 +126,6 @@ MOTIF_DB_T *read_motifs_and_background(
   double pseudocount,		// total counts added to motif PSPM column
   bool set_trim,		// set trimming of motifs
   double trim_bit_threshold,	// trimming threshold (used by SpaMo)
-  bool get_background,		// get and set the background model
   char **bg_source,		// (IN/OUT) name of background file, special string, 
 				// or NULL -> from sequences
   bool bg_symmetrical,		// make background symmetrical if alphabet complementable
@@ -155,26 +154,15 @@ MOTIF_DB_T *read_motifs_and_background(
   // Create a motif reader.
   MREAD_T *mread = mread_create(motif_source, OPEN_MFILE, bg_symmetrical);
 
-  // Initialize the motif reader the background.
+  // Initialize the pseudocount.  This just sets mread->pseudo_total.
   mread_set_pseudocount(mread, pseudocount);
-  if (get_background) {
-    if (*bg_source) {		// background from bgfile, or motifs, or uniform
-      mread_set_bg_source(mread, *bg_source);
-      *bg_source = mread_get_other_bg_src(mread);
-      *bg = mread_get_background(mread);
-    } else {                            // background from sequences
-      *bg_source = strdup("--sequences--");
-      *bg = calc_bg_from_file(alphabet, seq_source, bg_symmetrical, false);
-      mread_set_background(mread, *bg);
-    }
-  } else if (*bg != NULL) {
-    mread_set_background(mread, *bg); 	// Use provided background model.
-  }
 
-  // Activate motif alphabet conversion if requested.
-  ALPH_T *db_alph = mread_get_alphabet(mread);
-  if (alphabet != NULL) {
-    if (mread_has_motif(mread) && !alph_equal(alphabet, db_alph)) {
+  // Get the alphabet from the motifs if it is unknown.
+  ALPH_T *db_alph = alph_hold(mread_get_alphabet(mread));
+  if (alphabet == NULL) {			// no alphabet given
+    alphabet = db_alph;				// use alphabet of motifs
+  } else {
+    if (! alph_equal(alphabet, db_alph)) {
       if (set_conv_alph) {
 	// The alphabet does not match but we have been told to convert it so
 	// we must check that such a thing is possible.
@@ -195,10 +183,34 @@ MOTIF_DB_T *read_motifs_and_background(
 	die("Motif file '%s' uses a '%s' alphabet when a '%s' alphabet was expected.\n",
 	  motif_source, alph_name(db_alph), alph_name(alphabet));
       }
-    }
-  } else {
-    alphabet = alph_hold(db_alph);
+    } else {		// alphabets are equal; clear set_conv_alph
+      set_conv_alph = false;
+    } 
   }
+ 
+  // Get the background if unknown and initialize the motif reader with it.
+  //if (get_background) {
+  if (*bg == NULL) {		// background unknown
+    if (*bg_source) {		// background from bgfile, or motifs, or uniform
+      // Background from bgfile, or motifs, or uniform.
+      // This frees mread->other_bg, other_bg_src, conv_alph; copies other_bg_src;
+      // and then it sets other_bg_src=*bg_source and calls set_pseudo_bg(mread, NULL).
+      // set_pseudo_bg(mread, NULL) calls get_alphabet(mread->formats->data) to get alph.
+      //mread_set_bg_source(mread, *bg_source, db_alph);
+      mread_set_bg_source(mread, *bg_source, alphabet);
+      *bg = mread_get_background(mread);
+      *bg_source = mread_get_other_bg_src(mread);
+    } else {                            // background from sequences
+      *bg = calc_bg_from_file(alphabet, seq_source, bg_symmetrical, false);
+      mread_set_background(mread, *bg, alphabet);
+      *bg_source = strdup("--sequences--");
+    }
+  } else if (*bg != NULL) {		// background known
+    mread_set_background(mread, *bg, alphabet); // Use provided background model.
+  }
+
+  // Set the conversion again if needed (since it got cleared above).
+  if (set_conv_alph) mread_set_conversion(mread, alphabet, *bg);
 
   // Activate motif trimming if requested.
   if (set_trim) mread_set_trim(mread, trim_bit_threshold);
@@ -350,4 +362,3 @@ inline void clump_motif_db_warning(int *current, int type, char *msg, char *file
   if (verbosity >= NORMAL_VERBOSE) 
     fprintf(stderr, " %s", motif_id);
 }
-

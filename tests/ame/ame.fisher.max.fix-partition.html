@@ -29,7 +29,6 @@
           "length_correction": false,
           "log_fscores": false,
           "log_pwmscores": false,
-          "linreg_normalise": false,
           "linreg_switchxy": true,
           "fix_partition": true,
           "partition": 123,
@@ -4241,11 +4240,6 @@ div.big.prog_logo {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_mse">
-      <p>The value of the mean squared error of the linear regression of X vs Y.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_m">
       <p>The slope of the regression line: Y = mX + b.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -4334,17 +4328,13 @@ div.big.prog_logo {
 	var fisher_method = data['options']['pvalue_method'] == "Fisher's exact test";
 	var fisher_partition = fisher_method && ! data['options']['fix_partition'];
 	var fisher_motif = fisher_method && data['options']['fix_partition'];
-        if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
-          document.write('<br>Optimization function: ' + data['options']['pvalue_method'] + '<br>');
+        if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
+          || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
+          document.write('<br>Statistical test: the <i>p</i>-value of ' + data['options']['pvalue_method'] + '<br>');
         } else {
           var extra = fisher_partition ? " (optimized over partitions)" : fisher_motif ? " (optimized over motif scores)" : "";
           document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + extra + '<br>');
         }
-
-        // Test modifiers
-        //if (data['options']['pvalue_method'] == 'Wilcoxon rank-sum test') {
-        //  document.write('Wilcoxon rank-sum method: ' + data['options']['rs_method'] + '<br>');
-        //}
 
 	// Labeling positives
         var fasta_scores = data['sequence_db']['fasta_scores'];
@@ -4390,7 +4380,8 @@ div.big.prog_logo {
         }
 
         // Special for no-threshold methods
-        if (data['options']['pvalue_method'] == 'linear regression' || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
+        if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
+          || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
           document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
           var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';

@@ -1718,7 +1718,7 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
     free(syms);
     return tuples;
   } else {
-    die("Background file \"%s\" is not the %s alphabet as it contained the symbols \"%s\".", bg_filename, alph_name(alph), syms);
+    die("Background file '%s' is not the %s alphabet as it contained the symbols '%s'.", bg_filename, alph_name(alph), syms);
     return NULL; // make the compiler happy.
   }
 }

@@ -1371,7 +1371,7 @@ function validate_background(bg_str, delta) {
   // test that the probabilities approximately sum to 1
   if (Math.abs(prob_sum - 1.0) > delta) {
     return {ok: false, line: items[alphabet.length -1].line, 
-      reason: "order-0 probabilities do not sum to 1"};
+      reason: "0-order probabilities do not sum to 1"};
   }
   //now iterate over all items checking the key is as expected
   indexes = [0, 0];

@@ -1,4 +1,4 @@
-motif_DB	motif_ID	seq_ID	p_score	tp_score	class
+motif_DB	motif_ID	seq_ID	PWM_score	FASTA_score	class
 common/Jaspar-subset.meme	MA0039.2	chr5:45951565-45952065	5e+04	-310	tp
 common/Jaspar-subset.meme	MA0039.2	chr7:151917814-151918314	4.81e+04	-267	tp
 common/Jaspar-subset.meme	MA0039.2	chr17:28960252-28960752	4.81e+04	-230	tp

@@ -60,18 +60,18 @@ void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg);
 /*
  * Set the background to be used for pseudocounts.
  */
-void mread_set_background(MREAD_T *mread, const ARRAY_T *bg);
+void mread_set_background(MREAD_T *mread, const ARRAY_T *bg, ALPH_T *alph);
 
 /*
  * Set the background source to be used for pseudocounts.
  * The background is resolved by the following rules:
  * - If source is:
- *   null or "--nrdb--"       use nrdb frequencies
- *   "--uniform--"            use uniform frequencies
- *   "motif-file"             use frequencies in motif file
- *   file name                read frequencies from bg file
+ *   null or "--nrdb--"       		use nrdb frequencies
+ *   "--uniform--"            		use uniform frequencies
+ *   "motif-file", --motif--, --query-- use frequencies in motif file
+ *   file name                		read frequencies from bg file
  */
-void mread_set_bg_source(MREAD_T *mread, const char *source);
+void mread_set_bg_source(MREAD_T *mread, const char *source, ALPH_T *alph);
 
 /*
  * Set the pseudocount to be applied to the motifs.

@@ -27,9 +27,15 @@ var verify =
       "key": "control_type",
       "options": {
 	//"user": "this choice should be ignored and nothing put in status message",
-        "shuffle": "Shuffled versions of the primary sequences, preserving 2-mer frequencies.",
+        "shuffle": "Shuffled versions of the primary sequences.",
         "none": "None.  Only one set of sequences will be input to AME."
       }
+    },
+    {
+      "type": "number",
+      "name": "Shuffle k-mer size",
+      "key": "kmer",
+      "any": "Shuffling conserves frequencies of words of size !!VALUE!!."
     },
     {
       "type": "motifs",
@@ -48,8 +54,8 @@ var verify =
       "options": {
         "fisher": "Fisher's exact test",
         "ranksum": "Ranksum test",
-	"linreg": "Pearson CC (linear regression)",
-	"spearman": "Spearman CC (linear regression on ranks)",
+	"pearson": "Pearson CC",
+	"spearman": "Spearman CC",
         "3dmhg": "3-dimensional multi-hypergeometric test",
         "4dmhg": "4-dimensional multi-hypergeometric test"
       }

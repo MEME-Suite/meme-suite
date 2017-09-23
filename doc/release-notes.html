@@ -23,6 +23,7 @@
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
+	    <li>Changed: All programs now accept -bfile if they just accepted -bgfile before.</li>
 	    <li>Removed limitation on the number of motifs MEME can report.</li>
 	    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
 	    <li>New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
@@ -51,12 +52,13 @@
 	        <li>made p-value computions in log space</li>
 	        <li>fisher method: now performs optimization over motif score thresholds
 		    in --fix-partition or --control modes
-		<li>linreg method: now computes p-values and optimizes the p-value of the
+		<li>linreg method: renamed to 'pearson', it now computes p-values and optimizes the p-value of the
 			Pearson's correlation coefficient, rather than mean squared error
 		<li>spearmans method: now does partition maximization and computes p-values
 		<li>report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
 			instead of raw p-value and p-value adjusted for tests+motifs
 		<li>changed --pvalue-report-threshold to --evalue-report-threshold
+		<li>removed --linreg-normalize and --rs-method options
 		<li>added Pos, Neg, %TP, %FP and Score columns to Fisher test output.
 		<li>changed "--method mhg" to "--method 3dmhg"
 		<li>removed "--bgformat" option and made selection of background model identical to CentriMo's method
@@ -257,8 +259,8 @@
 	    <li><b>Motiph</b> Added command line to XML output.
 	    <li><b>MAST</b> text output (including with the -hit_list option) now includes columns
 	 	for the motif name and alternate name in addition to the motif index.
-	    <li><b>AME</b> --bgfile option now overrides --bformat so it is only necessary
-		to specify --bgfile to get the desired result.
+	    <li><b>AME</b> --bfile option now overrides --bformat so it is only necessary
+		to specify --bfile to get the desired result.
 	    <li><b>AME</b> output now includes a column for the alternate motif name;
 		in addition, the text output also includes the consensus of the motif.
             <li><b>SpaMo</b> Fixed alignment of inferred secondary logo when the secondary logo

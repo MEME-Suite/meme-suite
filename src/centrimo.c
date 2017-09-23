@@ -1222,12 +1222,11 @@ static MOTIF_DB_T* centrimo_read_motifs_and_background(
     options->pseudocount,	// multiply times background model
     false,			// set_trim
     0,				// trim_bit_threshold (not used)
-    (id == 0), 			// get background
     &(options->bg_source),	// may be changed
     options->scan_both_strands, // make bg symmetrical if alph complementable
     bg,				// will be set if id==0
     options->seq_source,	// sequence file name
-    options->alphabet,		// sequence alphabet
+    options->alphabet,		// primary motif alphabet
     true,			// set motif conversion alphabet
     false,			// don't remove extension from name
     false,			// don't remove '.meme' extension from name

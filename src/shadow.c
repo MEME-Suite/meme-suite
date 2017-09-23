@@ -66,9 +66,10 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options.
-  const int num_options = 18;
+  const int num_options = 19;
   cmdoption const shadow_options[] = {
     {"bg", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"fg", REQUIRED_VALUE},
     {"gap", REQUIRED_VALUE},
@@ -109,7 +110,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
 
   // Miscellaneous parameters
-  strcat(usage, "     --bgfile <background> (default from alignment)\n");
+  strcat(usage, "     --bfile <background> (default from alignment)\n");
   strcat(usage, "     --max-stored-scores (Default 100,000)\n");
   strcat(usage, "     --no-pvalue (default false)\n");
   strcat(usage, "     --no-qvalue (default false)\n");
@@ -144,7 +145,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
     }
-    else if (strcmp(option_name, "bgfile") == 0){
+    else if (strcmp(option_name, "bgfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     }
     else if (strcmp(option_name, "fg") == 0){

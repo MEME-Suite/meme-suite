@@ -5,7 +5,7 @@ my @scorings = ('totalhits', 'avg');
 #@scorings = ('avg');
 my @controls = ('no', 'yes', 'fix');
 if (&is_comprehensive()) {
-  push(@methods, '3dmhg', '4dmhg', 'linreg', 'spearman');
+  push(@methods, '3dmhg', '4dmhg', 'pearson', 'spearman');
   push(@scorings, 'max', 'sum');
 }
 my $primary_only = 'common/Klf1-200-100.combined.fa';
@@ -20,14 +20,14 @@ foreach my $method (@methods) {
   foreach my $scoring (@scorings) {
     foreach my $cntrl (@controls) {
       next if ($method =~ /dmhg/ && $scoring ne 'totalhits');
-      next if ($method =~ /linreg/ && $cntrl eq 'fix');
+      next if ($method =~ /pearson/ && $cntrl eq 'fix');
       my @args = ();
       push(@args, '--evalue-report-threshold', '2') if ($method eq 'fisher');
       push(@args, '--evalue-report-threshold', '100') if ($method ne 'fisher');
       # these args must come last
       my $cntrl_str;
       if ($cntrl eq 'yes') {
-        next if ($method eq 'linreg' || $method eq 'spearman' || $method eq '3dmhg' || $method eq '4dmhg'); 
+        next if ($method eq 'pearson' || $method eq 'spearman' || $method eq '3dmhg' || $method eq '4dmhg'); 
         push(@args, '--bgfile', '--motif--', '-motif-pseudo', '0') if ($scoring ne 'sum');
         push(@args, '--bgfile', '--motif--', '-pseudocount', '0.25') if ($scoring eq 'sum');
         push(@args, '--control', '--shuffle--', '--kmer', '1', $primary) if ($method eq 'fisher' && $scoring eq 'avg');

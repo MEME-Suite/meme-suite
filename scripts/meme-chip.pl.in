@@ -1135,8 +1135,8 @@ sub tomtom {
   my $input_motifs = catfile($registry->{$prog}->{dir}, $prog.'.xml');
   my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
-    '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc',
-    '-bfile', $background->{file});
+    '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc');
+    #'-bfile', $background->{file}); # has no effect with 'pearson'
   push(@args, '-xalph') if ($opts->{XALPH});
   push(@args, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {

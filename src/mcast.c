@@ -125,6 +125,7 @@ static void process_command_line(
   int option_index = 0;
 
   cmdoption const mcast_options[] = {
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
@@ -156,7 +157,7 @@ static void process_command_line(
      "  --alpha <value>               The fraction of all TF binding sites that are binding sites\n"
      "                                  for the TF of interest. Used in the calculation of PSP.\n"
      "                                  (default 1.0)\n"
-     "  --bgfile <file>               File containing n-order Markov background model\n"
+     "  --bfile <file>                File containing n-order Markov background model\n"
      "  --hardmask                    Nucleotides in lower case will be converted to 'N' \n"
      "                                   preventing them from being considred in motif matches\n"
      "  --max-gap <value>             Maximum allowed distance between adjacent hits;\n"
@@ -205,7 +206,7 @@ static void process_command_line(
     }
 
     // Assign the parsed value to the appropriate variable
-    if (strcmp(option_name, "bgfile") == 0) {
+    if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
     } else if (strcmp(option_name, "hardmask") == 0) {
       options->hard_mask = true;
@@ -436,7 +437,7 @@ void read_motifs(
   if (options->motif_format == MEME_FORMAT) {
     MREAD_T *mread = mread_create(options->motif_filename, OPEN_MFILE | CALC_AMBIGS, true);
     //mread_set_bg_source(mread, "motif-file");
-    mread_set_bg_source(mread, options->bg_filename);	// TLB; 13-Feb-2017
+    mread_set_bg_source(mread, options->bg_filename, NULL);	// TLB; 13-Feb-2017
     mread_set_pseudocount(mread, pseudocount);
     has_reverse_strand = (mread_get_strands(mread) == 2);
     motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);

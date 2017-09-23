@@ -54,7 +54,7 @@ int main(int argc, char *argv[]) {
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 12;
+  int n_options = 13;
   cmdoption const pmp_options[] = {
     {"hb", NO_VALUE},
     {"ustar", REQUIRED_VALUE},
@@ -65,6 +65,7 @@ int main(int argc, char *argv[]) {
     {"fg", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-name", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
@@ -91,7 +92,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --motif <id> (default=all)\n");
 
   // Miscellaneous parameters
-  strcat(usage, "     --bgfile <background> (default from motif file)\n");
+  strcat(usage, "     --bfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
@@ -156,7 +157,7 @@ int main(int argc, char *argv[]) {
         }
        add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
-    } else if (strcmp(option_name, "bgfile") == 0){
+    } else if (strcmp(option_name, "bgfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
         pseudocount = atof(option_value);
@@ -214,7 +215,7 @@ int main(int argc, char *argv[]) {
   ARRAY_T *bg_freqs;
 
   mread = mread_create(meme_filename, OPEN_MFILE, true);
-  mread_set_bg_source(mread, bg_filename);
+  mread_set_bg_source(mread, bg_filename, NULL);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
   motifs = mread_load(mread, NULL);

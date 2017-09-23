@@ -13,6 +13,6 @@ rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	9.05e-1	9.05e-1	1.18e1	1	123	123	0	-0.119
 13	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	9.40e-1	9.40e-1	1.22e1	1	123	123	0	-0.141
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 18 2017 at 19:12:18
+# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 19 2017 at 16:50:57
 # Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
 # ame --verbose 1 --method spearman --scoring max --oc results/ame38 --silent --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
