@@ -3,7 +3,12 @@ function toggle_man_display() {
   var ids = ["man_web_button", "man_cmd_button", "man_usage", "man_cmd"];
   for (index = 0; index < ids.length; ++index) {
     var element = document.getElementById(ids[index]);
-      element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
+    element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
+  }
+  // elements with class "web_only" will only be displayed if man_type == web
+  var elements= document.getElementsByClassName("web_only");
+  for (var i = 0; i < elements.length; i++) {
+    elements[i].style.display = elements[i].style.display == 'inline' ? 'none' : 'inline';
   }
 }
 

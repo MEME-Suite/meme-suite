@@ -112,12 +112,12 @@
               <td>The protein database is specified as a fasta file.</td>
             </tr>
             <tr id="count_threshold">
-              <td class="popt">--count-threshold</td><td><span class="popt">num</span></td>
+              <td class="popt">--count-threshold</td><td><span class="pdat">num</span></td>
               <td>This option inidicates minimum number of sequences in the phosphorylation data set needed to match the residue/position pair for each recursive iteration of motif-x.</td>
               <td>The default count threshold is 20 occurrences.</td>
             </tr>
             <tr>
-              <td class="popt">--eliminate-repeats</td><td><span class="popt">num</span></td>
+              <td class="popt">--eliminate-repeats</td><td><span class="pdat">num</span></td>
               <td>This option will remove duplicate copies of
                 modifications with identical flanking sequences.  The integer parameter specifies the width of the region used to determine identify. Because the window is symmetric around the central, modified amino acid, the width parameter must be odd.  To turn this option off, specify a width of 0.</td>
               <td>All modifications that are identical up to 7 amino acids long (3 on each side of the modification) are removed.</td>
@@ -141,7 +141,7 @@
               <td>No filter.</td>
             </tr>
             <tr id="hash_fasta">
-              <td class="popt">--hash-fasta</td><td><span class="popt">num</span></td>
+              <td class="popt">--hash-fasta</td><td><span class="pdat">num</span></td>
               <td>If a protein database is provided, the process of
                 finding the location of the peptide within the protein
                 can be sped up using an O(1) lookup table hashing from
@@ -153,25 +153,25 @@
               <td>Create an O(1) lookup table with kmer length 6.</td>
             </tr>
             <tr id="max_iterations">
-              <td class="popt">--max-iterations</td><td><span class="popt">num</span></td>
+              <td class="popt">--max-iterations</td><td><span class="pdat">num</span></td>
               <td>The maximum number of iterations for MoDL before it stops.
               </td>
               <td>MoDL will stop after 50 iterations.</td>
             </tr>
             <tr id="max_motifs">
-              <td class="popt">--max-motifs</td><td><span class="popt">num</span></td>
+              <td class="popt">--max-motifs</td><td><span class="pdat">num</span></td>
               <td>The maximum number of motifs MoDL is allowed to find.
               </td>
               <td>MoDL cannot allow more than 100 motifs.</td>
             </tr>
             <tr id="no_stop_decrease_iteration">
-              <td class="popt">--no-stop-decrease-iteration</td><td><span class="popt">num</span></td>
+              <td class="popt">--no-stop-decrease-iteration</td><td><span class="pdat">num</span></td>
               <td>MoDL will stop if there is no decrease in MDL after several iterations.
               </td>
               <td>MoDL stops after 10 iterations of no decrease or equal.</td>
             </tr>
             <tr id="min_occurrences">
-              <td class="popt">--min-occurences</td><td><span class="popt">num</span></td>
+              <td class="popt">--min-occurences</td><td><span class="pdat">num</span></td>
               <td>A motif will only be constructed if the specified number of
                 occurrences is reached. This threshold is applied after eliminating
                 repeats.
@@ -183,7 +183,7 @@
               wropt("all-oc", {"ddash": true, "dir": "momo_out"});
             </script>
             <tr id="protein_database">
-              <td class="popt">--protein-database</td><td><span class="popt">protein database file</span></td>
+              <td class="popt">--protein-database</td><td><span class="pdat">protein database file</span></td>
               <td>The protein database used to generate the PSM file. If provided, this file
                 is used to find the amino acids flanking each modification and also to generate
                 the background frequencies.</td>
@@ -198,7 +198,7 @@
               <td>Do not remove unknown sequences.</td>
             </tr>
             <tr id="score_threshold">
-              <td class="popt">--score-threshold</td><td><span class="popt">num</span></td>
+              <td class="popt">--score-threshold</td><td><span class="pdat">num</span></td>
               <td>This option inidicates the largest bionmial probability for a residue/position pair to be counted as significant during each recursive iteration of motif-x.</td>
               <td>The binomial probability must be smaller than 0.000001 to be considered significant.</td>
             </tr>
@@ -220,7 +220,7 @@
               <td>Run as normal.</td>
             </tr>
             <tr>
-              <td class="popt">--width</td><td><span class="popt">num</span></td>
+              <td class="popt">--width</td><td><span class="pdat">num</span></td>
               <td>This is an integer specifying the width of the
                 motif. Because the motif is symmetric around the
                 central, modified amino acid, the width parameter
@@ -247,14 +247,14 @@
         
         document.getElementById("max_iterations").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
         document.getElementById("max_motifs").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
-        document.getElementById("no_decrease_stop_iteration").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
+        //document.getElementById("no_decrease_stop_iteration").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');
         
       }
     </script>
 
     <h3>Citing</h3>
     <div class="indent">
-      <p>If you use MoMo in your research, please cite the following paper:
+      <p>If you use MoMo in your research, please cite the following paper: TBD
     </p>
     </div>
 

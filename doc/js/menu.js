@@ -297,13 +297,20 @@ MemeMenu.make_menu = function () {
     }
   }
   // substitute in the blurbs
-  var element = document.getElementById('man_usage');
-  var man_type = (element.style.display=='none') ? "web" : "usage";
+  var parts = window.location.search.substr(1).split("&");
+  var $_GET = {};
+  for (var i = 0; i < parts.length; i++) {
+    var temp = parts[i].split("=");
+    $_GET[decodeURIComponent(temp[0])] = decodeURIComponent(temp[1]);
+  }
+  var man_type = $_GET['man_type'];		// from the URL
+  var vis = (man_type == 'web') ? 'inline' : 'none';
   all_spans = document.querySelectorAll(".blurb");
   for (i = 0; i < all_spans.length; i++) {
     if (all_spans[i].hasAttribute("data-id")) {
       blurb = MemeMenu.blurbs[all_spans[i].getAttribute("data-id")];
-      var note = '<span class="man blurb"><br><br><b>Note:</b> Refer to the <b>Command-Line Version</b> of the documentation (button above) for more information on this tool.</span>';
+      var note = '<span style="display:' + vis + 
+        '" class="web_only"><br><br><b>Note:</b> Refer to the <b>Command-Line Version</b> of the documentation (button above) for more information on this tool.</span>';
       all_spans[i].innerHTML = (blurb != null ? blurb + note : "<em>Error: missing blurb</em>");
     }
   }

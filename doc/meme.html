@@ -58,7 +58,7 @@
         <span class='popt'><b>&lt;primary sequence file&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing the primary sequences in <a href="fasta-format.html">FASTA format</a>,
-          or the word <span class="pdat">stdin</span> to indicate that the primary sequences should be read from
+          or the word <span class="popt">stdin</span> to indicate that the primary sequences should be read from
           standard input. Note that MEME does not attempt to detect the alphabet
           from the primary sequences so you should specify it with the
           <span class="popt">-dna</span>, <span class="popt">-rna</span>,
@@ -131,12 +131,12 @@
             <tr>
               <td class="popt">-objfun</td>
               <td> 
-                 <span class="pdat">classic</span>|&#8203;
-                 <span class="pdat">de</span>|&#8203;
-                 <span class="pdat">se</span>|&#8203;
-                 <span class="pdat">cd</span>|&#8203;
-                 <span class="pdat">ce</span>|&#8203;
-                 <span class="pdat">nc</span>
+                 <span class="popt">classic</span>|&#8203;
+                 <span class="popt">de</span>|&#8203;
+                 <span class="popt">se</span>|&#8203;
+                 <span class="popt">cd</span>|&#8203;
+                 <span class="popt">ce</span>|&#8203;
+                 <span class="popt">nc</span>
               </td>
               <td>This option is used to select the objective function that
 		  MEME uses to select the width and number of sites in a motif,
@@ -146,14 +146,14 @@
                     <th>Value</th><th>Name</th><th>Description</th>
                   </tr>
                   <tr>
-                    <td><span class="pdat">classic</span></td><td>Classic</td>
+                    <td><span class="popt">classic</span></td><td>Classic</td>
                     <td>This is the original MEME objective function.  It scores
 			motifs using an approximation to the <i>E</i>-value of the 
 			information content of the motif.
                     </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">de</span></td><td>Differential Enrichment</td>
+                    <td><span class="popt">de</span></td><td>Differential Enrichment</td>
                     <td>This objective function scores motifs based on the
 			enrichment of their sites in the primary sequences
 			compared with the control sequences. 
@@ -167,18 +167,18 @@
 		    </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">se</span></td><td>Selective Differential Enrichment</td>
+                    <td><span class="popt">se</span></td><td>Selective Differential Enrichment</td>
                     <td>This objective function scores motifs based on the
 			enrichment of their sites in the primary sequences
 			compared with the control sequences.  It is very similar to
-			the <span class="pdat">de</span> objective function,
+			the <span class="popt">de</span> objective function,
 			but determines the best motif width by masking
 			all but a <b>selected</b> set of highest-information
 			motif columns.  (See the discussion of <b>Motif Refinement</b>, below.
                     </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">cd</span></td><td>Central Distance</td>
+                    <td><span class="popt">cd</span></td><td>Central Distance</td>
                     <td>This objective function scores motifs based on their
 			tendency to occur near the center of the primary
 			sequences, which must all be of the same length.
@@ -200,7 +200,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">ce</span></td><td>Central Enrichment</td>
+                    <td><span class="popt">ce</span></td><td>Central Enrichment</td>
                     <td>This objective function scores motifs based on their
 			enrichment in the central regions of the primary
 			sequences, which must all be of same the length.
@@ -219,7 +219,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">nc</span></td><td>Numerically Correct</td>
+                    <td><span class="popt">nc</span></td><td>Numerically Correct</td>
                     <td>This objective function is identical to the Classic algorithm except
 			it scores motifs based on the estimate of
 			the <i>p</i>-value of the LLR according to the NC algorithm
@@ -234,20 +234,20 @@
             <tr>
               <td class="popt">-test</td>
               <td> 
-                 <span class="pdat">mhg</span>|&#8203;
-                 <span class="pdat">mbn</span>|&#8203;
-                 <span class="pdat">mrs</span>
+                 <span class="popt">mhg</span>|&#8203;
+                 <span class="popt">mbn</span>|&#8203;
+                 <span class="popt">mrs</span>
               </td>
               <td>The statistical test used for computing motif enrichment
 		  when the objective function is specified as 
-		  Differential Enrichment (<span class="popt">-objfun</span> <span class="pdat">de</span>).
+		  Differential Enrichment (<span class="popt">-objfun</span> <span class="popt">de</span>).
 <!--
 		  or selective multiple hypergeometric (<span class="popt">-objfun</span> <span class="pdat">smhg</span>).  
 -->
 		  The three options cause MEME to use the
-		  the multiple hypergeometric test (<span class="pdat">mhg</span>),
-		  the multiple binomial test (<span class="pdat">mbn</span>),
-		  or the multiple rank-sum test (<span class="pdat">mrs</span>), respectively.
+		  the multiple hypergeometric test (<span class="popt">mhg</span>),
+		  the multiple binomial test (<span class="popt">mbn</span>),
+		  or the multiple rank-sum test (<span class="popt">mrs</span>), respectively.
               </td>
               <td>MEME uses the multiple hypergeometric test with those objective functions.
               <td>
@@ -258,10 +258,10 @@
               <td>Use the log-likelihood ratio method rather than the original 
 		  <i>E</i>-value method for evaluating EM starting points when the objective 
 		  function is set to
-		  <span class="pdat">classic</span>.  (See <b>"Search for starting points"</b>
+		  <span class="popt">classic</span>.  (See <b>"Search for starting points"</b>
 		  below for more details.)
               </td>
-              <td>The <span class="pdat">classic</span> objective function uses the original
+              <td>The <span class="popt">classic</span> objective function uses the original
 		  <i>E</i>-value method for evaluating EM starting points.
               <td>
             </tr>
@@ -312,14 +312,14 @@
               <td>The size of the central region (as a fraction of sequence length) that
 		  MEME uses for computing central enrichment of motifs when the 
 		  Central Enrichment objective function 
-		  (<span class="popt">-objfun</span> <span class="pdat">ce</span>)
+		  (<span class="popt">-objfun</span> <span class="popt">ce</span>)
 		  is specified.  
 		  <b>Note: </b>Candidate starting points and EM are also
 		  restricted to this portion of the sequences with both the
 		  Central Enrichment
-		  (<span class="popt">-objfun</span> <span class="pdat">ce</span>)
+		  (<span class="popt">-objfun</span> <span class="popt">ce</span>)
 		  and Central Distance 
-		  (<span class="popt">-objfun</span> <span class="pdat">cd</span>)
+		  (<span class="popt">-objfun</span> <span class="popt">cd</span>)
 		  objective functions.
               </td>
               <td>MEME uses a central region consisting of the middle 0.25 (25%) of 
@@ -366,20 +366,20 @@
               <td class="popt">-csites</td>
               <td><span class="pdat">csites</span></td>
               <td>Maximum number of sites allowed with the <b>Classic</b> objective function
-                  (<span class="popt">-objfun</span> <span class="pdat">classic</span>).
+                  (<span class="popt">-objfun</span> <span class="popt">classic</span>).
                   To reduce running time, if the total number of primary sequences exceeds
-		  this value with distribution models <span class="pdat">oops</span> and 
-		  <span class="pdat">zoops</span>,
+		  this value with distribution models <span class="popt">oops</span> and 
+		  <span class="popt">zoops</span>,
 		  then the search for motifs is performed on a random sample of the primary sequences
 		  of (approximately) <span class="pdat">csites</span> sequences. 
-		  If the distribution model is <span class="pdat">anr</span>, sampling is not done, but 
-		  the maximum number of sites a motif may have is limited to <span class="pdat">csites</span>.
+		  If the distribution model is <span class="popt">anr</span>, sampling is not done, but 
+		  the maximum number of sites a motif may have is limited to <span class="popt">csites</span>.
               </td>
               <td> MEME performs sampling if there are more than 1000 primary sequences 
-		  (distribution models <span class="pdat">oops</span> and 
-		  <span class="pdat">zoops</span>), or
+		  (distribution models <span class="popt">oops</span> and 
+		  <span class="popt">zoops</span>), or
 		  limits the total number of sites per motif to 1000 
-		  (distribution model <span class="pdat">anr</span>).
+		  (distribution model <span class="popt">anr</span>).
 	  	  This option has no effect unless the objective function is <b>Classic</b>.
               </td>
             </tr>
@@ -458,15 +458,15 @@
               <th colspan="4">Contributing Site Distribution</th>
             </tr>
             <tr>
-              <td><span class="popt">-mod</span></td><td><span class="pdat">oops</span>|&#8203;<span
-                  class="pdat">zoops</span>|&#8203;<span class="pdat">anr</span>|&#8203;<span class="pdat">tcm</span> </td>
+              <td><span class="popt">-mod</span></td><td><span class="popt">oops</span>|&#8203;<span
+                  class="popt">zoops</span>|&#8203;<span class="popt">anr</span>|&#8203;<span class="popt">tcm</span> </td>
               <td>This option is used to describe the distribution of motif sites.
                 <table class="dark">
                   <tr>
                     <th>Value</th><th>Name</th><th>Description</th>
                   </tr>
                   <tr>
-                    <td><span class="pdat">oops</span></td><td>One Occurrence Per Sequence</td>
+                    <td><span class="popt">oops</span></td><td>One Occurrence Per Sequence</td>
                     <td>MEME assumes that each sequence in the dataset contains
                       exactly one occurrence of each motif. This option is the
                       fastest and most sensitive but the motifs returned by MEME
@@ -474,7 +474,7 @@
                       them.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">zoops</span></td><td>Zero or One Occurrence Per Sequence</td>
+                    <td><span class="popt">zoops</span></td><td>Zero or One Occurrence Per Sequence</td>
                     <td>MEME assumes that each sequence may contain at most one
                       occurrence of each motif. This option is useful when you
                       suspect that some motifs may be missing from some of the
@@ -485,7 +485,7 @@
                       present in all of the primary sequences.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">anr</span></td><td>Any Number of Repetitions</td>
+                    <td><span class="popt">anr</span></td><td>Any Number of Repetitions</td>
                     <td>MEME assumes each sequence may contain any number of
                       non-overlapping occurrences of each motif. This option is
                       useful when you suspect that motifs repeat multiple times
@@ -502,9 +502,9 @@
 		    </td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">tcm</span></td><td>Any Number of Repetitions</td>
-                    <td><span class="pdat">tcm</span> is a synonym for
-                    <span class="pdat">anr</span>.</td>
+                    <td><span class="popt">tcm</span></td><td>Any Number of Repetitions</td>
+                    <td><span class="popt">tcm</span> is a synonym for
+                    <span class="popt">anr</span>.</td>
                   </tr>
                 </table>
               
@@ -551,7 +551,7 @@
                 Specifying this option is equalivent to setting the
                 <span class="popt">-minsites</span> and <span class="popt">-maxsites</span>
                 options to the same value.
-                When the distribution model is <span class="pdat">oops</span> this is ignored and the
+                When the distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>See the <span class="popt">-minsites</span> and
               <span class="popt">-maxsites</span> options for information on the
@@ -561,7 +561,7 @@
               <td class="popt">-minsites</td><td><span class="pdat">minsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
                 to find motifs with at least <span class="pdat">minsites</span> sites.
-                When the distribution model is <span class="pdat">oops</span> this is ignored and the
+                When the distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>The minimum number of sites is set to 2 when it is not
                 otherwise defined by the use of the <span class="dat">oops<span> model or the
@@ -571,11 +571,11 @@
               <td class="popt">-maxsites</td><td><span class="pdat">maxsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
                 to find motifs with at most <span class="pdat">maxsites</span> sites.
-                When the distribution model is <span class="pdat">oops</span> this is ignored and the
+                When the distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
-              <td>When the site distribution model is <span class="pdat">zoops</span> 
+              <td>When the site distribution model is <span class="popt">zoops</span> 
 		this is set to the
-                number of primary sequences, however when it is <span class="pdat">anr</span> 
+                number of primary sequences, however when it is <span class="popt">anr</span> 
 		this is set to
                 <code style="white-space:nowrap">min(5 &times; 
                   <span class="pdat">primary sequence count</span>, 
@@ -685,8 +685,8 @@
 		  up to the given order, ignoring higher order entries.
                   <p>Note that MEME uses only the 0-order portion (single letter
                   frequencies) of the background model for purpose 4 for all objective
-		  functions other than <span class="pdat">classic</span>, and for purposes
-		  3 and 4 when the objective function is <span class="pdat">classic</span>.<p>
+		  functions other than <span class="popt">classic</span>, and for purposes
+		  3 and 4 when the objective function is <span class="popt">classic</span>.<p>
 		  <p>Note that if both strands are being considered, MEME will create a background
 		  model that averages the frequencies of letters (0-order) or words (higher order)
 		  and their reverse complements.</p>
@@ -745,44 +745,44 @@
               <td>The distance used for measuring convergence is 0.001.</td>
             </tr>
             <tr>
-              <td class="popt">-prior</td><td><span class="pdat">dirichlet</span>|&#8203;<span 
-                  class="pdat">dmix</span>|&#8203;<span class="pdat">mega</span>|&#8203;<span 
-                  class="pdat">megap</span>|&#8203;<span class="pdat">addone</span></td>
+              <td class="popt">-prior</td><td><span class="popt">dirichlet</span>|&#8203;<span 
+                  class="popt">dmix</span>|&#8203;<span class="popt">mega</span>|&#8203;<span 
+                  class="popt">megap</span>|&#8203;<span class="popt">addone</span></td>
               <td>The type of prior to use.
                 <table class="light">
                   <tr>
                     <th>Value</th><th>Name</th><th>Description</th>
                   </tr>
                   <tr>
-                    <td><span class="pdat">dirichlet</span></td><td>Simple Dirichlet</td>
+                    <td><span class="popt">dirichlet</span></td><td>Simple Dirichlet</td>
                     <td>This is the default for DNA sequences.
                       It is a simple dirichlet prior based on the background
                       model as set by the <span class="popt">-bfile</span>
                       option.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">dmix</span></td><td>Dirichlets Mix</td>
+                    <td><span class="popt">dmix</span></td><td>Dirichlets Mix</td>
                     <td>This is the default for protein sequences when using the
-                      <span class="pdat">oops</span> distribution model. It is a mixture of Dirichlets
+                      <span class="popt">oops</span> distribution model. It is a mixture of Dirichlets
                       prior. The source of the Dirichlets is specified by the
                       <span class="popt">-plib</span> option.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">mega</span></td><td>Mega-weight Dirichlets Mix</td>
+                    <td><span class="popt">mega</span></td><td>Mega-weight Dirichlets Mix</td>
                     <td>This is an extremely low variance version of
-                      <span class="pdat">dmix</span>. The variance is scaled
+                      <span class="popt">dmix</span>. The variance is scaled
                       inversely with the size of the dataset.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">megap</span></td><td>Mega-weight Dirichlets Mix Plus</td>
+                    <td><span class="popt">megap</span></td><td>Mega-weight Dirichlets Mix Plus</td>
                     <td>This is the default for protein sequences when using the
-                      <span class="pdat">zoops</span> or <span class="pdat">anr</span> models. This behaves like
-                      <span class="pdat">mega</span> until the last iteration of
-                      EM when it reverts to <span class="pdat">dmix</span>
+                      <span class="popt">zoops</span> or <span class="popt">anr</span> models. This behaves like
+                      <span class="popt">mega</span> until the last iteration of
+                      EM when it reverts to <span class="popt">dmix</span>
                       behaviour.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">addone</span></td><td>Add One</td>
+                    <td><span class="popt">addone</span></td><td>Add One</td>
                     <td>Add +1 to each observed count.</td>
                   </tr>
                 </table>
@@ -795,18 +795,18 @@
                   </tr>
                   <tr>
                     <td>One Occurrence Per Sequence</td>
-                    <td><span class="pdat">dirichlet</span></td>
-                    <td><span class="pdat">dmix</span></td>
+                    <td><span class="popt">dirichlet</span></td>
+                    <td><span class="popt">dmix</span></td>
                   </tr>
                   <tr>
                     <td>Zero or One Occurrence Per Sequence</td>
-                    <td><span class="pdat">dirichlet</span></td>
-                    <td><span class="pdat">megap</span></td>
+                    <td><span class="popt">dirichlet</span></td>
+                    <td><span class="popt">megap</span></td>
                   </tr>
                   <tr>
                     <td>Any Number of Repetitions</td>
-                    <td><span class="pdat">dirichlet</span></td>
-                    <td><span class="pdat">megap</span></td>
+                    <td><span class="popt">dirichlet</span></td>
+                    <td><span class="popt">megap</span></td>
                   </tr>
                 </table>
               </td>
@@ -815,14 +815,14 @@
               <td class="popt">-b</td><td><span class="pdat">b</span></td>
               <td>The strength of the prior on model parameters: 
                 <span class="pdat">b</span> = 0 means use intrinsic strength of
-                prior for prior = <span class="pdat">dmix</span>.</td>
+                prior for prior = <span class="popt">dmix</span>.</td>
               <td>
                 <table class="light" style="width:100%">
                   <tr>
                     <th>Prior</th><th><span class="pdat">b</span></th>
                   </tr>
-                  <tr><td><span class="pdat">dirichlet</span></td><td>0.01</td></tr>
-                  <tr><td><span class="pdat">dmix</span></td><td>0</td></tr>
+                  <tr><td><span class="popt">dirichlet</span></td><td>0.01</td></tr>
+                  <tr><td><span class="popt">dmix</span></td><td>0</td></tr>
                 </table>
               </td>
             </tr>
@@ -870,19 +870,19 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-spmap</td><td><span class="pdat">uni</span>|<span class="pdat">pam</span></td>
+              <td class="popt">-spmap</td><td><span class="popt">uni</span>|<span class="popt">pam</span></td>
               <td>The mapping function to use for estimating theta.
                 <table class="dark">
                   <tr>
                     <th>Value</th><th>Name</th><th>Description</th>
                   </tr>
                   <tr>
-                    <td><span class="pdat">uni</span></td><td>Uniform</td>
+                    <td><span class="popt">uni</span></td><td>Uniform</td>
                     <td>Add a uniform prior of <span class="pdat">fuzz</span>
                     when converting a substring to an estimate of theta.</td>
                   </tr>
                   <tr>
-                    <td><span class="pdat">pam</span></td><td>Point Accepted Mutation</td>
+                    <td><span class="popt">pam</span></td><td>Point Accepted Mutation</td>
                     <td>Use <a href="http://en.wikipedia.org/wiki/Point_accepted_mutation">PAM</a>
                       matrices, with the number of mutation events set by
                       <span class="pdat">fuzz</span>, to estimate theta.</td>
@@ -1007,7 +1007,6 @@
         </table>
       </div>
       <h3 id="objective_function">MEME algorithm overview</h3>
-      <div class="indent">
       <div class="indent">
         <p>MEME searches for motifs in a four step process: 
 	  <ol>
@@ -1178,9 +1177,9 @@
           <li>the number of occurrences,</li>
           <li>the 0-order portion of the background model,</li>
           <li>the size of the input sequences, and</li>
-          <li>the type of model (<span class="pdat">oops</span>,
-          <span class="pdat">zoops</span>, or
-          <span class="pdat">anr</span>, which determines the
+          <li>the type of model (<span class="popt">oops</span>,
+          <span class="popt">zoops</span>, or
+          <span class="popt">anr</span>, which determines the
           number of possible different motifs of the given width and number of
           occurrences).</li>
         </ol>
@@ -1258,9 +1257,9 @@
 <b>FIXME: update running time section to mention maxwords and maxsites and different objective functions.</b>
         <p>MEME's running time is <b>cubic</b> with respect to the maximum number of motif
         sites. Datasets with more than 1000 input sequences with the
-	<span class="pdat">oops</span> distribution model,
-        or more than 1000 sites with <span class="pdat">zoops</span> 
-	or <span class="pdat">anr</span> distribution models, are intractable in terms
+	<span class="popt">oops</span> distribution model,
+        or more than 1000 sites with <span class="popt">zoops</span> 
+	or <span class="popt">anr</span> distribution models, are intractable in terms
         of run time. For example, on a 3 GHz CPU, initialization of the
         <i>p</i>-value table takes about 10 minutes for 1000 sites,
         about a day for 5000 sites, and about 1 week for 10,000 sites. With more sites,
@@ -1292,7 +1291,7 @@
           <div class="example">meme crp0.s -dna -mod oops -pal</div>
           <p>MEME looks for a single motif in the file <code>crp0.s</code> which
           contains DNA sequences in FASTA format. 
-	  The <span class="pdat">oops</span> distribution model is used so MEME
+	  The <span class="popt">oops</span> distribution model is used so MEME
           assumes that every sequence contains exactly one occurrence of the
           motif. The palindrome switch is given so the motif model (PSPM) is
           converted into a palindrome by combining corresponding frequency
@@ -1347,7 +1346,7 @@
           two motifs each of width less than or equal to 20. (Specifying
           <code>-maxw 20</code> makes MEME run faster since it does not have to
           consider motifs longer than 20.) Each motif is assumed to occur in
-          each of the primary sequences because the <span class="pdat">oops</span> distribution 
+          each of the primary sequences because the <span class="popt">oops</span> distribution 
 	  model is specified.</p>
           </li>
 
@@ -1355,7 +1354,7 @@
           <p>Another simple protein example:</p>
           <div class="example">meme farntrans5.s -mod anr -maxw 40 -maxsites 50</div>
           <p>MEME searches for a motif of width up to 40 with up to 50
-          occurrences in the entire set of input sequences. The <span class="pdat">anr</span> 
+          occurrences in the entire set of input sequences. The <span class="popt">anr</span> 
 	  distribution model is
           specified, which allows each motif to have any number of occurrences
           in each sequence. This dataset contains motifs with multiple repeats

@@ -325,7 +325,7 @@ function wrdoc2(doc, subs) {
         var list, lside, rside, sep, j;
         // set defaults
         list = [];
-        lside = "<span class=\"pdat\">";
+        lside = "<span class=\"popt\">";
         rside = "</span>";
         sep = "|&#8203;";
         if (typeof part["lst"] === "string") {

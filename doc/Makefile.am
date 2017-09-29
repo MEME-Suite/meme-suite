@@ -26,6 +26,7 @@ NORMAL_FILES = \
   ama.html \
   ama-qvalues.html \
   ame.html \
+  ame-results-format.html \
   ame-tutorial.html \
   authors.html \
   beadstring.html \
