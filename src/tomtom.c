@@ -1780,7 +1780,7 @@ static void destroy_mlen(MLEN_T *mlen) {
  * Store/check alphabet with alph.
  * Optionally store first motif db background in bg.
  *****************************************************************************/
-static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool allow_zeros, double pseudocount, bool xalph, ALPH_T **alph, ARRAY_T **bg) {
+static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, bool allow_zeros, double pseudocount, bool xalph, ALPH_T **alph, ARRAY_T **bg, char *bg_syms) {
   ARRAYLST_T *motifs;
   MOTIF_DB_T *db;
   MREAD_T *mread;
@@ -1804,6 +1804,15 @@ static ARRAYLST_T* load_motifs(ARRAYLST_T *dbs, RBTREE_T *ids, RBTREE_T *idxs, b
     if (*bg != NULL) mread_set_background(mread, *bg);
     // check the alphabet
     db_alph = mread_get_alphabet(mread);
+    // Check that the motif alphabet matches the background alphabet.
+    if (*alph == NULL && bg_syms != NULL) {	// query and bgfile given
+      STR_T *alph_letters_string = str_create(100);
+      const char *motif_syms = alph_string(db_alph, alph_letters_string);
+      free(alph_letters_string);
+      if (strcmp(motif_syms, bg_syms) != 0) {
+        die("Error: The symbols in the query motif (%s) do not match those in the background file (%s).\n", motif_syms, bg_syms);
+      }
+    }
     if (*alph != NULL) {
       // check if the target motif has an alphabet that matches the query motif
       if (mread_has_motif(mread) && !alph_equal(*alph, db_alph)) {
@@ -2238,10 +2247,10 @@ int main(int argc, char *argv[]) {
   // load background from a file
   // **********************************************
   bg = NULL;
+  char *bg_syms = NULL;
   if (opts.bg_file != NULL && strcmp(opts.bg_file, "--motif--") != 0 && strcmp(opts.bg_file, "motif-file") != 0) {
     int order = 0;
-    char *syms = NULL;
-    bg = load_markov_model_without_alph(opts.bg_file, &order, &syms); // load 0-order bg
+    bg = load_markov_model_without_alph(opts.bg_file, &order, &bg_syms); // load 0-order bg
   }
   // **********************************************
   // check databases
@@ -2253,8 +2262,8 @@ int main(int argc, char *argv[]) {
   // load motifs
   // **********************************************
   alph = (opts.dist_dna_only ? alph_dna() : NULL);
-  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, opts.dist_allow_zeros, opts.pseudo, false, &alph, &bg);
-  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.dist_allow_zeros, opts.pseudo, opts.xalph, &alph, &bg);
+  query_motifs = load_motifs(query_dbs, opts.ids, opts.idxs, opts.dist_allow_zeros, opts.pseudo, false, &alph, &bg, bg_syms);
+  target_motifs = load_motifs(target_dbs, NULL, NULL, opts.dist_allow_zeros, opts.pseudo, opts.xalph, &alph, &bg, bg_syms);
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
     fprintf(stderr,

@@ -145,7 +145,7 @@ static void set_pseudo_bg(MREAD_T *mread) {
     mread->pseudo_bg = mread->motif_bg;
   }
   // TLB 8-Feb-2017; Make sure the background doesn't have any zeros.
-  normalize_frequencies(alph, mread->pseudo_bg, 0.0000005);
+  normalize_frequencies(mread->conv_alph ? mread->conv_alph : alph, mread->pseudo_bg, 0.0000005);
 }
 
 
@@ -393,6 +393,7 @@ MREAD_T* mread_create(const char *filename, int options) {
  * This cancels any previously set background option.
  */
 void mread_set_conversion(MREAD_T *mread, ALPH_T *alph, const ARRAY_T *bg) {
+
   // clean up old bg
   if (mread->other_bg != NULL) free_array(mread->other_bg);
   mread->other_bg = NULL;

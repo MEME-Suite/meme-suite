@@ -658,6 +658,8 @@ void rsc_load_motifs() {
 
   db_sizes = malloc(sizeof(int) * args.number_motif_files);
   before_count = 0;
+  // clear the motifs structure
+  memset(&motifs, 0, sizeof(rsc_motifs_t));
 
   if (args.alph_filename != NULL) {
     alph = alph_load(args.alph_filename, true);
@@ -697,8 +699,6 @@ void rsc_load_motifs() {
   // write motif dbs to html data section
   jsonwr_property(args.json_output, "motif_dbs");
   jsonwr_start_array_value(args.json_output);
-  // clear the motifs structure
-  memset(&motifs, 0, sizeof(rsc_motifs_t));
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
     mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
@@ -1107,7 +1107,7 @@ void rsc_get_scores(int argc, char *argv[]) {
       fprintf(stdout, "\n");
       for (j=0; j < seq_num; j++) {
         fprintf(stdout, "M2: %s - Seq: %s Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", 
-            get_motif_st_id(motif_at(motifs.motifs,i*2)), get_nth_string(j,seq_ids), j,
+            get_motif_st_id(motif_at(motifs.motifs,motifs.revcomp?i*2:i)), get_nth_string(j,seq_ids), j,
             rankings[j]->pwm_score, rankings[j]->pwm_rank,
             rankings[j]->f_score, rankings[j]->f_rank);
       }
@@ -1359,13 +1359,13 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
     free(filename);
   }
 
-
   //We start with a minimum of three sequences so that the data
   //is over-described.
   int min = 3;
   int max = seq_num;
-  if (args.fix_partition) {min = args.fix_partition-1; max = min+1;}
+  if (args.fix_partition > 0) min = args.fix_partition-1; 
   if (min < 3) min = 3;
+  if (args.fix_partition > 0) max = min+1;
   if (max > seq_num) max = seq_num;
   for (j=min; j < max; j++) {
 
@@ -1390,7 +1390,7 @@ rsc_result_t* rsc_do_linreg_test(rsc_rank_t** rankings, int motif_index) {
     //Add to our motif list if lowest MSE
     if (lowest_mse > mse) {
       lowest_mse = mse;
-      init_result (lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index), j+1,
+      init_result(lowest_motif_result, motifs.db_idx[adj_motif_index], motif_at(motifs.motifs,adj_motif_index), j+1,
           m, b,  //Not really p-values, but they'll do...
           mse, -1);
     }
@@ -1523,7 +1523,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
         } else {
           //Well, we're sorted by PWM score, so we check the FL score, and if it's under
           //our threshold, then we add one to the tp.
-          (rankings[j]->f_score <= args.fisher_pwm_threshold) ? tp++ : fn++;
+          (rankings[j]->f_score <= args.fisher_fasta_threshold) ? tp++ : fn++;
         }
       } else {
         //We're doing below the threshold

@@ -754,27 +754,11 @@ static void get_scores(
       STRAND_T *st = sseq->pos_strand;
       st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
           st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
-#ifdef DEBUG
-      if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
-            sseq->index, st->strand, st->Pvalue); 
-        for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), get_array_item(j, sseq->comp));
-        abort();
-      }
-#endif
     }
     if (sseq->neg_strand) { // for the negative strand
       STRAND_T *st = sseq->neg_strand;
       st->Pvalue = calc_p_value(sseq->index, sseq->length, opts->stype, nmotifs, los, st->best_scores, 
           st->best_location, MAST_RANGE, pv, opts->sonly, opts->lump, norder);
-#ifdef DEBUG
-      if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d d-ind %d s-ind %d strand %d pvalue %f\n", i, sseq->db_index, 
-            sseq->index, st->strand, st->Pvalue); 
-        for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), get_array_item(j, sseq->comp));
-        abort();
-      }
-#endif
     }
     /* 
       print progress report
