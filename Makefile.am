@@ -5,7 +5,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 distdir = $(PACKAGE_NAME)-${PACKAGE_VERSION}
-memedatadir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 export memedatadir
 
 SUBDIRS = src scripts tests doc etc
@@ -43,7 +43,7 @@ MemeSuite.properties: MemeSuite.properties.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 dbdir:
-	mkdir -p $(MEME_DB)
+	mkdir -p $(DESTDIR)$(MEME_DB)
 
 all-local:
 if WEBSITE
@@ -55,8 +55,10 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(MEME_LOGS)
-	chmod a+w $(MEME_LOGS)
+if WEBSITE
+	mkdir -p $(DEST_DIR)$(MEME_LOGS)
+	chmod a+w $(DEST_DIR)$(MEME_LOGS)
+endif
 
 distclean-local: clean-local
 clean-local: clean-ac
@@ -91,9 +93,10 @@ dist-hook:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
+sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
 Portfile: dist
-	sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-	@sed -e 's/@SHA256@/$(sha256)/' \
+	echo ${sha256}
+	sed -e 's/@SHA256@/$(sha256)/' \
 	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite

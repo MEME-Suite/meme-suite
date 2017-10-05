@@ -14,7 +14,7 @@
 SUBDIRS = examples images css js
 
 copyright.html: copyright.html.in ../COPYING Makefile
-	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
+	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" $< > copyright.html
 
 
 # Files Included in distribution and installed.

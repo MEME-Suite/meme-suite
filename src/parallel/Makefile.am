@@ -55,7 +55,7 @@ meme_SOURCES = \
   ../ushuffle.c \
   ../verbosity.c
 
-momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+momo_CFLAGS = -I.. $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 momo_LDADD = ../libcommon.la $(LIBXML2_LIBS)
 momo_SOURCES = ../momo.c \
   ../momo-output.c \
