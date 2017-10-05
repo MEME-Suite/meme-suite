@@ -87,30 +87,34 @@
 	
       <h3>Output</h3>
       <div class="indent">
-	<p>GOMo will create a directory, named <code>gomo_out</code> by default.
-	Any existing output files in the directory will be overwritten. The
-	directory will contain:</p>
+        <p>
+          GOMo writes its output to files in a directory named
+          <code>gomo_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>--o</span> or <span class='popt'>--oc</span> options.
+          The directory will contain the following files:
+        </p>
 	<ul>
-	  <li>An HTML file named 
-          <a href=examples/gomo_example_output_files/gomo.html><code>gomo.html</code></a> 
-	  providing the results in a human-readable format.</li>
-	  <li>A TEXT file named 
-          <a href=examples/gomo_example_output_files/gomo.txt><code>gomo.txt</code></a> 
-          providing the results in a tab-separated values format.</li>
-	  <li>An XML file named 
-          <a href=examples/gomo_example_output_files/gomo.xml><code>gomo.xml</code></a> 
-          providing the results in a machine-readable <a href="gomo-format.html">"GOMo format"</a>.</li>
+	  <li><a href=examples/gomo_example_output_files/gomo.html><code>gomo.html</code></a> -
+	    an HTML file that provides the results in a human-readable format</li>
+	  <li><a href=examples/gomo_example_output_files/gomo.tsv><code>gomo.tsv</code></a> -
+	    a TSV (tab-separated values) file that provides
+	    the results in a format suitable for parsing by scripts and viewing with Excel</li>
+	  <li><a href=examples/gomo_example_output_files/gomo.xml><code>gomo.xml</code></a> -
+	    an XML file that provides
+            the results in a machine-readable <a href="gomo-format.html">"GOMo format"</a>.</li>
 	</ul>
-	<p>The default output directory can be overridden using the
-	<span class="popt">--o</span> or <span class="popt">--oc</span> options
-	which are described below.</p>
-	<p>Additionally the user can override the creation of files altogether by
-	specifying the <span class="popt">--text</span> option which causes GOMo to
-        output its tab-separated values format to standard output.  The tab-separated
-        values format contains the following columns:<br /></p>
+	<p>
+          The first line of the TSV format contains the following column names (separated by tabs), 
+	  and each successive line contains the values for an enriched motif-GO term pair.
+        </p>
         <pre>
-	Motif_Identifier GO_Term_Identifier GOMo_Score <i>p</i>-value <i>q</i>-value
+	Motif_Identifier GO_Term_Identifier GOMo_Score p-value q-value
         </pre>
+        <p>
+	  You can override the creation of files altogether by
+	  specifying the <span class="popt">--text</span> option, which causes GOMo to
+	  output its TSV format to standard output.  
+        </p>
       </div>
 
       <h3>Options:</h3> 

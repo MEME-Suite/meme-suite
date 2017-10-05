@@ -3,7 +3,7 @@ function print_spamo_doc(id, doc_type) {
   switch (doc_type) {
     case 'results-header':
       html = `
-	<p>
+	<p id="results_doc">
           SpaMo outputs a tab-separated values (TSV) file ('spamo.tsv') that contains one line for each motif
 	  found to be significantly enriched.
 	  The lines are grouped by secondary motif and sorted in order of decreasing statistical significance.
@@ -119,13 +119,14 @@ function print_spamo_doc(id, doc_type) {
       break;
     case 'sequences-header':
       html = `
-        <p>SpaMo outputs a tab-separated values (TSV) file ('sequences.tsv') containing one line for
-	each sequence classified as 'positive' by SpaMo for each significant motif.
-	The lines are grouped by motif, and groups are separated by a line
-	starting with the character "#".
+        <p id="sequences_doc">
+	  SpaMo outputs a tab-separated values (TSV) file ('sequences.tsv') containing one line for
+	  each sequence classified as 'positive' by SpaMo for each significant motif.
+	  The lines are grouped by motif, and groups are separated by a line
+	  starting with the character "#".
         </p>
         <p>
-	Each line in the file contains the following fields:
+	  Each line in the file contains the following fields:
         </p>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -155,6 +156,59 @@ function print_spamo_doc(id, doc_type) {
 	    <li><i>class_score</i> (either PWM_score or FASTA_score) - the value of the score used to classify it as positive</li> 
 	    <li>class - whether the sequence is a true positive, 'tp', or a false positive, 'fp'</li>
 	  <ul>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'dumpseqs-description':
+      html = `
+	<p id="dumpseqs_doc">
+	  By specifying the options <code>--dumpseqs</code> or <code>--dumpsigs</code> 
+	  you can have SpaMo create TSV (tab-separated values) files
+	  describing the motif matches SpaMo used make the histograms in its HTML output.
+	  The files are named 
+          '<code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.txt</code>'.
+	  The rows in each file are sorted by sequence name.  The meanings of each of the columns is
+	  described in the table below.
+        </p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'dumpseqs-table':
+      html = `
+              <table class="dark" style="width:100%">
+                <thead>
+                  <tr><th>column(s)</th><th>contents</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>Trimmed lowercase sequence with uppercase
+                      matches</td></tr>
+                  <tr><td>2</td><td>Position of the secondary match within the whole
+                      sequence</td></tr>
+                  <tr><td>3</td><td>Sequence fragment that the primary matched</td></tr>
+                  <tr><td>4</td><td>Strand of the primary match (+/-)</td></tr>
+                  <tr><td>5</td><td>Sequence fragment that the secondary matched</td></tr>
+                  <tr><td>6</td><td>Strand of the secondary match (+/-)</td></tr>
+                  <tr><td>7</td><td>Is the primary match on the same strand as the
+                      secondary (s/o)</td></tr>
+                  <tr><td>8</td><td>Is the secondary match downstream or
+                      upstream (d/u)</td></tr>
+                  <tr><td>9</td><td>The gap between the primary and secondary
+                      matches</td></tr>
+                  <tr><td>10</td><td>The name of the sequence</td></tr>
+                  <tr><td>11</td><td>The <i>p</i>-value of the bin containing the match,
+                      adjusted for the number of bins</td></tr>
+                  <tr><th colspan="2">If the sequence names are in Genome Browser position
+                  format (e.g., "chr5:36715616-36715623"), the following additional columns
+                  appear:</th></tr>
+                  <tr><td>12-14</td><td>Position of primary match in BED coordinates</td></tr>
+                  <tr><td>15</td><td>Position of primary match in Genome Browser
+                      coordinates</td></tr>
+                  <tr><td>16-18</td><td>Position of secondary match in BED
+                      coordinates</td></tr>
+                  <tr><td>19</td><td>Position of secondary match in Genome Browser
+                      coordinates</td></tr>
+                </tbody>
+              </table>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;

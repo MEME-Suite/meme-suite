@@ -11,9 +11,9 @@
 #include "seq-reader-from-fasta.h"
 
 /**************************************************************************
- * Outputs txt for the spacings
+ * Outputs TSV for the spacings
  **************************************************************************/
-void output_secondary_motif_txt(FILE *txt_output, 
+void output_secondary_motif_tsv(FILE *tsv_output, 
     MOTIF_DB_T *primary_db, MOTIF_T *primary_motif, 
     SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
     int n_secondary_motifs, LINKLST_T *rmotifs) {
@@ -34,8 +34,8 @@ void output_secondary_motif_txt(FILE *txt_output,
 
   for (i = 0; i < smotif->sig_count; ++i) {
     sig = smotif->sigs[i];
-    // Output txt line.
-    fprintf(txt_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%s\t%d\t%d\t%.2e\t%.2e\n",
+    // Output TSV line.
+    fprintf(tsv_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%s\t%s\t%.2e\t%d\t%s\t%d\t%d\t%.2e\t%.2e\n",
       primary_db->name,
       get_motif_id(primary_motif),
       strcmp(get_motif_id2(primary_motif), "") ? get_motif_id2(primary_motif) : ".",
@@ -62,11 +62,10 @@ void output_secondary_motif_txt(FILE *txt_output,
   if (rmotifs != NULL && linklst_size(rmotifs) > 0) {
     for (node = linklst_first(rmotifs); node != NULL; node = linklst_next(node)) {
       SECONDARY_MOTIF_T *rmotif = linklst_get(node);
-      output_secondary_motif_txt(txt_output, primary_db, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
+      output_secondary_motif_tsv(tsv_output, primary_db, primary_motif, smotif, rmotif, n_secondary_motifs, NULL);
     }
   }
 }
-
 
 /**************************************************************************
  * Dump sequence matches sorted by the name of the sequence.
@@ -91,12 +90,12 @@ void output_secondary_motif_txt(FILE *txt_output,
  *
  * If you wish to sort based on the gap column:
  * Sort individual output:
- *  sort -n -k 9,9 -o seqs_primary_secondary.txt seqs_primary_secondary.txt
+ *  sort -n -k 9,9 -o seqs_primary_secondary.tsv seqs_primary_secondary.tsv
  * Or sort all outputs:
- *  for f in seqs_*.txt; do sort -n -k 9,9 -o $f $f; done
+ *  for f in seqs_*.tsv; do sort -n -k 9,9 -o $f $f; done
  * Or to get just locations of primary motif in BED coordinates
  * where the secondary is on the opposite strand, upstream with a gap of 118bp:
- *   awk '$7=="o" && $8=="u" && $9==118 {print $12"\t"$13"\t"$14;}' seqs_primary_secondary.txt 
+ *   awk 'NR>1 && $7=="o" && $8=="u" && $9==118 {print $12"\t"$13"\t"$14;}' seqs_primary_secondary.tsv 
  *
  **************************************************************************/
 static void dump_sequence_matches(FILE *out, int margin, int bin, 
@@ -124,6 +123,14 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
   // add null byte at the end of the match strings
   primary_match[primary_len] = '\0';
   secondary_match[secondary_len] = '\0';
+
+  // print the header line
+  fputs(
+    "matches\tsec_pos\tpri_match\tpri_strand\tsec_match\tsec_strand\t"
+    "same_opp\tdown_up\tgap\tseq_name\tadj_p-value\t"
+    "pri_bed_chr\tpri_bed_start\tpri_bed_end\tpri_browser\t"
+    "sec_bed_chr\tsec_bed_start\tsec_bed_end\tsec_browser\n",
+     out);
 
   // iterate over all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
@@ -185,7 +192,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
       if (sig_only && (p_value > sigthresh)) continue;
 
       // output line to file
-      fprintf(out, "%s    %3d    %s    %s    %s    %s    %s    %s    %3d    %s    %.1e", 
+      fprintf(out, "%s\t%3d\t%s\t%s\t%s\t%s\t%s\t%s\t%3d\t%s\t%.1e", 
           buffer, 
           secondary_pos, 
           primary_match, 
@@ -226,9 +233,9 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
           s_end = p_start - distance;
           s_start = s_end - secondary_len;
         }
-        fprintf(out, "    %s    %d    %d    %s:%d-%d", 
+        fprintf(out, "\t%s\t%d\t%d\t%s:%d-%d", 
           chr_name, p_start, p_end, chr_name, p_start+1, p_end);
-        fprintf(out, "    %s    %d    %d    %s:%d-%d\n", 
+        fprintf(out, "\t%s\t%d\t%d\t%s:%d-%d\n", 
           chr_name, s_start, s_end, chr_name, s_start+1, s_end);
       } else {
         fprintf(out, "\n");
@@ -267,7 +274,7 @@ void output_sequence_matches(char *dir, int margin, int bin, double sigthresh,
   FILE *out;
   int file_name_len;
   char *file_path, *file_name;
-  file_name = make_pattern_file_name("seqs", "txt", primary_motif, secondary_motif);
+  file_name = make_pattern_file_name("seqs", "tsv", primary_motif, secondary_motif);
   file_path = make_path_to_file(dir, file_name);
   out = fopen(file_path, "w");
   dump_sequence_matches(out, margin, bin, sigthresh, sig_only, sequences, primary_motif, secondary_motif, matches);
@@ -275,4 +282,3 @@ void output_sequence_matches(char *dir, int margin, int bin, double sigthresh,
   free(file_path);
   free(file_name);
 }
-

@@ -69,19 +69,32 @@
       </div>
       <h3>Output</h3>
       <div class="indent">
-        <p>MEME-ChIP runs each program in its analysis in a different folder 
-        in the output directory. The main file, 
-        <a href=examples/memechip_example_output_files/meme-chip.html><code>meme-chip.html</code></a>, 
-        is an interactive HTML file, and it contains links to the other output files
-	produced by MEME-ChIP. A tab-separated values (TSV) file suitable
-	for parsing by scripts and viewing by Excel is also created 
-        (<a href=examples/memechip_example_output_files/summary.tsv><code>summary.tsv</code></a>),
-	as well as an associated file containing all the motifs identified by MEME-ChIP 
-        (<a href=examples/memechip_example_output_files/combined.meme><code>combined.meme</code></a>) 
-	in <a href=meme-format.html>MEME Motif Format</a>.
-	<b>Note:</b> See this detailed description of the 
-	<a href=meme-chip-output-format.html>MEME-ChIP output formats</a> for more information.
+        <p>
+          MEME-ChIP writes its output to files in a directory named
+          <code>memechip_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain the following files:
         </p>
+        <ul>
+          <li><a href=examples/memechip_example_output_files/meme-chip.html><code>meme-chip.html</code></a> - 
+            an HTML file that provides the results in an interactive, human-readable format that contains
+	    links to the other files produced by the analyses performed by MEME-ChIP
+          <li><a href=examples/memechip_example_output_files/summary.tsv><code>summary.tsv</code></a> -
+            a TSV (tab-separated values) file that provides 
+            a summary of the results in a format suitable for parsing by scripts and viewing with Excel
+	  <li><a href=examples/memechip_example_output_files/combined.meme><code>combined.meme</code></a> -
+	     a text file that contains all the motifs identified by MEME-ChIP 
+	     in <a href=meme-format.html>MEME Motif Format</a>
+        </ul>
+        <p>
+	  In addition, the MEME-ChIP output directory will contain sub-directories
+	  with the results of each of the individual analyses it performed. The results
+	  in these directories are all linked to from the MEME-ChIP HTML output file.
+        </p>
+        <p>
+	  <b>Note:</b> See this detailed description of the 
+	  <a href=meme-chip-output-format.html>MEME-ChIP output formats</a> for more information.
+	</p>
       </div>
       <h3>Options</h3>
       <div class="indent">

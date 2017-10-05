@@ -81,7 +81,7 @@ const char *program_name = "gomo"; /* the program name */
 static char *default_out_dir = "gomo_out";  /* default name of output */
 static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
-static const char *TXT_FILENAME = "gomo.txt";
+static const char *TSV_FILENAME = "gomo.tsv";
 static const char *HTML_STYLESHEET = "gomo-to-html.xsl";
 static const char *HTML_FILENAME = "gomo.html";
 static const char *LOGO_PREFIX = "logo";
@@ -1408,6 +1408,8 @@ void calculate_qvalues_and_output(
     if (logo_path) fprintf(xml_output," logo=\"%s\"", logo_path);
     fprintf(xml_output,">\n");
   }
+  // output the header line to the TSV output
+  fprintf(txt_output, "Motif_Identifier\tGO_Term_Identifier\tGOMo_Score\tp-value\tq-value\n");
   for (i = 0; i < bins->total_tuples; ++i) {
     SEQ_LIST_T *go_term_genes = go_map+(results[i].term_load_num);
     char *term_id = results[i].term_id;
@@ -1947,8 +1949,8 @@ int main(int argc, char *argv[])
     xml_path = make_path_to_file(out_dir, XML_FILENAME);
     xml_fp = fopen(xml_path, "w");
     // Create the name of the text output file
-    // "<dir>/XML_FILENAME" and open it for writing
-    txt_path = make_path_to_file(out_dir, TXT_FILENAME);
+    // "<dir>/TSV_FILENAME" and open it for writing
+    txt_path = make_path_to_file(out_dir, TSV_FILENAME);
     txt_fp = fopen(txt_path, "w");
 
     //start output

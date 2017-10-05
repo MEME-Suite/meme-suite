@@ -1,4 +1,3 @@
-
 #include <assert.h>
 #include <float.h>
 #include <limits.h>
@@ -964,8 +963,7 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
   RBTREE_T *alias_set;
   ALPH_SYM_T *sym;
   char *alias, symbol;
-  bool case_insensitive;
-  case_insensitive = true;
+  bool case_insensitive = true;
   alias_set = rbtree_create(rbtree_charcmp, NULL, NULL, NULL, NULL);
   for (node = rbtree_first(reader->merged); node != NULL; node = rbtree_next(node)) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
@@ -979,13 +977,13 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
       symbol = *((char*)rbtree_value(node));
       if (symbol >= 'A' && symbol <= 'Z') {
         symbol += 32;
-        if (rbtree_find(alias_set, &symbol) == NULL) {
+        if (rbtree_find(alias_set, &symbol) != NULL) {
           case_insensitive = false;
           break;
         }
       } else if (symbol >= 'a' && symbol <= 'z') {
         symbol -= 32;
-        if (rbtree_find(alias_set, &symbol) == NULL) {
+        if (rbtree_find(alias_set, &symbol) != NULL) {
           case_insensitive = false;
           break;
         }

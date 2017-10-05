@@ -8,7 +8,7 @@ my $spamo_json_ignore = [
 &test('spamo1', 'limits test',
   'spamo', '',
   ['-oc', 'results/spamo1', '-verbosity', 1, '-margin', 20, '-shared', 1, 
-    '-bgfile', '--uniform--',
+    '-bgfile', '--uniform--', 
     'spamo/limits.fasta', 'spamo/primary.meme', 'spamo/secondary.meme'],
   [
     {
@@ -67,4 +67,36 @@ my $spamo_json_ignore = [
     }
   ],
   'results/spamo3'
+);
+# test spamo with --dumpseqs and names in Genome Browser format,
+#   -primary, -keepprimary, -inc
+&test('spamo4', 'dumpseqs test',
+  'spamo', '',
+  ['-oc', 'results/spamo4', '-verbosity', 1, '-margin', 20, '-shared', 1, 
+    '-bgfile', '--uniform--', '-dumpseqs', '-primary', 'MA0039.2', '-keepprimary',
+    '-inc', 'MA0039.2', '-inc', 'MA0140.1',
+    'common/Klf1.fa', 'common/Jaspar-subset.meme', 'common/Jaspar-subset.meme'],
+  [
+    {
+      output => 'results/spamo4/spamo.html',
+      reference => 'spamo/dumpseqs.html',
+      type => 'json', ignore => $spamo_json_ignore
+    },
+    {
+      output => 'results/spamo4/spamo.tsv',
+      reference => 'spamo/dumpseqs.tsv',
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/spamo4/seqs_MA0039.2_db1_MA0039.2.tsv',
+      reference => 'spamo/dumpseqs.seqs_MA0039.2_db1_MA0039.2.tsv',
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/spamo4/seqs_MA0039.2_db1_MA0140.1.tsv',
+      reference => 'spamo/dumpseqs.seqs_MA0039.2_db1_MA0140.1.tsv',
+      type => 'text', ignore => ['^#']
+    },
+   ],
+  'results/spamo4'
 );

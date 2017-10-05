@@ -67,17 +67,30 @@
       </div>
       <h3>Output</h3>
       <div class="indent">
-        <p>AME writes to a directory, <code>ame_out</code>, unless a different 
-        directory name is specified on the command line. The output directory
-        contains outputs in (up to) three formats: overall results in HTML and TSV (tab-separated values) formats,
-        <a href=examples/ame_example_output_files/ame.html><code>ame.html</code></a>
-        and <a href=examples/ame_example_output_files/ame.tsv><code>ame.tsv</code></a>,
-	respectively; and true- and false-positive sequences in TSV format,
-        <a href=examples/ame_example_output_files/sequences.tsv><code>sequences.tsv</code></a>
-        (<span class='popt'>--method fisher</span> only).
-	Only results for significantly enriched motifs are reported.
-	<b>Note:</b> See this detailed description of the <a href=ame-output-format.html>AME output formats</a>
-	for more information.
+        <p>
+          AME writes its output to files in a directory named
+          <code>ame_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>--o</span> or <span class='popt'>--oc</span> options.
+          The directory will contain the following files:
+        </p>
+        <ul>
+          <li><a href=examples/ame_example_output_files/ame.html><code>ame.html</code></a> -
+	    an HTML file that provides the results in a human-readable format
+          <li><a href=examples/ame_example_output_files/ame.tsv><code>ame.tsv</code></a> -
+	    a TSV (tab-separated values) file that provides
+            the results in a format suitable for parsing by scripts and viewing with Excel
+          <li><a href=examples/ame_example_output_files/sequences.tsv><code>sequences.tsv</code></a> -
+	    (optional, <span class='popt'>--method fisher</span> only) 
+	    a TSV (tab-separated values) file that lists the true- and false-positive sequences 
+	    identified by AME
+        </ul>
+        <p>
+	  In all output files, only results for significantly enriched motifs are reported.
+        </p>
+        <p>
+	  <b>Note:</b> See this detailed description of the <a href=ame-output-format.html>AME output formats</a>
+	  for more information.
+        </p>
       <h3>Algorithm</h3>
       <div class="indent">
 	<p><b>Scores-</b> AME uses two scores for each sequence in computing motif enrichment.

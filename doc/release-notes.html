@@ -31,17 +31,36 @@
 	    <li>New --inc and --exc switches to CentriMo and AME allow choosing motifs whose names match a pattern.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
-	    <li>New: Added documentation files for output formats of AME, MEME-ChIP
+	    <li>New: Added documentation files for output formats of AME, CentriMo, MEME-ChIP, SpaMo
+	    <li>New: Added version number, documentation link and command line to TSV output for AME, CentriMo, MEME-ChIP, SpaMo
 	    <li>Tomtom:
 	      <ul>
 		<li>Changed text output file name to "tomtom.tsv".
               </uL>
+            <li>GOMo
+	      <ul>
+		<li>Changed gomo.txt to gomo.tsv, a TSV file summarizing the enriched motif-GO term pairs
+		<li>Added header line to the TSV output
+              </ul>
+            <li>CentriMo:
+	      <ul>
+		<li>Changed centrimo.txt to centrimo.txv, a TSV file summarizing the enriched motifs
+		<li>Added links to the TSV files at top of HTML output
+		<li>Created documentation file 'centrimo-output-format.html'
+	      </ul>
+            <li>MEME-ChIP:
+	      <ul>
+		<li>Created documentation file 'meme-chip-output-format.html'
+	      </ul>
             <li>SpaMo:
 	      <ul>
 		<li>Fixed bug in -xalph that caused the wrong background for secondary motifs.
 		<li>Fixed bug in HTML display of number of significant motifs when >1 secondary DBs.
 		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.
 		<li>Clarified use of -inc and -exc; they only affect secondary motifs.
+		<li>Changed TXT file to TSV file summarizing the enriched motifs
+		<li>Added links to the TSV files at top of HTML output
+		<li>Created documentation file 'spamo-output-format.html'
 	      </ul>
 	    <li>TOMTOM:
 	      <ul>
@@ -72,6 +91,7 @@
 		<li>added a TSV file summarizing the enriched motifs
 		<li>added a TSV file listing positive sequences for significant motifs (Fisher only)
 		<li>added links to the TSV files at top of HTML output
+		<li>Created documentation file 'ame-output-format.html'
               </ul>
             </li>
 	    <li>AME Website:
