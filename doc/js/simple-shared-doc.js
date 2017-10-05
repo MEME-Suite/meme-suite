@@ -5,13 +5,14 @@
 // Easier to read and update than the more flexible approach in shared-doc.js. 
 //
 function print_doc(id, doc_type) {
+  var html;
   switch (doc_type) { 
     case 'motif-consensus':
-      document.getElementById(id).innerHTML = `
-	<p> 
-	   A consensus sequence is constructed from each column in a
+      html = `
+	<p id="consensus_doc"> 
+	   A <b>consensus sequence</b> is constructed from each column in a
 	   motif's frequency matrix using the <b>"50% rule"</b>
-	   as follows.
+	   as follows:
 	</p>
 	<ol>
 	  <li>The letter frequencies in the column are sorted in decreasing order.</li>
@@ -29,9 +30,11 @@ function print_doc(id, doc_type) {
 	  </ul>
 	</ol>
       `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
         
     default:
-        document.getElementById(id).innerHTML = "Error--Unrecognized doc_type: " + doc_type;
+      html = "Error--Unrecognized doc_type: " + doc_type;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
   }
 }

@@ -14,11 +14,15 @@ menu-configure.js: menu-configure.js.in Makefile
 
 # files linked from the etc directory
 SYMLINK_FILES = \
+ ame_doc.js \
+ centrimo_doc.js \
  centrimo_graph.js \
  delay_draw.js \
  eps_context.js \
+ meme-chip_doc.js \
  motif_logo.js \
  spamo_graph.js \
+ spamo_doc.js \
  utilities.js
 
 NORMAL_FILES = \

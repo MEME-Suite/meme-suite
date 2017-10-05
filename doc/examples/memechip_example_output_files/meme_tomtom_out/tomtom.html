@@ -7,13 +7,12 @@
       // @JSON_VAR data
       var data = {
         "program": "Tomtom",
-        "version": "4.12.0",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-oc",
           "memechip_example_output_files/meme_tomtom_out", "-min-overlap",
           "5", "-dist", "pearson", "-evalue", "-thresh", "1", "-no-ssc",
-          "-bfile", "memechip_example_output_files/background",
           "memechip_example_output_files/meme_out/meme.xml",
           "JASPAR_CORE_2014.meme"
         ],
@@ -22,8 +21,7 @@
           "distance_measure": "pearson",
           "threshold_type": "evalue",
           "threshold_value": 1,
-          "background_source": "file",
-          "background_file": "memechip_example_output_files/background"
+          "background_source": "--query--"
         },
         "alphabet": {
           "name": "DNA",
@@ -103,19 +101,19 @@
         "query_dbs": [
           {
             "source": "memechip_example_output_files/meme_out/meme.xml",
-            "name": "meme",
+            "name": "meme.xml",
             "loaded": 3,
             "excluded": 0,
-            "last_modified": "Tue Jun 27 13:54:08 2017"
+            "last_modified": "Wed Oct  4 11:59:54 2017"
           }
         ],
         "target_dbs": [
           {
             "source": "JASPAR_CORE_2014.meme",
-            "name": "JASPAR CORE 2014",
+            "name": "JASPAR_CORE_2014",
             "loaded": 593,
             "excluded": 0,
-            "last_modified": "Wed Jun 21 16:55:46 2017"
+            "last_modified": "Thu Jun 22 17:02:23 2017"
           }
         ],
         "queries": [
@@ -232,11 +230,11 @@
               [0.239954, 0.119866, 0.0974923, 0.542687], 
               [0.00731168, 0.241324, 0.17466, 0.576705], 
               [0.0020608, 0.688346, 0.208677, 0.100917], 
-              [5.84462e-06, 0.0438406, 5.57065e-06, 0.956148], 
+              [5.84461e-06, 0.0438406, 5.57065e-06, 0.956148], 
               [0.0116496, 5.57065e-06, 5.57065e-06, 0.988339], 
-              [0.999983, 5.57065e-06, 5.57065e-06, 5.84462e-06], 
-              [5.84462e-06, 5.57065e-06, 5.57065e-06, 0.999983], 
-              [5.84462e-06, 0.999983, 5.57065e-06, 5.84462e-06], 
+              [0.999983, 5.57065e-06, 5.57065e-06, 5.84461e-06], 
+              [5.84461e-06, 5.57065e-06, 5.57065e-06, 0.999983], 
+              [5.84461e-06, 0.999983, 5.57065e-06, 5.84461e-06], 
               [0.279679, 5.57065e-06, 5.57065e-06, 0.720309], 
               [0.0237493, 0.402964, 0.449082, 0.124204], 
               [0.286757, 0.270547, 0.0511464, 0.39155]
@@ -442,14 +440,14 @@
             "nsites": 722,
             "url": "http://jaspar.genereg.net?ID=MA0542.1&rm=present&collection=CORE",
             "pwm": [
-              [3.54522e-05, 0.149597, 3.37903e-05, 0.850334], 
-              [3.54522e-05, 0.598289, 0.171755, 0.229921], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [0.999897, 3.37903e-05, 3.37903e-05, 3.54522e-05], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [3.54522e-05, 0.999895, 3.37903e-05, 3.54522e-05], 
-              [0.999897, 3.37903e-05, 3.37903e-05, 3.54522e-05]
+              [3.54521e-05, 0.149597, 3.37903e-05, 0.850334], 
+              [3.54521e-05, 0.598289, 0.171755, 0.229921], 
+              [3.54521e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
+              [3.54521e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
+              [0.999897, 3.37903e-05, 3.37903e-05, 3.54521e-05], 
+              [3.54521e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
+              [3.54521e-05, 0.999895, 3.37903e-05, 3.54521e-05], 
+              [0.999897, 3.37903e-05, 3.37903e-05, 3.54521e-05]
             ]
           }, {
             "db": 0,
@@ -584,10 +582,10 @@
           }
         ],
         "runtime": {
-          "host": "D-69-91-189-176.dhcp4.washington.edu",
-          "when": "Tue Jun 27 13:54:53 2017",
-          "cycles": 21148989,
-          "seconds": 21.149
+          "host": "Timothys-iMac.rd.unr.edu",
+          "when": "Wed Oct  4 12:00:12 2017",
+          "cycles": 4052095,
+          "seconds": 4.052
         }
       };
     </script>
@@ -1238,6 +1236,23 @@ function make_link(text, url) {
   }
   return textNode;
 }
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
 </script>
     <script>
 function make_alpha_bg_table(alph, freqs) {
@@ -1281,13 +1296,13 @@ function make_alpha_bg_table(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
-      if (freqs != null) add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -1295,8 +1310,8 @@ function make_alpha_bg_table(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;
@@ -5246,9 +5261,11 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
     </div>
     <div class="box">
       <h4>Background</h4>
+      <span id="bg_source"></span>
       <span id="alpha_bg"></span>
       <script>
       {
+        $("bg_source").appendChild(make_background_source("Source", data.options.background_source));
         $("alpha_bg").appendChild(make_alpha_bg_table(tomtom_alphabet));
       }
       </script>

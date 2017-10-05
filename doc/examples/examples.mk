@@ -1,7 +1,10 @@
 EXAMPLE_OUTPUT_FILES = \
   ame_example_output_files/ame.html \
+  ame_example_output_files/ame.tsv \
   ame_example_output_files/ame.txt \
+  ame_example_output_files/sequences.tsv \
   centrimo_example_output_files/centrimo.html \
+  centrimo_example_output_files/centrimo.tsv \
   centrimo_example_output_files/centrimo.txt \
   centrimo_example_output_files/site_counts.txt \
   dreme_example_output_files/dreme.html \
@@ -119,6 +122,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/align_msgs.txt \
   memechip_example_output_files/background \
   memechip_example_output_files/centrimo_out/centrimo.html \
+  memechip_example_output_files/centrimo_out/centrimo.tsv \
   memechip_example_output_files/centrimo_out/centrimo.txt \
   memechip_example_output_files/centrimo_out/site_counts.txt \
   memechip_example_output_files/combined.meme \
@@ -130,6 +134,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
   memechip_example_output_files/dreme_out/m02rc_WGATAA.png \
   memechip_example_output_files/dreme_tomtom_out/tomtom.html \
+  memechip_example_output_files/dreme_tomtom_out/tomtom.tsv \
   memechip_example_output_files/dreme_tomtom_out/tomtom.txt \
   memechip_example_output_files/dreme_tomtom_out/tomtom.xml \
   memechip_example_output_files/fimo_out_1/cisml.xml \
@@ -175,6 +180,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/meme_out/meme.txt \
   memechip_example_output_files/meme_out/meme.xml \
   memechip_example_output_files/meme_tomtom_out/tomtom.html \
+  memechip_example_output_files/meme_tomtom_out/tomtom.tsv \
   memechip_example_output_files/meme_tomtom_out/tomtom.txt \
   memechip_example_output_files/meme_tomtom_out/tomtom.xml \
   memechip_example_output_files/motif_alignment.txt \

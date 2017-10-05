@@ -658,3 +658,8 @@ function make_background_source(title, source, text) {
   paraNode.appendChild(textNode2);
   return paraNode;
 }
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
+}

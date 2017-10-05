@@ -215,7 +215,7 @@
               <td>This option causes the LOGOs in the LOGO alignments output by
               Tomtom not to be corrected for small-sample sizes. By default, the
               height of letters in the LOGOs are reduced when the number of
-              samples on which a motif is based (<code>nsites</code> in the MEME
+              samples on which a motif is based (<span class="pdat">nsites</span> in the MEME
               motif) is small. The default setting can cause motifs based on very
               few sites to have "empty" LOGOs, so this switch can be used if your
               query or target motifs are based on few samples.</td>
@@ -247,7 +247,17 @@
             </tr>
             <tr>
               <td class="popt">-dist</td>
-              <td>allr|&#8203;ed|&#8203;kullback|&#8203;pearson|&#8203;sandelin</td>
+              <td>
+                <span class="popt">allr</span> | &#8203;
+                <span class="popt">ed</span> | &#8203;
+                <span class="popt">kullback</span> | &#8203;
+                <span class="popt">pearson</span> | &#8203;
+                <span class="popt">sandelin</span> | &#8203;
+                <span class="popt">blic1</span> | &#8203;
+                <span class="popt">blic5</span> | &#8203;
+                <span class="popt">llr1</span> | &#8203;
+                <span class="popt">llr5</span>
+              </td>
               <td>
                 <table class="dark">
                   <thead>
@@ -257,47 +267,47 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td>allr</td>
+                      <td><span class="popt">allr</span></td>
                       <td>Average log-likelihood ratio</td>
                       <td>Non-zero probabilities</td>
                     </tr>
                     <tr>
-                      <td>ed</td>
+                      <td><span class="popt">ed</span></td>
                       <td>Euclidian distance</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>kullback</td>
+                      <td><span class="popt">kullback</span></td>
                       <td>Kullback-Leibler divergence</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>pearson</td>
-                      <td>Pearson correlation coefficient</td>
+                      <td><span class="popt">pearson</span></td>
+                      <td>Pearson's correlation coefficient</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>sandelin</td>
+                      <td><span class="popt">sandelin</span></td>
                       <td>Sandelin-Wasserman function</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>blic1</td>
+                      <td><span class="popt">blic1</span></td>
                       <td>Bayesian Likelihood 2-Components (1 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>blic5</td>
+                      <td><span class="popt">blic5</span></td>
                       <td>Bayesian Likelihood 2-Components (5 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>llr1</td>
+                      <td><span class="popt">llr1</span></td>
                       <td>Log likelihood ratio (1 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>llr5</td>
+                      <td><span class="popt">llr5</span></td>
                       <td>Log likelihood ratio (5 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>

@@ -76,9 +76,9 @@ function post_load_setup() {
   delayed_process_draw_tasks();
 }
 
-function make_help_button(container, help_topic) {
-  container.appendChild(help_button(help_topic));
-}
+//function make_help_button(container, help_topic) {
+//  container.appendChild(help_button(help_topic));
+//}
 
 function make_description(container, description) {
   "use strict";

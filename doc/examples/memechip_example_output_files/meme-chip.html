@@ -7,9 +7,9 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "4.12.0",
-        "revision": "cfd89ac3569d606223b35f6f7b96fd9b06eaaba8",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "cmd": [
           "meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
           "-db", "JASPAR_CORE_2014.meme", "Klf1.fna"
@@ -20,21 +20,21 @@
             "cmd": "getsize memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.032704,
+            "time": 0.022727,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.064234,
+            "time": 0.042136,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.08308,
+            "time": 0.054736,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -46,7 +46,7 @@
             "cmd": "fasta-shuffle-letters memechip_example_output_files/seqs-centered memechip_example_output_files/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.016109,
+            "time": 0.008848,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -58,7 +58,7 @@
             "cmd": "fasta-subsample memechip_example_output_files/seqs-centered 600 -rest memechip_example_output_files/seqs-discarded -seed 1 1> memechip_example_output_files/seqs-sampled",
             "status": 0,
             "oot": false,
-            "time": 0.072796,
+            "time": 0.046899,
             "outputs": [
               {
                 "name": "seqs-sampled",
@@ -73,7 +73,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 memechip_example_output_files/Klf1.fna memechip_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.017205,
+            "time": 0.008009,
             "outputs": [
               {
                 "name": "Background",
@@ -85,7 +85,7 @@
             "cmd": "meme memechip_example_output_files/seqs-sampled -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 412.033967,
+            "time": 180.391557,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -103,7 +103,7 @@
             "cmd": "dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 21.739164,
+            "time": 12.319504,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -121,7 +121,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 21.381005,
+            "time": 5.528599,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -133,17 +133,17 @@
             ]
           }, {
             "name": "meme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme",
+            "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 21.359995,
+            "time": 4.209116,
             "outputs": [
               {
                 "name": "Tomtom HTML",
                 "file": "meme_tomtom_out/tomtom.html"
               }, {
-                "name": "Tomtom text",
-                "file": "meme_tomtom_out/tomtom.txt"
+                "name": "Tomtom TSV",
+                "file": "meme_tomtom_out/tomtom.tsv"
               }, {
                 "name": "Tomtom XML",
                 "file": "meme_tomtom_out/tomtom.xml"
@@ -151,17 +151,17 @@
             ]
           }, {
             "name": "dreme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
+            "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 0.923748,
+            "time": 0.334059,
             "outputs": [
               {
                 "name": "Tomtom HTML",
                 "file": "dreme_tomtom_out/tomtom.html"
               }, {
-                "name": "Tomtom text",
-                "file": "dreme_tomtom_out/tomtom.txt"
+                "name": "Tomtom TSV",
+                "file": "dreme_tomtom_out/tomtom.tsv"
               }, {
                 "name": "Tomtom XML",
                 "file": "dreme_tomtom_out/tomtom.xml"
@@ -172,8 +172,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 2.732495,
-            "messages_file": "align_msgs.txt",
+            "time": 0.578223,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -185,7 +184,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 20.0614,
+            "time": 6.70368,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -197,7 +196,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 16.864557,
+            "time": 5.565894,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -209,7 +208,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -primary MA0545.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 7.431958,
+            "time": 2.642348,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -221,7 +220,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_4 -bgfile memechip_example_output_files/background -primary MA0204.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 8.348838,
+            "time": 2.885576,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -233,7 +232,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_5 -bgfile memechip_example_output_files/background -primary MA0531.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 6.459462,
+            "time": 2.263646,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -245,7 +244,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.587949,
+            "time": 0.348534,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -263,7 +262,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.419133,
+            "time": 0.257748,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -281,7 +280,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.645443,
+            "time": 0.389959,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -299,7 +298,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA0204.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.613613,
+            "time": 0.373504,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -317,7 +316,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA0531.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.664284,
+            "time": 0.390542,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -2959,6 +2958,28 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 </script>
     <script>
@@ -6695,11 +6716,12 @@ function uniform_weights(n) {
 // Easier to read and update than the more flexible approach in shared-doc.js. 
 //
 function print_doc(id, doc_type) {
+  var html;
   switch (doc_type) { 
     case 'motif-consensus':
-      document.getElementById(id).innerHTML = `
+      html = `
 	<p> 
-	   A consensus sequence is constructed from each column in a
+	   A <b>consensus sequence</b> is constructed from each column in a
 	   motif's frequency matrix using the <b>"50% rule"</b>
 	   as follows.
 	</p>
@@ -6719,10 +6741,96 @@ function print_doc(id, doc_type) {
 	  </ul>
 	</ol>
       `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
         
     default:
-        document.getElementById(id).innerHTML = "Error--Unrecognized doc_type: " + doc_type;
+      html = "Error--Unrecognized doc_type: " + doc_type;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  }
+}
+</script>
+    <script>
+function print_memechip_doc(id, doc_type) {
+  var html;
+  switch (doc_type) {
+    case 'results-header':
+      html = `
+	<p>
+          MEME-ChIP outputs a tab-separated values (TSV) file ('summary.tsv') that 
+	  contains one line for each motif found by MEME-ChIP.
+	  The lines are sorted in order of decreasing statistical significance.
+	  The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the
+	  character '#'.
+	</p>
+	<p>
+          The names and meanings of the fields in the 
+	  <a href="http://meme-suite.org/doc/meme-chip-output-format.html">MEME-ChIP Results Summary TSV Format</a> 
+	  are described below. 
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'results-table':
+      html = `
+	<table border=1>
+          <tr>
+	    <td>MOTIF_INDEX</td>
+	    <td>MOTIF_SOURCE</td>
+	    <td>MOTIF_ID</td>
+	    <td>ALT_ID</td>
+	    <td>CONSENSUS</td>
+	    <td>WIDTH</td>
+	    <td>SITES</td>
+	    <td>E-VALUE</td>
+	    <td>E-VALUE_SOURCE</td>
+	    <td>MOST_SIMILAR_MOTIF</td>
+	    <td>URL</td>
+	  </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'results-description':
+      html = `
+        <ul>
+          <li>MOTIF_INDEX -- The index of the motif in the "Motifs in MEME text format" file ('combined.meme') 
+		output by MEME-ChIP.
+          <li>MOTIF_SOURCE -- The name of the program that found the <i>de novo</i> motif, or the
+                name of the motif file containing the known motif.
+          <li>MOTIF_ID -- The primary ID of the motif.
+          <li>ALT_ID -- The alternate ID of the motif.
+          <li>CONSENSUS -- The ID of the <i>de novo</i> motif, or a consensus sequence
+                computed from the letter frequencies in the known motif (see below).
+          <li>WIDTH -- The width of the motif.
+          <li>SITES -- The number of sites reported by the <i>de novo</i> program, or the number
+                of "Total Matches" reported by CentriMo.
+          <li>E-VALUE -- The statistical significance of the motif.
+          <li>E-VALUE_SOURCE -- The program that reported the <i>E</i>-value.
+          <li>MOST_SIMILAR_MOTIF -- The known motif most similar to this motif according to Tomtom.
+          <li>URL -- A link to a description of the most similar motif or to the known motif.
+        </ul>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'combined-motifs':
+      html = `
+        <p>
+          MEME-ChIP outputs a text file ('combined.meme') containing all the significant 
+	  motifs found by MEME-ChIP.
+          The motifs are in <a href="http://meme-suite.org/doc/meme-format.html">Minimal MEME Motif format</a>, 
+	  and their IDs correspond to the motif indices given in the "Summary in TSV Format" file
+	  ('summary.tsv').
+        </p>
+        </p>
+          <b>Note:</b> The 'nsites=' and 'E=' fields in the motif headers are only
+          relevant for the MEME and DREME motifs.  For known motifs, those values do
+          not refer to the number of sites in the input sequences.
+        </p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
   }
 }
 </script>
@@ -6805,9 +6913,9 @@ function post_load_setup() {
   delayed_process_draw_tasks();
 }
 
-function make_help_button(container, help_topic) {
-  container.appendChild(help_button(help_topic));
-}
+//function make_help_button(container, help_topic) {
+//  container.appendChild(help_button(help_topic));
+//}
 
 function make_description(container, description) {
   "use strict";
@@ -7973,40 +8081,16 @@ div.big.prog_logo {
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_summary">
-      <p>This is a link to a summary of the MEME-ChIP results in an easy-to-parse
-	"tab-separated values" format.  Each line gives values for one motif found by MEME-ChIP.
-	The fields are: <ul>
-	  <li>MOTIF_INDEX -- The index of the motif in the "Motifs in MEME text format" file.
-	  <li>MOTIF_SOURCE -- The name of the program that found the <i>de novo</i> motif, or the
-		name of the motif file containing the known motif.
-	  <li>MOTIF_ID -- The primary ID of the motif.
-	  <li>ALT_ID -- The alternate ID of the motif.
-	  <li>CONSENSUS -- The ID of the <i>de novo</i> motif, or a consensus sequence 
-		computed from the letter frequencies in the known motif (see below).
-	  <li>WIDTH -- The width of the motif.
-	  <li>SITES -- The number of sites reported by the <i>de novo</i> program, or the number
-		of "Total Matches" reported by CentriMo.
-	  <li>E-VALUE -- The statistical significance of the motif.
-	  <li>E-VALUE_SOURCE -- The program that reported the <i>E</i>-value.
-	  <li>MOST_SIMILAR_MOTIF -- The known motif most similar to this motif according to Tomtom.
-          <li>URL -- A link to a description of the most similar motif or to the known motif.
-	</ul>
-      </p>
-      <p id="motif-consensus">  
-        <script>print_doc("motif-consensus", "motif-consensus");</script>
+      <script>print_memechip_doc("pop_summary", "results-header");</script>
+      <script>print_memechip_doc("pop_summary", "results-description");</script>
+      <script>print_doc("pop_summary", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <p>This is a link to a file containing all the significant motifs found by MEME-ChIP.
-	 The motifs are in MEME text format, and their IDs correspond to the
-	 motif indices given in the "Summary in TSV Format" file.
-	 <b>Note:</b>The "nsites=" and "E=" fields in the motif headers are only 
-	 relevant for the MEME and DREME motifs.  For known motifs, those values do
-	 not refer to the number of sites in the input sequences.
-      </p>
-      <div style="float:right; bottom:0px;">[ 
-	<a href="javascript:help_popup()">close</a> ]</div>
+      <script>print_memechip_doc("pop_combined", "combined-motifs");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_source">
       <p>This is a link to the motif in the output of the particular motif 

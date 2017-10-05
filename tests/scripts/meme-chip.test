@@ -6,6 +6,7 @@
 
 my %memechip_ignore = (
   'text' => [
+   '^#'
   ],
   'json' => [
     'data:(revision|release|version)', 

@@ -10,6 +10,7 @@
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="meme-chip_doc.js"></script>
     <script src="meme-chip_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -18,40 +19,16 @@
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_summary">
-      <p>This is a link to a summary of the MEME-ChIP results in an easy-to-parse
-	"tab-separated values" format.  Each line gives values for one motif found by MEME-ChIP.
-	The fields are: <ul>
-	  <li>MOTIF_INDEX -- The index of the motif in the "Motifs in MEME text format" file.
-	  <li>MOTIF_SOURCE -- The name of the program that found the <i>de novo</i> motif, or the
-		name of the motif file containing the known motif.
-	  <li>MOTIF_ID -- The primary ID of the motif.
-	  <li>ALT_ID -- The alternate ID of the motif.
-	  <li>CONSENSUS -- The ID of the <i>de novo</i> motif, or a consensus sequence 
-		computed from the letter frequencies in the known motif (see below).
-	  <li>WIDTH -- The width of the motif.
-	  <li>SITES -- The number of sites reported by the <i>de novo</i> program, or the number
-		of "Total Matches" reported by CentriMo.
-	  <li>E-VALUE -- The statistical significance of the motif.
-	  <li>E-VALUE_SOURCE -- The program that reported the <i>E</i>-value.
-	  <li>MOST_SIMILAR_MOTIF -- The known motif most similar to this motif according to Tomtom.
-          <li>URL -- A link to a description of the most similar motif or to the known motif.
-	</ul>
-      </p>
-      <p id="motif-consensus">  
-        <script>print_doc("motif-consensus", "motif-consensus");</script>
+      <script>print_memechip_doc("pop_summary", "results-header");</script>
+      <script>print_memechip_doc("pop_summary", "results-description");</script>
+      <script>print_doc("pop_summary", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <p>This is a link to a file containing all the significant motifs found by MEME-ChIP.
-	 The motifs are in MEME text format, and their IDs correspond to the
-	 motif indices given in the "Summary in TSV Format" file.
-	 <b>Note:</b>The "nsites=" and "E=" fields in the motif headers are only 
-	 relevant for the MEME and DREME motifs.  For known motifs, those values do
-	 not refer to the number of sites in the input sequences.
-      </p>
-      <div style="float:right; bottom:0px;">[ 
-	<a href="javascript:help_popup()">close</a> ]</div>
+      <script>print_memechip_doc("pop_combined", "combined-motifs");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_source">
       <p>This is a link to the motif in the output of the particular motif 

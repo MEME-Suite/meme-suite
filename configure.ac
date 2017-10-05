@@ -11,6 +11,10 @@ AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_LINKS([etc/simple-shared-doc.js:doc/js/simple-shared-doc.js])
+AC_CONFIG_LINKS([doc/js/ame_doc.js:etc/ame_doc.js])
+AC_CONFIG_LINKS([doc/js/centrimo_doc.js:etc/centrimo_doc.js])
+AC_CONFIG_LINKS([doc/js/meme-chip_doc.js:etc/meme-chip_doc.js])
+AC_CONFIG_LINKS([doc/js/spamo_doc.js:etc/spamo_doc.js])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
@@ -335,7 +339,8 @@ AC_ARG_WITH(
     url,
     [  --with-url=URL             Set url for the website. Default is to have no website.],
     [URL=$withval],
-    [URL=""])
+    [URL="http://meme-suite.org"])
+AC_DEFINE_UNQUOTED(SITE_URL, ["$URL"], [The site URL])
 
 # set website quota
 AC_ARG_WITH(

@@ -31,6 +31,7 @@
 	    <li>New --inc and --exc switches to CentriMo and AME allow choosing motifs whose names match a pattern.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
+	    <li>New: Added documentation files for output formats of AME, MEME-ChIP
 	    <li>Tomtom:
 	      <ul>
 		<li>Changed text output file name to "tomtom.tsv".
@@ -49,7 +50,7 @@
 	    <li>AME:
               <ul>
                 <li>increased speed by 38%.</li>
-	        <li>made p-value computions in log space</li>
+	        <li>made p-value computations in log space</li>
 	        <li>fisher method: now performs optimization over motif score thresholds
 		    in --fix-partition or --control modes
 		<li>linreg method: renamed to 'pearson', it now computes p-values and optimizes the p-value of the
@@ -68,6 +69,9 @@
 			to be used as the control sequences.
 		<li>added --kmer <k> switch to cause <k>-mers frequencies to be conserved when shuffling.
 		<li>added --seed to allow the random number seed to be set
+		<li>added a TSV file summarizing the enriched motifs
+		<li>added a TSV file listing positive sequences for significant motifs (Fisher only)
+		<li>added links to the TSV files at top of HTML output
               </ul>
             </li>
 	    <li>AME Website:
@@ -81,6 +85,7 @@
 		to create pseudocounts for the motifs.
 	    <li>All tools: Added documentation to each relevant tool (HTML man pages) stating how 
 		they treat ambiguous characters in sequences.
+
             <li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
               <ul>
                 <li>This objective function causes MEME to search for motifs that are enriched

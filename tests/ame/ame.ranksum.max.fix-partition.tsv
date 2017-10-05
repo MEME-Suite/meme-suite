@@ -1,4 +1,4 @@
-rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA <=	pos	neg	U	pleft	pright	pboth	adj_pleft	adj_pright	adj_pboth
+rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA_LE	pos	neg	U	pleft	pright	pboth	adj_pleft	adj_pright	adj_pboth
 1	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	3.64e-7	3.64e-7	4.74e-6	1	123	123	0	8940	1.00e0	3.64e-7	7.29e-7	1.00e0	3.64e-7	7.29e-7
 2	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	4.29e-6	4.29e-6	5.57e-5	1	123	123	0	9376	1.00e0	4.29e-6	8.58e-6	1.00e0	4.29e-6	8.58e-6
 3	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	2.98e-5	2.98e-5	3.87e-4	1	123	123	0	9752	1.00e0	2.98e-5	5.95e-5	1.00e0	2.98e-5	5.95e-5
@@ -13,6 +13,6 @@ rank	motif DB	motif ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	4.85e-1	4.85e-1	6.31e0	1	123	123	0	1.319e+04	5.15e-1	4.85e-1	9.70e-1	5.15e-1	4.85e-1	9.70e-1
 13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	6.26e-1	6.26e-1	8.13e0	1	123	123	0	1.35e+04	3.74e-1	6.26e-1	7.49e-1	3.74e-1	6.26e-1	7.49e-1
 
-# AME (Analysis of Motif Enrichment): Version 4.12.0 compiled on Sep 19 2017 at 16:50:57
-# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct  4 2017 at 16:51:06
+# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
 # ame --verbose 1 --method ranksum --scoring max --oc results/ame21 --silent --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

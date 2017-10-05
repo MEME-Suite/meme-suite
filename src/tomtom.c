@@ -2134,8 +2134,8 @@ int main(int argc, char *argv[]) {
   // ********************************************
   // Start text output
   // ********************************************
-  fprintf(text_output, "Query ID\tTarget ID\tOptimal offset\tp-value\tE-value"
-      "\tq-value\tOverlap\tQuery consensus\tTarget consensus\tOrientation\n");
+  fprintf(text_output, "# Query_ID\tTarget_ID\tOptimal_offset\tp-value\tE-value"
+      "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\n");
   // ********************************************
   // Setup for the query loop
   // ********************************************

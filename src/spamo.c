@@ -6,9 +6,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <libgen.h> // for basename
 #include <time.h>
 #include <unistd.h>
-
 #include "matrix.h" // includes array.h with special defines set so must be first
 #include "alphabet.h"
 #include "array-list.h"
@@ -254,9 +254,9 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
- * structure for easy access.
+ * structure for easy access.  Returns the command line.
  **************************************************************************/
-static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
+static char *process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   int option_index = 1;
   bool bad_argument = false;
   char *endptr;
@@ -490,6 +490,25 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       usage(options, "Secondary motif file \"%s\" does not exist!", argv[option_index]);
     arraylst_add(argv[option_index++], options->secondary_files);
   }
+
+  // make enough space for all the command line options, with one space between each
+  int line_length = 0;
+  int i;
+  for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
+  // add on argc to allow one char per word for separating space + terminal '\0'
+  char *commandline = (char*) mm_malloc(sizeof(char)*(line_length+argc));
+  int nextpos = 0;
+  for (i = 0; i < argc; i++) {
+    // been here before? put in a space before adding the next word
+    if (nextpos) {
+      commandline[nextpos] = ' ';
+      nextpos++;
+    }
+    char *nextword = (i == 0) ? basename(argv[0]) : argv[i];
+    strcpy(&commandline[nextpos], nextword);
+    nextpos += strlen (nextword);
+  }
+  return(commandline);
 }
 
 /**************************************************************************
@@ -1175,64 +1194,6 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
   return joint > options->joint;
 }
 
-
-/**************************************************************************
- * Create SpaMo text file
- **************************************************************************/
-static FILE* start_spamo_text(SPAMO_OPTIONS_T *options) {
-  char *file_path;
-  FILE *text_file;
-// open centrimo text file
-  file_path = make_path_to_file(options->outdir, TEXT_FILENAME);
-  text_file = fopen(file_path, "w");
-  free(file_path);
-  fputs( //"# WARNING: this file is not sorted!\n"
-    "prim_db\tprim_id\tprim_alt\tprim_cons\t"
-    "sec_db\tsec_id\tsec_alt\tsec_cons\t"
-    "trim_left\ttrim_right\t"
-    "red_db\tred_id\tred_alt\t"
-    "E-value\t"
-    "gap\t"
-    "orient\t"
-    "count\t"
-    "total\t"
-    "adj_p-value\t"
-    "p-value\n",
-    text_file
-  );
-  return text_file;
-}
-
-/**************************************************************************
- * Finish SpaMo text file by writing documentation to the end.
- **************************************************************************/
-void end_spamo_text(FILE *text_file) {
-  fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
-    "# prim_db:\tThe name of the database (file name) that contains the primary motif.\n"
-    "# prim_id:\tA name for the primary motif that is unique in the motif database file.\n"
-    "# prim_alt:\tAn alternate name of the primary motif that may be provided\n#\t\tin the motif database file.\n"
-    "# prim_cons:\tA consensus sequence computed from the primary motif (see doc/motif-consensus.html).\n"
-    "# sec_db:\tThe name of the database (file name) that contains the secondary motif.\n"
-    "# sec_id:\tA name for the motif that is unique in the motif database file.\n"
-    "# sec_alt:\tAn alternate name of the secondary motif that may be provided\n#\t\tin the motif database file.\n"
-    "# sec_cons:\tA consensus sequence computed from the secondary motif (see doc/motif-consensus.html).\n"
-    "# trim_left:\tNumber of positions trimmed from left of secondary motif\n"
-    "# trim_right:\tNumber of positions trimmed from right of secondary motif\n"
-    "# If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.\n"
-    "# red_db:\tThe database (file name) that contains the parent motif.\n"
-    "# red_id:\tA name for the parent motif that is unique in the motif database file.\n"
-    "# red_alt:\tAn alternate name of the parent motif that may be provided\n#\t\tin the motif database file.\n"
-    "# E-value:\tThe expected number motifs that would have least one\n#\t\tspacing as enriched as the best spacing for this secondary.\n#\t\tThe E-value is the best spacing p-value multiplied by the number of motifs in the\n#\t\tinput database(s).\n"
-    "# gap:\t\tThe distance between the edge of the primary and the (trimmed) secondary motif.\n"
-    "# orient:\tThe (combination) of quadrants for which occurrences\n#\t\tof this spacing are combined.\n"
-    "# count:\tThe number of occurrences of the secondary motif with the\n#\t\tgiven spacing and orientation to the primary motif.\n"
-    "# total:\tThe total number of occurrences of the secondary motif within the\n#\t\tmargins around the best primary motif occurrence.\n"
-    "# adj_p-value:\tThe p-value of the gap and orientation, adjusted for\n#\t\tnine combinations of quadrants times the number of gaps tested\n#\t\t(as controlled by the -range switch).\n"
-    "# p-value:\tThe p-value of the gap and orientation adjusted only for the number of gaps tested.\n",
-    text_file);
-  fclose(text_file);
-}
-
 /**************************************************************************
  * Groups secondary motifs
  **************************************************************************/
@@ -1259,11 +1220,12 @@ void group_secondary_motifs(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
 }
 
 /**************************************************************************
- * Outputs txt for the results
+ * Outputs TSV results.
  **************************************************************************/
-void output_txt(
+void output_tsv(
   int argc, 
   char **argv, 
+  char *commandline,
   SPAMO_OPTIONS_T *options, 
   int bin_max, 
   SEQUENCE_DB_T *sequence_db,
@@ -1276,20 +1238,40 @@ void output_txt(
   LINK_T *node;
   GROUPED_MOTIF_T *gmotif;
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Outputting TXT\n");
+  DEBUG_MSG(NORMAL_VERBOSE, "Outputting TSV\n");
 
-  //make txt output file  
-  FILE *txt_output = start_spamo_text(options); 
+  // open centrimo TSV file
+  char *file_path = make_path_to_file(options->outdir, TEXT_FILENAME);
+  FILE *tsv_file = fopen(file_path, "w");
+  free(file_path);
+  fputs(
+    "prim_db\tprim_id\tprim_alt\tprim_cons\t"
+    "sec_db\tsec_id\tsec_alt\tsec_cons\t"
+    "trim_left\ttrim_right\t"
+    "red_db\tred_id\tred_alt\t"
+    "E-value\t"
+    "gap\t"
+    "orient\t"
+    "count\t"
+    "total\t"
+    "adj_p-value\t"
+    "p-value\n",
+    tsv_file
+  );
 
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
-    output_secondary_motif_txt(txt_output, primary_db, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
+    output_secondary_motif_txt(tsv_file, primary_db, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
   }
 
-  //end txt output file
-  end_spamo_text(txt_output);
-  
-}
+  // end TSV output file
+  // Finish the TSV output
+  char *version_message = "# SpaMo (Spaced Motif Analysis Tool): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  fprintf(tsv_file, "\n%s", version_message);
+  fprintf(tsv_file, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/spamo-output-format.html");
+  fprintf(tsv_file, "# %s\n", commandline);
+  fclose(tsv_file);
+} // output_tsv
 
 /**************************************************************************
  * Outputs JSON for the motif database
@@ -1629,7 +1611,7 @@ int main(int argc, char **argv) {
   time(&start_time);
   start_clock = clock();
 
-  process_arguments(argc, argv, &options);
+  char *commandline = process_arguments(argc, argv, &options);
 
   alph = read_primary_alphabet(options.primary_file);
 
@@ -1659,9 +1641,12 @@ int main(int argc, char **argv) {
 
   group_secondary_motifs(&options, sorted_secondary_motifs);
 
-  output_txt(argc, argv, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, sorted_secondary_motifs, rbtree_size(secondary_motifs));
+  output_tsv(argc, argv, commandline, &options, bin_max, sequence_db, primary_db, primary_motif, secondary_dbs, 
+    sorted_secondary_motifs, rbtree_size(secondary_motifs));
   
-  if (! options.text_only) output_html(argc, argv, &options, bin_max, background, sequence_db, sequences, primary_db, primary_motif, secondary_dbs, secondary_motifs, sorted_secondary_motifs, start_time, start_clock);
+  if (! options.text_only) output_html(argc, argv, &options, bin_max, background, sequence_db, 
+    sequences, primary_db, primary_motif, secondary_dbs, secondary_motifs, sorted_secondary_motifs, 
+    start_time, start_clock);
 
   //cleanup
   //free the groupings of secondary motifs (but not the secondary motifs)
@@ -1682,6 +1667,7 @@ int main(int argc, char **argv) {
   alph_release(alph);
   //free the command line options information
   cleanup_options(&options);
+  free(commandline);
 
   // print time to screen
   time(&end_time);

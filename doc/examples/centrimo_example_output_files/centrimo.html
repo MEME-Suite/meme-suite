@@ -6,30 +6,33 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "4.12.0",
-        "revision": "cfd89ac3569d606223b35f6f7b96fd9b06eaaba8",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "revision": "984a5c715f607cc2109e532dc42620da2c55440e",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "program": "CentriMo",
         "cmd": [
-          "centrimo", "-oc", "centrimo_example_output_files", "-local",
-          "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fna",
+          "centrimo", "--oc", "centrimo_example_output_files", "--local",
+          "--ethresh", "1", "mm9_tss_500bp_sampled_1000.fna",
           "some_vertebrates.meme"
         ],
         "options": {
+          "cd": false,
+          "neg_sequences": false,
+          "xalph": "",
           "bfile": "--sequences--",
-          "motif-pseudo": 0.1,
+          "motif_pseudo": 0.1,
+          "seqlen": 0,
+          "use_pvalues": false,
           "score": 5,
           "optimize_score": false,
-          "ethresh": 1,
           "minbin": 0,
           "maxbin": 0,
-          "local": true,
           "norc": false,
-          "sep": true,
+          "sep": false,
           "flip": false,
+          "local": true,
+          "ethresh": 1,
           "noseq": false,
-          "neg_sequences": false,
-          "disc": false,
           "mcc": false
         },
         "seqlen": 500,
@@ -1098,21 +1101,21 @@
             "score_threshold": 5,
             "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0108.1&rm=present&collection=CORE",
             "pwm": [
-              [0.156829, 0.372723, 0.390717, 0.0797314], 
-              [0.0411783, 0.11829, 0.0463317, 0.794199], 
-              [0.904709, 6.82385e-05, 0.0052113, 0.0900108], 
-              [0.00776787, 0.0257686, 0.0052113, 0.961252], 
-              [0.909849, 6.82385e-05, 0.0129213, 0.0771611], 
-              [0.688826, 6.82385e-05, 7.16286e-05, 0.311034], 
-              [0.949681, 0.0079822, 0.0264498, 0.0158869], 
-              [0.570605, 0.00520791, 0.113153, 0.311034], 
-              [0.398413, 0.11315, 0.403567, 0.0848711], 
-              [0.14398, 0.347023, 0.385576, 0.123421], 
-              [0.213371, 0.377863, 0.329036, 0.0797314], 
-              [0.210801, 0.326462, 0.329036, 0.133702], 
-              [0.210801, 0.303332, 0.329036, 0.156832], 
-              [0.17482, 0.275061, 0.357306, 0.192812], 
-              [0.19795, 0.259641, 0.359876, 0.182532]
+              [0.15683, 0.372725, 0.390715, 0.0797304], 
+              [0.0411793, 0.118291, 0.04633, 0.794198], 
+              [0.90471, 6.99336e-05, 0.00520961, 0.0900097], 
+              [0.00776891, 0.0257703, 0.00520961, 0.961251], 
+              [0.90985, 6.99336e-05, 0.0129196, 0.07716], 
+              [0.688827, 6.99336e-05, 6.99336e-05, 0.311033], 
+              [0.949682, 0.00798389, 0.0264481, 0.0158858], 
+              [0.570606, 0.00520961, 0.113152, 0.311033], 
+              [0.398414, 0.113152, 0.403565, 0.08487], 
+              [0.143981, 0.347025, 0.385575, 0.12342], 
+              [0.213372, 0.377865, 0.329034, 0.0797304], 
+              [0.210802, 0.326464, 0.329034, 0.1337], 
+              [0.210802, 0.303334, 0.329034, 0.15683], 
+              [0.174821, 0.275063, 0.357304, 0.192811], 
+              [0.197951, 0.259643, 0.359874, 0.182531]
             ],
             "total_sites": 629,
             "sites": [
@@ -1169,28 +1172,28 @@
             "score_threshold": 5,
             "url": "http://the_brain.bwh.harvard.edu/uniprobe/details2.php?id=00093",
             "pwm": [
-              [0.204614, 0.198684, 0.171749, 0.424953], 
-              [0.167473, 0.296626, 0.246241, 0.289661], 
-              [0.267117, 0.148582, 0.398074, 0.186226], 
-              [0.54777, 0.0611852, 0.336806, 0.054239], 
-              [0.0516106, 0.896853, 0.0234417, 0.0280957], 
-              [0.0388335, 0.917071, 0.00970145, 0.0343943], 
-              [0.409431, 0.5652, 0.0175691, 0.00779923], 
-              [0.0105957, 0.978784, 0.00243776, 0.00818231], 
-              [0.204393, 0.00239619, 0.746226, 0.0469843], 
-              [0.00505239, 0.98489, 0.00419, 0.00586888], 
-              [0.00535985, 0.985224, 0.00567259, 0.00374251], 
-              [0.00386135, 0.926242, 0.00262085, 0.0672749], 
-              [0.260154, 0.420903, 0.0259801, 0.292963], 
-              [0.184996, 0.247782, 0.086196, 0.481026], 
-              [0.346925, 0.19768, 0.140648, 0.314748], 
-              [0.255128, 0.167109, 0.242475, 0.335289]
+              [0.204634, 0.198716, 0.171716, 0.424933], 
+              [0.167493, 0.296659, 0.246208, 0.289641], 
+              [0.267137, 0.148615, 0.398041, 0.186206], 
+              [0.54779, 0.061218, 0.336773, 0.0542188], 
+              [0.0516308, 0.896886, 0.023409, 0.0280756], 
+              [0.0388537, 0.917104, 0.00966872, 0.0343741], 
+              [0.409452, 0.565233, 0.0175364, 0.00777904], 
+              [0.0106159, 0.978817, 0.00240504, 0.00816213], 
+              [0.204413, 0.00242892, 0.746193, 0.0469641], 
+              [0.00507258, 0.984922, 0.00415727, 0.0058487], 
+              [0.00538004, 0.985257, 0.00563986, 0.00372233], 
+              [0.00388153, 0.926275, 0.00258812, 0.0672547], 
+              [0.260174, 0.420935, 0.0259473, 0.292943], 
+              [0.185016, 0.247815, 0.0861632, 0.481006], 
+              [0.346945, 0.197712, 0.140615, 0.314728], 
+              [0.255148, 0.167141, 0.242442, 0.335269]
             ],
             "total_sites": 690,
             "sites": [
-              1, 2, 1, 0, 0, 0, 0, 0, 2, 0, 3, 0.5, 2, 0, 1, 1, 1, 2, 0, 1, 3,
+              1, 2, 1, 0, 0, 0, 0, 0, 2, 0, 3, 1, 2, 0, 1, 1, 1, 2, 0, 1, 3,
               2, 2, 0, 0, 2, 2, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 2, 2, 1,
-              1, 1, 1, 2.5, 1, 0, 1, 1, 1, 0, 4, 2, 0, 2, 0, 0, 0, 2, 3, 0, 2,
+              1, 1, 1, 2, 1, 0, 1, 1, 1, 0, 4, 2, 0, 2, 0, 0, 0, 2, 3, 0, 2,
               0, 0, 0, 2, 1, 2, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 2, 2, 0, 0,
               2, 1, 1, 0, 1, 0, 1, 1, 4, 1, 0, 0, 0, 1, 0, 2, 1, 4, 1, 1, 2,
               3, 1, 2, 2, 1, 0, 3, 2, 2, 0, 0, 3, 1, 5, 5, 3, 2, 1, 5, 3, 1,
@@ -1260,22 +1263,22 @@
             "score_threshold": 5,
             "url": "http://the_brain.bwh.harvard.edu/uniprobe/details2.php?id=00020",
             "pwm": [
-              [0.380555, 0.135774, 0.245052, 0.238618], 
-              [0.139961, 0.418849, 0.196075, 0.245116], 
-              [0.158401, 0.0993206, 0.409317, 0.33296], 
-              [0.471521, 0.097431, 0.387697, 0.0433495], 
-              [0.00994095, 0.0299852, 0.00668851, 0.953386], 
-              [0.0151489, 0.0155156, 0.860563, 0.108772], 
-              [0.958922, 0.00594743, 0.0131403, 0.0219903], 
-              [0.00419269, 0.945695, 0.00453229, 0.0455813], 
-              [0.0455409, 0.00446683, 0.94576, 0.00423306], 
-              [0.0219499, 0.0130748, 0.00601289, 0.958962], 
-              [0.108732, 0.860498, 0.015581, 0.0151893], 
-              [0.953346, 0.00662305, 0.0300507, 0.00998132], 
-              [0.0506305, 0.3574, 0.145489, 0.446481], 
-              [0.225763, 0.447519, 0.143015, 0.183705], 
-              [0.264566, 0.0984589, 0.491961, 0.145014], 
-              [0.351683, 0.1807, 0.236972, 0.230645]
+              [0.380575, 0.135807, 0.245019, 0.238598], 
+              [0.139981, 0.418882, 0.196042, 0.245095], 
+              [0.158421, 0.0993533, 0.409285, 0.33294], 
+              [0.471541, 0.0974637, 0.387665, 0.0433293], 
+              [0.00996113, 0.030018, 0.00665578, 0.953366], 
+              [0.0151691, 0.0155483, 0.86053, 0.108752], 
+              [0.958942, 0.00598016, 0.0131075, 0.0219701], 
+              [0.00421287, 0.945727, 0.00449956, 0.0455611], 
+              [0.0455611, 0.00449956, 0.945727, 0.00421287], 
+              [0.0219701, 0.0131075, 0.00598016, 0.958942], 
+              [0.108752, 0.86053, 0.0155483, 0.0151691], 
+              [0.953366, 0.00665578, 0.030018, 0.00996113], 
+              [0.0506507, 0.357433, 0.145456, 0.446461], 
+              [0.225783, 0.447551, 0.142982, 0.183685], 
+              [0.264586, 0.0984916, 0.491928, 0.144994], 
+              [0.351703, 0.180732, 0.236939, 0.230625]
             ],
             "total_sites": 262,
             "sites": [
@@ -1290,11 +1293,11 @@
               1, 2, 1, 2, 0, 0, 0, 1, 1, 1, 1, 2, 2, 0, 3, 1, 0, 1, 3, 2, 1,
               1, 2, 0, 3, 3, 1, 1, 0, 0, 3, 0, 2, 1, 1, 0, 2, 0, 1, 0, 0, 3,
               1, 1, 0, 0, 2, 3, 0, 0, 2, 0, 1, 2, 0, 4, 2, 0, 0, 0, 0, 2, 0,
-              3, 2, 0, 0, 0, 1, 2, 0, 2, 0, 0, 2, 0, 1, 2, 0, 1, 0, 0, 0, 0,
+              3, 2, 0, 0, 0, 1, 3, 0, 2, 0, 0, 2, 0, 1, 2, 0, 1, 0, 0, 0, 0,
               0, 0, 2, 0, 0, 2, 1, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 1, 1, 0, 0,
               0, 0, 1, 0, 1, 4, 0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 1, 1,
               0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0,
-              0, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
+              0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
               0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0,
               1, 0, 0, 0, 0, 2, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0,
@@ -1308,19 +1311,19 @@
               14, 15, 18, 19, 24, 51, 54, 59, 60, 73, 82, 89, 93, 111, 122,
               127, 133, 134, 146, 154, 173, 174, 177, 180, 189, 191, 193, 201,
               206, 209, 243, 278, 305, 309, 316, 319, 322, 324, 341, 343, 345,
-              346, 349, 351, 364, 393, 428, 429, 438, 442, 445, 446, 448, 453,
-              460, 467, 471, 473, 474, 476, 483, 490, 492, 502, 503, 524, 530,
-              532, 538, 554, 560, 563, 565, 574, 575, 588, 595, 597, 608, 622,
-              624, 630, 655, 665, 668, 687, 696, 700, 705, 737, 760, 771, 779,
-              781, 785, 808, 813, 827, 843, 854, 861, 869, 872, 874, 906, 954,
-              956, 963, 985, 986
+              346, 349, 351, 364, 393, 402, 428, 429, 438, 442, 445, 446, 448,
+              453, 460, 467, 471, 473, 474, 476, 483, 490, 492, 502, 503, 524,
+              530, 532, 538, 554, 560, 563, 565, 574, 575, 588, 595, 597, 608,
+              622, 624, 630, 655, 665, 668, 687, 696, 700, 705, 737, 760, 771,
+              779, 781, 785, 808, 813, 827, 843, 854, 861, 869, 872, 874, 906,
+              954, 956, 963, 985, 986
             ],
             "peaks": [
               {
                 "center": -52.5,
                 "spread": 112,
-                "sites": 110,
-                "log_adj_pvalue": -13.7069
+                "sites": 111,
+                "log_adj_pvalue": -14.606
               }
             ]
           }, {
@@ -1335,21 +1338,21 @@
             "score_threshold": 5,
             "url": "http://the_brain.bwh.harvard.edu/uniprobe/details2.php?id=00002",
             "pwm": [
-              [0.146723, 0.31209, 0.244449, 0.29674], 
-              [0.491819, 0.0934658, 0.163081, 0.251634], 
-              [0.502205, 0.0608828, 0.0785582, 0.358355], 
-              [0.76064, 0.0165056, 0.213437, 0.00941714], 
-              [0.0134703, 0.0271206, 0.942181, 0.0172281], 
-              [0.00779667, 0.0164629, 0.946754, 0.0289863], 
-              [0.0632215, 0.83147, 0.0556119, 0.0496967], 
-              [0.0120723, 0.0218917, 0.925583, 0.040454], 
-              [0.0138385, 0.0253594, 0.14648, 0.814323], 
-              [0.134047, 0.0351106, 0.785339, 0.0455027], 
-              [0.141114, 0.180901, 0.427505, 0.250481], 
-              [0.0372176, 0.803718, 0.0347263, 0.124339], 
-              [0.158241, 0.407892, 0.123201, 0.310665], 
-              [0.291848, 0.260041, 0.197915, 0.250195], 
-              [0.250975, 0.125178, 0.359042, 0.264806]
+              [0.146743, 0.312122, 0.244416, 0.296719], 
+              [0.491839, 0.0934986, 0.163048, 0.251614], 
+              [0.502225, 0.0609155, 0.0785254, 0.358335], 
+              [0.760661, 0.0165384, 0.213404, 0.00939695], 
+              [0.0134905, 0.0271533, 0.942148, 0.0172079], 
+              [0.00781685, 0.0164956, 0.946721, 0.0289661], 
+              [0.0632417, 0.831503, 0.0555792, 0.0496766], 
+              [0.0120925, 0.0219244, 0.92555, 0.0404338], 
+              [0.0138586, 0.0253921, 0.146447, 0.814302], 
+              [0.134068, 0.0351433, 0.785307, 0.0454825], 
+              [0.141134, 0.180933, 0.427473, 0.250461], 
+              [0.0372378, 0.80375, 0.0346936, 0.124318], 
+              [0.158262, 0.407924, 0.123168, 0.310645], 
+              [0.291869, 0.260074, 0.197883, 0.250175], 
+              [0.250995, 0.125211, 0.359009, 0.264786]
             ],
             "total_sites": 775,
             "sites": [
@@ -1423,22 +1426,22 @@
             "score_threshold": 5,
             "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0060.1&rm=present&collection=CORE",
             "pwm": [
-              [0.293044, 0.318919, 0.232798, 0.155239], 
-              [0.138006, 0.284466, 0.224184, 0.353344], 
-              [0.0604864, 0.439504, 0.215571, 0.284438], 
-              [0.499763, 0.120814, 0.353383, 0.0260401], 
-              [0.43947, 0.0346814, 0.482583, 0.0432663], 
-              [0.000193394, 0.999367, 0.000239441, 0.000200383], 
-              [0.0174195, 0.973527, 0.00885302, 0.000200383], 
-              [0.964879, 0.000228108, 0.00885302, 0.0260401], 
-              [0.999332, 0.000228108, 0.000239441, 0.000200383], 
-              [0.000193394, 0.00884168, 0.000239441, 0.990725], 
-              [0.120779, 0.56009, 0.284477, 0.0346537], 
-              [0.568669, 0.0519076, 0.361997, 0.0174265], 
-              [0.112166, 0.172494, 0.629007, 0.0863331], 
-              [0.336111, 0.370599, 0.189731, 0.103559], 
-              [0.310271, 0.0777473, 0.405062, 0.206919], 
-              [0.215525, 0.301692, 0.250024, 0.232759]
+              [0.293047, 0.318925, 0.232792, 0.155235], 
+              [0.138009, 0.284472, 0.224179, 0.35334], 
+              [0.0604899, 0.43951, 0.215565, 0.284435], 
+              [0.499766, 0.12082, 0.353377, 0.0260366], 
+              [0.439473, 0.0346871, 0.482577, 0.0432628], 
+              [0.000196889, 0.999372, 0.000233774, 0.000196889], 
+              [0.017423, 0.973533, 0.00884735, 0.000196889], 
+              [0.964882, 0.000233774, 0.00884735, 0.0260366], 
+              [0.999336, 0.000233774, 0.000233774, 0.000196889], 
+              [0.000196889, 0.00884735, 0.000233774, 0.990722], 
+              [0.120783, 0.560096, 0.284472, 0.0346502], 
+              [0.568673, 0.0519132, 0.361991, 0.017423], 
+              [0.112169, 0.172499, 0.629002, 0.0863296], 
+              [0.336114, 0.370604, 0.189725, 0.103556], 
+              [0.310275, 0.0777529, 0.405057, 0.206916], 
+              [0.215528, 0.301698, 0.250018, 0.232755]
             ],
             "total_sites": 402,
             "sites": [
@@ -1454,7 +1457,7 @@
               1, 4, 2, 0, 1, 2, 3, 0, 4, 1, 3, 1, 3, 1, 0, 3, 1, 2, 2, 2, 0,
               3, 0, 1, 1, 1, 0, 4, 2, 2, 1, 2, 3, 2, 0, 2, 2, 0, 2, 1, 0, 1,
               0, 1, 1, 0, 2, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-              1, 0, 0, 1, 2, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1,
+              1, 0, 0, 1, 2, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0.5, 1, 0, 1, 0, 1, 1,
               2, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 2, 1, 1, 0, 0, 2, 1, 3, 1, 0,
               1, 2, 0, 1, 1, 1, 0, 0, 2, 0, 1, 1, 0, 0, 0, 0, 1, 0, 2, 1, 2,
               3, 0, 0, 0, 0, 1, 1, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 1, 2, 0,
@@ -1464,7 +1467,7 @@
               0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 2, 0, 0, 0,
               0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 2, 2, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 2, 0, 1, 0, 1, 0, 0, 0,
-              1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, 1, 1, 0, 1, 1, 1, 1, 2, 0,
+              0.5, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 3, 1, 1, 0, 1, 1, 1, 1, 2, 0,
               1, 0
             ],
             "seqs": [
@@ -2140,6 +2143,28 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 
     </script>
@@ -5553,6 +5578,49 @@ function trim (str) {
 
     </script>
     <script type="text/javascript">
+//
+// simple-shared-doc.js
+//
+// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+// Easier to read and update than the more flexible approach in shared-doc.js. 
+//
+function print_doc(id, doc_type) {
+  var html;
+  switch (doc_type) { 
+    case 'motif-consensus':
+      html = `
+	<p> 
+	   A <b>consensus sequence</b> is constructed from each column in a
+	   motif's frequency matrix using the <b>"50% rule"</b>
+	   as follows.
+	</p>
+	<ol>
+	  <li>The letter frequencies in the column are sorted in decreasing order.</li>
+	  <li>Letters with frequency less 50% of the maximum are discarded.</li>
+	  <li>The letter used in this position in the consensus sequence is determined
+	  by the first rule below that applies:</li>
+	  <ul>
+	    <li>If there is only one letter left, or if the remaining letters exactly match
+	    an ambiguous symbol in the alphabet, the <b>letter</b> or <b>ambiguous symbol</b>,
+	    respectively, is used.</li>
+	    <li>Otherwise, if the remaining set contains at least 50% of the core
+	    symbols in the alphabet, the alphabet's <b>wildcard</b>
+	    (e.g., "N" for DNA or RNA, and "X" for protein) is used.</li>
+	    <li>Otherwise, the letter with the <b>maximum frequency</b> is used.</li>
+	  </ul>
+	</ol>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+        
+    default:
+      html = "Error--Unrecognized doc_type: " + doc_type;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  }
+}
+
+    </script>
+    <script type="text/javascript">
 var LEGEND_LINE = 16;
 var LEGEND_FONT = "Helvetica";
 var LEGEND_PAD = 5;
@@ -6421,41 +6489,224 @@ function uniform_weights(n) {
 
     </script>
     <script type="text/javascript">
-//
-// simple-shared-doc.js
-//
-// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
-// Easier to read and update than the more flexible approach in shared-doc.js. 
-//
-function print_doc(id, doc_type) {
-  switch (doc_type) { 
-    case 'motif-consensus':
-      document.getElementById(id).innerHTML = `
-	<p> 
-	   A consensus sequence is constructed from each column in a
-	   motif's frequency matrix using the <b>"50% rule"</b>
-	   as follows.
+function print_centrimo_doc(id, doc_type) {
+  var html;
+  switch (doc_type) {
+    case 'results-header':
+      html = `
+	<p>
+          CentriMo outputs a tab-separated values (TSV) file ('centrimo.tsv') that contains one line for each 
+	  region found to be significantly enriched for a motif.
+	  The lines are sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the file in a comment line starting with the
+          character '#'.
 	</p>
-	<ol>
-	  <li>The letter frequencies in the column are sorted in decreasing order.</li>
-	  <li>Letters with frequency less 50% of the maximum are discarded.</li>
-	  <li>The letter used in this position in the consensus sequence is determined
-	  by the first rule below that applies:</li>
-	  <ul>
-	    <li>If there is only one letter left, or if the remaining letters exactly match
-	    an ambiguous symbol in the alphabet, the <b>letter</b> or <b>ambiguous symbol</b>,
-	    respectively, is used.</li>
-	    <li>Otherwise, if the remaining set contains at least 50% of the core
-	    symbols in the alphabet, the alphabet's <b>wildcard</b>
-	    (e.g., "N" for DNA or RNA, and "X" for protein) is used.</li>
-	    <li>Otherwise, the letter with the <b>maximum frequency</b> is used.</li>
-	  </ul>
-	</ol>
+	<p>
+	  The <a href="http://meme-suite.org/doc/centrimo-output-format.html">CentriMo Results TSV Format</a> 
+	  differs depending on whether or not control sequences are provided,
+	  as described below. 
+	</p>
       `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
-        
-    default:
-        document.getElementById(id).innerHTML = "Error--Unrecognized doc_type: " + doc_type;
+    case 'results-table':
+      html = `
+	<table border=1>
+	  <tr>
+	    <th>Control Sequences?</th>
+	    <th colspan=21>Output Columns</th>
+	  </tr>
+	  <tr>
+	    <th></th> 
+	    <th>1</th>
+	    <th>2</th>
+	    <th>3</th>
+	    <th>4</th>
+	    <th>5</th>
+	    <th>6</th>
+	    <th>7</th>
+	    <th>8</th>
+	    <th>9</th>
+	    <th>10</th>
+	    <th>11</th>
+	    <th>12</th>
+	    <th>13 </th>
+	    <th>14 </th>
+	    <th>15 </th>
+	    <th>16 </th>
+	    <th>17 </th>
+	    <th>18 </th>
+	    <th>19 </th>
+	    <th>20 </th>
+	    <th>21 </th>
+	  </tr>
+	  <tr>
+	    <td>NO</td>
+	    <td>db_index</td>
+	    <td>motif_id</td>
+	    <td>motif_alt_id</td>
+	    <td>consensus</td>
+	    <td>E-value</td>
+	    <td>adj_p-value</td>
+	    <td>log_adj_p-value</td>
+	    <td>bin_location</td>
+	    <td>bin_width</td>
+	    <td>total_width</td>
+	    <td>sites_in_bin</td>
+	    <td>total_sites</td>
+	    <td>p_success</td>
+	    <td>p-value</td>
+	    <td>mult_tests</td>
+	  </tr>
+	  <tr>
+	    <td>YES</td>
+	    <td>db_index</td>
+	    <td>motif_id</td>
+	    <td>motif_alt_id</td>
+	    <td>consensus</td>
+	    <td>E-value</td>
+	    <td>adj_p-value</td>
+	    <td>log_adj_p-value</td>
+	    <td>bin_location</td>
+	    <td>bin_width</td>
+	    <td>total_width</td>
+	    <td>sites_in_bin</td>
+	    <td>total_sites</td>
+	    <td>p_success</td>
+	    <td>p-value</td>
+	    <td>mult_tests</td>
+	    <td>neg_sites_in_bin</td>
+	    <td>neg_sites</td>
+	    <td>neg_adj_p-value</td>
+	    <td>log_neg_adj_p-value</td>
+	    <td>fisher_adj_p-value</td>
+	    <td>log_fisher_adj_p-value</td>
+	  </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'results-description':
+      html = `
+	<p>The names and meanings of the columns are:
+	</p>
+	  <ul>
+	    <li>db_index - The index of the motif file that contains the motif.  Motif
+	      files are numbered in the order the appeared in the command line.
+	    <li>motif_id - A name for the motif that is unique in the motif file.
+	      The name is single-quoted and preceded with '+' or '-' if you scanned separately with 
+	      the reverse complement motif (using the <code>--sep</code> option).
+	    <li>motif_alt_id - An alternate name of the motif that may be provided
+	      in the motif file.
+	    <li>consensus - A consensus sequence computed from the motif (see below).
+	    <li>E-value - The expected number motifs that would have least one.
+	      region as enriched for best matches to the motif as the reported region.
+	      The <i>E</i>-value is the <i>p</i>-value multiplied by the number of motifs in the
+	      input files(s).
+	    <li>adj_p-value - The probability that any tested region would be as enriched for
+	      best matches to this motif as the reported region is.
+	      By default the <i>p</i>-value is calculated by using the one-tailed binomial
+	      test on the number of sequences with a match to the motif
+	      that have their best match in the reported region, corrected for
+	      the number of regions and score thresholds tested.
+	      The test assumes that the probability that the best match in a sequence
+	      falls in the region is the region width divided by the
+	      number of places a motif
+	      can align in the sequence (sequence length minus motif width plus 1).
+	      The test assumes that the probability that the best match (if any)
+	      falls into a given region
+	      is the same for all positive and negative sequences.
+	    <li>log_adj_p-value - Log of adjusted <i>p</i>-value.
+	    <li>bin_location - Location of the center of the most enriched region.
+	    <li>bin_width - The width (in sequence positions) of the most enriched region.
+	      A best match to the motif is counted as being in the region if the
+	      center of the motif falls in the region.
+	    <li>total_width - The maximum number of regions possible for this motif
+              <br>&nbsp;&nbsp;
+	      round(sequence_length - motif_length + 1)/2
+              <br>
+	    <li>sites_in_bin - The number of (positive) sequences whose best match to the motif
+	      falls in the reported region.
+	      Note: This number may be less than the number of
+	      (positive) sequences that have a best match in the region.
+	      The reason for this is that a sequence may have many matches that score
+	      equally best.  If n matches have the best score in a sequence, 1/n is added to the
+	      appropriate bin for each match.
+	    <li>total_sites - The number of sequences containing a match to the motif
+	      above the score threshold.
+	    <li>p_success - The probability of a random match falling into the enriched region:
+	      <br>&nbsp;&nbsp;
+	      bin_width / total_width
+	      <br>
+	    <li>p-value - The uncorrected <i>p</i>-value before it gets adjusted to the
+	      number of multiple tests to give the adjusted <i>p</i>-value.
+	    <li>mult_tests - This is the number of multiple tests (n) done for this motif.
+	      It was used to correct the original <i>p</i>-value of a region for
+	      multiple tests using the formula:
+              <br>&nbsp;&nbsp;
+		p' = 1 - (1-p)^n where p is the uncorrected <i>p</i>-value.
+              <br>
+	      The number of multiple tests is the number of regions
+	      considered times the number of score thresholds considered.
+	      It depends on the motif length, sequence length, and the type of
+	      optimizations being done (central enrichment, local enrichment,
+	      score optimization).
+	  </ul>
+	<p>The following additional columns are present when you provided control sequences to CentriMo
+	  (using the <code>--neg</code> option):
+        </p>
+	  <ul>
+	    <li>neg_sites_in_bin - The number of negative sequences where the best
+	      match to the motif falls in the reported region.
+	      This value is rounded but the underlying value may contain
+	      fractional counts.
+	      Note: This number may be less than the number of negative have a
+	      best match in the region.
+	      The reason for this is that a sequence may have many matches that
+	      score equally best.
+	      If n matches have the best score in a sequence, 1/n is added to the
+	      appropriate bin for each match.
+	    <li>neg_sites - The number of negative sequences containing a match to the
+	      motif above the minimum score threshold.
+	      When score optimization is enabled the score threshold may be raised
+	      higher than the minimum.
+	    <li>neg_adj_pvalue - The probability that any tested region in the negative
+	      sequences would be as enriched for best matches to this motif
+	      according to the Binomial test.
+	    <li>log_neg_adj_pvalue - Log of negative adjusted <i>p</i>-value.
+	    <li>fisher_adj_pvalue - Fisher adjusted <i>p</i>-value before it gets adjusted to the
+	      number of motifs in the input files(s).
+	    <li>log_fisher_adj_pvalue - Log of Fisher adjusted <i>p</i>-value.
+	  </ul>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'sites-header':
+      html = `
+	<p>
+          CentriMo outputs a text file ('site_counts.txt') that contains,
+	  for each motif, pairs of values (bin_position, site_count),
+	  or triples of values (bin_position, site_count, neg_site_count) if
+	  you provided control sequences to CentriMo.
+	  This data can be used to plot the density of motif best matches (sites)
+	  along the input sequences.  Fractional counts are possible if multiple (n)
+	  bins contain the best match for a given sequence, with each bin  
+	  receiving an incremental count of 1/n. 
+	</p>
+	<p>
+	  The data for each motif begins with a header line with the format:
+	  <br>&nbsp&nbsp
+		DB &lt;db_number&gt; MOTIF &lt;id&gt; &lt;alt&gt;
+	  </br>
+	  where &lt;id&gt; and &lt;alt&gt; are as described above.
+	  The following lines (up to the next header line) 
+	  each contain a single value-pair or value-triple for the motif
+	  named in the header line.
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
   }
 }
 
@@ -6497,7 +6748,7 @@ var sort_table = {
       "show": data['options']['neg_sequences'], "pair": "neg_sites"},
     {"name": "Matthew's Correlation Coefficient", "fn": sort_motif_mcc, 
       "show": data['options']['mcc'], "pair": "mcc"},
-    {"name": "Total Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
+    {"name": "Sequence Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
     {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
     {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
     {"name": "Alt ID", "fn": sort_motif_alt, "pair": "evalue"},
@@ -6558,7 +6809,7 @@ function pre_load_setup() {
   }
   s_count = 0;
   motifs = data["motifs"];
-  if (data["options"]["neg_sequences"]) {
+  if (data["options"]["disc"]) {
     motifs.sort(sort_motif_fisherpv);
   } else {
     motifs.sort(sort_motif_evalue);
@@ -7226,7 +7477,7 @@ function first_load_setup() {
     $('cb_show_fisherpv').style.display = 'none';
     $('cb_filter_on_fisherpv').style.display = 'none';
   }
-  if (data['options']['disc']) {
+  if (!data['options']['disc']) {
     // negative data set was not used with a discriminative search
     $('cb_show_fisherpv').style.display = 'none';
   }
@@ -7236,6 +7487,11 @@ function first_load_setup() {
   if (!data['options']['optimize_score']) {
     // per motif score optimisation turned off, so hide column
     $('show_score').checked = false;
+  }
+  if (data['options']['dist']) {
+    // distance-to-center objective so hide Region Matches and show total matches.
+    $('show_bsites').checked = false;
+    $('show_tsites').checked = true;
   }
 }
 
@@ -7717,7 +7973,7 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif["max_prob"].toFixed(4), "col_maxprob");
   add_text_cell(row, motif["max_prob_loc"], "col_problocation");
   add_text_cell(row, motif['n_tested'], "col_nbinstested");
-  add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
+  add_text_cell(row, motif['score_threshold'].toExponential(2), "col_score");
   if (motif['peaks'].length > 1) {
     expander = document.createElement('span');
     expander.appendChild(document.createTextNode("\u21A7"));
@@ -8406,6 +8662,23 @@ function populate_sort_lists() {
   motif_sort.addEventListener("change", sync_sort_selection, false);
 }
 
+function make_other_settings() {
+  $("opt_obj").textContent = data.options.cd ? "central distance enrichment (CD)" : (data.options.local ? "local region enrichment (LE)" : "central region enrichment (CE)");
+  $("opt_xalph").textContent = data.options.xalph != "" ? "Yes: use alphabet in file" + data.options.xalph: "No";
+  $("opt_bfile").textContent = (data.options.bfile == "--uniform--") ? "uniform frequencies" : (data.options.bfile == "motif-file" || data.options.bfile == "--motif--") ? "from (first) motif file" : "letter frequencies in input sequences";
+  $("opt_motif_pseudo").textContent = data.options.motif_pseudo;
+  $("opt_seqlen").textContent = data.options.seqlen == 0 ? "None" : data.options.seqlen;
+  $("opt_use_pvalues").textContent = data.options.use_pvalues ? "p-values" : "log-odds scores";
+  $("opt_score").textContent = data.options.use_pvalues ? data.options.score : data.options.score + " (bits)";
+  $("opt_optimize_score").textContent = data.options.optimize_score ? "Yes" : "No";
+  $("opt_minreg").textContent = data.options.minbin;
+  $("opt_maxreg").textContent = data.options.maxbin;
+  $("opt_strands").textContent = data.options.norc ? (data.options.sep ? "scan with complementary motifs, too" : "scan given strands only") : "scan both strands if alphabet is complementable";
+  $("opt_flip").textContent = data.options.flip ? "'reflected' around sequence centers" : "same as for positive strand";
+  $("opt_noseq").textContent = data.options.noseq ? "No" : "Yes";
+
+}
+
     </script>
     <style type="text/css">
 div.graph_box {
@@ -8846,22 +9119,39 @@ div.big.prog_logo {
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_results">
+      <script>print_centrimo_doc("pop_results", "results-header");</script>
+      <script>print_centrimo_doc("pop_results", "results-description");</script>
+      <script>print_doc("pop_results", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sites">
+      <script>print_centrimo_doc("pop_sites", "sites-header");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" style="width:400px" id="pop_prob_graph">
       <p>Each "motif probability curve" shows the (estimated) probability of the
       <b>best</b> match to a given motif occurring at a given position in the
       input sequences.  This estimated probability is based only on sequences that
-      contain at least one match with score greater than the minimum score defined
-      for this motif, and is the maximum likelihood estimate of the conditional
-      probability shown below.</p>
+      contain at least one match with <span id="ins_pop_prob_graph2"></span> <span id="ins_pop_prob_graph1"></span>
+      than the <span id="ins_pop_prob_graph3"></span> threshold defined for this motif, 
+      and is the maximum likelihood estimate of the conditional probability shown below.</p>
       <p>Points (X,Y) on the plot are:<br>
       &nbsp;&nbsp;Y = Pr(best match occurs at position X | sequence contains a match)</p>
       <p><b>Note:</b> The plots are smoothed according to the function 
       selected from the "Smoothing" menu on the right. Setting the smoothing
       window size to 1 turns off smoothing.</p>
-      <p>If a negative dataset has been supplied then two lines are drawn for
-      each motif representing both datasets. The normal dataset is plotted with
-      a single unbroken line whereas the negative dataset is plotted with a
-      dashed line.</p>
+      <p>If a negative dataset has been supplied then two curves are drawn for
+      each motif, one for each dataset. The distribution of the motif in the
+      primary dataset is plotted with a single unbroken curve, whereas the distribution in
+      the negative dataset is plotted with a dashed curve.</p>
+      <script>
+	$("ins_pop_prob_graph1").innerHTML = (data['options']['use_pvalues']) ? "below" : "above";
+	$("ins_pop_prob_graph2").innerHTML = (data['options']['use_pvalues']) ? "adjusted motif <i>p</i>-value" : "score";
+	$("ins_pop_prob_graph3").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -9004,22 +9294,17 @@ div.big.prog_logo {
     <div class="pop_content" id="pop_pvalue">
       <p>The probability that any tested region would be as enriched for 
       best matches to this motif as the reported region is.</p>
-      <p>By default the <i>p</i>-value is calculated by using the one-tailed
-      binomial test on the number of sequences with a match to the
-      motif ("Total Matches") that have their best match in the reported region ("Region Matches"),
-      corrected for the number of regions and score thresholds tested ("Multiple Tests"). 
-      The test assumes that the probability that the best match in a sequence falls
-      in the region is the region width divided by the number of
-      places a motif can align in the sequence (sequence length minus motif
-      width plus 1).</p>
-      <p>When CentriMo is run in discriminative mode with a negative set of sequences, the
-      <i>p</i>-value of a region is calculated using Fisher's exact test
-      on the enrichment of best matches in the positive sequences ("Region Matches")
-      relative to the negative sequences ("Negative Region Matches"), 
-      corrected for the number of regions and score thresholds tested ("Multiple Tests").  
-      The test assumes that the probability that the best match 
-      (if any) falls into a given region is the same for all 
-      positive and negative sequences.
+      <p>The enrichment <i>p</i>-value of a region is <span id="ins_pop_pvalue"><span></p>
+      <script>
+        if (data['options']['disc']) {
+	  $("ins_pop_pvalue").innerHTML = 'calculated using Fisher\'s exact test on the enrichment of best matches in the positive sequences ("Region Matches") relative to the negative sequences ("Negative Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match (if any) falls into a given region is the same for all positive and negative sequences.';
+        } else if (data['options']['dist']) {
+	  $("ins_pop_pvalue").innerHTML = 'the probability that the average distance between the best site and the sequence center would be as low or lower than observed, computed using the cumulative Bates distribution.';
+        } else {
+ 	  $("ins_pop_pvalue").innerHTML = 'calculated by using the one-tailed binomial test on the number of sequences with a match to the motif ("Sequence Matches") that have their best match in the reported region ("Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match in a sequence falls in the region is the region width divided by the number of places a motif can align in the sequence (sequence length minus motif width plus 1).';
+        }
+      </script>
+
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -9050,30 +9335,26 @@ div.big.prog_logo {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_score">
-      <p>This is the score threshold (in bits) for determining if a sequence contains a match to this motif.</p>
-      <p>When score optimization is enabled, this column lists the score
-      threshold that gives the best <i>p</i>-value. Otherwise it
-      shows the smallest score found that was above the minimum score threshold
-      specified to CentriMo.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the most enriched region.
+      <p>The width (in sequence positions) of the most enriched region (default mode),
+	<b>or</b> two times the average distance between the center of the best site
+	and the sequence center (--dist mode).
       A best match to the motif is counted as being in the region if
       the center of the motif falls in the region.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of (positive) sequences whose <b>best</b> match to the motif 
-      falls in the reported region.</p>
+      <p>The number of (positive) sequences whose <b>best</b> match to the motif falls 
+      <span id="ins_bin_sites"></span>.</p>
       <p><b>Note:</b> This number may be less than the number of (positive) sequences that
       have a best match in the region. The reason for this is that a sequence may
       have many matches that score equally best. If <i>n</i> matches have the
       best score in a sequence, 1/<i>n</i> is added to the appropriate bin
       for each match.</p>
+      <script>
+	$("ins_bin_sites").innerHTML = (data['options']['dist']) ? "anywhere in the sequence" : "in the reported region";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -9090,14 +9371,30 @@ div.big.prog_logo {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_total_sites">
-      <p>The number of sequences containing a match to the motif above the
-      score threshold ("Score Threshold").</p>
+      <p>The number of sequences containing a match to the motif 
+      <b><span id="ins_pop_total_sites1"></span></b> the <span id="ins_pop_total_sites2"></span>
+      threshold ("Score Threshold").</p>
+      <script>
+	$("ins_pop_total_sites1").innerHTML = (data['options']['use_pvalues']) ? "below" : "above";
+	$("ins_pop_total_sites2").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+      </script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_score">
+      <p>This is the <span id="ins_pop_score1"></span> threshold 
+        (<span id="ins_pop_score2"></span>)
+        for determining if a sequence contains a match to this motif.</p>  
+      <script>
+	$("ins_pop_score1").innerHTML = (data['options']['use_pvalues']) ? "<i>p</i>-value" : "score";
+	$("ins_pop_score2").innerHTML = (data['options']['use_pvalues']) ? "adjusted motif <i>p</i>-value" : "bits";
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_neg_total_sites">
       <p>The number of <b>negative</b> sequences containing a match to the motif
-      above the minimum score threshold. When score optimization is enabled the
+      above the score threshold. When score optimization is enabled the
       score threshold may be raised higher than the minimum.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -9139,16 +9436,20 @@ div.big.prog_logo {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_SMmotifs">
-      <p>The text box lists the sequence identifiers for sequences which have at
-      least one of their best matches in the most significant region of <b>all</b> the
-      selected motifs.</p>
+      <p>The text box lists the sequence identifiers for sequences that 
+      <span id="ins_pop_SMmotifs"></span> <b>all</b> the
+      selected motifs.
+      <script>
+	$("ins_pop_SMmotifs").innerHTML = (data['options']['dist']) 
+          ? "contain a match to" 
+          : "have at least one of their best matches in the most significant region of";
+      </script>
       <p>The "Intersection" subheading gives the number of identifiers in the
       text box and their percentage out of the total number of input sequences.</p>
       <p>The "Union" subheading lists the number and percentage of
       sequences that have at least one of their best matches in the most
       significant region of <b>any</b> of the selected motifs and their 
       percentage out of the total number of input sequences.</p>
-
       <p>Note that the number of sequences with a match to a given motif in
       its best region may be larger than the value of "Region Matches". This is because
       a sequence may have multiple equally best matches and in that case a
@@ -9201,6 +9502,14 @@ div.big.prog_logo {
       <a class="jump" href="#inputs">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="centrimo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="site_counts.txt">Sequence position vs. number of matches for each motif</a>&nbsp;<span id="sites_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_help"), "pop_results");
+        make_help_button($("sites_help"), "pop_sites");
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
@@ -9234,12 +9543,16 @@ div.big.prog_logo {
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="graph_sec">Motif Probability Graph (score &ge; <span 
-              id="ins_score2"></span>)&nbsp;<div class="help" 
-              onclick="help_popup(this, 'pop_prob_graph')"></div></h4>
+          <h4 id="graph_sec">Motif Probability Graph 
+            (<span id="ins_score2"></span>)&nbsp;
+            <div class="help" onclick="help_popup(this, 'pop_prob_graph')"></div>
+          </h4>
           <script>
-            $("ins_score2").innerHTML = (data['options']['optimize_score']) ? 
-            "optimal score threshold (bits) for given motif" : data['options']['score'] + " bits";
+            var compare1 = (data['options']['use_pvalues']) ? "motif <i>p</i>-value &le; " : "motif score &ge; ";
+	    var score = (data['options']['optimize_score']) ? "optimal Score Threshold for given motif" : data['options']['score'];
+            var compare2 = (data['options']['use_pvalues']) ? " &le; " : " &ge; ";
+            var thresh = data['options']['score'];
+            $("ins_score2").innerHTML = compare1 + score + (data['options']['optimize_score'] ? compare2 + thresh : "");
           </script>
           <div class="graph_box">
             <div id="pop_peak" class="pop_graph_peak"></div>
@@ -9311,11 +9624,11 @@ div.big.prog_logo {
         <div style="float:left; width:70%">
           <h4 id="data_sec">Enriched motifs (<i>E</i>-value &le; 
             <span id="ins_ethresh"></span> using 
-            <span id="ins_test"></span> test)
+            <span id="ins_test"></span> )
           </h4>
           <script>
             $("ins_ethresh").innerHTML = data['options']["ethresh"];
-            $("ins_test").innerHTML = ((data['options']['disc']) ? "Fisher's exact" : "the binomial");
+            $("ins_test").innerHTML = (data['options']['dist'] ? "the cumulative Bates distribution" : ((data['options']['disc']) ? "Fisher's exact test" : "the binomial test"));
           </script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>
@@ -9346,11 +9659,11 @@ div.big.prog_logo {
                   onclick="help_popup(this, 'pop_binw')"></div></th>
               <th class="col_bsites">Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_bin_sites')"></div></th>
-              <th class="col_tsites">Total Matches&nbsp;<div class="help" 
+              <th class="col_tsites">Sequence Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_total_sites')"></div></th>
               <th class="col_negbsites">Negative Region Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
-              <th class="col_negtsites">Negative Total Matches&nbsp;<div class="help" 
+              <th class="col_negtsites">Negative Sequence Matches&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
               <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_prob')"></div></th>
@@ -9422,7 +9735,7 @@ div.big.prog_logo {
               onclick="toggle_filter(this, 'filter_alt')">
               <label for="filter_alt"
                 onclick="enable_filter('filter_on_alt', 'filter_alt')"
-                >Name matches</label>
+                >Alt ID matches</label>
               <input type="text" id="filter_alt" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -9542,7 +9855,7 @@ div.big.prog_logo {
           <div >
             <input type="checkbox" id="show_tsites" value="1" 
             onclick="toggle_column('hide_tsites')">
-            <label for="show_tsites">Show Total Matches</label>
+            <label for="show_tsites">Show Sequence Matches</label>
           </div>
           <div id='CB_show_negative_binomial'>
             <input type="checkbox" id="show_negative_binomial" value="1" 
@@ -9557,7 +9870,7 @@ div.big.prog_logo {
           <div id='CB_show_negtsites'>
             <input type="checkbox" id="show_negtsites" value="1" 
             onclick="toggle_column('hide_negtsites')">
-            <label for="show_negtsites">Show Negative Total Matches</label>
+            <label for="show_negtsites">Show Negative Sequence Matches</label>
           </div>
           <div >
             <input type="checkbox" id="show_maxprob" value="1" 
@@ -9576,7 +9889,7 @@ div.big.prog_logo {
           </div>
           <div>
             <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')">
+            onclick="toggle_column('hide_score')" checked>
             <label for="show_score">Show Score Threshold</label>
           </div>
         </div>
@@ -9651,7 +9964,67 @@ div.big.prog_logo {
         }
       }
       </script>
+
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Objective Function</th>
+	  <td id="opt_obj"></td>
+	</tr>
+	<tr>
+	  <th>Convert Motifs to Different Alphabet?</th>
+	  <td id="opt_xalph"></td>
+	</tr>
+	<tr>
+	  <th>Background Model</th>
+	  <td id="opt_bfile"></td>
+	</tr>
+	<tr>
+	  <th>Motif Pseudo-Counts</th>
+	  <td id="opt_motif_pseudo"></td>
+	</tr>
+	<tr>
+	  <th>Required sequence length</th>
+	  <td id="opt_seqlen"></td>
+	</tr>
+	<tr>
+	  <th>Site Scoring Method</th>
+	  <td id="opt_use_pvalues"></td>
+	</tr>
+	<tr>
+	  <th>Score Threshold</th>
+	  <td id="opt_score"></td>
+	</tr>
+	<tr>
+	  <th>Optimize Score Threshold?</th>
+	  <td id="opt_optimize_score"></td>
+	</tr>
+	<tr>
+	  <th>Minimum Region Size</th>
+	  <td id="opt_minreg"></td>
+	</tr>
+	<tr>
+	  <th>Maximum Region Size</th>
+	  <td id="opt_maxreg"></td>
+	</tr>
+	<tr>
+	  <th>Strand Handling</th>
+	  <td id="opt_strands"></td>
+	</tr>
+	<tr>
+	  <th>Plotting of Matches on Negative Strand</th>
+	  <td id="opt_flip"></td>
+	</tr>
+	<tr>
+	  <th>Sequence IDs Included in Output?</th>
+	  <td id="opt_noseq"></td>
+	</tr>
+	<tr>
+      </table>
+      <script> make_other_settings(); </script>
+
     </div>
+
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>

@@ -8,7 +8,7 @@
       var data = {
         "program": "dreme",
         "version": "4.12.0",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "release": "Thu Jul 27 17:36:34 2017 -0700",
         "cmd": [
           "dreme", "-v", "1", "-oc",
           "memechip_example_output_files/dreme_out", "-png", "-dna", "-p",
@@ -104,14 +104,14 @@
         "sequence_db": {
           "name": "seqs-centered",
           "file": "memechip_example_output_files/seqs-centered",
-          "lmod": "Tue Jun 27 13:47:16 PDT 2017",
+          "lmod": "Wed Oct 04 11:56:54 PDT 2017",
           "count": 812
         },
         "control_db": {
           "name": "seqs-shuffled",
           "from": "file",
           "file": "memechip_example_output_files/seqs-shuffled",
-          "lmod": "Tue Jun 27 13:47:16 PDT 2017",
+          "lmod": "Wed Oct 04 11:56:54 PDT 2017",
           "count": 812,
           "freqs": [0.246, 0.254, 0.250, 0.251]
         },
@@ -224,10 +224,10 @@
           }
         ],
         "runtime": {
-          "host": "D-69-91-189-176.dhcp4.washington.edu",
-          "when": "Tue Jun 27 13:54:09 PDT 2017",
-          "cpu": 20.67,
-          "real": 21.33,
+          "host": "Timothys-iMac.rd.unr.edu",
+          "when": "Wed Oct 04 11:59:54 PDT 2017",
+          "cpu": 11.73,
+          "real": 12.03,
           "stop": "evalue"
         }
       };
@@ -878,6 +878,23 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
 }
 </script>
     <script>
@@ -5897,7 +5914,7 @@ tbody.collapsed *.less {
                     <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
                     <td><label for="submit_spamo">SpaMo</label></td>
                     <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
                   </tr>
                 </table>
               </div>

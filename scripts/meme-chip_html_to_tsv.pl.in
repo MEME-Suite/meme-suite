@@ -8,7 +8,7 @@ meme-chip_html_to_tsv - Make a summary file in TSF format from a meme-chip HTML 
 
 =head1 SYNOPSIS
 
-meme-chip_html_to_tsv <meme-chip HTML file> <summary TSV file>
+meme-chip_html_to_tsv <meme-chip HTML file> <summary TSV file> <commandline>
 =cut
 
 use strict;
@@ -52,7 +52,8 @@ sub initialise {
 
 sub arguments {
   # Set Option Defaults
-  my $options = {TSV_PATH => undef, HTML_PATH => undef};
+  my $options = {TSV_PATH => undef, HTML_PATH => undef, COMMAND_LINE => undef,
+    VERSION => undef, RELEASE => undef};
   # General Options
   my $help = 0; # FALSE
   my @errors = ();
@@ -69,7 +70,8 @@ sub arguments {
   $options_success = GetOptions(
     'help|?'          => \$help,
   );
-  ($options->{HTML_PATH}, $options->{TSV_PATH}) = @ARGV;
+  ($options->{HTML_PATH}, $options->{TSV_PATH}, $options->{COMMAND_LINE},
+    $options->{VERSION}, $options->{RELEASE}) = @ARGV;
   # display help
   pod2usage(1) if $help;
   # reset STDERR
@@ -228,6 +230,10 @@ sub transform_data {
       (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " "
     );
   }
+  printf($outfile "\n# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version %s released on %s\n", 
+    $opts->{VERSION}, $opts->{RELEASE});
+  printf($outfile "# The format of this file is described at %s/%s\n", "@SITE_URL@", "doc/meme-chip-output-format.html");
+  printf($outfile "# %s\n", $opts->{COMMAND_LINE});
 
   # Delete the tree.
   $tree = $tree->delete; # Not required with weak references

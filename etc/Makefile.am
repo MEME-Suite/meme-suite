@@ -49,12 +49,14 @@ SOURCE_ETC_FILES = \
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
   ame_icon.png \
+  ame_doc.js \
   ame_template.html \
   ame_template.css \
   ame_template.js \
   beadstring.xsl \
   block_diagram.css \
   block_diagram.js \
+  centrimo_doc.js \
   centrimo_graph.js \
   centrimo_icon.png \
   centrimo_template.html \
@@ -94,6 +96,7 @@ NORMAL_ETC_FILES = \
   meme_template.css \
   meme_template.js \
   memechip_icon.png \
+  meme-chip_doc.js \
   meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
@@ -101,6 +104,7 @@ NORMAL_ETC_FILES = \
   new_icon.png \
   prior1.plib \
   prior30.plib \
+  spamo_doc.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.html \

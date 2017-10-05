@@ -8,8 +8,9 @@
     <script src="utilities.js"></script>
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
-    <script src="centrimo_graph.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="centrimo_graph.js"></script>
+    <script src="centrimo_doc.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -21,6 +22,18 @@
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_results">
+      <script>print_centrimo_doc("pop_results", "results-header");</script>
+      <script>print_centrimo_doc("pop_results", "results-description");</script>
+      <script>print_doc("pop_results", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sites">
+      <script>print_centrimo_doc("pop_sites", "sites-header");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" style="width:400px" id="pop_prob_graph">
       <p>Each "motif probability curve" shows the (estimated) probability of the
       <b>best</b> match to a given motif occurring at a given position in the
@@ -392,6 +405,14 @@
       <a class="jump" href="#inputs">Input Files</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="centrimo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="site_counts.txt">Sequence position vs. number of matches for each motif</a>&nbsp;<span id="sites_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_help"), "pop_results");
+        make_help_button($("sites_help"), "pop_sites");
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>

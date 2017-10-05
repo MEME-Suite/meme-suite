@@ -1242,7 +1242,7 @@ sub align {
 
   # read in the alignment
   sysopen($fh, $align_file, O_RDONLY);
-  my $line;
+  my $line = <$fh>;				# skip header line
   while ($line = <$fh>) {
     # remove comments
     $line =~ s/#.*$//;
@@ -1440,7 +1440,7 @@ sub fimo {
 }
 
 sub summary {
-  my ($opts, $registry) = @_;
+  my ($opts, $registry, $commandline, $version, $release) = @_;
   my $infile = $opts->{OUT_DIR} . '/meme-chip.html';
   my $outfile = $opts->{OUT_DIR} . '/summary.tsv';
   &run_job(
@@ -1448,7 +1448,7 @@ sub summary {
     {
       PROG => 'meme-chip_html_to_tsv',
       BIN => $script_dir,
-      ARGS => [$infile, $outfile]
+      ARGS => [$infile, $outfile, $commandline, $version, $release]
     }, 1, 
     [{FILE => $outfile, NAME => 'Summary'}]
   );
@@ -1627,6 +1627,7 @@ sub output {
 }
 
 sub main {
+  my $commandline = join " ", @cmd;
   &initialise();
   my $opts = &arguments();
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
@@ -1657,9 +1658,8 @@ sub main {
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
     unless (defined($opts->{FIMO_SKIP}));
   &output($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
-  &summary($opts, $registry);
+  &summary($opts, $registry, $commandline, $version, $release);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;
 }
-

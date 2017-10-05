@@ -49,6 +49,9 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
 
+// Globals.
+bool first_sig_motif = true;	// first significant motif
+
 // Options struct.
 typedef struct  {
   ALPH_T *alphapbet; // Alphabet; not really an option
@@ -537,6 +540,7 @@ void output_tp_fp_sequences(
     // Print only classified positives (tp and fp);
     if (class_pos) {
       n_found++;
+      if (!first_motif && n_found==1) seqwr("#\n");
       seqwr("%s\t%s\t%s\t%.3g\t%.3g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
@@ -547,7 +551,6 @@ void output_tp_fp_sequences(
       );
     }
   } // seqs
-  if (n_found) seqwr("#\n");
 } // output_tp_fp_sequences
 
 /*****************************************************************************
@@ -886,18 +889,6 @@ void ame_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "oc") == 0) {
       options.outputdir = option_value;
       options.clobber = true;
-    //} else if (strcmp(option_name, "rsmethod") == 0) {
-    //  if (strcmp(option_value,"quick")==0) {
-    //    options.rs_method = QUICK_RS;
-    //	DEBUG_MSG(NORMAL_VERBOSE, "Using quick ranksum calculation method.\n");
-    //  } else if (strcmp(option_value,"better") == 0) {
-    //    options.rs_method = BETTER_RS;
-    //    fprintf(stderr, "More accurate ranksum calculation method not yet supported.\n");
-    //    exit(EXIT_FAILURE);
-    //  } else {
-    //    ame_usage(NULL);
-    //    ame_terminate(1);
-    //  }
     } else if (strcmp(option_name, "motif-pseudo") == 0
       || strcmp(option_name, "pseudocount") == 0) {
       options.pseudocount = atof(option_value);
@@ -1086,11 +1077,6 @@ void ame_getopt(int argc, char *argv[]) {
     fprintf(stderr, "Error: Specified sequence file '%s' does not exist.\n", options.seq_source);
     bad_options = true;
   }
-
-  //if (options.positive_list == POS_PWM && options.rs_method == BETTER_RS) {
-  //  fprintf(stderr, "Error: You may not specify '--rsmethod better' with '--poslist pwm'.\n");
-  //  bad_options = true;
-  // }
 
   if (options.scoring != TOTAL_HITS) {
     if ((options.pvalue_method == MULTIHG_METHOD || options.pvalue_method == LONG_MULTIHG_METHOD ) ) {
@@ -2379,7 +2365,7 @@ AME_RESULT_T *ame_get_motif_score(
     // Print the TP and FP sequences to the sequence TSV file.
     if (FISHER_METHOD == options.pvalue_method && rsr->is_significant) {
       output_tp_fp_sequences(
-	first,		// first motif ever
+	first_sig_motif,// first motif ever
 	db_source,	// filename of motif DB
 	motif,		// the motif
 	rsr,		// the motif's result
@@ -2387,6 +2373,7 @@ AME_RESULT_T *ame_get_motif_score(
 	sequences,	// the sequences
 	rankings	// sequence rankings
       ); 
+      first_sig_motif = false;
     }
   } else {
     // If no sequence has scored at all, then we give a null result.
@@ -2428,8 +2415,8 @@ void output_tsv_result(
   char *db_source		// name of motif DB
 ) {
   const char *RANK = "rank";
-  const char *DB = "motif DB";
-  const char *ID = "motif ID";
+  const char *DB = "motif_DB";
+  const char *ID = "motif_ID";
   const char *ID2 = "motif_alt_ID";
   const char *CONS = "consensus";
   const char *PVALUE = "p-value"; 
@@ -2442,8 +2429,8 @@ void output_tsv_result(
   const char *TP_PCT = "%TP";
   const char *FP = "FP";
   const char *FP_PCT = "%FP";
-  const char *FASTA = "FASTA <=";
-  const char *PWM = "PWM >=";
+  const char *FASTA = "FASTA_LE";
+  const char *PWM = "PWM_GE";
   const char *PLEFT = "pleft";
   const char *PRIGHT = "pright";
   const char *PBOTH = "pboth";
@@ -2451,8 +2438,8 @@ void output_tsv_result(
   const char *ADJ_PLEFT = "adj_pleft";
   const char *ADJ_PRIGHT = "adj_pright";
   const char *ADJ_PBOTH = "adj_pboth";
-  const char *PRHO = "Pearson's CC";
-  const char *SRHO = "Spearmans's CC";
+  const char *PRHO = "Pearson_CC";
+  const char *SRHO = "Spearmans_CC";
   const char *MSE = "mean_squared_error";
   const char *M = "slope";
   const char *B = "intercept";
@@ -2468,7 +2455,7 @@ void output_tsv_result(
   arraylst_add((char *)ADJ_PVALUE, headers);
   arraylst_add((char *)EVALUE, headers);
   arraylst_add((char *)NUM_TESTS, headers);
-  if (!options.control_filename) arraylst_add((POS_FASTA == options.positive_list) ? (char *)FASTA : (char *)PWM, headers);
+  arraylst_add((POS_FASTA == options.positive_list) ? (char *)FASTA : (char *)PWM, headers);
   arraylst_add((char *)POS,  headers);
   arraylst_add((char *)NEG,  headers);
   if (FISHER_METHOD == options.pvalue_method) {
@@ -2518,7 +2505,11 @@ void output_tsv_result(
   tsvwr("\t");
   print_log_value(options.tsv_output, result->log_evalue, 2);
   tsvwr("\t%i", result->num_tests);
-  if (!options.control_filename) tsvwr("\t%.3g", result->p_thresh);
+  if (options.control_filename) {
+    tsvwr("\t%i", result->pos);
+  } else {
+    tsvwr("\t%.3g", result->p_thresh);
+  }
   tsvwr("\t%i", result->pos);
   tsvwr("\t%i", result->neg);
 
@@ -2593,9 +2584,10 @@ void ame_finish_output(
   jsonwr_end_array_value(options.json_output);
 
   // Finish the TSV output
-  char *version_message = "# AME (Analysis of Motif Enrichment): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n"
-    "# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy Bailey <tlawbailey@gmail>, 2009-2017.\n";
+  char *version_message = "# AME (Analysis of Motif Enrichment): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  //  "# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy L. Bailey <tlawbailey@gmail>, 2009-2017.\n";
   tsvwr("\n%s", version_message);
+  tsvwr("# The format of this file is described at %s/%s.\n", SITE_URL, "doc/ame-output-format.html");
   tsvwr("# %s\n", options.commandline);
 
 } // ame_finish_output

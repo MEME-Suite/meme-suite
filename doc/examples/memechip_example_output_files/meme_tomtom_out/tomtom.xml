@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="4.12.0" release="Tue Jun 27 02:09:01 2017 -0700">
+<tomtom version="5.0.0" release="Thu Jul 27 17:36:34 2017 -0700">
   <model>
-    <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -bfile memechip_example_output_files/background memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme</command_line>
+    <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme</command_line>
     <distance_measure value="pearson"/>
     <threshold type="evalue">1</threshold>
     <alphabet name="DNA" like="dna">
@@ -22,15 +22,15 @@
       <letter id="K" symbol="K" equals="GT" name="Keto"/>
     </alphabet>
     <strands>both</strands>
-    <background from="file" A="0.256" C="0.244" G="0.244" T="0.256" file="memechip_example_output_files/background"/>
-    <host>D-69-91-189-176.dhcp4.washington.edu</host>
-    <when>Tue Jun 27 13:54:53 2017</when>
+    <background from="--query--" A="0.256" C="0.244" G="0.244" T="0.256"/>
+    <host>Timothys-iMac.rd.unr.edu</host>
+    <when>Wed Oct  4 12:00:12 2017</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme" loaded="3" excluded="0" last_mod_date="Tue Jun 27 13:54:08 2017"/>
+    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Wed Oct  4 11:59:54 2017"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR_CORE_2014.meme" name="JASPAR CORE 2014" loaded="593" excluded="0" last_mod_date="Wed Jun 21 16:55:46 2017"/>
+    <db source="JASPAR_CORE_2014.meme" name="JASPAR_CORE_2014" loaded="593" excluded="0" last_mod_date="Thu Jun 22 17:02:23 2017"/>
   </target_dbs>
   <queries>
     <motif db="0" id="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" length="29" nsites="6" evalue="2.3e-006">
@@ -112,11 +112,11 @@
       <pos A="0.239954" C="0.119866" G="0.0974923" T="0.542687"/>
       <pos A="0.00731168" C="0.241324" G="0.17466" T="0.576705"/>
       <pos A="0.0020608" C="0.688346" G="0.208677" T="0.100917"/>
-      <pos A="5.84462e-06" C="0.0438406" G="5.57065e-06" T="0.956148"/>
+      <pos A="5.84461e-06" C="0.0438406" G="5.57065e-06" T="0.956148"/>
       <pos A="0.0116496" C="5.57065e-06" G="5.57065e-06" T="0.988339"/>
-      <pos A="0.999983" C="5.57065e-06" G="5.57065e-06" T="5.84462e-06"/>
-      <pos A="5.84462e-06" C="5.57065e-06" G="5.57065e-06" T="0.999983"/>
-      <pos A="5.84462e-06" C="0.999983" G="5.57065e-06" T="5.84462e-06"/>
+      <pos A="0.999983" C="5.57065e-06" G="5.57065e-06" T="5.84461e-06"/>
+      <pos A="5.84461e-06" C="5.57065e-06" G="5.57065e-06" T="0.999983"/>
+      <pos A="5.84461e-06" C="0.999983" G="5.57065e-06" T="5.84461e-06"/>
       <pos A="0.279679" C="5.57065e-06" G="5.57065e-06" T="0.720309"/>
       <pos A="0.0237493" C="0.402964" G="0.449082" T="0.124204"/>
       <pos A="0.286757" C="0.270547" G="0.0511464" T="0.39155"/>
@@ -256,14 +256,14 @@
     </motif>
     <motif db="0" id="MA0542.1" alt="ELT-3" length="8" nsites="722"
         url="http://jaspar.genereg.net?ID=MA0542.1&amp;rm=present&amp;collection=CORE">
-      <pos A="3.54522e-05" C="0.149597" G="3.37903e-05" T="0.850334"/>
-      <pos A="3.54522e-05" C="0.598289" G="0.171755" T="0.229921"/>
-      <pos A="3.54522e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
-      <pos A="3.54522e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
-      <pos A="0.999897" C="3.37903e-05" G="3.37903e-05" T="3.54522e-05"/>
-      <pos A="3.54522e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
-      <pos A="3.54522e-05" C="0.999895" G="3.37903e-05" T="3.54522e-05"/>
-      <pos A="0.999897" C="3.37903e-05" G="3.37903e-05" T="3.54522e-05"/>
+      <pos A="3.54521e-05" C="0.149597" G="3.37903e-05" T="0.850334"/>
+      <pos A="3.54521e-05" C="0.598289" G="0.171755" T="0.229921"/>
+      <pos A="3.54521e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
+      <pos A="3.54521e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
+      <pos A="0.999897" C="3.37903e-05" G="3.37903e-05" T="3.54521e-05"/>
+      <pos A="3.54521e-05" C="3.37903e-05" G="3.37903e-05" T="0.999897"/>
+      <pos A="3.54521e-05" C="0.999895" G="3.37903e-05" T="3.54521e-05"/>
+      <pos A="0.999897" C="3.37903e-05" G="3.37903e-05" T="3.54521e-05"/>
     </motif>
     <motif db="0" id="MA0599.1" alt="KLF5" length="10" nsites="13611"
         url="http://jaspar.genereg.net?ID=MA0599.1&amp;rm=present&amp;collection=CORE">
@@ -299,5 +299,5 @@
       <target idx="7" rc="n" off="-1" pv="1.38e-03" ev="8.21e-01" qv="1.82e-01"/>
     </query>
   </matches>
-  <runtime cycles="21148989" seconds="21.149"/>
+  <runtime cycles="4052095" seconds="4.052"/>
 </tomtom>

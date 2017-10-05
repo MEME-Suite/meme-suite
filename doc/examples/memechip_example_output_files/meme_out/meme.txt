@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.12.0 (Release date: Tue Jun 27 02:09:01 2017 -0700)
+MEME version 5.0.0 (Release date: Thu Jul 27 17:36:34 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -28,7 +28,8 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= memechip_example_output_files/seqs-sampled
+PRIMARY SEQUENCES= memechip_example_output_files/seqs-sampled
+CONTROL SEQUENCES= --none--
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -343,21 +344,23 @@ problem with the MEME software.
 command: meme memechip_example_output_files/seqs-sampled -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -revcomp -nostatus 
 
 model:  mod=         zoops    nmotifs=         3    evt=           inf
-object function=  E-value of product of p-values
+objective function:           em=       E-value of product of p-values
+                              starts=   E-value of product of p-values
+strands: + -
 width:  minw=            6    maxw=           30
-width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        2    maxsites=      600    wnsites=       0.8
 theta:  spmap=         uni    spfuzz=        0.5
-global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
-data:   n=           60000    N=             600    shuffle=        -1
-strands: + -
-sample: seed=            0    ctfrac=         -1    maxwords=       -1
+trim:   wg=             11    ws=              1    endgaps=       yes
+data:   n=           60000    N=             600
+sample: seed=            0    hsfrac=          0    maxwords=       -1
+        maxsize=    100000    csites=       1000
 Letter frequencies in dataset:
 A 0.249 C 0.251 G 0.251 T 0.249 
-Background letter frequencies (from memechip_example_output_files/background):
+Background letter frequencies (from file memechip_example_output_files/background):
 A 0.256 C 0.244 G 0.244 T 0.256 
+Background model order: 1
 ********************************************************************************
 
 
@@ -1090,7 +1093,7 @@ chr11:51213799-51213899  (   16) NNNNTGTGGCGG  1
 --------------------------------------------------------------------------------
 	Motif WGGGTGTGGYYS MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 53400 bayes= 9.56105 E= 3.4e-225 
+log-odds matrix: alength= 4 w= 12 n= 45595 bayes= 9.33276 E= 3.4e-225 
     77   -681   -129     85 
   -467   -780    202   -780 
   -552   -461    200   -467 
@@ -1132,7 +1135,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 225 E= 3.4e-225
 
 
 
-Time 173.40 secs.
+Time 63.27 secs.
 
 ********************************************************************************
 
@@ -1719,7 +1722,7 @@ chr11:74652045-74652145  (   26) GTGATAAT  1
 --------------------------------------------------------------------------------
 	Motif VWGATAAR MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 8 n= 55800 bayes= 9.33278 E= 7.4e-025 
+log-odds matrix: alength= 4 w= 8 n= 47995 bayes= 9.11504 E= 7.4e-025 
    -27     63     34   -130 
    116   -384  -1410     68 
  -1410  -1410    203  -1410 
@@ -1753,7 +1756,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 176 E= 7.4e-025
 
 
 
-Time 287.40 secs.
+Time 118.84 secs.
 
 ********************************************************************************
 
@@ -1830,7 +1833,7 @@ chr5:118933399-118933499 (   47) GAGATTAGGTGAGACTTGGAGACAAGGAG  1
 --------------------------------------------------------------------------------
 	Motif GCAGTTAGGTGTGTCYTGAAGAGAWGCAG MEME-3 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 29 n= 43200 bayes= 13.2611 E= 2.3e-006 
+log-odds matrix: alength= 4 w= 29 n= 35395 bayes= 12.9736 E= 2.3e-006 
    -62   -923    177   -923 
    -62    145    -55   -923 
    170   -923    -55   -923 
@@ -1906,7 +1909,7 @@ GCAGTTAGGTGTGTC[TC]TGAAGAGA[TA]GCAG
 
 
 
-Time 397.48 secs.
+Time 174.17 secs.
 
 ********************************************************************************
 
@@ -2584,6 +2587,6 @@ chr11:90524330-90524430          1.69e-05  25_[+1(6.89e-07)]_19_[+2(3.19e-05)]_\
 Stopped because requested number of motifs (3) found.
 ********************************************************************************
 
-CPU: D-69-91-189-176.dhcp4.washington.edu
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************

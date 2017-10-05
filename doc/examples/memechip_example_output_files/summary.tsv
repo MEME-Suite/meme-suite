@@ -29,3 +29,6 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 28	JASPAR_CORE_2014.meme	MA0425.1	YGR067C	VCCCCDCNNNNNNN	14	506	1.2e-002	CENTRIMO	 	 	http://jaspar.genereg.net?ID=MA0425.1&rm=present&collection=CORE
 29	JASPAR_CORE_2014.meme	MA0204.1	Six4	TGAYAC	6	662	2.0e-002	CENTRIMO	 	 	http://jaspar.genereg.net?ID=MA0204.1&rm=present&collection=CORE
 30	JASPAR_CORE_2014.meme	MA0531.1	CTCF	CCRMYAGRTGGCGCY	15	394	3.5e-002	CENTRIMO	 	 	http://jaspar.genereg.net?ID=MA0531.1&rm=present&collection=CORE
+
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.0.0 released on Thu Jul 27 17:36:34 2017 -0700
+# meme-chip -meme-p 6 -oc memechip_example_output_files -db JASPAR_CORE_2014.meme Klf1.fna
