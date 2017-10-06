@@ -2,6 +2,7 @@
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
           -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' \
+          -e 's%\@SITE_URL\@%$(URL)%g' \
           -e 's%\@URL\@%$(URL)%g' \
           -e 's%\@PREV_URL\@%$(PREV_URL)%g' \
           -e 's%\@PREV_VER\@%$(PREV_VER)%g' \
@@ -11,18 +12,16 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
+simple-shared-doc.js: simple-shared-doc.js.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
 
 # files linked from the etc directory
 SYMLINK_FILES = \
- ame_doc.js \
- centrimo_doc.js \
  centrimo_graph.js \
  delay_draw.js \
  eps_context.js \
- meme-chip_doc.js \
  motif_logo.js \
  spamo_graph.js \
- spamo_doc.js \
  utilities.js
 
 NORMAL_FILES = \
@@ -32,17 +31,17 @@ NORMAL_FILES = \
   menu-data.js \
   menu.js \
   menu-path.js \
-  shared-doc.js \
-  simple-shared-doc.js
+  shared-doc.js 
 
 # Included in distribution, but not installed.
 IN_FILES = \
-  menu-configure.js.in
+  menu-configure.js.in \
+  simple-shared-doc.js.in
 
 # Not included in distribution, but installed.
 BUILT_FILES = \
-  menu-configure.js
-
+  menu-configure.js \
+  simple-shared-doc.js
 
 BUILT_SOURCES = $(BUILT_FILES)
 

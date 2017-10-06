@@ -1,1 +1,0 @@
-../../etc/ame_doc.js

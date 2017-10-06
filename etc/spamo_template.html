@@ -10,6 +10,7 @@
     <script src="delay_draw.js"></script>
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="spamo_graph.js"></script>
     <script src="spamo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -17,6 +18,12 @@
   </head>
   <body data-scrollpad="true">
     <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_results">
+      <script>print_doc("pop_results", "spamo-results-tsv");</script>
+      <script>print_doc("pop_results", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_primary_db">
       <p>The database of the primary motif.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -395,7 +402,11 @@
         class="jump" href="#secondary_dbs">Secondary Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#program">Program information</a>
+        class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <script>
+        make_help_button($("results_help"), "pop_results");
+      </script>
     </div>
 
     <div id="primary_motifs" class="header">

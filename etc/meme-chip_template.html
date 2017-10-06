@@ -10,7 +10,6 @@
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
-    <script src="meme-chip_doc.js"></script>
     <script src="meme-chip_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -19,14 +18,13 @@
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_summary">
-      <script>print_memechip_doc("pop_summary", "results-header");</script>
-      <script>print_memechip_doc("pop_summary", "results-description");</script>
+      <script>print_doc("pop_summary", "meme-chip-results-tsv");</script>
       <script>print_doc("pop_summary", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <script>print_memechip_doc("pop_combined", "combined-motifs");</script>
+      <script>print_doc("pop_combined", "meme-chip-combined-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>

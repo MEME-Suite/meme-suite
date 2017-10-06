@@ -10,7 +10,6 @@
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="centrimo_graph.js"></script>
-    <script src="centrimo_doc.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -23,14 +22,13 @@
     </div>
     <!-- Help popups -->
     <div class="pop_content" id="pop_results">
-      <script>print_centrimo_doc("pop_results", "results-header");</script>
-      <script>print_centrimo_doc("pop_results", "results-description");</script>
+      <script>print_doc("pop_results", "centrimo-results-tsv");</script>
       <script>print_doc("pop_results", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sites">
-      <script>print_centrimo_doc("pop_sites", "sites-header");</script>
+      <script>print_doc("pop_sites", "centrimo-sites-txt");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>

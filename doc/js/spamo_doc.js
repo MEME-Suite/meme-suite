@@ -1,1 +1,0 @@
-../../etc/spamo_doc.js

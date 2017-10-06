@@ -49,7 +49,6 @@ SOURCE_ETC_FILES = \
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
   ame_icon.png \
-  ame_doc.js \
   ame_template.html \
   ame_template.css \
   ame_template.js \
@@ -134,6 +133,9 @@ BUILT_ETC_FILES = \
 	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
 
 SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
+
+simple-shared-doc.js: simple-shared-doc.js.in Makefile
+	$(SED) $(SED_URLS) $< > $@
 
 constants.js: constants.js.in
 	$(SED) $(SED_URLS) $? > $@

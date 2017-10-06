@@ -8,7 +8,6 @@
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
-    <script src="ame_doc.js"></script>
     <script src="ame_template.js"></script>
     <link rel="stylesheet" type="text/css" href="ame_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -16,15 +15,14 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_results">
-      <script>print_ame_doc("pop_results", "results-header");</script>
-      <script>print_ame_doc("pop_results", "results-description");</script>
+      <script>print_doc("pop_results", "ame-results-header");</script>
+      <script>print_doc("pop_results", "ame-results-description");</script>
       <script>print_doc("pop_results", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequences">
-      <script>print_ame_doc("pop_sequences", "sequences-header");</script>
-      <script>print_ame_doc("pop_sequences", "sequences-description");</script>
+      <script>print_doc("pop_sequences", "ame-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
