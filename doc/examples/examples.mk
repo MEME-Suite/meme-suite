@@ -91,6 +91,7 @@ EXAMPLE_OUTPUT_FILES = \
   glam2scan_example_output_files/glam2scan.html \
   glam2scan_example_output_files/glam2scan.txt \
   gomo_example_output_files/gomo.html \
+  gomo_example_output_files/gomo.tsv \
   gomo_example_output_files/gomo.txt \
   gomo_example_output_files/gomo.xml \
   gomo_example_output_files/res/logo1.png \

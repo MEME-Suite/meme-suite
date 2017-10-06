@@ -923,6 +923,28 @@ function make_link(text, url) {
   }
   return textNode;
 }
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
+}
     /* END INCLUDED FILE "utilities.js" */
     
   </script>
@@ -959,7 +981,7 @@ function make_link(text, url) {
 <div class="pop_content" id="pop_epvalue">
 <p>An empirically generated <i>p</i>-value. The null hypothesis is that by shuffling the labels on gene scores, 
         any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
-        are generated using the null hypothesis and the number of null hypotheis scores that are better than each of the 
+        are generated using the null hypothesis and the number of null hypothesis scores that are better than each of the 
         real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p</i>-value.</p>
 <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
 </div>
@@ -1042,8 +1064,10 @@ function make_link(text, url) {
 <tr>
 <td><a href="#motif_narP">narP</a></td>
 <td><a href="#motif_narP"><img src="res/logo3.png" height="80" alt="Missing Motif narP Logo" title="Motif narP Logo" border="0"></a></td>
-<td align="center"><a href="#motif_narP">0</a></td>
-<td></td>
+<td align="center"><a href="#motif_narP">14</a></td>
+<td>
+<span class="bp">BP </span>anaerobic respiration<br><span class="mf">MF </span>molybdenum ion binding<br><span class="bp">BP </span>cytochrome complex assembly<br><span class="bp">BP </span>chemical homeostasis<br><span class="bp">BP </span>cellular homeostasis<br>
+</td>
 </tr>
 </tbody>
 </table></div>
@@ -1114,8 +1138,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0008643" target="go_query">GO:0008643</a></td>
 <td align="center">1.075e-04</td>
-<td align="center">1.235e-05</td>
-<td align="center">6.673e-03</td>
+<td align="center">6.738e-06</td>
+<td align="center">3.640e-03</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1127,8 +1151,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051119" target="go_query">GO:0051119</a></td>
 <td align="center">2.285e-04</td>
-<td align="center">2.021e-05</td>
-<td align="center">7.280e-03</td>
+<td align="center">2.134e-05</td>
+<td align="center">8.493e-03</td>
 <td align="center">~5%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1140,8 +1164,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044275" target="go_query">GO:0044275</a></td>
 <td align="center">2.652e-04</td>
-<td align="center">2.695e-05</td>
-<td align="center">7.280e-03</td>
+<td align="center">3.144e-05</td>
+<td align="center">8.493e-03</td>
 <td align="center">~7%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1152,8 +1176,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015144" target="go_query">GO:0015144</a></td>
 <td align="center">2.665e-04</td>
-<td align="center">2.695e-05</td>
-<td align="center">7.280e-03</td>
+<td align="center">3.144e-05</td>
+<td align="center">8.493e-03</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1165,8 +1189,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016861" target="go_query">GO:0016861</a></td>
 <td align="center">3.954e-04</td>
-<td align="center">4.043e-05</td>
-<td align="center">9.360e-03</td>
+<td align="center">4.436e-05</td>
+<td align="center">1.027e-02</td>
 <td align="center">~14%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1177,8 +1201,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016860" target="go_query">GO:0016860</a></td>
 <td align="center">4.737e-04</td>
-<td align="center">4.829e-05</td>
-<td align="center">9.782e-03</td>
+<td align="center">5.109e-05</td>
+<td align="center">1.035e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1189,8 +1213,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016052" target="go_query">GO:0016052</a></td>
 <td align="center">5.421e-04</td>
-<td align="center">5.503e-05</td>
-<td align="center">9.909e-03</td>
+<td align="center">5.952e-05</td>
+<td align="center">1.072e-02</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1201,8 +1225,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009057" target="go_query">GO:0009057</a></td>
 <td align="center">5.850e-04</td>
-<td align="center">6.569e-05</td>
-<td align="center">1.065e-02</td>
+<td align="center">6.625e-05</td>
+<td align="center">1.074e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1213,8 +1237,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016853" target="go_query">GO:0016853</a></td>
 <td align="center">7.322e-04</td>
-<td align="center">8.591e-05</td>
-<td align="center">1.266e-02</td>
+<td align="center">9.601e-05</td>
+<td align="center">1.415e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1225,8 +1249,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044265" target="go_query">GO:0044265</a></td>
 <td align="center">8.893e-04</td>
-<td align="center">1.117e-04</td>
-<td align="center">1.509e-02</td>
+<td align="center">1.168e-04</td>
+<td align="center">1.577e-02</td>
 <td align="center">~6%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1237,8 +1261,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019321" target="go_query">GO:0019321</a></td>
 <td align="center">1.272e-03</td>
-<td align="center">1.881e-04</td>
-<td align="center">2.345e-02</td>
+<td align="center">1.769e-04</td>
+<td align="center">2.205e-02</td>
 <td align="center">~16%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1292,8 +1316,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051704" target="go_query">GO:0051704</a></td>
 <td align="center">1.801e-04</td>
-<td align="center">1.909e-05</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.797e-05</td>
+<td align="center">2.506e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1304,8 +1328,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042710" target="go_query">GO:0042710</a></td>
 <td align="center">4.020e-04</td>
-<td align="center">5.839e-05</td>
-<td align="center">2.969e-02</td>
+<td align="center">4.548e-05</td>
+<td align="center">2.506e-02</td>
 <td align="center">~15%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1316,8 +1340,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0031504" target="go_query">GO:0031504</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.123e-04</td>
+<td align="center">2.506e-02</td>
 <td align="center">100%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1329,8 +1353,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009252" target="go_query">GO:0009252</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.123e-04</td>
+<td align="center">2.506e-02</td>
 <td align="center">~89%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1342,8 +1366,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009273" target="go_query">GO:0009273</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.123e-04</td>
+<td align="center">2.506e-02</td>
 <td align="center">~29%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1355,8 +1379,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0007047" target="go_query">GO:0007047</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.123e-04</td>
+<td align="center">2.506e-02</td>
 <td align="center">~37%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1368,8 +1392,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042546" target="go_query">GO:0042546</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.969e-02</td>
+<td align="center">1.123e-04</td>
+<td align="center">2.506e-02</td>
 <td align="center">~8%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -1381,8 +1405,8 @@ function make_link(text, url) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016798" target="go_query">GO:0016798</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.915e-04</td>
-<td align="center">3.323e-02</td>
+<td align="center">1.572e-04</td>
+<td align="center">2.729e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1394,8 +1418,8 @@ function make_link(text, url) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0004553" target="go_query">GO:0004553</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.915e-04</td>
-<td align="center">3.323e-02</td>
+<td align="center">1.572e-04</td>
+<td align="center">2.729e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -1414,10 +1438,214 @@ function make_link(text, url) {
 </td>
 </tr></table>
 <div class="box">
-<i>... no significant GO-term could be associated with this motif ...</i><br>
+          GO terms are shown in grey if a more specific GO term was also significantly associated with this motif. 
+          The most specific GO terms are shown in black.<br><span class="bp">BP</span> stands for biological process, 
+          <span class="cc">CC</span> stands for cellular component and 
+          <span class="mf">MF</span> stands for molecular function.<br><br><table width="100%" cellpadding="0" cellspacing="2">
+<col class="em6">
+<col class="em7">
+<col class="em6">
+<col class="em6">
+<col class="em7">
+<col class="em2">
+<col class="em25">
+<col>
+<thead><tr bgcolor="#ffffff" valign="top">
+<th>GO term <div class="help" onclick="help_popup(this,'pop_goterm')"></div>
+</th>
+<th>score <div class="help" onclick="help_popup(this,'pop_gscore')"></div>
+</th>
+<th>
+<i>p</i>-value <div class="help" onclick="help_popup(this,'pop_epvalue')"></div>
+</th>
+<th>
+<i>q</i>-value <div class="help" onclick="help_popup(this,'pop_eqvalue')"></div>
+</th>
+<th nowrap>Specificity <div class="help" onclick="help_popup(this,'pop_specif')"></div>
+</th>
+<th colspan="2">GO name <div class="help" onclick="help_popup(this,'pop_goname')"></div>
+</th>
+<th>Gene ID / Rank (2518 genes in total) 
+                <div class="help" onclick="help_popup(this,'pop_generank')"></div>
+</th>
+</tr></thead>
+<tbody>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009061" target="go_query">GO:0009061</a></td>
+<td align="center">3.737e-04</td>
+<td align="center">4.716e-05</td>
+<td align="center">4.258e-02</td>
+<td align="center">~54%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>anaerobic respiration</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=frdA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">frdA (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=lldP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">lldP (715)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=zwf&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">zwf (2156)</a>, ...1 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0045333" target="go_query">GO:0045333</a></td>
+<td align="center">5.182e-04</td>
+<td align="center">7.692e-05</td>
+<td align="center">4.258e-02</td>
+<td align="center">15%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>cellular respiration</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=frdA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">frdA (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=lldP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">lldP (715)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cyoA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cyoA (984)</a>, ...5 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0030151" target="go_query">GO:0030151</a></td>
+<td align="center">6.633e-04</td>
+<td align="center">1.033e-04</td>
+<td align="center">4.258e-02</td>
+<td align="center">100%
+      </td>
+<td align="left"><span class="mf">MF </span></td>
+<td>molybdenum ion binding</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>
+</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015980" target="go_query">GO:0015980</a></td>
+<td align="center">9.717e-04</td>
+<td align="center">1.567e-04</td>
+<td align="center">4.258e-02</td>
+<td align="center">~6%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>energy derivation by oxidation of organic compounds</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=frdA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">frdA (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=lldP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">lldP (715)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cyoA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cyoA (984)</a>, ...6 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0006091" target="go_query">GO:0006091</a></td>
+<td align="center">9.717e-04</td>
+<td align="center">1.567e-04</td>
+<td align="center">4.258e-02</td>
+<td align="center">~4%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>generation of precursor metabolites and energy</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=frdA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">frdA (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=lldP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">lldP (715)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cyoA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cyoA (984)</a>, ...6 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0017004" target="go_query">GO:0017004</a></td>
+<td align="center">1.063e-03</td>
+<td align="center">1.718e-04</td>
+<td align="center">4.258e-02</td>
+<td align="center">~46%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>cytochrome complex assembly</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=napF&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">napF (1)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cydA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cydA (609)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>
+</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043623" target="go_query">GO:0043623</a></td>
+<td align="center">1.063e-03</td>
+<td align="center">1.718e-04</td>
+<td align="center">4.258e-02</td>
+<td align="center">~9%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>cellular protein complex assembly</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=napF&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">napF (1)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cydA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cydA (609)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>
+</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042592" target="go_query">GO:0042592</a></td>
+<td align="center">1.382e-03</td>
+<td align="center">2.493e-04</td>
+<td align="center">4.325e-02</td>
+<td align="center">~1%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>homeostatic process</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadA (255)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiA (370)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaA (532)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kefA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kefA (565)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscL&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscL (821)</a>, ...3 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0048878" target="go_query">GO:0048878</a></td>
+<td align="center">1.382e-03</td>
+<td align="center">2.493e-04</td>
+<td align="center">4.325e-02</td>
+<td align="center">~2%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>chemical homeostasis</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadA (255)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiA (370)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaA (532)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kefA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kefA (565)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscL&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscL (821)</a>, ...3 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019725" target="go_query">GO:0019725</a></td>
+<td align="center">1.382e-03</td>
+<td align="center">2.493e-04</td>
+<td align="center">4.325e-02</td>
+<td align="center">~4%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>cellular homeostasis</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadA (255)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiA (370)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaA (532)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kefA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kefA (565)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscL&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscL (821)</a>, ...3 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009055" target="go_query">GO:0009055</a></td>
+<td align="center">1.539e-03</td>
+<td align="center">2.796e-04</td>
+<td align="center">4.410e-02</td>
+<td align="center">~13%
+      </td>
+<td align="left"><span class="mf">MF </span></td>
+<td>electron carrier activity</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=frdA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">frdA (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cydA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cydA (609)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sdhC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sdhC (672)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narZ (798)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=cyoA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">cyoA (984)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ndh&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ndh (1013)</a>, ...4 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065007" target="go_query">GO:0065007</a></td>
+<td align="center">1.695e-03</td>
+<td align="center">3.088e-04</td>
+<td align="center">4.464e-02</td>
+<td align="center">~0%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>biological regulation</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=napF&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">napF (1)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=acnA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">acnA (106)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=lptA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">lptA (147)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sohA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sohA (224)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=alaS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">alaS (236)</a>, ...36 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065008" target="go_query">GO:0065008</a></td>
+<td align="center">1.839e-03</td>
+<td align="center">3.346e-04</td>
+<td align="center">4.465e-02</td>
+<td align="center">~0%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>regulation of biological quality</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sohA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sohA (224)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadA (255)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiA (370)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaA (532)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kefA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kefA (565)</a>, ...5 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043169" target="go_query">GO:0043169</a></td>
+<td align="center">2.049e-03</td>
+<td align="center">3.835e-04</td>
+<td align="center">4.752e-02</td>
+<td align="center">~9%
+      </td>
+<td align="left"><span class="mf">MF </span></td>
+<td>cation binding</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=uxaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">uxaC (172)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=alaS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">alaS (236)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nagB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nagB (246)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=yfdR&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">yfdR (378)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fucA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucA (510)</a>, ...16 more...</td>
+</tr>
+</tbody>
+</table>
 </div>
 <br><div class="bar">
-<a name="version"></a><b>GOMo version:</b><br>4.12.0 (Release date: Tue Jun 27 02:09:01 2017 -0700)<br><br><a name="reference"></a><b>Reference:</b><br><div class="cite">
+<a name="version"></a><b>GOMo version:</b><br>5.0.0 (Release date: Thu Oct 05 12:17:47 2017 -0700)<br><br><a name="reference"></a><b>Reference:</b><br><div class="cite">
         Mikael Bodén and Timothy L. Bailey,
         "Associating transcription factor binding site motifs with target Go terms and target genes", 
         <i>Nucleic Acids Research</i>, <b>36</b>, 4108-4117, 2008. 
@@ -1435,7 +1663,7 @@ function make_link(text, url) {
       This information can also be useful in the event you wish to report
       a problem with the GOMo software.<br><br>
       Command:<br><textarea rows="5" class="cmd" readonly>gomo --oc gomo_example_output_files --dag go.dag --motifs dpinteract_subset.meme bacteria_escherichia_coli_k12_1000_199.na.csv ama.xml</textarea><br><br>
-      Seed: 516480460<br><br>
+      Seed: 1785595572<br><br>
       Significance Threshold: 0.05<br>
 </div>
 </body>
