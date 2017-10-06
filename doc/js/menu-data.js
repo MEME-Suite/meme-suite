@@ -394,12 +394,16 @@ MemeMenu.data = {
           "info": "CentriMo produces an HTML results file, a TSV results file, and a text file (suitable for plotting) of the number of sites in each window for each motif.",
           "url": "doc/centrimo-output-format.html"
         }, {
+          "title": "GOMo output formats",
+          "info": "GOMo produces an HTML results file, a TSV results file and an XML file",
+          "url": "doc/gomo-output-format.html"
+        }, {
           "title": "MEME-ChIP output formats",
           "info": "MEME-ChIP produces an HTML results file, a TSV file containing a summary of its results, and a file containing all significant motifs in MEME motif format.",
           "url": "doc/meme-chip-output-format.html"
         }, {
           "title": "SpaMo output formats",
-          "info": "SpaMoproduces an HTML results file and a TSV results file",
+          "info": "SpaMo produces an HTML results file and a TSV results file",
           "url": "doc/spamo-output-format.html"
         }, {
           "title": "Peptide-Spectra Match",

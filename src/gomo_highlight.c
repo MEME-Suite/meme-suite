@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2009, UQ
  *
- * GOMO highlight uses the GO Heirarchy to mark results
+ * GOMo highlight uses the GO Heirarchy to mark results
  * as being implied when a more specific term in the heirarcy is
  * also a significant result. It also adds additional information
  * relating to the term, such as its name grouping and relative 
@@ -930,7 +930,7 @@ int main(int argc, char** argv) {
   GODAG_T *godag;
   int i;
   if (argc < 2) {
-    printf("Usage:\n\tgomo_highlight <GO DAG> <GOMO XML>+\n");
+    printf("Usage:\n\tgomo_highlight <GO DAG> <GOMo XML>+\n");
     return 0;
   }
   godag = load_go_dag(argv[1]);

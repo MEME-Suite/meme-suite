@@ -153,7 +153,7 @@
     <div class="pop_content" id="pop_epvalue">
       <p>An empirically generated <i>p</i>-value. The null hypothesis is that by shuffling the labels on gene scores, 
         any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
-        are generated using the null hypothesis and the number of null hypotheis scores that are better than each of the 
+        are generated using the null hypothesis and the number of null hypothesis scores that are better than each of the 
         real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p</i>-value.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -532,7 +532,7 @@
       <h5><a name="epvalue">Empirical <i>p-value</i></a></h5>
       <p>An empirically generated <i>p-value</i>. The null hypothesis is that by shuffling the labels on gene scores, 
         any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
-        are generated using the null hypothesis and the number of null hypotheis scores that are better than each of the 
+        are generated using the null hypothesis and the number of null hypothesis scores that are better than each of the 
         real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p-value</i>.
       </p>
       <h5><a name="eqvalue">Empirical <i>q-value</i></a></h5>

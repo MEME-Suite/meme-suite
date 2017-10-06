@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, UQ
  *
- * GOMO is an implementation of the algorithm described in
+ * GOMo is an implementation of the algorithm described in
  * "Associating transcription factor binding site motifs with target
  * Go terms and target genes"
  * authors: Mikael Boden and Timothy L. Bailey
@@ -246,7 +246,7 @@ struct seq_list_t {
 };
 
 /*
- * A tuple contains the multi-species GOMO score associated with 
+ * A tuple contains the multi-species GOMo score associated with 
  * a given GO term and the counts of Null model items that have been 
  * better. Note: the go_id is not copied on creation so it
  * should not be deallocated on destruction.
@@ -606,9 +606,9 @@ int gomo_result_cmp(const void *v1, const void *v2)
 /*************************************************************************
  * start_xml_output()
  *
- * initiate the output
+ * initiate the output; returns command line
  *************************************************************************/
-void start_xml_output(FILE *xml_output,
+char *start_xml_output(FILE *xml_output,
     uint32_t seed,
     int argc,
     char *argv[],
@@ -677,8 +677,9 @@ void start_xml_output(FILE *xml_output,
   }
   fprintf(xml_output, "\t</program>\n");
   // clean up
-  free(command);
+  //free(command);
   str_destroy(buf, false);
+  return(command);
 }
 
 double get_ama_score(const void *scores_ptr, int index) {
@@ -775,7 +776,7 @@ AMA_LIST_T* create_ama_score_list(
       if (!has_scanned_sequence_pvalue(sseq)) 
         die("The sequence score file does not provide a "
             "p-value for sequence %s (pattern %s). "
-            "Use --gs to prompt GOMO working on "
+            "Use --gs to prompt GOMo working on "
             "gene scores rather than gene-score p-values.\n",
             get_scanned_sequence_name(sseq),
             get_pattern_accession(pattern));
@@ -790,7 +791,7 @@ AMA_LIST_T* create_ama_score_list(
       if (!has_scanned_sequence_score(sseq)) 
         die("The sequence score file does not provide a "
             "score for sequence %s (pattern %s). "
-            "Remove --gs to prompt GOMO working on "
+            "Remove --gs to prompt GOMo working on "
             "gene-score p-values rather than gene scores.\n",
             get_scanned_sequence_name(sseq),
             get_pattern_accession(pattern));
@@ -1250,13 +1251,13 @@ double *calculate_ranksum_pvalues(
 
 /*************************************************************************
  * calculate_scores_and_bin
- * Compute the GOMO multiple-species score for the motif for each GO-term.
+ * Compute the GOMo multiple-species score for the motif for each GO-term.
  * Those scores are saved in "bins" indexed by number of genes annotated
  * to a GO-term.
  *
  *   1) Loops over species calling calculate_ranksum_pvalues, which 
- *      returns an array with all the single-species GOMO scores.
- *   2) Computes the multiple-species GOMO score for each GOterm by
+ *      returns an array with all the single-species GOMo scores.
+ *   2) Computes the multiple-species GOMo score for each GOterm by
  *          computing the geometric mean over species.
  *   3) If the data is not from the null model then tuples are added
  *      recording the goid and score, otherwise counts are added to the
@@ -1335,7 +1336,7 @@ int intcmp(const void *v1, const void *v2) {
 /**************************************************************
  * calculate_qvalues_and_output
  * Current motif p-values are computed empirically for each gene-count bin,
- * and outputs all GOterm GOMO scores (etc) for the motif. 
+ * and outputs all GOterm GOMo scores (etc) for the motif. 
  * 
  * The empirical p-values for all GO-terms in a bin are estimated
  * using the counts of null model p-values that scored lower or equal. 
@@ -1409,7 +1410,6 @@ void calculate_qvalues_and_output(
     fprintf(xml_output,">\n");
   }
   // output the header line to the TSV output
-  fprintf(txt_output, "Motif_Identifier\tGO_Term_Identifier\tGOMo_Score\tp-value\tq-value\n");
   for (i = 0; i < bins->total_tuples; ++i) {
     SEQ_LIST_T *go_term_genes = go_map+(results[i].term_load_num);
     char *term_id = results[i].term_id;
@@ -1695,7 +1695,7 @@ void process_cmd_line(
             "number larger than zero.\n", x);
       *score_E_thresh = x;
     }
-    //threshold of GOMO qvalues expected to report
+    //threshold of GOMo qvalues expected to report
     else if (strcmp(option_name, "t") == 0) {
       double x = parse_double(option_value, 
           "The option t was set to \"%s\" which could "
@@ -1894,6 +1894,7 @@ int main(int argc, char *argv[])
   clock_t c0, c1;
   uint32_t seed;
   bool output_err = false;
+  char *commandline = NULL;
 
   //set seeds on pseudo random number generators
   seed = mt_seed();
@@ -1954,7 +1955,7 @@ int main(int argc, char *argv[])
     txt_fp = fopen(txt_path, "w");
 
     //start output
-    start_xml_output(xml_fp, seed, argc, argv, map_path, ama_paths, 
+    commandline = start_xml_output(xml_fp, seed, argc, argv, map_path, ama_paths, 
         out_dir, clobber, text_only, use_Evalues, score_E_thresh, 
         min_gene_count, filter_motifs, shuffle_scores, q_threshold, 
         gene_url);
@@ -1982,6 +1983,9 @@ int main(int argc, char *argv[])
     mread_destroy(mread);
   }
 
+  // print the text header
+  fprintf(txt_fp, "Motif_Identifier\tGO_Term_Identifier\tGOMo_Score\tp-value\tq-value\n");
+
   logo_name = str_create(10);
   logo_path = str_create(20);
   //Loop on motif_scores
@@ -1990,7 +1994,6 @@ int main(int argc, char *argv[])
     m_scores = (AMA_GROUP_T*)rbtree_value(node);
     
     DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif_id, i, rbtree_size(motif_scores));
-
 
     // create one all inclusive bin 
     bins = bins_create(0, NULL);
@@ -2024,6 +2027,13 @@ int main(int argc, char *argv[])
     // clean up
     bins_destroy(bins);
   }
+
+  // Finish the TSV output
+  char *version_message = "# GOMo (Gene Ontology for Motifs): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  fprintf(txt_fp, "\n%s", version_message);
+  fprintf(txt_fp, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/gomo-output-format.html");
+  fprintf(txt_fp, "# %s\n", commandline);
+  free(commandline);
 
   str_destroy(logo_name, false);
   str_destroy(logo_path, false);

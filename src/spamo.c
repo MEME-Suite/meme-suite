@@ -1264,7 +1264,6 @@ void output_tsv(
     output_secondary_motif_tsv(tsv_file, primary_db, primary_motif, NULL, gmotif->best, n_secondary_motifs, gmotif->others);
   }
 
-  // end TSV output file
   // Finish the TSV output
   char *version_message = "# SpaMo (Spaced Motif Analysis Tool): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
   fprintf(tsv_file, "\n%s", version_message);

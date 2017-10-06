@@ -1,5 +1,8 @@
 Motif_Identifier	GO_Term_Identifier	GOMo_Score	p-value	q-value
 HSF1	GO:0006598	9.960e-04	4.998e-04	9.995e-04
-Motif_Identifier	GO_Term_Identifier	GOMo_Score	p-value	q-value
 RPN4	GO:0000280	9.960e-04	4.998e-04	9.995e-04
 RPN4	GO:0006598	5.820e-03	3.498e-03	3.498e-03
+
+# GOMo (Gene Ontology for Motifs): Version 5.0.0 compiled on Oct  5 2017 at 17:34:57
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/gomo-output-format.html.
+# gomo --seed 1 --nostatus --verbosity 1 --oc results/gomo1 --motifs gomo/motif.meme.txt gomo/GO2Gene.map.csv gomo/ama.nozscoring.xml

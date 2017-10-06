@@ -78,7 +78,7 @@ NORMAL_FILES = \
   GLAM2_method.pdf \
   godag-format.html \
   gomo.html \
-  gomo-format.html \
+  gomo-output-format.html \
   gomo_highlight.html \
   install.html \
   iupac.html \
