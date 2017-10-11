@@ -1,1 +1,0 @@
-../../etc/simple-shared-doc.js
