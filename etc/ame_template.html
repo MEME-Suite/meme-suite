@@ -27,17 +27,17 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
-      <p>The name of the database (file name) that contains the motif.</p>
+      <script>print_doc_para("pop_db", "motif-db", "motif.");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
-      <p>A name for the motif that is unique in the motif database file.</p>
+      <script>print_doc_para("pop_id", "motif-id");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <p>An alternate name of the motif that may be provided in the motif database file.</p>
+      <script>print_doc_para("pop_name", "motif-alt-id");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -96,21 +96,15 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_pvalue">
-      <p>The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
-        adjusted for multiple tests using a Bonferroni correction.  The number of multiple tests 
-	is given at the start of this section.  If the best <i>p</i>-value is <i>p</i> before adjustment, 
-	and the number of multiple tests is <i>n</i>, then the (adjusted)
-	<i>p</i>-value is 1 - (1-<i>p</i>)**<i>n</i>.
-	
-      </p>
+    <div class="pop_content" id="pop_adj_pvalue">
+      <script>print_doc_para('pop_adj_pvalue', 'ame-adj-pvalue', 
+         '(The number of multiple tests is given above.)') 
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>The expected number of motifs that would be as enriched in the
- 	(primary) sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
-	multiplied by the number of motifs in the motif file(s).</p>
+      <script>print_doc_para('pop_evalue', 'ame-evalue');</script> 
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -335,7 +329,7 @@
                 onclick="help_popup(this, 'pop_name')"></div></th>
             <!-- Used by: all methods -->
             <th class="col_corrected_pvalue"><i>p</i>-value&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
+                class="help" onclick="help_popup(this, 'pop_adj_pvalue')"></div></th>
             <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_evalue')"></div></th>
             <th class="col_p_thresh">Pos Thresh &nbsp;<div class="help" 

@@ -969,7 +969,7 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
     // add all aliases to the set
     rbtree_make(alias_set, &(sym->symbol), NULL);
-    for (alias = sym->aliases; *alias != '\0'; alias++) {
+    for (alias = sym->aliases; alias != NULL && *alias != '\0'; alias++) {
       rbtree_make(alias_set, alias, NULL);
     }
     // check if all are case insensitive

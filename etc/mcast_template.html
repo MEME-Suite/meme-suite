@@ -8,6 +8,7 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="mcast_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
@@ -17,35 +18,112 @@
     <span class="sequence ruler" id="ruler">ACGTN</span>
     <span class="line_num ruler" id="num_ruler">500</span>
     <script>$("num_ruler").textContent = data.calc.max_display_num;</script>
+
     <!-- HELP POPUPS -->
+    <div class="pop_content" id="pop_tsv_results">
+      <script>print_doc("pop_tsv_results", "mcast-results-tsv");</script>
+    </div>
+    <div class="pop_content" id="pop_gff_results">
+      <script>print_doc("pop_gff_results", "mcast-results-gff3");</script>
+    </div>
     <div class="pop_content" id="pop_motif_id">
-      <p>The name of the motif.</p>
+      <script>print_doc_para("pop_motif_id", "motif-id");</script>
     </div>
     <div class="pop_content" id="pop_motif_alt">
-      <p>The alternate name of the motif.</p>
+      <script>print_doc_para("pop_motif_alt", "motif-alt-id");</script>
     </div>
     <div class="pop_content" id="pop_motif_width">
-      <p>The width of the motif. No gaps are allowed in motifs supplied to MCAST
-        as it only works for motifs of a fixed width.</p>
+      <script>print_doc_para("pop_motif_width", "motif-width", "MCAST");</script>
     </div>
     <div class="pop_content" id="pop_sdb_name">
-      <p>The name of the (FASTA) sequence database file.</p>
+      <script>print_doc_para("pop_sdb_name", "sdb-name");</script>
     </div>
     <div class="pop_content" id="pop_sdb_psp">
-      <p>The name of the position specific priors file.</p>
+      <script>print_doc_para("pop_sdb_psp", "sdb-psp");</script>
     </div>
     <div class="pop_content" id="pop_sdb_dist">
-      <p>The name of the binned distribution of priors file.</p>
+      <script>print_doc_para("pop_sdb_dist", "sdb-dist");</script>
     </div>
     <div class="pop_content" id="pop_sdb_count">
-      <p>The number of sequences in the database.</p>
+      <script>print_doc_para("pop_sdb_count", "sdb-count");</script>
     </div>
     <div class="pop_content" id="pop_sdb_letters">
-      <p>The number of letters in the sequence database.</p>
+      <script>print_doc_para("pop_sdb_letters", "sdb-letters");</script>
+    </div>
+    <div class="pop_content" id="pop_cluster_start">
+      <script>
+        if (data.settings.genomic_coord) {
+          print_doc_para('pop_cluster_start', 'match-start-genomic', 'matched sequence region');
+          print_doc_para('pop_cluster_start', 'parse-genomic-coord', 'MCAST');
+        } else {
+          print_doc_para('pop_cluster_start', 'match-start-seq', 'matched sequence region');
+        }
+      </script>
+    </div>
+    <div class="pop_content" id="pop_cluster_stop">
+      <script>
+        if (data.settings.genomic_coord) {
+          print_doc_para('pop_cluster_stop', 'match-stop-genomic', 'matched sequence region');
+          print_doc_para('pop_cluster_stop', 'parse-genomic-coord', 'MCAST');
+        } else {
+          print_doc_para('pop_cluster_stop', 'match-stop-seq', 'matched sequence region');
+        }
+      </script>
+    </div>
+    <div class="pop_content" id="pop_cluster_score">
+      <script>print_doc_para('pop_cluster_score', 'mcast-cluster-score');</script>
+    </div>
+    <div class="pop_content" id="pop_cluster_pvalue">
+      <script>print_doc_para('pop_cluster_pvalue', 'mcast-cluster-p-value');</script>
+    </div>
+    <div class="pop_content" id="pop_cluster_evalue">
+      <script>print_doc_para('pop_cluster_evalue', 'mcast-cluster-E-value');</script>
+    </div>
+    <div class="pop_content" id="pop_cluster_qvalue">
+      <script>print_doc_para('pop_cluster_qvalue', 'mcast-cluster-q-value');</script>
+    </div>
+    <div class="pop_content" id="pop_motif_match_score">
+      <script>print_doc_para('pop_motif_match_score', 'motif-match-score', 
+        '<br>Sequences shorter than one or more of the motifs in the motif database file are skipped.');
+      </script>
+    </div>
+    <div class="pop_content" id="pop_motif_match_pvalue">
+      <script>print_doc_para('pop_motif_match_pvalue', 'motif-match-p-value');</script>
+    </div>
+    <div class="pop_content" id="pop_seq_id">
+      <script>print_doc_para('pop_seq_id', 'sequence-id', '.');</script>
+    </div>
+    <div class="pop_content" id="pop_seq_name">
+      <script>print_doc_para('pop_seq_name', 'sequence-name', 'The ');</script>
+    </div>
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
     </div>
     <div class="pop_content" id="pop_mdb_name">
-      <p>The name of the file containing the (MEME-formatted) motifs used in the search.</p>
+      <script>print_doc_para('pop_mdb_name', 'motif-db', 'motifs used in the search.');</script>
     </div>
+    <div class="pop_content" id="pop_genomic_start">
+      <script>
+        print_doc_para('pop_genomic_start', 'match-start-genomic', 'displayed region');
+        print_doc_para('pop_genomic_start', 'parse-genomic-coord', 'MCAST');
+      </script>
+    </div>
+    <div class="pop_content" id="pop_genomic_stop">
+      <script>
+        print_doc_para('pop_genomic_stop', 'match-stop-genomic', 'displayed region');
+        print_doc_para('pop_genomic_stop', 'parse-genomic-coord', 'MCAST');
+      </script>
+    </div>
+    <div class="pop_content" id="pop_seq_start">
+      <script>print_doc_para('pop_seq_start', 'match-start-seq', 'displayed region');</script>
+    </div>
+    <div class="pop_content" id="pop_seq_stop">
+      <script>print_doc_para('pop_seq_stop', 'match-stop-seq', 'displayed region');</script>
+    </div>
+
     <div class="pop_content" id="pop_diagram" style="width:500px;">
       <p>The block diagram shows the motif matches comprising a motif cluster detected by MCAST.
       <ul style="padding-left: 1em; margin-top:5px;">
@@ -68,22 +146,10 @@
           <b>Note: You can change the color of a motif by clicking on the motif in the legend.</b></li>
         <li>The height of a block gives an indication of the significance of the match as
           taller blocks are more significant. The height is calculated to be proportional
-          to the negative logarithm of the motif match
-          <a href="javascript:help_refine('pop_motif_match_pvalue')" ><i>p</i>-value</a>,
+          to the negative logarithm of the motif 
+          <a href="javascript:help_refine('pop_motif_match_pvalue')" >match <i>p</i>-value</a>,
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
       </ul>
-    </div>
-    <div class="pop_content" id="pop_motif_match_score">
-      <p>The score for the match of a position in a sequence to a motif is
-      computed by by summing the appropriate entry from each column of the
-      position-dependent scoring matrix that represents the motif. Sequences
-      shorter than one or more of the motifs are skipped.</p>
-    </div>
-    <div class="pop_content" id="pop_motif_match_pvalue">
-      <p>The <i>p</i>-value of a motif match is the probability of a single random
-      subsequence of the length of the motif 
-      <a href="javascript:help_refine('pop_motif_match_score')">scoring</a> at least as
-      well as the observed match.</p>
     </div>
     <div class="pop_content" id="pop_annotated_sequence">
       <p>A selected portion of the input sequence with the matching motifs displayed above it.</p>
@@ -96,73 +162,6 @@
       to see is between the two needles attached to the buttons. By default the
       two buttons move together, but you can drag one individually by 
       <b>holding shift</b> before you start the drag.<p>
-    </div>
-    <div class="pop_content" id="pop_alph_name">
-      <p>The name of the alphabet symbol.</p>
-    </div>
-    <div class="pop_content" id="pop_alph_bg">
-      <p>The frequency of the alphabet symbol as defined by the background model.</p>
-    </div>
-
-    <div class="pop_content" id="pop_seq_id">
-      <p>The full sequence identifier.</p>
-    </div>
-    <div class="pop_content" id="pop_seq_name">
-      <p>This lists the name of the sequence, typically the chromosome or contig name.</p>
-      <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into sequence name, sequence start and sequence end.</p>
-    </div>
-    <div class="pop_content" id="pop_genomic_start">
-      <p>This lists the first genomic offset (1-based) of the displayed region.</p>
-      <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
-    </div>
-    <div class="pop_content" id="pop_seq_start">
-      <p>This lists the first sequence offset (1-based) of the displayed region.</p>
-    </div>
-    <div class="pop_content" id="pop_genomic_stop">
-      <p>This lists the last genomic offset (1-based) of the displayed region.</p>
-      <p>MCAST was run with <code>--parse-genomic-coord</code> specified and
-      has split the sequence identifier into sequence name, sequence start and sequence end in genome coordinates.</p>
-    </div>
-    <div class="pop_content" id="pop_seq_stop">
-      <p>This lists the last sequence offset (1-based) of the displayed region.</p>
-    </div>
-
-    <div class="pop_content" id="pop_cluster_start">
-      <p>The start of the motif cluster relative to the start of the sequence (1-based).</p>
-    </div>
-    <div class="pop_content" id="pop_cluster_stop">
-      <p>The last position of the motif cluster relative to the start of the sequence (1-based).</p>
-    </div>
-    <div class="pop_content" id="pop_cluster_score">
-      <p>The score that the hidden Markov model created by MCAST assigned to the motif cluster.</p> 
-      <p>This is the sum of the scores of the individual motif matches in the cluster, plus a
-      gap penalty, <i>g</i>, multiplied by the total size of the inter-motif gaps 
-      in the cluster.  Individual motif match scores are log2(<i>P(s)/p</i>), where 
-      <i>s</i> is the <a href="javascript:help_refine('pop_motif_match_score')" >log-odds score</a> 
-      of the motif match, <i>P(s)</i> is the 
-      <a href="javascript:help_refine('pop_motif_match_pvalue')" ><i>p</i>-value</a> 
-      of the motif match, and <i>p</i> is the user-specified 
-      <i>p</i>-value threshold (default: 0.0005).</p>
-    </div>
-    <div class="pop_content" id="pop_cluster_pvalue">
-      <p>The <i>p</i>-value of the motif cluster score.</p>
-      <p>MCAST estimates <i>p</i>-values by fitting an exponential distribution
-      the observed motif cluster scores.</p>
-    </div>
-    <div class="pop_content" id="pop_cluster_evalue">
-      <p>The <i>E</i>-value of the motif cluster score.</p>
-      <p>MCAST estimates this by multiplying the
-        <a href="javascript:help_refine('pop_cluster_pvalue')"><i>p</i>-value</a>
-        of the <a href="javascript:help_refine('pop_cluster_score')">motif cluster score</a>
-        times the (estimated) number of random matches found in the search. </p>
-    </div>
-    <div class="pop_content" id="pop_cluster_qvalue">
-      <p>The <i>q</i>-value of the motif cluster score.</p>
-      <p>MCAST estimates <i>q</i>-values from the motif cluster score <i>p</i>-values
-      using the method of Benjamini and Hochberg 
-      (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).</p>
     </div>
 
     <!-- TEMPLATES -->
@@ -204,7 +203,7 @@
         <div class="help" data-topic="pop_cluster_pvalue"></div>&emsp;
         <h5><i>E</i>-value:</h5> <span class="tvar_evalue"></span>
         <div class="help" data-topic="pop_cluster_evalue"></div>&emsp;
-        <h5><i>q</i>-value:</h5> <span class="tvar_qvalue"></span>
+        <h5>q-value:</h5> <span class="tvar_qvalue"></span>
         <div class="help" data-topic="pop_cluster_qvalue"></div>
       </div>
       <h5>Annotated Sequence <div class="help" data-topic="pop_annotated_sequence"></div></h5>
@@ -243,6 +242,13 @@
       <a class="jump" href="#inputs">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#program">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="mcast.tsv">Results in TSV Format</a>&nbsp;<span id="tsv_results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="mcast.gff">Results in GFF3 Format</a>&nbsp;<span id="gff_results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("tsv_results_help"), "pop_tsv_results");
+        make_help_button($("gff_results_help"), "pop_gff_results");
+      </script>
     </div>
 
     <!-- alert the user when their browser is not up to the task -->

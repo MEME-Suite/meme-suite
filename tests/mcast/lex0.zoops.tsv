@@ -1,4 +1,4 @@
-# pattern_name	sequence_name	start	stop	score	p-value	E-value	q-value	matched_sequence
+pattern_name	sequence_name	start	stop	score	p-value	E-value	q-value	matched_sequence
 cluster-6	recn	71	130	26.0548	0.21357	2.9899	0.53435	TACTGTATATAAAACCAGTTTATACTGTACACAATAACAGTAATGGTTTTTCATACAGGA
 cluster-1	cloacin-df13	97	116	23.4494	0.24535	3.4349	0.53435	TACTGTGTATATATACAGTA
 cluster-8	umu-operon	91	110	20.536	0.29926	4.1897	0.53435	TACTGTATATAAAAACAGTA

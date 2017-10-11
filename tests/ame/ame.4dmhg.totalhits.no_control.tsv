@@ -1,4 +1,4 @@
-rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA_LE	pos	neg
+rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA_max	pos	neg
 1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	6.15e-29	2.08e-26	2.70e-25	338	-52.9	37	0
 2	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	5.75e-7	1.94e-4	2.53e-3	338	-117	27	0
 3	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	1.87e-5	6.29e-3	8.18e-2	338	-44.1	60	0
@@ -13,6 +13,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	2.33e-2	1.00e0	1.30e1	338	-41	76	0
 13	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	2.33e-2	1.00e0	1.30e1	338	-41	76	0
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct  4 2017 at 16:51:06
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct 11 2017 at 15:20:45
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method 4dmhg --scoring totalhits --oc results/ame27 --silent --evalue-report-threshold 100 --bgfile --uniform-- common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

@@ -360,7 +360,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->gff_path
     = make_path_to_file(mcast_options->output_dirname, "mcast.gff");
   scan_options->text_path
-    = make_path_to_file(mcast_options->output_dirname, "mcast.txt");
+    = make_path_to_file(mcast_options->output_dirname, "mcast.tsv");
 
   scan_options->seq_filename = mcast_options->seq_filename;
   scan_options->allow_weak_motifs = true;

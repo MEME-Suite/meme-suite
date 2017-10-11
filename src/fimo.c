@@ -326,12 +326,12 @@ static FIMO_OPTIONS_T process_fimo_command_line(
 
   // Set up path values for needed stylesheets and output files.
   options.HTML_FILENAME = "fimo.html";
-  options.TEXT_FILENAME = "fimo.txt";
+  options.TSV_FILENAME = "fimo.tsv";
   options.GFF_FILENAME = "fimo.gff";
   options.XML_FILENAME = "fimo.xml";
   options.CISML_FILENAME = "cisml.xml";
   options.html_path = make_path_to_file(options.output_dirname, options.HTML_FILENAME);
-  options.text_path = make_path_to_file(options.output_dirname, options.TEXT_FILENAME);
+  options.text_path = make_path_to_file(options.output_dirname, options.TSV_FILENAME);
   options.gff_path = make_path_to_file(options.output_dirname, options.GFF_FILENAME);
   options.xml_path = make_path_to_file(options.output_dirname, options.XML_FILENAME);
   options.cisml_path = make_path_to_file(options.output_dirname, options.CISML_FILENAME);
@@ -398,7 +398,7 @@ bool fimo_record_score(
   bool score_recorded = false;
   if (pvalue <= options.output_threshold) {
     if (options.text_only) {
-      print_site_as_text(match, scanned_seq);
+      print_site_as_tsv(stdout, false, match, scanned_seq);
     } else {
       score_recorded = add_pattern_matched_element(pattern, match);
     }

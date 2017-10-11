@@ -8,9 +8,11 @@
 const int MAX_HTML_MATCHES = 1000;
 
 /***********************************************************************
-  Print plain text record for motif site to standard output.
+  Print TSV record for a motif site.
  ***********************************************************************/
-void print_site_as_text(
+void print_site_as_tsv(
+  FILE *tsv_file,
+  bool print_qvalue,
   MATCHED_ELEMENT_T *match,
   SCANNED_SEQUENCE_T *scanned_seq
 ) {
@@ -19,8 +21,8 @@ void print_site_as_text(
 
   if (print_header) {
     fprintf(
-      stdout, 
-      "# motif_id"
+      tsv_file, 
+      "motif_id"
       "\tmotif_alt_id"
       "\tsequence_name"
       "\tstart"
@@ -45,8 +47,8 @@ void print_site_as_text(
     SWAP(int, start, stop);
   }
   fprintf(
-    stdout, 
-    "%s\t%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t\t%s\n", 
+    tsv_file, 
+    "%s\t%s\t%s\t%d\t%d\t%c\t%g\t%.3g",
     motif_id,
     motif_id2,
     seq_name,
@@ -54,10 +56,16 @@ void print_site_as_text(
     stop,
     get_matched_element_strand(match),
     get_matched_element_score(match),
-    get_matched_element_pvalue(match),
-    seq ? seq : ""
+    get_matched_element_pvalue(match)
   );
-}
+  if (print_qvalue) {
+    fprintf(tsv_file, "\t%.3g", get_matched_element_qvalue(match));
+  } else {
+    fprintf(tsv_file, "\t");
+  }
+  fprintf(tsv_file, "\t%s\n", seq ? seq : "");
+
+} // print_site_as_tsv
 
 /***********************************************************************
  * Print FIMO settings information to an XML file
@@ -232,18 +240,13 @@ void print_fimo_xml_file(
 }
 
 /**********************************************************************
- * This function saves FIMO results as a tab-delimited text file
+ * This function saves significant FIMO results as a TSV file.
  *********************************************************************/
-void print_fimo_text_file(
-  FILE *fimo_file, 
+void print_fimo_tsv_file(
+  FILE *tsv_file, 
   CISML_T *cisml, 
   FIMO_OPTIONS_T options
 ) {
-
-  char *header = 
-    "# motif_id\tmotif_alt_id\tsequence_name\tstart\tstop\tstrand"
-    "\tscore\tp-value\tq-value\tmatched_sequence\n";
-  fputs(header, fimo_file);
 
   CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
   MATCHED_ELEMENT_T *match = NULL;
@@ -256,34 +259,21 @@ void print_fimo_text_file(
     else {
       if (qvalue > options.output_threshold) continue;
     }
-    int start =  get_matched_element_start(match);
-    int stop = get_matched_element_stop(match);
-    if (stop < start) {
-      SWAP(int, start, stop);
-    }
     SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-    PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
-    fprintf(
-      fimo_file,
-      "%s\t%s\t%s\t%d\t%d\t%c\t%g\t%.3g\t%.3g\t%s\n",
-      get_pattern_accession(pattern),
-      get_pattern_name(pattern),
-      get_scanned_sequence_name(scanned_seq),
-      start,
-      stop,
-      get_matched_element_strand(match),
-      get_matched_element_score(match),
-      pvalue,
-      qvalue,
-      get_matched_element_sequence(match)
-    );
+    print_site_as_tsv(tsv_file, true, match, scanned_seq);
   }
 
   free_cisml_match_iterator(it);
+
+  // Finish the TSV output
+  char *version_message = "# FIMO (Find Individual Motif Occurrences): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  fprintf(tsv_file, "\n%s", version_message);
+  fprintf(tsv_file, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/fimo-output-format.html");
+  fprintf(tsv_file, "# %s\n", options.command_line);
 }
 
 /**********************************************************************
- * This function saves FIMO results as a tab-delimited text file
+ * This function saves FIMO results as a GFF3 file.
  *********************************************************************/
 void print_fimo_gff_file(
   FILE *fimo_file,
@@ -791,7 +781,7 @@ void print_fimo_results(
   if (!fimo_file) {
     die("Couldn't open file %s for output.\n", options.text_path);
   }
-  print_fimo_text_file(fimo_file, cisml, options);
+  print_fimo_tsv_file(fimo_file, cisml, options);
   fclose(fimo_file);
 
   // Print GFF.

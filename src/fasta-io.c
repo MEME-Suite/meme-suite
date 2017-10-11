@@ -120,7 +120,7 @@ static bool read_raw_sequence
 
   // Start at the end of the given sequence.
   i_seq = strlen(raw_sequence);
-  assert((int)strlen(raw_sequence) < max_chars);
+  assert((int)strlen(raw_sequence) <= max_chars);
 
   // Read character by character.
   while ((a_char = getc(fasta_file)) != EOF) {
@@ -220,9 +220,9 @@ bool read_one_fasta_segment
 {
   char *name;     // Just the sequence ID.
   char *desc;     // Just the comment field.
-  int         offset = 0;             // Offset of this sequence.
-  char*       new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
-  bool   is_complete;  // Is this a complete sequence?
+  int offset = 0; // Offset of this sequence.
+  char *new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
+  bool is_complete;  // Is this a complete sequence?
 
   // Extract information from the current sequence.
   if (*sequence != NULL) {
@@ -236,7 +236,7 @@ bool read_one_fasta_segment
     len = strlen(old_desc) + 1;
     desc = mm_malloc(sizeof(char) * len);
     strcpy(desc, old_desc);
-    assert(get_seq_length(*sequence) < max_chars);
+    assert(get_seq_length(*sequence) <= max_chars);
     strcpy(new_sequence, get_raw_sequence(*sequence));
     offset = get_seq_offset(*sequence);
     free_seq(*sequence);

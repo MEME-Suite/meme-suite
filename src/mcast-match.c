@@ -1223,7 +1223,7 @@ void mcast_print_results_as_text(
   // Print header line
   fprintf(
     out,
-    "# pattern_name\t"
+    "pattern_name\t"
     "sequence_name\t"
     "start\t"
     "stop\t"

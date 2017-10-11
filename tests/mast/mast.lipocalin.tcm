@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="4.12.0" release="Thu Jul 27 17:36:34 2017 -0700">
+<mast version="5.0.0" release="Thu Oct 05 18:20:51 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast12</arg><arg>-nostatus</arg><arg>meme/meme.lipocalin.tcm.txt</arg><arg>common/lipocalin.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.lipocalin.tcm.txt" last_mod_date="Tue Aug  1 15:47:32 2017">
+		<motif_db source="meme/meme.lipocalin.tcm.txt" last_mod_date="Sun Aug 20 08:15:52 2017">
 			<background A="0.0719998" C="0.0290002" D="0.0679998" E="0.0769997" F="0.0430001" G="0.0569999" H="0.0260002" I="0.048" K="0.0859996" L="0.0869996" M="0.0180003" N="0.053" P="0.0330002" Q="0.0290002" R="0.0310002" S="0.0589999" T="0.048" V="0.0689998" W="0.0170003" Y="0.05"/>
 		</motif_db>
 	</motif_dbs>
@@ -169,5 +169,5 @@ MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
 			<score strand="both" combined_pvalue="5.98e-02" evalue="0.3"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Tue Aug  1 16:49:15 2017" cycles="17350" seconds="0.017"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Wed Oct 11 15:39:13 2017" cycles="17460" seconds="0.017"/>
 </mast>

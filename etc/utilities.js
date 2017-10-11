@@ -1,4 +1,3 @@
-
 /*
  * $
  *
@@ -254,7 +253,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];

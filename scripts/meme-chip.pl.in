@@ -1429,7 +1429,7 @@ sub fimo {
         PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
           {FILE => catfile($fimo_dir, 'fimo.gff'), NAME => 'FIMO GFF'},
           {FILE => catfile($fimo_dir, 'fimo.html'), NAME => 'FIMO HTML'},
-          {FILE => catfile($fimo_dir, 'fimo.txt'), NAME => 'FIMO Text'}
+          {FILE => catfile($fimo_dir, 'fimo.tsv'), NAME => 'FIMO TSV'}
         ]);
     
     next unless &job_ok($registry, $job_id);

@@ -1,4 +1,4 @@
-# motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matched_sequence
+motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matched_sequence
 CGGYGGGG	MEME-2	Scer	1253	1260	-	3.77143	0.000742	0	TGGAGGGG
 GCATCRGRBSAGA	MEME-3	Scer	2080	2092	+	-2.52143	0.00116	0	GCATGGGCATAGA
 GCATCRGRBSAGA	MEME-3	Scer	1760	1772	+	-3.39286	0.00121	0	GCATCGGAAGTTT
@@ -37,3 +37,7 @@ GCATCRGRBSAGA	MEME-3	Scer	8	20	-	-11.4357	0.00955	0	GAGTCTAATTAGA
 GCATCRGRBSAGA	MEME-3	Scer	1830	1842	-	-11.4357	0.00955	0	GTGTTTGATTAGA
 GCATCRGRBSAGA	MEME-3	Scer	2070	2082	+	-11.4357	0.00955	0	GCATCTCATAGCA
 GCATCRGRBSAGA	MEME-3	Scer	223	235	-	-11.4429	0.00981	0	GCCCCCTATGAGG
+
+# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 15:20:49
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/fimo-output-format.html.
+# /Users/t.bailey/meme_hg/discriminative-meme/src/fimo --oc results/fimo2 --motif CGGYGGGG --motif GCATCRGRBSAGA --no-qvalue --thresh 0.01 common/crp0.meme.xml motiph/spiked.fasta

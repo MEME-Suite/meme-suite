@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "4.12.0",
-        "release": "Thu Jul 27 17:36:34 2017 -0700",
+        "version": "5.0.0",
+        "release": "Thu Oct 05 18:20:51 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/lipocalin.s", "-oc", "results/meme13", "-mod",
@@ -203,7 +203,7 @@
             "re": 70.4,
             "llr": 244,
             "bt": 7.2724,
-            "time": 0.075191,
+            "time": 0.075056,
             "psm": [
               [
                 -99, 144, -149, -133, -258, 269, 220, -210, -126, -235, -128,
@@ -472,7 +472,7 @@
             "re": 33.5,
             "llr": 116,
             "bt": 7.40599,
-            "time": 0.136340,
+            "time": 0.136330,
             "psm": [
               [
                 -125, -208, -290, -239, 294, -248, 179, -55, -244, -93, -23,
@@ -693,10 +693,9 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -952,7 +951,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -1355,6 +1358,11 @@ function make_background_source(title, source, text) {
   paraNode.appendChild(titleNode);
   paraNode.appendChild(textNode2);
   return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 </script>
     <script>

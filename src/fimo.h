@@ -50,7 +50,7 @@ typedef struct options {
   char *cisml_path; // Path to CisML XML output file
 
   const char* HTML_FILENAME;    // Name of HTML output file.
-  const char* TEXT_FILENAME;    // Name of plain-text output file.
+  const char* TSV_FILENAME;     // Name of TSV output file.
   const char* GFF_FILENAME;     // Name of GFF output file.
   const char* XML_FILENAME;    // Name of FIMO XML output file.
   const char* CISML_FILENAME;   // Name of CisML XML output file.

@@ -2429,8 +2429,8 @@ void output_tsv_result(
   const char *TP_PCT = "%TP";
   const char *FP = "FP";
   const char *FP_PCT = "%FP";
-  const char *FASTA = "FASTA_LE";
-  const char *PWM = "PWM_GE";
+  const char *FASTA = "FASTA_max";
+  const char *PWM = "PWM_min";
   const char *PLEFT = "pleft";
   const char *PRIGHT = "pright";
   const char *PBOTH = "pboth";

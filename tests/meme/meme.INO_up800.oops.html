@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "4.12.0",
-        "release": "Thu Jul 27 17:36:34 2017 -0700",
+        "version": "5.0.0",
+        "release": "Thu Oct 05 18:20:51 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/INO_up800.s", "-oc", "results/meme7", "-mod",
@@ -172,7 +172,7 @@
             "re": 20.7,
             "llr": 101,
             "bt": 9.62022,
-            "time": 0.820092,
+            "time": 0.848405,
             "psm": [
               [-118, -945, 229, -945], [-945, 129, 129, -118], 
               [-118, -945, 170, -18], [-945, 70, 202, -945], 
@@ -267,7 +267,7 @@
             "re": 20.3,
             "llr": 99,
             "bt": 9.61655,
-            "time": 1.606738,
+            "time": 1.663925,
             "psm": [
               [-945, -945, -945, 162], [-945, -945, -945, 162], 
               [-945, 70, 202, -945], [140, -945, -945, -118], 
@@ -482,10 +482,9 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -741,7 +740,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -1144,6 +1147,11 @@ function make_background_source(title, source, text) {
   paraNode.appendChild(titleNode);
   paraNode.appendChild(textNode2);
   return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 </script>
     <script>

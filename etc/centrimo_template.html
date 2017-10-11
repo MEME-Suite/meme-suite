@@ -149,18 +149,21 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
-      <p>The name of the database (file name) that contains the motif.</p>
+      <script>print_doc_para('pop_db', 'motif-db', 'motif.');</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
-      <p>An ID for the motif that is unique in the motif database file.
-	If more than one motif has the same ID, CentriMo uses only the first such motif.</p>
+      <script>
+        var html2 = '<p>If more than one motif has the same ID, CentriMo uses only the first such motif.</p>';
+        print_doc_para('pop_id', 'motif-id');
+        document.getElementById('pop_id').insertAdjacentHTML('beforeend', html2);
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <p>An alternate ID of the motif that may be provided in the motif database file.</p>
+      <script>print_doc_para('pop_name', 'motif-alt-id');</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -193,14 +196,12 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      <p>The probability that any tested region would be as enriched for 
-      best matches to this motif as the reported region is.</p>
-      <p>The enrichment <i>p</i>-value of a region is <span id="ins_pop_pvalue"><span></p>
+      <script>print_doc_para("pop_pvalue", "centrimo-adj-pvalue", "<p>The enrichment <i>p</i>-value of a motif is <span id='ins_pop_pvalue'></span></p>");</script>
       <script>
         if (data['options']['disc']) {
 	  $("ins_pop_pvalue").innerHTML = 'calculated using Fisher\'s exact test on the enrichment of best matches in the positive sequences ("Region Matches") relative to the negative sequences ("Negative Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match (if any) falls into a given region is the same for all positive and negative sequences.';
-        } else if (data['options']['dist']) {
-	  $("ins_pop_pvalue").innerHTML = 'the probability that the average distance between the best site and the sequence center would be as low or lower than observed, computed using the cumulative Bates distribution.';
+        } else if (data['options']['cd']) {
+	  $("ins_pop_pvalue").innerHTML = 'the probability that the optimal average distance between the best site and the sequence center would be as low or lower than observed, computed using the cumulative Bates distribution.';
         } else {
  	  $("ins_pop_pvalue").innerHTML = 'calculated by using the one-tailed binomial test on the number of sequences with a match to the motif ("Sequence Matches") that have their best match in the reported region ("Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match in a sequence falls in the region is the region width divided by the number of places a motif can align in the sequence (sequence length minus motif width plus 1).';
         }
@@ -210,10 +211,12 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <p>The expected number motifs that would have least one region as enriched for 
-      best matches to the motif as the reported region.  
-      The <i>E</i>-value is the <i>p</i>-value
-      multiplied by the number of motifs in the input database(s).</p>
+      <script>print_doc_para("pop_evalue", "centrimo-evalue", "<span id='ins_pop_evalue'></span>");</script>
+      <script>
+	$("ins_pop_evalue").innerHTML = (data['options']['cd'] ?
+		"optimal average distance to the sequence center as low as observed."
+		: "at least one region as enriched for best matches to the motif as the reported region.");
+      </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -237,24 +240,14 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <p>The width (in sequence positions) of the most enriched region (default mode),
-	<b>or</b> two times the average distance between the center of the best site
-	and the sequence center (--dist mode).
-      A best match to the motif is counted as being in the region if
-      the center of the motif falls in the region.</p>
+      <script>print_doc_para("pop_binw", "centrimo-bin-width");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <p>The number of (positive) sequences whose <b>best</b> match to the motif falls 
-      <span id="ins_bin_sites"></span>.</p>
-      <p><b>Note:</b> This number may be less than the number of (positive) sequences that
-      have a best match in the region. The reason for this is that a sequence may
-      have many matches that score equally best. If <i>n</i> matches have the
-      best score in a sequence, 1/<i>n</i> is added to the appropriate bin
-      for each match.</p>
+      <script>print_doc_para("pop_bin_sites", "centrimo-sites-in-bin", "<span id='ins_bin_sites'></span>");</script>
       <script>
-	$("ins_bin_sites").innerHTML = (data['options']['dist']) ? "anywhere in the sequence" : "in the reported region";
+	$("ins_bin_sites").innerHTML = (data['options']['cd']) ? "anywhere in the sequence" : "in the reported region";
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -317,17 +310,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nbinstested">
-      <p>This is the number of multiple tests (<i>n</i>) done for this motif.  It was
-      used to correct the original <i>p</i>-value of a region for multiple tests
-      using the formula </p>
-      <dl>
-        <dd>p' = 1 - (1-p)^n</dd>
-      </dl>
-      <p>where <i>p</i> is the uncorrected <i>p</i>-value.
-      The number of multiple tests is the number of regions considered times the
-      number of score thresholds considered.  It depends on the motif length, sequence length, 
-      and the type of optimizations being done (central enrichment, local enrichement, score
-      optimization).</p>
+      <script>print_doc_para("pop_nbinstested", "centrimo-mult-tests");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -341,7 +324,7 @@
       <span id="ins_pop_SMmotifs"></span> <b>all</b> the
       selected motifs.
       <script>
-	$("ins_pop_SMmotifs").innerHTML = (data['options']['dist']) 
+	$("ins_pop_SMmotifs").innerHTML = (data['options']['cd']) 
           ? "contain a match to" 
           : "have at least one of their best matches in the most significant region of";
       </script>
@@ -529,7 +512,7 @@
           </h4>
           <script>
             $("ins_ethresh").innerHTML = data['options']["ethresh"];
-            $("ins_test").innerHTML = (data['options']['dist'] ? "the cumulative Bates distribution" : ((data['options']['disc']) ? "Fisher's exact test" : "the binomial test"));
+            $("ins_test").innerHTML = (data['options']['cd'] ? "the cumulative Bates distribution" : ((data['options']['disc']) ? "Fisher's exact test" : "the binomial test"));
           </script>
           <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
             <thead>

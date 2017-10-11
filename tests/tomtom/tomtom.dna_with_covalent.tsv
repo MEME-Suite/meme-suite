@@ -1,4 +1,4 @@
-Query ID	Target ID	Optimal offset	p-value	E-value	q-value	Overlap	Query consensus	Target consensus	Orientation
+# Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensus	Target_consensus	Orientation
 GCAGCA	GCAGCA	0	1.58161e-06	3.32138e-05	6.64275e-05	6	GCAGCA	GCAGCA	+
 GCAGCA	TGCmGC	0	0.000520336	0.0109271	0.0109271	6	GCAGCA	GC1GCA	-
 GCAGCA	Gm7GCA	0	0.0179927	0.377846	0.147551	6	GCAGCA	Gm1GCA	+

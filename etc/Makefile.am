@@ -101,6 +101,7 @@ NORMAL_ETC_FILES = \
   new_icon.png \
   prior1.plib \
   prior30.plib \
+  simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.html \
@@ -120,7 +121,7 @@ BUILT_ETC_FILES = \
   logging.conf \
   meme.css.xsl \
   motif_logo_template.js \
-  simple-shared-doc.js \
+  simple-shared-doc.js.xsl \
   utilities.js.xsl
 
 %.xsl: %
@@ -130,9 +131,6 @@ BUILT_ETC_FILES = \
 	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
 
 SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
-
-simple-shared-doc.js: simple-shared-doc.js.in Makefile
-	$(SED) $(SED_URLS) $< > $@
 
 constants.js: constants.js.in
 	$(SED) $(SED_URLS) $? > $@
@@ -161,5 +159,3 @@ endif
 CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
 
 EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES)
-
-

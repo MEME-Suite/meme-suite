@@ -20,6 +20,7 @@
   <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
+  <xsl:include href="simple-shared-doc.js.xsl" />
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
   <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
@@ -118,12 +119,23 @@
   <xsl:template name="html-js">
     <script type="text/javascript">
       <xsl:call-template name="utilities.js" />
+      <xsl:call-template name="simple-shared-doc.js" />
     </script>
   </xsl:template>
 
   <xsl:template name="help-popups">
+    <div class="pop_content" id="pop_results_tsv">
+      <script>print_doc("pop_results_tsv", "gomo-results-tsv");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_results_xml">
+      <script>print_doc("pop_results_xml", "gomo-results-xml");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_motif">
-      <p>The name (or number) identifying the motif in the input files.</p>
+      <script type="text/javascript">print_doc_para('pop_motif', 'motif-id');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_logo">
@@ -140,26 +152,19 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_goterm">
-      <p>The Gene Ontology Consortium term for a specific role or locality. Used for annotating genes with their purposes.</p>
+      <script type="text/javascript">print_doc_para('pop_goterm', 'gomo-go-term');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gscore">
-      <p>A score generated as the <a href="http://en.wikipedia.org/wiki/Geometric_mean" >geometric mean</a> 
-        of <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U" >rank-sum test(s)</a> for the particular Gene Ontology term.
-        The two groups compared by the rank-sum test are scores of genes annotated with the GO term and scores of genes
-        not annotated with the GO term.</p>
+      <script type="text/javascript">print_doc_para('pop_gscore', 'gomo-score');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_epvalue">
-      <p>An empirically generated <i>p</i>-value. The null hypothesis is that by shuffling the labels on gene scores, 
-        any possible association between the set of genes that a GO term annotates is destroyed. A large number of scores
-        are generated using the null hypothesis and the number of null hypothesis scores that are better than each of the 
-        real scores is summed and then divided by the total null hypothesis scores generated to calculate a <i>p</i>-value.</p>
+      <script type="text/javascript">print_doc_para('pop_epvalue', 'gomo-p-value');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_eqvalue">
-      <p>An empirically generated <i>q</i>-value. The <i>q</i>-values are calculated from the <i>p</i>-values using the 
-        method proposed by Benjamini &amp; Hochberg (1995).</p>
+      <script type="text/javascript">print_doc_para('pop_eqvalue', 'gomo-q-value');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_specif">
@@ -209,6 +214,14 @@
       <a class="jump" href="#overview">Investigated Motifs</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#version">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="gomo.tsv">Results in TSV Format</a>&nbsp;<span id="results_tsv_help"></span>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="gomo.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
+      <script>
+        make_help_button($("results_tsv_help"), "pop_results_tsv");
+        make_help_button($("results_xml_help"), "pop_results_xml");
+      </script>
     </div>
   </xsl:template>
 

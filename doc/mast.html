@@ -84,20 +84,27 @@
 
       <h3>Output</h3>
       <div class="indent">
+        <p>
+          MAST writes its output to files in a directory named
+          <code>mast_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/mast_example_output_files/mast.html><code>mast.html</code></a> -
+            an HTML file that provides the results in a human-readable format</li>
+          <li><a href=examples/mast_example_output_files/mast.tsv><code>mast.txt</code></a> -
+            a plain text file of the results for backwards compatibility with earlier versions of MAST</li>
+          <li><a href=examples/mast_example_output_files/mast.xml><code>mast.xml</code></a> -
+            an XML file that provides the results in a format designed for machine processing</li>
+        </ul>
+
         <p>MAST works by calculating match scores for each sequence in the
         sequence file compared with each of the motifs in the group of motifs you
         provide. For each sequence, the match scores are converted into various
         types of <i>p</i>-values and these are used to determine the overall
         match of the sequence to the group of motifs and the probable order and
         spacing of occurrences of the motifs in the sequence.</p>
-
-        <p>MAST outputs its results as HTML, XML and plain text.
-        The HTML file (<a href=examples/mast_example_output_files/mast.html><code>mast.html</a></code>) 
-	is designed for human viewing 
-        and the XML file (<a href=examples/mast_example_output_files/mast.xml><code>mast.xml</a></code>)
-	is designed for machine processing.
-        The plain text format file (<a href=examples/mast_example_output_files/mast.txt><code>mast.txt</a></code>)
-        is available for backwards compatibility with earlier versions of MAST.</p>
 
         <p>The MAST HTML output contains:</p>
         <ol>

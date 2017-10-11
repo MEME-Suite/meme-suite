@@ -5,6 +5,6 @@ dna_with_covalent	TGCm1C	Gm1GCA	TGCm1C	Jaspar-subset	MA0035.2	Gata1	DSAGATAAGVV	
 dna_with_covalent	TGCm1C	Gm1GCA	TGCm1C	dna_with_covalent	TGCmGC	GC1GCA	TGCmGC	0	0	.	.	.	4.47e+00	5	2	1	1	2.21e-01	8.95e-01
 dna_with_covalent	TGCm1C	Gm1GCA	TGCm1C	Jaspar-subset	MA0039.2	Klf4	DGGGYGKGGC	0	0	.	.	.	5.00e+00	1	0	3	42	5.50e-01	9.99e-01
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Oct  5 2017 at 11:17:31
-# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Oct 11 2017 at 15:20:58
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
 # spamo -oc results/spamo3 -verbosity 1 -xalph -primary TGCm1C -keepprimary -margin 20 -shared 1 -inc MA00* -inc T* -exc MA007* common/dna_with_covalent.fa common/dna_with_covalent.meme common/Jaspar-subset.meme common/dna_with_covalent.meme common/dna_with_covalent.meme

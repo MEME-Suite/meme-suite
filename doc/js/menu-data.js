@@ -394,9 +394,17 @@ MemeMenu.data = {
           "info": "CentriMo produces an HTML results file, a TSV results file, and a text file (suitable for plotting) of the number of sites in each window for each motif.",
           "url": "doc/centrimo-output-format.html"
         }, {
+          "title": "FIMO output formats",
+          "info": "FIMO produces an HTML results file, a TSV results file and a GFF3 file containing all the significant matches for each motif.",
+          "url": "doc/fimo-output-format.html"
+        }, {
           "title": "GOMo output formats",
           "info": "GOMo produces an HTML results file, a TSV results file and an XML file",
           "url": "doc/gomo-output-format.html"
+        }, {
+          "title": "MCAST output formats",
+          "info": "MCAST produces an HTML results file, a TSV results file and a GFF3 file containing all the significant matches to sets of motifs.",
+          "url": "doc/mcast-output-format.html"
         }, {
           "title": "MEME-ChIP output formats",
           "info": "MEME-ChIP produces an HTML results file, a TSV file containing a summary of its results, and a file containing all significant motifs in MEME motif format.",

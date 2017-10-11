@@ -1334,7 +1334,7 @@ bool print_full_results(
  * This function saves the CisML results as a set of files in a
  * directory. The files include:
  *   fimo.xml which uses the CisML schema
- *   fimo.txt which uses plain text with tab-delimited columns
+ *   fimo.tsv which uses plain text with tab-delimited columns
  *   fimo.gff which uses the gff file format.
  *********************************************************************/
 bool print_cisml_as_text(CISML_T *cisml);

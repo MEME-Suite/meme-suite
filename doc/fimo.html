@@ -154,7 +154,7 @@
         <ul>
           <li>An HTML file named <a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a>.</li>
 
-          <li>A plain text file named <a href=examples/fimo_example_output_files/fimo.txt><code>fimo.txt</code></a>.</li>
+          <li>A plain text file named <a href=examples/fimo_example_output_files/fimo.tsv><code>fimo.tsv</code></a>.</li>
 
           <li>A plain text file in
           <a href="http://gmod.org/wiki/GFF3">GFF3 format</a>
@@ -173,54 +173,13 @@
         which are described below.</p>
 
         <p>The <span class="popt">--text</span> option will limit output to
-        plain text sent to the standard output. This will disable the
+        plain text sent to the standard output. This will also disable the
         calculation and printing of <i>q</i>-values.</p>
 
-        <p>The score reported in the GFF3 output is<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
-        and the group name is <br/> 
-	&nbsp;&nbsp;&nbsp;&nbsp;<code>&lt;motif_id&gt;_&lt;sequence_id&gt;&lt;strand&gt;</code>.</p>
-
-        <p>The HTML and plain text output contain the following columns:</p>
-        <ul>
-          <li>The motif identifier</li>
-
-          <li>The (optional) alternate identifier for the motif</li>
-
-          <li>The sequence identifier</li>
-
-          <li>The strand '<code>+</code>' indicates the motif matched the forward
-          strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
-          indicates strand is not applicable (as for amino acid sequences).</li>
-
-          <li>The start position of the motif occurrence (closed, 1-based
-          coordinates, unless genomic coordinates are provided)</li>
-
-          <li>The end position of the motif occurrence (closed, 1-based
-          coordinates, unless genomic coordinates are provided).</li>
-
-          <li>The score for the motif occurrence. The score is computed by by
-          summing the appropriate entries from each column of the
-          position-dependent scoring matrix that represents the motif.</li>
-
-          <li>The <i>p</i>-value of the motif occurrence. The <i>p</i>-value is
-          the probability of a random sequence of the same length as the motif
-          matching that position of the sequence with a score at least as
-          good.</li>
-
-          <li>The <i>q</i>-value of the motif occurrence. The <i>q</i>-value is
-          the estimated false discovery rate if the occurrence is accepted as
-          significant. See Storey JD, Tibshirani R. Statistical significance for
-          genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
-          <b>Note:</b> This column is omitted if you use the <span class=popt>--text</span> switch.
-          </li>
-
-          <li>The sequence matched to the motif.</li>
-
-        </ul>
-
-        <p>The HTML and plain text output is sorted by increasing p-value.</p>
-      </div>
+        <p>
+          <b>Note:</b> See this detailed description of the <a href=fimo-output-format.html>FIMO output formats</a>
+          for more information.
+        </p>
 
       <h3>Options</h3>
       <div class="indent">
