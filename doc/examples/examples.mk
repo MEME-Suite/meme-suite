@@ -122,7 +122,6 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/background \
   memechip_example_output_files/centrimo_out/centrimo.html \
   memechip_example_output_files/centrimo_out/centrimo.tsv \
-  memechip_example_output_files/centrimo_out/centrimo.txt \
   memechip_example_output_files/centrimo_out/site_counts.txt \
   memechip_example_output_files/combined.meme \
   memechip_example_output_files/dreme_out/dreme.html \
