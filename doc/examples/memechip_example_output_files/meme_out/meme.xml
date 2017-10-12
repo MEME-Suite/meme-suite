@@ -169,7 +169,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Thu Jul 27 17:36:34 2017 -0700">
+<MEME version="5.0.0" release="Thu Oct 05 18:20:51 2017 -0700">
 <training_set primary_sequences="memechip_example_output_files/seqs-sampled" primary_count="600" control_sequences="--none--" control_count="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -841,7 +841,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="225" ic="13.8" re="13.9" llr="2169" p_value="9.4e-973" e_value="3.4e-225" bayes_threshold="9.33276" elapsed_time="63.273472">
+<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="225" ic="13.8" re="13.9" llr="2169" p_value="9.4e-973" e_value="3.4e-225" bayes_threshold="9.33276" elapsed_time="61.010487">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -5050,7 +5050,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="176" ic="11.5" re="11.4" llr="1388" p_value="1.6e-580" e_value="7.4e-025" bayes_threshold="9.11504" elapsed_time="118.844765">
+<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="176" ic="11.5" re="11.4" llr="1388" p_value="1.6e-580" e_value="7.4e-025" bayes_threshold="9.11504" elapsed_time="113.803811">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -7625,7 +7625,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" width="29" sites="6" ic="42.6" re="42.7" llr="177" p_value="4.0e-033" e_value="2.3e-006" bayes_threshold="12.9736" elapsed_time="174.165613">
+<motif id="motif_3" name="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" width="29" sites="6" ic="42.6" re="42.7" llr="177" p_value="4.0e-033" e_value="2.3e-006" bayes_threshold="12.9736" elapsed_time="164.754074">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

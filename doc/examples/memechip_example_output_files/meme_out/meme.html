@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Jul 27 17:36:34 2017 -0700",
+        "release": "Thu Oct 05 18:20:51 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "memechip_example_output_files/seqs-sampled", "-oc",
@@ -2546,7 +2546,7 @@
             "re": 13.9,
             "llr": 2169,
             "bt": 9.33276,
-            "time": 63.273472,
+            "time": 61.010487,
             "psm": [
               [77, -681, -129, 85], [-467, -780, 202, -780], 
               [-552, -461, 200, -467], [-780, -780, 202, -552], 
@@ -4383,7 +4383,7 @@
             "re": 11.4,
             "llr": 1388,
             "bt": 9.11504,
-            "time": 118.844765,
+            "time": 113.803811,
             "psm": [
               [-27, 63, 34, -130], [116, -384, -1410, 68], 
               [-1410, -1410, 203, -1410], [197, -1410, -1410, -1410], 
@@ -5822,7 +5822,7 @@
             "re": 42.7,
             "llr": 177,
             "bt": 12.9736,
-            "time": 174.165613,
+            "time": 164.754074,
             "psm": [
               [-62, -923, 177, -923], [-62, 145, -55, -923], 
               [170, -923, -55, -923], [-62, -923, 177, -923], 
@@ -9994,10 +9994,9 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -10253,7 +10252,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -10656,6 +10659,11 @@ function make_background_source(title, source, text) {
   paraNode.appendChild(titleNode);
   paraNode.appendChild(textNode2);
   return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 </script>
     <script>
