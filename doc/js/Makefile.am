@@ -12,8 +12,8 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
-constants.js: constants.js.in
-	$(SED) $(SED_URLS) $? > $@
+constants.js: constants.js.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
 
 # files linked from the etc directory
 SYMLINK_FILES = \
@@ -42,6 +42,7 @@ IN_FILES = \
 
 # Not included in distribution, but installed.
 BUILT_FILES = \
+  constants.js \
   menu-configure.js 
 
 BUILT_SOURCES = $(BUILT_FILES)
