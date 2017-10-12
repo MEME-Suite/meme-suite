@@ -104,7 +104,7 @@ Portfile: dist
 
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
-CLEANFILES = MemeSuite.properties Portfile
+CLEANFILES = MemeSuite.properties
 EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml MemeSuite.properties.in website.mk $(WEBSITE_FILES)
 
 
