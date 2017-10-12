@@ -1,4 +1,4 @@
-# motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matched_sequence
+motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matched_sequence
 MA0531.1	CTCF	chr17	29067479	29067493	+	18	2.95e-07	0.105	CCGACAGATGGCGTT
 MA0531.1	CTCF	chr15	98886983	98886997	-	17.7414	3.78e-07	0.105	CCAACAGGTGGCGCA
 MA0531.1	CTCF	chr4	132806735	132806749	-	17.4655	4.95e-07	0.105	CCACCAGGGGGCGCT
@@ -76,3 +76,7 @@ MA0531.1	CTCF	chr9	57618788	57618802	-	10	9.61e-05	0.817	GCTGCAGAGGGCTCC
 MA0531.1	CTCF	chr6	28617048	28617062	-	9.96552	9.77e-05	0.817	AACCCAGATGGAGTC
 MA0531.1	CTCF	chr6	149137002	149137016	+	9.96552	9.77e-05	0.817	CCATCGGGTGGAGCC
 MA0531.1	CTCF	chr17	24289297	24289311	+	9.93103	9.93e-05	0.82	CCGCCAGATGGCACC
+
+# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 16:55:21
+# The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
+# /Users/t.bailey/meme_hg/discriminative-meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA0531.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna

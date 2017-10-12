@@ -137,31 +137,26 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/fimo_out_1/fimo.gff \
   memechip_example_output_files/fimo_out_1/fimo.html \
   memechip_example_output_files/fimo_out_1/fimo.tsv \
-  memechip_example_output_files/fimo_out_1/fimo.txt \
   memechip_example_output_files/fimo_out_1/fimo.xml \
   memechip_example_output_files/fimo_out_2/cisml.xml \
   memechip_example_output_files/fimo_out_2/fimo.gff \
   memechip_example_output_files/fimo_out_2/fimo.html \
   memechip_example_output_files/fimo_out_2/fimo.tsv \
-  memechip_example_output_files/fimo_out_2/fimo.txt \
   memechip_example_output_files/fimo_out_2/fimo.xml \
   memechip_example_output_files/fimo_out_3/cisml.xml \
   memechip_example_output_files/fimo_out_3/fimo.gff \
   memechip_example_output_files/fimo_out_3/fimo.html \
   memechip_example_output_files/fimo_out_3/fimo.tsv \
-  memechip_example_output_files/fimo_out_3/fimo.txt \
   memechip_example_output_files/fimo_out_3/fimo.xml \
   memechip_example_output_files/fimo_out_4/cisml.xml \
   memechip_example_output_files/fimo_out_4/fimo.gff \
   memechip_example_output_files/fimo_out_4/fimo.html \
   memechip_example_output_files/fimo_out_4/fimo.tsv \
-  memechip_example_output_files/fimo_out_4/fimo.txt \
   memechip_example_output_files/fimo_out_4/fimo.xml \
   memechip_example_output_files/fimo_out_5/cisml.xml \
   memechip_example_output_files/fimo_out_5/fimo.gff \
   memechip_example_output_files/fimo_out_5/fimo.html \
   memechip_example_output_files/fimo_out_5/fimo.tsv \
-  memechip_example_output_files/fimo_out_5/fimo.txt \
   memechip_example_output_files/fimo_out_5/fimo.xml \
   memechip_example_output_files/Klf1.fna \
   memechip_example_output_files/meme-chip.html \
