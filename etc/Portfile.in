@@ -26,6 +26,8 @@ depends_lib         port:ghostscript \
                     port:perl5.24 \
                     port:p5-file-which \
                     port:p5-html-template \
+                    port:p5-html-tree \
+                    port:p5-json \
                     port:p5-math-cdf \
                     port:p5-xml-simple \
                     port:python27 \
