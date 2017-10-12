@@ -12,9 +12,12 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 menu-configure.js: menu-configure.js.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
+constants.js: constants.js.in
+	$(SED) $(SED_URLS) $? > $@
+
 # files linked from the etc directory
 SYMLINK_FILES = \
- constants.js \
+ constants.js.in \
  simple-shared-doc.js \
  centrimo_graph.js \
  delay_draw.js \

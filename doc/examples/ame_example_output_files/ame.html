@@ -7,8 +7,8 @@
       //@JSON_VAR data
       var data = {
         "version": "5.0.0",
-        "revision": "a100509e3fa9d8139fcbbdc4009eb3806b89c005",
-        "release": "Thu Oct 05 12:17:47 2017 -0700",
+        "revision": "1204aa862a2de551c6e81d2576747217107a5878",
+        "release": "Thu Oct 05 18:20:51 2017 -0700",
         "program": "AME",
         "cmd": [
           "ame", "-oc", "ame_example_output_files", "-control", "--shuffle--",
@@ -3388,7 +3388,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 
     </script>
     <script type="text/javascript">
@@ -6823,7 +6823,7 @@ function print_doc(id, doc_type) {
     case 'ame-results-table':
       html = `
 	<p>
-	  The <a href="http://localhost:8080/meme_5.0.0/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a> 
+	  The <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a> 
 	  differs depending on the choice of method for measuring motif enrichment, as shown in the following table. 
 	</p>
 	<table style="width:100%" border=1>
@@ -6993,7 +6993,7 @@ function print_doc(id, doc_type) {
     case 'ame-results-description':
       html = `
         <p>
-          The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a>,
           which depend on the method of enrichment analysis you chose, are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -7053,7 +7053,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -7080,7 +7080,7 @@ function print_doc(id, doc_type) {
           character '#'.
 	</p>
 	<p>
-          The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/centrimo-output-format.html#tsv_results">CentriMo Results TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/centrimo-output-format.html#tsv_results">CentriMo Results TSV Format</a>,
           which depend on whether or not you provide control sequences to CentriMo, are described below.
 	</p>
         <table class="dark" style="width:100%" border=1>
@@ -7185,7 +7185,7 @@ function print_doc(id, doc_type) {
 	</p>
 	<p>
           The names and meanings of the fields in the 
-	  <a href="http://localhost:8080/meme_5.0.0/doc/meme-chip-output-format.html">MEME-ChIP Results Summary TSV Format</a> 
+	  <a href="` + site_url + `/doc/meme-chip-output-format.html">MEME-ChIP Results Summary TSV Format</a> 
 	  are described below. 
 	</p>
         <table class="dark" style="width:100%" border=1>
@@ -7215,7 +7215,7 @@ function print_doc(id, doc_type) {
       html = `
         <p>
           MEME-ChIP outputs a text file ('combined.meme') containing all the significant motifs found by MEME-ChIP.
-          The motifs are in <a href="http://localhost:8080/meme_5.0.0/doc/meme-format.html">Minimal MEME Motif format</a>, 
+          The motifs are in <a href="` + site_url + `/doc/meme-format.html">Minimal MEME Motif format</a>, 
 	  and their IDs correspond to the motif indices given in the "Summary in TSV Format" file ('summary.tsv').
         </p>
         </p>
@@ -7237,7 +7237,7 @@ function print_doc(id, doc_type) {
 	  Your command line is given at the end of the file in a comment line starting with the character '#'.
 	</p>
 	<p>
-	  The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html#results-tsv">SpaMo Results TSV Format</a> 
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#results-tsv">SpaMo Results TSV Format</a> 
 	  are described below. 
 	</p>
 	<table class="dark" style="width:100%" border=1>
@@ -7282,7 +7282,7 @@ function print_doc(id, doc_type) {
 	  The first line contains the (tab-separated) names of the fields.
         </p>
 	<p>
-	  The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html#tsv_dumpseqs">SpaMo Dumpseqs TSV Format</a> 
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#tsv_dumpseqs">SpaMo Dumpseqs TSV Format</a> 
 	  are described below. 
         </p>
 	<table class="dark" style="width:100%">
@@ -7324,7 +7324,7 @@ function print_doc(id, doc_type) {
           character '#'.
         </p>
 	<p>
-	  The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/fimo-output-format.html#results-tsv">FIMO Results TSV Format</a> 
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/fimo-output-format.html#results-tsv">FIMO Results TSV Format</a> 
 	  are described below. 
 	</p>
 	<table class="dark" style="width:100%" border=1>
@@ -7387,7 +7387,7 @@ function print_doc(id, doc_type) {
           Your command line is given at the end of the file in a comment line starting with the character '#'.
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="http://localhost:8080/meme_5.0.0/doc/gomo-output-format.html#results-tsv">GOMo Results TSV Format</a>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/gomo-output-format.html#results-tsv">GOMo Results TSV Format</a>
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -7531,7 +7531,7 @@ function print_doc(id, doc_type) {
         </p>
 	<p>
 	  The names and meanings of each of the fields in 
-          <a href="http://localhost:8080/meme_5.0.0/doc/mcast-output-format.html#results-tsv">MCAST Results TSV Format</a> 
+          <a href="` + site_url + `/doc/mcast-output-format.html#results-tsv">MCAST Results TSV Format</a> 
 	  are described below. 
 	</p>
 	<table class="dark" style="width:100%" border=1>
