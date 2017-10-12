@@ -1,4 +1,4 @@
-#Query ID	Target ID	Optimal offset	p-value	E-value	q-value	Overlap	Query consensus	Target consensus	Orientation
+# Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensus	Target_consensus	Orientation
 WGGGTGTGGYYS	MA0493.1	0	1.69808e-09	1.00696e-06	2.01039e-06	11	TGGGTGTGGCTG	TGGGTGTGGCC	-
 WGGGTGTGGYYS	MA0039.2	0	2.40285e-07	0.000142489	0.000142239	10	TGGGTGTGGCTG	TGGGTGGGGC	+
 WGGGTGTGGYYS	MA0599.1	0	2.69347e-05	0.0159723	0.0106295	10	TGGGTGTGGCTG	GGGGCGGGGC	-
