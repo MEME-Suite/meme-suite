@@ -129,7 +129,7 @@ sub create_examples {
       "fimo_example_output_files",
       [ "example-datasets/mm9_tss_500bp_sampled_1000.fna",
         "example-datasets/some_vertebrates.meme"],
-      [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
+      [\&test_html, "fimo.html", \&test_exists, "fimo.tsv",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
         \&test_exists, "cisml.xml"
       ]);
@@ -192,7 +192,7 @@ sub create_examples {
       "mcast_example_output_files",
       ["example-datasets/Klf1.dreme",
        "example-datasets/Klf1.fna"],
-      [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
+      [\&test_html, "mcast.html", \&test_exists, "mcast.tsv",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
   # meme
@@ -263,7 +263,7 @@ sub create_examples {
       "tomtom_example_output_files", 
       [ "example-datasets/STRGGTCAN.meme", 
         "example-datasets/JASPAR_CORE_2014.meme"],
-      [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
+      [\&test_html, "tomtom.html", \&test_exists, "tomtom.tsv", \&test_exists, "tomtom.xml"]);
   }
 }
 

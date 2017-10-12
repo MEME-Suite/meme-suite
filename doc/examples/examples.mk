@@ -5,7 +5,6 @@ EXAMPLE_OUTPUT_FILES = \
   ame_example_output_files/sequences.tsv \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
-  centrimo_example_output_files/centrimo.txt \
   centrimo_example_output_files/site_counts.txt \
   dreme_example_output_files/dreme.html \
   dreme_example_output_files/dreme.txt \
@@ -43,7 +42,7 @@ EXAMPLE_OUTPUT_FILES = \
   fimo_example_output_files/cisml.xml \
   fimo_example_output_files/fimo.gff \
   fimo_example_output_files/fimo.html \
-  fimo_example_output_files/fimo.txt \
+  fimo_example_output_files/fimo.tsv \
   fimo_example_output_files/fimo.xml \
   glam2_example_output_files/glam2.html \
   glam2_example_output_files/glam2.meme \
@@ -92,7 +91,6 @@ EXAMPLE_OUTPUT_FILES = \
   glam2scan_example_output_files/glam2scan.txt \
   gomo_example_output_files/gomo.html \
   gomo_example_output_files/gomo.tsv \
-  gomo_example_output_files/gomo.txt \
   gomo_example_output_files/gomo.xml \
   gomo_example_output_files/res/logo1.png \
   gomo_example_output_files/res/logo2.png \
@@ -103,7 +101,7 @@ EXAMPLE_OUTPUT_FILES = \
   mcast_example_output_files/cisml.xml \
   mcast_example_output_files/mcast.gff \
   mcast_example_output_files/mcast.html \
-  mcast_example_output_files/mcast.txt \
+  mcast_example_output_files/mcast.tsv \
   mcast_example_output_files/mcast.xml \
   meme_example_output_files/logo1.eps \
   meme_example_output_files/logo1.png \
@@ -215,5 +213,5 @@ EXAMPLE_OUTPUT_FILES = \
   spamo_example_output_files/spamo.html \
   spamo_example_output_files/spamo.tsv \
   tomtom_example_output_files/tomtom.html \
-  tomtom_example_output_files/tomtom.txt \
+  tomtom_example_output_files/tomtom.tsv \
   tomtom_example_output_files/tomtom.xml
