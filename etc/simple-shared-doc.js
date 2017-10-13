@@ -226,7 +226,7 @@ function print_doc(id, doc_type) {
         <table class="dark" style="width:100%" border=1>
 	  <tr> <th>method</th> <th>field</th> <th>name</th> <th>contents</th> </tr>	
     	  <tr> <td>all</td> <td>1</td> <td>rank</td> <td>The rank of the significance of the motif in the sorted results.</td> </tr>
-    	  <tr> <td>all</td> <td>2</td> <td>motif_DB</td> <td> ` + get_doc_text('motif-db', 'motif.') + `</td> </tr>
+    	  <tr> <td>all</td> <td>2</td> <td>motif_DB</td> <td> ` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
     	  <tr> <td>all</td> <td>3</td> <td>motif_ID</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
     	  <tr> <td>all</td> <td>4</td> <td>motif_alt_ID</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
     	  <tr> <td>all</td> <td>5</td> <td>consensus</td> <td> ` + get_doc_text('motif-cons') + `</td> </tr>
@@ -285,7 +285,7 @@ function print_doc(id, doc_type) {
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>1</td> <td>motif_DB</td> <td>` + get_doc_text('motif-db', 'motif.') + `</td> </tr>
+	  <tr> <td>1</td> <td>motif_DB</td> <td>` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
 	  <tr> <td>2</td> <td>motif_ID</td> <td>the ID of the motif</td> </tr>
 	  <tr> <td>3</td> <td>seq_ID</td> <td>the ID of the sequence</td> </tr>
 	  <tr> <td>4</td> <td><i>label_score</i> (either FASTA_score or PWM_score)</td> <td>the value of the score used to label it as positive</td> </tr>
@@ -469,18 +469,18 @@ function print_doc(id, doc_type) {
 	</p>
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-          <tr> <td>1</td> <td>prim_db</td> <td> ` + get_doc_text('motif-db', 'primary motif.') + `</td> </tr>
+          <tr> <td>1</td> <td>prim_db</td> <td> ` + get_doc_text('motif-db', 'the primary motif.') + `</td> </tr>
           <tr> <td>2</td> <td>prim_id</td> <td> ` + get_doc_text('motif-id', 'primary') + `</td> </tr>
           <tr> <td>3</td> <td>prim_alt</td> <td> ` + get_doc_text('motif-alt-id', 'primary') + `</td> </tr>
           <tr> <td>4</td> <td>prim_cons</td> <td> ` + get_doc_text('motif-cons', 'primary') + `</td> </tr>
-          <tr> <td>5</td> <td>sec_db</td> <td> ` + get_doc_text('motif-db', 'secondary motif.') + `</td> </tr>
+          <tr> <td>5</td> <td>sec_db</td> <td> ` + get_doc_text('motif-db', 'the secondary motif.') + `</td> </tr>
           <tr> <td>6</td> <td>sec_id</td> <td> ` + get_doc_text('motif-id', 'secondary') + `</td> </tr>
           <tr> <td>7</td> <td>sec_alt</td> <td> ` + get_doc_text('motif-alt-id', 'secondary') + `</td> </tr>
           <tr> <td>8</td> <td>sec_cons</td> <td> ` + get_doc_text('motif-cons', 'secondary') + `</td> </tr>
           <tr> <td>9</td> <td>trim_left</td> <td>Number of positions trimmed from left of secondary motif.</td> </tr>
           <tr> <td>10</td> <td>trim_right</td> <td>Number of positions trimmed from right of secondary motif.</td> </tr> 
           <tr> <th colspan=3>If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.</th> </tr>
-          <tr> <td>11</td> <td>red_db</td> <td> ` + get_doc_text('motif-db', 'parent motif.') + `</td> </tr>
+          <tr> <td>11</td> <td>red_db</td> <td> ` + get_doc_text('motif-db', 'the parent motif.') + `</td> </tr>
           <tr> <td>12</td> <td>red_id</td> <td> ` + get_doc_text('motif-id', 'parent') + `</td> </tr>
           <tr> <td>13</td> <td>red_alt</td> <td> ` + get_doc_text('motif-alt-id', 'parent') + `</td> </tr>
           <tr> <td>14</td> <td>E-value</td> <td>The expected number motifs that would have least one spacing as enriched as the best spacing for this secondary. 
@@ -802,6 +802,40 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
+    case 'tomtom-results-tsv':
+      html = `
+	<p>
+          Tomtom outputs a tab-separated values (TSV) file ('tomtom.tsv') that contains one line for each motif
+	  found to be significantly enriched.
+	  The lines are grouped by query motif and sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the character '#'.
+	</p>
+	<p>
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/tomtom-output-format.html#results-tsv">Tomtom Results TSV Format</a> 
+	  are described below. 
+	</p>
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>Query_ID</td> <td> ` + get_doc_text('motif-id', 'query') + `</td> </tr>
+          <tr> <td>2</td> <td>Target_ID</td> <td> ` + get_doc_text('motif-id', 'target') + `</td> </tr>
+          <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_doc_text('tomtom-offset') + `</td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('tomtom-p-value') + `</td> </tr>
+          <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('tomtom-E-value') + `</td> </tr>
+          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('tomtom-q-value') + `</td> </tr>
+          <tr> <td>7</td> <td>Overlap</td> <td> ` + get_doc_text('tomtom-overlap') + `</td> </tr>
+          <tr> <td>8</td> <td>Query_consensus</td> <td>A consensus sequence
+                computed from the letter frequencies in the query motif
+                (as described <a href="#consensus_doc">below</a>).</td> </tr>
+          <tr> <td>9</td> <td>Target_consensus</td> <td>A consensus sequence
+                computed from the letter frequencies in the target motif
+                (as described <a href="#consensus_doc">below</a>).</td> </tr>
+          <tr> <td>10</td> <td>Orientation</td> <td> ` + get_doc_text('tomtom-orientation', "<br>A value of '+' means that the target motif is as it appears in the database. A value of '-' means that the reverse complement of the target motif is shown.") + `</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
     default:
       html = "Error--Unrecognized doc_type: " + doc_type;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -823,7 +857,7 @@ function get_doc_text(doc_type, extra) {
     // shared
     case 'motif-db':
       return(`
-	The name of the file of motifs ("motif database file") that contains the ` + extra + `
+	The name of a file of motifs ("motif database file") that contains ` + extra + `
       `);
     case 'motif-id':
       return(`
@@ -1046,8 +1080,7 @@ function get_doc_text(doc_type, extra) {
         The <i>E</i>-value of the motif cluster score.<br>
 	The <i>E</i>-value is an estimate of the <i>number</i> of false positive matches
 	with <i>p</i>-values at least as good as this match\'s.  
-        MCAST estimates this by multiplying the
-        motif cluster score <i>p</i>-value
+        MCAST estimates this by multiplying the motif cluster score <i>p</i>-value
         times the (estimated) number of random matches found in the search.
       `);
     case 'mcast-cluster-q-value':
@@ -1058,6 +1091,40 @@ function get_doc_text(doc_type, extra) {
        MCAST estimates q-values from the motif cluster score <i>p</i>-values
        using the method of Benjamini and Hochberg
        (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+      `);
+
+    // Tomtom
+    case 'tomtom-offset':
+      return( `
+        The offset of the query motif relative to the target motif in the optimal alignment.<br>
+ 	A positive value indicates the query is shifted right.
+      `);
+    case 'tomtom-p-value':
+      return( `
+        The probability that a random motif of the same width as the target would have an 
+	optimal alignment with a match score as good or better than the target's.<br>
+	Tomtom estimates the <i>p</i>-value using a null model consisting of sampling
+	motif columns from all the columns in the set of target motifs.
+      `);
+    case 'tomtom-E-value':
+      return( `
+	The expected number of false positives in the matches up to this point.<br>
+	Tomtom estimates the <i>E</i>-value by multiplying the <i>p</i>-value by
+	the total number of target motifs in all the target databases.
+      `);
+    case 'tomtom-q-value':
+      return( `
+	The minimum FDR (False Discovery Rate) required to include this match.</br>
+	Tomtom estimates q-values from the <i>p</i>-values 
+	using the method proposed by Benjamini & Hochberg (1995).
+      `);
+    case 'tomtom-overlap':
+      return( `
+	The number of motif columns that overlap in the optimal alignment.
+      `);
+    case 'tomtom-orientation':
+      return( `
+	The orientation of the target motif that gave the optimal alignment. ` + extra + `
       `);
   }
 

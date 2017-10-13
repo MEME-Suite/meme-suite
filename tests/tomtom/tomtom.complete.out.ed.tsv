@@ -1,4 +1,4 @@
-# Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensus	Target_consensus	Orientation
+Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensus	Target_consensus	Orientation
 V_MYOD_01	V_MYOD_01	0	1.65788e-22	8.28938e-22	1.65788e-21	12	CAACAGGTGGTG	CAACAGGTGGTG	+
 V_MYOD_01	V_E47_01	1	2.95583e-06	1.47792e-05	1.47792e-05	12	CAACAGGTGGTG	ACGGCAGGTGTCCCC	+
 V_MYOD_01	V_AP4_01	2	0.000663986	0.00331993	0.00165996	12	CAACAGGTGGTG	AGAACCAGCTGCGGTCAG	+
@@ -24,3 +24,7 @@ V_AP4_01	V_MYOD_01	-2	0.000433252	0.00216626	0.00216626	12	AGAACCAGCTGCGGTCAG	CA
 V_AP4_01	V_E47_01	0	0.00112956	0.0056478	0.0037652	15	AGAACCAGCTGCGGTCAG	GCGGACACCTGCCGG	-
 V_AP4_01	V_CMYB_01	-1	0.0196777	0.0983887	0.0327962	17	AGAACCAGCTGCGGTCAG	CCCCCAACCGCCATTGGG	-
 V_AP4_01	V_VMYB_01	-3	0.443068	2.21534	0.492298	10	AGAACCAGCTGCGGTCAG	TTCCGTTATT	-
+
+# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Oct 12 2017 at 10:44:06
+# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
+# /Users/t.bailey/meme_hg/discriminative-meme/src/tomtom -verbosity 1 -dist ed -oc results/tomtom10 common/sample.meme common/sample.meme

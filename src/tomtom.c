@@ -2031,7 +2031,7 @@ int main(int argc, char *argv[]) {
   TOMTOM_T opts;
   ARRAYLST_T *query_dbs, *target_dbs, *query_motifs, *target_motifs;
   MLEN_T *t_mlen;
-  FILE *text_output; // where to write legacy output
+  FILE *tsv_output; // where to write legacy output
   FILE *match_tmp = NULL;
   int i, j, query_count, target_count, targets_len, qdb_i, qdb_remain;
   TOMTOM_MATCH_T *match, **match_list;
@@ -2114,7 +2114,7 @@ int main(int argc, char *argv[]) {
   // **********************************************
   if (opts.text_only == true) {
     // Legacy: plain text output to standard out.
-    text_output = stdout;
+    tsv_output = stdout;
   } else {
     char *path;
     if (create_output_directory(opts.outdir, opts.clobber, (verbosity >= NORMAL_VERBOSE))) {
@@ -2123,7 +2123,7 @@ int main(int argc, char *argv[]) {
     }
     // Create the name of the output files (text, XML, HTML) and open them
     path = make_path_to_file(opts.outdir, TSV_FILENAME);
-    if ((text_output = fopen(path, "w")) == NULL) {
+    if ((tsv_output = fopen(path, "w")) == NULL) {
       die("Unable to open \"%s\" for writing.\n", path);
     }
     free(path);
@@ -2134,7 +2134,7 @@ int main(int argc, char *argv[]) {
   // ********************************************
   // Start text output
   // ********************************************
-  fprintf(text_output, "# Query_ID\tTarget_ID\tOptimal_offset\tp-value\tE-value"
+  fprintf(tsv_output, "Query_ID\tTarget_ID\tOptimal_offset\tp-value\tE-value"
       "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\n");
   // ********************************************
   // Setup for the query loop
@@ -2301,7 +2301,7 @@ int main(int argc, char *argv[]) {
       // Print text output. 
       // Note that this doesn't record the target database of the match so
       // it could be ambiguous.
-      fprintf(text_output,
+      fprintf(tsv_output,
           "%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\n",
           get_motif_id(query_motif),
           get_motif_id(match->target),
@@ -2350,6 +2350,17 @@ int main(int argc, char *argv[]) {
   // clean up
   rbtree_destroy(seen);
   free(match_list);
+
+  // ********************************************
+  // Finish the TSV results
+  // ********************************************
+  char *version_message = "# Tomtom (Motif Comparison Tool): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  char *commandline = get_command_line(argc, argv);
+  fprintf(tsv_output, "\n%s", version_message);
+  fprintf(tsv_output, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/tomtom-output-format.html");
+  fprintf(tsv_output, "# %s\n", commandline);
+  free(commandline);
+  fclose(tsv_output);
 
   // ********************************************
   // Write out the XML results

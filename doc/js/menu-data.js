@@ -414,6 +414,10 @@ MemeMenu.data = {
           "info": "SpaMo produces an HTML results file and a TSV results file",
           "url": "doc/spamo-output-format.html"
         }, {
+          "title": "Tomtom output formats",
+          "info": "Tomtom produces an HTML results file, a TSV results file and a XML file containing all the significant matches for each motif.",
+          "url": "doc/tomtom-output-format.html"
+        }, {
           "title": "Peptide-Spectra Match",
           "info": "Peptides identified from tandem mass spectra.",
           "url": "doc/psm-format.html"

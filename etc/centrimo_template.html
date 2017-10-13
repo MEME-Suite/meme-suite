@@ -9,6 +9,7 @@
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="centrimo_graph.js"></script>
     <script src="centrimo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
@@ -21,6 +22,14 @@
       <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_results">
       <script>print_doc("pop_results", "centrimo-results-tsv");</script>
       <script>print_doc("pop_results", "motif-consensus");</script>
@@ -782,6 +791,13 @@
     </div>
     <h2 id="inputs" class="mainh pad2">Input Files</h2>
     <div class="box">
+      <h4>Alphabet</h4>
+      <span id="bg_source"></span>
+      <div class="pad" id="alpha_bg"></div>
+      <script>
+        $("bg_source").appendChild(make_background_source("Background source", data.options['bfile']));
+        $("alpha_bg").appendChild(make_alpha_bg_table(centrimo_alphabet));
+      </script>
       <h4>Sequences</h4>
       <table class="inputs">
         <tr><th>Database</th><th>Source</th><th>Sequence Count</th></tr>
@@ -858,10 +874,6 @@
 	<tr>
 	  <th>Convert Motifs to Different Alphabet?</th>
 	  <td id="opt_xalph"></td>
-	</tr>
-	<tr>
-	  <th>Background Model</th>
-	  <td id="opt_bfile"></td>
 	</tr>
 	<tr>
 	  <th>Motif Pseudo-Counts</th>

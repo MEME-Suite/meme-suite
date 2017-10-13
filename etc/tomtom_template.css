@@ -204,7 +204,7 @@ span.strand_none, span.strand_given, span.strand_both, span.dist_allr,
 }
 
 td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
-    td.allr span.dist_alr, td.ed span.dist_ed, td.kullback span.dist_kullback, 
+    td.allr span.dist_allr, td.ed span.dist_ed, td.kullback span.dist_kullback, 
     td.pearson span.dist_pearson, td.sandelin span.dist_sandelin,
     td.blic1 span.dist_blic1, td.blic5 span.dist_blic5, td.llr1 span.dist_llr1,
     td.llr5 span.dist_llr5, td.evalue span.ttype_evalue, td.qvalue span.ttype_qvalue {

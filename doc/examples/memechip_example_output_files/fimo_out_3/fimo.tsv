@@ -153,6 +153,6 @@ MA0545.1	HLH-1	chr14	47973861	47973871	+	10.6338	9.49e-05	0.406	AAACACCTGGC
 MA0545.1	HLH-1	chr1	134264661	134264671	-	10.5915	9.74e-05	0.411	CATCAGCTGAC
 MA0545.1	HLH-1	chr3	138480472	138480482	-	10.5915	9.74e-05	0.411	CATCAGCTGAC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 16:55:21
+# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 17:46:00
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # /Users/t.bailey/meme_hg/discriminative-meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna

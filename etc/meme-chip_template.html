@@ -10,6 +10,7 @@
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="meme-chip_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -17,6 +18,14 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)" 
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_summary">
       <script>print_doc("pop_summary", "meme-chip-results-tsv");</script>
       <script>print_doc("pop_summary", "motif-consensus");</script>
@@ -196,6 +205,13 @@
     <!-- write out input files -->
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div id="input_files" class="box">
+      <h4>Alphabet</h4>
+      <span id="bg_source"></span>
+      <div class="pad" id="alpha_bg"></div>
+      <script>
+        $("bg_source").appendChild(make_background_source("Background source", data.background['source']));
+        $("alpha_bg").appendChild(make_alpha_bg_table(memechip_alphabet));
+      </script>
       <div id="sequence_db"></div>
       <script>make_sequence_db_listing('sequence_db', "Primary Sequences");</script>
       <div id="neg_sequence_db"></div>

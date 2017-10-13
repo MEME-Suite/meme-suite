@@ -761,37 +761,41 @@ void ame_usage(char *format, ...) {
   va_list argp;
   char *usage = 
     "Usage: ame [options] <sequence file> <motif file>+\n"
-    "	  <sequence file> sorted sequences in FASTA format\n"
-    "	  <motif> 	  motifs in MEME format\n"
+    "     <sequence file>           file of sequences in FASTA format\n"
+    "     <motif file>+             file(s) of motifs in MEME format\n"
     "\n"
     "     --o                       <output dir> output directory; default=ame_out\n"
     "     --oc                      <output dir> overwrite output; default=ame_out\n"
     "     --control                 <control file> control sequences in FASTA format or the keyword\n"
     "                               '--shuffle--' to use shuffled versions of the primary sequences\n"
+    "     --kmer <k>                preserve k-mer frequencies when shuffling letters; default: %d\n"
+    "     --seed <s>                random number seed (integer); default: %d\n"
     "     --method                  [fisher|3dmhg|4dmhg|ranksum|pearson|spearman]\n"
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
     "                                 default: avg\n"
-    "     --xalph                   <alph file> motifs will be converted to this custom alphabet\n"
-    "     --bfile                   <bfile> background model file; default: motif file freqs\n"
+    "     --pvalue-threshold        <pvt> PWM hit threshold; default: %g\n"
     "     --length-correction       adjust PWM scores for sequence length;\n"
     "                                 default: don't correct for sequence length\n"
-    "     --pvalue-threshold        <pvt> PWM hit threshold; default: %g\n"
     "     --evalue-report-threshold <pv> motif significance reporting threshold; default: %g\n"
-    "     --fix-partition           <int> number of sequences in positive partition;\n"
-    "                                 default: unconstrained partition maximization\n"
-    "     --poslist                 [fasta|pwm] partition on affinity (fasta) or motif (pwm) scores;\n"
-    "                                 default: fasta\n"
     "     --pwm-threshold           <pwmt> minimum PWM score for sequence to be positive\n"
     "                                 (requires --poslist fasta); default: %g\n" 
     "     --fasta-threshold         <ft> maximum FASTA score for sequence to be positive\n"
     "                                 (requires --poslist pwm); default: %g\n"
-    "     --linreg-switchxy         switch roles of X=FASTA scores and Y=PWM scores\n"
+    "     --fix-partition           <int> number of sequences in positive partition;\n"
+    "     --poslist                 [fasta|pwm] partition on affinity (fasta) or motif (pwm) scores;\n"
+    "                                 default: fasta\n"
     "     --log-fscores             use log of FASTA scores (pearson) or log of ranks (spearman)\n"
     "     --log-pwmscores           use log of log of PWM scores\n"
+    "     --linreg-switchxy         switch roles of X=FASTA scores and Y=PWM scores\n"
+    "     --xalph                   <alph file> motifs will be converted to this custom alphabet\n"
+    "     --bfile                   <bfile> background model file; default: motif file freqs\n"
+    "                                 default: unconstrained partition maximization\n"
     "     --motif-pseudo            <pc> pseudocount for creating PWMs from motifs; default: %g\n"
-    "     --kmer <k>                preserve k-mer frequencies when shuffling letters; default: %d\n"
-    "     --seed <s>                random number seed (integer); default: %d\n"
+    "     --inc <pattern>           name pattern to select as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
+    "     --exc <pattern>           name pattern to exclude as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
     "     --verbose                 [1|2|3|4|5] controls program verbosity (5=maximum verbosity);\n"
     "                                 default: %d\n"
     "     --help                    print this message and exit\n"
@@ -823,7 +827,7 @@ void ame_usage(char *format, ...) {
 * Get and process the command line options.
 *****************************************************************************/
 void ame_getopt(int argc, char *argv[]) {
-  const int num_options = 28; // change this if the number of options changes
+  const int num_options = 29; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
@@ -834,6 +838,8 @@ void ame_getopt(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
+    {"inc", REQUIRED_VALUE},
+    {"exc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"fasta-threshold", REQUIRED_VALUE},
     {"pwm-threshold", REQUIRED_VALUE},
@@ -841,7 +847,6 @@ void ame_getopt(int argc, char *argv[]) {
     {"evalue-report-threshold", REQUIRED_VALUE},
     {"scoring", REQUIRED_VALUE},
     {"method", REQUIRED_VALUE},
-    //{"rsmethod", REQUIRED_VALUE},//
     {"poslist", REQUIRED_VALUE},
     {"verbose", REQUIRED_VALUE},
     {"silent", NO_VALUE},
@@ -892,6 +897,10 @@ void ame_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "motif-pseudo") == 0
       || strcmp(option_name, "pseudocount") == 0) {
       options.pseudocount = atof(option_value);
+    } else if (strcmp(option_name, "inc") == 0) {
+     arraylst_add(option_value, options.include_patterns);
+    } else if (strcmp(option_name, "exc") == 0) {
+     arraylst_add(option_value, options.exclude_patterns);
     } else if (strcmp(option_name, "pwm-threshold") == 0) {
       options.fisher_pwm_threshold = atof(option_value);
     } else if (strcmp(option_name, "fasta-threshold") == 0) {

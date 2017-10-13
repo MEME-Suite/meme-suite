@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.0" release="Thu Oct 05 18:20:51 2017 -0700">
+<mcast version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
 <command-line>/Users/t.bailey/meme_hg/discriminative-meme/src/mcast -oc results/mcast2 -parse-genomic-coord fimo/GCN4.meme.txt fimo/GCN4_YPD-genomic.fasta</command-line>
 <sequence-data num-sequences="58" num-residues="32765" />
 <alphabet>nucleotide</alphabet>

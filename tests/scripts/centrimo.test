@@ -171,11 +171,11 @@ my $motif_pseudo = 1;
   'results/centrimo6'
 );
 
-&test('centrimo7', 'centrimo with --local, --sep, --neg, sequence bg (default)',
+&test('centrimo7', 'centrimo with --local, --sep, --neg, --bfile file',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo7', 
     '--local', '--sep', '--neg', 'common/Klf1-200.fa',
-    '--motif-pseudo', $motif_pseudo,
+    '--motif-pseudo', $motif_pseudo, '--bfile', 'common/non-uniform.bg',
     'common/Klf1.fa', 'common/Jaspar-subset.meme'],
   [
     {

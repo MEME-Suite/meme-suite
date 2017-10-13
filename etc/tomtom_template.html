@@ -6,6 +6,7 @@
     <script src="tomtom_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
@@ -16,19 +17,23 @@
   <body data-scrollpad="true">
     <div id="grey_out_page" class="grey_background" style="display:none;"></div>
     <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_results_tsv">
+      <script>print_doc("pop_results_tsv", "tomtom-results-tsv");</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_query_db">
-      <p>The database containing the query motif. Refer to the query databases
-      table for details.</p>
+      <script>print_doc_para("pop_query_db", "motif-db", "the query motif(s). Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_name">
-      <p>The ID of the query motif.</p>
+      <script>print_doc_para("pop_query_name", "motif-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_query_alt">
-      <p>The alternate ID of the query motif.</p>
+      <script>print_doc_para("pop_query_alt", "motif-alt-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -37,26 +42,29 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_motif_consensus">
+      <script>print_doc("pop_motif_consensus", "motif-consensus");</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_query_preview">
       <p>The motif preview. On supporting browsers this will display as a motif
-      logo, otherwise the consensus sequence will be displayed.</p>
+      logo, otherwise the <a href="javascript:help_refine('pop_motif_consensus')">consensus</a> sequence will be displayed.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_matches">
-      <p>The number of significant matches of the query motif to a motif in the
-      target database.</p>
+      <p>The number motifs in the target database with a significant match to the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_list">
-      <p>Links to the first 20 matches of the query motif to a motif in the
-      target database.</p>
+      <p>Links to the (up to) twenty target motifs with the most significant matches to the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_db_name">
-    <p>The database name.</p>
+      <script>print_doc_para("pop_db_name", "motif-db", "target motifs. Tomtom removes the '.meme' file name extension, if present.");</script>
     <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -67,71 +75,59 @@
     </div>
     
     <div class="pop_content" id="pop_db_matched">
-      <p>The number of motifs that had a match with at least one of the query
-      motifs.</p>
+      <p>The number of motifs in this database that have a significant match to at least one of the query motifs.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_summary">
-      <p>The summary gives information about the matched motif. Mouse over each
+      <p>The summary gives information about the target motif. Mouse over each
       row to show further help buttons for each specific title.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_name">
-      <p>The ID of the matched motif with the optional alternate ID shown in parentheses.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    
-    <div class="pop_content" id="pop_match_alt">
-      <p>The alternative name of the matched motif.</p>
+      <p>The ID of the target motif with the optional alternate ID shown in parentheses.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_db">
-      <p>The database containing the matched motif.</p>
+      <script>print_doc_para("pop_match_db", "motif-db", "the matched motif. Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_pvalue">
-      <p>The probability that the match occurred by random chance according to
-      the null model.</p>
+      <script>print_doc_para("pop_match_pvalue", "tomtom-p-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_evalue">
-      <p>The expected number of false positives in the matches up to this
-      point.</p>
+      <script>print_doc_para("pop_match_evalue", "tomtom-E-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_qvalue">
-      <p>The minimum <b>F</b>alse <b>D</b>iscovery <b>R</b>ate required to
-      include the match.</p>
+      <script>print_doc_para("pop_match_qvalue", "tomtom-q-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_overlap">
-      <p>The number of letters that overlaped in the optimal alignment.</p>
+      <script>print_doc_para("pop_match_overlap", "tomtom-overlap");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_offset">
-      <p>The offset of the query motif relative to the matched motif in the optimal
-      alignment.</p>
+      <script>print_doc_para("pop_match_offset", "tomtom-offset");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_orientation">
-      <p>The orientation of the matched motif that gave the optimal alignment. 
-      A value of "normal" means that the matched motif is as it appears in 
-      the database. Otherwise, the matched motif has been reverse complemented.</p>
+      <script>print_doc_para("pop_match_orientation", "tomtom-orientation", "<br>A value of 'Normal' means that the target motif is as it appears in the database. A value of 'Reverse Complement' means that the reverse complement of the target motif is shown.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_alignment">
-      <p>The image shows the alignment of the two motifs. The matched motif is 
-      shown on the top and the query motif is shown on the bottom.</p>
+      <p>The image shows the optimal alignment of the two motifs. The sequence logo
+      of the target motif is shown aligned above the logo for the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -176,6 +172,16 @@
       <p>Specify the height of the generated logo.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!-- }}} -->
     <div id="download" class="hidden">
       <form id="logo_form" method="post" action="">
@@ -267,7 +273,13 @@
         class="jump" href="#target_dbs">Target Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#matches">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#settings">Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#program">Program information</a>
+        class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="tomtom.tsv">Results in TSV Format</a>&nbsp;<span id="results_tsv"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+          &nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="tomtom.xml">Results in XML Format</a>
+      <script>
+        make_help_button($("results_tsv"), "pop_results_tsv");
+      </script>
     </div>
 
     <div id="query_motifs" class="header">
@@ -279,8 +291,8 @@
         <thead>
           <tr>
           <th><span>Database <div class="help" data-topic="pop_query_db"></div></span></th>
-          <th><span>ID<div class="help" data-topic="pop_query_name"></div></span></th>
-          <th><span>Alt. ID<div class="help" data-topic="pop_query_alt"></div></span></th>
+          <th><span>ID <div class="help" data-topic="pop_query_name"></div></span></th>
+          <th><span>Alt. ID <div class="help" data-topic="pop_query_alt"></div></span></th>
           <th><span>Preview <div class="help" data-topic="pop_query_preview"></div></span></th>
           <th><span>Matches <div class="help" data-topic="pop_query_matches"></div></span></th>
           <th><span>List <div class="help" data-topic="pop_query_list"></div></span></th>
@@ -337,7 +349,7 @@
             <tbody class="match_entry">
               <tr>
                 <th style="text-align:left;"><span>Summary <div class="help" data-topic="pop_match_summary"></div></span></th>
-                <th style="text-align:left;"><span>Alignment <div class="help" data-topic="pop_match_alignment"></div></span></th>
+                <th style="text-align:left;"><span>Optimal Alignment <div class="help" data-topic="pop_match_alignment"></div></span></th>
               </tr>
               <tr>
                 <td style="vertical-align:top">
@@ -405,7 +417,7 @@
       <span><a id="link_before_program" href="#">Previous</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4>Background</h4>
+      <h4>Alphabet</h4>
       <span id="bg_source"></span>
       <span id="alpha_bg"></span>
       <script>
@@ -441,7 +453,7 @@
         <tr>
           <th>Match Threshold</th>
           <td id="opt_ttype">
-            Matches must have a <span class="ttype_evalue">E-value</span><span class="ttype_qvalue">q-value</span> of <span id="opt_thresh"></span> or smaller.
+            Matches must have a <span class="ttype_evalue"><i>E</i>-value</span><span class="ttype_qvalue">q-value</span> of <span id="opt_thresh"></span> or smaller.
           </td>
         </tr>
       </table>

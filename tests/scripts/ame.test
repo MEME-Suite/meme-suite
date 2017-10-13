@@ -1,8 +1,6 @@
 my $verbose = 1;
 my @methods = ('fisher', 'ranksum');
-#@methods = ('fisher');
 my @scorings = ('totalhits', 'avg');
-#@scorings = ('avg');
 my @controls = ('no', 'yes', 'fix');
 if (&is_comprehensive()) {
   push(@methods, '3dmhg', '4dmhg', 'pearson', 'spearman');
@@ -83,3 +81,37 @@ foreach my $method (@methods) {
     } # control
   } # scoring
 } # method
+
+$out = "dna_with_covalent";
+&test('ame'.$counter, '--xalph, --inc, --exc, --bgfile',
+  'ame', '',
+  ['--oc', 'results/ame'.$counter, '--verbose', 1,
+    '--xalph', 'common/'.$out.'.alph',
+    '--inc', 'MA00*', '--inc', 'MA04*', '--exc', 'MA007*', '--inc', 'T*',
+    '--bgfile', 'common/dna_with_covalent.bg',
+    'common/dna_with_covalent.fa', 'common/Jaspar-subset.meme',
+    'common/Jaspar-subset2.meme', 'common/dna_with_covalent.meme'
+  ],
+  [
+    {
+      output => 'results/ame'.$counter.'/ame.html',
+      reference => 'ame/ame.'.$out.'.html',
+      type => 'json', ignore => [
+	'data:(version|revision|release|cmd)',
+	'data:sequence_db:source'
+      ]
+    },
+    {
+      output => 'results/ame'.$counter.'/ame.tsv',
+      reference => 'ame/ame.'.$out.'.tsv',
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/ame'.$counter.'/sequences.tsv', 
+      reference => 'ame/ame.'.$out.'.sequences.tsv',
+      type => 'text', ignore => ['^#']
+    }
+  ],
+  'results/ame'.$counter
+);
+$counter++;

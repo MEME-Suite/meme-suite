@@ -795,7 +795,7 @@ sub get_sequences {
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs',
         ['center_seqs'], {PROG => 'fasta-subsample',
-        BIN => $bin_dir, ARGS => \@subsample_args, 
+        BIN => $script_dir, ARGS => \@subsample_args, 
         OUT_FILE => $seqs_sampled}, 0, 
         [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
   } else {
@@ -853,7 +853,7 @@ sub get_control_sequences {
   if ($opts->{CCUT}) {
     &run_job($opts, $registry, 'center_control', [], 
       {
-        PROG => 'fasta-center', BIN => $bin_dir, 
+        PROG => 'fasta-center', BIN => $script_dir, 
         ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
         IN_FILE => $control, OUT_FILE => $control_centered
       },
@@ -1390,7 +1390,7 @@ sub spamo {
     my $job_id = 'spamo'.($i+1);
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
     my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $background->{file},
-      '-primary', $key_motif->{id});
+      '-keepprimary', '-primary', $key_motif->{id});
     push(@args, '-xalph') if ($opts->{XALPH});
     push(@args, $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
     &run_job($opts, $registry, $job_id, [], {
@@ -1511,7 +1511,7 @@ sub output {
   $alph->to_json($jsonwr);
   $jsonwr->property('background');
   $jsonwr->start_object_value();
-  $jsonwr->str_prop('source', $opts->{BFILE}) if (defined($opts->{BFILE}));
+  $jsonwr->str_prop('source', (defined($opts->{BFILE}) ? $opts->{BFILE} : '--sequences--')); 
   $jsonwr->property('freqs');
   $jsonwr->start_array_value();
   for (my $i = 0; $i < $alph->size_core(); $i++) {

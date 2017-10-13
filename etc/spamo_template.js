@@ -1,7 +1,7 @@
 "use strict";
 
 var MAX_INT = 9007199254740992;
-var alphabet = new Alphabet(data.alphabet, data.background);
+var spamo_alphabet = new Alphabet(data.alphabet, data.background);
 var orient_list = [[0],[1],[2],[3],[0, 2], [0, 3], [2, 1], [1, 3], [0, 2, 1, 3]];
 var orient_names = ["up+", "dn+", "up-", "dn-", 
     "up+/up-", "up+/dn-", "up-/dn+", "dn+/dn-", "all"];
@@ -10,7 +10,7 @@ var orient_desc = ["upstream / same strand", "downstream / same strand",
     "upstream / secondary palindromic", "upstream / primary palindromic", 
     "downstream / primary palindromic", "downstream / secondary palindromic", 
     "all / both palindromic"];
-if (!alphabet.has_complement()) {
+if (!spamo_alphabet.has_complement()) {
   orient_names = ["up", "dn"];
   orient_desc = ["upstream", "downstream"];
 }
@@ -31,7 +31,7 @@ DelayLogoTask.prototype.run = function () {
 function make_logo(canvas, motif) {
   var pspm;
   pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
-  var logo = new Logo(alphabet);
+  var logo = new Logo(spamo_alphabet);
   logo.add_pspm(pspm, 0);
   canvas.width = 0; // allow any width
   size_logo_on_canvas(logo, canvas);
@@ -48,10 +48,10 @@ function make_pwm_logo(canvas, motif_link, eps_link, pwm, dots, name, shift) {
   }
   var pspm;
   pspm = new Pspm(pwm, name);
-  var logo = new Logo(alphabet, {x_axis: !dots, y_axis: !dots});
+  var logo = new Logo(spamo_alphabet, {x_axis: !dots, y_axis: !dots});
   logo.add_pspm(pspm, shift);
   if (motif_link) {
-    prepare_download(pspm.as_meme({"alphabet": alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"), motif_link);
+    prepare_download(pspm.as_meme({"alphabet": spamo_alphabet, "with_header": true}), "text/plain", (typeof name == "string" ? name.replace(/ /g, "_") + ".meme" : "motif.meme"), motif_link);
     motif_link.style.visibility = "visible";
   }
   canvas.width = 0; // clear canvas
@@ -142,7 +142,7 @@ function make_alignment_eps(manager) {
   "use strict";
   var i, alignments, logo, pspm;
   alignments = manager.spacing.alignment_pwm;
-  logo = new Logo(alphabet, {x_axis: false, y_axis: false});
+  logo = new Logo(spamo_alphabet, {x_axis: false, y_axis: false});
   for (i = 0; i < alignments.length; i++) {
     if (alignments[i] != null) {
       pspm = new Pspm(alignments[i], orient_desc[i]);
@@ -160,7 +160,7 @@ function make_secondary_pair_eps(manager) {
   "use strict";
   var logo, motif, pspm, eps_content;
 
-  logo = new Logo(alphabet);
+  logo = new Logo(spamo_alphabet);
   motif = manager.secondary.motif;
   pspm = new Pspm(motif.pwm, motif.id, motif.ltrim, motif.rtrim, motif.nsites);
   logo.add_pspm(pspm, 0);
@@ -940,7 +940,7 @@ function make_spacing_analysis() {
   var primary, orient, i, nmotifs;
   var manager;
   // hide things when no reverse complement avaliable
-  if (alphabet.has_complement()) {
+  if (spamo_alphabet.has_complement()) {
     document.getElementsByTagName('body')[0].className += " revcomp";
   }
   // count total motifs so we can do E-value conversions

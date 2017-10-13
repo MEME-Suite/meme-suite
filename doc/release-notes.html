@@ -31,13 +31,11 @@
 	    <li>New --inc and --exc switches to CentriMo and AME allow choosing motifs whose names match a pattern.</li>
 	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
 	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
-	    <li>New: Added documentation files for output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, FIMO
-	    <li>New: Added version number, documentation link and command line to TSV output for AME, CentriMo, MEME-ChIP, SpaMo, GOMo, FIMO
+	    <li>New: Added documentation files for output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, MCAST, FIMO, Tomtom
+	    <li>New: Added version number, documentation link and command line to TSV output for AME, CentriMo, MCAST, MEME-ChIP, SpaMo, GOMo, FIMO, Tomtom
 	    <li>Removed "#" from header line in TSV outputs (so R will see the column names as variables).
-	    <li>Tomtom:
-	      <ul>
-		<li>Changed text output file name to "tomtom.tsv".
-              </uL>
+	    <li>Added alphabet description to HTML output for: AME, CentriMo, SpaMo, MEME-ChIP, MCAST, FIMO, Tomtom
+	
             <li>FIMO
 	      <ul>
 		<li>Changed fimo.txt to fimo.tsv.
@@ -53,12 +51,15 @@
             <li>CentriMo:
 	      <ul>
 		<li>Changed centrimo.txt to centrimo.txv, a TSV file summarizing the enriched motifs
+	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
 		<li>Added links to the TSV files at top of HTML output
 		<li>Created documentation file 'centrimo-output-format.html'
 	      </ul>
             <li>MEME-ChIP:
 	      <ul>
 		<li>Created documentation file 'meme-chip-output-format.html'
+		<li>Added '-keepprimary' to command line
+		<li>Added new test for custom alphabet mode.
 	      </ul>
             <li>SpaMo:
 	      <ul>
@@ -67,11 +68,15 @@
 		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.
 		<li>Clarified use of -inc and -exc; they only affect secondary motifs.
 		<li>Changed TXT file to TSV file summarizing the enriched motifs
+	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
 		<li>Added links to the TSV files at top of HTML output
 		<li>Created documentation file 'spamo-output-format.html'
 	      </ul>
 	    <li>TOMTOM:
 	      <ul>
+		<li>Changed text output file name to "tomtom.tsv".
+	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
+		<li>Added links to TSV and XML output in HTML output.
 		<li>Added HTML to smoke tests.
 	      </ul>
 	    <li>AME:

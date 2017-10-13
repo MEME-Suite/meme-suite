@@ -39,3 +39,34 @@ my %memechip_ignore = (
   ], 
     'results/meme-chip1', 'scripts'
 );
+
+if (&is_comprehensive()) {
+  &test('meme-chip2', 'DNA meme-chip -xalph -db -db -bfile -meme-nmotifs -meme-p',
+    'meme-chip', '',
+    ['-oc', 'results/meme-chip2',
+     '-meme-nmotifs', '1', '-meme-p', '6',
+     '-xalph', 'common/dna_with_covalent.alph',
+     '-bfile', 'common/dna_with_covalent.bg',
+     '-db', 'common/Jaspar-subset.meme', '-db', 'common/dna_with_covalent.meme',
+     'common/dna_with_covalent.fa', 
+    ],
+    [
+      {
+	output => 'results/meme-chip2/meme-chip.html', 
+	reference => 'meme-chip/meme-chip_dna_with_covalent.html', 
+	type => 'json', ignore => $memechip_ignore{'json'}
+      },
+      {
+	output => 'results/meme-chip2/summary.tsv', 
+	reference => 'meme-chip_dna_with_covalent/summary.tsv', 
+	type => 'text', ignore => $memechip_ignore{'text'}
+      },
+      {
+      output => 'results/meme-chip2/combined.meme', 
+      reference => 'meme-chip_dna_with_covalent/combined.meme', 
+      type => 'text', ignore => $memechip_ignore{'text'}
+    }
+    ], 
+      'results/meme-chip2', 'scripts'
+  );
+}

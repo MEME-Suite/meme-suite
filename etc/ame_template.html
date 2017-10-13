@@ -8,12 +8,21 @@
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="ame_template.js"></script>
     <link rel="stylesheet" type="text/css" href="ame_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_results">
       <script>print_doc("pop_results", "ame-results-header");</script>
       <script>print_doc("pop_results", "ame-results-description");</script>
@@ -372,6 +381,15 @@
     </div>
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
     <div class="box">
+      <h4>Alphabet</h4>
+      <span id="bg_source"></span>
+      <div class="pad" id="alpha_bg"></div>
+      <script>
+      {
+        $("bg_source").appendChild(make_background_source("Background source", data.background['source']));
+        $("alpha_bg").appendChild(make_alpha_bg_table(ame_alphabet));
+      }
+      </script>
       <h4>Sequences</h4>
         <!-- This script prints the whole table so things will be "balanced". -->
 	<script>

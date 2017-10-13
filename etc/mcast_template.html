@@ -8,6 +8,7 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
+    <script src="constants.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="mcast_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -279,14 +280,10 @@
     <div class="box">
       <h4 id="motif_databases">Alphabet</h4>
       <span id="bg_source"></span>
-      <div class="pad" id="alph_container"></div>
+      <div class="pad" id="alpha_bg"></div>
       <script> 
         $("bg_source").appendChild(make_background_source("Background Source", data.background.source));
-        (function() {
-         var container = $("alph_container");
-         container.innerHTML = "";
-         container.appendChild(make_alpha_bg_table(mcast_alphabet));
-        })();
+        $("alpha_bg").appendChild(make_alpha_bg_table(mcast_alphabet));
       </script>
       <h4 id="sequence_databases">Sequences</h4>
       <div class="pad">

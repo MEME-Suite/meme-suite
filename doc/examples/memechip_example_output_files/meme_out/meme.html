@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 05 18:20:51 2017 -0700",
+        "release": "Wed Oct 11 17:39:42 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "memechip_example_output_files/seqs-sampled", "-oc",
@@ -2546,7 +2546,7 @@
             "re": 13.9,
             "llr": 2169,
             "bt": 9.33276,
-            "time": 61.010487,
+            "time": 73.688539,
             "psm": [
               [77, -681, -129, 85], [-467, -780, 202, -780], 
               [-552, -461, 200, -467], [-780, -780, 202, -552], 
@@ -4383,7 +4383,7 @@
             "re": 11.4,
             "llr": 1388,
             "bt": 9.11504,
-            "time": 113.803811,
+            "time": 133.926535,
             "psm": [
               [-27, 63, 34, -130], [116, -384, -1410, 68], 
               [-1410, -1410, 203, -1410], [197, -1410, -1410, -1410], 
@@ -5822,7 +5822,7 @@
             "re": 42.7,
             "llr": 177,
             "bt": 12.9736,
-            "time": 164.754074,
+            "time": 188.591115,
             "psm": [
               [-62, -923, 177, -923], [-62, 145, -55, -923], 
               [170, -923, -55, -923], [-62, -923, 177, -923], 
@@ -9994,7 +9994,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.0";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -10653,7 +10653,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);

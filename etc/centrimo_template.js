@@ -1,3 +1,4 @@
+var centrimo_alphabet = new Alphabet(data.alphabet, data.background);
 var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#008000", "#8A2BE2", "black"];
 var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
 var INT_MAX = 9007199254740992;
@@ -1951,7 +1952,6 @@ function populate_sort_lists() {
 function make_other_settings() {
   $("opt_obj").textContent = data.options.cd ? "central distance enrichment (CD)" : (data.options.local ? "local region enrichment (LE)" : "central region enrichment (CE)");
   $("opt_xalph").textContent = data.options.xalph != "" ? "Yes: use alphabet in file" + data.options.xalph: "No";
-  $("opt_bfile").textContent = (data.options.bfile == "--uniform--") ? "uniform frequencies" : (data.options.bfile == "motif-file" || data.options.bfile == "--motif--") ? "from (first) motif file" : "letter frequencies in input sequences";
   $("opt_motif_pseudo").textContent = data.options.motif_pseudo;
   $("opt_seqlen").textContent = data.options.seqlen == 0 ? "None" : data.options.seqlen;
   $("opt_use_pvalues").textContent = data.options.use_pvalues ? "p-values" : "log-odds scores";
