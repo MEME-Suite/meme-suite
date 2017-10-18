@@ -212,12 +212,10 @@
           The directory will contain the following files:
         </p>
         <ul>
-          <li>An HTML file named 
-            <a href=examples/spamo_example_output_files/spamo.html><code>spamo.html</code></a>
-	    providing the results in a human-readable format.
-          <li>A TSV (tab-separated values) file named
-            <a href=examples/spamo_example_output_files/spamo.tsv><code>spamo.tsv</code></a> 
-	    that contains a single line for each significant primary-secondary motif spacing. 
+          <li><a href=examples/spamo_example_output_files/spamo.html><code>spamo.html</code></a> -
+            an HTML file that provides the results in a human-readable format</li>
+          <li><a href=examples/spamo_example_output_files/spamo.tsv><code>spamo.tsv</code></a> -
+            a TSV (tab-separated values) file that contains a single line for each significant primary-secondary motif spacing</li>
         </ul>
         <p>
 	  Additional outputs may be requested using the <span class='popt'>-dumpseqs</span>,
@@ -494,17 +492,9 @@
           <tr>
             <th colspan="4">Miscellaneous</th>
           </tr>
-          <tr>
-            <td class='popt'>-help</td><td>&nbsp;</td>
-            <td>Print out a help message.</td>
-            <td>&nbsp;</td>
-          </tr>
+          <script>wropt("all-help");</script>
           <script>wropt("all-verbosity");</script>
-          <tr>
-            <td class='popt'>-version</td><td>&nbsp;</td>
-            <td>Display the version and exit.</td>
-            <td>Run as normal.</td>
-          </tr>
+          <script>wropt("all-version");</script>
         </tbody>
       </table>
       </div>

@@ -279,6 +279,12 @@ div.big.prog_logo {
     </style>
 <script type="text/javascript">
     
+    /* START INCLUDED FILE "constants.js" */
+var site_url = "http://meme-suite.org";
+    /* END INCLUDED FILE "constants.js" */
+    
+  
+    
     /* START INCLUDED FILE "utilities.js" */
 /*
  * $
@@ -936,7 +942,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -1524,17 +1530,12 @@ function print_doc(id, doc_type) {
           <tr> <td>6</td> <td>strand</td> <td>The strand '<code>+</code>' indicates the motif matched the forward
 	    strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
 	    indicates strand is not applicable (as for amino acid sequences).</td> </tr>
-          <tr> <td>7</td> <td>score</td> <td>The score for the motif occurrence. The score is computed by
-	    summing the appropriate entries from each column of the
-	    position-dependent scoring matrix that represents the motif.</td> </tr>
-          <tr> <td>8</td> <td>p-value</td> <td>The <i>p</i>-value of the motif occurrence. The <i>p</i>-value is
-          the probability of a random sequence of the same length as the motif
-          matching that position of the sequence with a score at least as good.</td> </tr>
-          <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. The q-value is
-	    the estimated minimum false discovery rate (FDR) if the motif occurrence is accepted as
-	    significant. See Storey JD, Tibshirani R. Statistical significance for
-	    genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
-	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+          <tr> <td>7</td> <td>score</td> <td>The score for the motif occurrence. `
+            + get_doc_text('motif-match-score') + `</td> </tr>
+          <tr> <td>8</td> <td>p-value</td> <td> The <i>p</i>-value of the motif occurrence. `
+            + get_doc_text('motif-match-p-value') + `</td> </tr>
+          <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. `
+            + get_doc_text('bh-q-value', 'FIMO') + ` <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
           <tr> <td>10</td> <td>sequence</td> <td>The region of the sequence matched to the motif.</td> </tr>
         </table>
       `;
@@ -1575,10 +1576,10 @@ function print_doc(id, doc_type) {
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>Motif_Identifier</td> <td> ` + get_doc_text('motif-id') + ` </td> </tr> 
-          <tr> <td>1</td> <td>GO_Term_Identifier</td> <td> ` + get_doc_text('gomo-go-term') + ` </td> </tr>
-          <tr> <td>2</td> <td>GOMo_Score</td> <td> ` + get_doc_text('gomo-score') + ` </td> </tr>
-          <tr> <td>3</td> <td>p-value</td> <td> ` + get_doc_text('gomo-p-value') + ` </td> </tr>
-          <tr> <td>5</td> <td>q-value</td> <td> ` + get_doc_text('gomo-q-value') + ` </td> </tr>
+          <tr> <td>2</td> <td>GO_Term_Identifier</td> <td> ` + get_doc_text('gomo-go-term') + ` </td> </tr>
+          <tr> <td>3</td> <td>GOMo_Score</td> <td> ` + get_doc_text('gomo-score') + ` </td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('gomo-p-value') + ` </td> </tr>
+          <tr> <td>5</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'GOMo') + ` </td> </tr>
         </table>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -1730,7 +1731,7 @@ function print_doc(id, doc_type) {
           <tr> <td>5</td> <td>score</td> <td> ` + get_doc_text('mcast-cluster-score') + ` </td> </tr>
           <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast-cluster-p-value') + ` </td> </tr>
           <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast-cluster-E-value') + ` </td> </tr>
-          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('mcast-cluster-q-value') + ` 
+          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'MCAST') + ` 
 	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
           <tr> <td>9</td> <td>sequence</td> <td>The region of the sequence matched to the motif cluster.</td> </tr>
         </table>
@@ -1777,7 +1778,7 @@ function print_doc(id, doc_type) {
           <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_doc_text('tomtom-offset') + `</td> </tr>
           <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('tomtom-p-value') + `</td> </tr>
           <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('tomtom-E-value') + `</td> </tr>
-          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('tomtom-q-value') + `</td> </tr>
+          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'Tomtom') + `</td> </tr>
           <tr> <td>7</td> <td>Overlap</td> <td> ` + get_doc_text('tomtom-overlap') + `</td> </tr>
           <tr> <td>8</td> <td>Query_consensus</td> <td>A consensus sequence
                 computed from the letter frequencies in the query motif
@@ -1825,7 +1826,7 @@ function get_doc_text(doc_type, extra) {
     case 'motif-width':
       return(`
 	The width of the motif. No gaps are allowed in motifs supplied to ` + extra + `
-        as it only works for motifs of a fixed width
+        as it only works for motifs of a fixed width.
       `);
     case 'motif-cons':
       return(`
@@ -1843,6 +1844,17 @@ function get_doc_text(doc_type, extra) {
 	subsequence of the length of the motif
 	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
+      `);
+    case 'bh-q-value-method':
+      return(`
+        ` + extra + ` estimates q-values from all the match <i>p</i>-values 
+	using the method proposed by Benjamini & Hochberg (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+	See also Storey JD, Tibshirani R. Statistical significance for
+	genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
+      `);
+    case 'bh-q-value':
+      return(`
+	The minimum False Discovery Rate (FDR) required to consider this match significant.</br>` + get_doc_text('bh-q-value-method', extra) + `
       `);
     case 'sdb-name':
       return(`
@@ -1864,6 +1876,10 @@ function get_doc_text(doc_type, extra) {
       return(`
 	The number of letters in the sequence database.
       `);
+    case 'lastmod':
+      return(`
+	The date of the last modification to the ` + extra + ` database.
+      `);
     case 'sequence-id':
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
@@ -1877,6 +1893,11 @@ function get_doc_text(doc_type, extra) {
 	the start and stop positions are in 0-based coordinates relative to the sequence start given 
 	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
       `);
+    case 'sequence-desc':
+      return(`
+        The description appearing after the identifier of the sequence in the FASTA header line.
+      `);
+    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -1907,7 +1928,6 @@ function get_doc_text(doc_type, extra) {
 	and has split the sequence identifier into sequence name, sequence start and sequence end 
 	in genomic coordinates.
       `);
-
 
     // AME
     case 'ame-pvalue':
@@ -2001,14 +2021,8 @@ function get_doc_text(doc_type, extra) {
 	hypothesis scores that are better than each of the real scores is summed and then divided 
 	by the total null hypothesis scores generated to calculate a <i>p</i>-value.</td> </tr>
       `);
-    case 'gomo-q-value':
-      return( `
-	An empirically generated q-value for the enrichment of the GO term.<br>
-	The q-value is the minimum false discovery rate (FDR) for all significance
-	thresholds at or above the GO term <i>p</i>-value.
-	The q-values are calculated from the <i>p</i>-values 
-	using the method proposed by Benjamini & Hochberg (1995).</td> <td>q-value</td> </tr>
-      `);
+
+    // MAST
 
     // MCAST
     case 'mcast-cluster-score':
@@ -2038,15 +2052,6 @@ function get_doc_text(doc_type, extra) {
         MCAST estimates this by multiplying the motif cluster score <i>p</i>-value
         times the (estimated) number of random matches found in the search.
       `);
-    case 'mcast-cluster-q-value':
-      return( `
-       The q-value of the motif cluster score.<br>
-       The q-value is the minimum false discovery rate (FDR) for all significance
-       thresholds at or above the motif cluster score <i>p</i>-value.
-       MCAST estimates q-values from the motif cluster score <i>p</i>-values
-       using the method of Benjamini and Hochberg
-       (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
-      `);
 
     // Tomtom
     case 'tomtom-offset':
@@ -2066,12 +2071,6 @@ function get_doc_text(doc_type, extra) {
 	The expected number of false positives in the matches up to this point.<br>
 	Tomtom estimates the <i>E</i>-value by multiplying the <i>p</i>-value by
 	the total number of target motifs in all the target databases.
-      `);
-    case 'tomtom-q-value':
-      return( `
-	The minimum FDR (False Discovery Rate) required to include this match.</br>
-	Tomtom estimates q-values from the <i>p</i>-values 
-	using the method proposed by Benjamini & Hochberg (1995).
       `);
     case 'tomtom-overlap':
       return( `
@@ -2216,7 +2215,7 @@ function print_doc_para(id, doc_type, extra) {
 <tr>
 <td><a href="#motif_narP">narP</a></td>
 <td><a href="#motif_narP"><img src="res/logo3.png" height="80" alt="Missing Motif narP Logo" title="Motif narP Logo" border="0"></a></td>
-<td align="center"><a href="#motif_narP">13</a></td>
+<td align="center"><a href="#motif_narP">14</a></td>
 <td>
 <span class="bp">BP </span>anaerobic respiration<br><span class="mf">MF </span>molybdenum ion binding<br><span class="bp">BP </span>cytochrome complex assembly<br><span class="bp">BP </span>chemical homeostasis<br><span class="bp">BP </span>cellular homeostasis<br>
 </td>
@@ -2290,8 +2289,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0008643" target="go_query">GO:0008643</a></td>
 <td align="center">1.075e-04</td>
-<td align="center">2.246e-06</td>
-<td align="center">1.213e-03</td>
+<td align="center">1.235e-05</td>
+<td align="center">6.673e-03</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2303,8 +2302,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051119" target="go_query">GO:0051119</a></td>
 <td align="center">2.285e-04</td>
-<td align="center">9.545e-06</td>
-<td align="center">3.867e-03</td>
+<td align="center">2.751e-05</td>
+<td align="center">9.858e-03</td>
 <td align="center">~5%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2316,8 +2315,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044275" target="go_query">GO:0044275</a></td>
 <td align="center">2.652e-04</td>
-<td align="center">1.684e-05</td>
-<td align="center">4.550e-03</td>
+<td align="center">3.650e-05</td>
+<td align="center">9.858e-03</td>
 <td align="center">~7%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2328,8 +2327,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015144" target="go_query">GO:0015144</a></td>
 <td align="center">2.665e-04</td>
-<td align="center">1.684e-05</td>
-<td align="center">4.550e-03</td>
+<td align="center">3.650e-05</td>
+<td align="center">9.858e-03</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2341,8 +2340,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016861" target="go_query">GO:0016861</a></td>
 <td align="center">3.954e-04</td>
-<td align="center">3.369e-05</td>
-<td align="center">7.800e-03</td>
+<td align="center">5.896e-05</td>
+<td align="center">1.365e-02</td>
 <td align="center">~14%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2353,8 +2352,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016860" target="go_query">GO:0016860</a></td>
 <td align="center">4.737e-04</td>
-<td align="center">4.099e-05</td>
-<td align="center">8.303e-03</td>
+<td align="center">7.187e-05</td>
+<td align="center">1.456e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2365,8 +2364,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016052" target="go_query">GO:0016052</a></td>
 <td align="center">5.421e-04</td>
-<td align="center">5.053e-05</td>
-<td align="center">9.100e-03</td>
+<td align="center">8.478e-05</td>
+<td align="center">1.520e-02</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2377,8 +2376,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009057" target="go_query">GO:0009057</a></td>
 <td align="center">5.850e-04</td>
-<td align="center">5.671e-05</td>
-<td align="center">9.191e-03</td>
+<td align="center">9.377e-05</td>
+<td align="center">1.520e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2389,8 +2388,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016853" target="go_query">GO:0016853</a></td>
 <td align="center">7.322e-04</td>
-<td align="center">8.198e-05</td>
-<td align="center">1.208e-02</td>
+<td align="center">1.230e-04</td>
+<td align="center">1.812e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2401,8 +2400,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044265" target="go_query">GO:0044265</a></td>
 <td align="center">8.893e-04</td>
-<td align="center">1.072e-04</td>
-<td align="center">1.448e-02</td>
+<td align="center">1.432e-04</td>
+<td align="center">1.934e-02</td>
 <td align="center">~6%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2413,8 +2412,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019321" target="go_query">GO:0019321</a></td>
 <td align="center">1.272e-03</td>
-<td align="center">1.757e-04</td>
-<td align="center">2.191e-02</td>
+<td align="center">2.061e-04</td>
+<td align="center">2.569e-02</td>
 <td align="center">~16%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2468,8 +2467,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051704" target="go_query">GO:0051704</a></td>
 <td align="center">1.801e-04</td>
-<td align="center">1.853e-05</td>
-<td align="center">2.903e-02</td>
+<td align="center">1.404e-05</td>
+<td align="center">2.191e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2481,7 +2480,7 @@ function print_doc_para(id, doc_type, extra) {
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042710" target="go_query">GO:0042710</a></td>
 <td align="center">4.020e-04</td>
 <td align="center">4.716e-05</td>
-<td align="center">2.979e-02</td>
+<td align="center">2.466e-02</td>
 <td align="center">~15%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2492,8 +2491,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0031504" target="go_query">GO:0031504</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.979e-02</td>
+<td align="center">1.106e-04</td>
+<td align="center">2.466e-02</td>
 <td align="center">100%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2505,8 +2504,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009252" target="go_query">GO:0009252</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.979e-02</td>
+<td align="center">1.106e-04</td>
+<td align="center">2.466e-02</td>
 <td align="center">~89%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2518,8 +2517,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009273" target="go_query">GO:0009273</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.979e-02</td>
+<td align="center">1.106e-04</td>
+<td align="center">2.466e-02</td>
 <td align="center">~29%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2531,8 +2530,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0007047" target="go_query">GO:0007047</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.979e-02</td>
+<td align="center">1.106e-04</td>
+<td align="center">2.466e-02</td>
 <td align="center">~37%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2544,8 +2543,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042546" target="go_query">GO:0042546</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.331e-04</td>
-<td align="center">2.979e-02</td>
+<td align="center">1.106e-04</td>
+<td align="center">2.466e-02</td>
 <td align="center">~8%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2557,8 +2556,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016798" target="go_query">GO:0016798</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.859e-04</td>
-<td align="center">3.236e-02</td>
+<td align="center">1.718e-04</td>
+<td align="center">2.980e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2570,8 +2569,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0004553" target="go_query">GO:0004553</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.859e-04</td>
-<td align="center">3.236e-02</td>
+<td align="center">1.718e-04</td>
+<td align="center">2.980e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2625,8 +2624,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009061" target="go_query">GO:0009061</a></td>
 <td align="center">3.737e-04</td>
-<td align="center">4.773e-05</td>
-<td align="center">4.188e-02</td>
+<td align="center">6.401e-05</td>
+<td align="center">4.123e-02</td>
 <td align="center">~54%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2637,8 +2636,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0045333" target="go_query">GO:0045333</a></td>
 <td align="center">5.182e-04</td>
-<td align="center">7.019e-05</td>
-<td align="center">4.188e-02</td>
+<td align="center">8.535e-05</td>
+<td align="center">4.123e-02</td>
 <td align="center">15%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2649,8 +2648,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0030151" target="go_query">GO:0030151</a></td>
 <td align="center">6.633e-04</td>
-<td align="center">9.433e-05</td>
-<td align="center">4.188e-02</td>
+<td align="center">1.050e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">100%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2662,8 +2661,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015980" target="go_query">GO:0015980</a></td>
 <td align="center">9.717e-04</td>
-<td align="center">1.505e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">1.628e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~6%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2674,8 +2673,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0006091" target="go_query">GO:0006091</a></td>
 <td align="center">9.717e-04</td>
-<td align="center">1.505e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">1.628e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2686,8 +2685,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0017004" target="go_query">GO:0017004</a></td>
 <td align="center">1.063e-03</td>
-<td align="center">1.763e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">1.836e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~46%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2699,8 +2698,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043623" target="go_query">GO:0043623</a></td>
 <td align="center">1.063e-03</td>
-<td align="center">1.763e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">1.836e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~9%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2712,8 +2711,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042592" target="go_query">GO:0042592</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.414e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">2.369e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2724,8 +2723,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0048878" target="go_query">GO:0048878</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.414e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">2.369e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2736,8 +2735,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019725" target="go_query">GO:0019725</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.414e-04</td>
-<td align="center">4.188e-02</td>
+<td align="center">2.369e-04</td>
+<td align="center">4.123e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2748,8 +2747,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009055" target="go_query">GO:0009055</a></td>
 <td align="center">1.539e-03</td>
-<td align="center">2.779e-04</td>
-<td align="center">4.383e-02</td>
+<td align="center">2.661e-04</td>
+<td align="center">4.210e-02</td>
 <td align="center">~13%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2760,8 +2759,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065007" target="go_query">GO:0065007</a></td>
 <td align="center">1.695e-03</td>
-<td align="center">3.133e-04</td>
-<td align="center">4.529e-02</td>
+<td align="center">2.953e-04</td>
+<td align="center">4.283e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2772,14 +2771,26 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065008" target="go_query">GO:0065008</a></td>
 <td align="center">1.839e-03</td>
-<td align="center">3.599e-04</td>
-<td align="center">4.803e-02</td>
+<td align="center">3.285e-04</td>
+<td align="center">4.397e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
 <td>regulation of biological quality</td>
 <td>
 <a href="http://regulondb.ccg.unam.mx/search?term=aqpZ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aqpZ (28)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaB (30)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiC (60)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadB (80)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mscS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mscS (155)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=sohA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">sohA (224)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gadA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gadA (255)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adiA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adiA (370)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nhaA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nhaA (532)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kefA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kefA (565)</a>, ...5 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043169" target="go_query">GO:0043169</a></td>
+<td align="center">2.049e-03</td>
+<td align="center">3.678e-04</td>
+<td align="center">4.571e-02</td>
+<td align="center">~9%
+      </td>
+<td align="left"><span class="mf">MF </span></td>
+<td>cation binding</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fdnG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fdnG (3)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nirB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nirB (9)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=narG&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">narG (21)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dmsA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dmsA (32)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=uxaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">uxaC (172)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=torC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">torC (228)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=alaS&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">alaS (236)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nagB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nagB (246)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=yfdR&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">yfdR (378)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fucA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucA (510)</a>, ...16 more...</td>
 </tr>
 </tbody>
 </table>
@@ -2803,7 +2814,7 @@ function print_doc_para(id, doc_type, extra) {
       This information can also be useful in the event you wish to report
       a problem with the GOMo software.<br><br>
       Command:<br><textarea rows="5" class="cmd" readonly>gomo --oc gomo_example_output_files --dag go.dag --motifs dpinteract_subset.meme bacteria_escherichia_coli_k12_1000_199.na.csv ama.xml</textarea><br><br>
-      Seed: 2572855742<br><br>
+      Seed: 1758906629<br><br>
       Significance Threshold: 0.05<br>
 </div>
 </body>

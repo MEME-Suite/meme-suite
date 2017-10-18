@@ -3,7 +3,7 @@
 #   positives: 904 from Klf1.fna (Thu Jun 22 17:02:23 PDT 2017)
 #   negatives: 904 from shuffled positives
 #        host: Timothys-iMac.rd.unr.edu
-#        when: Thu Oct 12 18:42:57 PDT 2017
+#        when: Fri Oct 13 16:32:45 PDT 2017
 
 MEME version 5.0.0
 
@@ -303,4 +303,4 @@ letter-probability matrix: alength= 4 w= 7 nsites= 44 E= 3.0e-002
 
 
 # Stopping reason: E-value threshold exceeded
-#    Running time: 298.32 seconds
+#    Running time: 299.38 seconds

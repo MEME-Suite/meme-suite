@@ -30,9 +30,9 @@
       <h4><span class='popt'>&lt;directory&gt;</h4>
       <p>The name of a directory that contains 'sites' files, which have
         the format described below. A MEME formatted motif will be generated for
-      each file that has the expected 'sites' file extension (default ".txt"). The motif
-      will use the name of the file, minus the file extension, as the identifier.</p>
-      <h5>Example 'sites' file</h5>
+	each file that has the expected 'sites' file extension (default ".txt"). The motif
+	will use the name of the file, minus the file extension, as the identifier.</p>
+      <h5>Example 'sites' file contents:</h5>
       <pre>AAGGTCA
 AAGGTCA
 AAGGTCA
@@ -82,18 +82,11 @@ GGGGTCG</pre>
             <span class="pdat">motif name</span> with one entry per line.</td>
             <td>Only the motif IDs are used.</td>
           </tr>
-          <tr>
-            <td class="popt">-protein</td><td></td>
-            <td>Expect all inputs to use the protein alphabet and produce protein motifs.</td>
-            <td>Expect all inputs to use the DNA alphabet and produce DNA motifs</td>
-          </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">file</span></td>
-            <td>Expect all inputs to use the <a href="alphabet-format.html">alphabet defined</a> in the
-              <span class="pdat">file</span> and produce motifs of the same alphabet.</td>
-            <td>Expect all inputs to use the DNA alphabet and produce DNA motifs</td>
-          </tr>
           <script>
+	    wropt("all-alph");
+	    wropt("all-stdalph", {"dna": true});
+	    wropt("all-stdalph", {"rna": true});
+	    wropt("all-stdalph", {"protein": true});
             wropt("2meme-bg");
             wropt("2meme-pseudo");
             wropt("2meme-logodds");

@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 05 18:20:51 2017 -0700",
+        "release": "Wed Oct 11 17:39:42 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/crp0.s", "-oc", "results/meme2", "-mod", "zoops",
@@ -215,7 +215,7 @@
             "re": 15.3,
             "llr": 191,
             "bt": 7.2817,
-            "time": 0.375150,
+            "time": 0.374931,
             "psm": [
               [-1081, -82, -82, 135], [-245, -82, 150, -13], 
               [-1081, 18, -1081, 135], [-45, -1081, 177, -145], 
@@ -407,7 +407,7 @@
             "re": 17.5,
             "llr": 24,
             "bt": 9.783,
-            "time": 0.610818,
+            "time": 0.606888,
             "psm": [
               [-765, 235, -765, -765], [-765, -765, 235, -765], 
               [-765, -765, 235, -765], [-765, 135, -765, 71], 
@@ -641,7 +641,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.0";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -1300,7 +1300,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -7084,6 +7084,16 @@ td.on span.substring_on, td.off span.substring_off {
     <div id="grey_out_page" class="grey_background" style="display:none;">
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_results_txt">
+      <p>MEME results in plain text format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_results_xml">
+      <p>MEME results in XML format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_">
       <p>Help poup.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -7139,8 +7149,8 @@ td.on span.substring_on, td.off span.substring_off {
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
           [<a href="http://meme-suite.org/doc/fimo.html?man_type=web">manual</a>]</dd>
-        <dt>GOMO</dt>
-        <dd>GOMO is a tool for identifying possible roles (Gene Ontology 
+        <dt>GOMo</dt>
+        <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
           [<a href="http://meme-suite.org/doc/gomo.html?man_type=web">manual</a>]</dd>
         <dt>SpaMo</dt>
@@ -7609,7 +7619,15 @@ td.on span.substring_on, td.off span.substring_off {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs_sec">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#info_sec">Program information</a>
+      <a class="jump" href="#info_sec">Program Information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_txt_help"), "pop_results_txt");
+        make_help_button($("results_xml_help"), "pop_results_xml");
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>

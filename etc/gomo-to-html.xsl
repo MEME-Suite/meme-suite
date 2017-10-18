@@ -19,6 +19,7 @@
   <xsl:include href="constants.xsl"/>
   <xsl:include href="icons.xsl"/>
   <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="constants.js.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
   <xsl:include href="simple-shared-doc.js.xsl" />
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
@@ -118,6 +119,7 @@
 
   <xsl:template name="html-js">
     <script type="text/javascript">
+      <xsl:call-template name="constants.js" />
       <xsl:call-template name="utilities.js" />
       <xsl:call-template name="simple-shared-doc.js" />
     </script>

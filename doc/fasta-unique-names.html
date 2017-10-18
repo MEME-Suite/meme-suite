@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -62,11 +63,9 @@
             <td>The sequences are read from standard input and written to
               standard output.</td>
           </tr>
-          <tr>
-            <td class="popt">-h</td><td>&nbsp;</td>
-            <td>Print a help message and exit.</td>
-            <td>Runs as normal.</td>
-          </tr>
+          <script>
+ 	    wropt("all-help", {"short": true});
+          </script>
         </tbody>
       </table>
     </div>

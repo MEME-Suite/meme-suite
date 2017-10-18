@@ -841,7 +841,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="225" ic="13.8" re="13.9" llr="2169" p_value="9.4e-973" e_value="3.4e-225" bayes_threshold="9.33276" elapsed_time="73.688539">
+<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="225" ic="13.8" re="13.9" llr="2169" p_value="9.4e-973" e_value="3.4e-225" bayes_threshold="9.33276" elapsed_time="59.089164">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -5050,7 +5050,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="176" ic="11.5" re="11.4" llr="1388" p_value="1.6e-580" e_value="7.4e-025" bayes_threshold="9.11504" elapsed_time="133.926535">
+<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="176" ic="11.5" re="11.4" llr="1388" p_value="1.6e-580" e_value="7.4e-025" bayes_threshold="9.11504" elapsed_time="111.399139">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -7625,7 +7625,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" width="29" sites="6" ic="42.6" re="42.7" llr="177" p_value="4.0e-033" e_value="2.3e-006" bayes_threshold="12.9736" elapsed_time="188.591115">
+<motif id="motif_3" name="GCAGTTAGGTGTGTCYTGAAGAGAWGCAG" alt="MEME-3" width="29" sites="6" ic="42.6" re="42.7" llr="177" p_value="4.0e-033" e_value="2.3e-006" bayes_threshold="12.9736" elapsed_time="161.147184">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

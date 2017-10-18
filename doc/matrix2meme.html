@@ -60,35 +60,19 @@
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <tr>
-            <td class="popt">-dna</td><td>&nbsp;</td>
-            <td>Use the DNA alphabet. Note that this is actually the
-              default.</td>
-            <td>The DNA alphabet is used.</td>
-          </tr>
-          <tr>
-            <td class="popt">-protein</td><td>&nbsp;</td>
-            <td>Use the protein alphabet.</td>
-            <td>The DNA alphabet is used.</td>
-          </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
-            <td>Use the <a href="alphabet-format.html">alphabet defined</a> in
-              the <span class="pdat">file</span>.</td>
-            <td>The DNA alphabet is used.</td>
-          </tr>
+          <script>
+            wropt("all-alph");
+            wropt("all-stdalph", {"dna": true});
+            wropt("all-stdalph", {"rna": true});
+            wropt("all-stdalph", {"protein": true});
+          </script>
           <tr>
             <td class="popt">-orien</td><td class="popt">auto|col|row</td>
             <td>Set the matrix orientation.</td>
             <td>The matrix orientation is automatically detected.</td>
           </tr>
-          <tr>
-            <td class="popt">-numseqs</td><td><span class="pdat">count</span></td>
-            <td>Assume frequences based on <span class="pdat">count</span>
-            sequence sites.</td>
-            <td>The motif is created as if it was made from 20 sequence sites.</td>
-          </tr>
           <script>
+            wropt("2meme-numseqs");
             wropt("2meme-bg");
             wropt("2meme-pseudo");
             wropt("2meme-logodds");

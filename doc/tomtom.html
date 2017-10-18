@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/shared-doc.js"></script>
   </head>
   <body>
@@ -66,34 +67,37 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>Tomtom writes its output to files in a directory named
-        <code>tomtom_out</code>, which it creates if necessary. (You can also
-        cause the output to be written to a different directory; see
-        <span class="popt">-o</span> and <span class="popt">-oc</span>, below.)</p>
-
-        <p>The main output file is 
-	named <a href=examples/tomtom_example_output_files/tomtom.html><code>tomtom.html</code></a> 
-	and can be viewed with a web browser. The <code>tomtom.html</code> file is created from the
-        <a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> file. 
-	An additional file, 
-        <a href=examples/tomtom_example_output_files/tomtom.tsv><code>tomtom.tsv</code></a>,
-        contains a simplified, text-only version of the output. (See
-        <code>-text</code>, below, for the text output format.)</p>
-        
-        <p>For each query-target match, two additional files containing LOGO
-        alignments may also be written -- an encapsulated postscript file
-        (<code>.eps</code>) if the <span class="popt">-eps</span> flag is
-        specified and a portable network graphic file (<code>.png</code>) if the
-        <span class="popt">-png</span> flag is specified. An install of
-        ghostscript is required to create the png file.</p>
-
-        <p>Only matches for which the significance is less than or equal to the
-        threshold set by the <span class="popt">-thresh</span> switch will be
-        shown. By default, significance is measured by <i>q</i>-value of the
-        match. The <i>q</i>-value is the estimated false discovery rate if the
-        occurrence is accepted as significant. See Storey JD, Tibshirani R,
-        "Statistical significance for genome-wide studies". 
-        <i>Proc. Natl Acad. Sci. USA (2003) 100:9440&ndash;9445</i></p>
+        <p>
+          Tomtom writes its output to files in a directory named
+          <code>tomtom_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+	<ul>
+	  <li><a href=examples/tomtom_example_output_files/tomtom.html><code>tomtom.html</code></a> -
+	    an HTML file that provides the results in a human-readable format
+	<li><a href=examples/tomtom_example_output_files/tomtom.tsv><code>tomtom.tsv</code></a> -
+	  a TSV (tab-separated values) file that provides
+	  the results in a format suitable for parsing by scripts and viewing with Excel
+	<li><a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> -
+	  an XML file that provides the results in a machine-readable format
+        </ul>
+        <p id='q_value'>Only matches for which the significance is less than or equal to the
+	  threshold set by the <span class="popt">-thresh</span> option (below) will be
+	  output. By default, significance is measured by <i>q</i>-value of the
+	  match.
+          <script>
+            document.getElementById('q_value').insertAdjacentHTML('beforeend', get_doc_text('bh-q-value-method', 'Tomtom'));
+          </script>
+        </p>
+        <p> Additional outputs may be requested using the <span class="popt">-eps</span> and
+	  <span class="popt">-png</span> options, as described below.
+        </p>
+        <p>
+          <b>Note:</b> See this detailed description of the <a href=tomtom-output-format.html>Tomtom output formats</a>
+          for more information.
+        </p>
+         
       </div>
 
         <h3>Options</h3>
@@ -174,42 +178,20 @@
             <tr>
               <td class="popt">-png</td><td>&nbsp;</td>
               <td>Output motif logo alignment images in portable network graphics
-              (png) format. This format is useful for display on websites.</td>
-              <td>Images are not output in png format.</td>
+              (PNG) format. This format is useful for display on websites.
+              <b>Note:</b> Ghostscript must be installed on your computer in order to use this option.</td>
+              <td>Images are not output in PNG format.</td>
             </tr>
             <tr>
               <td class="popt">-eps</td><td>&nbsp;</td>
               <td>Output motif logo alignment images in Encapsulated Postscript
-              (eps) format. This format is useful for inclusion in publications as
+              (EPS) format. This format is useful for inclusion in publications as
               it is a vector graphics format and can be easily scaled.</td>
-              <td>Images are not output in eps format.</td>
+              <td>Images are not output in EPS format.</td>
             </tr>
-            <tr>
-              <td class="popt">-text</td><td>&nbsp;</td>
-              <td>This option causes Tomtom to print just a tab-delimited text
-              file to standard output. The output begins with a header, indicated
-              by leading "#" characters. This is followed by a single title line,
-              and then the actual values. The columns are
-              <table class="light">
-                <thead>
-                  <tr><th>Column</th><th>Contents</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>1</td><td>Query motif name</td></tr>
-                  <tr><td>2</td><td>Target motif name</td></tr>
-                  <tr><td>3</td><td>Optimal offset: the offset between the query and the target motif</td></tr>
-                  <tr><td>4</td><td><i>p</i>-value</td></tr>
-                  <tr><td>5</td><td><i>E</i>-value</td></tr>
-                  <tr><td>6</td><td><i>q</i>-value</td></tr>
-                  <tr><td>7</td><td>Overlap: the number of positions of overlap between the two motifs.</td></tr>
-                  <tr><td>8</td><td>Query consensus sequence.</td></tr>
-                  <tr><td>9</td><td>Target consensus sequence.</td></tr>
-                  <tr><td>10</td><td>Orientation: Orientation of target motif with respect to query motif.</td></tr>
-                </tbody>
-              </table>
-              </td>
-              <td>The program runs as normal.</td>
-            </tr>
+            <script>
+              wropt("all-text", {"tsv": true});
+            </script>
             <tr>
               <td class="popt">-no-ssc</td><td>&nbsp;</td>
               <td>This option causes the LOGOs in the LOGO alignments output by
@@ -242,8 +224,8 @@
             <tr>
               <td class="popt">-evalue</td><td>&nbsp;</td>
               <td>Use the <i>E</i>-value of the match as the significance
-              threshold</td>
-              <td>Use the <i>q</i>-value as the significance threshold</td>
+              threshold.</td>
+              <td>Use the <i>q</i>-value as the significance threshold.</td>
             </tr>
             <tr>
               <td class="popt">-dist</td>
@@ -339,11 +321,7 @@
               <th colspan="4">Miscellaneous</th>
             </tr>
             <script>wropt("all-verbosity");</script>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+            <script>wropt("all-version");</script>
           </tbody>
         </table>
       </div>

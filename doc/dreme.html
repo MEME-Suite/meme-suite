@@ -60,12 +60,21 @@
       </div>
       <h3>Output</h3>
       <div class="indent">
-        <p>DREME outputs its results primarily as an HTML file named
-        <a href=examples/dreme_example_output_files/dreme.html><code>dreme.html</code></a>.
-        DREME also outputs a machine-readable XML file and a plain-text versions of its results,
-        named <a href=examples/dreme_example_output_files/dreme.xml><code>dreme.xml</code></a>
-        and <a href=examples/dreme_example_output_files/dreme.txt><code>dreme.txt</code></a>,
-        respectively.</p>
+        <p>
+          DREME writes its output to files in a directory named
+          <code>dreme_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/dreme_example_output_files/dreme.html><code>dreme.html</code></a> -
+            an HTML file that provides the results in an interactive, human-readable format
+          <li><a href=examples/dreme_example_output_files/dreme.txt><code>dreme.txt</code></a> -
+            a plain-text file of the results
+          <li><a href=examples/dreme_example_output_files/dreme.xml><code>dreme.xml</code></a> -
+            an XML file that provides the results in a format designed for machine processing
+        </ul>
+
         <p>Additionally DREME can output motif logos if the -png and/or -eps options
         are specified.</p>
       </div>
@@ -117,26 +126,11 @@
             <tr>
               <th colspan="4">Alphabet</th>
             </tr>
-            <tr>
-              <td class="popt">-dna</td><td>&nbsp;</td>
-              <td>Use the standard DNA alphabet.
-                This is the default alphabet anyway so the option only exists for symmetry.</td>
-              <td>The standard DNA alphabet is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">-rna</td><td>&nbsp;</td>
-              <td>Use the standard RNA alphabet.</td>
-              <td>The standard DNA alphabet is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">-protein</td><td>&nbsp;</td>
-              <td>Use the standard protein alphabet. This does not work very 
-                well because the protein alphabet only has 3 ambiguous symbols
-                which does not cover the range of possibilities very well at all.</td>
-              <td>The standard DNA alphabet is used.</td>
-            </tr>
             <script>
               wropt("all-alph", {"ddash": false, "dreme": true});
+              wropt("all-stdalph", {"ddash": false, "dna": true});
+              wropt("all-stdalph", {"ddash": false, "rna": true});
+              wropt("all-stdalph", {"ddash": false, "experimental": true, "protein": true});
             </script>
           </tbody>
           <tbody>
@@ -228,16 +222,8 @@
               <td>No description in the HTML output.</td>
             </tr>
             <script>wropt("all-verbosity");</script>
-            <tr>
-              <td class="popt">-h</td><td>&nbsp;</td>
-              <td>Display a usage message and exit.</td>
-              <td>Run as normal</td>
-            </tr>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+            <script>wropt("all-help", {"short": true});</script>
+            <script>wropt("all-version");</script>
           </tbody>
           <tbody>
             <tr>

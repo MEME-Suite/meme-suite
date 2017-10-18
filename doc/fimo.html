@@ -69,7 +69,7 @@
         and new matches falling below the significance level of the retained
         matches will also be discarded.</p>
         
-        <p>FIMO can make use of position specific priors (PSPs) to improve its
+        <p>FIMO can make use of position-specific priors (PSPs) to improve its
         identification of true motif occurrences. 
         When priors are provided
         FIMO uses log-posterior odds scores instead of log-odds scores. 
@@ -152,20 +152,20 @@
         Any existing output files in the directory will be overwritten. The
         directory will contain:</p>
         <ul>
-          <li>An HTML file named <a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a>.</li>
-
-          <li>A plain text file named <a href=examples/fimo_example_output_files/fimo.tsv><code>fimo.tsv</code></a>.</li>
-
-          <li>A plain text file in
-          <a href="http://gmod.org/wiki/GFF3">GFF3 format</a>
-          named <a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a>.</li>
-
-          <li>A CISML file named <a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> 
-	  using the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-          schema.</li>
-
-          <li>An XML file named <a href=examples/fimo_example_output_files/fimo.xml><code>fimo.xml</code></a> 
-	  referencing the CISML file.  </li>
+          <li><a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a> -
+            an HTML file that provides the results in a human-readable format</li>
+          <li><a href=examples/fimo_example_output_files/fimo.tsv><code>fimo.tsv</code></a> - 
+	    a TSV (tab-separated values) file that provides the results in a format suitable 
+	    for parsing by scripts and viewing with Excel</li>
+          <li><a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a> -
+            a <a href="http://gmod.org/wiki/GFF3">GFF3 format</a> file that provides the results
+	    in a format suitable for display in the UCSC genome browser
+          <li><a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> -
+	    that provides the results in the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
+            schema</li>
+          <li><a href=examples/fimo_example_output_files/fimo.xml><code>fimo.xml</code></a> -
+	    that describes the inputs to FIMO and references 
+	    the CISML file <a href=examples/mcast_example_output_files/cisml.xml><code>cisml.xml</code></a></li>
         </ul>
 
         <p>The default output directory can be overridden using the
@@ -173,7 +173,7 @@
         which are described below.</p>
 
         <p>The <span class="popt">--text</span> option will limit output to
-        plain text sent to the standard output. This will also disable the
+        TSV (tab-separated values) results sent to the standard output. This will also disable the
         calculation and printing of <i>q</i>-values.</p>
 
         <p>
@@ -244,41 +244,11 @@
             <script>
               wropt("all-o", {"ddash": true, "dir": "fimo_out"});
               wropt("all-oc", {"ddash": true, "dir": "fimo_out"});
+              wropt("all-psp", {"ddash": true});
             </script>
             <tr>
-              <td class="popt">--parse-genomic-coord</td><td>&nbsp;</td>
-              <td>When this option is specified each sequence header will be
-              checked for UCSC style genomic coordinates. These are of the form:
-              <div style="margin: 5px 0">
-                &gt;<span class="pdat">sequence name</span>:<span class="pdat"
-                >starting position</span>-<span class="pdat">ending position</span>
-              </div>
-              Where
-              <ul style="margin-top: 0; margin-bottom: 5px">
-                <li><span class="pdat">sequence name</span> is the name of the sequence,</li>
-                <li><span class="pdat">starting position</span> is the index of the first base and</li>
-                <li><span class="pdat">ending position</span> is the index of the final base.</li>
-              </ul>
-              The <span class="pdat">sequence name</span> may not contain any white space.
-              If genomic coordinates are found they will be used as the
-              coordinates in the output. When no coordinates are found the default
-              behaviour is used.</td>
-              <td>The first position in the sequence will be assumed to be 1.</td>
-            </tr>
-            <tr>
-              <td class="popt">--psp</td><td><span class="pdat">file</span></td>
-              <td>File containing position specific priors (PSP) in
-              <a href="meme.html#MEME-PSP">MEME PSP format</a>
-              or 
-              <a href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>.
-              This file can be generated 
-              using the <a href="create-priors.html">create-priors</a> utility.</td>
-              </td>
-              <td></td>
-            </tr>
-            <tr>
               <td class="popt">--alpha</td><td><span class="pdat">num</span></td>
-              <td>The alpha parameter for calculating position specific priors,
+              <td>The alpha parameter for calculating position-specific priors,
 		used in conjuction with the <span class="popt">psp</span> option.
               Alpha represents the fraction of all transcription factor binding 
               sites that are binding sites for the TF of interest.
@@ -300,19 +270,13 @@
             <tr>
               <td class="popt">--skip-matched-sequence</td><td>&nbsp;</td>
               <td>Like the <span class="popt">--text</span> option, this limits output to 
-              plain text sent to standard out, but in addition, turns off output of 
-              the sequence of motif matches.
-              This speeds up processing considerably. </td>
+              tab-separated values (TSV) sent to standard out, but in addition, turns off output of 
+              the sequence of motif matches.  This speeds up processing considerably. </td>
               <td>The program thresholds on <i>p</i>-values.</td>
             </tr>
-            <tr>
-              <td class="popt">--text</td><td></td>
-              <td>Limits output to plain text sent to standard out. For FIMO,
-              the text output is unsorted, and q-values are not reported. This
-              mode allows the program to search an arbitrarily large file,
-              because results are not stored in memory.</td>
-              <td></td>
-            </tr>
+            <script>
+              wropt("all-text", {"ddash": true, "tsv": true, "unsorted": true});
+            </script>
             <tr>
               <td class="popt">--thresh</td><td><span class="pdat">num</span></td>
               <td>The output threshold for displaying search results. Only
@@ -322,11 +286,7 @@
               <td>The threshold is a p-value of 1e-4.</td>
             </tr>
             <script>wropt("all-verbosity", {"ddash": true});</script>
-            <tr>
-              <td class="popt">--version</td><td>&nbsp;</td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+            <script>wropt("all-version", {"ddash": true});</script>
             <tr>
           </tbody>
         </table>

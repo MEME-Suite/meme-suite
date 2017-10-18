@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -72,11 +73,6 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-h</td><td></td>
-            <td>Print a short usage message and exit.</td>
-            <td>Run as normal.</td>
-          </tr>
-          <tr>
             <td class="popt">-minw</td><td><span class="pdat">min w</span></td>
             <td>The minimum width to use with selecting the "best" width for
               PSPs.</td>
@@ -88,27 +84,12 @@
             PSPs.</td>
             <td>The maximum width is set to 20.</td>
           </tr>
-          <tr>
-            <td class="popt">-dna</td><td>&nbsp;</td>
-            <td>Use the DNA alphabet.</td>
-            <td>The DNA alphabet is assumed.</td>
-          </tr>
-          <tr>
-            <td class="popt">-protein</td><td>&nbsp;</td>
-            <td>Use the protein alphabet.</td>
-            <td>The DNA alphabet is assumed.</td>
-          </tr>
-          <tr>
-            <td class="popt">-rna</td><td>&nbsp;</td>
-            <td>Use the RNA alphabet.</td>
-            <td>The DNA alphabet is assumed.</td>
-          </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">file</span></td>
-            <td>Use the <a href="alphabet-format.html">alphabet defined</a> in
-              the <span class="pdat">file</span>.</td>
-            <td>The DNA alphabet is assumed.</td>
-          </tr>
+	  <script>
+	    wropt("all-alph");
+	    wropt("all-stdalph", {"dna": true});
+	    wropt("all-stdalph", {"rna": true});
+	    wropt("all-stdalph", {"protein": true});
+	  </script>
           <tr>
             <td class="popt">-triples</td><td></td>
             <td>Use spaced triples instead of whole-word matches. Recommended for protein.</td>
@@ -173,6 +154,9 @@
             <td>Send detailed stats to standard error, reporting frequency of each score.</td>
             <td>No extra information is reported.</td>
           </tr>
+	  <script>
+            wropt("all-help", {"short": true});
+	  </script>
         </tbody>
       </table>
     </div>
@@ -440,7 +424,7 @@ D_{i,j} = \frac {X_{i,j}(w)} {X_{i,j}(w) + Y_{i,j}(w)}.
       MEME (with the resulting PSP file), MEME can use a PSP file that does
       not provide probabilities for every sequence. Any sequences not in the
       PSP file are given a uniform prior
-      probability. <a href="meme.html#MEME-PSP">MEME documentation</a>
+      probability. <a href="psp-format.html">MEME documentation</a>
       includes more detail on how PSPs are used.</p>
     </div>
 

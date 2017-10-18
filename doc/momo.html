@@ -67,19 +67,18 @@
 
       <h3>Output</h3>
       <div class="indent">
-
-        <p>MoMo will create a directory, named <code>momo_out</code> by default.
-        Any existing output files in the directory will be overwritten. The
-        directory will contain:</p>
+        <p>
+          MoMo writes its output to files in a directory named
+          <code>meme_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
         <ul>
-          <li>A file (<code>momo.txt</code>) containing the PTM motifs in text format.</li>
-
-          <li>A file (<code>momo.html</code>) containing the same motifs in HTML format.</li>
-
-        <p>The default output directory can be overridden using the
-        <span class="popt">--o</span> or <span class="popt">--oc</span> options
-        which are described below.</p>
-
+          <li><code>momo.html</code> - 
+	    an HTML file of the results 
+          <li><code>momo.txt</code> -
+	    a plain text file of the results</li>
+        </ul>
       </div>
 
       <h3>Options</h3>
@@ -106,6 +105,10 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
+            <script>
+              wropt("all-o", {"ddash": true, "dir": "momo_out"});
+              wropt("all-oc", {"ddash": true, "dir": "momo_out"});
+            </script>
             <tr id="bg_filetype">
               <td class="popt">--bg-filetype</td><td><span class="popt">fasta|prealigned</span></td>
               <td>This option inidicates the format of the the protein database.</td>
@@ -128,15 +131,16 @@
               <td>The input is specified as a psm file.</td>
             </tr>
             <tr>
-              <td class="popt">--filter</td><td><span class="popt">[field],lt|le|eq|ge|gt,[threshold]
+              <td class="popt">--filter</td><td><span class="popt"><span class="pdat">field</span>,lt|le|eq|ge|gt,<span class="pdat">threshold</span>
               </span></td>
               <td>Only PSMs with scores better than the specified
-                threshold are accepted for analysis. The "[field]"
+                threshold are accepted for analysis. The 
+	        <span class="pdat">field</span>
                 component of the parameter specifies the name of the
                 column from which the score is drawn.  The next
                 component specifies whether PSMs with scores less
                 than, less than or equal, etc. are retained.  The
-                third component is the threshold itself.
+                third component (<span class="pdat">threshold</span>) is the threshold itself.
               </td>
               <td>No filter.</td>
             </tr>
@@ -178,10 +182,6 @@
               </td>
               <td>Only print motif if pattern occurs at least 5 times.</td>
             </tr>
-            <script>
-              wropt("all-o", {"ddash": true, "dir": "momo_out"});
-              wropt("all-oc", {"ddash": true, "dir": "momo_out"});
-            </script>
             <tr id="protein_database">
               <td class="popt">--protein-database</td><td><span class="pdat">protein database file</span></td>
               <td>The protein database used to generate the PSM file. If provided, this file
@@ -213,12 +213,6 @@
                 motif, with a mixture of S, T and Y in the central position.</td>
               <td>Default is set to false.</td>
             </tr>
-            <script>wropt("all-verbosity", {"ddash": true});</script>
-            <tr>
-              <td class="popt">--version</td><td>&nbsp;</td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
             <tr>
               <td class="popt">--width</td><td><span class="pdat">num</span></td>
               <td>This is an integer specifying the width of the
@@ -227,6 +221,8 @@
                 should be odd. </td>
               <td>Motifs of width 7 are generated.</td>
             </tr>
+	    <script>wropt("all-verbosity", {"ddash": true});</script>
+	    <script>wropt("all-version", {"ddash": true});</script>
             <tr>
           </tbody>
         </table>

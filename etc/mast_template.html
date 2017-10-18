@@ -7,6 +7,7 @@
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="mast_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -17,19 +18,24 @@
     <span class="sequence ruler" id="ruler">ACGTN</span>
 
     <!-- HELP POPUPS -->
+    <div class="pop_content" id="pop_results_txt">
+      <p>MAST results in plain text format.</p>
+    </div>
+    <div class="pop_content" id="pop_results_xml">
+      <p>MAST results in XML format.</p>
+    </div>
     <div class="pop_content" id="pop_motif_id">
-      <p>The name of the motif.</p>
+      <script>print_doc_para('pop_motif_id', 'motif-id', 'query');</script>
     </div>
     <div class="pop_content" id="pop_motif_alt">
-      <p>The alternate name of the motif.</p>
+      <script>print_doc_para('pop_motif_alt', 'motif-alt-id', 'query');</script>
     </div>
     <div class="pop_content" id="pop_motif_width">
-      <p>The width of the motif. No gaps are allowed in motifs supplied to MAST
-        as it only works for motifs of a fixed width.</p>
+      <script>print_doc_para('pop_motif_width', 'motif-width', 'MAST');</script>
     </div>
     <div class="pop_content" id="pop_motif_bmatch">
-      <p>The sequence that would achieve the best possible match score and its
-        reverse complement for nucleotide motifs.</p>
+      <p>The sequence that would achieve the best possible match score (and its
+        reverse complement for nucleotide motifs).</p>
     </div>
     <div class="pop_content" id="pop_motif_similarity">
       <p>MAST computes the pairwise correlations between each pair of motifs. 
@@ -46,29 +52,45 @@
         when running MAST on your own computer.</p>
     </div>
     <div class="pop_content" id="pop_sdb_name">
-      <p>The name of the (FASTA) sequence database file.</p>
+      <script>print_doc_para('pop_sdb_name', 'sdb-name');</script>
     </div>
     <div class="pop_content" id="pop_sdb_count">
-      <p>The number of sequences in the database.</p>
+      <script>print_doc_para('pop_sdb_count', 'sdb-count');</script>
     </div>
     <div class="pop_content" id="pop_sdb_residues">
-      <p>The number of residues in the sequence database.</p>
+      <script>print_doc_para('pop_sdb_residues', 'sdb-letters');</script>
     </div>
     <div class="pop_content" id="pop_sdb_lastmod">
-      <p>The date of the last modification to the sequence database.</p>
+      <script>print_doc_para('pop_sdb_lastmod', 'lastmod', 'sequence');</script>
     </div>
     <div class="pop_content" id="pop_mdb_name">
-      <p>The name of the file containing the (MEME-formatted) motifs used in the search.</p>
+      <script>print_doc_para('pop_mdb_name', 'motif-db', 'the (MEME-formatted) motifs used in the search.');</script>
     </div>
     <div class="pop_content" id="pop_mdb_lastmod">
-      <p>The date of the last modification to the motif database.</p>
+      <script>print_doc_para('pop_mdb_lastmod', 'lastmod', 'motif');</script>
     </div>
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name');</script>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg');</script>
+    </div>
+    <div class="pop_content" id="pop_motif_match_score">
+      <script>print_doc_para('pop_motif_match_score', 'motif-match-score', 'Sequences shorter than one or more of the motifs are skipped.');</script>
+    </div>
+    <div class="pop_content" id="pop_motif_match_p_value">
+      <script>print_doc_para('pop_motif_match_p_value', 'motif-match-p-value');</script>
+    </div>
+    <div class="pop_content" id="pop_sequence">
+      <script>print_doc_para('pop_sequence', 'sequence-id', '. This maybe be linked to search a sequence database for the sequence name.');</script>
+    </div>
+    <div class="pop_content" id="pop_sequence_description">
+      <script>print_doc_para('pop_sequence_description', 'sequence-desc');</script>
+    </div>
+
     <div class="pop_content" id="pop_nos">
       <p>This diagram shows the normal spacing of the motifs specified to MAST.</p>
       <p>MAST will calculate larger <i>p</i>-values for sites that diverge from the order and spacing in the diagram.</p>
-    </div>
-    <div class="pop_content" id="pop_sequence">
-      <p>The name of the sequence. This maybe be linked to search a sequence database for the sequence name.</p>
     </div>
     <div class="pop_content" id="pop_evalue">
       <p>The <a href="javascript:help_refine('pop_sequence_evalue')"
@@ -87,15 +109,14 @@
       <ul style="padding-left: 1em; margin-top:5px;">
         <li>The length of the line shows the length of a sequence relative to all the other sequences.</li>
         <li>A block is shown where the <a
-          href="javascript:help_refine('pop_pos_pvalue')" >position
-          <i>p</i>-value</a>
+          href="javascript:help_refine('pop_motif_match_p_value')" >position <i>p</i>-value</a>
           of a motif is less (more significant) than the significance threshold,
           which is 0.0001 by default.</li>
         <li>If a significant motif match (as specified above) overlaps other
         significant motif matches, then it is only displayed as a block if its
-        <a href="javascript:help_refine('pop_pos_pvalue')"
+        <a href="javascript:help_refine('pop_motif_match_p_value')"
           >position <i>p</i>-value</a> is less (more significant) then the
-        product of the <a href="javascript:help_refine('pop_pos_pvalue')"
+        product of the <a href="javascript:help_refine('pop_motif_match_p_value')"
           >position <i>p</i>-values</a> of the significant matches that it
         overlaps.</li>
         <li>The position of a block shows where a motif has matched the sequence.</li>
@@ -107,12 +128,9 @@
           <b>Note: You can change the color of a motif by clicking on the motif in the legend.</b></li>
         <li>The height of a block gives an indication of the significance of the match as 
           taller blocks are more significant. The height is calculated to be proportional 
-          to the negative logarithm of the <a href="javascript:help_refine('pop_pos_pvalue')" >position <i>p</i>-value</a>, 
+          to the negative logarithm of the <a href="javascript:help_refine('pop_motif_match_p_value')" >position <i>p</i>-value</a>, 
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
       </ul>
-    </div>
-    <div class="pop_content" id="pop_sequence_description">
-      <p>The description appearing after the identifier in the FASTA file used to specify the sequence.</p>
     </div>
     <div class="pop_content" id="pop_combined_pvalue">
       <p>The <a href="javascript:help_refine('pop_seq_comb_pvalue')"
@@ -138,35 +156,16 @@
       by selecting "Matches on given strand" or "Matches on opposite strand"
       from the drop-down list.</p>
     </div>
-    <div class="pop_content" id="pop_alph_name">
-      <p>The name of the alphabet symbol.</p>
-    </div>
-    <div class="pop_content" id="pop_alph_bg">
-      <p>The frequency of the alphabet symbol as defined by the background model.</p>
-    </div>
-
-    <div class="pop_content" id="pop_pos_score">
-      <p>The score for the match of a position in a sequence to a motif is
-      computed by by summing the appropriate entry from each column of the
-      position-dependent scoring matrix that represents the motif. Sequences
-      shorter than one or more of the motifs are skipped.</p>
-    </div>
-    <div class="pop_content" id="pop_pos_pvalue">
-      <p>The position <i>p</i>-value of a match is the probability of a single random
-      subsequence of the length of the motif <a 
-        href="javascript:help_refine('pop_pos_score')">scoring</a> at least as
-      well as the observed match.</p>
-    </div>
     <div class="pop_content" id="pop_seq_pvalue">
         <p>The sequence <i>p</i>-value of a score is defined as the probability of a
         random sequence of the same length containing some match with as good or
-        better a <a href="javascript:help_refine('pop_pos_score')">score</a>.</p>
+        better a <a href="javascript:help_refine('pop_motif_match_score')">score</a>.</p>
     </div>
     <div class="pop_content" id="pop_seq_comb_pvalue">
         <p>The combined <i>p</i>-value of a sequence measures the strength of the match
         of the sequence to all the motifs and is calculated by</p>
         <ol>
-          <li>finding the <a href="javascript:help_refine('pop_pos_score')">score</a>
+          <li>finding the <a href="javascript:help_refine('pop_motif_match_score')">score</a>
           of the single best match of each motif to the sequence (best matches
           may overlap),</li>
           <li>calculating the <a href="javascript:help_refine('pop_seq_pvalue')">sequence <i>p</i>-value</a> 
@@ -262,7 +261,15 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#program">Program information</a>
+      <a class="jump" href="#program">Program Information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_txt_help"), "pop_results_txt");
+        make_help_button($("results_xml_help"), "pop_results_xml");
+      </script>
     </div>
 
     <!-- alert the user when their browser is not up to the task -->

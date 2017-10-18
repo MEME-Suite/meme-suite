@@ -141,35 +141,13 @@
               <td>No control sequences are used for MEME and CentriMo. 
               For DREME, the positive sequences are shuffled to create the control set.</td>
             </tr>
-            <tr>
-              <td class="popt">-dna</td><td>&nbsp;</td>
-              <td>Use the standard DNA alphabet. Any motif files provided 
-                must use the DNA alphabet.</td>
-              <td>The standard DNA alphabet is used.
-                  Motif files retain their native alphabet.</td>
-            </tr>
-            <tr>
-              <td class="popt">-rna</td><td>&nbsp;</td>
-              <td>Use the standard RNA alphabet. Any motif files provided
-                must use the RNA alphabet.</td>
-              <td>The standard DNA alphabet is used.
-                  Motif files retain their native alphabet.</td>
-            </tr>
-            <tr>
-              <td class="popt">-protein</td><td>&nbsp;</td>
-              <td><span class="experimental">Not recommended</span>
-                Use the standard Protein alphabet. Any motif files provided
-                must use the Protein alphabet. Note that while MEME-ChIP does
-                work with protein sequences it was not originally designed to and
-                some of the called programs like DREME don't work well with the
-                protein alphabet.</td>
-              <td>The standard DNA alphabet is used.
-                  Motif files retain their native alphabet.</td>
-            </tr>
-              <script>
-		wropt("all-alph", {"ddash": false});
-		wropt("all-xalph", {"ddash": false});
-              </script>
+	    <script>
+	      wropt("all-xalph", {"ddash": false});
+	      wropt("all-alph", {"ddash": false});
+	      wropt("all-stdalph", {"ddash": false, "dna": true});
+	      wropt("all-stdalph", {"ddash": false, "rna": true});
+	      wropt("all-stdalph", {"ddash": false, "experimental": true, "protein": true});
+	    </script>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
               <td>Pass the <span class="pdat">file</span> specifying a background
@@ -280,16 +258,10 @@
               <td>Don't echo the commands run.</td>
               <td>Echo the commands run to standard output.</td>
             </tr>
-            <tr>
-              <td class="popt">-help</td><td>&nbsp;</td>
-              <td>Display a usage message</td>
-              <td>Run as normal.</td>
-            </tr>
-            <tr>
-              <td class="popt">-version</td><td>&nbsp;</td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>
+              wropt("all-help");
+              wropt("all-version");
+	    </script>
           </tbody>
           <tbody>
             <tr>
@@ -423,11 +395,9 @@
             </tr>
             <tr>
               <td class="popt">-spamo-skip</td><td>&nbsp;</td>
-            <td>Do not run SpaMo.  Can be combined with 
-               <span class="popt">-meme-nmotifs</span>
-               <span class="pdat">0</span>,
-               <span class="popt">-dreme-m</span>
-               <span class="pdat">0</span>, and
+            <td>Do not run SpaMo.  Can be combined with options 
+               <span class="popt">-meme-nmotifs 0</span>,
+               <span class="popt">-dreme-m 0</span>, and
                <span class="popt">-fimo-skip</span>
                to use MEME-ChIP to run CentriMo and cluster
 	       the significant motifs.</td>
@@ -440,11 +410,9 @@
             </tr>
             <tr>
               <td class="popt">-fimo-skip</td><td>&nbsp;</td>
-            <td>Do not run FIMO.  Can be combined with 
-               <span class="popt">-meme-nmotifs</span>
-               <span class="pdat">0</span>,
-               <span class="popt">-dreme-m</span>
-               <span class="pdat">0</span>, and
+            <td>Do not run FIMO.  Can be combined with options
+               <span class="popt">-meme-nmotifs 0</span>,
+               <span class="popt">-dreme-m 0</span>, and
                <span class="popt">-spamo-skip</span>
                to use MEME-ChIP to run CentriMo and cluster
 	       the significant motifs.</td>

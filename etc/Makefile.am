@@ -117,6 +117,7 @@ NORMAL_ETC_FILES = \
 BUILT_ETC_FILES = \
   constants.js \
   constants.xsl \
+  constants.js.xsl \
   icons.xsl \
   logging.conf \
   meme.css.xsl \

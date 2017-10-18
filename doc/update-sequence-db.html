@@ -114,11 +114,9 @@
           <tr>
             <th colspan="4">Help</th>
           </tr>
-          <tr>
-            <td class="popt">--help</td><td></td>
-            <td>Display a help message and exit.</td>
-            <td>Run like normal.</td>
-          </tr>
+	  <script>
+ 	    wropt("all-help", {"ddash": true});
+	  </script>
         </tbody>
         <tbody>
           <tr>
@@ -221,7 +219,7 @@
               sequence database directory.</td>
           </tr>
           <tr>
-            <td class="popt">-v</td><td><span class="pdat">log level</span></td>
+            <td class="popt">--v</td><td><span class="pdat">log level</span></td>
             <td>Specify the logging level [1-8].</td>
             <td>A default logging level of 3 is used which outputs errors,
               warnings and summary information.</td>

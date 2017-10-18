@@ -28,6 +28,7 @@ iupac2meme [options] <iupac motif>+
 
  Options: 
   -dna                          use DNA IUPAC alphabet
+  -rna                          use RNA IUPAC alphabet
   -protein                      use protein IUPAC alphabet
   -alph <alphabet file>         file with alphabet definition;
                                 default: use DNA IUPAC alphabet
@@ -56,6 +57,8 @@ iupac2meme [options] <iupac motif>+
 
 # Set option defaults
 my $is_dna = 1;
+my $is_rna = 0;
+my $is_protein = 0;
 my $alph_file = undef;
 my $num_seqs = 20;
 my $bg_file;
@@ -67,11 +70,15 @@ my $named = 0;
 my @motif_strings = ();
 
 GetOptions(
-  "dna" => \$is_dna, "protein" => sub {$is_dna = 0},
+  #"dna" => \$is_dna, "protein" => sub {$is_dna = 0},
+  "dna" => \$is_dna, "rna" => \$is_rna, "protein" => \$is_protein,
   "alph=s" => \$alph_file, "numseqs=i" => \$num_seqs, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
   "url=s" => \$url_pattern, "nosort" => \$no_sort, "named" => \$named) or pod2usage(2);
 @motif_strings = @ARGV;
+
+# DNA is default alphabet
+my $alpha = ($is_protein ? "PROTEIN" : ($is_rna ? "RNA" : "DNA"));
 
 #check num seqs
 pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
@@ -92,7 +99,7 @@ while (@motif_strings) {
 @motif_pairs = sort {$a->{iupac} cmp $b->{iupac}} @motif_pairs unless $no_sort;
 
 # get the background model
-my $alphabet = &load_alphabet($is_dna, $alph_file);
+my $alphabet = &load_alphabet($alpha, $alph_file);
 my %bg = &read_background_file($alphabet, $bg_file);
 
 #

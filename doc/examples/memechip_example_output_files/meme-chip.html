@@ -20,21 +20,21 @@
             "cmd": "getsize memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.021285,
+            "time": 0.020054,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.048594,
+            "time": 0.044549,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.060328,
+            "time": 0.054068,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -46,7 +46,7 @@
             "cmd": "fasta-shuffle-letters memechip_example_output_files/seqs-centered memechip_example_output_files/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.008092,
+            "time": 0.0073,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -58,7 +58,7 @@
             "cmd": "fasta-subsample memechip_example_output_files/seqs-centered 600 -rest memechip_example_output_files/seqs-discarded -seed 1 1> memechip_example_output_files/seqs-sampled",
             "status": 0,
             "oot": false,
-            "time": 0.053309,
+            "time": 0.047922,
             "outputs": [
               {
                 "name": "seqs-sampled",
@@ -73,7 +73,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 memechip_example_output_files/Klf1.fna memechip_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.007006,
+            "time": 0.007382,
             "outputs": [
               {
                 "name": "Background",
@@ -85,7 +85,7 @@
             "cmd": "meme memechip_example_output_files/seqs-sampled -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 202.823975,
+            "time": 169.902862,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -103,7 +103,7 @@
             "cmd": "dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 12.33253,
+            "time": 12.240233,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -121,7 +121,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 5.456391,
+            "time": 5.434447,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -136,7 +136,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 3.940918,
+            "time": 3.967174,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -154,7 +154,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 0.331086,
+            "time": 0.333725,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -172,7 +172,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.576963,
+            "time": 0.571777,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -184,7 +184,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 6.938338,
+            "time": 6.909484,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -196,7 +196,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 5.718636,
+            "time": 5.628727,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -208,7 +208,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -keepprimary -primary MA0545.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.689357,
+            "time": 2.658594,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -220,7 +220,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_4 -bgfile memechip_example_output_files/background -keepprimary -primary MA0204.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.970993,
+            "time": 2.902758,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -232,7 +232,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_5 -bgfile memechip_example_output_files/background -keepprimary -primary MA0531.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.336832,
+            "time": 2.273259,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -244,7 +244,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.350064,
+            "time": 0.340005,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -262,7 +262,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.26369,
+            "time": 0.256741,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -280,7 +280,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.396683,
+            "time": 0.386944,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -298,7 +298,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA0204.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.380891,
+            "time": 0.372745,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -316,7 +316,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA0531.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.39759,
+            "time": 0.389152,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -7284,17 +7284,12 @@ function print_doc(id, doc_type) {
           <tr> <td>6</td> <td>strand</td> <td>The strand '<code>+</code>' indicates the motif matched the forward
 	    strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
 	    indicates strand is not applicable (as for amino acid sequences).</td> </tr>
-          <tr> <td>7</td> <td>score</td> <td>The score for the motif occurrence. The score is computed by
-	    summing the appropriate entries from each column of the
-	    position-dependent scoring matrix that represents the motif.</td> </tr>
-          <tr> <td>8</td> <td>p-value</td> <td>The <i>p</i>-value of the motif occurrence. The <i>p</i>-value is
-          the probability of a random sequence of the same length as the motif
-          matching that position of the sequence with a score at least as good.</td> </tr>
-          <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. The q-value is
-	    the estimated minimum false discovery rate (FDR) if the motif occurrence is accepted as
-	    significant. See Storey JD, Tibshirani R. Statistical significance for
-	    genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
-	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+          <tr> <td>7</td> <td>score</td> <td>The score for the motif occurrence. `
+            + get_doc_text('motif-match-score') + `</td> </tr>
+          <tr> <td>8</td> <td>p-value</td> <td> The <i>p</i>-value of the motif occurrence. `
+            + get_doc_text('motif-match-p-value') + `</td> </tr>
+          <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. `
+            + get_doc_text('bh-q-value', 'FIMO') + ` <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
           <tr> <td>10</td> <td>sequence</td> <td>The region of the sequence matched to the motif.</td> </tr>
         </table>
       `;
@@ -7335,10 +7330,10 @@ function print_doc(id, doc_type) {
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>Motif_Identifier</td> <td> ` + get_doc_text('motif-id') + ` </td> </tr> 
-          <tr> <td>1</td> <td>GO_Term_Identifier</td> <td> ` + get_doc_text('gomo-go-term') + ` </td> </tr>
-          <tr> <td>2</td> <td>GOMo_Score</td> <td> ` + get_doc_text('gomo-score') + ` </td> </tr>
-          <tr> <td>3</td> <td>p-value</td> <td> ` + get_doc_text('gomo-p-value') + ` </td> </tr>
-          <tr> <td>5</td> <td>q-value</td> <td> ` + get_doc_text('gomo-q-value') + ` </td> </tr>
+          <tr> <td>2</td> <td>GO_Term_Identifier</td> <td> ` + get_doc_text('gomo-go-term') + ` </td> </tr>
+          <tr> <td>3</td> <td>GOMo_Score</td> <td> ` + get_doc_text('gomo-score') + ` </td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('gomo-p-value') + ` </td> </tr>
+          <tr> <td>5</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'GOMo') + ` </td> </tr>
         </table>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -7490,7 +7485,7 @@ function print_doc(id, doc_type) {
           <tr> <td>5</td> <td>score</td> <td> ` + get_doc_text('mcast-cluster-score') + ` </td> </tr>
           <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast-cluster-p-value') + ` </td> </tr>
           <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast-cluster-E-value') + ` </td> </tr>
-          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('mcast-cluster-q-value') + ` 
+          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'MCAST') + ` 
 	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
           <tr> <td>9</td> <td>sequence</td> <td>The region of the sequence matched to the motif cluster.</td> </tr>
         </table>
@@ -7537,7 +7532,7 @@ function print_doc(id, doc_type) {
           <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_doc_text('tomtom-offset') + `</td> </tr>
           <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('tomtom-p-value') + `</td> </tr>
           <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('tomtom-E-value') + `</td> </tr>
-          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('tomtom-q-value') + `</td> </tr>
+          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'Tomtom') + `</td> </tr>
           <tr> <td>7</td> <td>Overlap</td> <td> ` + get_doc_text('tomtom-overlap') + `</td> </tr>
           <tr> <td>8</td> <td>Query_consensus</td> <td>A consensus sequence
                 computed from the letter frequencies in the query motif
@@ -7585,7 +7580,7 @@ function get_doc_text(doc_type, extra) {
     case 'motif-width':
       return(`
 	The width of the motif. No gaps are allowed in motifs supplied to ` + extra + `
-        as it only works for motifs of a fixed width
+        as it only works for motifs of a fixed width.
       `);
     case 'motif-cons':
       return(`
@@ -7603,6 +7598,17 @@ function get_doc_text(doc_type, extra) {
 	subsequence of the length of the motif
 	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
+      `);
+    case 'bh-q-value-method':
+      return(`
+        ` + extra + ` estimates q-values from all the match <i>p</i>-values 
+	using the method proposed by Benjamini & Hochberg (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+	See also Storey JD, Tibshirani R. Statistical significance for
+	genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
+      `);
+    case 'bh-q-value':
+      return(`
+	The minimum False Discovery Rate (FDR) required to consider this match significant.</br>` + get_doc_text('bh-q-value-method', extra) + `
       `);
     case 'sdb-name':
       return(`
@@ -7624,6 +7630,10 @@ function get_doc_text(doc_type, extra) {
       return(`
 	The number of letters in the sequence database.
       `);
+    case 'lastmod':
+      return(`
+	The date of the last modification to the ` + extra + ` database.
+      `);
     case 'sequence-id':
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
@@ -7637,6 +7647,11 @@ function get_doc_text(doc_type, extra) {
 	the start and stop positions are in 0-based coordinates relative to the sequence start given 
 	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
       `);
+    case 'sequence-desc':
+      return(`
+        The description appearing after the identifier of the sequence in the FASTA header line.
+      `);
+    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -7667,7 +7682,6 @@ function get_doc_text(doc_type, extra) {
 	and has split the sequence identifier into sequence name, sequence start and sequence end 
 	in genomic coordinates.
       `);
-
 
     // AME
     case 'ame-pvalue':
@@ -7761,14 +7775,8 @@ function get_doc_text(doc_type, extra) {
 	hypothesis scores that are better than each of the real scores is summed and then divided 
 	by the total null hypothesis scores generated to calculate a <i>p</i>-value.</td> </tr>
       `);
-    case 'gomo-q-value':
-      return( `
-	An empirically generated q-value for the enrichment of the GO term.<br>
-	The q-value is the minimum false discovery rate (FDR) for all significance
-	thresholds at or above the GO term <i>p</i>-value.
-	The q-values are calculated from the <i>p</i>-values 
-	using the method proposed by Benjamini & Hochberg (1995).</td> <td>q-value</td> </tr>
-      `);
+
+    // MAST
 
     // MCAST
     case 'mcast-cluster-score':
@@ -7798,15 +7806,6 @@ function get_doc_text(doc_type, extra) {
         MCAST estimates this by multiplying the motif cluster score <i>p</i>-value
         times the (estimated) number of random matches found in the search.
       `);
-    case 'mcast-cluster-q-value':
-      return( `
-       The q-value of the motif cluster score.<br>
-       The q-value is the minimum false discovery rate (FDR) for all significance
-       thresholds at or above the motif cluster score <i>p</i>-value.
-       MCAST estimates q-values from the motif cluster score <i>p</i>-values
-       using the method of Benjamini and Hochberg
-       (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
-      `);
 
     // Tomtom
     case 'tomtom-offset':
@@ -7826,12 +7825,6 @@ function get_doc_text(doc_type, extra) {
 	The expected number of false positives in the matches up to this point.<br>
 	Tomtom estimates the <i>E</i>-value by multiplying the <i>p</i>-value by
 	the total number of target motifs in all the target databases.
-      `);
-    case 'tomtom-q-value':
-      return( `
-	The minimum FDR (False Discovery Rate) required to include this match.</br>
-	Tomtom estimates q-values from the <i>p</i>-values 
-	using the method proposed by Benjamini & Hochberg (1995).
       `);
     case 'tomtom-overlap':
       return( `
@@ -9333,10 +9326,10 @@ div.big.prog_logo {
     <!-- write out clustered motifs -->
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
-      <p>The significant motifs 
+      <p><b>The significant motifs 
       (E-value &le; <span id="ins_filter_thresh"></span>)
       found by the programs MEME, DREME and CentriMo; 
-      clustered by similarity and ordered by E-value.</p>
+      clustered by similarity and ordered by E-value.</b></p>
       <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">
         <span class="action" onclick="show_all(true)">Expand All Clusters</span>

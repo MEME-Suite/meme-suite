@@ -9,6 +9,88 @@ var shared_doc = {
 
   /* Fairly common options  */
 
+  "all-help-opt": [{"if": "short", "yes": "h", "no": "help"}],
+  "all-help-desc": [
+    "Display the usage message and exit."
+  ],
+  "all-help-def": [
+    "Run as normal."
+  ],
+
+  "all-version-opt": ["version"],
+  "all-version-desc": [
+    "Display the program version and exit."
+  ],
+  "all-version-def": [
+    "Run as normal."
+  ],
+
+  "all-text-opt": ["text"],
+  "all-text-desc": [
+    "Limits output to ",
+    {"if": "tsv", "yes": "TSV (tab-separated values) formatted results ", "no": "plain text results "},
+    "sent to standard output. ",
+    {"if": "unsorted", "yes": "The results are unsorted and no q-values are output, allowing very large files to be searched."},
+  ],
+  "all-text-def": [
+    "All formats are output to files in the selected output directory."
+  ],
+
+  /* psp */
+  "all-psp-opt": ["psp"],
+  "all-psp-val": ["file"],
+  "all-psp-desc": [
+    "File containing position specific priors (PSP) in ",
+    "<a href='psp-format.html'>MEME PSP format</a> ",
+    "or ",
+    "<a href='http://genome.ucsc.edu/goldenPath/help/wiggle.html'>wiggle format</a>. ",
+    "This will cause positions with higher prior values to receive larger motif scores. ",
+    "This file can be generated ",
+    "using the <a href='create-priors.html'>create-priors</a> utility. ",
+    "Requires option <span class='popt'>--prior-dist</span>."
+  ], 
+  "all-psp-def": [
+    "A uniform position-specific prior is used."
+  ],
+
+  /* prior-dist */
+  "all-pdist-opt": ["prior-dist"],
+  "all-pdist-val": ["file"],
+  "all-pdist-desc": [
+     "File containing binned distribution of priors. ",
+     "This file can be generated using the ",
+     "<a href='create-priors.html'>create-priors</a> utility."
+  ],
+  "all-pdist-def": [
+    "A uniform position-specific prior is used."
+  ],
+
+
+  /* parse-genomic-coord */
+  "all-pgc-opt": ["parse-genomic-coord"],
+  "all-pgc-desc": [
+    "When this option is specified, each FASTA sequence header is ",
+    "checked for UCSC style genomic coordinates (e.g., <code>chr1:156887119-156887619</code>). ",
+    "The sequence ID in the FASTA header should have the form:",
+    "<div style='margin: 5px 0'>",
+    "  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'",
+    "  >starting position</span>-<span class='pdat'>ending position</span>",
+    "</div>",
+    "Where",
+    "<ul style='margin-top: 0; margin-bottom: 5px'>",
+    "  <li><span class='pdat'>sequence name</span> is the name of the sequence,</li>",
+    "  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>",
+    "  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>",
+    "</ul>",
+    "The <span class='pdat'>sequence name</span> may not contain any white space. ",
+    "If genomic coordinates are found they is used as the ",
+    "coordinates in the output. When no coordinates are found, the default ",
+    "behavior is used."
+  ],
+  "all-pgc-def": [
+    "The first position in the sequence is assumed to be 1."
+  ],
+
   /* inc */
   "all-inc-opt": [{"if": "inc", "yes": "inc", "no": "exc"}],
   "all-inc-val": ["pattern"],
@@ -21,7 +103,7 @@ var shared_doc = {
     "or quoted to prevent the shell from auto-expanding them. ",
     "This option may be may be repeated, and ",
     {"if": "inc", "yes": "<b>only</b> ", "no": "any "},
-    "motifs with names matching at least one pattern will be ",
+    "motifs with names matching at least one pattern is ",
     {"if": "inc", "yes": "used. ", "no": "excluded. "},
     {"if": "centrimo", "yes": [
         {"if": "inc", "yes": "Note: <code>--motif</code> is a synonym for <code>--inc</code>."}
@@ -36,7 +118,7 @@ var shared_doc = {
         ],
       "no": ["Unless the <span class='popt'>",
           {"if": "ddash", "yes": "-"},
-          "-inc</span> option has been specified, all the motifs will be used."
+          "-inc</span> option has been specified, all the motifs is used."
         ]
     }
   ],
@@ -58,8 +140,8 @@ var shared_doc = {
     {"if": "mast", "yes": "Note: If the motif file contains score matrices, then the background model is used only in estimating <i>p</i>-values of match scores."},
     "If the background model in <span class=\"pdat\">file</span> is higher than 0-order, only the 0-order portion is used. ",
     {"if": "sym", 
-      "yes": "The background model will be modified by averaging the frequencies of letters and their reverse complements. ",
-      "no": "If both strands are being scored, the background model will be modified by averaging the frequencies of letters and their reverse complements."
+      "yes": "The background model is modified by averaging the frequencies of letters and their reverse complements. ",
+      "no": "If both strands are being scored, the background model is modified by averaging the frequencies of letters and their reverse complements."
     }
   ],
   "all-bg-def": [
@@ -95,15 +177,28 @@ var shared_doc = {
   /* alph */
   "all-alph-opt": ["alph"],
   "all-alph-val": ["alphabet file"],
-  "all-alph-desc": ["If the input sequences are in a non-standard alphabet, ",
-    "specify an <span class=\"pdat\">alphabet file</span> containing the ",
-    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
+  "all-alph-desc": ["The <span class=\"pdat\">alphabet file</span> contains the ",
+    "<a href=\"alphabet-format.html\">alphabet definition</a> of a (possibly non-standard) alphabet",
+    {"if": "meme",
+      "yes": " and may contain the additional wildcard symbols <code>*</code> or <code>-</code>. ",
+      "no": ". "
+    },
     {"if": "dreme", 
       "yes": "Note that DREME works best when there are ambiguous symbols for all likely combinations of core symbols. As DREME is currently implemented it can only access ambiguous symbols that are the union of two other (possibly ambiguous) symbols. ",
       "no": [
         {"if": "fasta-center",
           "yes": "The sequences are verified using the alphabet definition, and sequences consisting of nothing but ambiguous symbols are rejected and optionally written to the reject file. ",
-          "no": ""
+          "no": [
+            {"if": "fasta-shuffle",
+	      "yes": "Alias symbols are converted to their core representation in the given <a href='alphabet-format.html'>alphabet definition</a> prior to shuffling. Unrecognized symbols are converted to the alphabet's wildcard. ",
+              "no": [
+		{"if": "getsize",
+ 	 	  "yes": "Letter frequencies are printed in <a href='bfile-format.html'>background file format</a>. Alias symbols are converted to their core representation in the given <a href='alphabet-format.html'>alphabet definition</a> and ambiguous characters are ignored. ",
+ 	 	  "no": ""
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -111,13 +206,105 @@ var shared_doc = {
     "and <span class=\"popt\">-protein</span>. "
   ],
   "all-alph-def": [
-    {"if": "meme", 
-      "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters will be treated as 'unknown'.",
+    {"if": "meme",
+      "yes": "The sequences are assumed to be in the protein alphabet and may contain the additional wildcard symbols <code>*</code> or <code>-</code>. ",
       "no": [
         {"if": "fasta-center", 
-          "yes": "When no alphabet is specified the sequence content is ignored.",
-          "no": "The sequences are assumed to be in the DNA alphabet."
+          "yes": "When no alphabet is specified, the sequence content is ignored. ",
+          "no": [
+            {"if": "get-markov",
+	      "yes": "Autodetect the alphabet (DNA, RNA or protein) from the input sequences. ",
+              "no": [
+                {"if": "ambig-distinct",
+	          "yes": "When no alphabet is specified, symbols (including aliases) are treated as distinct symbols. ",
+		  "no": [
+		    {"if": "getsize",
+		      "yes": "",
+	              "no": "The sequences are assumed to be in the DNA alphabet. "
+		    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
+      ]
+    },
+    {"if": "ambig-unknown",
+      "yes" : "All ambiguous letters are treated as 'unknown'.",
+      "no": "",
+    }
+  ],
+
+  /* dna, rna, protein */
+  "all-stdalph-opt": [
+    {"if": "dna", 
+      "yes" : "dna",
+      "no" : [
+        {"if": "rna",
+	  "yes" : "rna",
+	  "no" : "protein"
+        }
+      ]
+    }
+  ],
+  "all-stdalph-desc": [
+    {"if": "experimental",
+      "yes": "<span class='experimental'>Not recommended</span> ",
+      "no": ""
+    },
+    "Same as specifying the <span class='popt'>-alph</span> option with the standard <a href='alphabet-format.html#standard_",
+    {"if": "dna",
+      "yes" : "DNA'>DNA alphabet definition file</a>. ",
+      "no" : [
+        {"if": "rna",
+          "yes" : "RNA'>RNA alphabet definition file</a>. ",
+          "no" : "protein'>protein alphabet definition file</a>. ",
+        }
+      ]
+    },
+    {"if": "ambig-unknown",
+      "yes": "All ambiguous characters are treated as 'unknown'. ",
+      "no": ""
+    }, 
+    "Incompatible with options ",
+    {"if": "dna", 
+      "yes" : "<span class='popt'>-alph</span>, <span class='popt'>-rna</span>, and <span class='popt'>-protein</span>. ",
+      "no" : [
+        {"if": "rna",
+	  "yes" : "<span class='popt'>-alph</span>, <span class='popt'>-dna</span>, and <span class='popt'>-protein</span>. ",
+	  "no" : "<span class='popt'>-alph</span>, <span class='popt'>-dna</span>, and <span class='popt'>-rna</span>. "
+        }
+      ]
+    },
+    {"if": "experimental",
+      "yes": "This option is <b>not</b> recommended for use with this program. ",
+      "no": ""
+    },
+  ],
+  "all-stdalph-def": [
+    {"if": "meme",
+      "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters are treated as 'unknown'. ",
+      "no": [
+	{"if": "ignore",
+	  "yes": "When no alphabet is specified, the sequence content is ignored. ",
+	  "no": [
+	    {"if": "auto",
+	      "yes": "Autodetect the alphabet (DNA, RNA or protein) from the input sequences.",
+              "no": [
+                {"if": "ambig-distinct",
+	          "yes": "When no alphabet is specified, symbols (including aliases) are treated as distinct symbols while shuffling. ",
+                  "no": [
+		    {"if": "getsize",
+		      "yes": "",
+	              "no": "The sequences are assumed to be in the DNA alphabet. "
+		    }
+                  ]
+                }
+              ]
+	    }
+	  ]
+	}
       ]
     }
   ],
@@ -144,13 +331,23 @@ var shared_doc = {
             "query motif database assuming the core symbols of the target motif alphabet are a subset ",
 	    "of those used by the query motif(s)."
           ],
-          "no": [
-	    "If the input motifs are in a different alphabet than the input sequences, ",
-	    "and the motif alphabet is a subset of the sequence alphabet, ",
-	    "you can specify an <span class=\"pdat\">alphabet file</span> containing the sequence ",
-	    "<a href=\"alphabet-format.html\">alphabet defintion</a>. ",
-	    "The input motifs will be converted to this new alphabet, with the probabilities ",
-	    " for the new symbols set to zero prior to applying pseudocounts."
+	  "no": [
+            {"if": "2meme",
+              "yes": [
+                "Convert all motifs to use the same alphabet as specified in the ", 
+                "first motif file. The alphabet specified in the first motif file ", 
+                "must contain a superset of all the core symbols in the other ", 
+                "motif file alphabets. ", 
+              ],
+	      "no": [
+		"If the input motifs are in a different alphabet than the input sequences, ",
+		"and the motif alphabet is a subset of the sequence alphabet, ",
+		"you can specify an <span class=\"pdat\">alphabet file</span> containing the sequence ",
+		"<a href=\"alphabet-format.html\">alphabet definition</a>. ",
+		"The input motifs are converted to this new alphabet, with the probabilities ",
+		" for the new symbols set to zero prior to applying pseudocounts."
+	      ]
+            }
           ]
         }
       ]
@@ -172,12 +369,12 @@ var shared_doc = {
   "all-verbosity-opt": ["verbosity"],
   "all-verbosity-itm": [{"lst": ["1", "2", "3", "4", "5"]}],
   "all-verbosity-desc": ["A number that regulates the verbosity level of the ",
-    "output information messages. If set to <span class=\"pdat\">1</span> ",
+    "output information messages. If set to <span class=\"popt\">1</span> ",
     "(quiet) then it will only output error messages whereas the other ",
-    "extreme <span class=\"pdat\">5</span> (dump) outputs lots of mostly ",
+    "extreme <span class=\"popt\">5</span> (dump) outputs lots of mostly ",
     "useless information."],
   "all-verbosity-def": ["The verbosity level is set to ",
-    "<span class=\"pdat\">2</span> (normal)."],
+    "<span class=\"popt\">2</span> (normal verbosity)."],
 
   /* output without clobber */
   "all-o-opt": ["o"],
@@ -213,6 +410,14 @@ var shared_doc = {
 
 
   /* For format2meme conversion scripts, hence the 2meme prefix */
+  "2meme-truncate-opt": ["truncate_names"],
+  "2meme-truncate-desc": ["Truncate the motif names (IDs) at the first underscore. (E.g., if the ID is 'Arid3a_primary', then the motif name will be 'Arid3a'. "],
+  "2meme-truncate-def": ["Use the full motif names. "],
+
+  "2meme-numseqs-opt": ["numseqs"],
+  "2meme-numseqs-val": ["count"],
+  "2meme-numseqs-desc": ["Assume frequencies based on <span class='pdat'>count</span> sequence sites. "],
+  "2meme-numseqs-def": ["The motif is created as if it was made from 20 sequence sites."],
 
   /* output description */
   "2meme-output": [
@@ -242,7 +447,7 @@ var shared_doc = {
     "instead of the ", {"key": "id_source", "def": "motif name"}, " as the ",
     "motif identifier."],
   "2meme-numbers-def": ["The ", {"key": "id_source", "def": "motif name"},
-    " is used as the motif identifier."],
+    " is used as the motif name."],
   /* bg */
   "2meme-bg-opt": ["bg"],
   "2meme-bg-val": ["background file"],
@@ -251,7 +456,7 @@ var shared_doc = {
     "<a href=\"bfile-format.html\">Markov background model</a>. ",
     {"if" : "meme", 
       "no": ["It contains the background frequencies of letters use for assigning pseudocounts. "]
-    }, "The background frequencies will be included in the resulting MEME file."
+    }, "The background frequencies are included in the resulting MEME file."
     ],
   "2meme-bg-def": [
     {
@@ -276,7 +481,7 @@ var shared_doc = {
   "2meme-url-opt": ["url"],
   "2meme-url-val": ["website"],
   "2meme-url-desc": [
-    "The provided website URL will be stored with the motif ",
+    "The provided website URL is stored with the motif ",
     {"if": "may_have_url", "yes": ["(unless the motif already has a URL) "]},
     "and this can be ",
     "used by MEME Suite programs to provide a direct link to that information ",

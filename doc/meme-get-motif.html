@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -22,7 +23,7 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Extract specified motifs from a <a href="meme-format.html">MEME format</a> file.
+      <p>Extract specified motifs from a <a href="meme-format.html">MEME text (.txt) format</a> file.
       </p>
     </div>
 
@@ -65,14 +66,14 @@
             in conjunction with the <span class="popt">-id</span> option.  (The alternate
             ID is the first word, if any, occurring after the ID on the MOTIF line in the
             MEME .txt file.)</td>
-            <td>Only the motif ID is used.</td>
+            <td>Only the motif with the given ID is used.</td>
           </tr>
           <tr>
             <td class="popt">-ia</td>
             <td></td>
             <td>Check both the alternate ID and the ID of the motif for matches
             in conjunction with the <span class="popt">-id</span> option.</td>
-            <td>Only the motif ID is used.</td>
+            <td>Only the motif with the given ID is used.</td>
           </tr>
           <tr>
             <td class="popt">-all</td><td></td>
@@ -84,11 +85,9 @@
             <td>Reverse-complement each extracted motif before outputing. This requires a complementable alphabet.</td>
             <td>Do not reverse-complement the motifs.
           </tr>
-          <tr>
-            <td class="popt">-h</td><td></td>
-            <td>Print a help message and exit.</td>
-            <td>Run as normal.</td>
-          </tr>
+	  <script>
+            wropt("all-help", {"short": true});
+	  </script>
         </tbody>
       </table>
     </div>

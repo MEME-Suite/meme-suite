@@ -255,11 +255,10 @@
               best region for each motif. This can potentially make the file
               size much larger.</td>
             </tr>
-            <script>wropt("all-verbosity");</script>
-            <tr>
-              <td class="popt">--version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
+            <script>
+              wropt("all-verbosity", {"ddash": true});
+              wropt("all-version", {"ddash": true});
+            </script>
             </tr>
           </tbody>
         </table>

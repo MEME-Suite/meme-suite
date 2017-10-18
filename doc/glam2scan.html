@@ -63,10 +63,19 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>Outputs <code>glam2scan.html</code> and <code>glam2scan.txt</code> to the
-        selected directory.
-        (The HTML format contains slightly less information but is easier to read.)
+        <p>
+          GLAM2Scan writes its output to files in a directory named
+          <code>glam2scan_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-O</span> options.
+          The directory will contain:
         </p>
+        <ul>
+          <li><a href=examples/glam2scan_example_output_files/glam2scan.html><code>glam2scan.html</code></a> -
+	    an HTML file containing the results in a human-readable format</li>
+          <li><a href=examples/glam2scan_example_output_files/glam2scan.txt><code>glam2scan.txt</code></a> -
+            a plain text file containing the results
+            (the HTML format contains slightly less information but is easier to read)</li>
+        </ul>
         <p>
         Output begins with some general information
         stating the program name, version and the actual command line:</p>
@@ -186,11 +195,9 @@
               file.</td>
               <td></td>
             </tr>
-            <tr>
-              <td class="popt">-version</td><td>&nbsp;</td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>
+	      wropt("all-version");
+	    </script>
           </tbody>
         </table>
       </div>

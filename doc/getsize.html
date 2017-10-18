@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -56,28 +57,12 @@
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <tr>
-            <td class="popt">-dna</td><td>&nbsp;</td>
-            <td>Assume sequences are DNA and print letter frequencies in <a href="bfile-format.html">background file format</a>.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-rna</td><td>&nbsp;</td>
-            <td>Assume sequences are RNA and print letter frequencies in <a href="bfile-format.html">background file format</a>.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-prot</td><td>&nbsp;</td>
-            <td>Assume sequences are protein and print letter frequencies in <a href="bfile-format.html">background file format</a>.</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">file</span></td>
-            <td>Use the <a href="alphabet-format.html">alphabet defintion</a>
-              in the specified <span class="pdat">file</span> and print
-              frequencies in <a href="bfile-format.html">background file format</a>.</td>
-            <td></td>
-          </tr>
+	  <script>
+	    wropt("all-alph", {"getsize": true});
+	    wropt("all-stdalph", {"getsize": true, "dna": true});
+	    wropt("all-stdalph", {"getsize": true, "rna": true});
+	    wropt("all-stdalph", {"getsize": true, "protein": true});
+	  </script>
           <tr>
             <td class="popt">-f</td><td>&nbsp;</td>
             <td>Print the letter frequences as a C array.</td>

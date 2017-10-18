@@ -55,10 +55,21 @@
       <h3>Outputs</h3>
       <div class="indent">
 	<p>Outputs 
-        <a href=examples/glam2_example_output_files/glam2.html><code>glam2.html</code></a> and 
-        <a href=examples/glam2_example_output_files/glam2.txt><code>glam2.txt</code></a> 
-	to the selected directory.  See the <a href=glam2_tut.html>tutorial</a>
-	for a detailed description of GLAM2's output.</p>
+        <p>
+          GLAM2 writes its output to files in a directory named
+          <code>glam2_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-O</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/glam2_example_output_files/glam2.html><code>glam2.html</code></a> -
+	    an HTML file containing the results in a human-readable format</li>
+          <li><a href=examples/glam2_example_output_files/glam2.txt><code>glam2.txt</code></a> -
+	    a plain text file containing the results</li>
+        </ul>
+        <p>
+	  See the <a href=glam2_tut.html>tutorial</a> for a detailed description of GLAM2's output.
+        </p>
       </div>
 
       <h3>Warnings</h3>
@@ -246,11 +257,9 @@
 	    <tr>
 	      <th colspan="4">Cosmetic</th>
 	    </tr>
-	    <tr>
-	      <td class="popt">-h</td><td>&nbsp;</td>
-	      <td>Show all options with their default settings and exit.</td>
-	      <td>Run as normal.</td>
-	    </tr>
+	    <script>
+              wropt("all-help", {"short": true});
+	    </script>
 	    <tr>
 	      <td class="popt">-p</td><td>&nbsp;</td>
 	      <td>Print information about the algorithm's state before each
@@ -268,11 +277,9 @@
 	      <td>Run quietly, suppressing unnecessary messages.</td>
 	      <td></td>
 	    </tr>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>
+	      wropt("all-version");
+	    </script>
 	  </tbody>
 	</table>
       </div>

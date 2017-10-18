@@ -169,7 +169,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Thu Oct 05 18:20:51 2017 -0700">
+<MEME version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
 <training_set primary_sequences="common/adh.s" primary_count="33" control_sequences="--none--" control_count="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -315,7 +315,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GKVALVTGAASGJGKATAKAL" alt="MEME-1" width="21" sites="33" ic="47.8" re="38.7" llr="886" p_value="2.9e-209" e_value="4.0e-129" bayes_threshold="8.13893" elapsed_time="1.896151">
+<motif id="motif_1" name="GKVALVTGAASGJGKATAKAL" alt="MEME-1" width="21" sites="33" ic="47.8" re="38.7" llr="886" p_value="2.9e-209" e_value="4.0e-129" bayes_threshold="8.13893" elapsed_time="1.890064">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2145,7 +2145,7 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TIL]AKX[LF]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VGNPGASAYSASKAAVRGLTESLALELAP" alt="MEME-2" width="29" sites="33" ic="52.1" re="44.5" llr="1019" p_value="6.3e-210" e_value="3.1e-130" bayes_threshold="8.09739" elapsed_time="3.651754">
+<motif id="motif_2" name="VGNPGASAYSASKAAVRGLTESLALELAP" alt="MEME-2" width="29" sites="33" ic="52.1" re="44.5" llr="1019" p_value="6.3e-210" e_value="3.1e-130" bayes_threshold="8.09739" elapsed_time="3.627428">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

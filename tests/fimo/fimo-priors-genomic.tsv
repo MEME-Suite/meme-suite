@@ -69,6 +69,6 @@ MA0303.1	GCN4	iYOR301W	229	249	-	0.951613	8.95e-05	0.0844	GCGATGATGAGTCAAACACCC
 MA0303.1	GCN4	iYOL064C	246	266	-	0.870968	9.33e-05	0.0867	GCGCGAATGACTCAGACGAGC
 MA0303.1	GCN4	iYBR115C	263	283	+	0.741935	9.98e-05	0.0914	TCGACATTGAGTCACACGCGA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 15:20:49
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/fimo-output-format.html.
+# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 17:46:00
+# The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # /Users/t.bailey/meme_hg/discriminative-meme/src/fimo --oc results/fimo4 --parse-genomic-coord --psp fimo/GCN4_YPD-genomic.psp --prior-dist fimo/prior.dist.txt fimo/GCN4.meme.txt fimo/GCN4_YPD-genomic.fasta

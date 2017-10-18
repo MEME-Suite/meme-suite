@@ -156,13 +156,13 @@
 	      </td>
             </tr>
             <tr>
-	      <td class="popt">-kmer</td><td><span class="pdat">k</span></td>
+	      <td class="popt">--kmer</td><td><span class="pdat">k</span></td>
 	      <td>Preserve the frequencies of <span class="pdat">k</span>-mers when creating
 		a control dataset by shuffling the letters of each primary sequence.</td>
 	      <td>A value of 2 is used.</td>
             </tr>
             <tr>
-	      <td class="popt">-seed</td><td><span class="pdat">s</span></td>
+	      <td class="popt">--seed</td><td><span class="pdat">s</span></td>
 	      <td>Use <span class="pdat">s</span> as the initial random number seed
 		when shuffling sequence letters.</td>
 	      <td>A value of 1 is used.</td>
@@ -322,6 +322,8 @@
               wropt("all-pseudo", {"ddash": true, "legacy": true});
               wropt("all-inc", {"inc": true, "ddash": true, "centrimo": true});
               wropt("all-inc", {"inc": false, "ddash": true, "centrimo": true});
+              wropt("all-help", {"ddash": true});
+              wropt("all-version", {"ddash": true});
             </script>
             <tr>
               <td class="popt">--verbose</td><td>1|2|3|4|5</td>
@@ -333,16 +335,6 @@
               the significance of each set of each partition of the sequences
               that it considers.</td>
               <td>The verbosity level is set to 2 (normal).</td>
-            </tr>
-            <tr>
-              <td class="popt">--help</td><td>&nbsp;</td>
-              <td>Print a usage message and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
-            <tr>
-              <td class="popt">--version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
             </tr>
           </tbody>
         </table>

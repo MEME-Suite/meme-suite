@@ -23,9 +23,8 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Converts UNIPROBE matricies from standard input into a MEME motif
-      file suitable for use with MEME Suite programs. You may concatenate
-      files for more than one motif.</p>
+      <p>Converts UNIPROBE matricies from standard input into a <a href="meme-format.html">MEME motif file</a>
+      suitable for use with MEME Suite programs. You may concatenate files for more than one motif.</p>
     </div>
 
     <h3>Input</h3>
@@ -68,21 +67,10 @@ T:	0.165328137016298	0.482762227973546	0.0471088462834612	0.0248348056020407	0.9
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <script>wropt("2meme-skip");</script>
-          <tr>
-            <td class="popt">-numseqs</td><td><span class="pdat"># seqs</span></td>
-            <td>Assume that the motif was created from
-              <span class="pdat"># seqs</span> sites.</td>
-            <td>Assume the motif was based on 20 sites.</td>
-          </tr>
-          <tr>
-            <td class="popt">-truncate_names</td><td></td>
-            <td>Truncate motif names at the first underscore in the
-              UNIPROBE ID. If the UNIPROBE ID was "Arid3a_primary" then it
-              would be shortened to just "Arid3a".</td>
-            <td>Keep the full UNIPROBE ID.</td>
-          </tr>
           <script>
+            wropt("2meme-skip");
+            wropt("2meme-numseqs");
+            wropt("2meme-truncate");
             wropt("2meme-numbers", {"id_source": "UNIPROBE ID"});
             wropt("2meme-bg");
             wropt("2meme-pseudo");

@@ -57,29 +57,11 @@
           <tr>
             <th colspan="4">Alphabet Options</th>
           </tr>
-          <tr>
-            <td class="popt">-dna</td><td></td>
-            <td>Specifiy the alphabet as DNA. Incompatible with options
-              -protein, -rna or -alph.</td>
-            <td>When no alphabet is specified the sequence content is
-              ignored.</td>
-          </tr>
-          <tr>
-            <td class="popt">-protein</td><td></td>
-            <td>Specifiy the alphabet as protein. Incompatible with options
-              -dna, -rna or -alph.</td>
-            <td>When no alphabet is specified the sequence content is
-              ignored.</td>
-          </tr>
-          <tr>
-            <td class="popt">-rna</td><td></td>
-            <td>Specifiy the alphabet as RNA. Incompatible with options
-              -dna, -protein, or -alph.</td>
-            <td>When no alphabet is specified the sequence content is
-              ignored.</td>
-          </tr>
           <script>
               wropt("all-alph", {"ddash": false, "fasta-center": true});
+              wropt("all-stdalph", {"ddash": false, "ignore": true, "dna": true});
+              wropt("all-stdalph", {"ddash": false, "ignore": true, "rna": true});
+              wropt("all-stdalph", {"ddash": false, "ignore": true, "protein": true});
           </script>
           </tbody>
           <tbody>
@@ -106,11 +88,9 @@
                 named <span class="pdat">filename</span>.</td>
             <td>Rejected central regions are not output.</td>
           </tr>
-          <tr>
-            <td class="popt">-h</td><td>&nbsp;</td>
-            <td>Print a help message and exit.</td>
-            <td>Runs as normal.</td>
-          </tr>
+          <script>
+            wropt("all-help", {"short": true});
+          </script>
         </tbody>
       </table>
     </div>

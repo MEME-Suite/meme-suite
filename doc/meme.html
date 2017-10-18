@@ -73,26 +73,29 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>MEME outputs its results primarily as an HTML file named
-        <a href=examples/meme_example_output_files/meme.html><code>meme.html</code></a>. 
-	MEME also outputs a machine-readable XML file and a plain-text versions of its results, 
-        named <a href=examples/meme_example_output_files/meme.xml><code>meme.xml</code></a>
-        and <a href=examples/meme_example_output_files/meme.txt><code>meme.txt</code></a>, 
-	respectively.</p>
+        <p>
+          MEME writes its output to files in a directory named
+          <code>meme_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/meme_example_output_files/meme.html><code>meme.html</code></a> -
+	    an HTML file that provides the results in an interactive, human-readable format
+          <li><a href=examples/meme_example_output_files/meme.txt><code>meme.txt</code></a> -
+	    a plain text file of the results for backwards compatability with earlier versions of MEME
+          <li><a href=examples/meme_example_output_files/meme.xml><code>meme.xml</code></a> -
+	    an XML file that provides the results in a format designed for machine processing
+        </ul>
         
-        <p>These files are placed in a directory named <code>meme_out</code>.
-        You can select for the directory to have a different name using the
-        <span class="popt">-o</span> or <span class="popt">-oc</span> 
-        options.</p>
-
         <p>MEME gives each motif it discovers a <b>name</b>, which is a 
-		<a href=motif-consensus.html>consensus sequence</a>
-		that <i>approximately</i> describes the motif.  Motif names are intended
-		to be mnemonic only, and are not intended to be used for searching
-		sequences for matches; use the position-specific probability matrix (PSPM) 
-		contained in each of the MEME output file formats for that purpose 
-		via programs such as FIMO and MAST.  
-         </p>
+	  <a href=motif-consensus.html>consensus sequence</a>
+	  that <i>approximately</i> describes the motif.  Motif names are intended
+	  to be mnemonic only, and are not intended to be used for searching
+	  sequences for matches; use the position-specific probability matrix (PSPM) 
+	  contained in each of the MEME output file formats for that purpose 
+	  via programs such as FIMO and MAST.  
+        </p>
 
       </div>
 
@@ -395,37 +398,11 @@
             <tr>
               <th colspan="4">Alphabet</th>
             </tr>
-            <tr>
-              <td class="popt">-dna</td><td></td>
-              <td>MEME will expect that primary and control sequences use the DNA alphabet. This
-                means that the sequence may contain the letters
-                "<code>ACGT</code>" and the ambiguous letters
-                "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
-                treated as unknown.
-              </td>
-              <td>MEME assumes that the sequences are protein.</td>
-            </tr>
-            <tr>
-              <td class="popt">-rna</td><td></td>
-              <td>MEME will expect that primary and control sequences use the RNA alphabet. This
-                means that the sequence may contain the letters
-                "<code>ACGU</code>" and the ambiguous letters
-                "<code>BDHKMNRSVWY*-</code>". All ambiguous characters will be
-                treated as unknown.
-              </td>
-              <td>MEME assumes that the sequences are protein.</td>
-            </tr>
-            <tr>
-              <td class="popt">-protein</td><td></td>
-              <td>MEME will expect that primary and control sequences use the protein alphabet.
-                This means that the sequence may contain the letters
-                "<code>ACDEFGHIKLMNPQRSTVWY</code>" and the ambiguous letters
-                "<code>BUXZ*-</code>". All ambiguous letters will be treated as
-                unknown.</td>
-              <td>MEME assumes that the sequences are protein.</td>
-            </tr>
             <script>
-              wropt("all-alph", {"ddash": false, "meme": true});
+              wropt("all-alph", {"ddash": false, "meme": true, "ambig-unknown": true});
+              wropt("all-stdalph", {"ddash": false, "meme": true, "ambig-unknown": true, "dna": true});
+              wropt("all-stdalph", {"ddash": false, "meme": true, "ambig-unknown": true, "rna": true});
+              wropt("all-stdalph", {"ddash": false, "meme": true, "ambig-unknown": true, "protein": true});
             </script>
           </tbody>
 
@@ -459,7 +436,7 @@
             </tr>
             <tr>
               <td><span class="popt">-mod</span></td><td><span class="popt">oops</span>|&#8203;<span
-                  class="popt">zoops</span>|&#8203;<span class="popt">anr</span>|&#8203;<span class="popt">tcm</span> </td>
+                  class="popt">zoops</span>|&#8203;<span class="popt">anr</span></td>
               <td>This option is used to describe the distribution of motif sites.
                 <table class="dark">
                   <tr>
@@ -496,15 +473,9 @@
                       computer time than the first option (about ten times as
                       much) and is somewhat less sensitive to weak motifs which
                       do not repeat within a single sequence than the other two
-                      options.
-			<b>FIXME: Update this for new objective functions. May only be
-			40% slower.</b>
+                      options. <b>Note</b>: <span class="popt">tcm</span> is a synomym
+		      for <span class="popt">anr</span> for backwards compatability.
 		    </td>
-                  </tr>
-                  <tr>
-                    <td><span class="popt">tcm</span></td><td>Any Number of Repetitions</td>
-                    <td><span class="popt">tcm</span> is a synonym for
-                    <span class="popt">anr</span>.</td>
                   </tr>
                 </table>
               
@@ -715,8 +686,8 @@
             </tr>
             <tr>
               <td class="popt">-psp</td><td><span class="pdat">PSP file</span></td>
-              <td>The name of a <a href="psp-format.html">MEME position specific
-                  priors</a> file. This can be used to bias the search for
+              <td>The name of a <a href="psp-format.html">MEME position-specific priors</a> file. 
+		This can be used to bias the search for
                 motifs in MEME. The <span class="pdat">PSP file</span> supplies
                 a position-specific prior distribution on the location of motif
                 sites in sequence(s) in the input dataset.</td>
@@ -992,16 +963,10 @@
               <td>Print extensive status messages to terminal.</td>
               <td>Print minimal status messages to terminal.</td>
             </tr>
-            <tr>
-              <td class="popt">-h</td><td></td>
-              <td>Display a usage message and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>
+	      wropt("all-help", {"short": true});
+	      wropt("all-version");
+	    </script>
           </tbody>
 
         </table>

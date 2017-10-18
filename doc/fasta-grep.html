@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -149,11 +150,9 @@
             </td>
             <td></td>
           </tr>
-          <tr>
-            <td class="popt">-h</td><td></td>
-            <td>Show usage message.</td>
-            <td></td>
-          </tr>
+	  <script>
+            wropt("all-help", {"short": true});
+	  </script>
         </tbody>
       </table>
     </div>

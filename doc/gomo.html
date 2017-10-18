@@ -103,20 +103,13 @@
 	    an XML file that provides the results in a machine-readable format
 	</ul>
         <p>
-          <b>Note:</b> See this detailed description of the <a href=gomo-output-format.html>GOMo output formats</a>
-          for more information.
-        </p>
-	<p>
-          The first line of the TSV format contains the following column names (separated by tabs), 
-	  and each successive line contains the values for an enriched motif-GO term pair.
-        </p>
-        <pre>
-	Motif_Identifier GO_Term_Identifier GOMo_Score p-value q-value
-        </pre>
-        <p>
 	  You can override the creation of files altogether by
 	  specifying the <span class="popt">--text</span> option, which causes GOMo to
 	  output its TSV format to standard output.  
+        </p>
+        <p>
+          <b>Note:</b> See this detailed description of the <a href=gomo-output-format.html>GOMo output formats</a>
+          for more information.
         </p>
       </div>
 
@@ -218,11 +211,7 @@
 	      <td></td>
 	    </tr>
 	    <script>wropt("all-verbosity", {"ddash": true});</script>
-            <tr>
-              <td class="popt">--version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>wropt("all-version", {"ddash": true});</script>
 	  </tbody>
 	</table>
       </div>

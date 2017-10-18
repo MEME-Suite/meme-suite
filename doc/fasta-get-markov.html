@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -61,32 +62,18 @@
           </tr>
           <tr>
             <td class="popt">-m</td><td><span class="pdat">n</span></td>
-            <td>Use a Markov model of <span class="pdat">n</span>-order.</td>
-            <td>A 0-order Markov model is used.</td>
+            <td>Estimate a Markov model of order <span class="pdat">n</span>.</td>
+            <td>A 0-order Markov model is estimated.</td>
           </tr>
-          <tr>
-            <td class="popt">-alph</td><td><span class="pdat">alphabet file</span></td>
-            <td>Use the specified custom alphabet.</td>
-            <td>Autodetect DNA or protein alphabet.</td>
-          </tr>
-          <tr>
-            <td class="popt">-dna</td><td>&nbsp;</td>
-            <td>Use DNA alphabet.</td>
-            <td>Autodetect DNA, protein or RNA alphabet.</td>
-          </tr>
-          <tr>
-            <td class="popt">-protein</td><td>&nbsp;</td>
-            <td>Use protein alphabet.</td>
-            <td>Autodetect DNA, protein or RNA alphabet.</td>
-          </tr>
-          <tr>
-            <td class="popt">-rna</td><td>&nbsp;</td>
-            <td>Use RNA alphabet.</td>
-            <td>Autodetect DNA, protein or RNA alphabet.</td>
-          </tr>
+	  <script>
+	    wropt("all-alph", {"get-markov": true});
+	    wropt("all-stdalph", {"auto": true, "dna": true});
+	    wropt("all-stdalph", {"auto": true, "rna": true});
+	    wropt("all-stdalph", {"auto": true, "protein": true});
+	  </script>
           <tr>
             <td class="popt">-full</td><td>&nbsp;</td>
-            <td>Use full list of seen symbols as the alphabet.</td>
+            <td>Use exactly the of symbols in the sequences as the alphabet.</td>
             <td>Autodetect DNA or protein alphabet.</td>
           </tr>
           <tr>
@@ -120,11 +107,9 @@
             <td>Display a summary report to standard output after the program
               has finished when a output background file has been specified.</td>
           </tr>
-          <tr>
-            <td class="popt">-help</td><td>&nbsp;</td>
-            <td>Print a help message and exit.</td>
-            <td>Runs as normal.</td>
-          </tr>
+	  <script>
+	    wropt("all-help");
+	  </script>
         </tbody>
       </table>
     </div>
