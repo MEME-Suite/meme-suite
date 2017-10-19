@@ -21,7 +21,7 @@ my $dreme_xml_ignore = [
 if ($have_python) {
   &test('dreme1', 'testing both strands',
     'dreme', '',
-    ['-oc', 'results/dreme1', '-v', 1, '-p', 'common/Klf1-200-100.fa', 
+    ['-oc', 'results/dreme1', '-verbosity', 1, '-p', 'common/Klf1-200-100.fa', 
      '-n', 'common/Klf1-200-100-shuffled.fa'],
     [
       {
@@ -35,7 +35,7 @@ if ($have_python) {
 # test DREME with a single strand
   &test('dreme2', 'testing single strand',
     'dreme', '',
-    ['-norc', '-oc', 'results/dreme2', '-v', 1, '-p', 'common/Klf1-200-100.fa',
+    ['-norc', '-oc', 'results/dreme2', '-verbosity', 1, '-p', 'common/Klf1-200-100.fa',
      '-n', 'common/Klf1-200-100-shuffled.fa'],
     [
       {
@@ -53,7 +53,7 @@ if ($have_python) {
 if ($have_python3) {
   &test('dreme3', 'testing both strands',
     'dreme-py3', '',
-    ['-oc', 'results/dreme3', '-v', 1, '-p', 'common/Klf1-200-100.fa', 
+    ['-oc', 'results/dreme3', '-verbosity', 1, '-p', 'common/Klf1-200-100.fa', 
      '-n', 'common/Klf1-200-100-shuffled.fa'],
     [
       {
@@ -67,7 +67,7 @@ if ($have_python3) {
 # test DREME with a single strand
   &test('dreme4', 'testing single strand',
     'dreme-py3', '',
-    ['-norc', '-oc', 'results/dreme4', '-v', 1, '-p', 'common/Klf1-200-100.fa',
+    ['-norc', '-oc', 'results/dreme4', '-verbosity', 1, '-p', 'common/Klf1-200-100.fa',
      '-n', 'common/Klf1-200-100-shuffled.fa'],
     [
       {

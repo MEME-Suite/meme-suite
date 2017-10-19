@@ -73,11 +73,9 @@ MemeMenu.load = function (e) {
   head.appendChild(style);
 
   if (typeof menu_path_loaded === "undefined") {
-    // unlike the other files this is relative to the html file
     var path_script= document.createElement('script');
     path_script.type= 'text/javascript';
-    //path_script.src= MemeMenu.base + 'menu-path.js';
-    path_script.src= 'js/menu-path.js';
+    path_script.src= MemeMenu.base + '/menu-path.js';
     head.appendChild(path_script);
   }
 
@@ -194,12 +192,12 @@ MemeMenu.make_subtopic = function (title, info, url, is_absolute_link, is_online
     if (is_absolute_link) {
       subtopic.href = url;
     } else if (is_online_link) {
-      subtopic.href = MemeMenu.online_prefix + url;
+      subtopic.href = MemeMenu.base + '../../' + url;
     } else if (MemeMenu.is_server) {
       // use a RE to ensure the fragment identifier is after the query string
-      subtopic.href = MemeMenu.path_prefix + url.replace(/(#.*)?$/, "?man_type=web$1");
+      subtopic.href = MemeMenu.base + '../../' + url.replace(/(#.*)?$/, "?man_type=web$1");
     } else {
-      subtopic.href = MemeMenu.path_prefix + url;
+      subtopic.href = MemeMenu.base + '../../' + url;
     }
   } else {
     subtopic = document.createElement("div");
@@ -283,7 +281,7 @@ MemeMenu.make_menu = function () {
   if (typeof menu_is_server === "boolean") MemeMenu.is_server = menu_is_server;
   // derive some secondary information
   MemeMenu.online_prefix = (!MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
-  allow_server = (MemeMenu.is_server || MemeMenu.config["URL"] !== "");
+  allow_server = MemeMenu.is_server;
   // check for data
   if (MemeMenu.data === null) return; 
   // recursively iterate over menu data and make substutitions

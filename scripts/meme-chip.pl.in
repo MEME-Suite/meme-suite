@@ -979,7 +979,7 @@ sub dreme {
   my $timeout = &time_allocate($opts, 'dreme');
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
   my @args = (
-    '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png', @{$alphabet->{args}},
+    '-verbosity', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png', @{$alphabet->{args}},
     '-p', $seqs->{CENTERED},
     '-n', $neg_seqs ? $neg_seqs->{CENTERED}: $seqs->{SHUFFLED});
   push(@args, '-norc') if ($alph->has_complement() && $opts->{NOREVCOMP});

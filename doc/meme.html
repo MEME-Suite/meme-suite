@@ -107,7 +107,7 @@
               <th>Option</th>
               <th>Parameter</th>
               <th>Description</th>
-              <th>Default Behaviour</th>
+              <th>Default Behavior</th>
             </tr>
           </thead>
 
@@ -198,7 +198,7 @@
 			region around the expected motif sites--e.g., use sequences
 			of 500bp for ChIP-seq.  <b>Note: </b>The search for starting
 			points and their optimization are limited to the 
-			central regions of sequences, as deterimined by the 
+			central regions of sequences, as determined by the 
 			<span class="popt">-cefrac</span> option, below.
                     </td>
                   </tr>
@@ -629,7 +629,7 @@
               <td class="popt">-noendgaps</td><td></td>
               <td>Do not count end gaps in the alignments used to
                 <a href="#multiple_alignment_trimming">trim the motif</a>.</td>
-              <td>End gaps are penalised like any other gap.</td>
+              <td>End gaps are penalized like any other gap.</td>
             </tr>
           </tbody>
 
@@ -904,7 +904,7 @@
                 Perform x-branching. This does a <a 
                   href="http://en.wikipedia.org/wiki/Beam_search">BEAM search</a>
                 and tests the actual words in the input as well as words at
-                hamming distance 1 at each successsive level of branching.</td>
+                hamming distance 1 at each successive level of branching.</td>
               <td>Normal branching search is performed. See the
               <a href="#branching_search">branching search</a> section for more
               details.</td>
@@ -1050,7 +1050,7 @@
         <p><b>Motif Erasing.</b>
 	To enable EM to find additional motifs, MEME "erases" the predicted sites of the last
 	motif found.  This is done in a "soft" fashion by adjusting a weight associated each 
-	position in the primary sequences, reducing it in proporition to its likelihood 
+	position in the primary sequences, reducing it in proportion to its likelihood 
 	as the the start of a site for the motif.  These weights are used when computing 
 	the scores of both starting points
 	and final motifs, and a low weight causes a sequence position to be less likely to be

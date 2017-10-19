@@ -3,11 +3,10 @@
 ##
 
 # Set installation location for doc files.
-memedatadir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}
 if WEBSITE
-MEME_DOC_DIR = $(WEBDIR)/doc
+MEME_DOC_DIR = $(DESTDIR)$(WEBDIR)/doc
 else
-MEME_DOC_DIR = $(memedatadir)/doc
+MEME_DOC_DIR = $(DESTDIR)$(memedatadir)/doc
 endif
 
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)

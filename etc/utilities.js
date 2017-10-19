@@ -100,7 +100,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {

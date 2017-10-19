@@ -93,6 +93,8 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (maxSites != null) addArgs(args, "-maxsites", maxSites);
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());
+      } else {
+        addArgs(args, "-markov_order", background.getSource().getGeneratedOrder());
       }
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norevcomp");

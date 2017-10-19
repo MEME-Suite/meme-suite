@@ -22,6 +22,7 @@ EXAMPLES = \
 include examples.mk
 
 examplesdir = ${memedocdir}/examples
-examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
+export examplesdir
+nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
 
 EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)

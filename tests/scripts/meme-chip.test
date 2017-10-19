@@ -58,12 +58,12 @@ if (&is_comprehensive()) {
       },
       {
 	output => 'results/meme-chip2/summary.tsv', 
-	reference => 'meme-chip_dna_with_covalent/summary.tsv', 
+	reference => 'meme-chip/meme-chip_dna_with_covalent_summary.tsv', 
 	type => 'text', ignore => $memechip_ignore{'text'}
       },
       {
       output => 'results/meme-chip2/combined.meme', 
-      reference => 'meme-chip_dna_with_covalent/combined.meme', 
+      reference => 'meme-chip/meme-chip_dna_with_covalent_combined.meme', 
       type => 'text', ignore => $memechip_ignore{'text'}
     }
     ], 

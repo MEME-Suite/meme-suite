@@ -1543,7 +1543,7 @@ def main():
                             search more thoroughly at some cost in speed.
     -s <seed>               seed for shuffling sequences; ignored
                             if -n <filename> given; default: %d
-    -v <verbosity>          1..5 for varying degrees of extra output
+    -verbosity <verbosity>  1..5 for varying degrees of extra output
                             default: 2
     -png                    create PNG logos
     -eps                    create EPS logos
@@ -1690,7 +1690,7 @@ def main():
             i += 1
             try: seed = int(sys.argv[i], 10)
             except: print >> sys.stderr, usage; sys.exit(1)
-        elif (arg == "-v"):
+        elif (arg == "-verbosity"):
             i += 1
             try: _verbosity = int(sys.argv[i], 10)
             except: print >> sys.stderr, usage; sys.exit(1)

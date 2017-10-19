@@ -124,7 +124,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       }
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());
-      }else {
+      } else {
         addArgs(args, "-order", background.getSource().getGeneratedOrder());
       }
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());

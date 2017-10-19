@@ -140,15 +140,15 @@ constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
 
 icons.xsl: ../doc/images/gomo_icon.png
-	$(PERL) generate_xsl_icons.pl $? > $@
+	$(PERL) $(top_srcdir)/etc/generate_xsl_icons.pl $? > $@
 
 motif_logo_template.js: template.eps
-	$(PERL) generate_js_wrapped_template.pl motif_logo_template $? > $@
+	$(PERL) $(top_srcdir)/etc/generate_js_wrapped_template.pl motif_logo_template $? > $@
 
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
 
-memedatadir = $(datadir)/$(PACKAGE_NAME)$(PACKAGE_VERSION)
+memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
 
 if WEBSERVICE

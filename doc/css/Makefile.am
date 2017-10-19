@@ -5,7 +5,5 @@ NORMAL_FILES = \
 
 EXTRA_DIST = $(NORMAL_FILES)
 
-if ! WEBSITE
-doccssdir = $(prefix)/share/doc/css
+doccssdir = ${memedocdir}/css
 doccss_DATA =  $(NORMAL_FILES)
-endif

@@ -47,7 +47,7 @@ BUILT_FILES = \
 
 BUILT_SOURCES = $(BUILT_FILES)
 
-docjsdir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}/doc/js
+docjsdir = ${memedocdir}/js
 docjs_DATA =  $(NORMAL_FILES) $(BUILT_FILES) $(SYMLINK_FILES)
 
 CLEANFILES = $(BUILT_FILES) 

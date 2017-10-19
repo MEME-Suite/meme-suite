@@ -714,5 +714,6 @@ static inline __attribute__((always_inline)) int xlate_pos(XLATE_T *xlate, bool 
 #define xlate_index(translator, invcomp, sequence) ((translator)->xlate[xlate_pos(translator, invcomp, sequence)] - 1)
 #define xlate_index2(translator, position) ((translator)->xlate[position] - 1)
 
+bool alph_check(ALPH_T *alph, char *syms);
 
 #endif

@@ -217,7 +217,7 @@
 </training_set>
 <model>
 <command_line>meme common/crp0.s -oc results/meme3 -mod tcm -dna -revcomp -nmotifs 2 -minw 8 -nostatus </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Newton-2.local</host>
 <type>tcm</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>

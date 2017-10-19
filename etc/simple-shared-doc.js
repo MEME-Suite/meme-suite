@@ -280,7 +280,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -665,7 +665,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -711,7 +711,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>

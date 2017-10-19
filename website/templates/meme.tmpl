@@ -34,12 +34,22 @@
     <!--{help/}-->
     <div class="pop_content wide" id="pop_discr">
       <dl>
-        <dt>Normal mode</dt>
+        <dt>Classic mode</dt>
         <dd>
         <p>You provide <b>one</b> set of sequences and MEME discovers motifs enriched 
-        in this set. Enrichment is measured relative to a random model based on 
+        in this set. Enrichment is measured relative to a (higher order) random model based on 
         frequencies of the letters in your sequences, or relative to the frequencies 
         given in a "Custom background model" that you may provide (see Advanced options).</p>
+        </dd>
+
+        <dt>Differential Enrichment mode</dt>
+        <dd>
+        <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
+        are enriched in the first (primary) set relative to the second (control) set.  
+	In Differential Enrichment mode, MEME optimizes an objective function based on the 
+	hypergeometric distribution to determine the relative enrichment of sites in the
+	primary sequences compared to the control sequences.
+        </p>
         </dd>
 
         <dt>Discriminative mode</dt>
@@ -257,15 +267,17 @@
       method="POST" action="meme" id="meme_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform motif discovery on DNA, RNA or protein datasets.</p> 
+          <p class="meme">Perform motif discovery on DNA, RNA, protein or custom alphabet datasets.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the motif discovery mode</h2>
+          <h2 class="meme">Select the motif discovery mode</h2> <div class="help" data-topic="pop_discr"></div></h2>
+            <h4 class="meme">Which of objective function do you want meme to optimize?
           <div class="subcontent">
             <input type="radio" name="discr" id="discr_off" value="0" checked>
-            <label for="discr_off">Normal mode</label>
+            <label for="discr_off">Classic mode</label>
             <input type="radio" name="discr" id="discr_on" value="1">
-            <label for="discr_on">Discriminative mode</label>
-            <div class="help" data-topic="pop_discr"></div>
+            <label for="discr_on">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
+            <input type="radio" name="discr" id="discr_old" value="2">
+            <label for="discr_old">Discriminative mode (old way)</label>
           </div>
           <!-- /mode -->
 
@@ -332,10 +344,12 @@
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
               <!--{enable_zero_order/}-->
+              <!--{enable_high_order/}-->
               <!--{enable_upload/}-->
               <!--{selected}-->zero<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
             <!--{/bfile}-->
+            &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_2">
 
             <h3 class="meme">How wide can motifs be?</h3>
             <span class="pad">

@@ -1,6 +1,6 @@
 /*
  * This file defines documentation that is repeated in many files and so needs
- * to be centralized. This is the equalivent of the old options.xsl file except
+ * to be centralized. This is the equivalent of the old options.xsl file except
  * it actually works with HTML5 and allows variable substitution, conditional
  * sections and lists.
  */
@@ -168,7 +168,7 @@ var shared_doc = {
     "</span>, above). ",
     "<b>Note:</b> Counts are computed from <a href=meme-format.html>MEME formatted motifs</a> by multiplying ",
     "the frequency of the letter times the value of <code>nsites</code> given in the motif <code>letter-probability matrix</code> header line. ",
-      {"if": "legacy", "yes": "<b>Note:</b> The synomym <span class=\"popt\">--pseudocount</span> is also allowed. "},
+      {"if": "legacy", "yes": "<b>Note:</b> The synonym <span class=\"popt\">--pseudocount</span> is also allowed. "},
   ],
   "all-pseudo-def": [
     "The program applies a pseudocount of 0.1."

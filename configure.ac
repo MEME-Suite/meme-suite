@@ -406,14 +406,14 @@ AC_ARG_WITH(
     db,
     [  --with-db=DBDIR         Set path to databases. Default $prefix/share/meme${version}/db.],
     [MEME_DB=$withval],
-    [MEME_DB="\${prefix}/share/\${PACKAGE_NAME}\${PACKAGE_VERSION}/db"])
+    [MEME_DB="\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db"])
 
 # set logs location
 AC_ARG_WITH(
     logs,
     [  --with-logs=LOGDIR      Set path to logs. Default $prefix/var/meme${version}/LOGS.],
     [MEME_LOGS=$withval],
-    [MEME_LOGS="\${prefix}/var/\${PACKAGE_NAME}\${PACKAGE_VERSION}/LOGS"])
+    [MEME_LOGS="\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS"])
 
 # set tempfile location
 AC_ARG_WITH(

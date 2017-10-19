@@ -958,7 +958,7 @@ static bool state_in_freqs(MTEXT_T *parser, const char *line) {
       for (i = 0; (*letters)[i] != '\0'; i++) {
         if (alph_index(*alph_p, (*letters)[i]) != i) {
           STR_T *buffer;
-          buffer = str_create(20);
+          buffer = str_create(100);
           error(parser, "The %s were ordered %s but for %s "
               "they must be ordered %s to ensure consistancy "
               "with the motif matrices.", array_name, *letters,

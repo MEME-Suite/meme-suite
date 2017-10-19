@@ -15,9 +15,7 @@ EXAMPLES = \
   MemeClient.pl \
   MemeClient.py
 
-if ! WEBSITE
-exdir = $(prefix)/share/doc/examples/sample_opal_scripts
+exdir = ${examplesdir}/sample_opal_scripts
 ex_DATA = $(EXAMPLES)
-endif
 
 EXTRA_DIST = $(EXAMPLES)

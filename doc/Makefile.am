@@ -14,7 +14,7 @@
 SUBDIRS = examples images css js
 
 copyright.html: copyright.html.in ../COPYING Makefile
-	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" copyright.html.in > copyright.html
+	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" $< > copyright.html
 
 
 # Files Included in distribution and installed.
@@ -138,7 +138,7 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
-memedocdir = ${datadir}/${PACKAGE_NAME}${PACKAGE_VERSION}/doc
+memedocdir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}/doc
 export memedocdir
 memedoc_DATA =  $(NORMAL_FILES)
 

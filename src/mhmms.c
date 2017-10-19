@@ -1563,7 +1563,7 @@ int main (int argc, char *argv[])
   if (pam_distance == -1) {
     pam_distance = (alph_is_builtin_dna(alph) ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
   }
-  if (beta < 0) beta = (alph_is_bultin_protein(alph) ? 10 : 1);
+  if (beta < 0) beta = (alph_is_builtin_protein(alph) ? 10 : 1);
 
   // Read the background distribution.
   free_array(the_hmm->background);

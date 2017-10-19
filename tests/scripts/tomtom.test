@@ -20,7 +20,8 @@ my $verbosity = 1;
     {
       output => 'results/tomtom1/tomtom.tsv',
       reference => 'tomtom/tomtom.dna_with_covalent.tsv',
-      type => 'text'
+      type => 'text',
+      ignore => ['^#']
     },
     {
       output => 'results/tomtom1/tomtom.html',
@@ -52,7 +53,8 @@ for (my $complete = 0; $complete <= 1; $complete++) {
         {
           output => catfile($out_dir, 'tomtom.tsv'),
           reference => 'tomtom/' . $tsv, 
-          type => 'text'
+          type => 'text',
+          ignore => ['^#']
         },
         {
           output => catfile($out_dir, 'tomtom.html'),

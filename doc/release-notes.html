@@ -185,11 +185,11 @@
 			background model to generate from the input sequences (default),
 			or the maximum order model to extract from the file given
 			using the -bfile option.
-                </li>
+                </li> Added up to 4th order models from sequences in the MEME Website.
               </ul>
             <li>Improved MEME's search for starting points (Classic objective function).</li>
               <ul> 
-                <li> Added the -use_llr switch, which causes the log-likehlihood ratio (rather
+                <li> Added the -use_llr switch, which causes the log-likelihood ratio (rather
 			than the Classic objective function) to be used in evaluating possible
 			starting points for EM.  This allows for higher order background
 			models to affect the search for starting points.
@@ -212,6 +212,34 @@
 	  </ul>
       <li>
     <p>
+     <hr>
+      <b>MEME version 5.0.0 -- November XX, 2017</b>
+      <ul>
+        <li>
+            <b>Enhancements</b>
+            <ul>
+              <li>
+              The directory structure of the MEME Suite installation has been
+              changed to conform to the
+              <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.
+              </li>
+            </ul>
+        <li>
+            <b>Bug fixes</b>
+            <ul>
+              <li>
+              The <code>-v</code> option for DREME has been changed to 
+              <code>-verbosity</code> to match the documentation and other
+              tools in the MEME Suite..
+              </li>
+              <li>
+              In <code>meme</code>, changed the default maximum value of
+              max_nsites to 600 when using the ANR model, matching the
+              documentation.
+              </li>
+            </ul
+        </li>
+     </ul>
      <hr>
       <b>MEME version 4.12.0 -- June 27, 2017</b>
       <ul>
@@ -391,7 +419,7 @@
               <li>
               Modified MEME to fall back to a simple Dirichlet prior when
               using DNA or a custom alphabet with a prior that requires
-              a prior library, but no prior libray is specified.
+              a prior library, but no prior library is specified.
               </li>
             </ul
         </li>
@@ -466,7 +494,7 @@
             </li>
             <li>
               Removed broken link to LAM MPI.
-              LAM MPI has been superceded by Open MPI,
+              LAM MPI has been superseded by Open MPI,
               and the host web site no longer exists.
             </li>
           </ul>
@@ -533,7 +561,7 @@
                         uniformity assumption of random motif occurrences since sites with
                         ambiguous characters are not scored.  This check is turned off when
                         the similarity search is disabled using the "-shared" switch.</li>
-                 <li>A tab-delimitted text output file "spamo.txt" is now created for
+                 <li>A tab-delimited text output file "spamo.txt" is now created for
                         easy parsing by other programs.</li>
                  <li>The new -text switch causes SpaMo to create <b>only</b> the text
                         file "spamo.txt", skipping the creation of the HTML output file.</li>
@@ -580,7 +608,7 @@
               more consistent results across platforms</li>
             </ul>
           </li>
-          <li>File conversion utlities
+          <li>File conversion utilities
             <ul>
               <li>Added <code>-seed_start</code>, <code>-seed_end</code>
               and <code>-other_count</code> options to rna2meme</li>
@@ -717,7 +745,7 @@
               <ul>
                 <li>Updated the testing scripts to work with Automake's
                 custom test driver specification.</li>
-                <li>Split the tests into a file per program to make maintaince
+                <li>Split the tests into a file per program to make maintenance
                 easier.</li>
               </ul>
             </li>
@@ -810,7 +838,7 @@
             <li>Sequence uploads
               <ul>
                 <li>RNA sequences are now converted to DNA again as was the
-                behaviour in release 4.9.1. This is a temporary fix to avoid
+                behavior in release 4.9.1. This is a temporary fix to avoid
                 problems in MEME and AME where 'U's were not supported. Support
                 for custom alphabets is intended for a future release.</li>
               </ul>
@@ -868,7 +896,7 @@
                 documentation even when the MEME Suite has not been installed.</li>
                 <li>Many confusing, extraneous and hard to update summary pages
                 that the old side-bar menu required have been removed.</li>
-                <li>All the command-line documentation has been standardised to
+                <li>All the command-line documentation has been standardized to
                 a common pattern which will hopefully make it easier to understand.</li>
                 <li>The job submission logic has been rewritten using Java
                 Servlets instead of Perl CGI scripts. This should enable better
@@ -948,7 +976,7 @@
                 <li>Added the ability to scan with the reverse complement
                 of each motif separately (--sep).  This is useful when
                 the sequences have strand information (e.g., TSSs) and the
-                motif has a prefered orientation.</li>
+                motif has a preferred orientation.</li>
                 <li>Added the ability to limit the minimum size of regions
                 whose significance is computed (--minreg).  This allows
                 the user to restrict regions to a width range so that the
@@ -1154,7 +1182,7 @@
             </li>
             <li>taipale2meme
               <ul>
-                 <li>Add options [-nc <c>]+ and [-oc <c>] to accomodate
+                 <li>Add options [-nc <c>]+ and [-oc <c>] to accommodate
                  format of Jolma2013 Cell paper.</li>
               </ul>
             </li>
@@ -1372,8 +1400,8 @@
         visible difference is that the minimal MEME format is a 
         lot more forgiving of spacing and MAST can now accept the
         minimal MEME format without any PSSM section.</li>
-        <li>Output fromm all tools nows lists prefered citation.</li>
-        <li>Updated and re-formated list of publications.</li>
+        <li>Output from all tools now lists the preferred citation.</li>
+        <li>Updated and re-formatted list of publications.</li>
       </ul>
       </li>
       <li><b>Bug fixes</b>
@@ -1419,7 +1447,7 @@
           <li>
             <code>MEME-ChIP</code> command line tool --<br />
             MEME-ChIP was released in 4.6.0 as a web service but it did not
-            have a command line equalivent. The webservice has been rewritten
+            have a command line equivalent. The webservice has been rewritten
             as a command line tool.
           </li>
           <li>
@@ -1444,8 +1472,8 @@
             </li>
             <li>
             The webservice now updates its output with the 
-            completion of each sub-program so if it is teminated by Opal
-            for running too long the already completed output is still avaliable.
+            completion of each sub-program so if it is terminated by Opal
+            for running too long the already completed output is still available.
             </li>
             <li>
             Error reporting has been improved with the result that 
@@ -1593,7 +1621,7 @@
         per motif with files of 100,000 characters (DNA, both strands, ZOOPS model), 
         and scales quadratically in the total sequence length (so a file of
         200,000 characters will take four times as long.)
-        This new script can also output the remaining sequences (in a seperate
+        This new script can also output the remaining sequences (in a separate
         file) for use in cross-validation. See the <a href="fasta-subsample.html">documentation</a>.
         </li>
         <li>
@@ -1634,7 +1662,7 @@
           relative to the negative sequences.
           </li>
           <li><b> Improvements in output format </b> <br />
-          MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganised to 
+          MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganized to 
           make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
           include:<br />
             <ul>
@@ -1666,7 +1694,7 @@
           <ul>
             <li><b> Improvements in output format </b> <br />
             </li>
-            MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganised to 
+            MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganized to 
             make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
             include:<br />
             <ul>

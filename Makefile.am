@@ -4,7 +4,9 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-distdir = $(PACKAGE_NAME)$(PACKAGE_VERSION)
+distdir = $(PACKAGE_NAME)-${PACKAGE_VERSION}
+memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+export memedatadir
 
 SUBDIRS = src scripts tests doc etc
 
@@ -53,8 +55,10 @@ endif
 endif
 
 install-data-local:
-	mkdir -p $(DESTDIR)$(MEME_LOGS)
-	chmod a+w $(DESTDIR)$(MEME_LOGS)
+if WEBSITE
+	mkdir -p $(DEST_DIR)$(MEME_LOGS)
+	chmod a+w $(DEST_DIR)$(MEME_LOGS)
+endif
 
 distclean-local: clean-local
 clean-local: clean-ac
@@ -89,9 +93,10 @@ dist-hook:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
+sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
 Portfile: dist
-	sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-	@sed -e 's/@SHA256@/$(sha256)/' \
+	echo ${sha256}
+	sed -e 's/@SHA256@/$(sha256)/' \
 	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite
@@ -99,7 +104,7 @@ Portfile: dist
 
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
-CLEANFILES = MemeSuite.properties Portfile
+CLEANFILES = MemeSuite.properties
 EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml MemeSuite.properties.in website.mk $(WEBSITE_FILES)
 
 

@@ -18,6 +18,7 @@ meme_webservice [options] <sequences>
     -minsites <num>           The minimum number of sites per motif.
     -maxsites <num>           The maximum number of sites per motif.
     -bfile <file>             A background file.
+    -markov_order <num>       Order of background model to use or generate
     -neg <file>               A negative sequences set, for generating PSPs.
     -norevcomp                Restrict sites to only given strand.
     -pal                      Only find palindromes.
@@ -51,6 +52,7 @@ my $maxw = 50;
 my $minsites = undef;
 my $maxsites = undef;
 my $bfile = undef;
+my $markov_order = 0;
 my $negfile = undef;
 my $norevcomp = 0; #FALSE
 my $pal = 0; #FALSE
@@ -73,6 +75,7 @@ my $opts_ok = do {
   'minsites=i' => opt_integer(\$minsites, 2, 600),
   'maxsites=i' => opt_integer(\$maxsites, 2, 600),
   'bfile=s' => opt_uploaded(\$bfile),
+  'markov_order=i' => opt_integer(\$markov_order, 0, 4),
   'neg=s' => opt_uploaded(\$negfile),
   'norevcomp' => \$norevcomp,
   'pal' => \$pal,
@@ -144,6 +147,7 @@ if ($alphabet->has_complement()) {
   push(@meme_args, '-pal') if $pal;
 }
 push(@meme_args, '-bfile', $bfile) if (defined($bfile));
+push(@meme_args, '-markov_order', $markov_order) if (defined($markov_order));
 push(@meme_args, '-psp', 'priors.psp') if (defined($negfile));
 $status->run(PROG => 'meme', BIN => $bin_dir, ARGS => \@meme_args, TIMEOUT => 0);
 # Run MAST

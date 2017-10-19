@@ -31,9 +31,7 @@ OTHER_IMAGES = \
 
 MEME_IMAGES = $(PROGRAM_ICONS) $(OTHER_IMAGES)
 
-if ! WEBSITE
-memeimgdir = $(prefix)/share/doc/images
+memeimgdir = ${memedocdir}/images
 memeimg_DATA = $(MEME_IMAGES)
-endif
 
 EXTRA_DIST = $(MEME_IMAGES)

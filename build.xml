@@ -126,6 +126,37 @@
   <target name="build_war" depends="compile">
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
+    <!-- 
+      We have to modify one of the script files under the doc directory for use on the server.
+      Create a temp directory and copy and combine the contents of the doc directory
+      with the modified version.
+    -->
+    <tempfile property="temp.dir" destDir="${java.io.tmpdir}" prefix="."/>
+    <mkdir dir="${temp.dir}"/>
+    <copy todir="${temp.dir}">
+      <fileset dir=".">
+        <include name="doc/*.pdf"/>
+        <include name="doc/*.html"/>
+        <include name="doc/js/*.js"/>
+        <exclude name="doc/js/menu-path.js"/>
+        <include name="doc/css/*.css"/>
+        <include name="doc/images/*.png"/>
+        <include name="doc/images/*.jpg"/>
+        <include name="doc/images/*.gif"/>
+        <include name="doc/images/*.ico"/>
+        <include name="doc/examples/*.glam2"/>
+        <include name="doc/examples/*.meme"/>
+        <include name="doc/examples/small-tide-mod.txt"/>
+        <include name="doc/examples/*/*.*"/>
+        <include name="doc/examples/*/**/*.*"/>
+      </fileset>
+    </copy>
+    <!-- Copy the server version of the menu-path.js file -->
+    <copy todir="${temp.dir}/doc/js">
+      <fileset dir="website/js">
+        <include name="menu-path.js"/>
+      </fileset>
+    </copy>
     <war destfile="meme_${version}.war" webxml="website/web.xml">
       <lib dir="website/lib">
         <include name="*.*"/>
@@ -143,18 +174,15 @@
       <fileset dir="website">
         <include name="*.html"/>
         <include name="js/*.js"/>
+        <exclude name="js/menu-path.js"/>
         <include name="css/*.css"/>
         <include name="images/*.png"/>
         <include name="images/*.jpg"/>
       </fileset>
-      <fileset dir="website/alternate">
-        <include name="doc/js/menu-path.js"/>
-      </fileset>
-      <fileset dir=".">
+      <fileset dir="${temp.dir}">
         <include name="doc/*.pdf"/>
         <include name="doc/*.html"/>
         <include name="doc/js/*.js"/>
-        <exclude name="doc/js/menu-path.js"/>
         <include name="doc/css/*.css"/>
         <include name="doc/images/*.png"/>
         <include name="doc/images/*.jpg"/>
@@ -167,6 +195,7 @@
         <include name="doc/examples/*/**/*.*"/>
       </fileset>
     </war>
+    <delete dir="${temp.dir}"/>
   </target>
 
   <target name="build" depends="build_war,build_sequencedb_updater"/>
