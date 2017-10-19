@@ -67,8 +67,8 @@
         We modify their approach to search for the "best" initial motif width, and 
         to handle protein sequences using
         <a href="javascript:help_popup(help_popup.activator, 'pop_spaced_triples')"
-          >spaced triples</a>.</p>
-        <p>Refer to the <a href="../doc/psp-gen.html#detail">psp-gen</a> documentation
+          >spaced triples</a>.
+        <br>Refer to the <a href="../doc/psp-gen.html#detail">psp-gen</a> documentation
 	and to <a href="http://www.biomedcentral.com/1471-2105/11/179">our paper</a>
         for more details.</p>
         </dd>
@@ -269,15 +269,14 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery on DNA, RNA, protein or custom alphabet datasets.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the motif discovery mode</h2> <div class="help" data-topic="pop_discr"></div></h2>
-            <h4 class="meme">Which of objective function do you want meme to optimize?
+          <h2 class="meme">Select the motif discovery mode <div class="help" data-topic="pop_discr"></div></h2>
           <div class="subcontent">
             <input type="radio" name="discr" id="discr_off" value="0" checked>
             <label for="discr_off">Classic mode</label>
             <input type="radio" name="discr" id="discr_on" value="1">
             <label for="discr_on">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
             <input type="radio" name="discr" id="discr_old" value="2">
-            <label for="discr_old">Discriminative mode (old way)</label>
+            <label for="discr_old">Discriminative mode</label>
           </div>
           <!-- /mode -->
 
@@ -298,8 +297,8 @@
           <!--{default}-->FILE<!--{/default}-->
           <!--{enable_weights/}-->
           <!--{min_seq_len}-->8<!--{/min_seq_len}-->
-          <!--{max_seq_count}-->1000<!--{/max_seq_count}-->
-          <!--{max_seq_total}-->60000<!--{/max_seq_total}-->
+          <!--{max_seq_count}-->1000000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->10000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/sequences}-->
@@ -311,6 +310,8 @@
           <!--{title}-->Input the control sequences<!--{/title}--><br>
           <!--{subtitle}-->MEME will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{max_seq_count}-->1000000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->10000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/control}-->
