@@ -10,7 +10,8 @@ my %mast_ignore = (
     '^#', 'mast', 'Time', 'MOTIF', 'motif_db source=', 'MAST version'
   ],
   'json' => [ 
-    '^data:(version|release|cmd|runtime)', ':time', 'data:motif_dbs@1:(source|last_mod_date)' 
+    '^data:(version|release|cmd|runtime)', ':time', 'data:motif_dbs@1:(source|last_mod_date)', 
+    'data:sequence_dbs@1:(last_mod_date)'
   ],
   'xml' => [
     '^mast@(release|version)$',
