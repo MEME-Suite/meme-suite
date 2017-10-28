@@ -34,11 +34,11 @@ my @inputs = (
   }, {
     prog => 'dreme',
     dset => 'klf1',
-    args => ['-dna', '-m', 3, '-p', catfile('common', 'Klf1.fa')]
+    args => ['-dna', '-m', 2, '-p', catfile('common', 'Klf1-200-100.fa'), '-n', catfile('common', 'Klf1-200-100-shuffled.fa')]
   }, {
     prog => 'dreme',
     dset => 'klf1.extdna',
-    args => ['-alph', catfile('common', 'extended_dna.alph'), '-m', 3, '-p', catfile('common', 'Klf1.fa')]
+    args => ['-alph', catfile('common', 'extended_dna.alph'), '-m', 2, '-p', catfile('common', 'Klf1-200-100.fa'), '-n', catfile('common', 'Klf1-200-100-shuffled.fa')]
   }, {
     prog => 'dreme',
     dset => 'puf3p',
