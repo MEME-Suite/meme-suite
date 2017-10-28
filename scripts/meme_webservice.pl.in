@@ -10,6 +10,8 @@ meme_webservice [options] <sequences>
   Options: 
     -alpha [RNA|DNA|PROTEIN]  The standard alphabet of the sequences. Default: DNA
     -alphf <file>             The alphabet definition of the sequences.
+    -objfun [classic|de]      The objective function
+    -neg <file>               A negative sequences set, for generating and -objfun de
     -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
                               Default: zoops
     -nmotifs <count>          The number of motif to find. Default: 3
@@ -19,7 +21,6 @@ meme_webservice [options] <sequences>
     -maxsites <num>           The maximum number of sites per motif.
     -bfile <file>             A background file.
     -markov_order <num>       Order of background model to use or generate
-    -neg <file>               A negative sequences set, for generating PSPs.
     -norevcomp                Restrict sites to only given strand.
     -pal                      Only find palindromes.
     -shuffle                  Shuffle the input sequences to destroy any
@@ -45,6 +46,7 @@ my $in_seqs;
 # option defaults
 my $alpha = 'DNA';
 my $alphf = undef;
+my $objfun = "classic";
 my $mode = "zoops";
 my $nmotifs = 3;
 my $minw = 6;
@@ -52,7 +54,7 @@ my $maxw = 50;
 my $minsites = undef;
 my $maxsites = undef;
 my $bfile = undef;
-my $markov_order = 0;
+my $markov_order = undef;
 my $negfile = undef;
 my $norevcomp = 0; #FALSE
 my $pal = 0; #FALSE
@@ -68,6 +70,7 @@ my $opts_ok = do {
   '<>' => arg_checks(opt_uploaded(\$in_seqs), arg_end()),
   'alpha=s' => opt_choice(\$alpha, 'DNA', 'RNA', 'PROTEIN'),
   'alphf=s' => opt_uploaded(\$alphf),
+  'objfun=s' => opt_choice(\$objfun, "classic", "de"),
   'mod=s' => opt_choice(\$mode, "zoops", "oops", "anr"),
   'nmotifs=i' => opt_integer(\$nmotifs, 1),
   'minw=i' => opt_integer(\$minw, 2, 300),
@@ -122,7 +125,7 @@ if ($shuffle) {
   $sequences = $shuffled_seqs;
 }
 # Run PSPGen
-if (defined($negfile)) { 
+if (defined($negfile) && $objfun eq "classic") { 
   # use the minw and maxw settings for MEME for finding the PSP but
   # trim to the allowed range for PSPs
   # the actual width set by the PSP finder is that with the highest
@@ -139,7 +142,9 @@ if (defined($negfile)) {
 # Run MEME (let MEME manage the timeout)
 my @meme_args = ($sequences, @alph_args, '-oc', '.', '-nostatus',
   '-time', $status->remaining_time(), '-maxsize', $MAXDATASET, 
-  '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw);
+  '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw,
+  '-objfun', $objfun);
+push(@meme_args, '-neg', $negfile) if ($objfun eq "de");
 push(@meme_args, '-minsites', $minsites) if (defined($minsites));
 push(@meme_args, '-maxsites', $maxsites) if (defined($maxsites));
 if ($alphabet->has_complement()) {
@@ -148,7 +153,7 @@ if ($alphabet->has_complement()) {
 }
 push(@meme_args, '-bfile', $bfile) if (defined($bfile));
 push(@meme_args, '-markov_order', $markov_order) if (defined($markov_order));
-push(@meme_args, '-psp', 'priors.psp') if (defined($negfile));
+push(@meme_args, '-psp', 'priors.psp') if (defined($negfile) && $objfun eq "classic");
 $status->run(PROG => 'meme', BIN => $bin_dir, ARGS => \@meme_args, TIMEOUT => 0);
 # Run MAST
 my @mast_args = ('meme.xml', $sequences, '-oc', '.', '-nostatus');

@@ -89,8 +89,7 @@ SP_MATRIX *create_spoint_matrix (
   int w_idx = 0;
   for (curr_w = min_w; curr_w <= max_w; curr_w++) {
     // get list of nsites0 for this width and add it to the matrix:
-    matrix[w_idx] =
-      create_spoint_row(curr_w, central_ws, n_ws, central_ns, n_ns, dataset);
+    matrix[w_idx] = create_spoint_row(curr_w, central_ws, n_ws, central_ns, n_ns, dataset);
     w_idx++;
   }
 
@@ -148,8 +147,7 @@ S_POINT *create_spoint_row (
     s_point_row[col_idx].iseq = 0;
     s_point_row[col_idx].ioff = 0;
     s_point_row[col_idx].w0 = width;
-    s_point_row[col_idx].nsites0 = curr_nsites<max_nsites ?
-      curr_nsites : max_nsites;
+    s_point_row[col_idx].nsites0 = curr_nsites<max_nsites ? curr_nsites : max_nsites;
     s_point_row[col_idx].wgt_nsites = 0;
     s_point_row[col_idx].e_cons0 = NULL;
     s_point_row[col_idx].cons0 = NULL;
@@ -158,8 +156,7 @@ S_POINT *create_spoint_row (
     // Calculate the manhattan distance from the current (n,w) position to
     // the closest "central" (n,w) position...
 
-    // Find the distances of the central w and n closest to the current w and
-    // n:
+    // Find the distances of the central w and n closest to the current w and n:
     int w_idx;
     int curr_central_w;
     double lowest_w_dist = BIG;
@@ -346,10 +343,8 @@ void transfer_final_scores (
   ALPH_T *alph, // alphabet
   SP_MATRIX *sp_matrix ///< This object
 ) {
-  // Proceed through the entire matrix, transfering the details for each
-  // S_POINT:
-  int row_idx;
-  int col_idx;
+  // Proceed through the entire matrix, transfering the details for each S_POINT:
+  int row_idx, col_idx;
   for (row_idx = 0; row_idx < sp_get_num_rows(sp_matrix); row_idx++) {
     S_POINT *curr_row = sp_matrix->matrix[row_idx];
     for (col_idx = 0; col_idx < sp_get_num_cols(sp_matrix); col_idx++) {
@@ -361,6 +356,7 @@ void transfer_final_scores (
         curr_sp->score = get_seed_score(best_seed);
         curr_sp->iseq = best_seed->iseq;
         curr_sp->ioff = best_seed->ipos;
+        curr_sp->nsites0 = best_seed->nsites0;
         curr_sp->e_cons0 = get_e_seed(alph, best_seed);
         free(curr_sp->cons0);
         curr_sp->cons0 = strdup(get_str_seed(best_seed));
@@ -379,7 +375,6 @@ void transfer_final_scores (
     } // col_idx
   } // row_idx
 } // transfer_final_scores
-
 
 /**
  * get_min_width

@@ -237,6 +237,7 @@ void print_seed(
     fprintf(outfile, "score: %f\n", seed->score);
     fprintf(outfile, "iseq: %d\n", seed->iseq);
     fprintf(outfile, "ipos: %d\n", seed->ipos);
+    fprintf(outfile, "nsites0: %d\n", seed->nsites0);
   }
   fprintf(outfile, "**************************************************\n\n\n");
 }

@@ -54,7 +54,6 @@ double get_log_sig(
   double log_sig = 0; // return value 
   ARRAY_T *back = dataset->back;
   OBJTYPE objfun = dataset->objfun;
-  //FIXME
   //fprintf(stderr, "score %g N %d wN %f w %d LLR_RANGE %d alph_size %d\n", score, N, wN, w, LLR_RANGE, alph_size_core(dataset->alph));
   if (objfun==Classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
@@ -99,14 +98,13 @@ void calc_entropy (
   THETA obs = model->obs; // observed frequencies 
   int w = model->w; // width of motif 
   int N = model->nsites_dis; // number of sites 
-  double log_pop; // log product of col p-value 
   double max_ic = log2(alph_size_core(dataset->alph)); // maximum IC per column
   //double e = (alength-1) / (2 * LOG(2) * N);  // small sample correction
   double ic = 0;                                // "corrected" IC
   OBJTYPE objfun = dataset->objfun;
 
   // Calculate the LLR of the alignment.
-  model->llr = log_pop = 0;	// log likelihood using 0-order background model.
+  model->llr = 0;	// log likelihood using 0-order background model.
   // calculate the relative entropy of each column in motif 
   for (i=0; i<w; i++) { // position 
     double llr; // log likelihood ratio of column 
@@ -124,9 +122,6 @@ void calc_entropy (
     llr = N * rentropy[i]; // log likelihood ratio 
     RND(llr, RNDDIG, llr); // round to RNDDIG places 
     model->llr += llr; // llr for model 
-    if (objfun==Classic) {
-      log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back);
-    }
     rentropy[i] /= LOG(2);
     // ic += MAX(0, (max_ic - (H + e)));
     ic += max_ic - H;

@@ -104,14 +104,14 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 }                 						\
 
 // Macros to control inclusion of samples in different groups.
-#define set_seq_groups_to_include(dataset, incl0, incl1, incl2) \
+#define set_seq_groups_to_include(dataset, groups) \
   { \
     dataset->save_include_group[0] = dataset->include_group[0]; \
     dataset->save_include_group[1] = dataset->include_group[1]; \
     dataset->save_include_group[2] = dataset->include_group[2]; \
-    dataset->include_group[0] = incl0; \
-    dataset->include_group[1] = incl1; \
-    dataset->include_group[2] = incl2; \
+    dataset->include_group[0] = groups[0]; \
+    dataset->include_group[1] = groups[1]; \
+    dataset->include_group[2] = groups[2]; \
   }
 
 #define restore_seq_groups_to_include(dataset) \
@@ -378,110 +378,104 @@ typedef struct hist {
   HIST_ITM *entries;            // entries in the histogram
 } HIST;
 
+// sequence group assignments
+typedef struct Group_t {
+  bool em[3];			// groups to use for EM
+  bool trim[3];			// groups to use for motif trimming
+  bool pvalue[3];		// groups to use for final p-value
+  bool nsites[3];		// groups to use for final nsites
+} GROUP_T;
+
 // a dataset 
 typedef struct Dataset {
  // set by read_seq_file 
-  ALPH_T *alph; // alphabet 
-  int total_res; // total size of dataset 
-  double wgt_total_res; // weighted (sw*slen) total size of dataset
-  int n_samples; // number of sequences in primary dataset
-  int n_group[3]; // number sequences in groups 0, 1, 2
-  int group_last_idx[3]; // index of last sequence in groups 0, 1, 2
-  SAMPLE **samples; // array of (pointers to) sequences
-  SAMPLE **input_order; // samples in input order
-  double *seq_weights; // array of sequence weights from input file
-  int n_wgts; // number of sequence weights given
-  long max_slength; // maximum length of sequences 
-  long min_slength; // minimum length of sequences 
-  double ce_frac;	// fraction of sequence length for central region
-  int n_region[3]; // number positions in regions 0, 1, 2 (l_flank, center, r_flank)
-  int region_last_pos[3]; // index of last position in regions 0, 1, 2 (l_flank, center, r_flank)
-  int ce_max_dist;	// maximum distance between motif and sequence centers for central region
-  int psp_w; // w defined by PSP file; 0 means no PSP file
-  int log_psp_w; // log_psp is normalized for this width
-  // 0 means need to normalize first time
-  double *res_freq; // average letter frequencies 
+  ALPH_T *alph;				// alphabet 
+  int total_res;			// total size of dataset 
+  double wgt_total_res;			// weighted (sw*slen) total size of dataset
+  int n_samples;			// number of sequences in primary dataset
+  int n_group[3];			// number sequences in groups 0, 1, 2
+  int group_last_idx[3];		// index of last sequence in groups 0, 1, 2
+  SAMPLE **samples;			// array of (pointers to) sequences
+  SAMPLE **input_order;			// samples in input order
+  double *seq_weights;			// array of sequence weights from input file
+  int n_wgts;				// number of sequence weights given
+  long max_slength;			// maximum length of sequences 
+  long min_slength;			// minimum length of sequences 
+  double ce_frac;			// fraction of sequence length for central region
+  int n_region[3];			// number positions in regions 0, 1, 2 (l_flank, center, r_flank)
+  int region_last_pos[3];		// index of last position in regions 0, 1, 2 (l_flank, center, r_flank)
+  int ce_max_dist;			// maximum distance between motif and sequence centers for central region
+  int psp_w;				// w defined by PSP file; 0 means no PSP file
+  int log_psp_w;			// log_psp is normalized for this width
+  					// 0 means need to normalize first time
+  double *res_freq;			// average letter frequencies 
   // *** MEME parameters ***
-  bool invcomp; // use both strands if true
-  // DNA palindrome flag:
-  //  0 : no palindromes
-  //  1 : force DNA palindromes
-  bool pal;                  
-  THETA map; // letter to frequency vector mapping 
-  THETA lomap; // letter to logodds vector mapping 
-  MOTIF *motifs; // known motifs in dataset 
-  NEGTYPE negtype; // how to use negative examples 
-  int back_order; // order of Markov background model 
-  ARRAY_T *back; // Markov background model
-  double log_total_prob; // total (log) cumulative background prob. 
-  PRIORS *priors; // the prior probabilities model 
-  P_POINT *p_point; // previously learned starting points 
-  double min_nsites; // minimum allowed number of sites 
-  double max_nsites; // maximum allowed number of sites 
-  double wnsites; // weight on prior on nsites 
-  bool ma_adj; // adjust width/pos. using mult. algn. method 
-  double wg; // gap cost (initialization) 
-  double ws; // space cost (extension) 
-  bool endgaps; // penalize end gaps if true 
-  double distance; // convergence radius 
-  int nmotifs; // number of motifs to find 
-  int maxiter; // maximum number of iterations for EM 
-  double evt; // E-value threshold 
-  char *mod; // name of model 
-  char *mapname; // name of spmap 
-  double map_scale; // scale of spmap 
-  char *priorname; // name of type of prior 
-  double beta; // beta for prior 
-  int seed; // random seed 
-  double seqfrac; // fraction of sequences to use 
-  char *plib_name; // name of file with prior library 
-  char *bfile; // name of background model file 
-  char *datafile; // name of the dataset file 
-  char *negfile; // name of negative examples file 
-  int neg_n_samples; // number of sequences in negfile
-  char *pspfile; // name of position-specific priors file 
-  char *command; // command line 
-  OBJTYPE objfun; // objective function 
-  THETA pairwise; // contains score matrix for pairwise scores 
-  char *output_directory; // meme output directory 
-  double max_time; // maximum allowed CPU time 
-  int main_hs; // max size of heaps to be used throughout
-  TESTTYPE test;		/* type of statistical test: Fisher (mHG) or rank-sum (mRS) or sign (mBN). */
-  double hsfrac;		/* fraction of control sequences to use */
-  int shuffle;			// preserve frequencies this size kmers when shuffling
-  double hs_decrease;           /* the rate at which heap size decreases off
-                                   central s_points */
-  BRANCH_PARAMS *branch_params; // The branching params requested by the user 
-  bool use_llr; // use true LLR fn during search for starts, not POP 
-  bool brief; 		// omit long tables of sites in .txt file
-  bool print_heaps; // print seed heap after each branch round 
-  double param_V; // Parameter used by the "deme" objective fn 
-  int kpos; // known position of motif in all sequences
-  bool print_pred; // Print the sites predicted by MEME 
-  char *correct_seed; // motif known to be in all sequences 
-  double pseu[MAXALPH]; // letter pseudo-counts for use in GLAM fn 
+  bool invcomp;				// use both strands if true
+  bool pal;                  		// DNA palindrome flag:
+  					//  0 : no palindromes
+  					//  1 : force DNA palindromes
+  THETA map;				// letter to frequency vector mapping 
+  THETA lomap;				// letter to logodds vector mapping 
+  MOTIF *motifs;			// known motifs in dataset 
+  NEGTYPE negtype;			// how to use negative examples 
+  int back_order;			// order of Markov background model 
+  ARRAY_T *back;			// Markov background model
+  double log_total_prob;		// total (log) cumulative background prob. 
+  PRIORS *priors;			// the prior probabilities model 
+  P_POINT *p_point;			// previously learned starting points 
+  double min_nsites;			// minimum allowed number of sites 
+  double max_nsites;			// maximum allowed number of sites 
+  double wnsites;			// weight on prior on nsites 
+  bool ma_adj;				// adjust width/pos. using mult. algn. method 
+  double wg;				// gap cost (initialization) 
+  double ws;				// space cost (extension) 
+  bool endgaps;				// penalize end gaps if true 
+  double distance;			// convergence radius 
+  int nmotifs;				// number of motifs to find 
+  int maxiter;				// maximum number of iterations for EM 
+  double evt;				// E-value threshold 
+  char *mod;				// name of model 
+  char *mapname;			// name of spmap 
+  double map_scale;			// scale of spmap 
+  char *priorname;			// name of type of prior 
+  double beta;				// beta for prior 
+  int seed;				// random seed 
+  double seqfrac;			// fraction of sequences to use 
+  char *plib_name;			// name of file with prior library 
+  char *bfile;				// name of background model file 
+  char *datafile;			// name of the dataset file 
+  char *negfile;			// name of control dataset file 
+  int neg_n_samples;			// number of sequences in negfile
+  char *pspfile;			// name of position-specific priors file 
+  char *command;			// command line 
+  OBJTYPE objfun;			// objective function 
+  THETA pairwise;			// contains score matrix for pairwise scores 
+  char *output_directory;		// MEME output directory 
+  double max_time;			// maximum allowed CPU time 
+  int main_hs;				// max size of heaps to be used throughout
+  TESTTYPE test;			// type of statistical test: Fisher (mHG) or rank-sum (mRS) or sign (mBN).
+  double hsfrac;			// fraction of control sequences to use
+  int shuffle;				// preserve frequencies this size kmers when shuffling
+  double hs_decrease;			// the rate at which heap size decreases off central s_points
+  BRANCH_PARAMS *branch_params;		// The branching params requested by the user 
+  bool use_llr;				// use true LLR fn during search for starts, not POP 
+  bool brief;				// omit large tables in output (.txt and .html)
+  bool print_heaps;			// print seed heap after each branch round 
+  bool print_pred;			// Print the sites predicted by MEME 
   bool include_group[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).
-  bool save_include_group[3];	// Saves previous state of skip[].
+  bool save_include_group[3];		// Saves previous state of skip[].
   bool include_region[3];		// Which sequence regions to include in search for stats and EM 
 					// (0:l_flank, 1:center, 2:r_flank)
-  bool save_include_region[3];	// Saves previous state of include_region
-  int last_seed_seq;		// Last sequence to search for seed words.
-  int last_seed_pos;		// Last position to search for seed words.
-  int max_words;		// Maximum number of seed words to test as EM starts.
-  int max_size;			// Sequences beyond this point put in groups 1&2 for speed.
-  int classic_max_nsites;	// Limit number of sites in Classic & NC for speed
-  int imotif;                   /* # of the current motif being elucidated */
-  // New Starts
-  bool meme_classic;         	// true if this is not NEW MEME
-  HIST *seq_len_hist;           // histogram of sequence lengths
-  STRING_LIST_T *masks;         // starting point masks
-  MASK_TYPE mask_type;          // type of masks to use in search for starts
-  char *mask_type_str;          // type of masks to use in search for starts
-  MASK_COMB_TYPE mctype;        // way to combine results of different masks
-  int min_w;                    // minimum width of mask to try
-  int max_w;                    // maximum width of mask to try
-  int min_key;                  // minimum number of key positions in masks
-  int max_key;                  // miximum number of key positions in masks
+  bool save_include_region[3];		// Saves previous state of include_region
+  GROUP_T primary_groups;		// primary sequence groups to use for EM, motif trimming, p-values and nsites
+  GROUP_T control_groups;		// control sequence groups to use for EM, motif trimming, p-values and nsites
+  int last_seed_seq;			// Last sequence to search for seed words.
+  int last_seed_pos;			// Last position to search for seed words.
+  int max_words;			// Maximum number of seed words to test as EM starts.
+  int max_size;				// Sequences beyond this point put in groups 1&2 for speed.
+  int no_rand;				// Do not randomize sequence order for -maxsize and -maxwords
+  int classic_max_nsites;		// Limit number of sites in Classic & NC for speed
+  int imotif;                   	// # of the current motif being elucidated
 } DATASET;
 
 // motif occurrence in sequence 

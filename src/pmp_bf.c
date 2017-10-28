@@ -51,8 +51,8 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  // Define command line options. (FIXME: Repeated code)
-  // FIXME: Note that if you add or remove options you
+  // Define command line options.
+  // Note that if you add or remove options you
   // must change n_options.
   int n_options = 13;
   cmdoption const pmp_options[] = {

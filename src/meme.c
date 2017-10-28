@@ -293,8 +293,8 @@ int meme_main(
         P_PROB pred_sites = model->maxima;
         int n_psites = model->nsites_dis;
         fprintf(stdout,
-                "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
-                " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
+	  "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
+	  " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
         double sig = model->logev;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
@@ -312,6 +312,22 @@ int meme_main(
 
     // found the best model 
     SWAP(MODEL*, model, best_model);
+
+  //
+  // If some sequences were held out due to maxsize, put them back in
+  // and get a better value of nsites using the score threshold found by em().
+  // This was moved here from discretize to save time.
+  //
+  if ((objfun == Classic || objfun == NC) && (dataset->n_group[1] > 0 || dataset->n_group[2] > 0)) {
+    double dummy;
+    double (*E_STEP)(MODEL *, DATASET *);        // expectation step
+    E_STEP = model->mtype == Tcm ? tcm_e_step : e_step;
+    model->w = best_w;                          // needs to be set for estep_...
+    int best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP, 
+      dataset->primary_groups.nsites, dataset->control_groups.nsites,
+      dataset->min_nsites, dataset->max_nsites, model->site_threshold, &dummy, &(model->llr), &dummy);
+    model->nsites_dis = MAX(MINSITES, best_nsites);
+  }
 
 #ifdef PARALLEL
     // Copy the consensus sequence into the model. 
@@ -366,6 +382,7 @@ int meme_main(
         text_output
       );
     }
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 
@@ -508,10 +525,6 @@ int meme_main(
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
-      // FIXME jj:
-      // it is width + 1 on the call to create_2array in display.c:record_results
-      // I don't think the +1 is used but I've choosen to leave it in case
-      // I've missed something
       free_2array(motif_summaries[i].pssm, motif_summaries[i].width + 1);
       free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
       free(motif_summaries[i].sites);

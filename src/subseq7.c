@@ -165,14 +165,14 @@ void subseq7(
     int max_off, init_off;
 
     if (lseq < w) continue;				/* shorter than motif */
-    skip_group_if_required(primary, s, iseq);		// don't score holdout groups
+    skip_group_if_required(primary, s, iseq);		// don't score holdout groups; this macro does a "continue"
     if (iseq > primary->last_seed_seq) break;		// limit seed words
 
 #ifdef PARALLEL
     if (mpMyID() == 0)
 #endif
     if ((!NO_STATUS) && ((iseq % 5) == 0)) {
-      fprintf(stderr, "starts: w=%d, seq=%d, l=%d          \r", w, iseq, lseq); 
+      fprintf(stderr, "starts: w=%d, seq=%d, l=%d\t\t\t\t\r", w, iseq, lseq); 
     }
     /* Set the appropriate starting and ending points. */
 #ifdef PARALLEL
@@ -256,7 +256,7 @@ void subseq7(
       if (! control) {
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
       } else {
-        set_seq_groups_to_include(control, true, false, false);
+        set_seq_groups_to_include(control, primary->control_groups.em);
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, false);
         int n_maxima = get_max(mtype, control, true, w, n_pos_maxima, model->maxima, ic, false);
         restore_seq_groups_to_include(control);
@@ -741,14 +741,20 @@ int align_top_subsequences(
   double dist_sum = 0;				// weighted sum of distance between site and sequence centers
   double in_region = 0;				// weighted sum of sites in central region
 
-  /* calculate the objective function for the top nsite0 probability positions 
-     Note: for DE and SE there is just one SP and nsites0=0 so this loop is skipped.
-  */
+  // Calculate the objective function for the top nsite0 probability positions.
+
   double loglike0 = 0;			// probability of sites given (higher-order) background model
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
-    /* don't score this start if not enough maxima found */
-    nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
+    // Get the value of nsites0.
+    int nsites0;
+    if (objfun == DE || objfun == SE) {
+      nsites0 = 0;			// will be estimated for these functions
+    } else {
+      nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
+    }
+
+    // Don't score this start if not enough maxima found.
     if (n_pos_maxima < nsites0) { continue; }
     n_starts++;					/* number of nsites0 tried */
 
@@ -853,11 +859,11 @@ int align_top_subsequences(
       }
 
       if (objfun == DE || objfun == SE) {
+        // Optimize the value of nsites0.
         double log_pv, llr, thresh_out;
         MODEL dummy_model; dummy_model.mtype = mtype;
-        int nsites = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
+        nsites0 = get_best_nsites(&dummy_model, dataset, dataset->min_nsites, dataset->max_nsites,
           w, n_pos_maxima, n_neg_maxima, maxima, col_scores, &wN, &log_pv, &log_pv, &llr, &thresh_out);
-        s_points[i_nsites0].nsites0 = nsites;		// optimized value of nsites
         score = log_pv;					// small is good
       } else if (objfun == CD) {
         // CD objfun: replace score with (weighted) mean of site distance from center of sequence.
@@ -878,12 +884,12 @@ int align_top_subsequences(
           }
           seq[i] = '\0';
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f wN %.1f nsites0 %6.0f\n",
-	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, wN, s_points[i_nsites0].nsites0);
+	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f wN %.1f nsites0 %6d\n",
+	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, wN, nsites0);
 	} else {
 	  fprintf(stdout, 
-	    "l_off %3d w %d score %.2f nsites0 %6.0f\n",
-	    iseq, w, -score, s_points[i_nsites0].nsites0);
+	    "l_off %3d w %d score %.2f nsites0 %6d\n",
+	    iseq, w, -score, nsites0);
 	}
       }
 
@@ -896,6 +902,7 @@ int align_top_subsequences(
 	s_points[i_nsites0].e_cons0 = eseq;
 	s_points[i_nsites0].wgt_nsites = wN;
 	s_points[i_nsites0].score = -score;
+        s_points[i_nsites0].nsites0 = nsites0;		// (possibly optimized) value of nsites
       }
     } // Evaluating only if told to do so.
   } /* nsites0 */

@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 * MEME                                                                 *
-* Copyright 1994-2015, The Regents of the University of California     *
+* Copyright 1994-2017, The Regents of the University of California     *
 * Author: Timothy L. Bailey                                            *
 *                                                                      *
 ***********************************************************************/
@@ -370,7 +370,7 @@ void print_results(
   int max_w = model->max_w;               // maximum width tried 
   int nstrands = model->invcomp ? 2 : 1;  // # of strands to use 
   int w = model->w;                       // width of last component 
-  int nsites_dis = model->nsites_dis;     // # of sites after discretiz.*/
+  int nsites_dis = model->nsites_dis;     // # of sites after discretize
   double m1, e1, m2, e2;                  // for printing significance 
   char *str_space = (nstrands == 1) ? "" : "       ";
   THETA theta = model->theta;
@@ -416,8 +416,6 @@ void print_results(
   // print the results for the model as a whole 
   fprintf(
     outfile,
-    //"\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
-    //stars, model->imotif, w, nsites_dis
     "\n\n%s\nMOTIF %s MEME-%d\twidth = %3d  sites = %3d  ",
     stars, consensus, model->imotif, w, nsites_dis
   );
@@ -460,7 +458,6 @@ void print_results(
   /*
     print motif description
   */
-  
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -1507,9 +1504,10 @@ void print_command_summary(
   // print sampling and efficiency thresholds
   fprintf(outfile,
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
-    "        maxsize=  %8d    csites=   %8d\n",
+    "        maxsize=  %8d    norand=   %8s    csites=   %8d\n",
     dataset->seed, dataset->hsfrac, dataset->max_words, 
-    dataset->max_size, dataset->classic_max_nsites
+    dataset->max_size, (dataset->no_rand ? "yes" : "no"), 
+    dataset->classic_max_nsites
   );
 
   // print sequence priors
@@ -1522,7 +1520,7 @@ void print_command_summary(
   for (i = 0, pcol = 0; i < alph_size_core(dataset->alph); i++) {
     pcol += 8;          // start of next printed thing 
     if (pcol >= PAGEWIDTH) {pcol=8; fprintf(outfile, "\n");}
-    fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), dataset->res_freq[i]);
+    fprintf(outfile, "%c %.3g ", alph_char(dataset->alph, i), dataset->res_freq[i]);
   }
 
   // print background frequencies of letters in alphabet 
@@ -1537,7 +1535,7 @@ void print_command_summary(
       pcol=8;
       fprintf(outfile, "\n");
     }
-    fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), get_array_item(i, dataset->back));
+    fprintf(outfile, "%c %.3g ", alph_char(dataset->alph, i), get_array_item(i, dataset->back));
   }
   // Print background model order
   fprintf(outfile, "\nBackground model order: %d\n", dataset->back_order);
@@ -1952,12 +1950,14 @@ static void print_meme_model_xml(
     "<hsfrac>%g</hsfrac>\n"
     "<maxwords>%d</maxwords>\n"
     "<maxsize>%d</maxsize>\n"
+    "<norand>%s</norand>\n"
     "<csites>%d</csites>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->total_res, dataset->seed, 
     dataset->hsfrac, dataset->max_words, dataset->max_size,
+    dataset->no_rand ? "yes" : "no",
     dataset->classic_max_nsites
   );
   fprintf(outfile, "<strands>%s</strands>\n", 
@@ -2333,7 +2333,6 @@ static void score_sites(
 
   // sort the sites by p-value
   qsort((p_prob*)sites, n, sizeof(p_prob), pY_compare);
-
 
   // change sign of p-values back
   for (isite = 0; isite < n; isite++) sites[isite].prob *= -1;

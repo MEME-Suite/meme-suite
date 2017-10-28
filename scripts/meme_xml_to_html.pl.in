@@ -205,6 +205,7 @@ sub handle_settings {
   $wr->num_prop("spfuzz", $settings{spfuzz});
   $wr->num_prop("maxwords", $settings{maxwords});
   $wr->num_prop("maxsize", $settings{maxsize});
+  $wr->str_prop("norand", $settings{norand});
   $wr->num_prop("csites", $settings{csites});
   $wr->num_prop("hsfrac", $settings{hsfrac});
   # EM algorithm

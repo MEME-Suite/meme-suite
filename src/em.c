@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
-*       MEME++                                                         *
-*       Copyright 1994, The Regents of the University of California    *
+*       MEME                                                           *
+*       Copyright 1994-2017, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -190,11 +190,7 @@ void em(
      Use b=0 if using MegaP heuristic.
   */
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
-  if (dataset->objfun==NZ) {
-    set_seq_groups_to_include(dataset, true, false, false);
-  } else {
-    set_seq_groups_to_include(dataset, true, true, true);
-  }
+  set_seq_groups_to_include(dataset, dataset->primary_groups.nsites);
   M_STEP(model, dataset, priors, wnsites);
   restore_seq_groups_to_include(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);

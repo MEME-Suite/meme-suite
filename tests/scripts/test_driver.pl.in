@@ -90,7 +90,7 @@ my $test_trs_fh = undef;
 my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
-my $cores = 1;
+my $cores = 5;
 my $update = undef;
 my $update_all = undef;
 my $comprehensive = 0; # FALSE
@@ -544,13 +544,13 @@ sub test {
     if ($type eq 'xml') {
       unless ($noxml) {
         print $test_log_fh "reference $reference output $output\n";
-        #$diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
-        $diff = &DiffXML::diff_xml($output, $reference, @{$ignore});
+        $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+        #$diff = &DiffXML::diff_xml($output, $reference, @{$ignore});
       }
     } elsif ($type eq 'json') {
       print $test_log_fh "reference $reference output $output\n";
-      #$diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
-      $diff = &DiffJSON::diff_json($output, $reference, @{$ignore});
+      $diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
+      #$diff = &DiffJSON::diff_json($output, $reference, @{$ignore});
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";

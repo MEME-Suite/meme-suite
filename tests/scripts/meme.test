@@ -1,20 +1,27 @@
-my @objfuns = ('classic');
-my @datasets = ('crp0', 'adh');
+my @objfuns = ('classic', 'de');
+my @datasets = ('crp0', 'adh', 'Klf1-200-100', 'Klf1-200');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin');
-  push(@objfuns, 'de', 'cd');
+  push(@objfuns, 'se', 'cd', 'ce', 'nz');
 }
-my @models = ('oops', 'zoops', 'tcm');
+my @models = ('oops', 'zoops', 'anr');
 my %params = (
   'crp0' => ['-dna', '-revcomp'], 
   'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq')],
-  'farntrans5' => ['-protein'], 'lipocalin' => ['-protein'], 'adh' => ['-protein']
+  'farntrans5' => ['-protein'], 
+  'lipocalin' => ['-protein'], 
+  'adh' => ['-protein'],
+  'Klf1-200-100' => ['-dna', '-revcomp', '-brief'],
+  'Klf1-200' => ['-dna', '-revcomp', '-brief']
 );
 my %obj_params = (
-  'classic' => ['-minw', 8],
-  'de' => ['-objfun', 'de', '-w', 18, '-hsfrac', 0.6, '-maxwords', 3000, '-shuf', 3],
-  'cd' => ['-objfun', 'cd', '-maxw', 30, '-hsfrac', 0.8, '-maxwords', 2000, '-shuf', 3]
+  'classic' => ['-objfun', 'classic', '-minw', 8],
+  'de' => ['-objfun', 'de', '-w', 12, '-hsfrac', 0.6, '-maxwords', 6000, '-shuf', 3],
+  'se' => ['-objfun', 'se', '-w', 12, '-hsfrac', 0.6, '-maxwords', 6000, '-shuf', 2],
+  'nz' => ['-objfun', 'nz', '-w', 12, '-hsfrac', 0.5, '-maxwords', 6000, '-shuf', 2],
+  'cd' => ['-objfun', 'cd', '-maxw', 30, '-maxsize', 10000],
+  'ce' => ['-objfun', 'ce', '-maxw', 30, '-maxsize', 10000]
 );
 
 # extensions for each type of data
@@ -56,17 +63,22 @@ my $counter = 1;
 foreach my $obj (@objfuns) {
   my $i_dset;
   for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
-    next if ($obj eq "de" && $i_dset >= $n_basic_dsets); # skip CV in small datasets (<15 seqs)
     my $dset = $datasets[$i_dset];
+    next if (($obj eq 'de' || $obj eq 'se' || $obj eq 'nz')
+      && $i_dset >= $n_basic_dsets); 			# skip DE/SE/NZ in small datasets (<15 seqs)
+    next if ($dset eq 'Klf1-200-100' 
+      && ! ($obj eq 'de' || $obj eq 'se' || $obj eq 'nz')); # only DE/SE/NZ on Klf1-100-200
+    next if ($dset eq 'Klf1-200' 
+      && !($obj eq 'cd' || $obj eq 'ce'));	 	# only CD/CE on Klf1-200
+    next if (($obj eq 'cd' || $obj eq 'ce') 
+      && !($dset eq 'Klf1-200')); 			# CD/CE only on Klf1-200
     foreach my $mod (@models) {
-      next if ($obj eq 'cd' && $mod eq 'tcm');		 # skip CD for tcm models
-      next if ($obj eq 'cd' && $dset ne 'crp0');	 # skip CD for tcm models
-      my $reference_root = ($obj eq 'classic') ? 
-        catfile('meme', 'meme.'.$dset.'.'.$mod) : 
-        catfile('meme', 'meme.'.$dset.'.'.$mod.'.'.$obj);
+      next if (($obj eq 'cd' || $obj eq 'ce') && $mod eq 'anr'); # skip CD/CE for ANR models
+      my $reference_root = catfile('meme', 'meme.'.$dset.'.'.$obj.'.'.$mod);
+      my $ext = ($dset =~ /Klf1/) ? '.fa' : '.s';
       &test('meme'.$counter, '',
         $meme, '',
-        [@pargs, catfile('common', $dset . '.s'), '-oc', 'results/meme'.$counter,
+        [@pargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
           '-mod', $mod, @{$params{$dset}}, '-nmotifs', 2, @{$obj_params{$obj}}, '-nostatus'],
         [
           {
@@ -100,7 +112,7 @@ foreach my $obj (@objfuns) {
   [@pargs, catfile('common', 'psp_test.s'), '-psp', catfile('common', 'psp_test.psp'),
     '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
     '-text'],
-  [{output => '-', reference => catfile('meme', 'meme.psp_test.zoops'), 
+  [{output => '-', reference => catfile('meme', 'meme.psp_test.classic.zoops.txt'), 
     type => 'text', ignore => $meme_ignore{'text'}}],
   catdir('results', 'meme' . $counter), $meme_dir
 );

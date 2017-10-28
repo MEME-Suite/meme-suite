@@ -18,19 +18,19 @@ my @inputs = (
   {
     prog => 'meme',
     dset => 'crp0',
-    args => ['-dna', '-brief', '-nmotifs', 3, catfile('common', 'crp0.s')]
+    args => ['-p', '4', '-dna', '-brief', '-nmotifs', 3, catfile('common', 'crp0.s')]
   }, {
     prog => 'meme',
     dset => 'lipocalin',
-    args => ['-protein', '-nmotifs', 3, catfile('common', 'lipocalin.s')]
+    args => ['-p', '4', '-protein', '-nmotifs', 3, catfile('common', 'lipocalin.s')]
   }, {
     prog => 'meme',
     dset => 'puf3p',
-    args => ['-rna', '-nmotifs', 3, catfile('common', 'Puf3p-20.s')]
+    args => ['-p', '4', '-rna', '-nmotifs', 3, catfile('common', 'Puf3p-20.s')]
   }, {
     prog => 'meme',
     dset => 'crp0.extdna',
-    args => ['-alph', catfile('common', 'extended_dna.alph'), '-nmotifs', 3, catfile('common', 'crp0.s')]
+    args => ['-p', '4', '-alph', catfile('common', 'extended_dna.alph'), '-nmotifs', 3, catfile('common', 'crp0.s')]
   }, {
     prog => 'dreme',
     dset => 'klf1',

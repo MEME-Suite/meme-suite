@@ -80,9 +80,9 @@ S_POINT *get_starts(
   OBJTYPE objfun = primary->objfun;
 
   if (objfun == DE || objfun == SE) {
-    // Best value of nsites for starting point found by optimization of FET.
+    // Best value of nsites for starting point found by optimization of statistical test.
     min_nsites = max_nsites = 0;
-  } else if (objfun == CE || objfun == CD) {
+  } else {
     // Scale min/max nsites to reduce to account for holdout sets.
     if (model->mtype == Oops) {
       min_nsites = max_nsites = primary->n_group[0];
@@ -96,7 +96,17 @@ S_POINT *get_starts(
   // progressions identical to those used in original meme:
   int n_ns;
   int *central_ns = make_geometric_prog(min_nsites, max_nsites, 2, &n_ns);
-  if (! NO_STATUS) fprintf(stderr, "Number of nsites0: %d\n", n_ns);
+  if (!NO_STATUS) {
+    int i;
+    //fprintf(stderr, "Number of seed depths: %d\n", n_ns);
+    fprintf(stderr, "SEED DEPTHS:");
+    if (central_ns[0] != 0) {
+      for (i=0; i<n_ns; i++) fprintf(stderr, " %d", central_ns[i]);
+      fprintf(stderr, "\n");
+    } else {
+      fprintf(stderr, " estimated from data\n");
+    }
+  }
 
   int n_ws;
   int *central_ws =
@@ -110,8 +120,7 @@ S_POINT *get_starts(
 
   // Create a matrix of S_POINTS over which global search will be performed.
   // Each S_POINT corresponds to a separate combination of n and w:
-  SP_MATRIX *sp_matrix =
-    create_spoint_matrix(central_ws, n_ws, central_ns, n_ns, primary);
+  SP_MATRIX *sp_matrix = create_spoint_matrix(central_ws, n_ws, central_ns, n_ns, primary);
 
   // Fill in the starting points with the subsequence to use
   if (e_cons) { 	// don't sample subsequences
@@ -402,13 +411,11 @@ static void substring_search (
 	  SEED *best_seed = (SEED *)get_node(heap, get_best_node(heap));
 	  printf("w0=%3d, nsites0=%5.0f\n", curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0);
 	  print_seed(stdout, best_seed);
-          //fprintf(stdout, "%d: p-value sp_idx %d seed=%s score=%f w0=%3d, nsites0=%5.0f\n", mpMyID(), sp_idx, best_seed->str_seed, best_seed->score, curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0); fflush(stderr);
 	}
       } // best seed
     } // print
   } // w_idx
 } // substring_search
-
 
 /*
  * Local Variables:

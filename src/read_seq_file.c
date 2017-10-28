@@ -407,7 +407,7 @@ void shuffle_dataset_order(
       SAMPLE *tmp = samples[i]; samples[i] = samples[j]; samples[j] = tmp; // swap 
     } 
   } else {
-    fprintf(stderr, "Shuffling of sequence order is is SUPPRESSED.  FIXME!!!\n");
+    fprintf(stderr, "Shuffling of sequence order is is SUPPRESSED.  Turn it back on!!!\n");
   }
 
 } // shuffle_dataset_order
@@ -440,7 +440,7 @@ extern void add_control_samples (
   for (i=0; i<n_control; i++) {
     // Copy the sample
     SAMPLE *s = control->samples[i];
-    // FIXME: Because create_sample doesn't initialize logcumback
+    // Because create_sample doesn't initialize logcumback
     // we need to do a direct link.  That means never free the control dataset.
     SAMPLE *sample = s;
     

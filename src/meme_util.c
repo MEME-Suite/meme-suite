@@ -797,6 +797,7 @@ void init_meme_background (
     if (strcmp(alph_str, "PROTEIN") == 0) argv[argc++] = "-protein";
     if (! rc) argv[argc++] = "-norc";
     argv[argc++] = "-nosummary";
+    argv[argc++] = "-nostatus";
     argv[argc++] = seqfile;
     argv[argc++] = tmp_bfile;
     fasta_get_markov(argc, argv);

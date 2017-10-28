@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 * MEME                                                                 *
-* Copyright 1994-2015, The Regents of the University of California     *
+* Copyright 1994-2017, The Regents of the University of California     *
 * Author: Timothy L. Bailey                                            *
 *                                                                      *
 ***********************************************************************/
@@ -101,14 +101,15 @@ static bool brief = false;	// print seq lengths and sites in .txt output
  // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
 static int maxsize= 100000; // dataset size limit 
+//FIXME: what should the default be?
+static int max_words = -1; // maximum number of words to test (no limit by default)
+static bool norand = false;	// do not randomize sequence order
 static int classic_max_nsites = 1000; // limit number of sites for Classic and NC
 static int seed = 0; // random number seed 
 static double hsfrac = -1; // fraction of control sequences to use 
 static double cefrac = -1; // fraction of sequence length for central region
 static int kmer = 2; // size of kmer to preserve frequency of when shuffling 
 static double max_time = 0; // maximum allowed CPU time; ignore if 0 
-//FIXME: what should the default be?
-static int max_words = -1; // maximum number of words to test (no limit by default)
 
 /**********************************************************************/
 /*
@@ -204,6 +205,8 @@ void init_meme(
        max_words = atoi(_OPTION_));
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
        maxsize = atoi(_OPTION_));
+     FLAG_OPTN(1, norand, \t\tdo not randomize the order of the input \n\t\t\t\tsequences with -maxwords and -maxsize,
+       norand = true);
      DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic mode,
        classic_max_nsites = atoi(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\trandom seed for shuffling and sampling,
@@ -312,8 +315,7 @@ void init_meme(
 #ifndef PARALLEL
   // check input arguments 
   if (np != NULL) {
-    fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Refer to doc/install.html.\n");
-    exit(1);
+    fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Running Serial MEME.\n");
   }
 #endif
 
@@ -369,7 +371,7 @@ void init_meme(
     exit(1);
   }
 
-  // get the objective function type 
+  // get the objective function type
   if (!strcmp(obj, "classic")) {
     objfun = Classic;
   } else if (!strcmp(obj, "nc")) {
@@ -455,7 +457,7 @@ void init_meme(
     }
   } else {
     // Don't allow hsfrac if Classic
-    if (objfun==Classic) {
+    if (objfun == Classic) {
       fprintf(stderr, "Option '-hsfrac' requires you to specify a non-classic objective function with '-objfun'.\n");
       exit(1);
     }
@@ -555,6 +557,11 @@ void init_meme(
     if (!NO_STATUS) fprintf(stderr, "Setting '-maxsize' to actual size of primary sequences: %d\n", maxsize); 
   }
 
+  // Recommend -brief for more than 500 sequences
+  if (!brief && dataset->n_samples > 500) {
+    if (!NO_STATUS) fprintf(stderr, "MEME recommends using the -brief option with these sequences to prevent huge HTML files.\n");
+  }
+
   // Check that all sequences have same length if doing central enrichment and set
   // the central region distance threshold and prior probabilities.
   if (objfun == CE || objfun == CD) {
@@ -592,13 +599,14 @@ void init_meme(
 
   // Sort the samples alphabetically by their integer-encoding,
   // accounting for the possibility of two strands, then randomize the order.
-  shuffle_dataset_order(dataset);
-  if (neg_dataset) shuffle_dataset_order(neg_dataset);
+  if (! norand) {
+    shuffle_dataset_order(dataset);
+    if (neg_dataset) shuffle_dataset_order(neg_dataset);
+  }
 
   // Create a control dataset if none provided by reading
   // in a new copy of the primary dataset and shuffling preserving k-mers.
   if (!neg_dataset && (objfun==DE || objfun==NZ || objfun==SE)) {
-    if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset as control...\n");
     neg_dataset = read_seq_file(datafile, alph, revcomp, true);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
@@ -607,6 +615,7 @@ void init_meme(
       exit(1);
     }
     // Shuffle the order of the sequences, then their letters.
+    if (!NO_STATUS) fprintf(stderr, "Creating shuffled version of primary dataset (preserving %d-mer frequencies) as control...\n", kmer);
     shuffle_dataset_order(neg_dataset);
     shuffle_dataset_letters(neg_dataset, kmer, revcomp);
     neg_n_samples = dataset->n_samples;
@@ -635,15 +644,17 @@ void init_meme(
   }
   if (maxsize_nseqs == 0) maxsize_nseqs = nseqs;
 
+#ifdef FIXME
   // Check that there are enough sequences for EM in group 0.
+  // This is broken:
   if (mtype != Tcm && maxsize_nseqs < nseqs && maxsize_nseqs < EM_SEQS_NEEDED) {
     if (!NO_STATUS) {
-      fprintf(stderr, "\nWARNING: Only %d sequences will be used initially for EM.\n", maxsize_nseqs);
+      fprintf(stderr, "\nWARNING: Only %d sequences will be used to refine motif.\n", maxsize_nseqs);
       fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\n"
-        "  increase '-maxsize' to at least %d or use shorter sequences.\n\n", 
-        maxsize_needed);
+        "  increase '-maxsize' to at least %d or use shorter sequences.\n\n", maxsize_needed);
     }
   }
+#endif
 
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) 
@@ -656,13 +667,48 @@ void init_meme(
   }
   //if (!NO_STATUS)fprintf(stderr, "EM: maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
+  // Assign the primary and control sequence groups to be used for each task.
+  GROUP_T primary_groups, control_groups;
+  char *group_string;
+  if (objfun == Classic || objfun == NC) {
+    group_string = "Starts/EM: p0; Trim: p0; pvalue: p0; nsites: p0,p1,p2";
+    GROUP_T pgs = { .em={true,false,false}, .trim={true,false,false}, .pvalue={true,false,false}, .nsites={true,true,true} };
+    GROUP_T cgs = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };
+    memcpy(&primary_groups, &pgs, sizeof(GROUP_T));
+    memcpy(&control_groups, &cgs, sizeof(GROUP_T));
+  } else if (objfun == DE) {
+    group_string = "Starts/EM: p0 vs c0; Trim: p1 vs c1; pvalue: p2 vs c1,c2; nsites: p0,p1,p2 vs c0,c1,c2";
+    GROUP_T pgs = { .em={true,false,false}, .trim={false,true,false}, .pvalue={false,false,true}, .nsites={true,true,true} };
+    GROUP_T cgs = { .em={true,false,false}, .trim={true,false,false}, .pvalue={false,true,true}, .nsites={true,true,true} };
+    memcpy(&primary_groups, &pgs, sizeof(GROUP_T));
+    memcpy(&control_groups, &cgs, sizeof(GROUP_T));
+  } else if (objfun == SE) {
+    group_string = "Starts/EM: p0 vs c0; Trim: p0 vs c0; pvalue: p1,p2 vs c1,c2; nsites: p0,p1,p2 vs c0,c1,c2";
+    GROUP_T pgs = { .em={true,false,false}, .trim={true,false,false}, .pvalue={false,true,true}, .nsites={true,true,true} };
+    GROUP_T cgs = { .em={true,false,false}, .trim={true,false,false}, .pvalue={false,true,true}, .nsites={true,true,true} };
+    memcpy(&primary_groups, &pgs, sizeof(GROUP_T));
+    memcpy(&control_groups, &cgs, sizeof(GROUP_T));
+  } else if (objfun == CE || objfun == CD) {
+    group_string = "Starts/EM: p0; Trim: p1; pvalue: p2; nsites: p0,p1,p2";
+    GROUP_T pgs = { .em={true,false,false}, .trim={false,true,false}, .pvalue={false,false,true}, .nsites={true,true,true} };
+    GROUP_T cgs = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };
+    memcpy(&primary_groups, &pgs, sizeof(GROUP_T));
+    memcpy(&control_groups, &cgs, sizeof(GROUP_T));
+  } else if (objfun == NZ) {
+    group_string = "Starts/EM: p0,p2; Trim: p0,p1 vs c1; pvalue: p1 vs c2; nsites: p0 vs c1,c2";
+    GROUP_T pgs = { .em={true,false,true}, .trim={true,false,true}, .pvalue={true,false,false}, .nsites={true,false,false} };
+    GROUP_T cgs = { .em={false,false,false}, .trim={false,true,false}, .pvalue={false,false,true}, .nsites={false,true,true} };
+    memcpy(&primary_groups, &pgs, sizeof(GROUP_T));
+    memcpy(&control_groups, &cgs, sizeof(GROUP_T));
+  }
+
   // Put the last (after shuffling order) samples in the hold-out groups for 
   // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
     int nseqs = dataset->n_samples;		// number of primary sequences
     int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
-    // split control sequences 50:50
-    int c1 = (nseqs - c0)/2;	
+    //int c1 = (objfun == Classic) ? nseqs-c0 : (nseqs - c0)/2; // split control sequences 50:50
+    int c1 = (objfun == Classic) ? nseqs-c0 : MIN(c0, (nseqs - c0)/2);	// same size as c0 for speed with DE
     int c2 = nseqs-c0-c1;
     dataset->n_group[0] = c0;
     dataset->n_group[1] = c1;
@@ -677,8 +723,7 @@ void init_meme(
     dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     dataset->group_last_idx[2] = nseqs-1; // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "PRIMARY (%s): n %d group0 %d group1 %d group2 %d (maxsize %d hsfrac %.2f)\n", 
-      obj, nseqs, c0, c1, c2, maxsize, hsfrac);
+    if (!NO_STATUS) fprintf(stderr, "PRIMARY (%s): n %d p0 %d p1 %d p2 %d\n", obj, nseqs, c0, c1, c2);
     // Check that the groups are large enough
     if (hsfrac != 0) {
 //FIXME: how large should the limit be?
@@ -733,8 +778,12 @@ void init_meme(
   // for all objective functions except NZ.
   if (neg_dataset && objfun != NZ) {		// objfun != NZ
     int nseqs = neg_dataset->n_samples;		// number of control sequences
-    int c0 = 0.5*nseqs;
-    int c1 = 0.25*nseqs;
+    // FIXME For speed with DE and SE, reduce size of holdout set 0.
+    //int c0 = 0.5*nseqs;
+    //int c1 = 0.25*nseqs;
+    //int c2 = nseqs-c0-c1;
+    int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
+    int c1 = (nseqs - c0)/2;	// Split remaining control 50:50
     int c2 = nseqs-c0-c1;
     neg_dataset->n_group[0] = c0;
     neg_dataset->n_group[1] = c1;
@@ -749,21 +798,26 @@ void init_meme(
     neg_dataset->group_last_idx[0] = h1-1;	// index of last sequence in group 0
     neg_dataset->group_last_idx[1] = h2-1;	// index of last sequence in group 1
     neg_dataset->group_last_idx[2] = nseqs-1;   // index of last sequence in group 2
-    if (!NO_STATUS) fprintf(stderr, "CONTROL (%s): n %d group0 %d group1 %d group2 %d\n", obj, nseqs, c0, c1, c2);
+    if (! NO_STATUS) fprintf(stderr, "CONTROL (%s): n %d c0 %d c1 %d c2 %d\n", obj, nseqs, c0, c1, c2);
   } // neg_dataset control groups
+  
+  if (! NO_STATUS && objfun != NZ) fprintf(stderr, "SEQUENCE GROUP USAGE-- %s\n", group_string);
 
   // Set the number of primary samples.
   int n_primary_samples = (objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
 
-  // Initialize which sequence groups to use for starts and EM.
-  if (objfun == Classic || objfun == NC || objfun == DE || objfun == SE || objfun == CE || objfun == CD) {
-    set_seq_groups_to_include(dataset, true, false, false);
-    if (objfun == DE || objfun == SE) set_seq_groups_to_include(neg_dataset, true, false, false);
-  } else if (objfun == NZ) {
-    set_seq_groups_to_include(dataset, true, false, true);
-  } else {
-    set_seq_groups_to_include(dataset, true, true, true);
+  // check we can actually use the dataset in this mode
+  if (n_primary_samples == 1 && mtype != Tcm) {
+    fprintf(stderr, "You must specify '-mod anr' to set the motif site model "
+        "to 'Any Number of Repetitions [per sequence]' when only providing "
+        "one sequence\n");
+    exit(1);
   }
+
+  // Initialize which sequence groups to use for starts and EM.
+  set_seq_groups_to_include(dataset, primary_groups.em);
+  if (objfun == DE || objfun == SE) set_seq_groups_to_include(neg_dataset, control_groups.em);
+
   // Initialize which sequence regions to use as source of starting words and for EM.
   if (objfun == CE || objfun == CD) {
     set_seq_regions_to_include(dataset, false, true, false);	// Only get starts and do EM in central region
@@ -772,14 +826,6 @@ void init_meme(
     dataset->region_last_pos[2] = dataset->min_slength - 1;				// right
   } else {
     set_seq_regions_to_include(dataset, true, true, true);
-  }
-
-  // check we can actually use the dataset in this mode
-  if (n_primary_samples == 1 && mtype != Tcm) {
-    fprintf(stderr, "You must specify '-mod anr' to set the motif site model "
-        "to 'Any Number of Repetitions [per sequence]' when only providing "
-        "one sequence\n");
-    exit(1);
   }
 
   // read in psp file if one given
@@ -804,6 +850,7 @@ void init_meme(
 
   // prevent too long jobs 
   dataset->max_size = maxsize;
+  dataset->no_rand = norand;
   dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
 
   // create the priors 
@@ -1228,6 +1275,8 @@ void init_meme(
   dataset->neg_n_samples = neg_n_samples;
   dataset->bfile = bfile;
   dataset->max_time = max_time;
+  memcpy(&(dataset->primary_groups), &primary_groups, sizeof(GROUP_T));
+  memcpy(&(dataset->control_groups), &control_groups, sizeof(GROUP_T));
 
   // save command line 
   dataset->command = NULL;

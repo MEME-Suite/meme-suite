@@ -78,6 +78,7 @@ struct meme_io_xml_callbacks {
   void (*handle_hsfrac)(void *, double); //hsfrac TODO
   void (*handle_maxwords)(void *, double); //maxwords TODO
   void (*handle_maxsize)(void *, double); //maxsize TODO
+  void (*handle_norand)(void *, char *); //norand TODO
   void (*handle_csites)(void *, double); //csites TODO
   void (*handle_strands)(void *, int); // strands 0 = NA, 1 = Forward strand only, 2 = Both strands
   void (*handle_brief)(void *, int); // brief 0 = normal output, 1 = suppress output of large tables

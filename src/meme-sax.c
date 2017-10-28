@@ -21,7 +21,6 @@
 #define ES_ONE_OR_MORE 3
 #define ES_ANY 4
 
-
 /*****************************************************************************
  * Parser State Constants 
  ****************************************************************************/
@@ -66,6 +65,7 @@ enum parser_state {
   PS_IN_HSFRAC,
   PS_IN_MAXWORDS,
   PS_IN_MAXSIZE,
+  PS_IN_NORAND,
   PS_IN_CSITES,
   PS_IN_STRANDS,
   PS_IN_BRIEF,
@@ -398,6 +398,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_BRIEF, ES_ZERO_OR_ONE);	// not present in old format 4-Aug-2017
   meme_push_es(ps, PS_IN_STRANDS, ES_ONCE);
   meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_NORAND, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_HSFRAC, ES_ZERO_OR_ONE);
@@ -414,9 +415,9 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_MAXSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_MINSITES, ES_ONCE);
   meme_push_es(ps, PS_IN_SUBSTRING, ES_ZERO_OR_ONE);
-  meme_push_es(ps, PS_IN_ENDGAPS, ES_ONCE);
-  meme_push_es(ps, PS_IN_WS, ES_ONCE);
-  meme_push_es(ps, PS_IN_WG, ES_ONCE);
+  meme_push_es(ps, PS_IN_ENDGAPS, ES_ZERO_OR_ONE);	// optional now 23-Oct-2017
+  meme_push_es(ps, PS_IN_WS, ES_ZERO_OR_ONE);		// optional now 23-Oct-2017
+  meme_push_es(ps, PS_IN_WG, ES_ZERO_OR_ONE);		// optional now 23-Oct-2017
   meme_push_es(ps, PS_IN_MAX_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_MIN_WIDTH, ES_ONCE);
   meme_push_es(ps, PS_IN_USE_LLR, ES_ZERO_OR_ONE);	// not present in new format 4-Aug-2017
@@ -1001,6 +1002,15 @@ static void end_ele_maxwords(PS_T *ps) {
   }
   if (ps->callbacks->handle_maxwords && ps->state != PS_ERROR) {
     ps->callbacks->handle_maxwords(ps->user_data, maxwords);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /norand
+ ****************************************************************************/
+static void end_ele_norand(PS_T *ps) {
+  if (ps->callbacks->handle_norand && ps->state != PS_ERROR) {
+    ps->callbacks->handle_norand(ps->user_data, ps->characters.buffer);
   }
 }
 
@@ -1776,6 +1786,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE_ALIAS(hsfrac, ctfrac, PS_IN_HSFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
+        CHECK_START_ELE(norand, PS_IN_NORAND, ALL_CHARS);
         CHECK_START_ELE(csites, PS_IN_CSITES, ALL_BUT_SPACE);
         CHECK_START_ELE(strands, PS_IN_STRANDS, ALL_BUT_SPACE);
         CHECK_START_ELE(brief, PS_IN_BRIEF, ALL_BUT_SPACE);
@@ -1971,6 +1982,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE_ALIAS(hsfrac, ctfrac, end_ele_hsfrac, PS_IN_HSFRAC, PS_IN_MODEL);
       DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
+      DO_END_ELE(norand, end_ele_norand, PS_IN_NORAND, PS_IN_MODEL);
       DO_END_ELE(csites, end_ele_csites, PS_IN_CSITES, PS_IN_MODEL);
       DO_END_ELE(strands, end_ele_strands, PS_IN_STRANDS, PS_IN_MODEL);
       DO_END_ELE(brief, end_ele_brief, PS_IN_BRIEF, PS_IN_MODEL);

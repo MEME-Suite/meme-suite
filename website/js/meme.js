@@ -35,7 +35,7 @@ function check() {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ( ! $("discr_off").checked && control_sequences != null) {
+  if ( $("classic").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
     if (alphs == null) alphs = control_sequences.get_alphabets();
   }
@@ -82,7 +82,7 @@ function options_reset(evt) {
 
 function fix_reset() {
   $("sites").style.display = ($('dist').value == 'oops' ? 'none' : 'block');
-  $('discr_sequences_area').style.display = ($('discr_off').checked ? 'none' : 'block');
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
 function on_form_submit(evt) {
@@ -101,15 +101,15 @@ function on_ch_dist() {
   $("sites").style.display = ($('dist').value == 'oops' ? 'none' : 'block');
 }
 
-function on_ch_discr() {
-  $('discr_sequences_area').style.display = ($('discr_off').checked ? 'none' : 'block');
+function on_ch_disc_mode() {
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
 function on_load() {
   // add listeners for the motif discovery mode
-  $("discr_off").addEventListener("click", on_ch_discr, false);
-  $("discr_on").addEventListener("click", on_ch_discr, false);
-  $("discr_old").addEventListener("click", on_ch_discr, false);
+  $("classic").addEventListener("click", on_ch_disc_mode, false);
+  $("de").addEventListener("click", on_ch_disc_mode, false);
+  $("psp").addEventListener("click", on_ch_disc_mode, false);
   // add listener for changing the motif distribution
   $("dist").addEventListener("change", on_ch_dist, false);
   // add listener to the form to check the fields before submit
