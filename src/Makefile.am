@@ -429,45 +429,6 @@ motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
 motiph_SOURCES = motiph.c
 
-new_starts_CFLAGS = -DNEW_STARTS $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-new_starts_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-new_starts_SOURCES = \
-  new_starts.c \
-  banner.c \
-  bates.c \
-  branching_search.c \
-  calculate_p_y.c \
-  discretize.c \
-  display.c  \
-  dpalign.c  \
-  em.c  \
-  fasta-get-markov.c \
-  fisher_exact.c \
-  init.c  \
-  justlike.c \
-  likelihood.c \
-  linked-list.c \
-  llr.c \
-  log_erfc.c \
-  logs.c \
-  meme_util.c \
-  message.c \
-  mp.c \
-  oops.c \
-  partition.c \
-  prior.c \
-  psp.c \
-  read_seq_file.c \
-  seed.c \
-  seed_diffs.c \
-  seq2theta.c \
-  sp_matrix.c \
-  starts.c \
-  subseq7.c \
-  tcm.c \
-  ushuffle.c \
-  verbosity.c
-
 pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
@@ -666,7 +627,6 @@ EXTRA_DIST = \
   mp.h \
   mtwist.h \
   mtype.h \
-  new_starts.h \
   nrutil.h \
   object-list.h \
   order.h \
