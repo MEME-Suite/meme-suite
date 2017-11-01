@@ -6,7 +6,6 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 distdir = $(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
-export memedatadir
 
 SUBDIRS = src scripts tests doc etc
 
