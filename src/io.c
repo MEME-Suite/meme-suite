@@ -150,7 +150,10 @@ char *print_log_value(FILE *file, double loge_val, int prec) {
     snprintf(str, 100, "%.*fe%d", prec, m, e);
     return(str);
   } else {
-    fprintf(file, "%.*fe%d", prec, m, e);
+    //fprintf(file, "%.*fe%d", prec, m, e);
+    int nchar = fprintf(file, "%.*f", prec, m);	// print mantissa
+    while (nchar < 2+prec) fprintf(file, "0");	// keep trailing zeros
+    fprintf(file, "e%d", e);			// print exponent
     return(NULL);
   }
 } // print_log_value
