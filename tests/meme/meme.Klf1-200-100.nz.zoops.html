@@ -8,13 +8,12 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 19 16:58:16 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200-100.fa", "-oc", "results/meme45", "-mod",
           "zoops", "-dna", "-revcomp", "-brief", "-nmotifs", "2", "-objfun",
-          "nz", "-w", "12", "-hsfrac", "0.5", "-maxwords", "6000", "-shuf",
-          "2", "-nostatus"
+          "nz", "-w", "12", "-hsfrac", "0.5", "-shuf", "2", "-nostatus"
         ],
         "options": {
           "mod": "zoops",
@@ -29,8 +28,9 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": 6000,
-          "maxsize": 100000,
+          "maxwords": 16900,
+          "searchsize": 16900,
+          "maxsize": 0,
           "norand": "no",
           "csites": -1,
           "hsfrac": 0.5,
@@ -124,6 +124,7 @@
         "sequence_db": {
           "primary_source": "common/Klf1-200-100.fa",
           "primary_count": 169,
+          "primary_positions": 25300,
           "control_source": "Primary sequences shuffled preserving 2-mers",
           "control_count": 169,
           "freqs": [0.249, 0.251, 0.251, 0.249]
@@ -131,72 +132,72 @@
         "motifs": [
           {
             "db": 0,
-            "id": "GGGTGKGGCHGN",
+            "id": "WGGGTGTGGCHS",
             "alt": "MEME-1",
             "len": 12,
-            "nsites": 59,
-            "evalue": "1.9e-004",
-            "ic": 13.9,
-            "re": 13.8,
-            "llr": 565,
-            "bt": 9.02397,
-            "time": 0.408864,
+            "nsites": 62,
+            "evalue": "7.9e-005",
+            "ic": 14.1,
+            "re": 14.1,
+            "llr": 606,
+            "bt": 9.00096,
+            "time": 0.815362,
             "psm": [
-              [-1253, -1253, 199, -1253], [-1253, -1253, 199, -1253], 
-              [-1253, -1253, 199, -1253], [-70, -157, -1253, 162], 
-              [-1253, -1253, 199, -1253], [-1253, -1253, 50, 137], 
-              [-187, -1253, 178, -187], [-229, -389, 169, -107], 
-              [-1253, 147, -1253, 30], [-7, 11, -157, 71], 
-              [-29, -43, 81, -55], [-17, -19, 50, -29]
+              [64, -1260, -79, 91], [-1260, -1260, 199, -1260], 
+              [-1260, -1260, 199, -1260], [-1260, -1260, 199, -1260], 
+              [-136, -79, -1260, 161], [-1260, -1260, 199, -1260], 
+              [-1260, -1260, 36, 145], [-94, -1260, 174, -294], 
+              [-162, -296, 162, -114], [-1260, 143, -1260, 38], 
+              [-14, 12, -164, 76], [-49, -16, 68, -36]
             ],
             "pwm": [
+              [0.387097, 0.000000, 0.145161, 0.467742], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.152542, 0.084746, 0.000000, 0.762712], 
+              [0.096774, 0.145161, 0.000000, 0.758065], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 0.355932, 0.644068], 
-              [0.067797, 0.000000, 0.864407, 0.067797], 
-              [0.050847, 0.016949, 0.813559, 0.118644], 
-              [0.000000, 0.694915, 0.000000, 0.305085], 
-              [0.237288, 0.271186, 0.084746, 0.406780], 
-              [0.203390, 0.186441, 0.440678, 0.169492], 
-              [0.220339, 0.220339, 0.355932, 0.203390]
+              [0.000000, 0.000000, 0.322581, 0.677419], 
+              [0.129032, 0.000000, 0.838710, 0.032258], 
+              [0.080645, 0.032258, 0.774194, 0.112903], 
+              [0.000000, 0.677419, 0.000000, 0.322581], 
+              [0.225806, 0.274194, 0.080645, 0.419355], 
+              [0.177419, 0.225806, 0.403226, 0.193548]
             ],
             "sites": []
           }, {
             "db": 0,
-            "id": "TSTSTCTGCTYY",
+            "id": "YCYTATCTSTSM",
             "alt": "MEME-2",
             "len": 12,
-            "nsites": 125,
-            "evalue": "4.6e-002",
-            "ic": 8.6,
-            "re": 8.6,
-            "llr": 743,
-            "bt": 7.39264,
-            "time": 0.813650,
+            "nsites": 68,
+            "evalue": "3.8e-001",
+            "ic": 10.6,
+            "re": 10.7,
+            "llr": 502,
+            "bt": 8.95602,
+            "time": 1.596999,
             "psm": [
-              [-160, -465, -71, 160], [-146, 101, 56, -287], 
-              [-146, -136, -327, 166], [-256, 84, 43, -55], 
-              [-296, -33, -239, 154], [-396, 125, -33, -43], 
-              [-26, -1361, -497, 166], [-396, -339, 185, -215], 
-              [-1361, 133, -45, -43], [-163, -2, -497, 142], 
-              [-71, 42, -117, 69], [-43, 75, -239, 47]
+              [-122, 87, -292, 69], [-25, 137, -239, -143], 
+              [-408, 49, -409, 131], [-1273, -409, -309, 194], 
+              [144, -210, -10, -308], [-408, -409, -409, 194], 
+              [-1273, 195, -409, -408], [-176, -251, -251, 175], 
+              [-308, 119, 23, -127], [-127, -10, -210, 128], 
+              [-308, 76, 60, -62], [24, 90, -309, -27]
             ],
             "pwm": [
-              [0.081988, 0.010012, 0.154012, 0.753988], 
-              [0.089988, 0.506012, 0.370012, 0.033988], 
-              [0.089988, 0.098012, 0.026012, 0.785988], 
-              [0.041988, 0.450012, 0.338012, 0.169988], 
-              [0.032000, 0.200000, 0.048000, 0.720000], 
-              [0.016000, 0.600000, 0.200000, 0.184000], 
-              [0.208000, 0.000000, 0.008000, 0.784000], 
-              [0.016000, 0.024000, 0.904000, 0.056000], 
-              [0.000000, 0.632000, 0.184000, 0.184000], 
-              [0.080000, 0.248000, 0.008000, 0.664000], 
-              [0.152000, 0.336000, 0.112000, 0.400000], 
-              [0.184000, 0.424000, 0.048000, 0.344000]
+              [0.106595, 0.459582, 0.033111, 0.400712], 
+              [0.209536, 0.650758, 0.047817, 0.091889], 
+              [0.014706, 0.352941, 0.014706, 0.617647], 
+              [0.000000, 0.014706, 0.029412, 0.955882], 
+              [0.676471, 0.058824, 0.235294, 0.029412], 
+              [0.014706, 0.014706, 0.014706, 0.955882], 
+              [0.000000, 0.970588, 0.014706, 0.014706], 
+              [0.073529, 0.044118, 0.044118, 0.838235], 
+              [0.029412, 0.573529, 0.294118, 0.102941], 
+              [0.102941, 0.235294, 0.058824, 0.602941], 
+              [0.029412, 0.426471, 0.382353, 0.161765], 
+              [0.294118, 0.470588, 0.029412, 0.205882]
             ],
             "sites": []
           }
@@ -6887,6 +6888,11 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -7218,6 +7224,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -7225,6 +7232,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -7240,6 +7248,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
@@ -7361,6 +7370,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Start Words</th>
+          <td id="opt_maxwords"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -7408,6 +7425,8 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        $("opt_maxwords").textContent = data.options.maxwords;
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
         }

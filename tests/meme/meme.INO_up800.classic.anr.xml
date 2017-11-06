@@ -13,7 +13,7 @@
 >
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
-<!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED
+<!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
   control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED>
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
@@ -61,6 +61,7 @@
   seed,
   hsfrac,
   maxwords,
+  searchsize,
   maxsize,
   norand,
   csites,
@@ -96,6 +97,8 @@
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
 <!ELEMENT maxwords (#PCDATA)*>
+<!ELEMENT searchsize (#PCDATA)*>
+<!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
 <!ELEMENT csites (#PCDATA)*>
 <!ELEMENT strands (#PCDATA)*>
@@ -171,8 +174,8 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Thu Oct 19 16:58:16 2017 -0700">
-<training_set primary_sequences="common/INO_up800.s" primary_count="7" control_sequences="--none--" control_count="0">
+<MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<training_set primary_sequences="common/INO_up800.s" primary_count="7" primary_positions="5600" control_sequences="--none--" control_count="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
 <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -232,8 +235,9 @@
 <num_positions>5600</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>-1</maxwords>
-<maxsize>100000</maxsize>
+<maxwords>5600</maxwords>
+<searchsize>5600</searchsize>
+<maxsize>0</maxsize>
 <norand>no</norand>
 <csites>1000</csites>
 <strands>both</strands>
@@ -251,7 +255,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="0.864279">
+<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="0.855963">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -612,7 +616,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="1.659831">
+<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="1.654346">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

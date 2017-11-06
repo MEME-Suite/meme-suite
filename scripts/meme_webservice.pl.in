@@ -141,7 +141,7 @@ if (defined($negfile) && $objfun eq "classic") {
 }
 # Run MEME (let MEME manage the timeout)
 my @meme_args = ($sequences, @alph_args, '-oc', '.', '-nostatus',
-  '-time', $status->remaining_time(), '-maxsize', $MAXDATASET, 
+  '-time', $status->remaining_time(), #'-maxsize', $MAXDATASET, 
   '-mod', $mode, '-nmotifs', $nmotifs, '-minw', $minw, '-maxw', $maxw,
   '-objfun', $objfun);
 push(@meme_args, '-neg', $negfile) if ($objfun eq "de");

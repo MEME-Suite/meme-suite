@@ -8,11 +8,11 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 7	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	3.66e-3	7.10e-1	9.23e0	338	3.27	263	0	7860	9.96e-1	3.66e-3	7.32e-3	1.00e0	7.10e-1	9.16e-1
 8	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	4.83e-3	8.04e-1	1.05e1	338	378	103	0	9962	9.95e-1	4.83e-3	9.66e-3	1.00e0	8.04e-1	9.62e-1
 9	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	7.50e-3	9.21e-1	1.20e1	338	8.68e+03	4	0	195	9.92e-1	7.50e-3	1.50e-2	1.00e0	9.21e-1	9.94e-1
-10	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	2.29e-2	1.00e0	1.30e1	338	482	33	0	3967	9.77e-1	2.29e-2	4.58e-2	1.00e0	1.00e0	1.00e0
-11	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	2.29e-2	1.00e0	1.30e1	338	482	33	0	3967	9.77e-1	2.29e-2	4.58e-2	1.00e0	1.00e0	1.00e0
+10	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	2.29e-2	1.00e0	1.30e1	338	482	33	0	3967	9.77e-1	2.29e-2	4.58e-2	1.00e0	1.00e0	1.00e0
+11	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	2.29e-2	1.00e0	1.30e1	338	482	33	0	3967	9.77e-1	2.29e-2	4.58e-2	1.00e0	1.00e0	1.00e0
 12	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	4.76e-2	1.00e0	1.30e1	338	0.00725	216	0	1.174e+04	9.52e-1	4.76e-2	9.52e-2	1.00e0	1.00e0	1.00e0
 13	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	1.32e-1	1.00e0	1.30e1	338	1.06e+04	1	0	59	8.68e-1	1.32e-1	2.64e-1	1.00e0	1.00e0	1.00e0
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct 12 2017 at 16:03:23
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 15:04:36
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method ranksum --scoring sum --oc results/ame22 --silent --evalue-report-threshold 100 --bgfile --uniform-- --poslist pwm --fasta-threshold -7.3 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

@@ -563,7 +563,7 @@ static void sort_maxima(
   double dist = 0;				// average distance of sites from center
   double wN = 0;				// weighted number of sites
   double in_region = 0;				// weighted sum of sites in central region
-  for (i=0; i<n_maxima; i++) {
+  for (i=0; i<n_pos_maxima; i++) {
     //
     // Compute the weighted number of sites for each rank.
     int x = model->maxima[i].x;

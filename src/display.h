@@ -35,6 +35,7 @@ extern void record_results(
 extern void print_meme_file_xml(
   MODEL *model,                   /* the model IN */
   DATASET *dataset,               /* the dataset IN */
+  DATASET *neg_dataset,           // the control dataset IN
   int nmotifs,                    /* number of motifs IN */
   MOTIF_SUMMARY *motif_summaries, /* list of final motif properties IN */
   char *stopping_reason,          /* description of reason for stopping IN */

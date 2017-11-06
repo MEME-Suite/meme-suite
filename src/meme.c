@@ -314,7 +314,7 @@ int meme_main(
     SWAP(MODEL*, model, best_model);
 
   //
-  // If some sequences were held out due to maxsize, put them back in
+  // If some sequences were held out due to searchsize, put them back in
   // and get a better value of nsites using the score threshold found by em().
   // This was moved here from discretize to save time.
   //
@@ -513,6 +513,7 @@ int meme_main(
     print_meme_file_xml(
       model,
       dataset,
+      neg_dataset,
       imotif,
       motif_summaries,
       stopping_reason,

@@ -19,7 +19,7 @@ struct meme_io_xml_callbacks {
   void (*start_meme)(void *, int, int, int, char *); //major version, minor version, patch version, release date
   void (*end_meme)(void *);
   //start meme
-  void (*start_training_set)(void *, char *, int); // datafile, length
+  void (*start_training_set)(void *, char *, int, int); // datafile, length, positions
   void (*end_training_set)(void *);
   //start training_set
   void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *, int); // alphabet type, name, extends flag
@@ -77,6 +77,7 @@ struct meme_io_xml_callbacks {
   void (*handle_seed)(void *, long); // seed
   void (*handle_hsfrac)(void *, double); //hsfrac TODO
   void (*handle_maxwords)(void *, double); //maxwords TODO
+  void (*handle_searchsize)(void *, double); //searchsize TODO
   void (*handle_maxsize)(void *, double); //maxsize TODO
   void (*handle_norand)(void *, char *); //norand TODO
   void (*handle_csites)(void *, double); //csites TODO

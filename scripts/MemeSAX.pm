@@ -70,6 +70,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
   &_struc_setting('hsfrac', $num_trim_re),
   &_struc_setting('maxwords', qr/^\s*(\-?\d+)\s*$/),
+  &_struc_setting('searchsize', $int_trim_re),
   &_struc_setting('maxsize', $int_trim_re),
   &_struc_setting('norand', qr/^\s*(yes|no)\s*$/),
   &_struc_setting('csites', qr/^\s*(\-?\d+)\s*$/),
@@ -95,8 +96,12 @@ my $ST_IN_MEME = [
   {ELE => 'training_set', TO => $ST_IN_TRSET, ATRS => [
       {ATR => 'primary_sequences', VAL => $text_re},
       {ATR => 'primary_count', VAL => $int_re},
+      {ATR => 'primary_positions', VAL => $int_re},
       {ATR => 'control_sequences', VAL => $text_re},
-      {ATR => 'control_count', VAL => $int_re}]},
+      {ATR => 'control_count', VAL => $int_re},
+      {ATR => 'control_positions', VAL => $int_re}
+    ]
+  },
   {ELE => 'model', TO => $ST_IN_MODEL, SILENT => 1, END => \&_call_handle_settings},
   {ELE => 'motifs', TO => [&_struc_motif()]},
   {ELE => 'scanned_sites_summary', RPT => $RPT_OPT, TO => $ST_IN_SSS, ATRS => [

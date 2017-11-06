@@ -6,13 +6,13 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 5	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	5.53e-1	5.53e-1	7.18e0	1	123	123	0	-0.0121
 6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	5.73e-1	5.73e-1	7.45e0	1	123	123	0	-0.0168
 7	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	5.88e-1	5.88e-1	7.64e0	1	123	123	0	-0.0203
-8	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	7.27e-1	7.27e-1	9.45e0	1	123	123	0	-0.055
-9	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	7.27e-1	7.27e-1	9.45e0	1	123	123	0	-0.055
+8	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	7.27e-1	7.27e-1	9.45e0	1	123	123	0	-0.055
+9	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	7.27e-1	7.27e-1	9.45e0	1	123	123	0	-0.055
 10	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCWAGGGGG	8.24e-1	8.24e-1	1.07e1	1	123	123	0	-0.0849
 11	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	8.48e-1	8.48e-1	1.10e1	1	123	123	0	-0.0934
 12	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	9.05e-1	9.05e-1	1.18e1	1	123	123	0	-0.119
 13	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	9.40e-1	9.40e-1	1.22e1	1	123	123	0	-0.141
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct 12 2017 at 16:03:23
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 15:04:36
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method spearman --scoring max --oc results/ame38 --silent --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

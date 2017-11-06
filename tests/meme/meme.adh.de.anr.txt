@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Thu Oct 19 16:58:16 2017 -0700)
+MEME version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -58,7 +58,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme21 -mod anr -protein -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -maxwords 6000 -shuf 3 -nostatus 
+command: meme common/adh.s -oc results/meme21 -mod anr -protein -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -69,8 +69,8 @@ theta:  spmap=         pam    spfuzz=        120
 em:     prior=       megap    b=           49975    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33
-sample: seed=            0    hsfrac=        0.6    maxwords=     6000
-        maxsize=    100000    norand=         no    csites=         -1
+sample: seed=            0    hsfrac=        0.6    maxwords=     9996
+        searchsize=   9996    norand=         no    csites=         -1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
 A 0.111 C 0.0121 D 0.0502 E 0.0553 F 0.0359 G 0.0898 H 0.0182 I 0.0566 K 0.0518 
@@ -262,7 +262,7 @@ PX[GN][IV]RVN[AG][VI]APG
 
 
 
-Time  0.09 secs.
+Time  0.08 secs.
 
 ********************************************************************************
 
@@ -490,7 +490,7 @@ letter-probability matrix: alength= 20 w= 12 nsites= 43 E= 5.5e-001
 
 
 
-Time  0.18 secs.
+Time  0.17 secs.
 
 ********************************************************************************
 

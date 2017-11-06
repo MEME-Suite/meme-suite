@@ -8,12 +8,12 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 19 16:58:16 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/adh.s", "-oc", "results/meme41", "-mod", "oops",
           "-protein", "-nmotifs", "2", "-objfun", "nz", "-w", "12", "-hsfrac",
-          "0.5", "-maxwords", "6000", "-shuf", "2", "-nostatus"
+          "0.5", "-shuf", "2", "-nostatus"
         ],
         "options": {
           "mod": "oops",
@@ -28,8 +28,9 @@
           "wnsites": 0.8,
           "spmap": "pam",
           "spfuzz": 120,
-          "maxwords": 6000,
-          "maxsize": 100000,
+          "maxwords": 9996,
+          "searchsize": 9996,
+          "maxsize": 0,
           "norand": "no",
           "csites": -1,
           "hsfrac": 0.5,
@@ -159,6 +160,7 @@
         "sequence_db": {
           "primary_source": "common/adh.s",
           "primary_count": 33,
+          "primary_positions": 14974,
           "control_source": "Primary sequences shuffled preserving 2-mers",
           "control_count": 33,
           "freqs": [
@@ -314,7 +316,7 @@
             "re": 26.2,
             "llr": 599,
             "bt": 8.76949,
-            "time": 0.081858,
+            "time": 0.129264,
             "psm": [
               [
                 4, 109, -51, -150, -341, -366, 73, -320, 43, -329, -268, 172,
@@ -686,390 +688,390 @@
             ]
           }, {
             "db": 0,
-            "id": "YSASKAAVSGLT",
+            "id": "GRLDVLVNNAGI",
             "alt": "MEME-2",
             "len": 12,
             "nsites": 33,
-            "evalue": "1.8e-005",
-            "ic": 29.4,
-            "re": 25.8,
-            "llr": 591,
+            "evalue": "1.8e-004",
+            "ic": 29.9,
+            "re": 25.7,
+            "llr": 589,
             "bt": 8.76949,
-            "time": 0.144425,
+            "time": 0.257312,
             "psm": [
               [
-                -698, -493, -696, -691, -177, -722, -308, -551, -80, -515,
-                -529, -551, -659, -516, -568, -598, -619, -145, -222, 508
+                -199, -338, -307, -56, -474, 309, -315, -489, -43, -230, -64,
+                -264, -114, -60, -123, -287, -385, -477, -376, -414
               ], [
-                -29, 226, -95, -238, -363, 14, -224, -381, -206, -385, -313,
-                -44, -83, -183, -86, 286, 88, -181, -344, -315
+                -142, -319, -47, -28, -40, 98, -150, -361, 148, -348, -281,
+                -170, 164, -92, 190, -61, 97, -354, -332, -280
               ], [
-                256, -69, -395, -348, -323, -159, -330, -140, -348, -323, 121,
-                -352, -437, -317, -354, 89, -115, -123, -313, -361
+                -368, 126, -550, -473, 127, -516, -357, 141, -441, 179, 32,
+                -430, -51, -371, -435, -372, -299, 192, -314, -308
               ], [
-                68, -268, -576, -595, -561, -424, -512, -585, -560, -600,
-                -522, -428, -466, -486, -537, 323, 185, -505, -539, -560
+                -414, -339, 403, -117, -429, -262, -46, -439, -386, -471,
+                -427, 2, -454, -315, -401, -326, -126, -454, 110, -370
               ], [
-                -449, -333, -496, -445, -540, -534, -357, -430, 415, -296,
-                -434, -365, -449, -358, -74, -448, -409, -527, -389, -467
+                6, -201, -507, -429, -239, 26, -314, 164, -396, 72, 114, -385,
+                -418, -332, -392, -325, -67, 190, -281, -270
               ], [
-                192, -252, -500, -437, 280, 30, 68, -59, -403, -285, -249,
-                -398, -456, 0, -411, -342, -312, -267, 253, -166
+                -438, -283, -521, -434, 22, -567, -355, -12, -412, 304, 81,
+                -449, -414, -309, -381, -421, -141, -80, -308, -331
               ], [
-                244, 129, -604, -582, 64, 150, -529, -554, -591, -568, -499,
-                -504, -489, -495, -562, -75, -358, -436, -533, -579
+                -198, -134, -379, -169, -106, -249, -31, 129, -344, -160,
+                -217, -356, -331, -311, -321, -175, -185, 300, -329, -358
               ], [
-                -79, -191, -495, -417, -229, -161, -301, 78, -384, 131, 165,
-                -373, -406, -320, -75, -95, -246, 222, -269, -259
+                -196, -35, -224, -403, -366, -409, 54, -336, -311, -218, -360,
+                433, -192, -233, -351, -183, -268, -415, -291, -137
               ], [
-                -75, 107, 27, 77, -355, -150, -150, 45, 46, -69, -279, -14,
-                -295, 44, 117, 113, 61, -5, -331, -279
+                -222, -17, -233, -413, -379, -265, -81, -349, -321, -439,
+                -372, 435, -176, -243, -360, -85, -169, -426, -301, -343
               ], [
-                5, -283, -55, -170, -322, 188, 158, -290, -152, -137, 223, 56,
-                -316, -121, -210, 48, -61, -125, -319, -278
+                280, -64, -390, -343, -321, -160, -21, -145, -343, -321, -260,
+                -348, -436, -313, -143, -102, -118, -123, -309, -359
               ], [
-                -194, -439, -773, -688, 264, -777, -560, -251, -665, 290, 33,
-                -686, -629, -517, -620, -664, -539, -378, -416, -455
+                -93, -336, -318, -380, -488, 323, -343, -172, -362, -551,
+                -453, -275, -428, -377, -366, -143, -412, -492, 75, -432
               ], [
-                -104, 104, -446, -447, -48, -509, -346, -270, -377, -346, 140,
-                -51, -428, -318, -387, 170, 290, 58, -358, -375
+                -191, -214, -453, -410, -48, -202, -325, 306, -372, -32, 129,
+                -365, -415, -327, -386, -132, -100, 101, -286, 116
               ]
             ],
             "pwm": [
               [
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.030303, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.030303,
-                0.000000, 0.939394
-              ], [
-                0.121212, 0.090909, 0.030303, 0.000000, 0.000000, 0.151515,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.030303,
-                0.030303, 0.000000, 0.030303, 0.393939, 0.090909, 0.030303,
+                0.030303, 0.000000, 0.000000, 0.060606, 0.000000, 0.696970,
+                0.000000, 0.000000, 0.060606, 0.030303, 0.030303, 0.000000,
+                0.030303, 0.030303, 0.030303, 0.000000, 0.000000, 0.000000,
                 0.000000, 0.000000
               ], [
-                0.575758, 0.000000, 0.000000, 0.000000, 0.000000, 0.030303,
-                0.000000, 0.030303, 0.000000, 0.000000, 0.121212, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.181818, 0.030303, 0.030303,
+                0.030303, 0.000000, 0.030303, 0.030303, 0.030303, 0.212121,
+                0.000000, 0.000000, 0.151515, 0.000000, 0.000000, 0.000000,
+                0.151515, 0.000000, 0.212121, 0.030303, 0.121212, 0.000000,
                 0.000000, 0.000000
               ], [
-                0.181818, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.606061, 0.212121, 0.000000,
+                0.000000, 0.030303, 0.000000, 0.000000, 0.090909, 0.000000,
+                0.000000, 0.151515, 0.000000, 0.333333, 0.030303, 0.000000,
+                0.030303, 0.000000, 0.000000, 0.000000, 0.000000, 0.333333,
                 0.000000, 0.000000
               ], [
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.969697, 0.030303, 0.000000, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000
-              ], [
-                0.454545, 0.000000, 0.000000, 0.000000, 0.272727, 0.121212,
-                0.030303, 0.030303, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.030303, 0.000000, 0.000000, 0.000000, 0.000000,
+                0.000000, 0.000000, 0.757576, 0.000000, 0.000000, 0.030303,
+                0.030303, 0.000000, 0.000000, 0.000000, 0.000000, 0.060606,
+                0.000000, 0.000000, 0.000000, 0.000000, 0.060606, 0.000000,
                 0.060606, 0.000000
               ], [
-                0.606061, 0.030303, 0.000000, 0.000000, 0.060606, 0.272727,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
+                0.121212, 0.000000, 0.000000, 0.000000, 0.000000, 0.121212,
+                0.000000, 0.181818, 0.000000, 0.151515, 0.060606, 0.000000,
+                0.000000, 0.000000, 0.000000, 0.000000, 0.030303, 0.333333,
+                0.000000, 0.000000
+              ], [
+                0.000000, 0.000000, 0.000000, 0.000000, 0.060606, 0.000000,
+                0.000000, 0.060606, 0.000000, 0.727273, 0.060606, 0.000000,
+                0.000000, 0.000000, 0.000000, 0.000000, 0.030303, 0.060606,
+                0.000000, 0.000000
+              ], [
+                0.000000, 0.000000, 0.000000, 0.030303, 0.030303, 0.030303,
+                0.030303, 0.242424, 0.000000, 0.030303, 0.000000, 0.000000,
+                0.000000, 0.000000, 0.000000, 0.030303, 0.000000, 0.575758,
+                0.000000, 0.000000
+              ], [
+                0.090909, 0.030303, 0.000000, 0.000000, 0.000000, 0.000000,
+                0.060606, 0.000000, 0.000000, 0.060606, 0.000000, 0.696970,
+                0.030303, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
+                0.000000, 0.030303
+              ], [
+                0.060606, 0.030303, 0.000000, 0.000000, 0.000000, 0.030303,
+                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.757576,
+                0.030303, 0.000000, 0.000000, 0.060606, 0.030303, 0.000000,
+                0.000000, 0.000000
+              ], [
+                0.818182, 0.000000, 0.000000, 0.000000, 0.000000, 0.030303,
+                0.030303, 0.030303, 0.000000, 0.000000, 0.000000, 0.000000,
+                0.000000, 0.000000, 0.030303, 0.000000, 0.030303, 0.030303,
+                0.000000, 0.000000
+              ], [
+                0.090909, 0.000000, 0.000000, 0.000000, 0.000000, 0.818182,
+                0.000000, 0.030303, 0.000000, 0.000000, 0.000000, 0.000000,
                 0.000000, 0.000000, 0.000000, 0.030303, 0.000000, 0.000000,
-                0.000000, 0.000000
+                0.030303, 0.000000
               ], [
-                0.060606, 0.000000, 0.000000, 0.000000, 0.000000, 0.030303,
-                0.000000, 0.090909, 0.000000, 0.242424, 0.090909, 0.000000,
-                0.000000, 0.000000, 0.030303, 0.030303, 0.000000, 0.424242,
-                0.000000, 0.000000
-              ], [
-                0.060606, 0.030303, 0.060606, 0.090909, 0.000000, 0.030303,
-                0.000000, 0.090909, 0.060606, 0.060606, 0.000000, 0.030303,
-                0.000000, 0.030303, 0.121212, 0.151515, 0.090909, 0.090909,
-                0.000000, 0.000000
-              ], [
-                0.121212, 0.000000, 0.030303, 0.000000, 0.000000, 0.393939,
-                0.060606, 0.000000, 0.000000, 0.030303, 0.151515, 0.060606,
-                0.000000, 0.000000, 0.000000, 0.090909, 0.030303, 0.030303,
-                0.000000, 0.000000
-              ], [
-                0.030303, 0.000000, 0.000000, 0.000000, 0.242424, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.696970, 0.030303, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000,
-                0.000000, 0.000000
-              ], [
-                0.060606, 0.030303, 0.000000, 0.000000, 0.030303, 0.000000,
-                0.000000, 0.000000, 0.000000, 0.000000, 0.090909, 0.030303,
-                0.000000, 0.000000, 0.000000, 0.242424, 0.363636, 0.151515,
-                0.000000, 0.000000
+                0.030303, 0.000000, 0.000000, 0.000000, 0.030303, 0.030303,
+                0.000000, 0.424242, 0.000000, 0.060606, 0.090909, 0.000000,
+                0.000000, 0.000000, 0.000000, 0.030303, 0.030303, 0.181818,
+                0.000000, 0.090909
               ]
             ],
             "sites": [
               {
-                "seq": 7,
-                "pos": 151,
+                "seq": 25,
+                "pos": 80,
                 "rc": false,
-                "pvalue": 7.88e-13,
-                "lflank": "GHVGNPELAV",
-                "match": "YSSSKFAVRGLT",
-                "rflank": "QTAARDLAPL"
-              }, {
-                "seq": 21,
-                "pos": 154,
-                "rc": false,
-                "pvalue": 1.26e-12,
-                "lflank": "GQRGAAVTSA",
-                "match": "YSASKFAVLGLT",
-                "rflank": "ESLMQEVRKH"
-              }, {
-                "seq": 1,
-                "pos": 150,
-                "rc": false,
-                "pvalue": 5.00e-12,
-                "lflank": "SWLPIEQYAG",
-                "match": "YSASKAAVSALT",
-                "rflank": "RAAALSCRKQ"
-              }, {
-                "seq": 8,
-                "pos": 154,
-                "rc": false,
-                "pvalue": 1.91e-11,
-                "lflank": "GLMGLPFNDV",
-                "match": "YCASKFALEGLC",
-                "rflank": "ESLAVLLLPF"
-              }, {
-                "seq": 0,
-                "pos": 151,
-                "rc": false,
-                "pvalue": 7.25e-11,
-                "lflank": "GLMGLALTSS",
-                "match": "YGASKWGVRGLS",
-                "rflank": "KLAAVELGTD"
-              }, {
-                "seq": 18,
-                "pos": 151,
-                "rc": false,
-                "pvalue": 9.51e-11,
-                "lflank": "GAIGNPGQTN",
-                "match": "YCASKAGMIGFS",
-                "rflank": "KSLAQEIATR"
-              }, {
-                "seq": 27,
-                "pos": 185,
-                "rc": false,
-                "pvalue": 1.09e-10,
-                "lflank": "GQLGLFGFTA",
-                "match": "YSASKFAIRGLA",
-                "rflank": "EALQMEVKPY"
-              }, {
-                "seq": 10,
-                "pos": 182,
-                "rc": false,
-                "pvalue": 1.09e-10,
-                "lflank": "GKVAYPMVAA",
-                "match": "YSASKFALDGFF",
-                "rflank": "SSIRKEYSVS"
-              }, {
-                "seq": 24,
-                "pos": 197,
-                "rc": false,
-                "pvalue": 2.08e-10,
-                "lflank": "ALFPWPLYSM",
-                "match": "YSASKAFVCAFS",
-                "rflank": "KALQEEYKAK"
-              }, {
-                "seq": 3,
-                "pos": 148,
-                "rc": false,
-                "pvalue": 3.00e-10,
-                "lflank": "AHVTFPNLIT",
-                "match": "YSSTKGAMTMLT",
-                "rflank": "KAMAMELGPH"
-              }, {
-                "seq": 23,
-                "pos": 231,
-                "rc": false,
-                "pvalue": 4.81e-10,
-                "lflank": "GGAPMERLAS",
-                "match": "YGSSKAAVTMFS",
-                "rflank": "SVMRLELSKW"
-              }, {
-                "seq": 19,
-                "pos": 159,
-                "rc": false,
-                "pvalue": 6.05e-10,
-                "lflank": "GVVPVIWEPV",
-                "match": "YTASKFAVQAFV",
-                "rflank": "HTTRRQVAQY"
-              }, {
-                "seq": 31,
-                "pos": 164,
-                "rc": false,
-                "pvalue": 7.58e-10,
-                "lflank": "ETTPYAPSSP",
-                "match": "YSASKAAADHLV",
-                "rflank": "RAWQRTYRLP"
-              }, {
-                "seq": 32,
-                "pos": 159,
-                "rc": false,
-                "pvalue": 1.17e-09,
-                "lflank": "AGFRGLPATR",
-                "match": "YSASKAFLSTFM",
-                "rflank": "ESLRVDLRGT"
+                "pvalue": 2.53e-13,
+                "lflank": "ALRDFLRKEY",
+                "match": "GGLDVLVNNAGI",
+                "rflank": "AFKVADPTPF"
               }, {
                 "seq": 15,
-                "pos": 466,
+                "pos": 393,
                 "rc": false,
-                "pvalue": 1.17e-09,
-                "lflank": "GIYGNFGQAN",
-                "match": "YSSSKAGILGLS",
-                "rflank": "KTMAIEGAKN"
-              }, {
-                "seq": 20,
-                "pos": 153,
-                "rc": false,
-                "pvalue": 1.61e-09,
-                "lflank": "GLKAYPGGAV",
-                "match": "YGATKWAVRDLM",
-                "rflank": "EVLRMESAQE"
-              }, {
-                "seq": 4,
-                "pos": 156,
-                "rc": false,
-                "pvalue": 1.78e-09,
-                "lflank": "GIFGSLSGVG",
-                "match": "YPASKASVIGLT",
-                "rflank": "HGLGREIIRK"
-              }, {
-                "seq": 14,
-                "pos": 153,
-                "rc": false,
-                "pvalue": 1.98e-09,
-                "lflank": "GKVGSKHNSG",
-                "match": "YSAAKFGGVGLT",
-                "rflank": "QSLALDLAEY"
-              }, {
-                "seq": 2,
-                "pos": 151,
-                "rc": false,
-                "pvalue": 3.26e-09,
-                "lflank": "GFNAIYQVPV",
-                "match": "YSGTKAAVVNFT",
-                "rflank": "SSLAKLAPIT"
-              }, {
-                "seq": 28,
-                "pos": 192,
-                "rc": false,
-                "pvalue": 4.79e-09,
-                "lflank": "TNQPLLGYTI",
-                "match": "YTMAKGALEGLT",
-                "rflank": "RSAALELAPL"
-              }, {
-                "seq": 17,
-                "pos": 156,
-                "rc": false,
-                "pvalue": 6.97e-09,
-                "lflank": "GFMGSALAGP",
-                "match": "YSAAKAASINLM",
-                "rflank": "EGYRQGLEKY"
-              }, {
-                "seq": 5,
-                "pos": 207,
-                "rc": false,
-                "pvalue": 8.37e-09,
-                "lflank": "GRMANPARSP",
-                "match": "YCITKFGVEAFS",
-                "rflank": "DCLRYEMYPL"
-              }, {
-                "seq": 12,
-                "pos": 143,
-                "rc": false,
-                "pvalue": 9.16e-09,
-                "lflank": "AHTPRIGMSA",
-                "match": "YGASKAALKSLA",
-                "rflank": "LSVGLELAGS"
-              }, {
-                "seq": 16,
-                "pos": 158,
-                "rc": false,
-                "pvalue": 1.70e-08,
-                "lflank": "AENKNINMTS",
-                "match": "YASSKAAASHLV",
-                "rflank": "RNMAFDLGEK"
+                "pvalue": 4.82e-13,
+                "lflank": "AIIKNVIDKY",
+                "match": "GTIDILVNNAGI",
+                "rflank": "LRDRSFAKMS"
               }, {
                 "seq": 29,
-                "pos": 391,
+                "pos": 317,
                 "rc": false,
-                "pvalue": 1.85e-08,
-                "lflank": "GQRVLNPLVG",
-                "match": "YNMTKHALGGLT",
-                "rflank": "KTTQHVGWDR"
+                "pvalue": 5.26e-12,
+                "lflank": "AWVTAAVEKF",
+                "match": "GRIDGLVNNAGY",
+                "rflank": "GEPVNLDKHV"
               }, {
-                "seq": 13,
-                "pos": 188,
+                "seq": 4,
+                "pos": 83,
                 "rc": false,
-                "pvalue": 2.19e-08,
-                "lflank": "SRVHPFAGSA",
-                "match": "YATSKAALASLT",
-                "rflank": "RELAHDYAPH"
+                "pvalue": 5.89e-12,
+                "lflank": "AAVGQVAQKY",
+                "match": "GRLDVMINNAGI",
+                "rflank": "TSNNVFSRVS"
               }, {
-                "seq": 11,
-                "pos": 164,
+                "seq": 0,
+                "pos": 78,
                 "rc": false,
-                "pvalue": 2.59e-08,
-                "lflank": "SFMAEPEAAA",
-                "match": "YVAAKGGVAMLT",
-                "rflank": "RAMAVDLARH"
+                "pvalue": 6.43e-12,
+                "lflank": "RVVAYAREEF",
+                "match": "GSVDGLVNNAGI",
+                "rflank": "STGMFLETES"
               }, {
-                "seq": 6,
-                "pos": 152,
+                "seq": 18,
+                "pos": 78,
                 "rc": false,
-                "pvalue": 3.06e-08,
-                "lflank": "GFYPNGGGPL",
-                "match": "YTAAKQAIVGLV",
-                "rflank": "RELAFELAPY"
+                "pvalue": 1.17e-11,
+                "lflank": "ALGQRAEADL",
+                "match": "EGVDILVNNAGI",
+                "rflank": "TKDGLFLHMA"
+              }, {
+                "seq": 21,
+                "pos": 81,
+                "rc": false,
+                "pvalue": 1.27e-11,
+                "lflank": "QAVAQVKEQL",
+                "match": "GDIDILINNAGI",
+                "rflank": "SKFGGFLDLS"
+              }, {
+                "seq": 1,
+                "pos": 78,
+                "rc": false,
+                "pvalue": 1.51e-11,
+                "lflank": "LVMAAVQRRL",
+                "match": "GTLNVLVNNAGI",
+                "rflank": "LLPGDMETGR"
+              }, {
+                "seq": 16,
+                "pos": 86,
+                "rc": false,
+                "pvalue": 2.80e-11,
+                "lflank": "ALADFAISKL",
+                "match": "GKVDILVNNAGG",
+                "rflank": "GGPKPFDMPM"
               }, {
                 "seq": 9,
-                "pos": 159,
+                "pos": 84,
                 "rc": false,
-                "pvalue": 6.84e-08,
-                "lflank": "WKIPWPLFVH",
-                "match": "YAASKGGMKLMT",
-                "rflank": "ETLALEYAPK"
+                "pvalue": 4.73e-11,
+                "lflank": "NLVQSAIKEF",
+                "match": "GKLDVMINNAGM",
+                "rflank": "ENPVSSHEMS"
               }, {
-                "seq": 22,
-                "pos": 87,
+                "seq": 27,
+                "pos": 112,
                 "rc": false,
-                "pvalue": 1.47e-07,
-                "lflank": "AANTDGGAYA",
-                "match": "YRMSKAALNMAV",
-                "rflank": "RSMSTDLRPE"
+                "pvalue": 1.01e-10,
+                "lflank": "NVIKQAQEKL",
+                "match": "GPVDMLVNCAGM",
+                "rflank": "AVSGKFEDLE"
               }, {
-                "seq": 25,
-                "pos": 192,
+                "seq": 8,
+                "pos": 81,
                 "rc": false,
-                "pvalue": 4.34e-07,
-                "lflank": "HQKEGWPSSA",
-                "match": "YGVTKIGVTVLS",
-                "rflank": "RIHARKLSEQ"
+                "pvalue": 1.76e-10,
+                "lflank": "VAAARERVTE",
+                "match": "GRVDVLVCNAGL",
+                "rflank": "GLLGPLEALG"
               }, {
-                "seq": 26,
-                "pos": 124,
+                "seq": 7,
+                "pos": 77,
                 "rc": false,
-                "pvalue": 4.87e-06,
-                "lflank": "IAHDISSYSF",
-                "match": "VAMAKACRSMLN",
-                "rflank": "PGSALLTLSY"
+                "pvalue": 3.28e-10,
+                "lflank": "AAVEQARKAL",
+                "match": "GGFNVIVNNAGI",
+                "rflank": "APSTPIESIT"
+              }, {
+                "seq": 3,
+                "pos": 74,
+                "rc": false,
+                "pvalue": 3.83e-10,
+                "lflank": "DATEKALGGI",
+                "match": "GPVDLLVNNAAL",
+                "rflank": "VIMQPFLEVT"
+              }, {
+                "seq": 28,
+                "pos": 100,
+                "rc": false,
+                "pvalue": 6.49e-10,
+                "lflank": "ELVAACYTHW",
+                "match": "GRCDVLVNNASS",
+                "rflank": "FYPTPLLRND"
+              }, {
+                "seq": 5,
+                "pos": 135,
+                "rc": false,
+                "pvalue": 1.25e-09,
+                "lflank": "DCPFEPEGPE",
+                "match": "KGMWGLVNNAGI",
+                "rflank": "STFGEVEFTS"
+              }, {
+                "seq": 6,
+                "pos": 76,
+                "rc": false,
+                "pvalue": 2.54e-09,
+                "lflank": "QAASRCVARF",
+                "match": "GKIDTLIPNAGI",
+                "rflank": "WDYSTALVDL"
+              }, {
+                "seq": 14,
+                "pos": 79,
+                "rc": false,
+                "pvalue": 3.35e-09,
+                "lflank": "ALSRGVDEIF",
+                "match": "GRVDLLVYSAGI",
+                "rflank": "AKAAFISDFQ"
               }, {
                 "seq": 30,
-                "pos": 25,
+                "pos": 162,
                 "rc": false,
-                "pvalue": 1.19e-05,
-                "lflank": "PKEGKIGASL",
-                "match": "KDSTLFGVSSLS",
-                "rflank": "DSLKGDFTSS"
+                "pvalue": 3.59e-09,
+                "lflank": "QFVDNFRRSE",
+                "match": "MPLDVLINNAAV",
+                "rflank": "YFPTAKEPSF"
+              }, {
+                "seq": 12,
+                "pos": 70,
+                "rc": false,
+                "pvalue": 3.85e-09,
+                "lflank": "QVCQRLLAET",
+                "match": "ERLDALVNAAGI",
+                "rflank": "LRMGATDQLS"
+              }, {
+                "seq": 2,
+                "pos": 83,
+                "rc": false,
+                "pvalue": 7.57e-09,
+                "lflank": "KLLKTIFAQL",
+                "match": "KTVDVLINGAGI",
+                "rflank": "LDDHQIERTI"
+              }, {
+                "seq": 13,
+                "pos": 109,
+                "rc": false,
+                "pvalue": 1.13e-08,
+                "lflank": "ITEVKKRLAG",
+                "match": "APLHALVNNAGV",
+                "rflank": "SPKTPTGDRM"
+              }, {
+                "seq": 32,
+                "pos": 87,
+                "rc": false,
+                "pvalue": 1.66e-08,
+                "lflank": "ERIRALDAEA",
+                "match": "GGLDLVVANAGV",
+                "rflank": "GGTTNAKRLP"
+              }, {
+                "seq": 11,
+                "pos": 195,
+                "rc": false,
+                "pvalue": 4.56e-08,
+                "lflank": "HGILVNMIAP",
+                "match": "GPVDVTGNNTGY",
+                "rflank": "SEPRLAEQVL"
+              }, {
+                "seq": 20,
+                "pos": 80,
+                "rc": false,
+                "pvalue": 4.85e-08,
+                "lflank": "KLVELAIERY",
+                "match": "GKVDAIFLNAGI",
+                "rflank": "MPNSPLSALK"
+              }, {
+                "seq": 23,
+                "pos": 158,
+                "rc": false,
+                "pvalue": 1.35e-07,
+                "lflank": "YSKVAAMLQD",
+                "match": "RGLWAVINNAGV",
+                "rflank": "LGFPTDGELL"
+              }, {
+                "seq": 19,
+                "pos": 86,
+                "rc": false,
+                "pvalue": 1.35e-07,
+                "lflank": "NLLQGILQLT",
+                "match": "GRLDIFHANAGA",
+                "rflank": "YIGGPVAEGD"
+              }, {
+                "seq": 24,
+                "pos": 122,
+                "rc": false,
+                "pvalue": 7.43e-07,
+                "lflank": "YEHIKEKLAG",
+                "match": "LEIGILVNNVGM",
+                "rflank": "LPNLLPSHFL"
+              }, {
+                "seq": 10,
+                "pos": 110,
+                "rc": false,
+                "pvalue": 1.67e-06,
+                "lflank": "QFVAQAGKLM",
+                "match": "GGLDMLILNHIT",
+                "rflank": "NTSLNLFHDD"
+              }, {
+                "seq": 26,
+                "pos": 82,
+                "rc": false,
+                "pvalue": 1.45e-05,
+                "lflank": "TMFAELGKVW",
+                "match": "PKFDGFVHSIGF",
+                "rflank": "APGDQLDGDY"
+              }, {
+                "seq": 17,
+                "pos": 82,
+                "rc": false,
+                "pvalue": 3.85e-05,
+                "lflank": "AADEVEAVFG",
+                "match": "QAPTLLSNTAGV",
+                "rflank": "NSFGPIEKTT"
+              }, {
+                "seq": 31,
+                "pos": 108,
+                "rc": false,
+                "pvalue": 9.74e-05,
+                "lflank": "AGEFIRTNIV",
+                "match": "GTFDLLEAARAY",
+                "rflank": "WQQMPSEKRE"
+              }, {
+                "seq": 22,
+                "pos": 109,
+                "rc": false,
+                "pvalue": 1.02e-04,
+                "lflank": "RSMSTDLRPE",
+                "match": "GFVTVLLHPGWV",
+                "rflank": "QTDMGGPDAT"
               }
             ]
           }
         ],
         "scan": [
           {
-            "pvalue": 8.44e-14,
+            "pvalue": 8.01e-15,
             "sites": [
               {
                 "motif": 0,
@@ -1078,13 +1080,13 @@
                 "pvalue": 5.65e-10
               }, {
                 "motif": 1,
-                "pos": 151,
+                "pos": 78,
                 "rc": false,
-                "pvalue": 7.25e-11
+                "pvalue": 6.43e-12
               }
             ]
           }, {
-            "pvalue": 3.72e-15,
+            "pvalue": 1.09e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1093,13 +1095,13 @@
                 "pvalue": 3.36e-10
               }, {
                 "motif": 1,
-                "pos": 150,
+                "pos": 78,
                 "rc": false,
-                "pvalue": 5.00e-12
+                "pvalue": 1.51e-11
               }
             ]
           }, {
-            "pvalue": 1.92e-08,
+            "pvalue": 4.28e-08,
             "sites": [
               {
                 "motif": 0,
@@ -1108,13 +1110,18 @@
                 "pvalue": 4.52e-06
               }, {
                 "motif": 1,
-                "pos": 151,
+                "pos": 83,
                 "rc": false,
-                "pvalue": 3.26e-09
+                "pvalue": 7.57e-09
+              }, {
+                "motif": 1,
+                "pos": 127,
+                "rc": false,
+                "pvalue": 7.51e-05
               }
             ]
           }, {
-            "pvalue": 6.88e-14,
+            "pvalue": 8.73e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1123,13 +1130,13 @@
                 "pvalue": 1.21e-10
               }, {
                 "motif": 1,
-                "pos": 148,
+                "pos": 74,
                 "rc": false,
-                "pvalue": 3.00e-10
+                "pvalue": 3.83e-10
               }
             ]
           }, {
-            "pvalue": 2.88e-12,
+            "pvalue": 1.13e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1137,19 +1144,24 @@
                 "rc": false,
                 "pvalue": 9.19e-10
               }, {
+                "motif": 1,
+                "pos": 83,
+                "rc": false,
+                "pvalue": 5.89e-12
+              }, {
                 "motif": 0,
                 "pos": 144,
                 "rc": false,
                 "pvalue": 2.11e-05
               }, {
-                "motif": 1,
-                "pos": 156,
+                "motif": 0,
+                "pos": 160,
                 "rc": false,
-                "pvalue": 1.78e-09
+                "pvalue": 3.14e-05
               }
             ]
           }, {
-            "pvalue": 7.74e-11,
+            "pvalue": 1.23e-11,
             "sites": [
               {
                 "motif": 0,
@@ -1158,13 +1170,13 @@
                 "pvalue": 3.04e-09
               }, {
                 "motif": 1,
-                "pos": 207,
+                "pos": 135,
                 "rc": false,
-                "pvalue": 8.37e-09
+                "pvalue": 1.25e-09
               }
             ]
           }, {
-            "pvalue": 1.68e-11,
+            "pvalue": 1.51e-12,
             "sites": [
               {
                 "motif": 0,
@@ -1173,13 +1185,13 @@
                 "pvalue": 2.69e-10
               }, {
                 "motif": 1,
-                "pos": 152,
+                "pos": 76,
                 "rc": false,
-                "pvalue": 3.06e-08
+                "pvalue": 2.54e-09
               }
             ]
           }, {
-            "pvalue": 3.65e-17,
+            "pvalue": 1.31e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1188,13 +1200,13 @@
                 "pvalue": 2.06e-11
               }, {
                 "motif": 1,
-                "pos": 151,
+                "pos": 77,
                 "rc": false,
-                "pvalue": 7.88e-13
+                "pvalue": 3.28e-10
               }
             ]
           }, {
-            "pvalue": 4.39e-19,
+            "pvalue": 3.87e-18,
             "sites": [
               {
                 "motif": 0,
@@ -1202,19 +1214,19 @@
                 "rc": false,
                 "pvalue": 4.89e-15
               }, {
+                "motif": 1,
+                "pos": 81,
+                "rc": false,
+                "pvalue": 1.76e-10
+              }, {
                 "motif": 0,
                 "pos": 135,
                 "rc": false,
                 "pvalue": 1.08e-05
-              }, {
-                "motif": 1,
-                "pos": 154,
-                "rc": false,
-                "pvalue": 1.91e-11
               }
             ]
           }, {
-            "pvalue": 4.75e-10,
+            "pvalue": 4.21e-13,
             "sites": [
               {
                 "motif": 0,
@@ -1223,13 +1235,13 @@
                 "pvalue": 4.29e-09
               }, {
                 "motif": 1,
-                "pos": 159,
+                "pos": 84,
                 "rc": false,
-                "pvalue": 6.84e-08
+                "pvalue": 4.73e-11
               }
             ]
           }, {
-            "pvalue": 1.70e-14,
+            "pvalue": 1.91e-10,
             "sites": [
               {
                 "motif": 0,
@@ -1238,13 +1250,13 @@
                 "pvalue": 5.43e-11
               }, {
                 "motif": 1,
-                "pos": 182,
+                "pos": 110,
                 "rc": false,
-                "pvalue": 1.09e-10
+                "pvalue": 1.67e-06
               }
             ]
           }, {
-            "pvalue": 2.09e-11,
+            "pvalue": 3.60e-11,
             "sites": [
               {
                 "motif": 0,
@@ -1253,13 +1265,18 @@
                 "pvalue": 4.15e-10
               }, {
                 "motif": 1,
-                "pos": 164,
+                "pos": 84,
                 "rc": false,
-                "pvalue": 2.59e-08
+                "pvalue": 1.52e-05
+              }, {
+                "motif": 1,
+                "pos": 195,
+                "rc": false,
+                "pvalue": 4.56e-08
               }
             ]
           }, {
-            "pvalue": 6.63e-13,
+            "pvalue": 2.86e-13,
             "sites": [
               {
                 "motif": 0,
@@ -1268,13 +1285,13 @@
                 "pvalue": 3.96e-11
               }, {
                 "motif": 1,
-                "pos": 143,
+                "pos": 70,
                 "rc": false,
-                "pvalue": 9.16e-09
+                "pvalue": 3.85e-09
               }
             ]
           }, {
-            "pvalue": 9.11e-11,
+            "pvalue": 4.79e-11,
             "sites": [
               {
                 "motif": 0,
@@ -1283,13 +1300,13 @@
                 "pvalue": 2.12e-09
               }, {
                 "motif": 1,
-                "pos": 188,
+                "pos": 109,
                 "rc": false,
-                "pvalue": 2.19e-08
+                "pvalue": 1.13e-08
               }
             ]
           }, {
-            "pvalue": 6.63e-10,
+            "pvalue": 1.10e-09,
             "sites": [
               {
                 "motif": 0,
@@ -1298,13 +1315,13 @@
                 "pvalue": 2.15e-07
               }, {
                 "motif": 1,
-                "pos": 153,
+                "pos": 79,
                 "rc": false,
-                "pvalue": 1.98e-09
+                "pvalue": 3.35e-09
               }
             ]
           }, {
-            "pvalue": 6.13e-12,
+            "pvalue": 3.18e-15,
             "sites": [
               {
                 "motif": 0,
@@ -1313,9 +1330,9 @@
                 "pvalue": 2.16e-10
               }, {
                 "motif": 1,
-                "pos": 162,
+                "pos": 89,
                 "rc": false,
-                "pvalue": 2.96e-06
+                "pvalue": 1.08e-09
               }, {
                 "motif": 0,
                 "pos": 323,
@@ -1323,9 +1340,9 @@
                 "pvalue": 5.65e-10
               }, {
                 "motif": 1,
-                "pos": 466,
+                "pos": 393,
                 "rc": false,
-                "pvalue": 1.17e-09
+                "pvalue": 4.82e-13
               }, {
                 "motif": 0,
                 "pos": 531,
@@ -1334,7 +1351,7 @@
               }
             ]
           }, {
-            "pvalue": 1.67e-11,
+            "pvalue": 3.35e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1343,13 +1360,13 @@
                 "pvalue": 5.65e-10
               }, {
                 "motif": 1,
-                "pos": 158,
+                "pos": 86,
                 "rc": false,
-                "pvalue": 1.70e-08
+                "pvalue": 2.80e-11
               }
             ]
           }, {
-            "pvalue": 1.26e-10,
+            "pvalue": 4.71e-07,
             "sites": [
               {
                 "motif": 0,
@@ -1358,13 +1375,13 @@
                 "pvalue": 7.72e-09
               }, {
                 "motif": 1,
-                "pos": 156,
+                "pos": 82,
                 "rc": false,
-                "pvalue": 6.97e-09
+                "pvalue": 3.85e-05
               }
             ]
           }, {
-            "pvalue": 1.09e-12,
+            "pvalue": 1.42e-13,
             "sites": [
               {
                 "motif": 0,
@@ -1372,19 +1389,19 @@
                 "rc": false,
                 "pvalue": 6.54e-09
               }, {
+                "motif": 1,
+                "pos": 78,
+                "rc": false,
+                "pvalue": 1.17e-11
+              }, {
                 "motif": 0,
                 "pos": 133,
                 "rc": false,
                 "pvalue": 6.18e-05
-              }, {
-                "motif": 1,
-                "pos": 151,
-                "rc": false,
-                "pvalue": 9.51e-11
               }
             ]
           }, {
-            "pvalue": 4.23e-13,
+            "pvalue": 7.89e-11,
             "sites": [
               {
                 "motif": 0,
@@ -1393,13 +1410,13 @@
                 "pvalue": 3.74e-10
               }, {
                 "motif": 1,
-                "pos": 159,
+                "pos": 86,
                 "rc": false,
-                "pvalue": 6.05e-10
+                "pvalue": 1.35e-07
               }
             ]
           }, {
-            "pvalue": 1.81e-14,
+            "pvalue": 4.94e-13,
             "sites": [
               {
                 "motif": 0,
@@ -1408,13 +1425,13 @@
                 "pvalue": 5.52e-12
               }, {
                 "motif": 1,
-                "pos": 153,
+                "pos": 80,
                 "rc": false,
-                "pvalue": 1.61e-09
+                "pvalue": 4.85e-08
               }
             ]
           }, {
-            "pvalue": 4.04e-16,
+            "pvalue": 3.82e-15,
             "sites": [
               {
                 "motif": 0,
@@ -1423,28 +1440,23 @@
                 "pvalue": 1.55e-10
               }, {
                 "motif": 1,
-                "pos": 154,
+                "pos": 81,
                 "rc": false,
-                "pvalue": 1.26e-12
+                "pvalue": 1.27e-11
               }
             ]
           }, {
-            "pvalue": 1.87e-07,
+            "pvalue": 1.02e-11,
             "sites": [
               {
-                "motif": 0,
-                "pos": 18,
-                "rc": false,
-                "pvalue": 2.72e-06
-              }, {
                 "motif": 1,
-                "pos": 87,
+                "pos": 10,
                 "rc": false,
-                "pvalue": 1.47e-07
+                "pvalue": 5.26e-12
               }
             ]
           }, {
-            "pvalue": 1.63e-12,
+            "pvalue": 3.77e-10,
             "sites": [
               {
                 "motif": 0,
@@ -1453,13 +1465,13 @@
                 "pvalue": 7.59e-10
               }, {
                 "motif": 1,
-                "pos": 231,
+                "pos": 158,
                 "rc": false,
-                "pvalue": 4.81e-10
+                "pvalue": 1.35e-07
               }
             ]
           }, {
-            "pvalue": 5.09e-13,
+            "pvalue": 1.37e-09,
             "sites": [
               {
                 "motif": 0,
@@ -1468,13 +1480,13 @@
                 "pvalue": 8.36e-10
               }, {
                 "motif": 1,
-                "pos": 197,
+                "pos": 122,
                 "rc": false,
-                "pvalue": 2.08e-10
+                "pvalue": 7.43e-07
               }
             ]
           }, {
-            "pvalue": 2.93e-11,
+            "pvalue": 2.57e-17,
             "sites": [
               {
                 "motif": 0,
@@ -1483,13 +1495,13 @@
                 "pvalue": 3.37e-11
               }, {
                 "motif": 1,
-                "pos": 192,
+                "pos": 80,
                 "rc": false,
-                "pvalue": 4.34e-07
+                "pvalue": 2.53e-13
               }
             ]
           }, {
-            "pvalue": 5.46e-06,
+            "pvalue": 1.51e-05,
             "sites": [
               {
                 "motif": 0,
@@ -1498,13 +1510,13 @@
                 "pvalue": 1.12e-06
               }, {
                 "motif": 1,
-                "pos": 124,
+                "pos": 82,
                 "rc": false,
-                "pvalue": 4.87e-06
+                "pvalue": 1.45e-05
               }
             ]
           }, {
-            "pvalue": 3.33e-14,
+            "pvalue": 3.09e-14,
             "sites": [
               {
                 "motif": 0,
@@ -1513,13 +1525,13 @@
                 "pvalue": 8.33e-11
               }, {
                 "motif": 1,
-                "pos": 185,
+                "pos": 112,
                 "rc": false,
-                "pvalue": 1.09e-10
+                "pvalue": 1.01e-10
               }
             ]
           }, {
-            "pvalue": 4.07e-11,
+            "pvalue": 5.90e-12,
             "sites": [
               {
                 "motif": 0,
@@ -1528,13 +1540,13 @@
                 "pvalue": 3.94e-09
               }, {
                 "motif": 1,
-                "pos": 192,
+                "pos": 100,
                 "rc": false,
-                "pvalue": 4.79e-09
+                "pvalue": 6.49e-10
               }
             ]
           }, {
-            "pvalue": 6.55e-09,
+            "pvalue": 2.52e-12,
             "sites": [
               {
                 "motif": 0,
@@ -1542,34 +1554,29 @@
                 "rc": false,
                 "pvalue": 7.12e-08
               }, {
-                "motif": 0,
-                "pos": 306,
-                "rc": false,
-                "pvalue": 8.56e-05
-              }, {
                 "motif": 1,
-                "pos": 391,
+                "pos": 317,
                 "rc": false,
-                "pvalue": 1.85e-08
+                "pvalue": 5.26e-12
               }
             ]
           }, {
-            "pvalue": 4.48e-09,
+            "pvalue": 1.83e-12,
             "sites": [
               {
-                "motif": 1,
-                "pos": 25,
-                "rc": false,
-                "pvalue": 1.19e-05
-              }, {
                 "motif": 0,
                 "pos": 87,
                 "rc": false,
                 "pvalue": 1.07e-10
+              }, {
+                "motif": 1,
+                "pos": 162,
+                "rc": false,
+                "pvalue": 3.59e-09
               }
             ]
           }, {
-            "pvalue": 1.17e-11,
+            "pvalue": 8.94e-07,
             "sites": [
               {
                 "motif": 0,
@@ -1578,24 +1585,24 @@
                 "pvalue": 4.67e-09
               }, {
                 "motif": 1,
-                "pos": 164,
+                "pos": 108,
                 "rc": false,
-                "pvalue": 7.58e-10
+                "pvalue": 9.74e-05
               }
             ]
           }, {
-            "pvalue": 9.12e-09,
+            "pvalue": 1.14e-07,
             "sites": [
               {
+                "motif": 1,
+                "pos": 87,
+                "rc": false,
+                "pvalue": 1.66e-08
+              }, {
                 "motif": 0,
                 "pos": 117,
                 "rc": false,
                 "pvalue": 5.64e-06
-              }, {
-                "motif": 1,
-                "pos": 159,
-                "rc": false,
-                "pvalue": 1.17e-09
               }
             ]
           }
@@ -8286,6 +8293,11 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -8617,6 +8629,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -8624,6 +8637,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -8639,6 +8653,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
@@ -8760,6 +8775,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Start Words</th>
+          <td id="opt_maxwords"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -8807,6 +8830,8 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        $("opt_maxwords").textContent = data.options.maxwords;
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
         }

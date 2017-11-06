@@ -64,6 +64,7 @@ enum parser_state {
   PS_IN_SEED,
   PS_IN_HSFRAC,
   PS_IN_MAXWORDS,
+  PS_IN_SEARCHSIZE,
   PS_IN_MAXSIZE,
   PS_IN_NORAND,
   PS_IN_CSITES,
@@ -145,6 +146,7 @@ static char const * const state_names[] = {
   "IN_SEED",
   "IN_HSFRAC",
   "IN_MAXWORDS",
+  "IN_SEARCHSIZE",
   "IN_MAXSIZE",
   "IN_CSITES",
   "IN_STRANDS",
@@ -333,6 +335,7 @@ static void end_ele_meme(PS_T *ps) {
 static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
   char *primary_sequences;
   int primary_count;
+  int primary_positions;
   char *control_sequences;
   int control_count;
 
@@ -340,33 +343,35 @@ static void start_ele_training_set(PS_T *ps, const xmlChar **attrs) {
   // Handle both the old and new MEME formats.
   //
   // Attributes must be listed alphabetically.
-  char* names[6] = {
+  char* names[7] = {
     "control_count",		// new MEME format 4-Aug-2017
     "control_sequences",	// new MEME format 4-Aug-2017
     "datafile",			// old name for primary_sequences
     "length",			// old name for primary_count
     "primary_count",
+    "primary_positions",
     "primary_sequences"
   };
-  int (*parsers[6])(char*, void*) = {ld_int, ld_str, ld_str, ld_int, ld_int, ld_str};
-  void *data[6] = {&control_count, &control_sequences, &primary_sequences, &primary_count, &primary_count, &primary_sequences};
-  bool required[6] = {false, false, false, false, false, false};
-  bool done[6];
+  int (*parsers[7])(char*, void*) = {ld_int, ld_str, ld_str, ld_int, ld_int, ld_int, ld_str};
+  void *data[7] = {&control_count, &control_sequences, &primary_sequences, &primary_count, &primary_count, &primary_positions, &primary_sequences};
+  bool required[7] = {false, false, false, false, false, false, false};
+  bool done[7];
 
-  parse_attributes(meme_attr_parse_error, ps, "training_set", attrs, 6, names, parsers, data, required, done);
+  parse_attributes(meme_attr_parse_error, ps, "training_set", attrs, 7, names, parsers, data, required, done);
 
   // Handle the missing fields in the old MEME format.
   if (! done[0]) control_count = 0;
   if (! done[1]) control_sequences = "--none--";
+  if (! done[5]) primary_positions = 0;
 
-  // Handle the different names for primary_sequences and primary_count in the old format.
+  // Handle the different names for primary_sequences and primary_count and primary_positions in the old format.
   //   primary_sequences missing?
-  if (! (done[2] || done[5])) meme_attr_parse_error(ps, PARSE_ATTR_MISSING, "training_set", names[5], NULL);
+  if (! (done[2] || done[6])) meme_attr_parse_error(ps, PARSE_ATTR_MISSING, "training_set", names[6], NULL);
   //   primary_count missing?
   if (! (done[3] || done[4])) meme_attr_parse_error(ps, PARSE_ATTR_MISSING, "training_set", names[4], NULL);
 
   if (ps->callbacks->start_training_set && ps->state != PS_ERROR) {
-    ps->callbacks->start_training_set(ps->user_data, primary_sequences, primary_count);
+    ps->callbacks->start_training_set(ps->user_data, primary_sequences, primary_count, primary_positions);
   }
   meme_push_es(ps, PS_IN_LETTER_FREQUENCIES, ES_ONCE);
   meme_push_es(ps, PS_IN_SEQUENCE, ES_ANY);		// Allow to be missing if -brief
@@ -400,6 +405,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_CSITES, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_NORAND, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
+  meme_push_es(ps, PS_IN_SEARCHSIZE, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_HSFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
@@ -1024,6 +1030,19 @@ static void end_ele_csites(PS_T *ps) {
   }
   if (ps->callbacks->handle_csites&& ps->state != PS_ERROR) {
     ps->callbacks->handle_csites(ps->user_data, csites);
+  }
+}
+
+/*****************************************************************************
+ * MEME > model > /searchsize
+ ****************************************************************************/
+static void end_ele_searchsize(PS_T *ps) {
+  double searchsize;
+  if (ld_double(ps->characters.buffer, &searchsize)) {
+    error(ps, "Couldn't parse searchsize from \"%s\"\n", ps->characters.buffer);
+  }
+  if (ps->callbacks->handle_searchsize && ps->state != PS_ERROR) {
+    ps->callbacks->handle_searchsize(ps->user_data, searchsize);
   }
 }
 
@@ -1785,6 +1804,7 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
         CHECK_START_ELE_ALIAS(hsfrac, ctfrac, PS_IN_HSFRAC, ALL_BUT_SPACE);
         CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
+        CHECK_START_ELE(searchsize, PS_IN_SEARCHSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(norand, PS_IN_NORAND, ALL_CHARS);
         CHECK_START_ELE(csites, PS_IN_CSITES, ALL_BUT_SPACE);
@@ -1981,6 +2001,7 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
       DO_END_ELE_ALIAS(hsfrac, ctfrac, end_ele_hsfrac, PS_IN_HSFRAC, PS_IN_MODEL);
       DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
+      DO_END_ELE(searchsize, end_ele_searchsize, PS_IN_SEARCHSIZE, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
       DO_END_ELE(norand, end_ele_norand, PS_IN_NORAND, PS_IN_MODEL);
       DO_END_ELE(csites, end_ele_csites, PS_IN_CSITES, PS_IN_MODEL);

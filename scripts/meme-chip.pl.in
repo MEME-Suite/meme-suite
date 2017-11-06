@@ -63,13 +63,8 @@ meme-chip [options] [-db <motif database>]* <sequences>
   -meme-maxsites    <num>   : maximum number of sites per motif
   -meme-p           <np>    : use parallel version with <np> processors
   -meme-pal                 : look for palindromes only
-  -meme-maxsize     <num>   : change the maximum dataset size; note that the
-                              default maximum size exists to warn users that
-                              their dataset is possibly too large to process
-                              in a reasonable time so please consider carefully
-                              before increasing this value. It should not be
-                              required to change this value unless you are
-                              changing -ccut or -nmeme options.
+  -meme-searchsize  <num>   : change the maximum portion of dataset for motif search; 
+			      MEME's running time increases as roughly the square of <num>
 
  DREME Specific Options:
   -dreme-e          <num>   : stop searching after reaching this E-value threshold
@@ -257,7 +252,7 @@ sub arguments {
     GROUP_THRESH => 0.05, FILTER_THRESH => 0.05, NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_P => undef, MEME_PALINDROMES => 0, MEME_MAXSIZE => undef,
+    MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef,
     DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
@@ -317,7 +312,7 @@ sub arguments {
     'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
     'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
-    'meme-maxsize=i'    => \$options->{MEME_MAXSIZE},
+    'meme-searchsize=i'    => \$options->{MEME_SEARCHSIZE},
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
     'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
@@ -431,9 +426,9 @@ sub arguments {
       $options->{MEME_MAXSITES} > $MAXSITES)) {
     push(@errors, "Value $options->{MEME_MAXSITES} invalid for option meme-maxsites (must be >= $MS and <= $MAXSITES)");
   }
-  # check meme maxsize
-  if (defined($options->{MEME_MAXSIZE}) && $options->{MEME_MAXSIZE} <= 0) {
-    push(@errors, "Value $options->{MEME_MAXSIZE} invalid for option meme-maxsize (must be > 0)");
+  # check meme searchsize
+  if (defined($options->{MEME_SEARCHSIZE}) && $options->{MEME_SEARCHSIZE} < 0) {
+    push(@errors, "Value $options->{MEME_SEARCHSIZE} invalid for option meme-searchsize (must be >= 0)");
   }
   # check meme p
   if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
@@ -943,7 +938,7 @@ sub meme {
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
-  push(@args, '-maxsize', $opts->{MEME_MAXSIZE}) if (defined($opts->{MEME_MAXSIZE}));
+  push(@args, '-searchsize', $opts->{MEME_SEARCHSIZE}) if (defined($opts->{MEME_SEARCHSIZE}));
   # try to give MEME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));

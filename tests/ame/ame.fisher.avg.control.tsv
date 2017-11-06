@@ -8,9 +8,9 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 7	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	3.05e-9	3.60e-6	4.68e-5	1183	169	169	1014	1.67	39	23.08	71	7.00
 8	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	4.77e-9	5.65e-6	7.34e-5	1183	169	169	1014	2.05	43	25.44	87	8.58
 9	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	1.62e-8	1.92e-5	2.49e-4	1183	169	169	1014	2.73	41	24.26	84	8.28
-10	common/Jaspar-subset2.meme	MA0443.1	btd	AGGGGGCGGR	1.14e-7	1.34e-4	1.75e-3	1183	169	169	1014	1.32	35	20.71	69	6.80
-11	common/Jaspar-subset.meme	MA0443.1	btd	AGGGGGCGGR	1.14e-7	1.34e-4	1.75e-3	1183	169	169	1014	1.32	35	20.71	69	6.80
+10	common/Jaspar-subset.meme	MA0443.1	btd	AGGGGGCGGR	1.14e-7	1.34e-4	1.75e-3	1183	169	169	1014	1.32	35	20.71	69	6.80
+11	common/Jaspar-subset2.meme	MA0443.1	btd	AGGGGGCGGR	1.14e-7	1.34e-4	1.75e-3	1183	169	169	1014	1.32	35	20.71	69	6.80
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct 12 2017 at 16:03:23
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 15:04:36
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method fisher --scoring avg --oc results/ame5 --silent --evalue-report-threshold 2 --bgfile --motif-- -motif-pseudo 0 --control --shuffle-- --kmer 1 common/Klf1-200-100.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

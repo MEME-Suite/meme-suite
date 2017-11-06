@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Thu Oct 19 16:58:16 2017 -0700)
+MEME version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -50,7 +50,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme17 -mod zoops -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -maxwords 6000 -shuf 3 -nostatus 
+command: meme common/crp0.s -oc results/meme17 -mod zoops -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -62,8 +62,8 @@ theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            1890    N=              18
-sample: seed=            0    hsfrac=        0.6    maxwords=     6000
-        maxsize=    100000    norand=         no    csites=         -1
+sample: seed=            0    hsfrac=        0.6    maxwords=     1890
+        searchsize=   1890    norand=         no    csites=         -1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from file dataset with add-one prior applied):
@@ -308,7 +308,7 @@ TG[TC][TG][TG]AATTGT[GA]
 
 
 
-Time  0.02 secs.
+Time  0.01 secs.
 
 ********************************************************************************
 

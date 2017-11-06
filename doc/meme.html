@@ -125,6 +125,14 @@
               <td>The program behaves as if <code>-oc&nbsp;meme_out</code> had
               been specified.</td>
             </tr>
+            <tr>
+              <td class="popt">-brief</td><td></td>
+              <td>Reduce the size of the HTML, XML and text output files.  Suppresses the 
+		inclusion of the sequence names, motif sites and scanned sites in the HTML and XML outputs.
+	        Suppresses the tables of sequence lengths, sites and block diagrams in the text output.</td>
+              <td>Sequence names, motif sites and scanned sites are included in HTML and XML output, 
+		and all tables are included in the text output.</td>
+            </tr>
           </tbody>
 
           <tbody>
@@ -143,6 +151,7 @@
               </td>
               <td>This option is used to select the objective function that
 		  MEME uses to select the width and number of sites in a motif,
+		  to calculate the motif's statistical significance,
 	          and to choose the best motif in the current iteration.
                 <table class="dark">
                   <tr>
@@ -301,7 +310,7 @@
 		  estimating the width, number of sites and significance of motifs
 		  for certain objective functions (see above).  A larger fraction of the
 		  primary sequences may be held out if the size of the primary
-		  sequences exceeds the value specified using the <span class="popt">-maxsize</span> option.
+		  sequences exceeds the value specified using the <span class="popt">-searchsize</span> option.
 		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
 		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
@@ -330,6 +339,30 @@
               <td>
             </tr>
             <tr>
+              <td class="popt">-searchsize</td>
+              <td><span class="pdat">searchsize</span></td>
+              <td>The maximum portion of the primary sequences (in characters) used by MEME 
+		  in searching for motifs.
+		  To reduce running time, if the total size of the primary sequences exceeds 
+		  <span class="pdat">searchsize</span> characters, 
+		  then MEME performs the search for motifs on a random
+		  sample of the primary sequences of (approximately) 
+		  <span class="pdat">searchsize</span> letters. If you specify
+		  <span class="pdat">searchsize</span> as 0, MEME will use
+		  <b>all</b> of the sequences (no sampling).
+                  To ensure that the order of the primary sequences has no effect,
+		  MEME orders the sequences alphabetically (by sequence, not sequence ID) 
+		  before choosing the sample (unless you specify
+		  option <span class="popt">-norand</span>, see below).
+		  <b>Note:</b> This only affects the search for motifs; the motif letter 
+		  frequencies and sites reported by MEME are based on <b>all</b> primary sequences.
+		  <b>Note:</b> MEME's running time will increase roughly as the <b>square</b>
+		  of <span class="pdat">searchsize</span>.
+              </td>
+              <td>MEME performs sampling if the primary sequences contain more than 100,000 characters.
+            </tr>
+<!--
+            <tr>
               <td class="popt">-maxwords</td>
               <td><span class="pdat">maxwords</span></td>
 	      <td>Maximum number of words to consider in the search for EM starting points.
@@ -346,38 +379,14 @@
 		  for EM.
 	      </td>
             </tr>
-            <tr>
-              <td class="popt">-maxsize</td>
-              <td><span class="pdat">maxsize</span></td>
-              <td>Maximum portion of primary sequences (in characters) used in 
-		  searching for motifs.
-		  To reduce running time, if the total size of the primary sequences exceeds 
-		  <span class="pdat">maxsize</span> characters, 
-		  then the search for motifs is performed on a random
-		  sample of the primary sequences of (approximately) 
-		  <span class="pdat">maxsize</span> letters.  Setting 
-		  <span class="pdat">maxsize</span> = 0 will force MEME not to use
-		  all of the sequences (no sampling).
-                  To ensure that the order of the primary sequences has no effect,
-		  the sequences are first ordered alphabetically (by sequence, not sequence ID) 
-		  before the sample is chosen (unless you specify
-		  option <span class="popt">-norand</span>, below).
-		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME 
-		  are based on <b>all</b> primary sequences.
-              </td>
-              <td>MEME performs sampling if the primary sequences contain more than 100,000 characters.
-            </tr>
+-->
             <tr>
               <td class="popt">-norand</td>
  	      <td></td>
- 	      <td>Do not randomize the order of the input sequences when applying the 
-	      <span class="popt">-maxwords</span> option, and choose the <b>first</b> 
-	      sequences (without sorting or sampling) 
-	      when applying the <span class="popt">-maxsize</span> option.</td>
+ 	      <td>Do not randomize the order of the input sequences
+	      when applying the <span class="popt">-searchsize</span> option.</td>
  	      <td>The order of the input sequences is randomized before applying
-	      the <span class="popt">-maxwords</span> option,
-	      and a random sample of the sequences is chosen by the <span class="popt">-maxsize</span>
-	      option.</td>
+	      the <span class="popt">-searchsize</span> option.</td>
 	    </tr>
             <tr>
               <td class="popt">-csites</td>
@@ -392,12 +401,11 @@
 		  If the distribution model is <span class="popt">anr</span>, sampling is not done, but 
 		  the maximum number of sites a motif may have is limited to <span class="popt">csites</span>.
               </td>
-              <td> MEME performs sampling if there are more than 1000 primary sequences 
-		  (distribution models <span class="popt">oops</span> and 
-		  <span class="popt">zoops</span>), or
-		  limits the total number of sites per motif to 1000 
+              <td> With the <b>Classic</b> objective function, MEME performs sampling if 
+		  there are more than 1000 primary sequences (distribution models <span class="popt">oops</span> and 
+		  <span class="popt">zoops</span>), or limits the total number of sites per motif to 1000 
 		  (distribution model <span class="popt">anr</span>).
-	  	  This option has no effect unless the objective function is <b>Classic</b>.
+	  	  This option has no effect if the objective function is not <b>Classic</b>.
               </td>
             </tr>
             <tr>
@@ -945,20 +953,6 @@
             <tr>
               <th colspan="4">Misc</th>
             </tr>
-            <tr>
-              <td class="popt">-brief</td><td></td>
-              <td>Reduce the size of the HTML, XML and text output files.  Suppresses the 
-		inclusion of the sequence names, motif sites and scanned sites in the HTML and XML outputs.
-	        Suppresses the tables of sequence lengths, sites and block diagrams in the text output.</td>
-              <td>Include sequence names, motif sites and scanned sites in HTML and XML output, 
-		and include all tables in the text output.</td>
-            </tr>
-            <tr>
-              <td class="popt">-nostatus</td><td></td>
-              <td>Print no status messages to terminal.</td>
-              <td>Print minimal status messages to terminal.</td>
-            </tr>
-            <tr>
               <td class="popt">-p</td><td>
               <span class="pdat">np</span></td>
               <td>Use faster, parallel version of MEME with <span class="pdat">np</span> processors.
@@ -966,6 +960,24 @@
                   may be a quoted string <b>starting</b> with a number and followed by arguments
                   to the particular MPI run command for your installation (e.g., <code>mpirun</code>).</td>
               <td>Use a single processor.</td>
+            </tr>
+            <tr>
+              <td class="popt">-maxsize</td><td><span class="pdat">maxsize</span></td>
+              <td>Maximum allowed dataset size (in characters). You can set this in scripts to prevent very
+		large running times. A <span class="pdat">maxsize</span> value of 0 means "no limit".</td>
+              <td>No limit on dataset size.</td>
+            </tr>
+            <tr>
+              <td class="popt">-maxtime</td><td><span class="pdat">maxtime</span></td>
+              <td>Maximum allowed running time (in CPU seconds). You can set this in scripts to prevent very
+		large running times. A <span class="pdat">maxtime</span> value of 0 means "no limit".</td>
+              <td>No limit on running time.</td>
+            </tr>
+            <tr>
+            <tr>
+              <td class="popt">-nostatus</td><td></td>
+              <td>Print no status messages to terminal.</td>
+              <td>Print minimal status messages to terminal.</td>
             </tr>
             <tr>
               <td class="popt">-sf</td><td><span class="pdat">sf</span></td>
@@ -1013,7 +1025,7 @@
 	<span class="pdat">minsites</span> to <span class="pdat">maxsites</span>, inclusive.
         Starting points are scored by using them for one iteration of EM to produce 
 	an initial motif, and then scoring the resulting motif using an objective function.  
-	When the objective function is <b>Classic</b>, 
+	When the objective function is <b>Classic</b> or <b>Numerically Correct</b>, 
 	the score is an estimate of the <i>E</i>-value 
 	of the information content of the initial motif.  
 	When the objective function is <b>Central Enrichment</b>,
@@ -1022,15 +1034,13 @@
 	When the objective function is <b>Central Distance</b>,
         the score is the mean distance of the sites of the initial motif from
 	the centers of the sequences.
-	For all </b>other objective functions, 
-	When the objective function is <b>Differential Enrichment</b>,
-	starting points are scored using the likelihood ratio of the sites 
-	predicted by the initial motif: the probability of the
-	predicted sites given the motif divided by the probability of the sites given the 
-	(possibly higher-order) background sequence model.  
-	With all objective functions,
+	When the objective function is <b>Differential Enrichment</b> and <b>Selective Enrichment</b>,
+	starting points are scored by optimizing the <i>p</i>-value of the motif
+	objective function over the number of sites.  With all objective functions,
 	MEME uses the highest scoring candidate word for each combination
-	of width and number of sites tested as a starting point from which to initialize EM.
+	of width and number of sites tested (or the optimal number of sites for
+	<b>Differential Enrichment</b> and <b>Selective Enrichment</b>) as a 
+	starting point from which to initialize EM.
         </p>
         <p><b>Expectation Maximization.</b>
 	The EM algorithm is used to generate motif models that are optimal with respect to the
@@ -1045,8 +1055,8 @@
 	This refinement is over both the width and depth (number of sites) of the motif.
 	To compute the objective function on a motif, MEME predicts all possible sites using
 	the motif, sorts them, and then applies the objective function to the sorted sites.
-	With the <b>Classic</b> objective function, MEME tests all possible sub-motifs consisting
-	of consecutive columns of the motif in this way.  
+	With the <b>Classic</b> and <b>Numerically Correct</b> objective functions, 
+	MEME tests all possible sub-motifs consisting of consecutive columns of the motif in this way.  
         With the <b>SE</b> objective function, trims the motif to a single width by
         <b>selecting</b> the highest <code>nkeep</code> columns and masking
 	the remainder by setting them to the background frequencies, 
@@ -1055,10 +1065,9 @@
 	First, it sorts the columns of the motif by information content.  
 	Then MEME tests the sub-motifs spanned
 	by the first 2, 3, ... etc. columns.  Consequently, if the first and last motif 
-	columns have the highest 
-	information content, only the original motif is tested.  
-	With the <b>Classic</b> objective
-	function, MEME also further shortens each candidate submotif using a procedure 
+	columns have the highest information content, only the original motif is tested.  
+	With the <b>Classic</b> and <b>Numerically Correct</b> objective
+	functions, MEME also further shortens each candidate submotif using a procedure 
 	that minimizes the number of gaps in a multiple alignment of the motifs sites.
         </p>
         <p><b>Motif Erasing.</b>
@@ -1093,36 +1102,34 @@
 	observed (or better) LLR, and this <i>p</i>-value is then multiplied
 	by an estimate of the number of possible motifs to give the <i>E</i>-value.
         </p>
-	<p>The <b>DE</b> and <b>SE</b> objective functions are 
+	<p>The <b>Differential Enrichment</b> and <b>Selective Enrichment</b> objective functions are 
 	based on the ability of the motif to <b>discriminate</b> 
-	predicted sites in the primary sequences
-	from those in the control sequences.  The motif is used to predict sites
-	in a held-out set primary sequences and in the control sequences.  The sites are
-	sorted by their likelihood ratio scores.  A statistical test is then
-	applied to the sites in the sorted list above and below each possible score threshold.
-	With the <b>SE</b> objective function, the best <i>p</i>-value among the 
+	predicted sites in the primary sequences from those in the control sequences.  
+        The motif is used to predict sites in a held-out subset of the primary sequences,
+ 	and in the control sequences.  The sites are sorted by their likelihood ratio scores.  
+	A statistical test is then applied to the sites in the sorted list above and below each possible score threshold.
+	With the <b>Selective Enrichment</b> objective function, the best <i>p</i>-value among the 
 	tests is then multiplied by the total number of motifs and thresholds tested to give 
 	the <i>E</i>-value of the final motif.  
-        With the <b>DE</b> objective function,
+        With the <b>Discriminative Enrichment</b> objective function,
 	the best motif is selected as above, and then a second holdout set of
-	primary sequences is used for computing the final i>E</i>-value. 
+	primary sequences is used for computing the final <i>E</i>-value. 
 	The statistical validity of the <i>E</i>-value is ensured
-	by basing in on held-out primary sequences that are not used in
+	by basing it on held-out primary sequences that are not used in
 	finding the motif.
         </p>
         <p>
-	The <b>CE</b> objective function is based on the <b>central enrichment</b> of motif
+	The <b>Central Enrichment</b> and <b>Central Distance</b> objective functions 
+	are based on the <b>central enrichment</b> of motif
 	in the central region of the (equal-length) primary sequences.  
-	case, the motif is used to predict sites in each of the primary sequences,
-	and the sites are sorted by their likelihood ratio scores. The binomial
-	test is then applied to the sites in the sorted list above and 
-	below each possible score threshold.  The motif with the best <i>p</i>-value
-	is then tested using a holdout set of primary sequences, and the new
-	<i>p</i>-value is multiplied by the total number of motifs tested to give
-	the final <i>E</i>-value of the motif.
-	The statistical validity of the <i>E</i>-value is ensured
-	by basing in on held-out primary sequences that are not used in
-	finding the motif.
+	The motif is used to predict sites in each of the primary sequences,
+	and the sites are sorted by their likelihood ratio scores. 
+	With the <b>Central Enrichment</b> objective function,
+	the binomial test is then applied to the counts of the number of times the
+	highest-scoring site occurs in the central vs. the flanking regions of the seqwuences.
+	With the <b>Central Distance</b> objective function, the average distance of the
+	best site in each sequence to the center of the sequence is computed, and its signficance
+	is estimated using the Bates distribution.
         </p>
 <!--
         <p>The log likelihood ratio of a motif is
@@ -1162,7 +1169,6 @@
           number of possible different motifs of the given width and number of
           occurrences).</li>
         </ol>
--->
 
         <p>MEME searches for motifs by performing Expectation Maximization (EM)
         on a motif model of a fixed width and using an initial estimate of the
@@ -1174,6 +1180,7 @@
         initial estimates of the number of sites. MEME outputs the motif with
         the lowest <i>E</i>-value.</p>
 
+-->
       </div>
 
       <h3 id="multiple_alignment_trimming">Multiple Alignment Trimming (Classic objective function only)</h3>

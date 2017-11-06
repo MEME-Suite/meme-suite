@@ -163,6 +163,7 @@ static void score_sites(
 static void print_meme_header_xml(FILE *outfile);
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset 
+  DATASET *neg_dataset, // the control dataset IN 
   int nmotifs,      // number of motifs 
   FILE* outfile     // file for output 
 );
@@ -1504,9 +1505,9 @@ void print_command_summary(
   // print sampling and efficiency thresholds
   fprintf(outfile,
     "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
-    "        maxsize=  %8d    norand=   %8s    csites=   %8d\n",
+    "        searchsize=%7d    norand=   %8s    csites=   %8d\n",
     dataset->seed, dataset->hsfrac, dataset->max_words, 
-    dataset->max_size, (dataset->no_rand ? "yes" : "no"), 
+    dataset->search_size, (dataset->no_rand ? "yes" : "no"), 
     dataset->classic_max_nsites
   );
 
@@ -1716,6 +1717,7 @@ void print_summary(
 void print_meme_file_xml(
   MODEL *model,                   // the model IN 
   DATASET *dataset,               // the dataset IN 
+  DATASET *neg_dataset,  	  // the control dataset IN 
   int nmotifs,                    // number of motifs IN 
   MOTIF_SUMMARY *motif_summaries, // list of final motif properties IN 
   char *stopping_reason,          // description of reason for stopping IN 
@@ -1726,7 +1728,7 @@ void print_meme_file_xml(
   print_meme_header_xml(outfile);
 
   fputs("<MEME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
-  print_meme_training_set_xml(dataset, nmotifs, outfile);
+  print_meme_training_set_xml(dataset, neg_dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
   if (nmotifs > 0 && !dataset->brief) {
@@ -1786,6 +1788,7 @@ static char* sym_equals(ALPH_T *alph, int index, STR_T *buffer) {
 **********************************************************************/
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset IN 
+  DATASET *neg_dataset, // the control dataset IN 
   int nmotifs,      // number of motifs IN 
   FILE* outfile     // file for output IN 
 ) {
@@ -1798,15 +1801,16 @@ static void print_meme_training_set_xml(
   // Have to split print to keep from overwriting xmlify buffer.
   fprintf(
     outfile,
-    "<training_set primary_sequences=\"%s\" primary_count=\"%d\" ", 
+    "<training_set primary_sequences=\"%s\" primary_count=\"%d\" primary_positions=\"%d\" ", 
     xmlify(dataset->datafile, b, true),
-    dataset->n_samples
+    dataset->n_samples, dataset->total_res
   );
   fprintf(
     outfile,
-    "control_sequences=\"%s\" control_count=\"%d\">\n",
+    "control_sequences=\"%s\" control_count=\"%d\" control_positions=\"%d\">\n",
     xmlify(dataset->negfile, b, true),
-    dataset->neg_n_samples
+    neg_dataset ? neg_dataset->n_samples : 0,
+    neg_dataset ? neg_dataset->total_res : 0
   );
 
   alph_print_xml(dataset->alph, "alphabet", "", "", outfile);
@@ -1949,6 +1953,7 @@ static void print_meme_model_xml(
     "<seed>%d</seed>\n"
     "<hsfrac>%g</hsfrac>\n"
     "<maxwords>%d</maxwords>\n"
+    "<searchsize>%d</searchsize>\n"
     "<maxsize>%d</maxsize>\n"
     "<norand>%s</norand>\n"
     "<csites>%d</csites>\n",
@@ -1956,7 +1961,7 @@ static void print_meme_model_xml(
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->total_res, dataset->seed, 
-    dataset->hsfrac, dataset->max_words, dataset->max_size,
+    dataset->hsfrac, dataset->max_words, dataset->search_size, dataset->max_size,
     dataset->no_rand ? "yes" : "no",
     dataset->classic_max_nsites
   );

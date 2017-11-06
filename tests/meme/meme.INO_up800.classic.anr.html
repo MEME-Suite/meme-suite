@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 19 16:58:16 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/INO_up800.s", "-oc", "results/meme9", "-mod", "anr",
@@ -28,8 +28,9 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": -1,
-          "maxsize": 100000,
+          "maxwords": 5600,
+          "searchsize": 5600,
+          "maxsize": 0,
           "norand": "no",
           "csites": 1000,
           "hsfrac": 0,
@@ -126,6 +127,7 @@
         "sequence_db": {
           "primary_source": "common/INO_up800.s",
           "primary_count": 7,
+          "primary_positions": 5600,
           "control_source": "--none--",
           "control_count": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304],
@@ -173,7 +175,7 @@
             "re": 19.5,
             "llr": 135,
             "bt": 9.35682,
-            "time": 0.864279,
+            "time": 0.855963,
             "psm": [
               [-997, -997, -997, 162], [-997, -81, -997, 147], 
               [-997, 251, -997, -997], [147, -997, -997, -169], 
@@ -292,7 +294,7 @@
             "re": 20.6,
             "llr": 172,
             "bt": 9.92778,
-            "time": 1.659831,
+            "time": 1.654346,
             "psm": [
               [4, 125, 51, -1023], [36, -1023, 51, 4], [62, 92, -8, -1023], 
               [-1023, 92, 125, -38], [4, 51, 51, -96], 
@@ -7268,6 +7270,11 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -7599,6 +7606,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -7606,6 +7614,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -7621,6 +7630,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
@@ -7742,6 +7752,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Start Words</th>
+          <td id="opt_maxwords"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -7789,6 +7807,8 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        $("opt_maxwords").textContent = data.options.maxwords;
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
         }

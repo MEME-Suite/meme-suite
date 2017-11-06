@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 19 16:58:16 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/adh.s", "-oc", "results/meme4", "-mod", "oops",
@@ -28,8 +28,9 @@
           "wnsites": 0.8,
           "spmap": "pam",
           "spfuzz": 120,
-          "maxwords": -1,
-          "maxsize": 100000,
+          "maxwords": 9996,
+          "searchsize": 9996,
+          "maxsize": 0,
           "norand": "no",
           "csites": 1000,
           "hsfrac": 0,
@@ -162,6 +163,7 @@
         "sequence_db": {
           "primary_source": "common/adh.s",
           "primary_count": 33,
+          "primary_positions": 9996,
           "control_source": "--none--",
           "control_count": 0,
           "freqs": [
@@ -317,7 +319,7 @@
             "re": 38.7,
             "llr": 886,
             "bt": 8.13893,
-            "time": 0.497612,
+            "time": 0.495751,
             "psm": [
               [
                 -269, -319, 76, -138, -357, 196, 75, -9, 46, -348, -281, 107,
@@ -770,7 +772,7 @@
             "re": 44.5,
             "llr": 1019,
             "bt": 8.09739,
-            "time": 0.928457,
+            "time": 0.928920,
             "psm": [
               [
                 -151, -209, -378, -78, 121, -433, -256, 26, -65, -38, 256,
@@ -8477,6 +8479,11 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -8808,6 +8815,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -8815,6 +8823,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -8830,6 +8839,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
@@ -8951,6 +8961,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Start Words</th>
+          <td id="opt_maxwords"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -8998,6 +9016,8 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        $("opt_maxwords").textContent = data.options.maxwords;
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
         }

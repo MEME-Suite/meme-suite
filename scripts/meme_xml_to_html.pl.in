@@ -110,12 +110,15 @@ sub end_meme {
 }
 # start_training_set
 sub start_training_set {
-  my ($info, $primary_sequences, $primary_count, $control_sequences, $control_count) = @_;
+  my ($info, $primary_sequences, $primary_count, $primary_positions, 
+   $control_sequences, $control_count, $control_positions) = @_;
   $info->{sequence_db} = {};
   $info->{sequence_db}->{primary_source} = $primary_sequences;
   $info->{sequence_db}->{primary_count} = $primary_count;
+  $info->{sequence_db}->{primary_positions} = $primary_positions;
   $info->{sequence_db}->{control_source} = $control_sequences;
   $info->{sequence_db}->{control_count} = $control_count;
+  $info->{sequence_db}->{control_positions} = $control_positions;
   $info->{sequence_db}->{temp} = tempfile("seq_db_info_XXXXXX", 
     SUFFIX => '.tsv', DIR => $temp_dir, UNLINK => 1);
   $info->{counter} = 0;
@@ -204,6 +207,7 @@ sub handle_settings {
   $wr->str_prop("spmap", $settings{spmap});
   $wr->num_prop("spfuzz", $settings{spfuzz});
   $wr->num_prop("maxwords", $settings{maxwords});
+  $wr->num_prop("searchsize", $settings{searchsize});
   $wr->num_prop("maxsize", $settings{maxsize});
   $wr->str_prop("norand", $settings{norand});
   $wr->num_prop("csites", $settings{csites});
@@ -252,8 +256,10 @@ sub handle_settings {
   $wr->start_object_value();
   $wr->str_prop("primary_source", $info->{sequence_db}->{primary_source});
   $wr->num_prop("primary_count", $info->{sequence_db}->{primary_count});
+  $wr->num_prop("primary_positions", $info->{sequence_db}->{primary_positions});
   $wr->str_prop("control_source", $info->{sequence_db}->{control_source});
   $wr->num_prop("control_count", $info->{sequence_db}->{control_count});
+  $wr->num_prop("control_positions", $info->{sequence_db}->{control_positions});
   $wr->str_prop("psp_source", $settings{psp_file}) if ($settings{psp_file} =~ m/\S/);
   $wr->num_array_prop("freqs", @{$info->{sequence_db}->{freqs}});
   if ($info->{counter} > 0) {

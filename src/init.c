@@ -98,18 +98,17 @@ static bool print_heaps = false; // Print heaps after branching rounds
 static bool print_pred = false; /* Print out the predicted sites after each
                                    round of MEME search (eg subsequence, EM) */
 static bool brief = false;	// print seq lengths and sites in .txt output
- // print the LLR of the aligned planted sites
 static int bfactor = BFACTOR; // branching factor for branching search 
-static int maxsize= 100000; // dataset size limit 
-//FIXME: what should the default be?
-static int max_words = -1; // maximum number of words to test (no limit by default)
+static int search_size= 100000;		// search data size limit 
+static int max_words = -1; 		// maximuh number of seeds to test
 static bool norand = false;	// do not randomize sequence order
 static int classic_max_nsites = 1000; // limit number of sites for Classic and NC
 static int seed = 0; // random number seed 
 static double hsfrac = -1; // fraction of control sequences to use 
 static double cefrac = -1; // fraction of sequence length for central region
 static int kmer = 2; // size of kmer to preserve frequency of when shuffling 
-static double max_time = 0; // maximum allowed CPU time; ignore if 0 
+static int max_size = 0;		// maximum allowed dataset size; ignore if 0
+static double max_time = 0; 		// maximum allowed CPU time; ignore if 0 
 
 /**********************************************************************/
 /*
@@ -201,11 +200,12 @@ void init_meme(
        hsfrac= atof(_OPTION_));
      DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
        cefrac= atof(_OPTION_));
-     DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
-       max_words = atoi(_OPTION_));
-     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size for EM in characters,
-       maxsize = atoi(_OPTION_));
-     FLAG_OPTN(1, norand, \t\tdo not randomize the order of the input \n\t\t\t\tsequences with -maxwords and -maxsize,
+     //DATA_OPTN(1, maxwords, <maxwords>, \tmaximum number of words to test as EM starts, 
+     //  max_words = atoi(_OPTION_));
+     DATA_OPTN(1, searchsize, <searchsize>, \tmaximum portion of primary dataset to use for motif search (in characters),
+       search_size = atoi(_OPTION_));
+     DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters, max_size = atoi(_OPTION_));
+     FLAG_OPTN(1, norand, \t\tdo not randomize the order of the input \n\t\t\t\tsequences with -searchsize,
        norand = true);
      DATA_OPTN(1, csites, <csites>, \tmaximum number of sites for EM in Classic mode,
        classic_max_nsites = atoi(_OPTION_));
@@ -545,51 +545,10 @@ void init_meme(
   dataset = (seq_array != NULL) ? create_meme_dataset_from_momo(seq_array, alph, width, eliminate_repeats) : read_seq_file(datafile, alph, revcomp, false);
   if (!dataset) exit(1);
 
-  // Check that there are enough sequences.
-  if (mtype != Tcm && dataset->n_samples < 2) {
-    fprintf(stderr, "Your (primary) dataset must contain at least 2 sequences.\n");
-    exit(1);
-  }
-
-  // If maxsize is 0, set to size of dataset.
-  if (maxsize == 0) {
-    maxsize = dataset->total_res;
-    if (!NO_STATUS) fprintf(stderr, "Setting '-maxsize' to actual size of primary sequences: %d\n", maxsize); 
-  }
-
-  // Recommend -brief for more than 500 sequences
-  if (!brief && dataset->n_samples > 500) {
-    if (!NO_STATUS) fprintf(stderr, "MEME recommends using the -brief option with these sequences to prevent huge HTML files.\n");
-  }
-
-  // Check that all sequences have same length if doing central enrichment and set
-  // the central region distance threshold and prior probabilities.
-  if (objfun == CE || objfun == CD) {
-    if (cefrac == -1) {
-       cefrac = 0.25;
-    } else if (cefrac <= 0 || cefrac >= 1) {
-      fprintf(stderr, "You must specify a value between 0 and 1 with option '-cefrac'.\n");
-      exit(1);
-    }
-    if (dataset->min_slength != dataset->max_slength) {
-      fprintf(stderr, "All sequences must have the same length with option '-objfun %s'.\n", obj);
-      exit(1);
-    }
-    dataset->ce_frac = cefrac;
-    dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;	// max possible distance to center
-    if (!NO_STATUS) fprintf(stderr, "%s: cefrac %.2f length %ld central region %d\n", 
-      objfun==CE ? "CE" : "CD", cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
-  } else if (cefrac != -1) {
-    fprintf(stderr, "You may not use option '-cefrac' with option '-objfun %s'.\n", obj);
-    exit(1);
-  } else {
-    cefrac = 1; // so maxsize and highwater mark work
-  } 
-
   // read in the negative dataset if a negative file given 
   if (negfile) {
     if (objfun!=SE && objfun!=DE && objfun!=NZ) {
-      fprintf(stderr, "You may use option '-neg' with option '-objfun %s'.\n", obj);
+      fprintf(stderr, "You may not use option '-neg' with option '-objfun %s'.\n", obj);
       exit(1);
     }
     neg_dataset = read_seq_file(negfile, alph, revcomp, true);
@@ -623,49 +582,109 @@ void init_meme(
     kmer = -1;
   }
 
+  // prevent too long jobs
+  if (max_size > 0) {
+    if (dataset->total_res > max_size) {
+      fprintf(stderr, "The primary dataset is too large (%d > %d).  Rerun with larger -maxsize.\n", 
+        dataset->total_res, max_size);
+      exit(1);
+    } else if (neg_dataset->total_res > max_size) {
+      fprintf(stderr, "The control dataset is too large (%d > %d).  Rerun with larger -maxsize.\n", 
+        neg_dataset->total_res, max_size);
+      exit(1);
+    }
+  }
+
+  // Check that there are enough sequences.
+  if (mtype != Tcm && dataset->n_samples < 2) {
+    fprintf(stderr, "Your (primary) dataset must contain at least 2 sequences.\n");
+    exit(1);
+  }
+
+  // If search_size is 0, set it and maxwords to size of dataset.
+  if (search_size == 0) {
+    search_size = dataset->total_res;
+    max_words = dataset->total_res;
+    if (!NO_STATUS) fprintf(stderr, "Setting '-searchsize' and maxwords to the actual size of primary sequences: %d\n", search_size);
+  } else {
+    search_size = MIN(dataset->total_res, search_size);
+    // max_words scales as sqrt(search_size) so that overall runtime grows as n.
+    max_words = MIN(dataset->total_res, 60000 + sqrt(search_size));
+    max_words = MIN(max_words, search_size);
+  }
+
+  // Recommend -brief for more than 500 sequences
+  if (!brief && dataset->n_samples > 500) {
+    if (!NO_STATUS) fprintf(stderr, "MEME recommends using the -brief option with these sequences to prevent huge HTML files.\n");
+  }
+
+  // Check that all sequences have same length if doing central enrichment and set
+  // the central region distance threshold and prior probabilities.
+  if (objfun == CE || objfun == CD) {
+    if (cefrac == -1) {
+       cefrac = 0.25;
+    } else if (cefrac <= 0 || cefrac >= 1) {
+      fprintf(stderr, "You must specify a value between 0 and 1 with option '-cefrac'.\n");
+      exit(1);
+    }
+    if (dataset->min_slength != dataset->max_slength) {
+      fprintf(stderr, "All sequences must have the same length with option '-objfun %s'.\n", obj);
+      exit(1);
+    }
+    dataset->ce_frac = cefrac;
+    dataset->ce_max_dist = 0.5*cefrac*dataset->min_slength;	// max possible distance to center
+    if (!NO_STATUS) fprintf(stderr, "%s: cefrac %.2f length %ld central region %d\n", 
+      objfun==CE ? "CE" : "CD", cefrac, dataset->min_slength, 2*dataset->ce_max_dist);
+  } else if (cefrac != -1) {
+    fprintf(stderr, "You may not use option '-cefrac' with option '-objfun %s'.\n", obj);
+    exit(1);
+  } else {
+    cefrac = 1; // so search_size and highwater mark work
+  } 
+
   // initialize the background model 
   init_meme_background(bfile, revcomp, dataset, alph_file, alpha, markov_order, datafile, 1);
   // Note: use primary sequences to insure that both background models are the
   // same or spurious motifs will be found.
   if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alpha, markov_order, datafile, 0);  // not negfile!
 
-  // Find out the index of the last sequence where maxsize is reached or exceeded.
+  // Find out the index of the last sequence where search_size is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
-  int maxsize_nseqs = 0;					// move from here to groups 1&2
-  int maxsize_needed = 0;
+  int search_size_nseqs = 0;					// move from here to groups 1&2
+  int search_size_needed = 0;
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
-    // Get sequence index where maxsize is reached or exceeded.
-    if (!maxsize_nseqs && slen >= maxsize) maxsize_nseqs = i+1;	// number of sequences in group 0
-    // Get maxsize needed for there to be 1000 sequences in group 0 (1000seq * 0.01sites/seq = 10 sites)
-    if (!maxsize_needed && i > 1000) maxsize_needed = slen;	// number of sequences in group 0
+    // Get sequence index where search_size is reached or exceeded.
+    if (!search_size_nseqs && slen >= search_size) search_size_nseqs = i+1;	// number of sequences in group 0
+    // Get search_size needed for there to be 1000 sequences in group 0 (1000seq * 0.01sites/seq = 10 sites)
+    if (!search_size_needed && i > 1000) search_size_needed = slen;	// number of sequences in group 0
   }
-  if (maxsize_nseqs == 0) maxsize_nseqs = nseqs;
+  if (search_size_nseqs == 0) search_size_nseqs = nseqs;
 
 #ifdef FIXME
   // Check that there are enough sequences for EM in group 0.
   // This is broken:
-  if (mtype != Tcm && maxsize_nseqs < nseqs && maxsize_nseqs < EM_SEQS_NEEDED) {
+  if (mtype != Tcm && search_size_nseqs < nseqs && search-size_nseqs < EM_SEQS_NEEDED) {
     if (!NO_STATUS) {
-      fprintf(stderr, "\nWARNING: Only %d sequences will be used to refine motif.\n", maxsize_nseqs);
+      fprintf(stderr, "\nWARNING: Only %d sequences will be used to refine motif.\n", search_size_nseqs);
       fprintf(stderr, "  To detect motifs present in only 1%% of your sequences,\n"
-        "  increase '-maxsize' to at least %d or use shorter sequences.\n\n", maxsize_needed);
+        "  increase '-searchsize' to at least %d or use shorter sequences.\n\n", search_size_needed);
     }
   }
 #endif
 
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
-  if (mtype != Tcm && (objfun == Classic || objfun == NC) && maxsize_nseqs > classic_max_nsites) 
-    maxsize_nseqs = classic_max_nsites;
+  if (mtype != Tcm && (objfun == Classic || objfun == NC) && search_size_nseqs > classic_max_nsites) 
+    search_size_nseqs = classic_max_nsites;
 
   // Check that there are at least 2 sequences unless TCM.
-  if (mtype != Tcm && maxsize_nseqs < 2) {
-    fprintf(stderr, "Too few sequences will be searched (%d); increase '-maxsize'.\n", maxsize_nseqs);
+  if (mtype != Tcm && search_size_nseqs < 2) {
+    fprintf(stderr, "Too few sequences will be searched (%d); increase '-search_size'.\n", search_size_nseqs);
     exit(1);
   }
-  //if (!NO_STATUS)fprintf(stderr, "EM: maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
+  //if (!NO_STATUS)fprintf(stderr, "EM: search_size %d nseqs = %d search_size_nseqs %d\n", search_size, nseqs, search_size_nseqs);
 
   // Assign the primary and control sequence groups to be used for each task.
   GROUP_T primary_groups = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };
@@ -707,7 +726,7 @@ void init_meme(
   // for all objective functions except NZ.
   if (objfun != NZ) {				// objfun != NZ
     int nseqs = dataset->n_samples;		// number of primary sequences
-    int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
+    int c0 = MIN(search_size_nseqs, (1-hsfrac)*nseqs);
     //int c1 = (objfun == Classic) ? nseqs-c0 : (nseqs - c0)/2; // split control sequences 50:50
     int c1 = (objfun == Classic) ? nseqs-c0 : MIN(c0, (nseqs - c0)/2);	// same size as c0 for speed with DE
     int c2 = nseqs-c0-c1;
@@ -772,7 +791,7 @@ void init_meme(
     }
     add_control_samples(dataset, neg_dataset, nct, nct, revcomp);
     neg_dataset = NULL; // Prevent it from ever being freed!
-    // FIXME-- need to handle maxsize here!
+    // FIXME-- need to handle search-size here!
   }
 
   // Split (after shuffling order) the control samples into three groups
@@ -783,7 +802,7 @@ void init_meme(
     //int c0 = 0.5*nseqs;
     //int c1 = 0.25*nseqs;
     //int c2 = nseqs-c0-c1;
-    int c0 = MIN(maxsize_nseqs, (1-hsfrac)*nseqs);
+    int c0 = MIN(search_size_nseqs, (1-hsfrac)*nseqs);
     int c1 = (nseqs - c0)/2;	// Split remaining control 50:50
     int c2 = nseqs-c0-c1;
     neg_dataset->n_group[0] = c0;
@@ -848,11 +867,6 @@ void init_meme(
   dataset->test = test;
   if (neg_dataset) neg_dataset->objfun = objfun;
   if (neg_dataset) neg_dataset->test = test;
-
-  // prevent too long jobs 
-  dataset->max_size = maxsize;
-  dataset->no_rand = norand;
-  dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
 
   // create the priors 
   if (ptype == Dmix || ptype == Mega || ptype == MegaP) {
@@ -1156,6 +1170,13 @@ void init_meme(
     fprintf(stderr, "Setting '-nmotifs' to %d.\n", nmotifs);
   }
 
+  // prevent too long jobs 
+  dataset->search_size = search_size;
+  dataset->max_words = max_words;
+  dataset->max_size = max_size;
+  dataset->no_rand = norand;
+  dataset->classic_max_nsites = (objfun == Classic || objfun == NC) ? classic_max_nsites : -1;
+
   // Set the high-water mark for restricting the total number of seeds tested.
   // Note: Does not include holdout sets in DE, SE, CE or CD modes.
   // Note: uses min_w as requested by user which may get reset below.
@@ -1163,8 +1184,7 @@ void init_meme(
   int n_seed_seqs = (objfun==DE || objfun==SE || objfun==CE || objfun == CD) ? dataset->n_group[0] : dataset->n_samples;
   dataset->last_seed_seq = n_seed_seqs - 1;
   dataset->last_seed_pos = dataset->samples[n_seed_seqs-1]->length - min_w;
-  dataset->max_words = max_words;
-  if (max_words > 0 && dataset->total_res > max_words) {
+  if (dataset->total_res > max_words) {
     // Find where the last seed word of the minimum width would start.
     int total_res = 0;
     for (i=0; i<n_seed_seqs; i++) {
@@ -1179,6 +1199,7 @@ void init_meme(
     }
     n_seed_seqs = dataset->last_seed_seq + 1;
 
+#ifdef FIXME
     // Check that at least START_SEQS_NEEDED sequences are included in the search
     // for starting points in OOPS and ZOOPS modes.
     // This value is sufficient for there to be, on average, one
@@ -1192,6 +1213,7 @@ void init_meme(
 	  max_words_needed);
       }
     }
+#endif
   }
   if (!NO_STATUS) fprintf(stderr, "SEEDS: maxwords %d highwater mark: seq %d pos %d\n", max_words, n_seed_seqs, dataset->last_seed_pos);
 

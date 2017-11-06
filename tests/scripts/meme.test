@@ -17,11 +17,11 @@ my %params = (
 );
 my %obj_params = (
   'classic' => ['-objfun', 'classic', '-minw', 8],
-  'de' => ['-objfun', 'de', '-w', 12, '-hsfrac', 0.6, '-maxwords', 6000, '-shuf', 3],
-  'se' => ['-objfun', 'se', '-w', 12, '-hsfrac', 0.6, '-maxwords', 6000, '-shuf', 2],
-  'nz' => ['-objfun', 'nz', '-w', 12, '-hsfrac', 0.5, '-maxwords', 6000, '-shuf', 2],
-  'cd' => ['-objfun', 'cd', '-maxw', 30, '-maxsize', 10000],
-  'ce' => ['-objfun', 'ce', '-maxw', 30, '-maxsize', 10000]
+  'de' => ['-objfun', 'de', '-w', 12, '-hsfrac', 0.6, '-shuf', 3],
+  'se' => ['-objfun', 'se', '-w', 12, '-hsfrac', 0.6, '-shuf', 2],
+  'nz' => ['-objfun', 'nz', '-w', 12, '-hsfrac', 0.5, '-shuf', 2],
+  'cd' => ['-objfun', 'cd', '-maxw', 30, '-searchsize', 10000],
+  'ce' => ['-objfun', 'ce', '-maxw', 30, '-searchsize', 10000]
 );
 
 # extensions for each type of data
@@ -111,7 +111,7 @@ foreach my $obj (@objfuns) {
   $meme, '',
   [@pargs, catfile('common', 'psp_test.s'), '-psp', catfile('common', 'psp_test.psp'),
     '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
-    '-text'],
+    '-text', '-searchsize', '0'],
   [{output => '-', reference => catfile('meme', 'meme.psp_test.classic.zoops.txt'), 
     type => 'text', ignore => $meme_ignore{'text'}}],
   catdir('results', 'meme' . $counter), $meme_dir

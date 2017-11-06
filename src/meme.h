@@ -471,11 +471,12 @@ typedef struct Dataset {
   GROUP_T control_groups;		// control sequence groups to use for EM, motif trimming, p-values and nsites
   int last_seed_seq;			// Last sequence to search for seed words.
   int last_seed_pos;			// Last position to search for seed words.
+  int search_size;			// Sequences beyond this point put in groups 1&2 for speed.
   int max_words;			// Maximum number of seed words to test as EM starts.
-  int max_size;				// Sequences beyond this point put in groups 1&2 for speed.
-  int no_rand;				// Do not randomize sequence order for -maxsize and -maxwords
-  int classic_max_nsites;		// Limit number of sites in Classic & NC for speed
-  int imotif;                   	// # of the current motif being elucidated
+  int max_size;				// Maximum allowed size of primary dataset
+  int no_rand;				// Do not randomize sequence order for -searchsize.
+  int classic_max_nsites;		// Limit number of sites in Classic & NC for speed.
+  int imotif;                   	// # of the current motif being elucidated.
 } DATASET;
 
 // motif occurrence in sequence 

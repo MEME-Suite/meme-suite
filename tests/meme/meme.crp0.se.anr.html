@@ -8,12 +8,12 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Thu Oct 19 16:58:16 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/crp0.s", "-oc", "results/meme27", "-mod", "anr",
           "-dna", "-revcomp", "-nmotifs", "2", "-objfun", "se", "-w", "12",
-          "-hsfrac", "0.6", "-maxwords", "6000", "-shuf", "2", "-nostatus"
+          "-hsfrac", "0.6", "-shuf", "2", "-nostatus"
         ],
         "options": {
           "mod": "anr",
@@ -28,8 +28,9 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": 6000,
-          "maxsize": 100000,
+          "maxwords": 1890,
+          "searchsize": 1890,
+          "maxsize": 0,
           "norand": "no",
           "csites": -1,
           "hsfrac": 0.6,
@@ -123,6 +124,7 @@
         "sequence_db": {
           "primary_source": "common/crp0.s",
           "primary_count": 18,
+          "primary_positions": 1890,
           "control_source": "Primary sequences shuffled preserving 2-mers",
           "control_count": 18,
           "freqs": [0.304, 0.196, 0.196, 0.304],
@@ -214,7 +216,7 @@
             "re": 13.6,
             "llr": 113,
             "bt": 7.33711,
-            "time": 0.011064,
+            "time": 0.011588,
             "psm": [
               [-1023, 209, -123, -186], [145, -23, -1023, -1023], 
               [45, 35, 77, -1023], [113, 77, -1023, -1023], 
@@ -347,7 +349,7 @@
             "re": 15.2,
             "llr": 74,
             "bt": 7.91118,
-            "time": 0.016443,
+            "time": 0.015921,
             "psm": [
               [149, -945, -45, -945], [-945, -945, 113, 91], 
               [-109, -45, 187, -945], [-945, 213, -45, -945], 
@@ -7284,6 +7286,11 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
@@ -7615,6 +7622,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -7622,6 +7630,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -7637,6 +7646,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
@@ -7758,6 +7768,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Start Words</th>
+          <td id="opt_maxwords"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -7805,6 +7823,8 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        $("opt_maxwords").textContent = data.options.maxwords;
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
         }
