@@ -668,7 +668,8 @@ void init_meme(
   //if (!NO_STATUS)fprintf(stderr, "EM: maxsize %d nseqs = %d maxsize_nseqs %d\n", maxsize, nseqs, maxsize_nseqs);
 
   // Assign the primary and control sequence groups to be used for each task.
-  GROUP_T primary_groups, control_groups;
+  GROUP_T primary_groups = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };
+  GROUP_T control_groups = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };
   char *group_string;
   if (objfun == Classic || objfun == NC) {
     group_string = "Starts/EM: p0; Trim: p0; pvalue: p0; nsites: p0,p1,p2";

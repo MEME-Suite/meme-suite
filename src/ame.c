@@ -658,6 +658,7 @@ void ame_terminate(int status) {
 
 /*************************************************************************
  * Compare two scores (log_pright), increasing.
+ * Break ties using motif idx, then db idx.
  *************************************************************************/
 int ame_compare_scores (const void *a, const void *b)
 {
@@ -668,7 +669,13 @@ int ame_compare_scores (const void *a, const void *b)
   } else if (r2.log_pright - r1.log_pright > 0.0){
     return -1;
   } else {
-    return 0;
+    if (r1.motif->idx < r2.motif->idx) {
+      return 1;
+    } else if (r1.motif->idx > r2.motif->idx) {
+      return -1;
+    } else {
+      return(r1.db_idx - r2.db_idx);
+    }
   }
 } // ame_compare_scores
 
@@ -1004,7 +1011,7 @@ void ame_getopt(int argc, char *argv[]) {
   for (; option_index < argc; option_index++) {
     arraylst_add(argv[option_index], options.motif_sources);
     DEBUG_FMT(NORMAL_VERBOSE, "Added %s to motif_sources which now has %d file names.\n", argv[option_index], arraylst_size(options.motif_sources));
-    DEBUG_FMT(NORMAL_VERBOSE, "Motif file name is %s.\n", arraylst_get(0, options.motif_sources));
+    DEBUG_FMT(NORMAL_VERBOSE, "Motif file name is %s.\n", (char *) arraylst_get(0, options.motif_sources));
   }
 
   /* Now validate the options.
@@ -1073,7 +1080,7 @@ void ame_getopt(int argc, char *argv[]) {
     int number_motif_files = arraylst_size(options.motif_sources);
     for (i = 0; i < number_motif_files; i++) {
       if (!file_exists(arraylst_get(i, options.motif_sources))) {
-        fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", arraylst_get(i, options.motif_sources));
+        fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", (char *) arraylst_get(i, options.motif_sources));
         bad_options = true;
       }
     }
@@ -1208,7 +1215,8 @@ ARRAYLST_T *ame_load_motifs_and_background(
 
     // Get maximum motif width and check for motif name uniqueness across all DBs.
     int warn_type = NO_WARNING;
-    for (int i=0; i<arraylst_size(db->motifs); i++) {
+    int i;
+    for (i=0; i<arraylst_size(db->motifs); i++) {
       MOTIF_T *motif = arraylst_get(i, db->motifs);
       if (! separate_namespaces) {
 	bool created;
