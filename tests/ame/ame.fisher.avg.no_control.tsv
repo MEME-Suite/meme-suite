@@ -1,6 +1,6 @@
 rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA_max	pos	neg	PWM_min	TP	%TP	FP	%FP
 1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	5.28e-37	1.78e-34	2.31e-33	337	-57.4	35	303	60	32	91.43	4	1.32
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 15:04:36
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 16:05:38
 # The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method fisher --scoring avg --oc results/ame4 --silent --evalue-report-threshold 2 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

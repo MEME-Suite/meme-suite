@@ -541,7 +541,7 @@ void output_tp_fp_sequences(
     if (class_pos) {
       n_found++;
       if (!first_motif && n_found==1) seqwr("#\n");
-      seqwr("%s\t%s\t%s\t%.3g\t%.3g\t%s\n",
+      seqwr("%s\t%s\t%s\t%#.3g\t%#.3g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
 	get_seq_name(sequences[rankings[i]->seq_idx]),
