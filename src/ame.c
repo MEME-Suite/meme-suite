@@ -700,7 +700,13 @@ int ame_compare_mse (const void *a, const void *b)
  *************************************************************************/
 int ame_compare_doubles (const void *a, const void *b)
 {
-  return (int) (*(double *)b - *(double *)a);
+  if (*(const double *)a - *(const double *)b < 0) {
+    return 1;
+  } else if (*(const double *)a - *(const double *)b > 0) {
+    return -1;
+  } else {
+    return 0;
+  }
 } // ame_compare_doubles
 
 /*************************************************************************
@@ -2679,16 +2685,14 @@ AME_RESULT_T **compute_motif_enrichment(
 	fasta_scores,	// FASTA scores given?
 	seq_fscores	// FASTA scores for sequences
       );
-      // Update the minimum and maximum sequence scores over all sequences and motifs.
-      int j;
-      for (j=0;j<num_seqs;j++) {
-        if (scores[j] < *min_sequence_score) *min_sequence_score = scores[j];
-        if (scores[j] > *max_sequence_score) *max_sequence_score = scores[j];
-      }
-      // compute the median for this motif and save the largest median.
+      // Update the minimum and maximum sequence scores over all sequences and motifs
+      // and compute the median for this motif and save the largest median.
       qsort(scores, num_seqs, sizeof(double), ame_compare_doubles);
+      if (scores[num_seqs-1] < *min_sequence_score) *min_sequence_score = scores[num_seqs-1];
+      if (scores[0] > *max_sequence_score) *max_sequence_score = scores[0];
       double median = scores[num_seqs/2];
       if (median > *max_median_sequence_score) *max_median_sequence_score = median;
+      //fprintf(stdout, "min %f max %f median %f max median %f\n", *min_sequence_score,*max_sequence_score,  median, *max_median_sequence_score);
       // Free memory associated with this motif.
       free_pssm(pssm);
       free_pssm(rc_pssm);

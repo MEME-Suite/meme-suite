@@ -13,6 +13,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	3.24e-2	1.00e0	1.30e1	309	8.27	232	0	0.121
 13	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	3.36e-2	1.00e0	1.30e1	309	-65.2	31	0	0.333
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 16:05:38
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  7 2017 at 12:27:24
 # The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method spearman --scoring avg --oc results/ame35 --silent --evalue-report-threshold 100 --bgfile --uniform-- --poslist fasta --pwm-threshold 60 common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

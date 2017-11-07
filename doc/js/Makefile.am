@@ -18,7 +18,6 @@ constants.js: constants.js.in Makefile
 # files linked from the etc directory
 SYMLINK_FILES = \
  constants.js.in \
- simple-shared-doc.js \
  centrimo_graph.js \
  delay_draw.js \
  eps_context.js \

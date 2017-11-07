@@ -13,6 +13,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	5.33e-2	5.33e-2	6.93e-1	1	123	123	0
 13	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	1.00e-1	1.00e-1	1.30e0	1	123	123	0
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  6 2017 at 16:05:38
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Nov  7 2017 at 12:27:24
 # The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method 3dmhg --scoring totalhits --oc results/ame26 --silent --evalue-report-threshold 100 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme
