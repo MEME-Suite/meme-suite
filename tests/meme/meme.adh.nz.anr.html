@@ -162,7 +162,8 @@
           "primary_count": 33,
           "primary_positions": 14974,
           "control_source": "Primary sequences shuffled preserving 2-mers",
-          "control_count": 33,
+          "control_count": 0,
+          "control_positions": 0,
           "freqs": [
             0.112, 0.0116, 0.0518, 0.0549, 0.036, 0.0888, 0.0178, 0.0589,
             0.0527, 0.0912, 0.0255, 0.0413, 0.0407, 0.0306, 0.0484, 0.061,
@@ -316,7 +317,7 @@
             "re": 28.0,
             "llr": 602,
             "bt": 8.82305,
-            "time": 0.360197,
+            "time": 0.275712,
             "psm": [
               [
                 171, -323, -681, -627, -412, -668, -561, 95, -607, -329, 25,
@@ -681,7 +682,7 @@
             "re": 27.9,
             "llr": 600,
             "bt": 9.56736,
-            "time": 0.673773,
+            "time": 0.512001,
             "psm": [
               [
                 -156, -177, -355, 42, 226, -85, -75, -59, -294, 95, -185,
@@ -8581,6 +8582,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_control_psp" class="col_control col_psp"></td>
           <td id="ins_control_alphabet" class="col_control"></td>
           <td id="ins_control_count" class="col_control"></td>
+          <td id="ins_control_positions" class="col_control"></td>
         </tr>
       </table>
       <script>
@@ -8593,6 +8595,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
+        $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
           $("ins_seq_psp").innerHTML = db.psp_source;
         }

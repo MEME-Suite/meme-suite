@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED>
+  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -175,7 +175,7 @@
 ]>
 <!-- Begin document body -->
 <MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
-<training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="16900" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="169">
+<training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="16900" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="169" control_positions="16900">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
 <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -245,7 +245,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GTSTGTCTSTKA" alt="MEME-1" width="12" sites="31" ic="12.6" re="12.6" llr="271" p_value="2.7e-001" e_value="2.7e-001" bayes_threshold="8.38404" elapsed_time="0.178753">
+<motif id="motif_1" name="GTSTGTCTSTKA" alt="MEME-1" width="12" sites="31" ic="12.6" re="12.6" llr="271" p_value="2.7e-001" e_value="2.7e-001" bayes_threshold="8.38404" elapsed_time="0.166222">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -404,7 +404,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GGTGTGGYCKGV" alt="MEME-2" width="12" sites="28" ic="14.0" re="13.9" llr="270" p_value="7.7e-003" e_value="7.7e-003" bayes_threshold="9.5343" elapsed_time="0.324326">
+<motif id="motif_2" name="GGTGTGGYCKGV" alt="MEME-2" width="12" sites="28" ic="14.0" re="13.9" llr="270" p_value="7.7e-003" e_value="7.7e-003" bayes_threshold="9.5343" elapsed_time="0.300617">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

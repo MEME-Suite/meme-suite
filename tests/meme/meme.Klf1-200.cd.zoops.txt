@@ -52,7 +52,7 @@ theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=          100000    N=             200
-sample: seed=            0    hsfrac=        0.5    maxwords=    60100
+sample: seed=            0    hsfrac=        0.5    maxwords=    10000
         searchsize=  10000    norand=         no    csites=         -1
 Letter frequencies in dataset:
 A 0.256 C 0.244 G 0.244 T 0.256 
@@ -142,7 +142,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 98 E= 1.8e-002
 
 
 
-Time  3.40 secs.
+Time  2.98 secs.
 
 ********************************************************************************
 
@@ -227,7 +227,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 125 E= 1.1e+000
 
 
 
-Time  6.65 secs.
+Time  5.75 secs.
 
 ********************************************************************************
 

@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED>
+  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -175,7 +175,7 @@
 ]>
 <!-- Begin document body -->
 <MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
-<training_set primary_sequences="common/Klf1-200.fa" primary_count="200" primary_positions="100000" control_sequences="--none--" control_count="0">
+<training_set primary_sequences="common/Klf1-200.fa" primary_count="200" primary_positions="100000" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
 <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -225,7 +225,7 @@
 <num_positions>100000</num_positions>
 <seed>0</seed>
 <hsfrac>0.5</hsfrac>
-<maxwords>60100</maxwords>
+<maxwords>10000</maxwords>
 <searchsize>10000</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -245,7 +245,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GNWGGGTGTGG" alt="MEME-1" width="11" sites="200" ic="9.6" re="9.7" llr="1346" p_value="4.8e-001" e_value="6.1e-001" bayes_threshold="9.75211" elapsed_time="2.711219">
+<motif id="motif_1" name="GNWGGGTGTGG" alt="MEME-1" width="11" sites="200" ic="9.6" re="9.7" llr="1346" p_value="4.8e-001" e_value="6.1e-001" bayes_threshold="9.75211" elapsed_time="2.239609">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -392,7 +392,7 @@ G[ACG][AT]GGGTG[TG]GG
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CTCTCYCT" alt="MEME-2" width="8" sites="200" ic="6.9" re="6.9" llr="955" p_value="6.4e-001" e_value="9.3e-001" bayes_threshold="9.86851" elapsed_time="5.413155">
+<motif id="motif_2" name="CTCTCYCT" alt="MEME-2" width="8" sites="200" ic="6.9" re="6.9" llr="955" p_value="6.4e-001" e_value="9.3e-001" bayes_threshold="9.86851" elapsed_time="4.371261">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

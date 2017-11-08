@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED>
+  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -175,7 +175,7 @@
 ]>
 <!-- Begin document body -->
 <MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
-<training_set primary_sequences="common/adh.s" primary_count="33" primary_positions="9996" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="33">
+<training_set primary_sequences="common/adh.s" primary_count="33" primary_positions="9996" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="33" control_positions="9996">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
 <letter id="C" symbol="C" name="Cysteine" colour="0000CC"/>
@@ -319,7 +319,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AAVLDFDRSLAQ" alt="MEME-1" width="12" sites="29" ic="14.5" re="14.1" llr="283" p_value="6.5e-001" e_value="6.5e-001" bayes_threshold="7.73501" elapsed_time="0.104987">
+<motif id="motif_1" name="AAVLDFDRSLAQ" alt="MEME-1" width="12" sites="29" ic="14.5" re="14.1" llr="283" p_value="6.5e-001" e_value="6.5e-001" bayes_threshold="7.73501" elapsed_time="0.096740">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1384,7 +1384,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.6" llr="536" p_value="2.9e-005" e_value="2.9e-005" bayes_threshold="8.92322" elapsed_time="0.173209">
+<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.6" llr="536" p_value="2.9e-005" e_value="2.9e-005" bayes_threshold="8.92322" elapsed_time="0.166216">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

@@ -130,6 +130,7 @@
           "primary_positions": 5600,
           "control_source": "--none--",
           "control_count": 0,
+          "control_positions": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304],
           "sequences": [
             {
@@ -175,7 +176,7 @@
             "re": 20.7,
             "llr": 101,
             "bt": 9.62022,
-            "time": 0.233594,
+            "time": 0.242723,
             "psm": [
               [-118, -945, 229, -945], [-945, 129, 129, -118], 
               [-118, -945, 170, -18], [-945, 70, 202, -945], 
@@ -270,7 +271,7 @@
             "re": 20.3,
             "llr": 99,
             "bt": 9.61655,
-            "time": 0.440915,
+            "time": 0.453873,
             "psm": [
               [-945, -945, -945, 162], [-945, -945, -945, 162], 
               [-945, 70, 202, -945], [140, -945, -945, -118], 
@@ -7520,6 +7521,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_control_psp" class="col_control col_psp"></td>
           <td id="ins_control_alphabet" class="col_control"></td>
           <td id="ins_control_count" class="col_control"></td>
+          <td id="ins_control_positions" class="col_control"></td>
         </tr>
       </table>
       <script>
@@ -7532,6 +7534,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
+        $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
           $("ins_seq_psp").innerHTML = db.psp_source;
         }

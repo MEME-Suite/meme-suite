@@ -28,7 +28,7 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": 60100,
+          "maxwords": 10000,
           "searchsize": 10000,
           "maxsize": 0,
           "norand": "no",
@@ -127,6 +127,7 @@
           "primary_positions": 100000,
           "control_source": "--none--",
           "control_count": 0,
+          "control_positions": 0,
           "freqs": [0.256, 0.244, 0.244, 0.256]
         },
         "motifs": [
@@ -141,7 +142,7 @@
             "re": 9.7,
             "llr": 1346,
             "bt": 9.75211,
-            "time": 2.711219,
+            "time": 2.239609,
             "psm": [
               [-65, -144, 135, -101], [26, 15, 9, -65], [70, -304, -82, 70], 
               [-155, -405, 184, -322], [-405, -319, 184, -155], 
@@ -174,7 +175,7 @@
             "re": 6.9,
             "llr": 955,
             "bt": 9.86851,
-            "time": 5.413155,
+            "time": 4.371261,
             "psm": [
               [-247, 148, -195, -29], [-319, -11, -319, 149], 
               [-210, 143, -346, 2], [-378, -58, -378, 164], 
@@ -7232,6 +7233,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_control_psp" class="col_control col_psp"></td>
           <td id="ins_control_alphabet" class="col_control"></td>
           <td id="ins_control_count" class="col_control"></td>
+          <td id="ins_control_positions" class="col_control"></td>
         </tr>
       </table>
       <script>
@@ -7244,6 +7246,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
+        $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
           $("ins_seq_psp").innerHTML = db.psp_source;
         }
