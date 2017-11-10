@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.0.0 (Release date: Wed Oct 11 17:39:42 2017 -0700)
+	MAST version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme-suite.org .
@@ -29,15 +29,15 @@ DATABASE AND MOTIFS
 	Scores for positive and reverse complement strands are combined.
 
 	MOTIFS meme.crp0.de.zoops.xml (nucleotide)
-	MOTIF ID                 ALT ID WIDTH BEST POSSIBLE MATCH
-	----- ------------------ ------ ----- -------------------
-	    1 WWHTGTGABHDAKHTCAC MEME-1    18 TTTTGTGAGCGAGCTCAC
-	    2 ACAMATCMMMAYWAMTKA MEME-2    18 ACAAATCCCCACAACTTA
+	MOTIF ID           ALT ID WIDTH BEST POSSIBLE MATCH
+	----- ------------ ------ ----- -------------------
+	    1 TGMGTKWKCTCA MEME-1    12 TGCGTGATCTCA
+	    2 TGTKTAATTGTG MEME-2    12 TGTGTAATTGTG
 
 	PAIRWISE MOTIF CORRELATIONS:
 	MOTIF     1
 	----- -----
-	   2   0.19
+	   2   0.35
 	No overly similar pairs (correlation > 0.60) found.
 
 	Random model letter frequencies (from non-redundant database):
@@ -48,7 +48,7 @@ DATABASE AND MOTIFS
 ********************************************************************************
 SECTION I: HIGH-SCORING SEQUENCES
 ********************************************************************************
-	- Each of the following 16 sequences has E-value less than 10.
+	- Each of the following 13 sequences has E-value less than 10.
 	- The E-value of a sequence is the expected number of sequences
 	  in a random database of the same size that would match the motifs as
 	  well as the sequence does and is equal to the combined p-value of the
@@ -72,22 +72,19 @@ SECTION I: HIGH-SCORING SEQUENCES
 
 SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
 -------------                      -----------                   -------- ------
-bglr1                              76                             8.9e-09    105
-lac                                9 80                           4.9e-08    105
-deop2                              7 60                           1.1e-06    105
-malt                               41                             1.5e-05    105
-tdc                                78                             0.00074    105
-uxu1                               17                              0.0022    105
-ara                                17 55                           0.0022    105
-male                               14                              0.0077    105
-pbr322                             53                               0.016    105
-ce1cg                              17 61                            0.022    105
-malk                               29 61                            0.049    105
-ilv                                39                                0.63    105
-tnaa                               71                                 2.4    105
-gale                               42                                 4.1    105
-cya                                50                                   6    105
-ompa                               48                                 6.5    105
+lac                                9 80                           4.3e-06    105
+tdc                                78                             0.00049    105
+bglr1                              76                              0.0075    105
+pbr322                             53                               0.011    105
+malt                               41                               0.033    105
+tnaa                               71                               0.048    105
+deop2                              7 60                             0.077    105
+male                               14                                0.18    105
+malk                               29 61                              0.4    105
+ilv                                39                                 3.7    105
+ompa                               48                                 4.3    105
+ara                                17 55                              5.5    105
+ce1cg                              17 61                              5.5    105
 
 ********************************************************************************
 
@@ -118,22 +115,19 @@ SECTION II: MOTIF DIAGRAMS
 
 SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
 -------------                      --------  -------------
-bglr1                               8.9e-09  [+2]-61-[-1]-8
-lac                                 4.9e-08  8-[+1]-42-[-2]-19
-deop2                               1.1e-06  10-[-1]-26-[-2]-33
-malt                                1.5e-05  8-[-2]-14-[+1]-47
-tdc                                 0.00074  77-[+1]-10
-uxu1                                 0.0022  11-[-2]-76
-ara                                  0.0022  39-[+2]-48
-male                                 0.0077  13-[+1]-74
-pbr322                                0.016  56-[-1]-31
-ce1cg                                 0.022  60-[+1]-27
-malk                                  0.049  64-[-1]-23
-ilv                                    0.63  105
-tnaa                                    2.4  105
-gale                                    4.1  105
-cya                                       6  105
-ompa                                    6.5  105
+lac                                 4.3e-06  13-[+1]-50-[+2]-18
+tdc                                 0.00049  34-[+2]-36-[+1]-11
+bglr1                                0.0075  55-[-2]-13-[+1]-13
+pbr322                                0.011  2-[+2]-43-[-1]-36
+malt                                  0.033  35-[+2]-58
+tnaa                                  0.048  85-[-2]-8
+deop2                                 0.077  54-[+2]-39
+male                                   0.18  22-[-1]-71
+malk                                    0.4  16-[-1]-77
+ilv                                     3.7  105
+ompa                                    4.3  105
+ara                                     5.5  105
+ce1cg                                   5.5  105
 
 ********************************************************************************
 
@@ -166,195 +160,159 @@ SECTION III: ANNOTATED SEQUENCES
 ********************************************************************************
 
 
-bglr1
-  76
-  LENGTH = 105  COMBINED P-VALUE = 4.93e-10  E-VALUE =  8.9e-09
-  DIAGRAM: [+2]-61-[-1]-8
-
-     [+2]
-     4.8e-10
-     ACAAATCCCCACAACTTA
-     ++++++++++++++++++
-1    ACAAATCCCAATAACTTAATTATTGGGATTTGTTATATATAACTTTATAAATTCCTAAAATTACACAAAGTTAAT
-
-         [-1]
-         1.3e-06
-         GTGAGCTCGCTCACAAAA
-         ++++++  +++++ ++++
-76   AACTGTGAGCATGGTCATATTTTTATCAAT
-
-
 lac
   9 80
-  LENGTH = 105  COMBINED P-VALUE = 2.75e-09  E-VALUE =  4.9e-08
-  DIAGRAM: 8-[+1]-42-[-2]-19
+  LENGTH = 105  COMBINED P-VALUE = 2.39e-07  E-VALUE =  4.3e-06
+  DIAGRAM: 13-[+1]-50-[+2]-18
 
-             [+1]                                                        [-2]
-             1.8e-08                                                     2.1e-07
-             TTTTGTGAGCGAGCTCAC                                          TAAGTTG
-             +++++++++ ++++++++                                          ++ ++++
+                  [+1]
+                  1.1e-06
+                  TGCGTGATCTCA
+                  ++++++++++++
 1    AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
 
-     
-     
-     TGGGGATTTGT
-     ++++++ ++++
+     [+2]
+     3.2e-07
+     TGTGTAATTGTG
+     ++++++++++++
 76   TGTGGAATTGTGAGCGGATAACAATTTCAC
-
-
-deop2
-  7 60
-  LENGTH = 105  COMBINED P-VALUE = 6.14e-08  E-VALUE =  1.1e-06
-  DIAGRAM: 10-[-1]-26-[-2]-33
-
-               [-1]                                        [-2]
-               1.4e-06                                     6.9e-08
-               GTGAGCTCGCTCACAAAA                          TAAGTTGTGGGGATTTGT
-                ++++++++ ++++++++                          ++ +++++++++++++++
-1    AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
-
-
-malt
-  41
-  LENGTH = 105  COMBINED P-VALUE = 8.45e-07  E-VALUE =  1.5e-05
-  DIAGRAM: 8-[-2]-14-[+1]-47
-
-             [-2]                            [+1]
-             7.6e-07                         2.0e-06
-             TAAGTTGTGGGGATTTGT              TTTTGTGAGCGAGCTCAC
-             ++ +++  +++++ ++++              +++++++++  ++++++
-1    GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
 
 
 tdc
   78
-  LENGTH = 105  COMBINED P-VALUE = 4.13e-05  E-VALUE =  0.00074
-  DIAGRAM: 77-[+1]-10
+  LENGTH = 105  COMBINED P-VALUE = 2.71e-05  E-VALUE =  0.00049
+  DIAGRAM: 34-[+2]-36-[+1]-11
 
-       [+1]
-       2.4e-07
-       TTTTGTGAGCGAGCTCAC
-       +++++++++ ++++++++
+                                       [+2]
+                                       1.1e-05
+                                       TGTGTAATTGTG
+                                       + +++++++++
+1    GATTTTTATACTTTAACTTGTTGATATTTAAAGGTATTTAATTGTAATAACGATACTCTGGAAAGTATTGAAAGT
+
+            [+1]
+            4.8e-06
+            TGCGTGATCTCA
+            ++++++ ++ ++
 76   TAATTTGTGAGTGGTCGCACATATCCTGTT
 
 
-uxu1
-  17
-  LENGTH = 105  COMBINED P-VALUE = 1.23e-04  E-VALUE =   0.0022
-  DIAGRAM: 11-[-2]-76
+bglr1
+  76
+  LENGTH = 105  COMBINED P-VALUE = 4.18e-04  E-VALUE =   0.0075
+  DIAGRAM: 55-[-2]-13-[+1]-13
 
-                [-2]
-                6.2e-07
-                TAAGTTGTGGGGATTTGT
-                 ++ +++++++++++++
-1    CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
+                                                            [-2]
+                                                            1.3e-05
+                                                            CACAATTACACA
+                                                             + +++++++++
+1    ACAAATCCCAATAACTTAATTATTGGGATTTGTTATATATAACTTTATAAATTCCTAAAATTACACAAAGTTAAT
 
-
-ara
-  17 55
-  LENGTH = 105  COMBINED P-VALUE = 1.25e-04  E-VALUE =   0.0022
-  DIAGRAM: 39-[+2]-48
-
-                                            [+2]
-                                            1.5e-06
-                                            ACAAATCCCCACAACTTA
-                                            + ++ ++++++++ ++++
-1    GACAAAAACGCGTAACAAAAGTGTCTATAATCACGGCAGAAAAGTCCACATTGATTATTTGCACGGCGTCACACT
-
-
-male
-  14
-  LENGTH = 105  COMBINED P-VALUE = 4.26e-04  E-VALUE =   0.0077
-  DIAGRAM: 13-[+1]-74
-
-                  [+1]
-                  4.4e-07
-                  TTTTGTGAGCGAGCTCAC
-                  ++++++ ++ +++ ++++
-1    ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
+          [+1]
+          8.2e-05
+          TGCGTGATCTCA
+          ++++  ++ +++
+76   AACTGTGAGCATGGTCATATTTTTATCAAT
 
 
 pbr322
   53
-  LENGTH = 105  COMBINED P-VALUE = 8.99e-04  E-VALUE =    0.016
-  DIAGRAM: 56-[-1]-31
+  LENGTH = 105  COMBINED P-VALUE = 6.33e-04  E-VALUE =    0.011
+  DIAGRAM: 2-[+2]-43-[-1]-36
 
-                                                             [-1]
-                                                             1.1e-06
-                                                             GTGAGCTCGCTCACAAAA
-                                                             ++++++++ + +++++++
+       [+2]                                                   [-1]
+       4.2e-05                                                4.0e-05
+       TGTGTAATTGTG                                           TGAGATCACGCA
+        ++++++ + ++                                           +++ +++ ++++
 1    CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
 
 
-ce1cg
-  17 61
-  LENGTH = 105  COMBINED P-VALUE = 1.22e-03  E-VALUE =    0.022
-  DIAGRAM: 60-[+1]-27
+malt
+  41
+  LENGTH = 105  COMBINED P-VALUE = 1.86e-03  E-VALUE =    0.033
+  DIAGRAM: 35-[+2]-58
 
-                                                                 [+1]
-                                                                 1.7e-06
-                                                                 TTTTGTGAGCGAGCT
-                                                                 ++++ +++ ++ +++
-1    TAATGTTTGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGCGTGGTGTGAAAGACTGTTTTTTTGATCGTTTT
-
-     
-     
-     CAC
-     +++
-76   CACAAAAATGGAAGTCCACAGTCTTGACAG
-
-
-malk
-  29 61
-  LENGTH = 105  COMBINED P-VALUE = 2.71e-03  E-VALUE =    0.049
-  DIAGRAM: 64-[-1]-23
-
-                                                                     [-1]
-                                                                     2.3e-06
-                                                                     GTGAGCTCGCT
-                                                                     ++++  + +++
-1    GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
-
-     
-     
-     CACAAAA
-      ++++++
-76   TGCAAAAATCGTGGCGATTTTATGTGCGCA
-
-
-ilv
-  39
-  LENGTH = 105  COMBINED P-VALUE = 3.51e-02  E-VALUE =     0.63
-  DIAGRAM: 105
+                                        [+2]
+                                        4.4e-06
+                                        TGTGTAATTGTG
+                                        + ++++++++++
+1    GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
 
 
 tnaa
   71 
-  LENGTH = 105  COMBINED P-VALUE = 1.31e-01  E-VALUE =      2.4
-  DIAGRAM: 105
+  LENGTH = 105  COMBINED P-VALUE = 2.67e-03  E-VALUE =    0.048
+  DIAGRAM: 85-[-2]-8
+
+               [-2]
+               1.7e-06
+               CACAATTACACA
+               ++++ +++++++
+76   TGATTCGATTCACATTTAAACAATTTCAGA
 
 
-gale
-  42
-  LENGTH = 105  COMBINED P-VALUE = 2.30e-01  E-VALUE =      4.1
-  DIAGRAM: 105
+deop2
+  7 60
+  LENGTH = 105  COMBINED P-VALUE = 4.29e-03  E-VALUE =    0.077
+  DIAGRAM: 54-[+2]-39
+
+                                                           [+2]
+                                                           3.1e-06
+                                                           TGTGTAATTGTG
+                                                           + ++++++++++
+1    AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
 
 
-cya
-  50
-  LENGTH = 105  COMBINED P-VALUE = 3.33e-01  E-VALUE =        6
+male
+  14
+  LENGTH = 105  COMBINED P-VALUE = 1.01e-02  E-VALUE =     0.18
+  DIAGRAM: 22-[-1]-71
+
+                           [-1]
+                           1.7e-05
+                           TGAGATCACGCA
+                            ++++++++ ++
+1    ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
+
+
+malk
+  29 61
+  LENGTH = 105  COMBINED P-VALUE = 2.20e-02  E-VALUE =      0.4
+  DIAGRAM: 16-[-1]-77
+
+                     [-1]
+                     2.7e-05
+                     TGAGATCACGCA
+                     ++++++++++
+1    GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
+
+
+ilv
+  39
+  LENGTH = 105  COMBINED P-VALUE = 2.07e-01  E-VALUE =      3.7
   DIAGRAM: 105
 
 
 ompa
   48
-  LENGTH = 105  COMBINED P-VALUE = 3.62e-01  E-VALUE =      6.5
+  LENGTH = 105  COMBINED P-VALUE = 2.41e-01  E-VALUE =      4.3
+  DIAGRAM: 105
+
+
+ara
+  17 55
+  LENGTH = 105  COMBINED P-VALUE = 3.03e-01  E-VALUE =      5.5
+  DIAGRAM: 105
+
+
+ce1cg
+  17 61
+  LENGTH = 105  COMBINED P-VALUE = 3.05e-01  E-VALUE =      5.5
   DIAGRAM: 105
 
 ********************************************************************************
 
 
 CPU: Timothys-iMac.rd.unr.edu
-Time 0.007 secs.
+Time 0.006 secs.
 
 mast -oc results/mast5 -nostatus meme/meme.crp0.de.zoops.xml common/crp0.s

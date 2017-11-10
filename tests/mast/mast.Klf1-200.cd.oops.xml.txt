@@ -1,0 +1,2218 @@
+********************************************************************************
+MAST - Motif Alignment and Search Tool
+********************************************************************************
+	MAST version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
+
+	For further information on how to interpret these results or to get
+	a copy of the MAST software please access http://meme-suite.org .
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+	If you use this program in your research, please cite:
+
+	Timothy L. Bailey and Michael Gribskov,
+	"Combining evidence using p-values: application to sequence homology
+	searches", Bioinformatics, 14(48-54), 1998.
+********************************************************************************
+
+
+********************************************************************************
+DATABASE AND MOTIFS
+********************************************************************************
+	DATABASE Klf1-200.fa (nucleotide)
+	Last updated on Sat Sep 16 10:09:04 2017
+	Database contains 200 sequences, 100000 residues
+
+	Scores for positive and reverse complement strands are combined.
+
+	MOTIFS meme.Klf1-200.cd.oops.xml (nucleotide)
+	MOTIF ID               ALT ID WIDTH BEST POSSIBLE MATCH
+	----- ---------------- ------ ----- -------------------
+	    1 AGSWGGRGRAGGSNRC MEME-1    16 AGCAGGGGGAGGGAAC
+	    2 TGGGTGTGGTK      MEME-2    11 TGGGTGTGGTG
+
+	PAIRWISE MOTIF CORRELATIONS:
+	MOTIF     1
+	----- -----
+	   2   0.43
+	No overly similar pairs (correlation > 0.60) found.
+
+	Random model letter frequencies (from non-redundant database):
+	A 0.274 C 0.225 G 0.225 T 0.274 
+********************************************************************************
+
+
+********************************************************************************
+SECTION I: HIGH-SCORING SEQUENCES
+********************************************************************************
+	- Each of the following 102 sequences has E-value less than 10.
+	- The E-value of a sequence is the expected number of sequences
+	  in a random database of the same size that would match the motifs as
+	  well as the sequence does and is equal to the combined p-value of the
+	  sequence times the number of sequences in the database.
+	- The combined p-value of a sequence measures the strength of the
+	  match of the sequence to all the motifs and is calculated by
+	    o finding the score of the single best match of each motif
+	      to the sequence (best matches may overlap),
+	    o calculating the sequence p-value of each score,
+	    o forming the product of the p-values,
+	    o taking the p-value of the product.
+	- The sequence p-value of a score is defined as the
+	  probability of a random sequence of the same length containing
+	  some match with as good or better a score.
+	- The score for the match of a position in a sequence to a motif
+	  is computed by by summing the appropriate entry from each column of
+	  the position-dependent scoring matrix that represents the motif.
+	- Sequences shorter than one or more of the motifs are skipped.
+	- The table is sorted by increasing E-value.
+********************************************************************************
+
+SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
+-------------                      -----------                   -------- ------
+chr6:72223026-72223526                                            0.00055    500
+chr1:36977019-36977519                                             0.0017    500
+chr1:88208803-88209303                                             0.0046    500
+chr19:56465963-56466463                                            0.0087    500
+chr13:57679178-57679678                                             0.026    500
+chr19:5845899-5846399                                               0.028    500
+chr9:120025371-120025871                                             0.03    500
+chr8:97323995-97324495                                               0.03    500
+chr7:105490727-105491227                                            0.031    500
+chr7:111007530-111008030                                            0.043    500
+chr11:57590460-57590960                                              0.05    500
+chr4:43977111-43977611                                              0.055    500
+chr17:28960252-28960752                                              0.08    500
+chr15:91082416-91082916                                             0.091    500
+chr13:112863645-112864145                                            0.12    500
+chr5:138127197-138127697                                             0.12    500
+chr16:49839621-49840121                                              0.12    500
+chr6:35303481-35303981                                               0.13    500
+chr9:21362671-21363171                                               0.14    500
+chr15:81700367-81700867                                              0.14    500
+chr1:137838164-137838664                                             0.16    500
+chr11:102236405-102236905                                            0.17    500
+chr14:61272713-61273213                                              0.17    500
+chr14:63796627-63797127                                              0.18    500
+chr9:57618594-57619094                                               0.18    500
+chr10:60612190-60612690                                              0.22    500
+chr3:151777796-151778296                                             0.22    500
+chr1:133343883-133344383                                             0.26    500
+chr7:110976195-110976695                                             0.26    500
+chr17:47735006-47735506                                              0.27    500
+chr5:33616214-33616714                                               0.27    500
+chr18:23982470-23982970                                              0.29    500
+chr7:19832207-19832707                                                0.3    500
+chr5:65202593-65203093                                               0.33    500
+chr1:173447614-173448114                                             0.41    500
+chr15:79757891-79758391                                              0.41    500
+chr15:58719281-58719781                                              0.45    500
+chr1:156887119-156887619                                             0.45    500
+chr12:82044358-82044858                                               0.5    500
+chr9:20561645-20562145                                               0.55    500
+chr12:27135944-27136444                                              0.58    500
+chr12:112796794-112797294                                            0.58    500
+chr10:110604369-110604869                                            0.58    500
+chr8:19984030-19984530                                                0.6    500
+chr10:126642277-126642777                                            0.67    500
+chr14:79702844-79703344                                              0.67    500
+chr15:78243390-78243890                                               0.7    500
+chr7:151917814-151918314                                             0.72    500
+chr11:117642060-117642560                                            0.77    500
+chr1:134264178-134264678                                             0.78    500
+chr18:80416880-80417380                                               0.8    500
+chr7:38970375-38970875                                               0.82    500
+chr13:3866266-3866766                                                 1.2    500
+chr5:45951565-45952065                                                1.2    500
+chr19:45121628-45122128                                               1.2    500
+chr3:97461668-97462168                                                1.4    500
+chr10:75308229-75308729                                               1.5    500
+chr10:128184604-128185104                                             1.6    500
+chr4:135733850-135734350                                              1.6    500
+chr16:32508975-32509475                                               1.8    500
+chr7:104332488-104332988                                              1.9    500
+chr16:91086848-91087348                                                 2    500
+chr7:91033422-91033922                                                  2    500
+chr13:81067500-81068000                                               2.1    500
+chr3:104843905-104844405                                              2.1    500
+chr12:70860461-70860961                                               2.1    500
+chr11:69714224-69714724                                               2.3    500
+chr12:114390660-114391160                                             2.3    500
+chr8:83025150-83025650                                                2.5    500
+chr4:76585120-76585620                                                2.5    500
+chr13:76003199-76003699                                               2.6    500
+chr6:121187425-121187925                                              2.6    500
+chr10:59465795-59466295                                               2.7    500
+chr8:3522196-3522696                                                    3    500
+chr17:24289205-24289705                                               3.4    500
+chr13:54345922-54346422                                               3.5    500
+chr11:117187372-117187872                                             3.6    500
+chr11:60988820-60989320                                               3.7    500
+chr5:97380648-97381148                                                3.8    500
+chr1:169314208-169314708                                              3.8    500
+chr7:87847381-87847881                                                3.9    500
+chr4:44262429-44262929                                                4.5    500
+chr2:152650541-152651041                                              4.5    500
+chr5:37127175-37127675                                                4.7    500
+chr17:5112057-5112557                                                 4.7    500
+chr7:53193729-53194229                                                4.9    500
+chr18:54151151-54151651                                                 5    500
+chr6:135115628-135116128                                              5.2    500
+chr7:103853792-103854292                                              5.5    500
+chr4:154285745-154286245                                              6.4    500
+chr4:149892777-149893277                                              7.1    500
+chr10:59256089-59256589                                               7.3    500
+chr5:121049618-121050118                                              7.6    500
+chr2:103728071-103728571                                              7.7    500
+chr4:109112541-109113041                                              7.9    500
+chr10:57252236-57252736                                                 8    500
+chr9:59598186-59598686                                                8.3    500
+chr6:145703215-145703715                                              8.3    500
+chr5:105994747-105995247                                              8.5    500
+chr16:92715758-92716258                                               9.1    500
+chr1:183146440-183146940                                              9.8    500
+chr1:75175760-75176260                                                9.8    500
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION II: MOTIF DIAGRAMS
+********************************************************************************
+	- The ordering and spacing of all non-overlapping motif occurrences
+	  are shown for each high-scoring sequence listed in Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001.
+	- The POSITION p-value of a match is the probability of
+	  a single random subsequence of the length of the motif
+	  scoring at least as well as the observed match.
+	- For each sequence, all motif occurrences are shown unless there
+	  are overlaps.  In that case, a motif occurrence is shown only if its
+	  p-value is less than the product of the p-values of the other
+	  (lower-numbered) motif occurrences that it overlaps.
+	- The table also shows the E-value of each sequence.
+	- Spacers and motif occurences are indicated by
+	   o -d-    `d' residues separate the end of the preceding motif 
+		    occurrence and the start of the following motif occurrence
+	   o [sn]  occurrence of motif `n' with p-value less than 0.0001.
+		    A minus sign indicates that the occurrence is on the
+		    reverse complement strand.
+********************************************************************************
+
+SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
+-------------                      --------  -------------
+chr6:72223026-72223526              0.00055  50-[-2]-146-[-1]-52-[-1]-58-[-2]-140
+chr1:36977019-36977519               0.0017  197-[-1]-178-[-2]-98
+chr1:88208803-88209303               0.0046  205-[-1]-107-[-2]-161
+chr19:56465963-56466463              0.0087  309-[+2]-78-[+1]-5-[-1]-65
+chr13:57679178-57679678               0.026  176-[-1]-57-[+2]-240
+chr19:5845899-5846399                 0.028  9-[+1]-69-[-1]-26-[+1]-200-[+2]-137
+chr9:120025371-120025871               0.03  201-[+2]-173-[+2]-104
+chr8:97323995-97324495                 0.03  183-[-2]-225-[+1]-48-[+1]-1
+chr7:105490727-105491227              0.031  247-[-2]-129-[+1]-97
+chr7:111007530-111008030              0.043  220-[+2]-269
+chr11:57590460-57590960                0.05  300-[-2]-42-[-2]-78-[-1]-42
+chr4:43977111-43977611                0.055  67-[-1]-148-[+2]-164-[-1]-78
+chr17:28960252-28960752                0.08  224-[+2]-31-[-1]-43-[+2]-164
+chr15:91082416-91082916               0.091  133-[+1]-96-[-2]-244
+chr13:112863645-112864145              0.12  247-[-1]-11-[-2]-215
+chr5:138127197-138127697               0.12  34-[-2]-196-[+2]-112-[-1]-120
+chr16:49839621-49840121                0.12  96-[-1]-163-[-2]-26-[-1]-172
+chr6:35303481-35303981                 0.13  417-[+1]-67
+chr9:21362671-21363171                 0.14  64-[-1]-28-[+2]-381
+chr15:81700367-81700867                0.14  115-[-2]-108-[-2]-110-[+1]-129
+chr1:137838164-137838664               0.16  9-[+2]-206-[+2]-263
+chr11:102236405-102236905              0.17  98-[-1]-213-[+2]-162
+chr14:61272713-61273213                0.17  194-[-1]-14-[-1]-113-[+2]-136
+chr14:63796627-63797127                0.18  29-[-1]-30-[+1]-158-[-2]-240
+chr9:57618594-57619094                 0.18  196-[-1]-100-[-2]-13-[-2]-153
+chr10:60612190-60612690                0.22  143-[+1]-59-[+2]-166-[-1]-89
+chr3:151777796-151778296               0.22  16-[-2]-75-[+1]-72-[-1]-294
+chr1:133343883-133344383               0.26  65-[+2]-32-[-1]-114-[+2]-251
+chr7:110976195-110976695               0.26  293-[-1]-23-[+2]-157
+chr17:47735006-47735506                0.27  251-[+2]-238
+chr5:33616214-33616714                 0.27  193-[+1]-44-[-2]-236
+chr18:23982470-23982970                0.29  291-[-2]-198
+chr7:19832207-19832707                  0.3  235-[-2]-235-[+1]-3
+chr5:65202593-65203093                 0.33  39-[+1]-62-[+1]-199-[-1]-29-[+2]-57-[-1]-39
+chr1:173447614-173448114               0.41  294-[+2]-70-[-2]-89-[-1]-9
+chr15:79757891-79758391                0.41  142-[+1]-114-[+1]-122-[-2]-79
+chr15:58719281-58719781                0.45  214-[+1]-39-[-1]-68-[+2]-136
+chr1:156887119-156887619               0.45  303-[-2]-186
+chr12:82044358-82044858                 0.5  263-[+1]-159-[-2]-51
+chr9:20561645-20562145                 0.55  111-[-2]-378
+chr12:27135944-27136444                0.58  279-[-1]-149-[-1]-40
+chr12:112796794-112797294              0.58  235-[+2]-50-[+2]-28-[+1]-149
+chr10:110604369-110604869              0.58  235-[+2]-166-[+1]-72
+chr8:19984030-19984530                  0.6  124-[-2]-185-[-1]-164
+chr10:126642277-126642777              0.67  258-[-2]-32-[-1]-183
+chr14:79702844-79703344                0.67  253-[-2]-196-[-1]-24
+chr15:78243390-78243890                 0.7  237-[+2]-19-[+2]-1-[-1]-205
+chr7:151917814-151918314               0.72  222-[+2]-267
+chr11:117642060-117642560              0.77  27-[-2]-230-[+2]-201-[+1]-4
+chr1:134264178-134264678               0.78  18-[-1]-26-[-2]-85-[+1]-276-[-2]-41
+chr18:80416880-80417380                 0.8  92-[-1]-110-[+1]-11-[-2]-244
+chr7:38970375-38970875                 0.82  52-[+2]-135-[-1]-286
+chr13:3866266-3866766                   1.2  269-[-2]-220
+chr5:45951565-45952065                  1.2  267-[-2]-222
+chr19:45121628-45122128                 1.2  148-[+1]-336
+chr3:97461668-97462168                  1.4  310-[-2]-76-[+1]-87
+chr10:75308229-75308729                 1.5  382-[+1]-102
+chr10:128184604-128185104               1.6  18-[+1]-89-[+1]-120-[+2]-230
+chr4:135733850-135734350                1.6  83-[+1]-90-[-2]-274-[-1]-10
+chr16:32508975-32509475                 1.8  147-[-1]-60-[-1]-261
+chr7:104332488-104332988                1.9  228-[-1]-256
+chr16:91086848-91087348                   2  42-[+2]-64-[+1]-5-[-2]-351
+chr7:91033422-91033922                    2  471-[-2]-18
+chr13:81067500-81068000                 2.1  255-[+2]-234
+chr3:104843905-104844405                2.1  121-[-2]-9-[-2]-51-[-1]-267-[+2]-3
+chr12:70860461-70860961                 2.1  52-[+2]-192-[-2]-234
+chr11:69714224-69714724                 2.3  3-[+1]-206-[-2]-48-[-1]-200
+chr12:114390660-114391160               2.3  38-[-1]-15-[+2]-33-[-1]-235-[-1]-120
+chr8:83025150-83025650                  2.5  327-[-1]-90-[+2]-56
+chr4:76585120-76585620                  2.5  302-[-1]-10-[-1]-156
+chr13:76003199-76003699                 2.6  166-[-1]-96-[-1]-40-[-1]-19-[-1]-115
+chr6:121187425-121187925                2.6  378-[-2]-111
+chr10:59465795-59466295                 2.7  159-[-1]-147-[-1]-162
+chr8:3522196-3522696                      3  48-[-1]-311-[-1]-109
+chr17:24289205-24289705                 3.4  268-[-2]-206-[+2]-4
+chr13:54345922-54346422                 3.5  83-[+2]-329-[+1]-61
+chr11:117187372-117187872               3.6  67-[+1]-53-[+1]-93-[+2]-29-[+1]-111-[+2]-77
+chr11:60988820-60989320                 3.7  119-[+1]-138-[+2]-216
+chr5:97380648-97381148                  3.8  199-[+1]-56-[+2]-218
+chr1:169314208-169314708                3.8  198-[-2]-9-[-2]-271
+chr7:87847381-87847881                  3.9  137-[-2]-326-[+1]-10
+chr4:44262429-44262929                  4.5  45-[+1]-439
+chr2:152650541-152651041                4.5  283-[-1]-179-[+2]-11
+chr5:37127175-37127675                  4.7  146-[-1]-338
+chr17:5112057-5112557                   4.7  252-[+2]-237
+chr7:53193729-53194229                  4.9  191-[-2]-53-[-1]-229
+chr18:54151151-54151651                   5  54-[+1]-167-[+1]-247
+chr6:135115628-135116128                5.2  237-[-2]-14-[-1]-222
+chr7:103853792-103854292                5.5  287-[+2]-130-[-2]-61
+chr4:154285745-154286245                6.4  224-[+1]-260
+chr4:149892777-149893277                7.1  362-[+2]-127
+chr10:59256089-59256589                 7.3  300-[-2]-189
+chr5:121049618-121050118                7.6  21-[-1]-365-[-1]-82
+chr2:103728071-103728571                7.7  408-[-2]-81
+chr4:109112541-109113041                7.9  27-[-2]-19-[+2]-127-[+2]-294
+chr10:57252236-57252736                   8  158-[+2]-331
+chr9:59598186-59598686                  8.3  39-[+1]-230-[-1]-63-[+1]-47-[-1]-57
+chr6:145703215-145703715                8.3  443-[-1]-41
+chr5:105994747-105995247                8.5  348-[+1]-136
+chr16:92715758-92716258                 9.1  242-[-1]-242
+chr1:183146440-183146940                9.8  34-[+1]-162-[+1]-272
+chr1:75175760-75176260                  9.8  231-[-2]-258
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION III: ANNOTATED SEQUENCES
+********************************************************************************
+	- The positions and p-values of the non-overlapping motif occurrences
+	  are shown above the actual sequence for each of the high-scoring
+	  sequences from Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001 as 
+	  defined in Section II.
+	- For each sequence, the first line specifies the name of the sequence.
+	- The second (and possibly more) lines give a description of the 
+	  sequence.
+	- Following the description line(s) is a line giving the length, 
+	  combined p-value, and E-value of the sequence as defined in Section I.
+	- The next line reproduces the motif diagram from Section II.
+	- The entire sequence is printed on the following lines.
+	- Motif occurrences are indicated directly above their positions in the
+	  sequence on lines showing
+	   o the motif number of the occurrence (a minus sign indicates that
+	  the occurrence is on the reverse complement strand),
+	   o the position p-value of the occurrence,
+	   o the best possible match to the motif (or its reverse complement), and
+	   o columns whose match to the motif has a positive score (indicated 
+	     by a plus sign).
+********************************************************************************
+
+
+chr6:72223026-72223526
+  LENGTH = 500  COMBINED P-VALUE = 2.75e-06  E-VALUE =  0.00055
+  DIAGRAM: 50-[-2]-146-[-1]-52-[-1]-58-[-2]-140
+
+                                                       [-2]
+                                                       8.9e-05
+                                                       CACCACACCCA
+                                                       + ++++++ ++
+1    ACAAAGTTAGAGACCCAAAGAAGAAAGGTTTGGTCTCTTCTTCCATCAGAATCCACACACAAGGGAAATGGTTAG
+
+                                                              [-1]
+                                                              1.0e-06
+                                                              GTTCCCTCCCCCTGCT
+                                                              +++++++ ++ +++++
+151  TCCGTGCTTCGTGGTTTGTGACCTTGGATTTAGAAGCACAGTAATTTAGCCTGGTAAGTGGCCTGCCTCAGCTGA
+
+                                                       [-1]
+                                                       2.8e-05
+                                                       GTTCCCTCCCCCTGCT
+                                                          ++++++++++++
+226  GATCCCATGGAGCCAGCTCTTGTTTGGTCAGTCTTGTCTACCCATCTTCCTGCCCCTCCCCCACCACCACCCTGA
+
+                                                      [-2]
+                                                      1.7e-07
+                                                      CACCACACCCA
+                                                      +++++++++++
+301  TTACGGGGCATGCCCAGTTCACTTACCAGACCTCACAGCCGACCCCACCCACCACACCCATCCCAGACAGCACTC
+
+
+chr1:36977019-36977519
+  LENGTH = 500  COMBINED P-VALUE = 8.33e-06  E-VALUE =   0.0017
+  DIAGRAM: 197-[-1]-178-[-2]-98
+
+                                                    [-1]
+                                                    1.4e-07
+                                                    GTTCCCTCCCCCTGCT
+                                                    +++ +++++++++ ++
+151  GCCAGGCTGCCTTTGTTTGGGTCCTGTTTCCTGGCTTCTGCTAGCCGGTTACCTCCCCCTTCTCTTAAGGCAGAC
+
+                     [-2]
+                     4.0e-06
+                     CACCACACCCA
+                     + +++++++++
+376  GTGAGTCAGAATCTATCTCCACACCCACCTGGTGAAGACTGTTCCATCCTTCTCTATAGACAGTCTGCTCACAGG
+
+
+chr1:88208803-88209303
+  LENGTH = 500  COMBINED P-VALUE = 2.30e-05  E-VALUE =   0.0046
+  DIAGRAM: 205-[-1]-107-[-2]-161
+
+                                                            [-1]
+                                                            2.5e-06
+                                                            GTTCCCTCCCCCTGCT
+                                                            ++++++++  ++++++
+151  ACCAGCAGGATAACTCCCTGCCCCATTCCCTGGCCAGCCACAGATAACCCTCAGGGTGGCCTTTGCCAGCTTTTG
+
+                                 [-2]
+                                 6.7e-07
+                                 CACCACACCCA
+                                 +++++++++++
+301  AGTCCAATTTAAAGGGAACCCAGCCCTGCACCACACCCTATTAGAAAATATATANNNNNNNNNNNNNNNNNNNNN
+
+
+chr19:56465963-56466463
+  LENGTH = 500  COMBINED P-VALUE = 4.36e-05  E-VALUE =   0.0087
+  DIAGRAM: 309-[+2]-78-[+1]-5-[-1]-65
+
+              [+2]
+              8.1e-07
+              TGGGTGTGGTG
+              +++++++++ +
+301  AGATAAGGCTGGGTGTGGGGAAGTCAGCCAGAGCGGAGGAAGCTGCATAGCAAGAAGCAGAGACTGGGGTGGGGC
+
+                            [+1]                 [-1]
+                            2.4e-05              4.2e-06
+                            AGCAGGGGGAGGGAAC     GTTCCCTCCCCCTGCT
+                            ++++ ++++ +++  +      +++++++ ++ ++++
+376  TAGGGCAGTGTCTCACTAAGCAGAGGTTGGGGTGGGGCCAGAGGCTGCCCTCTCCTTGCTCAGAGGGACTCAAAG
+
+
+chr13:57679178-57679678
+  LENGTH = 500  COMBINED P-VALUE = 1.32e-04  E-VALUE =    0.026
+  DIAGRAM: 176-[-1]-57-[+2]-240
+
+                               [-1]
+                               1.8e-07
+                               GTTCCCTCCCCCTGCT
+                               ++ +++++++++++++
+151  GCTGCCAACTACTATTGACTACTGTTGTCGCCTTCTCCAGCTTCTATCTTTCAGCTCCAGCTGCATCTGCAAGAG
+
+                             [+2]
+                             6.4e-05
+                             TGGGTGTGGTG
+                             ++ ++++ +++
+226  TCACGCCCTTCTTAGAACTGCAGCTGTGTGTAGTGGGACTGTTCACTTTCTCAGTAAGAGTGAGGCACCTGTGAC
+
+
+chr19:5845899-5846399
+  LENGTH = 500  COMBINED P-VALUE = 1.40e-04  E-VALUE =    0.028
+  DIAGRAM: 9-[+1]-69-[-1]-26-[+1]-200-[+2]-137
+
+              [+1]
+              9.2e-05
+              AGCAGGGGGAGGGAAC
+               +++++ +++++++ +
+1    AATTCCACTCGGTGGCGGAGGGATCTCTGCGGTGGCGCGTCAGGCGGTAGGGGTGGGGGGGTTGGGGCGGGACCG
+
+                        [-1]                                      [+1]
+                        2.3e-05                                   8.1e-06
+                        GTTCCCTCCCCCTGCT                          AGCAGGGGGAGGGA
+                        ++++++ ++ ++++++                          +++++++ + +++
+76   GGCGCGTGACTTCTCGGGCGTTGCCGCCGCCTGCTCGCAGGGTGACGTCAGTGCGGGCAGCAGCAGGGTGGGGGT
+
+     
+     
+     AC
+     +
+151  GGGGAAGAACTATCCCAGCAGCTTGGGTGGAATGCTTAATTGCGTCTAAGGTTAATTAAATTGCGGGAAAGGTGG
+
+                                                         [+2]
+                                                         1.5e-06
+                                                         TGGGTGTGGTG
+                                                         ++++++++++
+301  GGTTGAAGAGCGCCCAGTACAGTTAAGTGATTTTAGAAAACATTTTTGCTTTTGGGTGTGGTATAGTGAGAAAAA
+
+
+chr9:120025371-120025871
+  LENGTH = 500  COMBINED P-VALUE = 1.50e-04  E-VALUE =     0.03
+  DIAGRAM: 201-[+2]-173-[+2]-104
+
+                                                        [+2]
+                                                        1.7e-07
+                                                        TGGGTGTGGTG
+                                                        +++++++++++
+151  CCTGAAGGATCTCAGAGGAGAAACCACAGATGCATATGTGGAGAAAGGAGCTGGGTGTGGTGGGCCGACCTGCTG
+
+               [+2]
+               8.4e-05
+               TGGGTGTGGTG
+               +++ +++++ +
+376  GCCATTGCCCTGGTTGTGGAGGAGCCAGGATTAAAGTACTTCATTACGTTACAGAAACACAAGCTAGGCTCGAAT
+
+
+chr8:97323995-97324495
+  LENGTH = 500  COMBINED P-VALUE = 1.51e-04  E-VALUE =     0.03
+  DIAGRAM: 183-[-2]-225-[+1]-48-[+1]-1
+
+                                      [-2]
+                                      6.7e-06
+                                      CACCACACCCA
+                                      + ++ ++++++
+151  NNNNNGGGTCGAGGAGATCACCTAAGAGGAAGGAGCCCCACCCACCCCTGCTCCTATGGGAAGAAGGCAAGGTGG
+
+                                                 [+1]
+                                                 8.4e-05
+                                                 AGCAGGGGGAGGGAAC
+                                                 +++++ ++ ++++++
+376  GCTGAGAGCTGGAAGGAGCCCAGGCGTGGCAGGAAGGGTGTGCAAGCAGCAGCAGGCAAAGCCAGGCAAAGCAGG
+
+                                      [+1]
+                                      1.9e-06
+                                      AGCAGGGGGAGGGAAC
+                                      +++++++++ +++
+451  GAGGAAGCTGCTGTCCCTTCTGGCTGGGGCAGAAGCAGGGGGGGGGGTGT
+
+
+chr7:105490727-105491227
+  LENGTH = 500  COMBINED P-VALUE = 1.56e-04  E-VALUE =    0.031
+  DIAGRAM: 247-[-2]-129-[+1]-97
+
+                           [-2]
+                           1.7e-07
+                           CACCACACCCA
+                           +++++++++++
+226  GTTCTAAGACCTGAACCACACCCACCACACCCACCCATGTGAAAGTTTAAAGATTATGTAATCCTAAAGCTAAAC
+
+                 [+1]
+                 8.4e-05
+                 AGCAGGGGGAGGGAAC
+                 ++++++++ +  ++ +
+376  CTCACACCCCCAAGCTGGGGCATAGACCTCCCAGAAGGAGCAAACGTGGGCCTGAGCTCCTCGCTTGGCTAACAC
+
+
+chr7:111007530-111008030
+  LENGTH = 500  COMBINED P-VALUE = 2.17e-04  E-VALUE =    0.043
+  DIAGRAM: 220-[+2]-269
+
+                                                                           [+2]
+                                                                           4.4e-
+                                                                           TGGGT
+                                                                           +++++
+151  TTTTATTTAAATAAGTAGAAGTAGAAAGAACTGGTGTTTTTCTTCTTCTGGGACTTGGGGTAGTGTCAGCTGGGT
+
+     
+     06
+     GTGGTG
+     + +++
+226  GGGGTCACAGACTGTGGTGACAGATAAGAGCCAGAGCTGCACAGAGCTGAGTCAAGGTTGAGGCCTCCGTGAGAT
+
+
+chr11:57590460-57590960
+  LENGTH = 500  COMBINED P-VALUE = 2.50e-04  E-VALUE =     0.05
+  DIAGRAM: 300-[-2]-42-[-2]-78-[-1]-42
+
+     [-2]                                                 [-2]
+     4.0e-06                                              9.7e-07
+     CACCACACCCA                                          CACCACACCCA
+     + +++++++++                                           ++++++++++
+301  CTCCACACCCAAAGCCACTGTGGCCTCCATTCTGGACTGTAGTATCTGCCCAGGACCACACCCACCACGCCCCAT
+
+                                                                        [-1]
+                                                                        2.3e-05
+                                                                        GTTCCCTC
+                                                                         + +++ +
+376  GAGCAGAGCCAACTTTGTAAAGTTGAATGGGATTAAGATATCCTGTCTAGTCATGCCCCGACGAGAGCCCCCCCC
+
+     
+     
+     CCCCTGCT
+     ++++ +++
+451  CCCCGCCTTCCCTTCCCTCACAGCCCACTGGGTGCCAGGCCTTCGACGTC
+
+
+chr4:43977111-43977611
+  LENGTH = 500  COMBINED P-VALUE = 2.74e-04  E-VALUE =    0.055
+  DIAGRAM: 67-[-1]-148-[+2]-164-[-1]-78
+
+                                                                        [-1]
+                                                                        8.0e-05
+                                                                        GTTCCCTC
+                                                                         ++++++
+1    GAGATCTCCAAGGCTCAGTGGGAAACAAGCAGGAGAAAGTATAAGCCCAGCCTCGGGGGCAGATGGGTCTGCCTG
+
+     
+     
+     CCCCTGCT
+     ++ +++++
+76   CTTCTCCTCTAGCTCCTCAGCAAAACTAAAAGTGGATCCCTGCCCTTCCCCCATCATGGGCAGCTGAGGGCCCTC
+
+           [+2]
+           9.7e-07
+           TGGGTGTGGTG
+           ++++++++++
+226  CCTGGCTGGGTGTGGTCGCCAGTGATAACTTGCCTCCTAAGGCTCTTGCCCTGCTCAGACTGAGAGGGGACTCCT
+
+                                    [-1]
+                                    2.6e-05
+                                    GTTCCCTCCCCCTGCT
+                                    +  ++++  +++++++
+376  TTGGTGATCCCCTGCAGAGGCCCTGGCTGAGGGAGCCTGACCCTGCTGGCTCCTGGCGCTGATCTTGTGTTGGTT
+
+
+chr17:28960252-28960752
+  LENGTH = 500  COMBINED P-VALUE = 4.01e-04  E-VALUE =     0.08
+  DIAGRAM: 224-[+2]-31-[-1]-43-[+2]-164
+
+                                                                               [
+                                                                               1
+                                                                               T
+                                                                               +
+151  GTGCTACTCTGCTCTGGGCTGCTGTAGTCCTAAGAGTCTGCGCTCTTCAACGCACTGGCTCTGTGAGGTAGCTCT
+
+     +2]                                      [-1]
+     .5e-06                                   2.6e-05
+     GGGTGTGGTG                               GTTCCCTCCCCCTGCT
+     ++++++++ +                               ++++++ +  ++++++
+226  GGGTGTGGCTGACCCTAGGCCCTTATCCTGTCTTAGCTTCTGCTGCCATTGCCAGCTGGGTTGGAGAGGGCTTGA
+
+                              [+2]
+                              1.8e-05
+                              TGGGTGTGGTG
+                              ++ ++++++ +
+301  GAGTGGTTATCAGAAGAGGTAAGACTGTGTGTGGCTCTTCAAGAGGCAGAGGACCTCCCTGATAATTGAGGTTTG
+
+
+chr15:91082416-91082916
+  LENGTH = 500  COMBINED P-VALUE = 4.55e-04  E-VALUE =    0.091
+  DIAGRAM: 133-[+1]-96-[-2]-244
+
+                                                               [+1]
+                                                               6.6e-05
+                                                               AGCAGGGGGAGGGAAC
+                                                               ++++  + +++ ++++
+76   GGGAGCAAGCAGAGCTCCCTCTCCTTTGGGAGAAATGTAAACTGGCTTTACGTCCAAGAGGAAAGAGAGACAGCT
+
+                         [-2]
+                         6.7e-07
+                         CACCACACCCA
+                         +++++++++++
+226  AGCCTTTCAGAGATAAAAGGCACCACACCCTCCCAGCAGAGACATCTGTAGCCATAGTCTCTTATCAGGCTTTAT
+
+
+chr13:112863645-112864145
+  LENGTH = 500  COMBINED P-VALUE = 5.86e-04  E-VALUE =     0.12
+  DIAGRAM: 247-[-1]-11-[-2]-215
+
+                           [-1]                       [-2]
+                           6.0e-05                    9.7e-07
+                           GTTCCCTCCCCCTGCT           CACCACACCCA
+                           +++  ++++++ ++++            ++++++++++
+226  CCAGGTAGGGTGGAGCCCAGATGTGAGCTCCTCTAGCTGCTCACACTCTGACCACACCCAAATCTGCATATGGAA
+
+
+chr5:138127197-138127697
+  LENGTH = 500  COMBINED P-VALUE = 6.08e-04  E-VALUE =     0.12
+  DIAGRAM: 34-[-2]-196-[+2]-112-[-1]-120
+
+                                       [-2]
+                                       4.3e-05
+                                       CACCACACCCA
+                                       + ++++ ++++
+1    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNCCACCCCACCCCCACCAAAAAAAAAGCCTCTTGTACATTTTCAG
+
+                     [+2]
+                     2.6e-06
+                     TGGGTGTGGTG
+                     ++++++++++
+226  GTCTGTCTTTTGCTACAGGGTGTGGTCTGCAAGAGCAACCAGAGGGTGCGCTTCCTCCTCCTGTCTCTACTCCAC
+
+                                                                     [-1]
+                                                                     2.3e-05
+                                                                     GTTCCCTCCCC
+                                                                     + ++ +++++
+301  CCAGGCCATATCAGAGAGTGACAACCCTATTTCCCCTCATAATCAGCAAGAGCACAGGCAGCCCGGGGACTCCCT
+
+     
+     
+     CTGCT
+     ++ ++
+376  CTTCTGCTATTGCTCCTGTGGCCTGGTGGGGAGGGCTTGGTGGCTTTCCTGGTAAGAAAAAGGCCCTTCGCCCTT
+
+
+chr16:49839621-49840121
+  LENGTH = 500  COMBINED P-VALUE = 6.22e-04  E-VALUE =     0.12
+  DIAGRAM: 96-[-1]-163-[-2]-26-[-1]-172
+
+                          [-1]
+                          5.7e-06
+                          GTTCCCTCCCCCTGCT
+                           +++ +++++++++++
+76   AAGGACACCGGTTGAGAAGGTTTGCTCTTCCCCTCCTGCAGTGAATACTGTCTTTCAGGCCTGGAGGACTCAAGG
+
+                                                       [-2]
+                                                       2.0e-05
+                                                       CACCACACCCA
+                                                       ++ ++++++++
+226  TATGAGCCGGTGCCAGCTGAGTCTAGATGGTAGAGTTTTACACTTGAATGAAACACACCCTGCCCTCGGTTCTGG
+
+                 [-1]
+                 3.1e-06
+                 GTTCCCTCCCCCTGCT
+                 +++++++++  +++++
+301  GAGCTCCACTCTGCTGCCTCCATCTGCTACCTCTGATAAATGCTCATATTTTAAATATGTTACAATCAGCATACG
+
+
+chr6:35303481-35303981
+  LENGTH = 500  COMBINED P-VALUE = 6.41e-04  E-VALUE =     0.13
+  DIAGRAM: 417-[+1]-67
+
+                                               [+1]
+                                               1.5e-06
+                                               AGCAGGGGGAGGGAAC
+                                               +++++++++++ ++ +
+376  CCAGAATGTGCTGACTCTGTAACCATTCCTCACTTGGAACCAAGCTGGGGAAGCGCCCCACCCCCACCCCTCAAT
+
+
+chr9:21362671-21363171
+  LENGTH = 500  COMBINED P-VALUE = 6.77e-04  E-VALUE =     0.14
+  DIAGRAM: 64-[-1]-28-[+2]-381
+
+                                                                     [-1]
+                                                                     7.6e-06
+                                                                     GTTCCCTCCCC
+                                                                     ++ ++++  ++
+1    CTCTGGCCTTTGGCCATGATGGCGGGTTCTGGGAGTCCTTTCCTAGGTAAGGGCTGCCTGGAGTGCAGCCTATTC
+
+                                      [+2]
+                                      8.8e-06
+     CTGCT                            TGGGTGTGGTG
+     +++++                            ++++++++ ++
+76   CAGCTCTTCCATACCCACTGGGAAGAGTTCTGTTGGGTGTGCTGTTGGCTCTGGGAGAAGCGTGCGTGGAGGAGC
+
+
+chr15:81700367-81700867
+  LENGTH = 500  COMBINED P-VALUE = 6.94e-04  E-VALUE =     0.14
+  DIAGRAM: 115-[-2]-108-[-2]-110-[+1]-129
+
+                                             [-2]
+                                             2.8e-05
+                                             CACCACACCCA
+                                                ++++++++
+76   NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNACACACCCATTCGCAGGAGACAGCAAGGTACAT
+
+              [-2]
+              9.7e-07
+              CACCACACCCA
+               ++++++++++
+226  TCTTTATTAGACCACACCCAGTTTGGCTCACAGGCTTGAAGAAATTACCTAGATAACTAGCTGAACACTGCAATC
+
+                                                            [+1]
+                                                            7.3e-05
+                                                            AGCAGGGGGAGGGAAC
+                                                            ++++ ++++++ +++
+301  TCCACAGCCCAGATCAGAAGAGGTGGCCATGGATGGCAAAATGGTTCAAAGTAAAAGGAAGAGAAGAGCGGGTAG
+
+
+chr1:137838164-137838664
+  LENGTH = 500  COMBINED P-VALUE = 7.84e-04  E-VALUE =     0.16
+  DIAGRAM: 9-[+2]-206-[+2]-263
+
+              [+2]
+              4.3e-05
+              TGGGTGTGGTG
+              ++++ ++++ +
+1    AGAGAAGCATGGGGGTGGGGGTGGGAGAACCTGCCTTGTTTTGGTTTTTGTGCATTTGACAAAACTCACCAGCCT
+
+      [+2]
+      1.5e-06
+      TGGGTGTGGTG
+      +++++++++ +
+226  ATGGGTGTGGCTCTCTCTCCAGCTGGGAGCCCTGGAAGGGACAAGATAGAAGTCCTGTCCAGAAGCCAAGTCACG
+
+
+chr11:102236405-102236905
+  LENGTH = 500  COMBINED P-VALUE = 8.27e-04  E-VALUE =     0.17
+  DIAGRAM: 98-[-1]-213-[+2]-162
+
+                            [-1]
+                            8.1e-06
+                            GTTCCCTCCCCCTGCT
+                            ++ +++ + ++++++
+76   CTGACCCAACCCTGTCTGTCCAGGCCCCCCCTCCCAGCCCATAAGGACCCCTTCCTTGTTGAGAAAATTTTCTCC
+
+                                [+2]
+                                1.0e-05
+                                TGGGTGTGGTG
+                                ++++++++ +
+301  ATGGCAGAGTCACAGAGCCCAAGCCTATGGGTGTGTTCCCTGCCCTGTGTATGTCTAGGGGAAAAAGCTTAACAC
+
+
+chr14:61272713-61273213
+  LENGTH = 500  COMBINED P-VALUE = 8.52e-04  E-VALUE =     0.17
+  DIAGRAM: 194-[-1]-14-[-1]-113-[+2]-136
+
+                                                 [-1]                          [
+                                                 6.3e-05                       3
+                                                 GTTCCCTCCCCCTGCT              G
+                                                 ++++ + + + +++++              +
+151  AATTAAGAGTCTGAAACAGTCCTCTGGAACTGCAGTGTACACAGGTTCTCACGCTCAGCTGCGGGACACTATCTG
+
+     -1]
+     .1e-06
+     TTCCCTCCCCCTGCT
+     + +++ +++ ++ ++
+226  CCCCCCTCCTCATCTGTCTCCTGGAGATAAGTCCAAGCCTCTTAGCATCCTTCTGAGAACCCAGAGAGACTCAGG
+
+                                                          [+2]
+                                                          2.8e-05
+                                                          TGGGTGTGGTG
+                                                          ++++++++
+301  TGACAGGCCTTCAACACAGCACACGGCCTGGCAGGGCTGATAAGGAGGAGCAGTGGGTGTGTCCTTCATCTTTCC
+
+
+chr14:63796627-63797127
+  LENGTH = 500  COMBINED P-VALUE = 8.76e-04  E-VALUE =     0.18
+  DIAGRAM: 29-[-1]-30-[+1]-158-[-2]-240
+
+                                  [-1]
+                                  8.8e-05
+                                  GTTCCCTCCCCCTGCT
+                                   +++++ + +++++++
+1    CTGCTGGGCGCGGGGCTCACCTGTCGGGATCTCCCGCTCCCACCTGTGTTTAGACGCCGGGGAGTGGGCAGGGCG
+
+     [+1]
+     3.5e-05
+     AGCAGGGGGAGGGAAC
+     ++++++ ++ + ++++
+76   AGGAGGCGGGGCCAGCGCCGGACGTCCCGCCCACCTCCCGCCCTCCTCAACCGGCCGCGCCGCTCGCGCCTCCAG
+
+                             [-2]
+                             2.6e-06
+                             CACCACACCCA
+                              ++++++++++
+226  GAAGCCGGAGGAGCCTGGCGCGATGACCACACCCTAGAATTTGATTGGAGAGCTGGAAAGCAGCCAGCGAACACG
+
+
+chr9:57618594-57619094
+  LENGTH = 500  COMBINED P-VALUE = 8.86e-04  E-VALUE =     0.18
+  DIAGRAM: 196-[-1]-100-[-2]-13-[-2]-153
+
+                                                   [-1]
+                                                   2.7e-05
+                                                   GTTCCCTCCCCCTGCT
+                                                   +  +++ +++ +++++
+151  TCTGGCATTCTATAACAGAGCCCCTGGTACAGCTGTCCTGAGCTCTGGAGCCCTCTGCAGCTACAAGGGAGAGGT
+
+                 [-2]                    [-2]
+                 3.4e-06                 5.9e-05
+                 CACCACACCCA             CACCACACCCA
+                 ++++ ++++++             + ++++++++
+301  TCCACCTTTCTCCACCCCACCCTTCCCCAAGCTATGAGCCACACCCCCTTGTGTACAAGCTATGACTCAAGACTC
+
+
+chr10:60612190-60612690
+  LENGTH = 500  COMBINED P-VALUE = 1.09e-03  E-VALUE =     0.22
+  DIAGRAM: 143-[+1]-59-[+2]-166-[-1]-89
+
+                                                                         [+1]
+                                                                         7.0e-05
+                                                                         AGCAGGG
+                                                                          ++++++
+76   CTTCACACTAGGTTGGGGGAAAAAAAAACCCCGAATTGACCTTTCAAATAGGAATGACTACACTGAAGTGCTGGA
+
+                                                                         [+2]
+                                                                         1.7e-06
+     GGAGGGAAC                                                           TGGGTGT
+     + +++  ++                                                           +++++++
+151  GCAGGTGACAGCACAGTGACAGCAGTGACAGCCAACTTTGCCCCCTTGTGAATGCTGATACTCAAATGAGGGTGT
+
+     
+     
+     GGTG
+     ++++
+226  GGTTAGCAATGGCATTCTTATCTCCACCTAGTGTGTCCGAGATGGGACATTTTACCTCCTCTGCATCCCGTGACA
+
+                         [-1]
+                         7.3e-05
+                         GTTCCCTCCCCCTGCT
+                          +++ ++++++++ +
+376  ACAACCAAAAGCCCCAGGTACCTCTCTCCTCCATCCAGATCCCCTGAAATAACCCCTGGTTGACACACGCCCTTC
+
+
+chr3:151777796-151778296
+  LENGTH = 500  COMBINED P-VALUE = 1.11e-03  E-VALUE =     0.22
+  DIAGRAM: 16-[-2]-75-[+1]-72-[-1]-294
+
+                     [-2]
+                     2.8e-05
+                     CACCACACCCA
+                      ++++++ +++
+1    GGTAAAGACGCGAGATGACCACAGCCAACGGCAGAGAGGACTGAACAGAGCAGAGGAGAAACCGGTCCAGCCCAT
+
+                                [+1]
+                                4.2e-06
+                                AGCAGGGGGAGGGAAC
+                                ++++ ++ +++++++
+76   GAGTTCTGCAAAGTCAAAGACTTCAGAAGCAAGGAGAGGGCAGTTGCACAGTCCCGCCCAGCCGGGTGACTCTGC
+
+                                             [-1]
+                                             2.2e-05
+                                             GTTCCCTCCCCCTGCT
+                                              ++++++++  +++++
+151  GCTTTCTCTCTCTGGCCTGCCTGGGATGATTCATCTAAAACTTCCCTCCGACTGCTGTGAGCCCTGAGCTGCTCA
+
+
+chr1:133343883-133344383
+  LENGTH = 500  COMBINED P-VALUE = 1.30e-03  E-VALUE =     0.26
+  DIAGRAM: 65-[+2]-32-[-1]-114-[+2]-251
+
+                                                                      [+2]
+                                                                      5.9e-05
+                                                                      TGGGTGTGGT
+                                                                      ++++ + +++
+1    AAAATAATTAAAATGATCTTATACATCTCTAGACTGGGCAAGGATTATGTCAAAACTGATTTTGCTGGGGGGGGT
+
+                                      [-1]
+                                      2.1e-05
+     G                                GTTCCCTCCCCCTGCT
+     +                                + ++++++ ++++++
+76   GTTCACATTTTTTTGTTAGAGGGTAACAGGGAAGGGGCCTCTTCCACCAGCAGAAGCATTCACAGGTCCTTCAGC
+
+                  [+2]
+                  6.7e-06
+                  TGGGTGTGGTG
+                  +++++++++
+226  ACTGGGTAGTTGTAGGGTGTGGCCTGATTGATCATGGCAGCATACTTGGTGTTGTGGGCTAACCATGGGGATAAT
+
+
+chr7:110976195-110976695
+  LENGTH = 500  COMBINED P-VALUE = 1.31e-03  E-VALUE =     0.26
+  DIAGRAM: 293-[-1]-23-[+2]-157
+
+                                                                         [-1]
+                                                                         3.0e-05
+                                                                         GTTCCCT
+                                                                          ++++++
+226  CAACTATGTCAGAAGCAAATGTGAGGAGCAACTGATCCTACCTCACCTTATATGCTCTGCCCTGGCTCCTGCCCT
+
+                                     [+2]
+                                     4.7e-06
+     CCCCCTGCT                       TGGGTGTGGTG
+     + +  ++++                       +++++++++ +
+301  CTCTATCCTGTGTGAGCAGATTGGCCCTTACCAGGGTGTGGCTCTACGGAATCAGGCTTCGGTGATGACAAGCAT
+
+
+chr17:47735006-47735506
+  LENGTH = 500  COMBINED P-VALUE = 1.36e-03  E-VALUE =     0.27
+  DIAGRAM: 251-[+2]-238
+
+                               [+2]
+                               1.1e-06
+                               TGGGTGTGGTG
+                               ++++++ ++++
+226  ATCTCTGGCTCCAGTCTGGAGAGGAGTGGGTGGGGTGAAGGACACTTGGCATGTAGATACCCTTCTCTTGACATC
+
+
+chr5:33616214-33616714
+  LENGTH = 500  COMBINED P-VALUE = 1.37e-03  E-VALUE =     0.27
+  DIAGRAM: 193-[+1]-44-[-2]-236
+
+                                                [+1]
+                                                7.7e-05
+                                                AGCAGGGGGAGGGAAC
+                                                 + ++++++ + + ++
+151  ATACACATGAGCCTCCAGGGAGTTCAGCTCTGAAGAGGTGCAGTGTAGGGGAGGAGTACCCACCACCAGTCCAGG
+
+                                 [-2]
+                                 2.0e-06
+                                 CACCACACCCA
+                                 + +++++++++
+226  ATGAAGGCAGGCCTGGAGGGCCTTACCCCGCCACACCCTGAAACAAACTGACAGGATCTGCAAAATGGCCTTGTG
+
+
+chr18:23982470-23982970
+  LENGTH = 500  COMBINED P-VALUE = 1.45e-03  E-VALUE =     0.29
+  DIAGRAM: 291-[-2]-198
+
+                                                                       [-2]
+                                                                       5.0e-06
+                                                                       CACCACACC
+                                                                       ++++++ ++
+226  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNTAAAGCCACCACGCC
+
+     
+     
+     CA
+     ++
+301  CAGCTGACTAAGCATCTTAATCCTTGGACATAGATGTACTTTTTTAAAAAAAGAATATTTATGGTTGAAGTTATT
+
+
+chr7:19832207-19832707
+  LENGTH = 500  COMBINED P-VALUE = 1.52e-03  E-VALUE =      0.3
+  DIAGRAM: 235-[-2]-235-[+1]-3
+
+               [-2]
+               2.1e-06
+               CACCACACCCA
+                 +++++++++
+226  AAAAGCCCCAGGCCACACCCAAGATGTCTGACTATAGGTAACAGGTTCATTCTCCCTGGCCCTTGTCCCTAGAGG
+
+                                    [+1]
+                                    8.0e-05
+                                    AGCAGGGGGAGGGAAC
+                                    +++++  ++ +++++
+451  GCTGAACTAGGGACAGAGGACACACATGGCTAGGTGATGAGGGGAGGACA
+
+
+chr5:65202593-65203093
+  LENGTH = 500  COMBINED P-VALUE = 1.63e-03  E-VALUE =     0.33
+  DIAGRAM: 39-[+1]-62-[+1]-199-[-1]-29-[+2]-57-[-1]-39
+
+                                            [+1]
+                                            5.0e-06
+                                            AGCAGGGGGAGGGAAC
+                                            +++++++++++++
+1    GTTAAGGAGGGGCAACCTCTTAGAACAGGGACTGGAGGGAGGAGGAGGAGGCTTGGGCTGGACTGGAGCCATGTT
+
+                                               [+1]
+                                               5.7e-06
+                                               AGCAGGGGGAGGGAAC
+                                                +++ +++++++++++
+76   GCCCAGCCAAGGTTGCAAGTGCTTTCTGGTTTGTGTTTACTCTGGAAGGGGAGGGCACCTCCCCCCCCCCCCCCC
+
+                                     [-1]
+                                     3.1e-05
+                                     GTTCCCTCCCCCTGCT
+                                      +++++ + ++++++
+301  TTCAGCTTGGAGCCAGTCGGGTCCCTCCCAGCCTTCCCACTCCCTGCAGGGTGGGGCCCCATGGGTGGAGGCCCA
+
+       [+2]                                                                [-1]
+       7.4e-05                                                             4.1e-
+       TGGGTGTGGTG                                                         GTTCC
+       ++++++  +++                                                         +++++
+376  GCAGGGTGGAGTGAGGTGGGTCTCCAGTGATAGGGAGGGCACCTAGTGAGCCAGGCAGATGAGAGGCCCCGTGGC
+
+     
+     05
+     CTCCCCCTGCT
+     +++ + ++++
+451  CTCACGCAGCCTTTCTGGATTTGATTATGTAAGGCCTCACCGAGGAGAAC
+
+
+chr1:173447614-173448114
+  LENGTH = 500  COMBINED P-VALUE = 2.04e-03  E-VALUE =     0.41
+  DIAGRAM: 294-[+2]-70-[-2]-89-[-1]-9
+
+                                                                          [+2]
+                                                                          3.2e-0
+                                                                          TGGGTG
+                                                                          +++++
+226  CTTCCTGAATTATAAATTTCTCCATTCAAGCTCTGGAAGCTAAGGACCTTTTTTTTAAGGCCTGGCCCTTGGGTC
+
+     
+     5
+     TGGTG
+     +++ +
+301  TGGGGATGGGAATAGGTAAGGGTTTCTCAGTGTGTCTGATATTTAATTCCAAGAACCGGAATTAAAGGCATGAGC
+
+     [-2]
+     4.3e-05
+     CACCACACCCA
+     + ++++ ++++
+376  AGCCACTCCCACCCAGCACATAATTCTGTGACACACAGNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNCA
+
+                              [-1]
+                              7.2e-06
+                              GTTCCCTCCCCCTGCT
+                              ++ +++ ++++++++
+451  AGATGAGAAAGTTGGGGAGTAAAGTGCCCCCCTCCCCTCCCTGAACCCTT
+
+
+chr15:79757891-79758391
+  LENGTH = 500  COMBINED P-VALUE = 2.07e-03  E-VALUE =     0.41
+  DIAGRAM: 142-[+1]-114-[+1]-122-[-2]-79
+
+                                                                        [+1]
+                                                                        6.8e-06
+                                                                        AGCAGGGG
+                                                                        ++ +++++
+76   CCACATTAGAGAGGGGCCAAGATCCTAGAATCAAGTCCCTTTGGCAGAAGAGAGGAAGCTGTGGGACAGAAGGAG
+
+     
+     
+     GAGGGAAC
+     + +++++
+151  GTGGGAGGCCACCAGTCCCCGAGGCCAAGTAAAACAGCAAGGTCTTGAAGAGAGGCCCAAAACTTGATGCAAAAT
+
+                                                    [+1]
+                                                    5.4e-06
+                                                    AGCAGGGGGAGGGAAC
+                                                    +++++ + +++++ ++
+226  GCGCTGCAAATATCTGACTTACAGAAAGCACAGCGCTTGCGCATTCAAGCAGAATGAGGGTGCAAACCCACATCT
+
+                                        [-2]
+                                        4.4e-05
+                                        CACCACACCCA
+                                        ++++  +++++
+376  CACTGCCACAGCCCGGTAAACAAGCTCTACTACTGCACCCGACCCAGCTACGCAGTACCAGCGAGCTGGAGTCAG
+
+
+chr15:58719281-58719781
+  LENGTH = 500  COMBINED P-VALUE = 2.25e-03  E-VALUE =     0.45
+  DIAGRAM: 214-[+1]-39-[-1]-68-[+2]-136
+
+                                                                     [+1]
+                                                                     1.6e-05
+                                                                     AGCAGGGGGAG
+                                                                     ++ ++++ +++
+151  TATCGTAATAGCTGATATAGAGGCTTTGGTAAAAGAAAACCGGGGCCTACAGTGCCTCGTATACAGATGGAAGAG
+
+                                                 [-1]
+                                                 4.7e-06
+     GGAAC                                       GTTCCCTCCCCCTGCT
+     ++ +                                        +++++ ++ +++++++
+226  GGGAAAGTGAGCAAACAAAGCCCAAACCACAAAACTGGGTGGAGGTGCCATCTTCCTGCTCCAAACACCTTCCCC
+
+                                                          [+2]
+                                                          5.6e-05
+                                                          TGGGTGTGGTG
+                                                           ++++++++ +
+301  CAAAAGGGTTCTGTTAAAGTCTGATAATTTTATTTACAGACCTCCTCCCTGTGCGGGTGTGGGGTGGAGTGGGAA
+
+
+chr1:156887119-156887619
+  LENGTH = 500  COMBINED P-VALUE = 2.25e-03  E-VALUE =     0.45
+  DIAGRAM: 303-[-2]-186
+
+        [-2]
+        9.7e-07
+        CACCACACCCA
+         ++++++++++
+301  GGTGACCACACCCAACAAGCTGGGCCAAGACGACTTTNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNGCAC
+
+
+chr12:82044358-82044858
+  LENGTH = 500  COMBINED P-VALUE = 2.48e-03  E-VALUE =      0.5
+  DIAGRAM: 263-[+1]-159-[-2]-51
+
+                                           [+1]
+                                           6.8e-06
+                                           AGCAGGGGGAGGGAAC
+                                            ++++ ++++++++++
+226  CTCCTAACACCTTCAGGGAGGGTGTAACCCGATTTCTGGGGAGAGGAAGGCAGCTAGCAGGTCTGTGATGGACAA
+
+                                                                    [-2]
+                                                                    4.3e-05
+                                                                    CACCACACCCA
+                                                                    + ++++ ++++
+376  GGAAAGGATGCCCTTGCCCCTAAAGAATGACATGGGGAAAATATTTATCCAAAAGAGAGTACCCCCCACCCCCAG
+
+
+chr9:20561645-20562145
+  LENGTH = 500  COMBINED P-VALUE = 2.77e-03  E-VALUE =     0.55
+  DIAGRAM: 111-[-2]-378
+
+                                         [-2]
+                                         6.7e-07
+                                         CACCACACCCA
+                                         +++++++++++
+76   CTATCTAAACGTTAGTGAGGGGAGAGGGGAAAGCACCACCACACCCTAGCTCCTGGTGTGGCTCCTGCTTCCCAG
+
+
+chr12:27135944-27136444
+  LENGTH = 500  COMBINED P-VALUE = 2.89e-03  E-VALUE =     0.58
+  DIAGRAM: 279-[-1]-149-[-1]-40
+
+                                                           [-1]
+                                                           2.6e-05
+                                                           GTTCCCTCCCCCTGCT
+                                                             ++++ + +++++++
+226  GAGGCTGAGAAAACCCAGATAAAGAGGAACTGGGCATAGGAACCACCATTCAGCCAGGCCCCACCCTGCTAGCTC
+
+                                                                          [-1]
+                                                                          9.5e-0
+                                                                          GTTCCC
+                                                                           +++++
+376  CTTTACTGGTTTCTGCAGCTTCCATTTTTACCTCTGTGTCCTGGGACCTCTCTCTTCCTGTCCTGATCCCTGCCC
+
+     
+     6
+     TCCCCCTGCT
+      ++++++++
+451  CTCCCCTGCCTGAGAAGGGCAGGCACCCCCGGGGCTGAGATATCCCTTGC
+
+
+chr12:112796794-112797294
+  LENGTH = 500  COMBINED P-VALUE = 2.91e-03  E-VALUE =     0.58
+  DIAGRAM: 235-[+2]-50-[+2]-28-[+1]-149
+
+               [+2]                                                         [+2]
+               7.0e-05                                                      6.7e
+               TGGGTGTGGTG                                                  TGGG
+               ++++++++  +                                                  ++++
+226  CTAAAGGGCCTGGGTGTGACTGGGTACATCTGGCAGGTTCCCATTATCTCCTATGGACACTGTGAAGTTGTAGGG
+
+                                        [+1]
+     -06                                5.2e-05
+     TGTGGTG                            AGCAGGGGGAGGGAAC
+     +++++                               ++++ + +++++++
+301  TGTGGCCTGGTTGACAGTGGTGGCTCTCAGTTAGGGGCTGAGTGAGGGAAGAATTACGACTGGAAATGAGCAGTT
+
+
+chr10:110604369-110604869
+  LENGTH = 500  COMBINED P-VALUE = 2.92e-03  E-VALUE =     0.58
+  DIAGRAM: 235-[+2]-166-[+1]-72
+
+               [+2]
+               4.2e-06
+               TGGGTGTGGTG
+               +++++++++
+226  TCTGAGACGCTGGGTGTGGCATTTGCTGGTGATCCTGCTCTTGGGAGATAGGGAAAGGAGGGTTACCTTGAGTTT
+
+                                          [+1]
+                                          8.4e-05
+                                          AGCAGGGGGAGGGAAC
+                                           ++ +++++++++ +
+376  ACNNNNNNNNNNNNNNNNNNNNNNNNNATCCAAAGGGGGGCGGGGGAGGGGGGGAATCCGGAAACCTCGGAGAAC
+
+
+chr8:19984030-19984530
+  LENGTH = 500  COMBINED P-VALUE = 2.98e-03  E-VALUE =      0.6
+  DIAGRAM: 124-[-2]-185-[-1]-164
+
+                                                      [-2]
+                                                      4.0e-06
+                                                      CACCACACCCA
+                                                      +++ +++++++
+76   TTTTATTGAAAAAAAAAAAATCACCTCTTCCTTTGTACACACCCAGGCTCACAACACCCACTTTCTCCTCCTGAA
+
+                         [-1]
+                         9.2e-05
+                         GTTCCCTCCCCCTGCT
+                         +  + ++ ++++++++
+301  GCTGCTTCCTTCCATGGCCAGGCCACTGCTCCTCCTGCTTNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+
+
+chr10:126642277-126642777
+  LENGTH = 500  COMBINED P-VALUE = 3.34e-03  E-VALUE =     0.67
+  DIAGRAM: 258-[-2]-32-[-1]-183
+
+                                      [-2]
+                                      1.7e-05
+                                      CACCACACCCA
+                                      +  ++++++++
+226  NGCGGTTTTAGACGATGCGTGCCCAGTGGGAAGAGACACACCCAGTTTCTGTTAAGTCAAACAGAAGCAAGCAGT
+
+      [-1]
+      2.3e-05
+      GTTCCCTCCCCCTGCT
+        ++++++++ +++++
+301  GAGGCCCTCCTGCTGCTGCTGTACTTCCTAAGTGTGTAAAGAGAAGATAAGCAGTGCTTCTGAGGGAGAGACAGC
+
+
+chr14:79702844-79703344
+  LENGTH = 500  COMBINED P-VALUE = 3.36e-03  E-VALUE =     0.67
+  DIAGRAM: 253-[-2]-196-[-1]-24
+
+                                 [-2]
+                                 4.7e-06
+                                 CACCACACCCA
+                                 + +++++++++
+226  TGTCTCTTTTCAGCACCACTTTGAAGTTAGCCACACCCTGCCTCCCTAGGGTGAAGAAGAACTAAGCAGTCAAGG
+
+               [-1]
+               8.8e-05
+               GTTCCCTCCCCCTGCT
+               ++ +++  +++ ++++
+451  AAATTGGGTTGCCCCCAGCCCATCCTTACACACATCTCAGTGCAAAGGCC
+
+
+chr15:78243390-78243890
+  LENGTH = 500  COMBINED P-VALUE = 3.48e-03  E-VALUE =      0.7
+  DIAGRAM: 237-[+2]-19-[+2]-1-[-1]-205
+
+                 [+2]                          [+2]        [-1]
+                 7.0e-05                       1.0e-05     4.1e-05
+                 TGGGTGTGGTG                   TGGGTGTGGTG GTTCCCTCCCCCTGCT
+                 ++++++++  +                   ++ ++++++ + + +++++  + +++++
+226  GTACAGTGACTTTGGGTGTGACTTCGCCTTAGGCTGGCCATCTGTGTGTGGGGCGGTGCCTAACTCTGCTGGCTG
+
+
+chr7:151917814-151918314
+  LENGTH = 500  COMBINED P-VALUE = 3.59e-03  E-VALUE =     0.72
+  DIAGRAM: 222-[+2]-267
+
+                                                                             [+2
+                                                                             1.5
+                                                                             TGG
+                                                                             +++
+151  GGAGGCGGAATGGTGAACAATGCTGGGTGCTGGGCTGGGGAAAGATAGGAGACTATGGTGAGCCCTGCCTTCTGG
+
+     ]
+     e-06
+     GTGTGGTG
+     ++++++ +
+226  GTGTGGCTCCCTGCAGCAGCCAGATAGTCACAGATAACTTTCTTTTCCTCCAAAGCCAGCGACCCCAGTTCTGGG
+
+
+chr11:117642060-117642560
+  LENGTH = 500  COMBINED P-VALUE = 3.84e-03  E-VALUE =     0.77
+  DIAGRAM: 27-[-2]-230-[+2]-201-[+1]-4
+
+                                [-2]
+                                7.4e-05
+                                CACCACACCCA
+                                +++  ++++++
+1    GCAAGCCAGCCTCAGACTCCACCCCAGCACTCCACCCTCAAGTCTGAGTAAAGTAGGCGTGTCCCACCCACTATT
+
+                                                [+2]
+                                                5.0e-06
+                                                TGGGTGTGGTG
+                                                ++++ ++++++
+226  CTTTATCAGAGGCTGAGCAAACGAGTTACTGCCCGCTCCGCCCTGGGCGTGGTGTCTGTTTCTAAAGCTAGGGTT
+
+                                   [+1]
+                                   9.6e-05
+                                   AGCAGGGGGAGGGAAC
+                                   ++ ++ +++++++++
+451  AAGTTACAGACAGGGTGACCGGTGACCGTGAGAAGTAGAAGGGAAAAACA
+
+
+chr1:134264178-134264678
+  LENGTH = 500  COMBINED P-VALUE = 3.88e-03  E-VALUE =     0.78
+  DIAGRAM: 18-[-1]-26-[-2]-85-[+1]-276-[-2]-41
+
+                       [-1]                                      [-2]
+                       1.9e-05                                   6.4e-05
+                       GTTCCCTCCCCCTGCT                          CACCACACCCA
+                        +++++ +++ +++++                           ++  ++++++
+1    GCTCCCTCCTGGCTTCTGCTTCCCGCCCTCTGCTTTCTGTCCCCTAGCACTGCCCAGACAGACACCACCCAAGAG
+
+           [+1]
+           2.8e-05
+           AGCAGGGGGAGGGAAC
+           +++++ +++++ +++
+151  TTGGTCAGCAGAGGGAGCCAGAGGGCCACAGTCGAGGACAGCGAGTAGCGAGGAAGGAGCCTGTAGAGTCCTAGG
+
+                                                                              [-
+                                                                              2.
+                                                                              CA
+     
+376  AGATAAGGAGGGCCCAGTGCTATCTCTAGGAGCCAGTGCCAAGGTTTGCAGCCAAAATCACCGAGACCAGGAATC
+
+     2]
+     6e-05
+     CCACACCCA
+     ++ ++++++
+451  CCCCACCCAGGATCTTGGAAACTATGCAAACATGTGTCAGCTGATGACTT
+
+
+chr18:80416880-80417380
+  LENGTH = 500  COMBINED P-VALUE = 3.99e-03  E-VALUE =      0.8
+  DIAGRAM: 92-[-1]-110-[+1]-11-[-2]-244
+
+                      [-1]
+                      6.0e-05
+                      GTTCCCTCCCCCTGCT
+                      + ++++ + + ++ ++
+76   CCTCTTTGAGCCACAGTGGGGCCATTCTCTTCTCTCCACAGTCCACTCTGTCCTTCACAGTTTGAGGGTATGAGT
+
+                                                                         [+1]
+                                                                         2.8e-05
+                                                                         AGCAGGG
+                                                                         ++++ ++
+151  TAAACAGGAGCTACCTGCCTCTGGGTAAGTCCTGATGAGCCAATGTTCCCAGTCCAGAAGCCTCCTAGAGGTTGG
+
+                         [-2]
+                         1.7e-05
+     GGAGGGAAC           CACCACACCCA
+     ++ ++++ +           +  ++++++++
+226  GAGGGCCTCTCACCCTTGGGAGACACACCCACCTTATCTCCTCTGAGTGCTCTGGCCTGNNNNNNNNNNNNNNNN
+
+
+chr7:38970375-38970875
+  LENGTH = 500  COMBINED P-VALUE = 4.09e-03  E-VALUE =     0.82
+  DIAGRAM: 52-[+2]-135-[-1]-286
+
+                                                         [+2]
+                                                         3.2e-05
+                                                         TGGGTGTGGTG
+                                                         ++++ +++++
+1    GCCCCCTGACACTTGCTAAGGAGCCTGGCTTGTCTTCTGGCAAAGGCTTGTCTGGGCGTGGTAGAGATTGAGAAT
+
+                                                     [-1]
+                                                     1.6e-05
+                                                     GTTCCCTCCCCCTGCT
+                                                     ++ + + + +++++++
+151  GTAGATAATTCTTTGAGTAGGTAATCAGGGGTAAGATGGGTGAGTCCAGTACTCATTCCCAGCTCCCTCCCNNNN
+
+
+chr13:3866266-3866766
+  LENGTH = 500  COMBINED P-VALUE = 5.89e-03  E-VALUE =      1.2
+  DIAGRAM: 269-[-2]-220
+
+                                                 [-2]
+                                                 4.7e-06
+                                                 CACCACACCCA
+                                                 + +++++++++
+226  CCTTTCCAGTGTGATTATCAGGGCGGGTTTGTACCTAGCCGTTCAGCCACACCCTTCTGGGTTGGTCCTGTTTGG
+
+
+chr5:45951565-45952065
+  LENGTH = 500  COMBINED P-VALUE = 5.98e-03  E-VALUE =      1.2
+  DIAGRAM: 267-[-2]-222
+
+                                               [-2]
+                                               1.5e-06
+                                               CACCACACCCA
+                                               + +++++++++
+226  TTTATCTGGACATTTACTAACCTTGGTGGGGACACGCCCCAGAGCCACACCCAGGTCTGGCAATCATCTGCATGC
+
+
+chr19:45121628-45122128
+  LENGTH = 500  COMBINED P-VALUE = 6.00e-03  E-VALUE =      1.2
+  DIAGRAM: 148-[+1]-336
+
+                                                                              [+
+                                                                              4.
+                                                                              AG
+                                                                              ++
+76   ACTGGGGCGTCAGTTTGTGTACGGATAAGTGTTGGGGGTACAAAAAATTGCTGGCACAGTGGAGCTGGGGATTAG
+
+     1]
+     4e-06
+     CAGGGGGAGGGAAC
+     ++++  +++++ ++
+151  GTGGCAAAGGGGACTGGGAACACAAAAGGGGCACAGATACCACAACAATGTGGCTGGAAAGAGATGCGAATGACG
+
+
+chr3:97461668-97462168
+  LENGTH = 500  COMBINED P-VALUE = 6.93e-03  E-VALUE =      1.4
+  DIAGRAM: 310-[-2]-76-[+1]-87
+
+               [-2]
+               1.4e-05
+               CACCACACCCA
+                +++ ++++++
+301  TCCCGACCCGGACCCCACCCTCGGCCCCGCCCCAAGCCGGAGCTGCGCACGCACCCACCACAGAGGCGGTGCTGG
+
+                           [+1]
+                           7.0e-05
+                           AGCAGGGGGAGGGAAC
+                           +++  ++++++++ ++
+376  TGGCTAGAGAGGCAGGCGACCCAGGCTGAGGAGGGGGCGGGGCTGGAGCGCAGGGGGCGGAACAAGAGGCTCGGT
+
+
+chr10:75308229-75308729
+  LENGTH = 500  COMBINED P-VALUE = 7.48e-03  E-VALUE =      1.5
+  DIAGRAM: 382-[+1]-102
+
+            [+1]
+            1.5e-05
+            AGCAGGGGGAGGGAAC
+             ++++++++++++
+376  CCTTTGAGGGTGGGGGAGGGGTGGGCAACTCTCTGGGGATAACAGCACCTTAGAGGCAAAGTTCAGATGGGGACA
+
+
+chr10:128184604-128185104
+  LENGTH = 500  COMBINED P-VALUE = 8.06e-03  E-VALUE =      1.6
+  DIAGRAM: 18-[+1]-89-[+1]-120-[+2]-230
+
+                       [+1]
+                       1.1e-05
+                       AGCAGGGGGAGGGAAC
+                        + ++++++++++++
+1    GAGTTAAGGAAAAAGCTTTGTAGGAGGAGGGCAGACACCTGAGGAGAGGAGCTTGAGCCAGCACCTTCCTGACAG
+
+                                                     [+1]
+                                                     1.8e-05
+                                                     AGCAGGGGGAGGGAAC
+                                                      + ++++++++++ +
+76   AAGAGGAAACAAGTTTAACAGGATTTAGCCCCAGAGGAACTAAATTGCTGATGGAGGAGGGGAGGGACCGGACCG
+
+                                       [+2]
+                                       9.9e-05
+                                       TGGGTGTGGTG
+                                       ++ +++ ++ +
+226  GTGGAACTGCTCGCGGTAGCCAAAGCTAATCCGAAGTGTGGGGCGCGGCTAATTAGAATACTGACTGGGTCCGCC
+
+
+chr4:135733850-135734350
+  LENGTH = 500  COMBINED P-VALUE = 8.19e-03  E-VALUE =      1.6
+  DIAGRAM: 83-[+1]-90-[-2]-274-[-1]-10
+
+             [+1]
+             3.1e-05
+             AGCAGGGGGAGGGAAC
+              + ++++++ +++++
+76   CCAAACCGGGATGGGGGTGGGCAGGAGGGAGAGTGTTTGCACTGTTTCCCAATGCGGGCACCTCCCTGGGGTGTG
+
+                                            [-2]
+                                            3.6e-05
+                                            CACCACACCCA
+                                              ++ ++++++
+151  GCACTGAGCCAGGAAGTCCCCTGGGCCTGGGCGGATGCTGGCCCCACCCTGATAAGGGCCAGCTGTGGAGCTGTG
+
+                             [-1]
+                             7.0e-05
+                             GTTCCCTCCCCCTGCT
+                              +++++ +++++  ++
+451  GGAAGGCCTGATTCTCTAACTCTTTCTCCCCCCCCCCTCTGTCTGTCAAA
+
+
+chr16:32508975-32509475
+  LENGTH = 500  COMBINED P-VALUE = 8.83e-03  E-VALUE =      1.8
+  DIAGRAM: 147-[-1]-60-[-1]-261
+
+                                                                             [-1
+                                                                             3.0
+                                                                             GTT
+                                                                              +
+76   CCTGCTCTGGGGTAAAGATTCTAGGTTTCTTTGTTCTTCCCAATTGAGAATTTCTACAGCTCTAGGAGGGGCCTA
+
+     ]                                                                        [-
+     e-05                                                                     1.
+     CCCTCCCCCTGCT                                                            GT
+     +++  +++++ ++                                                            ++
+151  GCCCACCCCTTCTCCGAGGGCCCTTTGTCCTTCCCTAGATCTCAGGCGAGGCTGGCAGGGCTTCAGTTGCTCTGC
+
+     1]
+     1e-05
+     TCCCTCCCCCTGCT
+     ++++ + + +++++
+226  TCCCACTTTCTCCTCTGCCCCTTTTTGCAGAACCTACCTTTGCTTCTCAGACTTACCCCGCCCAGTCTTTGGCTG
+
+
+chr7:104332488-104332988
+  LENGTH = 500  COMBINED P-VALUE = 9.45e-03  E-VALUE =      1.9
+  DIAGRAM: 228-[-1]-256
+
+        [-1]
+        2.7e-06
+        GTTCCCTCCCCCTGCT
+         + +++++++ +++++
+226  CCACTCCCCTCCTGCTGCTGTGTTAGTTCCCACTCTTGTGACCATAAGCCTCATAAGTGCTCTTTTAACCACCAT
+
+
+chr16:91086848-91087348
+  LENGTH = 500  COMBINED P-VALUE = 9.84e-03  E-VALUE =        2
+  DIAGRAM: 42-[+2]-64-[+1]-5-[-2]-351
+
+                                               [+2]
+                                               5.6e-05
+                                               TGGGTGTGGTG
+                                               +++++  ++++
+1    GCTTTGCTGCTTTTATTTTTTGGTGACCCATGGAAATCAATCAGGGTTGGGTGTGTGAAGCCTGGACGAAGCAAG
+
+                                               [+1]                 [-2]
+                                               5.2e-05              2.7e-05
+                                               AGCAGGGGGAGGGAAC     CACCACACCCA
+                                               +++++ +++ ++++       + ++ +++++
+76   TGACCAGTGACCATTCTGCTAAGGAAAGCCAAGAGTTCTTCAAGGAGAGGAGGGCCCAGGAGCCGCCCCACCCNN
+
+
+chr7:91033422-91033922
+  LENGTH = 500  COMBINED P-VALUE = 9.89e-03  E-VALUE =        2
+  DIAGRAM: 471-[-2]-18
+
+                          [-2]
+                          2.1e-06
+                          CACCACACCCA
+                            +++++++++
+451  AGAAGGTCCCCTAAACCCACTGGCCACACCCACTCCCTTTCTTTGTGCAG
+
+
+chr13:81067500-81068000
+  LENGTH = 500  COMBINED P-VALUE = 1.04e-02  E-VALUE =      2.1
+  DIAGRAM: 255-[+2]-234
+
+                                   [+2]
+                                   1.6e-05
+                                   TGGGTGTGGTG
+                                   ++++ ++++++
+226  GTGGTAGAAACTGCACTAATATTTACATAAAGGGCGTGGTGGGGTGGGGTAGCAGCAAAGCCTGACTGAAGTGGG
+
+
+chr3:104843905-104844405
+  LENGTH = 500  COMBINED P-VALUE = 1.04e-02  E-VALUE =      2.1
+  DIAGRAM: 121-[-2]-9-[-2]-51-[-1]-267-[+2]-3
+
+                                                   [-2]                [-2]
+                                                   8.4e-05             3.5e-05
+                                                   CACCACACCCA         CACCACACC
+                                                     ++++++++             ++++++
+76   TGACAACAATCAGAAGTTCTGGGTATCAAGCCGGGATGCACACGCAGGCCACACCCCTCGCCTTATGCACACACC
+
+                                                          [-1]
+                                                          4.3e-05
+     CA                                                   GTTCCCTCCCCCTGCT
+     ++                                                   +++++++ ++++  ++
+151  CACACAGCGCCTCCTTAACTACTTTGATGATTTTGCCTGGGAAATGTGTTGCTGTGCCCTGCTCCGTCTCTGACT
+
+                                         [+2]
+                                         8.4e-05
+                                         TGGGTGTGGTG
+                                         ++++++++  +
+451  NNNNNNNNNNNGCAGGTAGTGTTTGGGTCTAGTATCTGGGTGTGAGTATC
+
+
+chr12:70860461-70860961
+  LENGTH = 500  COMBINED P-VALUE = 1.04e-02  E-VALUE =      2.1
+  DIAGRAM: 52-[+2]-192-[-2]-234
+
+                                                         [+2]
+                                                         1.5e-05
+                                                         TGGGTGTGGTG
+                                                         ++ +++ ++++
+1    ACTGGGAGCCAGCCCAGGAAGCTGGCTTCCATGTGTAGAAAGGGGGCAGCTCTGTGTGGGGTGAGAGAGGAGAGC
+
+                                   [-2]
+                                   8.4e-05
+                                   CACCACACCCA
+                                    ++  ++++++
+226  CCAGGGCAGACACTAGGACTTGGCGCCTAGGACTCCACCCATTGTAACTGCAGCAAGCATCTGGAGTTACCTCTT
+
+
+chr11:69714224-69714724
+  LENGTH = 500  COMBINED P-VALUE = 1.14e-02  E-VALUE =      2.3
+  DIAGRAM: 3-[+1]-206-[-2]-48-[-1]-200
+
+        [+1]
+        4.5e-05
+        AGCAGGGGGAGGGAAC
+        +++++ + +++ +  +
+1    AACAGGTGCGAGAGACTCCGGCTTCTCCATAGCTCAACTTGGTAACCACTTCAATTCCACTGCCTACCCTTCTAG
+
+     [-2]                                                       [-1]
+     7.7e-05                                                    2.2e-05
+     CACCACACCCA                                                GTTCCCTCCCCCTGCT
+     +  ++++++++                                                 ++++++++++++ +
+226  CCGCACACCCTTCCCTTATTGTTACACCCCAAGACTTTCTTTGTCTCTGTAATTTGTTCCCGCCCTTCTCCATCA
+
+
+chr12:114390660-114391160
+  LENGTH = 500  COMBINED P-VALUE = 1.14e-02  E-VALUE =      2.3
+  DIAGRAM: 38-[-1]-15-[+2]-33-[-1]-235-[-1]-120
+
+                                           [-1]                           [+2]
+                                           3.3e-05                        7.7e-0
+                                           GTTCCCTCCCCCTGCT               TGGGTG
+                                           ++++ +++ +++ +++               ++++ +
+1    GGGTCTCCCCTTCTCTGTGACCCTGGCCTCTGGATCCTGCTGTCTCTCCCGCCTTCTGTCTGTGCGCCTTGGGCG
+
+                                           [-1]
+     5                                     4.3e-05
+     TGGTG                                 GTTCCCTCCCCCTGCT
+      +++                                  +  +++++++  ++++
+76   GGGTCCCTGCTGGATAGGAAGGAACGCGGGACTAGGGTGGCCCCTCCCAATGCTAAGTAGAAACAGACGCCCAAA
+
+                                                                     [-1]
+                                                                     2.2e-05
+                                                                     GTTCCCTCCCC
+                                                                      + + + ++++
+301  TAACTGGGTTTACCTAACCTTAGATCCTCCAGACTTGTTCTCCTCCACTCTCAAGTCTGAAGGCCTCCTCCTCTC
+
+     
+     
+     CTGCT
+     +++++
+376  CAGCTCTACAAGCCCTCGGGGGTCATATCCCTATGGTGACACTTAAAAGTGTCCCACCAATGAGCCGGGATGGGT
+
+
+chr8:83025150-83025650
+  LENGTH = 500  COMBINED P-VALUE = 1.23e-02  E-VALUE =      2.5
+  DIAGRAM: 327-[-1]-90-[+2]-56
+
+                                [-1]
+                                4.3e-05
+                                GTTCCCTCCCCCTGCT
+                                + ++ +++ ++++++
+301  GTGGGCCTGTAGTACATTCGCTTGAGCGATCTCTCTCCCTCCCTTCCTACCTCTCCCGCTTGTCTAATTTTATAG
+
+                                                               [+2]
+                                                               4.3e-05
+                                                               TGGGTGTGGTG
+                                                               ++++++  +++
+376  AAGGAAGAACACAATTTCACAAAATCTGGTTCAAAGTAAGGAGGTTAGTGGTCTTTTGTGGGTGGTGTTTAGGGA
+
+
+chr4:76585120-76585620
+  LENGTH = 500  COMBINED P-VALUE = 1.27e-02  E-VALUE =      2.5
+  DIAGRAM: 302-[-1]-10-[-1]-156
+
+       [-1]                      [-1]
+       1.8e-06                   6.3e-05
+       GTTCCCTCCCCCTGCT          GTTCCCTCCCCCTGCT
+       ++++ +++++++++++          ++++ + +++++  ++
+301  TTGTTGTCTTCTCCTCCTTTTAACCTAAGTTCTCCTCCCCCTCTTCCCTTTATTTCTGCAATTCCTCCTCCTGCT
+
+
+chr13:76003199-76003699
+  LENGTH = 500  COMBINED P-VALUE = 1.32e-02  E-VALUE =      2.6
+  DIAGRAM: 166-[-1]-96-[-1]-40-[-1]-19-[-1]-115
+
+                     [-1]
+                     1.4e-05
+                     GTTCCCTCCCCCTGCT
+                      ++ +++++++++++
+151  AGGAGCTAGGCTTCCACTTACCTTCCCCAGCCTGATTACTGTAACTCAGCCTTTTTGGCTACACCAGGCTGTTGG
+
+                                                          [-1]
+                                                          1.6e-05
+                                                          GTTCCCTCCCCCTGCT
+                                                           ++ ++ +++++++++
+226  CCTCTTGGCACCAGGTTGACTCATCTTATCTCTCCTTAGCAGGTCTTCTCTTGCTTTCCCTCCCCTGCTCTCCTC
+
+                                       [-1]                               [-1]
+                                       7.0e-05                            1.6e-0
+                                       GTTCCCTCCCCCTGCT                   GTTCCC
+                                        +++ +++ ++++ ++                   ++++++
+301  TCATGGTCTGGTTTAGTCAGCTGGCCATGTTCAGCCTGGCTCTTCCTTCTCTCTTTTCTACACTAAGGAGTGGCC
+
+     
+     5
+     TCCCCCTGCT
+      + +++++++
+376  ACATCCTCCTCTGCTCATTTCATTTTTTNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+
+
+chr6:121187425-121187925
+  LENGTH = 500  COMBINED P-VALUE = 1.32e-02  E-VALUE =      2.6
+  DIAGRAM: 378-[-2]-111
+
+        [-2]
+        4.7e-06
+        CACCACACCCA
+        + +++++++++
+376  CTAAGCCACACCCTGGCCTTAGAAACACCATGCCGCTGAGATGAATTGTCCCTAGGATGGCACCCAGGGAAATAA
+
+
+chr10:59465795-59466295
+  LENGTH = 500  COMBINED P-VALUE = 1.37e-02  E-VALUE =      2.7
+  DIAGRAM: 159-[-1]-147-[-1]-162
+
+              [-1]
+              4.5e-05
+              GTTCCCTCCCCCTGCT
+              ++ +++++++++ ++
+151  GGCTGCCCCGCCCCCTTCCCCGCCCCAGTCCCCCGCAGTTTTGGTTTTCTTGCGTTGGTGCTGTCTGCTCCGCCT
+
+                           [-1]
+                           5.4e-06
+                           GTTCCCTCCCCCTGCT
+                            +++ ++++++++ ++
+301  ACACCCATGACCCAGGGCTAGTCCGCTCTCCTCCTTCTGCGCAGTCTCTGCCTGGAGCTGCTCAGGAAAGGTACC
+
+
+chr8:3522196-3522696
+  LENGTH = 500  COMBINED P-VALUE = 1.48e-02  E-VALUE =        3
+  DIAGRAM: 48-[-1]-311-[-1]-109
+
+                                                     [-1]
+                                                     7.7e-05
+                                                     GTTCCCTCCCCCTGCT
+                                                      +   +++ +++++++
+1    TAAGCTGGGTAGAAAGGTGGGGCCCTGATGCTGTTCTTGTCACTTGAACTCATCTCTTCCTCCTGAACGTATGTC
+
+     [-1]
+     6.4e-06
+     GTTCCCTCCCCCTGCT
+      ++++++++++++++
+376  CTGCCCTTCTCCTGCAGATCATCATGGTAAGGCTGCAGAGAGTCACCTTCCTGGCGCTTCACAATTACCTGGGTC
+
+
+chr17:24289205-24289705
+  LENGTH = 500  COMBINED P-VALUE = 1.70e-02  E-VALUE =      3.4
+  DIAGRAM: 268-[-2]-206-[+2]-4
+
+                                                [-2]
+                                                8.8e-06
+                                                CACCACACCCA
+                                                + +++++++++
+226  CACTACAGTGACTCAGCTAACCTCAGGGAGTGGCTGTCCCCCAATCCACACCCATACCACAGGCACGTCTGATGC
+
+                                        [+2]
+                                        2.7e-05
+                                        TGGGTGTGGTG
+                                        + +++++++++
+451  CAGAGTATGTTTGGAAAGTAAAAGTTCTGGAGATAATGGTGTGGTGAATG
+
+
+chr13:54345922-54346422
+  LENGTH = 500  COMBINED P-VALUE = 1.77e-02  E-VALUE =      3.5
+  DIAGRAM: 83-[+2]-329-[+1]-61
+
+             [+2]
+             3.2e-05
+             TGGGTGTGGTG
+             ++ ++++++ +
+76   TGTACAAAAGTGTGTGGGGGGGGGACGACTGACAAAGTATCAAAGGGTCATGAGTCAGACTGCCCGGAGGAGGTG
+
+                                                     [+1]
+                                                     8.8e-05
+                                                     AGCAGGGGGAGGGAAC
+                                                     ++++  +++ +++ +
+376  CAAACGGCCACATGCTTAAGGGTGTAAAAAACCATATAGATGCCGGTTAGGTTCGGGGGGGGAGCAAGTGGGGAC
+
+
+chr11:117187372-117187872
+  LENGTH = 500  COMBINED P-VALUE = 1.80e-02  E-VALUE =      3.6
+  DIAGRAM: 67-[+1]-53-[+1]-93-[+2]-29-[+1]-111-[+2]-77
+
+                                                                        [+1]
+                                                                        4.1e-05
+                                                                        AGCAGGGG
+                                                                         ++++++
+1    CAGGAAGTAGACACCACCGAGGAATCGAGGAATGGTTGGTTATAGGGCCACCAGCTGCATGGGGCGTGGCAGGAA
+
+                                                                  [+1]
+                                                                  7.7e-05
+     GAGGGAAC                                                     AGCAGGGGGAGGGA
+     + +++ ++                                                      + ++ ++++++ +
+76   GGGGCTGCTGTAAAATTGCAAAAGCTAAGCATTAGGGCTGGGGGGACAGGGCCCTGGAATCTGAAGAGGAAGGTC
+
+     
+     
+     AC
+      +
+151  CCAGGACTGAGGGGTGCAGGCAGGGCCTGAGCAGTAGGACCTAGTATCTCAGGCATGTGGGTTCTCCAGGAAGAA
+
+                         [+2]                                    [+1]
+                         8.4e-05                                 7.7e-05
+                         TGGGTGTGGTG                             AGCAGGGGGAGGGAA
+                          ++++++++                               +++++++ + +++
+226  CATGGCCTGTAGAGGGAGGAGGGGTGTGGCCTCAGAGAACCCACTGGAGAGATGGATCAAAGCTGGGCAGGGGTT
+
+     
+     
+     C
+     
+301  GGAACCAGAAACACGGAAGAGGCAGAAGGGAGGGGAGATCACGCCCGGAAGCCAAAATGAGATGTGAAAGGGAAA
+
+                                          [+2]
+                                          7.0e-05
+                                          TGGGTGTGGTG
+                                          ++++++++  +
+376  GAGATCCCAGGATGGTCCCGCAAGGGCTGCCTCAGGCTGGGTGTGACTGGAGATGAGCCAGTGGGGAACCTCCCA
+
+
+chr11:60988820-60989320
+  LENGTH = 500  COMBINED P-VALUE = 1.87e-02  E-VALUE =      3.7
+  DIAGRAM: 119-[+1]-138-[+2]-216
+
+                                                 [+1]
+                                                 4.1e-05
+                                                 AGCAGGGGGAGGGAAC
+                                                  +++++++ ++++ +
+76   TTGCACCGGCCTGAGCTCTGCCGCAAAGAGGCGGGGCGACGGAGGGGTGGGGCAGGGTAGGGCCTGCGTCTGCGA
+
+                                                     [+2]
+                                                     7.4e-05
+                                                     TGGGTGTGGTG
+                                                     ++++ ++++
+226  TGCCATCTTGGCGACTGTGTTGGGTACCGCAATGCCACAGCTGGAGATTGGGCGTGGCAAGAATACAGATCTTCC
+
+
+chr5:97380648-97381148
+  LENGTH = 500  COMBINED P-VALUE = 1.88e-02  E-VALUE =      3.8
+  DIAGRAM: 199-[+1]-56-[+2]-218
+
+                                                      [+1]
+                                                      4.7e-05
+                                                      AGCAGGGGGAGGGAAC
+                                                      ++ +  +++++ + ++
+151  GAAAGTTTCCTAGAAGAGGGGCCCATAAACCGAATCTTTAAGAGAAAAGAGTTAAGGGAGAGGGCGGGAGGGGGT
+
+                                                   [+2]
+                                                   6.4e-05
+                                                   TGGGTGTGGTG
+                                                   +++++  ++++
+226  GATAAGGCACACACTTTCAGGAAGACAGCATAATCGTGCGGGTATATGGGTAGGGTGCTGAGGCCGCCAGATGAG
+
+
+chr1:169314208-169314708
+  LENGTH = 500  COMBINED P-VALUE = 1.91e-02  E-VALUE =      3.8
+  DIAGRAM: 198-[-2]-9-[-2]-271
+
+                                                     [-2]                [-2]
+                                                     8.8e-06             1.3e-05
+                                                     CACCACACCCA         CACCACA
+                                                     + +++++++++           +++++
+151  GGCCTCTGGGTCAGGGTGCACCAAGAAGGAAAGGCAGCTCAGTTCAGAATCCACACCCAGGCAGCCTCTGCCACA
+
+     
+     
+     CCCA
+     ++++
+226  CCCTGGGTTGTTCCGAATGCAGAGGCAGCAGATAGCTTACAGGGCCAGGCCTGAGGAGCTGATAATTGGGAAAAG
+
+
+chr7:87847381-87847881
+  LENGTH = 500  COMBINED P-VALUE = 1.94e-02  E-VALUE =      3.9
+  DIAGRAM: 137-[-2]-326-[+1]-10
+
+                                                                   [-2]
+                                                                   4.7e-05
+                                                                   CACCACACCCA
+                                                                    + ++++++++
+76   TGGCTGCTCAGTCTTCGTGGCTGCTCTGTCCTCCTGTGGAGCTCTTCTCTCACTGTGCCATGGATCACACCCAGG
+
+                             [+1]
+                             6.6e-05
+                             AGCAGGGGGAGGGAAC
+                             ++ ++ + + ++++ +
+451  GGAACTTCAGAAGCTTATGGAATTAGATGTGAGGGGGATCTATTTTGGCA
+
+
+chr4:44262429-44262929
+  LENGTH = 500  COMBINED P-VALUE = 2.23e-02  E-VALUE =      4.5
+  DIAGRAM: 45-[+1]-439
+
+                                                  [+1]
+                                                  2.2e-05
+                                                  AGCAGGGGGAGGGAAC
+                                                   ++++ +++++++++
+1    TTGACAGAAGAATTGTGTGTGTGTGTGTACATGTGAGCACGTGCATGGAGAGGGAGGGAGAGGAGACAGACAGAG
+
+
+chr2:152650541-152651041
+  LENGTH = 500  COMBINED P-VALUE = 2.24e-02  E-VALUE =      4.5
+  DIAGRAM: 283-[-1]-179-[+2]-11
+
+                                                               [-1]
+                                                               8.8e-05
+                                                               GTTCCCTCCCCCTGCT
+                                                               +  + ++ ++ ++ ++
+226  AGTGACTACTACGCCCAAGACCTGTGCACTGGGCTAAGATAACCAGTGAGCAAGATGTGGACTCTGCCTCAACTC
+
+                                 [+2]
+                                 4.3e-05
+                                 TGGGTGTGGTG
+                                 ++++ ++++ +
+451  GGGACTCTTTTTATCACTAGATGCCCAGTGGGGGTGGGGAAGACAGACTG
+
+
+chr5:37127175-37127675
+  LENGTH = 500  COMBINED P-VALUE = 2.34e-02  E-VALUE =      4.7
+  DIAGRAM: 146-[-1]-338
+
+                                                                            [-1]
+                                                                            1.3e
+                                                                            GTTC
+                                                                            ++ +
+76   CTTTGCTGTCCAAGAGAACAGGAGAGCATCCGTTCACAGCCTTGAACAATTTCAAATAGGTTGTTCCCTCTGTCC
+
+     
+     -05
+     CCTCCCCCTGCT
+     ++++++ ++ +
+151  CCTCCCGCAACCCTGAAAGTGATTGTTTTGGAAGCCAAATTCAAAGGTGGATTCTTCTCAGCAGAGACTCCGTTA
+
+
+chr17:5112057-5112557
+  LENGTH = 500  COMBINED P-VALUE = 2.35e-02  E-VALUE =      4.7
+  DIAGRAM: 252-[+2]-237
+
+                                [+2]
+                                4.7e-06
+                                TGGGTGTGGTG
+                                +++++++++ +
+226  TGACCCGTGATAAGAGCAAAACATGTGAGGGTGTGGCTCAGGGTTCCTGTCTGTGCTTAGTAGGGCCTTGCCTGC
+
+
+chr7:53193729-53194229
+  LENGTH = 500  COMBINED P-VALUE = 2.44e-02  E-VALUE =      4.9
+  DIAGRAM: 191-[-2]-53-[-1]-229
+
+                                              [-2]
+                                              8.4e-05
+                                              CACCACACCCA
+                                               ++++ +++++
+151  NNNNNNNNNNNNAAGGCTCTGGAGTTCATGCCCAAGCTCCTGACCAGACCCTCAGCCCATTNNNNNNNNNNNNNN
+
+                                   [-1]
+                                   4.9e-05
+                                   GTTCCCTCCCCCTGCT
+                                    + + + +++ ++ ++
+226  NNNNNNTCCAAAAACCTATCCCAGGAACCACCCCTCCCCCTCTACTTTGTATTTAATGGCCCTGCATTACTTATC
+
+
+chr18:54151151-54151651
+  LENGTH = 500  COMBINED P-VALUE = 2.48e-02  E-VALUE =        5
+  DIAGRAM: 54-[+1]-167-[+1]-247
+
+                                                           [+1]
+                                                           3.3e-05
+                                                           AGCAGGGGGAGGGAAC
+                                                            ++++ +++++++  +
+1    TTAAAGCGGACATCACAGCATCAGCATAGAGTAGGATGGTGGAGCTGGCACTAGGGGTGAGGAAGGCTCCCTTGT
+
+                 [+1]
+                 2.2e-05
+                 AGCAGGGGGAGGGAAC
+                 +++++++++++++
+226  CTTCTATCTATAAGCAGGAGAAGGCTTACGAGTCTGATAATGAGGGACTTTCTTGTGAGTGGTCTGTTGACTATC
+
+
+chr6:135115628-135116128
+  LENGTH = 500  COMBINED P-VALUE = 2.59e-02  E-VALUE =      5.2
+  DIAGRAM: 237-[-2]-14-[-1]-222
+
+                 [-2]                     [-1]
+                 7.4e-05                  6.0e-05
+                 CACCACACCCA              GTTCCCTCCCCCTGCT
+                 +  + ++++++              ++++++   ++++++
+226  CAAGCATTCTCAAGACCCACCCAACTAAGCACAGAGGGCTCCCCATCCCTCCCTCCCTGAGCAATGAAGAGCCTG
+
+
+chr7:103853792-103854292
+  LENGTH = 500  COMBINED P-VALUE = 2.73e-02  E-VALUE =      5.5
+  DIAGRAM: 287-[+2]-130-[-2]-61
+
+                                                                   [+2]
+                                                                   7.4e-05
+                                                                   TGGGTGTGGTG
+                                                                   ++++ ++++
+226  AAAGTGGTTACAAAGAACTGCTCAGGAAAATCTGATGGCTTCAACTTAACTAAATGACAGTATGGGCGTGGCAAG
+
+                                                          [-2]
+                                                          2.0e-05
+                                                          CACCACACCCA
+                                                          +++++++++ +
+376  CCCTGGCTAAGAGTAAATGCATGCTTCTGATAAGCAGAAGGCTGGACTATAGCAACCACACCTAGAAAGATACCA
+
+
+chr4:154285745-154286245
+  LENGTH = 500  COMBINED P-VALUE = 3.19e-02  E-VALUE =      6.4
+  DIAGRAM: 224-[+1]-260
+
+                                                                               [
+                                                                               4
+                                                                               A
+                                                                               +
+151  CAGCTCTGGCAGGGCAAGGGGCTGGGCACCTGCACCCTTCTCTGCTGATAAGGGTGTTTGTACAGTAGAGATGGA
+
+     +1]
+     .1e-05
+     GCAGGGGGAGGGAAC
+     + +++++  ++++
+226  GTTGGGGTGGGGCTGGGTGGGACTGGGCACAGTGTTATCAATAGTGCCAGCCAGAGATCACAGGACAACTTGAAG
+
+
+chr4:149892777-149893277
+  LENGTH = 500  COMBINED P-VALUE = 3.55e-02  E-VALUE =      7.1
+  DIAGRAM: 362-[+2]-127
+
+                                                                   [+2]
+                                                                   2.8e-05
+                                                                   TGGGTGTGGTG
+                                                                    ++++++++ +
+301  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNAGGGGTGTGGCGAT
+
+
+chr10:59256089-59256589
+  LENGTH = 500  COMBINED P-VALUE = 3.66e-02  E-VALUE =      7.3
+  DIAGRAM: 300-[-2]-189
+
+     [-2]
+     2.8e-05
+     CACCACACCCA
+        ++++++++
+301  GGACACACCCATATCACAGGTGGAGACACTGATACTGTCGACAGCCACAGCTGCTGTGTGGTAGTGTCTGCTCGG
+
+
+chr5:121049618-121050118
+  LENGTH = 500  COMBINED P-VALUE = 3.81e-02  E-VALUE =      7.6
+  DIAGRAM: 21-[-1]-365-[-1]-82
+
+                          [-1]
+                          3.9e-05
+                          GTTCCCTCCCCCTGCT
+                          +++++ ++++ +++++
+1    CCCCTGGTGAGCCCAACACATGTGGCTTCCTGCTGCTGGAGCTGCTGGGTGACCTCAGTTGCCTGAAGCTGTCCT
+
+                                [-1]
+                                5.5e-05
+                                GTTCCCTCCCCCTGCT
+                                   +++++++ ++++
+376  ATGGCCAATGGCGATGTACCTCACAGTCACCCCTTCCTCTGCAGGGTTACTGGAGGCTGTGAAATCCAGGAGAGC
+
+
+chr2:103728071-103728571
+  LENGTH = 500  COMBINED P-VALUE = 3.84e-02  E-VALUE =      7.7
+  DIAGRAM: 408-[-2]-81
+
+                                      [-2]
+                                      6.9e-05
+                                      CACCACACCCA
+                                      ++ +++++ ++
+376  GAGTGTTATCTTCCAGTAATTTGCCAAGAGGACAAACACACACAGCAAGAGAGACAGACGTCCGATGTGTGTTCT
+
+
+chr4:109112541-109113041
+  LENGTH = 500  COMBINED P-VALUE = 3.93e-02  E-VALUE =      7.9
+  DIAGRAM: 27-[-2]-19-[+2]-127-[+2]-294
+
+                                [-2]                          [+2]
+                                7.0e-05                       6.4e-05
+                                CACCACACCCA                   TGGGTGTGGTG
+                                +  ++++++++                   ++++++ ++ +
+1    CCCATACAGCTCGGGGTCTGAGATCCCAGTCACACCCAATGGCCAGGCAGCTGGTAGTGGGTGAGGCTCCAGTCA
+
+                                                  [+2]
+                                                  3.0e-05
+                                                  TGGGTGTGGTG
+                                                  +++++++ + +
+151  AATTAAGGGTTTGGGCTGTTTGTCTGTGCAAGTCCCTCTTTTCTCTGGGTGTTGGTCATGCCTGTGAAACTGGGA
+
+
+chr10:57252236-57252736
+  LENGTH = 500  COMBINED P-VALUE = 4.00e-02  E-VALUE =        8
+  DIAGRAM: 158-[+2]-331
+
+             [+2]
+             5.3e-05
+             TGGGTGTGGTG
+             ++++ +++++
+151  CGAGAGGAAGGGCGTGGTCTTCAGCGATGCTAGATTTGTGGCTTCATGGAGTGGGCCTACTTTGCCAAGTAAAGA
+
+
+chr9:59598186-59598686
+  LENGTH = 500  COMBINED P-VALUE = 4.14e-02  E-VALUE =      8.3
+  DIAGRAM: 39-[+1]-230-[-1]-63-[+1]-47-[-1]-57
+
+                                            [+1]
+                                            3.7e-05
+                                            AGCAGGGGGAGGGAAC
+                                            ++  +++++++++
+1    ATGAATGGAAAGAAATACTTGGCCACGGGGGCGGGAACAAGTGGGGGGAGGGGCGTGCGTGTGTGGAAAAGGGGC
+
+                                                                 [-1]
+                                                                 8.4e-05
+                                                                 GTTCCCTCCCCCTGC
+                                                                  +++++++ ++ +++
+226  CCAGCCTTCAGGGAGCTCTGTACTGGCCGGAAAGTGAGACTTAAGGTCGTAATCCCAGAGTTTGCCTTTCCAACC
+
+                                                                     [+1]
+                                                                     8.8e-05
+     T                                                               AGCAGGGGGAG
+     +                                                               ++ ++++   +
+301  TTACGACGTTTTTATGTAGTAATCGAGAATCTAACACGGAGGTCTCAGCCCTGCCGTAAAGTGAAGAAGGAATGG
+
+                                                         [-1]
+                                                         9.2e-05
+     GGAAC                                               GTTCCCTCCCCCTGCT
+     ++++                                                ++ +++  +++++++
+376  GGAGGCGGGGCCATTCGGAGGGTGGAAAATAGGCGTGTCCGCGCAAGCGCAGGCAGCCCGCTCCAGCAGCGTCAC
+
+
+chr6:145703215-145703715
+  LENGTH = 500  COMBINED P-VALUE = 4.17e-02  E-VALUE =      8.3
+  DIAGRAM: 443-[-1]-41
+
+                                                                         [-1]
+                                                                         4.5e-05
+                                                                         GTTCCCT
+                                                                          ++ +++
+376  TTCTGAAGTTTAACCCAAGAGGGACAACCTCTGCTCTACATTGCTTTTGCTCTGACATTGAAACATGGCTGTCCT
+
+     
+     
+     CCCCCTGCT
+     +++ ++ ++
+451  TCCTCATCTGCTCCTCCAGAGCTCCAGATCCCGCCTGCCCAGCCACATGG
+
+
+chr5:105994747-105995247
+  LENGTH = 500  COMBINED P-VALUE = 4.27e-02  E-VALUE =      8.5
+  DIAGRAM: 348-[+1]-136
+
+                                                     [+1]
+                                                     3.3e-05
+                                                     AGCAGGGGGAGGGAAC
+                                                     +++++++ ++++ + +
+301  CAGCCGTGTCTTACACATCTGAATTGTACACTTGGTTTTTATATGTTGAGGTGGATAAGGTACCCTAAACATCAT
+
+
+chr16:92715758-92716258
+  LENGTH = 500  COMBINED P-VALUE = 4.54e-02  E-VALUE =      9.1
+  DIAGRAM: 242-[-1]-242
+
+                      [-1]
+                      3.0e-05
+                      GTTCCCTCCCCCTGCT
+                       + + +++++ +++++
+226  TGAAGGCAGATAATGCCTCCCGCTCCCTCAGCTATCTTCTGGGGCTCGCCCTGGAGATAACAGCTTCACTGCCTG
+
+
+chr1:183146440-183146940
+  LENGTH = 500  COMBINED P-VALUE = 4.89e-02  E-VALUE =      9.8
+  DIAGRAM: 34-[+1]-162-[+1]-272
+
+                                       [+1]
+                                       7.7e-05
+                                       AGCAGGGGGAGGGAAC
+                                       ++ ++ +++ + ++++
+1    GGATTTGAGGCGGCTGTGTGTAGAGATAGCAGGGAGATGAGGATGTGAGCCACTTTCCTGCCCTAAGTCTGCCAT
+
+                                                                   [+1]
+                                                                   7.7e-05
+                                                                   AGCAGGGGGAGGG
+                                                                   +++++  ++ +++
+151  NNNNNNNNNNCCCCAGCCGCCAAGCAGTTTTACCCACTGCCCTGTGCATATCTCTCCAGCACAGGTGATGGGGGG
+
+     
+     
+     AAC
+      +
+226  TGGGGGGTAAGAGGGAGGTGCCTTGAAGCAGCAGGAACATCTGGGAGGACAGGCCTTCTGACCTCACAAGCCAGC
+
+
+chr1:75175760-75176260
+  LENGTH = 500  COMBINED P-VALUE = 4.89e-02  E-VALUE =      9.8
+  DIAGRAM: 231-[-2]-258
+
+           [-2]
+           5.3e-05
+           CACCACACCCA
+           ++++ ++ +++
+226  CAGACACACCCCATCCAATGCTGGGTAACCCCACCAGCTGGCTATCAGCTTCCAGCCACCGCCAGACACTCCATT
+
+********************************************************************************
+
+
+CPU: Timothys-iMac.rd.unr.edu
+Time 0.018 secs.
+
+mast -oc results/mast23 -nostatus meme/meme.Klf1-200.cd.oops.xml common/Klf1-200.fa

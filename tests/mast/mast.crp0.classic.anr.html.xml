@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
+<mast version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast3</arg><arg>-nostatus</arg><arg>meme/meme.crp0.classic.anr.html</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.classic.anr.html" last_mod_date="Fri Oct 20 16:47:32 2017">
+		<motif_db source="meme/meme.crp0.classic.anr.html" last_mod_date="Tue Nov  7 17:20:44 2017">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
@@ -227,5 +227,5 @@ GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
 			<score strand="both" combined_pvalue="1.49e-01" evalue="2.7"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Mon Oct 23 13:18:03 2017" cycles="4207" seconds="0.004"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Nov 10 15:33:50 2017" cycles="4338" seconds="0.004"/>
 </mast>

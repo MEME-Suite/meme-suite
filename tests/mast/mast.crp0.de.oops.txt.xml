@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
+<mast version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast4</arg><arg>-nostatus</arg><arg>meme/meme.crp0.de.oops.txt</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,182 +21,144 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.crp0.de.oops.txt" last_mod_date="Fri Oct 20 16:19:27 2017">
+		<motif_db source="meme/meme.crp0.de.oops.txt" last_mod_date="Tue Nov  7 17:21:03 2017">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
 	<motifs>
-		<motif db="0" id="AAMNHWWBTVDTGHRMGB" alt="MEME-1" length="18" nsites="18" evalue="1.9e-001">
-			<pos A="155" C="-1081" G="-82" T="-1081"/>
-			<pos A="125" C="-23" G="-1081" T="-145"/>
-			<pos A="35" C="150" G="-1081" T="-245"/>
-			<pos A="-13" C="-23" G="77" T="-45"/>
-			<pos A="13" C="77" G="-82" T="-45"/>
-			<pos A="101" C="-1081" G="-1081" T="35"/>
-			<pos A="55" C="-1081" G="-23" T="35"/>
-			<pos A="-145" C="50" G="18" T="35"/>
-			<pos A="-245" C="-82" G="-182" T="135"/>
-			<pos A="55" C="18" G="77" T="-1081"/>
-			<pos A="55" C="-1081" G="18" T="13"/>
-			<pos A="-87" C="-1081" G="18" T="101"/>
-			<pos A="-145" C="-82" G="188" T="-245"/>
-			<pos A="13" C="50" G="-82" T="-13"/>
-			<pos A="87" C="-82" G="50" T="-245"/>
-			<pos A="113" C="77" G="-1081" T="-1081"/>
-			<pos A="-145" C="-1081" G="164" T="-13"/>
-			<pos A="-1081" C="99" G="18" T="35"/>
+		<motif db="0" id="AHSGYAWWWAAT" alt="MEME-1" length="12" nsites="18" evalue="6.0e-001">
+			<pos A="163" C="-1081" G="-1081" T="-245"/>
+			<pos A="13" C="50" G="-1081" T="35"/>
+			<pos A="-245" C="118" G="135" T="-1081"/>
+			<pos A="-245" C="18" G="188" T="-1081"/>
+			<pos A="-87" C="135" G="-182" T="-13"/>
+			<pos A="125" C="50" G="-1081" T="-1081"/>
+			<pos A="87" C="-1081" G="-182" T="35"/>
+			<pos A="72" C="-1081" G="-182" T="55"/>
+			<pos A="35" C="-182" G="-1081" T="87"/>
+			<pos A="72" C="18" G="-82" T="-87"/>
+			<pos A="72" C="18" G="18" T="-245"/>
+			<pos A="-245" C="-1081" G="50" T="113"/>
 		</motif>
-		<motif db="0" id="TVKMTYAMHYAHWMVGYD" alt="MEME-2" length="18" nsites="18" evalue="7.4e-001">
-			<pos A="-145" C="-182" G="-23" T="113"/>
-			<pos A="13" C="77" G="50" T="-245"/>
-			<pos A="-1081" C="-182" G="164" T="13"/>
-			<pos A="55" C="50" G="-23" T="-145"/>
-			<pos A="-13" C="-82" G="-1081" T="101"/>
-			<pos A="-1081" C="118" G="-1081" T="87"/>
-			<pos A="155" C="-182" G="-1081" T="-245"/>
-			<pos A="13" C="99" G="-82" T="-87"/>
-			<pos A="35" C="77" G="-1081" T="-13"/>
-			<pos A="-145" C="50" G="-23" T="55"/>
-			<pos A="135" C="-182" G="-23" T="-1081"/>
-			<pos A="-13" C="77" G="-1081" T="35"/>
-			<pos A="72" C="-182" G="-23" T="-13"/>
-			<pos A="35" C="99" G="-182" T="-87"/>
-			<pos A="-45" C="99" G="50" T="-145"/>
-			<pos A="-245" C="-82" G="177" T="-87"/>
-			<pos A="-1081" C="150" G="-182" T="35"/>
-			<pos A="55" C="-1081" G="77" T="-45"/>
+		<motif db="0" id="GTGADYDDDNTC" alt="MEME-2" length="12" nsites="18" evalue="9.3e-001">
+			<pos A="-1081" C="-182" G="209" T="-145"/>
+			<pos A="-145" C="-1081" G="-182" T="145"/>
+			<pos A="-245" C="-1081" G="227" T="-1081"/>
+			<pos A="125" C="50" G="-1081" T="-1081"/>
+			<pos A="35" C="-182" G="77" T="-45"/>
+			<pos A="-245" C="118" G="-23" T="13"/>
+			<pos A="-13" C="-182" G="50" T="35"/>
+			<pos A="35" C="-182" G="50" T="-13"/>
+			<pos A="-13" C="-82" G="18" T="35"/>
+			<pos A="13" C="-23" G="18" T="-13"/>
+			<pos A="-1081" C="-23" G="-23" T="113"/>
+			<pos A="-245" C="218" G="-1081" T="-245"/>
 		</motif>
 	</motifs>
 	<correlations>
-		<correlation idx_a="0" idx_b="1" value="0.16"/>
+		<correlation idx_a="0" idx_b="1" value="0.13"/>
 	</correlations>
 	<sequence_dbs>
 		<sequence_db source="common/crp0.s" last_mod_date="Tue Feb  2 11:33:11 2016" seq_count="18" residue_count="1890"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="lac" comment="9 80" length="105">
-			<score strand="both" combined_pvalue="3.14e-08" evalue="5.7e-07"/>
+			<score strand="both" combined_pvalue="1.30e-05" evalue="0.00023"/>
 			<seg start="1">
 				<data>
 AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
 				</data>
-				<hit pos="1" idx="0" rc="n" pvalue="4.1e-08" match="+++++++++++++ ++++"/>
-				<hit pos="19" idx="1" rc="n" pvalue="1.2e-06" match="++++++++ +++ +++++"/>
+				<hit pos="1" idx="0" rc="n" pvalue="3.4e-06" match="++++++++++++"/>
+				<hit pos="15" idx="1" rc="y" pvalue="7.2e-06" match="++  ++++++++"/>
 			</seg>
 		</sequence>
-		<sequence db="0" name="pbr322" comment="53" length="105">
-			<score strand="both" combined_pvalue="5.34e-06" evalue="9.6e-05"/>
-			<seg start="1">
-				<data>
-CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
-				</data>
-				<hit pos="2" idx="1" rc="n" pvalue="4.6e-07" match="++++++++++++ +++++"/>
-				<hit pos="39" idx="0" rc="y" pvalue="2.4e-05" match="+ ++++++++ +++++ +"/>
-			</seg>
-		</sequence>
-		<sequence db="0" name="deop2" comment="7 60" length="105">
-			<score strand="both" combined_pvalue="1.10e-04" evalue="0.002"/>
-			<seg start="1">
-				<data>
-AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
-				</data>
-				<hit pos="51" idx="0" rc="y" pvalue="3.8e-05" match="+ ++++++++++++ + +"/>
-			</seg>
+		<sequence db="0" name="bglr1" comment="76" length="105">
+			<score strand="both" combined_pvalue="5.42e-04" evalue="0.0098"/>
 			<seg start="76">
 				<data>
-GAAGTGTGTTGCGGAGTAGATGTTAGAATA
+AACTGTGAGCATGGTCATATTTTTATCAAT
 				</data>
-				<hit pos="85" idx="1" rc="y" pvalue="7.5e-06" match="+++++ ++++ ++ ++++"/>
-			</seg>
-		</sequence>
-		<sequence db="0" name="malk" comment="29 61" length="105">
-			<score strand="both" combined_pvalue="1.18e-04" evalue="0.0021"/>
-			<seg start="1">
-				<data>
-GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
-				</data>
-				<hit pos="23" idx="1" rc="y" pvalue="2.4e-05" match="+++++  + +++++ +++"/>
-				<hit pos="41" idx="0" rc="n" pvalue="1.3e-05" match="+++  + ++++++ ++++"/>
-			</seg>
-		</sequence>
-		<sequence db="0" name="malt" comment="41" length="105">
-			<score strand="both" combined_pvalue="1.90e-04" evalue="0.0034"/>
-			<seg start="76">
-				<data>
-AACGTCATCGCTTGCATTAGAAAGGTTTCT
-				</data>
-				<hit pos="85" idx="0" rc="y" pvalue="5.5e-07" match="+++++++++++++  +++"/>
+				<hit pos="80" idx="1" rc="n" pvalue="9.1e-06" match="++++++  ++++"/>
 			</seg>
 		</sequence>
 		<sequence db="0" name="tdc" comment="78" length="105">
-			<score strand="both" combined_pvalue="2.92e-04" evalue="0.0053"/>
+			<score strand="both" combined_pvalue="2.39e-03" evalue="0.043"/>
 			<seg start="1">
 				<data>
 GATTTTTATACTTTAACTTGTTGATATTTAAAGGTATTTAATTGTAATAACGATACTCTGGAAAGTATTGAAAGT
 				</data>
-				<hit pos="49" idx="0" rc="n" pvalue="2.1e-06" match="++++++++++++++++++"/>
+				<hit pos="31" idx="0" rc="n" pvalue="7.8e-05" match="++++ +++++++"/>
 			</seg>
-		</sequence>
-		<sequence db="0" name="uxu1" comment="17" length="105">
-			<score strand="both" combined_pvalue="8.50e-04" evalue="0.015"/>
 			<seg start="76">
 				<data>
-AACTTATACGCCATCTCATCCGATGCAAGC
+TAATTTGTGAGTGGTCGCACATATCCTGTT
 				</data>
-				<hit pos="88" idx="0" rc="n" pvalue="2.4e-05" match="+ + ++++ +++++++++"/>
+				<hit pos="82" idx="1" rc="n" pvalue="9.4e-05" match="+++++++++  +"/>
 			</seg>
 		</sequence>
-		<sequence db="0" name="male" comment="14" length="105">
-			<score strand="both" combined_pvalue="1.32e-03" evalue="0.024"/>
+		<sequence db="0" name="deop2" comment="7 60" length="105">
+			<score strand="both" combined_pvalue="3.05e-03" evalue="0.055"/>
 			<seg start="1">
 				<data>
-ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
+AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
 				</data>
-				<hit pos="8" idx="1" rc="y" pvalue="6.1e-05" match="++++   + +++++ +++"/>
+				<hit pos="20" idx="0" rc="n" pvalue="9.0e-05" match="++++++++++++"/>
 			</seg>
-			<seg start="76">
+		</sequence>
+		<sequence db="0" name="pbr322" comment="53" length="105">
+			<score strand="both" combined_pvalue="3.06e-03" evalue="0.055"/>
+			<seg start="1">
 				<data>
-TTGCCGTATAAAGAAACTAGAGTCCGTTTA
+CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
 				</data>
-				<hit pos="85" idx="0" rc="n" pvalue="7.2e-05" match="+++++++++++ +  +++"/>
+				<hit pos="59" idx="1" rc="y" pvalue="9.4e-05" match="++ +++ +++++"/>
 			</seg>
 		</sequence>
-		<sequence db="0" name="ara" comment="17 55" length="105">
-			<score strand="both" combined_pvalue="7.00e-03" evalue="0.13"/>
-		</sequence>
-		<sequence db="0" name="gale" comment="42" length="105">
-			<score strand="both" combined_pvalue="1.37e-02" evalue="0.25"/>
-		</sequence>
-		<sequence db="0" name="crp" comment="63" length="105">
-			<score strand="both" combined_pvalue="1.80e-02" evalue="0.32"/>
-		</sequence>
-		<sequence db="0" name="ilv" comment="39" length="105">
-			<score strand="both" combined_pvalue="2.40e-02" evalue="0.43"/>
+		<sequence db="0" name="malk" comment="29 61" length="105">
+			<score strand="both" combined_pvalue="8.04e-03" evalue="0.14"/>
+			<seg start="1">
+				<data>
+GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
+				</data>
+				<hit pos="33" idx="1" rc="n" pvalue="7.1e-05" match="++++++++ + +"/>
+			</seg>
 		</sequence>
 		<sequence db="0" name="tnaa" comment="71 " length="105">
-			<score strand="both" combined_pvalue="2.50e-02" evalue="0.45"/>
+			<score strand="both" combined_pvalue="3.85e-02" evalue="0.69"/>
 		</sequence>
-		<sequence db="0" name="bglr1" comment="76" length="105">
-			<score strand="both" combined_pvalue="2.57e-02" evalue="0.46"/>
-			<seg start="1">
-				<data>
-ACAAATCCCAATAACTTAATTATTGGGATTTGTTATATATAACTTTATAAATTCCTAAAATTACACAAAGTTAAT
-				</data>
-				<hit pos="13" idx="0" rc="n" pvalue="5.2e-05" match="+++  ++++++++ ++ +"/>
-			</seg>
+		<sequence db="0" name="male" comment="14" length="105">
+			<score strand="both" combined_pvalue="5.05e-02" evalue="0.91"/>
 		</sequence>
-		<sequence db="0" name="ompa" comment="48" length="105">
-			<score strand="both" combined_pvalue="4.12e-02" evalue="0.74"/>
-		</sequence>
-		<sequence db="0" name="trn9cat" comment="1 84" length="105">
-			<score strand="both" combined_pvalue="3.41e-01" evalue="6.1"/>
-		</sequence>
-		<sequence db="0" name="ce1cg" comment="17 61" length="105">
-			<score strand="both" combined_pvalue="3.45e-01" evalue="6.2"/>
+		<sequence db="0" name="ara" comment="17 55" length="105">
+			<score strand="both" combined_pvalue="5.22e-02" evalue="0.94"/>
 		</sequence>
 		<sequence db="0" name="cya" comment="50" length="105">
-			<score strand="both" combined_pvalue="3.80e-01" evalue="6.8"/>
+			<score strand="both" combined_pvalue="5.58e-02" evalue="1"/>
+		</sequence>
+		<sequence db="0" name="ompa" comment="48" length="105">
+			<score strand="both" combined_pvalue="1.17e-01" evalue="2.1"/>
+		</sequence>
+		<sequence db="0" name="ilv" comment="39" length="105">
+			<score strand="both" combined_pvalue="1.46e-01" evalue="2.6"/>
+		</sequence>
+		<sequence db="0" name="gale" comment="42" length="105">
+			<score strand="both" combined_pvalue="1.70e-01" evalue="3.1"/>
+		</sequence>
+		<sequence db="0" name="malt" comment="41" length="105">
+			<score strand="both" combined_pvalue="1.78e-01" evalue="3.2"/>
+		</sequence>
+		<sequence db="0" name="crp" comment="63" length="105">
+			<score strand="both" combined_pvalue="2.48e-01" evalue="4.5"/>
+		</sequence>
+		<sequence db="0" name="ce1cg" comment="17 61" length="105">
+			<score strand="both" combined_pvalue="2.68e-01" evalue="4.8"/>
+		</sequence>
+		<sequence db="0" name="trn9cat" comment="1 84" length="105">
+			<score strand="both" combined_pvalue="3.26e-01" evalue="5.9"/>
+		</sequence>
+		<sequence db="0" name="uxu1" comment="17" length="105">
+			<score strand="both" combined_pvalue="3.66e-01" evalue="6.6"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Mon Oct 23 13:15:48 2017" cycles="5507" seconds="0.006"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Nov 10 15:33:50 2017" cycles="4940" seconds="0.005"/>
 </mast>

@@ -25,15 +25,18 @@ my %mast_ignore = (
 
 if (&is_comprehensive()) {
   push @objfuns, ('de', 'cd');
+  push @datasets, ('Klf1-200');
 }
 
 my $counter = 1;
 
 foreach my $dset (@datasets) {
-  my $database = catfile('common', $dset . '.s');
+  my $ext = ($dset =~ /Klf1/) ? '.fa' : '.s';
+  my $database = catfile('common', $dset . $ext);
   foreach my $objfun (@objfuns) {
-    next if ($objfun eq 'cd' && $dset ne 'crp0');		# don't bother with CD and protein
-    next if ($objfun ne 'classic' && ! ($dset eq 'crp0' || $dset eq 'adh'));	# limit time for tests
+    next if ($objfun eq 'cd' && $dset ne 'Klf1-200');		# don't bother with CD and protein
+    next if ($dset eq 'Klf1-200' && $objfun ne 'cd');		# only use CD on Klf1-200
+    next if ($objfun ne 'classic' && ! ($dset eq 'crp0' || $dset eq 'Klf1-200' || $dset eq 'adh'));	# limit time for tests
     foreach my $mod (@models) {
       next if ($mod eq 'anr' && $objfun ne 'classic');	# anr not supported
       my $file = catfile('meme', 'meme.'.$dset.'.'.$objfun.'.'.$mod);
@@ -82,7 +85,7 @@ foreach my $dset (@datasets) {
 	  type => 'xml', ignore => $mast_ignore{'xml'}
 	};
 	&test('mast'.$counter, '',
-	  'mast', catfile('common', $seq . '.s'),
+	  'mast', catfile('common', $seq . $ext),
 	  [$meme_file, '-', '-oc', $out_dir, '-nostatus', 
 	    '-df', 'stdin', '-dna', '-seqp'],
 	  [ $xml_test ],
