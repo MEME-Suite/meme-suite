@@ -1618,7 +1618,7 @@ int main(int argc, char **argv) {
   // be converted to that of the primary, and get it.
   read_motif_alphabets(options.secondary_files, options.xalph, &alph);
   
-  srand(options.prng_seed);
+  srand_mt(options.prng_seed);
 
   create_spamo_output_directory(&options);
 
@@ -1673,8 +1673,8 @@ int main(int argc, char **argv) {
   end_clock = clock();
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "run_time cpu= %5.2f real= %5.2f\n", 
-        ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC,
-        difftime(end_time, start_time));
+      ((double)(end_clock - start_clock)) / CLOCKS_PER_SEC,
+      difftime(end_time, start_time));
   }
 
   return EXIT_SUCCESS;

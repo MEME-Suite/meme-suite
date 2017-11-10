@@ -47,7 +47,7 @@ my $spamo_json_ignore = [
 # test spamo with -xalph and selecting motif and keeping primary.
 &test('spamo3', '-xalph, sequence bg, -inc, -exc, -primary',
   'spamo', '',
-  ['-oc', 'results/spamo3', '-verbosity', 1,
+  ['-oc', 'results/spamo3', '-verbosity', 3,
     '-xalph', '-primary', 'TGCm1C', '-keepprimary',
     '-margin', '20', '-shared', '1',
     '-inc', 'MA00*', '-inc', 'T*', '-exc', 'MA007*',

@@ -20,7 +20,7 @@
 static inline ARRAY_T* best_in_region(
   PSSM_T *pssm,             // the motif score matrix
   PSSM_T *pssm_rc,          // the revese complement motif score matrix
-  char *seq,                // the sequence to score
+  SEQUENCE_T *sequence,     // the sequence to score
   int *regions,             // the regions to scan
   double score_threshold,   // the minimum score considered a hit
   int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
@@ -36,6 +36,7 @@ static inline ARRAY_T* best_in_region(
   ALPH_T *alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
   bool revcomp;
+  char *seq = sequence->data;
   //basic checks on parameters
   assert(pssm != NULL);
   assert(pssm_rc == NULL || get_pssm_w(pssm) == get_pssm_w(pssm_rc));
@@ -91,7 +92,8 @@ static inline ARRAY_T* best_in_region(
         int position;
         if (lo >= score_threshold || (revcomp && lo_rc >= score_threshold)) {
           // Determine score and the strand; break ties randomly; negative means reverse strand.
-          if (revcomp && (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) )))  {
+          //if (revcomp && (lo_rc > lo || (lo_rc == lo && ( ((double)rand()/RAND_MAX) > 0.5) )))  {
+          if (revcomp && (lo_rc > lo || (lo_rc == lo && (drand_mt() > 0.5) )))  {
             hit_lo = lo_rc;
             position = -(position_index + 1);   // negative strand
           } else {
@@ -125,7 +127,8 @@ static inline ARRAY_T* best_in_region(
       }
       // Now randomly choose a best hit and move to front of hits_array if there is more than one.
       if (nbest > 1) {
-        int best_index = nbest * ((double)rand()/RAND_MAX);
+        //int best_index = nbest * ((double)rand()/RAND_MAX);
+        int best_index = nbest * drand_mt();
         ATYPE tmp_best_hit = get_array_item(best_index, hits_array);
         ATYPE tmp_first_hit = get_array_item(0, hits_array);
         set_array_item(0, tmp_best_hit, hits_array);
@@ -209,9 +212,9 @@ void scan_spamo_primary(
     // Scan only the margins to find the best hit there.
     regions[1] = sequence->length - margin - 1; // last valid index to include in scan
     if (trimmed) {
-      sequence->trimmed_primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, false);
+      sequence->trimmed_primary_matches = best_in_region(pssm, pssm_rc, sequence, regions, score_threshold, hits, hits_size, false);
     } else {
-      sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, true);
+      sequence->primary_matches = best_in_region(pssm, pssm_rc, sequence, regions, score_threshold, hits, hits_size, true);
     }
   }
   //clean up the PSSMs
@@ -265,7 +268,7 @@ void scan_spamo_secondary(
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
-    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence->data, regions, score_threshold, hits, hits_size, use_best_secondary);
+    matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence, regions, score_threshold, hits, hits_size, use_best_secondary);
   }
   //clean up the PSSMs
   free_pssm(pssm);
