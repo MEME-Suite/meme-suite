@@ -6,7 +6,7 @@ use Cwd qw(abs_path);
 use Fcntl qw(O_WRONLY O_CREAT O_TRUNC);
 use File::Basename qw(fileparse);
 use File::Copy qw(copy);
-use File::Path qw(mkpath rmtree);
+use File::Path qw(mkpath remove_tree);
 use File::Spec::Functions qw(catfile catdir tmpdir file_name_is_absolute updir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
@@ -437,14 +437,14 @@ sub test {
   # create file to store stdout
   if ($with_stdout) {
     # clean out existing files from previous run
-    rmtree($work_dir) if (-e $work_dir);
+    remove_tree($work_dir) if (-e $work_dir);
     # create file to write standard output to
     mkpath($work_dir);
     ($stdout_fh, $stdout_fn) = tempfile(
       $program . '_XXXXX', SUFFIX => '_stdout', DIR => $work_dir, UNLINK => 0);
   } else {
     if (-e $work_dir) {
-      rmtree($work_dir);
+      remove_tree($work_dir);
     } else {
       # make sure the directory that work_dir is created in exists
       mkpath(catdir($work_dir, updir()));
@@ -581,7 +581,7 @@ sub test {
 CLEANUP:
   # remove the result folder
   if (-e $work_dir && !$failed && !$noclean) {
-    rmtree($work_dir);
+    remove_tree($work_dir);
   }
   # test result
   if ($failed) {

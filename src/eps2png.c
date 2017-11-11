@@ -108,7 +108,7 @@ void eps_to_png2(const char *eps_path, const char *png_path) {
           "Magick's convert failed.\n");
     }
   } else {
-    fprintf(stderr, "Warning: Can not convert EPS file to PNG as no install "
+    fprintf(stderr, "Warning: Cannot convert EPS file to PNG as no install "
         "of Image Magick or Ghostscript is usable.\n");
   }
   str_destroy(cmd, false);
