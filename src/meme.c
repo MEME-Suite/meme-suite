@@ -527,7 +527,7 @@ int meme_main(
 
     // generate HTML
     char *prog;
-    prog = get_meme_bin_file("meme_xml_to_html");
+    prog = get_meme_libexec_file("meme_xml_to_html");
     if (prog != NULL) {
       STR_T *cmd;
       int ret;

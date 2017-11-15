@@ -43,6 +43,7 @@ use lib qw(@PERLLIBDIR@);
 use StatusPage qw(arg_checks opt_uploaded opt_db opt_integer opt_evalue);
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $motif_db_dir = '@MEMEDB@/motif_databases';
 # required parameters
 my $sequences;
@@ -110,13 +111,13 @@ unless (defined($bfile)) {
     # Run meme2alph
     $afile = 'alphabet.txt';
     $status->update_file('alph', FILE => $afile, DESC => 'Calculated Alphabet');
-    $status->run(PROG => 'meme2alph', BIN => $bin_dir,
+    $status->run(PROG => 'meme2alph', BIN => $libexec_dir,
       ARGS => [$motifs[0], $afile], REASON => 'to extract alphabet');
   }
   # Run fasta-get-markov
   $bfile = $sequences . '.bg';
   $status->update_file('bfile', FILE => $bfile, DESC => 'Calculated Background');
-  $status->run(PROG => 'fasta-get-markov', BIN => $bin_dir,
+  $status->run(PROG => 'fasta-get-markov', BIN => $libexec_dir,
     ARGS => ['-nostatus', '-nosummary', '-m', 1, '-alph', $afile, $sequences, $bfile],
     REASON => 'to calculate background');
 }

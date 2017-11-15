@@ -17,6 +17,8 @@
 #####################################################################
 
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
@@ -28,6 +30,7 @@ dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
 	echo '#define DATA_DIR "$(memedatadir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
+	echo '#define LIBEXEC_DIR "$(memelibexecdir)" ' >> $@
 	echo '#define TEMP_DIR "$(MEME_TEMP)" ' >> $@
 
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
@@ -52,11 +55,21 @@ USELESS_PROGS = \
   xlate-in
 
 PROGS = \
+  ame \
+  centrimo \
+  fimo \
+  glam2 \
+  glam2scan \
+  gomo \
+  mast \
+  mcast \
+  spamo \
+  tomtom
+
+UTILITIES = \
   alphtype \
   ama \
-  ame \
   ceqlogo \
-  centrimo \
   clustalw2fasta \
   clustalw2phylip \
   compute-prior-dist \
@@ -64,21 +77,15 @@ PROGS = \
   create-priors \
   fasta-get-markov \
   fasta-shuffle-letters \
-  fimo \
   fisher_exact \
   fitevd \
   gendb \
   getsize \
-  glam2 \
   glam2format \
   glam2mask \
-  glam2scan \
-  gomo \
   gomo_highlight \
   import-html-template \
   llr \
-  mast \
-  mcast \
   meme2alph \
   meme2images \
   meme2meme \
@@ -87,8 +94,6 @@ PROGS = \
   motiph \
   pmp_bf \
   ramen \
-  spamo \
-  tomtom \
   qvalue \
   ranksum_test \
   reconcile-tree-alignment \
@@ -97,6 +102,7 @@ PROGS = \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
+memelibexec_PROGRAMS = $(UTILITIES)
 noinst_LTLIBRARIES = libcommon.la
 
 # Build the source common to all the binaries into a library

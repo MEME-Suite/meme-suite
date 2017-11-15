@@ -23,6 +23,7 @@ public class MemeSuiteProperties {
   private String siteContact;
   private String developerContact;
   private File binDir;
+  private File libexecDir;
   private File etcDir;
   private File dbDir;
   private String sendmail;
@@ -84,6 +85,14 @@ public class MemeSuiteProperties {
           "\"MemeSuite.properties\" for the entry \"bin.dir\".");
     }
     this.binDir = new File(bin);
+    // get the libexec property
+    String libexec = config.getProperty("libexec.dir");
+    if (libexec == null) {
+      throw new BackingStoreException("The MEME Suite libexec folder is " +
+          "required. It should be listed in the file " +
+          "\"MemeSuite.properties\" for the entry \"libexec.dir\".");
+    }
+    this.libexecDir = new File(libexec);
     // get the etc.dir property
     String etc = config.getProperty("etc.dir");
     if (etc == null) {
@@ -160,6 +169,10 @@ public class MemeSuiteProperties {
 
   public File getBinDir() {
     return binDir;
+  }
+
+  public File getLibExecDir() {
+    return libexecDir;
   }
 
   public File getDbDir() {

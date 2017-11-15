@@ -30,6 +30,7 @@ use StatusPage qw(arg_checks opt_uploaded opt_db_or_uploaded opt_integer opt_num
 use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $gomo_db_dir = '@MEMEDB@/gomo_databases';
 # required parameters
 my $motifs;
@@ -97,7 +98,7 @@ for (my $i = 0; $i < scalar(@db_pairs); $i += 2) {
   my $seqs = $db_pairs[$i];
   my $bfile = $db_pairs[$i + 1];
   my $cisml = fileparse($seqs) . '.cisml';
-  $status->run(PROG => 'ama', BIN => $bin_dir,
+  $status->run(PROG => 'ama', BIN => $libexec_dir,
     ARGS => ['--pvalues', '--verbosity', 1, $motifs, $seqs, $bfile],
     OUT_FILE => $cisml);
   push(@cismls, $cisml);

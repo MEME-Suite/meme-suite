@@ -35,6 +35,7 @@ use StatusPage qw(arg_checks arg_end opt_uploaded opt_db_or_uploaded opt_choice 
 use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $motif_db_dir = '@MEMEDB@/motif_databases';
 # Required parameters
 my $sequences;
@@ -102,13 +103,13 @@ unless (defined($control)) {
     # Run meme2alph
     $afile = 'alphabet.txt';
     $status->update_file('alph', FILE => $afile, DESC => 'Calculated Alphabet');
-    $status->run(PROG => 'meme2alph', BIN => $bin_dir,
+    $status->run(PROG => 'meme2alph', BIN => $libexec_dir,
       ARGS => [$motifs[0], $afile], REASON => 'to extract alphabet');
   }
   # Run fasta-shuffle-letters
   $control = 'shuffled_' . $sequences;
   $status->update_file('neg', FILE => $control, DESC => 'Shuffled Control Sequences');
-  $status->run(PROG => 'fasta-shuffle-letters', BIN => $bin_dir,
+  $status->run(PROG => 'fasta-shuffle-letters', BIN => $libexec_dir,
     ARGS => ['-alph', $afile, '-kmer', 2, '-tag', '-dinuc', '-seed', 1,
       $sequences, $control]);
 }

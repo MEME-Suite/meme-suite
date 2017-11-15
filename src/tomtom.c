@@ -2558,7 +2558,7 @@ int main(int argc, char *argv[]) {
     fclose(xml_output);
     //generate html from xml
     if (opts.html) {
-      char *prog = get_meme_bin_file("tomtom_xml_to_html");
+      char *prog = get_meme_libexec_file("tomtom_xml_to_html");
       if (prog != NULL) {
         STR_T *cmd;
         int ret;

@@ -352,7 +352,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         storeString(resultDir, "submit_time_file", loggableDate(new Date()));
         // run the script
         List<String> tomtom_args = data.args();
-        tomtom_args.add(0, new File(msp.getBinDir(), "tomtom_webservice").toString());
+        tomtom_args.add(0, new File(msp.getLibExecDir(), "tomtom_webservice").toString());
         ProcessBuilder pb = new ProcessBuilder();
         pb.directory(resultDir); // set the running directory
         pb.command(tomtom_args); // set the command

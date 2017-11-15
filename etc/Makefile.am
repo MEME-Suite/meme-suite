@@ -4,6 +4,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+
 DATABASE_FILES = \
   db_general.csv \
   db_other_genomes.csv
@@ -126,7 +128,7 @@ BUILT_ETC_FILES = \
 	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
 %_$(VERSION).xml: %_config.xml.in
-	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(bindir)%' $? > $@
+	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' $? > $@
 
 SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
 

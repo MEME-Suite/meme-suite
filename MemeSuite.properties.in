@@ -9,6 +9,7 @@ developer.contact = @developer.contact@
 expiry = @expiry@
 etc.dir = @etc.dir@
 bin.dir = @bin.dir@
+libexec.dir = @libexec.dir@
 lib.dir = @lib.dir@
 db.dir = @db.dir@
 sendmail = @sendmail@

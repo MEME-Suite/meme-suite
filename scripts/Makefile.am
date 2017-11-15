@@ -9,6 +9,8 @@ MEME_DOC_DIR = $(DESTDIR)$(WEBDIR)/doc
 else
 MEME_DOC_DIR = $(DESTDIR)$(memedatadir)/doc
 endif
+memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+
 
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
@@ -30,6 +32,7 @@ SEDSPEC = \
   -e 's%@LAM_BIN@%$(LAMBIN)%' \
   -e 's%@APPCONFIGDIR@%$(memedatadir)%' \
   -e 's%@BINDIR@%$(bindir)%' \
+  -e 's%@LIBEXECDIR@%$(memelibexecdir)%' \
   -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
   -e 's%@MEMEDB@%$(MEME_DB)%' \
   -e 's%@SITE_URL@%$(URL)%' \
@@ -132,7 +135,6 @@ BUILT_UTILS = \
   mast_xml_to_html \
   mast_xml_to_txt \
   matrix2meme \
-  meme-chip \
   meme-chip_html_to_tsv \
   meme-rename \
   meme_xml_to_html \
@@ -150,14 +152,17 @@ BUILT_UTILS = \
   transfac2meme \
   uniprobe2meme
 
+PROGS = meme-chip
 if HAVE_PYTHON
-BUILT_UTILS += dreme \
+PROGS += dreme
+BUILT_UTILS += \
   fasta-dinucleotide-shuffle \
   fasta-hamming-enrich
 endif
 
 if HAVE_PYTHON3
-BUILT_UTILS += dreme-py3 \
+PROGS += dreme-py3
+BUILT_UTILS += \
   fasta-dinucleotide-shuffle-py3 \
   fasta-hamming-enrich-py3
 endif
@@ -285,7 +290,8 @@ fasta-hamming-enrich-py3.py: fasta-hamming-enrich-py3
 endif
 
 # Set automake targets
-bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
+bin_SCRIPTS = $(PROGS) 
+memelibexec_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
@@ -293,6 +299,7 @@ CLEANFILES = \
   $(BUILT_PYTHON_LIB) \
   $(BUILT_PYTHON3_LIB) \
   $(BUILT_UTILS) \
+	$(PROGS) \
   $(WEBSITE_BUILT_WEBUTILS) \
   $(MEME_SERVICES)
 

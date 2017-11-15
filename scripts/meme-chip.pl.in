@@ -126,8 +126,9 @@ my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
 my $meme_bin_dir = undef;		# just may be in subdirectory parallel/
-my $etc_dir = undef;
 my $script_dir = undef;
+my $libexec_dir = undef;
+my $etc_dir = undef;
 my $temp_dir = undef;
 my $version = undef;
 my $revision = undef;
@@ -169,7 +170,10 @@ sub initialise {
   $meme_bin_dir = (-e "$bin_dir/parallel") ? "$bin_dir/parallel" : $bin_dir;
 
   # setup script directory
-  $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@BINDIR@';
+  $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@LIBEXECDIR@';
+
+  # setup script directory
+  $libexec_dir = $ENV{'MEME_LIBEXEC_DIR'} ? $ENV{'MEME_LIBEXEC_DIR'} : '@LIBEXECDIR@';
 
   # setup etc directory
   $etc_dir = $ENV{'MEME_DATA_DIR'} ? $ENV{'MEME_DATA_DIR'} : '@APPCONFIGDIR@';
@@ -690,7 +694,7 @@ sub get_background {
       $opts, $registry, 'bg', [],
       {
         PROG => 'fasta-get-markov',
-        BIN => $bin_dir,
+        BIN => $libexec_dir,
         ARGS => ['-nostatus', '-nosummary', @{$alphabet->{args}}, '-m', $order, $sequences, $bfile]
       }, 1, 
       [{FILE => $bfile, NAME => 'Background'}]
@@ -739,7 +743,7 @@ sub get_sequences {
   # count the number of sequences
   my ($count, $min_len, $max_len, $avg_len, $total_len);
   &run_job($opts, $registry, 'count_seqs', [],
-           {PROG => 'getsize', BIN => $bin_dir, ARGS => [$seqs],
+           {PROG => 'getsize', BIN => $libexec_dir, ARGS => [$seqs],
             OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
@@ -782,7 +786,7 @@ sub get_sequences {
     push(@shuffle_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
     &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], 
         {
-          PROG => 'fasta-shuffle-letters', BIN => $bin_dir, ARGS => \@shuffle_args
+          PROG => 'fasta-shuffle-letters', BIN => $script_dir, ARGS => \@shuffle_args
         }, 
         0, [{FILE => $seqs_shuffled}]);
   }
@@ -795,7 +799,7 @@ sub get_sequences {
     # pick a random subsample of the sequences
     &run_job($opts, $registry, 'sample_seqs',
         ['center_seqs'], {PROG => 'fasta-subsample',
-        BIN => $bin_dir, ARGS => \@subsample_args, 
+        BIN => $script_dir, ARGS => \@subsample_args, 
         OUT_FILE => $seqs_sampled}, 0, 
         [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
   } else {
@@ -840,7 +844,7 @@ sub get_control_sequences {
   # count the number of control sequences
   my ($count, $min_len, $max_len, $avg_len, $total_len);
   &run_job($opts, $registry, 'count_seqs', [],
-           {PROG => 'getsize', BIN => $bin_dir, ARGS => [$control],
+           {PROG => 'getsize', BIN => $libexec_dir, ARGS => [$control],
             OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
@@ -853,7 +857,7 @@ sub get_control_sequences {
   if ($opts->{CCUT}) {
     &run_job($opts, $registry, 'center_control', [], 
       {
-        PROG => 'fasta-center', BIN => $bin_dir, 
+        PROG => 'fasta-center', BIN => $script_dir, 
         ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
         IN_FILE => $control, OUT_FILE => $control_centered
       },
@@ -891,7 +895,7 @@ sub get_psp {
   push(@args, '-verbose') if (defined($opts->{APP_VERBOSITY}) && $opts->{APP_VERBOSITY} > 1);
   &run_job($opts, $registry, 'psp',
       ['center_seqs', 'center_control'],
-      {PROG => 'psp-gen', BIN => $bin_dir, ARGS => \@args, OUT_FILE => $pspfile},
+      {PROG => 'psp-gen', BIN => $script_dir, ARGS => \@args, OUT_FILE => $pspfile},
       0, [{FILE => $pspfile}]);
   return $pspfile;
 }
@@ -988,7 +992,7 @@ sub dreme {
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $script_dir, ARGS => \@args, TIMEOUT => $timeout},
+      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
