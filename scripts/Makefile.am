@@ -9,6 +9,7 @@ MEME_DOC_DIR = $(DESTDIR)$(WEBDIR)/doc
 else
 MEME_DOC_DIR = $(DESTDIR)$(memedatadir)/doc
 endif
+memelibdir = ${libdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
 
@@ -26,9 +27,9 @@ SEDSPEC = \
   -e 's%@WHICHJAVA@%$(JAVA)%' \
   -e 's%@WHICHCONVERT@%$(CONVERT)%' \
   -e 's%@WHICHGHOSTSCRIPT@%$(GHOSTSCRIPT)%' \
-  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-  -e 's%@PYTHONLIBDIR@%$(libdir)/python%' \
-  -e 's%@JAVALIBDIR@%$(libdir)/java%' \
+  -e 's%@PERLLIBDIR@%$(memelibdir)/perl%' \
+  -e 's%@PYTHONLIBDIR@%$(memelibdir)/python%' \
+  -e 's%@JAVALIBDIR@%$(memelibdir)/java%' \
   -e 's%@LAM_BIN@%$(LAMBIN)%' \
   -e 's%@APPCONFIGDIR@%$(memedatadir)%' \
   -e 's%@BINDIR@%$(bindir)%' \
@@ -67,7 +68,7 @@ OTHER_PERL_MOD = \
   DiffXML.pm \
   HypergeometricDynProg.pm
 
-perlmoddir=$(libdir)/perl
+perlmoddir=$(memelibdir)/perl
 perlmod_SCRIPTS = \
   $(BUILT_PERL_MOD) \
   $(NORMAL_PERL_MOD)
@@ -100,7 +101,7 @@ if HAVE_PYTHON3
   BUILT_PYTHON3_LIB := $(BUILT_PYTHON3_LIB_SRC)
 endif
 
-pythonlibdir=$(libdir)/python
+pythonlibdir=$(memelibdir)/python
 pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
   $(NORMAL_PYTHON_LIB) \

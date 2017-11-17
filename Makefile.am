@@ -5,6 +5,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 distdir = ${PACKAGE_NAME}-${PACKAGE_VERSION}
+memelibdir = ${libdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
@@ -21,7 +22,7 @@ SEDSPEC = \
   -e 's%@expiry@%${EXPIRY}%' \
   -e 's%@bin.dir@%$(bindir)%' \
   -e 's%@etc.dir@%$(sysconfdir)%' \
-  -e 's%@lib.dir@%$(libdir)%' \
+  -e 's%@lib.dir@%$(memelibdir)%' \
   -e 's%@libexec.dir@%$(memelibexecdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%' \
   -e 's%@sendmail@%$(SENDMAIL)%' \
