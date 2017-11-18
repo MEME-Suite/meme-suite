@@ -11,11 +11,11 @@ static const int MAX_ALPH_SIZE = 100;
 
 // Structure for tracking momo command line parameters.
 typedef enum filtertype {
-  le,                                 // <=
-  lt,                                   // <
-  eq,                                   // =
-  gt,                                   // >
-  ge                                  // >=
+  Le,                                 // <=
+  Lt,                                   // <
+  Eq,                                   // =
+  Gt,                                   // >
+  Ge                                  // >=
 } FILTERTYPE_T;
 
 // Structure for tracking momo command line algorithm.
@@ -28,9 +28,9 @@ typedef enum algorithm {
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
-  fasta,
-  prealigned,
-  psm,
+  Fasta,
+  Prealigned,
+  Psm,
 } FILETYPE_T;
 
 // Structure for tracking momo command line parameters.

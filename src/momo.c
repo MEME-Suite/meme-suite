@@ -61,8 +61,8 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.filter_threshold = 0.0;
   options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
   
-  options.fg_filetype = psm;
-  options.bg_filetype = fasta;
+  options.fg_filetype = Psm;
+  options.bg_filetype = Fasta;
   
   options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.eliminate_repeat_width = 7;
@@ -349,7 +349,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
         die("Bg-filetype must be fasta or prealigned");
       }
       if (strcmp(option_value, "prealigned") == 0) {
-        options.bg_filetype = prealigned;
+        options.bg_filetype = Prealigned;
         options.hash_fasta = false;
       }
     }
@@ -368,10 +368,10 @@ static MOMO_OPTIONS_T process_momo_command_line(
         die("Fg-filetype must be psm or fasta or prealigned");
       }
       if (strcmp(option_value, "fasta") == 0) {
-        options.fg_filetype = fasta;
+        options.fg_filetype = Fasta;
         options.hash_fasta = false;
       } else if (strcmp(option_value, "prealigned") == 0) {
-        options.fg_filetype = prealigned;
+        options.fg_filetype = Prealigned;
         options.hash_fasta = false;
       }
     }
@@ -382,15 +382,15 @@ static MOMO_OPTIONS_T process_momo_command_line(
       options.filter_field = pch;
       pch = strtok(NULL, ",");
       if (strcmp(pch, "le") == 0) {
-        options.filter_type = le;
+        options.filter_type = Le;
       } else if (strcmp(pch, "lt") == 0) {
-        options.filter_type = lt;
+        options.filter_type = Lt;
       } else if (strcmp(pch, "eq") == 0) {
-        options.filter_type = eq;
+        options.filter_type = Eq;
       } else if (strcmp(pch, "gt") == 0) {
-        options.filter_type = gt;
+        options.filter_type = Gt;
       } else if (strcmp(pch, "ge") == 0) {
-        options.filter_type = ge;
+        options.filter_type = Ge;
       } else {
         die ("Error reading filter argument");
       }
@@ -467,11 +467,11 @@ static MOMO_OPTIONS_T process_momo_command_line(
   }
   
   // Cannot filter on non-psm input
-  if (options.fg_filetype != psm && options.filter) {
+  if (options.fg_filetype != Psm && options.filter) {
     die("Cannot filter on non-tsv input");
   }
   
-  // Must have peptide-spectrum-match (psm) file name
+  // Must have peptide-spectrum-match (PSM) file name
   if (argc < option_index + 1) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
@@ -548,7 +548,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   // Initialize the summary object
   SUMMARY_T summary = init_summary();
   
-  // If a protein database is provided and in fasta format, we will read it into
+  // If a protein database is provided and in FASTA format, we will read it into
   // an array of sequences.
   SEQ_T** all_sequences = NULL;
   int num_sequences = 0;
@@ -564,7 +564,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   initialize_background_frequencies(options, &summary, all_sequences, num_sequences);
   
   // See momo-input.c
-  // For each psm file, we will add the information to a mod table. Each mod is hashed
+  // For each PSM file, we will add the information to a mod table. Each mod is hashed
   // to its mod entry.
   add_phospho_files_to_table(options, &summary, all_sequences, num_sequences);
   

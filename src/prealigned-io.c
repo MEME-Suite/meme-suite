@@ -19,7 +19,7 @@ void parse_prealigned_bodyline(char** sequence, char* line, int required_width) 
     *sequence = NULL;
   } else {
     if (required_width != 0 && strlen(line) != required_width) {
-      die("Found a line with width != specified options width: %s. If specifying in phosphorylation sequences in prealigned or fasta, we assume that all sequences are centralized around a mod. Strlen: %d, but specified width is: %d", line, strlen(line), required_width);
+      die("The sequence length (%d) differs from the specified motif width (%d).  The sequence is: %s\n", strlen(line), required_width, line);
     }
     *sequence = strdup(line);
   }

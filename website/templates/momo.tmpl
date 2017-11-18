@@ -34,17 +34,34 @@
     </div>
     <div class="pop_content" id="pop_modified_sequences">
       <p>List of peptides with modifications. These can be in three formats:</p>
-      <p><b>psm:</b> <a href="../doc/psm-format.html">Tab-delimited Peptide-Spectrum Match file.</a></p>
-      <p><b>prealigned:</b> List of fixed width peptides centered around modification site separated by new lines.</p>
-      <p><b>fasta:</b> List of fixed width peptides centered around modification site in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
+      <p><b>psm:</b> <a href="../doc/psm-format.html">Tab-delimited Peptide-Spectrum Match file.</a>
+	You can specify the name of the column that contains the PTM sequences in the field that will be provided (the default
+	column is 'sequence').
+      </p>
+      <p><b>prealigned:</b> List of fixed width peptides centered around the modification site, one per line.  For example,
+	the following is a (partial) list of length-7 peptides centered around a (modified) serine residue:</p>
+	<pre>
+	    EGKSLGI
+	    KKQSGLA
+	    GALSRTH
+	    RMHSAGK
+	    ELKSEGL
+	    ...
+	</pre>
+      <p><b>fasta:</b> List of fixed width peptides centered around the modification site in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequences">
-      <p>Protein database to use for flanking information and background sequences in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
+      <p>Protein database to use for filling in any missing flanking amino acids, and 
+	to use as background sequences, in <a href="../doc/fasta-format.html">FASTA</a> format.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_occurs">
-      <p>Minimum occurrences of modification required to output a motif. This threshold is applied after filter and eliminate repeats (if applicable).</p>
+      <p>Minimum occurrences of modification required to output a motif. This threshold is applied after filtering and eliminating repeats (if applicable).</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_score">
+      <p>The <i>p</i>-value threshold used by Motif-X for selecting significant residue/position pairs in the motif.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_width">
@@ -56,15 +73,35 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_eliminate_repeats">
-      <p>Remove duplicate copies of modifications with identical flanking sequences for a user specified width.</p>
+      <p>Remove sequences whose <i>N</i> central residues are identical with those of another sequence for the specified <i>N</i>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_filter">
-      <p>Filter PSMs using for a field specified within the uploaded file.</p>
+      <p>Filter the entries in the PSM-formatted input file based on one of its fields.
+	Select the check box and then specify the Field, Test and Threshold in the three columns that will be provided.
+	(Not available with FASTA and prealigned formatted input files.)</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_algorithm">
-      <p>Choose the algorithm used for searching motifs.</p>
+      <p>Choose the algorithm to use to discover motifs:</p><br>
+      <table class="dark">
+	<tr><th>Simple</th><td>Creates a single PWM for each distinct amino acid present at the
+	      center of one or more input sequences.  The motif is based on the frequencies of all
+	      the passing modifications and their flanking amino acids.</td></tr>
+	<tr><th>Motif-X</th>
+	  <td>Uses the <a href="http://motif-x.med.harvard.edu">Motif-X algorithm</a> described in the following paper:<br>
+            Schwartz, D. and Gygi, S. P. (2005). 
+	    "An iterative statistical approach to the identification of protein phosphorylation motifs from large-scale data sets". 
+	    <i>Nature Biotechnology</i>, 23(11), 1391-1398.
+          </td>
+        </tr>
+	<tr><th>MoDL</th>
+          <td>Uses the <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> described in the following paper:<br>
+            Ritz, A., Shakhnarovich, G., Salomon, A., and Raphael, B. (2009). 
+	    "Discovery of phosphorylation motif mixtures in phosphoproteomics data". <i>Bioinformatics</i>, 25(1), 14-21.
+          </td>
+        </tr>
+      </table>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -101,7 +138,7 @@
 
           <h2 class="meme"><!--{title}-->Input the modification files<!--{/title}--></h2>
           <div class="subcontent">
-            <h4 class="meme"><!--{subtitle}-->Enter the files with post-translational modifications (PTMs) for generating motifs.<!--{/subtitle}-->
+            <h4 class="meme"><!--{subtitle}-->Enter the file(s) with post-translational modifications (PTMs) in which to discover motifs.<!--{/subtitle}-->
             <div class="help" data-topic="pop_modified_sequences"></div></h4>
 
             <table id="filetype_table">
@@ -178,8 +215,8 @@
             <p style="border: 1px solid black">
             <!--{prefix}-->sequences<!--{/prefix}--><br>
             <!--{description}-->flanking sequences<!--{/description}-->
-            <!--{title}-->Input the flanking sequences<!--{/title}--><br>
-            <!--{subtitle}-->Enter sequences containing the flanking regions of matches.<!--{/subtitle}--><br>
+            <!--{title}-->Input the context sequences<!--{/title}--><br>
+            <!--{subtitle}-->Enter sequences containing the context of the PTMs.<!--{/subtitle}--><br>
             <!--{alph_type}-->PROTEIN_ALPHABET<!--{/alph_type}-->
             <!--{enable_db/}-->
             <!--{enable_noseq/}-->
@@ -214,12 +251,14 @@
             <table id="filter_table">
               <thead>
                 <tr>
-                  <th>Filter?</th><th>Field</th><th>&nbsp;</th><th>Threshold</th><th>&nbsp;</th>
+                  <th><input type="checkbox" name="filter_enable" value="1">Filter?
+                    <div class="help" data-topic="pop_filter"></div></th>
+                  <th>Field</th><th>Test</th><th>Threshold</th>
                 </tr>
               </thead>
               <tbody id="filter_rows">
                 <tr id="filter_row">
-                  <td><input type="checkbox" name="filter_enable" value="1"></td>
+		  <td></td>
                   <td><select name="filter_field"></select></td>
                   <td>
                     <select name="filter_type">
@@ -231,7 +270,6 @@
                     </select>
                   </td>
                   <td><input type="text" class="numonly" name="filter_thresh" size="5"></td>
-                  <td><div class="help" data-topic="pop_filter"></div></td>
                 </tr>
               </tbody>
             </table>
@@ -256,13 +294,15 @@
               <label for="count_threshold">Count Threshold:</label>
               <input class="meme intonly sz2" type="number" name="count_threshold" value="20"
                 step="1" min="1" size="2" id="count_threshold">
-              <label for="score_threshold">Score Threshold:</label>
+              <div class="help" data-topic="pop_occurs"></div>
+	      <br>
+              <label for="score_threshold"><i>P</i>-value Threshold:</label>
               <input class="meme intonly sz4" type="text" name="score_threshold" value="0.000001"
                 step="any" min="0" size="4" id="score_threshold">
-              <div class="help" data-topic="pop_occurs"></div>
+              <div class="help" data-topic="pop_score"></div>
             </div>
 
-            <h3 class="meme">How wide can motifs be?</h3>
+            <h3 class="meme">How wide will the motifs be?</h3>
             <div>
               <label for="width">Width:</label>
               <input class="meme intonly sz2" type="number" name="width" value="7"
@@ -281,7 +321,7 @@
             <span class="enabopt">
             <input type="checkbox" value="1" name="eliminate_enable"
             id="eliminate_enable" checked>
-            <label for="purge">Eliminate repeats: </label>
+            <label for="purge">Eliminate repeats of width: </label>
             <input class="meme intonly sz2" type="number" name="eliminate_width" value="7"
               step="2" min="1" max="300" size="2" id="eliminate_width">
             <div class="help" data-topic="pop_eliminate_repeats"></div>

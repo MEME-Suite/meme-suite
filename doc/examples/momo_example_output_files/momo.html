@@ -3,7 +3,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="UTF-8">
-<title>MOMO Results</title>
+<title>MoMo Results</title>
 <style type="text/css">
 td.left {text-align: left;}
 td.right {text-align: right; padding-right: 1cm;}
@@ -22,6 +22,7 @@ a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration:
 <tr>
 <td bgcolor="#DDFFDD"><a href="#sec_i"><b>High-scoring Motif Occurences</b></a></td>
 <td bgcolor="#DDDDFF"><a href="#debugging_information"><b>Debugging Information</b></a></td>
+<td bgcolor="#FFDDDD"><a href="momo.txt"><b>Results in MEME format</b></a></td>
 </tr>
 </table>
 <br/>
@@ -34,13 +35,15 @@ a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration:
 </center>
 <hr>
 <p>
-MOMO version 5.0.0, (Release date: Wed Oct 11 17:39:42 2017 -0700)
+MoMo version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
 </p>
 <p>
 For further information on how to interpret these results
-or to get a copy of the MOMO software please access
+or to get a copy of the MoMo software please access
 <a href="http://meme.nbcr.net">http://meme.nbcr.net</a></p>
-<p>If you use MOMO in your research, please cite the following paper:<br>
+<p>If you use MoMo in your research, please cite the following paper:<br>
+  A. Cheng, C. E. Grant, T. L. Bailey and W. S. Noble, "MoMo: Discovery of post-translational modification motifs", bioRxiv, preprint, 2017.
+  <a href='https://www.biorxiv.org/content/early/2017/06/27/153882'>[full text]</a></p>
 <hr>
 <center><big><b><a name="sec_i">Results</a></b></big></center>
 <hr>
@@ -348,7 +351,7 @@ Settings:
 <table>
 PARAMETERS:
 algorithm: simple
-phospho filenames: 
+post-translationally modified peptide filenames: 
 	file 1: small-tide-mod.txt
 allow clobber: true
 eliminate repeats: true
@@ -361,13 +364,11 @@ single motif per mass: false
 command line: momo simple -oc momo_example_output_files small-tide-mod.txt
 html path: momo_example_output_files/momo.html
 output dirname: momo_example_output_files
-protein database filename: (null)
 text path: momo_example_output_files/momo.txt
 html filename: momo.html
 text filename: momo.txt
 score threshold: 0.000000
-fg filetype: psm
-bg filetype: fasta
+fg filetype: PSM
 count threshold: 0
 min occurrences: 5
 width: 7
