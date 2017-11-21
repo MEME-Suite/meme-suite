@@ -47,9 +47,9 @@
         <p>The name of the algorithm to use to search for motifs. Available algorithms include 
 	  <span class="popt">simple</span>, <span class="popt">motifx</span>, and <span class="popt">modl</span>.
         <ul>
-          <li><span class="popt">simple</span>: Creates a single PWM for each distinct residues present at the
-		center of one or more input sequences.  The motif is based on the frequencies of all 
-	        the passing modifications and their flanking residues.
+          <li><span class="popt">simple</span>: Creates a PWM for all modified version residue present at the
+		center of one or more input sequences, or separate PWMs for each different modifications.  The motif is based on the frequencies of all 
+	        the central, modified residues and their flanking residues.  
 	    <b>FIXME: I've rewritten the above line, but looking at the output of Momo wrong to say that the frequency
 		of the central AA (eg "modification") plays a role.  Isn't the frequency always =1?</b>
 	    <b>FIXME: State here 1) if the sequences must all be the same length, 2) if there are any pseudocounts added to the frequencies.  Define
