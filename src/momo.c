@@ -39,39 +39,48 @@ char* program_name = "momo";
 static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   /* Make sure various options are set to NULL or defaults. */
   MOMO_OPTIONS_T options;
-  
-  options.algorithm = algorithm;
-  options.phospho_filenames = arraylst_create();
-  
-  options.allow_clobber = false;
-  options.eliminate_repeats = true;
-  options.filter = false;
-  options.hash_fasta = true;
-  options.remove_unknowns = (algorithm == Motifx) ? true : false;
-  options.single_motif_per_mass = false;
-  
+
+  options.verbosity = 2; 
+
   options.command_line = NULL;
-  options.filter_field = NULL;
   options.html_path = NULL;
+  options.algorithm = algorithm;
+
   options.output_dirname = "momo_out";
-  options.protein_database_filename = NULL;
-  options.sequence_column = "sequence";
+  options.allow_clobber = true;
   options.text_path = NULL;
 
+  options.phospho_filenames = arraylst_create();
+  options.sequence_column = "sequence";
+  
+  options.filter = false;
+  options.filter_field = NULL;
   options.filter_threshold = 0.0;
-  options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
-  
-  options.fg_filetype = Psm;
-  options.bg_filetype = Fasta;
-  
-  options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.eliminate_repeat_width = 7;
-  options.max_iterations = 50;
-  options.max_motifs = 100;
   options.min_occurrences = (algorithm == Motifx) ? 0 : 5;
-  options.no_decrease_stop_iteration = 10;
-  options.hash_fasta_width = 6;
+  options.remove_unknowns = (algorithm == Motifx) ? true : false;
+  
   options.width = 7;
+  options.single_motif_per_mass = false;
+
+  options.protein_database_filename = NULL;
+  options.hash_fasta = true;
+  options.hash_fasta_width = 6;
+
+
+  // Motif-X options
+  options.count_threshold = (algorithm == Motifx) ? 20 : 0;
+  options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
+
+  // MoDL options
+  options.max_motifs = 100;
+  options.max_iterations = 50;
+  options.no_decrease_stop_iteration = 10;
+
+  // No longer user-settable.
+  options.filetype = Psm;
+  options.bg_filetype = Fasta;
+
   return options;
 }
 
@@ -154,81 +163,92 @@ static void cleanup_summary(SUMMARY_T* summary) {
   }
 }
 
-static char* get_usage_message(ALGORITHM_T algorithm) {
-  if (algorithm == Simple) {
-    return "Usage: momo simple [options] <psm file>+\n"
-    "\n"
-    "   Options:\n"
-    "     --bg-filetype fasta|prealigned (default fasta)\n"
-    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default 7)\n"
-    "     --fg-filetype psm|fasta|prealigned (default psm)\n"
-    "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
-    "     --hash-fasta [positive integer. 0 for linear search] (default 6)\n"
-    "     --min-occurrences [positive integer] (default 5)\n"
-    "     --o <output dir> (default=momo_out)\n"
-    "     --oc <output dir> (default=momo_out)\n"
-    "     --protein-database <protein fasta file> (default none)\n"
-    "     --remove-unknowns T|F (default F)\n"
-    "     --sequence-column [column name] (default \"sequence\")\n"
-    "     --single-motif-per-mass T|F (default F)\n"
-    "     --verbosity 1|2|3|4 (default 2)\n"
-    "     --version (print the version and exit)\n"
-    "     --width [positive odd integer] (default 7)\n"
-    "\n";
-  } else if (algorithm == Motifx) {
-    return "Usage: momo motifx [options] <psm file>+\n"
-    "\n"
-    "   Options:\n"
-    "     --bg-filetype fasta|prealigned (default fasta)\n"
-    "     --count-threshold [positive integer] (default 20)\n"
-    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default 7)\n"
-    "     --fg-filetype psm|fasta|prealigned (default psm)\n"
-    "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
-    "     --hash-fasta [positive integer. 0 for linear search] (default 6)\n"
-    "     --o <output dir> (default=momo_out)\n"
-    "     --oc <output dir> (default=momo_out)\n"
-    "     --protein-database <protein fasta file> (default none)\n"
-    "     --remove-unknowns T|F (default T)\n"
-    "     --score-threshold [positive value] (default 10E-6)\n"
-    "     --sequence-column [column name] (default \"sequence\")\n"
-    "     --single-motif-per-mass T|F (default F)\n"
-    "     --verbosity 1|2|3|4 (default 2)\n"
-    "     --version (print the version and exit)\n"
-    "     --width [positive odd integer] (default 7)\n"
-    "\n";
-  } else if (algorithm == Modl) {
-    return "Usage: momo modl [options] <psm file>+\n"
-    "\n"
-    "   Options:\n"
-    "     --bg-filetype fasta|prealigned (default fasta)\n"
-    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default 7)\n"
-    "     --fg-filetype psm|fasta|prealigned (default psm)\n"
-    "     --filter [field],lt|le|eq|ge|gt,[threshold] (default no filter)\n"
-    "     --hash-fasta [positive integer. 0 for linear search] (default 6)\n"
-    "     --max-iterations [positive integer] (default 50)\n"
-    "     --max-motifs [positive integer] (default 100)\n"
-    "     --no-decrease-stop-iteration [positive integer] (default 10)\n"
-    "     --o <output dir> (default=momo_out)\n"
-    "     --oc <output dir> (default=momo_out)\n"
-    "     --protein-database <protein fasta file> (default none)\n"
-    "     --remove-unknowns T|F (default T)\n"
-    "     --sequence-column [column name] (default \"sequence\")\n"
-    "     --single-motif-per-mass T|F (default F)\n"
-    "     --verbosity 1|2|3|4 (default 2)\n"
-    "     --version (print the version and exit)\n"
-    "     --width [positive odd integer] (default 7)\n"
-    "\n";
+static char* get_usage_message(
+  ALGORITHM_T algorithm,
+  MOMO_OPTIONS_T *options
+) {
+
+  if (algorithm == No_algorithm) {
+    return "Usage: momo <algorithm> [options] <arguments>\n"
+      "\n"
+      "MoMo supports the following algorithms:\n"
+      "  simple\n"
+      "  motifx\n"
+      "  modl\n"
+      "\n"
+      "Options and arguments are specific to each command.\n\n"
+      "Type \'momo <command>\' for details.\n";
   }
-  
-  return "Usage: momo <algorithm> [options] <arguments>\n"
+
+  char *msg1 = (char *) malloc(2000);
+  char *msg2 = (char *) malloc(1000);
+  char *msg3 = (char *) malloc(1000);
+
+  // Common stuff.
+  sprintf(msg1,
+    "Usage: momo %s [options] <psm file>+\n" 
     "\n"
-    "momo supports the following algorithms:\n"
-    "simple\n"
-    "motifx\n"
-    "modl\n"
-    "\n"
-    "Options and arguments are specific to each command.\n"
-    "Type \'momo <command>\' for details.\n";
+    "   Options:\n"
+    "     --o <output dir> (default: %s)\n"
+    "     --oc <output dir> (default: %s)\n"
+    "     --sequence-column [column name] (default: \"%s\")\n"
+    "     --filter [field],lt|le|eq|ge|gt,[threshold] (default: no filter)\n"
+    "     --remove-unknowns T|F (default: %c)\n"
+    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default: %d)\n"
+    "     --min-occurrences [non-negative] (default: %d)\n"
+    "     --width [positive odd integer] (default: %d)\n"
+    "     --single-motif-per-mass T|F (default: %c)\n"
+    "     --protein-database <protein sequence file> (default: %s)\n"
+    "     --hash-fasta [positive integer or 0 for linear search] (default: %d)\n",
+    (algorithm == Simple) ? "simple" : (algorithm == Motifx ? "motifx" : "modl"),
+    options->output_dirname, options->output_dirname, options->sequence_column,
+    options->remove_unknowns ? 'T' : 'F', 
+    options->eliminate_repeat_width, 
+    options->min_occurrences,
+    options->width,
+    options->single_motif_per_mass ? 'T' : 'F',
+    options->protein_database_filename ? options->protein_database_filename : "None",
+    options->hash_fasta_width
+  );
+
+  if (algorithm == Simple) {
+    msg2[0] = '\0';
+  } else if (algorithm == Motifx) {
+    sprintf(msg2, 
+      "     --count-threshold [positive integer] (default: %d)\n"
+      "     --score-threshold [positive value] (default: %.1e)\n",
+      options->count_threshold,
+      options->score_threshold
+    );
+  } else if (algorithm == Modl) {
+    sprintf(msg2, 
+      "     --max-motifs [positive integer] (default: %d)\n"
+      "     --max-iterations [positive integer] (default: %d)\n"
+      "     --no-decrease-stop-iteration [positive integer] (default: %d)\n",
+      options->max_motifs,
+      options->max_iterations,
+      options->no_decrease_stop_iteration
+    );
+  } else {
+    msg2[0] = '\0';
+  }
+
+  // Common stuff.
+  sprintf(msg3,
+    "     --verbosity 1|2|3|4|5 (default: %d)\n"
+    "     --version (print the version and exit)\n"
+    "\n",
+    options->verbosity 
+  );
+
+  char *msg = (char *) malloc((strlen(msg1)+strlen(msg2)+strlen(msg3)+1) * sizeof(char));
+  strcpy(msg, msg1);
+  strcat(msg, msg2);
+  strcat(msg, msg3);
+  myfree(msg1);
+  myfree(msg3);
+  myfree(msg3);
+  return(msg);
 }
 
 /***********************************************************************
@@ -251,12 +271,13 @@ static MOMO_OPTIONS_T process_momo_command_line(
   }
   
   MOMO_OPTIONS_T options = init_options(algorithm);
+
+  // Define the usage message.
+  options.usage = get_usage_message(algorithm, &options);
   
   // Define command line options.
   cmdoption const momo_simple_options[] = {
-    {"bg-filetype", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
-    {"fg-filetype", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
     {"min-occurrences", REQUIRED_VALUE},
@@ -271,10 +292,8 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"width", REQUIRED_VALUE},
   };
   cmdoption const momo_motifx_options[] = {
-    {"bg-filetype", REQUIRED_VALUE},
     {"count-threshold", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
-    {"fg-filetype", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
@@ -289,9 +308,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"width", REQUIRED_VALUE},
   };
   cmdoption const momo_modl_options[] = {
-    {"bg-filetype", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
-    {"fg-filetype", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
     {"max-iterations", REQUIRED_VALUE},
@@ -307,12 +324,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
   };
-  
-  // Define the usage message.
-  options.usage = get_usage_message(algorithm);
-  
-  // Set verbosity to default
-  verbosity = 2;
   
   // Get the options for the corresponding algorithm
   int option_index = 0;
@@ -344,35 +355,13 @@ static MOMO_OPTIONS_T process_momo_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "bg-filetype") == 0) {
-      if (strcmp(option_value, "fasta") != 0 && strcmp(option_value, "prealigned") != 0) {
-        die("Bg-filetype must be fasta or prealigned");
-      }
-      if (strcmp(option_value, "prealigned") == 0) {
-        options.bg_filetype = Prealigned;
-        options.hash_fasta = false;
-      }
-    }
     else if (strcmp(option_name, "count-threshold") == 0) {
       options.count_threshold = atoi(option_value);
     }
     else if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);
-      options.eliminate_repeats = (options.eliminate_repeat_width > 0);
-      if (options.eliminate_repeats && options.eliminate_repeat_width % 2 != 1) {
-        die("Eliminate-repeats must be odd or 0.");
-      }
-    }
-    else if (strcmp(option_name, "fg-filetype") == 0) {
-      if (strcmp(option_value, "psm") != 0 && strcmp(option_value, "fasta") != 0 && strcmp(option_value, "prealigned") != 0) {
-        die("Fg-filetype must be psm or fasta or prealigned");
-      }
-      if (strcmp(option_value, "fasta") == 0) {
-        options.fg_filetype = Fasta;
-        options.hash_fasta = false;
-      } else if (strcmp(option_value, "prealigned") == 0) {
-        options.fg_filetype = Prealigned;
-        options.hash_fasta = false;
+      if (options.eliminate_repeat_width && options.eliminate_repeat_width % 2 != 1) {
+        die("--eliminate-repeats must be odd or 0.");
       }
     }
     else if (strcmp(option_name, "filter") == 0){
@@ -445,7 +434,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
       options.remove_unknowns = (strcmp(option_value, "T") == 0);
     }
     else if (strcmp(option_name, "verbosity") == 0){
-      verbosity = atoi(option_value);
+      options.verbosity = atoi(option_value);
     }
     else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
@@ -464,11 +453,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
   if (algorithm == No_algorithm) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
-  }
-  
-  // Cannot filter on non-psm input
-  if (options.fg_filetype != Psm && options.filter) {
-    die("Cannot filter on non-tsv input");
   }
   
   // Must have peptide-spectrum-match (PSM) file name

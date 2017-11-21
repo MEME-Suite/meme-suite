@@ -305,7 +305,7 @@ double compute_peptides_dl(ARRAYLST_T* regexmotifs,
   
   // for each peptide
   for (i = 0; i < arraylst_size(mod_info->seq_list); ++i) {
-    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list));
+    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list));
     char* sequence = get_raw_sequence(seq_object);
     // number of bits to store does this sequence contain motifs?
     result += 1.0;
@@ -749,7 +749,7 @@ ARRAYLST_T* get_best_motif_list(ARRAYLST_T* best_ops,
       // Get number of sequences affected by this set
       int num_affected = 0;
       for (j = 0; j < arraylst_size(seq_list); ++j) {
-        SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
+        SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
         char* sequence = get_raw_sequence(seq_object);
         bool contains_motif = false;
         for (k = 0; k < arraylst_size(temp); ++k) {
@@ -848,7 +848,7 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     ARRAYLST_T* matching_seqs = arraylst_create();
     ARRAYLST_T* matching_chars = arraylst_create();
     for (j = 0; j < arraylst_size(seq_list); ++j) {
-      SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
+      SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
       char* sequence = get_raw_sequence(seq_object);
       if (!status[j] && sequence_contains_regexmotif(motif, sequence, options, summary)) {
         arraylst_add(arraylst_get(j, seq_list), matching_seqs);

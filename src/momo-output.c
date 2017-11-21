@@ -97,7 +97,6 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   
   // Booleans
   fprintf(momo_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
-  fprintf(momo_file, "eliminate repeats: %s\n", (options.eliminate_repeats ? "true" : "false"));
   fprintf(momo_file, "\teliminate repeat width: %d\n", options.eliminate_repeat_width);
   fprintf(momo_file, "filter: %s\n", (options.filter ? "true" : "false"));
   if (options.filter) {
@@ -137,11 +136,11 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   fprintf(momo_file, "score threshold: %f\n", options.score_threshold);
   
   // filetypes:
-  FILETYPE_T fg_filetype = options.fg_filetype;
+  FILETYPE_T filetype = options.filetype;
   FILETYPE_T bg_filetype = options.bg_filetype;
-  if (fg_filetype == Psm) {
+  if (filetype == Psm) {
     fprintf(momo_file, "fg filetype: PSM\n");
-  } else if (fg_filetype == Prealigned) {
+  } else if (filetype == Prealigned) {
     fprintf(momo_file, "fg filetype: prealigned\n");
   } else { // fasta
     fprintf(momo_file, "fg filetype: FASTA\n");

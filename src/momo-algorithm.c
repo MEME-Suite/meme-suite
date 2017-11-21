@@ -37,7 +37,7 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
   int i;
   int j;
   
-  bool sequences_are_hash_entries = options->eliminate_repeats;
+  bool sequences_are_hash_entries = options->eliminate_repeat_width > 0;
   const char* alph_letters = summary->alph_letters;
   
   if (!count) {

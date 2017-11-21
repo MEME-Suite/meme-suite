@@ -28,9 +28,9 @@ typedef enum algorithm {
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
-  Fasta,
-  Prealigned,
   Psm,
+  Fasta,
+  Prealigned
 } FILETYPE_T;
 
 // Structure for tracking momo command line parameters.
@@ -40,7 +40,6 @@ typedef struct options {
   ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
   
   bool allow_clobber;              // Allow overwritting of files in output directory.
-  bool eliminate_repeats;          // Eliminate Repeats ?
   bool filter;                     // Filter?
   bool hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
   bool remove_unknowns;                 // Remove sequences with unknown flanks
@@ -61,8 +60,8 @@ typedef struct options {
   double filter_threshold;              // Threshold to Filter on
   double score_threshold;               // Motif-X Score Threshold
   
-  FILETYPE_T fg_filetype;
-  FILETYPE_T bg_filetype;
+  FILETYPE_T filetype;			// Type of PSM input file
+  FILETYPE_T bg_filetype;		// Type of protein database background file
   
   FILTERTYPE_T filter_type;             // Type to filter
 
@@ -74,6 +73,7 @@ typedef struct options {
   int min_occurrences;                  // Number of Occurrences
   int no_decrease_stop_iteration;       // Number of iterations of no decrease in dl before stopping algorithm
   int width;                            // Motif Width
+  int verbosity;
 } MOMO_OPTIONS_T;
 
 // Structure for tracking summary of results

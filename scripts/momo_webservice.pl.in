@@ -139,7 +139,7 @@ $status->add_file('txt', 'momo.txt', 'MOMO TXT output');
 for (my $i = 0; $i < scalar(@psms); $i++) {
   $status->add_file('psm'.$i, $psms[$i]->{file}, 'Peptide-spectrum matches file ' . ($i + 1));
 }
-$status->add_file('flank', $flank_file, 'Match flanks');
+$status->add_file('flank', $flank_file, 'Context file');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
