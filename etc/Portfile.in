@@ -3,7 +3,7 @@
 PortSystem          1.0
 
 name                memesuite
-version             4.12.1
+version             5.0.0
 categories          science biology
 platforms           darwin linux
 license             Noncommercial
