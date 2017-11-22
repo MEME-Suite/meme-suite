@@ -417,7 +417,7 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
                       size_t* len) {
   int i = 0;
   
-  getline(header, len, fp);            // read the first line, this should be the header
+  (void) getline(header, len, fp);            // read the first line, this should be the header
   *header = strtok(*header, "\n");     // strip new line
   
   char *token;

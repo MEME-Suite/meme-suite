@@ -525,8 +525,13 @@ static void create_spamo_output_directory(SPAMO_OPTIONS_T *options) {
  * Loads the primary motif using the information specified in the options
  * and the pre-calculated background or from the options->bg_filename file.
  **************************************************************************/
-static MOTIF_DB_T *load_primary_motif(SPAMO_OPTIONS_T *options, ALPH_T *alph,
-    ARRAY_T **background, MOTIF_T **primary_motif, bool *stdin_used) {
+static MOTIF_DB_T *load_primary_motif(
+  SPAMO_OPTIONS_T *options, 
+  ALPH_T *alph,
+  ARRAY_T **background, 
+  MOTIF_T **primary_motif, 
+  bool *stdin_used
+) {
 
   // Load the primary motif and the background.
   if (options->primary_name && rbtree_size(options->primary_name) > 0) {
@@ -1596,7 +1601,7 @@ int main(int argc, char **argv) {
   RBTREE_T *sequences;
   MOTIF_DB_T *primary_db;
   MOTIF_T *primary_motif;
-  ARRAY_T *background;
+  ARRAY_T *background = NULL;
   ARRAYLST_T *secondary_dbs;
   RBTREE_T *secondary_motifs;
   LINKLST_T *sorted_secondary_motifs;

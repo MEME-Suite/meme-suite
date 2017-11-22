@@ -1858,7 +1858,7 @@ static MOTIF_STATS_T* calculate_best_distance(
   if (seq_len+mlen % 2) ref_point--;	// if parity different, adjust down
   double log_pv;
   double threshold = options->score_thresh;	// minimum score for a site to count
-  double distance;
+  double distance = 0;
   int n_tests;
   int spread = 2*seq_len-1;
   long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, &threshold, &distance, &log_pv, &n_tests, sequences);

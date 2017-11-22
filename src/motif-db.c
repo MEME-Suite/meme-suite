@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <fnmatch.h>
 #include "motif-db.h"
 #include "fasta-io.h"
@@ -268,7 +269,7 @@ destroy_motif:
       die("Requested motif '%s' was not found in file '%s'.\n", motif_name, motif_source);
     } else if (include_indices && rbtree_size(include_indices) == 1) {
       RBNODE_T *node = rbtree_first(include_indices);
-      int motif_index = (int)rbtree_value(node);
+      int motif_index = *(int *)rbtree_value(node);
       die("Requested motif number %d  was not found in file '%s'.\n", motif_index, motif_source);
     } else if (check_include_patterns) {
       die("No motifs with names matching the %d given patterns were found in file '%s'.\n", 

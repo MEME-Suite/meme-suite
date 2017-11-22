@@ -803,7 +803,8 @@ void init_meme_background (
     fasta_get_markov(argc, argv);
     //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
     back = load_markov_model(dataset->alph, &order, tmp_bfile);
-    sprintf(cmd, "rm -f %s\n", tmp_bfile); system(cmd);
+    sprintf(cmd, "rm -f %s\n", tmp_bfile); 
+    (void) system(cmd);
   } else {			// not -bfile and not -markov_order (old way)
     // use dataset frequencies + 1 as 0-order background model
     double *res_freq, wtr;

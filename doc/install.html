@@ -194,13 +194,13 @@
         <li><a href="#prereq_perl">Perl</a></li>
         <li><a href="#prereq_python">Python</a></li>
         <li><a href="#prereq_zlib">zlib</a></li>
+        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
         <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
       </ul>
       <p>Optional software includes:</p>
       <ul>
         <li><a href="#prereq_mpi">MacPorts</a> - (Apple computers only) for easily installing prerequisite software.</li>
         <li><a href="#prereq_mpi">MPI</a> - for creating the high-speed, parallel version of MEME.</li>
-        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
         <li><a href="#prereq_libxml">libxml2, libxslt &amp; libexslt</a></li>
       </ul>
       <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
@@ -292,6 +292,21 @@
         </p>
       </div>
       
+      <h3 id="prereq_gs">Ghostscript</h3>
+      <div class="indent">
+        <p>Ghostscript is used to create PNG (portable network graphic) images from EPS
+        (encapsulated postscript) images. Most of the more recent programs in the MEME
+        Suite have the capability to show images in their HTML output even when no PNG
+        images are available.</p>
+        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
+        to install Ghostscript you would simply use the following command and MacPorts
+        would do all the work:
+        <div class="command_list"> sudo port install ghostscript</div>
+        <p>Alternatively the MEME Suite can make use of the convert program from the
+        <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
+        from EPS to PNG format.</p>
+      </div>
+
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
       <div class="indent">
         <p>The MEME suite makes use of a number of common utilities. In the case
@@ -356,21 +371,6 @@
         <div class="command_list"> port list 'tomcat*'</div>
         and MacPorts will tell you if it can install the package.
         </p>
-      </div>
-
-      <h3 id="prereq_gs">Ghostscript [optional]</h3>
-      <div class="indent">
-        <p>Ghostscript is used to create PNG (portable network graphic) images from EPS
-        (encapsulated postscript) images. Most of the more recent programs in the MEME
-        Suite have the capability to show images in their HTML output even when no PNG
-        images are available.</p>
-        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
-        to install Ghostscript you would simply use the following command and MacPorts
-        would do all the work:
-        <div class="command_list"> sudo port install ghostscript</div>
-        <p>Alternatively the MEME Suite can make use of the convert program from the
-        <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
-        from EPS to PNG format.</p>
       </div>
 
       <h3 id="prereq_mpi">MPI [recommended]</h3>
