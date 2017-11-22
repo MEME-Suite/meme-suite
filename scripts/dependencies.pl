@@ -7,8 +7,12 @@ unshift(@INC, $ENV{'RSATWS'}) if ($ENV{'RSATWS'});
 
 print "\n";
 print "Checking Required Perl Modules:\n";
+
 check_module("Cwd",
   imports => [qw(getcwd abs_path)]
+); # general
+
+check_module("File::Which"
 ); # general
 
 check_module("Data::Dumper"

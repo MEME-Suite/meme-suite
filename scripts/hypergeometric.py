@@ -91,17 +91,17 @@ def log_getFETprob2(N, K, n, k):
     from population of size N containing K successes)."""
     log_N_choose_n = lnbico(N, n)
     if (n < k):
-	maxi = n
+        maxi = n
     else:
-	maxi = K
+        maxi = K
     for i in range(k, maxi+1):
-	log_K_choose_i = lnbico(K, i)
-	log_NmK_choose_nmi = lnbico(N-K, n-i)
-	p = log_K_choose_i + log_NmK_choose_nmi - log_N_choose_n
-	if (i == k):
-	    P = p
-	else:
-	    P = P + log(1+my_exp(p-P))
+        log_K_choose_i = lnbico(K, i)
+        log_NmK_choose_nmi = lnbico(N-K, n-i)
+        p = log_K_choose_i + log_NmK_choose_nmi - log_N_choose_n
+        if (i == k):
+            P = p
+        else:
+            P = P + log(1+my_exp(p-P))
     return P
 
 # Fisher's Exact Test
