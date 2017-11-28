@@ -20,8 +20,8 @@ my %obj_params = (
   'de' => ['-objfun', 'de', '-w', 12, '-hsfrac', 0.6, '-shuf', 3],
   'se' => ['-objfun', 'se', '-w', 12, '-hsfrac', 0.6, '-shuf', 2],
   'nz' => ['-objfun', 'nz', '-w', 12, '-hsfrac', 0.5, '-shuf', 2],
-  'cd' => ['-objfun', 'cd', '-maxw', 30, '-searchsize', 10000],
-  'ce' => ['-objfun', 'ce', '-maxw', 30, '-searchsize', 10000]
+  'cd' => ['-objfun', 'cd', '-maxw', 30, '-searchsize', 40000],
+  'ce' => ['-objfun', 'ce', '-maxw', 30, '-searchsize', 40000]
 );
 
 # extensions for each type of data
