@@ -294,7 +294,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.097058">
+<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.102022">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1319,7 +1319,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.190571">
+<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.190517">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

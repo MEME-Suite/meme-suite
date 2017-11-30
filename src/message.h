@@ -29,6 +29,7 @@ typedef struct reduction_packet {
   double s_width;			/* starting width */
   double s_nsites;			/* starting nsites */
   double width;				// width of motif
+  double nsites_dis;			// final number of sites
   double llr;				// LLR of motif
   double classic;			// true if Classic objective function
   double ID; /* Use a double so the MPI type handle is simple. */

@@ -319,7 +319,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="ITGASSGIGKAI" alt="MEME-1" width="12" sites="23" ic="35.8" re="30.0" llr="478" p_value="3.5e-004" e_value="3.5e-004" bayes_threshold="9.32448" elapsed_time="0.044183">
+<motif id="motif_1" name="ITGASSGIGKAI" alt="MEME-1" width="12" sites="23" ic="35.8" re="30.0" llr="478" p_value="3.5e-004" e_value="3.5e-004" bayes_threshold="9.32448" elapsed_time="0.045718">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1276,7 +1276,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="YSASKAAVSGLT" alt="MEME-2" width="12" sites="26" ic="32.1" re="28.3" llr="511" p_value="4.2e-004" e_value="4.2e-004" bayes_threshold="9.50918" elapsed_time="0.071246">
+<motif id="motif_2" name="YSASKAAVSGLT" alt="MEME-2" width="12" sites="26" ic="32.1" re="28.3" llr="511" p_value="4.2e-004" e_value="4.2e-004" bayes_threshold="9.50918" elapsed_time="0.071864">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

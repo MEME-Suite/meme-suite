@@ -106,6 +106,7 @@ foreach my $obj (@objfuns) {
     } # mod
   } # dset
 } # obj
+
 # test psp
 &test('meme_psp', '',
   $meme, '',

@@ -128,7 +128,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 1.6e+000
 
 
 
-Time  2.91 secs.
+Time  2.92 secs.
 
 ********************************************************************************
 
@@ -199,7 +199,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 3.0e+000
 
 
 
-Time  5.58 secs.
+Time  5.52 secs.
 
 ********************************************************************************
 

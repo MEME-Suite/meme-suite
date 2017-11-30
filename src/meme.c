@@ -313,22 +313,6 @@ int meme_main(
     // found the best model 
     SWAP(MODEL*, model, best_model);
 
-  //
-  // If some sequences were held out due to searchsize, put them back in
-  // and get a better value of nsites using the score threshold found by em().
-  // This was moved here from discretize to save time.
-  //
-  if ((objfun == Classic || objfun == NC) && (dataset->n_group[1] > 0 || dataset->n_group[2] > 0)) {
-    double dummy;
-    double (*E_STEP)(MODEL *, DATASET *);        // expectation step
-    E_STEP = model->mtype == Tcm ? tcm_e_step : e_step;
-    model->w = best_w;                          // needs to be set for estep_...
-    int best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP, 
-      dataset->primary_groups.nsites, dataset->control_groups.nsites,
-      dataset->min_nsites, dataset->max_nsites, model->site_threshold, &dummy, &(model->llr), &dummy);
-    model->nsites_dis = MAX(MINSITES, best_nsites);
-  }
-
 #ifdef PARALLEL
     // Copy the consensus sequence into the model. 
     store_consensus(model, candidates);

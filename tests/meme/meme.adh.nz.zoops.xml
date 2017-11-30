@@ -319,7 +319,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="28" ic="33.5" re="29.1" llr="564" p_value="6.7e-005" e_value="6.7e-005" bayes_threshold="10.231" elapsed_time="0.126096">
+<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="28" ic="33.5" re="29.1" llr="564" p_value="6.7e-005" e_value="6.7e-005" bayes_threshold="10.231" elapsed_time="0.132631">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1366,7 +1366,7 @@ LG[RP][VL]D[VI]L[VI]NNAG
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ALVTGASSGIGK" alt="MEME-2" width="12" sites="28" ic="35.3" re="28.8" llr="560" p_value="6.7e-005" e_value="6.7e-005" bayes_threshold="9.61371" elapsed_time="0.221323">
+<motif id="motif_2" name="ALVTGASSGIGK" alt="MEME-2" width="12" sites="28" ic="35.3" re="28.8" llr="560" p_value="6.7e-005" e_value="6.7e-005" bayes_threshold="9.61371" elapsed_time="0.222932">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

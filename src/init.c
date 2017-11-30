@@ -601,7 +601,7 @@ void init_meme(
   if (search_size == 0) {
     search_size = dataset->total_res;
     max_words = dataset->total_res;
-    if (!NO_STATUS) fprintf(stderr, "Setting '-searchsize' and maxwords to the actual size of primary sequences: %d\n", search_size);
+    if (!NO_STATUS) fprintf(stderr, "Setting '-searchsize' and 'maxwords' to the actual size of primary sequences: %d\n", search_size);
   } else {
     search_size = MIN(dataset->total_res, search_size);
     // max_words scales as sqrt(search_size) so that overall runtime grows as n.
@@ -647,25 +647,23 @@ void init_meme(
   // Find out the index of the last sequence where search_size is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
   int search_size_nseqs = 0;					// move from here to groups 1&2
-  int search_size_needed = 0;
   int nseqs = dataset->n_samples;
   int slen = 0;
   for (i=0; i<nseqs; i++) {
     slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
     // Get sequence index where search_size is reached or exceeded.
     if (!search_size_nseqs && slen >= search_size) search_size_nseqs = i+1;	// number of sequences in group 0
-    // Get search_size needed for there to be 1000 sequences in group 0 (1000seq * 0.01sites/seq = 10 sites)
-    if (!search_size_needed && i > 1000) search_size_needed = slen;	// number of sequences in group 0
   }
   if (search_size_nseqs == 0) search_size_nseqs = nseqs;
 
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
-  if (mtype != Tcm && (objfun == Classic || objfun == NC) && search_size_nseqs > classic_max_nsites) 
+  if (mtype != Tcm && (objfun == Classic || objfun == NC) && search_size_nseqs > classic_max_nsites) {
     search_size_nseqs = classic_max_nsites;
+  }
 
   // Check that there are at least 2 sequences unless TCM.
   if (mtype != Tcm && search_size_nseqs < 2) {
-    fprintf(stderr, "Too few sequences will be searched (%d); increase '-search_size'.\n", search_size_nseqs);
+    fprintf(stderr, "Too few sequences will be searched (%d); increase '-searchsize'.\n", search_size_nseqs);
     exit(1);
   }
   //if (!NO_STATUS)fprintf(stderr, "EM: search_size %d nseqs = %d search_size_nseqs %d\n", search_size, nseqs, search_size_nseqs);
@@ -885,12 +883,12 @@ void init_meme(
     min_nsites = max_nsites = n_primary_samples;
   } else if (mtype == Zoops) {
     if (min_nsites > n_primary_samples) {
-      fprintf(stderr, "Minimum number of sites too large.  Setting to 2.\n");
+      fprintf(stderr, "Minimum number of sites is too large. Setting to 2.\n");
       min_nsites = 2;
     }
     if (!min_nsites) min_nsites = 2; // default 
     if (max_nsites > n_primary_samples) {
-      fprintf(stderr, "Maximum number of sites exceeded.  Setting to %d.\n",
+      fprintf(stderr, "Maximum number of sites is exceeded. Setting to %d.\n",
         n_primary_samples);
       max_nsites = n_primary_samples;
     }
@@ -953,14 +951,14 @@ void init_meme(
     max_w = dataset->min_slength;
     fprintf(stderr,
       "Option '-maxw' is greater than the length of shortest sequence (%ld).", dataset->min_slength);
-    fprintf(stderr, "  Setting maxw to %d.\n", max_w);
+    fprintf(stderr, "  Setting '-maxw' to %d.\n", max_w);
   }
   // all models: limit max_w to longest seq 
   if (max_w > dataset->max_slength) {
     max_w = dataset->max_slength;
     fprintf(stderr,
       "Option '-maxw' is greather than the length of longest sequence (%ld).", dataset->max_slength);
-    fprintf(stderr, "  Setting maxw to %d.\n", max_w);
+    fprintf(stderr, "  Setting '-maxw' to %d.\n", max_w);
   }
   if (max_w > MAXSITE) {
     fprintf(stderr,
@@ -978,7 +976,7 @@ void init_meme(
               dataset->psp_w, max_w);
       exit(1);
     }
-     fprintf(stderr, "minw > maxw.  Setting minw to %d.\n", max_w);
+     fprintf(stderr, "minw > maxw.  Setting '-minw' to %d.\n", max_w);
      min_w = max_w;
   }
 
@@ -1014,7 +1012,7 @@ void init_meme(
   // mapname == "pam" && alphabet != PROTEIN0
   if (strcmp(mapname, "pam") == 0 && !(alph_is_builtin_protein(alph) || alph_is_builtin_dna(alph))) {
     fprintf(stderr,
-     "Setting sequence to theta mapping type to `uni' since the alphabet is "
+     "Setting sequence-to-theta mapping type to 'uni' since the alphabet is "
      "not built-in and 'pam' is only supported for the built-in alphabets.\n");
     mapname = "uni";
   }

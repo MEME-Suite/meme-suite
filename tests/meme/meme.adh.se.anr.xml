@@ -319,7 +319,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AAVLDFDRSLAQ" alt="MEME-1" width="12" sites="29" ic="14.5" re="14.1" llr="283" p_value="6.5e-001" e_value="6.5e-001" bayes_threshold="7.73501" elapsed_time="0.096740">
+<motif id="motif_1" name="AAVLDFDRSLAQ" alt="MEME-1" width="12" sites="29" ic="14.5" re="14.1" llr="283" p_value="6.5e-001" e_value="6.5e-001" bayes_threshold="7.73501" elapsed_time="0.092867">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1384,7 +1384,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.6" llr="536" p_value="2.9e-005" e_value="2.9e-005" bayes_threshold="8.92322" elapsed_time="0.166216">
+<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.6" llr="536" p_value="2.9e-005" e_value="2.9e-005" bayes_threshold="8.92322" elapsed_time="0.152206">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

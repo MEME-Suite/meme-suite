@@ -245,7 +245,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GGTGTGGYMKGV" alt="MEME-1" width="12" sites="23" ic="14.7" re="14.7" llr="234" p_value="1.5e-002" e_value="1.5e-002" bayes_threshold="9.36413" elapsed_time="0.279813">
+<motif id="motif_1" name="GGTGTGGYMKGV" alt="MEME-1" width="12" sites="23" ic="14.7" re="14.7" llr="234" p_value="1.5e-002" e_value="1.5e-002" bayes_threshold="9.36413" elapsed_time="0.257934">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -404,7 +404,7 @@ GGTG[TG]G[GC][CT][CAG][GT]G[CGA]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CHYTGKCTCTKV" alt="MEME-2" width="12" sites="402" ic="5.8" re="5.8" llr="1622" p_value="9.0e-001" e_value="9.0e-001" bayes_threshold="6.73906" elapsed_time="0.511600">
+<motif id="motif_2" name="CHYTGKCTCTKV" alt="MEME-2" width="12" sites="402" ic="5.8" re="5.8" llr="1622" p_value="9.0e-001" e_value="9.0e-001" bayes_threshold="6.73906" elapsed_time="0.472540">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

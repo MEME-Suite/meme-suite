@@ -188,7 +188,8 @@
 			the <span class="popt">de</span> objective function,
 			but determines the best motif width by masking
 			all but a <b>selected</b> set of highest-information
-			motif columns.  (See the discussion of <b>Motif Refinement</b>, below.)
+			motif columns.  (See the discussion of 
+			<a href="#motif_refinement"><b>Motif Refinement</b></a>, below.)
                     </td>
                   </tr>
                   <tr>
@@ -239,7 +240,7 @@
 			the <i>p</i>-value of the LLR according to the NC algorithm
 			of Hertz and Stormo, rather than using the estimate based
 			on the product of <i>p</i>-values of the LLR of motif columns.  
-			<b>Note: </b>Using this function causes MEME to run very slowly.
+			<b>Warning: </b>Using this function causes MEME to run very slowly.
                     </td>
                   </tr>
                 </table>
@@ -272,7 +273,7 @@
               <td>Use the log-likelihood ratio method rather than the original 
 		  <i>E</i>-value method for evaluating EM starting points when the objective 
 		  function is set to
-		  <span class="popt">classic</span>.  (See <b>"Search for starting points"</b>
+		  <span class="popt">classic</span>.  (See <a href="#sp_search"><b>"Search for starting points"</b></a>
 		  below for more details.)
               </td>
               <td>The <span class="popt">classic</span> objective function uses the original
@@ -727,8 +728,8 @@
               <td class="popt">-maxiter</td><td><span class="pdat">maxiter</span></td>
               <td>The number of iterations of EM to run from any starting point.
                 EM is run for <span class="pdat">maxiter</span> iterations or
-                until convergence (see <span class="popt">-distance</span>,
-                below) from each starting point.</td>
+                until convergence (see <span class="popt">-distance</span>, below) 
+		from each starting point.</td>
               <td>MEME will use a maximum of 50 EM iterations from any starting point.</td>
             </tr>
             <tr>
@@ -1003,10 +1004,10 @@
       <div class="indent">
         <p>MEME searches for motifs in a four step process: 
 	  <ol>
-	    <li>Search for starting points. 
-            <li>Expectation Maximization (EM). 
-	    <li>Motif Refinement. 
-	    <li>Motif Erasing.
+	    <li><a href="#sp_search">Search for starting points.</a></li>
+            <li><a href="#EM">Expectation Maximization (EM).</a></li> 
+	    <li><a href="#motif_refinement">Motif Refinement.</a></li> 
+	    <li><a href="#motif_erasing">Motif Erasing.</a></li>
           </ol>
 	First, MEME searches for words in the primary sequences that are likely to
 	be good starting points for EM. Second, MEME runs EM to convergence from each such starting point.
@@ -1016,7 +1017,7 @@
 	MEME repeats the above four steps to find subsequent motifs until a stopping criterion
 	is met, as specified in the "Number of Motifs" section above.
         </p>
-        <p><b>Search for starting points.</b>
+        <p id="sp_search"><b>Search for starting points.</b>
 	The search for starting points is over words that occur in the primary sequences.
 	The search tests words in a geometric progression of widths from 
 	<span class="pdat">minw</span> to <span class="pdat">maxw</span>, inclusive.
@@ -1044,14 +1045,14 @@
 	<b>Differential Enrichment</b> and <b>Selective Enrichment</b>) as a 
 	starting point from which to initialize EM.
         </p>
-        <p><b>Expectation Maximization.</b>
+        <p id="EM"><b>Expectation Maximization.</b>
 	The EM algorithm is used to generate motif models that are optimal with respect to the
 	primary sequences in a maximum likelihood sense.  EM is prone to getting stuck in local 
 	optima, so it is important to start it from several good, initial motif models.
 	Thus, MEME converts each candidate starting point to an initial motif model and runs EM
 	to convergence.
         </p>
-        <p><b>Motif Refinement.</b>
+        <p id="motif_refinement"><b>Motif Refinement.</b>
 	MEME subjects each motif found by EM to further refinement using the selected objective
 	function, selecting the as the final motif the one with the best value of the objective function.  
 	This refinement is over both the width and depth (number of sites) of the motif.
@@ -1072,7 +1073,7 @@
 	functions, MEME also further shortens each candidate submotif using a procedure 
 	that minimizes the number of gaps in a multiple alignment of the motifs sites.
         </p>
-        <p><b>Motif Erasing.</b>
+        <p id="motif_erasing"><b>Motif Erasing.</b>
 	To enable EM to find additional motifs, MEME "erases" the predicted sites of the last
 	motif found.  This is done in a "soft" fashion by adjusting a weight associated each 
 	position in the primary sequences, reducing it in proportion to its likelihood 
@@ -1109,7 +1110,8 @@
 	predicted sites in the primary sequences from those in the control sequences.  
         The motif is used to predict sites in a held-out subset of the primary sequences,
  	and in the control sequences.  The sites are sorted by their likelihood ratio scores.  
-	A statistical test is then applied to the sites in the sorted list above and below each possible score threshold.
+	A statistical test is then applied to the sites in the sorted list above and 
+	below each possible score threshold.
 	With the <b>Selective Enrichment</b> objective function, the best <i>p</i>-value among the 
 	tests is then multiplied by the total number of motifs and thresholds tested to give 
 	the <i>E</i>-value of the final motif.  
@@ -1242,31 +1244,64 @@
 
       <h3 id="running_time">Running time on large inputs</h3>
       <div class="indent">
-<b>FIXME: update running time section to mention maxwords and maxsites and different objective functions.</b>
-        <p>MEME's running time is <b>cubic</b> with respect to the maximum number of motif
-        sites. Datasets with more than 1000 input sequences with the
-	<span class="popt">oops</span> distribution model,
-        or more than 1000 sites with <span class="popt">zoops</span> 
-	or <span class="popt">anr</span> distribution models, are intractable in terms
-        of run time. For example, on a 3 GHz CPU, initialization of the
-        <i>p</i>-value table takes about 10 minutes for 1000 sites,
-        about a day for 5000 sites, and about 1 week for 10,000 sites. With more sites,
-        the quadratic run time with respect to the total number of characters
-        kicks in next (see below).</p>
-
-        <p>MEME's run time is <b>quadratic</b> with respect to the number of 
-        characters. So when the input dataset size doubles, the run time
-        quadruples. If a 30,000 character dataset takes 15 minutes on a single
-        cpu, a 30,000,000 character dataset would take 1 million times longer
-        (N squared), or roughly 250,000 CPU hours, or 28.5 CPU years.</p>
+        <p>MEME's running time depends on the type of model you have chosen:
+	<span class="pdat">oops</span> &lt; <span class="pdat">zoops</span> &lt; <span class="pdat">anr</span>.
+	Running time also depends on the objective function 
+	you have chosen:
+	<span class="pdat">ce</span>,<span class="pdat">cd</span> 
+          &lt; <span class="pdat">de</span>, <span class="pdat">se</span> 
+	  &lt; <span class="pdat">classic</span>
+	  &laquo; <span class="pdat">nc</span>, 
+	for small datasets; <b>the order reverses (except for <span class="pdat">nc</span>)
+	for very large datasets</b>.
+	Running time also is affected by the options
+	<span class="popt">-csites</span>,
+	<span class="popt">-searchsize</span>,
+	<span class="popt">-hsfrac</span>, or
+	<span class="popt">-cefrac</span>.  
+        Running time is shorter with smaller alphabets
+	(e.g., DNA) compared to with larger alphabets (e.g., Protein).  
+	Running time increases with the number of motif widths that MEME considers 
+	(see the options
+	<span class="popt">-w</span>,
+	<span class="popt">-maxw</span>,
+	<span class="popt">-minw</span>, and
+	<span class="popt">-allw</span>).
+	
+	  <table class="dark" style="width:100%">
+	    <tr><th>objective function</th><th>running time per motif</th></tr>
+	    <tr>
+              <td><span class="pdat">classic</span>, <span class="pdat">nc</span></td>
+              <td>approximately <i>n</i>log(<i>n</i>) for
+	        motifs with up to <span class="pdat">csites</span> sites, 
+		where <i>n</i> is the size of the sequence file; 
+		thereafter, the running time is essentially constant
+              </td>
+            </tr>
+	    <tr>
+              <td><span class="pdat">de</span>, <span class="pdat">se</span></td>
+              <td>approximately <i>n</i>log(<i>n</i>) for
+		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">hsfrac</span> characters, 
+		where <i>n</i> is the size of the (primary) sequence file;
+		thereafter, the running time is essentially constant
+              </td>
+            </tr>
+	    <tr>
+              <td><span class="pdat">ce</span>, <span class="pdat">cd</span></td>
+              <td>approximately <i>n</i>log(<i>n</i>) for
+		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">cefrac</span> characters, 
+		where <i>n</i> is the size of the (primary) sequence file;
+		thereafter, the running time is essentially constant
+              </td>
+            </tr>
+	  </table>
+        </p>
 
         <p>The parallel version of MEME scales up to about 128 processors.
         Please see <a href="http://www.sdsc.edu/~tbailey/papers/cabios96.pdf"
         >http://www.sdsc.edu/~tbailey/papers/cabios96.pdf</a> for a
-        discussion of the parallel program. You must bear in mind however,
-        that doubling the total number of sequences input to MEME means
-        that you will need 8 times more processors for the job to finish in
-        the same amount of time.</p>
+        discussion of the parallel program. 
+        </p>
       </div>
 
       <h3 id="examples">Examples</h3>

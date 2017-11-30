@@ -322,7 +322,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 
 
 
-Time  1.05 secs.
+Time  1.06 secs.
 
 ********************************************************************************
 
@@ -567,7 +567,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.8e-168
 
 
 
-Time  2.11 secs.
+Time  2.01 secs.
 
 ********************************************************************************
 

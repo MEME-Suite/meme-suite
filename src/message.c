@@ -55,7 +55,6 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   
   /* Calculate the number of residues per node. */
   residues_per_node = MAX(1, n_residues / mpNodes());
-//FIXME
   if (!NO_STATUS) fprintf(stderr, "BALANCE: samples %d chars %d nodes %d chars/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
   
   /*
@@ -288,6 +287,8 @@ void max_packets(void *f_data, void *f_result, int *f_length,
   double r_sn = ((REDUCE_PACKET *)f_result)->s_nsites;
   double d_sn = ((REDUCE_PACKET *)f_data)->s_nsites;
   double r_w = ((REDUCE_PACKET *)f_result)->width;
+  double r_nd = ((REDUCE_PACKET *)f_result)->nsites_dis;
+  double d_nd = ((REDUCE_PACKET *)f_data)->nsites_dis;
   double d_w = ((REDUCE_PACKET *)f_data)->width;
   double r_llr = ((REDUCE_PACKET *)f_result)->llr;
   double d_llr = ((REDUCE_PACKET *)f_data)->llr;
@@ -327,6 +328,7 @@ void max_packets(void *f_data, void *f_result, int *f_length,
     ((REDUCE_PACKET *)f_result)->s_width = d_sw;
     ((REDUCE_PACKET *)f_result)->s_nsites = d_sn;
     ((REDUCE_PACKET *)f_result)->width = d_w;
+    ((REDUCE_PACKET *)f_result)->nsites_dis = d_nd;
     ((REDUCE_PACKET *)f_result)->llr = d_llr;
     ((REDUCE_PACKET *)f_result)->classic = ((REDUCE_PACKET *)f_data)->classic;
     ((REDUCE_PACKET *)f_result)->ID = ((REDUCE_PACKET *)f_data)->ID;
@@ -369,6 +371,7 @@ void reduce_across_models(
   a_packet.s_width = model->pw;
   a_packet.s_nsites = model->psites;
   a_packet.width = (double)model->w;
+  a_packet.nsites_dis = (double)model->nsites_dis;
   a_packet.llr = model->llr;
   a_packet.classic = model->objfun==Classic ? 1.0 : 0.0;
   a_packet.ID = (double)mpMyID();
@@ -379,7 +382,7 @@ void reduce_across_models(
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(8, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(9, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
     MPI_Op_create(max_packets, true, &max_packets_op);
   }

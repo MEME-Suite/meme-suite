@@ -245,7 +245,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="MRGCCMCACCCW" alt="MEME-1" width="12" sites="79" ic="13.2" re="13.2" llr="722" p_value="7.5e-005" e_value="7.5e-005" bayes_threshold="9.77757" elapsed_time="1.219869">
+<motif id="motif_1" name="MRGCCMCACCCW" alt="MEME-1" width="12" sites="79" ic="13.2" re="13.2" llr="722" p_value="7.5e-005" e_value="7.5e-005" bayes_threshold="9.77757" elapsed_time="1.150275">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -404,7 +404,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CAGARASAASAG" alt="MEME-2" width="12" sites="31" ic="12.9" re="12.9" llr="278" p_value="9.6e-001" e_value="2.7e+000" bayes_threshold="10.0024" elapsed_time="2.325378">
+<motif id="motif_2" name="CAGARASAASAG" alt="MEME-2" width="12" sites="31" ic="12.9" re="12.9" llr="278" p_value="9.6e-001" e_value="2.7e+000" bayes_threshold="10.0024" elapsed_time="2.223050">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

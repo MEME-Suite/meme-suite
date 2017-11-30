@@ -245,7 +245,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCCACACCC" alt="MEME-1" width="9" sites="128" ic="12.6" re="12.8" llr="1136" p_value="5.1e-002" e_value="5.2e-002" bayes_threshold="10.0446" elapsed_time="3.639033">
+<motif id="motif_1" name="GCCACACCC" alt="MEME-1" width="9" sites="128" ic="12.6" re="12.8" llr="1136" p_value="5.1e-002" e_value="5.2e-002" bayes_threshold="10.0446" elapsed_time="3.647128">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -368,7 +368,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="SAGATAAG" alt="MEME-2" width="8" sites="72" ic="12.1" re="12.1" llr="603" p_value="3.6e-001" e_value="4.5e-001" bayes_threshold="10.9689" elapsed_time="7.097240">
+<motif id="motif_2" name="SAGATAAG" alt="MEME-2" width="8" sites="72" ic="12.1" re="12.1" llr="603" p_value="3.6e-001" e_value="4.5e-001" bayes_threshold="10.9689" elapsed_time="7.054140">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

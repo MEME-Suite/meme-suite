@@ -263,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="DTGTGKMATTGT" alt="MEME-1" width="12" sites="18" ic="11.1" re="10.5" llr="131" p_value="4.5e-001" e_value="4.5e-001" bayes_threshold="7.07444" elapsed_time="0.024447">
+<motif id="motif_1" name="DTGTGKMATTGT" alt="MEME-1" width="12" sites="18" ic="11.1" re="10.5" llr="131" p_value="4.5e-001" e_value="4.5e-001" bayes_threshold="7.07444" elapsed_time="0.028278">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -746,7 +746,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="BWSDTCACANWW" alt="MEME-2" width="12" sites="18" ic="10.7" re="10.5" llr="131" p_value="1.4e-001" e_value="1.4e-001" bayes_threshold="7.07444" elapsed_time="0.039865">
+<motif id="motif_2" name="BWSDTCACANWW" alt="MEME-2" width="12" sites="18" ic="10.7" re="10.5" llr="131" p_value="1.4e-001" e_value="1.4e-001" bayes_threshold="7.07444" elapsed_time="0.044722">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

@@ -115,8 +115,7 @@ int int_cmp(const void *a, const void *b)
 	Find the value of nsites that maximizes the significance of the
 	chosen objective function.
 
-	If using a test, break ties using largest nsites, then
-        largest LLR.
+	If using a test, break ties using largest nsites, then largest LLR.
 
 	Returns nsites; sets the column scores, best log p-value,
         best log e-value, its LLR and the best site threshold.
@@ -253,7 +252,7 @@ int get_best_nsites(
         // OOPS model uses ranksum test
 	int rank = maxima[N-1].rank;
         // This optimization works because we are working backwards through ranks.
-        double ta_obs = maxima[N-1].ranksum;// sum of positive ranks
+        double ta_obs = maxima[N-1].ranksum;	// sum of positive ranks
         int n = n_pos_maxima + n_neg_maxima;
         int na = N;				// number of positives
         // Rank-sum test.
@@ -351,7 +350,7 @@ void set_z (
     }
   }
 
-  /* set z 1 for selected sites */
+  /* set z to 1 for selected sites */
   for (i=0; i<nsites; i++) {
     SAMPLE *s = samples[maxima[i].x];		/* sample */
     if (maxima[i].negative){printf("NSITE %d is a negative !\n", i); exit(1);}
@@ -666,9 +665,9 @@ int estep_maxima_nsites(
   int nsites = 0;
   bool invcomp = model->invcomp;     	/* reverse complement strand */
   bool pal = model->pal;     		/* force DNA palindromes */
-  MOTYPE mtype = model->mtype;			/* type of model */
-  OBJTYPE objfun = primary->objfun;		// objective function
-  double col_scores[MAXSITE];			/* column scores */
+  MOTYPE mtype = model->mtype;		/* type of model */
+  OBJTYPE objfun = primary->objfun;	// objective function
+  double col_scores[MAXSITE];		/* column scores */
   int n_pos_maxima = 0;
   int n_neg_maxima = 0;
   double wN = 0;
@@ -724,6 +723,8 @@ int estep_maxima_nsites(
     max_nsites = MIN(max_nsites, nsites);
     max_nsites = MAX(min_nsites, max_nsites);
     min_nsites = max_nsites;		// force this number of sites in get_best_nsites()
+  } else if (mtype == Oops) {
+    nsites = min_nsites;
   }
 
   //
@@ -765,11 +766,14 @@ static int classic_get_width_nsites_pvalue(
 {
   int i, w, ini_w, best_w, min_w, max_w, ma_w, ma_off;
   int n_maxima; 				/* number of possible sites */
-  int min_nsites = dataset->min_nsites;		/* minimum nsites */
-  int max_nsites = dataset->max_nsites;		/* maximum nsites */
+  MOTYPE mtype = model->mtype;			/* type of model */
+  int nseqs = dataset->n_group[0];		// number of sequences for EM
+  int csites = 					// maximum number of sites possible now
+    (mtype==Tcm) ? dataset->classic_max_nsites : MIN(nseqs,dataset->classic_max_nsites);
+  int min_nsites = MIN(csites,dataset->min_nsites);	/* minimum nsites */
+  int max_nsites = MIN(csites,dataset->max_nsites);	/* maximum nsites */
   bool invcomp = model->invcomp;     	/* reverse complement strand */
   bool pal = model->pal;     		/* force DNA palindromes */
-  MOTYPE mtype = model->mtype;			/* type of model */
   double col_scores[MAXSITE];			/* column scores */
   double score;					// score of motif (-log_pop or LLR)
   double wN;					// weighted number of sites
@@ -793,7 +797,7 @@ static int classic_get_width_nsites_pvalue(
   //
   n_maxima = get_max(mtype, dataset, false, model->w, 0, model->maxima, invcomp, false);
 
-  if (n_maxima < min_nsites) return 0; 		// Exit if not enough sites.
+  if (n_maxima < min_nsites) return 0; 	// Exit if not enough sites.
 
   //
   // Sort the maxima.
@@ -1434,6 +1438,24 @@ void discretize(
 #else
       if (debug) printf("\nFINAL: ini_w %d w %d nsites %d selection %g p-value %g llr %g\n", ini_w, model->w, model->nsites_dis, exp(model->logev), exp(model->logpv), model->llr);
 #endif
+  }
+
+  //
+  // If some sequences were held out due to searchsize, put them back in
+  // and get a better value of nsites using the score threshold found by em().
+  // This was moved here from discretize to save time.
+  //
+  if (
+    (objfun == Classic || objfun == NC)
+      && (dataset->n_group[1] > 0 || dataset->n_group[2] > 0)
+  ) {
+    double dummy;
+    double (*E_STEP)(MODEL *, DATASET *);        // expectation step
+    E_STEP = model->mtype == Tcm ? tcm_e_step : e_step;
+    int best_nsites = estep_maxima_nsites(model, dataset, NULL, E_STEP,
+      dataset->primary_groups.nsites, dataset->control_groups.nsites,
+      dataset->min_nsites, dataset->max_nsites, model->site_threshold, &dummy, &(model->llr), &dummy);
+    model->nsites_dis = MAX(MINSITES, best_nsites);
   }
 
   //
