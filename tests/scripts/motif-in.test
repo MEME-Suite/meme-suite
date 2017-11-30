@@ -55,7 +55,7 @@ foreach my $input (@inputs) {
   # create a clean working directory for the motifs
   my $motif_work_dir = catdir('results', "motif.$input->{prog}.$input->{dset}");
   # clean out existing files from previous run
-  rmtree($motif_work_dir) if (-e $test_work_dir);
+  remove_tree($motif_work_dir) if (-e $test_work_dir);
   # run the motif generating program
   my %opts;
   my @motifs;
@@ -103,7 +103,7 @@ foreach my $input (@inputs) {
       # create a clean working directory for the results
       my $test_work_dir = catdir('results', $name);
       # clean out existing files from previous run
-      rmtree($test_work_dir) if (-e $test_work_dir);
+      remove_tree($test_work_dir) if (-e $test_work_dir);
       # setup options
       %opts = (
         PROG => 'meme2images',
@@ -132,12 +132,12 @@ foreach my $input (@inputs) {
         $all_ok = 0;
       }
       # clean up working files
-      rmtree($test_work_dir) unless $status2;
+      remove_tree($test_work_dir) unless $status2;
     } else {
       &process_result('SKIP', $name, $description, "$motif->{file} missing");
       print $tlog_fh "SKIPPED!\n";
     }
   }
   # clean up working files
-  rmtree($motif_work_dir) if (!$status && $all_ok);
+  remove_tree($motif_work_dir) if (!$status && $all_ok);
 }
