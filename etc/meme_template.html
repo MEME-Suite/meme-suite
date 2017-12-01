@@ -748,8 +748,8 @@
           <td id="opt_searchsize"></td>
         </tr>
         <tr class="advanced">
-          <th>Maximum Number of Start Words</th>
-          <td id="opt_maxwords"></td>
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
         </tr>
         <tr class="advanced">
           <th>Trim Gap Open Cost</th>
@@ -800,11 +800,14 @@
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         $("opt_searchsize").textContent = data.options.searchsize;
-        $("opt_maxwords").textContent = data.options.maxwords;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

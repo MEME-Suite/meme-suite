@@ -58,7 +58,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme30 -mod anr -protein -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
+command: meme common/adh.s -oc results/meme33 -mod anr -protein -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       Selective mHG
@@ -69,7 +69,7 @@ theta:  spmap=         pam    spfuzz=        120
 em:     prior=       megap    b=           49975    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33
-sample: seed=            0    hsfrac=        0.6    maxwords=     9996
+sample: seed=            0    hsfrac=        0.6
         searchsize=   9996    norand=         no    csites=         -1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -272,7 +272,7 @@ letter-probability matrix: alength= 20 w= 12 nsites= 29 E= 6.5e-001
 
 
 
-Time  0.09 secs.
+Time  0.08 secs.
 
 ********************************************************************************
 
@@ -469,7 +469,7 @@ letter-probability matrix: alength= 20 w= 12 nsites= 27 E= 2.9e-005
 
 
 
-Time  0.15 secs.
+Time  0.14 secs.
 
 ********************************************************************************
 

@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -203,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200.fa -oc results/meme34 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -nostatus </command_line>
+<command_line>meme common/Klf1-200.fa -oc results/meme37 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
@@ -225,11 +223,9 @@
 <num_positions>100000</num_positions>
 <seed>0</seed>
 <hsfrac>0.5</hsfrac>
-<maxwords>40000</maxwords>
 <searchsize>40000</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>1</brief>
 <psp_file></psp_file>
@@ -245,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CACACCCW" alt="MEME-1" width="8" sites="200" ic="9.6" re="9.6" llr="1337" p_value="2.1e-001" e_value="2.3e-001" bayes_threshold="9.49399" elapsed_time="2.810881">
+<motif id="motif_1" name="CACACCCW" alt="MEME-1" width="8" sites="200" ic="9.6" re="9.6" llr="1337" p_value="2.1e-001" e_value="2.3e-001" bayes_threshold="9.49399" elapsed_time="2.838957">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -356,7 +352,7 @@ C[AC]CACCC[AT]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AGAGAVCA" alt="MEME-2" width="8" sites="200" ic="7.0" re="7.0" llr="966" p_value="7.9e-001" e_value="1.4e+000" bayes_threshold="9.5547" elapsed_time="5.421389">
+<motif id="motif_2" name="AGAGAVCA" alt="MEME-2" width="8" sites="200" ic="7.0" re="7.0" llr="966" p_value="7.9e-001" e_value="1.4e+000" bayes_threshold="9.5547" elapsed_time="5.390642">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

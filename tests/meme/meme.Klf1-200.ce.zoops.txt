@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200.fa -oc results/meme37 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus 
+command: meme common/Klf1-200.fa -oc results/meme40 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Central Enrichment mBN
@@ -52,7 +52,7 @@ theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=          100000    N=             200
-sample: seed=            0    hsfrac=        0.5    maxwords=    40000
+sample: seed=            0    hsfrac=        0.5
         searchsize=  40000    norand=         no    csites=         -1
 Letter frequencies in dataset:
 A 0.256 C 0.244 G 0.244 T 0.256 
@@ -128,7 +128,7 @@ CTTATCTC
 
 
 
-Time  3.76 secs.
+Time  3.64 secs.
 
 ********************************************************************************
 
@@ -209,7 +209,7 @@ letter-probability matrix: alength= 4 w= 13 nsites= 35 E= 4.6e-001
 
 
 
-Time  7.40 secs.
+Time  7.05 secs.
 
 ********************************************************************************
 

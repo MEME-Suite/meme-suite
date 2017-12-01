@@ -206,11 +206,10 @@ sub handle_settings {
   # selecting starts for EM
   $wr->str_prop("spmap", $settings{spmap});
   $wr->num_prop("spfuzz", $settings{spfuzz});
-  $wr->num_prop("maxwords", $settings{maxwords});
   $wr->num_prop("searchsize", $settings{searchsize});
   $wr->num_prop("maxsize", $settings{maxsize});
   $wr->str_prop("norand", $settings{norand});
-  $wr->num_prop("csites", $settings{csites});
+  $wr->num_prop("csites", $settings{csites}) if ($settings{csites}); 
   $wr->num_prop("hsfrac", $settings{hsfrac});
   # EM algorithm
   $wr->str_prop("prior", $settings{prior});

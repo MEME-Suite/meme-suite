@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -203,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200-100.fa -oc results/meme44 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
+<command_line>meme common/Klf1-200-100.fa -oc results/meme47 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
@@ -225,11 +223,9 @@
 <num_positions>25300</num_positions>
 <seed>0</seed>
 <hsfrac>0.5</hsfrac>
-<maxwords>16900</maxwords>
 <searchsize>16900</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>1</brief>
 <psp_file></psp_file>
@@ -245,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="NMWGGGTGKGGY" alt="MEME-1" width="12" sites="169" ic="7.7" re="7.6" llr="895" p_value="3.3e-003" e_value="3.3e-003" bayes_threshold="6.83827" elapsed_time="0.622863">
+<motif id="motif_1" name="NMWGGGTGKGGY" alt="MEME-1" width="12" sites="169" ic="7.7" re="7.6" llr="895" p_value="3.3e-003" e_value="3.3e-003" bayes_threshold="6.83827" elapsed_time="0.598738">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -404,7 +400,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="RCWGAGCAGAGA" alt="MEME-2" width="12" sites="169" ic="6.1" re="6.1" llr="716" p_value="3.6e-001" e_value="3.6e-001" bayes_threshold="6.83827" elapsed_time="1.094115">
+<motif id="motif_2" name="RCWGAGCAGAGA" alt="MEME-2" width="12" sites="169" ic="6.1" re="6.1" llr="716" p_value="3.6e-001" e_value="3.6e-001" bayes_threshold="6.83827" elapsed_time="1.057248">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

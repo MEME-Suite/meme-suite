@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/lipocalin.s -oc results/meme15 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
+command: meme common/lipocalin.s -oc results/meme18 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -56,7 +56,7 @@ em:     prior=       megap    b=            4515    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=             903    N=               5
-sample: seed=            0    hsfrac=          0    maxwords=      903
+sample: seed=            0    hsfrac=          0
         searchsize=    903    norand=         no    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -225,7 +225,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.11 secs.
+Time  0.12 secs.
 
 ********************************************************************************
 

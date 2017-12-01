@@ -58,7 +58,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme41 -mod oops -protein -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
+command: meme common/adh.s -oc results/meme44 -mod oops -protein -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Noise-injected mHG
@@ -69,7 +69,7 @@ theta:  spmap=         pam    spfuzz=        120
 em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
 data:   n=            9996    N=              33
-sample: seed=            0    hsfrac=        0.5    maxwords=     9996
+sample: seed=            0    hsfrac=        0.5
         searchsize=   9996    norand=         no    csites=         -1
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -296,7 +296,7 @@ V[AV][LI][VI]TG[AG][AGS]SG[IL]G
 
 
 
-Time  0.11 secs.
+Time  0.10 secs.
 
 ********************************************************************************
 
@@ -513,7 +513,7 @@ G[GR][LV]DVL[VI]NNAGI
 
 
 
-Time  0.20 secs.
+Time  0.18 secs.
 
 ********************************************************************************
 

@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/farntrans5.s -oc results/meme10 -mod oops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
+command: meme common/farntrans5.s -oc results/meme13 -mod oops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -56,7 +56,7 @@ em:     prior=        dmix    b=               0    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=            1900    N=               5
-sample: seed=            0    hsfrac=          0    maxwords=     1900
+sample: seed=            0    hsfrac=          0
         searchsize=   1900    norand=         no    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -215,7 +215,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 2.3e-030
 
 
 
-Time  0.06 secs.
+Time  0.05 secs.
 
 ********************************************************************************
 

@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -221,7 +219,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme18 -mod anr -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme21 -mod anr -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -243,11 +241,9 @@
 <num_positions>1890</num_positions>
 <seed>0</seed>
 <hsfrac>0.6</hsfrac>
-<maxwords>1890</maxwords>
 <searchsize>1890</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>0</brief>
 <psp_file></psp_file>
@@ -263,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="KGCGGARGGANA" alt="MEME-1" width="12" sites="7" ic="13.1" re="14.2" llr="69" p_value="9.5e-001" e_value="9.5e-001" bayes_threshold="5.74364" elapsed_time="0.014203">
+<motif id="motif_1" name="KGCGGARGGANA" alt="MEME-1" width="12" sites="7" ic="13.1" re="14.2" llr="69" p_value="9.5e-001" e_value="9.5e-001" bayes_threshold="5.74364" elapsed_time="0.015437">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -548,7 +544,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ACARMTCACAAT" alt="MEME-2" width="12" sites="8" ic="15.1" re="14.7" llr="81" p_value="7.3e-001" e_value="7.3e-001" bayes_threshold="7.87036" elapsed_time="0.020276">
+<motif id="motif_2" name="ACARMTCACAAT" alt="MEME-2" width="12" sites="8" ic="15.1" re="14.7" llr="81" p_value="7.3e-001" e_value="7.3e-001" bayes_threshold="7.87036" elapsed_time="0.021609">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -221,7 +219,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme27 -mod anr -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme30 -mod anr -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -243,11 +241,9 @@
 <num_positions>1890</num_positions>
 <seed>0</seed>
 <hsfrac>0.6</hsfrac>
-<maxwords>1890</maxwords>
 <searchsize>1890</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>0</brief>
 <psp_file></psp_file>
@@ -263,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="2.3e-001" e_value="2.3e-001" bayes_threshold="7.33711" elapsed_time="0.011126">
+<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="2.3e-001" e_value="2.3e-001" bayes_threshold="7.33711" elapsed_time="0.011482">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -638,7 +634,7 @@ CA[AGC][AC]TCACA[AT][TA][AT]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.7e-001" e_value="8.7e-001" bayes_threshold="7.91118" elapsed_time="0.016338">
+<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.7e-001" e_value="8.7e-001" bayes_threshold="7.91118" elapsed_time="0.016543">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

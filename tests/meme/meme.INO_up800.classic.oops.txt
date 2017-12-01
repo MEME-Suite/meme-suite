@@ -45,7 +45,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/INO_up800.s -oc results/meme7 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus 
+command: meme common/INO_up800.s -oc results/meme10 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -58,7 +58,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=            5600    N=               7
-sample: seed=            0    hsfrac=          0    maxwords=     5600
+sample: seed=            0    hsfrac=          0
         searchsize=   5600    norand=         no    csites=       1000
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 

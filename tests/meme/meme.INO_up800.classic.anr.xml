@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -210,7 +208,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/INO_up800.s -oc results/meme9 -mod anr -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
+<command_line>meme common/INO_up800.s -oc results/meme12 -mod anr -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -235,7 +233,6 @@
 <num_positions>5600</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>5600</maxwords>
 <searchsize>5600</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -255,7 +252,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="0.759400">
+<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="0.765882">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -616,7 +613,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="1.460425">
+<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="1.437747">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

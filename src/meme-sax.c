@@ -1,4 +1,3 @@
-
 #include <errno.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -63,7 +62,6 @@ enum parser_state {
   PS_IN_NUM_POSITIONS,
   PS_IN_SEED,
   PS_IN_HSFRAC,
-  PS_IN_MAXWORDS,
   PS_IN_SEARCHSIZE,
   PS_IN_MAXSIZE,
   PS_IN_NORAND,
@@ -145,7 +143,6 @@ static char const * const state_names[] = {
   "IN_NUM_POSITIONS",
   "IN_SEED",
   "IN_HSFRAC",
-  "IN_MAXWORDS",
   "IN_SEARCHSIZE",
   "IN_MAXSIZE",
   "IN_CSITES",
@@ -406,7 +403,6 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   meme_push_es(ps, PS_IN_NORAND, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_MAXSIZE, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEARCHSIZE, ES_ZERO_OR_ONE);
-  meme_push_es(ps, PS_IN_MAXWORDS, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_HSFRAC, ES_ZERO_OR_ONE);
   meme_push_es(ps, PS_IN_SEED, ES_ONCE);
   meme_push_es(ps, PS_IN_NUM_POSITIONS, ES_ONCE);
@@ -1803,7 +1799,6 @@ void handle_start_ele(void *ctx, const xmlChar *name, const xmlChar **attrs) {
         CHECK_START_ELE(num_positions, PS_IN_NUM_POSITIONS, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
         CHECK_START_ELE_ALIAS(hsfrac, ctfrac, PS_IN_HSFRAC, ALL_BUT_SPACE);
-        CHECK_START_ELE(maxwords, PS_IN_MAXWORDS, ALL_BUT_SPACE);
         CHECK_START_ELE(searchsize, PS_IN_SEARCHSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(maxsize, PS_IN_MAXSIZE, ALL_BUT_SPACE);
         CHECK_START_ELE(norand, PS_IN_NORAND, ALL_CHARS);
@@ -2000,7 +1995,6 @@ void handle_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(num_positions, end_ele_num_positions, PS_IN_NUM_POSITIONS, PS_IN_MODEL);
       DO_END_ELE(seed, end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
       DO_END_ELE_ALIAS(hsfrac, ctfrac, end_ele_hsfrac, PS_IN_HSFRAC, PS_IN_MODEL);
-      DO_END_ELE(maxwords, end_ele_maxwords, PS_IN_MAXWORDS, PS_IN_MODEL);
       DO_END_ELE(searchsize, end_ele_searchsize, PS_IN_SEARCHSIZE, PS_IN_MODEL);
       DO_END_ELE(maxsize, end_ele_maxsize, PS_IN_MAXSIZE, PS_IN_MODEL);
       DO_END_ELE(norand, end_ele_norand, PS_IN_NORAND, PS_IN_MODEL);

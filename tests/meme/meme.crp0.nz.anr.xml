@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -221,7 +219,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme40 -mod anr -dna -revcomp -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme43 -mod anr -dna -revcomp -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -243,11 +241,9 @@
 <num_positions>2730</num_positions>
 <seed>0</seed>
 <hsfrac>0.5</hsfrac>
-<maxwords>1890</maxwords>
 <searchsize>1890</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>0</brief>
 <psp_file></psp_file>
@@ -263,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WDTRYGRHATYK" alt="MEME-1" width="12" sites="59" ic="7.4" re="6.9" llr="283" p_value="6.9e-001" e_value="1.1e+000" bayes_threshold="5.27815" elapsed_time="0.037111">
+<motif id="motif_1" name="WDTRYGRHATYK" alt="MEME-1" width="12" sites="59" ic="7.4" re="6.9" llr="283" p_value="6.9e-001" e_value="1.1e+000" bayes_threshold="5.27815" elapsed_time="0.034680">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1484,7 +1480,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CTYCCGCCTCVT" alt="MEME-2" width="12" sites="5" ic="14.4" re="15.4" llr="53" p_value="9.8e-001" e_value="2.8e+000" bayes_threshold="9.87498" elapsed_time="0.053797">
+<motif id="motif_2" name="CTYCCGCCTCVT" alt="MEME-2" width="12" sites="5" ic="14.4" re="15.4" llr="53" p_value="9.8e-001" e_value="2.8e+000" bayes_threshold="9.87498" elapsed_time="0.052449">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

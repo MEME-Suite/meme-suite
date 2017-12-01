@@ -28,7 +28,6 @@
           "wnsites": 0.8,
           "spmap": "pam",
           "spfuzz": 120,
-          "maxwords": 9996,
           "searchsize": 9996,
           "maxsize": 0,
           "norand": "no",
@@ -320,7 +319,7 @@
             "re": 53.1,
             "llr": 1105,
             "bt": 8.12396,
-            "time": 1.060607,
+            "time": 1.064048,
             "psm": [
               [
                 -135, -319, -212, -22, -360, -140, 85, -362, 329, -140, -281,
@@ -813,7 +812,7 @@
             "re": 51.5,
             "llr": 1107,
             "bt": 8.11505,
-            "time": 2.014714,
+            "time": 2.026112,
             "psm": [
               [
                 82, -266, -51, -166, -316, -147, -170, -77, -147, -304, -247,
@@ -8967,8 +8966,8 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_searchsize"></td>
         </tr>
         <tr class="advanced">
-          <th>Maximum Number of Start Words</th>
-          <td id="opt_maxwords"></td>
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
         </tr>
         <tr class="advanced">
           <th>Trim Gap Open Cost</th>
@@ -9019,11 +9018,14 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         $("opt_searchsize").textContent = data.options.searchsize;
-        $("opt_maxwords").textContent = data.options.maxwords;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

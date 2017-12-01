@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -246,7 +244,6 @@
 <num_positions>1890</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>1890</maxwords>
 <searchsize>1890</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -266,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" p_value="5.1e-051" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="0.172792">
+<motif id="motif_1" name="WWWATKTGAHCNABNTCACA" alt="MEME-1" width="20" sites="18" ic="16.6" re="15.9" llr="198" p_value="5.1e-051" e_value="4.8e-004" bayes_threshold="6.5452" elapsed_time="0.162282">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -989,7 +986,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="0.290562">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.6e+004" bayes_threshold="9.783" elapsed_time="0.278123">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

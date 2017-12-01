@@ -28,7 +28,6 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": 1890,
           "searchsize": 1890,
           "maxsize": 0,
           "norand": "no",
@@ -220,7 +219,7 @@
             "re": 15.3,
             "llr": 191,
             "bt": 7.2817,
-            "time": 0.106119,
+            "time": 0.106126,
             "psm": [
               [-1081, -82, -82, 135], [-245, -82, 150, -13], 
               [-1081, 18, -1081, 135], [-45, -1081, 177, -145], 
@@ -412,7 +411,7 @@
             "re": 17.5,
             "llr": 24,
             "bt": 9.783,
-            "time": 0.178605,
+            "time": 0.177485,
             "psm": [
               [-765, 235, -765, -765], [-765, -765, 235, -765], 
               [-765, -765, 235, -765], [-765, 135, -765, 71], 
@@ -7817,8 +7816,8 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_searchsize"></td>
         </tr>
         <tr class="advanced">
-          <th>Maximum Number of Start Words</th>
-          <td id="opt_maxwords"></td>
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
         </tr>
         <tr class="advanced">
           <th>Trim Gap Open Cost</th>
@@ -7869,11 +7868,14 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         $("opt_searchsize").textContent = data.options.searchsize;
-        $("opt_maxwords").textContent = data.options.maxwords;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

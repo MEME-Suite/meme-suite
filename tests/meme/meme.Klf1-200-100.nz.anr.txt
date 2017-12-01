@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200-100.fa -oc results/meme46 -mod anr -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
+command: meme common/Klf1-200-100.fa -oc results/meme49 -mod anr -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       Noise-injected mHG
@@ -52,7 +52,7 @@ theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=           16900    N=             169
-sample: seed=            0    hsfrac=        0.5    maxwords=    16900
+sample: seed=            0    hsfrac=        0.5
         searchsize=  16900    norand=         no    csites=         -1
 Letter frequencies in dataset:
 A 0.249 C 0.251 G 0.251 T 0.249 
@@ -136,7 +136,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 79 E= 7.5e-005
 
 
 
-Time  1.15 secs.
+Time  1.16 secs.
 
 ********************************************************************************
 
@@ -215,7 +215,7 @@ CAGA[GA][AG][CG][AC]A[GC]AG
 
 
 
-Time  2.22 secs.
+Time  2.23 secs.
 
 ********************************************************************************
 

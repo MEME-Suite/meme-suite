@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -286,7 +284,6 @@
 <num_positions>9996</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>9996</maxwords>
 <searchsize>9996</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -322,7 +319,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="KVALVTGASSGIGKATAKALAKEGAKVVL" alt="MEME-1" width="29" sites="30" ic="65.8" re="53.1" llr="1105" p_value="1.1e-244" e_value="4.9e-168" bayes_threshold="8.12396" elapsed_time="1.060607">
+<motif id="motif_1" name="KVALVTGASSGIGKATAKALAKEGAKVVL" alt="MEME-1" width="29" sites="30" ic="65.8" re="53.1" llr="1105" p_value="1.1e-244" e_value="4.9e-168" bayes_threshold="8.12396" elapsed_time="1.064048">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2663,7 +2660,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KLR][AE][TI][AV]KX[LF]A[AK][EA]GAKVV[LV]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="SAYSASKAAVEGLTRSLALELAPYGIRVN" alt="MEME-2" width="29" sites="31" ic="59.4" re="51.5" llr="1107" p_value="3.1e-246" e_value="2.8e-168" bayes_threshold="8.11505" elapsed_time="2.014714">
+<motif id="motif_2" name="SAYSASKAAVEGLTRSLALELAPYGIRVN" alt="MEME-2" width="29" sites="31" ic="59.4" re="51.5" llr="1107" p_value="3.1e-246" e_value="2.8e-168" bayes_threshold="8.11505" elapsed_time="2.026112">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

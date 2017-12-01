@@ -1504,9 +1504,9 @@ void print_command_summary(
 
   // print sampling and efficiency thresholds
   fprintf(outfile,
-    "sample: seed=     %8d    hsfrac=   %8g    maxwords= %8d\n"
+    "sample: seed=     %8d    hsfrac=   %8g\n"
     "        searchsize=%7d    norand=   %8s    csites=   %8d\n",
-    dataset->seed, dataset->hsfrac, dataset->max_words, 
+    dataset->seed, dataset->hsfrac,
     dataset->search_size, (dataset->no_rand ? "yes" : "no"), 
     dataset->classic_max_nsites
   );
@@ -1952,19 +1952,17 @@ static void print_meme_model_xml(
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
     "<hsfrac>%g</hsfrac>\n"
-    "<maxwords>%d</maxwords>\n"
     "<searchsize>%d</searchsize>\n"
     "<maxsize>%d</maxsize>\n"
-    "<norand>%s</norand>\n"
-    "<csites>%d</csites>\n",
+    "<norand>%s</norand>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
     dataset->total_res, dataset->seed, 
-    dataset->hsfrac, dataset->max_words, dataset->search_size, dataset->max_size,
-    dataset->no_rand ? "yes" : "no",
-    dataset->classic_max_nsites
+    dataset->hsfrac, dataset->search_size, dataset->max_size,
+    dataset->no_rand ? "yes" : "no"
   );
+  if (dataset->objfun == Classic) fprintf(outfile, "<csites>%d</csites>\n", dataset->classic_max_nsites);
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));
   fprintf(outfile, "<brief>%d</brief>\n", dataset->brief);

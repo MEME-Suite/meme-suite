@@ -50,7 +50,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme16 -mod oops -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
+command: meme common/crp0.s -oc results/meme19 -mod oops -dna -revcomp -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -62,7 +62,7 @@ theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            1890    N=              18
-sample: seed=            0    hsfrac=        0.6    maxwords=     1890
+sample: seed=            0    hsfrac=        0.6
         searchsize=   1890    norand=         no    csites=         -1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 

@@ -11,7 +11,7 @@
         "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
-          "meme", "common/farntrans5.s", "-oc", "results/meme10", "-mod",
+          "meme", "common/farntrans5.s", "-oc", "results/meme13", "-mod",
           "oops", "-protein", "-nmotifs", "2", "-objfun", "classic", "-minw",
           "8", "-nostatus"
         ],
@@ -28,7 +28,6 @@
           "wnsites": 0.8,
           "spmap": "pam",
           "spfuzz": 120,
-          "maxwords": 1900,
           "searchsize": 1900,
           "maxsize": 0,
           "norand": "no",
@@ -208,7 +207,7 @@
             "re": 71.2,
             "llr": 247,
             "bt": 8.49185,
-            "time": 0.057916,
+            "time": 0.051291,
             "psm": [
               [
                 -174, -549, 101, 341, -468, -299, -249, -379, -137, -418,
@@ -429,7 +428,7 @@
             "re": 85.0,
             "llr": 295,
             "bt": 8.45533,
-            "time": 0.103573,
+            "time": 0.096307,
             "psm": [
               [
                 -317, 468, -536, -480, -473, -515, -489, -393, -502, -496,
@@ -8000,8 +7999,8 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_searchsize"></td>
         </tr>
         <tr class="advanced">
-          <th>Maximum Number of Start Words</th>
-          <td id="opt_maxwords"></td>
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
         </tr>
         <tr class="advanced">
           <th>Trim Gap Open Cost</th>
@@ -8052,11 +8051,14 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         $("opt_searchsize").textContent = data.options.searchsize;
-        $("opt_maxwords").textContent = data.options.maxwords;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

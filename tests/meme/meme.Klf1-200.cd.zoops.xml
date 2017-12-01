@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -203,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200.fa -oc results/meme35 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -nostatus </command_line>
+<command_line>meme common/Klf1-200.fa -oc results/meme38 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -225,11 +223,9 @@
 <num_positions>100000</num_positions>
 <seed>0</seed>
 <hsfrac>0.5</hsfrac>
-<maxwords>40000</maxwords>
 <searchsize>40000</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>1</brief>
 <psp_file></psp_file>
@@ -245,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCCACACCC" alt="MEME-1" width="9" sites="128" ic="12.6" re="12.8" llr="1136" p_value="5.1e-002" e_value="5.2e-002" bayes_threshold="10.0446" elapsed_time="3.647128">
+<motif id="motif_1" name="GCCACACCC" alt="MEME-1" width="9" sites="128" ic="12.6" re="12.8" llr="1136" p_value="5.1e-002" e_value="5.2e-002" bayes_threshold="10.0446" elapsed_time="3.579354">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -368,7 +364,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="SAGATAAG" alt="MEME-2" width="8" sites="72" ic="12.1" re="12.1" llr="603" p_value="3.6e-001" e_value="4.5e-001" bayes_threshold="10.9689" elapsed_time="7.054140">
+<motif id="motif_2" name="SAGATAAG" alt="MEME-2" width="8" sites="72" ic="12.1" re="12.1" llr="603" p_value="3.6e-001" e_value="4.5e-001" bayes_threshold="10.9689" elapsed_time="6.872099">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

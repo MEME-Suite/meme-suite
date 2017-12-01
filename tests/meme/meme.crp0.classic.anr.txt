@@ -63,7 +63,7 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=            1890    N=              18
-sample: seed=            0    hsfrac=          0    maxwords=     1890
+sample: seed=            0    hsfrac=          0
         searchsize=   1890    norand=         no    csites=       1000
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
@@ -237,7 +237,7 @@ letter-probability matrix: alength= 4 w= 20 nsites= 18 E= 4.8e-004
 
 
 
-Time  0.17 secs.
+Time  0.16 secs.
 
 ********************************************************************************
 
@@ -336,7 +336,7 @@ CGG[CT]GGGG
 
 
 
-Time  0.29 secs.
+Time  0.28 secs.
 
 ********************************************************************************
 

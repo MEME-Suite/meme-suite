@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -203,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200-100.fa -oc results/meme32 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
+<command_line>meme common/Klf1-200-100.fa -oc results/meme35 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -225,11 +223,9 @@
 <num_positions>16900</num_positions>
 <seed>0</seed>
 <hsfrac>0.6</hsfrac>
-<maxwords>16900</maxwords>
 <searchsize>16900</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
-<csites>-1</csites>
 <strands>both</strands>
 <brief>1</brief>
 <psp_file></psp_file>
@@ -245,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GTSTGTCTSTKA" alt="MEME-1" width="12" sites="31" ic="12.6" re="12.6" llr="271" p_value="2.7e-001" e_value="2.7e-001" bayes_threshold="8.38404" elapsed_time="0.163693">
+<motif id="motif_1" name="GTSTGTCTSTKA" alt="MEME-1" width="12" sites="31" ic="12.6" re="12.6" llr="271" p_value="2.7e-001" e_value="2.7e-001" bayes_threshold="8.38404" elapsed_time="0.160677">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -404,7 +400,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GGTGTGGYCKGV" alt="MEME-2" width="12" sites="28" ic="14.0" re="13.9" llr="270" p_value="7.7e-003" e_value="7.7e-003" bayes_threshold="9.5343" elapsed_time="0.289676">
+<motif id="motif_2" name="GGTGTGGYCKGV" alt="MEME-2" width="12" sites="28" ic="14.0" re="13.9" llr="270" p_value="7.7e-003" e_value="7.7e-003" bayes_threshold="9.5343" elapsed_time="0.284301">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

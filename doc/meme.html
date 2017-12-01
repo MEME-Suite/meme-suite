@@ -357,9 +357,9 @@
 		  MEME orders the sequences alphabetically (by sequence, not sequence ID) 
 		  before choosing the sample (unless you specify
 		  option <span class="popt">-norand</span>, see below).
-		  <b>Note:</b> This only affects the search for motifs; the motif letter 
+		  <b>Note 1:</b> This only affects the search for motifs; the motif letter 
 		  frequencies and sites reported by MEME are based on <b>all</b> primary sequences.
-		  <b>Note:</b> MEME's running time will increase roughly as the <b>square</b>
+		  <b>Note 2:</b> MEME's running time will increase roughly as the <b>square</b>
 		  of <span class="pdat">searchsize</span>.
               </td>
               <td>MEME performs sampling if the primary sequences contain more than 100,000 characters.
@@ -394,21 +394,26 @@
             <tr>
               <td class="popt">-csites</td>
               <td><span class="pdat">csites</span></td>
-              <td>Maximum number of sites allowed with the <b>Classic</b> objective function
+              <td>Maximum number of sites used for computing the <i>E</i>-value 
+		  with the <b>Classic</b> objective function
                   (<span class="popt">-objfun</span> <span class="popt">classic</span>).
                   To reduce running time, if the total number of primary sequences exceeds
-		  this value with distribution models <span class="popt">oops</span> and 
+		  this value with site distribution models <span class="popt">oops</span> and 
 		  <span class="popt">zoops</span>,
 		  then the search for motifs is performed on a random sample of the primary sequences
 		  of (approximately) <span class="pdat">csites</span> sequences. 
-		  If the distribution model is <span class="popt">anr</span>, sampling is not done, but 
+		  If the site distribution model is <span class="popt">anr</span>, sampling is not done, but 
 		  the maximum number of sites a motif may have is limited to <span class="popt">csites</span>.
+		  <b>Note 1:</b> This only affects the search for motifs; the motif letter 
+		  frequencies and sites reported by MEME are based on <b>all</b> sequences.
+		  <b>Note 2:</b> MEME's running time will increase roughly as the <b>cube</b>
+		  of <span class="pdat">csites</span> when it is larger than 10,000.
+	  	  <b>Note 3: </b>This option has no effect if the objective function is not Classic.
               </td>
               <td> With the <b>Classic</b> objective function, MEME performs sampling if 
-		  there are more than 1000 primary sequences (distribution models <span class="popt">oops</span> and 
+		  there are more than 1000 primary sequences (site distribution models <span class="popt">oops</span> and 
 		  <span class="popt">zoops</span>), or limits the total number of sites per motif to 1000 
-		  (distribution model <span class="popt">anr</span>).
-	  	  This option has no effect if the objective function is not <b>Classic</b>.
+		  (site distribution model <span class="popt">anr</span>).
               </td>
             </tr>
             <tr>
@@ -547,7 +552,7 @@
                 Specifying this option is equalivent to setting the
                 <span class="popt">-minsites</span> and <span class="popt">-maxsites</span>
                 options to the same value.
-                When the distribution model is <span class="popt">oops</span> this is ignored and the
+                When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>See the <span class="popt">-minsites</span> and
               <span class="popt">-maxsites</span> options for information on the
@@ -557,7 +562,7 @@
               <td class="popt">-minsites</td><td><span class="pdat">minsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
                 to find motifs with at least <span class="pdat">minsites</span> sites.
-                When the distribution model is <span class="popt">oops</span> this is ignored and the
+                When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>The minimum number of sites is set to 2 when it is not
                 otherwise defined by the use of the <span class="dat">oops<span> model or the
@@ -567,7 +572,7 @@
               <td class="popt">-maxsites</td><td><span class="pdat">maxsites</span></td>
               <td>When the motif site distribution model allows, MEME will attempt
                 to find motifs with at most <span class="pdat">maxsites</span> sites.
-                When the distribution model is <span class="popt">oops</span> this is ignored and the
+                When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>When the site distribution model is <span class="popt">zoops</span> 
 		this is set to the
@@ -759,7 +764,7 @@
                   <tr>
                     <td><span class="popt">dmix</span></td><td>Dirichlets Mix</td>
                     <td>This is the default for protein sequences when using the
-                      <span class="popt">oops</span> distribution model. It is a mixture of Dirichlets
+                      <span class="popt">oops</span> site distribution model. It is a mixture of Dirichlets
                       prior. The source of the Dirichlets is specified by the
                       <span class="popt">-plib</span> option.</td>
                   </tr>
@@ -1314,7 +1319,7 @@
           <div class="example">meme crp0.s -dna -mod oops -pal</div>
           <p>MEME looks for a single motif in the file <code>crp0.s</code> which
           contains DNA sequences in FASTA format. 
-	  The <span class="popt">oops</span> distribution model is used so MEME
+	  The <span class="popt">oops</span> site distribution model is used so MEME
           assumes that every sequence contains exactly one occurrence of the
           motif. The palindrome switch is given so the motif model (PSPM) is
           converted into a palindrome by combining corresponding frequency
@@ -1378,7 +1383,7 @@
           <div class="example">meme farntrans5.s -mod anr -maxw 40 -maxsites 50</div>
           <p>MEME searches for a motif of width up to 40 with up to 50
           occurrences in the entire set of input sequences. The <span class="popt">anr</span> 
-	  distribution model is
+	  site distribution model is
           specified, which allows each motif to have any number of occurrences
           in each sequence. This dataset contains motifs with multiple repeats
           of motifs in each sequence. This example is fairly time consuming due

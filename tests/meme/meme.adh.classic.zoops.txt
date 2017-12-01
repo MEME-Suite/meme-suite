@@ -70,7 +70,7 @@ em:     prior=       megap    b=           49975    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=            9996    N=              33
-sample: seed=            0    hsfrac=          0    maxwords=     9996
+sample: seed=            0    hsfrac=          0
         searchsize=   9996    norand=         no    csites=       1000
 Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
@@ -567,7 +567,7 @@ letter-probability matrix: alength= 20 w= 29 nsites= 31 E= 2.8e-168
 
 
 
-Time  2.01 secs.
+Time  2.03 secs.
 
 ********************************************************************************
 

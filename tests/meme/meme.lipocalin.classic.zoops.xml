@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -233,7 +231,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/lipocalin.s -oc results/meme14 -mod zoops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
+<command_line>meme common/lipocalin.s -oc results/meme17 -mod zoops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -258,7 +256,6 @@
 <num_positions>903</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>903</maxwords>
 <searchsize>903</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -294,7 +291,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="8.22029" elapsed_time="0.069962">
+<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="8.22029" elapsed_time="0.070565">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1613,7 +1610,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VFWVLATDNKNYIIGYNCDYDPDKKGHQDFVWILSKSKVLEG" alt="MEME-2" width="42" sites="2" ic="163.5" re="157.6" llr="218" p_value="4.1e-009" e_value="8.6e-004" bayes_threshold="8.44294" elapsed_time="0.127968">
+<motif id="motif_2" name="VFWVLATDNKNYIIGYNCDYDPDKKGHQDFVWILSKSKVLEG" alt="MEME-2" width="42" sites="2" ic="163.5" re="157.6" llr="218" p_value="4.1e-009" e_value="8.6e-004" bayes_threshold="8.44294" elapsed_time="0.126999">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

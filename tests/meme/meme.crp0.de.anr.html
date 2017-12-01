@@ -11,7 +11,7 @@
         "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
-          "meme", "common/crp0.s", "-oc", "results/meme18", "-mod", "anr",
+          "meme", "common/crp0.s", "-oc", "results/meme21", "-mod", "anr",
           "-dna", "-revcomp", "-nmotifs", "2", "-objfun", "de", "-w", "12",
           "-hsfrac", "0.6", "-shuf", "3", "-nostatus"
         ],
@@ -28,11 +28,9 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": 1890,
           "searchsize": 1890,
           "maxsize": 0,
           "norand": "no",
-          "csites": -1,
           "hsfrac": 0.6,
           "prior": "dirichlet",
           "b": 0.01,
@@ -217,7 +215,7 @@
             "re": 14.2,
             "llr": 69,
             "bt": 5.74364,
-            "time": 0.014203,
+            "time": 0.015437,
             "psm": [
               [-945, -945, 154, 49], [-945, -45, 213, -945], 
               [-109, 213, -945, -945], [-945, -945, 235, -945], 
@@ -310,7 +308,7 @@
             "re": 14.7,
             "llr": 81,
             "bt": 7.87036,
-            "time": 0.020276,
+            "time": 0.021609,
             "psm": [
               [104, 35, -965, -128], [-965, 194, -65, -128], 
               [130, 35, -965, -965], [72, -65, 94, -965], 
@@ -7722,8 +7720,8 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_searchsize"></td>
         </tr>
         <tr class="advanced">
-          <th>Maximum Number of Start Words</th>
-          <td id="opt_maxwords"></td>
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
         </tr>
         <tr class="advanced">
           <th>Trim Gap Open Cost</th>
@@ -7774,11 +7772,14 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
         $("opt_searchsize").textContent = data.options.searchsize;
-        $("opt_maxwords").textContent = data.options.maxwords;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

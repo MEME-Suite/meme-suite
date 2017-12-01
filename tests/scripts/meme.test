@@ -67,7 +67,7 @@ foreach my $obj (@objfuns) {
     next if (($obj eq 'de' || $obj eq 'se' || $obj eq 'nz')
       && $i_dset >= $n_basic_dsets); 			# skip DE/SE/NZ in small datasets (<15 seqs)
     next if ($dset eq 'Klf1-200-100' 
-      && ! ($obj eq 'de' || $obj eq 'se' || $obj eq 'nz')); # only DE/SE/NZ on Klf1-100-200
+      && ! ($obj eq 'classic' || $obj eq 'de' || $obj eq 'se' || $obj eq 'nz')); # only Classic/DE/SE/NZ on Klf1-100-200
     next if ($dset eq 'Klf1-200' 
       && !($obj eq 'cd' || $obj eq 'ce'));	 	# only CD/CE on Klf1-200
     next if (($obj eq 'cd' || $obj eq 'ce') 
@@ -76,9 +76,10 @@ foreach my $obj (@objfuns) {
       next if (($obj eq 'cd' || $obj eq 'ce') && $mod eq 'anr'); # skip CD/CE for ANR models
       my $reference_root = catfile('meme', 'meme.'.$dset.'.'.$obj.'.'.$mod);
       my $ext = ($dset =~ /Klf1/) ? '.fa' : '.s';
+      my @kargs = ($dset eq 'Klf1-200-100' && $obj eq 'classic') ? ('-csites', 30) : ();
       &test('meme'.$counter, '',
         $meme, '',
-        [@pargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
+        [@pargs, @kargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
           '-mod', $mod, @{$params{$dset}}, '-nmotifs', 2, @{$obj_params{$obj}}, '-nostatus'],
         [
           {

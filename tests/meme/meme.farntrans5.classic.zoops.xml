@@ -60,7 +60,6 @@
   num_positions,
   seed,
   hsfrac,
-  maxwords,
   searchsize,
   maxsize,
   norand,
@@ -96,7 +95,6 @@
 <!ELEMENT num_positions (#PCDATA)*>
 <!ELEMENT seed (#PCDATA)*>
 <!ELEMENT hsfrac (#PCDATA)*>
-<!ELEMENT maxwords (#PCDATA)*>
 <!ELEMENT searchsize (#PCDATA)*>
 <!ELEMENT maxsize (#PCDATA)*>
 <!ELEMENT norand (#PCDATA)*>
@@ -233,7 +231,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/farntrans5.s -oc results/meme11 -mod zoops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
+<command_line>meme common/farntrans5.s -oc results/meme14 -mod zoops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -258,7 +256,6 @@
 <num_positions>1900</num_positions>
 <seed>0</seed>
 <hsfrac>0</hsfrac>
-<maxwords>1900</maxwords>
 <searchsize>1900</searchsize>
 <maxsize>0</maxsize>
 <norand>no</norand>
@@ -294,7 +291,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.102022">
+<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.103800">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1319,7 +1316,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.190517">
+<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.191115">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
