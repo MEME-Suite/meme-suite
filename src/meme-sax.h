@@ -75,6 +75,7 @@ struct meme_io_xml_callbacks {
   void (*handle_num_sequences)(void *, int); // num sequences TODO
   void (*handle_num_positions)(void *, int); // num positions TODO
   void (*handle_seed)(void *, long); // seed
+  void (*handle_seqfrac)(void *, double); //seqfrac TODO
   void (*handle_hsfrac)(void *, double); //hsfrac TODO
   void (*handle_maxwords)(void *, double); //maxwords TODO
   void (*handle_searchsize)(void *, double); //searchsize TODO
