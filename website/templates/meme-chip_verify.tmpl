@@ -13,7 +13,7 @@ var verify =
   "items": [
     {
       "type": "sequences",
-      "name": "Sequences",
+      "name": "(Primary) Sequences",
       "key": "sequences"
     },
     {
@@ -32,16 +32,20 @@ var verify =
       "key": "background"
     },
     {
+      "type": "choice",
+      "name": "Discovery Mode",
+      "key": "disc_mode",
+      "options": {
+        "classic": "Classic: optimizes the E-value of the motif information content",
+        "de": "Differential Enrichment: optimizes the significance of the relative enrichment of motif sites",
+        "psp": "Discriminative: creates a discriminative position-specific prior (PSP) and applies Classic mode"
+      }
+    },
+    {
       "type": "flag",
       "name": "No RC",
       "key": "norc",
       "on": "Motif sites will only be considered if they are on the given strand."
-    },
-    {
-      "type": "flag",
-      "name": "Non-random subsampling",
-      "key": "norand",
-      "on": "The programs requiring a subsampling of the sequences will choose sequences from the start of the input file rather than randomly."
     },
     {
       "type": "choice",
@@ -87,6 +91,12 @@ var verify =
       "on": "MEME will restrict its search to palindromic motifs."
     },
     {
+      "type": "flag",
+      "name": "MEME Non-random Subsampling",
+      "key": "memeOptNorand",
+      "on": "MEME will not randomize the (primary) sequence order before sampling."
+    },
+    {
       "type": "number",
       "name": "DREME Motif <i>E</i>-value",
       "key": "dremeOptE",
@@ -113,7 +123,7 @@ var verify =
     },
     {
       "type": "number",
-      "name": "CentriMo <i>E</i>-value threshold",
+      "name": "CentriMo <i>E</i>-value Threshold",
       "key": "centrimoOptEThresh",
       "any": "CentriMo will only report motifs which have a region enrichment <i>E</i>-value &lt; !!VALUE!!."
     },
@@ -175,6 +185,7 @@ var data = {
     "memeOptMinSites": 20,
     "memeOptMaxSites": 600,
     "memeOptPal": true,
+    "memeOptNorand": false,
     "dremeOptE": 0.05,
     "dremeOptM": 10,
     "centrimoOptScore": 5.0,

@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200-100.fa -oc results/meme35 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
+command: meme common/Klf1-200-100.fa -oc results/meme35 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Selective mHG
@@ -215,7 +215,7 @@ G[GC]TG[TA]GG[CT]C[TG]G[CAG]
 
 
 
-Time  0.28 secs.
+Time  0.29 secs.
 
 ********************************************************************************
 

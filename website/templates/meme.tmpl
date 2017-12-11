@@ -42,16 +42,6 @@
         given in a "Custom background model" that you may provide (see Advanced options).</p>
         </dd>
 
-        <dt>Differential Enrichment mode</dt>
-        <dd>
-        <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
-        are enriched in the first (primary) set relative to the second (control) set.  
-	In Differential Enrichment mode, MEME optimizes an objective function based on the 
-	hypergeometric distribution to determine the relative enrichment of sites in the
-	primary sequences compared to the control sequences.
-        </p>
-        </dd>
-
         <dt>Discriminative mode</dt>
         <dd>
         <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
@@ -72,6 +62,17 @@
 	and to <a href="http://www.biomedcentral.com/1471-2105/11/179">our paper</a>
         for more details.</p>
         </dd>
+
+        <dt>Differential Enrichment mode</dt>
+        <dd>
+        <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
+        are enriched in the first (primary) set relative to the second (control) set.  
+	In Differential Enrichment mode, MEME optimizes an objective function based on the 
+	hypergeometric distribution to determine the relative enrichment of sites in the
+	primary sequences compared to the control sequences.
+        </p>
+        </dd>
+
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -273,10 +274,10 @@
           <div class="subcontent">
             <input type="radio" name="disc_mode" id="classic" value="classic" checked>
             <label for="classic">Classic mode</label>
-            <input type="radio" name="disc_mode" id="de" value="de">
-            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
             <input type="radio" name="disc_mode" id="psp" value="psp">
             <label for="psp">Discriminative mode</label>
+            <input type="radio" name="disc_mode" id="de" value="de">
+            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
           </div>
           <!-- /mode -->
 

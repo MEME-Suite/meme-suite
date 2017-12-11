@@ -285,7 +285,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>none</strands>
-<brief>0</brief>
+<brief>1000</brief>
 <psp_file></psp_file>
 <priors_file>prior30.plib</priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -315,7 +315,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EDLAGKNIRVTG" alt="MEME-1" width="12" sites="33" ic="22.4" re="19.5" llr="446" p_value="3.4e-001" e_value="3.4e-001" bayes_threshold="8.18427" elapsed_time="0.041970">
+<motif id="motif_1" name="EDLAGKNIRVTG" alt="MEME-1" width="12" sites="33" ic="22.4" re="19.5" llr="446" p_value="3.4e-001" e_value="3.4e-001" bayes_threshold="8.18427" elapsed_time="0.040709">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1452,7 +1452,7 @@ X[DE]L[AG]GKN[IV][RIL][VI][TN]G
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ASSGIGKATAKA" alt="MEME-2" width="12" sites="33" ic="25.3" re="20.0" llr="458" p_value="4.4e-003" e_value="4.4e-003" bayes_threshold="8.18427" elapsed_time="0.069799">
+<motif id="motif_2" name="ASSGIGKATAKA" alt="MEME-2" width="12" sites="33" ic="25.3" re="20.0" llr="458" p_value="4.4e-003" e_value="4.4e-003" bayes_threshold="8.18427" elapsed_time="0.069468">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

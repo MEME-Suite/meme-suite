@@ -201,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200.fa -oc results/meme40 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus </command_line>
+<command_line>meme common/Klf1-200.fa -oc results/meme40 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -227,7 +227,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>1</brief>
+<brief>0</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -241,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CTTATCTC" alt="MEME-1" width="8" sites="62" ic="12.5" re="12.4" llr="533" p_value="1.6e-001" e_value="1.7e-001" bayes_threshold="11.7199" elapsed_time="3.635223">
+<motif id="motif_1" name="CTTATCTC" alt="MEME-1" width="8" sites="62" ic="12.5" re="12.4" llr="533" p_value="1.6e-001" e_value="1.7e-001" bayes_threshold="11.7199" elapsed_time="3.757587">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -352,7 +352,7 @@ CTTATCTC
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="WGGGYGTGGYSAG" alt="MEME-2" width="13" sites="35" ic="17.0" re="17.1" llr="416" p_value="3.7e-001" e_value="4.6e-001" bayes_threshold="9.66701" elapsed_time="7.050210">
+<motif id="motif_2" name="WGGGYGTGGYSAG" alt="MEME-2" width="13" sites="35" ic="17.0" re="17.1" llr="416" p_value="3.7e-001" e_value="4.6e-001" bayes_threshold="9.66701" elapsed_time="7.372828">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

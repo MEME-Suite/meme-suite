@@ -487,7 +487,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  if (data.options.brief) {
+  if (data.sequence_db.primary_count > data.options.brief) {
     set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
@@ -1357,7 +1357,7 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  if (sequences) {		// no sequences if --brief
+  if (sequences) {		// no sequences if -brief
     for (i = 0; i < sequences.length; i++) {
       sequence = sequences[i];
       sequence["sites"] = [];
@@ -1400,7 +1400,7 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    if (data.options.brief) {
+    if (data.sequence_db.primary_count > data.options.brief) {
       $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
     } else {
       make_blocks();

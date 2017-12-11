@@ -33,7 +33,7 @@
     <!--{help/}-->
     <div class="pop_content wide" id="pop_discr">
       <dl>
-        <dt>Normal mode</dt>
+        <dt>Classic mode</dt>
         <dd>
         <p>You provide <b>one</b> set of sequences MEME-ChIP reports motifs enriched
         in this set.
@@ -51,7 +51,18 @@
         <dd>
         <p>You provide <b>two</b> sets of sequences and MEME-ChIP reports motifs that
         are enriched in the first (primary) set relative to the second (control) set.
+	MEME motifs use the classic MEME objective function with a <a href="psp-format.html">position-specific prior</a> 
+	created from the primary and control sequences using using <a href="psp-gen.html">psp-gen</a>.
         <b>Note:</b>The sequences in the primary and control sets should all be the <b>same length</b>.</p>
+        </dd>
+        <dt>Differential Enrichment mode</dt>
+        <dd>
+        <p>You provide <b>two</b> sets of sequences and MEME-ChIP discovers motifs that
+        are enriched in the first (primary) set relative to the second (control) set.
+        In Differential Enrichment mode, MEME motifs are discovered using an objective function based on the
+        hypergeometric distribution to determine the relative enrichment of sites in the
+        primary sequences compared to the control sequences.
+        </p>
         </dd>
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -98,21 +109,13 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_norand">
-      <p>If your input sequences are sorted in order of confidence (best to worst)
-      then you should select this option.  MEME-ChIP will pass  the sequences 
-      at the start of the file to MEME.  By default, MEME-ChIP passes a <b>random</b>
-      subset of your sequences to MEME.</p>
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-
     <div class="pop_content" id="pop_background">
       <p>The background model normalizes for biased distribution of 
       letters and groups of letters in your sequences.
       A 0-order model adjusts for single letter biases, a 1-order model adjusts for
       dimer biases (e.g., GC content in DNA sequences), etc.</p>
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the input sequences. You may select a Markov model order of 0 to 4.
+      the (primary) sequences. You may select a Markov model order of 0 to 4.
       Alternately you may select "Upload background model" and input a file containing
       a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a program named
@@ -162,7 +165,7 @@
     </div>
 
     <div class="pop_content" id="pop_meme_width">
-      <p>This is the width (number of characters in the sequence pattern) of a
+      <p>This is the width (number of letters in the sequence pattern) of a
       single motif. MEME chooses the optimal width of each motif individually
       using a statistical heuristic function. You can choose different limits
       for the minimum and maximum motif widths that MEME will consider. The
@@ -199,6 +202,16 @@
       combines the frequency of A in one column with T in the other, and the
       frequency of C in one column with G in the other. If this box is not
       checked, the columns are not averaged together.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_meme_norand">
+      <p>If your (primary) sequences are sorted in order of confidence (best to worst)
+      then you should select this option.  This will cause MEME not to randomize
+      the the order of the (primary) sequences before sampling them if 
+      there are more than 1000 sequences.  See the 
+      <a href="../doc/meme.html?doc_type=cmd#norand">MEME documentation</a> 
+      for the <span class="popt">-norand</span> option for more details.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -275,13 +288,14 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform motif discovery, motif enrichment analysis and clustering on large nucleotide datasets.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the motif discovery and enrichment mode</h2>
+          <h2 class="meme">Select the motif discovery and enrichment mode <div class="help" data-topic="pop_discr"></div></h2>
           <div class="subcontent">
-            <input type="radio" name="discr" id="discr_off" value="0" checked>
-            <label for="discr_off">Normal mode</label>
-            <input type="radio" name="discr" id="discr_on" value="1">
-            <label for="discr_on">Discriminative mode</label>
-            <div class="help" data-topic="pop_discr"></div>
+            <input type="radio" name="disc_mode" id="classic" value="classic" checked>
+            <label for="classic">Classic mode</label>
+            <input type="radio" name="disc_mode" id="psp" value="psp">
+            <label for="psp">Discriminative mode</label>
+            <input type="radio" name="disc_mode" id="de" value="de">
+            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
           </div>
           <!-- /mode -->
 
@@ -353,11 +367,6 @@
             <label for="norc">scan given strand only</label>
             <div class="help" data-topic="pop_norc"></div>
 
-            <h3 class="meme">Should subsampling (for MEME only) be random?</h3>
-            <input type="checkbox" value="1" id="norand" name="norand">
-            <label for="norand">Sequences are selected in file order</label>
-            <div class="help" data-topic="pop_norand"></div>
-
           </div>
           <!--{meme_opts}-->
             <!--{prefix}-->meme_opts<!--{/prefix}-->
@@ -413,6 +422,12 @@
             <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
             <label for="meme_pal">look for palindromes only</label>
             <div class="help" data-topic="pop_meme_pal"></div>
+
+            <h3 class="meme">Should MEME randomize the sequence order before sampling?</h3>
+            <input type="checkbox" value="1" id="meme_norand" name="meme_norand">
+            <label for="meme_norand">Sequence order will not be randomized</label>
+            <div class="help" data-topic="pop_meme_norand"></div>
+
           </div>
           <!--{dreme_opts}-->
             <!--{prefix}-->dreme_opts<!--{/prefix}-->

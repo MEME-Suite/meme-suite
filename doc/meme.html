@@ -128,18 +128,19 @@
               been specified.</td>
             </tr>
             <tr>
-              <td class="popt">-brief</td><td></td>
-              <td>Reduce the size of the HTML, XML and text output files.  Suppresses the 
-		inclusion of the sequence names, motif sites and scanned sites in the HTML and XML outputs.
-	        Suppresses the tables of sequence lengths, sites and block diagrams in the text output.</td>
-              <td>Sequence names, motif sites and scanned sites are included in HTML and XML output, 
-		and all tables are included in the text output.</td>
+              <td class="popt">-brief</td>
+	      <td><span class="pdat">nbrief</span></td>
+              <td>If there are more than <span class="pdat">nbrief</span> (primary) sequences,
+		the size of MEME's output will be reduced by suppressing
+		the inclusion of the sequence names, motif sites and scanned sites in MEME's HTML and XML outputs,
+	        and by suppressing the tables of sequence lengths, sites and block diagrams in MEME's text output.</td>
+              <td>A value of 1000 is used for <span class="pdat">nbrief</span>.</td>
             </tr>
           </tbody>
 
           <tbody>
             <tr>
-              <th colspan="4">Objective Function</th>
+              <th colspan="4" id="objfun">Objective Function</th>
             </tr>
             <tr>
               <td class="popt">-objfun</td>
@@ -313,7 +314,8 @@
 		  estimating the width, number of sites and significance of motifs
 		  for certain objective functions (see above).  A larger fraction of the
 		  primary sequences may be held out if the size of the primary
-		  sequences exceeds the value specified using the <span class="popt">-searchsize</span> option.
+		  sequences exceeds the value specified using the <span class="popt">-searchsize</span> option
+		  (see below).
 		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
 		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
@@ -341,13 +343,13 @@
 		  each sequence with the Central Enrichment objective function.
               <td>
             </tr>
-            <tr>
+            <tr id="searchsize">
               <td class="popt">-searchsize</td>
               <td><span class="pdat">searchsize</span></td>
-              <td>The maximum portion of the primary sequences (in characters) used by MEME 
+              <td>The maximum portion of the primary sequences (in letters) used by MEME 
 		  in searching for motifs.
 		  To reduce running time, if the total size of the primary sequences exceeds 
-		  <span class="pdat">searchsize</span> characters, 
+		  <span class="pdat">searchsize</span> letters, 
 		  then MEME performs the search for motifs on a random
 		  sample of the primary sequences of (approximately) 
 		  <span class="pdat">searchsize</span> letters. If you specify
@@ -362,34 +364,21 @@
 		  <b>Note 2:</b> MEME's running time will increase roughly as the <b>square</b>
 		  of <span class="pdat">searchsize</span>.
               </td>
-              <td>MEME performs sampling if the primary sequences contain more than 100,000 characters.
-            </tr>
-<!--
-            <tr>
-              <td class="popt">-maxwords</td>
-              <td><span class="pdat">maxwords</span></td>
-	      <td>Maximum number of words to consider in the search for EM starting points.
-		  To reduce running time, if the total number of words of the shortest motif
-		  width in the primary sequences exceeds <span class="pdat">maxwords</span>,
-		  then MEME considers only the first <span class="pdat">maxwords</span> in
-		  the primary sequences as possible EM starting points.
-	  	  To ensure that the order of the primary sequences has no effect, the order
-		  of the input sequences is randomized by MEME (unless you specify
-		  option <span class="popt">-norand</span>, below).
-	      </td>
-	      <td>
-		  MEME tests all words in the primary sequences when choosing starting points
-		  for EM.
+              <td>MEME performs sampling if the primary sequences contain more than 100,000 letters.
+              (This is done to improve MEME's running time.)
 	      </td>
             </tr>
--->
-            <tr>
+            <tr id="norand">
               <td class="popt">-norand</td>
  	      <td></td>
- 	      <td>Do not randomize the order of the input sequences
-	      when applying the <span class="popt">-searchsize</span> option.</td>
+ 	      <td>If your (primary) sequences are sorted in order of confidence (best to worst)
+              then you should select this option. It causes MEME not to randomize the order of the input sequences
+	      if there are more than <span class="pdat">searchsize</span> letters in the (primary) sequences 
+              (see the <span class="popt">-searchsize</span> option, above). <b>Note: </b>Using this
+	      option may make the results of MEME depend on the order of the (primary) sequences.</td>
  	      <td>The order of the input sequences is randomized before applying
-	      the <span class="popt">-searchsize</span> option.</td>
+	      the <span class="popt">-searchsize</span> option.  (This is done to ensure that
+	      MEME's results, by default, do not depend on the order of the input sequences.)</td>
 	    </tr>
             <tr>
               <td class="popt">-csites</td>
@@ -461,7 +450,7 @@
 
 
           <tbody>
-            <tr>
+            <tr id="site_distribution">
               <th colspan="4">Contributing Site Distribution</th>
             </tr>
             <tr>
@@ -971,7 +960,7 @@
             </tr>
             <tr>
               <td class="popt">-maxsize</td><td><span class="pdat">maxsize</span></td>
-              <td>Maximum allowed dataset size (in characters). You can set this in scripts to prevent very
+              <td>Maximum allowed dataset size (in letters). You can set this in scripts to prevent very
 		large running times. A <span class="pdat">maxsize</span> value of 0 means "no limit".</td>
               <td>No limit on dataset size.</td>
             </tr>
@@ -1236,8 +1225,8 @@
         <p>For each iteration of branching search, all seeds in the current
         branch_heap are considered. All seeds in the ball within hamming
         distance 1 of a given seed are evaluated and added to a new heap. The
-        ball of new seeds is generated by mutating each character of the initial
-        seed to each alternative character in the alphabet.</p>
+        ball of new seeds is generated by mutating each letter of the initial
+        seed to each alternative letter in the alphabet.</p>
 
         <p>After the ball for every branch_heap seed has been evaluated, the
         seeds in the resulting new heap are added to the heap of best EM starts.
@@ -1272,9 +1261,10 @@
 	<span class="popt">-maxw</span>,
 	<span class="popt">-minw</span>, and
 	<span class="popt">-allw</span>).
-	
+	The table below gives more details on the relationship between sequence
+	dataset size and MEME's running time with large datasets.
 	  <table class="dark" style="width:100%">
-	    <tr><th>objective function</th><th>running time per motif</th></tr>
+	    <tr><th>objective function</th><th>running time per motif (for large datasets)</th></tr>
 	    <tr>
               <td><span class="pdat">classic</span>, <span class="pdat">nc</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
@@ -1286,7 +1276,7 @@
 	    <tr>
               <td><span class="pdat">de</span>, <span class="pdat">se</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
-		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">hsfrac</span> characters, 
+		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">hsfrac</span> letters, 
 		where <i>n</i> is the size of the (primary) sequence file;
 		thereafter, the running time is essentially constant
               </td>
@@ -1294,18 +1284,45 @@
 	    <tr>
               <td><span class="pdat">ce</span>, <span class="pdat">cd</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
-		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">cefrac</span> characters, 
+		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">cefrac</span> letters, 
 		where <i>n</i> is the size of the (primary) sequence file;
 		thereafter, the running time is essentially constant
               </td>
             </tr>
 	  </table>
         </p>
-
-        <p>The parallel version of MEME scales up to about 128 processors.
-        Please see <a href="http://www.sdsc.edu/~tbailey/papers/cabios96.pdf"
-        >http://www.sdsc.edu/~tbailey/papers/cabios96.pdf</a> for a
-        discussion of the parallel program. 
+        <p>
+	The following table shows actual running times for MEME on DNA datasets containing different
+	numbers of 100bp sequences on a 4 GHz Intel Core i7 processor with 16GB of memory. 
+	MEME was run using either one or 6 processors (option <span class="popt">-p</span>), 
+	different models and objective functions 
+	(options <span class="popt">-mod</span> and <span class="popt">-objfun</span>), 
+	and the option <span class="popt">-revcomp</span>.
+        (The parallel version of MEME scales up to about 128 processors.
+        Please see <a href="https://academic.oup.com/bioinformatics/article/12/4/303/183600">
+        https://academic.oup.com/bioinformatics/article/12/4/303/183600</a>
+        for a discussion of the parallel version of MEME.)
+        </p>
+	  <table class="dark" style="width:100%">
+            <tr>
+              <th>processors</th>
+	      <th>OOPS model</th>
+	      <th>ZOOPS model</th>
+	      <th>ANR model</th>
+            </tr>
+            <tr>
+	      <td>1</td>
+	      <td><img src="images/exp28b.1.oops.png"></td>
+	      <td><img src="images/exp28b.1.zoops.png"></td>
+	      <td><img src="images/exp28b.1.anr.png"></td>
+            </tr>
+            <tr>
+	      <td>6</td>
+	      <td><img src="images/exp28b.6.oops.png"></td>
+	      <td><img src="images/exp28b.6.zoops.png"></td>
+	      <td><img src="images/exp28b.6.anr.png"></td>
+            </tr>
+	  </table>
         </p>
       </div>
 

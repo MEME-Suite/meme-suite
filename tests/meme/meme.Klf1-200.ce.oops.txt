@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus 
+command: meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Central Enrichment mBN
@@ -128,7 +128,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 1.6e+000
 
 
 
-Time  2.79 secs.
+Time  3.03 secs.
 
 ********************************************************************************
 
@@ -199,7 +199,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 3.0e+000
 
 
 
-Time  5.39 secs.
+Time  5.75 secs.
 
 ********************************************************************************
 

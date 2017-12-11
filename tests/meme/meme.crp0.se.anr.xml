@@ -245,7 +245,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>0</brief>
+<brief>1000</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -259,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="2.3e-001" e_value="2.3e-001" bayes_threshold="7.33711" elapsed_time="0.011482">
+<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="2.3e-001" e_value="2.3e-001" bayes_threshold="7.33711" elapsed_time="0.009915">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -634,7 +634,7 @@ CA[AGC][AC]TCACA[AT][TA][AT]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.7e-001" e_value="8.7e-001" bayes_threshold="7.91118" elapsed_time="0.016543">
+<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.7e-001" e_value="8.7e-001" bayes_threshold="7.91118" elapsed_time="0.015298">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

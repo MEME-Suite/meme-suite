@@ -201,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus </command_line>
+<command_line>meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
@@ -227,7 +227,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>1</brief>
+<brief>0</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -241,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTG" alt="MEME-1" width="8" sites="200" ic="9.6" re="9.6" llr="1337" p_value="8.4e-001" e_value="1.6e+000" bayes_threshold="9.49399" elapsed_time="2.794539">
+<motif id="motif_1" name="WGGGTGTG" alt="MEME-1" width="8" sites="200" ic="9.6" re="9.6" llr="1337" p_value="8.4e-001" e_value="1.6e+000" bayes_threshold="9.49399" elapsed_time="3.030662">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -352,7 +352,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="RGRGARRG" alt="MEME-2" width="8" sites="200" ic="7.4" re="7.5" llr="1035" p_value="9.8e-001" e_value="3.0e+000" bayes_threshold="9.58604" elapsed_time="5.393555">
+<motif id="motif_2" name="RGRGARRG" alt="MEME-2" width="8" sites="200" ic="7.4" re="7.5" llr="1035" p_value="9.8e-001" e_value="3.0e+000" bayes_threshold="9.58604" elapsed_time="5.750018">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

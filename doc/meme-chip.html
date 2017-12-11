@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>meme-chip [options] [-db &lt;motif file&gt;]* &lt;sequence file&gt;</code>
+        <code>meme-chip [options] [-db &lt;motif file&gt;]* &lt;primary sequence file&gt;</code>
       </div>
     </div>
 
@@ -46,14 +46,15 @@
       <div class="indent">
         <h4><span class='popt'>[-db &lt;motif file&gt;]*</span></h4>
         <div class="indent">
-          <p>(Optional but recommended) The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>(Optional but recommended) The names of one or more files containing 
+	  <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
-          Format. You can convert many other motif formats to MEME format
+          Format. You can convert many other motif formats to MEME Motif format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.
           These motif file(s) will used by Tomtom and CentriMo.</p>
         </div>
-        <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
+        <h4><span class='popt'>&lt;primary sequence file&gt;</span></h4>
         <div class="indent">
           <p>The name of a file of sequences in <a href="fasta-format.html">FASTA format</a>.
           Ideally the sequences should be all
@@ -115,7 +116,7 @@
             <tr>
               <td class="popt">-db</td><td><span class="pdat">file</span></td>
               <td>Use <span class="pdat">file</span> containing DNA
-              motifs in <a href="meme-format.html">MEME format</a>.
+              motifs in <a href="meme-format.html">MEME Motif format</a>.
               This file will used by Tomtom and CentriMo.
               This option may be used multiple times to pass multiple files.</td>
               <td>When no files are provided, Tomtom can't suggest similar motifs
@@ -123,23 +124,35 @@
             </tr>
             </tr>
               <td class="popt">-neg</td><td><span class="pdat">file</span></td>
-              <td>MEME-ChIP will look for motifs enriched in the primary
-              sequences relative to this control set of sequences 
-              in <a href="fasta-format.html">FASTA format</a>.
-              These sequences will be input as control sequences to DREME
-              and CentriMo, and used as input to <code><a href=psp-gen.html>psp-gen</a></code>
-              to create a <a href=psp-format.html>position-specific prior</a>
-              for use by MEME. 
-              When this option is used the primary and control sequences should all
+              <td>MEME-ChIP will look for motifs enriched in the primary sequences relative 
+	      to this control set of sequences in <a href="fasta-format.html">FASTA format</a>.
+              These sequences will be input as control sequences to MEME, DREME
+              and CentriMo.  MEME will use its <a href="meme.html?man_type=cmd#objfun">"Differential Enrichment"</a> 
+	      objective function.  When this option is used, the primary and control sequences should all
               be the same length; otherwise CentriMo <i>E</i>-values will be inaccurate.
               If the primary sequences are ChIP-seq peak regions from a
               transcription factor ChIP-seq experiment, similar regions from
-              a knockout cell line or organism, are a possible choice for control
+              a knockout cell line or organism are a possible choices for control
               sequences.  The control sequences should be prepared in exactly
               the same way (e.g., repeat-masking) as the primary sequences.
               </td>
-              <td>No control sequences are used for MEME and CentriMo. 
-              For DREME, the positive sequences are shuffled to create the control set.</td>
+              <td>No control sequences are used for MEME or CentriMo.  MEME uses the 
+	      <a href="meme.html?man_type=cmd#objfun">"Classic"</a> objective function.
+              For DREME, the positive sequences are shuffled, preserving dinucleotide frequencies,
+	      to create the control set.</td>
+            </tr>
+            </tr>
+              <td class="popt">-psp-gen</td><td></td>
+              <td>Use <code><a href=psp-gen.html>psp-gen</a></code>
+              to create a <a href=psp-format.html>position-specific prior</a>
+              for use by MEME. MEME will use this prior and the 
+	      <a href="meme.html?man_type=cmd#objfun">"Classic"</a> objective function,
+	      rather than the "Differential Enrichment" objective function.
+	      <b>Note1: </b>Requires the <span class="popt">-neg</span> option.
+	      <b>Note2: </b>This was the default prior to MEME Suite version 5.0.</td>
+              <td>MEME uses the control sequences directly via its 
+	      <a href="meme.html?man_type=cmd#objfun">"Differential Enrichment"</a>
+	      objective function, and no position-specific prior is created.</td>
             </tr>
 	    <script>
 	      wropt("all-xalph", {"ddash": false});
@@ -173,6 +186,7 @@
               <td>A Markov background model of order 1 is generated and passed
                 to the programs that support it.</td>
             </tr>
+<!--
             <tr>
               <td class="popt">-nmeme</td><td><span class="pdat">limit</span></td>
               <td>The upper bound on the number of sequences that are passed to MEME.
@@ -181,23 +195,19 @@
                 are not more than <span class="pdat">limit</span>.</td>
               <td>The number of sequences passed to MEME will be limited to 600.</td>
             </tr>
+-->
             <tr>
               <td class="popt">-seed</td><td><span class="pdat">seed</span></td>
               <td>The seed for the randomized selection of sequences for MEME.</td>
               <td>A seed value of 1 is used.</td>
             </tr>
             <tr>
-              <td class="popt">-norand</td><td></td>
-              <td>Disable the random selection of sequences for MEME and select the
-              maximum allowed number (see <span class="popt">-nmeme</span>) 
-              of sequences in input file order.</td>
-              <td>Sequences are selected randomly without replacement.</td>
-            </tr>
-            <tr>
               <td class="popt">-ccut</td><td><span class="pdat">size</span></td>
-              <td>The maximum length of a sequence to use before it is trimmed to a
-              central region of this size. A value of 0 indicates that sequences
-              should not be trimmed.</td>
+              <td>For input to MEME and DREME, trim sequences to their central
+	      region of <span class="pdat">size</span> base-pairs. (The full-length
+	      sequences are input to CentriMo and SpaMo.)
+              A value of 0 indicates that sequences should not be trimmed before being
+	      passed to MEME and DREME.</td>
               <td>A maximum size of 100 is used.</td>
             </tr>
             <tr>
@@ -268,6 +278,15 @@
               <th colspan="4">MEME Specific Options</th>
             </tr>
             <tr>
+              <td class="popt">-meme-brief</td>
+              <td><span class="pdat">nbrief</span></td>
+              <td>If there are more than <span class="pdat">nbrief</span> (primary) sequences,
+                the size of MEME's output will be reduced by suppressing
+                the inclusion of the sequence names, motif sites and scanned sites in MEME's HTML and XML outputs,
+                and by suppressing the tables of sequence lengths, sites and block diagrams in MEME's text output.</td>
+              <td>A value of 1000 is used for <span class="pdat">nbrief</span>.</td>
+            </tr>
+            <tr>
               <td class="popt">-meme-mod</td><td><span class="popt">oops</span>|<span
                   class="popt">zoops</span>|<span class="popt">anr</span></td>
               <td>The number of motif sites that MEME will find per sequence.
@@ -277,7 +296,7 @@
                 <b>anr</b> - Any Number of Repetitions<br>
               </div>
               See <span class="popt">-mod</span> in the 
-              <a href="meme.html#distribution">MEME command-line documentation</a>.
+              <a href="meme.html?man_type=cmd#site_distribution">MEME command-line documentation</a>.
               </td>
               <td>MEME defaults to using zoops mode.</td>
             </tr>
@@ -318,21 +337,28 @@
               <td>Use a single processor.</td>
             </tr>
             <tr>
-              <td class="popt">-meme-maxsize</td><td><span class="pdat">size</span></td>
-              <td>Change the largest allowed dataset to be
-                <span class="pdat">size</span>. Note that the default maximum
-                size exists to warn users that their dataset is possibly too
-                large to process in a reasonable time so please consider
-                carefully before increasing this value.</td>
-              <td>The maximum dataset size is 100000. This should be fine with the
-                default settings for <span class="popt">-nmeme</span> and
-                <span class="popt">-ccut</span> as the largest possible dataset
-                size would be 60000.</td>
-            </tr>
-            <tr>
               <td class="popt">-meme-pal</td><td>&nbsp;</td>
               <td>Restrict MEME to searching for palindromes only.</td>
-              <td>MEME searches for any motif not just palindromes.</td>
+              <td>MEME searches for any motif, not just palindromes.</td>
+            </tr>
+            <tr>
+              <td class="popt">-meme-searchsize</td>
+              <td><span class="pdat">searchsize</span></td>
+              <td>The maximum portion of the primary sequences (in characters) used by MEME
+                  in searching for motifs.  See the documentation on the MEME 
+		  <span class="popt">-searchsize</span> option in the
+		  <a href="meme.html?man_type=cmd#searchsize">MEME documentation</a> for more details.
+              </td>
+              <td>MEME performs sampling if the primary sequences contain more than 100,000 characters.
+            </tr>
+            <tr>
+              <td class="popt">-meme-norand</td><td></td>
+              <td>If your (primary) sequences are sorted in order of confidence (best to worst)
+              then you should select this option.  See the
+              <a href="meme.html?doc_type=cmd#norand">MEME documentation</a>
+              for the <span class="popt">-norand</span> option for more details.</td>>
+              <td>MEME randomly selects the (primary) sequences to include in its initial analysis
+		if there are more than <span class="pdat">searchsize</span> primary sequences.</td>
             </tr>
           </tbody>
           <tbody>

@@ -201,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200-100.fa -oc results/meme48 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
+<command_line>meme common/Klf1-200-100.fa -oc results/meme48 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -227,7 +227,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>1</brief>
+<brief>0</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -241,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTGGCHS" alt="MEME-1" width="12" sites="62" ic="14.1" re="14.1" llr="606" p_value="7.9e-005" e_value="7.9e-005" bayes_threshold="9.00096" elapsed_time="0.694368">
+<motif id="motif_1" name="WGGGTGTGGCHS" alt="MEME-1" width="12" sites="62" ic="14.1" re="14.1" llr="606" p_value="7.9e-005" e_value="7.9e-005" bayes_threshold="9.00096" elapsed_time="0.687792">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -400,7 +400,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="YCYTATCTSTSM" alt="MEME-2" width="12" sites="68" ic="10.6" re="10.7" llr="502" p_value="3.2e-001" e_value="3.8e-001" bayes_threshold="8.95602" elapsed_time="1.337942">
+<motif id="motif_2" name="YCYTATCTSTSM" alt="MEME-2" width="12" sites="68" ic="10.6" re="10.7" llr="502" p_value="3.2e-001" e_value="3.8e-001" bayes_threshold="8.95602" elapsed_time="1.357038">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

@@ -201,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200.fa -oc results/meme38 -mod zoops -dna -revcomp -brief -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -nostatus </command_line>
+<command_line>meme common/Klf1-200.fa -oc results/meme38 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -norand -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -225,9 +225,9 @@
 <hsfrac>0.5</hsfrac>
 <searchsize>40000</searchsize>
 <maxsize>0</maxsize>
-<norand>no</norand>
+<norand>yes</norand>
 <strands>both</strands>
-<brief>1</brief>
+<brief>0</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -241,195 +241,72 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCCACACCC" alt="MEME-1" width="9" sites="128" ic="12.6" re="12.8" llr="1136" p_value="5.1e-002" e_value="5.2e-002" bayes_threshold="10.0446" elapsed_time="3.579354">
+<motif id="motif_1" name="GGGTGTGGC" alt="MEME-1" width="9" sites="53" ic="15.6" re="15.8" llr="580" p_value="5.5e-004" e_value="5.5e-004" bayes_threshold="11.7438" elapsed_time="3.687856">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">13</value>
-<value letter_id="C">-419</value>
-<value letter_id="G">154</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-36</value>
-<value letter_id="C">142</value>
-<value letter_id="G">-138</value>
-<value letter_id="T">-226</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-126</value>
-<value letter_id="C">174</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-168</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">152</value>
-<value letter_id="C">13</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1287</value>
-<value letter_id="C">204</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">154</value>
-<value letter_id="C">-1287</value>
-<value letter_id="G">-49</value>
-<value letter_id="T">-168</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1287</value>
-<value letter_id="C">204</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-268</value>
-<value letter_id="C">198</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1287</value>
-<value letter_id="C">204</value>
-<value letter_id="G">-1287</value>
-<value letter_id="T">-1287</value>
-</alphabet_array>
-</alphabet_matrix>
-</scores>
-<probabilities>
-<alphabet_matrix>
-<alphabet_array>
-<value letter_id="A">0.280000</value>
-<value letter_id="C">0.013333</value>
-<value letter_id="G">0.706667</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.653333</value>
-<value letter_id="G">0.093333</value>
-<value letter_id="T">0.053333</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.106667</value>
-<value letter_id="C">0.813333</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.080000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.733333</value>
-<value letter_id="C">0.266667</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.000000</value>
-<value letter_id="C">1.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.746667</value>
-<value letter_id="C">0.000000</value>
-<value letter_id="G">0.173333</value>
-<value letter_id="T">0.080000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.000000</value>
-<value letter_id="C">1.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.040000</value>
-<value letter_id="C">0.960000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.000000</value>
-<value letter_id="C">1.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-</alphabet_matrix>
-</probabilities>
-<regular_expression>
-[GA][CA]C[AC]CACCC
-</regular_expression>
-<contributing_sites>
-</contributing_sites>
-</motif>
-<motif id="motif_2" name="SAGATAAG" alt="MEME-2" width="8" sites="72" ic="12.1" re="12.1" llr="603" p_value="3.6e-001" e_value="4.5e-001" bayes_threshold="10.9689" elapsed_time="6.872099">
-<scores>
-<alphabet_matrix>
-<alphabet_array>
-<value letter_id="A">-101</value>
-<value letter_id="C">48</value>
-<value letter_id="G">113</value>
-<value letter_id="T">-1220</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">162</value>
-<value letter_id="C">-1220</value>
-<value letter_id="G">-1220</value>
-<value letter_id="T">-27</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-1220</value>
-<value letter_id="C">-1220</value>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
 <value letter_id="G">204</value>
-<value letter_id="T">-1220</value>
+<value letter_id="T">-1189</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">196</value>
-<value letter_id="C">-1220</value>
-<value letter_id="G">-1220</value>
-<value letter_id="T">-1220</value>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">204</value>
+<value letter_id="T">-1189</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-1220</value>
-<value letter_id="C">-351</value>
-<value letter_id="G">-1220</value>
-<value letter_id="T">193</value>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">204</value>
+<value letter_id="T">-1189</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">196</value>
-<value letter_id="C">-1220</value>
-<value letter_id="G">-1220</value>
-<value letter_id="T">-1220</value>
+<value letter_id="A">-128</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">-1189</value>
+<value letter_id="T">180</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">173</value>
-<value letter_id="C">-1220</value>
-<value letter_id="G">-71</value>
-<value letter_id="T">-1220</value>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">204</value>
+<value letter_id="T">-1189</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-554</value>
-<value letter_id="C">-88</value>
-<value letter_id="G">170</value>
-<value letter_id="T">-189</value>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">-121</value>
+<value letter_id="T">180</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">204</value>
+<value letter_id="T">-1189</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1189</value>
+<value letter_id="C">-1189</value>
+<value letter_id="G">183</value>
+<value letter_id="T">-96</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1189</value>
+<value letter_id="C">160</value>
+<value letter_id="G">-1189</value>
+<value letter_id="T">4</value>
 </alphabet_array>
 </alphabet_matrix>
 </scores>
 <probabilities>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">0.127660</value>
-<value letter_id="C">0.340426</value>
-<value letter_id="G">0.531915</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.787234</value>
+<value letter_id="A">0.000000</value>
 <value letter_id="C">0.000000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.212766</value>
+<value letter_id="G">1.000000</value>
+<value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
@@ -438,39 +315,162 @@
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">1.000000</value>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">1.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.105263</value>
 <value letter_id="C">0.000000</value>
 <value letter_id="G">0.000000</value>
+<value letter_id="T">0.894737</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">1.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.021277</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.978723</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.105263</value>
+<value letter_id="T">0.894737</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">1.000000</value>
+<value letter_id="A">0.000000</value>
 <value letter_id="C">0.000000</value>
-<value letter_id="G">0.000000</value>
+<value letter_id="G">1.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.851064</value>
+<value letter_id="A">0.000000</value>
 <value letter_id="C">0.000000</value>
-<value letter_id="G">0.148936</value>
-<value letter_id="T">0.000000</value>
+<value letter_id="G">0.868421</value>
+<value letter_id="T">0.131579</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.005453</value>
-<value letter_id="C">0.132845</value>
-<value letter_id="G">0.792419</value>
-<value letter_id="T">0.069283</value>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.736842</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.263158</value>
 </alphabet_array>
 </alphabet_matrix>
 </probabilities>
 <regular_expression>
-[GC][AT]GATAAG
+GGGTGTGG[CT]
+</regular_expression>
+<contributing_sites>
+</contributing_sites>
+</motif>
+<motif id="motif_2" name="WGGGYGKR" alt="MEME-2" width="8" sites="142" ic="10.2" re="10.3" llr="1015" p_value="2.2e-002" e_value="2.2e-002" bayes_threshold="10.0619" elapsed_time="7.427999">
+<scores>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="A">39</value>
+<value letter_id="C">-616</value>
+<value letter_id="G">-382</value>
+<value letter_id="T">133</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1281</value>
+<value letter_id="C">-1281</value>
+<value letter_id="G">204</value>
+<value letter_id="T">-1281</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1281</value>
+<value letter_id="C">-1281</value>
+<value letter_id="G">200</value>
+<value letter_id="T">-320</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1281</value>
+<value letter_id="C">-213</value>
+<value letter_id="G">193</value>
+<value letter_id="T">-420</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-262</value>
+<value letter_id="C">62</value>
+<value letter_id="G">-1281</value>
+<value letter_id="T">119</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-262</value>
+<value letter_id="C">-1281</value>
+<value letter_id="G">195</value>
+<value letter_id="T">-420</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-1281</value>
+<value letter_id="C">-313</value>
+<value letter_id="G">129</value>
+<value letter_id="T">55</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">96</value>
+<value letter_id="C">-413</value>
+<value letter_id="G">62</value>
+<value letter_id="T">-121</value>
+</alphabet_array>
+</alphabet_matrix>
+</scores>
+<probabilities>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="A">0.336893</value>
+<value letter_id="C">0.003385</value>
+<value letter_id="G">0.017274</value>
+<value letter_id="T">0.642448</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">1.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.972222</value>
+<value letter_id="T">0.027778</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.055556</value>
+<value letter_id="G">0.930556</value>
+<value letter_id="T">0.013889</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.041667</value>
+<value letter_id="C">0.375000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.583333</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.041667</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.944444</value>
+<value letter_id="T">0.013889</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.027778</value>
+<value letter_id="G">0.597222</value>
+<value letter_id="T">0.375000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.500000</value>
+<value letter_id="C">0.013889</value>
+<value letter_id="G">0.375000</value>
+<value letter_id="T">0.111111</value>
+</alphabet_array>
+</alphabet_matrix>
+</probabilities>
+<regular_expression>
+[TA]GGG[TC]G[GT][AG]
 </regular_expression>
 <contributing_sites>
 </contributing_sites>

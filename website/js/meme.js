@@ -35,7 +35,7 @@ function check() {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ( $("classic").checked && control_sequences != null) {
+  if ( ! $("classic").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
     if (alphs == null) alphs = control_sequences.get_alphabets();
   }
@@ -50,7 +50,6 @@ function check() {
   }
   return true;
 }
-
 
 function options_changed() {
   if (background != null && background.changed()) return true;
@@ -108,8 +107,8 @@ function on_ch_disc_mode() {
 function on_load() {
   // add listeners for the motif discovery mode
   $("classic").addEventListener("click", on_ch_disc_mode, false);
-  $("de").addEventListener("click", on_ch_disc_mode, false);
   $("psp").addEventListener("click", on_ch_disc_mode, false);
+  $("de").addEventListener("click", on_ch_disc_mode, false);
   // add listener for changing the motif distribution
   $("dist").addEventListener("change", on_ch_dist, false);
   // add listener to the form to check the fields before submit

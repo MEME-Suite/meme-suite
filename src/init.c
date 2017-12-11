@@ -38,74 +38,72 @@
 #define DEMIN 2
 #define NZMIN 2
 
+#define MAX_MEME_SEQS_BRIEF 1000
+
 // User input parameters 
-static bool check_syntax = false; // exit after checking syntax if true 
-static char *datafile = NULL; // positive examples 
-static char *sf = NULL; // name to print for datafile 
-static char *negfile = NULL; // negative examples 
-static char *obj = "classic"; // objective function 
-static bool use_llr = false; // use POP for starts in classic, not likelihood ratio
-static char *stat = ""; // statistical test
-static char *bfile = NULL; // use default background Markov model file 
-static int markov_order = -1;	// use highest-order background Markov model in bfile 
-				// or 0-order model (add-1 prior) if no bfile given
-static char *pspfile = NULL; // use positional priors 
-static bool psp2 = false; // true if 2-stranded positional priors 
-static char *default_output_dirname = "meme_out";  /* default name of output
-                                                   directory */
-static bool clobber = false; // default is not to overwrite existing files 
-static char *mod = "zoops"; // model type input string; default ZOOPS 
-static char *alpha = "PROTEIN"; // default alphabet IUPAC protein 1-letter 
-static char *alph_file = NULL; // default use built-in alphabet
-static bool revcomp = false; // don't use reverse complement strand of DNA 
-static int pal = 0;   /* = 0, no palindromes
-           = 1, force DNA palindromes,
-        */
-static bool ma_trim = true; // trim width using multiple alignment method 
-static double wg = 11; // default gap weight 
-static double ws = 1; // default space weight 
-static bool endgaps = true; // count end gaps in multiple alignment 
-static double distance = 1e-5; // squared euclidean distance for convergence 
-static char *prior = NULL; // prior type input string 
-static double beta = -1; // scale factor for prior; defaults differ 
-static int nmotifs = 1; // number of motifs to find 
-static int maxiter = 50; // max number iterations of EM on best start 
-static double nsites = 0; // try one value of nsites0 only if > 0 
-static int min_nsites = 0; // minimum nsites0 to try 
-static int max_nsites = 0; // maximum nsites0 to try 
-static double wnsites = 0.8; // weight on prior on nsites 
-static int w = 0; // width of motifs 
-static int min_w = MIN_W; // minimum W0 to try 
-static bool all_widths = false; // all widths between min and max 
-static bool min_w_set; // if set on command line don't override 
-static int max_w = MAX_W; // maximum W0 to try 
-static MAP_TYPE map_type; // type of sequence to theta mapping 
-static char *mapname = NULL; // map type input string 
-static double map_scale=-1;   /* scale of sequence to theta mapping:
-          Uni - size of add-n prior (n)
-          Pam - PAM distance (120)
-           Default set in init_em.
-        */
-static STRING_LIST_T *spcons = NULL; // list of starting point consensus strings 
-static int main_hs = HSIZE; // size of heap at "main" w values 
+static bool check_syntax = false; 	// exit after checking syntax if true 
+static char *datafile = NULL;		// positive examples 
+static char *sf = NULL;			// name to print for datafile 
+static char *negfile = NULL;		// negative examples 
+static char *obj = "classic";		// objective function 
+static bool use_llr = false;		// use POP for starts in classic, not likelihood ratio
+static char *stat = "";			// statistical test
+static char *bfile = NULL;		// use default background Markov model file 
+static int markov_order = -1;		// use highest-order background Markov model in bfile 
+					// or 0-order model (add-1 prior) if no bfile given
+static char *pspfile = NULL;		// use positional priors 
+static bool psp2 = false;		// true if 2-stranded positional priors 
+static char *default_output_dirname = "meme_out";  // default name of output directory 
+static bool clobber = false;		// default is not to overwrite existing files 
+static char *mod = "zoops";		// model type input string; default ZOOPS 
+static char *alpha = "PROTEIN";		// default alphabet IUPAC protein 1-letter 
+static char *alph_file = NULL;		// default use built-in alphabet
+static bool revcomp = false;		// don't use reverse complement strand of DNA 
+static int pal = 0;   			// = 0, no palindromes
+           				// = 1, force DNA palindromes,
+static bool ma_trim = true;		// trim width using multiple alignment method 
+static double wg = 11;			// default gap weight 
+static double ws = 1;			// default space weight 
+static bool endgaps = true;		// count end gaps in multiple alignment 
+static double distance = 1e-5;		// squared Euclidean distance for convergence 
+static char *prior = NULL;		// prior type input string 
+static double beta = -1;		// scale factor for prior; defaults differ 
+static int nmotifs = 1;			// number of motifs to find 
+static int maxiter = 50;		// max number iterations of EM on best start 
+static double nsites = 0;		// try one value of nsites0 only if > 0 
+static int min_nsites = 0;		// minimum nsites0 to try 
+static int max_nsites = 0;		// maximum nsites0 to try 
+static double wnsites = 0.8;		// weight on prior on nsites 
+static int w = 0; 			// width of motifs 
+static int min_w = MIN_W;		// minimum W0 to try 
+static bool all_widths = false; 	// all widths between min and max 
+static bool min_w_set; 			// if set on command line don't override 
+static int max_w = MAX_W;		// maximum W0 to try 
+static MAP_TYPE map_type; 		// type of sequence to theta mapping 
+static char *mapname = NULL; 		// map type input string 
+static double map_scale=-1;   		// scale of sequence to theta mapping:
+          				//	Uni - size of add-n prior (n)
+          				//	Pam - PAM distance (120)
+           				//	Default set in init_em.
+static STRING_LIST_T *spcons = NULL; 	// list of starting point consensus strings 
+static int main_hs = HSIZE; 		// size of heap at "main" w values 
 static double hs_decrease = HS_DECREASE; // Rate of decrease for heap size 
-static bool x_branch = false; // Use x_branch regardless of seq model 
-static bool no_x_branch = false; /* Don't use x_branch, regardless of seq
-                                   model */
-static bool w_branch = false; // Controls whether width branching occurs 
-static bool print_heaps = false; // Print heaps after branching rounds
-static bool print_pred = false; /* Print out the predicted sites after each
-                                   round of MEME search (eg subsequence, EM) */
-static bool brief = false;	// print seq lengths and sites in .txt output
-static int bfactor = BFACTOR; // branching factor for branching search 
+static bool x_branch = false; 		// Use x_branch regardless of seq model 
+static bool no_x_branch = false; 	// Don't use x_branch, regardless of seq model
+static bool w_branch = false; 		// Controls whether width branching occurs 
+static bool print_heaps = false; 	// Print heaps after branching rounds
+static bool print_pred = false; 	// Print out the predicted sites after each
+                                   	// round of MEME search (eg subsequence, EM)
+static int brief = 1000;      		// make output brief if > 1000 sequences
+static int bfactor = BFACTOR; 		// branching factor for branching search 
 static int search_size= 100000;		// search data size limit 
 static int max_words = -1; 		// maximuh number of seeds to test
-static bool norand = false;	// do not randomize sequence order
-static int classic_max_nsites = 1000; // limit number of sites for Classic and NC
-static int seed = 0; // random number seed 
-static double hsfrac = -1; // fraction of control sequences to use 
-static double cefrac = -1; // fraction of sequence length for central region
-static int kmer = 2; // size of kmer to preserve frequency of when shuffling 
+static bool norand = false;		// do not randomize sequence order
+static int classic_max_nsites = 1000;	// limit number of sites for Classic and NC
+static int seed = 0;			// random number seed 
+static double hsfrac = -1; 		// fraction of control sequences to use 
+static double cefrac = -1; 		// fraction of sequence length for central region
+static int kmer = 2; 			// size of kmer to preserve frequency of when shuffling 
 static int max_size = 0;		// maximum allowed dataset size; ignore if 0
 static double max_time = 0; 		// maximum allowed CPU time; ignore if 0 
 
@@ -285,8 +283,8 @@ void init_meme(
        print_pred = true);
      FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
        print_heaps = true);
-     FLAG_OPTN(1,brief, \t\tomit sites and sequence tables in .txt output,
-       brief = true);
+     DATA_OPTN(1, brief, <n>, \t\tomit sites and sequence tables in .txt output if more than <n> primary sequences,
+       brief = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = true);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
@@ -607,11 +605,6 @@ void init_meme(
     // max_words scales as sqrt(search_size) so that overall runtime grows as n.
     max_words = MIN(dataset->total_res, 60000 + sqrt(search_size));
     max_words = MIN(max_words, search_size);
-  }
-
-  // Recommend -brief for more than 500 sequences
-  if (!brief && dataset->n_samples > 500) {
-    if (!NO_STATUS) fprintf(stderr, "MEME recommends using the -brief option with these sequences to prevent huge HTML files.\n");
   }
 
   // Check that all sequences have same length if doing central enrichment and set

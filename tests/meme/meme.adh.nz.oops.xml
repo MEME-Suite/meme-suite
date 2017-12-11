@@ -285,7 +285,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>none</strands>
-<brief>0</brief>
+<brief>1000</brief>
 <psp_file></psp_file>
 <priors_file>prior30.plib</priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -315,7 +315,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="VAJVTGAASGJG" alt="MEME-1" width="12" sites="33" ic="32.8" re="26.2" llr="599" p_value="2.1e-005" e_value="2.1e-005" bayes_threshold="8.76949" elapsed_time="0.095995">
+<motif id="motif_1" name="VAJVTGAASGJG" alt="MEME-1" width="12" sites="33" ic="32.8" re="26.2" llr="599" p_value="2.1e-005" e_value="2.1e-005" bayes_threshold="8.76949" elapsed_time="0.098495">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1452,7 +1452,7 @@ V[AV][LI][VI]TG[AG][AGS]SG[IL]G
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GRLDVLVNNAGI" alt="MEME-2" width="12" sites="33" ic="29.9" re="25.7" llr="589" p_value="1.8e-004" e_value="1.8e-004" bayes_threshold="8.76949" elapsed_time="0.179992">
+<motif id="motif_2" name="GRLDVLVNNAGI" alt="MEME-2" width="12" sites="33" ic="29.9" re="25.7" llr="589" p_value="1.8e-004" e_value="1.8e-004" bayes_threshold="8.76949" elapsed_time="0.188096">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

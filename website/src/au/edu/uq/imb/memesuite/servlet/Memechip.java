@@ -47,9 +47,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public SequenceDataSource sequences;
     public SequenceDataSource negSeq;
     public MotifInfo motifs;
+    public String disc_mode;
     // universal options
     public boolean norc;
-    public boolean norand;
     public Background background;
     // MEME options
     String memeOptMode;
@@ -58,7 +58,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     int memeOptMaxW;
     Integer memeOptMinSites;
     Integer memeOptMaxSites;
-    boolean memeOptPal; // look for palindromes
+    boolean memeOptPal; 	// look for palindromes
+    boolean memeOptNorand;	// MEME won't randomize sequence order
     // DREME options
     double dremeOptE;
     Integer dremeOptM;
@@ -74,9 +75,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.startObject();
       out.property("sequences", sequences);
       if (negSeq != null) out.property("negSeq", negSeq);
+      out.property("disc_mode", disc_mode);
       out.property("motifs", motifs);
       out.property("norc", norc);
-      out.property("norand", norand);
       out.property("background", background);
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
@@ -85,6 +86,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (memeOptMinSites != null) out.property("memeOptMinSites", memeOptMinSites);
       if (memeOptMaxSites != null) out.property("memeOptMaxSites", memeOptMaxSites);
       out.property("memeOptPal", memeOptPal);
+      out.property("memeOptNorand", memeOptNorand);
       out.property("dremeOptE", dremeOptE);
       if (dremeOptM != null) out.property("dremeOptM", dremeOptM);
       out.property("centrimoOptScore", centrimoOptScore);
@@ -94,7 +96,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("centrimoOptStoreIds", centrimoOptStoreIds);
       out.endObject();
     }
-    
     
     @Override
     public String email() {
@@ -127,9 +128,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       } else {
         addArgs(args, "-order", background.getSource().getGeneratedOrder());
       }
+      if (disc_mode == "psp") addArgs(args, "-psp-gen");
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norc");
-      if (norand) addArgs(args, "-norand");
       // MEME specific arguments
       addArgs(args, "-meme-mod", memeOptMode);
       addArgs(args, "-meme-minw", memeOptMinW);
@@ -138,6 +139,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (memeOptMinSites != null) addArgs(args, "-meme-minsites", memeOptMinSites);
       if (memeOptMaxSites != null) addArgs(args, "-meme-maxsites", memeOptMaxSites);
       if (memeOptPal) addArgs(args, "-meme-pal");
+      if (memeOptNorand) addArgs(args, "-meme-norand");
       // DREME specific options
       addArgs(args, "-dreme-e", dremeOptE);
       if (dremeOptM != null) addArgs(args, "-dreme-m", dremeOptM);
@@ -299,16 +301,17 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
-    // get the discriminative sequences
-    if (paramBool(request, "discr")) {
+    // get the discovery mode
+    data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
+    // get any negative sequences sequences
+    if (data.disc_mode != "classic") {
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
-      if (alph == null && data.negSeq != null) alph = data.negSeq.guessAlphabet().getAlph();
+      // if (alph == null && data.negSeq != null) alph = data.negSeq.guessAlphabet().getAlph();
     }
     // get the motifs
     data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
-    data.norand = paramBool(request, "norand");
     data.background = background.getBfile(backgroundName, request, feedback);
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
@@ -332,6 +335,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       data.memeOptMaxSites = null;
     }
     data.memeOptPal = paramBool(request, "meme_pal");
+    data.memeOptNorand = paramBool(request, "meme_norand");
     // get the DREME options
     data.dremeOptE = paramNumber(feedback, "DREME E-value threshold", request, "dreme_ethresh", 0.0, null, 0.05);
     if (paramBool(request, "dreme_nmotifs_enable")) {

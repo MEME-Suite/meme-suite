@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -csites 30 common/Klf1-200-100.fa -oc results/meme9 -mod anr -dna -revcomp -brief -nmotifs 2 -objfun classic -minw 8 -nostatus 
+command: meme -csites 30 common/Klf1-200-100.fa -oc results/meme9 -mod anr -dna -revcomp -brief 0 -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -135,7 +135,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 30 E= 3.6e-026
 
 
 
-Time  3.59 secs.
+Time  3.81 secs.
 
 ********************************************************************************
 
@@ -226,7 +226,7 @@ letter-probability matrix: alength= 4 w= 18 nsites= 27 E= 2.8e-001
 
 
 
-Time  7.12 secs.
+Time  7.49 secs.
 
 ********************************************************************************
 

@@ -410,7 +410,7 @@ int meme_main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print summary\n", mpMyID()); fflush(stderr);
 #endif
-  if (!no_print && imotif && !dataset->brief)
+  if (!no_print && imotif && (dataset->n_samples <= dataset->brief))
     print_summary(model, dataset, imotif, text_output);
 
   // Record the reason for stopping

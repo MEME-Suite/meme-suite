@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200-100.fa -oc results/meme47 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
+command: meme common/Klf1-200-100.fa -oc results/meme47 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Noise-injected mHG
@@ -136,7 +136,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 169 E= 3.3e-003
 
 
 
-Time  0.60 secs.
+Time  0.61 secs.
 
 ********************************************************************************
 
@@ -215,7 +215,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 169 E= 3.6e-001
 
 
 
-Time  1.06 secs.
+Time  1.10 secs.
 
 ********************************************************************************
 

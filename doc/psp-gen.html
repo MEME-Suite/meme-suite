@@ -73,13 +73,13 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-minw</td><td><span class="pdat">min w</span></td>
+            <td class="popt">-minw</td><td><span class="pdat">minw</span></td>
             <td>The minimum width to use with selecting the "best" width for
               PSPs.</td>
             <td>The minimum width is set to 4.</td>
           </tr>
           <tr>
-            <td class="popt">-maxw</td><td><span class="pdat">max w</span></td>
+            <td class="popt">-maxw</td><td><span class="pdat">maxw</span></td>
             <td>The maximum width to use with selecting the "best" width for
             PSPs.</td>
             <td>The maximum width is set to 20.</td>
@@ -99,7 +99,7 @@
             <td class="popt">-fixedstart</td><td></td>
             <td>When using the <span class="popt">-triples</span> option, only
             consider triples starting at the start of the site.</td>
-            <td>Allow triples to start anywhere in a width w site.</td>
+            <td>Allow triples to start anywhere in a width <i>w</i> site.</td>
           </tr>
           <tr>
             <td class="popt">-equiv</td><td><span class="pdat">Letter Groups</span></td>
@@ -542,57 +542,27 @@ D_{i,j} = \frac {X_{i,j}(w)} {X_{i,j}(w) + Y_{i,j}(w)}.
 
     <h3>Performance scalability</h3>
     <div class="indent">
-      <p>When you use exact-word (<i>w</i>-mer) search, psp-gen
-      run time scales linearly in each of |<i>X</i>|, |<i>Y</i>| and
-      <code>maxw</code>-<code>minw</code>. Formally, time is O((|<i>X</i>| +
-              |<i>Y</i>|)(<i>w<sub>max</sub></i> -
-              <i>w<sub>min</sub></i>)).
-      For triples, <code>psp-gen</code> scales linearly in each of
-              |<i>X</i>| and |<i>Y</i>|, and quadratically
-              in <i>w<sub>max</sub></i>, so run time is O((|<i>X</i>| +
-              |<i>Y</i>|)<i>(w<sub>max</sub></i>)<sup>2</sup>).</p>
-      <p>Extra memory in both cases scales linearly with |<i>X</i>| +
-              |<i>Y</i>|.</p>
-      <p>
-      Since triples have a higher-order term in time complexity, we predict
-              run time scalability in more detail than for exact word
-              match. Adding in constants and a linear term, time complexity
-              for triples is approximated by (where <i>W</i>
-              = <i>w<sub>max</sub></i>-2, the number of variations in width
-              used by the algorithm):
+      <p>The running time of psp-gen scales linearly in the sizes of the
+	positive and negative sequence sets (<i>X</i> and <i>Y</i>), and
+	faster than linearly in the difference between the maximum and minimum
+	motif widths (<i>N</i> = <span class="pdat">maxw</span>-<span class="pdat">minw</span>).
+	Running time using the default method (exact word match) is O((|<i>X</i>| + |<i>Y</i>|)(<i>N</i>log(<i>N</i>))).
+	Running time using the spaced triples method (option <span class="popt">-triples</span>) 
+	is approximately O((|<i>X</i>| + |<i>Y</i>|)(<i>N</i>log<sup>2</sup>(<i>N</i>))).
       </p>
-      <table border="0">
-      <tr><td><i>t</i></td>
-        <td>=</td>
-        <td>(<i>k</i><sub>1</sub>|<i>X</i>| +
-          <i>k</i><sub>2</sub>|<i>Y</i>|)<i>W</i><sup>2</sup> +
-          <i>k</i><sub>3</sub>(|<i>X</i>| + |<i>Y</i>|)<i>W</i>
-        </td></tr>
-      </table>
-      <p>
-      On a real machine (iMac, 3.06GHz Intel Core 2 Duo, 6MB L2 cache, 4GB
-      RAM) the following is a good predictor of the upper bound on run time
-      for likely values of |<i>X</i>|, |<i>Y</i>| and range of
-      widths. Scale any results according to the speed of the actual machine
-      on which you intend to run <code>psp-gen</code>. The formula reflects
-      runs on randomly generated data; real data will likely result in
-      faster runs because random data defeats some optimizations
-      in <code>psp-gen</code>.
+      <p>The plots below show actual running times of psp-gen 
+	on a 4 GHz Intel Core i7 processor with 16GB of memory on inputs
+	containing different numbers of sequences in the positive and negative sets, 
+	and specifying different values of the maximum motif width
+	(option <span class="popt">-maxw</span>), and different methods--exact 
+	word match (default) or spaced triples (option <span class="popt">-triples</span>)
+	<table class="dark" style="width:100%">
+	  <tr>
+	    <td><img src="images/exp28d.kmers.png"></td>
+	    <td><img src="images/exp28d.triples.png"></td>
+	  </tr>
+	</table>
       </p>
-      <table border="0">
-      <tr><td><b><i>t</i></b></td><td><b>=</b></td><td><b>(4.37x10<sup>-6</sup>|<i>X</i>|+
-            2.46x10<sup>-06</sup>|<i>Y</i>|)<i>W</i><sup>2</sup> +
-            6.25x10<sup>-06</sup>(|<i>X</i>| + |<i>Y</i>|)<i>W</i> s</b></td></tr>
-      </table>
-      <p>
-      For example, for |<i>X</i>| = |<i>Y</i>| = 60,000
-      and  <i>w<sub>max</sub></i> = 50 (i.e., <i>W</i> = 48), estimated run
-      time = 980s, the same in this case as measured run time. The following
-      command line reproduces this run:
-      </p>
-      <pre>
-      time psp-gen -neg pos60k.fasta -pos neg60k.fasta -protein -minw 3 -maxw 50 -triples &gt; priors60kmaxw50.psp
-      </pre>
     </div>
 
     <h3>Known problems</h3>

@@ -8,8 +8,8 @@
       var data = {
         "filter_thresh": "0.05",
         "version": "5.0.0",
-        "revision": "48440e74becf9a42fdce6853783753780f3eddb5",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "revision": "458534be0d90a08dae21ea18f830bb1de7ece0f8",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.023691,
+            "time": 0.007492,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.036214,
+            "time": 0.047179,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.042737,
+            "time": 0.055789,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-shuffle-letters results/meme-chip1/seqs-centered results/meme-chip1/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.004848,
+            "time": 0.006377,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -59,7 +59,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.004541,
+            "time": 0.005569,
             "outputs": [
               {
                 "name": "Background",
@@ -71,7 +71,7 @@
             "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 16.31678,
+            "time": 16.169471,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -89,7 +89,7 @@
             "cmd": "dreme -verbosity 1 -oc results/meme-chip1/dreme_out -png -dna -p results/meme-chip1/seqs-centered -n results/meme-chip1/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 1.361117,
+            "time": 1.343525,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -107,7 +107,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.471024,
+            "time": 0.465378,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -122,7 +122,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.075006,
+            "time": 1.080565,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -140,7 +140,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.163509,
+            "time": 0.162688,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -158,7 +158,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.092041,
+            "time": 0.090689,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -170,7 +170,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGYGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.435695,
+            "time": 0.430378,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -182,7 +182,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_2 -bgfile results/meme-chip1/background -keepprimary -primary WGCYYCHBCCCTCYC results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.449824,
+            "time": 0.44931,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -194,7 +194,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_3 -bgfile results/meme-chip1/background -keepprimary -primary MA0140.2 results/meme-chip1/Klf1.100.fa meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.412549,
+            "time": 0.413105,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -206,7 +206,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGYGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.057274,
+            "time": 0.056929,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -224,7 +224,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_2 --bgfile results/meme-chip1/background --motif WGCYYCHBCCCTCYC results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.058718,
+            "time": 0.057496,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -242,7 +242,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_3 --bgfile results/meme-chip1/background --motif MA0140.2 meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.09009,
+            "time": 0.088658,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -1052,7 +1052,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
 /*
@@ -1157,7 +1157,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -1789,7 +1789,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -1986,7 +1986,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4393,7 +4393,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -4950,7 +4950,7 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -4998,7 +4998,7 @@ CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -5398,7 +5398,7 @@ function uniform_weights(n) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -5733,7 +5733,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -6118,7 +6118,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -6164,7 +6164,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>

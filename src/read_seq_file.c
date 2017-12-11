@@ -1,7 +1,7 @@
 /***********************************************************************
 *								       *
 *	MEME							       *
-*	Copyright 1994-2015, The Regents of the University of California    *
+*	Copyright 1994-2017, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -212,13 +212,14 @@ DATASET *create_meme_dataset_from_momo(
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
   dataset->n_group[0] = dataset->n_samples;
   
-  dataset->input_order = NULL;
+  // Initially these are equal.
+  dataset->input_order = dataset->samples;
   
   // Set the frequencies and entropies of the database.
   set_database_freq_and_entropy(dataset, false);
   
   return dataset;
-}
+} // create_dataset_from_momo
 
 /**********************************************************************/
 /*
@@ -362,7 +363,7 @@ DATASET *read_seq_file(
   dataset->n_group[1] = dataset->n_group[2] = 0;
   dataset->region_last_pos[0] = dataset->region_last_pos[1] = dataset->region_last_pos[2] = dataset->max_slength - 1;
 
-  dataset->input_order = NULL;
+  dataset->input_order = dataset->samples;
 
   // Set the frequencies and entropies of the database.
   set_database_freq_and_entropy(dataset, use_comp);
@@ -390,7 +391,8 @@ void shuffle_dataset_order(
   SAMPLE **samples = dataset->samples;
 
   // Save an array containing pointers to the samples in their
-  // input order.  
+  // input order.  It initially is just equal to dataset->samples.
+  dataset->input_order = NULL;		// Create new array.
   Resize(dataset->input_order, n, SAMPLE*);
   memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));
 

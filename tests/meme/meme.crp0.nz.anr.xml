@@ -245,7 +245,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>0</brief>
+<brief>1000</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -259,7 +259,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WDTRYGRHATYK" alt="MEME-1" width="12" sites="59" ic="7.4" re="6.9" llr="283" p_value="6.9e-001" e_value="1.1e+000" bayes_threshold="5.27815" elapsed_time="0.034680">
+<motif id="motif_1" name="WDTRYGRHATYK" alt="MEME-1" width="12" sites="59" ic="7.4" re="6.9" llr="283" p_value="6.9e-001" e_value="1.1e+000" bayes_threshold="5.27815" elapsed_time="0.050917">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1480,7 +1480,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CTYCCGCCTCVT" alt="MEME-2" width="12" sites="5" ic="14.4" re="15.4" llr="53" p_value="9.8e-001" e_value="2.8e+000" bayes_threshold="9.87498" elapsed_time="0.052449">
+<motif id="motif_2" name="CTYCCGCCTCVT" alt="MEME-2" width="12" sites="5" ic="14.4" re="15.4" llr="53" p_value="9.8e-001" e_value="2.8e+000" bayes_threshold="9.87498" elapsed_time="0.074980">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

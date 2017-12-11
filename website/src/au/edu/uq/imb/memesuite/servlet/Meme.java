@@ -70,12 +70,12 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
 
     @Override
-	public String email() {
+    public String email() {
       return email;
     }
   
     @Override
-	public String description() {
+    public String description() {
       return description;
     }
 
@@ -85,7 +85,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public String cmd() {
+    public String cmd() {
       StringBuilder args = new StringBuilder();
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
@@ -109,7 +109,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public List<DataSource> files() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (alphabet != null) sources.add(alphabet);
       if (posSeq != null) sources.add(posSeq);
@@ -121,7 +121,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public void cleanUp() {
+    public void cleanUp() {
       if (alphabet != null) alphabet.getFile().delete();
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();

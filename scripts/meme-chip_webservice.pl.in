@@ -14,7 +14,8 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -bfile <bg file>            specifiy a background file
     -order <bg order>           specifiy the order of the background
     -norc                       search the given strand only.
-    -norand                     select sequence for MEME in file order instead of randomly.
+    -psp-gen			use the psp-gen program to create a position-specific
+                                prior for use by MEME with its Classic objective function
     -help                       brief help message
 
   MEME Specific Options:
@@ -25,6 +26,7 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -meme-minsites <num>        minimum number of sites per motif
     -meme-maxsites <num>        maximum number of sites per motif
     -meme-pal                   look for palindromes only
+    -meme-norand                MEME will not randomize sequence order
 
   DREME Specific Options:
     -dreme-e <num>              maximum motif E-value
@@ -52,7 +54,6 @@ use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
 use Time::HiRes qw(gettimeofday tv_interval);
-
 
 use lib qw(@PERLLIBDIR@);
 
@@ -106,18 +107,20 @@ my $refresh = 10;
 my $memechip_html = 'meme-chip.html';
 
 # option defaults
-my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $norc, $norand,
+my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $norc, $pspgen,
   $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
-  $meme_minsites, $meme_maxsites, $meme_pal, $dreme_e, $dreme_m, 
+  $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, $meme_norand, $dreme_e, $dreme_m, 
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
   $centrimo_local, $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
 $norc = 0; #FALSE
-$norand = 0; #FALSE
+$pspgen = 0; #FALSE
 $meme_mod = 'zoops';
 $meme_pal = 0; #FALSE
+$meme_searchsize = 100000;	# Currently fixed, not an option here.
+$meme_norand = 0; #FALSE
 $centrimo_noseq = 0; # FALSE
 $help = 0; #FALSE
 
@@ -135,7 +138,7 @@ $opts_ok = GetOptions(
   'bfile=s'         => \$bfile,
   'order=i'         => \$order,
   'norc'            => \$norc,
-  'norand'          => \$norand,
+  'psp-gen'         => \$pspgen,
   'meme-mod=s'      => \$meme_mod,
   'meme-minw=i'     => \$meme_minw,
   'meme-maxw=i'     => \$meme_maxw,
@@ -143,6 +146,7 @@ $opts_ok = GetOptions(
   'meme-minsites=i' => \$meme_minsites,
   'meme-maxsites=i' => \$meme_maxsites,
   'meme-pal'        => \$meme_pal,
+  'meme-norand'       => \$meme_norand,
   'dreme-e=f'         => \$dreme_e,
   'dreme-m=i'         => \$dreme_m,
   'centrimo-score=f'  => \$centrimo_score,
@@ -279,6 +283,7 @@ my $before = &dir_listing_set($workdir);
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
 my @args = ('-oc', '.', '-time', int($MAXTIME / 60));
+push(@args, '-ccut', '100');
 push(@args, '-fdesc', 'description') if (-e 'description');
 if (defined($alphf)) {
   push(@args, '-xalph', $alphf);
@@ -289,7 +294,7 @@ push(@args, '-neg', $negfile) if $negfile;
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-norc') if $norc;
-push(@args, '-norand') if $norand;
+push(@args, '-psp-gen') if $pspgen;
 foreach my $db (@motifs) {
   push(@args, '-db', $db);
 }
@@ -300,6 +305,8 @@ push(@args, '-meme-nmotifs', $meme_nmotifs) if defined($meme_nmotifs);
 push(@args, '-meme-minsites', $meme_minsites) if $meme_minsites;
 push(@args, '-meme-maxsites', $meme_maxsites) if $meme_maxsites;
 push(@args, '-meme-pal') if $meme_pal;
+push(@args, '-meme-searchsize', $meme_searchsize) if (defined $meme_searchsize);
+push(@args, '-meme-norand') if $meme_norand;
 push(@args, '-dreme-e', $dreme_e) if defined($dreme_e);
 push(@args, '-dreme-m', $dreme_m) if defined($dreme_m);
 push(@args, '-centrimo-local') if $centrimo_local;

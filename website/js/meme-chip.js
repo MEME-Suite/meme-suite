@@ -38,7 +38,7 @@ function check() {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
   }
-  if ($("discr_on").checked && control_sequences != null) {
+  if (! $("classic").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
     if (alphs == null) alphs = control_sequences.get_alphabets();
   }
@@ -167,7 +167,7 @@ function centrimo_reset(evt) {
 function fix_reset() {
   "use strict";
   on_ch_dist();
-  $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
+  $('discr_sequences_area').style.display = ($('classic').checked ? 'block' : 'none');
 }
 
 function on_form_submit(evt) {
@@ -190,8 +190,8 @@ function on_ch_dist() {
   $("meme_sites").style.display = ($('meme_dist').value == 'oops' ? 'none' : 'block');
 }
 
-function on_ch_discr() {
-  $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
+function on_ch_disc_mode() {
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
 function on_ch_norc() {
@@ -209,8 +209,9 @@ function on_ch_norc() {
 function on_load() {
   "use strict";
   // add listeners for the motif discovery and enrichment mode
-  $("discr_off").addEventListener("click", on_ch_discr, false);
-  $("discr_on").addEventListener("click", on_ch_discr, false);
+  $("classic").addEventListener("click", on_ch_disc_mode, false);
+  $("de").addEventListener("click", on_ch_disc_mode, false);
+  $("psp").addEventListener("click", on_ch_disc_mode, false);
   // setup norc action
   $("norc").addEventListener("click", on_ch_norc, false);
   // setup meme dist

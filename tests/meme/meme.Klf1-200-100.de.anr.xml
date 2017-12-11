@@ -201,7 +201,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/Klf1-200-100.fa -oc results/meme27 -mod anr -dna -revcomp -brief -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus </command_line>
+<command_line>meme common/Klf1-200-100.fa -oc results/meme27 -mod anr -dna -revcomp -brief 0 -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -227,7 +227,7 @@
 <maxsize>0</maxsize>
 <norand>no</norand>
 <strands>both</strands>
-<brief>1</brief>
+<brief>0</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (2) found.</reason_for_stopping>
@@ -241,7 +241,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GGGTGTGGYHRG" alt="MEME-1" width="12" sites="51" ic="13.7" re="13.7" llr="483" p_value="3.4e-003" e_value="3.4e-003" bayes_threshold="7.88631" elapsed_time="0.251508">
+<motif id="motif_1" name="GGGTGTGGYHRG" alt="MEME-1" width="12" sites="51" ic="13.7" re="13.7" llr="483" p_value="3.4e-003" e_value="3.4e-003" bayes_threshold="7.88631" elapsed_time="0.247172">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -400,7 +400,7 @@ GGGTG[TG]GG[CT][CAT][GA]G
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="RSAGRRSMMAGM" alt="MEME-2" width="12" sites="42" ic="12.0" re="12.0" llr="350" p_value="6.6e-001" e_value="6.6e-001" bayes_threshold="8.00137" elapsed_time="0.442511">
+<motif id="motif_2" name="RSAGRRSMMAGM" alt="MEME-2" width="12" sites="42" ic="12.0" re="12.0" llr="350" p_value="6.6e-001" e_value="6.6e-001" bayes_threshold="8.00137" elapsed_time="0.461037">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

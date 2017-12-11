@@ -396,7 +396,7 @@ typedef struct Dataset {
   int n_group[3];			// number sequences in groups 0, 1, 2
   int group_last_idx[3];		// index of last sequence in groups 0, 1, 2
   SAMPLE **samples;			// array of (pointers to) sequences
-  SAMPLE **input_order;			// samples in input order
+  SAMPLE **input_order;			// samples in input order (or equal to samples)
   double *seq_weights;			// array of sequence weights from input file
   int n_wgts;				// number of sequence weights given
   long max_slength;			// maximum length of sequences 
@@ -459,7 +459,7 @@ typedef struct Dataset {
   double hs_decrease;			// the rate at which heap size decreases off central s_points
   BRANCH_PARAMS *branch_params;		// The branching params requested by the user 
   bool use_llr;				// use true LLR fn during search for starts, not POP 
-  bool brief;				// omit large tables in output (.txt and .html)
+  int brief;				// omit large tables in output (.txt and .html) if more than brief primary sequences
   bool print_heaps;			// print seed heap after each branch round 
   bool print_pred;			// Print the sites predicted by MEME 
   bool include_group[3];		// Which sequence groups to skip (0=main; 1,2: holdout/noise).

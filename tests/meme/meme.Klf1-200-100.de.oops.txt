@@ -40,7 +40,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200-100.fa -oc results/meme25 -mod oops -dna -revcomp -brief -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
+command: meme common/Klf1-200-100.fa -oc results/meme25 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun de -w 12 -hsfrac 0.6 -shuf 3 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Differential Enrichment mHG
@@ -136,7 +136,7 @@ T[CG]TG[TC]CT[GC][TC][TC][CA][CT]
 
 
 
-Time  0.16 secs.
+Time  0.15 secs.
 
 ********************************************************************************
 
@@ -215,7 +215,7 @@ CC[AT][GC]C[TC][CT][CT][TC][CT][CT][TAC]
 
 
 
-Time  0.28 secs.
+Time  0.27 secs.
 
 ********************************************************************************
 

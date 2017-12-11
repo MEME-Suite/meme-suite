@@ -507,10 +507,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  if (!dataset->brief) align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
+  if (dataset->n_samples <= dataset->brief) align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  if (!dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, outfile);
+  if (dataset->n_samples <= dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -518,7 +518,7 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  if (!dataset->brief) print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
+  if (dataset->n_samples <= dataset->brief) print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
@@ -1347,7 +1347,7 @@ void print_dataset_summary (
   //
   //  print a table of sequence lengths
   //
-  if (!dataset->brief) {
+  if (dataset->n_samples <= dataset->brief) {
 
     // print table header 
     for (pcol = w; pcol < 80; pcol += w) {
@@ -1731,7 +1731,7 @@ void print_meme_file_xml(
   print_meme_training_set_xml(dataset, neg_dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
-  if (nmotifs > 0 && !dataset->brief) {
+  if (nmotifs > 0 && (dataset->n_samples <= dataset->brief)) {
     print_meme_scanned_sites_xml(model, dataset, nmotifs, pv, outfile);
   }
   fprintf(outfile, "</MEME>\n");
@@ -1815,8 +1815,8 @@ static void print_meme_training_set_xml(
 
   alph_print_xml(dataset->alph, "alphabet", "", "", outfile);
 
-  // Don't print sequences in --brief mode
-  if (! dataset->brief) {
+  // Don't print sequences in -brief mode
+  if (dataset->n_samples <= dataset->brief) {
     // Print sequences in training set
     // Handle noise samples in NZ mode.
     int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
@@ -1837,7 +1837,7 @@ static void print_meme_training_set_xml(
 	dataset->input_order[i]->sw
       );
     }
-  } // not --brief
+  } // not -brief
 
   fprintf(outfile, "<letter_frequencies>\n");
   fprintf(outfile, "<alphabet_array>\n");
@@ -2188,11 +2188,11 @@ static void print_meme_contributing_sites_xml(
   alph = dataset->alph;
   b = str_create(10);
   fprintf(outfile, "<contributing_sites>\n");
-  for (i = 0; i < motif_summary->num_sites && !dataset->brief; i++) {
+  for (i = 0; i < motif_summary->num_sites && (dataset->n_samples <= dataset->brief); i++) {
     seqno = motif_summary->sites[i].x;
     s = dataset->input_order[seqno];
     lseq = s->length; // length of sequence 
-    seq = s->seq; // the ascii sequence 
+    seq = s->seq; // the ASCII sequence 
     ic = motif_summary->sites[i].ic;
     motif_start = motif_summary->sites[i].y;
     strand = "none";
@@ -2310,9 +2310,10 @@ static void score_sites(
   for (isite = 0; isite < n; isite++) {     // site 
     int seqno = sites[isite].x;             // sequence number 
     int y = sites[isite].y;                 // location of site 
-    SAMPLE *s = dataset->input_order[seqno];// sequence 
+    // sequence
+    SAMPLE *s = dataset->input_order[seqno];
     int lseq = s->length;                   // length of sequence 
-    char *seq = s->seq;                     // the ascii sequence 
+    char *seq = s->seq;                     // the ASCII sequence 
     double pvalue;                          // score p-value 
 
     // score the sequence if new 
@@ -2499,7 +2500,7 @@ static void align_sites(
     double pvalue = sites[isite].prob;      // position p-value 
     SAMPLE *s = dataset->input_order[seqno];// sequence 
     int lseq = s->length;                   // length of sequence 
-    char *seq = s->seq;                     // the ascii sequence 
+    char *seq = s->seq;                     // the ASCII sequence 
     char *sample_name = s->sample_name;     // name of sample 
 
     // print name and strand 

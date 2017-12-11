@@ -12,8 +12,8 @@
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200.fa", "-oc", "results/meme39", "-mod",
-          "oops", "-dna", "-revcomp", "-brief", "-nmotifs", "2", "-objfun",
-          "ce", "-maxw", "30", "-searchsize", "40000", "-nostatus"
+          "oops", "-dna", "-revcomp", "-brief", "0", "-nmotifs", "2",
+          "-objfun", "ce", "-maxw", "30", "-searchsize", "40000", "-nostatus"
         ],
         "options": {
           "mod": "oops",
@@ -38,7 +38,7 @@
           "distance": 1e-05,
           "substring": true,
           "seed": 0,
-          "brief": 1
+          "brief": 0
         },
         "alphabet": {
           "name": "DNA",
@@ -140,7 +140,7 @@
             "re": 9.6,
             "llr": 1337,
             "bt": 9.49399,
-            "time": 2.794539,
+            "time": 3.030662,
             "psm": [
               [42, -384, -149, 111], [-327, -410, 194, -327], 
               [-410, -410, 190, -206], [-236, -270, 188, -410], 
@@ -169,7 +169,7 @@
             "re": 7.5,
             "llr": 1035,
             "bt": 9.58604,
-            "time": 5.393555,
+            "time": 5.750018,
             "psm": [
               [108, -348, 70, -265], [-183, -220, 181, -380], 
               [86, -380, 104, -380], [-103, -380, 178, -380], 
@@ -192,7 +192,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
 /*
