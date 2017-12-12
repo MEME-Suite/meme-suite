@@ -1217,7 +1217,7 @@ function check_job_details(skip_email_check) {
   }
   form_size = calculate_form_size($("email").form) + 1024;
   if (form_size > (1024 * 1024 * 80)) {
-    alert("The combined size of the form inputs exceeds 80MB and is too large to be accepted by the server.\n");
+    alert("The combined size of the form inputs (" + form_size + " bytes) exceeds 80MB and is too large to be accepted by the server.\n");
     return false;
   }
   return true;

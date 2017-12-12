@@ -73,6 +73,10 @@
       centered on the summit (or center if the summit is not known) of a peak.
       MEME-ChIP works best with sequences no longer than 2000 bp.
       <br/> <br/>
+      There may be at most <b>500,000 (primary) sequences</b> containing no more than <b>50,000,000 characters total</b>,
+      and they must be in <a href="../doc/fasta-format.html">FASTA format</a>.  There is also
+      a limit of 80,000,000 bytes for the entire contents of the input form.
+      <br/> <br/>
       MEME-ChIP can analyze peak regions identified by ChIP-seq, 
       cross-linking sites identified by CLIP-seq and related assays, 
       as well as sets of genomic regions selected using other criteria (e.g., TSSs of
@@ -88,6 +92,11 @@
       The recommended length for ChIP-seq sequences is <b>500 bp</b>
       centered on the summit (or center if the summit is not known) of a peak.
       MEME-ChIP works best with sequences no longer than 2000 bp.
+      <br/> <br/>
+      There may be at most <b>500,000 control sequences</b> containing no more than <b>50,000,000 characters total</b>,
+      and they must be in <a href="../doc/fasta-format.html">FASTA format</a>.  There is also
+      a limit of 80,000,000 bytes for the entire contents of the input form.
+      <br/> <br/>
       If the primary sequences are ChIP-seq peak regions from a 
       transcription factor ChIP-seq experiment, similar regions 
       from a knockout cell line or organism, are a possible choice 
@@ -313,6 +322,8 @@
           <!--{title}-->Input the primary sequences<!--{/title}-->
           <!--{subtitle}-->Enter the (equal-length) nucleotide sequences to be analyzed.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
+          <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->50000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
           </p>
@@ -325,6 +336,8 @@
           <!--{title}-->Input the control sequences<!--{/title}--><br>
           <!--{subtitle}-->MEME-ChIP will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->50000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/control}-->

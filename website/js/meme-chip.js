@@ -167,7 +167,7 @@ function centrimo_reset(evt) {
 function fix_reset() {
   "use strict";
   on_ch_dist();
-  $('discr_sequences_area').style.display = ($('classic').checked ? 'block' : 'none');
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
 function on_form_submit(evt) {

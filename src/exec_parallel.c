@@ -108,7 +108,8 @@ int exec_parallel(
   }
   //fputs("np is: ", stderr); fputs(np, stderr); fputs("\n", stderr); 
  
-  if (np != NULL) {
+  if (np == NULL) np = "1";		// user didn't give -p
+  if (strcmp(np, "0") != 0) {		// always use mpirun first time through
     // Convert MPI_CMD and np to a string. 
     char *mpi_cmd = (char*) mm_malloc(strlen(xstr(MPI_CMD))+strlen(np)+2);
     sprintf(mpi_cmd, "%s %s", xstr(MPI_CMD), np);
@@ -125,12 +126,14 @@ int exec_parallel(
       }
 
       // Increase the size of the args array and shift arguments down to make room for mpi_cmd
-      int new_iargs = iargs+n;
+      int new_iargs = iargs+n+2;			// leave room to add "-p 0"
       args = (char **) realloc(args, (new_iargs+1) * sizeof(char *));
       for (i=iargs-1; i >= 0; i--) args[n+i] = args[i]; // shift n places down
       args[n] = resolved_path;                          // put real path to parallel program here
       for (i=0; i < n; i++) args[i] = mpi_args[i];      // put in mpi_cmd arguments
-      args[iargs+n] = NULL;                             // required by execvp
+      args[iargs+n] = "-p";				// prevent recursion
+      args[iargs+n+1] = "0";				// prevent recursion
+      args[iargs+n+2] = NULL;                           // required by execvp
       //for(i=0;i<new_iargs;i++){fputs(args[i], stderr); fputs("\n", stderr);}
     }
 
