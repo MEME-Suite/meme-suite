@@ -45,7 +45,7 @@ fi
 # Create listing of website files
 echo "Creating website.mk to list all the website files"
 # ant is annoyingly verbose - you'd think that -q would shut it up but it doesn't
-ant  generate-web-file-list > /dev/null
+ant -f build-web-file-list.xml generate-web-file-list > /dev/null
 if [ $? != 0 ]; then
  echo "Warning: unable to generate list of the website files! Unable to build website!" 1>&2
  echo "WEBSITE_FILES = " > website.mk

@@ -5,7 +5,10 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 test_driver: test_driver.pl.in
-	$(SED) -e 's%@WHICHPERL@%$(PERL)%' $< > $@
+	$(SED) -e 's%@WHICHPERL@%$(PERL)%' \
+	       -e 's%@MYDISTDIR@%$(top_srcdir)%' \
+	       -e 's%@BUILDDIR@%$(top_builddir)%' \
+	       -e 's%@TESTDIR@%$(top_srcdir)%' $< > $@
 	chmod +x $@
 
 TEST_FILES = ama.test ame.test centrimo.test \

@@ -26,6 +26,7 @@ SEDSPEC = \
   -e 's%@libexec.dir@%$(memelibexecdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%' \
   -e 's%@sendmail@%$(SENDMAIL)%' \
+  -e 's%@MYHOME@%$(top_srcdir)%' \
   -e 's%@quota@%$(QUOTA)%'
 
 # load the list of website files into the variable WEBSITE_FILES
@@ -36,12 +37,15 @@ include website.mk
 # Set the archive revision and date to refer to the changeset tagged as
 # the original release or the current changeset if there is no such older tag.
 ARCHIVE_DATE:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > ARCHIVE_DATE
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" $(top_srcdir) > $(builddir)/ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > ARCHIVE_REVISION
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" $(top_srcdir) > $(builddir)/ARCHIVE_REVISION
 
 MemeSuite.properties: MemeSuite.properties.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
+
+build.xml: build.xml.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 dbdir:
@@ -66,9 +70,11 @@ distclean-local: clean-local
 clean-local: clean-ac
 if WEBSITE
 	$(ANT) clean
+	rm build.xml
 else 
 if WEBSERVICE
 	$(ANT) clean
+	rm build.xml
 endif
 endif
 clean-ac:
@@ -105,8 +111,9 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	@portindex -f  -o ~/ports ~/ports
 
 
-BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties
+BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties build.xml
 CLEANFILES = MemeSuite.properties
-EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml MemeSuite.properties.in website.mk $(WEBSITE_FILES)
+EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml.in MemeSuite.properties.in website.mk $(WEBSITE_FILES)
 
+AM_DISTCHECK_CONFIGURE_FLAGS= --enable-build-libxml2 --enable-build-libxslt 
 

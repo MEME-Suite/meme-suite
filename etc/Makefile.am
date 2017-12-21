@@ -125,7 +125,7 @@ BUILT_ETC_FILES = \
   utilities.js.xsl
 
 %.xsl: %
-	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
+	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@
 
 %_$(VERSION).xml: %_config.xml.in
 	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' $? > $@

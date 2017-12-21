@@ -10,7 +10,33 @@ AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
-AC_CONFIG_LINKS([etc/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js])
+AC_CONFIG_LINKS([
+  etc/alphabet_utilities.js:etc/alphabet_utilities.js
+  etc/ame_template.html:etc/ame_template.html
+  etc/block_diagram.css:etc/block_diagram.css
+  etc/block_diagram.js:etc/block_diagram.js
+  etc/cisml-to-gff.xsl:etc/cisml-to-gff.xsl
+  etc/cisml-to-html.xsl:etc/cisml-to-html.xsl
+  etc/cisml-to-text.xsl:etc/cisml-to-text.xsl
+  etc/delay_draw.js:etc/delay_draw.js
+  etc/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js
+  etc/gomo-to-html.xsl:etc/gomo-to-html.xsl
+  etc/meme.css:etc/meme.css
+  etc/meme_icon.png:etc/meme_icon.png
+  etc/meme_template.css:etc/meme_template.css
+  etc/meme_template.html:etc/meme_template.html
+  etc/meme_template.js:etc/meme_template.js
+  etc/meme-chip_template.html:etc/meme_template.html
+  etc/motif_logo.js:etc/motif_logo.js
+  etc/prior1.plib:etc/prior1.plib
+  etc/prior30.plib:etc/prior30.plib
+  etc/template.eps:etc/template.eps
+  etc/tomtom_icon.png:etc/tomtom_icon.png
+  etc/tomtom_template.css:etc/tomtom_template.css
+  etc/tomtom_template.html:etc/tomtom_template.html
+  etc/tomtom_template.js:etc/tomtom_template.js
+  etc/utilities.js:etc/utilities.js
+])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})

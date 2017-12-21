@@ -1,5 +1,6 @@
 my @mode = ("allr", "ed", "kullback",
   "pearson", "sandelin", "blic1", "blic5");
+my $tomtom_dir = 'src';
 
 # Test tomtom (7 distance measures, 2 scoring modes)
 my $counter = 1;
@@ -25,7 +26,8 @@ for (my $complete = 0; $complete <= 1; $complete++) {
         }
       ],
       #'results/' . $dir
-      $out_dir
+      $out_dir,
+      $tomtom_dir
     );
     $counter++
   }
