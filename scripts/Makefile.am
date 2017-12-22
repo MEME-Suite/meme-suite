@@ -261,6 +261,8 @@ Globals.pm: Globals.pm.in Makefile
 %: %.py.in sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
+	rm -f ../src/$@
+	ln $@ ../src/$@ # Copy to src for testing purposes
 
 # need these to allow use as a Python library or for command line
 # Python modules assume a file suffix of .py.
@@ -278,6 +280,8 @@ if HAVE_PYTHON3
 dreme-py3: dreme_py3.py.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
+	rm -f ../src/$@
+	ln $@ ../src/$@ # Copy to src for testing purposes
 fasta-dinucleotide-shuffle-py3: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@

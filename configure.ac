@@ -15,18 +15,30 @@ AC_CONFIG_LINKS([
   etc/ame_template.html:etc/ame_template.html
   etc/block_diagram.css:etc/block_diagram.css
   etc/block_diagram.js:etc/block_diagram.js
+  etc/centrimo_graph.js:etc/centrimo_graph.js
+  etc/centrimo_icon.png:etc/centrimo_icon.png
+  etc/centrimo_template.css:etc/centrimo_template.css
+  etc/centrimo_template.html:etc/centrimo_template.html
+  etc/centrimo_template.js:etc/centrimo_template.js
   etc/cisml-to-gff.xsl:etc/cisml-to-gff.xsl
   etc/cisml-to-html.xsl:etc/cisml-to-html.xsl
   etc/cisml-to-text.xsl:etc/cisml-to-text.xsl
   etc/delay_draw.js:etc/delay_draw.js
   etc/doc/js/simple-shared-doc.js:doc/js/simple-shared-doc.js
+  etc/dreme_icon.png:etc/dreme_icon.png
+  etc/dreme_template.css:etc/dreme_template.css
+  etc/dreme_template.html:etc/dreme_template.html
+  etc/dreme_template.js:etc/dreme_template.js
+  etc/eps_context.js:etc/eps_context.js
   etc/gomo-to-html.xsl:etc/gomo-to-html.xsl
   etc/meme.css:etc/meme.css
   etc/meme_icon.png:etc/meme_icon.png
   etc/meme_template.css:etc/meme_template.css
   etc/meme_template.html:etc/meme_template.html
   etc/meme_template.js:etc/meme_template.js
-  etc/meme-chip_template.html:etc/meme_template.html
+  etc/meme-chip_template.css:etc/meme-chip_template.css
+  etc/meme-chip_template.html:etc/meme-chip_template.html
+  etc/meme-chip_template.js:etc/meme-chip_template.js
   etc/motif_logo.js:etc/motif_logo.js
   etc/prior1.plib:etc/prior1.plib
   etc/prior30.plib:etc/prior30.plib

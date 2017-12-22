@@ -186,11 +186,11 @@ sub setup {
   my $scripts_dir = catdir($dist_dir, 'scripts');
   my $built_scripts_dir = catdir($build_dir, 'scripts');
   my $data_dir = catdir($build_dir, 'etc');
-  my $src_dir = catdir($build_dir, 'src');
+  my $bin_dir = catdir($build_dir, 'src');
   # change the current directory to the test dir
   chdir($test_dir);
   # add the scripts directory to the library search path
-  unshift(@INC, $scripts_dir, $src_dir);
+  unshift(@INC, $scripts_dir);
   # load the libraries we need
   require ExecUtils; ExecUtils->import('invoke');
   eval { require DiffXML; DiffXML->import('diff_xml'); };
@@ -202,8 +202,9 @@ sub setup {
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_DATA_DIR'} = $data_dir;
   $ENV{'MEME_SCRIPT_DIR'} = $built_scripts_dir;
-  $ENV{'MEME_BIN_DIR'} = $src_dir;
-  $ENV{'MEME_BIN_DIRS'} = $src_dir . ':' . $scripts_dir . ':' . $built_scripts_dir;
+  $ENV{'MEME_BIN_DIR'} = $bin_dir;
+  $ENV{'MEME_SECONDARY_BIN_DIR'} = $bin_dir;
+  $ENV{'MEME_BIN_DIRS'} = $bin_dir . ':' . $scripts_dir . ':' . $built_scripts_dir;
   $ENV{'PATH'} = $ENV{'PATH'} . ':' . $ENV{MEME_BIN_DIRS};
 }
 

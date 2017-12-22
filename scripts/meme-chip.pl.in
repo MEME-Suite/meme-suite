@@ -125,9 +125,9 @@ use HtmlMonolithWr;
 my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
+my $secondary_bin_dir = undef;
 my $meme_bin_dir = undef;		# just may be in subdirectory parallel/
 my $script_dir = undef;
-my $libexec_dir = undef;
 my $etc_dir = undef;
 my $temp_dir = undef;
 my $version = undef;
@@ -163,17 +163,17 @@ sub initialise {
   # disable buffering on stdout (it should be selected by default)
   $| = 1;
 
-  # setup binary directory
+  # setup primary binary directory
   $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # setup secondary bin directory
+  $secondary_bin_dir = $ENV{'MEME_SECONDARY_BIN_DIR'} ? $ENV{'MEME_SECONDARY_BIN_DIR'} : '@LIBEXECDIR@';
 
   # see if there is a parallel directory under $bin_dir for running meme
   $meme_bin_dir = (-e "$bin_dir/parallel") ? "$bin_dir/parallel" : $bin_dir;
 
   # setup script directory
   $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@LIBEXECDIR@';
-
-  # setup script directory
-  $libexec_dir = $ENV{'MEME_LIBEXEC_DIR'} ? $ENV{'MEME_LIBEXEC_DIR'} : '@LIBEXECDIR@';
 
   # setup etc directory
   $etc_dir = $ENV{'MEME_DATA_DIR'} ? $ENV{'MEME_DATA_DIR'} : '@APPCONFIGDIR@';
@@ -694,7 +694,7 @@ sub get_background {
       $opts, $registry, 'bg', [],
       {
         PROG => 'fasta-get-markov',
-        BIN => $libexec_dir,
+        BIN => $secondary_bin_dir,
         ARGS => ['-nostatus', '-nosummary', @{$alphabet->{args}}, '-m', $order, $sequences, $bfile]
       }, 1, 
       [{FILE => $bfile, NAME => 'Background'}]
@@ -743,7 +743,7 @@ sub get_sequences {
   # count the number of sequences
   my ($count, $min_len, $max_len, $avg_len, $total_len);
   &run_job($opts, $registry, 'count_seqs', [],
-           {PROG => 'getsize', BIN => $libexec_dir, ARGS => [$seqs],
+           {PROG => 'getsize', BIN => $secondary_bin_dir, ARGS => [$seqs],
             OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
@@ -786,7 +786,7 @@ sub get_sequences {
     push(@shuffle_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
     &run_job($opts, $registry, 'shuffle_seqs', ['center_seqs'], 
         {
-          PROG => 'fasta-shuffle-letters', BIN => $script_dir, ARGS => \@shuffle_args
+          PROG => 'fasta-shuffle-letters', BIN => $secondary_bin_dir, ARGS => \@shuffle_args
         }, 
         0, [{FILE => $seqs_shuffled}]);
   }
@@ -844,7 +844,7 @@ sub get_control_sequences {
   # count the number of control sequences
   my ($count, $min_len, $max_len, $avg_len, $total_len);
   &run_job($opts, $registry, 'count_seqs', [],
-           {PROG => 'getsize', BIN => $libexec_dir, ARGS => [$control],
+           {PROG => 'getsize', BIN => $secondary_bin_dir, ARGS => [$control],
             OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
@@ -983,7 +983,7 @@ sub dreme {
   my $timeout = &time_allocate($opts, 'dreme');
   my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
   my @args = (
-    '-v', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png', @{$alphabet->{args}},
+    '-verbosity', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png', @{$alphabet->{args}},
     '-p', $seqs->{CENTERED},
     '-n', $neg_seqs ? $neg_seqs->{CENTERED}: $seqs->{SHUFFLED});
   push(@args, '-norc') if ($alph->has_complement() && $opts->{NOREVCOMP});
