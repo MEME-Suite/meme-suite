@@ -39,7 +39,9 @@ AC_CONFIG_LINKS([
   etc/meme-chip_template.css:etc/meme-chip_template.css
   etc/meme-chip_template.html:etc/meme-chip_template.html
   etc/meme-chip_template.js:etc/meme-chip_template.js
+  etc/memechip_icon.png:etc/memechip_icon.png
   etc/motif_logo.js:etc/motif_logo.js
+  etc/new_icon.png:etc/new_icon.png
   etc/prior1.plib:etc/prior1.plib
   etc/prior30.plib:etc/prior30.plib
   etc/template.eps:etc/template.eps
