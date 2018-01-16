@@ -8,8 +8,8 @@
       var data = {
         "filter_thresh": "0.05",
         "version": "5.0.0",
-        "revision": "48440e74becf9a42fdce6853783753780f3eddb5",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "revision": "458534be0d90a08dae21ea18f830bb1de7ece0f8",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "cmd": [
           "meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
           "-db", "JASPAR_CORE_2014.meme", "Klf1.fna"
@@ -20,21 +20,21 @@
             "cmd": "getsize memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.020054,
+            "time": 0.019907,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.044549,
+            "time": 0.043114,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.054068,
+            "time": 0.054232,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -46,7 +46,7 @@
             "cmd": "fasta-shuffle-letters memechip_example_output_files/seqs-centered memechip_example_output_files/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
             "status": 0,
             "oot": false,
-            "time": 0.0073,
+            "time": 0.007178,
             "outputs": [
               {
                 "name": "seqs-shuffled",
@@ -54,26 +54,11 @@
               }
             ]
           }, {
-            "name": "sample_seqs",
-            "cmd": "fasta-subsample memechip_example_output_files/seqs-centered 600 -rest memechip_example_output_files/seqs-discarded -seed 1 1> memechip_example_output_files/seqs-sampled",
-            "status": 0,
-            "oot": false,
-            "time": 0.047922,
-            "outputs": [
-              {
-                "name": "seqs-sampled",
-                "file": "seqs-sampled"
-              }, {
-                "name": "seqs-discarded",
-                "file": "seqs-discarded"
-              }
-            ]
-          }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 memechip_example_output_files/Klf1.fna memechip_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.007382,
+            "time": 0.00596,
             "outputs": [
               {
                 "name": "Background",
@@ -82,10 +67,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme memechip_example_output_files/seqs-sampled -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus",
+            "cmd": "meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 169.902862,
+            "time": 299.190523,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -100,10 +85,10 @@
             ]
           }, {
             "name": "dreme",
-            "cmd": "dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled",
+            "cmd": "dreme -verbosity 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled",
             "status": 0,
             "oot": false,
-            "time": 12.240233,
+            "time": 12.257862,
             "outputs": [
               {
                 "name": "DREME HTML",
@@ -121,7 +106,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 5.434447,
+            "time": 5.420952,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -136,7 +121,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 3.967174,
+            "time": 1.819548,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -154,7 +139,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 0.333725,
+            "time": 0.317573,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -172,7 +157,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.571777,
+            "time": 0.307546,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -181,10 +166,10 @@
             ]
           }, {
             "name": "spamo1",
-            "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
+            "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYY memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 6.909484,
+            "time": 7.009559,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -196,7 +181,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 5.628727,
+            "time": 5.573115,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -208,7 +193,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -keepprimary -primary MA0545.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.658594,
+            "time": 2.637985,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -220,7 +205,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_4 -bgfile memechip_example_output_files/background -keepprimary -primary MA0204.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.902758,
+            "time": 2.902629,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -232,7 +217,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_5 -bgfile memechip_example_output_files/background -keepprimary -primary MA0531.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme",
             "status": 0,
             "oot": false,
-            "time": 2.273259,
+            "time": 2.270781,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -241,10 +226,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYY memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.340005,
+            "time": 0.35507,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -262,7 +247,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.256741,
+            "time": 0.251258,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -280,7 +265,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.386944,
+            "time": 0.38091,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -298,7 +283,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA0204.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.372745,
+            "time": 0.367183,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -316,7 +301,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA0531.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.389152,
+            "time": 0.377707,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -429,32 +414,31 @@
           {
             "prog": "meme",
             "db": -1,
-            "id": "WGGGTGTGGYYS",
+            "id": "WGGGTGTGGYY",
             "idx": "2",
             "alt": "MEME-1",
-            "consensus": "WGGGTGTGGYYS",
-            "len": 12,
-            "evalue": "3.4e-225",
-            "sites": 225,
-            "sig": "3.4e-225",
+            "consensus": "WGGGTGTGGYY",
+            "len": 11,
+            "evalue": "1.9e-287",
+            "sites": 316,
+            "sig": "1.9e-287",
             "pwm": [
-              [0.437831, 0.002169, 0.099947, 0.460053], 
-              [0.010027, 0.001084, 0.987751, 0.001138], 
-              [0.005582, 0.009973, 0.974418, 0.010027], 
-              [0.001138, 0.001084, 0.992196, 0.005582], 
-              [0.017778, 0.191111, 0.000000, 0.791111], 
+              [0.447823, 0.014203, 0.071165, 0.466810], 
+              [0.016633, 0.000772, 0.981785, 0.000810], 
+              [0.003975, 0.003937, 0.988114, 0.003975], 
+              [0.000810, 0.000772, 0.994443, 0.003975], 
+              [0.012658, 0.281646, 0.000000, 0.705696], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.017778, 0.013333, 0.288889, 0.680000], 
-              [0.084444, 0.004444, 0.897778, 0.013333], 
-              [0.063360, 0.072196, 0.805529, 0.058916], 
-              [0.018916, 0.609973, 0.032196, 0.338916], 
-              [0.161138, 0.338862, 0.147751, 0.352249], 
-              [0.125582, 0.325529, 0.387751, 0.161138]
+              [0.015823, 0.015823, 0.240506, 0.727848], 
+              [0.085443, 0.006329, 0.892405, 0.015823], 
+              [0.073595, 0.079886, 0.753937, 0.092582], 
+              [0.052253, 0.586987, 0.042684, 0.318076], 
+              [0.159848, 0.365468, 0.140785, 0.333899]
             ],
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "11",
+                "idx": "13",
                 "id": "MA0493.1",
                 "alt": "Klf1",
                 "url": "http://jaspar.genereg.net?ID=MA0493.1&rm=present&collection=CORE"
@@ -466,50 +450,50 @@
                 "url": "http://jaspar.genereg.net?ID=MA0039.2&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "13",
+                "idx": "15",
                 "id": "MA0599.1",
                 "alt": "KLF5",
                 "url": "http://jaspar.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "9",
+                "idx": "11",
                 "id": "MA0472.1",
                 "alt": "EGR2",
                 "url": "http://jaspar.genereg.net?ID=MA0472.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "8",
+                "idx": "10",
                 "id": "MA0333.1",
                 "alt": "MET31",
                 "url": "http://jaspar.genereg.net?ID=MA0333.1&rm=present&collection=CORE"
               }
             ],
-            "centrimo_total_sites": 663,
+            "centrimo_total_sites": 662,
             "centrimo_sites": [
-              2, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0,
-              2, 0, 2, 1, 2, 1, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 3, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 2, 3, 0, 0, 2, 2, 0, 0, 0,
-              1, 2, 0, 0, 1, 0, 0, 0, 0, 3, 0, 2, 0, 2, 0, 0, 1, 0, 1, 0, 1,
-              0, 0, 0, 0, 2, 5, 0, 0, 0, 1, 0, 0, 1, 2, 2, 1, 1, 2, 3, 0, 1,
-              0, 1, 1, 2, 0, 2, 1, 3, 0, 0, 2, 1, 0, 1, 2, 0, 0, 1, 1, 0, 2,
-              1, 2, 0, 2, 0, 0, 1, 0, 0, 2, 2, 2, 0, 2, 1, 2, 2, 2, 4, 1, 0,
-              1, 1, 0, 3, 2, 2, 3, 0, 1, 1, 0, 0, 2, 2, 4, 1, 0.5, 0, 1, 2, 1,
-              0, 4, 1, 1, 1, 0, 2, 4, 2, 1, 2, 2, 2, 1.5, 0, 2, 3, 2, 3, 2, 6,
-              3, 3, 1, 3, 1, 3, 3, 3, 6, 7, 3, 2, 5, 4, 2, 4, 5, 4, 7, 3, 5,
-              4, 8, 2, 5, 6, 4, 6, 2, 4, 2, 8, 3, 6, 4, 4, 7, 6, 5, 5, 2, 4,
-              6, 4, 4, 2, 4, 4, 5, 4, 3, 4, 3, 5, 3, 4, 3, 0, 4, 2, 3, 4, 2,
-              3, 2, 3, 6, 3, 1, 6.5, 3, 0, 2, 6, 2, 2, 1, 5, 0, 4, 2, 3, 5, 3,
-              1, 3, 2, 3, 2, 3, 0, 2, 2, 1, 2, 1, 2, 1, 2, 2, 1, 0, 3, 2, 0,
-              0, 1, 1, 1, 2, 0, 1, 0, 1, 0, 2, 1, 2, 1, 0, 0, 1.5, 2, 1, 1, 4,
-              1, 1, 0, 2, 0, 0, 1, 2, 0, 0, 3, 2, 0, 1, 0, 2, 5, 4, 1, 1, 0,
-              1, 1, 0, 2, 0, 1, 1, 0, 0, 0, 1, 0, 0, 2, 0, 0, 1, 1, 0, 0, 1,
-              0, 3, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0, 2, 0, 1, 1, 0, 0, 1, 0, 0,
-              0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0,
-              0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1,
-              0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0,
-              0, 0, 1, 2, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 3, 1, 3, 2, 0,
-              0, 0, 0, 2, 1, 0
+              1, 1, 0, 0, 0, 1, 3, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0,
+              0, 2, 0, 2, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+              2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 1, 2, 0, 1, 0, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 1, 1, 0,
+              0, 1, 2, 0, 0, 0, 0, 0, 0, 3, 0, 2, 0, 0, 2, 0, 1, 0, 0, 1, 2,
+              0, 0, 1, 0, 1, 3, 3, 0, 0, 0, 1, 0, 1, 1, 0, 2, 2, 1, 1, 2, 1,
+              1, 0, 1, 2, 1, 1, 1, 0, 4, 0, 0, 4, 0, 1, 2, 0, 0, 1, 0, 1, 0,
+              1, 0, 2, 1, 1, 1, 0, 0, 0, 1, 2, 3, 0, 3, 0, 2, 3, 1, 2, 2, 1,
+              1, 1, 0, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0, 1, 1, 4, 1.5, 0, 1, 1, 0,
+              2, 3, 2, 0, 2, 0, 2, 3, 2, 1, 3, 1, 3, 1.5, 1, 0, 2, 2, 4, 2, 3,
+              6, 3, 3, 2, 1, 2, 1, 4, 6, 6, 5, 1, 7, 3.5, 3, 3, 5, 5, 3, 2, 6,
+              5, 4, 4, 4, 6, 3, 9, 4, 1, 2, 10, 2, 8, 4, 4, 4, 11, 3, 6, 3, 3,
+              2, 7, 3, 2, 3, 2, 7, 4, 4, 4, 5, 4, 2, 6, 4, 2, 4, 6, 2, 4, 5,
+              3, 3, 2, 6, 4, 3, 4, 3.5, 2, 1, 4, 5, 2, 1, 3, 3, 0, 5, 3, 3, 5,
+              3, 1, 4, 0, 3, 1, 1, 0, 2, 1, 0, 3, 1, 3, 1, 2, 2, 0, 1, 1, 1,
+              0, 1, 1, 2, 1, 1, 0, 0, 1, 0, 1, 3, 0, 2, 1, 0, 0, 3.5, 0, 1, 3,
+              3, 2, 1, 0, 1, 0, 1, 1, 1, 0, 1, 2, 1, 2, 0, 1, 4, 4, 1, 1, 1,
+              1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 2, 1, 0, 1, 1, 0.5, 0,
+              1, 1, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0,
+              0, 0, 0, 0, 1, 0, 2, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
+              0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 3, 0, 0, 1, 0, 0, 0, 1,
+              0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 1, 0,
+              0, 0, 1, 2, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 3, 2, 3, 0,
+              0, 0, 0, 0, 2, 1, 0
             ],
             "spamo_html": "spamo_out_1/spamo.html",
             "fimo_gff": "fimo_out_1/fimo.gff"
@@ -914,18 +898,18 @@
             "alt": "MEME-2",
             "consensus": "VWGATAAR",
             "len": 8,
-            "evalue": "7.4e-025",
-            "sites": 176,
-            "sig": "1.3e-040",
+            "evalue": "2.0e-031",
+            "sites": 230,
+            "sig": "9.1e-040",
             "pwm": [
-              [0.211682, 0.376386, 0.308205, 0.103727], 
-              [0.573864, 0.017045, 0.000000, 0.409091], 
+              [0.209809, 0.366278, 0.292365, 0.131548], 
+              [0.582609, 0.017391, 0.000000, 0.400000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
               [1.000000, 0.000000, 0.000000, 0.000000], 
               [0.000000, 0.000000, 0.000000, 1.000000], 
               [1.000000, 0.000000, 0.000000, 0.000000], 
               [1.000000, 0.000000, 0.000000, 0.000000], 
-              [0.279864, 0.183205, 0.518432, 0.018500]
+              [0.261983, 0.214104, 0.514104, 0.009809]
             ],
             "tomtom_matches": [
               {
@@ -942,13 +926,13 @@
                 "url": "http://jaspar.genereg.net?ID=MA0035.3&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "10",
+                "idx": "12",
                 "id": "MA0482.1",
                 "alt": "Gata4",
                 "url": "http://jaspar.genereg.net?ID=MA0482.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "4",
+                "idx": "6",
                 "id": "MA0140.2",
                 "alt": "TAL1::GATA1",
                 "url": "http://jaspar.genereg.net?ID=MA0140.2&rm=present&collection=CORE"
@@ -960,53 +944,53 @@
                 "url": "http://jaspar.genereg.net?ID=MA0037.2&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "5",
+                "idx": "7",
                 "id": "MA0300.1",
                 "alt": "GAT1",
                 "url": "http://jaspar.genereg.net?ID=MA0300.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "12",
+                "idx": "14",
                 "id": "MA0542.1",
                 "alt": "ELT-3",
                 "url": "http://jaspar.genereg.net?ID=MA0542.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "6",
+                "idx": "8",
                 "id": "MA0307.1",
                 "alt": "GLN3",
                 "url": "http://jaspar.genereg.net?ID=MA0307.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "7",
+                "idx": "9",
                 "id": "MA0309.1",
                 "alt": "GZF3",
                 "url": "http://jaspar.genereg.net?ID=MA0309.1&rm=present&collection=CORE"
               }
             ],
-            "centrimo_total_sites": 504,
+            "centrimo_total_sites": 505,
             "centrimo_sites": [
               0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0,
               1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1,
               0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0.5, 3, 0, 0, 1, 1, 1, 0, 2, 0, 0, 1, 0, 0, 1, 1, 1, 2, 0, 0, 0,
+              0.5, 3, 0, 0, 1, 1, 1, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 2, 0, 0, 0,
               0, 0, 2, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1,
               0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2, 2, 1, 0, 1, 1, 0, 1,
               1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 3, 2, 0, 0, 0, 1, 2, 0, 0, 0, 0,
               0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 2, 1, 1, 1, 5, 1, 0, 4, 0,
               0.5, 1, 3, 1, 0, 2, 1, 1, 0.5, 2, 3, 2, 0, 1, 2, 4, 1, 0, 1, 3,
               1, 4, 1, 0, 1, 0, 3, 2, 2, 3, 4, 2, 4, 0, 0, 0, 1, 4, 1, 0, 1,
-              5, 2, 3, 3, 0, 3, 5, 1, 3, 3, 3, 1, 0, 1, 4, 2, 2, 3, 2, 3, 0,
+              5, 2, 3, 3, 0, 3, 5, 1, 3, 2, 3, 1, 0, 1, 4, 2, 2, 3, 2, 3, 0,
               5, 5, 1.5, 1, 1, 2, 4, 5, 3, 0.5, 2, 3, 2, 4, 4, 4, 2, 1, 3, 4,
               1, 3, 4, 2, 0, 2, 4, 5, 2, 0, 3, 1.5, 0, 1, 1, 3, 1, 4, 5, 3, 2,
-              1, 0, 3, 3, 0, 2, 4, 2, 2, 6, 0, 2, 0, 1, 6, 2, 0, 0.5, 3, 2, 3,
+              1, 0, 3, 4, 0, 2, 4, 2, 2, 6, 0, 2, 0, 1, 5, 2, 0, 0.5, 3, 2, 3,
               1, 1, 3, 2, 3, 1, 2, 6, 1, 3, 2.5, 0, 0.5, 1, 3.5, 2, 1, 1, 1,
               0, 1, 1, 2, 2, 1.5, 3, 1, 2, 1, 0, 0, 1, 0, 0, 1, 2, 0, 1, 0, 1,
               4, 1.5, 1, 2, 0, 4, 1.5, 0, 0, 0, 4, 2, 0, 0, 2, 0, 0, 1, 0, 0,
               0, 0, 1, 1, 0, 0, 2, 1, 0, 2, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 2,
               1, 3, 1, 1, 1, 0, 2, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 1, 1,
               2, 1, 2, 0, 0, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0,
-              0.5, 0, 0, 0, 0, 0, 0.5, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1,
+              0.5, 0, 0, 0, 0, 1, 0.5, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1,
               2, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1.5, 0, 0.5, 0, 1, 2, 0, 1,
               0, 0, 0, 1, 1, 1, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1,
               0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 1
@@ -1654,48 +1638,6 @@
               0, 0, 0.5, 0, 1, 0, 0.5, 0.333333, 0.333333, 2.25, 0
             ]
           }, {
-            "prog": "meme",
-            "db": -1,
-            "id": "GCAGTTAGGTGTGTCYTGAAGAGAWGCAG",
-            "alt": "MEME-3",
-            "consensus": "GCAGTTAGGTGTGTCYTGAAGAGAWGCAG",
-            "len": 29,
-            "evalue": "2.3e-006",
-            "sites": 6,
-            "sig": "2.3e-006",
-            "pwm": [
-              [0.166667, 0.000000, 0.833333, 0.000000], 
-              [0.166667, 0.666667, 0.166667, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.166667, 0.000000, 0.833333, 0.000000], 
-              [0.000000, 0.000000, 0.166667, 0.833333], 
-              [0.000000, 0.166667, 0.000000, 0.833333], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 0.833333, 0.166667], 
-              [0.000000, 0.000000, 0.000000, 1.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.166667, 0.000000, 0.166667, 0.666667], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.166667, 0.000000, 0.000000, 0.833333], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.000000, 0.333333, 0.000000, 0.666667], 
-              [0.000000, 0.000000, 0.166667, 0.833333], 
-              [0.166667, 0.000000, 0.833333, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.000000, 0.166667, 0.833333, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.333333, 0.000000, 0.000000, 0.666667], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.833333, 0.166667, 0.000000], 
-              [0.833333, 0.000000, 0.166667, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000]
-            ],
-            "tomtom_matches": []
-          }, {
             "prog": "centrimo",
             "db": 0,
             "id": "MA0079.3",
@@ -2210,30 +2152,26 @@
               "offset": 5
             }, {
               "motif": 20,
-              "rc": false,
-              "offset": 0
-            }, {
-              "motif": 21,
               "rc": true,
               "offset": 4
             }, {
-              "motif": 22,
+              "motif": 21,
               "rc": false,
               "offset": 3
             }, {
-              "motif": 23,
+              "motif": 22,
               "rc": true,
               "offset": 9
             }, {
-              "motif": 24,
+              "motif": 23,
               "rc": false,
               "offset": 7
             }, {
-              "motif": 25,
+              "motif": 24,
               "rc": true,
               "offset": 0
             }, {
-              "motif": 27,
+              "motif": 26,
               "rc": true,
               "offset": 1
             }
@@ -2293,7 +2231,13 @@
             }
           ], [
             {
-              "motif": 26,
+              "motif": 25,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 27,
               "rc": false,
               "offset": 0
             }
@@ -2303,18 +2247,12 @@
               "rc": false,
               "offset": 0
             }
-          ], [
-            {
-              "motif": 29,
-              "rc": false,
-              "offset": 0
-            }
           ]
         ]
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
 /*
@@ -2419,7 +2357,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -3051,7 +2989,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -3248,7 +3186,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -5655,7 +5593,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -6212,7 +6150,7 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -6260,7 +6198,7 @@ CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -6660,7 +6598,7 @@ function uniform_weights(n) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -6995,7 +6933,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -7380,7 +7318,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -7426,7 +7364,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>

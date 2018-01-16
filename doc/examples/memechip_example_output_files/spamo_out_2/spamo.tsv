@@ -1,13 +1,8 @@
 prim_db	prim_id	prim_alt	prim_cons	sec_db	sec_id	sec_alt	sec_cons	trim_left	trim_right	red_db	red_id	red_alt	E-value	gap	orient	count	total	adj_p-value	p-value
-dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0456.1	opa	GMCCCCCCGCTG	0	0	.	.	.	6.13e+00	24	1	4	69	9.15e-07	8.24e-06
-dreme.xml	TTATCW	DREME-2	TTATCW	dreme.xml	MCRCCCW	DREME-1	MCACCCW	0	0	.	.	.	6.53e+00	18	2	6	265	9.41e-07	8.47e-06
-dreme.xml	TTATCW	DREME-2	TTATCW	meme.xml	GCAGTTAGGTGTGTCYTGAAGAGAWGCAG	MEME-3	GCAGTTAGGTGTGTCYTGAAGAGAWGCAG	0	0	.	.	.	8.20e+00	27	3	2	3	1.40e-06	1.26e-05
+dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0456.1	opa	GMCCCCCCGCTG	0	0	.	.	.	5.79e+00	24	1	4	68	8.64e-07	7.77e-06
+dreme.xml	TTATCW	DREME-2	TTATCW	dreme.xml	MCRCCCW	DREME-1	MCACCCW	0	0	.	.	.	6.96e+00	18	2	6	268	1.00e-06	9.03e-06
 dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0050.2	IRF1	NTTYASTTTCACTTTCDBTTT	3	0	.	.	.	8.49e+00	68	6	4	37	1.33e-06	1.19e-05
-dreme.xml	TTATCW	DREME-2	TTATCW	meme.xml	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	0	2	.	.	.	8.54e+00	24	7	8	289	1.26e-06	1.13e-05
-dreme.xml	TTATCW	DREME-2	TTATCW	meme.xml	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	0	2	.	.	.	8.54e+00	15	3	6	289	1.73e-06	1.55e-05
-dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0514.1	Sox3	CCTTTGTYYY	0	0	.	.	.	9.74e+00	84	4	5	83	1.44e-06	1.29e-05
-dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0514.1	Sox3	CCTTTGTYYY	0	0	.	.	.	9.74e+00	84	1	4	83	1.80e-06	1.62e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Oct 12 2017 at 17:35:52
-# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

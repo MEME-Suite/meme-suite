@@ -1,9 +1,9 @@
 # DREME 5.0.0
-#     command: dreme -v 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled
-#   positives: 812 from memechip_example_output_files/seqs-centered (Fri Oct 13 16:37:57 PDT 2017)
-#   negatives: 812 from memechip_example_output_files/seqs-shuffled (Fri Oct 13 16:37:57 PDT 2017)
+#     command: dreme -verbosity 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled
+#   positives: 812 from memechip_example_output_files/seqs-centered (Tue Dec 19 13:19:50 PST 2017)
+#   negatives: 812 from memechip_example_output_files/seqs-shuffled (Tue Dec 19 13:19:50 PST 2017)
 #        host: Timothys-iMac.rd.unr.edu
-#        when: Fri Oct 13 16:40:48 PDT 2017
+#        when: Tue Dec 19 13:24:50 PST 2017
 
 MEME version 5.0.0
 
@@ -72,4 +72,4 @@ letter-probability matrix: alength= 4 w= 6 nsites= 281 E= 5.7e-041
 
 
 # Stopping reason: E-value threshold exceeded
-#    Running time: 12.02 seconds
+#    Running time: 12.06 seconds

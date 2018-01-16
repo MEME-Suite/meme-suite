@@ -223,6 +223,37 @@ are to wait for the market to return to normal demand, or to completely
 regenerate our cluster with a higher spot pricing bid.
 </li>
 </ul>
+<h3>SGE Commands</h3>
+<h4>How to remove a dead node from the execution host list for the queue</h4>
+<pre>
+<ol>
+<li>
+# first, you need to disable the host from queue to avoid any jobs to be allocated to this host
+qmod -d all.q@thishost.com
+</li>
+<li>
+# wait for jobs to be finished execution on this host, then kill the execution script
+qconf -ke thishost.com
+</li>
+<li>
+# remove it from the cluster, this opens an editor, just remove the lines referring to this host
+qconf -mq all.q
+</li>
+<li>
+# remove it from allhosts group, this also opens an editor, remove lines referring to this host
+qconf -mhgrp @allhosts
+</li>
+<li>
+# remove it from execution host list
+qconf -de thishost
+# I normally go to the host and delete the sge scripts as well
+</li>
+</ol>
+</pre>
+<h4>How to see status of all nodes in the queue</h4>
+<pre>
+qstat -f
+</pre>
 <h3>Useful Log Files</h3>
 <pre>
 tomcat              /home/meme/tomcat/logs/catalina.out

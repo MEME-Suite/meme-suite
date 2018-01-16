@@ -22,7 +22,6 @@ public class Mast extends SubmitJob<Mast.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
-  private ComponentSequenceAlphabet alphabet;
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
   private ComponentJobDetails jobDetails;
@@ -35,7 +34,6 @@ public class Mast extends SubmitJob<Mast.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
-    public AlphabetDataSource alphabet;
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public String strands;
@@ -49,7 +47,6 @@ public class Mast extends SubmitJob<Mast.Data> {
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
-      if (alphabet != null) out.property("alphabet", alphabet);
       out.property("motifs", motifs);
       out.property("sequences", sequences);
       out.property("translate_dna", translateDNA);
@@ -129,7 +126,6 @@ public class Mast extends SubmitJob<Mast.Data> {
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
-      if (alphabet != null) list.add(alphabet);
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
         list.add((SequenceDataSource) sequences);
@@ -139,12 +135,6 @@ public class Mast extends SubmitJob<Mast.Data> {
   
     @Override
     public void cleanUp() {
-      if (alphabet != null) {
-        if (!alphabet.getFile().delete()) {
-          logger.log(Level.WARNING, "Unable to delete temporary file " +
-              alphabet.getFile());
-        }
-      }
       if (sequences != null && sequences instanceof SequenceDataSource) {
         if (!((SequenceDataSource) sequences).getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -171,7 +161,6 @@ public class Mast extends SubmitJob<Mast.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/mast.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/mast_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
@@ -203,11 +192,10 @@ public class Mast extends SubmitJob<Mast.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), motifs.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
         sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("alphabet", alphabet.getComponent());
     main.set("motifs", motifs.getComponent(request.getParameter("motifs_embed")));
     main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
@@ -223,7 +211,6 @@ public class Mast extends SubmitJob<Mast.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
-    FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     namer.createName("description");
@@ -235,9 +222,6 @@ public class Mast extends SubmitJob<Mast.Data> {
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
-    // Get the alphabet
-    data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
-    if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
     data.motifs = (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
     if (data.motifs != null) {

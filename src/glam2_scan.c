@@ -284,7 +284,7 @@ int main(int argc, char **argv) {
     char *glam2scan2html, *command;
     int glam2scan2htmllen, command_length, command_ret;
     // create the paths to the programs
-    glam2scan2html = get_meme_bin_file("glam2scan2html");
+    glam2scan2html = get_meme_libexec_file("glam2scan2html");
     // allocate memory for the command
     glam2scan2htmllen = (glam2scan2html != NULL ? strlen(glam2scan2html) : 0);
     command_length = glam2scan2htmllen + strlen(d.txt_filename) + strlen(d.html_filename) + 50;

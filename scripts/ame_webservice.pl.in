@@ -38,6 +38,7 @@ use StatusPage qw(arg_checks arg_end opt_uploaded opt_db_or_uploaded opt_choice 
 use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $motif_db_dir = '@MEMEDB@/motif_databases';
 # Required parameters
 my $sequences;

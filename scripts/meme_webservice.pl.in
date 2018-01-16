@@ -41,6 +41,7 @@ use StatusPage qw(arg_checks arg_end opt_uploaded opt_choice opt_integer opt_eva
 use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 # required parameters
 my $in_seqs;
 # option defaults
@@ -120,7 +121,7 @@ my $alphabet = $status->load_alphabet($alpha, $alphf);
 my @alph_args = (defined($alphf) ? ('-alph', $alphf) : ('-' . lc($alpha)));
 # Run fasta-shuffle-letters
 if ($shuffle) {
-  $status->run(PROG => 'fasta-shuffle-letters', BIN => $bin_dir,
+  $status->run(PROG => 'fasta-shuffle-letters', BIN => $libexec_dir,
       ARGS => [$in_seqs, $shuffled_seqs]);
   $sequences = $shuffled_seqs;
 }
@@ -136,7 +137,7 @@ if (defined($negfile) && $objfun eq "classic") {
   my @pspgen_args = ('-pos', $sequences, '-neg', $negfile, @alph_args, 
     '-minw', $psp_minw, '-maxw', $psp_maxw);
   push(@pspgen_args, '-maxrange', '-triples') if ($alphabet->equals(protein()));
-  $status->run(PROG => 'psp-gen', BIN => $bin_dir,
+  $status->run(PROG => 'psp-gen', BIN => $libexec_dir,
       ARGS => \@pspgen_args, OUT_FILE => 'priors.psp');
 }
 # Run MEME (let MEME manage the timeout)

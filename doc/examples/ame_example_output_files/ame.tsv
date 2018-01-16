@@ -107,6 +107,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 106	JASPAR_CORE_2014.meme	MA0470.1	E2F4	GGGCGGGAARN	5.91e-6	1.59e-2	9.43e0	2712	904	904	1808	1.11	62	6.86	55	3.04
 107	JASPAR_CORE_2014.meme	MA0123.1	abi4	CGSYGCCCCC	5.96e-6	1.60e-2	9.50e0	2712	904	904	1808	0.35	641	70.91	1128	62.39
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Oct 12 2017 at 16:03:23
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Dec 19 2017 at 12:54:02
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame -oc ame_example_output_files -control --shuffle-- -scoring avg -method fisher Klf1.fna JASPAR_CORE_2014.meme

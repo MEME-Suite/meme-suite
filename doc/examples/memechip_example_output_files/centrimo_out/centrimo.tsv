@@ -1,12 +1,12 @@
 db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin_location	bin_width	total_width	sites_in_bin	total_sites	p_success	p-value	mult_tests
    3	MA0493.1	Klf1	RRCCACACCCW	3.6e-78	   6.0e-81	        -184.72	         0.0	    100.0	        490	         356	        647	  0.20408	2.4e-83	       244
-   1	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	1.5e-67	   2.6e-70	        -160.24	         0.0	     99.0	        489	         344	        663	  0.20245	1.1e-72	       244
+   1	WGGGTGTGGYY	MEME-1	WGGGTGTGGYY	3.4e-76	   5.7e-79	        -180.17	         0.0	    100.0	        490	         359	        662	  0.20408	2.3e-81	       244
    3	MA0039.2	Klf4	DGGGYGKGGC	1.9e-62	   3.2e-65	        -148.51	         0.0	    111.0	        491	         369	        697	  0.22607	1.3e-67	       245
    2	MCRCCCW	DREME-1	MCACCCW	7.0e-59	   1.2e-61	        -140.31	         0.0	    126.0	        494	         343	        587	  0.25506	4.7e-64	       246
    3	MA0036.2	GATA2	WRDTTCTTATCTSH	1.9e-43	   3.2e-46	        -104.75	         0.0	    179.0	        487	         339	        488	  0.36756	1.3e-48	       243
    3	MA0599.1	KLF5	GCCCCDCCCH	3.6e-43	   6.0e-46	        -104.12	         0.0	    105.0	        491	         308	        653	  0.21385	2.5e-48	       245
-   1	VWGATAAR	MEME-2	VWGATAAR	1.3e-40	   2.1e-43	         -98.26	         0.0	    183.0	        493	         345	        504	  0.37120	8.6e-46	       246
    2	TTATCW	DREME-2	TTATCW	7.3e-40	   1.2e-42	         -96.51	         0.0	    175.0	        495	         330	        496	  0.35354	4.9e-45	       247
+   1	VWGATAAR	MEME-2	VWGATAAR	9.1e-40	   1.5e-42	         -96.29	         0.0	    183.0	        493	         344	        505	  0.37120	6.2e-45	       246
    3	MA0035.3	Gata1	TYCTTATCTSY	7.9e-39	   1.3e-41	         -94.13	         0.0	    184.0	        490	         320	        459	  0.37551	5.4e-44	       244
    3	MA0300.1	GAT1	YYGATAAG	3.1e-35	   5.3e-38	         -85.84	         0.0	    183.0	        493	         348	        529	  0.37120	2.1e-40	       246
    3	MA0140.2	TAL1::GATA1	MTTATCWSNNNNNHVCAG	5.6e-33	   9.4e-36	         -80.66	         0.0	    145.0	        483	         251	        413	  0.30021	3.9e-38	       241
@@ -52,6 +52,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    3	MA0048.1	NHLH1	NCGCAGCTGCGB	7.0e0	   1.2e-2	          -4.45	         0.0	     89.0	        489	         112	        433	  0.18200	4.8e-5	       244
    3	MA0525.1	TP63	DDRCAWGYYCARRCWTGYHY	7.8e0	   1.3e-2	          -4.34	         0.0	     55.0	        481	          68	        369	  0.11435	5.4e-5	       240
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Oct 11 2017 at 17:45:58
-# The format of this file is described at http://meme-suite.org/doc/centrimo-output-format.html.
+# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Dec 19 2017 at 12:54:02
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/centrimo-output-format.html.
 # centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

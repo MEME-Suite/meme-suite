@@ -191,8 +191,8 @@ int main(int argc, char **argv) {
   char *glam2html, *glam2psfm, *command;
   int glam2htmllen, glam2psfmlen, command_length, command_ret;
   // create the paths to the programs
-  glam2html = get_meme_bin_file("glam2html");
-  glam2psfm = get_meme_bin_file("glam2psfm");
+  glam2html = get_meme_libexec_file("glam2html");
+  glam2psfm = get_meme_libexec_file("glam2psfm");
   // allocate memory for the command
   glam2htmllen = (glam2html != NULL ? strlen(glam2html) : 0);
   glam2psfmlen = (glam2psfm != NULL ? strlen(glam2psfm) : 0);

@@ -4,9 +4,10 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-distdir = $(PACKAGE_NAME)-${PACKAGE_VERSION}
+distdir = ${PACKAGE_NAME}-${PACKAGE_VERSION}
+memelibdir = ${libdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
-export memedatadir
 
 SUBDIRS = src scripts tests doc etc
 
@@ -21,7 +22,8 @@ SEDSPEC = \
   -e 's%@expiry@%${EXPIRY}%' \
   -e 's%@bin.dir@%$(bindir)%' \
   -e 's%@etc.dir@%$(sysconfdir)%' \
-  -e 's%@lib.dir@%$(libdir)%' \
+  -e 's%@lib.dir@%$(memelibdir)%' \
+  -e 's%@libexec.dir@%$(memelibexecdir)%' \
   -e 's%@db.dir@%$(MEME_DB)%' \
   -e 's%@sendmail@%$(SENDMAIL)%' \
   -e 's%@quota@%$(QUOTA)%'
@@ -94,7 +96,7 @@ dist-hook:
 	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
 
 sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-Portfile: dist
+Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	echo ${sha256}
 	sed -e 's/@SHA256@/$(sha256)/' \
 	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile

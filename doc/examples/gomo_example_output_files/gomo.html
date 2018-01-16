@@ -280,7 +280,7 @@ div.big.prog_logo {
 <script type="text/javascript">
     
     /* START INCLUDED FILE "constants.js" */
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
     /* END INCLUDED FILE "constants.js" */
     
   
@@ -388,7 +388,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -1241,7 +1241,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -1626,7 +1626,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -1672,7 +1672,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>
@@ -2197,7 +2197,7 @@ function print_doc_para(id, doc_type, extra) {
 <tr>
 <td><a href="#motif_crp">crp</a></td>
 <td><a href="#motif_crp"><img src="res/logo1.png" height="80" alt="Missing Motif crp Logo" title="Motif crp Logo" border="0"></a></td>
-<td align="center"><a href="#motif_crp">13</a></td>
+<td align="center"><a href="#motif_crp">17</a></td>
 <td>
 <span class="bp">BP </span>carbohydrate transport<br><span class="mf">MF </span>sugar transmembrane transporter activity<br><span class="bp">BP </span>cellular carbohydrate catabolic process<br><span class="mf">MF </span>intramolecular oxidoreductase activity, interconverting aldoses and ketoses<br><span class="bp">BP </span>cellular macromolecule catabolic process<br>
 </td>
@@ -2289,8 +2289,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0008643" target="go_query">GO:0008643</a></td>
 <td align="center">1.075e-04</td>
-<td align="center">1.235e-05</td>
-<td align="center">6.673e-03</td>
+<td align="center">3.369e-06</td>
+<td align="center">1.820e-03</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2302,8 +2302,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051119" target="go_query">GO:0051119</a></td>
 <td align="center">2.285e-04</td>
-<td align="center">2.751e-05</td>
-<td align="center">9.858e-03</td>
+<td align="center">1.797e-05</td>
+<td align="center">5.612e-03</td>
 <td align="center">~5%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2315,8 +2315,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044275" target="go_query">GO:0044275</a></td>
 <td align="center">2.652e-04</td>
-<td align="center">3.650e-05</td>
-<td align="center">9.858e-03</td>
+<td align="center">2.077e-05</td>
+<td align="center">5.612e-03</td>
 <td align="center">~7%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2327,8 +2327,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015144" target="go_query">GO:0015144</a></td>
 <td align="center">2.665e-04</td>
-<td align="center">3.650e-05</td>
-<td align="center">9.858e-03</td>
+<td align="center">2.077e-05</td>
+<td align="center">5.612e-03</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2340,8 +2340,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016861" target="go_query">GO:0016861</a></td>
 <td align="center">3.954e-04</td>
-<td align="center">5.896e-05</td>
-<td align="center">1.365e-02</td>
+<td align="center">3.313e-05</td>
+<td align="center">7.670e-03</td>
 <td align="center">~14%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2352,8 +2352,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016860" target="go_query">GO:0016860</a></td>
 <td align="center">4.737e-04</td>
-<td align="center">7.187e-05</td>
-<td align="center">1.456e-02</td>
+<td align="center">4.380e-05</td>
+<td align="center">8.873e-03</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2364,8 +2364,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016052" target="go_query">GO:0016052</a></td>
 <td align="center">5.421e-04</td>
-<td align="center">8.478e-05</td>
-<td align="center">1.520e-02</td>
+<td align="center">4.997e-05</td>
+<td align="center">8.999e-03</td>
 <td align="center">~3%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2376,8 +2376,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009057" target="go_query">GO:0009057</a></td>
 <td align="center">5.850e-04</td>
-<td align="center">9.377e-05</td>
-<td align="center">1.520e-02</td>
+<td align="center">6.008e-05</td>
+<td align="center">9.737e-03</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2388,8 +2388,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016853" target="go_query">GO:0016853</a></td>
 <td align="center">7.322e-04</td>
-<td align="center">1.230e-04</td>
-<td align="center">1.812e-02</td>
+<td align="center">7.524e-05</td>
+<td align="center">1.109e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2400,8 +2400,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0044265" target="go_query">GO:0044265</a></td>
 <td align="center">8.893e-04</td>
-<td align="center">1.432e-04</td>
-<td align="center">1.934e-02</td>
+<td align="center">9.264e-05</td>
+<td align="center">1.251e-02</td>
 <td align="center">~6%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2412,8 +2412,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019321" target="go_query">GO:0019321</a></td>
 <td align="center">1.272e-03</td>
-<td align="center">2.061e-04</td>
-<td align="center">2.569e-02</td>
+<td align="center">1.516e-04</td>
+<td align="center">1.890e-02</td>
 <td align="center">~16%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2421,6 +2421,54 @@ function print_doc_para(id, doc_type, extra) {
 <td>
 <a href="http://regulondb.ccg.unam.mx/search?term=fucP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucP (51)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fucA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucA (52)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=rhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">rhaB (83)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=araB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">araB (144)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=xylA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">xylA (178)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=rbsD&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">rbsD (364)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=aldA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">aldA (1071)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=yiaK&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">yiaK (1938)</a>
 </td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019200" target="go_query">GO:0019200</a></td>
+<td align="center">2.739e-03</td>
+<td align="center">4.486e-04</td>
+<td align="center">4.930e-02</td>
+<td align="center">~16%
+      </td>
+<td align="left"><span class="mf">MF </span></td>
+<td>carbohydrate kinase activity</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=fucP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucP (51)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=rhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">rhaB (83)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=araB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">araB (144)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fruB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fruB (147)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fruB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fruB (148)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=xylA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">xylA (178)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nanA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nanA (201)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=dgoR&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">dgoR (242)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=rbsD&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">rbsD (364)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=kdgK&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">kdgK (963)</a>, ...2 more...</td>
+</tr>
+<tr valign="top" class="normal">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0005624" target="go_query">GO:0005624</a></td>
+<td align="center">3.009e-03</td>
+<td align="center">5.048e-04</td>
+<td align="center">4.930e-02</td>
+<td align="center">~38%
+      </td>
+<td align="left"><span class="cc">CC </span></td>
+<td>membrane fraction</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=tnaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">tnaC (1)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gapA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gapA (2)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=deoC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">deoC (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adhE&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adhE (33)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=udp&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">udp (55)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gltA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gltA (58)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ycaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ycaC (81)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ptsH&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ptsH (102)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fbaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fbaB (212)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=wrbA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">wrbA (243)</a>, ...51 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0000267" target="go_query">GO:0000267</a></td>
+<td align="center">3.009e-03</td>
+<td align="center">5.048e-04</td>
+<td align="center">4.930e-02</td>
+<td align="center">~21%
+      </td>
+<td align="left"><span class="cc">CC </span></td>
+<td>cell fraction</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=tnaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">tnaC (1)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gapA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gapA (2)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=deoC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">deoC (25)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=adhE&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">adhE (33)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=udp&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">udp (55)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=gltA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">gltA (58)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ycaC&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ycaC (81)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ptsH&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ptsH (102)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fbaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fbaB (212)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=wrbA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">wrbA (243)</a>, ...51 more...</td>
+</tr>
+<tr valign="top" class="implied">
+<td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0005975" target="go_query">GO:0005975</a></td>
+<td align="center">3.032e-03</td>
+<td align="center">5.171e-04</td>
+<td align="center">4.930e-02</td>
+<td align="center">~0%
+      </td>
+<td align="left"><span class="bp">BP </span></td>
+<td>carbohydrate metabolic process</td>
+<td>
+<a href="http://regulondb.ccg.unam.mx/search?term=mipA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mipA (36)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fucP&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucP (51)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fucA&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fucA (52)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=rhaB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">rhaB (83)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=mltB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">mltB (115)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=araB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">araB (144)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fruB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fruB (147)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=fruB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">fruB (148)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=nagB&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">nagB (153)</a>, <a href="http://regulondb.ccg.unam.mx/search?term=ybjQ&amp;amp;type=gene&amp;amp;organism=ECK12" target="gene_query">ybjQ (158)</a>, ...34 more...</td>
 </tr>
 </tbody>
 </table>
@@ -2467,8 +2515,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0051704" target="go_query">GO:0051704</a></td>
 <td align="center">1.801e-04</td>
-<td align="center">1.404e-05</td>
-<td align="center">2.191e-02</td>
+<td align="center">2.021e-05</td>
+<td align="center">3.020e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2479,8 +2527,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042710" target="go_query">GO:0042710</a></td>
 <td align="center">4.020e-04</td>
-<td align="center">4.716e-05</td>
-<td align="center">2.466e-02</td>
+<td align="center">4.829e-05</td>
+<td align="center">3.020e-02</td>
 <td align="center">~15%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2491,8 +2539,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0031504" target="go_query">GO:0031504</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.106e-04</td>
-<td align="center">2.466e-02</td>
+<td align="center">1.348e-04</td>
+<td align="center">3.020e-02</td>
 <td align="center">100%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2504,8 +2552,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009252" target="go_query">GO:0009252</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.106e-04</td>
-<td align="center">2.466e-02</td>
+<td align="center">1.348e-04</td>
+<td align="center">3.020e-02</td>
 <td align="center">~89%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2517,8 +2565,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009273" target="go_query">GO:0009273</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.106e-04</td>
-<td align="center">2.466e-02</td>
+<td align="center">1.348e-04</td>
+<td align="center">3.020e-02</td>
 <td align="center">~29%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2530,8 +2578,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0007047" target="go_query">GO:0007047</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.106e-04</td>
-<td align="center">2.466e-02</td>
+<td align="center">1.348e-04</td>
+<td align="center">3.020e-02</td>
 <td align="center">~37%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2543,8 +2591,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042546" target="go_query">GO:0042546</a></td>
 <td align="center">8.308e-04</td>
-<td align="center">1.106e-04</td>
-<td align="center">2.466e-02</td>
+<td align="center">1.348e-04</td>
+<td align="center">3.020e-02</td>
 <td align="center">~8%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2556,8 +2604,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0016798" target="go_query">GO:0016798</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.718e-04</td>
-<td align="center">2.980e-02</td>
+<td align="center">1.774e-04</td>
+<td align="center">3.093e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2569,8 +2617,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0004553" target="go_query">GO:0004553</a></td>
 <td align="center">1.101e-03</td>
-<td align="center">1.718e-04</td>
-<td align="center">2.980e-02</td>
+<td align="center">1.774e-04</td>
+<td align="center">3.093e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2624,8 +2672,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009061" target="go_query">GO:0009061</a></td>
 <td align="center">3.737e-04</td>
-<td align="center">6.401e-05</td>
-<td align="center">4.123e-02</td>
+<td align="center">5.166e-05</td>
+<td align="center">4.198e-02</td>
 <td align="center">~54%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2636,8 +2684,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0045333" target="go_query">GO:0045333</a></td>
 <td align="center">5.182e-04</td>
-<td align="center">8.535e-05</td>
-<td align="center">4.123e-02</td>
+<td align="center">8.141e-05</td>
+<td align="center">4.198e-02</td>
 <td align="center">15%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2648,8 +2696,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0030151" target="go_query">GO:0030151</a></td>
 <td align="center">6.633e-04</td>
-<td align="center">1.050e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">9.994e-05</td>
+<td align="center">4.198e-02</td>
 <td align="center">100%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2661,8 +2709,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0015980" target="go_query">GO:0015980</a></td>
 <td align="center">9.717e-04</td>
-<td align="center">1.628e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">1.567e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~6%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2673,8 +2721,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0006091" target="go_query">GO:0006091</a></td>
 <td align="center">9.717e-04</td>
-<td align="center">1.628e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">1.567e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2685,8 +2733,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0017004" target="go_query">GO:0017004</a></td>
 <td align="center">1.063e-03</td>
-<td align="center">1.836e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">1.746e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~46%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2698,8 +2746,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043623" target="go_query">GO:0043623</a></td>
 <td align="center">1.063e-03</td>
-<td align="center">1.836e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">1.746e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~9%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2711,8 +2759,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0042592" target="go_query">GO:0042592</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.369e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">2.420e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~1%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2723,8 +2771,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0048878" target="go_query">GO:0048878</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.369e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">2.420e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~2%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2735,8 +2783,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0019725" target="go_query">GO:0019725</a></td>
 <td align="center">1.382e-03</td>
-<td align="center">2.369e-04</td>
-<td align="center">4.123e-02</td>
+<td align="center">2.420e-04</td>
+<td align="center">4.198e-02</td>
 <td align="center">~4%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2747,8 +2795,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="normal">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0009055" target="go_query">GO:0009055</a></td>
 <td align="center">1.539e-03</td>
-<td align="center">2.661e-04</td>
-<td align="center">4.210e-02</td>
+<td align="center">2.689e-04</td>
+<td align="center">4.241e-02</td>
 <td align="center">~13%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2759,8 +2807,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065007" target="go_query">GO:0065007</a></td>
 <td align="center">1.695e-03</td>
-<td align="center">2.953e-04</td>
-<td align="center">4.283e-02</td>
+<td align="center">3.172e-04</td>
+<td align="center">4.586e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2771,8 +2819,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0065008" target="go_query">GO:0065008</a></td>
 <td align="center">1.839e-03</td>
-<td align="center">3.285e-04</td>
-<td align="center">4.397e-02</td>
+<td align="center">3.526e-04</td>
+<td align="center">4.705e-02</td>
 <td align="center">~0%
       </td>
 <td align="left"><span class="bp">BP </span></td>
@@ -2783,8 +2831,8 @@ function print_doc_para(id, doc_type, extra) {
 <tr valign="top" class="implied">
 <td align="left"><a href="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO:0043169" target="go_query">GO:0043169</a></td>
 <td align="center">2.049e-03</td>
-<td align="center">3.678e-04</td>
-<td align="center">4.571e-02</td>
+<td align="center">3.998e-04</td>
+<td align="center">4.954e-02</td>
 <td align="center">~9%
       </td>
 <td align="left"><span class="mf">MF </span></td>
@@ -2796,7 +2844,7 @@ function print_doc_para(id, doc_type, extra) {
 </table>
 </div>
 <br><div class="bar">
-<a name="version"></a><b>GOMo version:</b><br>5.0.0 (Release date: Wed Oct 11 17:39:42 2017 -0700)<br><br><a name="reference"></a><b>Reference:</b><br><div class="cite">
+<a name="version"></a><b>GOMo version:</b><br>5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)<br><br><a name="reference"></a><b>Reference:</b><br><div class="cite">
         Mikael Bodén and Timothy L. Bailey,
         "Associating transcription factor binding site motifs with target Go terms and target genes", 
         <i>Nucleic Acids Research</i>, <b>36</b>, 4108-4117, 2008. 
@@ -2814,7 +2862,7 @@ function print_doc_para(id, doc_type, extra) {
       This information can also be useful in the event you wish to report
       a problem with the GOMo software.<br><br>
       Command:<br><textarea rows="5" class="cmd" readonly>gomo --oc gomo_example_output_files --dag go.dag --motifs dpinteract_subset.meme bacteria_escherichia_coli_k12_1000_199.na.csv ama.xml</textarea><br><br>
-      Seed: 1758906629<br><br>
+      Seed: 2644236149<br><br>
       Significance Threshold: 0.05<br>
 </div>
 </body>

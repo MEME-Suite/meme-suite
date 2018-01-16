@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "crp0.fna", "-oc", "meme_example_output_files", "-dna",
@@ -27,8 +27,9 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": -1,
-          "maxsize": 100000,
+          "searchsize": 1890,
+          "maxsize": 0,
+          "norand": "no",
           "csites": 1000,
           "hsfrac": 0,
           "prior": "dirichlet",
@@ -40,7 +41,7 @@
           "noendgaps": false,
           "substring": true,
           "seed": 0,
-          "brief": 0
+          "brief": 1000
         },
         "alphabet": {
           "name": "DNA",
@@ -124,8 +125,10 @@
         "sequence_db": {
           "primary_source": "crp0.fna",
           "primary_count": 18,
+          "primary_positions": 1890,
           "control_source": "--none--",
           "control_count": 0,
+          "control_positions": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304],
           "sequences": [
             {
@@ -215,7 +218,7 @@
             "re": 15.3,
             "llr": 191,
             "bt": 7.2817,
-            "time": 0.385091,
+            "time": 0.376611,
             "psm": [
               [-1081, -82, -82, 135], [-245, -82, 150, -13], 
               [-1081, 18, -1081, 135], [-45, -1081, 177, -145], 
@@ -407,7 +410,7 @@
             "re": 17.5,
             "llr": 24,
             "bt": 9.783,
-            "time": 0.621615,
+            "time": 0.611626,
             "psm": [
               [-765, 235, -765, -765], [-765, -765, 235, -765], 
               [-765, -765, 235, -765], [-765, 135, -765, 71], 
@@ -454,7 +457,7 @@
             "re": 22.9,
             "llr": 48,
             "bt": 8.77981,
-            "time": 0.869792,
+            "time": 0.852382,
             "psm": [
               [-823, -823, 235, -823], [-823, 235, -823, -823], 
               [171, -823, -823, -823], [-823, -823, -823, 171], 
@@ -719,7 +722,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
 /*
@@ -824,7 +827,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -1491,7 +1494,7 @@ function make_help_button(container, help_topic) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -1608,7 +1611,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -1805,7 +1808,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4212,7 +4215,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -5233,7 +5236,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  if (data.options.brief) {
+  if (data.sequence_db.primary_count > data.options.brief) {
     set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
@@ -6103,7 +6106,7 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  if (sequences) {		// no sequences if --brief
+  if (sequences) {		// no sequences if -brief
     for (i = 0; i < sequences.length; i++) {
       sequence = sequences[i];
       sequence["sites"] = [];
@@ -6146,7 +6149,7 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    if (data.options.brief) {
+    if (data.sequence_db.primary_count > data.options.brief) {
       $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
     } else {
       make_blocks();
@@ -7283,7 +7286,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_site_start">
       <p>The position in the sequence where the motif site starts. If a motif
-      started right at the begining of a sequence it would be described as
+      started right at the beginning of a sequence it would be described as
       starting at position 1.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -7350,7 +7353,7 @@ td.on span.substring_on, td.off span.substring_off {
       <p>The combined match <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background) 
       would have position <i>p</i>-values such that the product is smaller
-      or equal to the value calulated for the sequence under test.</p>
+      or equal to the value calculated for the sequence under test.</p>
       <p>The position <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background)
       would have a match to the motif under test with a score greater or equal
@@ -7399,6 +7402,11 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_seq_count">
       <p>The number of FASTA sequences provided in this input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7733,6 +7741,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>
@@ -7740,6 +7749,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
         </tr>
         <tr class="col_control">
           <td class="col_control">Control Sequences</td>
@@ -7747,6 +7757,7 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="ins_control_psp" class="col_control col_psp"></td>
           <td id="ins_control_alphabet" class="col_control"></td>
           <td id="ins_control_count" class="col_control"></td>
+          <td id="ins_control_positions" class="col_control"></td>
         </tr>
       </table>
       <script>
@@ -7755,9 +7766,11 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
         $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
+        $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
           $("ins_seq_psp").innerHTML = db.psp_source;
         }
@@ -7876,6 +7889,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -7923,10 +7944,15 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
+        $("opt_searchsize").textContent = data.options.searchsize;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
         if (typeof data.options.wg != "undefined") {
           $("opt_wg").textContent = data.options.wg;
-        }
-        else {
+        } else {
           $("opt_wg").parentElement.style.display = "none"
         }
         if (typeof data.options.ws != "undefined") {

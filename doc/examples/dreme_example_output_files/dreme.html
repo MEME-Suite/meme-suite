@@ -8,7 +8,7 @@
       var data = {
         "program": "dreme",
         "version": "5.0.0",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "cmd": [
           "dreme", "-oc", "dreme_example_output_files", "-png", "-p",
           "Klf1.fna"
@@ -741,15 +741,15 @@
         ],
         "runtime": {
           "host": "Timothys-iMac.rd.unr.edu",
-          "when": "Fri Oct 13 16:32:45 PDT 2017",
-          "cpu": 296.78,
-          "real": 299.38,
+          "when": "Tue Dec 19 13:14:40 PST 2017",
+          "cpu": 295.82,
+          "real": 298.40,
           "stop": "evalue"
         }
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
 /*
@@ -854,7 +854,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -2154,7 +2154,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -2351,7 +2351,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4758,7 +4758,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {

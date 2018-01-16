@@ -49,6 +49,9 @@ def meme_bin(target_program):
     prog = os.path.join('@BINDIR@', target_program)
     if os.path.exists(prog):
         return prog
+    prog = os.path.join('@LIBEXECDIR@', target_program)
+    if os.path.exists(prog):
+        return prog
     return None
 
 def meme_etc(target_file):

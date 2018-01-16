@@ -1,6 +1,6 @@
 prim_db	prim_id	prim_alt	prim_cons	sec_db	sec_id	sec_alt	sec_cons	trim_left	trim_right	red_db	red_id	red_alt	E-value	gap	orient	count	total	adj_p-value	p-value
 JASPAR_CORE_2014	MA0545.1	HLH-1	SAACAGCTGNC	JASPAR_CORE_2014	MA0095.2	YY1	CAARATGGCBGC	0	0	.	.	.	9.62e+00	122	6	3	13	1.44e-06	1.30e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Oct 12 2017 at 17:35:52
-# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -keepprimary -primary MA0545.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

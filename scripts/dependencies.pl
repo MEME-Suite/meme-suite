@@ -83,6 +83,18 @@ check_module("XML::Simple",
 check_module("XML::Parser::Expat", 
 ); # MEME, DREME parsers and DiffXML for smoke test
 
+print "\n";
+
+print "Checking Optional Modules:\n";
+check_module("Log::Log4perl", 
+  desc   =>  "Used for logging and debugging by developers."
+); #general
+
+check_module("Math::CDF", 
+  imports => [qw(:all)], 
+  desc    => "Only required for fasta-enriched-center script (which is not called by the web scripts)."
+); # fasta-enriched-center
+
 check_module("Sys::Hostname"
 ); # website and webservice
 
@@ -99,18 +111,6 @@ check_module("XML::Compile::WSDL11",
 check_module("XML::Compile::Transport::SOAPHTTP",
   desc => "Used for downloading sequence databases from RSAT"
 );
-
-print "\n";
-
-print "Checking Optional Modules:\n";
-check_module("Log::Log4perl", 
-  desc   =>  "Used for logging and debugging by developers."
-); #general
-
-check_module("Math::CDF", 
-  imports => [qw(:all)], 
-  desc    => "Only required for fasta-enriched-center script (which is not called by the web scripts)."
-); # fasta-enriched-center
 
 print "\n";
 

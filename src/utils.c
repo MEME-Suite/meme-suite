@@ -1209,6 +1209,29 @@ char* get_meme_bin_file(const char* file_name) {
 }
 
 /******************************************************************
+ * This function checks the environment variables MEME_BIN_DIRS and
+ * MEME_LIBEXEC_DIR for a file with the given name. If neither of those
+ * is set then it will look for the file in the compiled LIBEXEC_DIR.
+ * If the file is found then an allocated path is returned to it,
+ * alternatively NULL is returned if no such file exists.
+ * The caller is responsible for freeing memory.
+******************************************************************/
+char* get_meme_libexec_file(const char* file_name) {
+  struct stat stat_buffer;
+  const char *dirs;
+  char *path;
+  dirs = getenv("MEME_BIN_DIRS");
+  if (dirs == NULL) dirs = getenv("MEME_LIBEXEC_DIR");
+  if (dirs != NULL) {
+    return get_meme_dirs_file(dirs, file_name);
+  }
+  path = make_path_to_file(LIBEXEC_DIR, file_name);
+  if (stat(path, &stat_buffer) == 0) return path;
+  free(path);
+  return NULL;
+}
+
+/******************************************************************
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.

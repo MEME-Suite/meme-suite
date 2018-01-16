@@ -2238,7 +2238,7 @@ int main(int argc, char *argv[])
   if (options.out_dir != NULL && options.html) {
     // generate HTML
     char *prog;
-    prog = get_meme_bin_file("mast_xml_to_html");
+    prog = get_meme_libexec_file("mast_xml_to_html");
     if (prog != NULL) {
       STR_T *cmd;
       int ret;
@@ -2268,7 +2268,7 @@ int main(int argc, char *argv[])
   if (options.out_dir != NULL && options.mast2txt) {
     // generate HTML
     char *prog;
-    prog = get_meme_bin_file("mast_xml_to_txt");
+    prog = get_meme_libexec_file("mast_xml_to_txt");
     if (prog != NULL) {
       STR_T *cmd;
       int ret;

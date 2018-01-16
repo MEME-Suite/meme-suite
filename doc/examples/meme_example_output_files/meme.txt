@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Wed Oct 11 17:39:42 2017 -0700)
+MEME version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -63,8 +63,8 @@ em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 trim:   wg=             11    ws=              1    endgaps=       yes
 data:   n=            1890    N=              18
-sample: seed=            0    hsfrac=          0    maxwords=       -1
-        maxsize=    100000    csites=       1000
+sample: seed=            0    hsfrac=          0
+        searchsize=   1890    norand=         no    csites=       1000
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
 Background letter frequencies (from file dataset with add-one prior applied):
@@ -237,7 +237,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 
 
 
-Time  0.39 secs.
+Time  0.38 secs.
 
 ********************************************************************************
 
@@ -336,7 +336,7 @@ CGG[CT]GGGG
 
 
 
-Time  0.62 secs.
+Time  0.61 secs.
 
 ********************************************************************************
 
@@ -448,7 +448,7 @@ GCATC[GA]G[AG][CGT][GC]AGA
 
 
 
-Time  0.87 secs.
+Time  0.85 secs.
 
 ********************************************************************************
 

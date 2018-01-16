@@ -79,7 +79,7 @@ unless ($opts_ok) {
 my $alphabet = $status->load_alphabet($alpha, $alphf);
 my @alph_args = (defined($alphf) ? ('-alph', $alphf) : ('-' . lc($alpha)));
 # construct the arguments to dreme
-my @dreme_args = ('-v', 1, '-oc', '.', @alph_args);
+my @dreme_args = ('-verbosity', 1, '-oc', '.', @alph_args);
 push(@dreme_args, '-p', $positives);
 push(@dreme_args, '-n', $negatives) if $negatives;
 push(@dreme_args, '-norc') if ($norc);
