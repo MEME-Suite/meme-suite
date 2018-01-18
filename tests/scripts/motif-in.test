@@ -14,8 +14,7 @@ my @dist_dirs = ($ENV{'MEME_DIST_DIR'});
 my $np = 5;
 if (&is_comprehensive()) {
   if (! defined $ENV{'OLD_MEME_BIN_DIR'}) {
-    #printf("ERROR: --comprehensive needs environment variable OLD_MEME_BIN_DIR set to the bin/ of an OLDER version of MEME.\n");
-    &process_result("ERROR", "--comprehensive needs environment variable OLD_MEME_BIN_DIR set to the bin/ of an OLDER version of MEME.");
+    &process_result("ERROR", "motif-in", "", "--comprehensive needs environment variable OLD_MEME_BIN_DIR set to the bin/ of an OLDER version of MEME.");
     exit(1);
   }
   #@dist_dirs = ();
