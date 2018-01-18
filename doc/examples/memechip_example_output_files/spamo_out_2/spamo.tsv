@@ -3,6 +3,6 @@ dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0456.1	opa	GMCCCCCCGCTG	0	0	.
 dreme.xml	TTATCW	DREME-2	TTATCW	dreme.xml	MCRCCCW	DREME-1	MCACCCW	0	0	.	.	.	6.96e+00	18	2	6	268	1.00e-06	9.03e-06
 dreme.xml	TTATCW	DREME-2	TTATCW	JASPAR_CORE_2014	MA0050.2	IRF1	NTTYASTTTCACTTTCDBTTT	3	0	.	.	.	8.49e+00	68	6	4	37	1.33e-06	1.19e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:07
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary TTATCW memechip_example_output_files/Klf1.fna memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

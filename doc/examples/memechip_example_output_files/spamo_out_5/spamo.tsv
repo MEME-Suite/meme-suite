@@ -4,6 +4,6 @@ JASPAR_CORE_2014	MA0531.1	CTCF	CCRMYAGRTGGCGCY	JASPAR_CORE_2014	MA0359.1	RAP1	CA
 JASPAR_CORE_2014	MA0531.1	CTCF	CCRMYAGRTGGCGCY	JASPAR_CORE_2014	MA0359.1	RAP1	CACCCATACA	0	0	.	.	.	1.43e+00	111	8	4	25	3.16e-06	2.84e-05
 JASPAR_CORE_2014	MA0531.1	CTCF	CCRMYAGRTGGCGCY	JASPAR_CORE_2014	MA0271.1	ARG80	WGACDC	0	0	.	.	.	4.87e+00	48	8	6	65	6.97e-07	6.27e-06
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:07
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_5 -bgfile memechip_example_output_files/background -keepprimary -primary MA0531.1 memechip_example_output_files/Klf1.fna JASPAR_CORE_2014.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

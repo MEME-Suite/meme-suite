@@ -9,6 +9,6 @@ meme.xml	WGGGTGTGGYY	MEME-1	WGGGTGTGGYY	JASPAR_CORE_2014	MA0289.1	DAL80	CGATAAG	
 meme.xml	WGGGTGTGGYY	MEME-1	WGGGTGTGGYY	JASPAR_CORE_2014	MA0300.1	GAT1	YYGATAAG	1	0	JASPAR_CORE_2014	MA0309.1	GZF3	8.18e+00	24	6	7	210	1.18e-06	1.06e-05
 meme.xml	WGGGTGTGGYY	MEME-1	WGGGTGTGGYY	JASPAR_CORE_2014	MA0164.1	Nr2e3	CAAGCTT	0	0	.	.	.	7.31e+00	68	1	4	74	1.05e-06	9.49e-06
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:07
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYY memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

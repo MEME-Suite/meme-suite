@@ -12,6 +12,6 @@ TTATCW	MA0307.1	0	0.000636768	0.377603	0.125434	5	TTATCT	TTATC	-
 TTATCW	MA0029.1	2	0.000752185	0.446046	0.127002	6	TTATCT	TCTTATCTTATCTT	-
 TTATCW	MA0542.1	2	0.00121752	0.721988	0.179874	6	TTATCT	TCTTATCA	+
 
-# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:08
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/tomtom-output-format.html.
+# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:08
+# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
 # /Users/t.bailey/meme_hg/discriminative-meme/BUILD/bin/tomtom -verbosity 1 -oc memechip_example_output_files/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

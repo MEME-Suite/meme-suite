@@ -220,8 +220,10 @@ int meme_main(
     model->max_w = max_w;
 
     // Initialize from consensus?
-    if (ncons >= imotif) e_cons = dataset->p_point->e_cons0[imotif-1]; 	// consensus sequence 
-    if (ncons >= imotif) model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
+    if (ncons >= imotif) {
+      e_cons = dataset->p_point->e_cons0[imotif-1]; 	// consensus sequence 
+      model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
+    }
 
     // 29-05-06: Also print motif number if printing of sites is requested:
     if (!NO_STATUS) {

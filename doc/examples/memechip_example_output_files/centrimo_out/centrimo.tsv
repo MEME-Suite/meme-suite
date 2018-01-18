@@ -52,6 +52,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    3	MA0048.1	NHLH1	NCGCAGCTGCGB	7.0e0	   1.2e-2	          -4.45	         0.0	     89.0	        489	         112	        433	  0.18200	4.8e-5	       244
    3	MA0525.1	TP63	DDRCAWGYYCARRCWTGYHY	7.8e0	   1.3e-2	          -4.34	         0.0	     55.0	        481	          68	        369	  0.11435	5.4e-5	       240
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Dec 19 2017 at 12:54:02
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/centrimo-output-format.html.
+# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Jan 10 2018 at 15:58:05
+# The format of this file is described at http://meme-suite.org/doc/centrimo-output-format.html.
 # centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR_CORE_2014.meme

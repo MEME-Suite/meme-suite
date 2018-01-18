@@ -1025,7 +1025,7 @@ void init_meme(
   dataset->map = init_map(map_type, map_scale, alph, dataset->back, false);
   dataset->lomap = init_map(map_type, map_scale, alph, dataset->back, true);
 
-  // set up p_point: previously learned components start points 
+  // set up p_point with space for starting points specified by -cons
   int ncons = get_num_strings(spcons); 		// number of specified starts 
   p_point = (P_POINT *) mm_malloc(sizeof(P_POINT));
   p_point->c = ncons;
@@ -1051,8 +1051,12 @@ void init_meme(
         exit(1);
       }
     }
-    // set width to length of consensus unless -w specified 
-    if (w == 0) p_point->w[i] = j;
+    // set width to length of consensus
+    p_point->w[i] = j;
+    if (p_point->w[i] > max_w) {
+      fprintf(stderr, "'-cons %s' requires -w or -maxw to be at least %d.\n", cons, p_point->w[i]);
+      exit(1);
+    }
   }
 
   // Setup heap size for storage of starting points:

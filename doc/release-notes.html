@@ -21,232 +21,266 @@
       <b>MEME version 5.0.0</b>
     </p>
       <ul>
+        <li><b>Highlights</b></li>
+          <ul>
+            <li><b>Larger inputs allowed with MEME:</b> MEME web-server now accepts inputs up to <b>10,000,000</b> characters (up from 60,000).</li>
+            <li><b>Speed enhancements:</b> Major speed enhancements have been made to MEME when used with large inputs.</li>
+	    <li><b>New MEME Objective Functions:</b> MEME has two new objective functions for finding differentially enriched
+		and centrally enriched motifs, respectively.</li>
+            <li><b>Complete redesign of AME:</b> The AME tool has been completely redesigned, its speed enhanced, and many bugs have been corrected.</li>
+            <li><b>Improved MEME-ChIP output:</b> The MEME-ChIP tool now provides both an output summary in TSV format as well as
+		a file containing all the enriched motifs found in MEME format.</li>
+	    <li><b>New (TSV) output files:</b> Most tools now also produce tab-separated value format (TSV) output files.
+		Links to each of the new output files have been added to the top of the tool's HTML output file.
+	        These TSV files simplify and enhance using the output of the tools
+		AME, CentriMo, MCAST, MEME-ChIP, SpaMo, GOMo, FIMO, and Tomtom.  Each TSV output file contains
+		a header line (without the "#" character so R will see the column names as variables).
+		The main TSV output files also contain the version number, documentation link and command line.</li>
+	    <li><b>More documentation:</b> Added documentation files for the output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, MCAST, FIMO, and Tomtom.
+	        The MEME documenation now includes plots of running time as a function of input size.</li>
+	    <li><b>Improved documentation:</b> 
+              <ul>
+                <li><b>Ambiguous characters:</b> Added documentation to each HTML man page stating how the tool treats ambiguous characters in sequences.</li>
+	        <li><b>Alphabet description:</b> Added the alphabet description to the HTML output for: AME, CentriMo, SpaMo, MEME-ChIP, MCAST, FIMO, Tomtom.</li>
+               </ul>
+	    <li><b>Backward compatibility testing:</b> Added backward compatability testing of motif reading in motif-in.test (--comprehensive) for versions 
+		as old as 4.7.0.</li>
+            <li><b>Standard directory structure</b> Changed the directory structure of the MEME Suite installation to conform to the
+              <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.</li>
+	    <li><b>Balanced background models:</b> When scanning both strands, all tools now "balance" the background model
+		(if the alphabet has complements) before using it to create pseudocounts for the motifs.</li>
+	    <li><b>Command-line consistency:</b> All programs now also accept <b>-bfile</b> if they just accepted -bgfile before.</li>
+          </ul>
+          
         <li><b>New Features and Enhancements</b>
           <ul>
-	    <li>New: backward compatibility testing for motif reading in motif-in.test (--comprehensive) back to 4.7.0.
-	    <li>Changed: All programs now accept -bfile if they just accepted -bgfile before.</li>
-	    <li>Removed limitation on the number of motifs MEME can report.</li>
-	    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
-	    <li>New --brief switch to MEME to reduce the size of the MEME HTML, XML and text output files.</li>
-	    <li>New --dist switch to CentriMo to perform distance-to-center-of-sequence motif enrichment analysis.</li>
-	    <li>New --inc and --exc switches to CentriMo and AME allow choosing motifs whose names match a pattern.</li>
-	    <li>New --use_pvalues switch to CentriMo to allow thresholding on the adjusted motif p-value rather
-	    <li>Removed --dist switch from CentriMo because it was not useful.</li>
-	    <li>New: Added documentation files for output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, MCAST, FIMO, Tomtom
-	    <li>New: Added version number, documentation link and command line to TSV output for AME, CentriMo, MCAST, MEME-ChIP, SpaMo, GOMo, FIMO, Tomtom
-	    <li>Removed "#" from header line in TSV outputs (so R will see the column names as variables).
-	    <li>Added alphabet description to HTML output for: AME, CentriMo, SpaMo, MEME-ChIP, MCAST, FIMO, Tomtom
 	
-            <li>FIMO
-	      <ul>
-		<li>Changed fimo.txt to fimo.tsv.
-	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
-		<li>Added links to TSV and GFF3 output in HTML output.
-              </ul>
-            <li>GOMo
-	      <ul>
-		<li>Changed gomo.txt to gomo.tsv, a TSV file summarizing the enriched motif-GO term pairs
-		<li>Added header line to the TSV output.
-		<li>Added links to TSV and XML output in HTML output.
-              </ul>
-            <li>CentriMo:
-	      <ul>
-		<li>Changed centrimo.txt to centrimo.txv, a TSV file summarizing the enriched motifs
-	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
-		<li>Added links to the TSV files at top of HTML output
-		<li>Created documentation file 'centrimo-output-format.html'
-	      </ul>
-            <li>MEME-ChIP:
-	      <ul>
-		<li>Created documentation file 'meme-chip-output-format.html'
-		<li>Added '-keepprimary' to command line
-		<li>Added new test for custom alphabet mode.
-	      </ul>
-            <li>SpaMo:
-	      <ul>
-		<li>Fixed bug in -xalph that caused the wrong background for secondary motifs.
-		<li>Fixed bug in HTML display of number of significant motifs when >1 secondary DBs.
-		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.
-		<li>Clarified use of -inc and -exc; they only affect secondary motifs.
-		<li>Changed TXT file to TSV file summarizing the enriched motifs
-	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
-		<li>Added links to the TSV files at top of HTML output
-		<li>Created documentation file 'spamo-output-format.html'
-	      </ul>
-	    <li>TOMTOM:
-	      <ul>
-		<li>Changed text output file name to "tomtom.tsv".
-	        <li>Removed "#" from header line in TSV output (so R will see the column names as variables).
-		<li>Added links to TSV and XML output in HTML output.
-		<li>Added HTML to smoke tests.
-	      </ul>
-	    <li>AME:
+	    <li><b>AME</b>
               <ul>
-                <li>increased speed by 38%.</li>
-	        <li>made p-value computations in log space</li>
+                <li>Increased speed by 38%.</li>
+		<li>Added a TSV file summarizing the enriched motifs.</li>
+		<li>Added a TSV file listing positive sequences for significant motifs (Fisher only).</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+	        <li>Made p-value computations in log space.</li>
 	        <li>fisher method: now performs optimization over motif score thresholds
-		    in --fix-partition or --control modes
+		    in --fix-partition or --control modes.</li>
 		<li>linreg method: renamed to 'pearson', it now computes p-values and optimizes the p-value of the
-			Pearson's correlation coefficient, rather than mean squared error
-		<li>spearmans method: now does partition maximization and computes p-values
-		<li>report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
-			instead of raw p-value and p-value adjusted for tests+motifs
-		<li>changed --pvalue-report-threshold to --evalue-report-threshold
-		<li>removed --linreg-normalize and --rs-method options
-		<li>added Pos, Neg, %TP, %FP and Score columns to Fisher test output.
-		<li>changed "--method mhg" to "--method 3dmhg"
-		<li>removed "--bgformat" option and made selection of background model identical to CentriMo's method
-                <li>changed the default pseudocount to 0.1 (like CentriMo) and changed the option
-			from "--pseudocount" to "--motif-pseudo" (like CentriMo).
-		<li>added --shuffle-- keyword to --control option, causing shuffled primary sequences
-			to be used as the control sequences.
-		<li>added --kmer <k> switch to cause <k>-mers frequencies to be conserved when shuffling.
-		<li>added --seed to allow the random number seed to be set
-		<li>added a TSV file summarizing the enriched motifs
-		<li>added a TSV file listing positive sequences for significant motifs (Fisher only)
-		<li>added links to the TSV files at top of HTML output
-		<li>Created documentation file 'ame-output-format.html'
+			Pearson's correlation coefficient, rather than mean squared error.</li>
+		<li>spearmans method: now does partition maximization and computes p-values.</li>
+		<li>Report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
+			instead of raw p-value and p-value adjusted for tests+motifs.</li>
+		<li>Changed --pvalue-report-threshold to --evalue-report-threshold.</li>
+		<li>Removed --linreg-normalize and --rs-method options.</li>
+		<li>Added Pos, Neg, %TP, %FP and Score columns to Fisher test output.</li>
+		<li>Changed "--method mhg" to "--method 3dmhg".</li>
+		<li>Removed "--bgformat" option and made selection of background model identical to CentriMo's method.</li>
+                <li>Changed the default pseudocount to 0.1 (like CentriMo) and changed the option.</li>
+			from "--pseudocount" to "--motif-pseudo" (like CentriMo).</li>
+		<li>Added --shuffle-- keyword to --control option, causing shuffled primary sequences
+			to be used as the control sequences.</li>
+		<li>Added --kmer <k> switch to cause <k>-mers frequencies to be conserved when shuffling.</li>
+		<li>Added --seed to allow the random number seed to be set.</li>
+	        <li>Added --inc and --exc switches to allow choosing motifs whose names match a pattern.</li>
+		<li>Created documentation file 'ame-output-format.html'.</li>
               </ul>
             </li>
-	    <li>AME Website:
-              <ul>
-		<li>Added "NONE" as choice for control sequences.
-		<li>Added all remaining association functions to menu: linear, spearman, 3dmhg, 4dmhg.
-		<li>Changed default association function to "fisher".
-              </ul>
-            </li>
-	    <li>When scanning both strands, all tools now "balance" the background model before using it
-		to create pseudocounts for the motifs.
-	    <li>All tools: Added documentation to each relevant tool (HTML man pages) stating how 
-		they treat ambiguous characters in sequences.
 
-            <li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
+	    <li><b>AME Website</b>
               <ul>
-                <li>This objective function causes MEME to search for motifs that are enriched
-			in the primary sequences relative to the control sequences.
-                </li> 
-                <li>New objective function is selected using the -objfun option: -objfun de
-                </li> 
-		<li>The user may provide a set of control sequences via the -neg option;
-			otherwise MEME will create a control set of sequences by 
-			shuffling the primary sequences.
-                </li> 
-		<li>Added -shuf option, which controls the size of words whose frequencies
-			are preserved when shuffling sequences to create a control set.
-		<li>Motif significance is computed using the multiple hypergeometric test,
-			which is substantially faster than the "Classic" MEME objective function,
-			and yields less conservative E-values.
-                </li> 
-              </ul>
-            <li>Enhanced MEME with new objective function for finding <u>centrally enriched</u> motifs.</li>
-              <ul>
-                <li>This objective function causes MEME to search for motifs that are enriched
-			in the central regions of the sequences, which must all be of thes ame length.
-                </li> 
-                <li>New objective is selected using the -objfun option: -objfun ce 
-                </li> 
-		<li>Motif significance is computed using the binomial test,
-			which is substantially faster than the "Classic" MEME objective function,
-			and yields less conservative E-values.
-                </li> 
-                <li>This objective function is designed for use with sequences from whole 
-			genome approaches such as ChIP-seq and CLIP-seq, and the sequences should 
-			include adequate flanking region around the expected motif sites--e.g., 
-			use sequences of 500bp for ChIP-seq. 
-                </li> 
-              </ul>
-            <li>Improved MEME's speed.</li>
-              <ul>
-		<li>MEME's running time is now now O(N) for the OOPS model, 
-			and O(N log N) for the ZOOPS model,
-			where N is the total size of the input sequences.
-                </li>
-                <li> Added -maxsize option, which sets the maximum number of characters
-			from the input sequences that will be used during EM, the second
-			step of MEME. (All data is used in the final, discretization step.)
-			This reduces the time complexity of the second step of MEME
-			to a constant not dependent on the size of the input sequences.
-                </li>
-                <li> Added -csites option, which sets the maximum number of sites allowed
-			for motifs when using the "Classic" MEME objective function.
-			By default, the limit is 1000 sites.  Increasing this can
-			increase running time substantially due to the cost of computing
-			the value of the "Classic" objective function 
-			for motifs with many sites (time = O(#sites^3)).
-                </li>
+		<li>Added "NONE" as choice for control sequences.</li>
+		<li>Added all remaining association functions to menu: linear, spearman, 3dmhg, 4dmhg.</li>
+		<li>Changed default association function to "fisher".</li>
               </ul>
             </li>
-            <li>Improved MEME's use of background models.</li>
-              <ul> 
-                <li> Added the -markov_order option, which specifies the order of the
-			background model to generate from the input sequences (default),
-			or the maximum order model to extract from the file given
-			using the -bfile option.
+
+            <li><b>CentriMo</b>
+	      <ul>
+		<li>Changed centrimo.txt to centrimo.txv, a TSV file summarizing the enriched motifs.</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+		<li>Created documentation file 'centrimo-output-format.html'.</li>
+	        <li>added --inc and --exc switches to allow choosing motifs whose names match a pattern.</li>
+		<li>added --dist switch to perform distance-to-center-of-sequence motif enrichment analysis.</li>
+		<li>added --use_pvalues switch to allow thresholding on the adjusted motif p-value rather than the log-odds score.</li>
+	        <li>removed --dist switch because it was not useful.</li>
+	      </ul>
+            </li>
+
+            <li><b>DREME</b>
+	      <ul>
+		<li>Changed the -v option to -verbosity to match other tools in the MEME Suite.</li>
               </ul>
-            <li>MEME Website:
-              <ul>
-                <li> Added up to 4th order models from sequences in the MEME Website.
-		<li> Max sequences now 1,000,000 (from 1000)
-		<li> Max letters now 10,000,000 (from 60,000)
+ 
+            <li><b>FIMO</b>
+	      <ul>
+		<li>Changed fimo.txt to fimo.tsv.</li>
+		<li>Added links to TSV and GFF3 output in HTML output.</li>
               </ul>
-            <li>Improved MEME's search for starting points (Classic objective function).</li>
-              <ul> 
-                <li> Added the -use_llr switch, which causes the log-likelihood ratio (rather
-			than the Classic objective function) to be used in evaluating possible
-			starting points for EM.  This allows for higher order background
-			models to affect the search for starting points.
-              </li>
-              </ul> 
-            <li>Improved MEME's search for motifs (non-Classic objective function).</li>
-              <ul> 
-                <li> MEME now detects if EM "wanders" away from the starting point
-			and uses the (discretized) starting point as the motif in that case.
-              </li>
-              </ul> 
+            </li>
+
+            <li><b>FIMO Website</b>
+	      <ul>
+                <li>Removed non-functional user interface elements for submitting a custom alphabet file from web application.</li>
+              </ul>
+            </li>
+
+            <li><b>GOMo</b>
+	      <ul>
+		<li>Changed gomo.txt to gomo.tsv, a TSV file summarizing the enriched motif-GO term pairs.</li>
+		<li>Added header line to the TSV output.</li>
+		<li>Added links to TSV and XML output in HTML output.</li>
+              </ul>
+            </li>
+
+            <li><b>MAST Website</b>
+	      <ul>
+                <li>Removed non-functional user interface elements for submitting a custom alphabet file from web application.</li>
+              </ul>
+            </li>
+
+	    <li><b>MEME</b>
+              <ul>  
+
+		<li>Improved MEME's speed.</li>
+		  <ul>
+		    <li>MEME's running time is now now O(N) for the OOPS model, 
+			    and O(N log N) for the ZOOPS model,
+			    where N is the total size of the input sequences.
+		    </li>
+		    <li> Added -maxsize option, which sets the maximum number of characters
+			    from the input sequences that will be used during EM, the second
+			    step of MEME. (All data is used in the final, discretization step.)
+			    This reduces the time complexity of the second step of MEME
+			    to a constant not dependent on the size of the input sequences.
+		    </li>
+		    <li> Added -csites option, which sets the maximum number of sites allowed
+			    for motifs when using the "Classic" MEME objective function.
+			    By default, the limit is 1000 sites.  Increasing this can
+			    increase running time substantially due to the cost of computing
+			    the value of the "Classic" objective function 
+			    for motifs with many sites (time = O(#sites^3)).
+		    </li>
+		  </ul>
+		</li>
+
+		<li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
+		  <ul>
+		    <li>This objective function causes MEME to search for motifs that are enriched
+			    in the primary sequences relative to the control sequences.
+		    </li> 
+		    <li>New objective function is selected using the -objfun option: -objfun de
+		    </li> 
+		    <li>The user may provide a set of control sequences via the -neg option;
+			    otherwise MEME will create a control set of sequences by 
+			    shuffling the primary sequences.
+		    </li> 
+		    <li>Added -shuf option, which controls the size of words whose frequencies
+			    are preserved when shuffling sequences to create a control set.
+		    <li>Motif significance is computed using the multiple hypergeometric test,
+			    which is substantially faster than the "Classic" MEME objective function,
+			    and yields less conservative E-values.
+		    </li> 
+		  </ul>
+                </li>
+
+		<li>Enhanced MEME with new objective function for finding <u>centrally enriched</u> motifs.</li>
+		  <ul>
+		    <li>This objective function causes MEME to search for motifs that are enriched
+			    in the central regions of the sequences, which must all be of thes ame length.
+		    </li> 
+		    <li>New objective is selected using the -objfun option: -objfun ce 
+		    </li> 
+		    <li>Motif significance is computed using the binomial test,
+			    which is substantially faster than the "Classic" MEME objective function,
+			    and yields less conservative E-values.
+		    </li> 
+		    <li>This objective function is designed for use with sequences from whole 
+			    genome approaches such as ChIP-seq and CLIP-seq, and the sequences should 
+			    include adequate flanking region around the expected motif sites--e.g., 
+			    use sequences of 500bp for ChIP-seq. 
+		    </li> 
+		  </ul>
+                </li>
+
+		<li>Improved MEME's use of background models.</li>
+		  <ul> 
+		    <li> Added the -markov_order option, which specifies the order of the
+			    background model to generate from the input sequences (default),
+			    or the maximum order model to extract from the file given
+			    using the -bfile option.
+                    </li>
+		  </ul>
+                </li>
+
+		<li>Improved MEME's search for starting points (Classic objective function).</li>
+		  <ul> 
+		    <li> Added the -use_llr switch, which causes the log-likelihood ratio (rather
+			    than the Classic objective function) to be used in evaluating possible
+			    starting points for EM.  This allows for higher order background
+			    models to affect the search for starting points.
+		    </li>
+		  </ul> 
+                </li>
+
+		<li>Improved MEME's search for motifs (non-Classic objective function).</li>
+		  <ul> 
+		    <li> MEME now detects if EM "wanders" away from the starting point
+			    and uses the (discretized) starting point as the motif in that case.
+		    </li>
+                  </ul> 
+                </li>
+
+		<li>Other MEME enhancements</li>
+                  <ul>
+		    <li>Removed limitation on the number of motifs MEME can report.</li>
+		    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
+                    <li>Fixed: computation of background frequencies in MEME when there are ambiguous characters.</li>
+                    <li>Fixed: changed the default maximum value of -maxnsites to 600 when using the ANR model, matching the
+                       documentation.</li>
+                  </ul>
+                </li>
+              </ul>
+
+	      <li><b>MEME Website</b>
+		<ul>
+		  <li> Added up to 4th order models from sequences in the MEME Website.</li>
+		  <li> Max sequences now 1,000,000 (from 1000).</li>
+		  <li> Max letters now 10,000,000 (from 60,000).</li>
+		</ul>
+	      </li>
+            <li><b>MEME-ChIP</b>
+	      <ul>
+		<li>Created documentation file 'meme-chip-output-format.html'.</li>
+		<li>Added '-keepprimary' to command line.</li>
+		<li>Added new test for custom alphabet mode.</li>
+	      </ul>
+            </li>
+
+            <li><b>SpaMo</b>
+	      <ul>
+		<li>Fixed bug in -xalph that caused the wrong background for secondary motifs.</li>
+		<li>Fixed bug in HTML display of number of significant motifs when &gt;1 secondary DBs.</li>
+		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.</li>
+		<li>Clarified use of -inc and -exc; they only affect secondary motifs.</li>
+		<li>Changed TXT file to TSV file summarizing the enriched motifs.</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+		<li>Created documentation file 'spamo-output-format.html'.</li>
+	      </ul>
+            </li>
+
+	    <li><b>Tomtom</b>
+	      <ul>
+		<li>Changed text output file name to "tomtom.tsv".</li>
+		<li>Added links to TSV and XML output in HTML output.</li>
+		<li>Added HTML to smoke tests.</li>
+	      </ul>
+            </li>
+
+
           </ul>
-       </li>
-      </ul>
-      <ul>
-        <li>
-          <b>Bug fixes</b>
-	  <ul>
-             <li>Corrected computation of background frequencies in MEME when there are ambiguous characters.
-	  </ul>
-      <li>
-    <p>
-     <hr>
-      <b>MEME version 5.0.0 -- November XX, 2017</b>
-      <ul>
-        <li>
-            <b>Enhancements</b>
-            <ul>
-              <li>
-              The directory structure of the MEME Suite installation has been
-              changed to conform to the
-              <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.
-              </li>
-            </ul>
-        <li>
-            <b>Bug fixes</b>
-            <ul>
-             <li>
-               Non-functional user interface elements for submitting a custom
-               alphabet file have been removed from the FIMO and MAST web
-               applications.
-             </li>
-              <li>
-              The <code>-v</code> option for DREME has been changed to 
-              <code>-verbosity</code> to match the documentation and other
-              tools in the MEME Suite..
-              </li>
-              <li>
-              In <code>meme</code>, changed the default maximum value of
-              max_nsites to 600 when using the ANR model, matching the
-              documentation.
-              </li>
-            </ul
         </li>
-     </ul>
+
+      </ul>
+
      <hr>
       <b>MEME version 4.12.0 -- June 27, 2017</b>
       <ul>

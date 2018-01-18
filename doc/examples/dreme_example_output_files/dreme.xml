@@ -27,7 +27,7 @@
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
     <host>Timothys-iMac.rd.unr.edu</host>
-    <when>Tue Dec 19 13:14:40 PST 2017</when>
+    <when>Tue Jan 16 14:58:43 PST 2018</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="CCMCRCCC" length="8" nsites="454" p="350" n="49" pvalue="1.8e-071" evalue="7.6e-067" unerased_evalue="7.6e-067">
@@ -211,5 +211,5 @@
       <match seq="GACGTGA" p="18" n="3" pvalue="7.0e-004" evalue="2.9e+001"/>
     </motif>
   </motifs>
-  <run_time cpu="295.82" real="298.40" stop="evalue"/>
+  <run_time cpu="408.35" real="419.95" stop="evalue"/>
 </dreme>

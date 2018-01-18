@@ -896,10 +896,16 @@
             </tr>
             <tr>
               <td class="popt">-cons</td><td><span class="pdat">consensus</span></td>
-              <td>Override the sampling of starting points and just use a
+              <td>(May be repeated.) Override the sampling of starting points and just use a
                 starting point derived from <span class="pdat">consensus</span>.
                 This is useful when an actual occurrence of a motif is known and
-                can be used as the starting point for finding the motif.</td>
+                can be used as the starting point for finding the motif.  If this
+		option is specified <i>N</i> times, starting point sampling will be
+		suppressed for the first <i>N</i> motifs.
+                <b>Note:</b> With DNA and RNA sequences, motifs shorter than 6 can
+		be difficult for MEME to find, so you may want to pad the consensus
+		sequence with "N"s to width 6, e.g. <span class="popt">-cons NGATAA</span>
+                rather than <span class="popt">-cons GATAA</span>.</td>
               <td>Refer to the <span class="popt">-spmap</span> option for the
               default behaviour.</td>
             </tr>

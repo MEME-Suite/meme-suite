@@ -1494,6 +1494,6 @@ UP00093_1	Klf7_primary	chr10	79409011	79409026	-	9.70642	9.96e-05	0.0931	TCCCACA
 UP00002_2	Sp4_secondary	chr12	28027500	28027514	+	10.3333	9.97e-05	0.248	GATAGGCGGAGTCGG
 MA0060.1	NFYA	chr2	121282454	121282469	-	10.3816	9.97e-05	0.388	GTTGGCCTATCAGGTC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Dec 19 2017 at 12:54:03
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/fimo-output-format.html.
+# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Jan 10 2018 at 15:58:05
+# The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # fimo --oc fimo_example_output_files --parse-genomic-coord some_vertebrates.meme mm9_tss_500bp_sampled_1000.fna

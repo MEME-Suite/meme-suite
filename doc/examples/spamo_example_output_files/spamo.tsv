@@ -6,6 +6,6 @@ Klf1	MA0493.1	Klf1	RRCCACACCCW	JASPAR_CORE_2014	MA0164.1	Nr2e3	CAAGCTT	0	0	.	.	.
 Klf1	MA0493.1	Klf1	RRCCACACCCW	JASPAR_CORE_2014	MA0015.1	Cf2_II	RTATATRTAB	0	1	.	.	.	9.95e+00	55	5	5	84	1.47e-06	1.33e-05
 Klf1	MA0493.1	Klf1	RRCCACACCCW	JASPAR_CORE_2014	MA0015.1	Cf2_II	RTATATRTAB	0	1	.	.	.	9.95e+00	55	0	4	84	1.84e-06	1.66e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:07
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:07
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -oc spamo_example_output_files -png Klf1.fna Klf1.meme JASPAR_CORE_2014.meme

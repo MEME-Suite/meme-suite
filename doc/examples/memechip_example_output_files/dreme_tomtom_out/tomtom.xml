@@ -24,10 +24,10 @@
     <strands>both</strands>
     <background from="--query--" A="0.248252" C="0.251748" G="0.251748" T="0.248252"/>
     <host>Timothys-iMac.rd.unr.edu</host>
-    <when>Tue Dec 19 13:25:10 2017</when>
+    <when>Tue Jan 16 15:12:16 2018</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/dreme_out/dreme.xml" name="dreme.xml" loaded="2" excluded="0" last_mod_date="Tue Dec 19 13:25:02 2017"/>
+    <db source="memechip_example_output_files/dreme_out/dreme.xml" name="dreme.xml" loaded="2" excluded="0" last_mod_date="Tue Jan 16 15:12:06 2018"/>
   </query_dbs>
   <target_dbs>
     <db source="JASPAR_CORE_2014.meme" name="JASPAR_CORE_2014" loaded="593" excluded="0" last_mod_date="Thu Jun 22 17:02:23 2017"/>
@@ -242,5 +242,5 @@
       <target idx="10" rc="n" off="2" pv="1.22e-03" ev="7.22e-01" qv="1.80e-01"/>
     </query>
   </matches>
-  <runtime cycles="228144" seconds="0.228"/>
+  <runtime cycles="310068" seconds="0.310"/>
 </tomtom>

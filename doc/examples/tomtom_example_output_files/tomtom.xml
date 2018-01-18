@@ -24,7 +24,7 @@
     <strands>both</strands>
     <background from="--query--" A="0.25" C="0.25" G="0.25" T="0.25"/>
     <host>Timothys-iMac.rd.unr.edu</host>
-    <when>Tue Dec 19 13:25:41 2017</when>
+    <when>Tue Jan 16 15:12:50 2018</when>
   </model>
   <query_dbs>
     <db source="STRGGTCAN.meme" name="STRGGTCAN" loaded="1" excluded="0" last_mod_date="Thu Jun 22 17:02:23 2017"/>
@@ -431,5 +431,5 @@
       <target idx="13" rc="y" off="0" pv="1.64e-02" ev="9.73e+00" qv="7.67e-01"/>
     </query>
   </matches>
-  <runtime cycles="237112" seconds="0.237"/>
+  <runtime cycles="243252" seconds="0.243"/>
 </tomtom>

@@ -17,6 +17,6 @@ GNYAGGTGWGKCYTGADRRVW	MA0103.2	-2	2.50969e-05	0.0148825	0.0297632	9	GTTAGGTGAGGC
 GNYAGGTGWGKCYTGADRRVW	MA0086.1	-2	0.000747417	0.443219	0.442564	6	GTTAGGTGAGGCCTGAAGAGT	CAGGTG	+
 GNYAGGTGWGKCYTGADRRVW	MA0493.1	-2	0.00111954	0.663885	0.442564	11	GTTAGGTGAGGCCTGAAGAGT	TGGGTGTGGCC	-
 
-# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Dec 19 2017 at 12:54:08
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/tomtom-output-format.html.
+# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Jan 10 2018 at 15:58:08
+# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
 # /Users/t.bailey/meme_hg/discriminative-meme/BUILD/bin/tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR_CORE_2014.meme
