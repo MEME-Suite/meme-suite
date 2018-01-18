@@ -1,0 +1,31 @@
+<project default="generate-web-file-list" basedir=".">
+  <description>
+    A build file for the website components of the MEME Suite.
+    This is responsible for creating the meme war file.
+  </description>
+  <target name="generate-web-file-list">
+    <echo message="Generating list of website files for Automake" level="info"/>
+    <property name="website.dir" value="${basedir}${file.separator}website"/>
+    <fileset id="web-dist-set" dir="website">
+      <include name="web.xml"/>
+      <include name="context.xml.in"/>
+      <include name="*.html"/>
+      <include name="js/*.js"/>
+      <include name="css/*.css"/>
+      <include name="alternate/**/*.*"/>
+      <include name="images/*.png"/>
+      <include name="images/*.jpg"/>
+      <include name="lib/*.*"/>
+      <include name="src/**/*.java"/>
+      <include name="src/**/*.properties"/>
+      <exclude name="src/**/Test*.java"/>
+      <exclude name="src/**/Test*.properties"/>
+      <include name="templates/*.*"/>
+    </fileset>
+    <pathconvert pathsep=" \${line.separator}  " property="web-dist-files" refid="web-dist-set">
+      <map from="${website.dir}" to="website"/>
+    </pathconvert>
+    <echo file="website.mk">WEBSITE_FILES = ${web-dist-files}</echo>
+  </target>
+</project>
+

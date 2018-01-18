@@ -6,6 +6,7 @@ my $tomtom_json_ignore = [
 
 my @mode = ("allr", "ed", "kullback",
   "pearson", "sandelin", "blic1", "blic5");
+my $tomtom_dir = 'src';
 
 my $verbosity = 1;
 
@@ -64,7 +65,8 @@ for (my $complete = 0; $complete <= 1; $complete++) {
         }
       ],
       #'results/' . $dir
-      $out_dir
+      $out_dir,
+      $tomtom_dir
     );
     $counter++;
   }

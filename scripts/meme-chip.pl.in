@@ -126,6 +126,7 @@ use HtmlMonolithWr;
 my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
+my $secondary_bin_dir = undef;
 my $meme_bin_dir = undef;		# just may be in subdirectory parallel/
 my $etc_dir = undef;
 my $script_dir = undef;
@@ -162,8 +163,11 @@ sub initialise {
   # disable buffering on stdout (it should be selected by default)
   $| = 1;
 
-  # setup binary directory
+  # setup primary binary directory
   $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # setup secondary bin directory
+  $secondary_bin_dir = $ENV{'MEME_SECONDARY_BIN_DIR'} ? $ENV{'MEME_SECONDARY_BIN_DIR'} : '@LIBEXECDIR@';
 
   # see if there is a parallel directory under $bin_dir for running meme
   $meme_bin_dir = (-e "$bin_dir/parallel") ? "$bin_dir/parallel" : $bin_dir;
