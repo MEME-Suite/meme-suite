@@ -16,7 +16,6 @@ sys.path.append('@PYTHONLIBDIR@')
 import alphabet
 import sequence
 from hypergeometric import log_getFETprob
-from hypergeometric import log_getFETprob2
 # python doesn't support '-' characters in the name for
 # normal import statements, hence the __import__
 shuffle =  __import__('fasta-dinucleotide-shuffle')
@@ -39,13 +38,15 @@ def search_dirs(string_of_dirs, target_filename):
     return next(iter(filter(os.path.exists, map(lambda x: os.path.join(x, target_filename), string_of_dirs.split(':')))), None)
 
 def meme_bin(target_program):
-    """Search the MEME_BIN_DIRS or MEME_BIN_DIR environment variable for the
-    program. Failing that search the baked in path."""
-    dirs = os.environ.get("MEME_BIN_DIRS")
-    if dirs == None:
-        dirs = os.environ.get("MEME_BIN_DIR")
-    if dirs != None:
-        return search_dirs(dirs, target_program)
+    """Search the MEME_BIN_DIRS or MEME_BIN_DIR or MEME_LIBEXEC_DIR 
+    environment variable for the program. 
+    Failing that search the baked in path."""
+    for env in ("MEME_BIN_DIRS", "MEME_BIN_DIR", "MEME_LIBEXEC_DIR"):
+        dirs = os.environ.get(env)
+        if dirs != None:
+           path = search_dirs(dirs, target_program)
+           if path:
+               return path
     prog = os.path.join('@BINDIR@', target_program)
     if os.path.exists(prog):
         return prog
@@ -487,7 +488,6 @@ def getLogPvalue(p, P, n, N):
     # if p/float(P) > n/float(N):
     if (p * N > n * P):
         # apply Fisher's Exact test (hypergeometric p-value)
-        #log_pvalue = log_getFETprob2(P+N, P, p+n, p)
         log_pvalue = log_getFETprob(N-n, n, P-p, p)[4];
     else:
         log_pvalue = 0          # pvalue = 1

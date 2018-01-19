@@ -12,12 +12,17 @@ use File::Path qw(rmtree);
 # it will test the ability to input motifs produced by that (older) version of MEME.
 my @dist_dirs = ($ENV{'MEME_DIST_DIR'});
 my $np = 5;
+my $err = 0;
 if (&is_comprehensive()) {
   if (! defined $ENV{'OLD_MEME_BIN_DIR'}) {
     &process_result("ERROR", "motif-in", "", "--comprehensive needs environment variable OLD_MEME_BIN_DIR set to the bin/ of an OLDER version of MEME.");
-    exit(1);
+   $err = 1;
   }
-  #@dist_dirs = ();
+  if (! defined $ENV{'OLD_MEME_LIBEXEC_DIR'}) {
+    &process_result("ERROR", "motif-in", "", "--comprehensive needs environment variable OLD_MEME_LIBEXEC_DIR set to the bin/ of an OLDER version of MEME.");
+   $err = 1;
+  }
+  exit(1) if $err;
   push @dist_dirs, $ENV{'OLD_MEME_BIN_DIR'};
 }
 
@@ -58,13 +63,17 @@ my $messages;
 foreach my $dist_dir (@dist_dirs) {
   my $save_meme_bin_dirs = $ENV{'MEME_BIN_DIRS'};
   my $save_meme_bin_dir = $ENV{'MEME_BIN_DIR'};
+  my $save_meme_libexec_dir = $ENV{'MEME_LIBEXEC_DIR'};
   my $bin, $scripts;
   if ($dist_dir ne $ENV{'MEME_DIST_DIR'}) { 
     $bin = '';
     $scripts = '';
     $ENV{'MEME_BIN_DIRS'} = $ENV{'OLD_MEME_BIN_DIR'};
     $ENV{'MEME_BIN_DIR'} = $ENV{'OLD_MEME_BIN_DIR'};	# for meme_4.10.0
-    print STDERR "Testing that motifs created by old version ($dist_dir) can be read...\n"
+    $ENV{'MEME_LIBEXEC_DIR'} = $ENV{'OLD_MEME_LIBEXEC_DIR'};
+    print STDERR "Testing that motifs created by old version ($dist_dir) can be read...\n";
+    print STDERR "MEME_BIN_DIRS = $ENV{'MEME_BIN_DIRS'}\n";
+    print STDERR "MEME_LIBEXEC_DIR = $ENV{'MEME_LIBEXEC_DIR'}\n";
   } else {
     $bin = 'src/parallel';
     $scripts = 'scripts';
@@ -160,4 +169,5 @@ foreach my $dist_dir (@dist_dirs) {
     remove_tree($motif_work_dir) if (!$status && $all_ok);
   }
   $ENV{'MEME_BIN_DIRS'} = $save_meme_bin_dirs;
+  $ENV{'MEME_LIBEXEC_DIR'} = $save_meme_libexec_dir;
 } # dist_dirs

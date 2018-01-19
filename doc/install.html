@@ -855,6 +855,15 @@
       commands <code>make</code> and <code>make install</code>.
       </p>
 
+      <p>
+	On some versions of Linux (e.g., Ubuntu), you may need to set the environment
+	variable <code>OMPI_MCA_btl_base_warn_component_unused</code> to zero to avoid
+	an MPI warning message (about the point-to-point messaging module) when running MEME.
+	You should initialize that variable in your shell.  For example, if using the <code>bash</code> shell,
+	add the following line to your <code>.bashrc</code> shell configuration file in your home directory:
+	<div class="command_list"> export OMPI_MCA_btl_base_warn_component_unused=0</div>
+      </p>
+
       Please see section <a href="#prerequisite">Prerequisite software </a> for information where to get 
       the MPI software.  Currently, the parallel version of MEME is known to work with:</p>
       <table class="mpi_software_table">

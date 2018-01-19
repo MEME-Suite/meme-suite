@@ -1217,17 +1217,31 @@ char* get_meme_bin_file(const char* file_name) {
  * The caller is responsible for freeing memory.
 ******************************************************************/
 char* get_meme_libexec_file(const char* file_name) {
+  int i;
   struct stat stat_buffer;
   const char *dirs;
   char *path;
-  dirs = getenv("MEME_BIN_DIRS");
-  if (dirs == NULL) dirs = getenv("MEME_LIBEXEC_DIR");
-  if (dirs != NULL) {
-    return get_meme_dirs_file(dirs, file_name);
+  char *dlist[2] = {"MEME_BIN_DIRS", "MEME_LIBEXEC_DIR"};
+
+  for (i=0; i<2; i++) {
+    dirs = getenv(dlist[i]);
+    if (dirs != NULL) {
+      path = get_meme_dirs_file(dirs, file_name);
+      if (stat(path, &stat_buffer) == 0) {
+	return path;
+      } else {
+	free(path);
+      }
+    }
   }
+
   path = make_path_to_file(LIBEXEC_DIR, file_name);
-  if (stat(path, &stat_buffer) == 0) return path;
-  free(path);
+  if (stat(path, &stat_buffer) == 0) {
+    return path;
+  } else {
+    free(path);
+  }
+
   return NULL;
 }
 
