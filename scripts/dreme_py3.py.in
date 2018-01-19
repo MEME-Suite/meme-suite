@@ -38,13 +38,15 @@ def search_dirs(string_of_dirs, target_filename):
     return next(iter(filter(os.path.exists, [os.path.join(x, target_filename) for x in string_of_dirs.split(':')])), None)
 
 def meme_bin(target_program):
-    """Search the MEME_BIN_DIRS or MEME_BIN_DIR environment variable for the
-    program. Failing that search the baked in path."""
-    dirs = os.environ.get("MEME_BIN_DIRS")
-    if dirs == None:
-        dirs = os.environ.get("MEME_BIN_DIR")
-    if dirs != None:
-        return search_dirs(dirs, target_program)
+    """Search the MEME_BIN_DIRS or MEME_BIN_DIR or MEME_LIBEXEC_DIR
+    environment variable for the program.
+    Failing that search the baked in path."""
+    for env in ("MEME_BIN_DIRS", "MEME_BIN_DIR", "MEME_LIBEXEC_DIR"):
+        dirs = os.environ.get(env)
+        if dirs != None:
+           path = search_dirs(dirs, target_program)
+           if path:
+               return path
     prog = os.path.join('@BINDIR@', target_program)
     if os.path.exists(prog):
         return prog
