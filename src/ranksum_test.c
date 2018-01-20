@@ -14,6 +14,8 @@
 #include <string.h>
 #include "ranksum_test.h"
 #include "utils.h"
+#include "log_erfc.h"
+#include "io.h"
 
 #define min(a,b)      (a<b)?a:b
 #define DATA_INCREMENT  1000
@@ -26,7 +28,7 @@
   this struct contains the results of a ranksum calculation
 **********************************************************************/
 struct ranksum_result{
-	double p_left, p_right, p_twotailed; // p_values
+	double log_p_left, log_p_right, log_p_twotailed; // log p_values
 	double u;			// u values
 };
 
@@ -39,7 +41,7 @@ struct ranksum_result{
 struct ranksum_datapoint{
 	double score;   // measurement
 	double rank;	// the rank
-	BOOLEAN_T group;// group
+	bool group;// group
 };
 
 /**********************************************************************
@@ -81,7 +83,7 @@ RSD_T *allocate_and_init_ranksum_data(unsigned int size);
 
   Constructor for the ranksum data structure
 **********************************************************************/
-RSDP_T *allocate_ranksum_datapoint(double score, BOOLEAN_T group);
+RSDP_T *allocate_ranksum_datapoint(double score, bool group);
 
 /**********************************************************************
   allocate_ranksum_datapoint()
@@ -112,13 +114,13 @@ void free_rsd(RSD_T *dataset);
   Constructor for the ranksum result data structure
 **********************************************************************/
 RSR_T *allocate_ranksum_result(){
-	// Allocate memory and initialize fields
-	RSR_T *data = mm_malloc(sizeof(RSR_T));
-	data->u = 0.0;
-	data->p_left = 0.0;
-	data->p_right = 0.0;
-	data->p_twotailed = 0.0;
-	return data;
+  // Allocate memory and initialize fields
+  RSR_T *data = mm_malloc(sizeof(RSR_T));
+  data->u = 0.0;
+  data->log_p_left = -BIG;
+  data->log_p_right = -BIG;
+  data->log_p_twotailed = -BIG;
+  return data;
 };
 
 /**********************************************************************
@@ -128,7 +130,7 @@ RSR_T *allocate_ranksum_result(){
 **********************************************************************/
 RSDP_T *allocate_ranksum_datapoint(
 		double score,
-		BOOLEAN_T group
+		bool group
 ){
 	// Allocate memory and initialize fields
 	RSDP_T *datapoint = mm_malloc(sizeof(RSDP_T));
@@ -144,13 +146,13 @@ RSDP_T *allocate_ranksum_datapoint(
   Constructor for the ranksum data structure
 **********************************************************************/
 RSD_T *allocate_ranksum_data(){
-	// Allocate memory and initialize fields
-	RSD_T *data = mm_malloc(sizeof(RSD_T));
+  // Allocate memory and initialize fields
+  RSD_T *data = mm_malloc(sizeof(RSD_T));
 
-	data->size = 0;
-	data->allocated_size = 0;
-	data->data_points = NULL;
-	return data;
+  data->size = 0;
+  data->allocated_size = 0;
+  data->data_points = NULL;
+  return data;
 }
 
 /**********************************************************************
@@ -160,13 +162,13 @@ RSD_T *allocate_ranksum_data(){
   up to size datapoints
 **********************************************************************/
 RSD_T *allocate_and_init_ranksum_data(unsigned int size){
-	// Allocate memory and initialize fields
-	RSD_T *data = mm_malloc(sizeof(RSD_T));
+  // Allocate memory and initialize fields
+  RSD_T *data = mm_malloc(sizeof(RSD_T));
 
-	data->size = 0;
-	data->allocated_size = size;
-	data->data_points = (RSDP_T **) mm_malloc(data->allocated_size * sizeof(RSDP_T *));
-	return data;
+  data->size = 0;
+  data->allocated_size = size;
+  data->data_points = (RSDP_T **) mm_malloc(data->allocated_size * sizeof(RSDP_T *));
+  return data;
 }
 
 /**********************************************************************
@@ -175,44 +177,43 @@ RSD_T *allocate_and_init_ranksum_data(unsigned int size){
   Computes the ranksum test for a given statistic.
 **********************************************************************/
 RSR_T *ranksum_from_stats(
-   int n,			/* number of samples */
-   int na,			/* number of positives */
+   int n,		/* number of samples */
+   int na,		/* number of positives */
    double ta_obs	/* sum of ranks of positives */
 ){
-	RSR_T *mww = allocate_ranksum_result();
+  RSR_T *mww = allocate_ranksum_result();
 
-	int nb = n-na;
+  int nb = n-na;
 
-	double tab=n*(n+1)*0.5; 				// sum of n ranks in groups A and B combined
-	double tb_obs = tab - ta_obs;
+  double tab=n*(n+1)*0.5; 				// sum of n ranks in groups A and B combined
+  double tb_obs = tab - ta_obs;
 
-	double sd=sqrt((na*nb*(n+1.0))/12.0); 		// the standard deviation is the same in both sets
-	double ta_null=na*(n+1.0)/2.0;			// the sum of the "null" case
-	double tb_null=nb*(n+1.0)/2.0;			// the sum of the "null" case
-	double ta_max=na*nb+(na*(na+1.0))/2.0;		// the max sum set A can take
-	double tb_max=na*nb+(nb*(nb+1.0))/2.0;		// the max sum set B can take
-	double ua=ta_max-ta_obs;			// the "U" value for A
-	double ua_null=ta_max-ta_null;			// the U value for the null case
-	double da=ta_obs>ta_null?-0.5:+0.5;		// a "continuity correction" for A
-	double db=tb_obs>tb_null?-0.5:+0.5;		// a "continuity correction" for B
-	double za=((ta_obs-ta_null)+da)/sd;		// the z value for A which is the mirror of ...
-	double zb=((tb_obs-tb_null)+db)/sd;		// the z value for B (we only need one)
-	double pa=0.5*(erfc(za/sqrt2));			// figure out the area of the normal distribution
-	double pb=0.5*(erfc(zb/sqrt2));			// figure out the area of the normal distribution
+  double sd=sqrt((na*nb*(n+1.0))/12.0); 		// the standard deviation is the same in both sets
+  double ta_null=na*(n+1.0)/2.0;			// the sum of the "null" case
+  double tb_null=nb*(n+1.0)/2.0;			// the sum of the "null" case
+  double ta_max=na*nb+(na*(na+1.0))/2.0;		// the max sum set A can take
+  double tb_max=na*nb+(nb*(nb+1.0))/2.0;		// the max sum set B can take
+  double ua=ta_max-ta_obs;				// the "U" value for A
+  double ua_null=ta_max-ta_null;			// the U value for the null case
+  double da=ta_obs>ta_null?-0.5:+0.5;			// a "continuity correction" for A
+  double db=tb_obs>tb_null?-0.5:+0.5;			// a "continuity correction" for B
+  double za=((ta_obs-ta_null)+da)/sd;			// the z value for A which is the mirror of ...
+  double zb=((tb_obs-tb_null)+db)/sd;			// the z value for B (we only need one)
+  //double pa=0.5*(erfc(za/sqrt2));			// figure out the area of the normal distribution
+  //double pb=0.5*(erfc(zb/sqrt2));			// figure out the area of the normal distribution
+  double log_pa = log(0.5) + log_erfc(za/sqrt2);	// figure out the area of the normal distribution
+  double log_pb = log(0.5) + log_erfc(zb/sqrt2);	// figure out the area of the normal distribution
 
-	if (pa < pb){					// make sure we get the accuracy on
-		mww->p_right = pa;			// the smaller of the p-values
-		mww->p_left = 1.0-pa;			// due to numerical issues
-		//mww->p_twotailed = 2.0 * pa;
-	} else {
-		mww->p_left = pb;
-		mww->p_right = 1.0-pb;
-		//mww->p_twotailed = 2.0 * pb;
-	}
-	mww->p_twotailed = mww->p_right < mww->p_left ? 2*mww->p_right : 2*mww->p_left;
-	mww->u = ua;
-        //fprintf(stderr, "na= %d nb= %d R1 (ta_obs)= %f ta_max= %f U = %f\n", na, nb, ta_obs, ta_max, ua);
-	return mww;
+  if (log_pa < log_pb){					// make sure we get the accuracy on
+    mww->log_p_right = log_pa;				// the smaller of the log p-values
+    mww->log_p_left = log(1.0 - exp(log_pa));		// due to numerical issues
+  } else {
+    mww->log_p_left = log_pb;
+    mww->log_p_right = log(1.0 - exp(log_pb));
+  }
+  mww->log_p_twotailed = mww->log_p_right < mww->log_p_left ? log(2)+mww->log_p_right : log(2)+mww->log_p_left;
+  mww->u = ua;
+  return mww;
 }
 
 /*************************************************************************
@@ -279,7 +280,7 @@ RSD_T *get_ranksum_dataset2(
 	void* samples,  	/* the sample set, allows NULL */
   double (*get_sample)(const void*, int), /* sample accessor */
 	void* group,	/* set of the group each samples belongs to, allows NULL */
-  BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
+  bool (*get_group)(const void*, int), /* group accessor */
 	int size 			/* the size of sample set  */
 ){
 	assert(size > 0);
@@ -302,8 +303,8 @@ RSD_T *get_ranksum_dataset2(
 double double_array_get(const void *array, int index) {
   return ((double*)array)[index];
 }
-BOOLEAN_T boolean_array_get(const void *array, int index) {
-  return ((BOOLEAN_T*)array)[index];
+bool boolean_array_get(const void *array, int index) {
+  return ((bool*)array)[index];
 }
 
 /**********************************************************************
@@ -321,7 +322,7 @@ BOOLEAN_T boolean_array_get(const void *array, int index) {
 **********************************************************************/
 RSD_T *get_ranksum_dataset(
 	double* samples,  	/* the sample set */
-	BOOLEAN_T* group,	/* set of the group each samples belongs to */
+	bool* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 ){
   assert(samples != NULL);
@@ -336,7 +337,7 @@ RSD_T *get_ranksum_dataset(
 **********************************************************************/
 RSR_T *ranksum_from_groups(
 		double* samples,  	/* the sample set */
-		BOOLEAN_T* group,	/* set of the group each samples belongs to */
+		bool* group,	/* set of the group each samples belongs to */
 		int size 			/* the size of sample set  */
 ){
 	assert(samples != NULL);
@@ -385,11 +386,11 @@ RSR_T *ranksum_from_sets(
 
 	/* Fill data structure */
 	for (i=0;i<size_a;++i){
-		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_a[i], TRUE);
+		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_a[i], true);
 		add_ranksum_datapoint(dataset, datapoint);
 	}
 	for (i=0;i<size_b;++i){
-		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_b[i], FALSE);
+		RSDP_T* datapoint = allocate_ranksum_datapoint(sample_b[i], false);
 		add_ranksum_datapoint(dataset, datapoint);
 	}
 
@@ -426,7 +427,7 @@ RSR_T* run_ranksum_test(
   run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
   does not change between the ranksum tests but the groups (classes) do.
 **********************************************************************/
-void set_ranksum_groups(RSD_T *dataset, BOOLEAN_T* groups){
+void set_ranksum_groups(RSD_T *dataset, bool* groups){
 	int i;
 	for (i=0;i<dataset->size;++i){
 		dataset->data_points[i]->group = groups[i];
@@ -443,7 +444,7 @@ void set_ranksum_groups(RSD_T *dataset, BOOLEAN_T* groups){
   run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
   does not change between the ranksum tests but the groups (classes) do.
 **********************************************************************/
-void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group){
+void set_ranksum_group(RSD_T *dataset, int position, bool group){
   dataset->data_points[position]->group = group;
 }
 
@@ -509,40 +510,40 @@ RSR_T* run_ranksum_test_on_ordered_dataset(
 }
 
 /**********************************************************************
-  RSR_get_p_left()
+  RSR_get_log_p_left()
 
-  returns the p-value for the left side (lesser)
+  returns the log p-value for the left side (lesser)
 **********************************************************************/
-double RSR_get_p_left(RSR_T* ranksum_result){
-	return ranksum_result->p_left;
+double RSR_get_log_p_left(RSR_T* ranksum_result){
+	return ranksum_result->log_p_left;
 }
 
 /**********************************************************************
-  RSR_get_p_right()
+  RSR_get_log_p_right()
 
-  returns the p-value for the right side (greater)
+  returns the log p-value for the right side (greater)
 **********************************************************************/
-double RSR_get_p_right(RSR_T* ranksum_result){
-	return ranksum_result->p_right;
+double RSR_get_log_p_right(RSR_T* ranksum_result){
+	return ranksum_result->log_p_right;
 }
 
 /**********************************************************************
-  RSR_get_p_onetailed()
+  RSR_get_log_p_onetailed()
 
-  returns the p-value for the one tailed side (the smaller one of left
+  returns the log p-value for the one tailed side (the smaller one of left
   and right)
 **********************************************************************/
-double RSR_get_p_onetailed(RSR_T* ranksum_result){
-	return min(ranksum_result->p_right,ranksum_result->p_left);
+double RSR_get_log_p_onetailed(RSR_T* ranksum_result){
+	return min(ranksum_result->log_p_right,ranksum_result->log_p_left);
 }
 
 /**********************************************************************
-  RSR_get_p_twotailed()
+  RSR_get_log_p_twotailed()
 
-  returns the p-value for the twotailed side
+  returns the log p-value for the twotailed side
 **********************************************************************/
-double RSR_get_p_twotailed(RSR_T* ranksum_result){
-	return ranksum_result->p_twotailed;
+double RSR_get_log_p_twotailed(RSR_T* ranksum_result){
+	return ranksum_result->log_p_twotailed;
 }
 
 /**********************************************************************
@@ -562,9 +563,9 @@ double RSR_get_u(RSR_T*  ranksum_result){
   instead.
 **********************************************************************/
 void free_rsd(RSD_T *dataset){
-	myfree(dataset->data_points);
-	dataset->size = 0;
-	myfree(dataset);
+  myfree(dataset->data_points);
+  dataset->size = 0;
+  myfree(dataset);
 }
 
 /**********************************************************************
@@ -575,14 +576,14 @@ void free_rsd(RSD_T *dataset){
   instead.
 **********************************************************************/
 void destroy_rsd(RSD_T *dataset){
-	while(dataset->size > 0) {
-		RSDP_T *dp = dataset->data_points[--dataset->size] ;
-		myfree(dp);
-	}
-	myfree(dataset->data_points);
-	dataset->size = 0;
+  while(dataset->size > 0) {
+    RSDP_T *dp = dataset->data_points[--dataset->size] ;
+    myfree(dp);
+  }
+  myfree(dataset->data_points);
+  dataset->size = 0;
 
-	myfree(dataset);
+  myfree(dataset);
 }
 
 /**********************************************************************
@@ -591,7 +592,7 @@ void destroy_rsd(RSD_T *dataset){
   Frees the memory of a RSR_T* data structure
 **********************************************************************/
 void destroy_rsr(RSR_T *dataset){
-	myfree(dataset);
+  myfree(dataset);
 }
 
 /*****************************************************************************
@@ -678,20 +679,23 @@ int main
 
   // Print to stdout.
   if (requested_p_value == P_RIGHT){
-	  printf("%g\n",RSR_get_p_right(mww));
+    print_log_value(stdout, RSR_get_log_p_right(mww), 2);
   } else if (requested_p_value == P_LEFT){
-	  printf("%g\n",RSR_get_p_left(mww));
+    print_log_value(stdout, RSR_get_log_p_left(mww), 2);
   } else if (requested_p_value == P_ONETAILED){
-	  printf("%g\n",RSR_get_p_onetailed(mww));
+    print_log_value(stdout, RSR_get_log_p_onetailed(mww), 2);
   } else if (requested_p_value == P_TWOTAILED){
-	  printf("%g\n",RSR_get_p_twotailed(mww));
+    print_log_value(stdout, RSR_get_log_p_twotailed(mww), 2);
   } else {
-	  printf("p-left\t%g\tp-right\t%g\tone-tailed\t%g\ttwo-tailed\t%g\tU-value\t%g\n",
-			  RSR_get_p_left(mww),
-			  RSR_get_p_right(mww),
-			  RSR_get_p_onetailed(mww),
-			  RSR_get_p_twotailed(mww),
-			  RSR_get_u(mww));
+    printf("p-left\t");
+    print_log_value(stdout, RSR_get_log_p_left(mww), 2);
+    printf("\tp-right\t");
+    print_log_value(stdout, RSR_get_log_p_right(mww), 2);
+    printf("\tp-one-tailed\t");
+    print_log_value(stdout, RSR_get_log_p_onetailed(mww), 2);
+    printf("\tp-two-tailed\t");
+    print_log_value(stdout, RSR_get_log_p_twotailed(mww), 2);
+    printf("\tU-value\t%g\n", RSR_get_u(mww));
   }
   return(0);
 }

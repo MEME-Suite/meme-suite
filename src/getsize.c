@@ -242,7 +242,7 @@ int main(
   Resize(letters, MAXASCII, char);
 
   // create a hash table of sequence names
-  ht_seq_names = hash_create(DATA_HASH_SIZE);
+  ht_seq_names = hash_create(DATA_HASH_SIZE, NULL);
 
   // open data file
   if (options.datafile == NULL) {

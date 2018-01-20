@@ -516,7 +516,7 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -564,7 +564,7 @@ CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10

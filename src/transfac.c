@@ -233,11 +233,11 @@ ARRAYLST_T *read_motifs_from_transfac_file (
   if (open_file(
         transfac_filename, 
         "r", 
-        TRUE, // Allow '-' for stdin
+        true, // Allow '-' for stdin
         "transfac file", 
         "",
         &transfac_file
-      ) == FALSE) {
+      ) == false) {
     exit(1);
   }
 
@@ -303,7 +303,7 @@ ARRAYLST_T *read_motifs_from_transfac_file (
       }
 
       int num_motif_positions = 0;
-      while (TRUE) {
+      while (true) {
 
         // Read till we reach the end of the counts or the end of the motif
         line = getline2(transfac_file);
@@ -336,7 +336,7 @@ ARRAYLST_T *read_motifs_from_transfac_file (
       this_consensus[0] = 0;
       MATRIX_T *motif_counts = allocate_matrix(num_motif_positions, 4);
       int position = 0;
-      while (TRUE) {
+      while (true) {
 
         line = getline2(transfac_file);
         if (line == NULL) {
@@ -454,7 +454,7 @@ MOTIF_T *convert_transfac_motif_to_meme_motif(
  * Caller is responsible for freeing the returned ARRAYLST
  ***********************************************************************/
 ARRAYLST_T *convert_transfac_motifs_to_meme_motifs(
-  BOOLEAN_T use_accession,
+  bool use_accession,
   int pseudocount,
   ARRAY_T *bg,
   ARRAYLST_T *tfac_motifs
@@ -466,7 +466,7 @@ ARRAYLST_T *convert_transfac_motifs_to_meme_motifs(
     TRANSFAC_MOTIF_T *tfac_motif 
       = (TRANSFAC_MOTIF_T *) arraylst_get(motif_index, tfac_motifs);
     char *name = NULL;
-    if (use_accession == TRUE) {
+    if (use_accession == true) {
       name = get_transfac_accession(tfac_motif);
       if (name == NULL) {
         die("No accession string found in TRANSFAC motif.");

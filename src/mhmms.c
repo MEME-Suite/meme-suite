@@ -70,7 +70,7 @@ static char**  stored_match_gffs;    // GFF entry for 'match' line.
 static char**  stored_motif_gffs;    // GFF entry for 'motif' lines.
 static int     longest_ID = 0;       // Length of the longest ID.
 static int     num_allocated = 0;    // Number of sequences allocated.
-BOOLEAN_T      skipped_last = FALSE; // Did we skip the previous sequence?
+bool      skipped_last = false; // Did we skip the previous sequence?
 
 /*************************************************************************
 *	See .h file.
@@ -147,24 +147,24 @@ void print_parameters(
   ALPH_T* alph,                          // alphabet
   char* hmm_filename,			// hmm input file name
   char* seq_filename,			// sequence file name
-  BOOLEAN_T viterbi,			// Viterbi search?
+  bool viterbi,			// Viterbi search?
   double  dp_threshold,			// Repeated match threshold
-  BOOLEAN_T motif_scoring,		// No partial motifs?
-  BOOLEAN_T use_pvalues,		// Convert matches to p-values?
+  bool motif_scoring,		// No partial motifs?
+  bool use_pvalues,		// Convert matches to p-values?
   double p_threshold,			// P-value threshold for motif hits.
   double e_threshold,			// E-value threshold for printing.
-  BOOLEAN_T both_strands,		// Score both DNA strands?
+  bool both_strands,		// Score both DNA strands?
   char* bg_filename,			// Background file name.
   char* sc_filename,			// Score file name.
   int pam_distance,			// PAM distance,
   double beta,				// Pseudo-weight.
-  BOOLEAN_T zero_spacer_emit_lo,	// Zero emission for spacers?
+  bool zero_spacer_emit_lo,	// Zero emission for spacers?
   int max_gap,				// Maximum gap.
   double egcost,			// Cost factor for gaps.
   double gap_open,			// Gap open penalty.
   double gap_extend,			// Gap extend penalty.
-  BOOLEAN_T print_fancy,		// Print alignments?
-  BOOLEAN_T print_time,			// Print CPU time?
+  bool print_fancy,		// Print alignments?
+  bool print_time,			// Print CPU time?
   double start_time,			// Starting time
   double end_time,			// Ending time
   int num_seqs,				// Number of sequences processed.
@@ -211,7 +211,7 @@ void print_parameters(
     // FIXME: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
     //	   both_strands ? "either strand" : "given strand only");
-    if (both_strands) both_strands = TRUE;	// prevent compiler warning
+    if (both_strands) both_strands = true;	// prevent compiler warning
   }
   fprintf(out_stream, "  E-value threshold for scores: %g\n", e_threshold);
   fprintf(out_stream, "  Background: %s\n", bg_filename ? bg_filename : "nrdb");
@@ -367,7 +367,7 @@ void generate_match_sequence
         assert(the_state->id_char != '\0');
 
         // Find the consensus letter at this position.
-        model_sequence[i_trace] = choose_consensus(the_log_hmm->alph, TRUE, the_state);
+        model_sequence[i_trace] = choose_consensus(the_log_hmm->alph, true, the_state);
 
         // Label exact matches with letters.
         if (model_sequence[i_trace] == get_seq_char(i_trace, sequence)) {
@@ -400,17 +400,17 @@ void generate_match_sequence
  * A trivial function to check whether a given string consists of all
  * spaces.
  *************************************************************************/
-static BOOLEAN_T all_spaces(char* a_string) {
+static bool all_spaces(char* a_string) {
   int i;
   int length;
 
   length = strlen(a_string);
   for (i = 0; i < length; i++) {
     if (a_string[i] != ' ') {
-      return(FALSE);
+      return(false);
     }
   }
-  return(TRUE);
+  return(true);
 }
 
 /*************************************************************************
@@ -676,7 +676,7 @@ static void print_gff_entry
     if (this_state->type == START_MOTIF_STATE) {
       strcat(temp_motif, 
         make_motif_gff_line(get_seq_name(sequence),
-         get_state_motif_id(FALSE, this_state),
+         get_state_motif_id(false, this_state),
          get_seq_offset(sequence) + i_match + 1,
          this_state->w_motif,
          motif_score_matrix ? 
@@ -702,8 +702,8 @@ static void print_gff_entry
  *************************************************************************/
 void store_sequence
   (ALPH_T*   alph,           // Alphabet
-   BOOLEAN_T motif_scoring,  // Motif-scoring being used.
-   BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
+   bool motif_scoring,  // Motif-scoring being used.
+   bool mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
    SEQ_T*    sequence,       // Info about the sequence. 
    MATCH_T*  this_match,     // Info about this match.
@@ -711,12 +711,12 @@ void store_sequence
    double    dp_threshold,   // Subtract from viterbi score.
    PROB_T    p_threshold,    // P-value threshold for motif hits.
    SCORE_SET *score_set,     // Scores and lengths for computing distribution.
-   BOOLEAN_T got_evd,	     // EVD is available 
+   bool got_evd,	     // EVD is available 
    EVD_SET   evd_set,	     // EVD
-   BOOLEAN_T store_trace,    // Store the Viterbi trace?
+   bool store_trace,    // Store the Viterbi trace?
    MHMM_T*   the_log_hmm,    // The HMM.
    MATRIX_T* motif_score_matrix, // Motif score matrix.
-   BOOLEAN_T store_gff,      // Store a GFF entry?
+   bool store_gff,      // Store a GFF entry?
    SCANNED_SEQUENCE_T *scanned_seq // CISML scanned sequence structure
 )
 {
@@ -976,15 +976,15 @@ static int find_eol
   * out.
   *************************************************************************/
 void sort_and_print_scores
-  (BOOLEAN_T print_fancy,  // Include Viterbi alignment? 
-   BOOLEAN_T print_header, // Print header? 
-   BOOLEAN_T got_evd,      // EVD found? 
-   BOOLEAN_T motif_scoring,// Motif-scoring being used.
-   BOOLEAN_T mhmmscan,     // Print in mhmmscan format (else mhmms)?
+  (bool print_fancy,  // Include Viterbi alignment? 
+   bool print_header, // Print header? 
+   bool got_evd,      // EVD found? 
+   bool motif_scoring,// Motif-scoring being used.
+   bool mhmmscan,     // Print in mhmmscan format (else mhmms)?
    int       maxseqs,     // Maximum number of sequences to print
    int       output_width, // Width of output, in chars.
    PROB_T    threshold,    // Print sequences scoring below this. 
-   BOOLEAN_T sort_output,  // Sort scores? 
+   bool sort_output,  // Sort scores? 
    FILE*     gff_file,     // Auxiliary GFF file.
    FILE*     outfile)      // Print to this file. 
 {
@@ -1183,7 +1183,7 @@ void sort_and_print_scores
 EVD_SET calc_distr(
   SCORE_SET score_set,	  // Set of scores and lengths.
   DISTR_T dtype,          // Type of score distribution
-  BOOLEAN_T match_evalues	// Use match E-values?
+  bool match_evalues	// Use match E-values?
 )
 {
   double H = 0;				// don't use H 
@@ -1284,29 +1284,29 @@ int main (int argc, char *argv[])
   char*     seq_filename;     // File containing the sequences. 
   FILE*     seq_file;
   char*     viterbi_string;   // Command line buffer.
-  BOOLEAN_T viterbi;          // Use Viterbi scoring.
-  BOOLEAN_T local_scoring;    // Use local scoring.
-  BOOLEAN_T motif_scoring;    // Perform motif-scoring.
-  BOOLEAN_T use_pvalues;      // Convert motif scores to p-values.
+  bool viterbi;          // Use Viterbi scoring.
+  bool local_scoring;    // Use local scoring.
+  bool motif_scoring;    // Perform motif-scoring.
+  bool use_pvalues;      // Convert motif scores to p-values.
   PROB_T    p_threshold;      // P-value threshold for motif hits.
   int       maxseqs;          // Maximum number of sequences to print
-  BOOLEAN_T both_strands;     // Score both DNA strands.
+  bool both_strands;     // Score both DNA strands.
   PROB_T    e_threshold;      // E-value threshold for scores.
   char*     bg_filename;      // File containing background frequencies. 
   int       pam_distance;     // PAM distance 
   char*     sc_filename;      // File containing substitution scores. 
   double    beta;	      // Weight on pseudocounts.
-  BOOLEAN_T allow_weak_motifs;  // Allow motifs with min p-value > p-thresh?
-  BOOLEAN_T zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
+  bool allow_weak_motifs;  // Allow motifs with min p-value > p-thresh?
+  bool zero_spacer_emit_lo; // Set spacer emission log-odds = 0?
   double    gap_open;	      // Cost to open a gap; ignore if < 0.
   double    gap_extend;	      // Cost to extend a gap; ignore if < 0.
   int       output_width;     // Width of output, in chars.
-  BOOLEAN_T print_fancy;      // Print Viterbi alignments? 
-  BOOLEAN_T sort_output;      // Sort output scores? 
+  bool print_fancy;      // Print Viterbi alignments? 
+  bool sort_output;      // Sort output scores? 
   int       progress_every;   // Show progress after every n iterations.
-  BOOLEAN_T print_header;     // Print header information? 
-  BOOLEAN_T print_params;     // Print program parameters? 
-  BOOLEAN_T print_time;       // Print timing info? 
+  bool print_header;     // Print header information? 
+  bool print_params;     // Print program parameters? 
+  bool print_time;       // Print timing info? 
 
   // Data structures. 
   MHMM_T*   the_hmm;          // The HMM itself. 
@@ -1319,7 +1319,7 @@ int main (int argc, char *argv[])
   int       dp_rows = 0;      // Size of the DP matrix. 
   int       dp_cols = 0;
   EVD_SET   evd_set;          // EVD data structure 
-  BOOLEAN_T got_evd = FALSE;  // no EVD found yet 
+  bool got_evd = false;  // no EVD found yet 
   SCORE_SET *score_set = NULL;// Set of scores/lengths for computing EVD.
 
   // Local variables. 
@@ -1339,29 +1339,29 @@ int main (int argc, char *argv[])
   hmm_filename = NULL;
   seq_filename = NULL;
   viterbi_string = NULL;
-  viterbi = TRUE;
-  local_scoring = TRUE;
-  motif_scoring = FALSE;
-  use_pvalues = FALSE;
+  viterbi = true;
+  local_scoring = true;
+  motif_scoring = false;
+  use_pvalues = false;
   p_threshold = -1;	// Don't do p-value scoring.
   maxseqs = NO_MAX_SEQS;
-  both_strands = FALSE; // Score given DNA strand only.
+  both_strands = false; // Score given DNA strand only.
   e_threshold = DEFAULT_E_THRESHOLD;
   bg_filename = NULL;
   pam_distance = -1;    // Use default PAM distance.
   sc_filename = NULL;
   beta = -1;		// Illegal beta, use defaults.
-  allow_weak_motifs = FALSE;    // Don't allow weak motifs.
-  zero_spacer_emit_lo = FALSE;
+  allow_weak_motifs = false;    // Don't allow weak motifs.
+  zero_spacer_emit_lo = false;
   gap_open = -1;        // No gap open penalty.
   gap_extend = -1;      // No gap extension penalty.
   output_width = DEFAULT_OUTPUT_WIDTH;
-  print_fancy = FALSE;
-  sort_output = TRUE;
+  print_fancy = false;
+  sort_output = true;
   progress_every = DEFAULT_PROGRESS_EVERY;
-  print_header = TRUE;
-  print_params = TRUE;
-  print_time = TRUE;
+  print_header = true;
+  print_params = true;
+  print_time = true;
 
   {
 
@@ -1451,46 +1451,46 @@ int main (int argc, char *argv[])
       if (strcmp(option_name, "paths") == 0) {
         viterbi_string = option_value;
       } else if (strcmp(option_name, "global") == 0) {
-        local_scoring = FALSE;
+        local_scoring = false;
       } else if (strcmp(option_name, "maxseqs") == 0) {
         maxseqs = atoi(option_value);
       } else if (strcmp(option_name, "pthresh") == 0) {
         p_threshold = atof(option_value);
       } else if (strcmp(option_name, "both-strands") == 0) {
-        both_strands = TRUE;
+        both_strands = true;
       } else if (strcmp(option_name, "ethresh") == 0) {
         e_threshold = atof(option_value);
       } else if (strcmp(option_name, "fancy") == 0) {
-        print_fancy = TRUE;
+        print_fancy = true;
       } else if (strcmp(option_name, "width") == 0) {
         output_width = atoi(option_value);
       } else if (strcmp(option_name, "nosort") == 0) {
-        sort_output = FALSE;
+        sort_output = false;
       } else if (strcmp(option_name, "bg-file") == 0) {
         bg_filename = option_value;
       } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
-        allow_weak_motifs = TRUE;
+        allow_weak_motifs = true;
       } else if (strcmp(option_name, "progress") == 0) {
         progress_every = atoi(option_value);
       } else if (strcmp(option_name, "verbosity") == 0) {
         verbosity = (VERBOSE_T)atoi(option_value);
       } else if (strcmp(option_name, "noheader") == 0) {
-        print_header = FALSE;
+        print_header = false;
       } else if (strcmp(option_name, "noparams") == 0) {
-        print_params = FALSE;
+        print_params = false;
       } else if (strcmp(option_name, "notime") == 0) {
-        print_time = FALSE;
+        print_time = false;
       } else if (strcmp(option_name, "quiet") == 0) {
-        print_header = print_params = print_time = FALSE;
+        print_header = print_params = print_time = false;
         verbosity = QUIET_VERBOSE;
       } else if (strcmp(option_name, "zselo") == 0) {
-        zero_spacer_emit_lo = TRUE;
+        zero_spacer_emit_lo = true;
       } else if (strcmp(option_name, "gap-open") == 0) {
         gap_open = atof(option_value);
       } else if (strcmp(option_name, "gap-extend") == 0) {
         gap_extend = atof(option_value);
       } else if (strcmp(option_name, "motif-scoring") == 0) {
-        motif_scoring = TRUE;
+        motif_scoring = true;
       } else if (strcmp(option_name, "pseudo-weight") == 0) {
         beta = atof(option_value);
       } else if (strcmp(option_name, "pam") == 0) {
@@ -1517,22 +1517,22 @@ int main (int argc, char *argv[])
 
   // Figure out what kind of scoring to do.
   if ((viterbi_string == NULL) || (strcmp(viterbi_string, "single") == 0)) {
-    viterbi = TRUE;
+    viterbi = true;
   } else if (strcmp(viterbi_string, "all") == 0) {
-    viterbi = FALSE;
+    viterbi = false;
   } else {
     die("Illegal option (\"-paths %s\").", viterbi_string);
   }
 
   // Force p-value scoring if p-value threshold given.
-  if (p_threshold != -1) use_pvalues = TRUE;
+  if (p_threshold != -1) use_pvalues = true;
 
   // Check p-threshold is in range [0<p<=1].
   if (use_pvalues && (p_threshold <= 0 || p_threshold > 1))
     die("You must specify p-thresh in the range [0<p<=1]\n");
 
   // Force motif_scoring if using p-value scoring.
-  if (use_pvalues) motif_scoring = TRUE;
+  if (use_pvalues) motif_scoring = true;
 
   // FIXME: both-strands not implemented
   if (both_strands) {
@@ -1540,7 +1540,7 @@ int main (int argc, char *argv[])
   }
 
   // Force motif_scoring if using both strands.
-  if (both_strands) motif_scoring = TRUE;
+  if (both_strands) motif_scoring = true;
 
   // We can't do fancy output with total probability scoring yet.
   if ((print_fancy) && (!viterbi)) {
@@ -1563,7 +1563,7 @@ int main (int argc, char *argv[])
   if (pam_distance == -1) {
     pam_distance = (alph_is_builtin_dna(alph) ? DEFAULT_DNA_PAM : DEFAULT_PROTEIN_PAM);
   }
-  if (beta < 0) beta = (alph_is_bultin_protein(alph) ? 10 : 1);
+  if (beta < 0) beta = (alph_is_builtin_protein(alph) ? 10 : 1);
 
   // Read the background distribution.
   free_array(the_hmm->background);
@@ -1572,7 +1572,7 @@ int main (int argc, char *argv[])
   // Convert the model to log space.
   the_log_hmm = allocate_mhmm(the_hmm->alph, the_hmm->num_states);
   convert_to_from_log_hmm(
-    TRUE, // Convert to logs.
+    true, // Convert to logs.
 	  zero_spacer_emit_lo,
 	  gap_open,
 	  gap_extend,
@@ -1600,7 +1600,7 @@ int main (int argc, char *argv[])
     			p_threshold, 	
     			-1, // dp_threshold, 
     			-1, // max_gap
-			FALSE, // negatives_only
+			false, // negatives_only
     			the_log_hmm);
 
   /***********************************************
@@ -1608,7 +1608,7 @@ int main (int argc, char *argv[])
   ***********************************************/
 
   // Open the file for reading. 
-  if (open_file(seq_filename, "r", TRUE, "sequence", "sequences", &seq_file) 
+  if (open_file(seq_filename, "r", true, "sequence", "sequences", &seq_file) 
       == 0)
     exit(1);
 
@@ -1629,7 +1629,7 @@ int main (int argc, char *argv[])
     }
 
     // Convert the sequence to alphabet-specific indices. 
-    prepare_sequence(sequence, alph, FALSE /* No hard masking */);
+    prepare_sequence(sequence, alph, false /* No hard masking */);
     assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to
@@ -1669,7 +1669,7 @@ int main (int argc, char *argv[])
 			get_int_sequence(sequence),
 			get_seq_length(sequence),
 			the_log_hmm,
-			TRUE,  // Save Viterbi path?
+			true,  // Save Viterbi path?
 			motif_score_matrix,
 			dp_matrix,
 			trace_matrix,
@@ -1693,7 +1693,7 @@ int main (int argc, char *argv[])
     store_sequence(
        alph,
        motif_scoring,
-		   FALSE, // Don't print in mhmmscan format.
+		   false, // Don't print in mhmmscan format.
 		   output_width, 
 		   sequence, 
 		   this_match, 
@@ -1706,7 +1706,7 @@ int main (int argc, char *argv[])
 		   print_fancy,
 		   the_log_hmm,
 		   motif_score_matrix,
-		   FALSE, // Store GFF?
+		   false, // Store GFF?
        NULL
 		   );
 
@@ -1715,13 +1715,13 @@ int main (int argc, char *argv[])
      * descriptions of low-scoring sequences to not be stored.  The
      * distribution will be recomputed using all saved scores when all
      * sequences have been read.  */
-    if (score_set->n == EVD_NUM_SEQS && got_evd == FALSE) {
+    if (score_set->n == EVD_NUM_SEQS && got_evd == false) {
       evd_set = calc_distr(
         *score_set,			// Set of scores.
         use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
-        FALSE				// Use sequence E-values.
+        false				// Use sequence E-values.
       );
-      if (evd_set.n > 0) got_evd = TRUE;
+      if (evd_set.n > 0) got_evd = true;
     }
 
     // Free the memory used by this sequence. 
@@ -1742,7 +1742,7 @@ int main (int argc, char *argv[])
   evd_set = calc_distr(
     *score_set,     			// Set of scores.
     use_pvalues ? D_EXP : D_EVD,	// Use exponential distribution?
-    FALSE				// Use sequence E-values.
+    false				// Use sequence E-values.
   );
   if (evd_set.n > 0) {
     int q, t, N;
@@ -1751,9 +1751,9 @@ int main (int argc, char *argv[])
     N = evd_set.non_outliers;		// Use number of non-outliers.
     evd_set.N = N;
     calc_evalues(&evd_set, N, q, t);
-    got_evd = TRUE;
+    got_evd = true;
   }
-  evd_set.negatives_only = FALSE;	// Used real sequences.
+  evd_set.negatives_only = false;	// Used real sequences.
 
   /***********************************************
    * Print header information.
@@ -1781,7 +1781,7 @@ int main (int argc, char *argv[])
     print_header, 
     got_evd,
     motif_scoring,
-    FALSE, // Don't print in mhmmscan format.
+    false, // Don't print in mhmmscan format.
     maxseqs, // Maximum number of sequences to print
     output_width,
     e_threshold,

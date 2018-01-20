@@ -331,7 +331,7 @@ static void F_copy_to_stdout(const char *file_path) {
     len         : Maximum line length in input file.
 */
 static void F_token_replace(RBTREE_T* tokens, FILE *fin, FILE *fout, size_t len) {
-  char *line = (char*)mymalloc(len*sizeof(char));
+  char *line = (char*)mm_malloc(len*sizeof(char));
 
   if(fin && fout) {
     while(fgets( line, len, fin ) != NULL ) {   /* Read input lines */
@@ -394,7 +394,7 @@ static void F_check() {
     LP_free(params);
 */
 static LP_PARAMS_T* LP_create() {
-  LP_PARAMS_T* params = (LP_PARAMS_T*)mymalloc(sizeof(LP_PARAMS_T));
+  LP_PARAMS_T* params = (LP_PARAMS_T*)mm_malloc(sizeof(LP_PARAMS_T));
   memset(params, 0, sizeof(LP_PARAMS_T));
   params->l_num = 0;
   params->lines = NULL;
@@ -408,13 +408,13 @@ static LP_PARAMS_T* LP_create() {
   params->fineprint = NULL;
   params->x_axis_label = NULL;
   params->y_axis_label = NULL;
-  params->ssc = FALSE;
-  params->show_ends = FALSE;
-  params->show_error_bar = FALSE;
-  params->show_outline = FALSE;
-  params->show_box = FALSE;
-  params->show_numbering = TRUE;
-  params->show_y_axis = TRUE;
+  params->ssc = false;
+  params->show_ends = false;
+  params->show_error_bar = false;
+  params->show_outline = false;
+  params->show_box = false;
+  params->show_numbering = true;
+  params->show_y_axis = true;
   return params;
 }
 
@@ -627,7 +627,7 @@ static void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim,
     LS_free(lstack);
 */
 static LSTACK_T* LS_create(size_t size) {
-  return (LSTACK_T*)mymalloc(sizeof(LSTACK_T) * size);
+  return (LSTACK_T*)mm_malloc(sizeof(LSTACK_T) * size);
 }
 
 /*
@@ -710,7 +710,7 @@ static double LS_calc_e(int n, int asize) {
     function    : Return the information content for a matrix row
                   (= position within the logo).
   Example       :
-    double R = LS_calc_R(0,0,mat,4,TRUE);
+    double R = LS_calc_R(0,0,mat,4,true);
 */
 static double LS_calc_R(ARRAY_T* items, int asize, int n, bool ssc) {
   return(LS_calc_Hmax(asize) - 
@@ -982,7 +982,7 @@ static char* EPS_data_token(LP_PARAMS_T* params) {
     str_append2(data, "EndLine\n");
   }
   LS_free(lstack);
-  return str_destroy(data, TRUE);
+  return str_destroy(data, true);
 }
 
 /*
@@ -1224,8 +1224,8 @@ static void add_motif(LP_PARAMS_T* params, MOTIF_T *motif,
   Global Var.   : Uses GS_PATH 
 
   Example       :
-    CL_create2(motif1, "Motif", NULL, NULL, FALSE, FALSE, 0, "MEME (no SSC)", 
-        "myfolder/logo", TRUE, TRUE);
+    CL_create2(motif1, "Motif", NULL, NULL, false, false, 0, "MEME (no SSC)", 
+        "myfolder/logo", true, true);
 */
 void CL_create2(MOTIF_T *motif1, char* label1, MOTIF_T *motif2, char* label2,
     bool errbars, bool ssc, double height, double width, int shift, 
@@ -1249,8 +1249,8 @@ void CL_create2(MOTIF_T *motif1, char* label1, MOTIF_T *motif2, char* label2,
   params->ssc = ssc;
   if (height) params->logo_height = height;
   if (width) params->logo_width = width;
-  add_motif(params, motif1, FALSE, shift, 0, label1);
-  if (motif2 != NULL) add_motif(params, motif2, FALSE, 0, 0, label2);
+  add_motif(params, motif1, false, shift, 0, label1);
+  if (motif2 != NULL) add_motif(params, motif2, false, 0, 0, label2);
   // Make the EPS format LOGO
   EPS_output(params, str_internal(eps_path));
   // cleanup logo parameters
@@ -1265,8 +1265,8 @@ void CL_create2(MOTIF_T *motif1, char* label1, MOTIF_T *motif2, char* label2,
     }
   }
   // cleanup some strings
-  str_destroy(fineprint, FALSE);
-  str_destroy(eps_path, FALSE);
+  str_destroy(fineprint, false);
+  str_destroy(eps_path, false);
 }
 
 /*
@@ -1285,7 +1285,7 @@ void CL_create2(MOTIF_T *motif1, char* label1, MOTIF_T *motif2, char* label2,
     make_png    : Make a PNG file (will make a temporary EPS).
 
   Example       :
-    CL_create1(motif, FALSE, FALSE, "MEME (no ssc)", "myfolder/logo", TRUE, TRUE);
+    CL_create1(motif, false, false, "MEME (no ssc)", "myfolder/logo", true, true);
 */
 void CL_create1(MOTIF_T *motif, bool errbars, bool ssc, char* program,
     char* path, bool make_eps, bool make_png) {
@@ -1452,8 +1452,8 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
   o->output_file = NULL;
   o->format = NULL;
   o->pseudocount = 0.0;
-  o->prefer_ids = TRUE;
-  o->run_tests = FALSE;
+  o->prefer_ids = true;
+  o->run_tests = false;
   o->inputs = NULL;
   o->input_num = 0;
   o->params = LP_create();
@@ -1477,15 +1477,15 @@ static void process_options(OPTIONS_T* o, int argc, char* argv[]) {
       case 'x': LP_set_x_axis_label(p, optarg); break;
       case 'y': LP_set_y_axis_label(p, optarg); break;
       case 'p': o->pseudocount = num_arg("-p", optarg, 0, INT_MAX); break;
-      case 'l': o->prefer_ids = FALSE; break;
-      case 'S': p->ssc = FALSE; break; // small sample correction
-      case 'B': p->show_ends = TRUE; break; // show ending brackets
-      case 'E': p->show_error_bar = TRUE; break; // show error bars
-      case 'O': p->show_outline = TRUE; break; // outline characters
-      case 'N': p->show_numbering = FALSE; break; // disable numbering of x-axis
-      case 'X': p->show_box = TRUE; break; // box characters
-      case 'Y': p->show_y_axis = FALSE; break; // show the y-axis
-      case '*': o->run_tests = TRUE; break; // run tests
+      case 'l': o->prefer_ids = false; break;
+      case 'S': p->ssc = false; break; // small sample correction
+      case 'B': p->show_ends = true; break; // show ending brackets
+      case 'E': p->show_error_bar = true; break; // show error bars
+      case 'O': p->show_outline = true; break; // outline characters
+      case 'N': p->show_numbering = false; break; // disable numbering of x-axis
+      case 'X': p->show_box = true; break; // box characters
+      case 'Y': p->show_y_axis = false; break; // show the y-axis
+      case '*': o->run_tests = true; break; // run tests
       case '?': // unknown option, getopt will report error message
         usage();
         exit(1);
@@ -1598,7 +1598,7 @@ static void load_all_motifs(double pseudocount, int input_num, INPUT_T* inputs) 
     filename = (char*)rbtree_key(file);
     ids = (RBTREE_T*)rbtree_value(file);
     // open the motif file to read
-    mread = mread_create(filename, OPEN_MFILE);
+    mread = mread_create(filename, OPEN_MFILE, true);
     mread_set_pseudocount(mread, pseudocount);
     // iterate over motifs in the file
     i = 1;

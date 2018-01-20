@@ -18,7 +18,7 @@ var verify =
     },
     {
       "type": "number",
-      "name": "Motif filter threshold",
+      "name": "Motif Filter Threshold",
       "key": "motifEvalue",
       "any": "Only scan with motifs that list an <i>E</i>-value &le; !!VALUE!!."
     }, 
@@ -35,7 +35,7 @@ var verify =
     },
     {
       "type": "choice",
-      "name": "RC strand handling",
+      "name": "RC Strand Handling",
       "key": "strands",
       "options": {
         "combine": "Combined with the given strand.",
@@ -45,25 +45,25 @@ var verify =
     },
     {
       "type": "number",
-      "name": "Sequence threshold",
+      "name": "Sequence Threshold",
       "key": "seqEvalue",
       "any": "Report sequences with <i>E</i>-value &le; !!VALUE!!."
     },
     {
       "type": "flag",
-      "name": "Per-sequence composition",
+      "name": "Per-sequence Composition",
       "key": "useSeqComp",
       "on": "The background model will be recomputed on a per-sequence basis rather than being based on the composition of the entire dataset."
     },
     {
       "type": "flag",
-      "name": "Scaling motif display",
+      "name": "Scaling Motif Display",
       "key": "scaleM",
       "on": "The threshold used to display motif matches will be scaled on the sequence length."
     },
     {
       "type": "flag",
-      "name": "Remove redundant motifs",
+      "name": "Remove Redundant Motifs",
       "key": "remCorr",
       "on": "Redundant motifs will be removed from your query by MAST."
     }

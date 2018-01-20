@@ -73,7 +73,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>ama</program-name>
 <parameters>
-<command-line>/Users/t.bailey/meme_hg/meme/src/ama --verbosity 1 --scoring max-odds gomo/motif.meme.txt gomo/seqs.fasta gomo/seqs.bg</command-line>
+<command-line>/Users/t.bailey/meme_hg/discriminative-meme/src/ama --verbosity 1 --scoring max-odds gomo/motif.meme.txt gomo/seqs.fasta gomo/seqs.bg</command-line>
 <pattern-file>gomo/motif.meme.txt</pattern-file>
 <sequence-file>gomo/seqs.fasta</sequence-file>
 <background-seq-file>gomo/seqs.bg</background-seq-file>

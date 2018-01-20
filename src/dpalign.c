@@ -72,7 +72,7 @@ char *dp_align(
   uint8_t *eseq, // integer encoded sequence (logodds must be sized to accept all values)
   double wg, // gap cost (initialization)  
   double ws, // space cost (extension)  
-  BOOLEAN endgaps // penalize end gaps if TRUE 
+  bool endgaps // penalize end gaps if true 
 )
 {
   int i, j, k, ii;
@@ -241,7 +241,7 @@ static char **dp_ma_motif_seqs(
   char **names, // sequence names 
   double wg, // gap cost (initialization)  
   double ws, // space cost (extension)  
-  BOOLEAN endgaps // penalize end gaps if TRUE 
+  bool endgaps // penalize end gaps if true 
 )
 {
   int i, j, k, l, nspaces;
@@ -450,7 +450,7 @@ char **dp_multi_align(
   SAMPLE **samples = dataset->samples; // sequences 
   double wg = dataset->wg; // gap cost (initialization)  
   double ws = dataset->ws; // space cost (extension)  
-  BOOLEAN endgaps = dataset->endgaps; // penalize end gaps if TRUE 
+  bool endgaps = dataset->endgaps; // penalize end gaps if true 
   THETA lomap = dataset->lomap; // seq to theta logodds map 
   uint8_t **eseqs=NULL; // encoded sequences 
   int *lengths=NULL; // lengths of sequences 
@@ -468,7 +468,7 @@ char **dp_multi_align(
   for (i=0; i<nsites; i++) { // site 
     int x = sites[i].x; // sequence of site 
     int y = sites[i].y; // position in sequence 
-    BOOLEAN ic = sites[i].ic; // site on - strand? 
+    bool ic = sites[i].ic; // site on - strand? 
     SAMPLE *s= samples[x]; // sample 
     int lseq = s->length; // length of sequence 
     uint8_t *eseq = ic ? s->resic : s->res; // encoded sequence 
@@ -519,7 +519,7 @@ int main(
 {
   int i, j;
   double wg=11, ws=1, m=1;
-  BOOLEAN endgaps = FALSE;
+  bool endgaps = false;
   int alen;
   int w;
   ALPH_T *alph;
@@ -545,7 +545,7 @@ int main(
     DATA_OPTN(1, wg, <wg>, \tgap cost, wg = atof(_OPTION_));
     DATA_OPTN(1, ws, <ws>, \tspace cost, ws = atof(_OPTION_));
     DATA_OPTN(1, m, <ws>, \tmatch score, m = atof(_OPTION_));
-    FLAG_OPTN(1, eg, \tpenalize end gaps, endgaps = TRUE);
+    FLAG_OPTN(1, eg, \tpenalize end gaps, endgaps = true);
     USAGE(\tGlobally align two sequences.);
     USAGE(\n\tCopyright);
     USAGE(\t(1999) The Regents of the University of California);

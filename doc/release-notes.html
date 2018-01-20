@@ -15,39 +15,272 @@
     </div>
       <p>
     <h2>MEME Suite Release Notes</h2>
-     <hr>
-      <b>MEME version 5.0.0 -- November XX, 2017</b>
+
+    <p>
+    <hr>
+      <b>MEME version 5.0.0</b>
+    </p>
       <ul>
-        <li>
-            <b>Enhancements</b>
-            <ul>
-              <li>
-              The directory structure of the MEME Suite installation has been
-              changed to conform to the
-              <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.
-              </li>
-            </ul>
-        <li>
-            <b>Bug fixes</b>
-            <ul>
-             <li>
-               Non-functional user interface elements for submitting a custom
-               alphabet file have been removed from the FIMO and MAST web
-               applications.
-             </li>
-              <li>
-              The <code>-v</code> option for DREME has been changed to 
-              <code>-verbosity</code> to match the documentation and other
-              tools in the MEME Suite..
-              </li>
-              <li>
-              In <code>meme</code>, changed the default maximum value of
-              max_nsites to 600 when using the ANR model, matching the
-              documentation.
-              </li>
-            </ul
+        <li><b>Highlights</b></li>
+          <ul>
+            <li><b>Larger inputs allowed with MEME:</b> MEME web-server now accepts inputs up to <b>10,000,000</b> characters (up from 60,000).</li>
+            <li><b>Speed enhancements:</b> Major speed enhancements have been made to MEME when used with large inputs.</li>
+	    <li><b>New MEME Objective Functions:</b> MEME has two new objective functions for finding differentially enriched
+		and centrally enriched motifs, respectively.</li>
+            <li><b>Complete redesign of AME:</b> The AME tool has been completely redesigned, its speed enhanced, and many bugs have been corrected.</li>
+            <li><b>Improved MEME-ChIP output:</b> The MEME-ChIP tool now provides both an output summary in TSV format as well as
+		a file containing all the enriched motifs found in MEME format.</li>
+	    <li><b>New (TSV) output files:</b> Most tools now also produce tab-separated value format (TSV) output files.
+		Links to each of the new output files have been added to the top of the tool's HTML output file.
+	        These TSV files simplify and enhance using the output of the tools
+		AME, CentriMo, MCAST, MEME-ChIP, SpaMo, GOMo, FIMO, and Tomtom.  Each TSV output file contains
+		a header line (without the "#" character so R will see the column names as variables).
+		The main TSV output files also contain the version number, documentation link and command line.</li>
+	    <li><b>More documentation:</b> Added documentation files for the output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, MCAST, FIMO, and Tomtom.
+	        The MEME documenation now includes plots of running time as a function of input size.</li>
+	    <li><b>Improved documentation:</b> 
+              <ul>
+                <li><b>Ambiguous characters:</b> Added documentation to each HTML man page stating how the tool treats ambiguous characters in sequences.</li>
+	        <li><b>Alphabet description:</b> Added the alphabet description to the HTML output for: AME, CentriMo, SpaMo, MEME-ChIP, MCAST, FIMO, Tomtom.</li>
+               </ul>
+	    <li><b>Backward compatibility testing:</b> Added backward compatability testing of motif reading in motif-in.test (--comprehensive) for versions 
+		as old as 4.7.0.</li>
+            <li><b>Standard directory structure</b> Changed the directory structure of the MEME Suite installation to conform to the
+              <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.</li>
+	    <li><b>Balanced background models:</b> When scanning both strands, all tools now "balance" the background model
+		(if the alphabet has complements) before using it to create pseudocounts for the motifs.</li>
+	    <li><b>Command-line consistency:</b> All programs now also accept <b>-bfile</b> if they just accepted -bgfile before.</li>
+          </ul>
+          
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	
+	    <li><b>AME</b>
+              <ul>
+                <li>Increased speed by 38%.</li>
+		<li>Added a TSV file summarizing the enriched motifs.</li>
+		<li>Added a TSV file listing positive sequences for significant motifs (Fisher only).</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+	        <li>Made p-value computations in log space.</li>
+	        <li>fisher method: now performs optimization over motif score thresholds
+		    in --fix-partition or --control modes.</li>
+		<li>linreg method: renamed to 'pearson', it now computes p-values and optimizes the p-value of the
+			Pearson's correlation coefficient, rather than mean squared error.</li>
+		<li>spearmans method: now does partition maximization and computes p-values.</li>
+		<li>Report p-value adjusted for number of tests and E-value (adjusted for number of motifs)
+			instead of raw p-value and p-value adjusted for tests+motifs.</li>
+		<li>Changed --pvalue-report-threshold to --evalue-report-threshold.</li>
+		<li>Removed --linreg-normalize and --rs-method options.</li>
+		<li>Added Pos, Neg, %TP, %FP and Score columns to Fisher test output.</li>
+		<li>Changed "--method mhg" to "--method 3dmhg".</li>
+		<li>Removed "--bgformat" option and made selection of background model identical to CentriMo's method.</li>
+                <li>Changed the default pseudocount to 0.1 (like CentriMo) and changed the option.</li>
+			from "--pseudocount" to "--motif-pseudo" (like CentriMo).</li>
+		<li>Added --shuffle-- keyword to --control option, causing shuffled primary sequences
+			to be used as the control sequences.</li>
+		<li>Added --kmer <k> switch to cause <k>-mers frequencies to be conserved when shuffling.</li>
+		<li>Added --seed to allow the random number seed to be set.</li>
+	        <li>Added --inc and --exc switches to allow choosing motifs whose names match a pattern.</li>
+		<li>Created documentation file 'ame-output-format.html'.</li>
+              </ul>
+            </li>
+
+	    <li><b>AME Website</b>
+              <ul>
+		<li>Added "NONE" as choice for control sequences.</li>
+		<li>Added all remaining association functions to menu: linear, spearman, 3dmhg, 4dmhg.</li>
+		<li>Changed default association function to "fisher".</li>
+              </ul>
+            </li>
+
+            <li><b>CentriMo</b>
+	      <ul>
+		<li>Changed centrimo.txt to centrimo.txv, a TSV file summarizing the enriched motifs.</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+		<li>Created documentation file 'centrimo-output-format.html'.</li>
+	        <li>added --inc and --exc switches to allow choosing motifs whose names match a pattern.</li>
+		<li>added --dist switch to perform distance-to-center-of-sequence motif enrichment analysis.</li>
+		<li>added --use_pvalues switch to allow thresholding on the adjusted motif p-value rather than the log-odds score.</li>
+	        <li>removed --dist switch because it was not useful.</li>
+	      </ul>
+            </li>
+
+            <li><b>DREME</b>
+	      <ul>
+		<li>Changed the -v option to -verbosity to match other tools in the MEME Suite.</li>
+              </ul>
+ 
+            <li><b>FIMO</b>
+	      <ul>
+		<li>Changed fimo.txt to fimo.tsv.</li>
+		<li>Added links to TSV and GFF3 output in HTML output.</li>
+              </ul>
+            </li>
+
+            <li><b>FIMO Website</b>
+	      <ul>
+                <li>Removed non-functional user interface elements for submitting a custom alphabet file from web application.</li>
+              </ul>
+            </li>
+
+            <li><b>GOMo</b>
+	      <ul>
+		<li>Changed gomo.txt to gomo.tsv, a TSV file summarizing the enriched motif-GO term pairs.</li>
+		<li>Added header line to the TSV output.</li>
+		<li>Added links to TSV and XML output in HTML output.</li>
+              </ul>
+            </li>
+
+            <li><b>MAST Website</b>
+	      <ul>
+                <li>Removed non-functional user interface elements for submitting a custom alphabet file from web application.</li>
+              </ul>
+            </li>
+
+	    <li><b>MEME</b>
+              <ul>  
+
+		<li>Improved MEME's speed.</li>
+		  <ul>
+		    <li>MEME's running time is now now O(N) for the OOPS model, 
+			    and O(N log N) for the ZOOPS model,
+			    where N is the total size of the input sequences.
+		    </li>
+		    <li> Added -maxsize option, which sets the maximum number of characters
+			    from the input sequences that will be used during EM, the second
+			    step of MEME. (All data is used in the final, discretization step.)
+			    This reduces the time complexity of the second step of MEME
+			    to a constant not dependent on the size of the input sequences.
+		    </li>
+		    <li> Added -csites option, which sets the maximum number of sites allowed
+			    for motifs when using the "Classic" MEME objective function.
+			    By default, the limit is 1000 sites.  Increasing this can
+			    increase running time substantially due to the cost of computing
+			    the value of the "Classic" objective function 
+			    for motifs with many sites (time = O(#sites^3)).
+		    </li>
+		  </ul>
+		</li>
+
+		<li>Enhanced MEME with new objective function for finding <u>differentially enriched</u> motifs.</li>
+		  <ul>
+		    <li>This objective function causes MEME to search for motifs that are enriched
+			    in the primary sequences relative to the control sequences.
+		    </li> 
+		    <li>New objective function is selected using the -objfun option: -objfun de
+		    </li> 
+		    <li>The user may provide a set of control sequences via the -neg option;
+			    otherwise MEME will create a control set of sequences by 
+			    shuffling the primary sequences.
+		    </li> 
+		    <li>Added -shuf option, which controls the size of words whose frequencies
+			    are preserved when shuffling sequences to create a control set.
+		    <li>Motif significance is computed using the multiple hypergeometric test,
+			    which is substantially faster than the "Classic" MEME objective function,
+			    and yields less conservative E-values.
+		    </li> 
+		  </ul>
+                </li>
+
+		<li>Enhanced MEME with new objective function for finding <u>centrally enriched</u> motifs.</li>
+		  <ul>
+		    <li>This objective function causes MEME to search for motifs that are enriched
+			    in the central regions of the sequences, which must all be of thes ame length.
+		    </li> 
+		    <li>New objective is selected using the -objfun option: -objfun ce 
+		    </li> 
+		    <li>Motif significance is computed using the binomial test,
+			    which is substantially faster than the "Classic" MEME objective function,
+			    and yields less conservative E-values.
+		    </li> 
+		    <li>This objective function is designed for use with sequences from whole 
+			    genome approaches such as ChIP-seq and CLIP-seq, and the sequences should 
+			    include adequate flanking region around the expected motif sites--e.g., 
+			    use sequences of 500bp for ChIP-seq. 
+		    </li> 
+		  </ul>
+                </li>
+
+		<li>Improved MEME's use of background models.</li>
+		  <ul> 
+		    <li> Added the -markov_order option, which specifies the order of the
+			    background model to generate from the input sequences (default),
+			    or the maximum order model to extract from the file given
+			    using the -bfile option.
+                    </li>
+		  </ul>
+                </li>
+
+		<li>Improved MEME's search for starting points (Classic objective function).</li>
+		  <ul> 
+		    <li> Added the -use_llr switch, which causes the log-likelihood ratio (rather
+			    than the Classic objective function) to be used in evaluating possible
+			    starting points for EM.  This allows for higher order background
+			    models to affect the search for starting points.
+		    </li>
+		  </ul> 
+                </li>
+
+		<li>Improved MEME's search for motifs (non-Classic objective function).</li>
+		  <ul> 
+		    <li> MEME now detects if EM "wanders" away from the starting point
+			    and uses the (discretized) starting point as the motif in that case.
+		    </li>
+                  </ul> 
+                </li>
+
+		<li>Other MEME enhancements</li>
+                  <ul>
+		    <li>Removed limitation on the number of motifs MEME can report.</li>
+		    <li>Changed: MEME run from -cons will only try the given width with that start.</li>
+                    <li>Fixed: computation of background frequencies in MEME when there are ambiguous characters.</li>
+                    <li>Fixed: changed the default maximum value of -maxnsites to 600 when using the ANR model, matching the
+                       documentation.</li>
+                  </ul>
+                </li>
+              </ul>
+
+	      <li><b>MEME Website</b>
+		<ul>
+		  <li> Added up to 4th order models from sequences in the MEME Website.</li>
+		  <li> Max sequences now 1,000,000 (from 1000).</li>
+		  <li> Max letters now 10,000,000 (from 60,000).</li>
+		</ul>
+	      </li>
+            <li><b>MEME-ChIP</b>
+	      <ul>
+		<li>Created documentation file 'meme-chip-output-format.html'.</li>
+		<li>Added '-keepprimary' to command line.</li>
+		<li>Added new test for custom alphabet mode.</li>
+	      </ul>
+            </li>
+
+            <li><b>SpaMo</b>
+	      <ul>
+		<li>Fixed bug in -xalph that caused the wrong background for secondary motifs.</li>
+		<li>Fixed bug in HTML display of number of significant motifs when &gt;1 secondary DBs.</li>
+		<li>Fixed bug causing number of erased matches to be wrong with -keepprimary.</li>
+		<li>Clarified use of -inc and -exc; they only affect secondary motifs.</li>
+		<li>Changed TXT file to TSV file summarizing the enriched motifs.</li>
+		<li>Added links to the TSV files at top of HTML output.</li>
+		<li>Created documentation file 'spamo-output-format.html'.</li>
+	      </ul>
+            </li>
+
+	    <li><b>Tomtom</b>
+	      <ul>
+		<li>Changed text output file name to "tomtom.tsv".</li>
+		<li>Added links to TSV and XML output in HTML output.</li>
+		<li>Added HTML to smoke tests.</li>
+	      </ul>
+            </li>
+
+
+          </ul>
         </li>
-     </ul>
+
+      </ul>
+
      <hr>
       <b>MEME version 4.12.0 -- June 27, 2017</b>
       <ul>
@@ -133,8 +366,8 @@
 	    <li><b>Motiph</b> Added command line to XML output.
 	    <li><b>MAST</b> text output (including with the -hit_list option) now includes columns
 	 	for the motif name and alternate name in addition to the motif index.
-	    <li><b>AME</b> --bgfile option now overrides --bformat so it is only necessary
-		to specify --bgfile to get the desired result.
+	    <li><b>AME</b> --bfile option now overrides --bformat so it is only necessary
+		to specify --bfile to get the desired result.
 	    <li><b>AME</b> output now includes a column for the alternate motif name;
 		in addition, the text output also includes the consensus of the motif.
             <li><b>SpaMo</b> Fixed alignment of inferred secondary logo when the secondary logo
@@ -215,6 +448,7 @@
       <p>
     <hr>
       <b>MEME version 4.11.2 patch 1 -- June 16, 2016</b>
+    </p>
       <ul>
         <li>
             <b>Bug fixes</b>
@@ -226,7 +460,7 @@
               <li>
               Modified MEME to fall back to a simple Dirichlet prior when
               using DNA or a custom alphabet with a prior that requires
-              a prior library, but no prior libray is specified.
+              a prior library, but no prior library is specified.
               </li>
             </ul
         </li>
@@ -301,7 +535,7 @@
             </li>
             <li>
               Removed broken link to LAM MPI.
-              LAM MPI has been superceded by Open MPI,
+              LAM MPI has been superseded by Open MPI,
               and the host web site no longer exists.
             </li>
           </ul>
@@ -368,7 +602,7 @@
                         uniformity assumption of random motif occurrences since sites with
                         ambiguous characters are not scored.  This check is turned off when
                         the similarity search is disabled using the "-shared" switch.</li>
-                 <li>A tab-delimitted text output file "spamo.txt" is now created for
+                 <li>A tab-delimited text output file "spamo.txt" is now created for
                         easy parsing by other programs.</li>
                  <li>The new -text switch causes SpaMo to create <b>only</b> the text
                         file "spamo.txt", skipping the creation of the HTML output file.</li>
@@ -415,7 +649,7 @@
               more consistent results across platforms</li>
             </ul>
           </li>
-          <li>File conversion utlities
+          <li>File conversion utilities
             <ul>
               <li>Added <code>-seed_start</code>, <code>-seed_end</code>
               and <code>-other_count</code> options to rna2meme</li>
@@ -552,7 +786,7 @@
               <ul>
                 <li>Updated the testing scripts to work with Automake's
                 custom test driver specification.</li>
-                <li>Split the tests into a file per program to make maintaince
+                <li>Split the tests into a file per program to make maintenance
                 easier.</li>
               </ul>
             </li>
@@ -645,7 +879,7 @@
             <li>Sequence uploads
               <ul>
                 <li>RNA sequences are now converted to DNA again as was the
-                behaviour in release 4.9.1. This is a temporary fix to avoid
+                behavior in release 4.9.1. This is a temporary fix to avoid
                 problems in MEME and AME where 'U's were not supported. Support
                 for custom alphabets is intended for a future release.</li>
               </ul>
@@ -703,7 +937,7 @@
                 documentation even when the MEME Suite has not been installed.</li>
                 <li>Many confusing, extraneous and hard to update summary pages
                 that the old side-bar menu required have been removed.</li>
-                <li>All the command-line documentation has been standardised to
+                <li>All the command-line documentation has been standardized to
                 a common pattern which will hopefully make it easier to understand.</li>
                 <li>The job submission logic has been rewritten using Java
                 Servlets instead of Perl CGI scripts. This should enable better
@@ -783,7 +1017,7 @@
                 <li>Added the ability to scan with the reverse complement
                 of each motif separately (--sep).  This is useful when
                 the sequences have strand information (e.g., TSSs) and the
-                motif has a prefered orientation.</li>
+                motif has a preferred orientation.</li>
                 <li>Added the ability to limit the minimum size of regions
                 whose significance is computed (--minreg).  This allows
                 the user to restrict regions to a width range so that the
@@ -989,7 +1223,7 @@
             </li>
             <li>taipale2meme
               <ul>
-                 <li>Add options [-nc <c>]+ and [-oc <c>] to accomodate
+                 <li>Add options [-nc <c>]+ and [-oc <c>] to accommodate
                  format of Jolma2013 Cell paper.</li>
               </ul>
             </li>
@@ -1207,8 +1441,8 @@
         visible difference is that the minimal MEME format is a 
         lot more forgiving of spacing and MAST can now accept the
         minimal MEME format without any PSSM section.</li>
-        <li>Output fromm all tools nows lists prefered citation.</li>
-        <li>Updated and re-formated list of publications.</li>
+        <li>Output from all tools now lists the preferred citation.</li>
+        <li>Updated and re-formatted list of publications.</li>
       </ul>
       </li>
       <li><b>Bug fixes</b>
@@ -1254,7 +1488,7 @@
           <li>
             <code>MEME-ChIP</code> command line tool --<br />
             MEME-ChIP was released in 4.6.0 as a web service but it did not
-            have a command line equalivent. The webservice has been rewritten
+            have a command line equivalent. The webservice has been rewritten
             as a command line tool.
           </li>
           <li>
@@ -1279,8 +1513,8 @@
             </li>
             <li>
             The webservice now updates its output with the 
-            completion of each sub-program so if it is teminated by Opal
-            for running too long the already completed output is still avaliable.
+            completion of each sub-program so if it is terminated by Opal
+            for running too long the already completed output is still available.
             </li>
             <li>
             Error reporting has been improved with the result that 
@@ -1428,7 +1662,7 @@
         per motif with files of 100,000 characters (DNA, both strands, ZOOPS model), 
         and scales quadratically in the total sequence length (so a file of
         200,000 characters will take four times as long.)
-        This new script can also output the remaining sequences (in a seperate
+        This new script can also output the remaining sequences (in a separate
         file) for use in cross-validation. See the <a href="fasta-subsample.html">documentation</a>.
         </li>
         <li>
@@ -1469,7 +1703,7 @@
           relative to the negative sequences.
           </li>
           <li><b> Improvements in output format </b> <br />
-          MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganised to 
+          MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganized to 
           make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
           include:<br />
             <ul>
@@ -1501,7 +1735,7 @@
           <ul>
             <li><b> Improvements in output format </b> <br />
             </li>
-            MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganised to 
+            MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganized to 
             make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
             include:<br />
             <ul>

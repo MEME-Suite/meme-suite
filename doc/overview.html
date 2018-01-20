@@ -74,12 +74,13 @@
     <h3>Table of Contents:</h3>
     <ul>
       <li><a href="#motif_discovery">Motif Discovery</a></li>
-      <li><a href="#motif_enrichment">Motif Enrichement Analysis</a></li>
+      <li><a href="#motif_enrichment">Motif Enrichment Analysis</a></li>
       <li><a href="#motif_search">Motif Search</a></li>
       <li><a href="#motif_comparison">Motif Comparison</a></li>
       <li><a href="#additional_primary">Additional Primary Tools</a></li>
       <li><a href="#motif_conversion">Motif Format Conversion Scripts</a></li>
       <li><a href="#file_conversion">File Format Conversion Utilities</a></li>
+      <li><a href="#fasta">FASTA Sequence Utilities</a></li>
       <li><a href="#other">Other Utilities</a></li>
       <li><a href="#formats">File Formats</a></li>
       <li><a href="#guides">Guides and Tutorials</a></li>
@@ -167,7 +168,7 @@
       </tr>
 
       <tr>
-        <td><a href="gomo.html">GOMO</a></td>
+        <td><a href="gomo.html">GOMo</a></td>
         <td>Genome Ontology Motif Enrichment: Identify possible roles (Gene Ontology terms) 
           for DNA binding motifs.</td>
         <td><a href="examples/gomo_example_output_files/gomo.html">Sample</a></td>
@@ -206,7 +207,7 @@
       <tr>
         <td><a href="mast.html">MAST</a></td>
         <td>
-          Search a sequence database for occurences of known motifs.  This
+          Search a sequence database for occurrences of known motifs.  This
           program assumes exactly one occurrence of each motif per sequence, and
           each sequence in the database is assigned a <i>p</i>-value, based on
           the product of the <i>p</i>-values of the individual motif occurrences in
@@ -230,7 +231,7 @@
       <tr>
         <td><a href="motiph.html">MOTIPH</a></td>
         <td>
-          Search a set of aligned sequences for <b>conservered</b> matches
+          Search a set of aligned sequences for <b>conserved</b> matches
 	  to motifs.  In addition to the aligned sequences and the motifs,
 	  this program requires a maximum likelihood phylogenetic tree estimating
 	  the evolutionary relationships and distances among the sequences.
@@ -240,7 +241,7 @@
 
       <tr>
         <td><a href="glam2scan.html">GLAM2Scan</a></td>
-        <td>Search for occurences of gapped motifs, discovered by GLAM2.</td>
+        <td>Search for occurrences of gapped motifs, discovered by GLAM2.</td>
         <td><a href="examples/glam2scan_example_output_files/glam2scan.html">Sample</a></td>
       </tr>
     </tbody>
@@ -396,6 +397,90 @@
       </tbody>
       <tbody>
 
+      <tr id="fasta_utilities"></a>
+        <th colspan="3" id="fasta">FASTA Sequence Utilities</th>
+      </tr>
+
+        <tr>
+          <td><a href="dust.html">dust</a></td>
+          <td>Mask low-complexity regions in DNA sequences in a FASTA file to <tt>N</tt> characters.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-center.html">fasta-center</a></td>
+          <td>Output the central portion of each sequence in a FASTA file of sequences.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-dinucleotide-shuffle.html">fasta-dinucleotide-shuffle</a></td>
+          <td>Shuffle the letters in each sequence in a file of FASTA file of nucleotide sequences, 
+                preserving the dinucleotide frequencies.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-fetch.html">fasta-fetch</a></td>
+          <td>Fetch sequences from a FASTA sequence file. Requires
+	  an index file made by <a href="fasta-make-index.html">fasta-make-index</a>.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-get-markov.html">fasta-get-markov</a></td>
+          <td>Estimate a Markov model from a FASTA file of sequences.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-grep.html">fasta-grep</a></td>
+          <td>Find matches to a Perl regular expression in a FASTA file of sequences.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-hamming-enrich.html">fasta-hamming-enrich</a></td>
+          <td>Compute the relative enrichment of a regular expression in two sets of sequence,
+		where the shortest Hamming distance is used to classify sequences.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-io.html">fasta-io</a></td>
+          <td>Read and write FASTA files.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-make-index.html">fasta-make-index</a></td>
+          <td>Make an index for a FASTA file for use by <a href="fasta-fetch.html">fasta-fetch</a>.
+        </tr>
+
+        <tr>
+          <td><a href="fasta-most.html">fasta-most</a></td>
+          <td>Writes the most frequently occurring sequence length and how many times it occurs.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-shuffle-letters.html">fasta-shuffle-letters</a></td>
+          <td>Shuffle the letters in each sequence in a file of FASTA file
+            preserving k-mer frequencies. This makes use of
+            <a href="http://digital.cs.usu.edu/~mjiang/ushuffle/">uShuffle</a>.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-subsample.html">fasta-subsample</a></td>
+          <td>Extract a random selection of the sequences in a FASTA file. Can also subsample the sequences themselves.</td>
+        </tr>
+
+        <tr>
+          <td><a href="fasta-unique-names.html">fasta-unique-names</a></td>
+          <td>Copy a FASTA sequence file changing any duplicate sequence names to insure there are no duplicates.</td>
+        </tr>
+
+        <tr>
+          <td><a href="gendb.html">gendb</a></td>
+          <td>Generate FASTA sequences from a Markov model.</td>
+        </tr>
+
+        <tr>
+          <td><a href="getsize.html">getsize</a></td>
+          <td>Print statistics about or (higher-order) shuffle sequences read from a FASTA file.</td>
+        </tr>
+
       <tr id="assorted_utilities"></a>
         <th colspan="3" id="other">Other Utilities</th>
       </tr>
@@ -429,6 +514,16 @@
         </tr>
 
         <tr>
+          <td><a href="compute-uniform-priors.html">compute-uniform-priors</a></td>
+          <td>Compute a uniform position-specific prior equal to the mean of the 
+	    position-specific prior contained in a
+          <a href="psp-format.html">MEME PSP format file</a>.</td>
+          <td><a
+          href="examples/compute_prior_dist_example_output_files/prior.dist.txt">Sample</a></td>
+        </tr>
+
+
+        <tr>
           <td><a href="create-priors.html">create-priors</a></td>
           <td>Compute priors and their distribution
           from raw scores in a
@@ -437,67 +532,13 @@
         </tr>
 
         <tr>
-          <td><a href="dust.html">dust</a></td>
-          <td>Mask low-complexity regions in DNA sequences in a FASTA file to <tt>N</tt> characters.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-center.html">fasta-center</a></td>
-          <td>Output the central portion of each sequence in a FASTA file of sequences.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-dinucleotide-shuffle.html">fasta-dinucleotide-shuffle</a></td>
-          <td>Shuffle the letters in each sequence in a file of FASTA file of nucleotide sequences, 
-                preserving the dinucleotide frequencies.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-get-markov.html">fasta-get-markov</a></td>
-          <td>Estimate a Markov model from a FASTA file of sequences.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-hamming-enrich.html">fasta-hamming-enrich</a></td>
-          <td>Compute the relative enrichment of a regular expression in two sets of sequence,
-		where the shortest Hamming distance is used to classify sequences.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-grep.html">fasta-grep</a></td>
-          <td>Find matches to a Perl regular expression in a FASTA file of sequences.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-io.html">fasta-io</a></td>
-          <td>Read and write FASTA files.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-shuffle-letters.html">fasta-shuffle-letters</a></td>
-          <td>Shuffle the letters in each sequence in a file of FASTA file
-            preserving k-mer frequencies. This makes use of
-            <a href="http://digital.cs.usu.edu/~mjiang/ushuffle/">uShuffle</a>.</td>
-        </tr>
-
-        <tr>
-          <td><a href="fasta-subsample.html">fasta-subsample</a></td>
-          <td>Extract a random selection of the sequences in a FASTA file. Can also subsample the sequences themselves.</td>
+          <td><a href="fisher_exact.html">fisher_exact</a></td>
+          <td>Compute the Fisher Exact test <i>p</i>-value.</td>
         </tr>
 
         <tr>
           <td><a href="fitevd.html">fitevd</a></td>
           <td>Fit an extreme value distribution to data.</td>
-        </tr>
-
-        <tr>
-          <td><a href="gendb.html">gendb</a></td>
-          <td>Generate sequences from a Markov model.</td>
-        </tr>
-
-        <tr>
-          <td><a href="getsize.html">getsize</a></td>
-          <td>Print statistics about or (higher-order) shuffle sequences read from a FASTA file.</td>
         </tr>
 
         <tr>
@@ -616,6 +657,11 @@
           </td>
         </tr>
         -->
+
+        <tr>
+          <td><a href="motif-shuffle-columns.html">motif-shuffle-columns</a></td>
+          <td>Shuffle the columns of each motif in a file of motifs in MEME motif format.
+        </tr>
 
         <tr>
           <td><a href="pmp_bf.html">pmb_bf</a></td>
@@ -739,11 +785,27 @@
         <tr>
           <td><a href="godag-format.html">GO DAG</a></td>
           <td>A file format which stores the structure of the Gene Ontology so
-            it can be used to improve GOMO output.</td>
+            it can be used to improve GOMo output.</td>
         </tr>
         <tr>
-          <td><a href="gomo-format.html">GOMO Output</a></td>
-          <td>The file format output by the GOMO tool.</td>
+          <td><a href="ame-output-format.html">AME Output Formats</a></td>
+          <td>The file formats output by the AME tool.</td>
+        </tr>
+        <tr>
+          <td><a href="centrimo-output-format.html">CentriMo Output Formats</a></td>
+          <td>The file formats output by the CentriMo tool.</td>
+        </tr>
+        <tr>
+          <td><a href="meme-chip-output-format.html">MEME-ChIP Output Formats</a></td>
+          <td>The file formats output by the MEME-ChIP tool.</td>
+        </tr>
+        <tr>
+          <td><a href="gomo-output-format.html">GOMo Output Formats</a></td>
+          <td>The file formats output by the GOMo tool.</td>
+        </tr>
+        <tr>
+          <td><a href="spamo-output-format.html">SpaMo Output Formats</a></td>
+          <td>The file formats output by the SpaMo tool.</td>
         </tr>
         <!--
         <tr>

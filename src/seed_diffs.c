@@ -151,7 +151,7 @@ SEED_DIFFS *get_seed_diffs (
   assert(n_diffs == best_n_diffs);
 
   // Create the seed_diffs object:
-  SEED_DIFFS *seed_diffs_obj = (SEED_DIFFS *) mymalloc(sizeof(SEED_DIFFS));
+  SEED_DIFFS *seed_diffs_obj = (SEED_DIFFS *) mm_malloc(sizeof(SEED_DIFFS));
   seed_diffs_obj->old_new_shift = new_seed_best_off;
   
   seed_diffs_obj->diff_cols = diff_cols;

@@ -155,7 +155,7 @@ static void aln_extend(alignment *a) {
   XMALLOC(tmp.seqs, a->seq_num);
 
   for (s = 0; s != a->seq_num; ++s)
-    tmp.seqs[s].seq = xmalloc(new_size + 1);  /* space for final NUL */
+    tmp.seqs[s].seq = mm_malloc(new_size + 1);  /* space for final NUL */
 
   aln_do_extend(&tmp, a);
 
@@ -246,7 +246,7 @@ static void add_flanks(alignment *a, const mfasta *m, int want_extend) {
       const int left_end = left_beg + left;
       const int right_end = right_beg + right;
       const int tot_len = aln_end + right_tot;
-      char *new_seq = xmalloc(tot_len+1);  /* space for the final 0 */
+      char *new_seq = mm_malloc(tot_len+1);  /* space for the final 0 */
 
       memset(new_seq, '.', left_extra);
       int2char(new_seq + left_beg, f->seq, left);

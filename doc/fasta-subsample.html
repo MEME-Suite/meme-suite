@@ -17,22 +17,22 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>fasta-subsample &lt;sequences&gt; &lt;count&gt; [options]</code>
+      <code>fasta-subsample &lt;sequence file&gt; &lt;count&gt; [options]</code>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
       <p>Create a random subset of the sequences in a FASTA formatted file.
-      The random seed is fixed so the same subset will be ouput in every run
+      The random seed is fixed so the same subset will be output in every run
       of the program unless it is explicitly set.</p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
-      <h4>Sequences</h4>
-      <p>A file of sequences in <a href="fasta-format.html">FASTA format</a>.</p>
+      <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
+      <p>The name of a file of sequences in <a href="fasta-format.html">FASTA format</a>.</p>
 
-      <h4>Count</h4>
+      <h4><span class='popt'>&lt;count&gt;</span></h4>
       <p>The number of sequences to randomly select for inclusion in the output.</p>
     </div>
 
@@ -41,7 +41,7 @@
       <p>Writes a FASTA formatted file to standard out containing the
       specified subsample of the original file. If
       <span class="popt">-rest</span> <span class="pdat">file</span> is
-      specifed then any left over sequences are written to
+      specified then any left over sequences are written to
       <span class="pdat">file</span>, which is useful for cross-validation.</p>
     </div>
 
@@ -53,7 +53,7 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
         <tbody>
@@ -73,11 +73,11 @@
           <tr>
             <td class="popt">-off</td><td><span class="pdat">offset</span></td>
             <td>The offset within each sequence to print.</td>
-            <td>The sequence is output from its begining</td>
+            <td>The sequence is output from its beginning</td>
           </tr>
           <tr>
             <td class="popt">-len</td><td><span class="pdat">len</span></td>
-            <td>The maxiumum length that printed sequences are constrained to.</td>
+            <td>The maximum length that printed sequences are constrained to.</td>
             <td>The sequence is output until its end.</td>
           </tr>
         </tbody>

@@ -158,6 +158,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     }
   }
 
+  Random rand = new Random();
+
   public Tomtom() {
     super("TOMTOM", "Tomtom");
   }
@@ -279,15 +281,15 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
    * Creates a temporary results directory.
    * @return result dir.
    */
-  private File createResultDir() {
-    File tempDir = new File(System.getProperty("java.io.tmpdir"));
-    String fileNamePart = "TOMTOM_" + msp.getVersion() + "_" + System.currentTimeMillis() + "-";
+  private File createResultDir(String jobName) {
+	  String catalinaHome = System.getProperty("catalina.home");
+	  String outputPrefix = 	    
+	    catalinaHome + File.separator + "webapps" + File.separator;
+    File tomtomDir = new File(outputPrefix + "/opal-jobs/");
     final int TEMP_DIR_ATTEMPTS = 10000;
-    for (int i = 0; i < TEMP_DIR_ATTEMPTS; i++) {
-      File resultDir = new File(tempDir, fileNamePart + i);
-      if (resultDir.mkdir()) {
+    File resultDir = new File(tomtomDir, jobName);
+    if (resultDir.mkdirs()) {
         return resultDir;
-      }
     }
     throw new IllegalStateException("Failed to create TOMTOM result directory");
   }
@@ -344,7 +346,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       // skip sending to opal, just run tomtom_webservice and redirect
       File resultDir = null;
       try {
-        resultDir = createResultDir();
+        String jobName = "appTOMTOM_" + msp.getVersion() + "_" + System.currentTimeMillis() + rand.nextInt();
+        resultDir = createResultDir(jobName);
         // store the data files needed by the webservice
         for (DataSource source : data.files()) storeSource(resultDir, source);
         if (data.description != null) storeString(resultDir, "description", data.description());
@@ -379,38 +382,16 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           throw new ServletException("Tomtom returned non-zero exit status.");
         }
         // check that a tomtom.html output was created
-        File result = new File(resultDir, "tomtom.html");
+        File result = new File(resultDir, "index.html");
         if (!result.isFile()) {
-          throw new ServletException("Tomtom did not create a tomtom.html file");
+          throw new ServletException("Tomtom did not create an index.html file");
         }
-        // send the file as output
-        response.reset();
-        storeUniqueId(uuid, response);
-        response.setBufferSize(DEFAULT_BUFFER_SIZE);
-        response.setContentType("text/html; charset=UTF-8");
-        response.setHeader("Content-Length", String.valueOf(result.length()));
-        // Prepare streams.
-        BufferedInputStream input = null;
-        BufferedOutputStream output = null;
-        try {
-          // Open streams.
-          input = new BufferedInputStream(new FileInputStream(result), DEFAULT_BUFFER_SIZE);
-          output = new BufferedOutputStream(response.getOutputStream(), DEFAULT_BUFFER_SIZE);
-          // Write file contents
-          byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
-          int length;
-          while ((length = input.read(buffer)) > 0) {
-              output.write(buffer, 0, length);
-          }
-          output.close(); output = null;
-          input.close(); input = null;
-        } finally {
-          closeQuietly(output);
-          closeQuietly(input);
-        }
+	      String tomcatURL = msp.getSiteURL(); 
+        tomcatURL = tomcatURL.substring(0, tomcatURL.lastIndexOf("/"));
+        tomcatURL = tomcatURL.substring(0, tomcatURL.lastIndexOf("/"));
+        response.sendRedirect(tomcatURL + "/opal-jobs/" + jobName);
       } finally {
         tracker.setFinished();
-        if (resultDir != null) FileUtils.deleteDirectory(resultDir);
       }
     }
   }

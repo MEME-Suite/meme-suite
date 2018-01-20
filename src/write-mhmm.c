@@ -135,7 +135,7 @@ void write_mhmm(
   // Print the background distribution.
   fprintf(model_file, "background: ");
   print_sub_array(0, alph_size_core(the_hmm->alph), the_hmm->background, 8, 7,
-      TRUE, model_file);
+      true, model_file);
 
   // Print the optional fields.
   if (the_hmm->description != NULL) {
@@ -186,10 +186,10 @@ void write_mhmm_to_file(
 ) {
 
     FILE* model_file = NULL;
-    BOOLEAN_T close_model_file = TRUE;
+    bool close_model_file = true;
     if (strcmp(filename, "-") == 0) {
       model_file = stdout;
-      close_model_file = FALSE;
+      close_model_file = false;
     }
     else {
       model_file = fopen(filename, "w");
@@ -394,10 +394,10 @@ void write_mhmm_xml_to_file(
   char* filename   /* The name of the file to be written to. */
 ) {
     FILE* model_file = NULL;
-    BOOLEAN_T close_model_file = TRUE;
+    bool close_model_file = true;
     if (strcmp(filename, "-") == 0) {
       model_file = stdout;
-      close_model_file = FALSE;
+      close_model_file = false;
     }
     else {
       model_file = fopen(filename, "w");

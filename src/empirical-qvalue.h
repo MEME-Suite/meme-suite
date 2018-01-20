@@ -14,7 +14,7 @@
  * are replaced by their corresponding q-values.
  *************************************************************************/
 void compute_qvalues_empirical
-  (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
-   BOOLEAN_T good_score_is_low,
+  (bool compute_fdr,      // If true, only compute FDR, not q-value.
+   bool good_score_is_low,
    ARRAY_T*  null_scores,
    ARRAY_T*  observed_scores);

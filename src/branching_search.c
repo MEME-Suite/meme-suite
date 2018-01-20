@@ -31,7 +31,7 @@ static void do_branch (
   BRANCH_PARAMS *branch_params, ///< The parameters controlling branching search
   HEAP *branch_heap, ///< The heap of SEEDs. Branching search will be
                      ///< performed around each of these seeds.
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -44,7 +44,7 @@ static void do_branch (
 static void eval_mutant_seeds (
   BRANCH_PARAMS *branch_params, ///< The parameters controlling branching search
   char *init_str,    ///> The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -56,7 +56,7 @@ static void eval_mutant_seeds (
 );
 static void evaluate_ACGTX_mutants (
   char *init_str,    ///< The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -68,7 +68,7 @@ static void evaluate_ACGTX_mutants (
 );
 static void evaluate_width_mutants (
   char *init_str,    ///> The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -89,7 +89,7 @@ static void consider_seed (
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   MTYPE mtype,       ///< The type of model.
-  BOOLEAN ic,        ///< Whether or not to consider inverse complement
+  bool ic,        ///< Whether or not to consider inverse complement
   DATASET *dataset,  ///< Contains the pY arrays
   SP_MATRIX *sp_mat  ///< This matrix will be updated with the seed, if novel.
 );
@@ -210,7 +210,7 @@ static void do_branch (
   BRANCH_PARAMS *branch_params, ///< The parameters controlling branching search
   HEAP *branch_heap, ///< The heap of SEEDs. Branching search will be
                      ///< performed around each of these seeds.
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -297,7 +297,7 @@ static void do_branch (
 static void eval_mutant_seeds (
   BRANCH_PARAMS *branch_params, ///< The parameters controlling branching search
   char *init_str,    ///> The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -362,7 +362,7 @@ static void consider_seed (
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   MTYPE mtype,       ///< The type of model.
-  BOOLEAN ic,        ///< Whether or not to consider inverse complement
+  bool ic,        ///< Whether or not to consider inverse complement
   DATASET *dataset,  ///< Contains the pY arrays
   SP_MATRIX *sp_mat  ///< This matrix will be updated with the seed, if novel.
 ) {
@@ -370,24 +370,24 @@ static void consider_seed (
   /* Determine whether the new candidate seed is novel. It is not novel if
      it is the same as init_seed, or if it is already registered in
      evaluated_seed_ht: */
-  BOOLEAN seed_is_novel = TRUE;
+  bool seed_is_novel = true;
   if (strcmp(init_str, candidate_seed) == 0) {
-    seed_is_novel = FALSE;
+    seed_is_novel = false;
   }
   if (hash_lookup_str(candidate_seed, evaluated_seed_ht) != NULL) {
-    seed_is_novel = FALSE;
+    seed_is_novel = false;
   }
 
   // Determine whether the length of the new candidate seed is encompassed by
   // sp_mat:
-  BOOLEAN length_ok = TRUE;
+  bool length_ok = true;
   if ((strlen(candidate_seed) < get_min_width(sp_mat)) ||
       (strlen(candidate_seed) > get_max_width(sp_mat))) {
-    length_ok = FALSE;
+    length_ok = false;
   }
 
   // Evaluate the seed IFF the seed is novel and its length is valid:
-  BOOLEAN eval_seed = (seed_is_novel && length_ok);
+  bool eval_seed = (seed_is_novel && length_ok);
 
   if (eval_seed) {
     /* Compare this candidate seed against the seed for which pY is set.
@@ -442,7 +442,7 @@ static void consider_seed (
  */
 static void evaluate_ACGTX_mutants (
   char *init_str,    ///> The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences
@@ -542,7 +542,7 @@ static void evaluate_ACGTX_mutants (
  */
 static void evaluate_width_mutants (
   char *init_str,    ///> The initial seed, which will be "branched" from
-  BOOLEAN ic,        ///< Allow motifs on reverse complement strand of DNA too.
+  bool ic,        ///< Allow motifs on reverse complement strand of DNA too.
   int lmap[MAXALPH][MAXALPH],
                      ///< Log freq x letter map (for converting seed to theta).
   DATASET *dataset,  ///< The dataset of sequences

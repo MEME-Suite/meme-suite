@@ -26,11 +26,20 @@
   </head>
   <body>
     <div class="pop_content" id="pop_generate">
-      <p>Choose whether the control sequences are provided by you or 
-        created by AME by shuffling the input sequences.  Shuffling is
-        done preserving the dinucleotide frequencies of the sequences.</p>
-      <p>The sequences may be of varying lengths.  The control sequences
-        may be of different lengths than the input sequences.</p>
+      <p>Choose whether or not to provide control sequences to AME.</p>
+      <p>AME can create control sequences for you by shuffling the
+	letters in each of your input sequences, preserving 2-mers.
+        If you provide control sequences they should have a similar 
+	length distribution to that of your primary sequences
+	or motif enrichment <i>p</i>-values will be inaccurate.
+      </p>
+      <p>If you choose "NONE", then AME will assume that your sequences
+	are either sorted according to some secondary criterion, or that
+	they each contain a number (a 'FASTA score') in their FASTA 
+	header line.  AME will sort your sequences in <b>increasing</b> 
+	order of FASTA score.  The FASTA header line should have the
+	format: <ul>>seq_name fasta_score other_text</ul>. 
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -51,61 +60,65 @@
 
     <div class="pop_content" id="pop_method">
       <p>
-        Select the association function for testing motif enrichment significance.
+        Select the statistical test for testing motif enrichment.
       </p>
       <ul>
-        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test</li>
-        <li>Fisher's exact test - one-tailed Fisher's exact test</li>
+        <li>Fisher's exact test - one-tailed Fisher's exact test (1)</li>
+        <li>Ranksum test - one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test (1)</li>
+        <li>Pearson CC - significance of the correlation of sequence PWM scores and FASTA scores (3)</li>
+        <li>Spearman CC - significance of the correlation of sequence PWM score ranks and FASTA score ranks</li>
+        <li>3dmhg - 3-dimensional multi-hypergeometric test (2)</li>
+        <li>4dmhg - 4-dimensional multi-hypergeometric test (2)</li>
       </ul>
-      <p>
-        All statistical tests use the alternative hypothesis that high motif scores are 
-        enriched in the primary sequences relative to the control sequences.
-      </p>
+      <p>--------------</p>
+      <p>(1) These tests allow control sequences.</p>
+      <p>(2) These tests require the "totalhits" sequence scoring method.</p>
+      <p>(3) This test requires FASTA scores in the sequence header lines.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_scoring">
       <p>
         Choose how a single sequence is scored for matches to a single motif. 
-        The score assigned to a sequence is either:
+        The 'PWM score' assigned to a sequence is either:
       </p>
       <ul>
-        <li>Average odds score - the average motif score of the sequence 
-          (note: motif scores are odds scores, not log-odds scores as in some other MEME Suite tools)
+        <li>Average odds score - the average PWM motif of the sequence 
+          (note: 'motif scores' are odds scores, not log-odds scores as in some other MEME Suite tools)
           in the sequence
         <li>Maximum odds score - the maximum motif score of the sequence
         <li>Total odds score - the sum of the motif scores of the sequence
-        <li>Total matches - the total number of positions in the sequence 
-          whose motif score <i>p</i>-value is less (more significant) 
           than the motif match threshold. 
+        <li>Total hits - the total number of positions in the sequence 
+          whose motif score <i>p</i>-value is less (more significant) 
       </ul>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_pwm_threshold">
       <p>For the <code>Fisher's exact test</code> enrichment method only. 
-        This is the minimum motif-based sequence score for a sequence to be a 'true positive'.
+        This is the minimum PWM score for a sequence to be a 'true positive'.
+	(This value is <b>ignored</b> unless you specify "NONE" for the control sequences.)
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_pvalue_threshold">
       <p>Threshold for considering a single motif match significant. This is only used with 
-        the <code>Total matches</code> motif scoring method.
+        the <code>Total matches</code> PWM scoring method.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_pvalue_report_threshold">
+    <div class="pop_content" id="pop_evalue_report_threshold">
       <p>Threshold for reporting enriched motifs. Only motifs
-        with adjusted enrichment <i>p</i>-values no greater than this number
-        will be reported in AME's output.   The <i>p</i>-values are
-        adjusted for the number of tests, which is equal
-        to the number motifs in the input.
+        with enrichment <i>E</i>-values no greater than this number
+        will be reported in AME's output. (The <i>E</i>-value is 
+        the motif <i>p</i>-value multiplied by the the number motifs in the input.)
         <br>Reduce the threshold value if you want AME to report fewer,
         more significantly enriched motifs.
-        Set the threshold value to 1 if you want AME to report the
-        adjusted enrichment <i>p</i>-values of all input motifs.
+        Set the threshold value to the total number of motifs in your input
+	if you want AME to report the enrichment of all input motifs.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -113,8 +126,10 @@
     <div class="pop_content" id="pop_background">
       <p>
       The background model normalizes for biased distribution of single letters 
-      in the sequences.  By default AME will use the background Markov model contained
-      in the motif file.  You man also choose to use a uniform background model.
+      in the sequences.  By default AME will create a 0-order Markov sequence
+      model from the letter frequencies in the primary sequences. 
+      You man also choose to use a uniform background model or to use
+      the background model specified by the motifs.
       Alternately you may select "Upload background" and input a file containing
       a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a program named
@@ -138,13 +153,15 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform standard (non-local) motif enrichment analysis.</p>
 
-          <!-- mode -->
+	  <!-- mode -->
           <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
-            <input type="radio" name="generate" id="generate_on" value="1" checked>
+            <input type="radio" name="control_type" id="generate_on" value="shuffle" checked>
             <label for="generate_on">Shuffled input sequences</label>
-            <input type="radio" name="generate" id="generate_off" value="0">
+            <input type="radio" name="control_type" id="generate_off" value="user">
             <label for="generate_off">User-provided control sequences</label>
+            <input type="radio" name="control_type" id="generate_none" value="none">
+            <label for="generate_none">NONE</label>
             <div class="help" data-topic="pop_generate"></div>
           </div>
           <!-- /mode -->
@@ -171,7 +188,7 @@
           <!--{prefix}-->control_sequences<!--{/prefix}-->
           <!--{description}-->control sequences<!--{/description}-->
           <!--{title}-->Input the control sequences<!--{/title}-->
-          <!--{subtitle}-->Enter the nucleotide control sequences.<!--{/subtitle}-->
+          <!--{subtitle}-->Enter the control sequences.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/control}-->
@@ -187,6 +204,46 @@
           <!--{register}-->register_component<!--{/register}-->
           <!--{/motifs}-->
 
+	  <!-- scoring -->
+	  <h2 class="meme">Select the sequence scoring method</h2>
+          <div class="subcontent">
+	    <select class="meme" name="scoring" id="scoring">
+	      <option value="avg" selected>Average odds score</option>
+	      <option value="max">Maximum odds score</option>
+	      <option value="sum">Total odds score</option>
+	      <option value="totalhits">Total hits</option>
+	    </select>
+	    <div class="help" data-topic="pop_scoring"></div>
+          </div>  
+	  <!-- /scoring  -->
+
+	  <!-- pvalue_threshold -->
+	  <div id="hits_area" style="display:none">
+	    <h2 class="meme">Choose the motif match threshold</h2>
+            <div class="subcontent">
+	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
+	      <input class="meme numonly sz5" type="text" id="pvalue_threshold"
+		 name="pvalue_threshold" size="5" value="0.0002" min="0" max="1" step="any">
+	      <div class="help" data-topic="pop_pvalue_threshold"></div>
+	    </div>
+	  </div>
+	  <!-- /pvalue_threshold-->
+
+	  <!-- method -->
+	  <h2 class="meme">Select the motif enrichment test</h2>
+	  <div class="subcontent">
+	    <select class="meme" name="method" id="method">
+	      <option value="fisher" selected>Fisher's exact test</option>
+	      <option value="ranksum">Ranksum test</option>
+	      <option value="pearson">Pearson CC</option>
+	      <option value="spearman">Spearman CC</option>
+	      <option value="3dmhg">3dmhg</option>
+	      <option value="4dmhg">4dmhg</option>
+	    </select>
+	    <div class="help" data-topic="pop_method"></div>
+	  </div>
+	  <!-- /method -->
+
           <!--{job_details/}-->
 
           <!-- Advanced Options -->
@@ -194,40 +251,10 @@
           <!--{advanced_options/}-->
           <div>
 
-            <!-- scoring -->
-            <h3 class="meme">Select the sequence scoring method</h3>
-              <select class="meme" name="scoring" id="scoring">
-                <option value="avg" selected>Average odds score</option>
-                <option value="max">Maximum odds score</option>
-                <option value="sum">Total odds score</option>
-                <option value="totalhits">Total matches</option>
-              </select>
-              <div class="help" data-topic="pop_scoring"></div>
-            <!-- /scoring  -->
-
-            <!-- pvalue_threshold -->
-            <div id="hits_area" style="display:none">
-              <h3 class="meme">Choose the motif match threshold</h3>
-              <label for="pvalue_threshold"><i>p</i>-value &le;</label>
-              <input class="meme numonly sz5" type="text" id="pvalue_threshold"
-                 name="pvalue_threshold" size="5" value="0.0002" min="0" max="1" step="any">
-              <div class="help" data-topic="pop_pvalue_threshold"></div>
-            </div>
-            <!-- /pvalue_threshold-->
-
-            <!-- method -->
-            <h3 class="meme">Select the motif enrichment test</h3>
-            <select class="meme" name="method" id="method">
-              <option value="ranksum" selected>Ranksum test</option>
-              <option value="fisher">Fisher's exact test</option>
-            </select>
-            <div class="help" data-topic="pop_method"></div>
-            <!-- /method -->
-
             <!-- pwm_threshold -->
             <div id="fisher_pwm_area" style="display:none">
-              <h3 class="meme">Choose the Fisher's exact test sequence score threshold</h3>
-              <label for="pwm_threshold">sequence score &ge;</label>
+              <h3 class="meme">Choose the Fisher's exact test PWM score threshold</h3>
+              <label for="pwm_threshold">PWM score &ge;</label>
               <input class="meme numonly sz5" type="text" id="pwm_threshold"
                  name="pwm_threshold" size="5" value="1" step="any">
               <div class="help" data-topic="pop_pwm_threshold"></div>
@@ -235,20 +262,32 @@
             <!-- /pwm_threshold-->
 
             <!-- reporting threshold-->
-            <h3 class="meme">Set the <i>p</i>-value threshold for reporting enriched motifs</h3>
-            <label for="pvalue_report_threshold">adjusted <i>p</i>-value &le;</label>
-            <input class="meme numonly sz5" type="text" id="pvalue_report_threshold"
-                name="pvalue_report_threshold" size="5" value="0.05" min="0" max="1" step="any">
-            <div class="help" data-topic="pop_pvalue_report_threshold"></div>
+            <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched motifs</h3>
+            <label for="evalue_report_threshold"><i>E</i>-value &le;</label>
+            <input class="meme numonly sz5" type="text" id="evalue_report_threshold"
+                name="evalue_report_threshold" size="5" value="10" min="0" max="1e300" step="any">
+            <div class="help" data-topic="pop_evalue_report_threshold"></div>
             <!-- /reporting threshold-->
+
+            <!--{kmer}-->
+            <div id="kmer_area" style="display:none">
+	      <h3 class="meme">Shuffling preserves frequencies words of what size?</h3>
+	      <span class="pad">
+	      <label for="kmer">Word size:</label>
+	      <input class="meme intonly sz2" type="number" name="kmer" value="2"
+	      step="1" min="1" max="10" size="2" id="kmer">
+	      </span>
+            </div>
+            <!--{/kmer}-->
 
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
               <!--{alphabets}-->DNA<!--{/alphabets}-->
+              <!--{enable_zero_order/}-->
               <!--{enable_uniform/}-->
               <!--{enable_meme/}-->
               <!--{enable_upload/}-->
-              <!--{selected}-->meme<!--{/selected}-->
+              <!--{selected}-->zero<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
             <!--{/bfile}-->
           </div>

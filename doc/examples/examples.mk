@@ -1,8 +1,9 @@
 EXAMPLE_OUTPUT_FILES = \
   ame_example_output_files/ame.html \
-  ame_example_output_files/ame.txt \
+  ame_example_output_files/ame.tsv \
+  ame_example_output_files/sequences.tsv \
   centrimo_example_output_files/centrimo.html \
-  centrimo_example_output_files/centrimo.txt \
+  centrimo_example_output_files/centrimo.tsv \
   centrimo_example_output_files/site_counts.txt \
   dreme_example_output_files/dreme.html \
   dreme_example_output_files/dreme.txt \
@@ -40,7 +41,7 @@ EXAMPLE_OUTPUT_FILES = \
   fimo_example_output_files/cisml.xml \
   fimo_example_output_files/fimo.gff \
   fimo_example_output_files/fimo.html \
-  fimo_example_output_files/fimo.txt \
+  fimo_example_output_files/fimo.tsv \
   fimo_example_output_files/fimo.xml \
   glam2_example_output_files/glam2.html \
   glam2_example_output_files/glam2.meme \
@@ -88,7 +89,7 @@ EXAMPLE_OUTPUT_FILES = \
   glam2scan_example_output_files/glam2scan.html \
   glam2scan_example_output_files/glam2scan.txt \
   gomo_example_output_files/gomo.html \
-  gomo_example_output_files/gomo.txt \
+  gomo_example_output_files/gomo.tsv \
   gomo_example_output_files/gomo.xml \
   gomo_example_output_files/res/logo1.png \
   gomo_example_output_files/res/logo2.png \
@@ -99,7 +100,7 @@ EXAMPLE_OUTPUT_FILES = \
   mcast_example_output_files/cisml.xml \
   mcast_example_output_files/mcast.gff \
   mcast_example_output_files/mcast.html \
-  mcast_example_output_files/mcast.txt \
+  mcast_example_output_files/mcast.tsv \
   mcast_example_output_files/mcast.xml \
   meme_example_output_files/logo1.eps \
   meme_example_output_files/logo1.png \
@@ -119,7 +120,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/align_msgs.txt \
   memechip_example_output_files/background \
   memechip_example_output_files/centrimo_out/centrimo.html \
-  memechip_example_output_files/centrimo_out/centrimo.txt \
+  memechip_example_output_files/centrimo_out/centrimo.tsv \
   memechip_example_output_files/centrimo_out/site_counts.txt \
   memechip_example_output_files/combined.meme \
   memechip_example_output_files/dreme_out/dreme.html \
@@ -130,32 +131,32 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
   memechip_example_output_files/dreme_out/m02rc_WGATAA.png \
   memechip_example_output_files/dreme_tomtom_out/tomtom.html \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.txt \
+  memechip_example_output_files/dreme_tomtom_out/tomtom.tsv \
   memechip_example_output_files/dreme_tomtom_out/tomtom.xml \
   memechip_example_output_files/fimo_out_1/cisml.xml \
   memechip_example_output_files/fimo_out_1/fimo.gff \
   memechip_example_output_files/fimo_out_1/fimo.html \
-  memechip_example_output_files/fimo_out_1/fimo.txt \
+  memechip_example_output_files/fimo_out_1/fimo.tsv \
   memechip_example_output_files/fimo_out_1/fimo.xml \
   memechip_example_output_files/fimo_out_2/cisml.xml \
   memechip_example_output_files/fimo_out_2/fimo.gff \
   memechip_example_output_files/fimo_out_2/fimo.html \
-  memechip_example_output_files/fimo_out_2/fimo.txt \
+  memechip_example_output_files/fimo_out_2/fimo.tsv \
   memechip_example_output_files/fimo_out_2/fimo.xml \
   memechip_example_output_files/fimo_out_3/cisml.xml \
   memechip_example_output_files/fimo_out_3/fimo.gff \
   memechip_example_output_files/fimo_out_3/fimo.html \
-  memechip_example_output_files/fimo_out_3/fimo.txt \
+  memechip_example_output_files/fimo_out_3/fimo.tsv \
   memechip_example_output_files/fimo_out_3/fimo.xml \
   memechip_example_output_files/fimo_out_4/cisml.xml \
   memechip_example_output_files/fimo_out_4/fimo.gff \
   memechip_example_output_files/fimo_out_4/fimo.html \
-  memechip_example_output_files/fimo_out_4/fimo.txt \
+  memechip_example_output_files/fimo_out_4/fimo.tsv \
   memechip_example_output_files/fimo_out_4/fimo.xml \
   memechip_example_output_files/fimo_out_5/cisml.xml \
   memechip_example_output_files/fimo_out_5/fimo.gff \
   memechip_example_output_files/fimo_out_5/fimo.html \
-  memechip_example_output_files/fimo_out_5/fimo.txt \
+  memechip_example_output_files/fimo_out_5/fimo.tsv \
   memechip_example_output_files/fimo_out_5/fimo.xml \
   memechip_example_output_files/Klf1.fna \
   memechip_example_output_files/meme-chip.html \
@@ -175,7 +176,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/meme_out/meme.txt \
   memechip_example_output_files/meme_out/meme.xml \
   memechip_example_output_files/meme_tomtom_out/tomtom.html \
-  memechip_example_output_files/meme_tomtom_out/tomtom.txt \
+  memechip_example_output_files/meme_tomtom_out/tomtom.tsv \
   memechip_example_output_files/meme_tomtom_out/tomtom.xml \
   memechip_example_output_files/motif_alignment.txt \
   memechip_example_output_files/progress_log.txt \
@@ -208,5 +209,5 @@ EXAMPLE_OUTPUT_FILES = \
   spamo_example_output_files/spamo.html \
   spamo_example_output_files/spamo.tsv \
   tomtom_example_output_files/tomtom.html \
-  tomtom_example_output_files/tomtom.txt \
+  tomtom_example_output_files/tomtom.tsv \
   tomtom_example_output_files/tomtom.xml

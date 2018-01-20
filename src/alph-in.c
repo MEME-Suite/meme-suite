@@ -1,4 +1,3 @@
-
 #include <assert.h>
 #include <float.h>
 #include <limits.h>
@@ -547,7 +546,7 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
   char sym_str[2];
   if (symbol == '?') {
     add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-          "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
+          "symbol '?' is reserved as a wildcard and cannot be defined to have any other meaning"));
   }
   sym = alph_sym_create(symbol, name, colour, complement, NULL);
   sym_str[0] = symbol;
@@ -622,7 +621,7 @@ static void process_ambig(ALPH_READER_T *reader, const int64_t line_num,
     // check it is a wildcard
     if (strlen(comprise) != rbtree_size(reader->core)) {
       add_msg(reader, parmsg_create(SEVERITY_ERROR, -1, line_num, -1,
-            "symbol '?' is reserved as a wildcard and can not be defined to have any other meaning"));
+            "symbol '?' is reserved as a wildcard and cannot be defined to have any other meaning"));
     }
   }
   sym_str[0] = symbol;
@@ -700,7 +699,7 @@ ALPH_READER_T* alph_reader_create() {
   reader->seen_upper_case = false;
   reader->messages = linklst_create();
   return reader;
-}
+} // alph_reader_create
 
 /*
  * alph_reader_destroy
@@ -964,14 +963,13 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
   RBTREE_T *alias_set;
   ALPH_SYM_T *sym;
   char *alias, symbol;
-  bool case_insensitive;
-  case_insensitive = true;
+  bool case_insensitive = true;
   alias_set = rbtree_create(rbtree_charcmp, NULL, NULL, NULL, NULL);
   for (node = rbtree_first(reader->merged); node != NULL; node = rbtree_next(node)) {
     sym = (ALPH_SYM_T*)rbtree_value(node);
     // add all aliases to the set
     rbtree_make(alias_set, &(sym->symbol), NULL);
-    for (alias = sym->aliases; *alias != '\0'; alias++) {
+    for (alias = sym->aliases; alias != NULL && *alias != '\0'; alias++) {
       rbtree_make(alias_set, alias, NULL);
     }
     // check if all are case insensitive
@@ -979,13 +977,13 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
       symbol = *((char*)rbtree_value(node));
       if (symbol >= 'A' && symbol <= 'Z') {
         symbol += 32;
-        if (rbtree_find(alias_set, &symbol) == NULL) {
+        if (rbtree_find(alias_set, &symbol) != NULL) {
           case_insensitive = false;
           break;
         }
       } else if (symbol >= 'a' && symbol <= 'z') {
         symbol -= 32;
-        if (rbtree_find(alias_set, &symbol) == NULL) {
+        if (rbtree_find(alias_set, &symbol) != NULL) {
           case_insensitive = false;
           break;
         }

@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -18,20 +19,20 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>meme2meme [options] [&lt;meme motif file&gt;]+</code>
+      <code>meme2meme [options] [&lt;motif file&gt;]+</code>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Convert and merge multiple MEME formatted files into a single minimal
-      meme format file.</p>
+      <p>Convert and merge multiple MEME formatted files into a single
+      file in <a href="meme-format.html">minimal MEME format</a>.</p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
-      <h4>MEME Motif File</h4>
+      <h4><span class=popt>&lt;motif file&gt;+</span></h4>
       <div class="indent">
-        <p>A motif file in one of the formats output by MEME or DREME.</p>
+        <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.</p>
       </div>
     </div>
 
@@ -47,7 +48,7 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
         <tbody>
@@ -56,16 +57,8 @@
           </tr>
           <tr>
             <td class="popt">-consensus</td><td></td>
-            <td>Numeric names are swapped for a consensus of the motif (IUPAC in the case of DNA or RNA) 
-		using the following procedure on each motif column.
-		1) The letter frequencies are sorted in decreasing order. 
-		2) Letters with frequencies less than half that of the maximum are discarded. 
-		3a) If the remaining set of letters matches a symbol (including
-		ambiguous symbols), that symbol is used. 
-		3b) Otherwise, if the remaining set contains more 
-		than half the core symbols, the wildcard is used. 
-		3c) Otherwise the (up to) three 
-		letters with highest frequencies are placed between regular expression brackets.
+            <td id="motif_consensus">Numeric motif names are replaced with a consensus sequence based on the motif.
+	      <script>print_doc("motif_consensus", "motif-consensus");</script>
 	    </td>
             <td>The original names are used.</td>
           </tr>
@@ -84,14 +77,9 @@
               <span class="popt">-url</span>.</td>
             <td>Existing URLs are kept.</td>
           </tr>
-          <tr>
-            <td class="popt">-xalph</td><td></td>
-            <td>Convert all motifs to use the same alphabet as specified in the
-              first motif file. The alphabet specifed in the first motif file
-              must contain a superset of all the core symbols in the other
-              motif file alphabets.</td>
-            <td>All motif files must use the same alphabet.</td>
-          </tr>
+	  <script>
+            wropt("all-xalph", {"nofile": true, "2meme": true});
+	  </script>
         </tbody>
       </table>
     </div>

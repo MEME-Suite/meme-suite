@@ -16,7 +16,7 @@ void scan_spamo_primary(
   ARRAY_T *background, 
   MOTIF_T *motif, 
   RBTREE_T *sequences,
-  BOOLEAN_T trimmed
+  bool trimmed
 );
 
 /**************************************************************************
@@ -26,7 +26,7 @@ void scan_spamo_primary(
 void scan_spamo_secondary(
   int margin, 
   double score_threshold,
-  BOOLEAN_T use_best_secondary,
+  bool use_best_secondary,
   ARRAY_T *background, 
   MOTIF_T *motif,
   RBTREE_T *sequences, 

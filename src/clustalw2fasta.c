@@ -8,7 +8,7 @@
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-void print_seqs(BOOLEAN_T show_gaps, int num_seq, SEQ_T** sequences) {
+void print_seqs(bool show_gaps, int num_seq, SEQ_T** sequences) {
 
   int i = 0;
   int j = 1;
@@ -42,9 +42,9 @@ void print_seqs(BOOLEAN_T show_gaps, int num_seq, SEQ_T** sequences) {
 
 int main(int argc, char* argv[]) {
   
-  BOOLEAN_T consensus = FALSE;
-  BOOLEAN_T result = FALSE;
-  BOOLEAN_T show_gap = TRUE;
+  bool consensus = false;
+  bool result = false;
+  bool show_gap = true;
   char*     clustalw_filename = NULL;
   int       num_sequences = 0;
   double    threshold = 0.0;
@@ -92,9 +92,9 @@ int main(int argc, char* argv[]) {
     }
 
     if (strcmp(option_name, "nogap") == 0) {
-      show_gap = FALSE;
+      show_gap = false;
     } else if (strcmp(option_name, "consensus") == 0) {
-      consensus = TRUE;
+      consensus = true;
       threshold = atof(option_value)/100.0;
     } else if (strcmp(option_name, "seqorder") == 0) {
       seq_order_list = read_string_list_from_file(option_value);
@@ -109,7 +109,7 @@ int main(int argc, char* argv[]) {
   clustalw_filename = argv[option_index];
 
   // Open the file for reading.
-  if (open_file(clustalw_filename, "r", TRUE, "CLUSTAL", "alignment", 
+  if (open_file(clustalw_filename, "r", true, "CLUSTAL", "alignment", 
         &clustalw_file) == 0) {
     exit(1);
   }

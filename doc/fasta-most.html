@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -22,19 +23,17 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Reads fasta sequences on standard input.</p>
-      <p>Writes the most frequently occuring sequence length and it's count to standard output.</p>
+      <p>Writes the most frequently occurring sequence length and how often it occurs.</p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
-      <p>Sequences in <a href="fasta-format.html">FASTA format</a> from the <code>&lt;FASTA file&gt;</code>.</p>
+      <p>Sequences in <a href="fasta-format.html">FASTA format</a> are read from standard input.</p>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
-      <p>Writes the most frequently occuring sequence length followed by the
-      number of times it occurred to standard output.</p>
+      <p>Writes to standard output.</p>
     </div>
 
     <h3>Options</h3>
@@ -45,7 +44,7 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
           <tbody>
@@ -60,15 +59,13 @@
           </tr>
           <tr>
             <td class="popt">-max</td><td><span class="pdat">length</span></td>
-            <td>The maximum seqence <span class="pdat">length</span> to consider.</td>
+            <td>The maximum sequence <span class="pdat">length</span> to consider.</td>
             <td>Any sequence length above or equal to the value set by <span
                 class="popt">-min</span> will be considered.</td>
           </tr>
-          <tr>
-            <td class="popt">-h</td><td>&nbsp;</td>
-            <td>Print a help message and exit.</td>
-            <td>Runs as normal.</td>
-          </tr>
+          <script>
+            wropt("all-help", {"short": true});
+          </script>
         </tbody>
       </table>
     </div>

@@ -388,8 +388,8 @@ JSONWR_T* jsonwr_open(FILE *dest, bool minimize, int min_cols, int tab_cols, int
 void jsonwr_close(JSONWR_T* jsonwr) {
   unwind_stack(jsonwr);
   linklst_destroy_all(jsonwr->stack, free);
-  str_destroy(jsonwr->value_buf, FALSE);
-  str_destroy(jsonwr->line_buf, FALSE);
+  str_destroy(jsonwr->value_buf, false);
+  str_destroy(jsonwr->line_buf, false);
   memset(jsonwr, 0, sizeof(JSONWR_T));
   free(jsonwr);
 }

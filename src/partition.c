@@ -29,7 +29,6 @@ PARTITION *new_partition(
 )
 {
   PARTITION *new_part = NULL;
-  //new_part = (PARTITION *)mymalloc(sizeof PARTITION);
   Resize(new_part, 1, PARTITION);
 
   new_part->min_w = part_min_w;

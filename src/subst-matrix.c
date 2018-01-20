@@ -161,7 +161,7 @@ MATRIX_T *reorder_matrix(
 MATRIX_T* gen_pam_matrix(
   ALPH_T* alph,                  /* alphabet */
   int dist,                     /* PAM distance */
-  BOOLEAN_T logodds             /* true: generate log-odds matrix 
+  bool logodds             /* true: generate log-odds matrix 
                                    false: generate target frequency matrix 
                                 */
 )
@@ -170,7 +170,7 @@ MATRIX_T* gen_pam_matrix(
   assert(alph != NULL && (alph_is_builtin_dna(alph) || alph_is_builtin_protein(alph)));
   int i, j;
   MATRIX_T *matrix, *mul;
-  BOOLEAN_T dna = alph_is_builtin_dna(alph);
+  bool dna = alph_is_builtin_dna(alph);
   double *pfreq = dna ? pam_dna_freq : pam_prot_freq;   // standard frequencies
   int alen = alph_size_core(alph);  // length of standard alphabet
   double factor = dist < 170 ? 2/log(2) : 3/log(2);     // same as in "pam" Version 1.0.6
@@ -238,11 +238,11 @@ MATRIX_T *read_score_matrix(
   RDB_MATRIX_T *rdb_matrix;
 
   /* open the score file */
-  if (open_file(score_filename, "r", FALSE, "score", "substitution scores", &score_file) == 0) 
+  if (open_file(score_filename, "r", false, "score", "substitution scores", &score_file) == 0) 
     exit(1);
 
   /* read in the score file */
-  rdb_matrix = read_rdb_matrix(" ", FALSE, 0, FALSE, NULL, score_file);
+  rdb_matrix = read_rdb_matrix(" ", false, 0, false, NULL, score_file);
 
   /* get alphabet */
   alen = get_num_strings(rdb_matrix->col_names);
@@ -291,7 +291,7 @@ MATRIX_T *get_score_matrix(
     free_matrix(tmp);
     free(alpha1);
   } else {                      /* generate PAM matrix */
-    matrix = gen_pam_matrix(alph, dist, TRUE);
+    matrix = gen_pam_matrix(alph, dist, true);
   }
  
   return(matrix); 
@@ -492,7 +492,7 @@ ARRAY_T *get_pseudocount_freqs(
     set_array_item(i, gi, g);
     if (SUBST_MATRIX_DEBUG) printf("%g %g, ", get_array_item(i, f), gi);
   } /* i */
-  calc_ambigs(alph, FALSE, g);                  /* takes the average pseudocount */
+  calc_ambigs(alph, false, g);                  /* takes the average pseudocount */
   if (SUBST_MATRIX_DEBUG) printf("\n");
 
   return(g);                                            /* return the pseudocounts */
@@ -583,7 +583,7 @@ main(int argc, char **argv) {
 
   if (dist > 1) {
     printf("From gen_pam_matrix:\n");
-    matrix = gen_pam_matrix(alph, dist, FALSE);
+    matrix = gen_pam_matrix(alph, dist, false);
     printf("%6c ", ' ');
     for (i=0; i<alength; i++) {
       printf("%6c ", alph_char(alph, i));

@@ -7,8 +7,12 @@ unshift(@INC, $ENV{'RSATWS'}) if ($ENV{'RSATWS'});
 
 print "\n";
 print "Checking Required Perl Modules:\n";
+
 check_module("Cwd",
   imports => [qw(getcwd abs_path)]
+); # general
+
+check_module("File::Which"
 ); # general
 
 check_module("Data::Dumper"
@@ -72,7 +76,8 @@ check_module("Scalar::Util",
   imports => [qw(looks_like_number)]
 ); # general
 
-check_module("XML::Simple"
+check_module("XML::Simple",
+  desc => "On Ubuntu, you may need to first run 'sudo apt-get install libexpat-dev'"
 ); # general
 
 check_module("XML::Parser::Expat", 
@@ -98,7 +103,7 @@ check_module("Time::HiRes",
 ); # website and webservice
 
 check_module("XML::Compile::SOAP11",
-  desc => "Used for downloading sequence databases from RSAT"
+  desc => "Used for downloading sequence databases from RSAT.\nOn Ubuntu, you may first need to run 'sudo apt-get install libxml2-dev'"
 );
 check_module("XML::Compile::WSDL11",
   desc => "Used for downloading sequence databases from RSAT"

@@ -23,6 +23,7 @@ meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_M
 
 meme_SOURCES = \
   ../banner.c \
+  ../bates.c \
   ../branching_search.c \
   ../calculate_p_y.c \
   ../discretize.c \
@@ -30,11 +31,13 @@ meme_SOURCES = \
   ../dpalign.c \
   ../em.c  \
   ../exec_parallel.c \
+  ../fasta-get-markov.c \
   ../fisher_exact.c \
   ../init.c  \
   ../justlike.c \
   ../likelihood.c \
   ../llr.c \
+  ../log_erfc.c \
   ../logs.c \
   ../meme.c \
   ../meme_util.c \
@@ -65,6 +68,7 @@ momo_SOURCES = ../momo.c \
   ../momo-modl.c \
   ../momo-input.c \
   ../banner.c \
+  ../bates.c \
   ../branching_search.c \
   ../calculate_p_y.c \
   ../discretize.c \
@@ -77,6 +81,7 @@ momo_SOURCES = ../momo.c \
   ../justlike.c \
   ../likelihood.c \
   ../llr.c \
+  ../log_erfc.c \
   ../logs.c \
   ../meme.c \
   ../meme_util.c \

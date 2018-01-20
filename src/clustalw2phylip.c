@@ -23,14 +23,14 @@ int main(int argc, char *argv[]) {
 
   // Open the file for reading.
   FILE* clustalw_file;
-  if (open_file(clustalw_filename, "r", TRUE, "CLUSTAL", "alignment", 
+  if (open_file(clustalw_filename, "r", true, "CLUSTAL", "alignment", 
         &clustalw_file) == 0) {
     exit(1);
   }
 
   // Read the alignment
   ALIGNMENT_T* alignment = NULL;
-  BOOLEAN_T result = read_clustalw(clustalw_file, &alignment);
+  bool result = read_clustalw(clustalw_file, &alignment);
   if (result) {
     print_phylip_alignment(alignment, stdout);
     free_alignment(alignment);

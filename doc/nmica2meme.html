@@ -48,37 +48,24 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th colspan="4">General Options</th>
           </tr>
-          <script>wropt("2meme-skip");</script>
-          <tr>
-            <td class="popt">-numseqs</td><td><span class="pdat">n</span></td>
-            <td>Assume frequences are based on <span class="pdat">n</span> sites.</td>
-            <td>Assume frequences are based on 20 sites.</td>
-          </tr>
-          <tr>
-            <td class="popt">-truncate_names</td><td></td>
-            <td>Truncate the motif names (IDs) at the first underscore.</td>
-            <td>Use the full motif names.</td>
-          </tr>
           <script>
+            wropt("2meme-skip");
+            wropt("2meme-numseqs");
+            wropt("2meme-truncate");
             wropt("2meme-numbers", {"id_source": "motif name"});
             wropt("2meme-bg");
             wropt("2meme-pseudo");
             wropt("2meme-logodds");
             wropt("2meme-url", {"type": "motif name", "example": "Abd-B"});
+	    wropt("all-help", {"short": true});
           </script>
-
-          <tr>
-            <td class="popt">-h</td><td></td>
-            <td>Outputs a brief usage message.</td>
-            <td>Runs as normal.</td>
-          </tr>
         </tbody>
       </table>
     </div>

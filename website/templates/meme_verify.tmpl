@@ -14,7 +14,7 @@ var verify =
   "items": [
     {
       "type": "sequences",
-      "name": "Sequences",
+      "name": "(Primary) Sequences",
       "key": "posSeq"
     },
     {
@@ -26,6 +26,16 @@ var verify =
       "type": "background",
       "name": "Background",
       "key": "background"
+    },
+    {
+      "type": "choice",
+      "name": "Discovery Mode",
+      "key": "disc_mode",
+      "options": {
+        "classic": "Classic: optimizes the E-value of the motif information content",
+        "de": "Differential Enrichment: optimizes the significance of the relative enrichment of motif sites",
+        "psp": "Discriminative: creates a discriminative position-specific prior (PSP) and applies Classic mode"
+      }
     },
     {
       "type": "choice",

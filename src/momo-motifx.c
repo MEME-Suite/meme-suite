@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"
@@ -93,7 +92,7 @@ void remove_sequences_and_update_matrix(char letter,
   
   // Look through phospho_seqs and remove sequences. Update phospho_seqs
   for (i = 0; i < arraylst_size(seqs); ++i) {
-    char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeats ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, seqs)) : arraylst_get(i, seqs)));
+    char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeat_width ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, seqs)) : arraylst_get(i, seqs)));
     // For anything active that does not match the pattern, turn it inactive.
     MOTIFX_STATUS_T status = (*status_array)[i];
     if (status == ACTIVE && curr_seq[pos] != letter) {
@@ -229,10 +228,10 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, summary, options);
   
   // If any of the characters are not X, then we have found a pattern
-  BOOLEAN_T found_pattern = FALSE;
+  bool found_pattern = false;
   for (i = 0; i < options->width; ++i) {
     if (pattern[i] != 'X') {
-      found_pattern = TRUE;
+      found_pattern = true;
     }
   }
   
@@ -273,7 +272,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
       MOTIFX_STATUS_T status = (*phospho_status)[i];
       if (status == ACTIVE) {
-        SEQ_T* active_sequence = (options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs);
+        SEQ_T* active_sequence = (options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(i, phospho_seqs)) : arraylst_get(i, phospho_seqs);
         arraylst_add(get_raw_sequence(active_sequence), motifinfo->seqs);
       }
     }

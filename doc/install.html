@@ -194,13 +194,13 @@
         <li><a href="#prereq_perl">Perl</a></li>
         <li><a href="#prereq_python">Python</a></li>
         <li><a href="#prereq_zlib">zlib</a></li>
+        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
         <li><a href="#prereq_commonutils">Assorted common utilities</a></li>
       </ul>
       <p>Optional software includes:</p>
       <ul>
         <li><a href="#prereq_mpi">MacPorts</a> - (Apple computers only) for easily installing prerequisite software.</li>
         <li><a href="#prereq_mpi">MPI</a> - for creating the high-speed, parallel version of MEME.</li>
-        <li><a href="#prereq_gs">Ghostscript</a> - for creating PNG files.</li>
         <li><a href="#prereq_libxml">libxml2, libxslt &amp; libexslt</a></li>
       </ul>
       <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
@@ -257,6 +257,7 @@
         required is called <code>libexpat1-dev</code> so on Ubuntu and related
         distributions the install command is:</p>
         <div class="command_list">sudo apt-get install libexpat1-dev</div>
+
       </div>
 
 
@@ -285,11 +286,27 @@
         with the command:
           <div class="command_list">sudo port install zlib</div>
         </p>
-        <p>On Ubuntu and related distributions it can be installed with the command:
+        <p>On Ubuntu and related distributions it can be installed with the command
+	  (Note: that is a "1" not an "l" in in "b1g"):
           <div class="command_list" >sudo apt-get install zlib1g-dev</div>
         </p>
       </div>
       
+      <h3 id="prereq_gs">Ghostscript</h3>
+      <div class="indent">
+        <p>Ghostscript is used to create PNG (portable network graphic) images from EPS
+        (encapsulated postscript) images. Most of the more recent programs in the MEME
+        Suite have the capability to show images in their HTML output even when no PNG
+        images are available.</p>
+        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
+        to install Ghostscript you would simply use the following command and MacPorts
+        would do all the work:
+        <div class="command_list"> sudo port install ghostscript</div>
+        <p>Alternatively the MEME Suite can make use of the convert program from the
+        <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
+        from EPS to PNG format.</p>
+      </div>
+
       <h3 id="prereq_commonutils" style="margin-top:10px">Assorted Common Utilities</h3>
       <div class="indent">
         <p>The MEME suite makes use of a number of common utilities. In the case
@@ -356,21 +373,6 @@
         </p>
       </div>
 
-      <h3 id="prereq_gs">Ghostscript [optional]</h3>
-      <div class="indent">
-        <p>Ghostscript is used to create PNG (portable network graphic) images from EPS
-        (encapsulated postscript) images. Most of the more recent programs in the MEME
-        Suite have the capability to show images in their HTML output even when no PNG
-        images are avaliable.</p>
-        If you are installing the MEME Suite on an Apple computer and have installed MacPorts (see above),
-        to install Ghostscript you would simply use the following command and MacPorts
-        would do all the work:
-        <div class="command_list"> sudo port install ghostscript</div>
-        <p>Alternatively the MEME Suite can make use of the convert program from the
-        <a href="http://www.imagemagick.org">ImageMagick</a> package to convert
-        from EPS to PNG format.</p>
-      </div>
-
       <h3 id="prereq_mpi">MPI [recommended]</h3>
       <div class="indent">
         <p>If you want to run the high-speed, parallel version of MEME you will need one of
@@ -398,7 +400,7 @@
         <p>The MEME Suite includes the code for <a href="http://xmlsoft.org/">libxml2</a>,
         <a href="http://xmlsoft.org/XSLT.html">libxslt</a> and the extensions in
         <a href="http://xmlsoft.org/XSLT/EXSLT/index.html">libexslt</a> however it can detect and
-        use these libaries if they are already installed on your computer and this will speed up
+        use these libraries if they are already installed on your computer and this will speed up
         the build process.</p>
         <p>Be warned that the libxslt library is dependent on features in the libxml2
         library, so linking errors will occur if you try to use two incompatible versions.
@@ -472,7 +474,7 @@
       <a href="download.html">http://meme-suite.org/doc/download.html/</a> 
       (the link opens in a inline frame to provide navigation).</p>
       <p>The releases are listed with the most recent at the top. For each
-      release we make avaliable:</p>
+      release we make available:</p>
       <ul>
         <li>a README file describing the release and patches,</li>
         <li>a pre-patched distribution so you don't have to apply the patches,</li>
@@ -618,7 +620,7 @@
 
     <h2 id="installingtar">Installing from a tarball</h2>
     <div class="indent">
-      <p>If you're setting up a web accessable install it is recommended to create a <b>meme</b>
+      <p>If you're setting up a web-accessible install, it is recommended to create a <b>meme</b>
       user prior to installation.</p>
 
       <p>Put the tarball you obtained from the web site in a directory where you
@@ -853,6 +855,15 @@
       commands <code>make</code> and <code>make install</code>.
       </p>
 
+      <p>
+	On some versions of Linux (e.g., Ubuntu), you may need to set the environment
+	variable <code>OMPI_MCA_btl_base_warn_component_unused</code> to zero to avoid
+	an MPI warning message (about the point-to-point messaging module) when running MEME.
+	You should initialize that variable in your shell.  For example, if using the <code>bash</code> shell,
+	add the following line to your <code>.bashrc</code> shell configuration file in your home directory:
+	<div class="command_list"> export OMPI_MCA_btl_base_warn_component_unused=0</div>
+      </p>
+
       Please see section <a href="#prerequisite">Prerequisite software </a> for information where to get 
       the MPI software.  Currently, the parallel version of MEME is known to work with:</p>
       <table class="mpi_software_table">
@@ -867,7 +878,7 @@
         </tr>
       </table>
        MEME also works with some versions of LAM MPI, 
-       but LAM has been superceded by OpenMPI,
+       but LAM has been superseded by OpenMPI,
        and is no longer under active development.
 
 
@@ -1243,7 +1254,7 @@
 
     <h2 id="uninstalling">Uninstalling</h2>
     <div class="indent">
-      <p>You can unistall MEME Suite by giving the command:</p>
+      <p>You can uninstall MEME Suite by giving the command:</p>
       <div class="command_list">make uninstall</div>
       <p>in the root of the build directory. This will remove all the files installed for the MEME
       Suite, but won't remove any directories that may have been created.</p>
@@ -1303,7 +1314,7 @@
       files to the <code>etc</code> folders of all your &lt; 4.10.0 MEME Suite
       installs. Copying the csv is not strictly required but putting it in the 
       <code>etc</code> folder of the distribution ensures that you don't
-      accidently overwrite the index file when doing a <code>make install</code>
+      accidentally overwrite the index file when doing a <code>make install</code>
       at a later date.</p>
 
       <p class="nogap">If there are any database sources you don't want downloaded you can
@@ -1338,7 +1349,7 @@
       <ol>
         <li>Download the motif databases from <a href="download.html">here</a>.</li>
 
-        <li>Extract the databases from the gziped tar:<br /> 
+        <li>Extract the databases from the gzipped tar:<br /> 
         <div class="command_list">tar xzf motif_databases.X.tgz</div>
         where "X" is the version number of the motif databases file</li>
 
@@ -1373,7 +1384,7 @@
       <ol>
         <li>Download databases for GOMO from <a href="download.html">here</a>.</li>
 
-        <li>Extract the databases from the gziped tar:
+        <li>Extract the databases from the gzipped tar:
         <div class="command_list">tar xzf motif_databases.X.tgz</div>
         where "X" is the version number of the GOMO databases file</li>
 

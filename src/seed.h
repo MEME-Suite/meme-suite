@@ -68,6 +68,7 @@ struct seed{
   double score;      ///< Score of e_seed as a starting point for local search
   int iseq;	     ///< The sequence number index
   int ipos;	     ///< The sequence position index
+  int nsites0;		// The number of sites composing the score
 };
 
 
@@ -79,7 +80,8 @@ SEED *new_seed(
   char *str_seed,   ///< An ascii representation of the seed.
   double score,     ///< Score of the seed as a starting point for local search.
   int iseq,         ///< Index of sequence seed is from.
-  int ipos          ///< Position in sequence seed is from.
+  int ipos,         ///< Position in sequence seed is from.
+  int nsites0           // The number of sites composing the score.
 );
 
 
@@ -143,7 +145,8 @@ void set_seed(
   char *str_seed,    ///< An ascii representation of the seed.
   double score,      ///< Score of the seed as a local search starting point.
   int iseq,          ///< Index of sequence seed is from.
-  int ipos           ///< Position in sequence seed is from.
+  int ipos,           ///< Position in sequence seed is from.
+  int nsites0           // The number of sites composing the score.
 );
 
 

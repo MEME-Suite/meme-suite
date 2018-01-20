@@ -16,6 +16,7 @@
 #include "red-black-tree.h"
 #include "xlate-in.h"
 
+#include <string.h>
 #include <assert.h>
 #include <ctype.h>
 #include <limits.h>
@@ -449,7 +450,7 @@ static void print_name(FILE *out, const char *name) {
 }
 
 /*
- * print_name
+ * print_symbol
  * Print out the symbol details
  */
 static void print_symbol(FILE *out, const char symbol, const char *name, int32_t colour) {
@@ -664,7 +665,7 @@ int alph_size_pairs(const ALPH_T *a) {
  */
 bool alph_equal(const ALPH_T *a1, const ALPH_T *a2) {
   int i, j;
-  // both must be defined or they can not be considered equal
+  // both must be defined or they cannot be considered equal
   if (a1 == NULL || a2 == NULL) return false;
   // An alphabet is equal to itself!
   if (a1 == a2) return true;
@@ -1317,6 +1318,7 @@ void normalize_frequencies(ALPH_T *alph, ARRAY_T *freqs, double pseudo) {
     PROB_T freq = (get_array_item(i, freqs) + pseudo) / sum;
     set_array_item(i, freq, freqs);
   }
+  normalize_subarray(0, alph->ncore, 0.0, freqs);
 }
 
 /*
@@ -1716,7 +1718,7 @@ ARRAY_T* load_markov_model(ALPH_T *alph, int* order, const char *bg_filename) {
     free(syms);
     return tuples;
   } else {
-    die("Background file \"%s\" is not the %s alphabet as it contained the symbols \"%s\".", bg_filename, alph_name(alph), syms);
+    die("Background file '%s' is not the %s alphabet as it contained the symbols '%s'.", bg_filename, alph_name(alph), syms);
     return NULL; // make the compiler happy.
   }
 }
@@ -1946,6 +1948,53 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
   }
 }
 
+/**********************************************************************/
+/*
+        is_palindrome
+
+        Check if a complementable sequence is a palindrome.
+*/
+/**********************************************************************/
+bool is_palindrome(
+  ALPH_T *alph,			// sequence alphabet
+  char *word                    // complementable sequence
+) {
+  int w = strlen(word);         // length of word
+
+  // check if word is palindromic
+  bool pal = true;
+  char *s1, *s2;
+  for (s1=word,s2=word+w-1; pal && s1<s2; s1++, s2--) {
+    if (*s1 != comp_sym(alph, *s2)) {
+      pal = false;
+      break;
+    }
+  }
+
+  return(pal);
+
+} // is_palindrome
+
+/**********************************************************************/
+/*
+        seq2r
+
+        Convert ASCII sequence to integer-coded sequence.
+*/
+/**********************************************************************/
+void seq2r(
+  ALPH_T *alph,			// sequence alphabet
+  uint8_t *res,			// destination array for integer encoded
+  char *seq,			// ASCII sequence
+  int len			// length of sequence
+)
+{
+  int i;
+  for (i=0; i<len; i++) {
+    res[i] = alph_encode(alph, seq[i]);
+  }
+} // seq2r
+
 //*************************************************************************
 // Get log of the probability of each position in a string given the
 // conditional probabilities (esentially a background model that is normalized
@@ -1966,7 +2015,14 @@ void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
 // order, n, and the conditional probabilities, a_cp, where
 //    a_cp[s2i(wa)] = Pr(a | w).
 //*************************************************************************
-double calculate_log_cumulative_background(ALPH_T *alph, bool wildcard_only, int order, ARRAY_T *a_cp, const char *seq, double *logcumback) {
+double calculate_log_cumulative_background(
+  ALPH_T *alph, 
+  bool wildcard_only, 
+  int order, 
+  ARRAY_T *a_cp, 
+  const char *seq, 
+  LCB_T *logcumback) 
+{
   int i, j, index, asize, *history;
   double log_pwa;
   uint8_t *encode;

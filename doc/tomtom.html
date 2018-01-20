@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/shared-doc.js"></script>
   </head>
   <body>
@@ -31,8 +32,8 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>tomtom [options] &lt;query&nbsp;motifs&gt; 
-          &lt;target&nbsp;motif&nbsp;database&gt;+</code>
+        <code>tomtom [options] &lt;query&nbsp;motif&nbsp;file&gt; 
+          &lt;target&nbsp;motif&nbsp;file&gt;+</code>
       </div>
     </div>
 
@@ -45,18 +46,18 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Inputs</h3>
       <div class="indent">
-        <h4>Query Motifs</h4>
+        <h4><span class='popt'>&lt;query motif file&gt;</h4>
         <div class="indent">
-          <p>A file containing one or more motifs in <a href="meme-format.html"
+          <p>The name of a file containing one or more motifs in <a href="meme-format.html"
           >MEME format</a> or the HTML (<code>.html</code>) or plain text (<code>.txt</code>) 
           output of MEME or DREME. Each of these motifs will be searched against the
-          target databases. If you only wish to search with a subset of these
+          target files. If you only wish to search with a subset of these
           motifs then look into the <span class="popt">-m</span> and
           <span class="popt">-mi</span> options.</p>
         </div>
-        <h4>Target Motif Databases</h4>
+        <h4><span class='popt'>&lt;target motif file&gt;+</h4>
         <div class="indent">
-          <p>File(s) containing <a href="meme-format.html">MEME formatted motifs</a>.
+          <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
           Outputs from MEME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
@@ -66,34 +67,37 @@
 
       <h3>Output</h3>
       <div class="indent">
-        <p>Tomtom writes its output to files in a directory named
-        <code>tomtom_out</code>, which it creates if necessary. (You can also
-        cause the output to be written to a different directory; see
-        <span class="popt">-o</span> and <span class="popt">-oc</span>, below.)</p>
-
-        <p>The main output file is 
-	named <a href=examples/tomtom_example_output_files/tomtom.html><code>tomtom.html</code></a> 
-	and can be viewed with a web browser. The <code>tomtom.html</code> file is created from the
-        <a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> file. 
-	An additional file, 
-        <a href=examples/tomtom_example_output_files/tomtom.txt><code>tomtom.txt</code></a>,
-        contains a simplified, text-only version of the output. (See
-        <code>-text</code>, below, for the text output format.)</p>
-        
-        <p>For each query-target match, two additional files containing LOGO
-        alignments may also be written -- an encapsulated postscript file
-        (<code>.eps</code>) if the <span class="popt">-eps</span> flag is
-        specified and a portable network graphic file (<code>.png</code>) if the
-        <span class="popt">-png</span> flag is specified. An install of
-        ghostscript is required to create the png file.</p>
-
-        <p>Only matches for which the significance is less than or equal to the
-        threshold set by the <span class="popt">-thresh</span> switch will be
-        shown. By default, significance is measured by <i>q</i>-value of the
-        match. The <i>q</i>-value is the estimated false discovery rate if the
-        occurrence is accepted as significant. See Storey JD, Tibshirani R,
-        "Statistical significance for genome-wide studies". 
-        <i>Proc. Natl Acad. Sci. USA (2003) 100:9440&ndash;9445</i></p>
+        <p>
+          Tomtom writes its output to files in a directory named
+          <code>tomtom_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+	<ul>
+	  <li><a href=examples/tomtom_example_output_files/tomtom.html><code>tomtom.html</code></a> -
+	    an HTML file that provides the results in a human-readable format
+	<li><a href=examples/tomtom_example_output_files/tomtom.tsv><code>tomtom.tsv</code></a> -
+	  a TSV (tab-separated values) file that provides
+	  the results in a format suitable for parsing by scripts and viewing with Excel
+	<li><a href=examples/tomtom_example_output_files/tomtom.xml><code>tomtom.xml</code></a> -
+	  an XML file that provides the results in a machine-readable format
+        </ul>
+        <p id='q_value'>Only matches for which the significance is less than or equal to the
+	  threshold set by the <span class="popt">-thresh</span> option (below) will be
+	  output. By default, significance is measured by <i>q</i>-value of the
+	  match.
+          <script>
+            document.getElementById('q_value').insertAdjacentHTML('beforeend', get_doc_text('bh-q-value-method', 'Tomtom'));
+          </script>
+        </p>
+        <p> Additional outputs may be requested using the <span class="popt">-eps</span> and
+	  <span class="popt">-png</span> options, as described below.
+        </p>
+        <p>
+          <b>Note:</b> See this detailed description of the <a href=tomtom-output-format.html>Tomtom output formats</a>
+          for more information.
+        </p>
+         
       </div>
 
         <h3>Options</h3>
@@ -101,7 +105,7 @@
         <table class="options">
           <thead>
             <tr>
-              <th>Option</th><th>Parameter</th><th>Description</th><th>Default Behaviour</th>
+              <th>Option</th><th>Parameter</th><th>Description</th><th>Default Behavior</th>
             </tr>
           </thead>
           <tbody>
@@ -131,10 +135,20 @@
 		in the organism from which the motif is derived.
 		The <span class="pdat">file</span> must be
 		in <a href=bfile-format.html>Markov Background Model Format</a>.
+		The background model will be modified by averaging the frequencies of 
+		letters and their reverse complements.
+		<b>Note 1:</b> The background model must be for the same alphabet as specified
+		in the query motif file.
+		<b>Note 2:</b> Not allowed with 
+			<span class='popt'>-dist ed</span>,
+			<span class='popt'>-dist kullback</span>,
+			<span class='popt'>-dist pearson</span>, or
+			<span class='popt'>-dist sandelin</span>,
+		as those distance measures are based only on the motif frequencies.
               </td>
-              <td>Background frequencies will be loaded from the query motif file.
+              <td>Background frequencies will be loaded from the <b>query</b> motif file.
               Note this was changed from previous versions that used the first
-              target motif database because that design choice could not work
+              target motif file because that design choice could not work
               with the <span class="popt">-xalph</span> option.</td>
             </tr>
             <tr>
@@ -150,7 +164,7 @@
               <td>A pseudocount of 0.1 is added to the motifs.</td>
             </tr>
 	    <script>
-              wropt("all-xalph", {ddash: false, "tomtom": true, "nospan": true});
+              wropt("all-xalph", {ddash: false, "tomtom": true, "nofile": true, "nospan": true});
 	    </script>
           </tbody>
           <tbody>
@@ -164,48 +178,26 @@
             <tr>
               <td class="popt">-png</td><td>&nbsp;</td>
               <td>Output motif logo alignment images in portable network graphics
-              (png) format. This format is useful for display on websites.</td>
-              <td>Images are not output in png format.</td>
+              (PNG) format. This format is useful for display on websites.
+              <b>Note:</b> Ghostscript must be installed on your computer in order to use this option.</td>
+              <td>Images are not output in PNG format.</td>
             </tr>
             <tr>
               <td class="popt">-eps</td><td>&nbsp;</td>
               <td>Output motif logo alignment images in Encapsulated Postscript
-              (eps) format. This format is useful for inclusion in publications as
+              (EPS) format. This format is useful for inclusion in publications as
               it is a vector graphics format and can be easily scaled.</td>
-              <td>Images are not output in eps format.</td>
+              <td>Images are not output in EPS format.</td>
             </tr>
-            <tr>
-              <td class="popt">-text</td><td>&nbsp;</td>
-              <td>This option causes Tomtom to print just a tab-delimited text
-              file to standard output. The output begins with a header, indicated
-              by leading "#" characters. This is followed by a single title line,
-              and then the actual values. The columns are
-              <table class="light">
-                <thead>
-                  <tr><th>Column</th><th>Contents</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>1</td><td>Query motif name</td></tr>
-                  <tr><td>2</td><td>Target motif name</td></tr>
-                  <tr><td>3</td><td>Optimal offset: the offset between the query and the target motif</td></tr>
-                  <tr><td>4</td><td><i>p</i>-value</td></tr>
-                  <tr><td>5</td><td><i>E</i>-value</td></tr>
-                  <tr><td>6</td><td><i>q</i>-value</td></tr>
-                  <tr><td>7</td><td>Overlap: the number of positions of overlap between the two motifs.</td></tr>
-                  <tr><td>8</td><td>Query consensus sequence.</td></tr>
-                  <tr><td>9</td><td>Target consensus sequence.</td></tr>
-                  <tr><td>10</td><td>Orientation: Orientation of target motif with respect to query motif.</td></tr>
-                </tbody>
-              </table>
-              </td>
-              <td>The program runs as normal.</td>
-            </tr>
+            <script>
+              wropt("all-text", {"tsv": true});
+            </script>
             <tr>
               <td class="popt">-no-ssc</td><td>&nbsp;</td>
               <td>This option causes the LOGOs in the LOGO alignments output by
               Tomtom not to be corrected for small-sample sizes. By default, the
               height of letters in the LOGOs are reduced when the number of
-              samples on which a motif is based (<code>nsites</code> in the MEME
+              samples on which a motif is based (<span class="pdat">nsites</span> in the MEME
               motif) is small. The default setting can cause motifs based on very
               few sites to have "empty" LOGOs, so this switch can be used if your
               query or target motifs are based on few samples.</td>
@@ -225,19 +217,29 @@
               <td class="popt">-thresh</td><td><span class="pdat">value</span></td>
               <td>Only report matches with significance values &le; 
               <span class="pdat">value</span>. Unless the <code>-evalue</code>
-              option is specifed then this value must be smaller than or equal to
+              option is specified, this value must be smaller than or equal to
               1.</td>
               <td>A threshold of 0.5 is used.</td>
             </tr>
             <tr>
               <td class="popt">-evalue</td><td>&nbsp;</td>
               <td>Use the <i>E</i>-value of the match as the significance
-              threshold</td>
-              <td>Use the <i>q</i>-value as the significance threshold</td>
+              threshold.</td>
+              <td>Use the <i>q</i>-value as the significance threshold.</td>
             </tr>
             <tr>
               <td class="popt">-dist</td>
-              <td>allr|&#8203;ed|&#8203;kullback|&#8203;pearson|&#8203;sandelin</td>
+              <td>
+                <span class="popt">allr</span> | &#8203;
+                <span class="popt">ed</span> | &#8203;
+                <span class="popt">kullback</span> | &#8203;
+                <span class="popt">pearson</span> | &#8203;
+                <span class="popt">sandelin</span> | &#8203;
+                <span class="popt">blic1</span> | &#8203;
+                <span class="popt">blic5</span> | &#8203;
+                <span class="popt">llr1</span> | &#8203;
+                <span class="popt">llr5</span>
+              </td>
               <td>
                 <table class="dark">
                   <thead>
@@ -247,47 +249,47 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td>allr</td>
+                      <td><span class="popt">allr</span></td>
                       <td>Average log-likelihood ratio</td>
                       <td>Non-zero probabilities</td>
                     </tr>
                     <tr>
-                      <td>ed</td>
+                      <td><span class="popt">ed</span></td>
                       <td>Euclidian distance</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>kullback</td>
+                      <td><span class="popt">kullback</span></td>
                       <td>Kullback-Leibler divergence</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>pearson</td>
-                      <td>Pearson correlation coefficient</td>
+                      <td><span class="popt">pearson</span></td>
+                      <td>Pearson's correlation coefficient</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>sandelin</td>
+                      <td><span class="popt">sandelin</span></td>
                       <td>Sandelin-Wasserman function</td>
                       <td></td>
                     </tr>
                     <tr>
-                      <td>blic1</td>
+                      <td><span class="popt">blic1</span></td>
                       <td>Bayesian Likelihood 2-Components (1 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>blic5</td>
+                      <td><span class="popt">blic5</span></td>
                       <td>Bayesian Likelihood 2-Components (5 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>llr1</td>
+                      <td><span class="popt">llr1</span></td>
                       <td>Log likelihood ratio (1 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
                     <tr>
-                      <td>llr5</td>
+                      <td><span class="popt">llr5</span></td>
                       <td>Log likelihood ratio (5 Dirichlet)</td>
                       <td>DNA only</td>
                     </tr>
@@ -319,11 +321,7 @@
               <th colspan="4">Miscellaneous</th>
             </tr>
             <script>wropt("all-verbosity");</script>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+            <script>wropt("all-version");</script>
           </tbody>
         </table>
       </div>

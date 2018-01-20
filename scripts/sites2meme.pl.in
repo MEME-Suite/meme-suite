@@ -72,28 +72,34 @@ sub main {
   $num_bad = 0;
 
   # Set option defaults (excluding globals)
+  my $is_dna = 1; # default
+  my $is_rna = 0; 
+  my $is_protein = 0; 
   my $sites_ext = ".txt";
   my $map_file = undef;
   my $bg_file = undef;
-  my $is_dna = 1; # TRUE
   my $alph_file = undef;
 
   # process the arguments list
   GetOptions(
+    "dna" => \$is_dna, "rna" => \$is_rna, "protein" => \$is_protein,
     "ext=s" => \$sites_ext,
     "map=s" => \$map_file, 
     "bg=s" => \$bg_file,
     "pseudo=f" => \$pseudo_total,
     "url=s" => \$url_pattern,
     "logodds" => \$print_logodds,
-    "alph=s" => \$alph_file,
-    "protein" => sub {$is_dna = 0;}
+    "alph=s" => \$alph_file
+    #"protein" => sub {$is_dna = 0;}
   ) or pod2usage(2);
   pod2usage("A directory containing site motifs must be specified for the conversion.") unless @ARGV;
   my ($motif_dir) = @ARGV;
 
+  # DNA is default alphabet
+  my $alpha = ($is_protein ? "PROTEIN" : ($is_rna ? "RNA" : "DNA"));
+
   # read the background file
-  my %bg_val = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
+  my %bg_val = &read_background_file(&load_alphabet($alpha, $alph_file), $bg_file);
   $bg = \%bg_val;
 
   # read the identifier mappings

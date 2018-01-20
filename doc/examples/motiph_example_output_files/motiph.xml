@@ -90,33 +90,33 @@ clusterid CDATA #IMPLIED
 <sequence>TAACCTCTTTGGG</sequence>
 <mem:qvalue>9.37e-06</mem:qvalue>
 </matched-element>
-<matched-element start="1915" stop="1927" score="10940" pvalue="6.79e-06">
+<matched-element start="1915" stop="1927" score="10939" pvalue="6.84e-06">
 <sequence>GAGCCCGTTTAGG</sequence>
-<mem:qvalue>0.00171</mem:qvalue>
+<mem:qvalue>0.00172</mem:qvalue>
 </matched-element>
-<matched-element start="1977" stop="1989" score="10835" pvalue="1.48e-05">
+<matched-element start="1977" stop="1989" score="10836" pvalue="1.47e-05">
 <sequence>CGACCGAATCAGG</sequence>
-<mem:qvalue>0.00279</mem:qvalue>
+<mem:qvalue>0.00278</mem:qvalue>
 </matched-element>
-<matched-element start="2222" stop="2234" score="10717" pvalue="3.32e-05">
+<matched-element start="2222" stop="2234" score="10715" pvalue="3.37e-05">
 <sequence>TTTGCCAATTTAG</sequence>
-<mem:qvalue>0.00444</mem:qvalue>
+<mem:qvalue>0.00435</mem:qvalue>
 </matched-element>
-<matched-element start="122" stop="134" score="10708" pvalue="3.52e-05">
+<matched-element start="122" stop="134" score="10711" pvalue="3.46e-05">
 <sequence>TTCCTAAATGGGT</sequence>
-<mem:qvalue>0.00444</mem:qvalue>
+<mem:qvalue>0.00435</mem:qvalue>
 </matched-element>
-<matched-element start="2223" stop="2235" score="10593" pvalue="7.36e-05">
+<matched-element start="2223" stop="2235" score="10594" pvalue="7.32e-05">
 <sequence>TTGCCAATTTAGC</sequence>
-<mem:qvalue>0.00738</mem:qvalue>
+<mem:qvalue>0.00729</mem:qvalue>
 </matched-element>
-<matched-element start="1948" stop="1960" score="10569" pvalue="8.52e-05">
+<matched-element start="1948" stop="1960" score="10571" pvalue="8.42e-05">
 <sequence>TAATCAAAAAAGG</sequence>
-<mem:qvalue>0.00738</mem:qvalue>
+<mem:qvalue>0.00729</mem:qvalue>
 </matched-element>
-<matched-element start="2104" stop="2116" score="10564" pvalue="8.79e-05">
+<matched-element start="2104" stop="2116" score="10566" pvalue="8.68e-05">
 <sequence>TTTGCTCTTAATG</sequence>
-<mem:qvalue>0.00738</mem:qvalue>
+<mem:qvalue>0.00729</mem:qvalue>
 </matched-element>
 </scanned-sequence>
 <mem:has-qvalues>yes</mem:has-qvalues>
@@ -125,15 +125,15 @@ clusterid CDATA #IMPLIED
 <scanned-sequence accession="spiked.aln" name="spiked.aln" length="3144">
 <matched-element start="1930" stop="1918" score="12150" pvalue="8.37e-15">
 <sequence>CCCGTTTAGGAAA</sequence>
-<mem:qvalue>5.99e-12</mem:qvalue>
+<mem:qvalue>5.98e-12</mem:qvalue>
 </matched-element>
 <matched-element start="136" stop="124" score="11961" pvalue="3.04e-11">
 <sequence>CCTAAATGGGTAA</sequence>
 <mem:qvalue>1.09e-08</mem:qvalue>
 </matched-element>
-<matched-element start="2139" stop="2127" score="11791" pvalue="6.61e-10">
+<matched-element start="2139" stop="2127" score="11792" pvalue="6.5e-10">
 <sequence>CCTCTTTGGGGAA</sequence>
-<mem:qvalue>1.58e-07</mem:qvalue>
+<mem:qvalue>1.55e-07</mem:qvalue>
 </matched-element>
 <matched-element start="2140" stop="2128" score="11745" pvalue="1.4e-09">
 <sequence>CTCTTTGGGGAAA</sequence>
@@ -141,31 +141,31 @@ clusterid CDATA #IMPLIED
 </matched-element>
 <matched-element start="1992" stop="1980" score="11635" pvalue="6.63e-09">
 <sequence>CCGAATCAGGAAA</sequence>
-<mem:qvalue>9.48e-07</mem:qvalue>
+<mem:qvalue>9.47e-07</mem:qvalue>
 </matched-element>
 <matched-element start="2120" stop="2108" score="11028" pvalue="3.42e-06">
 <sequence>CTCTTAATGGAAA</sequence>
-<mem:qvalue>0.000408</mem:qvalue>
+<mem:qvalue>0.000407</mem:qvalue>
 </matched-element>
-<matched-element start="2314" stop="2302" score="10771" pvalue="2.31e-05">
-<sequence>CCTCAAGAAGTAA</sequence>
-<mem:qvalue>0.00215</mem:qvalue>
-</matched-element>
-<matched-element start="2051" stop="2039" score="10765" pvalue="2.41e-05">
+<matched-element start="2051" stop="2039" score="10769" pvalue="2.34e-05">
 <sequence>CCTCGAGGAAATA</sequence>
-<mem:qvalue>0.00215</mem:qvalue>
+<mem:qvalue>0.00209</mem:qvalue>
 </matched-element>
-<matched-element start="1887" stop="1875" score="10669" pvalue="4.55e-05">
+<matched-element start="2314" stop="2302" score="10769" pvalue="2.34e-05">
+<sequence>CCTCAAGAAGTAA</sequence>
+<mem:qvalue>0.00209</mem:qvalue>
+</matched-element>
+<matched-element start="1887" stop="1875" score="10670" pvalue="4.52e-05">
 <sequence>CCAAATGCGGGTA</sequence>
-<mem:qvalue>0.00362</mem:qvalue>
+<mem:qvalue>0.00359</mem:qvalue>
 </matched-element>
-<matched-element start="137" stop="125" score="10640" pvalue="5.48e-05">
+<matched-element start="137" stop="125" score="10637" pvalue="5.59e-05">
 <sequence>CTAAATGGGTAAA</sequence>
-<mem:qvalue>0.00392</mem:qvalue>
+<mem:qvalue>0.00399</mem:qvalue>
 </matched-element>
-<matched-element start="135" stop="123" score="10611" pvalue="6.58e-05">
+<matched-element start="135" stop="123" score="10609" pvalue="6.67e-05">
 <sequence>TCCTAAATGGGTA</sequence>
-<mem:qvalue>0.00428</mem:qvalue>
+<mem:qvalue>0.00433</mem:qvalue>
 </matched-element>
 </scanned-sequence>
 <mem:has-qvalues>yes</mem:has-qvalues>

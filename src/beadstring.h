@@ -17,14 +17,14 @@ typedef struct options {
   char* score_filename;
   char* order_string;     /* Motif order and spacing. */
 
-  BOOLEAN_T allow_weak_motifs;
-  BOOLEAN_T allow_clobber;
-  BOOLEAN_T fim;              /* Represent spacers as free insertion modules? */
-  BOOLEAN_T local_scoring;
-  BOOLEAN_T motif_scoring;
-  BOOLEAN_T perform_search;
-  BOOLEAN_T synth;
-  BOOLEAN_T zselo;
+  bool allow_weak_motifs;
+  bool allow_clobber;
+  bool fim;              /* Represent spacers as free insertion modules? */
+  bool local_scoring;
+  bool motif_scoring;
+  bool perform_search;
+  bool synth;
+  bool zselo;
 
   int       max_seq;
   int       pam_distance;

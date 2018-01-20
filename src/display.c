@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 * MEME                                                                 *
-* Copyright 1994-2015, The Regents of the University of California     *
+* Copyright 1994-2017, The Regents of the University of California     *
 * Author: Timothy L. Bailey                                            *
 *                                                                      *
 ***********************************************************************/
@@ -18,7 +18,6 @@
 
 #include <assert.h>
 #include "display.h"
-#include "display_globals.h"            // isolate the global variables
 #include "meme-dtd.h"
 #include "mast.h"
 #include "projrel.h"
@@ -35,13 +34,14 @@
 #endif
 #include "xml-out.h"
 
- // FIXME ??? 
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
 
 static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
+static LO **los = NULL;		/* logodds structure for each motif */
+static double **pv = NULL;	/* p-value tables for each motif */
 
 // number of different integral score values for computing p-values 
 #define PVAL_RANGE 100
@@ -163,6 +163,7 @@ static void score_sites(
 static void print_meme_header_xml(FILE *outfile);
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset 
+  DATASET *neg_dataset, // the control dataset IN 
   int nmotifs,      // number of motifs 
   FILE* outfile     // file for output 
 );
@@ -206,9 +207,8 @@ static void print_meme_contributing_sites_xml(
 static void print_meme_scanned_sites_xml(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],   // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
 );
 
@@ -217,7 +217,6 @@ static void print_site_diagrams(
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
   char *consensus,    // single-letter consensus for motif
-  LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 );
 
@@ -243,19 +242,9 @@ static void align_sites(
 static void print_block_diagrams(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],   // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
-);
-static void print_pllr (
-  double pllr,       ///< LLR of the planted site alignment
-  FILE *outfile      ///< The stream for output
-);
-static void calc_pllr(
-  DATASET *data,     ///< The dataset of sequences containing the planted sites
-  MODEL *model       ///< The model resulting from meme. The length of the
-                     ///< planted sites is held here.
 );
 static char *get_regexp(
   MODEL *model,       // the model 
@@ -329,10 +318,11 @@ void record_results(
   motif_summaries[imotif].ic = model->ic;
   motif_summaries[imotif].re = w * model->rel;
   motif_summaries[imotif].llr = model->llr;
+  motif_summaries[imotif].p_value_mant = m1;
+  motif_summaries[imotif].p_value_exp = e1;
   motif_summaries[imotif].e_value_mant = m2;
   motif_summaries[imotif].e_value_exp = e2;
-  // motif_summaries[imotif].sites = model->maxima; //FIXME CEG Copy this memory properly
-  motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
+  motif_summaries[imotif].sites = mm_malloc(model->nsites_dis * sizeof(p_prob));
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
   // make the log-odds matrices 
@@ -371,9 +361,7 @@ void record_results(
 /**********************************************************************/
 void print_results(
   DATASET *dataset,      // the dataset IN 
-  DATASET *neg_dataset,  // negative examples IN 
   MODEL *model,          // the model 
-  MODEL *neg_model,      // negative model IN 
   CANDIDATE *candidates, // candidate models found IN 
   FILE* outfile          // file for text output IN 
 )
@@ -383,7 +371,7 @@ void print_results(
   int max_w = model->max_w;               // maximum width tried 
   int nstrands = model->invcomp ? 2 : 1;  // # of strands to use 
   int w = model->w;                       // width of last component 
-  int nsites_dis = model->nsites_dis;     // # of sites after discretiz.*/
+  int nsites_dis = model->nsites_dis;     // # of sites after discretize
   double m1, e1, m2, e2;                  // for printing significance 
   char *str_space = (nstrands == 1) ? "" : "       ";
   THETA theta = model->theta;
@@ -417,11 +405,6 @@ void print_results(
     fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
   }
 
-  // Calculate the llr of the alignment of the planted sites:
-  if (dataset->print_pllr) {
-    calc_pllr(dataset, model);
-  }
-
   // get p-value and E-value of motif 
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
   exp10_logx(model->logev/log(10.0), m2, e2, 1);
@@ -434,17 +417,24 @@ void print_results(
   // print the results for the model as a whole 
   fprintf(
     outfile,
-    //"\n\n%s\nMOTIF %2d MEME\twidth = %3d  sites = %3d  ",
-    //stars, model->imotif, w, nsites_dis
     "\n\n%s\nMOTIF %s MEME-%d\twidth = %3d  sites = %3d  ",
     stars, consensus, model->imotif, w, nsites_dis
   );
 
-  fprintf(
-    outfile,
-    "llr = %.0f  E-value = %3.1fe%+04.0f\n%s\n",
-    model->llr, m2, e2, stars
-  );
+  if (dataset->objfun == Classic || dataset->objfun == NC) {
+    // E-value independent of number of starts
+    fprintf(
+      outfile,
+      "llr = %.0f  E-value = %3.1fe%+04.0f\n%s\n",
+      model->llr, m2, e2, stars
+    );
+  } else {			// E-value depends on number of starts
+    fprintf(
+      outfile,
+      "llr = %.0f  p-value = %3.1fe%+04.0f  E-value = %3.1fe%+04.0f\n%s\n",
+      model->llr, m1, e1, m2, e2, stars
+    );
+  }
 
   if (VERBOSE) {
     fprintf(
@@ -469,7 +459,6 @@ void print_results(
   /*
     print motif description
   */
-  
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
@@ -495,6 +484,7 @@ void print_results(
   fprintf(outfile, "\n\n");
 
   // create an LO structure and store it in the local array 
+  Resize(los, imotif+1, LO*);
   los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, false, thresh);
 
   // round background so p-values are same as for MAST
@@ -507,6 +497,7 @@ void print_results(
 
   // create a table of p-values and store it in the array 
   // pv[imotif] = calc_cdf(los[imotif], PVAL_RANGE, dataset->back);
+  Resize(pv, imotif+1, double*);
   pv[imotif] = calc_pssm_cdf(
     los[imotif]->w, alph_size_core(los[imotif]->alph), PVAL_RANGE,
     los[imotif]->logodds, rounded_back
@@ -516,10 +507,10 @@ void print_results(
   score_sites(dataset, model, los[imotif], pv[imotif]);
 
   // print alignment of the sites 
-  align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
+  if (dataset->n_samples <= dataset->brief) align_sites(dataset, model, consensus, los[imotif], pv[imotif], outfile);
 
   // print diagrams of the sites 
-  print_site_diagrams(dataset, model, model->imotif, consensus, los, outfile);
+  if (dataset->n_samples <= dataset->brief) print_site_diagrams(dataset, model, model->imotif, consensus, outfile);
 
   // print the sites "making up" the model 
 #ifdef PARALLEL
@@ -527,7 +518,7 @@ void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
+  if (dataset->n_samples <= dataset->brief) print_sites(dataset, model, consensus, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
@@ -545,11 +536,6 @@ void print_results(
     model->imotif, consensus, 1, model->nsites_dis, obs, w, model->logev,
     str_space, dataset, outfile
   );
-
-  // Print the LLR of the alignment of the planted sites, if required:
-  if (dataset->print_pllr) {
-    print_pllr(dataset->pllr, stdout);
-  }
 
   // print a regular expression corresponding to motif
   for (i=0; i<PAGEWIDTH; i++) {
@@ -649,10 +635,9 @@ static LO *create_lo(
 /**********************************************************************/
 static void print_block_diagrams(
   MODEL *model,       // the model 
-  DATASET *dataset,     // the dataset 
-  LO *los[MAXG],      // logodds structures for motifs 
+  DATASET *dataset,   // the dataset 
   int nmotifs,        // number of motifs 
-  double *pv[MAXG],     // p-value tables for each motif 
+  double **pv,        // p-value tables for each motif 
   FILE *outfile
 )
 {
@@ -722,9 +707,8 @@ static void print_block_diagrams(
 static void print_meme_scanned_sites_xml(
   MODEL *model,     // the model 
   DATASET *dataset, // the dataset 
-  LO *los[MAXG],    // logodds structures for motifs 
   int nmotifs,      // number of motifs 
-  double *pv[MAXG], // p-value tables for each motif 
+  double **pv,      // p-value tables for each motif 
   FILE *outfile     // write XML to this file handle 
 )
 {
@@ -933,7 +917,6 @@ static void print_entropy(
 
 } // print_entropy 
 
-
 /**********************************************************************/
 /*
   print_logo
@@ -1101,7 +1084,7 @@ void print_zij(
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
   for (i=0; i<n_samples; i++) {         // sequence 
     int lseq = samples[i]->length;
-    double *zi = samples[i]->z;		// zi[j], j in [-lseq...+lseq]
+    Z_T *zi = samples[i]->z;		// zi[j], j in [-lseq...+lseq]
     int w = model->w;
     fprintf(out, ">%s\nz : ", samples[i]->sample_name);
     for (j=0; j<lseq-w+1; j++) {    	// position 
@@ -1148,7 +1131,7 @@ void print_wij(
   printf("w_ij:\n");
   for (i=0; i<n_samples; i++) {               // sequence 
     int len = samples[i]->length;
-    double *weights = samples[i]->weights;
+    WEIGHTS_T *weights = samples[i]->weights;
     printf(">%s\n", samples[i]->sample_name);
     for (j=0; j<len; j++) {                   // position 
       int w = NINT(10 * weights[j]);
@@ -1345,7 +1328,12 @@ void print_dataset_summary (
   fprintf(outfile, "%s\nTRAINING SET\n%s\n", stars, stars);
 
   // print name of file and alphabet 
-  fprintf(outfile, "DATAFILE= %s\n", datafile);
+  fprintf(outfile, "PRIMARY SEQUENCES= %s\n", datafile);
+
+  // print name of negative dataset 
+  if (negfile) {
+    fprintf(outfile, "CONTROL SEQUENCES= %s\n", negfile);
+  }
 
   // old-style alphabet declaration
   if (alph_is_builtin_dna(alph)) {
@@ -1356,54 +1344,51 @@ void print_dataset_summary (
     fprintf(outfile, "ALPHABET= ACDEFGHIKLMNPQRSTVWY\n");
   }
 
-  // print name of negative dataset 
-  if (negfile) {
-    fprintf(outfile, "NEGATIVES= %s\n", negfile);
-  }
-
   //
   //  print a table of sequence lengths
   //
+  if (dataset->n_samples <= dataset->brief) {
 
-  // print table header 
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "Sequence name", "Weight", "Length", " "
-    );
-  }
-  fprintf(outfile, "\n");
-  for (pcol = w; pcol < 80; pcol += w) {
-    fprintf(
-      outfile,
-      "%-*.*s %6s %6s%2s",
-      MSN, MSN, "-------------", "------", "------", " "
-    );
-  }
-  fprintf(outfile, "\n");
-
-  // print table columns 
-  pcol = 0;
-  // Handle noise samples in NZ mode.
-  int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
-  for (i=0; i<n_samples; i++) {
-    SAMPLE *sample = dataset->input_order[i];
-    char *sample_name = sample->sample_name;
-    double wgt = sample->sw;
-    int lseq = sample->length;
-    // print the sample name and its length 
-    pcol += w;          // new line for print out? 
-    if (pcol >= 80) {
-      fprintf(outfile, "\n");
-      pcol = w;
+    // print table header 
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "Sequence name", "Weight", "Length", " "
+      );
     }
-    fprintf(
-      outfile,
-      "%-*.*s %6.4f %6d%2s",
-      MSN, MSN, sample_name, wgt, lseq, " "
-    );
-  }
+    fprintf(outfile, "\n");
+    for (pcol = w; pcol < 80; pcol += w) {
+      fprintf(
+	outfile,
+	"%-*.*s %6s %6s%2s",
+	MSN, MSN, "-------------", "------", "------", " "
+      );
+    }
+    fprintf(outfile, "\n");
+
+    // print table columns 
+    pcol = 0;
+    // Handle noise samples in NZ mode.
+    int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
+    for (i=0; i<n_samples; i++) {
+      SAMPLE *sample = dataset->input_order[i];
+      char *sample_name = sample->sample_name;
+      double wgt = sample->sw;
+      int lseq = sample->length;
+      // print the sample name and its length 
+      pcol += w;          // new line for print out? 
+      if (pcol >= 80) {
+	fprintf(outfile, "\n");
+	pcol = w;
+      }
+      fprintf(
+	outfile,
+	"%-*.*s %6.4f %6d%2s",
+	MSN, MSN, sample_name, wgt, lseq, " "
+      );
+    }
+  } // sequence lengths
 
   // finish section 
   fprintf(outfile, "\n%s\n\n", stars);
@@ -1438,46 +1423,62 @@ void print_command_summary(
     "problem with the MEME software.\n\n"
     "command: %s\n\n"
     "model:  mod=      %8s    nmotifs=  %8d    evt=      %8s\n"
-    "object function=  %s\n"
-    "width:  minw=     %8d    maxw=     %8d\n",
+    "objective function:           em=       %s%s\n"
+    "                              starts=   %s\n",
     stars, stars,
     dataset->command,
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-                : "Unknown objective function",
-    model->min_w, model->max_w);
-  if (dataset->ma_adj) {
-    fprintf(
-      outfile,
-      "width:  wg=       %8g    ws=       %8g    endgaps=  %8s\n",
-      dataset->wg, dataset->ws, yesno[dataset->endgaps]
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == DE) ? "Differential Enrichment"
+	  : (dataset->objfun == SE) ? "Selective"
+	    : (dataset->objfun == CE) ? "Central Enrichment"
+	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
+		: (dataset->objfun == NZ) ? "Noise-injected"
+		  : "Unknown objective function",
+    (dataset->test == mHG) ? " mHG"
+      : (dataset->test == mBN) ? " mBN"
+        : (dataset->test == mRS) ? " mRS"
+          : "", 
+    (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
+      : (dataset->objfun == CE) ? "Central Enrichment binomial test"
+        : (dataset->objfun == CD) ? "Mean distance of best site from center"
+          : "log likelihood ratio (LLR)"
     );
+
+  // Print how strands are handled.
+  if (alph_has_complement(dataset->alph)) {
+    fprintf(outfile, "strands: +");
+    if (model->invcomp) {
+      fprintf(outfile, " -");
+    }
+    fprintf(outfile, "\n");
   }
+
+  // Print width range.
+  fprintf(outfile, "width:  minw=     %8d    maxw=     %8d\n", 
+    model->min_w, model->max_w);
+
   fprintf(outfile,
     "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
     "theta:  spmap=    %8s    spfuzz=   %8g\n", 
-    model->min_nsites, model->max_nsites, dataset->wnsites,
+    dataset->min_nsites, dataset->max_nsites, dataset->wnsites,
     dataset->mapname, dataset->map_scale);
 
   // print global search parameters
-  fprintf(outfile,
-    "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
-    (dataset->p_point->c > 0) ? "no" : "yes", 
-    (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
-    yesno[dataset->branch_params->w_branch]);
+  //fprintf(outfile,
+  //  "global: substring=%8s    branching=%8s    wbranch=  %8s\n",
+  //  (dataset->p_point->c > 0) ? "no" : "yes", 
+  //  (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
+  //  yesno[dataset->branch_params->w_branch]);
 
   // print branching parameters
-  if (dataset->branch_params->point_branch != NO_POINT_B){
-    fprintf(outfile,
-    "        bfactor=  %8i    heapsize= %8i\n",
-    dataset->branch_params->bfactor,
-    dataset->main_hs);
-  }
+  //if (dataset->branch_params->point_branch != NO_POINT_B){
+  //  fprintf(outfile,
+  //  "        bfactor=  %8i    heapsize= %8i\n",
+  //  dataset->branch_params->bfactor,
+  //   dataset->main_hs);
+  //}
 
   // print local search parameters
   fprintf(outfile,
@@ -1486,37 +1487,47 @@ void print_command_summary(
     dataset->priorname, dataset->beta, dataset->maxiter,
     dataset->distance);
 
+  // Print trimming.
+  if (dataset->ma_adj) {
+    fprintf(
+      outfile,
+      "trim:   wg=       %8g    ws=       %8g    endgaps=  %8s\n",
+      dataset->wg, dataset->ws, yesno[dataset->endgaps]
+    );
+  }
+
   // print properties of the dataset
   int n_samples = (dataset->objfun == NZ) ? dataset->n_group[0] : dataset->n_samples;
   fprintf(outfile,
-    "data:   n=        %8d    N=        %8d    shuffle=  %8d\n", 
-    get_total_res(dataset), n_samples, dataset->shuffle);
+    "data:   n=        %8d    N=        %8d\n", 
+    get_total_res(dataset), n_samples);
 
-  if (alph_has_complement(dataset->alph)) {
-    fprintf(outfile, "strands: +");
-    if (model->invcomp) {
-      fprintf(outfile, " -");
-    }
-  }
+  // print sampling and efficiency thresholds
   fprintf(outfile,
-    "\n"
-    "sample: seed=     %8d    ctfrac=   %8g    maxwords= %8d\n",
-    dataset->seed, dataset->ctfrac, dataset->max_words
+    "sample: seed=     %8d    hsfrac=   %8g\n"
+    "        searchsize=%7d    norand=   %8s    csites=   %8d\n",
+    dataset->seed, dataset->hsfrac,
+    dataset->search_size, (dataset->no_rand ? "yes" : "no"), 
+    dataset->classic_max_nsites
   );
+
+  // print sequence priors
   if (dataset->plib_name) {
     fprintf(outfile, "Dirichlet mixture priors file: %s\n", dataset->plib_name);
   }
+
   // print dataset frequencies of letters in alphabet 
   fprintf(outfile, "Letter frequencies in dataset:\n");
   for (i = 0, pcol = 0; i < alph_size_core(dataset->alph); i++) {
     pcol += 8;          // start of next printed thing 
     if (pcol >= PAGEWIDTH) {pcol=8; fprintf(outfile, "\n");}
-    fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), dataset->res_freq[i]);
+    fprintf(outfile, "%c %.3g ", alph_char(dataset->alph, i), dataset->res_freq[i]);
   }
+
   // print background frequencies of letters in alphabet 
   fprintf(
     outfile,
-    "\nBackground letter frequencies (from %s):\n",
+    "\nBackground letter frequencies (from file %s):\n",
     dataset->bfile ? dataset->bfile : "dataset with add-one prior applied"
   );
   for (i = 0, pcol = 0; i < alph_size_core(dataset->alph); i++) {
@@ -1525,9 +1536,11 @@ void print_command_summary(
       pcol=8;
       fprintf(outfile, "\n");
     }
-    fprintf(outfile, "%c %5.3f ", alph_char(dataset->alph, i), get_array_item(i, dataset->back));
+    fprintf(outfile, "%c %.3g ", alph_char(dataset->alph, i), get_array_item(i, dataset->back));
   }
-  fprintf(outfile, "\n%s\n", stars);
+  // Print background model order
+  fprintf(outfile, "\nBackground model order: %d\n", dataset->back_order);
+  fprintf(outfile, "%s\n", stars);
 
 } // print_command_summary 
 
@@ -1685,15 +1698,13 @@ static void print_sites(
 void print_summary(
   MODEL *model,     // the model IN 
   DATASET *dataset, // the dataset IN 
-  LO **los,         // the LO structures IN 
   int nmotifs,      // number of motifs IN 
-  double **pv,      // p-value of score distribution IN 
   FILE *outfile     // where to print IN 
 )
 {
   // print the motif block diagrams using all the motifs 
   fprintf(outfile, "\n\n%s\nSUMMARY OF MOTIFS\n%s\n\n", stars, stars);
-  print_block_diagrams(model, dataset, los, nmotifs, pv, outfile);
+  print_block_diagrams(model, dataset, nmotifs, pv, outfile);
   fprintf(outfile, "%s\n\n", stars);
 } // print_summary 
 
@@ -1706,7 +1717,7 @@ void print_summary(
 void print_meme_file_xml(
   MODEL *model,                   // the model IN 
   DATASET *dataset,               // the dataset IN 
-  LO *los[MAXG],                  // logodds structures for motifs 
+  DATASET *neg_dataset,  	  // the control dataset IN 
   int nmotifs,                    // number of motifs IN 
   MOTIF_SUMMARY *motif_summaries, // list of final motif properties IN 
   char *stopping_reason,          // description of reason for stopping IN 
@@ -1717,11 +1728,11 @@ void print_meme_file_xml(
   print_meme_header_xml(outfile);
 
   fputs("<MEME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
-  print_meme_training_set_xml(dataset, nmotifs, outfile);
+  print_meme_training_set_xml(dataset, neg_dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
-  if (nmotifs > 0) {
-    print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
+  if (nmotifs > 0 && (dataset->n_samples <= dataset->brief)) {
+    print_meme_scanned_sites_xml(model, dataset, nmotifs, pv, outfile);
   }
   fprintf(outfile, "</MEME>\n");
   fclose(outfile);
@@ -1777,54 +1788,70 @@ static char* sym_equals(ALPH_T *alph, int index, STR_T *buffer) {
 **********************************************************************/
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset IN 
+  DATASET *neg_dataset, // the control dataset IN 
   int nmotifs,      // number of motifs IN 
   FILE* outfile     // file for output IN 
 ) {
-  STR_T *buffer;
   int i = 0;
-  STR_T *b;
+
   // allocate a buffer for create ids and escaping XML
-  b = str_create(10);
+  STR_T *b = str_create(10);
+
   // Print training set
+  // Have to split print to keep from overwriting xmlify buffer.
   fprintf(
     outfile,
-    "<training_set datafile=\"%s\" length=\"%d\">\n",
+    "<training_set primary_sequences=\"%s\" primary_count=\"%d\" primary_positions=\"%d\" ", 
     xmlify(dataset->datafile, b, true),
-    dataset->n_samples
+    dataset->n_samples, dataset->total_res
   );
+  fprintf(
+    outfile,
+    "control_sequences=\"%s\" control_count=\"%d\" control_positions=\"%d\">\n",
+    xmlify(dataset->negfile, b, true),
+    neg_dataset ? neg_dataset->n_samples : 0,
+    neg_dataset ? neg_dataset->total_res : 0
+  );
+
   alph_print_xml(dataset->alph, "alphabet", "", "", outfile);
-  // Print sequences in training set
-  // Handle noise samples in NZ mode.
-  int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
-  for(i = 0; i < n_samples; i++) {
-    SAMPLE *s = dataset->input_order[i];
-    char *name = s->sample_name;
-    fprintf(
-      outfile,
-      "<sequence "
-      "id=\"sequence_%d\" "
-      "name=\"%s\" "
-      "length=\"%ld\" "
-      "weight=\"%f\" "
-      "/>\n",
-      i,
-      xmlify(name, b, true),
-      dataset->input_order[i]->length,
-      dataset->input_order[i]->sw
-    );
-  }
+
+  // Don't print sequences in -brief mode
+  if (dataset->n_samples <= dataset->brief) {
+    // Print sequences in training set
+    // Handle noise samples in NZ mode.
+    int n_samples = (dataset->objfun==NZ) ? dataset->n_group[0] : dataset->n_samples;
+    for(i = 0; i < n_samples; i++) {
+      SAMPLE *s = dataset->input_order[i];
+      char *name = s->sample_name;
+      fprintf(
+	outfile,
+	"<sequence "
+	"id=\"sequence_%d\" "
+	"name=\"%s\" "
+	"length=\"%ld\" "
+	"weight=\"%f\" "
+	"/>\n",
+	i,
+	xmlify(name, b, true),
+	dataset->input_order[i]->length,
+	dataset->input_order[i]->sw
+      );
+    }
+  } // not -brief
+
   fprintf(outfile, "<letter_frequencies>\n");
   fprintf(outfile, "<alphabet_array>\n");
   for(i = 0; i < alph_size_core(dataset->alph); i++) {
     fprintf(
       outfile,
-      "<value letter_id=\"%s\">%4.3f</value>\n",
-      alph_xml_id(dataset->alph, i, b),
-      dataset->res_freq[i]
-    );
+      "<value letter_id=\"%s\">%.3g</value>\n",
+	alph_xml_id(dataset->alph, i, b),
+	dataset->res_freq[i]
+      );
   }
   fprintf(outfile, "</alphabet_array>\n");
   fprintf(outfile, "</letter_frequencies>\n");
+
   fprintf(outfile, "</training_set>\n");
   str_destroy(b, false);
 }
@@ -1870,20 +1897,29 @@ static void print_meme_model_xml(
     "<type>%s</type>\n"
     "<nmotifs>%d</nmotifs>\n"
     "<evalue_threshold>%s</evalue_threshold>\n"
-    "<object_function>%s</object_function>\n"
-    "<use_llr>%d</use_llr>\n"
+    "<object_function>%s%s</object_function>\n"
+    "<spfun>%s</spfun>\n"
     "<min_width>%d</min_width>\n"
     "<max_width>%d</max_width>\n",
     xmlify(hostname, b, false),
     dataset->mod, dataset->nmotifs, evt_string,
-    (dataset->objfun == Classic) ?  "E-value of product of p-values"
-      : (dataset->objfun == SmHG) ? "SmHG"
-        : (dataset->objfun == NZ && dataset->test == mHG) ? "Noise-injected mHG"
-          : (dataset->objfun == CV && dataset->test == mHG) ? "Cross-validated mHG"
-	    : (dataset->objfun == NZ && dataset->test == mRS) ? "Noise-injected mRS"
-	      : (dataset->objfun == CV && dataset->test == mRS) ? "Cross-validated mRS"
-                : "Unknown objective function",
-    dataset->use_llr, model->min_w, model->max_w
+    (dataset->objfun == Classic) ? "E-value of product of p-values"
+      : (dataset->objfun == NC) ? "E-value of log likelihood ratio"
+	: (dataset->objfun == DE) ? "Differential Enrichment"
+	  : (dataset->objfun == SE) ? "Selective"
+	    : (dataset->objfun == CE) ? "Central Enrichment"
+	      : (dataset->objfun == CD) ? "Central Enrichment: p-value of mean distance"
+		: (dataset->objfun == NZ) ? "Noise-injected"
+		  : "Unknown objective function",
+    (dataset->test == mHG) ? " mHG"
+      : (dataset->test == mBN) ? " mBN"
+        : (dataset->test == mRS) ? " mRS"
+          : "", 
+    (dataset->objfun == Classic && !dataset->use_llr) ? "E-value of product of p-values"
+      : (dataset->objfun == CE) ? "Central Enrichment binomial test"
+        : (dataset->objfun == CD) ? "Mean distance of best site from sequence center"
+          : "log likelihood ratio (LLR)",
+    model->min_w, model->max_w
   );
   if (dataset->ma_adj) {
     fprintf(
@@ -1903,7 +1939,7 @@ static void print_meme_model_xml(
     "<maxsites>%g</maxsites>\n"
     "<wnsites>%g</wnsites>\n"
     "<spmap>%s</spmap>\n",
-    model->min_nsites, model->max_nsites, dataset->wnsites,
+    dataset->min_nsites, dataset->max_nsites, dataset->wnsites,
     xmlify(dataset->mapname, b, false)
   );
   fprintf(
@@ -1913,24 +1949,38 @@ static void print_meme_model_xml(
     "<beta>%g</beta>\n"
     "<maxiter>%d</maxiter>\n"
     "<distance>%g</distance>\n"
-    "<num_sequences>%d</num_sequences>\n"
     "<num_positions>%d</num_positions>\n"
     "<seed>%d</seed>\n"
-    "<ctfrac>%g</ctfrac>\n"
-    "<maxwords>%d</maxwords>\n",
+    "<hsfrac>%g</hsfrac>\n"
+    "<searchsize>%d</searchsize>\n"
+    "<maxsize>%d</maxsize>\n"
+    "<norand>%s</norand>\n",
     dataset->map_scale,
     xmlify(dataset->priorname, b, false),
     dataset->beta, dataset->maxiter, dataset->distance,
-    dataset->n_samples, dataset->total_res, dataset->seed, 
-    dataset->ctfrac, dataset->max_words
+    dataset->total_res, dataset->seed, 
+    dataset->hsfrac, dataset->search_size, dataset->max_size,
+    dataset->no_rand ? "yes" : "no"
   );
+  if (dataset->objfun == Classic) fprintf(outfile, "<csites>%d</csites>\n", dataset->classic_max_nsites);
   fprintf(outfile, "<strands>%s</strands>\n", 
       (alph_has_complement(dataset->alph) ? (model->invcomp ? "both" : "forward") : "none"));
+  fprintf(outfile, "<brief>%d</brief>\n", dataset->brief);
+
+  // The position-specific priors file.
+  fprintf(outfile, "<psp_file>");
+  if (dataset->pspfile) {
+    fprintf(outfile, "%s", xmlify(dataset->pspfile, b, false));
+  }
+  fprintf(outfile, "</psp_file>\n");
+
+  // The model priors file.
   fprintf(outfile, "<priors_file>");
   if (dataset->plib_name) {
     fprintf(outfile, "%s", xmlify(dataset->plib_name, b, false));
   }
   fprintf(outfile, "</priors_file>\n");
+
   // Replace any newlines in stopping_reason with spaces.
   char *t = stopping_reason;
   while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
@@ -1939,16 +1989,16 @@ static void print_meme_model_xml(
     "<reason_for_stopping>%s</reason_for_stopping>\n",
     stopping_reason
   );
-  char *bfile = dataset->bfile ? dataset->bfile
-                               : "dataset with add-one prior applied";
-  fprintf(outfile, "<background_frequencies source=\"%s\">\n", 
-      xmlify(bfile, b, true));
+  char *bfile = dataset->bfile ? dataset->bfile : "--sequences--";
+  fprintf(outfile, "<background_frequencies source=\"%s\" order=\"%d\">\n", 
+      xmlify(bfile, b, true),
+      dataset->back_order);
   fprintf(outfile, "<alphabet_array>\n");
   int i;
   for (i = 0; i < alph_size_core(dataset->alph); i++) {
     fprintf(
       outfile,
-      "<value letter_id=\"%s\">%4.3f</value>\n",
+      "<value letter_id=\"%s\">%.3g</value>\n",
       alph_xml_id(dataset->alph, i, b),
       get_array_item(i, dataset->back)
     );
@@ -1981,7 +2031,7 @@ static void print_meme_motifs_xml(
       //"<motif id=\"motif_%d\" name=\"%d\" width=\"%d\" sites=\"%d\""
       "<motif id=\"motif_%d\" name=\"%s\" alt=\"MEME-%d\" width=\"%d\" sites=\"%d\""
       " ic=\"%.1f\" re=\"%.1f\""
-      " llr=\"%.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
+      " llr=\"%.0f\" p_value=\"%3.1fe%+04.0f\" e_value=\"%3.1fe%+04.0f\" bayes_threshold=\"%g\""
       " elapsed_time=\"%f\">\n",
       i + 1,
       motif_summaries[i].consensus,	// TLB: new name for motifs
@@ -1991,6 +2041,8 @@ static void print_meme_motifs_xml(
       motif_summaries[i].ic,
       motif_summaries[i].re,
       motif_summaries[i].llr,
+      motif_summaries[i].p_value_mant,
+      motif_summaries[i].p_value_exp,
       motif_summaries[i].e_value_mant,
       motif_summaries[i].e_value_exp,
       motif_summaries[i].bayes,
@@ -2136,11 +2188,11 @@ static void print_meme_contributing_sites_xml(
   alph = dataset->alph;
   b = str_create(10);
   fprintf(outfile, "<contributing_sites>\n");
-  for (i = 0; i < motif_summary->num_sites; i++) {
+  for (i = 0; i < motif_summary->num_sites && (dataset->n_samples <= dataset->brief); i++) {
     seqno = motif_summary->sites[i].x;
     s = dataset->input_order[seqno];
     lseq = s->length; // length of sequence 
-    seq = s->seq; // the ascii sequence 
+    seq = s->seq; // the ASCII sequence 
     ic = motif_summary->sites[i].ic;
     motif_start = motif_summary->sites[i].y;
     strand = "none";
@@ -2150,8 +2202,6 @@ static void print_meme_contributing_sites_xml(
     // get the aligned sequence parts 
     get_aligned_sequence_parts(alph, motif_start, motif_summary->width,
         ic, lseq, seq, pre, site, post);
-//FIXME 
-//fprintf(stderr, "pre %s site %s post %s\n", pre, site, post);
     fprintf(outfile,
       "<contributing_site sequence_id=\"sequence_%d\" position=\"%d\""
       " strand=\"%s\" pvalue=\"%.2e\" >\n",
@@ -2260,9 +2310,10 @@ static void score_sites(
   for (isite = 0; isite < n; isite++) {     // site 
     int seqno = sites[isite].x;             // sequence number 
     int y = sites[isite].y;                 // location of site 
-    SAMPLE *s = dataset->input_order[seqno];// sequence 
+    // sequence
+    SAMPLE *s = dataset->input_order[seqno];
     int lseq = s->length;                   // length of sequence 
-    char *seq = s->seq;                     // the ascii sequence 
+    char *seq = s->seq;                     // the ASCII sequence 
     double pvalue;                          // score p-value 
 
     // score the sequence if new 
@@ -2287,7 +2338,6 @@ static void score_sites(
   // sort the sites by p-value
   qsort((p_prob*)sites, n, sizeof(p_prob), pY_compare);
 
-
   // change sign of p-values back
   for (isite = 0; isite < n; isite++) sites[isite].prob *= -1;
 
@@ -2307,7 +2357,6 @@ static void print_site_diagrams(
   MODEL *model,       // the model 
   int nmotifs,        // number of motifs in los 
   char *consensus,    // single-letter consensus for motif
-  LO *los[MAXG],      // logodds structure for motif 
   FILE *outfile       // where to print 
 )
 {
@@ -2451,7 +2500,7 @@ static void align_sites(
     double pvalue = sites[isite].prob;      // position p-value 
     SAMPLE *s = dataset->input_order[seqno];// sequence 
     int lseq = s->length;                   // length of sequence 
-    char *seq = s->seq;                     // the ascii sequence 
+    char *seq = s->seq;                     // the ASCII sequence 
     char *sample_name = s->sample_name;     // name of sample 
 
     // print name and strand 
@@ -2504,97 +2553,6 @@ static void align_sites(
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
 
 } // align_sites 
-
-
-/**
- * print_pllr
- *
- * Prints the specified LLR value for the alignment of the planted sites.
- */
- 
-static void print_pllr (
-  double pllr,       ///< LLR of the planted site alignment
-  FILE *outfile      ///< The stream for output
-)
-{
-  fprintf(outfile, "\nPLANTED LLR = %0.4f\n", pllr);
-}
-
-
-/**
- * calc_pllr
- *
- * Compute the llr of the alignment of the planted sites. Stores the result
- * in dataset->pllr.
- */
-static void calc_pllr (
-  DATASET *dataset,  ///< The dataset of sequences containing the planted sites
-  MODEL *model       ///< The model resulting from meme. The length of the
-                     ///< planted sites is held here.
-)
-{
-  // Generate the "alignment" of planted sites:
-  int n_planted = dataset->n_samples;
-  P_PROB planted_sites = (P_PROB) mymalloc(n_planted * sizeof(p_prob));
-  int seq_idx;
-  for (seq_idx = 0; seq_idx < n_planted; seq_idx++) {
-    planted_sites[seq_idx].x = seq_idx;
-    
-    // Retrieve the expected position of the single site in the current seq:
-    SAMPLE *curr_seq = dataset->input_order[seq_idx];
-    char *descript = curr_seq->descript;
-    int kpos = get_first_siteloc(descript);
-
-    planted_sites[seq_idx].y = kpos;
-    planted_sites[seq_idx].ic = 0; // Fn currently only works without ic
-  }
-
-  // Use align_top_subsequences to calculate the LLR of that sequence alignment:
-  int iseq = -1;     // Dummy
-  int ioff = -1;     // Dummy
-  uint8_t *eseq = NULL; // Dummy
-  char *name = NULL; // Dummy
-  int n_nsites0 = 1; // The s_points array will be of length 1.
-  double col_scores[MAXSITE]; // Dummy
-  // An array of length 1, used simply to retrieve the desired score.
-  S_POINT s_points[1]; 
-  // Force align_top_subsequences to set the score of the s_point:
-  s_points[0].score = LITTLE;
-  // The number of sequences in the alignment also needs to be specified:
-  s_points[0].nsites0 = n_planted;
-  s_points[0].evaluate = true;
-  /* Use align_top_subsequences (with dummy arguments) to calculate desired
-   * score: */
-  MTYPE mtype = Oops;// There is one planted site in each sequence.
-  /* For the llr of the planted sites to be calculated, the user must have
-   * specified the length w of the planted sites:
-   */
-  assert(model->min_w == model->max_w);
-  int w = model->min_w;
-
-  // Ensure that LLR is used within ats():
-  bool orig_use_llr = dataset->use_llr;
-  dataset->use_llr = true;
-
-  align_top_subsequences(
-    mtype,
-    w,
-    dataset,
-    iseq,
-    ioff,
-    eseq,
-    name,
-    n_nsites0,
-    n_planted,
-    planted_sites,
-    col_scores,
-    s_points
-  );
-  dataset->use_llr = orig_use_llr;
-
-  double pllr = s_points[0].score;
-  dataset->pllr = pllr;
-} // calc_pllr
 
 /*
   Get a single-letter consensus from a model.

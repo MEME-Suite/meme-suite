@@ -37,13 +37,13 @@ static ARRAY_T* read_bg_from_alignment(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  BOOLEAN_T compute_pvalues = TRUE;
-  BOOLEAN_T compute_qvalues = TRUE;
-  BOOLEAN_T use_file_list = FALSE;
-  BOOLEAN_T allow_clobber = TRUE;
-  BOOLEAN_T text_only = FALSE;
-  BOOLEAN_T output_pthresh_set = FALSE;
-  BOOLEAN_T output_qthresh_set = FALSE;
+  bool compute_pvalues = true;
+  bool compute_qvalues = true;
+  bool use_file_list = false;
+  bool allow_clobber = true;
+  bool text_only = false;
+  bool output_pthresh_set = false;
+  bool output_qthresh_set = false;
   int ref_seq_index = 0;  // Which sequence provides reference coords.
   //FIXME: Eventually, above should be accessible via a command-line switch.
   char *output_dirname = "shadow_out";
@@ -66,9 +66,10 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options.
-  const int num_options = 18;
+  const int num_options = 19;
   cmdoption const shadow_options[] = {
     {"bg", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"fg", REQUIRED_VALUE},
     {"gap", REQUIRED_VALUE},
@@ -109,7 +110,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
 
   // Miscellaneous parameters
-  strcat(usage, "     --bgfile <background> (default from alignment)\n");
+  strcat(usage, "     --bfile <background> (default from alignment)\n");
   strcat(usage, "     --max-stored-scores (Default 100,000)\n");
   strcat(usage, "     --no-pvalue (default false)\n");
   strcat(usage, "     --no-qvalue (default false)\n");
@@ -126,7 +127,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -144,7 +145,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
     }
-    else if (strcmp(option_name, "bgfile") == 0){
+    else if (strcmp(option_name, "bgfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     }
     else if (strcmp(option_name, "fg") == 0){
@@ -171,7 +172,7 @@ int main(int argc, char *argv[]) {
       gap_cost = atof(option_value);
     }
     else if (strcmp(option_name, "list") == 0){
-      use_file_list = TRUE;
+      use_file_list = true;
     }
     else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
@@ -195,37 +196,37 @@ int main(int argc, char *argv[]) {
       }
     }
     else if (strcmp(option_name, "no-pvalue") == 0){
-      compute_pvalues = FALSE;
-      compute_qvalues = FALSE;
+      compute_pvalues = false;
+      compute_qvalues = false;
     }
     else if (strcmp(option_name, "no-qvalue") == 0){
-      compute_qvalues = FALSE;
+      compute_qvalues = false;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       output_dirname = option_value;
-      allow_clobber = FALSE;
+      allow_clobber = false;
     }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       output_dirname = option_value;
-      allow_clobber = TRUE;
+      allow_clobber = true;
     }
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
       output_qthresh = 1.0;
-      output_pthresh_set = TRUE;
+      output_pthresh_set = true;
     }
     else if (strcmp(option_name, "output-qthresh") == 0){
       output_qthresh = atof(option_value);
       output_pthresh = 1.0;
-      output_qthresh_set = TRUE;
+      output_qthresh_set = true;
     }
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
     }
     else if (strcmp(option_name, "text") == 0){
-      text_only = TRUE;
+      text_only = true;
     }
     else if (strcmp(option_name, "transition-transervsion") == 0){
         transition_transversion = atof(option_value);
@@ -236,14 +237,14 @@ int main(int argc, char *argv[]) {
   }
 
   // Check that pvalue and qvalue options are consistent
-  if (compute_pvalues == FALSE
-    && (output_pthresh_set == TRUE || output_qthresh_set == TRUE)) {
+  if (compute_pvalues == false
+    && (output_pthresh_set == true || output_qthresh_set == true)) {
     die(
       "The --no-pvalue option cannot be used with the\n"
       " --output-pthresh or the --output-qthresh options"
     );
   }
-  if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
+  if (compute_qvalues == false && output_qthresh_set == true) {
     die("The --no-qvalue option cannot be used with the --output-qthresh options");
   }
 
@@ -327,8 +328,8 @@ int main(int argc, char *argv[]) {
     char* filename = get_nth_string(file_index, filenames);
     ALIGNMENT_T* alignment = read_alignment_from_file(
       filename,
-      TRUE, // Sort by species name
-      FALSE, // Remove gaps
+      true, // Sort by species name
+      false, // Remove gaps
       &current_ref_seq_index // update index to reference sequence
     );
     if (verbosity >= NORMAL_VERBOSE) {
@@ -342,7 +343,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Trim the tree, eliminating species not in this alignment.
-    TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+    TREE_T* trimmed_tree = trim_tree(true, tree, alignment_species);
 
     // Check that at least one species was found.
     if (trimmed_tree == NULL) {
@@ -384,7 +385,7 @@ int main(int argc, char *argv[]) {
 			transition_transversion,
 			purine_pyrimidine,
 			bg_freqs,
-			FALSE
+			false
     );
 
     // Build the foreground model using the equilibrium frequencies
@@ -395,7 +396,7 @@ int main(int argc, char *argv[]) {
 			transition_transversion,
 			purine_pyrimidine,
 			bg_freqs,
-			FALSE
+			false
     );
     if (verbosity >= HIGH_VERBOSE) {
       fprintf(stderr, "Created foreground and background model.\n");
@@ -479,7 +480,7 @@ int main(int argc, char *argv[]) {
     }
 
     free_string_list(alignment_species);
-    free_tree(TRUE, trimmed_tree);
+    free_tree(true, trimmed_tree);
     free_alignment(trimmed_alignment);
     if (models != NULL) {
       int model_index;
@@ -510,12 +511,12 @@ int main(int argc, char *argv[]) {
       "shadow.txt",
       "shadow.gff",
       allow_clobber,
-      TRUE
+      true
     );
   }
 
   free_array(bg_freqs);
-  free_tree(TRUE, tree);
+  free_tree(true, tree);
   free_string_list(filenames);
   free_cisml(cisml);
 
@@ -528,7 +529,7 @@ int main(int argc, char *argv[]) {
 ARRAY_T* read_bg_from_file(char* bg_filename) {
 
   FILE* bg_file = NULL;
-  if (open_file(bg_filename, "r", TRUE, "background",
+  if (open_file(bg_filename, "r", true, "background",
                 "background nucleotide frequencies", &bg_file) == 0) {
     die("Couldn't open the file %s.\n", bg_filename);
   }
@@ -542,7 +543,7 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
   float c_freq = 0.0;
   float t_freq = 0.0;
   float g_freq = 0.0;
-  while (TRUE) {
+  while (true) {
     if (fgets(line, 80, bg_file) == NULL) {
       break;
     }
@@ -614,7 +615,7 @@ static ARRAY_T* read_bg_from_alignment(
   }
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Background frequencies: ");
-    print_array(bg_freqs, 6, 3, TRUE, stderr);
+    print_array(bg_freqs, 6, 3, true, stderr);
   }
 
   return bg_freqs;

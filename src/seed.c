@@ -22,7 +22,8 @@ SEED *new_seed(
   char *str_seed,   ///< An ascii representation of the seed.
   double score,     ///< Score of the seed as a starting point for local search.
   int iseq,         ///< Index of sequence seed is from.
-  int ipos          ///< Position in sequence seed is from.
+  int ipos,         ///< Position in sequence seed is from.
+  int nsites0		// The number of sites composing the score.
 )
 {
   // Set aside memory for the seed and its contents:
@@ -39,7 +40,7 @@ SEED *new_seed(
   Resize(seed->str_seed, w+1, char); 
 
   // Set the contents of the seed
-  set_seed(seed, str_seed, score, iseq, ipos);
+  set_seed(seed, str_seed, score, iseq, ipos, nsites0);
   return(seed);
 }
 
@@ -56,6 +57,12 @@ SEED *new_seed(
  *      else if iseq_1 == iseq_2 then
  *        Returns 1  if  ipos_1 < ipos_2
  *        Returns -1 if  ipos_1 > ipos_2
+ *      else if ipos_1 == ipos_2 then
+ *        Returns 1  if  nsites0_1 < nsites0_2
+ *        Returns -1 if  nsites0_1 > nsites0_2
+ *      else if nsites0_1 == nsites0_2 then
+ *        Returns 1  if  str_1 < str_2
+ *        Returns -1 if  str_1 > str_2
  *      else
  *        Returns 0
  *
@@ -71,12 +78,16 @@ int compare_seed(
   int iseq_2 = s2->iseq;
   int ipos_1 = s1->ipos;
   int ipos_2 = s2->ipos;
+  int nsites0_1 = s1->nsites0;
+  int nsites0_2 = s2->nsites0;
   if (score_1 != score_2) {
     return (score_1 > score_2 ? 1 : -1);
   } else if (iseq_1 != iseq_2) {
     return (iseq_1 < iseq_2 ? 1 : -1);
   } else if (ipos_1 != ipos_2) {
     return (ipos_1 < ipos_2 ? 1 : -1);
+  } else if (nsites0_1 != nsites0_2) {
+    return (nsites0_1 < nsites0_2 ? 1 : -1);
   } else if (strcmp(s1->str_seed, s2->str_seed) != 0) {
     return (strcmp(s1->str_seed, s2->str_seed) < 0 ? 1 : -1);
   } else {
@@ -140,7 +151,8 @@ void set_seed(
   char *str_seed,    ///< An ascii representation of the seed.
   double score,      ///< Score of the seed as a local search starting point.
   int iseq,          ///< Index of sequence seed is from.
-  int ipos           ///< Position in sequence seed is from.
+  int ipos,          ///< Position in sequence seed is from.
+  int nsites0		// The number of sites composing the score.
 )
 {
   // It is valid for a new seed to be constructed with a NULL ascii string:
@@ -159,6 +171,7 @@ void set_seed(
   seed->score = score;
   seed->iseq = iseq;
   seed->ipos = ipos;
+  seed->nsites0 = nsites0;
 }
 
 
@@ -178,7 +191,8 @@ SEED *copy_seed(
     get_str_seed(orig_seed), 
     get_seed_score(orig_seed),
     orig_seed->iseq,
-    orig_seed->ipos
+    orig_seed->ipos,
+    orig_seed->nsites0
   );
 
   return(seed);
@@ -223,6 +237,7 @@ void print_seed(
     fprintf(outfile, "score: %f\n", seed->score);
     fprintf(outfile, "iseq: %d\n", seed->iseq);
     fprintf(outfile, "ipos: %d\n", seed->ipos);
+    fprintf(outfile, "nsites0: %d\n", seed->nsites0);
   }
   fprintf(outfile, "**************************************************\n\n\n");
 }

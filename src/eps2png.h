@@ -8,7 +8,7 @@
 /**************************************************************************
  * Check if converting an eps into a png is possible
  **************************************************************************/
-BOOLEAN_T eps_to_png_possible();
+bool eps_to_png_possible();
 
 /**************************************************************************
  * Convert an EPS to a PNG. Assumes you have an EPS file at path.eps and

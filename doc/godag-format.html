@@ -39,7 +39,7 @@
     It is a quick parsing file, containing the structure and IDs from the Gene Ontology and can be 
     <a href="#obo2dag" >automatically generated</a> from the 
     <a href="http://www.geneontology.org/GO.format.obo-1_2.shtml" >Gene Ontology's OBO format</a>. 
-    A GO DAG file is packaged with the gomo databases avaliable on the meme website.<br />
+    A GO DAG file is packaged with the gomo databases available on the MEME Suite website.<br />
     <br />
     </p>
 
@@ -80,7 +80,7 @@
     or nodes below. The fourth and fifth lines define the edges from the node to its parents and edges 
     from the node to its children. Each line of edges starts with the edge count for that line which can 
     be zero. Each edge is a number in the range zero to the node count minus 1 and is the index of the 
-    linked node. Values on the same line are tab seperated. The order that the nodes are listed does 
+    linked node. Values on the same line are tab separated. The order that the nodes are listed does 
     not have any meaning other than providing a position to for the other nodes to link to.
     <div class="code" >
       node_count<br />
@@ -187,7 +187,7 @@
     <hr />
     <h3 id="obo2dag">Generating from OBO files</h3>
     <p>
-    If for some reason you can't source the GO DAG file from the meme website then the tool obo2dag 
+    If for some reason you can't source the GO DAG file from the MEME Suite website, then the tool obo2dag 
     is provided in the scripts directory for the purpose of creating GO DAG files. 
     It is an executable jar file with source packaged in the jar. As the OBO file format is
     still under active development we made use of a parser included with the 
@@ -208,7 +208,7 @@
       <li><code>org.obo.datamodel.NestedValue</code></li>
     </ul>
     <p>
-    These classes have their own dependancies and it was discovered through a process of trial and error
+    These classes have their own dependencies and it was discovered through a process of trial and error
     that the libraries needed from the OBO-Edit distribution are:
     </p>
     <ul>

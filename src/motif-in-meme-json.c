@@ -1,5 +1,3 @@
-
-
 #include "json-checker.h"
 #include "alph-in.h"
 #include "linked-list.h"
@@ -690,8 +688,9 @@ JSON_OBJ_DEF_T *json_def(bool scan) {
         )
       ),
       jd_pobj("background", false, NULL,
-        jd_obj(NULL, NULL, NULL, false, 2,
+        jd_obj(NULL, NULL, NULL, false, 3,
           jd_pstr("source", false, NULL),
+          jd_pnum("order", false, NULL),	// not present in old format 4-Aug-2017
           jd_plst("freqs", true, mhtml2_bgfreqs,
             jd_lnum(1, mhtml2_freqs_create, mhtml2_freqs_finalize, mhtml2_freqs_abort, mhtml2_freqs_set)
           )
@@ -897,7 +896,7 @@ int mhtml2_get_strands(void *data) {
 /*****************************************************************************
  * 
  ****************************************************************************/
-BOOLEAN_T mhtml2_get_bg(void *data, ARRAY_T **bg) {
+bool mhtml2_get_bg(void *data, ARRAY_T **bg) {
   MHTML2_T *parser;
   parser = (MHTML2_T*)data;
   if (parser->data->background == NULL) return false;
@@ -935,7 +934,7 @@ void* mhtml2_file_optional(void *data, int option) {
   if (parser->data->options_found & option) {
     if (parser->data->options_returned & option) {
       die("Sorry, optional values are only returned once. "
-          "This is because we can not guarantee that the "
+          "This is because we cannot guarantee that the "
           "previous caller did not deallocate the memory. "
           "Hence this is a feature to avoid memory bugs.\n");
       return NULL;

@@ -30,15 +30,6 @@ static void dot_complex(fftw_complex *z, fftw_complex *x, fftw_complex *y, int s
     multiply_complex(z[i], x[i], y[i]);
 }
 
-/* malloc or die */
-static void *fftw_xmalloc(size_t size) {
-  void *p = fftw_malloc(size);
-  if (p == NULL)
-    die("%s: error allocating %lu bytes: %s\n",
-        prog_name, (unsigned long)size, strerror(errno));
-  return p;
-}
-
 void fft_init(fft_convolver *f, const int max_size) {
   int zero_pad, size, mem;
   assert(max_size > 0);
@@ -50,9 +41,9 @@ void fft_init(fft_convolver *f, const int max_size) {
 
   f->size = size;
 
-  f->x = fftw_xmalloc(mem * sizeof(double));
-  f->y = fftw_xmalloc(mem * sizeof(double));
-  f->z = fftw_xmalloc(mem * sizeof(double));
+  f->x = mm_malloc(mem * sizeof(double));
+  f->y = mm_malloc(mem * sizeof(double));
+  f->z = mm_malloc(mem * sizeof(double));
 
   f->x_plan = fftw_plan_dft_r2c_1d(size, f->x, (fftw_complex *)f->x,
 				   FFTW_MEASURE);

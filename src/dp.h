@@ -15,7 +15,7 @@
  * Compute the total likelihood of a sequence, given a model.
  **************************************************************************/
 void forward_algorithm
-  (BOOLEAN_T local,         // Perform local scoring? (else global)
+  (bool local,         // Perform local scoring? (else global)
    int*      int_sequence,  // Sequence to be scored, int format.
    int       seq_length,    // The length of the sequence.
    MHMM_T *  the_log_hmm,   // An HMM in log format.
@@ -35,13 +35,13 @@ void backward_algorithm
 /**************************************************************************
  * Compute the most likely path through a model, given a sequence.
  **************************************************************************/
-BOOLEAN_T viterbi_algorithm
-  (BOOLEAN_T local,         // Perform local scoring? (else global)
+bool viterbi_algorithm
+  (bool local,         // Perform local scoring? (else global)
    int*      int_sequence,  // The sequence to be scored, int format.
    int       seq_length,    // The length of the sequence.
    MHMM_T*   the_log_hmm,   // An HMM in which the distributions have
                             // been converted to scaled log format.
-   BOOLEAN_T compute_trace, // Save Viterbi path?
+   bool compute_trace, // Save Viterbi path?
    MATRIX_T* motif_score_matrix, // Position-specific scores for each motif.
    MATRIX_T* dp_matrix,     // Dynamic programming matrix.
    MATRIX_T* trace_matrix,  // Traceback matrix.
@@ -52,7 +52,7 @@ BOOLEAN_T viterbi_algorithm
  * product of corresponding columns in the two matrices should be the
  * same for each state.  This function verifies that equality.
  **************************************************************************/
-BOOLEAN_T verify_matrices
+bool verify_matrices
   (int       num_states,
    int       max_length, 
    PROB_T    forward_score,

@@ -1,3 +1,4 @@
+var centrimo_alphabet = new Alphabet(data.alphabet, data.background);
 var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#008000", "#8A2BE2", "black"];
 var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
 var INT_MAX = 9007199254740992;
@@ -34,7 +35,7 @@ var sort_table = {
       "show": data['options']['neg_sequences'], "pair": "neg_sites"},
     {"name": "Matthew's Correlation Coefficient", "fn": sort_motif_mcc, 
       "show": data['options']['mcc'], "pair": "mcc"},
-    {"name": "Total Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
+    {"name": "Sequence Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
     {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
     {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
     {"name": "Alt ID", "fn": sort_motif_alt, "pair": "evalue"},
@@ -95,7 +96,7 @@ function pre_load_setup() {
   }
   s_count = 0;
   motifs = data["motifs"];
-  if (data["options"]["neg_sequences"]) {
+  if (data["options"]["disc"]) {
     motifs.sort(sort_motif_fisherpv);
   } else {
     motifs.sort(sort_motif_evalue);
@@ -763,7 +764,7 @@ function first_load_setup() {
     $('cb_show_fisherpv').style.display = 'none';
     $('cb_filter_on_fisherpv').style.display = 'none';
   }
-  if (data['options']['disc']) {
+  if (!data['options']['disc']) {
     // negative data set was not used with a discriminative search
     $('cb_show_fisherpv').style.display = 'none';
   }
@@ -773,6 +774,11 @@ function first_load_setup() {
   if (!data['options']['optimize_score']) {
     // per motif score optimisation turned off, so hide column
     $('show_score').checked = false;
+  }
+  if (data['options']['dist']) {
+    // distance-to-center objective so hide Region Matches and show total matches.
+    $('show_bsites').checked = false;
+    $('show_tsites').checked = true;
   }
 }
 
@@ -1254,7 +1260,7 @@ function make_CEM_main_row(tbody, motif) {
   add_text_cell(row, motif["max_prob"].toFixed(4), "col_maxprob");
   add_text_cell(row, motif["max_prob_loc"], "col_problocation");
   add_text_cell(row, motif['n_tested'], "col_nbinstested");
-  add_text_cell(row, motif['score_threshold'].toFixed(2), "col_score");
+  add_text_cell(row, motif['score_threshold'].toExponential(2), "col_score");
   if (motif['peaks'].length > 1) {
     expander = document.createElement('span');
     expander.appendChild(document.createTextNode("\u21A7"));
@@ -1941,4 +1947,20 @@ function populate_sort_lists() {
   sync_sort_selection();
   motif_sort.addEventListener("click", sync_sort_selection, false);
   motif_sort.addEventListener("change", sync_sort_selection, false);
+}
+
+function make_other_settings() {
+  $("opt_obj").textContent = data.options.cd ? "central distance enrichment (CD)" : (data.options.local ? "local region enrichment (LE)" : "central region enrichment (CE)");
+  $("opt_xalph").textContent = data.options.xalph != "" ? "Yes: use alphabet in file" + data.options.xalph: "No";
+  $("opt_motif_pseudo").textContent = data.options.motif_pseudo;
+  $("opt_seqlen").textContent = data.options.seqlen == 0 ? "None" : data.options.seqlen;
+  $("opt_use_pvalues").textContent = data.options.use_pvalues ? "p-values" : "log-odds scores";
+  $("opt_score").textContent = data.options.use_pvalues ? data.options.score : data.options.score + " (bits)";
+  $("opt_optimize_score").textContent = data.options.optimize_score ? "Yes" : "No";
+  $("opt_minreg").textContent = data.options.minbin;
+  $("opt_maxreg").textContent = data.options.maxbin;
+  $("opt_strands").textContent = data.options.norc ? (data.options.sep ? "scan with complementary motifs, too" : "scan given strands only") : "scan both strands if alphabet is complementable";
+  $("opt_flip").textContent = data.options.flip ? "'reflected' around sequence centers" : "same as for positive strand";
+  $("opt_noseq").textContent = data.options.noseq ? "No" : "Yes";
+
 }

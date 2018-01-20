@@ -75,6 +75,7 @@ UTILITIES = \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
+  dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
   fisher_exact \
@@ -125,6 +126,7 @@ libcommon_la_SOURCES = \
   alphabet.c \
   array.c \
   array-list.c \
+  bates.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -139,6 +141,7 @@ libcommon_la_SOURCES = \
   empirical-qvalue.c \
   evomodel.c \
   fasta-io.c \
+  fasta-get-markov.c \
   fitevd.c \
   gendb.c \
   hash_table.c \
@@ -152,6 +155,7 @@ libcommon_la_SOURCES = \
   karlin.c \
   linked-list.c \
   log-hmm.c \
+  log_erfc.c \
   logodds.c \
   mast-util.c \
   match.c \
@@ -163,6 +167,8 @@ libcommon_la_SOURCES = \
   mhmms.c \
   mhmmscan.c \
   mhmm-state.c \
+  motif.c \
+  motif-db.c \
   motif-in.c \
   motif-in-common.c \
   motif-in-dreme-xml.c \
@@ -170,9 +176,7 @@ libcommon_la_SOURCES = \
   motif-in-meme-json.c \
   motif-in-meme-text.c \
   motif-in-meme-xml.c \
-  motif.c \
   motif_regexp.c \
-  motifs.c \
   motiph-scoring.c \
   mtwist.c \
   object-list.c \
@@ -212,6 +216,7 @@ libcommon_la_SOURCES = \
   transfac.c \
   tree.c \
   utils.c \
+  ushuffle.c \
   wiggle-reader.c \
   write-mhmm.c \
   xlate-in.c \
@@ -233,8 +238,8 @@ ama_SOURCES = \
   ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
+ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -278,7 +283,7 @@ draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
 
-fasta_get_markov_CFLAGS = $(AM_CFLAGS)
+fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
 
@@ -447,6 +452,10 @@ llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
 llr_SOURCES = llr.c logs.c
 
+dtc_CFLAGS = -DMAIN $(AM_CFLAGS)
+dtc_LDADD = libcommon.la 
+dtc_SOURCES = dtc.c logs.c
+
 spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS)
 spamo_SOURCES = \
@@ -503,12 +512,13 @@ EXTRA_DIST = \
   aa.h \
   align.h \
   alignment.h \
-	alph-in.h \
+  alph-in.h \
   alphabet.h \
   ame.h \
   array.h \
   array-list.h \
   banner.h \
+  bates.h \
   beadstring.h \
   beadstring-xml.h \
   binary-search.h \
@@ -522,11 +532,12 @@ EXTRA_DIST = \
   cisml-sax.h \
   clustalw-io.h \
   curves.h \
+  data_types.h \
   diagram.h \
-  display_globals.h \
   display.h \
   dpalign.h \
   dp.h \
+  dtc.h \
   dreme-sax.h \
   eps2png.h \
   em.h \
@@ -579,6 +590,7 @@ EXTRA_DIST = \
   linked-list.h \
   llr.h \
   log-hmm.h \
+  log_erfc.h \
   logodds.h \
   logs.h \
   macros.h \
@@ -602,11 +614,12 @@ EXTRA_DIST = \
   momo-algorithm.h \
   momo-html-string.h \
   momo-input.h \
-	momo-modl.h \
-	momo-motifx.h \
+  momo-modl.h \
+  momo-motifx.h \
   momo-output.h \
-	momo-simple.h \
+  momo-simple.h \
   motif.h \
+  motif-db.h \
   motif-in.h \
   motif-in-common.h \
   motif-in-dreme-xml.h \
@@ -617,7 +630,6 @@ EXTRA_DIST = \
   motif-in-meme-xml.h \
   motif-spec.h \
   motif_regexp.h \
-  motifs.h \
   motiph-scoring.h \
   mp.h \
   mtwist.h \
@@ -626,13 +638,12 @@ EXTRA_DIST = \
   object-list.h \
   order.h \
   params.h \
-	parser-message.h \
+  parser-message.h \
   partition.h \
   prior.h \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
-	parser-message.h \
   prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \
@@ -681,7 +692,7 @@ EXTRA_DIST = \
   utils.h \
   wiggle-reader.h \
   write-mhmm.h \
-	xlate-in.h \
+  xlate-in.h \
   xml-out.h \
   xml-util.h \
   zscore.h

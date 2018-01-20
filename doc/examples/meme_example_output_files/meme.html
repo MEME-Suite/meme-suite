@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "4.12.0",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "crp0.fna", "-oc", "meme_example_output_files", "-dna",
@@ -18,6 +18,8 @@
           "mod": "zoops",
           "revcomp": true,
           "nmotifs": 3,
+          "objfun": "E-value of product of p-values",
+          "spfun": "E-value of product of p-values",
           "minw": 8,
           "maxw": 50,
           "minsites": 2,
@@ -25,7 +27,11 @@
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "maxwords": -1,
+          "searchsize": 1890,
+          "maxsize": 0,
+          "norand": "no",
+          "csites": 1000,
+          "hsfrac": 0,
           "prior": "dirichlet",
           "b": 0.01,
           "maxiter": 50,
@@ -33,7 +39,9 @@
           "wg": 11,
           "ws": 1,
           "noendgaps": false,
-          "substring": true
+          "substring": true,
+          "seed": 0,
+          "brief": 1000
         },
         "alphabet": {
           "name": "DNA",
@@ -110,10 +118,17 @@
           ]
         },
         "background": {
+          "source": "--sequences--",
+          "order": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304]
         },
         "sequence_db": {
-          "source": "crp0.fna",
+          "primary_source": "crp0.fna",
+          "primary_count": 18,
+          "primary_positions": 1890,
+          "control_source": "--none--",
+          "control_count": 0,
+          "control_positions": 0,
           "freqs": [0.304, 0.196, 0.196, 0.304],
           "sequences": [
             {
@@ -203,7 +218,7 @@
             "re": 15.3,
             "llr": 191,
             "bt": 7.2817,
-            "time": 1.024926,
+            "time": 0.376556,
             "psm": [
               [-1081, -82, -82, 135], [-245, -82, 150, -13], 
               [-1081, 18, -1081, 135], [-45, -1081, 177, -145], 
@@ -395,7 +410,7 @@
             "re": 17.5,
             "llr": 24,
             "bt": 9.783,
-            "time": 1.715452,
+            "time": 0.609624,
             "psm": [
               [-765, 235, -765, -765], [-765, -765, 235, -765], 
               [-765, -765, 235, -765], [-765, 135, -765, 71], 
@@ -442,7 +457,7 @@
             "re": 22.9,
             "llr": 48,
             "bt": 8.77981,
-            "time": 2.436099,
+            "time": 0.848324,
             "psm": [
               [-823, -823, 235, -823], [-823, 235, -823, -823], 
               [171, -823, -823, -823], [-823, -823, -823, 171], 
@@ -707,10 +722,9 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -813,7 +827,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -966,7 +980,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -1353,6 +1371,28 @@ function make_link(text, url) {
   }
   return textNode;
 }
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
+}
 </script>
     <script>
       // 
@@ -1454,7 +1494,7 @@ function make_link(text, url) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -1571,7 +1611,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -1768,7 +1808,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4175,7 +4215,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -4684,13 +4724,13 @@ function make_alpha_bg_table(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
-      if (freqs != null) add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -4698,8 +4738,8 @@ function make_alpha_bg_table(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;
@@ -5196,7 +5236,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_tvar(box, "tvar_sites", make_sites(motif));
+  if (data.sequence_db.primary_count > data.options.brief) {
+    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+  } else {
+    set_tvar(box, "tvar_sites", make_sites(motif));
+  }
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
 
@@ -5423,7 +5467,6 @@ function make_blocks() {
 
   container.appendChild(outer_tbl);
 
-  
   seq_count = data["sequence_db"]["sequences"].length;
   in_view = Math.max(Math.ceil(view_height / 25), 1);
   i = append_blocks_entries(tbody, 0, in_view);
@@ -6063,12 +6106,14 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  for (i = 0; i < sequences.length; i++) {
-    sequence = sequences[i];
-    sequence["sites"] = [];
-    if (sequence["length"] > max_seq_len) {
-      max_seq_len = sequence["length"];
-    }
+  if (sequences) {		// no sequences if -brief
+    for (i = 0; i < sequences.length; i++) {
+      sequence = sequences[i];
+      sequence["sites"] = [];
+      if (sequence["length"] > max_seq_len) {
+	max_seq_len = sequence["length"];
+      }
+   }
   }
   data["sequence_db"]["max_length"] = max_seq_len;
   // use hsl colours
@@ -6104,7 +6149,11 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    make_blocks();
+    if (data.sequence_db.primary_count > data.options.brief) {
+      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+    } else {
+      make_blocks();
+    }
   } else {
     $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
     $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";
@@ -7067,6 +7116,10 @@ table.hide_psp td.col_psp, table.hide_psp th.col_psp {
   display: none;
 }
 
+table.hide_control td.col_control, table.hide_control th.col_control {
+  display: none;
+}
+
 /* program settings */
 span.mod_oops, span.mod_zoops, span.mod_anr {
   display: none;
@@ -7112,6 +7165,16 @@ td.on span.substring_on, td.off span.substring_off {
     <div id="grey_out_page" class="grey_background" style="display:none;">
     </div>
     <!-- Help popups -->
+    <div class="pop_content" id="pop_results_txt">
+      <p>MEME results in plain text format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_results_xml">
+      <p>MEME results in XML format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_">
       <p>Help poup.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -7167,8 +7230,8 @@ td.on span.substring_on, td.off span.substring_off {
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
           [<a href="http://meme-suite.org/doc/fimo.html?man_type=web">manual</a>]</dd>
-        <dt>GOMO</dt>
-        <dd>GOMO is a tool for identifying possible roles (Gene Ontology 
+        <dt>GOMo</dt>
+        <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
           [<a href="http://meme-suite.org/doc/gomo.html?man_type=web">manual</a>]</dd>
         <dt>SpaMo</dt>
@@ -7192,7 +7255,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_ic">
       <p>The information content of the motif in bits. It is equal to the sum
-      of the uncorrected information content, R(), in the columns of the pwm.
+      of the uncorrected information content, R(), in the columns of the motif.
       This is equal relative entropy of the motif relative to a uniform
       background frequency model.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -7223,7 +7286,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
     <div class="pop_content" id="pop_site_start">
       <p>The position in the sequence where the motif site starts. If a motif
-      started right at the begining of a sequence it would be described as
+      started right at the beginning of a sequence it would be described as
       starting at position 1.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -7290,7 +7353,7 @@ td.on span.substring_on, td.off span.substring_off {
       <p>The combined match <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background) 
       would have position <i>p</i>-values such that the product is smaller
-      or equal to the value calulated for the sequence under test.</p>
+      or equal to the value calculated for the sequence under test.</p>
       <p>The position <i>p</i>-value is defined as the probability that a
       random sequence (with the same length and conforming to the background)
       would have a match to the motif under test with a score greater or equal
@@ -7323,7 +7386,7 @@ td.on span.substring_on, td.off span.substring_off {
     </div>
 
     <div class="pop_content" id="pop_seq_source">
-      <p>The name of the file of sequences input to MEME.</p>
+      <p>The name of the file(s) of sequences input to MEME.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7338,7 +7401,12 @@ td.on span.substring_on, td.off span.substring_off {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_count">
-      <p>The number of sequences provided as input to MEME.</p>
+      <p>The number of FASTA sequences provided in this input file.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_num_positions">
+      <p>The number of characters in the sequences provided in this FASTA input file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7349,8 +7417,7 @@ td.on span.substring_on, td.off span.substring_off {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_freq">
-      <p>The frequency of the alphabet symbol in the dataset with a pseudocount
-      so it is never zero.</p>
+      <p>The frequency of the alphabet symbol in the dataset.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7516,7 +7583,7 @@ td.on span.substring_on, td.off span.substring_off {
                     <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
                     <td><label for="submit_spamo">SpaMo</label></td>
                     <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
                   </tr>
                 </table>
               </div>
@@ -7638,7 +7705,15 @@ td.on span.substring_on, td.off span.substring_off {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs_sec">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#info_sec">Program information</a>
+      <a class="jump" href="#info_sec">Program Information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="meme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_txt_help"), "pop_results_txt");
+        make_help_button($("results_xml_help"), "pop_results_xml");
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
@@ -7660,34 +7735,58 @@ td.on span.substring_on, td.off span.substring_off {
     <div class="box">
       <h4>Sequences</h4>
       <table id="seq_info" class="inputs">
-        <tr><th>Source <div class="help" data-topic="pop_seq_source"></div></th>
+        <tr>
+          <th>Role <div class="help" data-topic="pop_seq_role"></div></th>
+          <th>Source <div class="help" data-topic="pop_seq_source"></div></th>
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
+          <td>Primary Sequences</td>
           <td id="ins_seq_source"></td>
           <td id="ins_seq_psp" class="col_psp"></td>
           <td id="ins_seq_alphabet"></td>
           <td id="ins_seq_count"></td>
+          <td id="ins_num_positions"></td>
+        </tr>
+        <tr class="col_control">
+          <td class="col_control">Control Sequences</td>
+          <td id="ins_control_source" class="col_control"></td>
+          <td id="ins_control_psp" class="col_control col_psp"></td>
+          <td id="ins_control_alphabet" class="col_control"></td>
+          <td id="ins_control_count" class="col_control"></td>
+          <td id="ins_control_positions" class="col_control"></td>
         </tr>
       </table>
       <script>
       {
         var db = data.sequence_db;
-        $("ins_seq_source").innerHTML = db.source;
+        $("ins_seq_source").innerHTML = db.primary_source;
         $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
-        $("ins_seq_count").innerHTML = db.sequences.length;
-        if (db.psp) {
-          $("ins_seq_psp").innerHTML = db.psp;
+        $("ins_seq_count").innerHTML = db.primary_count;
+        $("ins_num_positions").innerHTML = db.primary_positions;
+        $("ins_control_source").innerHTML = db.control_source;
+        $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_control_count").innerHTML = db.control_count;
+        $("ins_control_positions").innerHTML = db.control_positions;
+        if (db.psp_source) {
+          $("ins_seq_psp").innerHTML = db.psp_source;
         }
-        toggle_class($("seq_info"), "hide_psp", !(db.psp));
+        toggle_class($("seq_info"), "hide_psp", !(db.psp_source));
+        toggle_class($("seq_info"), "hide_control", (db.control_source == "--none--"));
       }
       </script>
-      <h4>Background</h4>
+      <h4>Background Model</h4>
+      <span id="bg_source"></span>
+      <span id="bg_order"></span>
       <span id="alpha_bg"></span>
       <script>
       {
+        $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
+        $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
+          (data.background.order>0 ? " (only order-0 shown)" : "");
         $("alpha_bg").appendChild(make_alpha_bg_table(meme_alphabet, data.sequence_db.freqs));
       }
       </script>
@@ -7700,6 +7799,14 @@ td.on span.substring_on, td.off span.substring_off {
             <span class="mod_oops">OOPS: Exactly one site per sequence</span>
             <span class="mod_anr">ANR: Any number of sites per sequence</span>
           </td>
+        </tr>
+        <tr>
+          <th>Objective Function</th>
+          <td id=opt_objfun></td>
+        </tr>
+        <tr>
+          <th>Starting Point Function</th>
+          <td id=opt_spfun></td>
         </tr>
         <tr>
           <th>Site Strand Handling</th>
@@ -7741,11 +7848,15 @@ td.on span.substring_on, td.off span.substring_off {
           <th>Sequence Prior</th>
           <td id="opt_prior">
             <span class="prior_dirichlet">Simple Dirichlet</span>
-            <span class="prior_dmix">Dirichlets Mix</span>
-            <span class="prior_mega">Mega-weight Dirichlets Mix</span>
-            <span class="prior_megap">Mega-weight Dirichlets Mix Plus</span>
+            <span class="prior_dmix">Dirichlet Mixture</span>
+            <span class="prior_mega">Mega-weight Dirichlet Mixture</span>
+            <span class="prior_megap">Mega-weight Dirichlet Mixture Plus</span>
             <span class="prior_addone">Add One</span>
           </td>
+        </tr>
+        <tr class="advanced">
+          <th>Sequence Prior Source</th>
+	  <td id="opt_prior_source"></td>
         </tr>
         <tr class="advanced">
           <th>Sequence Prior Strength</th>
@@ -7778,6 +7889,14 @@ td.on span.substring_on, td.off span.substring_off {
           <td id="opt_distance"></td>
         </tr>
         <tr class="advanced">
+          <th>Maximum Search Size</th>
+          <td id="opt_searchsize"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Maximum Number of Sites for E-values</th>
+          <td id="opt_csites"></td>
+        </tr>
+        <tr class="advanced">
           <th>Trim Gap Open Cost</th>
           <td id="opt_wg"></td>
         </tr>
@@ -7804,6 +7923,8 @@ td.on span.substring_on, td.off span.substring_off {
       <script>
       {
         $("opt_mod").className = data.options.mod;
+        $("opt_objfun").textContent = data.options.objfun;
+        $("opt_spfun").textContent = data.options.spfun;
         $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
         $("opt_nmotifs").textContent = data.options.nmotifs;
         $("opt_evt").textContent = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
@@ -7815,12 +7936,37 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_spmap").className = data.options.spmap;
         $("opt_spfuzz").textContent = data.options.spfuzz;
         $("opt_prior").className = data.options.prior;
-        $("opt_b").textContent = data.options.b;
+        if (data.options.prior == "dirichlet") {
+          $("opt_prior_source").textContent = make_background_source("Source", data.background.source, true);
+        } else {
+          $("opt_prior_source").textContent = (data.options.prior == "addone") ? "motif observed frequencies" : data.options.priors_source;
+        }
+        $("opt_b").textContent = (data.options.b < 0) ? "not applicable" : (data.options.b == 0) ? "intrinsic strength" : data.options.b;
         $("opt_maxiter").textContent = data.options.maxiter;
         $("opt_distance").textContent = data.options.distance;
-        $("opt_wg").textContent = data.options.wg;
-        $("opt_ws").textContent = data.options.ws;
-        $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+        $("opt_searchsize").textContent = data.options.searchsize;
+        if (typeof data.options.csites != "undefined") {
+          $("opt_csites").textContent = data.options.csites;
+        } else {
+          $("opt_csites").parentElement.style.display = "none"
+        }
+        if (typeof data.options.wg != "undefined") {
+          $("opt_wg").textContent = data.options.wg;
+        } else {
+          $("opt_wg").parentElement.style.display = "none"
+        }
+        if (typeof data.options.ws != "undefined") {
+          $("opt_ws").textContent = data.options.ws;
+        }
+        else {
+          $("opt_ws").parentElement.style.display = "none"
+        }
+        if (typeof data.options.noendgaps != "undefined") {
+          $("opt_noendgaps").className = (data.options.noendgaps ? "on" : "off");
+        }
+        else {
+          $("opt_noendgaps").parentElement.style.display = "none"
+        }
         $("opt_substring").className = (data.options.substring ? "on" : "off");
       }
       </script>

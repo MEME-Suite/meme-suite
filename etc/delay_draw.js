@@ -97,7 +97,7 @@
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {

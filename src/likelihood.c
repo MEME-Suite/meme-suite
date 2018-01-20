@@ -53,18 +53,18 @@ double get_log_sig(
   double log_pv; // log of p-value 
   double log_sig = 0; // return value 
   ARRAY_T *back = dataset->back;
-  BOOLEAN classic = dataset->objfun == Classic;
-
-  if (classic) {
+  OBJTYPE objfun = dataset->objfun;
+  //fprintf(stderr, "score %g N %d wN %f w %d LLR_RANGE %d alph_size %d\n", score, N, wN, w, LLR_RANGE, alph_size_core(dataset->alph));
+  if (objfun==Classic) {
     log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
-  } else if (dataset->objfun == NC) {
+  } else if (objfun==NC) {
     log_pv = get_llr_pv(score, wN, w, LLR_RANGE, 1, alph_size_core(dataset->alph), back);
   } else {
     log_pv = -score;
   }
 
   // Get the E-value.
-  if (N) { // use E-value of alignment 
+  if (N && (objfun==Classic || objfun==NC)) { // use E-value of alignment 
     log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
   } else { // use p-value of alignment 
     log_sig = log_pv;
@@ -81,7 +81,7 @@ double get_log_sig(
         column of a motif.  Stores results in model.
                 model->rentropy
                 model->rel
-                model->logev
+                model->logev (Classic mode only)
                 model->ic
 */
 /**********************************************************************/
@@ -92,20 +92,20 @@ void calc_entropy (
 {
   int i, j;
   double *rentropy = model->rentropy; // IC of each column 
-  double ent = 0; // entropy per column 
-  double rel = 0; // relative entropy per col. 
+  double ent = 0; // entropy of model
+  double rel = 0; // relative entropy of model
   ARRAY_T *back = dataset->back; // background model freqs 
   THETA obs = model->obs; // observed frequencies 
   int w = model->w; // width of motif 
   int N = model->nsites_dis; // number of sites 
-  double log_pop; // log product of col p-value 
   double max_ic = log2(alph_size_core(dataset->alph)); // maximum IC per column
   //double e = (alength-1) / (2 * LOG(2) * N);  // small sample correction
   double ic = 0;                                // "corrected" IC
-  BOOLEAN classic = dataset->objfun == Classic;
+  OBJTYPE objfun = dataset->objfun;
 
+  // Calculate the LLR of the alignment.
+  model->llr = 0;	// log likelihood using 0-order background model.
   // calculate the relative entropy of each column in motif 
-  model->llr = log_pop = 0;
   for (i=0; i<w; i++) { // position 
     double llr; // log likelihood ratio of column 
     rentropy[i] = 0.0; 
@@ -122,19 +122,10 @@ void calc_entropy (
     llr = N * rentropy[i]; // log likelihood ratio 
     RND(llr, RNDDIG, llr); // round to RNDDIG places 
     model->llr += llr; // llr for model 
-    if (classic) {
-      log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alph_size_core(dataset->alph), back);
-    }
     rentropy[i] /= LOG(2);
     // ic += MAX(0, (max_ic - (H + e)));
     ic += max_ic - H;
   } // position in motif 
-
-  // compute the log E-value of the motif 
-  if (classic) {
-    model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
-      model->pal, dataset);
-  }
 
   model->rel = (ent - rel)/w; // compute rel. entropy/col 
 
@@ -213,14 +204,15 @@ double get_log_nalign(
 )
 {
   int i, t;
-  int nseqs = dataset->n_samples; // number of sequences 
-  double log_nalign = 0; // log number alignments 
-  int icfactor = invcomp ? 2 : 1; // double the possible sites 
+  //int nseqs = dataset->n_samples; 	// number of sequences 
+  int nseqs = dataset->n_group[0];	// number of sequences in group 0
+  double log_nalign = 0; 		// log number alignments 
+  int icfactor = invcomp ? 2 : 1; 	// double the possible sites 
 
   /* 
     sort the sequence lengths in decreasing order in array len[] first time thru
   */
-  if (len == NULL) { // first time through 
+  if (len == NULL) { 			// first time through 
     Resize(len, nseqs, int);
     for (i=0; i< nseqs; i++) len[i] = dataset->samples[i]->length;
     qsort((char *) len, nseqs, sizeof(int), int_compare);
@@ -232,7 +224,7 @@ double get_log_nalign(
   switch (mtype) {
     case Oops:
     case Zoops:
-      if (w > len[N-1]) { // impossible w 
+      if (w > len[N-1]) { 		// impossible w 
         log_nalign = BIG;
       } else {
         for (i=0; i<N; i++) log_nalign += log(icfactor*(len[i]-w+1.0));
@@ -241,9 +233,9 @@ double get_log_nalign(
       break;
     case Tcm:
       for (i=t=0; i<nseqs; i++) t += len[i] - w + 1; // # starts 
-      if (N > t) { // impossible w & N 
+      if (N > t) { 			// impossible w & N 
         log_nalign = BIG;
-      } else { // remove 1 site per site 
+      } else { 				// remove 1 site per site 
         for (i=0; i<N; i++) log_nalign += log((t-i)*icfactor/(i+1));
       }
       break;

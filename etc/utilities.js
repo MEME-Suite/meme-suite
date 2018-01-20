@@ -1,4 +1,3 @@
-
 /*
  * $
  *
@@ -101,7 +100,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -254,7 +253,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -640,4 +643,26 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }

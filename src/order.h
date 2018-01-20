@@ -63,7 +63,7 @@ void add_occurrence
  * Determine whether a given motif order-and-spacing object contains a
  * given motif index.
  ***********************************************************************/
-BOOLEAN_T order_contains
+bool order_contains
   (int    motif_i,
    ORDER_T* order);
 

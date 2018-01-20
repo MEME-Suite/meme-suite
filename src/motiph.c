@@ -60,17 +60,17 @@ static void print_col_frequencies(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  BOOLEAN_T allow_clobber = TRUE;
-  BOOLEAN_T compute_qvalues = TRUE;
-  BOOLEAN_T print_col_freqs = FALSE;
-  BOOLEAN_T print_trimmed_tree = FALSE;
-  BOOLEAN_T scan_both_strands = TRUE;
-  BOOLEAN_T bls_both_strands = TRUE;
-  BOOLEAN_T output_qthresh_set = FALSE;
-  BOOLEAN_T text_only = FALSE;
-  BOOLEAN_T use_file_list = FALSE;
-  BOOLEAN_T use_halpern_bruno = FALSE;
-  BOOLEAN_T use_BLS = FALSE;
+  bool allow_clobber = true;
+  bool compute_qvalues = true;
+  bool print_col_freqs = false;
+  bool print_trimmed_tree = false;
+  bool scan_both_strands = true;
+  bool bls_both_strands = true;
+  bool output_qthresh_set = false;
+  bool text_only = false;
+  bool use_file_list = false;
+  bool use_halpern_bruno = false;
+  bool use_BLS = false;
   int bls_distance = 20;
   int ref_seq_index = 0;  // Which sequence provides reference coords.
   int max_stored_scores = 100000;
@@ -103,9 +103,10 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 28;
+  int n_options = 29;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"bls-dist", REQUIRED_VALUE},
     {"column-freqs", REQUIRED_VALUE},
@@ -161,7 +162,7 @@ int main(int argc, char *argv[]) {
   "     --motif <id> (default=all)\n"
 
   // Miscellaneous parameters
-  "     --bgfile <background> (default from motif file)\n"
+  "     --bfile <background> (default from motif file)\n"
   "     --list\n"
   "     --no-qvalue (default false)\n"
   "     --norc (default false)\n"
@@ -189,7 +190,7 @@ int main(int argc, char *argv[]) {
   // Default seed the random number generator.
   long seed = time(0);
 
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -207,14 +208,14 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
     }
-    else if (strcmp(option_name, "bgfile") == 0){
+    else if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     }     
     else if (strcmp(option_name, "bls-dist") == 0){
       bls_distance = atoi(option_value);
     }   
     //else if (strcmp(option_name, "bls") == 0){
-    //  use_BLS = TRUE;
+    //  use_BLS = true;
     //} 
     else if (strcmp(option_name, "column-freqs") == 0) {
       if (strcmp(option_value, "simulated") == 0) {
@@ -230,9 +231,9 @@ int main(int argc, char *argv[]) {
     }
     else if (strcmp(option_name, "flip") == 0) {
       if (strcmp(option_value, "false") == 0) {
-        bls_both_strands = FALSE;
+        bls_both_strands = false;
       } else {
-        bls_both_strands = TRUE;
+        bls_both_strands = true;
       }
     } 
     else if (strcmp(option_name, "gap") == 0){
@@ -252,10 +253,10 @@ int main(int argc, char *argv[]) {
       gap_cost = atof(option_value);
     }
     else if (strcmp(option_name, "hb") == 0){
-        use_halpern_bruno = TRUE;
+        use_halpern_bruno = true;
     }
     else if (strcmp(option_name, "list") == 0){
-      use_file_list = TRUE;
+      use_file_list = true;
     }
     else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
@@ -275,7 +276,7 @@ int main(int argc, char *argv[]) {
 
       } else if (strcmp(option_value, "bls") == 0) {
         model_type = SINGLE_MODEL;
-        use_BLS = TRUE;
+        use_BLS = true;
 
       } else if (strcmp(option_value, "average") == 0) {
         model_type = AVERAGE_MODEL;
@@ -294,20 +295,20 @@ int main(int argc, char *argv[]) {
       add_string(option_value, selected_motifs);
     }
     else if (strcmp(option_name, "no-qvalue") == 0) {
-      compute_qvalues = FALSE;
+      compute_qvalues = false;
     }
     else if (strcmp(option_name, "norc") == 0) {
-      scan_both_strands = FALSE;
+      scan_both_strands = false;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       output_dirname = option_value;
-      allow_clobber = FALSE;
+      allow_clobber = false;
     }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       output_dirname = option_value;
-      allow_clobber = TRUE;
+      allow_clobber = true;
     }
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
@@ -316,14 +317,14 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "output-qthresh") == 0){
       output_qthresh = atof(option_value);
       output_pthresh = 1.0;
-      output_qthresh_set = TRUE;
+      output_qthresh_set = true;
     }
     else if (strcmp(option_name, "print-col-freqs") == 0){
-      print_col_freqs = TRUE;
+      print_col_freqs = true;
     }
 
     else if (strcmp(option_name, "print-trimmed-tree") == 0){
-      print_trimmed_tree = TRUE;
+      print_trimmed_tree = true;
     }
     else if (strcmp(option_name, "pseudocount") == 0){
       pseudocount = atof(option_value);
@@ -335,7 +336,7 @@ int main(int argc, char *argv[]) {
       seed = atol(option_value);
     }
     else if (strcmp(option_name, "text") == 0){
-      text_only = TRUE;
+      text_only = true;
     }
     else if (strcmp(option_name, "transition-transversion") == 0){
       transition_transversion = atof(option_value);
@@ -355,7 +356,7 @@ int main(int argc, char *argv[]) {
   srand_mt(seed);
 
   // Check that the qvalue options are consistent
-  if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
+  if (compute_qvalues == false && output_qthresh_set == true) {
     die("The --no-qvalue option cannot be used with the --output-qthresh options");
   }
 
@@ -407,8 +408,8 @@ int main(int argc, char *argv[]) {
   ALPH_T *alph;
 
   // create motif parser
-  mread = mread_create(meme_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, bg_filename);
+  mread = mread_create(meme_filename, OPEN_MFILE, scan_both_strands);
+  mread_set_bg_source(mread, bg_filename, NULL);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
   motifs = mread_load(mread, NULL);
@@ -422,11 +423,8 @@ int main(int argc, char *argv[]) {
   if (!alph_is_builtin_dna(alph)) die("Expected DNA motifs");
   assert(bg_freqs != NULL);
 
-  if (scan_both_strands == TRUE ) {
-    // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(alph, bg_freqs);
-    normalize_subarray(0, alph_size_core(alph), 0.0, bg_freqs);
-    calc_ambigs(alph, FALSE, bg_freqs);
+  if (scan_both_strands == true ) {
+    calc_ambigs(alph, false, bg_freqs);
     // Make reverse complement motifs.
     add_reverse_complements(motifs);
   }
@@ -459,7 +457,7 @@ int main(int argc, char *argv[]) {
         "Computing column frequencies from multiple alignment file(s).\n"
       );
     }
-    alignment_col_freqs_list = get_alignment_column_freqs_list(alph, filenames, TRUE);
+    alignment_col_freqs_list = get_alignment_column_freqs_list(alph, filenames, true);
   } else if (column_freqs_type == PRECOMPUTED_COL_FREQS) {
     // FIXME: add switch --column-freqs-file <file> and read that
     // file of column frequency distributions for different sets of species.
@@ -500,7 +498,7 @@ int main(int argc, char *argv[]) {
         // The selected  motif id won't included a strand indicator.
         bare_motif_id++;
       }
-      if (have_string(bare_motif_id, selected_motifs) == FALSE) {
+      if (have_string(bare_motif_id, selected_motifs) == false) {
         continue;
       }
     }
@@ -581,8 +579,8 @@ int main(int argc, char *argv[]) {
       // species alphabetically.
       char* filename = get_nth_string(file_index, filenames);
       ALIGNMENT_T* alignment = read_alignment_from_file(filename,
-          TRUE, // Sort?
-          TRUE, // Remove gaps?
+          true, // Sort?
+          true, // Remove gaps?
           &current_ref_seq_index);
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Read alignment from %s.\n", filename);
@@ -600,7 +598,7 @@ int main(int argc, char *argv[]) {
       set_scanned_sequence_length(scanned_seq, get_alignment_length(alignment));
 
       // Trim the tree, eliminating species not in this alignment.
-      TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+      TREE_T* trimmed_tree = trim_tree(true, tree, alignment_species);
 
       // Check that at least one species was found.
       if (trimmed_tree == NULL) {
@@ -815,7 +813,7 @@ int main(int argc, char *argv[]) {
       }
       /* ------------------------------------------------------------------- */
 
-      free_tree(TRUE, trimmed_tree);
+      free_tree(true, trimmed_tree);
 
       // Free list of species
       free_string_list(alignment_species);
@@ -904,7 +902,7 @@ int main(int argc, char *argv[]) {
       "motiph.txt",
       "motiph.gff",
       allow_clobber,
-      TRUE
+      true
     )) report_err = true;
   }
 
@@ -914,7 +912,7 @@ int main(int argc, char *argv[]) {
   free_motifs(motifs);
   free_object_list(alignment_col_freqs_list);
   free_array(bg_freqs);
-  free_tree(TRUE, tree);
+  free_tree(true, tree);
   free_string_list(filenames);
   free_string_list(selected_motifs);
   free_cisml(cisml);

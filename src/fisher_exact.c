@@ -15,6 +15,8 @@
 #include <stdlib.h>
 #include "utils.h"
 
+#define LOG_BUFFER_SIZE 1000000
+
 //double _mm_nats;
 double _mm_nats = 0;
 double _log10;
@@ -64,7 +66,7 @@ void fisher_exact_init(int len) {
   double* p;
   int i;
 
-  p = malloc(sizeof(double) * (len + 1));
+  p = mm_malloc(sizeof(double) * (len + 1));
   p[0] = 0;
   for (i = 1; i <= len; i++) {
     p[i] = log(i) + p[i - 1];
@@ -287,6 +289,49 @@ static double log_getFETprob(int a1, int a2, int b1, int b2) {
   return log_slarg;
 }
 
+// Return log(N!).
+double log_fact(int N) {
+  static double log_buffer[LOG_BUFFER_SIZE+1];
+  if (N<0) { 
+    die("Negative factorial in log_fact.\n");
+    exit(1);
+  } else if (N <= 1) {
+    return 0.0;
+  } else if (N <= LOG_BUFFER_SIZE) {
+    return log_buffer[N] ? log_buffer[N] : (log_buffer[N]=lgamma(N+1));
+  } else {
+    return lgamma(N+1);
+  }
+}
+// Return log(N choose k).
+double log_binomial_coeff(int N, int k) {
+  return log_fact(N) - log_fact(k) - log_fact(N-k);
+}
+/*
+   Fisher Exact Test:
+
+   Return log Prob(>= k successes | n draws w/o replacement
+   from population of size N containing K successes).
+*/
+static double log_getFETprob2 (
+  int N,		// population
+  int K,		// positive population
+  int n,		// draws
+  int k 		// successes
+) {
+  int i;
+  double P = 0;
+  double log_N_choose_n = log_binomial_coeff(N, n);
+  int maxi = (n<K) ? n : K;
+  for (i=k; i<=maxi; i++) { 
+    double log_K_choose_i = log_binomial_coeff(K, i);
+    double log_NmK_choose_nmi = log_binomial_coeff(N-K, n-i);
+    double p = log_K_choose_i + log_NmK_choose_nmi - log_N_choose_n;
+    P += (i==k) ? p : log(1+exp(p-P));
+  }
+  return P;
+} // log_getFETprob2
+
 /*
  getLogFETPvalue
 
@@ -297,7 +342,7 @@ double getLogFETPvalue(
   double P, // positives
   double n, // negative successes
   double N, // negatives
-  int fast // if TRUE and p-value > 0.5, return log(1)
+  bool fast // if true and p-value > 0.5, return log(1)
 ) {
   double log_pvalue;
   // if doing fast, check if p-value is greater than 0.5
@@ -305,12 +350,12 @@ double getLogFETPvalue(
     log_pvalue = 0; // pvalue = 1
   } else {
     //  apply Fisher's Exact test (hypergeometric p-value)
-    log_pvalue = log_getFETprob(N - n, n, P - p, p);
+    //log_pvalue = log_getFETprob(N - n, n, P - p, p);
+    log_pvalue = log_getFETprob2(P+N, P, p+n, p);
   }
 
   return (log_pvalue);
 } // getLogFETPvalue
-
 
 #ifdef FE_MAIN
 #include "general.h"
@@ -339,14 +384,13 @@ int main(
     USAGE(\n\t\tPr(#pos_succ > pos_succ));
   );
 
-  double log_pvalue = log_getFETprob(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ);
-  printf("log_p %.2e p %.2e\n", log_pvalue, exp(log_pvalue));
-
-  //fisher_exact_init(pos+neg);
-  //double p1, p2, p3, p4;
-  //fisher_exact(neg - neg_succ, neg_succ, pos - pos_succ, pos_succ, &p1, &p2, &p3, &p4);
-  //printf("p1 %.2e p2 %.2e p3 %.2e p4 %.2e\n", p1, p2, p3, p4);
-
+  i = pos_succ;
+//for(i=0;i<pos_succ;i++) {
+  //double log_pvalue = log_getFETprob2(neg-neg_succ, neg_succ, pos-pos_succ, pos_succ);
+  double log_pvalue = log_getFETprob2(pos+neg, pos, i+neg_succ, i);
+  printf("log_p %.4e p %.4e\n", log_pvalue, exp(log_pvalue));
+//}
   return(0);
+
 }
 #endif

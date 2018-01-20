@@ -7,7 +7,7 @@ from math import log, pow, floor, exp
 sys.path.append('@PYTHONLIBDIR@')
 import alphabet_py3 as alphabet
 import sequence_py3 as sequence
-from hypergeometric import getLogFETPvalue
+from hypergeometric_py3 import getLogFETPvalue
 
 # Format for printing very small numbers; used by sprint_logx
 _pv_format = "%4.1fe%+04.0f"

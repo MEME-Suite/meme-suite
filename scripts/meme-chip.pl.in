@@ -6,20 +6,25 @@ meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with th
 
 =head1 SYNOPSIS
 
-meme-chip [options] [-db <motif database>]* <sequences>
+meme-chip [options] [-db <motif file>]* <primary sequence file>
 
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
-  -db               <path>  : target database for use by Tomtom and CentriMo, if not present then 
+  -db               <path>  : target database for use by Tomtom and CentriMo; if not present,
                               Tomtom and CentriMo are not run
   -neg              <path>  : negative (control) sequence file name;
-                              sequences are assumed to originate from the same
-                              alphabet as the positive sequence set and should
-                              be the same length as those;
-                              default: no negative sequences are used for MEME and
-                              for DREME, the positive sequences are shuffled
-                              to create the negative set
+			      the control sequences will be input to MEME, CentriMo and DREME, 
+                              and MEME will use the Differential Enrichment objective function; 
+                              sequences are assumed to originate from the same alphabet as the 
+                              primary sequence file and should be the same length as those;
+                              default: no negative sequences are used for MEME 
+			      or CentriMo, and for DREME, the primary sequences 
+			      are shuffled to create the negative set
+  -psp-gen                    use the psp-gen program to create a position-specific
+                              prior for use by MEME with its Classic objective function;
+			      requires -neg;  default: input control sequences directly
+			      to MEME and use its Differential Enrichment objective function
   -dna                        set the alphabet to DNA; this is the default
   -rna                        set the alphabet to RNA
   -[x]alph          <path>  : alphabet file; when the x is specified the motif
@@ -29,12 +34,9 @@ meme-chip [options] [-db <motif database>]* <sequences>
   -order            <ord>   : set the order of the Markov background model
                               that is generated from the sequences when a
                               background file is not given; default: 1
-  -nmeme            <num>   : limit of sequences to pass to MEME
   -seed             <seed>  : seed for the randomized selection of sequences
                               for MEME and the shuffling of sequences for DREME;
                               default: seed randomly
-  -norand                   : disable random selection of sequences and
-                              select in file order
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
                               sequences should not be cut down; default: 100
@@ -55,6 +57,8 @@ meme-chip [options] [-db <motif database>]* <sequences>
   -version                  : print the version and exit
 
  MEME Specific Options:
+  -meme-brief       <num>   : reduce size of MEME output files if more than <num> 
+			    : primary sequences
   -meme-mod [oops|zoops|anr]: sites used in a single sequence
   -meme-minw        <num>   : minimum motif width
   -meme-maxw        <num>   : maximum motif width
@@ -63,13 +67,10 @@ meme-chip [options] [-db <motif database>]* <sequences>
   -meme-maxsites    <num>   : maximum number of sites per motif
   -meme-p           <np>    : use parallel version with <np> processors
   -meme-pal                 : look for palindromes only
-  -meme-maxsize     <num>   : change the maximum dataset size; note that the
-                              default maximum size exists to warn users that
-                              their dataset is possibly too large to process
-                              in a reasonable time so please consider carefully
-                              before increasing this value. It should not be
-                              required to change this value unless you are
-                              changing -ccut or -nmeme options.
+  -meme-searchsize  <num>   : the maximum portion of the primary sequences (in characters)
+                            : used for motif search; MEME's running time increases as 
+                            : roughly the square of <num>
+  -meme-nrand               : MEME should not randomize sequence order
 
  DREME Specific Options:
   -dreme-e          <num>   : stop searching after reaching this E-value threshold
@@ -127,15 +128,14 @@ my $logger = undef;
 my $bin_dir = undef;
 my $secondary_bin_dir = undef;
 my $meme_bin_dir = undef;		# just may be in subdirectory parallel/
-my $script_dir = undef;
 my $etc_dir = undef;
+my $script_dir = undef;
 my $temp_dir = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
 my $progress_log = undef;
 my @cmd = (scalar fileparse($0), @ARGV);
-
 
 my @jobs = ();
 
@@ -255,13 +255,13 @@ sub arguments {
   # Set Option Defaults
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out',
-    DESCRIPTION => undef, NMEME => $MAXMEMESEQS, SEED => 1, NORAND => 0,
+    DESCRIPTION => undef, SEED => 1, PSP_GEN => 0,
     CCUT => $CMAX, NEG_SEQS => undef, ALPH_NAME => 'DNA', ALPH_FILE => undef, XALPH => 0,
     BFILE => undef, ORDER => 1, GROUP_WEAK_THRESH => undef,
     GROUP_THRESH => 0.05, FILTER_THRESH => 0.05, NOREVCOMP => 0, TIME => undef,
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_P => undef, MEME_PALINDROMES => 0, MEME_MAXSIZE => undef,
+    MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
     DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
@@ -295,13 +295,12 @@ sub arguments {
       $options->{DESCRIPTION} = do { local( $/ ); <$fh>};
       close($fh);
     },
-    'nmeme=i'           => \$options->{NMEME},
     'seed=i'            => \$options->{SEED},
-    'norand'            => \$options->{NORAND},
     'ccut=i'            => \$options->{CCUT},
     'time=i'            => \$options->{TIME},
     'db=s'              => \@{$options->{DBS}},
     'neg=s'             => \$options->{NEG_SEQS},
+    'psp-gen'           => \$options->{PSP_GEN},
     'dna'               => sub {$options->{ALPH_NAME} = 'DNA'},
     'rna'               => sub {$options->{ALPH_NAME} = 'RNA'},
     'protein'           => sub {$options->{ALPH_NAME} = 'PROTEIN'},
@@ -313,15 +312,17 @@ sub arguments {
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
     'filter-thresh=f'   => \$options->{FILTER_THRESH},
     'norc'              => \$options->{NOREVCOMP},
+    'meme-brief=i'      => \$options->{MEME_BRIEF},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-minw=i'       => \$options->{MEME_MINW}, 
     'meme-maxw=i'       => \$options->{MEME_MAXW}, 
     'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
     'meme-minsites=i'   => \$options->{MEME_MINSITES},
     'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
-    'meme-p=s'          => \$options->{MEME_P},
     'meme-pal'          => \$options->{MEME_PALINDROMES},
-    'meme-maxsize=i'    => \$options->{MEME_MAXSIZE},
+    'meme-p=s'          => \$options->{MEME_P},
+    'meme-searchsize=i' => \$options->{MEME_SEARCHSIZE},
+    'meme-norand'       => \$options->{MEME_NORAND},
     'dreme-e=f'         => \$options->{DREME_E},
     'dreme-m=i'         => \$options->{DREME_M},
     'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
@@ -359,6 +360,10 @@ sub arguments {
   if (defined($options->{NEG_SEQS}) && (not -e $options->{NEG_SEQS})) {
     push(@errors, "The control sequences specified do not exist.");
   }
+  # check that negative sequences given
+  if (! defined($options->{NEG_SEQS}) && $options->{PSP_GEN}) {
+    push(@errors, "Option -psp-gen requires option -neg.");
+  }
   # check alphabet file
   if (defined($options->{ALPH_FILE}) && (not -e $options->{ALPH_FILE})) {
     push(@errors, "Value \"$options->{ALPH_FILE}\" invalid for option alph (file does not exist)");
@@ -374,10 +379,6 @@ sub arguments {
         push(@errors, "Value \"$db\" invalid for option db (file does not exist)");
       }
     }
-  }
-  # check nmeme
-  if ($options->{NMEME} < 1) {
-    push(@errors, "Value $options->{NMEME} invalid for option nmeme (must be >= 1)");
   }
   # check ccut
   if ($options->{CCUT} < $MINMEMESEQW && $options->{CCUT} != 0) {
@@ -435,9 +436,9 @@ sub arguments {
       $options->{MEME_MAXSITES} > $MAXSITES)) {
     push(@errors, "Value $options->{MEME_MAXSITES} invalid for option meme-maxsites (must be >= $MS and <= $MAXSITES)");
   }
-  # check meme maxsize
-  if (defined($options->{MEME_MAXSIZE}) && $options->{MEME_MAXSIZE} <= 0) {
-    push(@errors, "Value $options->{MEME_MAXSIZE} invalid for option meme-maxsize (must be > 0)");
+  # check meme searchsize
+  if (defined($options->{MEME_SEARCHSIZE}) && $options->{MEME_SEARCHSIZE} < 0) {
+    push(@errors, "Value $options->{MEME_SEARCHSIZE} invalid for option meme-searchsize (must be >= 0)");
   }
   # check meme p
   if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
@@ -721,7 +722,6 @@ sub get_sequences {
   my $seqs_centered = catfile($out_dir, "seqs-centered");
   my $seqs_shuffled = catfile($out_dir, "seqs-shuffled");
   my $seqs_centered_w_bg = catfile($out_dir, "seqs-centered_w_bg");
-  my $seqs_sampled = catfile($out_dir, "seqs-sampled");
   my $seqs_discarded = catfile($out_dir, "seqs-discarded");
 
   # link the sequences to sequences in the output directory if they 
@@ -791,26 +791,10 @@ sub get_sequences {
         0, [{FILE => $seqs_shuffled}]);
   }
 
-  # MEME will take too long if we give it too many sequences
-  if ($count > $opts->{NMEME} && $opts->{MEME_NMOTIFS} > 0) {
-    my @subsample_args = ($seqs_centered, $opts->{NMEME}, "-rest", $seqs_discarded);
-    push(@subsample_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
-    push(@subsample_args, '-norand') if ($opts->{NORAND});
-    # pick a random subsample of the sequences
-    &run_job($opts, $registry, 'sample_seqs',
-        ['center_seqs'], {PROG => 'fasta-subsample',
-        BIN => $script_dir, ARGS => \@subsample_args, 
-        OUT_FILE => $seqs_sampled}, 0, 
-        [{FILE => $seqs_sampled}, {FILE => $seqs_discarded}]);
-  } else {
-    $seqs_sampled = $seqs_centered;
-    $registry->{'sample_seqs'} = {status => 0};
-  }
-
   # return the sequences
   return {
     ORIGINAL => $seqs, CENTERED => $seqs_centered,
-    SHUFFLED => $seqs_shuffled, SUBSAMPLED => $seqs_sampled, 
+    SHUFFLED => $seqs_shuffled, 
     DISCARDED => $seqs_discarded, COUNT => $count,
     MIN_LEN => $min_len, MAX_LEN => $max_len, AVG_LEN => $avg_len, 
     TOTAL_LEN => $total_len, MOST_LEN => $most_len
@@ -889,7 +873,7 @@ sub get_psp {
   my $psp_minw = $opts->{MEME_MINW} < $MINPSPW ? $MINPSPW : $opts->{MEME_MINW};
   my $psp_maxw = $opts->{MEME_MAXW} > $MAXPSPW ? $MAXPSPW : $opts->{MEME_MAXW};
   # create the psp
-  my @args = ('-pos', $seqs->{SUBSAMPLED}, '-neg', $control->{CENTERED},
+  my @args = ('-pos', $seqs->{CENTERED}, '-neg', $control->{CENTERED},
     '-minw', $psp_minw, '-maxw', $psp_maxw, @{$alphabet->{args}});
   push(@args, '-revcomp') if ($alph->has_complement() && !$opts->{NOREVCOMP});
   push(@args, '-verbose') if (defined($opts->{APP_VERBOSITY}) && $opts->{APP_VERBOSITY} > 1);
@@ -934,28 +918,36 @@ sub parse_motifs {
 #
 sub meme {
   $logger->trace("call meme") if $logger;
-  my ($opts, $registry, $alphabet, $background, $seqs, $psp) = @_;
+  my ($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, $psp) = @_;
   my $alph = $alphabet->{obj};
   # calculate the time avaliable to run MEME
   my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
   my @args = (
-    $seqs->{SUBSAMPLED}, '-oc', $meme_dir, 
+    $seqs->{CENTERED}, '-oc', $meme_dir, 
     '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
     '-minw', $opts->{MEME_MINW}, '-maxw', $opts->{MEME_MAXW},
     '-bfile', $background->{file}, @{$alphabet->{args}}
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
-  push(@args, '-maxsize', $opts->{MEME_MAXSIZE}) if (defined($opts->{MEME_MAXSIZE}));
+  push(@args, '-searchsize', $opts->{MEME_SEARCHSIZE}) if (defined($opts->{MEME_SEARCHSIZE}));
+  push(@args, '-norand') if $opts->{MEME_NORAND};
   # try to give MEME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
-  push(@args, '-psp', $psp) if (defined($psp));
+  if (defined($neg_seqs)) {
+    if (defined($psp)) {
+      push(@args, '-psp', $psp);
+    } else {
+      push(@args, '-objfun', 'de', '-neg', $neg_seqs->{CENTERED});
+    }
+  }
   push(@args, '-revcomp') if ($alph->has_complement() && !$opts->{NOREVCOMP});
   push(@args, '-pal') if $opts->{MEME_PALINDROMES};
+  push(@args, '-brief', $opts->{MEME_BRIEF}) if (defined($opts->{MEME_BRIEF}));
   push(@args, '-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
-  my @dependencies = ('bg', 'sample_seqs');
+  my @dependencies = ('bg');
   push(@dependencies, 'psp') if (defined($psp));
   &run_job($opts, $registry, 'meme', \@dependencies, 
       {PROG => 'meme', BIN => $meme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -992,7 +984,7 @@ sub dreme {
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      PROG => 'dreme', BIN => $script_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
@@ -1139,14 +1131,14 @@ sub tomtom {
   my $input_motifs = catfile($registry->{$prog}->{dir}, $prog.'.xml');
   my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
   my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
-    '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc',
-    '-bfile', $background->{file});
+    '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc');
+    #'-bfile', $background->{file}); # has no effect with 'pearson'
   push(@args, '-xalph') if ($opts->{XALPH});
   push(@args, $input_motifs, @{$opts->{DBS}});
   &run_job($opts, $registry, $job_name, ['bg', $prog], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($tomtom_dir, 'tomtom.html'), NAME => 'Tomtom HTML'},
-        {FILE => catfile($tomtom_dir, 'tomtom.txt'), NAME => 'Tomtom text'},
+        {FILE => catfile($tomtom_dir, 'tomtom.tsv'), NAME => 'Tomtom TSV'},
         {FILE => catfile($tomtom_dir, 'tomtom.xml'), NAME => 'Tomtom XML'}
       ]);
 
@@ -1246,7 +1238,7 @@ sub align {
 
   # read in the alignment
   sysopen($fh, $align_file, O_RDONLY);
-  my $line;
+  my $line = <$fh>;				# skip header line
   while ($line = <$fh>) {
     # remove comments
     $line =~ s/#.*$//;
@@ -1394,7 +1386,7 @@ sub spamo {
     my $job_id = 'spamo'.($i+1);
     my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
     my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $background->{file},
-      '-primary', $key_motif->{id});
+      '-keepprimary', '-primary', $key_motif->{id});
     push(@args, '-xalph') if ($opts->{XALPH});
     push(@args, $seqs->{ORIGINAL}, $key_motif->{file}, @motif_files);
     &run_job($opts, $registry, $job_id, [], {
@@ -1433,7 +1425,7 @@ sub fimo {
         PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [
           {FILE => catfile($fimo_dir, 'fimo.gff'), NAME => 'FIMO GFF'},
           {FILE => catfile($fimo_dir, 'fimo.html'), NAME => 'FIMO HTML'},
-          {FILE => catfile($fimo_dir, 'fimo.txt'), NAME => 'FIMO Text'}
+          {FILE => catfile($fimo_dir, 'fimo.tsv'), NAME => 'FIMO TSV'}
         ]);
     
     next unless &job_ok($registry, $job_id);
@@ -1444,7 +1436,7 @@ sub fimo {
 }
 
 sub summary {
-  my ($opts, $registry) = @_;
+  my ($opts, $registry, $commandline, $version, $release) = @_;
   my $infile = $opts->{OUT_DIR} . '/meme-chip.html';
   my $outfile = $opts->{OUT_DIR} . '/summary.tsv';
   &run_job(
@@ -1452,7 +1444,7 @@ sub summary {
     {
       PROG => 'meme-chip_html_to_tsv',
       BIN => $script_dir,
-      ARGS => [$infile, $outfile]
+      ARGS => [$infile, $outfile, $commandline, $version, $release]
     }, 1, 
     [{FILE => $outfile, NAME => 'Summary'}]
   );
@@ -1515,7 +1507,7 @@ sub output {
   $alph->to_json($jsonwr);
   $jsonwr->property('background');
   $jsonwr->start_object_value();
-  $jsonwr->str_prop('source', $opts->{BFILE}) if (defined($opts->{BFILE}));
+  $jsonwr->str_prop('source', (defined($opts->{BFILE}) ? $opts->{BFILE} : '--sequences--')); 
   $jsonwr->property('freqs');
   $jsonwr->start_array_value();
   for (my $i = 0; $i < $alph->size_core(); $i++) {
@@ -1631,6 +1623,7 @@ sub output {
 }
 
 sub main {
+  my $commandline = join " ", @cmd;
   &initialise();
   my $opts = &arguments();
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
@@ -1640,15 +1633,11 @@ sub main {
   my $seqs = &get_sequences($opts, $registry, $alphabet);
   my $background = &get_background($opts, $registry, $alphabet, $seqs);
   my ($neg_seqs, $psp);
-  if ($opts->{NEG_SEQS}) {
-    $neg_seqs = &get_control_sequences($opts, $registry, $alphabet);
-    $psp = &get_psp($opts, $registry, $alphabet, $seqs, $neg_seqs)
-  }
+  $neg_seqs = &get_control_sequences($opts, $registry, $alphabet) if ($opts->{NEG_SEQS});
+  $psp = &get_psp($opts, $registry, $alphabet, $seqs, $neg_seqs) if ($opts->{PSP_GEN});
   my @motifs = ();
-  push(@motifs, &meme($opts, $registry, $alphabet, $background, $seqs, $psp))
-    if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs))
-    if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
+  push(@motifs, &meme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, $psp)) if ($opts->{MEME_NMOTIFS} > 0);
+  push(@motifs, &dreme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
   my @db_counts = &centrimo($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@motifs);
   &tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
   &tomtom($opts, $registry, $background, \@motifs, 'dreme', -2);
@@ -1661,9 +1650,8 @@ sub main {
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
     unless (defined($opts->{FIMO_SKIP}));
   &output($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@db_counts, \@motifs, $align);
-  &summary($opts, $registry);
+  &summary($opts, $registry, $commandline, $version, $release);
   print $progress_log "Done\n";
   close($progress_log);
   $logger->trace("done") if $logger;
 }
-

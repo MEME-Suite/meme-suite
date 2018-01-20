@@ -47,10 +47,11 @@ void get_pY(
   for (i=0; i<n_samples; i++) { // sequence 
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    uint8_t *res = (pYindex < 2 ? s->res : s->resic); // integer sequence 
+    uint8_t *res = (pYindex < 2 ? s->res : s->resic);	// integer sequence 
     int *pY = s->pY[pYindex]; // log p(Y_j | theta_1) 
 
     if (lseq < w) continue; // skip if sequence too short 
+    skip_group_if_required(dataset, s, i);		// don't score holdout groups
 
     for (j=0; j<=lseq-w; j++) { // site start 
       uint8_t *r = res + j;
@@ -68,19 +69,20 @@ void get_pY(
 /**
  * combine_strands
  *
- * This function operates on an array of SAMPLE objects. For each sample, the
+ * This function operates on an array of SAMPLE objects contained in a
+ * DATASET object. For each sample, the
  * first pY scratch array is instantiated to contain the best pY values from
  * the positive and negative strands.
  *
  */
-void combine_strands(
-  SAMPLE **samples,  ///< An array of pointers to SAMPLE objects, whose first
-                     ///< scratch pY arrays will be modified.
-  int n_samples,     ///< The length of the array of SAMPLE pointers.
+void inline combine_strands(
+  DATASET *dataset,
   int w              ///< The length of the motifs under which the pY
-                     ///< arrays were initially instaniated.
+                     ///< arrays were initially instantiated.
 )
 {
+  SAMPLE **samples = dataset->samples;
+  int n_samples = dataset->n_samples;
   int i;
   for (i=0; i<n_samples; i++) { // sequence 
     SAMPLE *s = samples[i];
@@ -92,13 +94,16 @@ void combine_strands(
     int last_j = lseq-w; // last possible site 
     
     if (lseq < w) continue; // skip if sequence too short 
+    skip_group_if_required(dataset, s, i);		// don't score holdout groups
     
     int j, k;
-    for (j=0, k=last_j; j<=last_j; j++, k--) { // site start 
-      if (pY2[k] > pY1[j]) { // site on - strand 
-        pYic[j] = '\1'; pY[j] = pY2[k];
+    for (j=0, k=last_j; j<=last_j; j++, k--) { // site start
+      if (pY2[k] > pY1[j]) { // site on - strand
+        pYic[j] = '\1';
+        pY[j] = pY2[k];
       } else { // site on + strand 
-        pYic[j] = '\0'; pY[j] = pY1[j]; 
+        pYic[j] = '\0';
+        pY[j] = pY1[j];
       }
     } // site start 
   } // sequence 
@@ -197,7 +202,7 @@ void evaluate_seed_DP (
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
   MOTYPE mtype,       ///< The type of sequence model evaluation is performed
                      ///< under.
-  BOOLEAN ic,        ///< Consider inverse complement in DNA.
+  bool ic,        ///< Consider inverse complement in DNA.
   DATASET *dataset,  ///< The dataset, containing the sequences used during
                      ///< evaluation of the current seed.
   SP_MATRIX *sp_mat  ///< A matrix of starting points, into which the evaluated
@@ -219,7 +224,6 @@ void evaluate_seed_DP (
   if (!ic) {
     //fprintf(stderr, "NPY....\n");
     next_pY_branching(lmotif, s_diffs, dataset, 0);
-    //get_pY(dataset, lmotif, s_diffs->length_new, 0);
   } else {
     next_pY_branching(lmotif, s_diffs, dataset, 1);
     next_pY_branching(lmotif, s_diffs, dataset, 2);
@@ -228,15 +232,13 @@ void evaluate_seed_DP (
   /* Combine the log Pr(Y_ij | theta_1) values from each strand if using
    * the inverse complement:
    */
-  if (ic) {
-    combine_strands(dataset->samples, dataset->n_samples, new_seed_len);
-  }
+  if (ic) combine_strands(dataset, new_seed_len);
   
   // Get a list of "maxima" under the specified sequence model. These maxima
   // will indicate where the pY values are highest:
   int n_maxima = ps(dataset, new_seed_len); // upper bound on # maxima
-  P_PROB maxima = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
-  n_maxima = get_max(mtype, dataset, FALSE, new_seed_len, maxima, ic, TRUE);
+  P_PROB maxima = (P_PROB) mm_malloc(n_maxima * sizeof(p_prob));
+  n_maxima = get_max(mtype, dataset, false, new_seed_len, 0, maxima, ic, true);
   
   // Obtain the S_POINT array of the new seed's length, from the s_point matrix:
   S_POINT *sp_arr = get_sp_arr(sp_mat, new_seed_len);
@@ -266,6 +268,7 @@ void evaluate_seed_DP (
     name,
     n_nsites,
     n_maxima,
+    0,
     maxima,
     col_scores,
     sp_arr
@@ -366,6 +369,7 @@ void next_pY_branching(
       int *pY = curr_seq->pY[pYindex]; // log p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
+      skip_group_if_required(dataset, curr_seq, seq_idx);		// don't score holdout groups
       
       // Shift the sequence (adjusting according to the indeces at which the
       // current and previous motifs differ) now, rather than inside inner
@@ -418,6 +422,7 @@ void next_pY_branching(
       int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
+      skip_group_if_required(dataset, curr_seq, seq_idx);		// don't score holdout groups
       
       // Shift the sequence (adjusting according to the indeces at which the
       // current and previous motifs differ) now, rather than inside inner
@@ -476,6 +481,7 @@ void next_pY_branching(
       int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
+      skip_group_if_required(dataset, curr_seq, seq_idx);		// don't score holdout groups
 
       // Shift the sequence (adjusting according to the indeces at which the
       // current and previous motifs differ) now, rather than inside inner
@@ -526,6 +532,7 @@ void next_pY_branching(
     int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
     
     if (lseq < new_seed_len) continue; // Skip if sequence is too short
+    skip_group_if_required(dataset, curr_seq, seq_idx);		// don't score holdout groups
 
     // Calculate pY values at the start of the sequence:
     int lett_idx;

@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -17,7 +18,7 @@
     
     <div class="usage">
       <h3>Usage:</h3>
-      <code>motif-shuffle-columns [options] &lt;motif db&gt;+</code>
+      <code>motif-shuffle-columns [options] &lt;motif file&gt;+</code>
     </div>
 
     <h3>Description</h3>
@@ -27,7 +28,8 @@
 
     <h3>Input</h3>
     <div class="indent">
-      <p>One or more files containing motifs in <a href="meme-format.html">MEME format</a>.</p>
+      <h4><span class='popt'>&lt;motif file&gt;+</h4>
+      <p>The names of one or more files containing motifs in <a href="meme-format.html">MEME format</a>.</p>
     </div>
 
     <h3>Output</h3>
@@ -45,7 +47,7 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
         <tbody>
@@ -63,11 +65,9 @@
             <td>The psudo-random number generator is seeded from the system
               random number generator.</td>
           </tr>
-          <tr>
-            <td class="popt">-help</td><td></td>
-            <td>Print a help message and exit.</td>
-            <td>Run as normal.</td>
-          </tr>
+	  <script>
+	    wropt("all-help");
+	  </script>
         </tbody>
       </table>
     </div>

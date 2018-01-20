@@ -132,13 +132,13 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
     "    [-rna]              use rna alphabet; default: guess alphabet\n"
     "    [-full]             use full list of seen symbols as the alphabet;\n"
     "                        default: guess alphabet\n"
-    "    [-counts]           instead of a traditional markov model output counts\n"
+    "    [-counts]           instead of a traditional Markov model output counts\n"
     "                        and skip entries with no counts; implies \"-norc\";\n"
     "                        default: output frequencies\n"
     "    [-norc]             do not combine forward and reverse complement freqs;\n"
     "                        this is highly recommended for RNA sequences.\n"
     "    [-pseudo <count>]   pseudocount added to avoid probabilities of zero;\n"
-    "                        default: use a pseudocount of 0.1 .\n"
+    "                        default: use a pseudocount of 0.1.\n"
     "    [-nostatus]         do not print status messages.\n"
     "    [-nosummary]        do not print the summary report even when a\n"
     "                        background file is specified.\n"
@@ -183,7 +183,7 @@ static void usage(FMKV_OPTIONS_T *options, char *format, ...) {
 #define RNAB 13
 static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   struct option fmkv_options[] = {
-    {"m", required_argument, NULL, MRKV}, // level of markov model
+    {"m", required_argument, NULL, MRKV}, // level of Markov model
     {"seqc", required_argument, NULL, SEQC}, // sequence count, undocumented
     {"alph", required_argument, NULL, ALPH}, // Custom alphabet
     {"dna", no_argument, NULL, DNAB}, // DNA alphabet
@@ -216,6 +216,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   options->machine = false;
   options->summary = true;
 
+  optind = 0;			// Force state to zero in case called more than once.
   while (1) {
     int opt = getopt_long_only(argc, argv, "", fmkv_options, NULL);
     if (opt == -1) break;
@@ -267,7 +268,7 @@ static void process_arguments(FMKV_OPTIONS_T *options, int argc, char **argv) {
   }
   if (bad_argument) usage(options, "One or more unknown or ambiguous options were supplied.");
 
-  if (options->order < 0) usage(options, "Model order can not be less than zero.");
+  if (options->order < 0) usage(options, "Model order cannot be less than zero.");
   if (options->pseudo < 0) usage(options, "Pseudo-count must be positive.");
 
   if (optind < argc) options->fasta = argv[optind++];
@@ -699,7 +700,8 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
       continue;
     }
     for (len = 0; mapping[symi][len] != 0;) len++;
-    mapping[symi] == mm_realloc(mapping[symi], sizeof(int) * (len + 2));
+    //mapping[symi] == mm_realloc(mapping[symi], sizeof(int) * (len + 2));
+    mapping[symi] = mm_realloc(mapping[symi], sizeof(int) * (len + 2));
     mapping[symi][len] = i+1;
     mapping[symi][len+1] = 0;
   }
@@ -755,7 +757,13 @@ static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats
           count += chain_count(stats, mapping, len, chain_rc, pos);
         }
         prob = (pseudo_frac + count) / (pseudo + total);
+#ifdef PARALLEL
+        char prob_str[100];
+        sprintf(prob_str, "%9.3Le\n", prob);
+	for (j = 0; j < strlen(prob_str); j++) fputc(prob_str[j], bg_fh);
+#else
         fprintf(bg_fh, "%9.3Le\n", prob);
+#endif
       }
 next_chain:
       // try next combination of the core symbols
@@ -784,13 +792,15 @@ next_chain:
   }
 
   if (strcmp(opts->bg, "-") != 0 && opts->summary) {
-    fclose(bg_fh);
     // when we don't have to print the background to stdout
     // print a report like getsize except without the alphabet
     printf("%" PRId64 " %" PRId64 " %" PRId64 " %.1Lf %" PRId64 "\n", 
       stats->total_seqs, stats->slen_min, stats->slen_max, avg,
       stats->total_slen);
   }
+
+  // Close the output file unless it is stdout.
+  if (strcmp(opts->bg, "-") != 0) fclose(bg_fh);
 }
 
 void status_update_alarm(int signum) {
@@ -826,7 +836,7 @@ static void stop_status_update_alarm() {
   setitimer(ITIMER_REAL, &msg, NULL);
 }
 
-int main(int argc, char **argv) {
+void fasta_get_markov(int argc, char **argv) {
   FMKV_OPTIONS_T opts;
   FMKV_STATS_T stats;
   ALPH_T *alph;
@@ -841,5 +851,12 @@ int main(int argc, char **argv) {
   alph_release(alph);
   cleanup_stats(&opts, &stats);
   cleanup_options(&opts);
+}
+
+#ifdef MAIN
+int main(int argc, char **argv) {
+  update_status = false;
+  fasta_get_markov(argc, argv);
   return EXIT_SUCCESS;
 }
+#endif

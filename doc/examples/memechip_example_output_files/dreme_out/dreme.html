@@ -7,10 +7,10 @@
       // @JSON_VAR data
       var data = {
         "program": "dreme",
-        "version": "4.12.0",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "cmd": [
-          "dreme", "-v", "1", "-oc",
+          "dreme", "-verbosity", "1", "-oc",
           "memechip_example_output_files/dreme_out", "-png", "-dna", "-p",
           "memechip_example_output_files/seqs-centered", "-n",
           "memechip_example_output_files/seqs-shuffled"
@@ -104,14 +104,14 @@
         "sequence_db": {
           "name": "seqs-centered",
           "file": "memechip_example_output_files/seqs-centered",
-          "lmod": "Tue Jun 27 13:47:16 PDT 2017",
+          "lmod": "Tue Jan 16 15:05:56 PST 2018",
           "count": 812
         },
         "control_db": {
           "name": "seqs-shuffled",
           "from": "file",
           "file": "memechip_example_output_files/seqs-shuffled",
-          "lmod": "Tue Jun 27 13:47:16 PDT 2017",
+          "lmod": "Tue Jan 16 15:05:56 PST 2018",
           "count": 812,
           "freqs": [0.246, 0.254, 0.250, 0.251]
         },
@@ -224,19 +224,18 @@
           }
         ],
         "runtime": {
-          "host": "D-69-91-189-176.dhcp4.washington.edu",
-          "when": "Tue Jun 27 13:54:09 PDT 2017",
-          "cpu": 20.67,
-          "real": 21.33,
+          "host": "Timothys-iMac.rd.unr.edu",
+          "when": "Tue Jan 16 15:11:48 PST 2018",
+          "cpu": 17.17,
+          "real": 18.00,
           "stop": "evalue"
         }
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -339,7 +338,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -492,7 +491,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -878,6 +881,28 @@ function make_link(text, url) {
     return link;
   }
   return textNode;
+}
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
 }
 </script>
     <script>
@@ -1613,7 +1638,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -1810,7 +1835,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4217,7 +4242,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -5640,6 +5665,17 @@ tbody.collapsed *.less {
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_results_txt">
+      <p>DREME results in plain text format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_results_xml">
+      <p>DREME results in XML format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motifs_word">
       <p>
         The name of the motif uses the IUPAC codes for nucleotides which has 
@@ -5647,7 +5683,7 @@ tbody.collapsed *.less {
       </p>
       <p>
         The name is itself a representation of the motif though the position
-        weight matrix is not directly equalivant as it is generated from the
+        weight matrix is not directly equivalent as it is generated from the
         sites found that matched the letters given in the name.
       </p>
       <p>
@@ -5699,8 +5735,8 @@ tbody.collapsed *.less {
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
           </dd>
-        <dt>GOMO</dt>
-        <dd>GOMO is a tool for identifying possible roles (Gene Ontology 
+        <dt>GOMo</dt>
+        <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
           </dd>
         <dt>SpaMo</dt>
@@ -5897,7 +5933,7 @@ tbody.collapsed *.less {
                     <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
                     <td><label for="submit_spamo">SpaMo</label></td>
                     <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existance of a complex.</label></td>
+                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
                   </tr>
                 </table>
               </div>
@@ -6009,7 +6045,15 @@ tbody.collapsed *.less {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#inputs_sec">Inputs &amp; Settings</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="#info_sec">Program information</a>
+      <a class="jump" href="#info_sec">Program Information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="dreme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="dreme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <script>
+        make_help_button($("results_txt_help"), "pop_results_txt");
+        make_help_button($("results_xml_help"), "pop_results_xml");
+      </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
     <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>

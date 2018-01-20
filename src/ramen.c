@@ -78,10 +78,10 @@ typedef struct  {
   int repeats; //how many times to sample for p-value.
   int verbose;
   double pvalue_cutoff;
-  BOOLEAN_T log_fscores;
-  BOOLEAN_T log_pwmscores;
-  BOOLEAN_T linreg_normalise;
-  BOOLEAN_T linreg_switchxy;
+  bool log_fscores;
+  bool log_pwmscores;
+  bool linreg_normalise;
+  bool linreg_switchxy;
   char* linreg_dump_dir;
   int number_motif_files;
 } ramen_arg_t;
@@ -92,7 +92,7 @@ typedef struct {
   MOTIF_T* motifs;
   int num;
   ARRAY_T* bg_freqs;
-  BOOLEAN_T has_reverse_strand;
+  bool has_reverse_strand;
 } ramen_motifs_t;
 
 typedef struct {
@@ -275,7 +275,7 @@ void ramen_getopt(int argc, char *argv[]) {
   char* option_name = NULL;
   char* option_value = NULL;
   const char * message = NULL;
-  BOOLEAN_T bad_options = FALSE;
+  bool bad_options = false;
   int i;
 
   if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
@@ -315,27 +315,27 @@ void ramen_getopt(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "log-fscores") == 0) {
       if (strcmp(option_value,"on")==0) {
-        args.log_fscores = TRUE;
+        args.log_fscores = true;
       } else if (strcmp(option_value,"off")==0){
-        args.log_fscores = FALSE;
+        args.log_fscores = false;
       } else {
         ramen_usage();
         ramen_terminate(1);
       }
     } else if (strcmp(option_name, "log-pwmscores") == 0) {
       if (strcmp(option_value,"on")==0) {
-        args.log_pwmscores = TRUE;
+        args.log_pwmscores = true;
       } else if (strcmp(option_value,"off")==0){
-        args.log_pwmscores = FALSE;
+        args.log_pwmscores = false;
       } else {
         ramen_usage();
         ramen_terminate(1);
       }
     } else if (strcmp(option_name, "normalise-motifs") == 0) {
       if (strcmp(option_value,"on")==0) {
-        args.linreg_normalise = TRUE;
+        args.linreg_normalise = true;
       } else if (strcmp(option_value,"off")==0){
-        args.linreg_normalise = FALSE;
+        args.linreg_normalise = false;
       } else {
         ramen_usage();
         ramen_terminate(1);
@@ -344,9 +344,9 @@ void ramen_getopt(int argc, char *argv[]) {
       args.linreg_dump_dir = option_value;
     } else if (strcmp(option_name, "linreg-switchxy") == 0) {
       if (strcmp(option_value,"on")==0) {
-        args.linreg_switchxy = TRUE;
+        args.linreg_switchxy = true;
       } else if (strcmp(option_value,"off")==0){
-        args.linreg_switchxy = FALSE;
+        args.linreg_switchxy = false;
       } else {
         ramen_usage();
         ramen_terminate(1);
@@ -377,22 +377,22 @@ void ramen_getopt(int argc, char *argv[]) {
    */
   if (args.motif_filenames == NULL) {
     fprintf(stderr, "Error: Motif file not specified.\n");
-    bad_options = TRUE;
+    bad_options = true;
   } else {
     int i;
     for (i = 0; i < args.number_motif_files; i++) {
       if (!file_exists(args.motif_filenames[i])) {
         fprintf(stderr, "Error: Specified motif '%s' file does not exist.\n", args.motif_filenames[i]);
-        bad_options = TRUE;
+        bad_options = true;
       }
     }
   }
   if (args.sequence_filename == NULL) {
     fprintf(stderr, "Error: Sequence file not specified.\n");
-    bad_options = TRUE;
+    bad_options = true;
   } else if (!file_exists(args.sequence_filename)) {
     fprintf(stderr, "Error: Specified sequence file does not exist.\n");
-    bad_options = TRUE;
+    bad_options = true;
   }
 
   if (args.bg_format == MOTIF_BG) { //bgfile is the same as the motif file.
@@ -430,22 +430,22 @@ ARRAY_T* ramen_load_background(ALPH_T *alph) {
 
 ramen_motifs_t* ramen_load_motifs(ALPH_T *alph, ARRAY_T *bg_freqs) {
   ramen_motifs_t *motifs;
-  BOOLEAN_T read_file = FALSE;
+  bool read_file = false;
   MREAD_T *mread;
   ARRAYLST_T* read_motifs;
   int num_motifs_before_rc;
   int i;
   int j;
 
-  motifs = malloc(sizeof(ramen_motifs_t));
+  motifs = mm_malloc(sizeof(ramen_motifs_t));
   memset(motifs, 0, sizeof(ramen_motifs_t));
   read_motifs = arraylst_create();
   for (i = 0; i < args.number_motif_files; i++) {
-    mread = mread_create(args.motif_filenames[i], OPEN_MFILE);
+    mread = mread_create(args.motif_filenames[i], OPEN_MFILE, true);
     if (args.bg_format == FILE_BG) {
-      mread_set_bg_source(mread, args.bg_filename);
+      mread_set_bg_source(mread, args.bg_filename, NULL);
     } else {
-      mread_set_background(mread, bg_freqs);
+      mread_set_background(mread, bg_freqs, NULL);
     }
     mread_set_pseudocount(mread, args.pseudocount);
 
@@ -502,7 +502,7 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
   double avg_seq_length = 0;
 
   //Open the file.
-  if (open_file(args.sequence_filename, "r", FALSE, "FASTA", "sequences", &seq_file) == 0) {
+  if (open_file(args.sequence_filename, "r", false, "FASTA", "sequences", &seq_file) == 0) {
     fprintf(stderr, "Couldn't open the file %s.\n", args.sequence_filename);
     ramen_terminate(1);
   }
@@ -515,9 +515,9 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
   *seq_fscores_p = allocate_array(num_seqs);
 
   //Allocate the required space for results
-  results = malloc(sizeof(double*) * motifs->num);
+  results = mm_malloc(sizeof(double*) * motifs->num);
   for (i=0;i<motifs->num;i++) {
-    results[i] = malloc(sizeof(double)*num_seqs);
+    results[i] = mm_malloc(sizeof(double)*num_seqs);
   }
 
   for (j=0;j<num_seqs;j++) {
@@ -540,9 +540,9 @@ double** ramen_scan_sequences(ramen_motifs_t *motifs, ARRAY_T **seq_fscores_p) {
           NULL, NULL, //No need to pass PSSM.
           get_motif_freqs(motif_at(motifs->motifs, motifindex)),
           get_motif_freqs(motif_at(motifs->motifs, motifindex+1)),
-          AVG_ODDS, 0, TRUE, 0, motifs->bg_freqs);
+          AVG_ODDS, 0, true, 0, motifs->bg_freqs);
 
-      if (TRUE == args.linreg_normalise) {
+      if (true == args.linreg_normalise) {
         int k;
         double maxscore = 1;
         motif = motif_at(motifs->motifs, motifindex);
@@ -588,21 +588,21 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
   ramen_result_t* r;
 
   //Allocate memory or set initial values
-  r = malloc(sizeof(ramen_result_t)); //allocate space, as a ptr to this will go in the array later
+  r = mm_malloc(sizeof(ramen_result_t)); //allocate space, as a ptr to this will go in the array later
   //that's why we don't free it in this loop.
-  x = malloc(sizeof(double)*seq_num);
-  y = malloc(sizeof(double)*seq_num);
+  x = mm_malloc(sizeof(double)*seq_num);
+  y = mm_malloc(sizeof(double)*seq_num);
 
   //Now we need to copy the scores into two double arrays
   //Use LOG macro so that log(0) 'works'
   for (j=0; j < seq_num; j++) {
-    if (args.log_fscores == TRUE) {
+    if (args.log_fscores == true) {
       y[j] = LOG(get_array_item(j, seq_fscores));
     } else {
       y[j] = get_array_item(j, seq_fscores);
     }
 
-    if (args.log_pwmscores == TRUE) {
+    if (args.log_pwmscores == true) {
       x[j] = LOG(results[motif_num][j]);
     } else {
       x[j] = results[motif_num][j];
@@ -618,7 +618,7 @@ ramen_result_t* ramen_do_linreg_test(ramen_motifs_t *motifs, ARRAY_T *seq_fscore
   if(args.linreg_dump_dir != NULL) {
     FILE *fh;
     char* filename;
-    filename = malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
+    filename = mm_malloc(sizeof(char)*(strlen(args.linreg_dump_dir) + 50));
     sprintf(filename, "%s/%s.tsv", args.linreg_dump_dir, get_motif_id(motif_at(motifs->motifs, motif_index)));
 
     fh = fopen(filename, "w");
@@ -677,7 +677,7 @@ ramen_result_t** ramen_get_scores(ramen_motifs_t *motifs, ARRAY_T *seq_fscores, 
   int i;
 
   //allocate space for final one result per motif array.
-  rsr = malloc(sizeof(ramen_result_t*)*motifs->num);
+  rsr = mm_malloc(sizeof(ramen_result_t*)*motifs->num);
 
   for(i = 0; i < motifs->num; i++) {
     fprintf(stderr, "\rScoring %i of %i motifs...", i+1, motifs->num);
@@ -812,11 +812,11 @@ void ramen_set_defaults() {
   default_args.pseudocount = 0.25;
   default_args.repeats = 10000;
   default_args.verbose = NORMAL_VERBOSE;
-  default_args.log_pwmscores = FALSE;
-  default_args.log_fscores = TRUE;
-  default_args.linreg_normalise = TRUE;
+  default_args.log_pwmscores = false;
+  default_args.log_fscores = true;
+  default_args.linreg_normalise = true;
   default_args.linreg_dump_dir = NULL;
-  default_args.linreg_switchxy = FALSE;
+  default_args.linreg_switchxy = false;
   //Now copy the defaults into the real args
   memcpy(&args, &default_args, sizeof(ramen_arg_t));
 }

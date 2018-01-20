@@ -17,6 +17,8 @@ td.right {text-align: right; padding-right: 1cm;}
 <td bgcolor="#00FFFF"><a href="#database_and_motifs"><b>Database and Motifs</b></a></td>
 <td bgcolor="#DDFFDD"><a href="#sec_i"><b>High-scoring Motif Occurences</b></a></td>
 <td bgcolor="#DDDDFF"><a href="#debugging_information"><b>Debugging Information</b></a></td>
+<td bgcolor="#FFDD00"><a href="fimo.tsv""><b>Results in TSV Format</b></a></td>
+<td bgcolor="#FFDDFF"><a href="fimo.gff""><b>Results in GFF3 Format</b></a></td>
 </tr>
 </table>
 <br/>
@@ -25,7 +27,7 @@ td.right {text-align: right; padding-right: 1cm;}
 <center><big><b>FIMO - Motif search tool</b></big></center>
 <hr>
 <p>
-FIMO version 4.12.0, (Release date: Tue Jun 27 02:09:01 2017 -0700)
+FIMO version 5.0.0, (Release date: Sat Oct 28 09:21:30 2017 -0700)
 </p>
 <p>
 For further information on how to interpret these results
@@ -3040,9 +3042,9 @@ A 0.256 C 0.244 G 0.244 T 0.256 </p>
 There were 153 motif occurences with a p-value less than 0.0001.
 
 The full set of motif occurences can be seen in the
-tab-delimited plain text output file
-<a href="fimo.txt">fimo.txt</a>, 
-the GFF file 
+TSV (tab-delimited values) output file
+<a href="fimo.tsv">fimo.tsv</a>, 
+the GFF3 file 
 <a href="fimo.gff">fimo.gff</a> 
 which may be suitable for uploading to the 
 <a href="http://genome.ucsc.edu/cgi-bin/hgTables">UCSC Genome Table Browser</a>
@@ -3051,7 +3053,7 @@ or the XML file
 <a href="fimo.xml">fimo.xml</a>.
 </li>
 <li>
-The p-value of a motif occurrence is defined as the
+The <i>p</i>-value of a motif occurrence is defined as the
 probability of a random sequence of the same length as the motif
 matching that position of the sequence with as good or better a score.
 </li>
@@ -3064,7 +3066,7 @@ the position-dependent scoring matrix that represents the motif.
 The q-value of a motif occurrence is defined as the
 false discovery rate if the occurrence is accepted as significant.
 </li>
-<li>The table is sorted by increasing p-value.</li>
+<li>The table is sorted by increasing <i>p</i>-value.</li>
 </ul>
 <table border="1">
 <thead>
@@ -4774,7 +4776,7 @@ false discovery rate if the occurrence is accepted as significant.
 Command line:
 </p>
 <pre>
-/Users/cegrant/meme_4.12.0/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna
+/Users/t.bailey/meme_hg/discriminative-meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0545.1 JASPAR_CORE_2014.meme memechip_example_output_files/Klf1.fna
 </pre>
 <p>
 Settings:

@@ -41,7 +41,7 @@ my $ST_IN_MODEL = [
   &_struc_setting('nmotifs', $int_trim_re),
   &_struc_setting('evalue_threshold', \&_value_evalue),
   &_struc_setting('object_function', $trim_re), #TODO stricter RE
-  &_struc_setting('use_llr', $trim_re),
+  &_struc_setting('spfun', $trim_re),
   &_struc_setting('min_width', $int_trim_re),
   &_struc_setting('max_width', $int_trim_re),
   # These optional values were in Tim's experimental "new" MEME branch...
@@ -61,23 +61,30 @@ my $ST_IN_MODEL = [
   &_struc_setting('wnsites', $num_trim_re),
   &_struc_setting('spmap', qr/^\s*(pam|uni)\s*$/),
   &_struc_setting('spfuzz', $num_trim_re),
-  &_struc_setting('prior', qr/^\s*(addone|dirichlet|dmix|megadmix|megap)\s*$/),
+  &_struc_setting('prior', qr/^\s*(addone|dirichlet|dmix|mega|megap)\s*$/),
   &_struc_setting('beta', $num_trim_re),
   &_struc_setting('maxiter', $int_trim_re),
   &_struc_setting('distance', $num_trim_re),
-  &_struc_setting('num_sequences', $int_trim_re),
+  #&_struc_setting('num_sequences', $int_trim_re),
   &_struc_setting('num_positions', $int_trim_re),
   &_struc_setting('seed', qr/^\s*(\-?\d+)\s*$/),
-  &_struc_setting('ctfrac', $num_trim_re),
-  &_struc_setting('maxwords', qr/^\s*(\-?\d+)\s*$/),
+  &_struc_setting('hsfrac', $num_trim_re),
+  &_struc_setting('searchsize', $int_trim_re),
+  &_struc_setting('maxsize', $int_trim_re),
+  &_struc_setting('norand', qr/^\s*(yes|no)\s*$/),
+  &_struc_setting('csites', qr/^\s*(\-?\d+)\s*$/, 1),
   &_struc_setting('strands', qr/^\s*(both|forward|none)\s*$/),
+  &_struc_setting('brief', $int_trim_re),
+  &_struc_setting('psp_file', $trim_re),
   &_struc_setting('priors_file', $trim_re),
   &_struc_setting('reason_for_stopping', $trim_re),
-  &_struc_alph_freqs('background_frequencies', [{ATR => 'source', VAL => $text_re}])
+  #&_struc_setting('back_order', $int_trim_re),
+  &_struc_alph_freqs('background_frequencies', [{ATR => 'source', VAL => $text_re},
+	{ATR => 'order', VAL => $int_trim_re}])
 ];
 my $ST_IN_TRSET = [ # training set
   &_struc_alphabet(ID2SYM_AS => 'id_to_sym', SYM2ID_AS => 'sym_to_id', ALPH_AS => 'alph'),
-  {ELE => 'sequence', RPT => $RPT_ALO, ATRS => [
+  {ELE => 'sequence', RPT => $RPT_ANY, ATRS => [
       {ATR => 'id', VAL => qr/^sequence_(\d+)$/},
       {ATR => 'name', VAL => $text_re},
       {ATR => 'length', VAL => $int_re},
@@ -86,8 +93,14 @@ my $ST_IN_TRSET = [ # training set
 ];
 my $ST_IN_MEME = [
   {ELE => 'training_set', TO => $ST_IN_TRSET, ATRS => [
-      {ATR => 'datafile', VAL => $text_re},
-      {ATR => 'length', VAL => $int_re}]},
+      {ATR => 'primary_sequences', VAL => $text_re},
+      {ATR => 'primary_count', VAL => $int_re},
+      {ATR => 'primary_positions', VAL => $int_re},
+      {ATR => 'control_sequences', VAL => $text_re},
+      {ATR => 'control_count', VAL => $int_re},
+      {ATR => 'control_positions', VAL => $int_re}
+    ]
+  },
   {ELE => 'model', TO => $ST_IN_MODEL, SILENT => 1, END => \&_call_handle_settings},
   {ELE => 'motifs', TO => [&_struc_motif()]},
   {ELE => 'scanned_sites_summary', RPT => $RPT_OPT, TO => $ST_IN_SSS, ATRS => [
@@ -166,7 +179,7 @@ sub _struc_contributing_site {
       NAME => 'site',
       HANDLE => $fn_contributing_site,
       WATCH => $fn_init,
-      RPT => $RPT_ALO,
+      RPT => $RPT_ANY,
       ATRS => [
         {ATR => 'sequence_id', VAL => qr/^sequence_(\d+)$/},
         {ATR => 'position', VAL => $int_re},

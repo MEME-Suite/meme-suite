@@ -108,7 +108,7 @@ bool test_motif_mark
 
 /***********************************************************************
  * Get the motif strands
- * TRUE if the motif was created looking at both strands
+ * true if the motif was created looking at both strands
  ***********************************************************************/
 #define get_motif_strands(motif) (((motif)->flags & MOTIF_BOTH_STRANDS) != 0)
 
@@ -196,7 +196,7 @@ bool has_motif_zeros
 /***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
-BOOLEAN_T have_motif
+bool have_motif
   (char*    motif_id,
    int      num_motifs,
    MOTIF_T* motifs);
@@ -311,7 +311,7 @@ double compute_motif_complexity
  *
  ***********************************************************************/
 int get_info_content_position
-  (BOOLEAN_T from_start, // Count from start?  Otherwise, count from end.
+  (bool from_start, // Count from start?  Otherwise, count from end.
    float     threshold,  // Information content threshold (in 0-100).
    ARRAY_T*  background, // Background distribution.
    MOTIF_T*  a_motif);

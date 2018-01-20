@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"
@@ -63,7 +62,7 @@ REGEX_MOTIF_T* init_regexmotif(MOMO_OPTIONS_T* options,
   int width_no_center = options->width - 1;
   int i;
   REGEX_MOTIF_T* regexmotif = mm_malloc(sizeof(REGEX_MOTIF_T));
-  regexmotif->conserved = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T)*(width_no_center));
+  regexmotif->conserved = (bool*) mm_malloc(sizeof(bool)*(width_no_center));
   for (i = 0; i < width_no_center; ++i) {
     regexmotif->conserved[i] = false;
   }
@@ -83,7 +82,7 @@ REGEX_MOTIF_T* duplicate_regexmotif(REGEX_MOTIF_T* regexmotif,
   int width_no_center = options->width - 1;
   int i;
   REGEX_MOTIF_T* duplicate = mm_malloc(sizeof(REGEX_MOTIF_T));
-  duplicate->conserved = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T)*(width_no_center));
+  duplicate->conserved = (bool*) mm_malloc(sizeof(bool)*(width_no_center));
   for (i = 0; i < width_no_center; ++i) {
     duplicate->conserved[i] = regexmotif->conserved[i];
   }
@@ -250,12 +249,12 @@ char* regexmotif_to_string(REGEX_MOTIF_T* regexmotif,
 /**
  * Returns if the sequence contains the regexmotif. Returns false if regexmotif is null.
  */
-BOOLEAN_T sequence_contains_regexmotif(REGEX_MOTIF_T* regexmotif,
+bool sequence_contains_regexmotif(REGEX_MOTIF_T* regexmotif,
                                        char* sequence,
                                        MOMO_OPTIONS_T* options,
                                        SUMMARY_T* summary) {
   if (regexmotif == NULL) {
-    return FALSE;
+    return false;
   }
   int i;
   int width_no_center = options->width - 1;
@@ -269,14 +268,14 @@ BOOLEAN_T sequence_contains_regexmotif(REGEX_MOTIF_T* regexmotif,
       if (alph_letters_substring) {
         int aa_idx = alph_letters_substring - alph_letters;
         if (get_matrix_cell_defcheck(i, aa_idx, regexmotif->residues) != 1.0) {
-          return FALSE;
+          return false;
         }
       } else {
-        return FALSE;
+        return false;
       }
     }
   }
-  return TRUE;
+  return true;
 }
 
 /**
@@ -306,19 +305,19 @@ double compute_peptides_dl(ARRAYLST_T* regexmotifs,
   
   // for each peptide
   for (i = 0; i < arraylst_size(mod_info->seq_list); ++i) {
-    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list));
+    SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list));
     char* sequence = get_raw_sequence(seq_object);
     // number of bits to store does this sequence contain motifs?
     result += 1.0;
     
     // which of the motifs are in this sequence?
-    BOOLEAN has_motif = FALSE;
+    bool has_motif = false;
     
-    BOOLEAN_T within_sequence[arraylst_size(regexmotifs)];
+    bool within_sequence[arraylst_size(regexmotifs)];
     for (j = 0; j < arraylst_size(regexmotifs); ++j) {
       within_sequence[j] = sequence_contains_regexmotif(arraylst_get(j, regexmotifs), sequence, options, summary);
       if (within_sequence[j]) {
-        has_motif = TRUE;
+        has_motif = true;
       }
     }
     
@@ -391,13 +390,13 @@ double add_residue(ARRAYLST_T* regexmotifs,
                    MOMO_OPTIONS_T* options,
                    SUMMARY_T* summary,
                    MOD_INFO_T* mod_info,
-                   BOOLEAN_T update) {
+                   bool update) {
   // Original state
   REGEX_MOTIF_T* regexmotif = arraylst_get(number, regexmotifs);
   double init_state = get_matrix_cell_defcheck(position, residue, regexmotif->residues);
-  BOOLEAN_T init_conserved = regexmotif->conserved[position];
+  bool init_conserved = regexmotif->conserved[position];
   
-  regexmotif->conserved[position] = TRUE;
+  regexmotif->conserved[position] = true;
   set_matrix_cell_defcheck(position, residue, 1.0, regexmotif->residues);
   
   double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
@@ -421,7 +420,7 @@ double remove_motif(ARRAYLST_T* regexmotifs,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
                     MOD_INFO_T* mod_info,
-                    BOOLEAN update) {
+                    bool update) {
   REGEX_MOTIF_T* regexmotif = arraylst_remove(number, regexmotifs);
   double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
   if (!update) {
@@ -443,7 +442,7 @@ double merge_motifs(ARRAYLST_T* regexmotifs,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
                     MOD_INFO_T* mod_info,
-                    BOOLEAN_T update) {
+                    bool update) {
 
   int i;
   int j;
@@ -498,7 +497,7 @@ MODL_STEP_T* get_best_merge(ARRAYLST_T* regexmotifs,
   MODL_STEP_T* merge_step = init_modl_step(MERGE, 0, 0, 0, 0, INFINITY);
   for (i = 0; i < arraylst_size(regexmotifs); ++i) {
     for (j = i+1; j < arraylst_size(regexmotifs); ++j) {
-      double dl = merge_motifs(regexmotifs, bg_freqs, max_motifs, i, j, options, summary, mod_info, FALSE);
+      double dl = merge_motifs(regexmotifs, bg_freqs, max_motifs, i, j, options, summary, mod_info, false);
       if (dl < merge_step->score) {
         merge_step->mtfIdx1 = i;
         merge_step->mtfIdx2 = j;
@@ -532,7 +531,7 @@ MODL_STEP_T* get_best_add(ARRAYLST_T* regexmotifs,
     for (i = 0; i < width_no_center; ++i) {
       for (j = 0; j < strlen(alph_letters); ++j) {
         double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
-                                arraylst_size(regexmotifs)-1, i, j, options, summary, mod_info, FALSE);
+                                arraylst_size(regexmotifs)-1, i, j, options, summary, mod_info, false);
         if (dl < add_step->score) {
           add_step->position = i;
           add_step->residue = j;
@@ -582,7 +581,7 @@ MODL_STEP_T* get_best_append(ARRAYLST_T* regexmotifs,
           for (l = 0; l < strlen(alph_letters); ++l) {
             if (get_matrix_cell_defcheck(k, l, dup->residues) != 1.0) {
               double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
-                                      arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, FALSE);
+                                      arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, false);
               if (dl < append_step->score) {
                 append_step->mtfIdx1 = i;
                 append_step->mtfIdx2 = j;
@@ -637,7 +636,7 @@ MODL_STEP_T* get_best_replace(ARRAYLST_T* regexmotifs,
         for (l = 0; l < strlen(alph_letters); ++l) {
           if (get_matrix_cell_defcheck(k, l, replace_motif->residues) != 1.0) {
             double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
-                                    arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, FALSE);
+                                    arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, false);
             if (dl < replace_step->score) {
               replace_step->mtfIdx1 = i;
               replace_step->mtfIdx2 = j;
@@ -671,7 +670,7 @@ MODL_STEP_T* get_best_remove(ARRAYLST_T* regexmotifs,
   int i;
   MODL_STEP_T* remove_step = init_modl_step(REMOVE, 0, 0, 0, 0, INFINITY);
   for (i = 0; i < arraylst_size(regexmotifs) - 1; ++i) {
-    double dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, FALSE);
+    double dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
     if (dl < remove_step->score) {
       remove_step->mtfIdx1 = i;
       remove_step->score = dl;
@@ -693,17 +692,17 @@ void do_step(MODL_STEP_T* step,
   
   if (step->op == MERGE) {
     merge_motifs(regexmotifs, bg_freqs, max_motifs, step->mtfIdx1, step->mtfIdx2,
-                 options, summary, mod_info, TRUE);
+                 options, summary, mod_info, true);
   } else if (step->op == ADD) {
     REGEX_MOTIF_T* empty_motif = init_regexmotif(options, summary);
     arraylst_add(empty_motif, regexmotifs);
     add_residue(regexmotifs, bg_freqs, max_motifs, arraylst_size(regexmotifs)-1,
-                step->position, step->residue, options, summary, mod_info, TRUE);
+                step->position, step->residue, options, summary, mod_info, true);
   } else if (step->op == APPEND) {
     REGEX_MOTIF_T* dup = duplicate_regexmotif(arraylst_get(step->mtfIdx1, regexmotifs), options, summary);
     arraylst_add(dup, regexmotifs);
     add_residue(regexmotifs, bg_freqs, max_motifs, arraylst_size(regexmotifs)-1,
-                step->position, step->residue, options, summary, mod_info, TRUE);
+                step->position, step->residue, options, summary, mod_info, true);
     if (step->mtfIdx2 < arraylst_size(regexmotifs)-1) {
       arraylst_remove(step->mtfIdx2, regexmotifs);
     }
@@ -711,7 +710,7 @@ void do_step(MODL_STEP_T* step,
     REGEX_MOTIF_T* replace_motif = arraylst_remove(step->mtfIdx1, regexmotifs);
     arraylst_add(replace_motif, regexmotifs);
     add_residue(regexmotifs, bg_freqs, max_motifs, arraylst_size(regexmotifs)-1,
-                step->position, step->residue, options, summary, mod_info, TRUE);
+                step->position, step->residue, options, summary, mod_info, true);
     if (step->mtfIdx2 < arraylst_size(regexmotifs)-1) {
       arraylst_remove(step->mtfIdx2, regexmotifs);
     }
@@ -750,12 +749,12 @@ ARRAYLST_T* get_best_motif_list(ARRAYLST_T* best_ops,
       // Get number of sequences affected by this set
       int num_affected = 0;
       for (j = 0; j < arraylst_size(seq_list); ++j) {
-        SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
+        SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
         char* sequence = get_raw_sequence(seq_object);
-        BOOLEAN_T contains_motif = FALSE;
+        bool contains_motif = false;
         for (k = 0; k < arraylst_size(temp); ++k) {
           if (sequence_contains_regexmotif(arraylst_get(k, temp), sequence, options, summary)) {
-            contains_motif = TRUE;
+            contains_motif = true;
           }
         }
         if (contains_motif) {
@@ -835,9 +834,9 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
   ARRAYLST_T* seq_list = mod_info->seq_list;
   
   // each seq should only be added to one motif. True if seq is part of a motif
-  BOOLEAN_T status[arraylst_size(seq_list)];
+  bool status[arraylst_size(seq_list)];
   for (i = 0; i < arraylst_size(seq_list); ++i) {
-    status[i] = FALSE;
+    status[i] = false;
   }
   
   for (i = 0; i < arraylst_size(finalscores); ++i) {
@@ -849,12 +848,12 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     ARRAYLST_T* matching_seqs = arraylst_create();
     ARRAYLST_T* matching_chars = arraylst_create();
     for (j = 0; j < arraylst_size(seq_list); ++j) {
-      SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeats) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
+      SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
       char* sequence = get_raw_sequence(seq_object);
       if (!status[j] && sequence_contains_regexmotif(motif, sequence, options, summary)) {
         arraylst_add(arraylst_get(j, seq_list), matching_seqs);
         arraylst_add(sequence, matching_chars);
-        status[j] = TRUE;
+        status[j] = true;
       }
     }
     
@@ -1020,13 +1019,13 @@ void create_modl_motifs(SUMMARY_T* summary,
  of it later on for simple greedy algorithm.
  
 double add_residue(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number, int position,
-             int residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, BOOLEAN_T update) {
+             int residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, bool update) {
   // Original state
   REGEX_MOTIF_T* regexmotif = regexmotifs[number];
   double init_state = get_matrix_cell_defcheck(position, residue, regexmotif->residues);
-  BOOLEAN_T init_conserved = regexmotif->conserved[position];
+  bool init_conserved = regexmotif->conserved[position];
   
-  regexmotif->conserved[position] = TRUE;
+  regexmotif->conserved[position] = true;
   set_matrix_cell_defcheck(position, residue, 1.0, regexmotif->residues);
   
   double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
@@ -1040,7 +1039,7 @@ double add_residue(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_moti
 }
 
 double remove_motif(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number,
-              MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, BOOLEAN update) {
+              MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, bool update) {
   REGEX_MOTIF_T* regexmotif = regexmotifs[number];
   regexmotifs[number] = NULL;
   double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
@@ -1052,25 +1051,25 @@ double remove_motif(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_mot
   return dl;
 }
 
-MODL_STEP_T get_best_add_remove(BOOLEAN_T new_motif, REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number, int position,
+MODL_STEP_T get_best_add_remove(bool new_motif, REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number, int position,
                                   int residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info) {
   int i;
   // Original state
   REGEX_MOTIF_T* regexmotif = regexmotifs[number];
   double init_state = get_matrix_cell_defcheck(position, residue, regexmotif->residues);
-  BOOLEAN_T init_conserved = regexmotif->conserved[position];
+  bool init_conserved = regexmotif->conserved[position];
   
   MODL_STEP_T best_add;
   best_add.op = new_motif ? ADD : MERGE;
   best_add.number = number;
   best_add.position = position;
   best_add.residue = residue;
-  best_add.score = add_residue(regexmotifs, bg_freqs, max_motifs, number, position, residue, options, summary, mod_info, TRUE);
+  best_add.score = add_residue(regexmotifs, bg_freqs, max_motifs, number, position, residue, options, summary, mod_info, true);
   
   // try remove
   for (i = 0; i < max_motifs; ++i) {
     if (regexmotifs[i] != NULL && i != number) {
-      double add_remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, FALSE);
+      double add_remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
       if (add_remove_dl < best_add.score) {
         best_add.op = new_motif ? ADD_REMOVE : MERGE_REMOVE;
         best_add.remove_number = i;
@@ -1092,7 +1091,7 @@ void do_step(MODL_STEP_T step, REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, 
     regexmotifs[step.number] = init_regexmotif(options, summary);
   }
   if (step.op != REMOVE) {
-    add_residue(regexmotifs, bg_freqs, max_motifs, step.number, step.position, step.residue, options, summary, mod_info, TRUE);
+    add_residue(regexmotifs, bg_freqs, max_motifs, step.number, step.position, step.residue, options, summary, mod_info, true);
   }
   if (step.op == REMOVE || step.op == ADD_REMOVE || step.op == MERGE_REMOVE) {
     cleanup_regexmotif(regexmotifs[step.remove_number]);
@@ -1116,7 +1115,7 @@ MODL_STEP_T get_best_step(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int m
     null_idx++;
   }
   
-  BOOLEAN new_motif = (regexmotifs[null_idx] == NULL);
+  bool new_motif = (regexmotifs[null_idx] == NULL);
   
   // Get best step for add, merge, add/remove, merge/remove
   for (i = 0; i < max_motifs; ++i) {
@@ -1149,7 +1148,7 @@ MODL_STEP_T get_best_step(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int m
   // Get best step for remove
   for (i = 0; i < max_motifs; ++i) {
     if (regexmotifs[i] != NULL) {
-      double remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, FALSE);
+      double remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
       if (remove_dl < best_step.score) {
         best_step.op = REMOVE;
         best_step.remove_number = i;

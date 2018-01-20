@@ -4,7 +4,7 @@
 *       Author: Timothy L. Bailey                                       *
 *                                                                       *
 *       Copyright                                                       *
-*       (1994 - 2015) The Regents of the University of California.      *
+*       (1994 - 2017) The Regents of the University of California.      *
 *       All Rights Reserved.                                            *
 *                                                                       *
 *       Permission to use, copy, modify, and distribute any part of     *
@@ -68,10 +68,8 @@
 #include "sp_matrix.h"
 #include "utils.h"
 #include "xml-util.h"
-#include "display_globals.h"
 #include "string-builder.h"
 
- // FIXME ??? 
 #ifndef PARALLEL
 #define mpMyID() 0
 #endif
@@ -80,10 +78,6 @@
 extern double sqrt(double x);
 
 // local subroutines 
-static void erase(
-  DATASET *dataset, // the dataset 
-  MODEL *model // the model 
-);
 static bool save_candidate(
   MODEL *model, // final model 
   DATASET *dataset, // the dataset 
@@ -92,12 +86,6 @@ static bool save_candidate(
   double best_sig, // best significance 
   int best_w, // best width
   double best_llr // best motif LLR
-);
-static bool init_model(
-  S_POINT *s_point, // the starting point 
-  MODEL *model, // the model to intialize 
-  DATASET *dataset, // the dataset 
-  int imotif // motif number 
 );
 
 /*
@@ -134,7 +122,7 @@ int meme_main(
   char *argv[],
   ARRAYLST_T* seq_array,
   int width,
-  BOOLEAN_T eliminate_repeats
+  bool eliminate_repeats
 )
 {
   int i, imotif;
@@ -155,6 +143,8 @@ int meme_main(
   char * xml_filename = "meme.xml";
   char * html_filename = "meme.html";
   FILE *text_output = NULL; // File for text output 
+
+  int min_w, max_w;
 
 #ifdef PARALLEL
   int start_start, incr;
@@ -182,7 +172,10 @@ int meme_main(
     argc, argv, &model, &best_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output, seq_array, width, eliminate_repeats
   );
-  if (model->all_widths)
+  // Save the minimum and maximum widths.
+  min_w = model->min_w;
+  max_w = model->max_w;
+  if (model->all_widths && !NO_STATUS)
     fprintf(stderr, "all widths from min to max\n");
   nmotifs = dataset->nmotifs; // number of motifs to find 
   Resize(candidates, model->max_w+2, CANDIDATE); // motif candidates; max_w+2 in case -pal given 
@@ -207,20 +200,30 @@ int meme_main(
   print_command_summary(model, dataset, text_output);
 
   if (!NO_STATUS) {
-    fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
+    fprintf(stderr, "\nseqs=%6d, min_w=%4ld, max_w=%5ld, total_size=%9d\n",
       dataset->n_samples, dataset->min_slength, dataset->max_slength,
       dataset->total_res);
   }
 
   // Find a concept and erase it loop 
+  OBJTYPE objfun = dataset->objfun;
+  int ncons = dataset->p_point->c;			// number of consensus sequences provided by user
   for (imotif=1; imotif<=nmotifs; imotif++) {
-    S_POINT *s_points = NULL; // array of starting points 
-    int i_start; // index in s_points 
-    uint8_t *e_cons = dataset->p_point->e_cons0[imotif-1]; // consensus sequence 
-    int best_w = 0; // best width 
-    double best_sig; // motif significance 
+    S_POINT *s_points = NULL; 		// array of starting points 
+    int i_start; 			// index in s_points 
+    uint8_t *e_cons = NULL;
+    int best_w = 0; 			// best width 
+    double best_sig; 			// motif significance 
     double best_llr;                    /* motif LLR */
-    int iter = 0; // total number of EM iterations 
+    int iter = 0; 			// total number of EM iterations 
+    model->min_w = min_w;		// Reset in case they were changed below.
+    model->max_w = max_w;
+
+    // Initialize from consensus?
+    if (ncons >= imotif) {
+      e_cons = dataset->p_point->e_cons0[imotif-1]; 	// consensus sequence 
+      model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
+    }
 
     // 29-05-06: Also print motif number if printing of sites is requested:
     if (!NO_STATUS) {
@@ -231,14 +234,8 @@ int meme_main(
       dataset->imotif = imotif;
     }
 
-    // known motif has been given 
-    if (dataset->nkmotifs > 0) {
-      model->min_w = model->max_w = dataset->motifs[imotif-1].width;
-      model->min_nsites = model->max_nsites = dataset->motifs[imotif-1].pos;
-    }
-
     // set up the array of starting points for EM 
-    s_points = get_starts(dataset, model, e_cons, &n_starts);
+    s_points = get_starts(dataset, neg_dataset, model, e_cons, &n_starts);
 
     // leave loop if no starts found 
     if (n_starts == 0) break;
@@ -276,11 +273,20 @@ int meme_main(
       // Count iters per loop. 
       model->iter = 0;
 
+      // don't optimize width if -cons given
+      if (ncons >= imotif) model->min_w = model->max_w = dataset->p_point->w[imotif-1];	
+
       // Run EM from the starting model 
-      em(model, dataset, neg_dataset);
+      em(model, dataset, neg_dataset, s_point);
 
       // Keep track of the total number of EM iterations. 
       iter += model->iter;
+
+      // Adjust the p-value by the number of tests and store in E-value of model.
+      if (objfun != Classic && objfun != NC) {
+        model->logev = model->logpv + log(n_starts);		// n * p
+        model->logpv = LOGEV(log(n_starts), model->logpv);	// 1-(1-p)**n
+      }
 
       // If requested, print the final MEME site predictions (for the "best"
       // starting point after EM has been completed)...
@@ -289,12 +295,12 @@ int meme_main(
         P_PROB pred_sites = model->maxima;
         int n_psites = model->nsites_dis;
         fprintf(stdout,
-                "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
-                " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
+	  "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
+	  " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
         double sig = model->logev;
         fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
-      } 
+      }
 
       /* store model as a candidate for best model;
          save model if best so far */
@@ -303,8 +309,6 @@ int meme_main(
         SWAP(MODEL*, model, best_model); // save model as best_model 
         best_sig = candidates[best_w].sig; // new best significance 
         best_llr = candidates[best_w].llr; // new best LLR
-//FIXME
-        //printf("best_w %d best_sig %g best_llr %g best_nsites_dis %d\n", best_w, best_sig, best_llr, best_model->nsites_dis);
       }
     } // starting point loop 
 
@@ -327,11 +331,6 @@ int meme_main(
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);
 #endif 
-
-    // Set the E-value of the model to the unbiased p-value.
-//FIXME
-//fprintf(stderr, "SELECTION pv: %g FINAL pv: %g CONS: %s\n", exp(model->logev), exp(model->logpv), model->cons);
-    if (dataset->objfun==NZ || dataset->objfun==CV || dataset->objfun==LL) model->logev = model->logpv;
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;
@@ -364,13 +363,12 @@ int meme_main(
     if (!no_print) {
       print_results(
         dataset,
-        neg_dataset,
         model,
-        neg_model,
         candidates,
         text_output
       );
     }
+
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
 #endif 
@@ -414,8 +412,8 @@ int meme_main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print summary\n", mpMyID()); fflush(stderr);
 #endif
-  if (!no_print && imotif)
-     print_summary(model, dataset, los, imotif, pv, text_output);
+  if (!no_print && imotif && (dataset->n_samples <= dataset->brief))
+    print_summary(model, dataset, imotif, text_output);
 
   // Record the reason for stopping
 #ifdef DEBUG_PARALLEL
@@ -496,12 +494,12 @@ int meme_main(
 #endif
 
     // Remove control samples from the primary dataset if needed.
-    if (dataset->objfun==NZ) dataset->n_samples = dataset->n_group[0];
+    if (objfun==NZ) dataset->n_samples = dataset->n_group[0];
 
     print_meme_file_xml(
       model,
       dataset,
-      los,
+      neg_dataset,
       imotif,
       motif_summaries,
       stopping_reason,
@@ -514,10 +512,6 @@ int meme_main(
 
     // Free arrays in motif_summaries
     for (i = 0; i < imotif; i++) {
-      // FIXME jj:
-      // it is width + 1 on the call to create_2array in display.c:record_results
-      // I don't think the +1 is used but I've choosen to leave it in case
-      // I've missed something
       free_2array(motif_summaries[i].pssm, motif_summaries[i].width + 1);
       free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
       free(motif_summaries[i].sites);
@@ -546,7 +540,7 @@ int meme_main(
             "have failed to create HTML output.\n");
       }
 
-      str_destroy(cmd, FALSE);
+      str_destroy(cmd, false);
       free(prog);
     } else {
       output_error = true;
@@ -562,14 +556,21 @@ int meme_main(
   free_2array(dataset->map, alph_size_wild(dataset->alph));
   free_2array(dataset->lomap, alph_size_wild(dataset->alph));
   free(dataset->command);
-  for (i = 0; i < dataset->p_point->c; i++) myfree(dataset->p_point->e_cons0[i]);
+  if (dataset->p_point->c > 0) {
+    for (i = 0; i < dataset->p_point->c; i++) {
+      myfree(dataset->p_point->e_cons0[i]);
+    }
+    myfree(dataset->p_point->w);
+    myfree(dataset->p_point->nsites);
+    myfree(dataset->p_point->e_cons0);
+  }
   free(dataset->p_point);
   free_PriorLib(dataset->priors->plib);
   free(dataset->priors);
   free_array(dataset->back);
   free(dataset->branch_params);
   free(dataset->res_freq);
-  for (i = 0; i < dataset->n_samples; i++) destroy_sample(dataset->samples[i]);
+  for (i = 0; i < dataset->n_samples; i++) free_sample(dataset->samples[i]);
   free(dataset->samples);
   free(dataset);
 
@@ -589,117 +590,9 @@ int main(
          char *argv[]
          )
 {
-  return meme_main(argc, argv, NULL, 0, FALSE);
+  return meme_main(argc, argv, NULL, 0, false);
 }
 #endif
-
-/**********************************************************************/
-/*
-        erase
-
-        For all models:
-          Reset the weights of the letters to probabilisticaly "erase"
-          the ones which occur in sites already found.
-
-*/
-/**********************************************************************/
-static void erase(
-  DATASET *dataset, // the dataset 
-  MODEL *model // the model 
-)
-{
-  int i, j, k;
-  int n_samples = dataset->n_samples; // number of sequences 
-  SAMPLE **samples = dataset->samples; // the sequences 
-  int w = model->w; // width of motif 
-  bool revcomp = model->invcomp;             // using both strands
-
-  /*
-    Set z from the maxima stored in the learned model.
-  */
-  set_z(model, dataset);
-
-  /*
-     z_ij is taken as the probability of a site occurring at i,j.
-     The probability of a position being in a site is taken
-     as the maximum of the z_ij for sites containing (overlapping) it.
-     w_ij is set to 1-max(z_ij) times its previous value which
-     reflects the independence assumption among motifs.
-  */
-  for (i=0; i<n_samples; i++)           { // sequence 
-    double *weights = samples[i]->weights; // w_ij 
-    int lseq = samples[i]->length; // seq length 
-    double *zi = samples[i]->z;                 // zi[j], j in [-lseq...+lseq]
-
-    if (lseq < w) continue; // sample too short for motif 
-
-    for (j=0; j<lseq; j++) { // position 
-      double max_z = 0.0;
-      // find largest probability that site overlaps this position 
-      for (k=MAX(0,j-w+1); k<=j && k<lseq-w+1; k++) {
-        int kk = k+1;                           // |Z_i| = kk
-        double z = revcomp ? MIN(1.0,Zi(-kk)+Zi(kk)) : Zi(kk);
-        max_z = MAX(max_z, z);
-      }
-      max_z = MIN(1.0, max_z); // fix roundoff errors 
-      // update the probability that position not in a site 
-      weights[j] *= 1.0 - max_z;
-    }
-  }
-
-  if (PRINT_W) print_wij(dataset);
-} // erase 
-
-/**********************************************************************/
-/*
-        init_model
-
-        Initialize a model from a starting point.
-
-        Returns false if starting point was not valid.
-*/
-/**********************************************************************/
-static bool init_model(
-  S_POINT *s_point, // the starting point 
-  MODEL *model, // the model to intialize 
-  DATASET *dataset, // the dataset 
-  int imotif // motif number 
-)
-{
-  int w0;
-
-  // skip if no good starting points found for w0, nsites0 
-  if (s_point->score == LITTLE) { return false; }
-
-  // initialize the new motif 
-  strcpy(model->cons0, s_point->cons0);
-  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
-  w0 = model->w = model->pw = s_point->w0;
-  init_theta(model->theta, s_point->e_cons0, w0, dataset->map, dataset->alph);
-
-  // initialize lambda 
-  model->lambda = MIN(s_point->nsites0/wps(dataset, w0), 1);
-  model->pal = dataset->pal;
-
-  // initialize prior estimate of number of sites 
-  model->psites = s_point->nsites0;
-
-//FIXME:
-//  printf("start_point: score %f cons %s\n", s_point->score, s_point->cons0);
-  if (PRINTALL) {
-    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
-      1, model->lambda, wps(dataset, w0));
-    print_theta(0, "", 2, model->nsites_dis, model->theta, model->w, 0, "",
-      dataset, stdout);
-  }
-
-  // init motif number 
-  model->imotif = imotif;
-  model->iseq = s_point->iseq;
-  model->ioff = s_point->ioff;
-
-  return true;
-} // init_model 
 
 /**********************************************************************/
 /*
@@ -723,7 +616,7 @@ static bool save_candidate(
 )
 {
   int w = model->w; // final motif w 
-  BOOLEAN classic = (dataset->objfun==Classic); // Classic meme
+  bool classic = (dataset->objfun==Classic); // Classic meme
 
   /* objective function value */
   double sig = model->logev;
@@ -748,7 +641,7 @@ static bool save_candidate(
   }
 
   // save the results if best so far for this width.
-  // Break ties on significance using LLR.
+  // Break ties on significance using LLR except in classic mode.
   if (
     (sig < candidates[w].sig)
     || (!classic && sig == candidates[w].sig && llr > candidates[w].llr) ) {
@@ -765,7 +658,7 @@ static bool save_candidate(
     candidates[w].llr = llr;
   }
 
-  // Return TRUE if this model has the best significance,
+  // Return true if this model has the best significance,
   // breaking ties with 1) width and 2) LLR.
   // This rule must match that in max_packets().
   return (
@@ -778,4 +671,3 @@ static bool save_candidate(
     )
   );
 } // save candidates 
-

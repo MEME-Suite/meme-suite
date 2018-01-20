@@ -64,7 +64,7 @@ MHMM_T* allocate_mhmm(ALPH_T* alph, int num_states) {
  ************************************************************************/
 #define MAX_MOTIF_ID 50
 char* get_state_motif_id
-  (BOOLEAN_T     stranded,
+  (bool     stranded,
    MHMM_STATE_T* this_state)
 {
   static char return_value[MAX_MOTIF_ID];
@@ -219,7 +219,7 @@ void mix_mhmm
   mix_log_matrices(mixing, new_mhmm->trans, old_mhmm->trans);
 
   /* Propagate the new transition matrix into the states. */
-  compute_ins_and_outs(old_mhmm, TRUE);
+  compute_ins_and_outs(old_mhmm, true);
 }
   
 
@@ -280,7 +280,7 @@ void free_mhmm
 #ifdef oldway
 static int count_trans
   (MATRIX_T* trans,      /* The transition matrix. */
-   BOOLEAN_T log_form,   /* Is the transition matrix in log form? */
+   bool log_form,   /* Is the transition matrix in log form? */
    int       num_states, /* Number of states in the (square) matrix. */
    int       state_num,  /* Index of the state we're interested in. */
    int       in_or_out)  /* Incoming or outgoing transitions? */
@@ -308,7 +308,7 @@ static int count_trans
  ************************************************************************/
 void compute_ins_and_outs
   (MHMM_T*   the_hmm,
-   BOOLEAN_T log_form) /* Is the transition matrix in log form? */
+   bool log_form) /* Is the transition matrix in log form? */
 {
   int i_row, i_col;
   int n = the_hmm->num_states;
@@ -354,7 +354,7 @@ void compute_ins_and_outs
  *************************************************************************/
 char choose_consensus
   (ALPH_T*        alph,
-   BOOLEAN_T      log_space, /* Choose based on log-odds probs. */
+   bool      log_space, /* Choose based on log-odds probs. */
    MHMM_STATE_T * a_state)   /* State to be analyzed. */
 {
   PROB_T maximum;
@@ -397,7 +397,7 @@ char choose_consensus
  * See .h file for description. 
  *************************************************************************/
 #define SLOP 1E-5
-BOOLEAN_T has_fims
+bool has_fims
   (MHMM_T* the_hmm)
 {
   int num_states;      /* Number of states in the model. */
@@ -409,10 +409,10 @@ BOOLEAN_T has_fims
     this_row_sum = array_total(get_matrix_row(i_state, the_hmm->trans));
 
     if (almost_equal(this_row_sum, 2.0, SLOP)) {
-      return(TRUE);
+      return(true);
     }
   }
-  return(FALSE);
+  return(false);
 }
 
 /************************************************************************

@@ -1,18 +1,3 @@
-/*
- * $Id$
- * 
- * $Log$
- * Revision 1.2.2.1  2006/01/13 02:34:43  twhitington
- * Replace hash.(c,h) with new and improved hash_table.(c,h).
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 00:21:21  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
-
 /***********************************************************************
 *								       *
 *	MEME++							       *
@@ -52,7 +37,7 @@ double like_e_step(
   /* set all z's to 0 except motif starts */
   for (i=0; i < n_samples; i++) {		/* sequence */
     SAMPLE *s = samples[i];
-    double *zi = s->z;                          // zi[j], j in [-lseq...+lseq] 
+    Z_T *zi = s->z;                          // zi[j], j in [-lseq...+lseq] 
     char *sample_name = s->sample_name;
     int lseq = s->length;
     for (j=0; j<=lseq-w; j++) {			/* offset */

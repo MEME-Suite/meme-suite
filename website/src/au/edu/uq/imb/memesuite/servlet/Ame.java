@@ -38,13 +38,15 @@ public class Ame extends SubmitJob<Ame.Data> {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.ame");
   
   protected class Data extends SubmitJob.JobData {
+    public String control_type;
     public String email;
     public String description;
     public String method;
     public String scoring;
     public Double pvalue_threshold;
     public Double pwm_threshold;
-    public Double pvalue_report_threshold;
+    public Integer kmer;
+    public Double evalue_report_threshold;
     public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource control;
@@ -61,9 +63,11 @@ public class Ame extends SubmitJob<Ame.Data> {
       out.property("background", background);
       out.property("method", method);
       out.property("scoring", scoring);
+      if (control_type != null) out.property("control_type", control_type);
       if (pvalue_threshold != null) out.property("pvalue_threshold", pvalue_threshold);
       if (pwm_threshold != null) out.property("pwm_threshold", pwm_threshold);
-      if (pvalue_report_threshold != null) out.property("pvalue_report_threshold", pvalue_report_threshold);
+      if (kmer != null) out.property("kmer", kmer);
+      if (evalue_report_threshold != null) out.property("evalue_report_threshold", evalue_report_threshold);
       out.endObject();
     }
 
@@ -89,6 +93,7 @@ public class Ame extends SubmitJob<Ame.Data> {
       if (alphabet != null) {
         addArgs(args, "-xalph", alphabet.getName());
       }
+      addArgs(args, "-control_type", control_type);
       if (control != null) {
         addArgs(args, "-control", control.getName());
       }
@@ -100,8 +105,11 @@ public class Ame extends SubmitJob<Ame.Data> {
       if (pwm_threshold != null) {
         addArgs(args, "-pwm-threshold", pwm_threshold);
       }
-      if (pvalue_report_threshold != null) {
-        addArgs(args, "-pvalue-report-threshold", pvalue_report_threshold);
+      if (kmer != null) {
+        addArgs(args, "-kmer", kmer);
+      }
+      if (evalue_report_threshold != null) {
+        addArgs(args, "-evalue-report-threshold", evalue_report_threshold);
       }
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bgformat", 2);
@@ -257,31 +265,39 @@ public class Ame extends SubmitJob<Ame.Data> {
     // get the motifs
     data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
     if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
-    // get the sequences
+    // get the primary sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
-    if (!paramBool(request, "generate")) {
+    // get the control sequences
+    data.control_type = WebUtils.paramChoice(request, "control_type", "shuffle", "user", "none");
+    if (data.control_type == "user") {
       data.control = (SequenceDataSource)control.getSequences(alph, controlName, request, feedback);
     } else {
       data.control = null;
     }
-    data.method = WebUtils.paramChoice(request, "method", "ranksum", "fisher");
+    // get the value of kmer
+    if (data.control_type == "shuffle") {
+      data.kmer = WebUtils.paramInteger(feedback, "shuffling preserves frequencies of words this size", request, "kmer", 1, 10, 2);
+    } else {
+      data.kmer = null;
+   }
+    data.method = WebUtils.paramChoice(request, "method", "fisher", "ranksum", "pearson", "spearman", "3dmhg", "4dmhg");
     data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
     if (data.scoring.equals("totalhits")) {
       data.pvalue_threshold = WebUtils.paramNumber(feedback, "motif match threshold", request, "pvalue_threshold", 0.0, 1.0, 0.0002);
     } else {
       data.pvalue_threshold = null;
     }
-    if (data.method.equals("fisher")) {
+    if (data.method.equals("fisher") && data.control_type.equals("none")) {
       data.pwm_threshold = WebUtils.paramNumber(feedback, "sequence match threshold", request, "pwm_threshold", -1e100, +1e100, 1.0);
     } else {
       data.pwm_threshold = null;
     }
 
     // get advanced options
-    data.pvalue_report_threshold = paramNumber(feedback, "p-value report threshold", request, "pvalue_report_threshold", 0.0, 1.0, 0.05);
+    data.evalue_report_threshold = paramNumber(feedback, "E-value report threshold", request, "evalue_report_threshold", 0.0, 1e300, 10.0);
     data.background = background.getBfile(backgroundName, request, feedback);
+
     return data;
   }
 }
-

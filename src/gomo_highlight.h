@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2009, UQ
  *
- * GOMO highlight uses the GO Hierarchy to mark results
+ * GOMo highlight uses the GO Hierarchy to mark results
  * as being implied when a more specific term in the hierarchy is
  * also a significant result. It also includes the grouping and name 
  * of the term and the relative position in the hierarchy of the term.

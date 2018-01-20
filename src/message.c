@@ -47,7 +47,7 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   int iseq, inode, seq_start, seq_end;
 
   /* Allocate storage for the sequence parameters. */
-  start_n_end = (SEQ_PARAMS *)mymalloc(sizeof(SEQ_PARAMS));
+  start_n_end = (SEQ_PARAMS *)mm_malloc(sizeof(SEQ_PARAMS));
 
   /* First count how many residues we have. */
   for (iseq = 0, n_residues = 0; iseq < n_samples; iseq++)
@@ -55,8 +55,7 @@ void balance_loop1(SAMPLE **samples, int n_samples)
   
   /* Calculate the number of residues per node. */
   residues_per_node = MAX(1, n_residues / mpNodes());
-//FIXME
-  if (!NO_STATUS) fprintf(stderr, "BALANCE: samples %d residues %d nodes %d residues/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
+  if (!NO_STATUS) fprintf(stderr, "BALANCE: samples %d chars %d nodes %d chars/node %.0f\n", n_samples, n_residues, mpNodes(), residues_per_node);
   
   /*
   fprintf(stderr, "n_residues=%d residues_per_node=%g\n", n_residues,
@@ -288,16 +287,18 @@ void max_packets(void *f_data, void *f_result, int *f_length,
   double r_sn = ((REDUCE_PACKET *)f_result)->s_nsites;
   double d_sn = ((REDUCE_PACKET *)f_data)->s_nsites;
   double r_w = ((REDUCE_PACKET *)f_result)->width;
+  double r_nd = ((REDUCE_PACKET *)f_result)->nsites_dis;
+  double d_nd = ((REDUCE_PACKET *)f_data)->nsites_dis;
   double d_w = ((REDUCE_PACKET *)f_data)->width;
   double r_llr = ((REDUCE_PACKET *)f_result)->llr;
   double d_llr = ((REDUCE_PACKET *)f_data)->llr;
-  BOOLEAN classic = ((REDUCE_PACKET *)f_result)->classic == 1;
+  bool classic = ((REDUCE_PACKET *)f_result)->classic == 1;
 
   /* Compare the data in the two packets. */
   // These rules must agree with discretize() and
   // the logic of save_candidate() or serial and
   // parallel results can differ.
-  BOOLEAN data_wins;
+  bool data_wins;
   if (
     (d_sig < r_sig)
     || (!classic 			// not Classic
@@ -315,9 +316,9 @@ void max_packets(void *f_data, void *f_result, int *f_length,
       )
     )
   ) {
-    data_wins = TRUE;
+    data_wins = true;
   } else {
-    data_wins = FALSE;
+    data_wins = false;
   }
 
   // Now do the reduction if data wins.
@@ -327,6 +328,7 @@ void max_packets(void *f_data, void *f_result, int *f_length,
     ((REDUCE_PACKET *)f_result)->s_width = d_sw;
     ((REDUCE_PACKET *)f_result)->s_nsites = d_sn;
     ((REDUCE_PACKET *)f_result)->width = d_w;
+    ((REDUCE_PACKET *)f_result)->nsites_dis = d_nd;
     ((REDUCE_PACKET *)f_result)->llr = d_llr;
     ((REDUCE_PACKET *)f_result)->classic = ((REDUCE_PACKET *)f_data)->classic;
     ((REDUCE_PACKET *)f_result)->ID = ((REDUCE_PACKET *)f_data)->ID;
@@ -369,6 +371,7 @@ void reduce_across_models(
   a_packet.s_width = model->pw;
   a_packet.s_nsites = model->psites;
   a_packet.width = (double)model->w;
+  a_packet.nsites_dis = (double)model->nsites_dis;
   a_packet.llr = model->llr;
   a_packet.classic = model->objfun==Classic ? 1.0 : 0.0;
   a_packet.ID = (double)mpMyID();
@@ -379,9 +382,9 @@ void reduce_across_models(
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(8, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(9, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
-    MPI_Op_create(max_packets, TRUE, &max_packets_op);
+    MPI_Op_create(max_packets, true, &max_packets_op);
   }
 
   /* Do the reduction. */
@@ -453,13 +456,13 @@ void max_s_packets(void *f_data, void *f_result, int *f_length,
 
     /* Compare the two scores breaking ties so that starting points
        tested first in serial mode win. */
-    int data_wins = FALSE;
+    int data_wins = false;
     if (ds > rs || (ds == rs && di < ri) || (ds == rs && di == ri && dj < rj)) {
       /* Copy the new data into the result location. */
       ((S_POINT_PACKET *)f_result + i_nsites0)->score = ds;
       ((S_POINT_PACKET *)f_result + i_nsites0)->iseq = di;
       ((S_POINT_PACKET *)f_result + i_nsites0)->ioff = dj;
-      data_wins = TRUE;
+      data_wins = true;
     }
 
   }
@@ -518,7 +521,7 @@ void reduce_across_s_points(
     init = 1;
     MPI_Type_contiguous(3, MPI_DOUBLE, &s_point_packet_type);
     MPI_Type_commit(&s_point_packet_type);
-    MPI_Op_create(max_s_packets, TRUE, &max_s_packets_op);
+    MPI_Op_create(max_s_packets, true, &max_s_packets_op);
   }
 
   /* Do the reduction. */

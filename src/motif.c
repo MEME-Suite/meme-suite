@@ -236,7 +236,7 @@ void clear_motif_trim
 
 /***********************************************************************
  * Check the motif to see it it has any probabilities that are zero.
- * Some algorithms can not handle motifs with probabilities that are zero.
+ * Some algorithms cannot handle motifs with probabilities that are zero.
  ***********************************************************************/
 bool has_motif_zeros
   (MOTIF_T *motif)
@@ -256,7 +256,7 @@ bool has_motif_zeros
 /***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
-BOOLEAN_T have_motif
+bool have_motif
   (char*    motif_id,
    int      num_motifs,
    MOTIF_T* motifs)
@@ -265,11 +265,11 @@ BOOLEAN_T have_motif
 
   for (i_motif = 0; i_motif < num_motifs; i_motif++) {
     if (strcmp(motifs[i_motif].id, motif_id) == 0) {
-      return(TRUE);
+      return(true);
     }
   }
   
-  return(FALSE);
+  return(false);
 
 }
 
@@ -294,8 +294,8 @@ void copy_motif
   dest->complexity = source->complexity;
   if (source->freqs) {
     size = (dest->flags & MOTIF_HAS_AMBIGS ?
-        alph_size_full(dest->alph) : 
-        alph_size_core(dest->alph));
+      alph_size_full(dest->alph) : 
+      alph_size_core(dest->alph));
     // Allocate memory for the matrix.
     dest->freqs = allocate_matrix(dest->length, size);
     // Copy the matrix.
@@ -321,13 +321,18 @@ void copy_motif
 }
 
 /***********************************************************************
- * Allocates a new matrix with the columns rearranged to suite the target
+ * Allocates a new matrix with the columns rearranged to suit the target
  * alphabet. Any missing columns are filled in with the specified value.
  *
  * Note that the target alphabet must have all the primary core symbols
  * of the source alphabet defined as a core symbol.
  ***********************************************************************/
-MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph, ALPH_T *target_alph) {
+MATRIX_T* convert_matrix_alphabet(
+  MATRIX_T *in, 
+  MTYPE value, 
+  ALPH_T *source_alph, 
+  ALPH_T *target_alph
+) {
   MATRIX_T *out;
   int i_col_from, i_col_to, num_rows, i_row;
   uint32_t bitset[4] = {0, 0, 0, 0};
@@ -340,7 +345,7 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
     // find the new index
     i_col_to = alph_indexc(target_alph, alph_char(source_alph, i_col_from));
     if (i_col_to < 0) {
-      die("Failed to promote matrix from %s to %s because %c is missing.",
+      die("Failed to promote matrix from '%s' to '%s' because %c is missing.",
           alph_name(source_alph), alph_name(target_alph),
           alph_char(source_alph, i_col_from));
       return NULL; // placate compiler
@@ -350,7 +355,7 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
     }
     // track which columns we've used
     if ((bitset[i_col_to / 32] & (1 << (i_col_to % 32))) != 0) {
-      die("Failed to promote matrix from %s to %s because %c is becomes the "
+      die("Failed to promote matrix from '%s' to '%s' because %c becomes the "
           "same column as another core symbol.",
           alph_name(source_alph), alph_name(target_alph),
           alph_char(source_alph, i_col_from));
@@ -362,8 +367,13 @@ MATRIX_T* convert_matrix_alphabet(MATRIX_T *in, MTYPE value, ALPH_T *source_alph
       set_matrix_cell(i_row, i_col_to, get_matrix_cell(i_row, i_col_from, in), out);
     }
   }
+  // Normalize the matrix to ensure it is a valid frequency matrix.
+  int target_asize = alph_size_core(target_alph);
+  for (i_row = 0; i_row < num_rows; i_row++) {
+    normalize_subarray(0, target_asize, 0.0, get_matrix_row(i_row, out));
+  }
   return out;
-}
+} // convert_matrix_alphabet
 
 /***********************************************************************
  * Shuffle the positions of the motif
@@ -500,7 +510,7 @@ MATRIX_T* convert_scores_into_freqs
   }
 
   return freqs;
-}
+} // convert_scores_into_freqs
 
 /***********************************************************************
  * Turn a given motif into its own reverse complement.
@@ -546,9 +556,11 @@ void reverse_complement_motif
 /***********************************************************************
  * Apply a pseudocount to the motif pspm.
  ***********************************************************************/
-void apply_pseudocount_to_motif
-  (MOTIF_T* motif, ARRAY_T *background, double pseudocount)
-{
+void apply_pseudocount_to_motif(
+  MOTIF_T* motif, 
+  ARRAY_T *background, 
+  double pseudocount
+) {
   int pos, letter, len, asize, sites;
   double prob, count, total;
   ARRAY_T *temp;
@@ -577,7 +589,7 @@ void apply_pseudocount_to_motif
     }
     if (motif->flags & MOTIF_HAS_AMBIGS) {
       // recalculate ambiguous symbol values
-      calc_ambigs(motif->alph, FALSE, get_matrix_row(pos, motif->freqs));
+      calc_ambigs(motif->alph, false, get_matrix_row(pos, motif->freqs));
     }
   }
   if (temp) free_array(temp);
@@ -593,16 +605,17 @@ void calc_motif_ambigs
   resize_matrix(motif->length, alph_size_full(motif->alph), 0, motif->freqs);
   motif->flags |= MOTIF_HAS_AMBIGS;
   for (i_row = 0; i_row < motif->length; ++i_row) {
-    calc_ambigs(motif->alph, FALSE, get_matrix_row(i_row, motif->freqs));
+    calc_ambigs(motif->alph, false, get_matrix_row(i_row, motif->freqs));
   }
 }
 
 /***********************************************************************
  * Normalize the motif's pspm
  ***********************************************************************/
-void normalize_motif
-  (MOTIF_T *motif, double tolerance)
-{
+void normalize_motif(
+  MOTIF_T *motif, 
+  double tolerance
+) {
   int i_row, asize;
   asize = alph_size_core(motif->alph);
   for (i_row = 0; i_row < motif->length; ++i_row) {
@@ -697,7 +710,7 @@ double compute_motif_complexity
  *
  ***********************************************************************/
 int get_info_content_position
-  (BOOLEAN_T from_start, // Count from start?  Otherwise, count from end.
+  (bool from_start, // Count from start?  Otherwise, count from end.
    float     threshold,  // Information content threshold (in 0-100).
    ARRAY_T*  background, // Background distribution.
    MOTIF_T*  a_motif)
@@ -997,7 +1010,7 @@ void dump_motif_freqs(FILE *out, MOTIF_T* m){
 /***********************************************************************
  *
  * Check that all alphabets are the same or convertible in a set of
- * motif files
+ * motif files.
  *
  ***********************************************************************/
 void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) {
@@ -1007,7 +1020,7 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
   for (i = 0; i < arraylst_size(motif_sources); i++) {
     char* db_source = (char*) arraylst_get(i, motif_sources);
     // open the motif file for reading
-    MREAD_T *mread = mread_create(db_source, OPEN_MFILE);
+    MREAD_T *mread = mread_create(db_source, OPEN_MFILE, false);
     // get the alphabet from the motif file
     if (mread_has_motif(mread)) {
       db_alph = mread_get_alphabet(mread);
@@ -1016,23 +1029,23 @@ void read_motif_alphabets(ARRAYLST_T* motif_sources, bool xalph, ALPH_T** alph) 
           if (xalph) {
             switch(alph_core_subset(db_alph, *alph)) {
               case 0:
-                die("The motifs in \"%s\" have the %s alphabet which is not "
-                    "a subset of the %s alphabet.", db_source, 
-                    alph_name(db_alph), alph_name(*alph));
+                die("The motifs in '%s' are in the '%s' alphabet which is not "
+		  "a subset of the %s alphabet.", db_source, 
+		  alph_name(db_alph), alph_name(*alph));
                 break;
               case -1:
                 fprintf(stderr, "Warning: the alphabet expansion from %s to %s"
-                    " requires changing complementing rules.", 
-                    alph_name(db_alph), alph_name(*alph));
+		  " requires changing complementing rules.", 
+		  alph_name(db_alph), alph_name(*alph));
                 break;
             }
             // since we're not applying pseudocounts the background doesn't matter
             // so we use the uniform background
             mread_set_conversion(mread, *alph, NULL);
           } else {
-            die("The motifs in \"%s\" have the %s alphabet which is not "
-                "the same as the expected %s alphabet.", db_source, 
-                alph_name(db_alph), alph_name(*alph));
+            die("The motifs in '%s' are in the '%s' alphabet which is not "
+	      "the same as the expected '%s' alphabet.", db_source, 
+	      alph_name(db_alph), alph_name(*alph));
           }
         }
       } else {
@@ -1136,5 +1149,7 @@ void motif2consensus(MOTIF_T* motif, STR_T* consensus, bool single_letter) {
       }
     }
   }
+  free(idx_row);
+  free(labeled_row);
 }
 

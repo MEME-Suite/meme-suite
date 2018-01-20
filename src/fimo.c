@@ -53,7 +53,7 @@ const char *threshold_type_to_string(THRESHOLD_TYPE type) {
 static DATA_BLOCK_READER_T *get_psp_reader(
   const char * prior_filename,
   double default_prior,
-  BOOLEAN_T parse_genomic_coord
+  bool parse_genomic_coord
 ) {
   DATA_BLOCK_READER_T *psp_reader = NULL;
 
@@ -102,6 +102,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   // Define command line options.
   cmdoption const fimo_options[] = {
     {"alpha", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
     {"max-strand", NO_VALUE},
@@ -130,7 +131,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   Options:\n"
     "     --alpha <double> (default 1.0)\n"
-    "     --bgfile <background file> (DNA and protein use NRDB by default)\n"
+    "     --bfile <background file> (DNA and protein use NRDB by default)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --max-strand\n"
     "     --motif <id> (default=all)\n"
@@ -151,21 +152,21 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "\n"
     "   When scanning with a single motif use \'-\' for <sequence file> to\n"
     "     read the database from standard input.\n"
-    "   Use \'--bgfile --motif--\' to read the background from the motif file.\n"
-    "   Use \'--bgfile --uniform--\' to use a uniform background.\n"
+    "   Use \'--bfile --motif--\' to read the background from the motif file.\n"
+    "   Use \'--bfile --uniform--\' to use a uniform background.\n"
     "\n";
 
   int option_index = 0;
 
   /* Make sure various options are set to NULL or defaults. */
-  options.allow_clobber = TRUE;
-  options.compute_qvalues = TRUE;
-  options.max_strand = FALSE;
-  options.parse_genomic_coord = FALSE;
+  options.allow_clobber = true;
+  options.compute_qvalues = true;
+  options.max_strand = false;
+  options.parse_genomic_coord = false;
   options.threshold_type = PV_THRESH;
-  options.text_only = FALSE;
-  options.scan_both_strands = TRUE;
-  options.skip_matched_sequence = FALSE;
+  options.text_only = false;
+  options.scan_both_strands = true;
+  options.skip_matched_sequence = false;
 
   options.bg_filename = NULL;
   options.command_line = NULL;
@@ -190,7 +191,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   simple_setopt(argc, argv, num_options, fimo_options);
 
   // Parse the command line.
-  while (TRUE) {
+  while (true) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -205,7 +206,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "bgfile") == 0){
+    if (strcmp(option_name, "bfile") == 0 || strcmp(option_name, "bgfile") == 0){
       options.bg_filename = option_value;
     }
     else if (strcmp(option_name, "psp") == 0){
@@ -223,7 +224,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     }
     else if (strcmp(option_name, "max-strand") == 0) {
       // Turn on the max-strand option
-      options.max_strand = TRUE;
+      options.max_strand = true;
     }
     else if (strcmp(option_name, "motif") == 0){
       if (options.selected_motifs == NULL) {
@@ -235,20 +236,20 @@ static FIMO_OPTIONS_T process_fimo_command_line(
       options.pseudocount = atof(option_value);
     }
     else if (strcmp(option_name, "norc") == 0){
-      options.scan_both_strands = FALSE;
+      options.scan_both_strands = false;
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       options.output_dirname = option_value;
-      options.allow_clobber = FALSE;
+      options.allow_clobber = false;
     }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       options.output_dirname = option_value;
-      options.allow_clobber = TRUE;
+      options.allow_clobber = true;
     }
     else if (strcmp(option_name, "parse-genomic-coord") == 0){
-      options.parse_genomic_coord = TRUE;
+      options.parse_genomic_coord = true;
     }
     else if (strcmp(option_name, "thresh") == 0){
       options.output_threshold = atof(option_value);
@@ -257,14 +258,14 @@ static FIMO_OPTIONS_T process_fimo_command_line(
       options.threshold_type = QV_THRESH;
     }
     else if (strcmp(option_name, "no-qvalue") == 0){
-      options.compute_qvalues = FALSE;
+      options.compute_qvalues = false;
     }
     else if (strcmp(option_name, "skip-matched-sequence") == 0){
-      options.skip_matched_sequence = TRUE;
-      options.text_only = TRUE;
+      options.skip_matched_sequence = true;
+      options.text_only = true;
     }
     else if (strcmp(option_name, "text") == 0){
-      options.text_only = TRUE;
+      options.text_only = true;
     }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -294,19 +295,19 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   }
 
   // Check that qvalue options are consistent
-  if (options.compute_qvalues == FALSE && options.threshold_type == QV_THRESH) {
+  if (options.compute_qvalues == false && options.threshold_type == QV_THRESH) {
     die("The --no-qvalue option cannot be used with the --qv-thresh option");
   }
 
   // Turn off q-values if text only.
-  if (options.text_only == TRUE) {
+  if (options.text_only == true) {
     if (options.threshold_type == QV_THRESH) {
       die("The --text option cannot be used with the --qv-thresh option");
     }
     if (options.compute_qvalues) {
       fprintf(stderr, "Warning: text mode turns off computation of q-values\n");
     }
-    options.compute_qvalues = FALSE;
+    options.compute_qvalues = false;
   }
 
   // Must have sequence and motif file names
@@ -325,12 +326,12 @@ static FIMO_OPTIONS_T process_fimo_command_line(
 
   // Set up path values for needed stylesheets and output files.
   options.HTML_FILENAME = "fimo.html";
-  options.TEXT_FILENAME = "fimo.txt";
+  options.TSV_FILENAME = "fimo.tsv";
   options.GFF_FILENAME = "fimo.gff";
   options.XML_FILENAME = "fimo.xml";
   options.CISML_FILENAME = "cisml.xml";
   options.html_path = make_path_to_file(options.output_dirname, options.HTML_FILENAME);
-  options.text_path = make_path_to_file(options.output_dirname, options.TEXT_FILENAME);
+  options.text_path = make_path_to_file(options.output_dirname, options.TSV_FILENAME);
   options.gff_path = make_path_to_file(options.output_dirname, options.GFF_FILENAME);
   options.xml_path = make_path_to_file(options.output_dirname, options.XML_FILENAME);
   options.cisml_path = make_path_to_file(options.output_dirname, options.CISML_FILENAME);
@@ -349,8 +350,8 @@ static void fimo_read_motifs(
 
   MREAD_T *mread;
 
-  mread = mread_create(options->meme_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, options->bg_filename);
+  mread = mread_create(options->meme_filename, OPEN_MFILE, options->scan_both_strands);
+  mread_set_bg_source(mread, options->bg_filename, NULL);
   mread_set_pseudocount(mread, options->pseudocount);
 
   *motifs = mread_load(mread, NULL);
@@ -367,15 +368,11 @@ static void fimo_read_motifs(
 
   // If motifs use protein alphabet we will not scan both strands
   if (!alph_has_complement(options->alphabet)) {
-    options->scan_both_strands = FALSE;
+    options->scan_both_strands = false;
   }
 
-  if (options->scan_both_strands == TRUE) {
-    // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(options->alphabet, *bg_freqs);
-    normalize_subarray(0, alph_size_core(options->alphabet), 0.0, *bg_freqs);
-    // Make reverse complement motifs.
-    add_reverse_complements(*motifs);
+  if (options->scan_both_strands == true) {
+    add_reverse_complements(*motifs); // Make reverse complement motifs.
   }
 
 }
@@ -383,7 +380,7 @@ static void fimo_read_motifs(
 /*************************************************************************
  * Write a motif match to the appropriate output files.
  *************************************************************************/
-BOOLEAN_T fimo_record_score(
+bool fimo_record_score(
   const FIMO_OPTIONS_T options,
   PATTERN_T *pattern,
   SCANNED_SEQUENCE_T *scanned_seq,
@@ -398,10 +395,10 @@ BOOLEAN_T fimo_record_score(
     reservoir_sample(reservoir, pvalue);
   }
 
-  BOOLEAN_T score_recorded = FALSE;
+  bool score_recorded = false;
   if (pvalue <= options.output_threshold) {
     if (options.text_only) {
-      print_site_as_text(match, scanned_seq);
+      print_site_as_tsv(stdout, false, match, scanned_seq);
     } else {
       score_recorded = add_pattern_matched_element(pattern, match);
     }
@@ -413,7 +410,7 @@ BOOLEAN_T fimo_record_score(
 /*************************************************************************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
-static inline BOOLEAN_T fimo_score_site(
+static inline bool fimo_score_site(
   const FIMO_OPTIONS_T options,
   char *seq,
   double prior,
@@ -424,7 +421,7 @@ static inline BOOLEAN_T fimo_score_site(
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-  BOOLEAN_T scorable_site = TRUE;
+  bool scorable_site = true;
   double scaled_log_odds = 0.0;
 
   // For each position in the site
@@ -435,13 +432,13 @@ static inline BOOLEAN_T fimo_score_site(
 
     // Check for gaps and ambiguity codes at this site
     if (aindex == -1) {
-      scorable_site = FALSE;
+      scorable_site = false;
       break;
     }
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
   }
 
-  if (scorable_site == TRUE) {
+  if (scorable_site == true) {
 
     int w = pssm->w;
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
@@ -507,13 +504,13 @@ static long fimo_score_sequence(
 
   char strand = (!alph_has_complement(options.alphabet) ? '.' : '+');
   char *fasta_seq_name = NULL;
-  BOOLEAN_T fasta_result 
+  bool fasta_result 
     = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
 
   if (psp_reader != NULL) {
 
     // Check current seq in psp_reader
-    BOOLEAN_T psp_result = FALSE;
+    bool psp_result = false;
     char *psp_seq_name = NULL;
     psp_result = psp_reader->get_seq_name(psp_reader, &psp_seq_name);
     if (!psp_seq_name || strcmp(fasta_seq_name, psp_seq_name) != 0) {
@@ -568,7 +565,7 @@ static long fimo_score_sequence(
     }
   }
 
-  while (fasta_reader->get_next_block(fasta_reader, seq_block) != FALSE) {
+  while (fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
 
     double prior = NAN;
     ++num_positions;
@@ -625,7 +622,7 @@ static long fimo_score_sequence(
       ); 
     }
 
-    BOOLEAN_T scoreable_site = FALSE;
+    bool scoreable_site = false;
     double fwd_score = NAN;
     double fwd_pvalue = NAN;
     double rev_score = NAN;
@@ -646,8 +643,8 @@ static long fimo_score_sequence(
       }
     }
 
-    BOOLEAN_T fwd_match_recorded = FALSE;
-    BOOLEAN_T rev_match_recorded = FALSE;
+    bool fwd_match_recorded = false;
+    bool rev_match_recorded = false;
     if (scoreable_site) {
       if (rev_match && options.max_strand) {
         // Report the larger of the two scores for this site or choose 
@@ -722,7 +719,7 @@ static void fimo_build_pssms(
      options.alpha,
      PSSM_RANGE, 
      0,    // no GC bins
-     FALSE // make log-likelihood pssm
+     false // make log-likelihood pssm
   );
 
   // Open the output file for the p-value lookup table, if requested.
@@ -733,13 +730,13 @@ static void fimo_build_pssms(
   if (options.pval_lookup_filename != NULL) {
 
     FILE *pval_lookup_file = NULL;
-    if (open_file(options.pval_lookup_filename, "w", FALSE,
+    if (open_file(options.pval_lookup_filename, "w", false,
       "p-value lookup table",
       "p-value lookup table", &pval_lookup_file) == 0) {
       exit(EXIT_FAILURE);
     }
     // Print the cumulative lookup table.
-    print_array((*pos_pssm)->pv, 8, 6, TRUE, pval_lookup_file);
+    print_array((*pos_pssm)->pv, 8, 6, true, pval_lookup_file);
     // Also print the non-cumulative version.
     int i;
     for (i = 1; i < get_array_length((*pos_pssm)->pv); i++) {
@@ -760,7 +757,7 @@ static void fimo_build_pssms(
       options.alpha,
       PSSM_RANGE, 
       0, // GC bins
-      FALSE
+      false
     );
   }
 }
@@ -802,7 +799,7 @@ static void fimo_score_each_motif(
 
     // Is this a selected motif?
     if (num_selected_motifs > 0 
-         && have_string(bare_motif_id, options.selected_motifs) == FALSE ) {
+         && have_string(bare_motif_id, options.selected_motifs) == false ) {
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
@@ -861,7 +858,7 @@ static void fimo_score_each_motif(
 
     // Read the FASTA file one sequence at a time.
     while (
-      fasta_reader->go_to_next_sequence(fasta_reader) != FALSE
+      fasta_reader->go_to_next_sequence(fasta_reader) != false
     ) {
 
       long scanned_positions = fimo_score_sequence(
@@ -968,7 +965,7 @@ int main(int argc, char *argv[]) {
     &num_scanned_positions
   );
 
-  if (options.text_only != TRUE) {
+  if (options.text_only != true) {
     print_fimo_results(
       cisml, 
       options, 

@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994-2015, The Regents of the University of California    *
+*       Copyright 1994-2017, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -67,6 +67,7 @@ void m_step(
   double loglike0 = 0; // log-likelihood of sites under null 
   double loglike1; // log-likelihood of sites undr motif 
   double *p_count = priors->prior_count; // pseudo counts 
+  bool dummy;	// needed by skip_region_if_required macro
 
   // M step 
 
@@ -83,18 +84,20 @@ void m_step(
     SAMPLE *s = samples[i]; // array of samples 
     int lseq = s->length; // length this seq 
     double sw = s->sw; // sequence weight 
-    double *lcb = s->logcumback; // cumulative backgnd. prob. 
+    LCB_T *lcb = s->logcumback; // cumulative backgnd. prob. 
     double qi = 0; // sum of z_ij 
     int m = lseq - w + 1;               // number of positions for site
-    double *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
+    Z_T *zi = s->z;                  // zi[j], j in [-lseq...+lseq]
+
     if (lseq < w) continue; // skip sequence; too short 
-    skip_sample_if_required(dataset, s);
-//FIXME
-//printf("m_step: %s lseq %d group %d skip %d\n", s->sample_name, lseq, s->group, dataset->skip[s->group]);
+    skip_group_if_required(dataset, s, i);
 
     // get the counts on the two strands (DNA) 
-    for (k=0, j=1; k<m; k++,j++) {      // k=seq. pos., j: Z_ij = 1 (Z_i = j)
-      uint8_t *r;                          // for speed
+    //for (k=0, j=1; k<m; k++,j++) {      // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    for (k=0, j=1; k<m; k++) {      // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      j = k+1;
+      skip_region_if_required(dataset, k, dummy);       // Skip flanks for CE, for example.
+      uint8_t *r;                       // for speed
       double z;                         // weighted Pr(Z_ij=1 | X_i, \phi)
 
       // calculate: E[theta | X, z] 
@@ -111,8 +114,6 @@ void m_step(
       } // sequence position 
       loglike0 += z * Log_back(lcb, k, w);      // Pr(sites | \theta0)
       qi += z; // sum of z_ij 
-//FIXME:
-//if (k==0) printf("m_step: %s qi: %g\n", s->sample_name, qi);
 
       // negative strand contribution
       if (invcomp) {
@@ -132,7 +133,7 @@ void m_step(
     } // Z_i = j 
 
     q += qi; // $Q$; sum of q_i 
-  }
+  } // k
   model->mll_0 = loglike0; // site log like. background 
 
   // M step for theta: convert COUNTS $c_k$ to FREQUENCIES $f_k$ 
@@ -236,33 +237,46 @@ double e_step(
     SAMPLE *s = dataset->samples[i]; // sequence struct 
     int lseq = s->length; // length of the sequence 
     int m = lseq - w + 1; // number of possible sites 
-    double *zi = s->z; // log Pr(Z_i=j | X_i, \phi)
+    int ns = invcomp ? 2*m : m; // possible sites on 1 or 2 strands
+    double log_uniform = LOG(1.0/ns); // (log) uniform prior
+    Z_T *zi = s->z; // log Pr(Z_i=j | X_i, \phi)
     double *not_o = s->not_o; // Pr(V_ij = 1) 
-    double *lcb = s->logcumback; // log cumulative bkg. probability 
+    LCB_T *lcb = s->logcumback; // log cumulative bkg. probability 
     double *log_Pij = s->log_psp; // log Pr(Z_i=j)
     double log_gamma = LOG(gamma); // log Pr(Z_i != 0)
     double log_pXijtheta1 = 0; // log Pr(X_i | Z_i > 0, \theta1)
     double log_pXijtheta1n = 0; // log Pr(X_i | Z_i < 0, \theta1)
     double log_pXiphi; // log Pr(X_i | \phi)
+    bool dummy;		// needed by skip_region_if_required macro
 
     if (lseq < w) continue; // skip sequence; too short 
+    skip_group_if_required(dataset, s, i);
+
+    // Initialize z_ij to 0 if regions may be skipped.
+    if (regions_are_skipped(dataset)) {
+      for (j=0; j<=lseq; j++) { 	// j: Z_ij = 1 (Z_i = j)
+        Zi(j) = 0;
+        if (invcomp) Zi(-j) = 0;
+      }
+    } 
 
     // initialize log Pr(X_i | \phi) to =Pr(X_i|Z_i=0,phi)PR(Z_i=0|phi)
     // log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
     log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + 
-      MEME_LOG_SUM(log_1mgamma, log_gamma+log_Pij[0]);
+      MEME_LOG_SUM(log_1mgamma, log_gamma+(log_Pij ? log_Pij[0] : LOG(0)));
 
     // calculate P(X_i | Z_i=j, \phi)
-    for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    //for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    for (k=0; k<m; k++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      j=k+1;
+      skip_region_if_required(dataset, k, dummy);	// Skip flanks for CE, for example.
       
       // Initialize log Pr(X_i | Z_i=j, \theta1):
       // with erasing, priors and probability outside of site
       double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
-      log_pXijtheta1 = init + log_Pij[j];
-//FIXME:
-//if (k==0) printf("s: %s init %g log_pij %g log_pXijtheta1: %g\n", s->sample_name, init, log_Pij[j], log_pXijtheta1);
+      log_pXijtheta1 = init + (log_Pij ? log_Pij[j] : log_uniform);
       // Initialize log Pr(X_i | Z_i=-j, \theta1)
-      if (invcomp) log_pXijtheta1n = init + log_Pij[-j];
+      if (invcomp) log_pXijtheta1n = init + (log_Pij ? log_Pij[-j] : log_uniform);
 
       // calculate the probability of positions in the site on both strands
       // and use to compute z_ij and Pr(X_i | \phi)
@@ -286,15 +300,20 @@ double e_step(
 
     //  change zi to Pr(Z_i=j | X_i, \phi) (from Pr(X_i | Z_i=j, \phi) )
     //  by normalizing, de-logging and accounting for erasing
-    for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    //for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    for (k=0; k<m; k++) { 		// k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      j=k+1;
+      skip_region_if_required(dataset, k, dummy);	// Skip flanks for CE, for example.
       Zi(j) = exp(Zi(j) - log_pXiphi) * not_o[k];
       if (invcomp) Zi(-j) = exp(Zi(-j) - log_pXiphi) * not_o[k];
     } // position in Z_i 
 
-    // Set z_ij for positions motif won't fit to 0
-    for (j=m+1; j<=lseq; j++) { // j: Z_ij = 1 (Z_i = j)
-      Zi(j) = 0;
-      if (invcomp) Zi(-j) = 0;
+    // Set z_ij for positions motif won't fit to 0 (unless already done above).
+    if (! regions_are_skipped(dataset)) {
+      for (j=m+1; j<=lseq; j++) { // j: Z_ij = 1 (Z_i = j)
+	Zi(j) = 0;
+	if (invcomp) Zi(-j) = 0;
+      }
     }
 
   } // sequence 

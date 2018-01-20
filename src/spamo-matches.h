@@ -4,6 +4,7 @@
 #include "red-black-tree.h"
 #include "linked-list.h"
 #include "motif.h"
+#include "motif-db.h"
 
 // constants that can be ORd together to create the 4 quadrants
 #define LEFT 0
@@ -71,15 +72,6 @@ typedef struct {
 } SEQUENCE_T;
 
 typedef struct {
-  int id; //an id assigned to the database based on the order it was listed
-  char *source;
-  char *name;
-  time_t last_mod;
-  int loaded;
-  int excluded;
-} MOTIF_DB_T;
-
-typedef struct {
   int bin_count;        // number of possible bins
   int *count;           // count[i] is number of occurences in bin i
   double *pvalue;       // pvalue[i] is (adjusted) p-value for bin i
@@ -106,7 +98,7 @@ typedef struct {
   double min_pvalue; //minimum p-value of spacings
   int best_orient; // keep track of the best orient (in case no spacings pass threshold)
   int best_bin; // keep track of the best bin (in case no spacings pass threshold)
-  BOOLEAN passes_evalue_cutoff;
+  bool passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
 } SECONDARY_MOTIF_T;
@@ -144,10 +136,12 @@ SEQUENCE_DB_T* create_sequence_db(char *file);
  **************************************************************************/
 void destroy_sequence_db(SEQUENCE_DB_T *db);
 
+#ifdef FIXME
 /**************************************************************************
  * Creates a structure to hold the secondary database information.
  **************************************************************************/
 MOTIF_DB_T* create_motif_db(int id, char *file);
+#endif
 
 /**************************************************************************
  * Destroy the secondary db
@@ -236,7 +230,7 @@ void copy_string_with_rc(
   char *from_str,       // Start of segment to copy.
   char *to_str,         // Destination for copy.
   int length,           // The number of characters to copy.
-  BOOLEAN_T rc          // Copy the reverse complement of the segment.
+  bool rc          // Copy the reverse complement of the segment.
 );
 
 #endif

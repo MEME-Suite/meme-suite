@@ -1217,7 +1217,7 @@ function check_job_details(skip_email_check) {
   }
   form_size = calculate_form_size($("email").form) + 1024;
   if (form_size > (1024 * 1024 * 80)) {
-    alert("The combined size of the form inputs exceeds 80MB and is too large to be accepted by the server.\n");
+    alert("The combined size of the form inputs (" + form_size + " bytes) exceeds 80MB and is too large to be accepted by the server.\n");
     return false;
   }
   return true;
@@ -1371,7 +1371,7 @@ function validate_background(bg_str, delta) {
   // test that the probabilities approximately sum to 1
   if (Math.abs(prob_sum - 1.0) > delta) {
     return {ok: false, line: items[alphabet.length -1].line, 
-      reason: "order-0 probabilities do not sum to 1"};
+      reason: "0-order probabilities do not sum to 1"};
   }
   //now iterate over all items checking the key is as expected
   indexes = [0, 0];

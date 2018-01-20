@@ -31,10 +31,10 @@ void load_spamo_secondary(
   double motif_evalue_cutoff, // minimum secondary motif Evalue
   double sigthresh,           // pvalue significance threshold
   int bin,                    // bin size for histogram and pvalue calculations
-  BOOLEAN_T dump_sig_only,    // only dump sequences of significant matches
+  bool dump_sig_only,    // only dump sequences of significant matches
   int test_max,               // distance from the primary for pvalue calculation
   int n_secondary_motifs,     // total number of secondary motifs
-  BOOLEAN_T output_sequences, // should sequence match data be dumped?
+  bool output_sequences, // should sequence match data be dumped?
   char *output_directory,     // directory to create sequence match dumps
   RBTREE_T *sequences,        // sequence names and primary match details
   MOTIF_T *primary_motif,     // primary motif

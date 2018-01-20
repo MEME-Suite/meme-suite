@@ -1,6 +1,7 @@
 #include "meme.h"
 #define MAXS    200
-static BOOLEAN first_time = TRUE;
+#define EPS 1e-6
+static bool first_time = true;
 // for getting rid of gcc's annoying warn_unused_result
 static inline void ignore_value (int i) { (void) i; }
 static inline void ignore_ptr (void* p) { (void) p; } 
@@ -18,22 +19,22 @@ PriorLib *alloc_PriorLib(int l, ALPH_T *alph)
   PriorLib *temp;
   int i;
 
-  temp = (PriorLib *)mymalloc(sizeof(PriorLib));
+  temp = (PriorLib *)mm_malloc(sizeof(PriorLib));
   temp->alph = alph_hold(alph);
   temp->L = l;
 
-  temp->Mix = (double *)mymalloc(sizeof(double)*l);
-  temp->B = (double *)mymalloc(sizeof(double)*l);
-  temp->FullUpdate = (int *)mymalloc(sizeof(int)*l);
-  temp->QUpdate = (int *)mymalloc(sizeof(int)*l);
+  temp->Mix = (double *)mm_malloc(sizeof(double)*l);
+  temp->B = (double *)mm_malloc(sizeof(double)*l);
+  temp->FullUpdate = (int *)mm_malloc(sizeof(int)*l);
+  temp->QUpdate = (int *)mm_malloc(sizeof(int)*l);
 
-  temp->StructID = (char **)mymalloc(sizeof(char *)*l);
-  temp->Comment = (char **)mymalloc(sizeof(char *)*l);
-  temp->Distr = (double **)mymalloc(sizeof(double *)*l);
+  temp->StructID = (char **)mm_malloc(sizeof(char *)*l);
+  temp->Comment = (char **)mm_malloc(sizeof(char *)*l);
+  temp->Distr = (double **)mm_malloc(sizeof(double *)*l);
   for (i = 0; i < l; i++) {
-    temp->Distr[i] = (double *)mymalloc(sizeof(double) * (alph_size_wild(alph)));
-    temp->StructID[i] = (char *)mymalloc(sizeof(char) * MAXS);
-    temp->Comment[i] = (char *)mymalloc(sizeof(char) * MAXS);
+    temp->Distr[i] = (double *)mm_malloc(sizeof(double) * (alph_size_wild(alph)));
+    temp->StructID[i] = (char *)mm_malloc(sizeof(char) * MAXS);
+    temp->Comment[i] = (char *)mm_malloc(sizeof(char) * MAXS);
   } // endfor 
 
   return(temp);
@@ -158,6 +159,8 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta, ALPH_T *custom_alp
     ignore_value(fscanf(fp,"%*s"));
     for (j = 1; j < alph_size_wild(alph); j++) {
       test_value(fscanf(fp,"%lg", &x) == 1);
+      // tlb; set 0 entries to EPS to prevent log(0) problems
+      if (x == 0) x = EPS;
       temp->Distr[i][j] = x * temp->B[i];
     }
     // FullUpdate 
@@ -185,9 +188,9 @@ PriorLib *read_PriorLib(char *plib_name, double desired_beta, ALPH_T *custom_alp
     for (i=0; i<temp->L; i++) {
       beta += temp->Mix[i] * temp->B[i];
     }
-    /*printf("beta = %10.6f\n", beta);*/
     scale = desired_beta/beta;
     for (i=0; i<temp->L; i++) {
+      // scale B and alpha for this mixture component
       for (j=0; j < alph_size_wild(alph); j++) {
         temp->Distr[i][j] *= scale;
       }
@@ -318,16 +321,18 @@ double logpygaj(double *y, double *a, int AlphLength) {
       lgam_array2[i] = lgamma(x);
       lgam_array2[i] = lgam_array2[i];
     }
-    first_time = FALSE;
+    first_time = false;
   }
 
   temp=0.0;
 
+  if (a[0] <= 0) die("Illegal zero probability passed to logpygaj().");
   temp+= lgamma(y[0]+1.0);
   temp+= lgamma(a[0]);
   temp+= -lgamma(y[0]+a[0]);
 
   for (i=1; i<=AlphLength; i++) {
+    if (a[i] <= 0) die("Illegal zero probability passed to logpygaj().");
     temp+= lgamma(y[i]+a[i]);
     temp+= -lgamma(y[i]+1.0);
     temp+= -lgamma(a[i]);

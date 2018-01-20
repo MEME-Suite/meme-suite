@@ -26,6 +26,7 @@ NORMAL_FILES = \
   ama.html \
   ama-qvalues.html \
   ame.html \
+  ame-output-format.html \
   ame-tutorial.html \
   authors.html \
   beadstring.html \
@@ -77,7 +78,7 @@ NORMAL_FILES = \
   GLAM2_method.pdf \
   godag-format.html \
   gomo.html \
-  gomo-format.html \
+  gomo-output-format.html \
   gomo_highlight.html \
   install.html \
   iupac.html \
@@ -90,6 +91,7 @@ NORMAL_FILES = \
   meme.html \
   meme2alph.html \
   meme-chip.html \
+  meme-chip-output-format.html \
   meme-format.html \
   meme-get-motif.html \
   meme-rename.html \
@@ -126,6 +128,7 @@ NORMAL_FILES = \
   shadow.html \
   sites2meme.html \
   spamo.html \
+  spamo-output-format.html \
   taipale2meme.html \
   tamo2meme.html \
   tomtom.html \

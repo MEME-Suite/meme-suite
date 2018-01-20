@@ -19,8 +19,9 @@ matrix2meme - Converts count or probabilty matrix motifs into MEME motifs.
 matrix2meme [options]
 
  Options: 
-  -dna
-  -protein
+  -dna                          use DNA IUPAC alphabet
+  -rna                          use RNA IUPAC alphabet
+  -protein                      use protein IUPAC alphabet
   -alph <alphabet file>         Alphabet definition; default: DNA
   -orien auto|col|row           The matrix orientation; default: auto
   -numseqs <numseqs>            assume frequencies based on this many 
@@ -52,6 +53,8 @@ matrix2meme [options]
 
 # Set option defaults
 my $is_dna = 1;
+my $is_rna = 0;
+my $is_protein = 0;
 my $alph_file = undef;
 my $orient = 'auto';
 my $num_seqs = 20;
@@ -61,12 +64,17 @@ my $print_logodds = 0;
 my $url_pattern = "";
 my $help = 0; #FALSE
 
-GetOptions("dna" => \$is_dna, "protein" => sub {$is_dna = 0;},
+GetOptions(
+  #"dna" => \$is_dna, "protein" => sub {$is_dna = 0;},
+  "dna" => \$is_dna, "rna" => \$is_rna, "protein" => \$is_protein,
   "alph=s" => \$alph_file, "orientation=s" => \$orient, "numseqs=i" => \$num_seqs, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
   "url=s" => \$url_pattern, "help|?" => \$help) or pod2usage(2);
 
 pod2usage(1) if $help;
+
+# DNA is default alphabet
+my $alpha = ($is_protein ? "PROTEIN" : ($is_rna ? "RNA" : "DNA"));
 
 #check num seqs
 pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
@@ -74,7 +82,7 @@ pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
 pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # get the background model
-my %bg = &read_background_file(&load_alphabet($is_dna, $alph_file), $bg_file);
+my %bg = &read_background_file(&load_alphabet($alpha, $alph_file), $bg_file);
 
 # read the matrix motifs
 my $matrix = "";

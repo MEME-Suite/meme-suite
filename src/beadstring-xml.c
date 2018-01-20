@@ -73,18 +73,18 @@ void print_beadstring_xml_model(FILE *out, OPTIONS_T* options, MHMM_T* hmm) {
     fprintf(out, "<motif-order-string>%s</motif-order-string>\n", options->order_string);
   }
   fprintf(out, "<allow-weak-motfs>%s</allow-weak-motfs>\n", 
-      options->allow_weak_motifs == TRUE ? "True" : "False");
+      options->allow_weak_motifs == true ? "True" : "False");
   fprintf(out, "<allow-clobber>%s</allow-clobber>\n", 
-      options->allow_clobber == TRUE ? "True" : "False");
-  fprintf(out, "<fim>%s</fim>\n", options->fim == TRUE ? "True" : "False");
+      options->allow_clobber == true ? "True" : "False");
+  fprintf(out, "<fim>%s</fim>\n", options->fim == true ? "True" : "False");
   fprintf(out, "<local-scoring>%s</local-scoring>\n", 
-    options->local_scoring == TRUE ? "True" : "False");
+    options->local_scoring == true ? "True" : "False");
   fprintf(out, "<motif-scoring>%s</motif-scoring>\n", 
-    options->motif_scoring == TRUE ? "True" : "False");
+    options->motif_scoring == true ? "True" : "False");
   fprintf(out, "<perform-search>%s</perform-search>\n", 
-    options->perform_search == TRUE ? "True" : "False");
-  fprintf(out, "<synth>%s</synth>\n", options->synth == TRUE ? "True" : "False");
-  fprintf(out, "<zselo>%s</zselo>\n", options->zselo == TRUE ? "True" : "False");
+    options->perform_search == true ? "True" : "False");
+  fprintf(out, "<synth>%s</synth>\n", options->synth == true ? "True" : "False");
+  fprintf(out, "<zselo>%s</zselo>\n", options->zselo == true ? "True" : "False");
   fprintf(out, "<max-seq>%d</max-seq>\n", options->max_seq);
   fprintf(out, "<pam-distance>%d</pam-distance>\n", options->pam_distance);
   fprintf(out, "<paths>%d</paths>\n", options->paths);

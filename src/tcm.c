@@ -49,7 +49,7 @@ double tcm_e_step(
   THETA logtheta1_rc = model->logtheta_rc;// motif log(theta) reverse complement
   int w = model->w;                     /* motif width */
   int n_samples = dataset->n_samples;   /* number of sequences */
-  BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
+  bool invcomp = model->invcomp;     /* use reverse complement strand, too */
   double log_sigma = invcomp ? log(0.5) : 0;    /* log \sigma */
   double lambda = model->lambda;        /* \lambda of tcm model */
   double log_lambda = LOG(lambda);      /* log \lambda */
@@ -69,13 +69,14 @@ double tcm_e_step(
   for (i=0; i < n_samples; i++) {       /* sequence */
     SAMPLE *s = dataset->samples[i];
     int lseq = s->length;
-    double *zi = s->z;                  /* Pr(z_ij=1 | X_i, \theta) */
+    Z_T *zi = s->z;                  /* Pr(z_ij=1 | X_i, \theta) */
     double *not_o = s->not_o;           /* Pr(V_ij = 1) */
-    double *lcb = s->logcumback;        /* cumulative background probability */
+    LCB_T *lcb = s->logcumback;      /* cumulative background probability */
     double log_pXij;                    // log Pr(X_ij | \phi)
     double log_pXi = 0;                 // log Pr(X_i | \phi)
 
     if (lseq < w) continue;             /* sequence too short for motif */
+    skip_group_if_required(dataset, s, i);	// skip holdout groups
 
     int m = lseq - w + 1;               /* number of possible sites */
     for (k=0; k<m; k++) {               // position in sequence
@@ -170,17 +171,17 @@ static double smooth(
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   double p_sum = 0.0;
-  BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
+  bool invcomp = model->invcomp;     /* use reverse complement strand, too */
 
   for (i=0; i<n_samples; i++) {         /* sequence */
     int ioff;
     SAMPLE *sample = samples[i];        /* sample i */
     int lseq = sample->length;
-    double *zi= sample->z;              /* z */
+    Z_T *zi= sample->z;              /* z */
     int max_o = lseq - w + 1;           /* largest possible offset */
 
     if (lseq < w) continue;             /* sequence too short for motif */
-    skip_sample_if_required(dataset, sample);
+    skip_group_if_required(dataset, sample, i);	// skip holdout groups
 
     /* normalize adjacent windows of length w, then shift and repeat */
     for (ioff = 0; ioff < MIN(w, max_o); ioff+=2) {     /* window start */

@@ -13,7 +13,7 @@ require Exporter;
 our @ISA = qw(Exporter);
 our @EXPORT_OK = qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme load_alphabet read_background_file meme_header motif_id motif_width parse_double round);
 
-use Alphabet qw(dna protein);
+use Alphabet qw(dna rna protein);
 use Fcntl qw(O_RDONLY);
 use POSIX qw(strtod);
 
@@ -481,17 +481,20 @@ sub intern_to_meme {
 #
 # load_alphabet()
 #
-# Loads an alphabet using the default to pick DNA or Protein when
-# no alphabet file is specified.
+# Loads an alphabet specified by a string or file.
 #
 sub load_alphabet {
-  my ($default_dna, $file) = @_;
+  my ($alph, $file) = @_;
   if (defined($file)) {
     return new Alphabet($file);
-  } elsif ($default_dna) {
+  } elsif ($alph eq "DNA") {
     return dna();
-  } else {
+  } elsif ($alph eq "RNA") {
+    return rna();
+  } elsif ($alph eq "PROTEIN") {
     return protein();
+  } else {
+    die("Uhoh, bad alphabet string in load alphabet: '$alph'.\n");
   }
 }
 

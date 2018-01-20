@@ -77,7 +77,7 @@ static void get_motif_consensus
   
   for (i_motif = 0; ; i_motif++) {
     this_state = &(the_hmm->states[start_of_motif + i_motif]);
-    consensus[i_motif] = choose_consensus(the_hmm->alph, FALSE, this_state);
+    consensus[i_motif] = choose_consensus(the_hmm->alph, false, this_state);
 
     if (this_state->type == END_MOTIF_STATE) {
       break;
@@ -114,21 +114,21 @@ static char* choose_motif_color
  * 
  * Currently only valid for spacer states and start motif states.
  *************************************************************************/
-static BOOLEAN_T is_used
+static bool is_used
   (MHMM_T* the_hmm,
    int     i_state)
 {
   int i_prev; // Index of the previous state.
   MHMM_STATE_T* this_state = &(the_hmm->states[i_state]);
 
-  myassert(TRUE, i_state >= 0, "Negative state index (%d).", i_state);
-  myassert(TRUE, i_state < the_hmm->num_states, 
+  myassert(true, i_state >= 0, "Negative state index (%d).", i_state);
+  myassert(true, i_state < the_hmm->num_states, 
 	   "State index too large (%d > %d).", i_state, the_hmm->num_states);
 
   switch (this_state->type) {
   case START_STATE :
   case END_STATE : 
-    return(TRUE);
+    return(true);
     break;
   case MID_MOTIF_STATE :
   case END_MOTIF_STATE :
@@ -140,10 +140,10 @@ static BOOLEAN_T is_used
     // Recursively call on all preceding states.
     for (i_prev = 0; i_prev < this_state->ntrans_in; i_prev++) {
       if (is_used(the_hmm, this_state->itrans_in[i_prev])) {
-	return(TRUE);
+	return(true);
       }
     }
-    return(FALSE);
+    return(false);
     break;
   case SPACER_STATE :
     // Handle this case below
@@ -161,7 +161,7 @@ static BOOLEAN_T is_used
       i_prev = this_state->itrans_in[1];
     } else {
       // If there is only an incoming self-loop, this state is not used.
-      return(FALSE);
+      return(false);
     }
 
     this_state = &(the_hmm->states[i_prev]);
@@ -236,7 +236,7 @@ static void print_trans
 static void draw_mhmm
   (MHMM_T*   the_hmm,
    float     min_trans,       // Minimum transition to display.
-   BOOLEAN_T print_consensus, // Print consensus along with motif ID?
+   bool print_consensus, // Print consensus along with motif ID?
    FILE*     outfile)
 {
   int           i_state;
@@ -396,7 +396,7 @@ int main (int argc, char *argv[])
   FILE *    hmm_file;
   MHMM_T *  the_hmm;                 // The HMM itself.
   float     min_trans = MIN_TRANS;   // Minimum transition prob to print.
-  BOOLEAN_T print_consensus = FALSE; // Print the consensus in each motif?
+  bool print_consensus = false; // Print the consensus in each motif?
   
   // Define command line options.
   static cmdoption options[] = {
@@ -438,7 +438,7 @@ int main (int argc, char *argv[])
     if (strcmp(option_name, "mintrans") == 0) {
       min_trans = atof(option_value);
     } else if (strcmp(option_name, "consensus") == 0) {
-      print_consensus = TRUE;
+      print_consensus = true;
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = (VERBOSE_T)atoi(option_value);
     }

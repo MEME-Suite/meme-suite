@@ -1,7 +1,7 @@
 /***********************************************************************
 *                                                                      *
-*       MEME++                                                         *
-*       Copyright 1994, The Regents of the University of California    *
+*       MEME                                                           *
+*       Copyright 1994-2017, The Regents of the University of California    *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/
@@ -34,7 +34,8 @@ static bool check_convergence(
 void em(
   MODEL *model,                 // the model 
   DATASET *dataset,             // the dataset 
-  DATASET *neg_dataset          // the control dataset
+  DATASET *neg_dataset,         // the control dataset
+  S_POINT *s_point              // starting point in case EM wanders
 )
 {
   MOTYPE mtype = model->mtype;                 // type of model 
@@ -72,8 +73,6 @@ void em(
       exit(1);
       break;
   }
-  // use like_e_step to set z matrix on iteration 0 if motifs were given 
-  if (dataset->nkmotifs > 0) {E_STEP0 = E_STEP; E_STEP = like_e_step;}
 
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif; used in E_STEP.
@@ -81,7 +80,7 @@ void em(
   get_not_o(dataset, model->w);
 
   // renormalize the PSP to the current motif width.
-  if (model->mtype != Tcm) {
+  if (dataset->pspfile && model->mtype != Tcm) {
     psp_renormalize(dataset, model->w, model->invcomp, model->mtype);
     if (neg_dataset) { // set PSP to uniform for control dataset
       psp_renormalize(neg_dataset, model->w, model->invcomp, model->mtype);
@@ -92,8 +91,6 @@ void em(
   for (iter=0; iter < maxiter; iter++) {
     int w = model->w;           // width of motif 
     THETA theta = model->theta; // final theta of motif 
-
-    if (iter > 0 && dataset->nkmotifs > 0) E_STEP = E_STEP0;
 
     if (PRINTALL) { printf("\niter %d\n", iter); }
     if ((!NO_STATUS) && ((iter % 10) == 0)) {
@@ -140,23 +137,62 @@ void em(
   // save the number of iterations (counting from zero)
   model->iter += iter;
 
-  // discretize, 1 m_step, get relative entropy  
+  // Discretize
   (void) discretize(model, dataset, neg_dataset, E_STEP);            
-  // use b=0 if using MegaP heuristic 
-  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
-  /* Run m_step, get relative entropy.  
-     Include all primary samples in this final M_STEP if doing CV.
-     Include only group 0 primary samples in this final M_STEP if doing NZ.
-  */
-  if (dataset->objfun==CV) {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
-  } else if (dataset->objfun==NZ) {
-    set_seq_groups_to_skip(dataset, FALSE, TRUE, TRUE);
-  } else {
-    set_seq_groups_to_skip(dataset, FALSE, FALSE, FALSE);
+
+#ifdef FIXME
+  // Check that EM didn't wander off; starting point should be among sites.
+  // FIXME: Test if Classic would be improved by this step as well.
+  if (dataset->objfun != Classic && s_point) {
+    int iseq = s_point->iseq;
+    int ioff = s_point->iseq;
+    int imotif = model->imotif;
+    char seq[MAXSITE+1];
+    int i;
+    for (i = 0; i < s_point->w0; i++) {
+      seq[i] = alph_char(dataset->alph, s_point->e_cons0[i]);
+    }
+    seq[s_point->w0] = '\0';
+    bool start_in_motif = false;
+    bool cons_given = iseq < 0;		// true if -cons was given
+    int w = cons_given ? strlen(s_point->cons0) : 0;
+    for (i=0; i<model->nsites; i++) {
+      if (cons_given) {
+        // Check if start word matches a site.
+        iseq = model->maxima[i].x;
+        ioff = model->maxima[i].y;
+//FIXME: handle wild cards
+        if (!strncmp(s_point->cons0, dataset->samples[iseq]->seq+ioff, w)) {
+	  start_in_motif = true;
+	  break;
+        }
+      } else {
+        // Check if start position is one of sites.
+	if (model->maxima[i].x == iseq && model->maxima[i].y == ioff) {
+	  start_in_motif = true;
+	  break;
+	}
+      }
+    }
+    if (!start_in_motif) {		// EM wandered off)
+      fprintf(stderr, "EM wandered from %s--using starting point as motif (w0 %d w %d)\n", seq, s_point->w0, model->w);
+      // Reinitialize the model from the starting point.
+      init_model(s_point, model, dataset, imotif);
+      // Discretize the starting point.
+      (void) discretize(model, dataset, neg_dataset, E_STEP);            
+    }
   }
+#endif
+
+  /* Run 1 m_step, get relative entropy.  
+     Include only group 0 primary samples in this final M_STEP if doing NZ.
+     Otherwise, include all primary samples in this final M_STEP.
+     Use b=0 if using MegaP heuristic.
+  */
+  if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
+  set_seq_groups_to_include(dataset, dataset->primary_groups.nsites);
   M_STEP(model, dataset, priors, wnsites);
-  restore_seq_groups_to_skip(dataset);
+  restore_seq_groups_to_include(dataset);
   if (priors->ptype == MegaP) SWAP(PriorLib *, priors->plib, priors->plib0);
   
   // get the consensus of the model 
@@ -168,8 +204,6 @@ void em(
     strcpy(model->cons, cons);
     myfree(cons);   
   }
-//FIXME
-//  fprintf(stderr, " cons: %s LLR %g\n", model->cons, model->llr);
 
   free_2array(theta_save, max_w);
 } // em 

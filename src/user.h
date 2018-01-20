@@ -17,7 +17,6 @@
 #define MSN	 24 		/* maximum length of sample name */
 				/* MSN + 40 < PAGEWIDTH (see meme.h) */
 #define MAXALPH  28		/* maximum length of alphabet + 1 for 'X' */
-#define MAXG 101		/* maximum number of motifs + 1 */
 #define MAXSITE 300		/* maximum length of a site */
 #define MINSITES 2		/* minimum number of sites in valid motif */
 #define LLR_RANGE 200		/* range of scaled LLR statistic */
@@ -32,11 +31,8 @@
 /* maximum allowable length before shortening */
 #define MAX_W 50
 
-#define MNAME 20		/* names of known motifs */
-#define NMOTIFS MAXG		/* maximum number of known motifs */
-
-
 /* default size of heap for branching search */
+// Don't really need the heaps now that branching search is removed.
 #define HSIZE 64
 #define HS_DECREASE 2
 
@@ -46,6 +42,5 @@
 /* Amount of error tolerated in probability column sums (they should sum to
    approximately 1): */
 #define ERR_EPSILON 0.01
-
 
 #endif

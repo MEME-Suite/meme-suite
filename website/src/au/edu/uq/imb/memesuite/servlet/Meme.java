@@ -37,6 +37,8 @@ public class Meme extends SubmitJob<Meme.Data> {
     public SequenceDataSource negSeq;
     public Background background;
     public String mode;
+    public String disc_mode;
+    public String objfun;
     public int nMotifs;
     public int minWidth;
     public int maxWidth;
@@ -54,6 +56,8 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("background", background);
       out.property("mode", mode);
+      out.property("disc_mode", disc_mode);
+      out.property("objfun", objfun);
       out.property("nMotifs", nMotifs);
       out.property("minWidth", minWidth);
       out.property("maxWidth", maxWidth);
@@ -66,12 +70,12 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
 
     @Override
-	public String email() {
+    public String email() {
       return email;
     }
   
     @Override
-	public String description() {
+    public String description() {
       return description;
     }
 
@@ -81,18 +85,20 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public String cmd() {
+    public String cmd() {
       StringBuilder args = new StringBuilder();
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
       } else {
         addArgs(args, "-alpha", posSeq.guessAlphabet().name());
       }
-      addArgs(args, "-mod", mode, "-nmotifs", nMotifs, "-minw", minWidth, "-maxw", maxWidth);
+      addArgs(args, "-objfun", objfun, "-mod", mode, "-nmotifs", nMotifs, "-minw", minWidth, "-maxw", maxWidth);
       if (minSites != null) addArgs(args, "-minsites", minSites);
       if (maxSites != null) addArgs(args, "-maxsites", maxSites);
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());
+      } else {
+        addArgs(args, "-markov_order", background.getSource().getGeneratedOrder());
       }
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       if (norc) addArgs(args, "-norevcomp");
@@ -103,7 +109,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public List<DataSource> files() {
+    public List<DataSource> files() {
       List<DataSource> sources = new ArrayList<DataSource>();
       if (alphabet != null) sources.add(alphabet);
       if (posSeq != null) sources.add(posSeq);
@@ -115,7 +121,7 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
   
     @Override
-	public void cleanUp() {
+    public void cleanUp() {
       if (alphabet != null) alphabet.getFile().delete();
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
@@ -211,8 +217,11 @@ public class Meme extends SubmitJob<Meme.Data> {
       // get the input sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
       if (data.posSeq != null && alph == null) alph = data.posSeq.guessAlphabet().getAlph();
-      // get the discriminative sequences
-      if (paramBool(request, "discr")) {
+      // get the discovery mode and the objective function
+      data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
+      data.objfun = (data.disc_mode == "psp") ? "classic" : data.disc_mode;
+      // get any negative sequences
+      if (data.disc_mode != "classic") {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
       }
       // get the site distribution mode

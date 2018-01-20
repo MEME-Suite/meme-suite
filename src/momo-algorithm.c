@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"
@@ -38,7 +37,7 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
   int i;
   int j;
   
-  BOOLEAN_T sequences_are_hash_entries = options->eliminate_repeats;
+  bool sequences_are_hash_entries = options->eliminate_repeat_width > 0;
   const char* alph_letters = summary->alph_letters;
   
   if (!count) {
@@ -123,11 +122,11 @@ void create_motifs(MOMO_OPTIONS_T* options,
       pass_types++;
       
       // Create motif
-      if (options->algorithm == simple) {
+      if (options->algorithm == Simple) {
         create_simple_motif(summary, options, mod_entry);
-      } else if (options->algorithm == motifx) {
+      } else if (options->algorithm == Motifx) {
         create_motifx_motifs(summary, options, mod_entry, all_sequences, num_sequences);
-      } else if (options->algorithm == modl) {
+      } else if (options->algorithm == Modl) {
         create_modl_motifs(summary, options, mod_entry, all_sequences, num_sequences);
       }
     }

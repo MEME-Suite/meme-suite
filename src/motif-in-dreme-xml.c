@@ -387,13 +387,13 @@ int dxml_get_strands(void *data) {
   return (parser->data->fscope.strands == DREME_STRANDS_BOTH ? 2 : 1);
 }
 
-BOOLEAN_T dxml_get_bg(void *data, ARRAY_T **bg) {
+bool dxml_get_bg(void *data, ARRAY_T **bg) {
   DXML_T *parser;
   parser = (DXML_T*)data;
-  if (parser->data->fscope.background == NULL) return FALSE;
+  if (parser->data->fscope.background == NULL) return false;
   *bg = resize_array(*bg, get_array_length(parser->data->fscope.background));
   copy_array(parser->data->fscope.background, *bg);
-  return TRUE;
+  return true;
 }
 
 void* dxml_motif_optional(void *data, int option) {
@@ -419,7 +419,7 @@ void* dxml_file_optional(void *data, int option) {
   if (parser->data->fscope.options_found & option) {
     if (parser->data->fscope.options_returned & option) {
       die("Sorry, optional values are only returned once. "
-          "This is because we can not guarantee that the "
+          "This is because we cannot guarantee that the "
           "previous caller did not deallocate the memory. "
           "Hence this is a feature to avoid memory bugs.\n");
       return NULL;

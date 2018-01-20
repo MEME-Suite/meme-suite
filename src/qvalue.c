@@ -31,7 +31,7 @@ ARRAY_T* read_scores_from_column
 
   // Read the p-values into a very large array.
   FILE* score_file = NULL;
-  if (open_file(score_filename, "r", TRUE, "scores", "scores",
+  if (open_file(score_filename, "r", true, "scores", "scores",
 		&score_file) == 0) {
     exit(1);
   }
@@ -216,7 +216,7 @@ double estimate_pi_zero
   int num_pvalues = get_array_length(p_values);
 
   // Sort the p-values in ascending order.
-  sort_array(FALSE, p_values);
+  sort_array(false, p_values);
 
   // Allocate various arrays.
   ARRAY_T* pi_zeroes = allocate_array(num_lambda);
@@ -251,7 +251,7 @@ double estimate_pi_zero
     // Create an array of bootstrapped p-values.
     ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values,
 						    num_bootstrap_samples);
-    sort_array(FALSE, bootstrapped_pvalues);
+    sort_array(false, bootstrapped_pvalues);
 
     for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
       double lambda = ((double)(i_lambda + 1)
@@ -298,7 +298,7 @@ double estimate_pi_zero
   // If requested, store the estimated pi-zero as a function of lambda.
   if (pi_zero_filename != NULL) {
     FILE* pi_zero_file = NULL;
-    if (open_file(pi_zero_filename, "w", TRUE, "pi-zero", "pi-zero",
+    if (open_file(pi_zero_filename, "w", true, "pi-zero", "pi-zero",
 		&pi_zero_file) == 0) {
       exit(1);
     }
@@ -333,8 +333,8 @@ double estimate_pi_zero
  * are avilable, then we can't estimate pi0, and simply use pi0 = 1.0.
  *************************************************************************/
 void compute_qvalues(
-  BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
-  BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
+  bool compute_fdr,      // If true, only compute FDR, not q-value.
+  bool use_pi_zero,      // Estimate pi_zero; else just use 1.0.
   char*     pi_zero_filename, // Filename to store pi-zero estimate in.
   int       num_bootstraps,   // How many bootstraps to perform.
   int       num_bootstrap_samples, // Number of p-values in each bootstrap.
@@ -360,14 +360,14 @@ void compute_qvalues(
   }
 
   // Verify that the p-values are in sorted order.
-  myassert(1, is_sorted(TRUE, pvalues), "The p-values are not sorted.");
+  myassert(1, is_sorted(true, pvalues), "The p-values are not sorted.");
 
   double pi_zero = 1.0;
   
   // Estimate pi_zero, if requested.
   if (use_pi_zero) {
 
-    BOOLEAN_T have_all_pvalues = (total_values == (long) num_values);
+    bool have_all_pvalues = (total_values == (long) num_values);
 
     if (have_all_pvalues) {
       if (num_values > (long) MIN_SAMPLES) {
@@ -480,7 +480,7 @@ void compute_qvalues(
  * http://www.pubmedcentral.nih.gov/articlerender.fcgi?artid=379178
  *****************************************************************************/
 void convert_scores_to_pvalues
-  (BOOLEAN_T good_score_is_low,
+  (bool good_score_is_low,
    ARRAY_T*  observed_scores,
    ARRAY_T*  null_scores)
 {
@@ -489,8 +489,8 @@ void convert_scores_to_pvalues
   }
 
   // Sort both arrays in order, best to worst.
-  sort_array(good_score_is_low != TRUE, observed_scores);
-  sort_array(good_score_is_low != TRUE, null_scores);
+  sort_array(good_score_is_low != true, observed_scores);
+  sort_array(good_score_is_low != true, null_scores);
 
   int num_observed = get_array_length(observed_scores);
   int num_null = get_array_length(null_scores);
@@ -505,8 +505,8 @@ void convert_scores_to_pvalues
     ATYPE observed_score = get_array_item(i_observed, observed_scores);
 
     // Find the first null score that is worse than the observed score.
-    while ((((good_score_is_low == TRUE) && (observed_score > null_score)) ||
-	    ((good_score_is_low == FALSE) && (observed_score < null_score))) &&
+    while ((((good_score_is_low == true) && (observed_score > null_score)) ||
+	    ((good_score_is_low == false) && (observed_score < null_score))) &&
 	   (i_null < num_null)) {
       i_null++;
       if (i_null < num_null) {
@@ -534,14 +534,14 @@ int main
 
   // Default parameter settings.
   char*     null_filename = NULL; // By default, assume p-value input.
-  BOOLEAN_T good_score_is_low = TRUE; // By default, good score is low.
-  BOOLEAN_T compute_fdr = FALSE;  // By default, compute p-value.
-  BOOLEAN_T use_pi_zero = FALSE; // By default, compute q-value, not just FDR.
+  bool good_score_is_low = true; // By default, good score is low.
+  bool compute_fdr = false;  // By default, compute p-value.
+  bool use_pi_zero = false; // By default, compute q-value, not just FDR.
   char*     pi_zero_filename = NULL; //  Store pi-zero in the given file.
   int       num_bootstraps = NUM_BOOTSTRAPS;
   int       num_header_lines = 0;
   int       pvalue_column = 0; // Indexed from 0.
-  BOOLEAN_T append_output = FALSE; // Append q-values to end of input line?
+  bool append_output = false; // Append q-values to end of input line?
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
@@ -598,21 +598,21 @@ int main
       null_filename = option_value;
     } else if (strcmp(option_name, "good-score") == 0) {
       if (strcmp(option_value, "high") == 0) {
-	good_score_is_low = FALSE;
+	good_score_is_low = false;
       } else if (strcmp(option_value, "low") == 0) {
-	good_score_is_low = TRUE;
+	good_score_is_low = true;
       } else {
 	fprintf(stderr, "Invalid option (--good-score %s)\n",
 		option_value);
 	exit(1);
       }
     } else if (strcmp(option_name, "pi-zero") == 0) {
-      use_pi_zero = TRUE;
+      use_pi_zero = true;
     } else if (strcmp(option_name, "pi-zero-file") == 0) {
-      use_pi_zero = TRUE;
+      use_pi_zero = true;
       pi_zero_filename = option_value;
     } else if (strcmp(option_name, "fdr") == 0) {
-      compute_fdr = TRUE;
+      compute_fdr = true;
     } else if (strcmp(option_name, "bootstraps") == 0) {
       num_bootstraps = atoi(option_value);
     } else if (strcmp(option_name, "header") == 0) {
@@ -620,7 +620,7 @@ int main
     } else if (strcmp(option_name, "column") == 0) {
       pvalue_column = atoi(option_value) - 1; // User inputs indexed from 1.
     } else if (strcmp(option_name, "append") == 0) {
-      append_output = TRUE;
+      append_output = true;
     } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -677,10 +677,10 @@ int main
   }
 
   // Sort the p-values, if necessary.
-  if (!is_sorted(TRUE, pvalues)) {
-    sort_array(FALSE, pvalues);
-    if (append_output == TRUE) {
-      sort_string_list_by_score(input_lines, good_score_is_low != TRUE);
+  if (!is_sorted(true, pvalues)) {
+    sort_array(false, pvalues);
+    if (append_output == true) {
+      sort_string_list_by_score(input_lines, good_score_is_low != true);
     }
   }
 

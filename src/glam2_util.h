@@ -5,7 +5,7 @@
 #include <stdio.h>  /* FILE */
 #include <stdlib.h>  /* qsort */
 #include <string.h>  /* memcpy, memmove, memset */
-#include "utils.h"              // needed for die() (meme version)
+#include "utils.h"   // needed for die() and mm_malloc (meme version)
 
 #define COPY(s, t, n) memcpy(s, t, (n) * sizeof *(s))
 #define MOVE(s, t, n) memmove(s, t, (n) * sizeof *(s))
@@ -15,8 +15,8 @@
 #define ROL(s, n, k) memrol(s, (n) * sizeof *(s), (k) * sizeof *(s))
 #define ROR(s, n, k) memror(s, (n) * sizeof *(s), (k) * sizeof *(s))
 //#define SHUFFLE(base, n) glam2_shuffle(base, n, sizeof *(base))
-#define XREALLOC(p, n) xrealloc(p, (n) * sizeof *(p))
-#define XMALLOC(p, n) ((p) = xmalloc((n) * sizeof *(p)))
+#define XREALLOC(p, n) mm_realloc(p, (n) * sizeof *(p))
+#define XMALLOC(p, n) ((p) = mm_malloc((n) * sizeof *(p)))
 #define COUNTOF(a) (sizeof (a) / sizeof *(a))
 
 extern const char *prog_name;  /* set this to get nicer error messages */
@@ -101,18 +101,6 @@ double *pick_dbl(const double *ptr, const size_t size);
 
 /* Get the number of digits in an integer (must be >= 0) */
 int digits(int n);
-
-/* Print message to stderr and exit */
-//void die(const char *fmt, ...);
-
-/* malloc or die */
-void *xmalloc(size_t size);
-
-/* calloc or die */
-void *xcalloc(size_t nmemb, size_t size);
-
-/* realloc or die */
-void *xrealloc(void *p, size_t size);
 
 /* strdup or die */
 char *xstrdup(const char *cs);

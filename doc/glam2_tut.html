@@ -22,7 +22,7 @@
     motif shared by these sequences. More exactly, glam2 gives you an
     alignment of segments of the sequences. Each sequence contributes at
     most one segment to the alignment. glam2 assigns scores to alignments:
-    the score favours alignment of similar residues, and disfavours
+    the score favors alignment of similar residues, and disfavors
     insertions and deletions, but less so if they repeatedly occur at the
     same, presumably fragile, positions. glam2 attempts to find a
     maximal-scoring alignment for your sequences.</p>
@@ -40,7 +40,7 @@
     and chimpanzee), you can get a subset of non-highly-similar sequences
     using <a href="purge.html">purge</a>.</li>
 
-    <li><strong>Repeats</strong>: Biological sequences harbour a
+    <li><strong>Repeats</strong>: Biological sequences harbor a
     complex menagerie of repetitive and simple sequence elements. These are
     often prominent motifs. If you wish to avoid them, mask them before
     using glam2. These tools mask various kinds of repeats: <a
@@ -129,7 +129,8 @@ glam2 -o my_prots.glam2 p my_prots.fa
 
     <h3 id="output_format">Output format</a></h3>
 
-    <p>The output begins with some general information:</p>
+    <p>The TEXT output begins with some general information, only
+	the first two lines of which are given in the HTML output:</p>
 
     <pre>
 GLAM2: Gapped Local Alignment of Motifs
@@ -144,14 +145,17 @@ T=1 V=2 W=0 Y=2 x=0
 
     <p>This is followed by several alignments, sorted in order of score.
     The topmost alignment is the interesting one: the purpose of the others
-    is to indicate the reproducibility of the topmost one. An alignment
-    begins with a summary line:</p>
+    is to indicate the reproducibility of the topmost one. 
+    </p>
+    <p>
+    The TEXT format introduces each alignment with a summary line, which 
+    is omitted in the HTML format:</p>
 
     <pre>
 Score: 18.0451  Columns: 6  Sequences: 4
     </pre>
 
-    <p>Followed by the alignment itself:</p>
+    <p>The alignment itself has the format:</p>
 
     <pre>
                 **..****
@@ -161,7 +165,8 @@ seq3          7 HP..ELIG 12 + 15.7
 seq4          5 HP..ELLA 10 + 9.71
     </pre>
 
-    <p>The stars indicate the <em>key positions</em> of the motif, i.e.
+    <p>The stars (which are omitted in HTML format)
+    indicate the <em>key positions</em> of the motif, i.e.
     the conserved and presumably functional positions. Positions without
     stars hold residues that are inserted between key positions. No attempt
     is made to align inserted residues with each other: their column
@@ -173,20 +178,28 @@ seq4          5 HP..ELLA 10 + 9.71
     segment were removed. The marginal scores do not in general sum to the
     total alignment score.</p>
 
-    <p>The alignment is followed by a <em>multilevel consensus
-    sequence</em>, indicating the dominant residue types in each key position:</p>
+    <p>In TEXT format, the alignment is followed by a <em>multilevel consensus
+    sequence</em>, indicating the dominant residue types in each key position,
+    using a representation borrowed from <a href="meme.html">MEME</a>.
+    The residue types are ordered by frequency from top to bottom,
+    and only those with a frequency of at least 20% are written.
+    </p>
 
     <pre>
                 HP  DLIG
                     E LA
     </pre>
 
-    <p>The residue types are ordered by frequency from top to bottom,
-    and only those with a frequency of at least 20% are written. This
-    representation is borrowed from <a href="meme.html">MEME</a>.
-    This is followed by a matrix of the residue and deletion counts for each
+    <p>
+    In HTML format, a <em>sequence logo</em> representing the alignment replaces
+    the multilevel consensus.  The <em>score</em> of the alignment is given
+    to the left of the sequence logo.
+    </p>
+
+    <p>In TEXT format the matrix of the residue and deletion counts for each
     key position, and insertion counts between them, along with their
-    scores:</p>
+    scores, which sum to the total alignment score, is shown next:
+    </p>
 
     <pre>
 A  C  D  E  F  G  H  I  K  L  M  N  P  Q  R  S  T  V  W  Y Del Ins Score
@@ -203,7 +216,32 @@ A  C  D  E  F  G  H  I  K  L  M  N  P  Q  R  S  T  V  W  Y Del Ins Score
 1  0  0  0  0  3  0  0  0  0  0  0  0  0  0  0  0  0  0  0   0      4.28
     </pre>
 
-    <p>These scores sum to the total alignment score.</p>
+    <p>
+    In HTML format this residue/deletion matrix is replaced by several
+    buttons for using and viewing the motif.  The first button
+    allows you to submit the <b>gapped</b> motif 
+    to <a href=glam2scan.html>GLAM2scan</a> to search for matches to the gapped 
+    motif in other sequences. 
+    There are also buttons for viewing a text version of the alignment,
+    and for viewing an <em>ungapped</em> position-specific probability matrix (PSPM) suitable for 
+    use with MEME Suite motif sequence scanning tools other than GLAM2scan, e.g.
+    <a href=fimo.html>FIMO</a>, <a href=mast.html>MAST</a> and <a href=mcast.html>MCAST</a>.
+    </p>
+
+    <p>
+    In HTML format, following the buttons, a regular expression that roughly approximates
+    the gapped motif is shown:
+    </p>
+
+    <pre>
+gag[act][tg]cc[at]?.{0,3}[at]?.?[at]?[act]ga?g[ac][atg]cc
+    </pre>
+    <ul>
+      <li>Square brackets mean: any one of the letters in the brackets.
+      <li>A dot means: any one letter.
+      <li>A question mark means: zero or one occurrences of the preceding element.
+      <li>{0,3} means: between 0 and 3 occurrences of the preceding element.
+    </ul>
 
     <h3>Controlling speed versus accuracy</h3>
 

@@ -39,24 +39,24 @@ void print_parameters(
   ALPH_T* alph,                          // alphabet
   char* hmm_filename,                   // hmm input file name
   char* seq_filename,                   // sequence file name
-  BOOLEAN_T viterbi,                    // Viterbi search?
+  bool viterbi,                    // Viterbi search?
   double dp_threshold,                  // Repeated match threshold
-  BOOLEAN_T motif_scoring,              // No partial motifs?
-  BOOLEAN_T use_pvalues,                // Convert matches to p-values?
+  bool motif_scoring,              // No partial motifs?
+  bool use_pvalues,                // Convert matches to p-values?
   double p_threshold,                   // P-value threshold for motif hits.
   double e_threshold,                   // E-value threshold for scores.
-  BOOLEAN_T both_strands,               // Score both DNA strands?
+  bool both_strands,               // Score both DNA strands?
   char* bg_filename,                    // Background file name.
   char* sc_filename,                    // Score file name.
   int pam_distance,                     // PAM distance,
   double beta,                          // Pseudo-weight.
-  BOOLEAN_T zero_spacer_emit_lo,        // Zero emission for spacers?
+  bool zero_spacer_emit_lo,        // Zero emission for spacers?
   int max_gap,				// Maximum gap.
   double egcost,			// Cost factor for gaps.
   double gap_open,                      // Gap open penalty.
   double gap_extend,                    // Gap extend penalty.
-  BOOLEAN_T print_fancy,                // Print alignments?
-  BOOLEAN_T print_time,                 // Print CPU time?
+  bool print_fancy,                // Print alignments?
+  bool print_time,                 // Print CPU time?
   double start_time,                    // Starting time
   double end_time,                      // Ending time
   int num_seqs,				// Number of sequences processed.
@@ -120,8 +120,8 @@ void generate_match_sequence
  *************************************************************************/
 void store_sequence
   (ALPH_T*   alph,           // Alphabet
-   BOOLEAN_T motif_scoring,  // Motif-scoring being used.
-   BOOLEAN_T mhmmscan,       // Print mhmmscan output (else mhmms output)?
+   bool motif_scoring,  // Motif-scoring being used.
+   bool mhmmscan,       // Print mhmmscan output (else mhmms output)?
    int       output_width,   // Width in chars of the output.
    SEQ_T*    sequence,       // Info about the sequence. 
    MATCH_T*  this_match,     // Info about this match.
@@ -129,12 +129,12 @@ void store_sequence
    double    dp_threshold,   // Subtract from viterbi score.
    PROB_T    p_threshold,    // P-value threshold for motif hits.
    SCORE_SET *score_set,     // Scores and lengths for computing distribution.
-   BOOLEAN_T got_evd,	     // EVD is available 
+   bool got_evd,	     // EVD is available 
    EVD_SET   evd_set,	     // EVD
-   BOOLEAN_T store_trace,    // Store the Viterbi trace?
+   bool store_trace,    // Store the Viterbi trace?
    MHMM_T*   the_log_hmm,    // The HMM.
    MATRIX_T* motif_score_matrix, // Motif score matrix.
-   BOOLEAN_T store_gff,     // Store a GFF entry?
+   bool store_gff,     // Store a GFF entry?
    SCANNED_SEQUENCE_T *scanned_seq // CISML scanned sequence structure
 );
 
@@ -159,15 +159,15 @@ void print_alignment
  * out.
  *************************************************************************/
 void sort_and_print_scores
-  (BOOLEAN_T print_fancy,  // Include Viterbi alignment? 
-   BOOLEAN_T print_header, // Print header? 
-   BOOLEAN_T got_evd,      // EVD found? 
-   BOOLEAN_T motif_scoring,// Motif-scoring being used.
-   BOOLEAN_T mhmmscan,     // Print in mhmmscan format (else mhmms)?
+  (bool print_fancy,  // Include Viterbi alignment? 
+   bool print_header, // Print header? 
+   bool got_evd,      // EVD found? 
+   bool motif_scoring,// Motif-scoring being used.
+   bool mhmmscan,     // Print in mhmmscan format (else mhmms)?
    int       maxseqs,     // Maximum number of sequences to print
    int       output_width, // Width of output, in chars.
    PROB_T    threshold,    // Print sequences scoring below this. 
-   BOOLEAN_T sort_output,  // Sort scores? 
+   bool sort_output,  // Sort scores? 
    FILE*     gff_file,     // Auxiliary GFF file.
    FILE*     outfile);     // Print to this file. 
 
@@ -177,7 +177,7 @@ void sort_and_print_scores
 EVD_SET calc_distr(
   SCORE_SET score_set,    // Set of scores and lengths.
   DISTR_T dtype,          // Type of score distribution
-  BOOLEAN_T match_evalues // Use match E-values?
+  bool match_evalues // Use match E-values?
 );
 
 /*************************************************************************

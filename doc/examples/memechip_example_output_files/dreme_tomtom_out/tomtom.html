@@ -7,13 +7,12 @@
       // @JSON_VAR data
       var data = {
         "program": "Tomtom",
-        "version": "4.12.0",
-        "release": "Tue Jun 27 02:09:01 2017 -0700",
+        "version": "5.0.0",
+        "release": "Sat Oct 28 09:21:30 2017 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-oc",
           "memechip_example_output_files/dreme_tomtom_out", "-min-overlap",
           "5", "-dist", "pearson", "-evalue", "-thresh", "1", "-no-ssc",
-          "-bfile", "memechip_example_output_files/background",
           "memechip_example_output_files/dreme_out/dreme.xml",
           "JASPAR_CORE_2014.meme"
         ],
@@ -22,8 +21,7 @@
           "distance_measure": "pearson",
           "threshold_type": "evalue",
           "threshold_value": 1,
-          "background_source": "file",
-          "background_file": "memechip_example_output_files/background"
+          "background_source": "--query--"
         },
         "alphabet": {
           "name": "DNA",
@@ -99,23 +97,23 @@
             }
           ]
         },
-        "background": [0.256, 0.244, 0.244, 0.256],
+        "background": [0.248252, 0.251748, 0.251748, 0.248252],
         "query_dbs": [
           {
             "source": "memechip_example_output_files/dreme_out/dreme.xml",
-            "name": "dreme",
+            "name": "dreme.xml",
             "loaded": 2,
             "excluded": 0,
-            "last_modified": "Tue Jun 27 13:54:30 2017"
+            "last_modified": "Tue Jan 16 15:12:06 2018"
           }
         ],
         "target_dbs": [
           {
             "source": "JASPAR_CORE_2014.meme",
-            "name": "JASPAR CORE 2014",
+            "name": "JASPAR_CORE_2014",
             "loaded": 593,
             "excluded": 0,
-            "last_modified": "Wed Jun 21 16:55:46 2017"
+            "last_modified": "Thu Jun 22 17:02:23 2017"
           }
         ],
         "queries": [
@@ -127,13 +125,13 @@
             "nsites": 443,
             "evalue": "5.8e-059",
             "pwm": [
-              [0.613914, 0.385973, 5.50666e-05, 5.77748e-05], 
-              [5.77748e-05, 0.999829, 5.50666e-05, 5.77748e-05], 
-              [0.697417, 5.50666e-05, 0.30247, 5.77748e-05], 
-              [5.77748e-05, 0.999829, 5.50666e-05, 5.77748e-05], 
-              [5.77748e-05, 0.999829, 5.50666e-05, 5.77748e-05], 
-              [5.77748e-05, 0.999829, 5.50666e-05, 5.77748e-05], 
-              [0.50333, 5.50666e-05, 5.50666e-05, 0.49656]
+              [0.613912, 0.385975, 5.68152e-05, 5.60261e-05], 
+              [5.60261e-05, 0.999831, 5.68152e-05, 5.60261e-05], 
+              [0.697416, 5.68152e-05, 0.302472, 5.60261e-05], 
+              [5.60261e-05, 0.999831, 5.68152e-05, 5.60261e-05], 
+              [5.60261e-05, 0.999831, 5.68152e-05, 5.60261e-05], 
+              [5.60261e-05, 0.999831, 5.68152e-05, 5.60261e-05], 
+              [0.503328, 5.68152e-05, 5.68152e-05, 0.496558]
             ]
           }, {
             "db": 0,
@@ -143,12 +141,12 @@
             "nsites": 281,
             "evalue": "5.7e-041",
             "pwm": [
-              [9.10708e-05, 8.68019e-05, 8.68019e-05, 0.999735], 
-              [9.10708e-05, 8.68019e-05, 8.68019e-05, 0.999735], 
-              [0.999735, 8.68019e-05, 8.68019e-05, 9.10708e-05], 
-              [9.10708e-05, 8.68019e-05, 8.68019e-05, 0.999735], 
-              [9.10708e-05, 0.999731, 8.68019e-05, 9.10708e-05], 
-              [0.430543, 8.68019e-05, 8.68019e-05, 0.569284]
+              [8.83144e-05, 8.95583e-05, 8.95583e-05, 0.999733], 
+              [8.83144e-05, 8.95583e-05, 8.95583e-05, 0.999733], 
+              [0.999733, 8.95583e-05, 8.95583e-05, 8.83144e-05], 
+              [8.83144e-05, 8.95583e-05, 8.95583e-05, 0.999733], 
+              [8.83144e-05, 0.999734, 8.95583e-05, 8.83144e-05], 
+              [0.43054, 8.95583e-05, 8.95583e-05, 0.569281]
             ]
           }
         ],
@@ -161,20 +159,20 @@
             "nsites": 27,
             "url": "http://jaspar.genereg.net?ID=MA0029.1&rm=present&collection=CORE",
             "pwm": [
-              [0.51755, 0.074701, 0.222302, 0.185446], 
-              [0.738952, 0.0378007, 0.074701, 0.148546], 
-              [0.000944649, 0.0378007, 0.92341, 0.037845], 
-              [0.997255, 0.000900369, 0.000900369, 0.000944649], 
-              [0.037845, 0.369904, 0.000900369, 0.591351], 
-              [0.997255, 0.000900369, 0.000900369, 0.000944649], 
-              [0.960354, 0.000900369, 0.0378007, 0.000944649], 
-              [0.000944649, 0.000900369, 0.99721, 0.000944649], 
-              [0.997255, 0.000900369, 0.000900369, 0.000944649], 
-              [0.000944649, 0.111601, 0.000900369, 0.886554], 
-              [0.886554, 0.0378007, 0.000900369, 0.0747453], 
-              [0.849653, 0.000900369, 0.148502, 0.000944649], 
-              [0.222347, 0.259203, 0.259203, 0.259247], 
-              [0.554451, 0.222302, 0.111601, 0.111646]
+              [0.517522, 0.0747296, 0.222331, 0.185418], 
+              [0.738924, 0.0378293, 0.0747296, 0.148517], 
+              [0.000916058, 0.0378293, 0.923438, 0.0378164], 
+              [0.997226, 0.00092896, 0.00092896, 0.000916058], 
+              [0.0378164, 0.369932, 0.00092896, 0.591322], 
+              [0.997226, 0.00092896, 0.00092896, 0.000916058], 
+              [0.960326, 0.00092896, 0.0378293, 0.000916058], 
+              [0.000916058, 0.00092896, 0.997239, 0.000916058], 
+              [0.997226, 0.00092896, 0.00092896, 0.000916058], 
+              [0.000916058, 0.11163, 0.00092896, 0.886525], 
+              [0.886525, 0.0378293, 0.00092896, 0.0747167], 
+              [0.849625, 0.00092896, 0.14853, 0.000916058], 
+              [0.222318, 0.259231, 0.259231, 0.259218], 
+              [0.554422, 0.222331, 0.11163, 0.111617]
             ]
           }, {
             "db": 0,
@@ -185,16 +183,16 @@
             "url": "http://jaspar.genereg.net?ID=MA0035.3&rm=present&collection=CORE",
             "pwm": [
               [0.11334, 0.240657, 0.140909, 0.505095], 
-              [0.0281833, 0.35678, 0.1555, 0.459537], 
-              [1.42578e-06, 0.828123, 0.0243402, 0.147537], 
-              [1.42578e-06, 0.0388201, 1.35895e-06, 0.961177], 
-              [1.42578e-06, 1.35895e-06, 1.35895e-06, 0.999996], 
-              [0.999996, 1.35895e-06, 1.35895e-06, 1.42578e-06], 
-              [1.42578e-06, 1.35895e-06, 1.35895e-06, 0.999996], 
-              [1.42578e-06, 0.999996, 1.35895e-06, 1.42578e-06], 
-              [0.120636, 1.35895e-06, 1.35895e-06, 0.879362], 
+              [0.0281832, 0.35678, 0.155501, 0.459537], 
+              [1.38263e-06, 0.828123, 0.0243403, 0.147537], 
+              [1.38263e-06, 0.0388202, 1.4021e-06, 0.961177], 
+              [1.38263e-06, 1.4021e-06, 1.4021e-06, 0.999996], 
+              [0.999996, 1.4021e-06, 1.4021e-06, 1.38263e-06], 
+              [1.38263e-06, 1.4021e-06, 1.4021e-06, 0.999996], 
+              [1.38263e-06, 0.999996, 1.4021e-06, 1.38263e-06], 
+              [0.120636, 1.4021e-06, 1.4021e-06, 0.879361], 
               [0.139349, 0.343413, 0.37243, 0.144807], 
-              [0.105041, 0.282484, 0.0890009, 0.523474]
+              [0.105041, 0.282484, 0.0890009, 0.523473]
             ]
           }, {
             "db": 0,
@@ -204,20 +202,20 @@
             "nsites": 4380,
             "url": "http://jaspar.genereg.net?ID=MA0036.2&rm=present&collection=CORE",
             "pwm": [
-              [0.358217, 0.129455, 0.172148, 0.340181], 
+              [0.358216, 0.129455, 0.172148, 0.340181], 
               [0.256849, 0.175344, 0.39018, 0.177628], 
               [0.355021, 0.16644, 0.278538, 0.200001], 
-              [0.239954, 0.119866, 0.0974923, 0.542687], 
-              [0.00731168, 0.241324, 0.17466, 0.576705], 
-              [0.0020608, 0.688346, 0.208677, 0.100917], 
-              [5.84462e-06, 0.0438406, 5.57065e-06, 0.956148], 
-              [0.0116496, 5.57065e-06, 5.57065e-06, 0.988339], 
-              [0.999983, 5.57065e-06, 5.57065e-06, 5.84462e-06], 
-              [5.84462e-06, 5.57065e-06, 5.57065e-06, 0.999983], 
-              [5.84462e-06, 0.999983, 5.57065e-06, 5.84462e-06], 
-              [0.279679, 5.57065e-06, 5.57065e-06, 0.720309], 
-              [0.0237493, 0.402964, 0.449082, 0.124204], 
-              [0.286757, 0.270547, 0.0511464, 0.39155]
+              [0.239954, 0.119866, 0.0974925, 0.542687], 
+              [0.0073115, 0.241324, 0.17466, 0.576705], 
+              [0.00206062, 0.688346, 0.208677, 0.100916], 
+              [5.66772e-06, 0.0438407, 5.74755e-06, 0.956148], 
+              [0.0116494, 5.74755e-06, 5.74755e-06, 0.988339], 
+              [0.999983, 5.74755e-06, 5.74755e-06, 5.66772e-06], 
+              [5.66772e-06, 5.74755e-06, 5.74755e-06, 0.999983], 
+              [5.66772e-06, 0.999983, 5.74755e-06, 5.66772e-06], 
+              [0.279679, 5.74755e-06, 5.74755e-06, 0.720309], 
+              [0.0237491, 0.402965, 0.449082, 0.124204], 
+              [0.286757, 0.270548, 0.0511466, 0.39155]
             ]
           }, {
             "db": 0,
@@ -227,14 +225,14 @@
             "nsites": 4628,
             "url": "http://jaspar.genereg.net?ID=MA0037.2&rm=present&collection=CORE",
             "pwm": [
-              [0.999984, 5.27214e-06, 5.27214e-06, 5.53143e-06], 
-              [5.53143e-06, 5.27214e-06, 0.999984, 5.53143e-06], 
-              [0.999984, 5.27214e-06, 5.27214e-06, 5.53143e-06], 
-              [5.53143e-06, 5.27214e-06, 5.27214e-06, 0.999984], 
-              [0.999984, 5.27214e-06, 5.27214e-06, 5.53143e-06], 
-              [0.999984, 5.27214e-06, 5.27214e-06, 5.53143e-06], 
-              [0.278738, 5.27214e-06, 0.721252, 5.53143e-06], 
-              [0.604141, 0.153848, 0.242005, 5.53143e-06]
+              [0.999984, 5.43956e-06, 5.43956e-06, 5.36401e-06], 
+              [5.36401e-06, 5.43956e-06, 0.999984, 5.36401e-06], 
+              [0.999984, 5.43956e-06, 5.43956e-06, 5.36401e-06], 
+              [5.36401e-06, 5.43956e-06, 5.43956e-06, 0.999984], 
+              [0.999984, 5.43956e-06, 5.43956e-06, 5.36401e-06], 
+              [0.999984, 5.43956e-06, 5.43956e-06, 5.36401e-06], 
+              [0.278737, 5.43956e-06, 0.721252, 5.36401e-06], 
+              [0.604141, 0.153848, 0.242005, 5.36401e-06]
             ]
           }, {
             "db": 0,
@@ -244,16 +242,16 @@
             "nsites": 4340,
             "url": "http://jaspar.genereg.net?ID=MA0039.2&rm=present&collection=CORE",
             "pwm": [
-              [0.338559, 0.0186862, 0.235701, 0.407054], 
-              [0.0202814, 0.00207957, 0.97625, 0.00138787], 
-              [0.00322882, 0.00299855, 0.990775, 0.00299883], 
-              [0.00322682, 0.00828743, 0.9848, 0.00368681], 
-              [0.0636974, 0.441936, 0.00253456, 0.491832], 
-              [0.00506978, 0.00345854, 0.983639, 0.00783272], 
-              [0.00967668, 0.0184252, 0.501721, 0.470177], 
-              [0.0608765, 0.0106114, 0.899685, 0.0288272], 
-              [0.0284052, 0.0300209, 0.874841, 0.0667324], 
-              [0.0587465, 0.660952, 0.0647591, 0.215542]
+              [0.338559, 0.0186864, 0.235701, 0.407053], 
+              [0.0202813, 0.00207975, 0.97625, 0.00138769], 
+              [0.00322865, 0.00299873, 0.990775, 0.00299865], 
+              [0.00322665, 0.00828761, 0.9848, 0.00368664], 
+              [0.0636973, 0.441937, 0.00253474, 0.491831], 
+              [0.0050696, 0.00345872, 0.983639, 0.00783254], 
+              [0.0096765, 0.0184254, 0.501721, 0.470177], 
+              [0.0608763, 0.0106116, 0.899685, 0.0288271], 
+              [0.0284051, 0.0300211, 0.874842, 0.0667322], 
+              [0.0587464, 0.660953, 0.0647593, 0.215542]
             ]
           }, {
             "db": 0,
@@ -263,24 +261,24 @@
             "nsites": 4955,
             "url": "http://jaspar.genereg.net?ID=MA0140.2&rm=present&collection=CORE",
             "pwm": [
-              [0.224824, 0.411299, 0.195157, 0.16872], 
-              [0.0415783, 0.162868, 0.0320933, 0.763461], 
-              [0.0641819, 4.92422e-06, 4.92422e-06, 0.935808], 
-              [0.999985, 4.92422e-06, 4.92422e-06, 5.16639e-06], 
-              [5.16639e-06, 4.92422e-06, 4.92422e-06, 0.999985], 
-              [5.16639e-06, 0.999985, 4.92422e-06, 5.16639e-06], 
-              [0.413519, 0.0127187, 0.0111047, 0.562658], 
+              [0.224823, 0.411299, 0.195157, 0.16872], 
+              [0.0415782, 0.162868, 0.0320934, 0.763461], 
+              [0.0641817, 5.08059e-06, 5.08059e-06, 0.935808], 
+              [0.999985, 5.08059e-06, 5.08059e-06, 5.01003e-06], 
+              [5.01003e-06, 5.08059e-06, 5.08059e-06, 0.999985], 
+              [5.01003e-06, 0.999985, 5.08059e-06, 5.01003e-06], 
+              [0.413519, 0.0127188, 0.0111049, 0.562658], 
               [0.132797, 0.268618, 0.446817, 0.151768], 
               [0.19435, 0.245005, 0.25106, 0.309585], 
-              [0.240363, 0.227447, 0.30676, 0.22543], 
+              [0.240363, 0.227447, 0.30676, 0.225429], 
               [0.358827, 0.228052, 0.199799, 0.213321], 
               [0.209486, 0.249647, 0.345508, 0.195359], 
               [0.272856, 0.230474, 0.295862, 0.200808], 
               [0.380421, 0.208477, 0.165491, 0.24561], 
-              [0.278708, 0.249647, 0.380219, 0.0914263], 
-              [0.0222047, 0.973143, 0.00464683, 5.16639e-06], 
-              [0.940248, 4.92422e-06, 4.92422e-06, 0.059742], 
-              [0.0322955, 0.179618, 0.715227, 0.0728597]
+              [0.278707, 0.249647, 0.380219, 0.0914262], 
+              [0.0222046, 0.973143, 0.00464699, 5.01003e-06], 
+              [0.940248, 5.08059e-06, 5.08059e-06, 0.0597418], 
+              [0.0322954, 0.179618, 0.715228, 0.0728595]
             ]
           }, {
             "db": 0,
@@ -290,11 +288,11 @@
             "nsites": 100,
             "url": "http://jaspar.genereg.net?ID=MA0307.1&rm=present&collection=CORE",
             "pwm": [
-              [0.000255744, 0.000243756, 0.999245, 0.000255744], 
-              [0.999257, 0.000243756, 0.000243756, 0.000255744], 
-              [0.000255744, 0.000243756, 0.000243756, 0.999257], 
-              [0.739516, 0.000243756, 0.000243756, 0.259996], 
-              [0.609646, 0.000243756, 0.269974, 0.120136]
+              [0.000248004, 0.000251497, 0.999252, 0.000248004], 
+              [0.999249, 0.000251497, 0.000251497, 0.000248004], 
+              [0.000248004, 0.000251497, 0.000251497, 0.999249], 
+              [0.739509, 0.000251497, 0.000251497, 0.259988], 
+              [0.609639, 0.000251497, 0.269982, 0.120128]
             ]
           }, {
             "db": 0,
@@ -304,21 +302,21 @@
             "nsites": 1246,
             "url": "http://jaspar.genereg.net?ID=MA0472.1&rm=present&collection=CORE",
             "pwm": [
-              [0.135644, 0.459052, 0.233548, 0.171757], 
-              [0.270464, 0.369171, 0.14447, 0.215894], 
-              [0.134841, 0.459052, 0.173361, 0.232747], 
-              [0.31059, 0.579427, 0.0521824, 0.0578009], 
-              [0.0208859, 0.951789, 1.95811e-05, 0.0273054], 
-              [0.359543, 1.95811e-05, 0.483127, 0.157311], 
-              [2.05441e-05, 0.999939, 1.95811e-05, 2.05441e-05], 
-              [0.122001, 0.877959, 1.95811e-05, 2.05441e-05], 
-              [2.05441e-05, 0.938146, 1.95811e-05, 0.0618136], 
-              [0.849872, 0.150088, 1.95811e-05, 2.05441e-05], 
-              [2.05441e-05, 0.999939, 1.95811e-05, 2.05441e-05], 
-              [0.369172, 1.95811e-05, 0.464669, 0.166139], 
-              [2.05441e-05, 0.835427, 0.0915052, 0.0730487], 
-              [0.447818, 0.242376, 0.159718, 0.150089], 
-              [0.101938, 0.495165, 0.201448, 0.201449]
+              [0.135643, 0.459052, 0.233548, 0.171756], 
+              [0.270463, 0.369172, 0.144471, 0.215894], 
+              [0.13484, 0.459052, 0.173361, 0.232746], 
+              [0.310589, 0.579428, 0.052183, 0.0578003], 
+              [0.0208852, 0.95179, 2.02029e-05, 0.0273047], 
+              [0.359542, 2.02029e-05, 0.483127, 0.15731], 
+              [1.99223e-05, 0.99994, 2.02029e-05, 1.99223e-05], 
+              [0.122, 0.87796, 2.02029e-05, 1.99223e-05], 
+              [1.99223e-05, 0.938147, 2.02029e-05, 0.061813], 
+              [0.849872, 0.150088, 2.02029e-05, 1.99223e-05], 
+              [1.99223e-05, 0.99994, 2.02029e-05, 1.99223e-05], 
+              [0.369171, 2.02029e-05, 0.46467, 0.166139], 
+              [1.99223e-05, 0.835427, 0.0915059, 0.0730481], 
+              [0.447817, 0.242377, 0.159718, 0.150088], 
+              [0.101938, 0.495165, 0.201449, 0.201449]
             ]
           }, {
             "db": 0,
@@ -328,16 +326,16 @@
             "nsites": 2746,
             "url": "http://jaspar.genereg.net?ID=MA0482.1&rm=present&collection=CORE",
             "pwm": [
-              [0.00365119, 0.378364, 0.136202, 0.481784], 
-              [9.32231e-06, 0.7884, 0.11144, 0.100152], 
-              [9.32231e-06, 0.0324187, 8.88533e-06, 0.967563], 
-              [9.32231e-06, 8.88533e-06, 8.88533e-06, 0.999973], 
-              [0.985771, 0.0142104, 8.88533e-06, 9.32231e-06], 
-              [9.32231e-06, 8.88533e-06, 8.88533e-06, 0.999973], 
-              [9.32231e-06, 0.999972, 8.88533e-06, 9.32231e-06], 
-              [0.199201, 8.88533e-06, 8.88533e-06, 0.800781], 
-              [9.32231e-06, 0.451558, 0.342312, 0.20612], 
-              [0.218865, 0.365619, 0.0571808, 0.358335], 
+              [0.00365091, 0.378364, 0.136202, 0.481783], 
+              [9.04016e-06, 0.7884, 0.11144, 0.100151], 
+              [9.04016e-06, 0.032419, 9.16748e-06, 0.967563], 
+              [9.04016e-06, 9.16748e-06, 9.16748e-06, 0.999973], 
+              [0.985771, 0.0142107, 9.16748e-06, 9.04016e-06], 
+              [9.04016e-06, 9.16748e-06, 9.16748e-06, 0.999973], 
+              [9.04016e-06, 0.999973, 9.16748e-06, 9.04016e-06], 
+              [0.199201, 9.16748e-06, 9.16748e-06, 0.800781], 
+              [9.04016e-06, 0.451559, 0.342313, 0.20612], 
+              [0.218865, 0.365619, 0.0571811, 0.358335], 
               [0.140572, 0.338307, 0.248361, 0.272759]
             ]
           }, {
@@ -348,17 +346,17 @@
             "nsites": 526,
             "url": "http://jaspar.genereg.net?ID=MA0493.1&rm=present&collection=CORE",
             "pwm": [
-              [0.285165, 0.144506, 0.384003, 0.186325], 
-              [0.317478, 0.0760779, 0.579784, 0.0266596], 
-              [0.1274, 0.752755, 0.0608718, 0.0589725], 
-              [0.024759, 0.876306, 4.6379e-05, 0.0988889], 
-              [0.767964, 0.224339, 4.6379e-05, 0.00765221], 
-              [4.86599e-05, 0.999856, 4.6379e-05, 4.86599e-05], 
-              [0.76036, 4.6379e-05, 0.184422, 0.0551712], 
-              [4.86599e-05, 0.999856, 4.6379e-05, 4.86599e-05], 
-              [4.86599e-05, 0.999856, 4.6379e-05, 4.86599e-05], 
-              [4.86599e-05, 0.965642, 4.6379e-05, 0.0342632], 
-              [0.532266, 0.0665737, 4.6379e-05, 0.401113]
+              [0.285164, 0.144507, 0.384005, 0.186324], 
+              [0.317477, 0.0760794, 0.579786, 0.0266581], 
+              [0.127399, 0.752757, 0.0608733, 0.058971], 
+              [0.0247575, 0.876307, 4.78518e-05, 0.0988874], 
+              [0.767962, 0.22434, 4.78518e-05, 0.00765074], 
+              [4.71872e-05, 0.999858, 4.78518e-05, 4.71872e-05], 
+              [0.760359, 4.78518e-05, 0.184424, 0.0551697], 
+              [4.71872e-05, 0.999858, 4.78518e-05, 4.71872e-05], 
+              [4.71872e-05, 0.999858, 4.78518e-05, 4.71872e-05], 
+              [4.71872e-05, 0.965643, 4.78518e-05, 0.0342617], 
+              [0.532265, 0.0665752, 4.78518e-05, 0.401112]
             ]
           }, {
             "db": 0,
@@ -368,14 +366,14 @@
             "nsites": 722,
             "url": "http://jaspar.genereg.net?ID=MA0542.1&rm=present&collection=CORE",
             "pwm": [
-              [3.54522e-05, 0.149597, 3.37903e-05, 0.850334], 
-              [3.54522e-05, 0.598289, 0.171755, 0.229921], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [0.999897, 3.37903e-05, 3.37903e-05, 3.54522e-05], 
-              [3.54522e-05, 3.37903e-05, 3.37903e-05, 0.999897], 
-              [3.54522e-05, 0.999895, 3.37903e-05, 3.54522e-05], 
-              [0.999897, 3.37903e-05, 3.37903e-05, 3.54522e-05]
+              [3.43791e-05, 0.149598, 3.48633e-05, 0.850333], 
+              [3.43791e-05, 0.59829, 0.171756, 0.22992], 
+              [3.43791e-05, 3.48633e-05, 3.48633e-05, 0.999896], 
+              [3.43791e-05, 3.48633e-05, 3.48633e-05, 0.999896], 
+              [0.999896, 3.48633e-05, 3.48633e-05, 3.43791e-05], 
+              [3.43791e-05, 3.48633e-05, 3.48633e-05, 0.999896], 
+              [3.43791e-05, 0.999896, 3.48633e-05, 3.43791e-05], 
+              [0.999896, 3.48633e-05, 3.48633e-05, 3.43791e-05]
             ]
           }, {
             "db": 0,
@@ -386,15 +384,15 @@
             "url": "http://jaspar.genereg.net?ID=MA0599.1&rm=present&collection=CORE",
             "pwm": [
               [0.10499, 0.148631, 0.556313, 0.190067], 
-              [1.88082e-06, 0.874288, 1.79265e-06, 0.125708], 
-              [1.88082e-06, 0.882223, 1.79265e-06, 0.117773], 
-              [0.255455, 0.703031, 1.79265e-06, 0.0415126], 
-              [1.88082e-06, 0.999994, 1.79265e-06, 1.88082e-06], 
-              [0.371096, 1.79265e-06, 0.38072, 0.248182], 
-              [1.88082e-06, 0.999994, 1.79265e-06, 1.88082e-06], 
-              [1.88082e-06, 0.999994, 1.79265e-06, 1.88082e-06], 
-              [1.88082e-06, 0.965023, 1.79265e-06, 0.0349736], 
-              [0.287635, 0.411064, 1.79265e-06, 0.3013]
+              [1.82389e-06, 0.874288, 1.84958e-06, 0.125708], 
+              [1.82389e-06, 0.882223, 1.84958e-06, 0.117773], 
+              [0.255455, 0.703031, 1.84958e-06, 0.0415125], 
+              [1.82389e-06, 0.999995, 1.84958e-06, 1.82389e-06], 
+              [0.371096, 1.84958e-06, 0.38072, 0.248182], 
+              [1.82389e-06, 0.999995, 1.84958e-06, 1.82389e-06], 
+              [1.82389e-06, 0.999995, 1.84958e-06, 1.82389e-06], 
+              [1.82389e-06, 0.965023, 1.84958e-06, 0.0349736], 
+              [0.287635, 0.411064, 1.84958e-06, 0.3013]
             ]
           }
         ],
@@ -406,30 +404,30 @@
                 "idx": 9,
                 "rc": false,
                 "off": 4,
-                "pv": "3.77e-08",
-                "ev": "2.23e-05",
-                "qv": "4.47e-05"
+                "pv": "1.17e-07",
+                "ev": "6.93e-05",
+                "qv": "1.39e-04"
               }, {
                 "idx": 4,
                 "rc": true,
                 "off": 3,
-                "pv": "3.77e-06",
-                "ev": "2.23e-03",
-                "qv": "2.23e-03"
+                "pv": "5.33e-06",
+                "ev": "3.16e-03",
+                "qv": "3.16e-03"
               }, {
                 "idx": 7,
                 "rc": false,
                 "off": 3,
-                "pv": "1.16e-03",
-                "ev": "6.89e-01",
-                "qv": "3.77e-01"
+                "pv": "1.08e-03",
+                "ev": "6.39e-01",
+                "qv": "3.79e-01"
               }, {
                 "idx": 11,
                 "rc": false,
                 "off": 3,
-                "pv": "1.27e-03",
-                "ev": "7.53e-01",
-                "qv": "3.77e-01"
+                "pv": "1.28e-03",
+                "ev": "7.59e-01",
+                "qv": "3.79e-01"
               }
             ]
           }, {
@@ -439,75 +437,74 @@
                 "idx": 5,
                 "rc": false,
                 "off": 1,
-                "pv": "2.24e-05",
-                "ev": "1.33e-02",
-                "qv": "2.59e-02"
+                "pv": "2.63e-05",
+                "ev": "1.56e-02",
+                "qv": "3.11e-02"
               }, {
                 "idx": 2,
                 "rc": false,
                 "off": 6,
-                "pv": "4.39e-05",
-                "ev": "2.60e-02",
-                "qv": "2.59e-02"
+                "pv": "9.28e-05",
+                "ev": "5.50e-02",
+                "qv": "5.41e-02"
               }, {
                 "idx": 8,
                 "rc": false,
                 "off": 2,
-                "pv": "8.84e-05",
-                "ev": "5.24e-02",
-                "qv": "3.48e-02"
+                "pv": "1.37e-04",
+                "ev": "8.15e-02",
+                "qv": "5.41e-02"
               }, {
                 "idx": 1,
                 "rc": false,
                 "off": 3,
-                "pv": "1.77e-04",
-                "ev": "1.05e-01",
-                "qv": "5.23e-02"
+                "pv": "1.86e-04",
+                "ev": "1.10e-01",
+                "qv": "5.49e-02"
               }, {
                 "idx": 3,
                 "rc": true,
                 "off": 2,
-                "pv": "2.32e-04",
-                "ev": "1.38e-01",
-                "qv": "5.48e-02"
+                "pv": "2.51e-04",
+                "ev": "1.49e-01",
+                "qv": "5.93e-02"
               }, {
                 "idx": 6,
                 "rc": true,
                 "off": 0,
-                "pv": "6.84e-04",
-                "ev": "4.06e-01",
-                "qv": "1.17e-01"
+                "pv": "6.37e-04",
+                "ev": "3.78e-01",
+                "qv": "1.25e-01"
               }, {
                 "idx": 0,
                 "rc": true,
                 "off": 2,
-                "pv": "6.96e-04",
-                "ev": "4.13e-01",
-                "qv": "1.17e-01"
+                "pv": "7.52e-04",
+                "ev": "4.46e-01",
+                "qv": "1.27e-01"
               }, {
                 "idx": 10,
                 "rc": false,
                 "off": 2,
-                "pv": "1.20e-03",
-                "ev": "7.10e-01",
-                "qv": "1.77e-01"
+                "pv": "1.22e-03",
+                "ev": "7.22e-01",
+                "qv": "1.80e-01"
               }
             ]
           }
         ],
         "runtime": {
-          "host": "D-69-91-189-176.dhcp4.washington.edu",
-          "when": "Tue Jun 27 13:55:14 2017",
-          "cycles": 765415,
-          "seconds": 0.765
+          "host": "Timothys-iMac.rd.unr.edu",
+          "when": "Tue Jan 16 15:12:16 2018",
+          "cycles": 310068,
+          "seconds": 0.310
         }
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_4.12.0";
+var site_url = "http://localhost:8080/meme_5.0.0";
 </script>
     <script>
-
 /*
  * $
  *
@@ -610,7 +607,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -763,7 +760,11 @@ function help_popup(activator, popup_id) {
  */
 function help_refine(popup_id) {
   if (help_popup.popup == null || help_popup.popup.length == 0 || help_popup.activator == null) {
-    throw new Error("Can not refine a help popup when one is not shown!");
+    //throw new Error("Cannot refine a help popup when one is not shown!");
+    var pop = lookup_help_popup(popup_id);
+    var act_id = popup_id + '_act';
+    var activator = document.getElementById(act_id);
+    help_popup(activator, popup_id);
   }
   var pop = lookup_help_popup(popup_id);
   var last_pop = help_popup.popup[help_popup.popup.length - 1];
@@ -1150,6 +1151,1164 @@ function make_link(text, url) {
   }
   return textNode;
 }
+
+//
+// Function to create an HTML paragraph describing the 
+// MEME Suite background model source.
+//
+function make_background_source(title, source, text) {
+  var paraNode = document.createElement("P");
+  var titleNode = document.createElement("B");
+  var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
+  titleNode.appendChild(textNode1);
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  if (text) { return source_text; }
+  var textNode2 = document.createTextNode(source_text);
+  paraNode.appendChild(titleNode);
+  paraNode.appendChild(textNode2);
+  return paraNode;
+}
+
+// Function to create a help button
+function make_help_button(container, help_topic) {
+  container.appendChild(help_button(help_topic));
+}
+</script>
+    <script>
+//
+// simple-shared-doc.js
+//
+// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+// Easier to read and update than the more flexible approach in shared-doc.js. 
+//
+function print_doc(id, doc_type) {
+  var html;
+  switch (doc_type) {
+    case 'motif-consensus':
+      html = `
+	<p id="consensus_doc"> 
+	   A <b>consensus sequence</b> is constructed from each column in a
+	   motif's frequency matrix using the <b>"50% rule"</b>
+	   as follows:
+	</p>
+	<ol>
+	  <li>The letter frequencies in the column are sorted in decreasing order.</li>
+	  <li>Letters with frequency less 50% of the maximum are discarded.</li>
+	  <li>The letter used in this position in the consensus sequence is determined
+	  by the first rule below that applies:</li>
+	  <ul>
+	    <li>If there is only one letter left, or if the remaining letters exactly match
+	    an ambiguous symbol in the alphabet, the <b>letter</b> or <b>ambiguous symbol</b>,
+	    respectively, is used.</li>
+	    <li>Otherwise, if the remaining set contains at least 50% of the core
+	    symbols in the alphabet, the alphabet's <b>wildcard</b>
+	    (e.g., "N" for DNA or RNA, and "X" for protein) is used.</li>
+	    <li>Otherwise, the letter with the <b>maximum frequency</b> is used.</li>
+	  </ul>
+	</ol>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'ame-results-header':
+      html = `
+	<p>
+          AME outputs a tab-separated values (TSV) file ('ame.tsv') that contains one line for each motif
+	  found to be significantly enriched.
+	  The lines are sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the
+	  character '#'.
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'ame-results-table':
+      html = `
+	<p>
+	  The <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a> 
+	  differs depending on the choice of method for measuring motif enrichment, as shown in the following table. 
+	</p>
+	<table style="width:100%" border=1>
+	  <tr>
+	    <th>Method</th>
+	    <th colspan=19>Output Columns</th>
+	  </tr>
+	  <tr>
+	    <th></th> 
+	    <th>1</th>
+	    <th>2</th>
+	    <th>3</th>
+	    <th>4</th>
+	    <th>5</th>
+	    <th>6</th>
+	    <th>7</th>
+	    <th>8</th>
+	    <th>9</th>
+	    <th>10</th>
+	    <th>11</th>
+	    <th>12</th>
+	    <th>13 </th>
+	    <th>14 </th>
+	    <th>15 </th>
+	    <th>16 </th>
+	    <th>17 </th>
+	    <th>18 </th>
+	    <th>19 </th>
+	  </tr>
+	  <tr>
+	    <td>fisher</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>FASTA_max </td>
+	    <td>pos </td>
+	    <td>neg </td>
+	    <td>PWM_min</td>
+	    <td>TP </td>
+	    <td>%TP </td>
+	    <td>FP </td>
+	    <td>%FP </td>
+	    </td> <td>
+	    </td> <td>
+	  </tr>
+	  <tr>
+	    <td>ranksum</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>FASTA_max </td>
+	    <td>pos </td>
+	    <td>neg</td>
+	    <td>U </td>
+	    <td>pleft </td>
+	    <td>pright </td>
+	    <td>pboth </td>
+	    <td>adj_pleft </td>
+	    <td>adj_pright </td>
+	    <td>adj_both</td>
+	  </tr>
+	  <tr>
+	    <td>3dmhg</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>FASTA_max </td>
+	    <td>pos </td>
+	    <td>neg</td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	  </tr>
+	  <tr>
+	    <td>4dmhg</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>FASTA_max </td>
+	    <td>pos </td>
+	    <td>neg</td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	  </tr>
+	  <tr>
+	    <td>pearson</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>Pearson_CC </td>
+	    <td>mean_squared_error </td>
+	    <td>slope </td>
+	    <td>intercept</td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	  </tr>
+	  <tr>
+	    <td>spearman</td>
+	    <td>rank </td>
+	    <td>motif_DB </td>
+	    <td>motif_ID </td>
+	    <td>motif_alt_ID </td>
+	    <td>consensus </td>
+	    <td>p-value </td>
+	    <td>adj_p-value </td>
+	    <td>E-value</td>
+	    <td>tests </td>
+	    <td>Spearman_CC</td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	    </td> <td>
+	  </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'ame-results-description':
+      html = `
+        <p>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a>,
+          which depend on the method of enrichment analysis you chose, are described below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+	  <tr> <th>method</th> <th>field</th> <th>name</th> <th>contents</th> </tr>	
+    	  <tr> <td>all</td> <td>1</td> <td>rank</td> <td>The rank of the significance of the motif in the sorted results.</td> </tr>
+    	  <tr> <td>all</td> <td>2</td> <td>motif_DB</td> <td> ` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
+    	  <tr> <td>all</td> <td>3</td> <td>motif_ID</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
+    	  <tr> <td>all</td> <td>4</td> <td>motif_alt_ID</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
+    	  <tr> <td>all</td> <td>5</td> <td>consensus</td> <td> ` + get_doc_text('motif-cons') + `</td> </tr>
+    	  <tr> <td>all</td> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('ame-pvalue') + `</td> </tr>
+    	  <tr> <td>all</td> <td>7</td> <td>adj_p-value</td> <td> ` + get_doc_text('ame-adj-pvalue') + `</td> </tr>
+    	  <tr> <td>all</td> <td>8</td> <td>E-value</td> <td> ` + get_doc_text('ame-evalue') + `</td> </tr>
+    	  <tr> <td>all</td> <td>9</td> <td>tests</td> <td>The number of tests performed; used in correcting the <i>p</i>-value</td> </tr>
+	  <tr> <td colspan=4></td>
+          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>10</td> <td>FASTA_max</td> <td>The optimal threshold for <b>labeling</b> sequences as positive;
+            sequences with FASTA score less than or equal to the threshold are labeled as positive;
+            this field will be contain the number of primary sequences if you provided
+            a control file (using option <code>--control</code>); this field will contain the size of the
+            partition if you specified one (using option <code>--fix-partition</code>).</td> </tr>
+          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>11</td> <td>pos</td> <td>The number of sequences <b>labeled</b> as positive.</td> </tr>
+          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>12</td> <td>neg</td> <td>The number of sequences <b>labeled</b> as negative.</td> </tr>
+	  <tr> <td colspan=4></td>
+          <tr> <td>fisher</td> <td>13</td> <td>PWM_min</td> <td>The optimal threshold on PWM score for <b>classifying</b> sequences as positive;
+                sequences with PWM score greater than or equal to the threshold are classified as positive.</td> </tr>
+          <tr> <td>fisher</td> <td>14</td> <td>TP</td> <td>The number of true positive sequences: sequences both <b>labeled</b> and <b>classified</b> as positive</td> </tr>
+          <tr> <td>fisher</td> <td>15</td> <td>%TP</td> <td>The percentage of true positive sequences: percentage of sequences <b>labeled</b> positive and <b>classified</b> as positive.</td> </tr>
+          <tr> <td>fisher</td> <td>16</td> <td>FP</td> <td>The number of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
+          <tr> <td>fisher</td> <td>17</td> <td>%TP</td> <td>The percentage of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
+	  <tr> <td colspan=4></td>
+          <tr> <td>ranksum</td> <td>13</td> <td>U</td> <td>The value of the Mann-Whitney <i>U</i> statistic.</td> </tr>
+          <tr> <td>ranksum</td> <td>14</td> <td>pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td>ranksum</td> <td>15</td> <td>pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td>ranksum</td> <td>16</td> <td>pboth</td> <td>The two-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td>ranksum</td> <td>17</td> <td>adj_pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+          <tr> <td>ranksum</td> <td>18</td> <td>adj_pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+          <tr> <td>ranksum</td> <td>19</td> <td>adj_both</td> <td>The two-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+	  <tr> <td colspan=4></td>
+	  <tr> <td>pearson</td> <td>10</td> <td>Pearson_CC</td> <td>The correlation coefficient of the PWM and FASTA scores of positive sequences.</td> </tr>
+	  <tr> <td>pearson</td> <td>11</td> <td>mean_squared_error</td> <td>The mean-squared error of the regression line between PWM and FASTA scores.</td> </tr>
+	  <tr> <td>pearson</td> <td>12</td> <td>slope</td> <td>The slope of the regression line.</td> </tr>
+	  <tr> <td>pearson</td> <td>13</td> <td>intercept</td> <td>The y-intercept of the regression line.</td> </tr>
+	  <tr> <td colspan=4></td>
+	  <tr> <td>spearman</td> <td>10</td> <td>Spearman_CC</td> <td>The correlation coefficient of the PWM and FASTA ranks of positive sequences./td> </tr>
+        </table>
+	  </ul>
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'ame-sequences-tsv':
+      html = `
+        <p>AME outputs a tab-separated values (TSV) file ('sequences.tsv') containing one line for
+	each sequence classified as 'positive' by AME for each significant motif.
+        The first line contains the (tab-separated) names of the fields.
+	The lines are grouped by motif, and groups are separated by a line
+	starting with the character "#".
+        </p>
+        <p>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
+          are described below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>1</td> <td>motif_DB</td> <td>` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
+	  <tr> <td>2</td> <td>motif_ID</td> <td>the ID of the motif</td> </tr>
+	  <tr> <td>3</td> <td>seq_ID</td> <td>the ID of the sequence</td> </tr>
+	  <tr> <td>4</td> <td><i>label_score</i> (either FASTA_score or PWM_score)</td> <td>the value of the score used to label it as positive</td> </tr>
+	  <tr> <td>5</td> <td><i>class_score</i> (either PWM_score or FASTA_score)</td> <td>the value of the score used to classify it as positive</td> </tr>
+	  <tr> <td>6</td> <td>class</td> <td>whether the sequence is a true positive, 'tp', or a false positive, 'fp'</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'centrimo-results-tsv':
+      html = `
+	<p>
+          CentriMo outputs a tab-separated values (TSV) file ('centrimo.tsv') that contains one line for each 
+	  region found to be significantly enriched for a motif.
+	  The lines are sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the file in a comment line starting with the
+          character '#'.
+	</p>
+	<p>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/centrimo-output-format.html#tsv_results">CentriMo Results TSV Format</a>,
+          which depend on whether or not you provide control sequences to CentriMo, are described below.
+	</p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>1</td> <td>db_index</td> <td>The index of the motif file that contains the motif.  Motif
+	      files are numbered in the order the appeared in the command line.</td> </tr>
+	  <tr> <td>2</td> <td>motif_id</td> <td> ` + get_doc_text('motif-id') + `
+	      If more than one motif has the same ID, CentriMo uses only the first such motif.
+	      The name is single-quoted and preceded with '+' or '-' if you scanned separately with 
+	      the reverse complement motif (using the <code>--sep</code> option).</td> </tr>
+	  <tr> <td>3</td> <td>motif_alt_id</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
+	  <tr> <td>4</td> <td>consensus</td> <td> ` + get_doc_text('motif-cons') + `</td> </tr>
+	  <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('centrimo-evalue') + `</td> </tr>
+	  <tr> <td>6</td> <td>adj_p-value</td> <td> ` + get_doc_text('centrimo-adj-pvalue') + `
+	      By default, a <i>p</i>-value is calculated by using the one-tailed binomial
+	      test on the number of sequences with a match to the motif
+	      that have their best match in the reported region;
+              if you provided control sequences, the <i>p</i>-value of Fisher\'s exact test on the enrichment of 
+              best matches in the positive sequences relative to the negative sequences is computed instead;
+	      if you used the <code>--cd</code> option, the <i>p</i>-value is the probability that the average 
+	      distance between the best site and the sequence center would be as low or lower than observed, 
+	      computed using the cumulative Bates distribution, optimized over different score thresholds.
+	      In all cases, the reported <i>p</i>-value has been adjusted for the number of regions
+	      and/or score thresholds tested.</td> </tr>
+	  <tr> <td>7</td> <td>log_adj_p-value</td> <td>Log of adjusted <i>p</i>-value.</td> </tr>
+	  <tr> <td>8</td> <td>bin_location</td> <td>Location of the center of the most enriched region, or
+		0 if you used the <code>--cd</code> option.
+	  <tr> <td>9</td> <td>bin_width</td> <td> ` + get_doc_text('centrimo-bin-width') + `</td> </tr>
+	  <tr> <td>10</td> <td>total_width</td> <td>The maximum number of regions possible for this motif
+              <br>&nbsp;&nbsp;
+	      round(sequence_length - motif_length + 1)/2,<br>
+	      or the number of places the motif will fit if you used the <code>--cd</code> option.</td> </tr>
+	  <tr> <td>11</td> <td>sites_in_bin</td> <td> ` + get_doc_text('centrimo-sites-in-bin') + `</td> </tr>
+	  <tr> <td>12</td> <td>total_sites</td> <td>The number of sequences containing a match to the motif
+	      above the score threshold.
+	  <tr> <td>13</td> <td>p_success</td> <td>The probability of a random match falling into the enriched region:
+	      <br>&nbsp;&nbsp;
+	      bin_width / total_width</td> </tr>
+	  <tr> <td>14</td> <td>p-value</td> <td>The uncorrected <i>p</i>-value before it gets adjusted for the
+	      number of multiple tests to give the adjusted <i>p</i>-value.</td> </tr>
+	  <tr> <td>15</td> <td>mult_tests</td> <td> ` + get_doc_text('centrimo-mult-tests') + `</td> </tr>
+	  <tr> <th colspan=3>The following additional columns are present when you provide control sequences to CentriMo
+	  (using the <code>--neg</code> option).</th> </tr>
+	  <tr> <td>16</td> <td>neg_sites_in_bin</td> <td>The number of negative sequences where the best
+	      match to the motif falls in the reported region.
+	      This value is rounded but the underlying value may contain fractional counts.
+	      Note: This number may be less than the number of negative have a best match in the region.
+	      The reason for this is that a sequence may have many matches that score equally best.
+	      If n matches have the best score in a sequence, 1/n is added to the
+	      appropriate bin for each match.</td> </tr>
+	  <tr> <td>17</td> <td>neg_sites</td> <td>The number of negative sequences containing a match to the
+	      motif above the minimum score threshold.
+	      When score optimization is enabled the score threshold may be raised
+	      higher than the minimum.</td> </tr>
+	  <tr> <td>18</td> <td>neg_adj_pvalue</td> <td>The probability that any tested region in the negative
+	      sequences would be as enriched for best matches to this motif
+	      according to the Binomial test.</td> </tr>
+	  <tr> <td>19</td> <td>log_neg_adj_pvalue</td> <td>Log of negative adjusted <i>p</i>-value.</td> </tr>
+	  <tr> <td>20</td> <td>fisher_adj_pvalue</td> <td>Fisher adjusted <i>p</i>-value before it gets adjusted for the
+	      number of motifs in the input files(s).</td> </tr>
+	  <tr> <td>21</td> <td>log_fisher_adj_pvalue</td> <td>Log of Fisher adjusted <i>p</i>-value.</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'centrimo-sites-txt':
+      html = `
+	<p>
+          CentriMo outputs a text file ('site_counts.txt') that contains,
+	  for each motif, pairs of values (bin_position, site_count),
+	  or triples of values (bin_position, site_count, neg_site_count) if
+	  you provided control sequences to CentriMo.
+	  This data can be used to plot the density of motif best matches (sites)
+	  along the input sequences.  Fractional counts are possible if multiple (n)
+	  bins contain the best match for a given sequence, with each bin  
+	  receiving an incremental count of 1/n. 
+	</p>
+	<p>
+	  The data for each motif begins with a header line with the format:
+	  <br>&nbsp&nbsp
+		DB &lt;db_number&gt; MOTIF &lt;id&gt; &lt;alt&gt;
+	  </br>
+	  where &lt;id&gt; and &lt;alt&gt; are as described above.
+	  The following lines (up to the next header line) 
+	  each contain a single value-pair or value-triple for the motif
+	  named in the header line.
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'meme-chip-results-tsv':
+      html = `
+	<p>
+          MEME-ChIP outputs a tab-separated values (TSV) file ('summary.tsv') that 
+	  contains one line for each motif found by MEME-ChIP.
+	  The lines are sorted in order of decreasing statistical significance.
+	  The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the
+	  character '#'.
+	</p>
+	<p>
+          The names and meanings of the fields in the 
+	  <a href="` + site_url + `/doc/meme-chip-output-format.html">MEME-ChIP Results Summary TSV Format</a> 
+	  are described below. 
+	</p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>MOTIF_INDEX</td> <td>The index of the motif in the "Motifs in MEME text format" file ('combined.meme') 
+		output by MEME-ChIP.</td> </tr>
+          <tr> <td>2</td> <td>MOTIF_SOURCE</td> <td>The name of the program that found the <i>de novo</i> motif, or the
+                name of the motif file containing the known motif.</td> </tr>
+          <tr> <td>3</td> <td>MOTIF_ID</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
+          <tr> <td>4</td> <td>ALT_ID</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
+          <tr> <td>5</td> <td>CONSENSUS</td> <td>The ID of the <i>de novo</i> motif, or a consensus sequence
+                computed from the letter frequencies in the known motif
+                (as described <a href="#consensus_doc">below</a>).</td> </tr>
+          <tr> <td>6</td> <td>WIDTH</td> <td>The width of the motif.</td> </tr>
+          <tr> <td>7</td> <td>SITES</td> <td>The number of sites reported by the <i>de novo</i> program, or the number
+                of "Total Matches" reported by CentriMo.</td> </tr>
+          <tr> <td>8</td> <td>E-VALUE</td> <td>The statistical significance of the motif.</td> </tr>
+          <tr> <td>9</td> <td>E-VALUE_SOURCE</td> <td>The program that reported the <i>E</i>-value.</td> </tr>
+          <tr> <td>10</td> <td>MOST_SIMILAR_MOTIF</td> <td>The known motif most similar to this motif according to Tomtom.</td> </tr>
+          <tr> <td>11</td> <td>URL</td> <td>A link to a description of the most similar motif, or to the known motif.</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'meme-chip-combined-motifs':
+      html = `
+        <p>
+          MEME-ChIP outputs a text file ('combined.meme') containing all the significant motifs found by MEME-ChIP.
+          The motifs are in <a href="` + site_url + `/doc/meme-format.html">Minimal MEME Motif format</a>, 
+	  and their IDs correspond to the motif indices given in the "Summary in TSV Format" file ('summary.tsv').
+        </p>
+        </p>
+          <b>Note:</b> The 'nsites=' and 'E=' fields in the motif headers are only
+          relevant for the MEME and DREME motifs.  For known motifs, those values do
+          not refer to the number of sites in the input sequences.
+        </p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'spamo-results-tsv':
+      html = `
+	<p>
+          SpaMo outputs a tab-separated values (TSV) file ('spamo.tsv') that contains one line for each motif
+	  found to be significantly enriched.
+	  The lines are grouped by secondary motif and sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the character '#'.
+	</p>
+	<p>
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#results-tsv">SpaMo Results TSV Format</a> 
+	  are described below. 
+	</p>
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>prim_db</td> <td> ` + get_doc_text('motif-db', 'the primary motif.') + `</td> </tr>
+          <tr> <td>2</td> <td>prim_id</td> <td> ` + get_doc_text('motif-id', 'primary') + `</td> </tr>
+          <tr> <td>3</td> <td>prim_alt</td> <td> ` + get_doc_text('motif-alt-id', 'primary') + `</td> </tr>
+          <tr> <td>4</td> <td>prim_cons</td> <td> ` + get_doc_text('motif-cons', 'primary') + `</td> </tr>
+          <tr> <td>5</td> <td>sec_db</td> <td> ` + get_doc_text('motif-db', 'the secondary motif.') + `</td> </tr>
+          <tr> <td>6</td> <td>sec_id</td> <td> ` + get_doc_text('motif-id', 'secondary') + `</td> </tr>
+          <tr> <td>7</td> <td>sec_alt</td> <td> ` + get_doc_text('motif-alt-id', 'secondary') + `</td> </tr>
+          <tr> <td>8</td> <td>sec_cons</td> <td> ` + get_doc_text('motif-cons', 'secondary') + `</td> </tr>
+          <tr> <td>9</td> <td>trim_left</td> <td>Number of positions trimmed from left of secondary motif.</td> </tr>
+          <tr> <td>10</td> <td>trim_right</td> <td>Number of positions trimmed from right of secondary motif.</td> </tr> 
+          <tr> <th colspan=3>If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.</th> </tr>
+          <tr> <td>11</td> <td>red_db</td> <td> ` + get_doc_text('motif-db', 'the parent motif.') + `</td> </tr>
+          <tr> <td>12</td> <td>red_id</td> <td> ` + get_doc_text('motif-id', 'parent') + `</td> </tr>
+          <tr> <td>13</td> <td>red_alt</td> <td> ` + get_doc_text('motif-alt-id', 'parent') + `</td> </tr>
+          <tr> <td>14</td> <td>E-value</td> <td>The expected number motifs that would have least one spacing as enriched as the best spacing for this secondary. 
+	    The <i>E</i>-value is the best spacing <i>p</i>-value multiplied by the number of motifs in the input database(s).</td> </tr>
+          <tr> <td>15</td> <td>gap</td> <td>The distance between the edge of the primary and the (trimmed) secondary motif.</td> </tr>
+          <tr> <td>16</td> <td>orient</td> <td>The (combination) of quadrants for which occurrences of this spacing are combined.</td> </tr>
+          <tr> <td>17</td> <td>count</td> <td>The number of occurrences of the secondary motif with the given spacing and orientation to the primary motif.</td> </tr>
+          <tr> <td>18</td> <td>total</td> <td>The total number of occurrences of the secondary motif within the margins around the best primary motif occurrence.</td> </tr>
+          <tr> <td>19</td> <td>adj_p-value</td> <td>The <i>p</i>-value of the gap and orientation, adjusted for nine combinations of quadrants times the number of gaps tested (as controlled by the <code>-range</code> option).</td> </tr>
+          <tr> <td>20</td> <td>p-value</td> <td>The <i>p</i>-value of the gap and orientation adjusted only for the number of gaps tested.</td> </tr>
+        </table>
+        <br>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'spamo-dumpseqs-tsv':
+      html = `
+	<p>
+	  By specifying the options <code>--dumpseqs</code> or <code>--dumpsigs</code> 
+	  you can have SpaMo create TSV (tab-separated values) files
+	  describing the motif matches SpaMo used to make the histograms in its HTML output.
+	  The files are named 
+          '<code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.txt</code>'.
+	  The rows in each file are sorted by sequence name.  
+	  The first line contains the (tab-separated) names of the fields.
+        </p>
+	<p>
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#tsv_dumpseqs">SpaMo Dumpseqs TSV Format</a> 
+	  are described below. 
+        </p>
+	<table class="dark" style="width:100%">
+	  <tr><th>field</th><th>name</th><th>contents</th></tr>
+	  <tr><td>1</td><td>matches</td><td>Trimmed lowercase sequence centered on primary match with matches in uppercase.</td></tr>
+	  <tr><td>2</td><td>sec_pos</td><td>Position of the secondary match within the whole sequence.</td></tr>
+	  <tr><td>3</td><td>pri_match</td><td>Sequence fragment that the primary matched.</td></tr>
+	  <tr><td>4</td><td>pri_strand</td><td>Strand of the primary match (+/-).</td></tr>
+	  <tr><td>5</td><td>sec_match</td><td>Sequence fragment that the secondary matched.</td></tr>
+	  <tr><td>6</td><td>sec_strand</td><td>Strand of the secondary match (+/-).</td></tr>
+	  <tr><td>7</td><td>same_opp</td><td>The primary match on the same (s) or opposite (o) strand as the secondary.</td></tr>
+	  <tr><td>8</td><td>down_up</td><td>The secondary match is downstream (d) or upstream (u) of the primary.</td></tr>
+	  <tr><td>9</td><td>gap</td><td>The gap between the primary and secondary matches.</td></tr>
+	  <tr><td>10</td><td>seq_name</td><td>The name of the sequence.</td></tr>
+	  <tr><td>11</td><td>adj_p-value</td><td>The <i>p</i>-value of the bin containing the match, adjusted for the number of bins.</td></tr>
+	  <tr><th colspan="3">If the sequence names are in UCSC Genome Browser position
+	  format (e.g., "chr5:36715616-36715623"), the following additional fields will be present:</th></tr>
+	  <tr><td>12</td><td>pri_bed_chr</td><td>Position of primary match in BED coordinates.</td></tr>
+	  <tr><td>13</td><td>pri_bed_start</td><td>"</td></tr>
+	  <tr><td>14</td><td>pri_bed_end</td><td>"</td></tr>
+	  <tr><td>15</td><td>pri_browser</td><td>Position of primary match in UCSC Genome Browser coordinates.</td></tr>
+	  <tr><td>16</td><td>sec_bed_chr</td><td>Position of secondary match in BED coordinates.</td></tr>
+	  <tr><td>16</td><td>sec_bed_start</td><td>"</td></tr>
+	  <tr><td>16</td><td>sec_bed_end</td><td>"</td></tr>
+	  <tr><td>19</td><td>sec_browser</td><td>Position of secondary match in UCSC Genome Browser coordinates.</td></tr>
+	</table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'fimo-results-tsv':
+      html = ` 
+        <p>
+          FIMO outputs a tab-separated values (TSV) file ('fimo.tsv') that contains one line for each
+          significant match to a motif.
+          The lines are sorted in order of decreasing statistical significance (increasing <i>p</i>-value).
+          The first line contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the file in a comment line starting with the
+          character '#'.
+        </p>
+	<p>
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/fimo-output-format.html#results-tsv">FIMO Results TSV Format</a> 
+	  are described below. 
+	</p>
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>motif_id</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
+          <tr> <td>2</td> <td>motif_alt_id</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
+          <tr> <td>3</td> <td>sequence_name</td> <td> ` + get_doc_text('sequence-id') + ` --OR-- the `
+	    + get_doc_text('sequence-name') + `</td> </tr>
+          <tr> <td>4</td> <td>start</td> <td> ` + get_doc_text('match-start-seq', 'motif occurrence') + ` --OR-- `
+            + get_doc_text('match-start-genomic', 'motif occurrence') 
+            + get_doc_text('parse-genomic-coord', 'The latter case occurs when FIMO') + `</td> </tr>
+          <tr> <td>5</td> <td>stop</td> <td> ` + get_doc_text('match-stop-seq', 'motif occurrence') + ` --OR-- `
+            + get_doc_text('match-stop-genomic', 'motif occurrence') 
+            + get_doc_text('parse-genomic-coord', 'The latter case occurs when FIMO') + `</td> </tr>
+          <tr> <td>6</td> <td>strand</td> <td>The strand '<code>+</code>' indicates the motif matched the forward
+	    strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
+	    indicates strand is not applicable (as for amino acid sequences).</td> </tr>
+          <tr> <td>7</td> <td>score</td> <td>The score for the motif occurrence. `
+            + get_doc_text('motif-match-score') + `</td> </tr>
+          <tr> <td>8</td> <td>p-value</td> <td> The <i>p</i>-value of the motif occurrence. `
+            + get_doc_text('motif-match-p-value') + `</td> </tr>
+          <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. `
+            + get_doc_text('bh-q-value', 'FIMO') + ` <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+          <tr> <td>10</td> <td>sequence</td> <td>The region of the sequence matched to the motif.</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'fimo-results-gff3':
+      html = `
+        <p>
+          FIMO outputs a GFF3</a> file ('fimo.gff') that contains one line for each
+          significant match to a motif.
+        </p>
+        <p>
+	  The GFF3 format is described <a href="http://gmod.org/wiki/GFF3">here</a>.
+	  The 'score' reported in the FIMO GFF3 output</a> (in column 6) is<br/>
+	  &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
+	  and the 'display name' ('Name=' tag in column 9) is composed of the contents of three 
+	  fields as follows <br/>
+	  &nbsp;&nbsp;&nbsp;&nbsp;<code>&lt;motif_id&gt;_&lt;sequence_name&gt;&lt;strand&gt;</code>.
+        </p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'gomo-results-tsv':
+      html = `
+        <p>
+          GOMo outputs a tab-separated values (TSV) file ('gomo.tsv') that contains one line for each 
+	  motif-GO-term pair found to be significantly enriched.
+          The lines are grouped by motif and sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the file in a comment line starting with the character '#'.
+        </p>
+        <p>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/gomo-output-format.html#results-tsv">GOMo Results TSV Format</a>
+          are described below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>Motif_Identifier</td> <td> ` + get_doc_text('motif-id') + ` </td> </tr> 
+          <tr> <td>2</td> <td>GO_Term_Identifier</td> <td> ` + get_doc_text('gomo-go-term') + ` </td> </tr>
+          <tr> <td>3</td> <td>GOMo_Score</td> <td> ` + get_doc_text('gomo-score') + ` </td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('gomo-p-value') + ` </td> </tr>
+          <tr> <td>5</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'GOMo') + ` </td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'gomo-results-xml':
+      html = `
+	<p>
+	GOMo outputs an XML file ('gomo.xml') with the following format.
+	</p>
+	<table class="bordertable" border="1">
+	  <tr>
+	    <th>Tag</th><th>Child of</th><th>Description</th>
+	  </tr>
+	  <tr>
+	    <td >&lt;gomo&gt;</td><td >Nothing</td>
+	    <td>
+	      Information about this run of GOMo.
+	      <ul>
+		<li>version - The version of GOMo that generated the XML file.</li>
+		<li>release - The release date of the version that generated the XML.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td >&lt;program&gt;</td>
+	    <td >&lt;gomo&gt;</td>
+	    <td>
+	      Information about the state of the program when it ran.<br />
+	      <ul>
+		<li>name - name of the program.</li>
+		<li>cmd - the command line passed to the program.</li>
+		<li>gene_url - the url used to lookup further information on the gene ids. 
+		The url has ampersands (&amp;) converted into <b>&amp;amp;</b> and the place where
+		  the gene ID should be replaced by <b>!!GENEID!!</b> .</li>
+		<li>outdir - the output directory that the program wrote to.</li>
+		<li>clobber - true if GOMo was allowed to overwrite the output directory.</li>
+		<li>text_only - true if GOMo wrote to stdout, in which case this file would
+		  not exist so it must be false.</li>
+		<li>use_e_values - true if GOMo used <i>E</i>-values (converted from <i>p</i>-values) as 
+		  input scores, false if GOMo used gene scores.</li>
+		<li>score_e_thresh - if GOMo used <i>E</i>-values then this is the threshold that 
+		  GOMo assumed the worst <i>E</i>-value (<i>p</i>-value = 1.0) for the gene to smooth out noise.</li>
+		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
+		  with before GOMo would calculate a score for it.</li>
+		<li>motifs - if present then a space delimited list of the motifs that GOMo
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
+		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
+		  gene id to gene id to be used to generate scores from the null model.</li>
+		<li>q_threshold - GOMo filtered the results to only show those with a better
+		(smaller) q-value.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>&lt;gomapfile&gt;</td>
+	    <td>&lt;program&gt;</td>
+	    <td>
+	      Information about the GO mapping file.<br />
+	      <ul>
+		<li>path - the path to the mapping file.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>&lt;seqscorefile&gt;</td>
+	    <td>&lt;program&gt;</td>
+	    <td>
+	      Information about the sequence scoring file.<br />
+	      <ul>
+		<li>path - the path to the sequence scoring file.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>&lt;motif&gt;</td>
+	    <td>&lt;gomo&gt;</td>
+	    <td>
+	      Information about the motif.<br />
+	      <ul>
+		<li>id - the motif identifier.</li>
+		<li>genecount - the number of scored sequences that were used to compute the result.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>&lt;goterm&gt;</td>
+	    <td>&lt;motif&gt;</td>
+	    <td>
+	      Information about the GO term.<br />
+	      <ul>
+		<li>id - the GO identifier.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
+		<li>qvalue - the empirically calculated q-value.</li>
+		<li>annotated - the number of genes annotated with the go term.</li>
+		<li>group - the subgroup that the term belongs to. For the Gene Ontology 
+		    b = biological process, c = cellular component and m = molecular function.</li>
+		<li>nabove - the number of more general terms that link to this one.</li>
+		<li>nbelow - the number of more specific terms that link from this one.</li>
+		<li>implied - is the go term implied by other significant go terms? 
+		  Allows values 'y', 'n' or 'u' (default) for yes, no or unknown.</li>
+		<li>description - the GO term description.</li>
+	      </ul>
+	    </td>
+	  </tr>
+	  <tr>
+	    <td>&lt;gene&gt;</td>
+	    <td>&lt;goterm&gt;</td>
+	    <td>
+	      Information about the GO term's annotated genes for the primary species.<br />
+	      <ul>
+		<li>id - the gene identifier.</li>
+		<li>rank - the rank of the scored gene.</li>
+	      </ul>
+	    </td>
+	  </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'mcast-results-tsv':
+      html = ` 
+        <p>
+          MCAST outputs a tab-separated values (TSV) file ('mcast.tsv') that contains one line for each
+          significant match of a cluster of motifs to a sequence region.
+          The lines are sorted in order of decreasing statistical significance (increasing <i>p</i>-value).
+          The first line contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the file in a comment line starting with the
+          character '#'.
+        </p>
+	<p>
+	  The names and meanings of each of the fields in 
+          <a href="` + site_url + `/doc/mcast-output-format.html#results-tsv">MCAST Results TSV Format</a> 
+	  are described below. 
+	</p>
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>pattern_name</td> <td>A unique name that MCAST generates for the match. </td> </tr>
+          <tr> <td>2</td> <td>sequence_name</td> <td> ` + get_doc_text('sequence-id') + ` --OR-- the `
+	    + get_doc_text('sequence-name') + `</td> </tr>
+          <tr> <td>3</td> <td>start</td> <td> ` + get_doc_text('match-start-seq', 'matched sequence region') + ` --OR-- `
+            + get_doc_text('match-start-genomic', 'motif occurrence')
+            + get_doc_text('parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
+          <tr> <td>4</td> <td>stop</td> <td> ` + get_doc_text('match-stop-seq', 'matched sequence region') + ` --OR-- `
+            + get_doc_text('match-stop-genomic', 'motif occurrence')
+            + get_doc_text('parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
+          <tr> <td>5</td> <td>score</td> <td> ` + get_doc_text('mcast-cluster-score') + ` </td> </tr>
+          <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast-cluster-p-value') + ` </td> </tr>
+          <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast-cluster-E-value') + ` </td> </tr>
+          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'MCAST') + ` 
+	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+          <tr> <td>9</td> <td>sequence</td> <td>The region of the sequence matched to the motif cluster.</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'mcast-results-gff3':
+      html = `
+        <p>
+          MCAST outputs a GFF3</a> file ('mcast.gff') that contains one line for each
+          significant match to a motif cluster.
+        </p>
+        <p>
+	  The GFF3 format is described <a href="http://gmod.org/wiki/GFF3">here</a>.
+	  The 'score' reported in the MCAST GFF3 output</a> (in column 6) is<br/>
+	  &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
+	  and the 'unique identifier' ('ID=' tag in column 9) is the value of the
+	  &lt;pattern_name&gt; field in the MCAST results TSV format.  Following the
+	  unique identifier in column 9, the <i>p</i>-value, <i>E</i>-value and q-value
+	  of the match are given.
+        </p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'tomtom-results-tsv':
+      html = `
+	<p>
+          Tomtom outputs a tab-separated values (TSV) file ('tomtom.tsv') that contains one line for each motif
+	  found to be significantly enriched.
+	  The lines are grouped by query motif and sorted in order of decreasing statistical significance.
+          The first line contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the file in a comment line starting with the character '#'.
+	</p>
+	<p>
+	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/tomtom-output-format.html#results-tsv">Tomtom Results TSV Format</a> 
+	  are described below. 
+	</p>
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>Query_ID</td> <td> ` + get_doc_text('motif-id', 'query') + `</td> </tr>
+          <tr> <td>2</td> <td>Target_ID</td> <td> ` + get_doc_text('motif-id', 'target') + `</td> </tr>
+          <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_doc_text('tomtom-offset') + `</td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('tomtom-p-value') + `</td> </tr>
+          <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('tomtom-E-value') + `</td> </tr>
+          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'Tomtom') + `</td> </tr>
+          <tr> <td>7</td> <td>Overlap</td> <td> ` + get_doc_text('tomtom-overlap') + `</td> </tr>
+          <tr> <td>8</td> <td>Query_consensus</td> <td>A consensus sequence
+                computed from the letter frequencies in the query motif
+                (as described <a href="#consensus_doc">below</a>).</td> </tr>
+          <tr> <td>9</td> <td>Target_consensus</td> <td>A consensus sequence
+                computed from the letter frequencies in the target motif
+                (as described <a href="#consensus_doc">below</a>).</td> </tr>
+          <tr> <td>10</td> <td>Orientation</td> <td> ` + get_doc_text('tomtom-orientation', "<br>A value of '+' means that the target motif is as it appears in the database. A value of '-' means that the reverse complement of the target motif is shown.") + `</td> </tr>
+        </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    default:
+      html = "Error--Unrecognized doc_type: " + doc_type;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  }
+} // print_doc
+
+//
+// Function to return the HTML text of a given type.
+// This function can be used directly to document the output format (xx-output-format.html)
+// and indirectly via print_doc_para for help pop-ups in the actual output HTML,
+// to prevent duplication of documentation.
+//
+function get_doc_text(doc_type, extra) {
+  var html;
+  if (extra == undefined) {extra = ""};
+
+  switch (doc_type) {
+
+    // shared
+    case 'motif-db':
+      return(`
+	The name of a file of motifs ("motif database file") that contains ` + extra + `
+      `);
+    case 'motif-id':
+      return(`
+	The name of the ` + extra + ` motif, which is unique in the motif database file.
+      `);
+    case 'motif-alt-id':
+      return(`
+	An alternate name for the ` + extra + ` motif, which may be provided in the motif database file.
+      `);
+    case 'motif-width':
+      return(`
+	The width of the motif. No gaps are allowed in motifs supplied to ` + extra + `
+        as it only works for motifs of a fixed width.
+      `);
+    case 'motif-cons':
+      return(`
+	A consensus sequence computed from the ` + extra + ` motif (as described <a href="#consensus_doc">below</a>).
+      `);
+    case 'motif-match-score':
+     return(`
+	The score for the match of a position in a sequence to a motif is
+	computed by summing the appropriate entry from each column of the
+	position-dependent scoring matrix that represents the motif. ` + extra + `
+     `);
+    case 'motif-match-p-value':
+      return(`
+	The <i>p</i>-value of a motif match is the probability of a single random
+	subsequence of the length of the motif
+	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	at least as well as the observed match.
+      `);
+    case 'bh-q-value-method':
+      return(`
+        ` + extra + ` estimates q-values from all the match <i>p</i>-values 
+	using the method proposed by Benjamini & Hochberg (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+	See also Storey JD, Tibshirani R. Statistical significance for
+	genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
+      `);
+    case 'bh-q-value':
+      return(`
+	The minimum False Discovery Rate (FDR) required to consider this match significant.</br>` + get_doc_text('bh-q-value-method', extra) + `
+      `);
+    case 'sdb-name':
+      return(`
+	The name of the (FASTA) sequence database file.
+      `);
+    case 'sdb-psp':
+      return(`
+	The name of the position specific priors (PSP) file.
+      `);
+    case 'sdb-dist':
+      return(`
+	The name of the binned distribution of priors file.
+      `);
+    case 'sdb-count':
+      return(`
+	The number of sequences in the database.
+      `);
+    case 'sdb-letters':
+      return(`
+	The number of letters in the sequence database.
+      `);
+    case 'lastmod':
+      return(`
+	The date of the last modification to the ` + extra + ` database.
+      `);
+    case 'sequence-id':
+      return(`
+        The identifier of the sequence (from the FASTA sequence header line)` + extra + `
+      `);
+    case 'sequence-name':
+      return(`
+	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
+	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
+	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
+	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
+	the start and stop positions are in 0-based coordinates relative to the sequence start given 
+	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
+      `);
+    case 'sequence-desc':
+      return(`
+        The description appearing after the identifier of the sequence in the FASTA header line.
+      `);
+    case 'sequence-name':
+    case 'alph-name':
+      return(`
+	The name of the alphabet symbol.
+      `);
+    case 'alph-bg':
+      return(`
+	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start-seq':
+      return(`
+	The start position of the ` + extra + `; 1-based sequence coordinates.
+      `);
+    case 'match-stop-seq':
+      return(`
+	The end position of the ` + extra + `; 1-based sequence coordinates.
+      `);
+    case 'match-start-genomic':
+      return(`
+	The start position of the ` + extra + `; genomic coordinates.
+      `);
+    case 'match-stop-genomic':
+      return(`
+	The end position of the ` + extra + `; genomic coordinates.
+      `);
+    case 'parse-genomic-coord':
+      return(`
+	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
+	and has split the sequence identifier into sequence name, sequence start and sequence end 
+	in genomic coordinates.
+      `);
+
+    // AME
+    case 'ame-pvalue':
+      return(`
+	The optimal enrichment <i>p</i>-value of the motif according to the statistical test;
+	not adjusted for multiple tests.
+      `);
+    case 'ame-adj-pvalue':
+      return(`
+	The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
+        adjusted for multiple tests using a Bonferroni correction. ` + extra + `
+	If the best <i>p</i>-value is <i>p</i> before adjustment,
+        and the number of multiple tests is <i>n</i>, then the adjusted
+        <i>p</i>-value is 1 - (1-<i>p</i>)<i><sup>n</sup></i>.
+      `);
+    case 'ame-evalue':
+      return(`
+	The expected number of motifs that would be as enriched in the
+        (primary) sequences as this one.  The <i>E</i>-value is the adjusted <i>p</i>-value
+        multiplied by the number of motifs in the motif file(s).
+      `);
+
+    // CentriMo
+    case 'centrimo-adj-pvalue':
+      return(`
+        The statistical significance of the enrichment of the motif, adjusted for multiple tests. ` + extra + `
+      `);
+    case 'centrimo-evalue':
+      var evalue_html = `
+        at least one region as enriched for best matches to the motif as the reported region
+	(or would have optimal average distance to the sequence center as low as observed, 
+	if you used the <code>--cd</code> option).
+      `;
+      return(`
+	The expected number motifs that would have ` + (extra ? extra : evalue_html) + `
+	The <i>E</i>-value is the adjusted <i>p</i>-value multiplied by the number of motifs in the
+	input files(s).</td> </tr>
+      `);
+    case 'centrimo-bin-width':
+      return(`
+        The width (in sequence positions) of the most enriched region (default),
+        <b>or</b> two times the average distance between the center of the best site
+        and the sequence center if you used the option <code>--cd</code>.
+        A best match to the motif is counted as being in the region if
+        the center of the motif falls in the region.
+      `);
+    case 'centrimo-sites-in-bin':
+      return(`
+	The number of (positive) sequences whose best match to the motif `
+	+ (extra ? extra : "falls in the reported region (default) or anywhere in the sequence (if you used the option <code>--cd</code>).") + `
+	<br>Note: This number may be less than the number of
+	(positive) sequences that have a best match in the region.
+	The reason for this is that a sequence may have many matches that score
+	equally best.  If <i>n</i> matches have the best score in a sequence, 1/<i>n</i> is added to the
+	appropriate bin for each match.</td> </tr>
+      `);
+    case 'centrimo-mult-tests':
+      return(`
+	This is the number of multiple tests (<i>n</i>) done for this motif.
+	It was used to adjust the <i>p</i>-value of a region for
+	multiple tests using the formula:
+	<br>&nbsp;&nbsp;
+	  <i>p</i>' = 1 - (1-<i>p</i>)<sup><i>n</i></sup> where <i>p</i> is the unadjusted <i>p</i>-value.
+	<br>
+	The number of multiple tests is the number of regions
+	considered times the number of score thresholds considered.
+	It depends on the motif length, sequence length, and the type of
+	optimizations being done (central enrichment, local enrichment, central distance or
+	score optimization).</td> </tr>
+      `);
+
+    // GOMo
+    case 'gomo-go-term':
+      return(`
+        The Gene Ontology Consortium term for a specific role or locality.
+        Used for annotating genes with their functions.
+      `);
+    case 'gomo-score':
+      return( `
+	A score generated as the <a href="https://en.wikipedia.org/wiki/Geometric_mean">
+	geometric mean</a> of <a href="https://en.wikipedia.org/wiki/Mann-Whitney_U_test">rank-sum test(s)</a> 
+	for the particular Gene Ontology term. The two groups compared by the rank-sum test are scores of genes annotated 
+	with the GO term and scores of genes not annotated with the GO term.</td> </tr>
+      `);
+    case 'gomo-p-value':
+      return( `
+	An empirically generated <i>p</i>-value for the enrichment of the GO term.<br>
+	The null hypothesis is that by shuffling the labels on gene scores, 
+	any possible association between the set of genes that a GO term annotates is destroyed. 
+	A large number of scores are generated using the null hypothesis and the number of null 
+	hypothesis scores that are better than each of the real scores is summed and then divided 
+	by the total null hypothesis scores generated to calculate a <i>p</i>-value.</td> </tr>
+      `);
+
+    // MAST
+
+    // MCAST
+    case 'mcast-cluster-score':
+      return( `
+        The score that the hidden Markov model created by MCAST assigned to the motif cluster.<br>
+        This is the sum of the scores of the individual motif matches in the cluster, plus a
+        gap penalty, <i>g</i>, multiplied by the total size of the inter-motif gaps
+        in the cluster.  Individual motif match scores are log2(<i>P(s)/p</i>), where <i>s</i> is the 
+        <a href="javascript:help_refine('pop_motif_match_score')">log-odds score</a> 
+        of the motif match, <i>P(s)</i> is the 
+        <a href="javascript:help_refine('pop_motif_match_pvalue')"><i>p</i>-value</a> 
+	of the motif match, and <i>p</i> is the user-specified <i>p</i>-value threshold (default: 0.0005).
+        <div class="active" id="pop_motif_match_score_act"></div>
+        <div class="active" id="pop_motif_match_pvalue_act"></div>
+      `);
+    case 'mcast-cluster-p-value':
+      return( `
+	The <i>p</i>-value of the motif cluster score.<br>
+	MCAST estimates <i>p</i>-values by fitting an exponential distribution
+	to the observed motif cluster scores.
+      `);
+    case 'mcast-cluster-E-value':
+      return( `
+        The <i>E</i>-value of the motif cluster score.<br>
+	The <i>E</i>-value is an estimate of the <i>number</i> of false positive matches
+	with <i>p</i>-values at least as good as this match\'s.  
+        MCAST estimates this by multiplying the motif cluster score <i>p</i>-value
+        times the (estimated) number of random matches found in the search.
+      `);
+
+    // Tomtom
+    case 'tomtom-offset':
+      return( `
+        The offset of the query motif relative to the target motif in the optimal alignment.<br>
+ 	A positive value indicates the query is shifted right.
+      `);
+    case 'tomtom-p-value':
+      return( `
+        The probability that a random motif of the same width as the target would have an 
+	optimal alignment with a match score as good or better than the target's.<br>
+	Tomtom estimates the <i>p</i>-value using a null model consisting of sampling
+	motif columns from all the columns in the set of target motifs.
+      `);
+    case 'tomtom-E-value':
+      return( `
+	The expected number of false positives in the matches up to this point.<br>
+	Tomtom estimates the <i>E</i>-value by multiplying the <i>p</i>-value by
+	the total number of target motifs in all the target databases.
+      `);
+    case 'tomtom-overlap':
+      return( `
+	The number of motif columns that overlap in the optimal alignment.
+      `);
+    case 'tomtom-orientation':
+      return( `
+	The orientation of the target motif that gave the optimal alignment. ` + extra + `
+      `);
+  }
+
+} // get_doc_text
+
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'doc_type', which is known to function get_doc_text.
+// This function can be used in help pop-ups.
+//
+function print_doc_para(id, doc_type, extra) {
+  html = `<p>` + get_doc_text(doc_type, extra) + `</p>`; 
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_doc_para
 </script>
     <script>
 function make_alpha_bg_table(alph, freqs) {
@@ -1193,13 +2352,13 @@ function make_alpha_bg_table(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c).toFixed(3));
-      if (freqs != null) add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -1207,8 +2366,8 @@ function make_alpha_bg_table(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      if (freqs != null) add_text_cell(row, "" + freqs[i].toFixed(3));
-      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i).toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;
@@ -1315,7 +2474,7 @@ function make_alpha_bg_table(alph, freqs) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -1432,7 +2591,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -1629,7 +2788,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -4036,7 +5195,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -4757,7 +5916,7 @@ span.strand_none, span.strand_given, span.strand_both, span.dist_allr,
 }
 
 td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
-    td.allr span.dist_alr, td.ed span.dist_ed, td.kullback span.dist_kullback, 
+    td.allr span.dist_allr, td.ed span.dist_ed, td.kullback span.dist_kullback, 
     td.pearson span.dist_pearson, td.sandelin span.dist_sandelin,
     td.blic1 span.dist_blic1, td.blic5 span.dist_blic5, td.llr1 span.dist_llr1,
     td.llr5 span.dist_llr5, td.evalue span.ttype_evalue, td.qvalue span.ttype_qvalue {
@@ -4768,19 +5927,23 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
   <body data-scrollpad="true">
     <div id="grey_out_page" class="grey_background" style="display:none;"></div>
     <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_results_tsv">
+      <script>print_doc("pop_results_tsv", "tomtom-results-tsv");</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_query_db">
-      <p>The database containing the query motif. Refer to the query databases
-      table for details.</p>
+      <script>print_doc_para("pop_query_db", "motif-db", "the query motif(s). Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_name">
-      <p>The ID of the query motif.</p>
+      <script>print_doc_para("pop_query_name", "motif-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_query_alt">
-      <p>The alternate ID of the query motif.</p>
+      <script>print_doc_para("pop_query_alt", "motif-alt-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -4789,26 +5952,29 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_motif_consensus">
+      <script>print_doc("pop_motif_consensus", "motif-consensus");</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_query_preview">
       <p>The motif preview. On supporting browsers this will display as a motif
-      logo, otherwise the consensus sequence will be displayed.</p>
+      logo, otherwise the <a href="javascript:help_refine('pop_motif_consensus')">consensus</a> sequence will be displayed.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_matches">
-      <p>The number of significant matches of the query motif to a motif in the
-      target database.</p>
+      <p>The number motifs in the target database with a significant match to the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_list">
-      <p>Links to the first 20 matches of the query motif to a motif in the
-      target database.</p>
+      <p>Links to the (up to) twenty target motifs with the most significant matches to the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_db_name">
-    <p>The database name.</p>
+      <script>print_doc_para("pop_db_name", "motif-db", "target motifs. Tomtom removes the '.meme' file name extension, if present.");</script>
     <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -4819,71 +5985,59 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
     </div>
     
     <div class="pop_content" id="pop_db_matched">
-      <p>The number of motifs that had a match with at least one of the query
-      motifs.</p>
+      <p>The number of motifs in this database that have a significant match to at least one of the query motifs.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_summary">
-      <p>The summary gives information about the matched motif. Mouse over each
+      <p>The summary gives information about the target motif. Mouse over each
       row to show further help buttons for each specific title.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_name">
-      <p>The ID of the matched motif with the optional alternate ID shown in parentheses.</p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    
-    <div class="pop_content" id="pop_match_alt">
-      <p>The alternative name of the matched motif.</p>
+      <p>The ID of the target motif with the optional alternate ID shown in parentheses.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_db">
-      <p>The database containing the matched motif.</p>
+      <script>print_doc_para("pop_match_db", "motif-db", "the matched motif. Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_pvalue">
-      <p>The probability that the match occurred by random chance according to
-      the null model.</p>
+      <script>print_doc_para("pop_match_pvalue", "tomtom-p-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_evalue">
-      <p>The expected number of false positives in the matches up to this
-      point.</p>
+      <script>print_doc_para("pop_match_evalue", "tomtom-E-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_qvalue">
-      <p>The minimum <b>F</b>alse <b>D</b>iscovery <b>R</b>ate required to
-      include the match.</p>
+      <script>print_doc_para("pop_match_qvalue", "tomtom-q-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_overlap">
-      <p>The number of letters that overlaped in the optimal alignment.</p>
+      <script>print_doc_para("pop_match_overlap", "tomtom-overlap");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_offset">
-      <p>The offset of the query motif relative to the matched motif in the optimal
-      alignment.</p>
+      <script>print_doc_para("pop_match_offset", "tomtom-offset");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_orientation">
-      <p>The orientation of the matched motif that gave the optimal alignment. 
-      A value of "normal" means that the matched motif is as it appears in 
-      the database. Otherwise, the matched motif has been reverse complemented.</p>
+      <script>print_doc_para("pop_match_orientation", "tomtom-orientation", "<br>A value of 'Normal' means that the target motif is as it appears in the database. A value of 'Reverse Complement' means that the reverse complement of the target motif is shown.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_alignment">
-      <p>The image shows the alignment of the two motifs. The matched motif is 
-      shown on the top and the query motif is shown on the bottom.</p>
+      <p>The image shows the optimal alignment of the two motifs. The sequence logo
+      of the target motif is shown aligned above the logo for the query motif.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -4895,7 +6049,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
     </div>
     
     <div class="pop_content" id="pop_dl_type">
-      <p>Two image formats, png and eps, are avaliable. The pixel based portable
+      <p>Two image formats, png and eps, are available. The pixel based portable
       network graphic (png) format is commonly used on the Internet and the
       Encapsulated PostScript (eps) format is more suitable for publications
       that might require scaling.</p>
@@ -4928,6 +6082,16 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
       <p>Specify the height of the generated logo.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!-- }}} -->
     <div id="download" class="hidden">
       <form id="logo_form" method="post" action="">
@@ -5019,7 +6183,13 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
         class="jump" href="#target_dbs">Target Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#matches">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#settings">Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#program">Program information</a>
+        class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="tomtom.tsv">Results in TSV Format</a>&nbsp;<span id="results_tsv"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+          &nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="tomtom.xml">Results in XML Format</a>
+      <script>
+        make_help_button($("results_tsv"), "pop_results_tsv");
+      </script>
     </div>
 
     <div id="query_motifs" class="header">
@@ -5031,8 +6201,8 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
         <thead>
           <tr>
           <th><span>Database <div class="help" data-topic="pop_query_db"></div></span></th>
-          <th><span>ID<div class="help" data-topic="pop_query_name"></div></span></th>
-          <th><span>Alt. ID<div class="help" data-topic="pop_query_alt"></div></span></th>
+          <th><span>ID <div class="help" data-topic="pop_query_name"></div></span></th>
+          <th><span>Alt. ID <div class="help" data-topic="pop_query_alt"></div></span></th>
           <th><span>Preview <div class="help" data-topic="pop_query_preview"></div></span></th>
           <th><span>Matches <div class="help" data-topic="pop_query_matches"></div></span></th>
           <th><span>List <div class="help" data-topic="pop_query_list"></div></span></th>
@@ -5089,7 +6259,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
             <tbody class="match_entry">
               <tr>
                 <th style="text-align:left;"><span>Summary <div class="help" data-topic="pop_match_summary"></div></span></th>
-                <th style="text-align:left;"><span>Alignment <div class="help" data-topic="pop_match_alignment"></div></span></th>
+                <th style="text-align:left;"><span>Optimal Alignment <div class="help" data-topic="pop_match_alignment"></div></span></th>
               </tr>
               <tr>
                 <td style="vertical-align:top">
@@ -5157,10 +6327,12 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
       <span><a id="link_before_program" href="#">Previous</a>&nbsp;<a href="#program">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4>Background</h4>
+      <h4>Alphabet</h4>
+      <span id="bg_source"></span>
       <span id="alpha_bg"></span>
       <script>
       {
+        $("bg_source").appendChild(make_background_source("Source", data.options.background_source));
         $("alpha_bg").appendChild(make_alpha_bg_table(tomtom_alphabet));
       }
       </script>
@@ -5178,7 +6350,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
           <th>Distance Measure</th>
           <td id="opt_dist">
             <span class="dist_allr">Average log-likelihood ratio</span>
-            <span class="dist_ed">Euclidian distance</span>
+            <span class="dist_ed">Euclidean distance</span>
             <span class="dist_kullback">Kullback-Leibler divergence</span>
             <span class="dist_pearson">Pearson correlation coefficient</span>
             <span class="dist_sandelin">Sandelin-Wasserman function</span>
@@ -5191,7 +6363,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
         <tr>
           <th>Match Threshold</th>
           <td id="opt_ttype">
-            Matches must have a <span class="ttype_evalue">E-value</span><span class="ttype_qvalue">q-value</span> of <span id="opt_thresh"></span> or smaller.
+            Matches must have a <span class="ttype_evalue"><i>E</i>-value</span><span class="ttype_qvalue">q-value</span> of <span id="opt_thresh"></span> or smaller.
           </td>
         </tr>
       </table>

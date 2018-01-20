@@ -23,7 +23,7 @@ struct object_list_t {
   int        max_objects; // Total amount of memory allocated.
   int        next_object; // Next object to retrieve.
   OBJECT_T*  objects;     // The list of objects.
-  BOOLEAN_T (*compare_keys)();    // Function to compare two keys.
+  bool (*compare_keys)();    // Function to compare two keys.
   void*     (*copy_key)();        // Function to copy a key.
   void      (*free_key)();        // Function to free one key.
   void      (*free_object)();     // Function to free one object.
@@ -37,7 +37,7 @@ struct object_list_t {
  *************************************************************************/
 #define DEFAULT_MAX_OBJECTS 10
 OBJECT_LIST_T* new_object_list
-  (BOOLEAN_T (*compare_keys)(),    // Function to compare two keys.
+  (bool (*compare_keys)(),    // Function to compare two keys.
    void*     (*copy_key)(),        // Function to copy a key.
    void      (*free_key)(),        // Function to free one key.
    void      (*free_object)())     // Function to free one object.

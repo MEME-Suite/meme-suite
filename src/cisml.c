@@ -73,8 +73,8 @@ struct pattern {
   int max_stored_matches;   // maximum number of matches to store for this pattern.
   double max_pvalue_retained; // Largest pvalue of retained records.
 
-  BOOLEAN_T qvalues_computed; // Have q-values been calcuatled for matched-elements
-  BOOLEAN_T is_complete;     /// All matched elements have been added to pattern
+  bool qvalues_computed; // Have q-values been calcuatled for matched-elements
+  bool is_complete;     /// All matched elements have been added to pattern
   SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
   HEAP *element_heap; // Heap of matched elements ordered by ascending score.
   MATCHED_ELEMENT_T **elements; // Array of matched element pointers, ordered by p-value
@@ -108,11 +108,11 @@ struct matched_element {
   int stop; // Required.
 
   double score;
-  BOOLEAN_T has_score;
+  bool has_score;
   double pvalue;
-  BOOLEAN_T has_pvalue;
+  bool has_pvalue;
   double qvalue;
-  BOOLEAN_T has_qvalue;
+  bool has_qvalue;
   char* clusterid; // May be NULL.
   char* sequence; // May be NULL.
   char strand;
@@ -346,8 +346,8 @@ void clear_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
 
   Does a cisml object have a pattern_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->pattern_pvalue_cutoff != NULL ? TRUE : FALSE;
+bool has_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->pattern_pvalue_cutoff != NULL ? true : false;
 
 }
 
@@ -401,8 +401,8 @@ void clear_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
 
   Does a cisml object have a sequence_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->sequence_pvalue_cutoff != NULL ? TRUE : FALSE;
+bool has_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->sequence_pvalue_cutoff != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -452,8 +452,8 @@ void clear_cisml_site_pvalue_cutoff(CISML_T *cisml) {
 
   Does a cisml object have a site_pvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->site_pvalue_cutoff != NULL ? TRUE : FALSE;
+bool has_cisml_site_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->site_pvalue_cutoff != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -503,8 +503,8 @@ void clear_cisml_site_qvalue_cutoff(CISML_T *cisml) {
 
   Does a cisml object have a site_qvalue_cutoff?
 **********************************************************************/
-BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml) {
-  return cisml->site_qvalue_cutoff != NULL ? TRUE : FALSE;
+bool has_cisml_site_qvalue_cutoff(CISML_T *cisml) {
+  return cisml->site_qvalue_cutoff != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -672,7 +672,7 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
 CISML_MATCH_IT_T *allocate_cisml_match_iterator(CISML_T *cisml) {
 
 
-  CISML_MATCH_IT_T *it = mymalloc(sizeof(CISML_MATCH_IT_T));
+  CISML_MATCH_IT_T *it = mm_malloc(sizeof(CISML_MATCH_IT_T));
   it->cisml = cisml;
   it->pattern_match_indices = calloc(cisml->num_patterns, sizeof(int));
   it->pattern_match_limits = calloc(cisml->num_patterns, sizeof(int));
@@ -799,9 +799,9 @@ void set_multi_pattern_score(MULTI_PATTERN_T *multi_pattern, double score) {
 
   Does a multi_pattern object have a score?
 **********************************************************************/
-BOOLEAN_T has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern) {
+bool has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern) {
   assert(multi_pattern != NULL);
-  return multi_pattern->score != NULL ? TRUE : FALSE;
+  return multi_pattern->score != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -845,9 +845,9 @@ void set_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern, double pvalue) {
 
   Does a multi_pattern object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern) {
+bool has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern) {
   assert(multi_pattern != NULL);
-  return multi_pattern->pvalue != NULL ? TRUE : FALSE;
+  return multi_pattern->pvalue != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -1067,8 +1067,8 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->max_stored_matches = 100000;
   pattern->num_stored_matches = 0;
   pattern->max_pvalue_retained = 1.0;
-  pattern->qvalues_computed = FALSE;
-  pattern->is_complete = FALSE;
+  pattern->qvalues_computed = false;
+  pattern->is_complete = false;
 
   // Set required fields
   pattern->accession = strdup(accession);
@@ -1131,7 +1131,7 @@ void free_pattern(PATTERN_T *pattern) {
   longer available and all matched elements are stored in an array
   of matched element pointers, sorted by p-value.
 **********************************************************************/
-BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
+bool get_pattern_is_complete(PATTERN_T *pattern) {
   assert(pattern != NULL);
   return pattern->is_complete;
 }
@@ -1148,9 +1148,9 @@ BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
 void set_pattern_is_complete(PATTERN_T *pattern) {
 
   assert(pattern != NULL);
-  assert(pattern->is_complete == FALSE);
+  assert(pattern->is_complete == false);
 
-  pattern->is_complete = TRUE;
+  pattern->is_complete = true;
 
   // Now that the pattern is complete, move elements from heap to array
   // sorted by p-value
@@ -1245,8 +1245,8 @@ void clear_pattern_pvalue(PATTERN_T *pattern) {
 
   Does a pattern object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_pattern_pvalue(PATTERN_T *pattern) {
-  return pattern->pvalue != NULL ? TRUE : FALSE;
+bool has_pattern_pvalue(PATTERN_T *pattern) {
+  return pattern->pvalue != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -1264,7 +1264,7 @@ double get_pattern_pvalue(PATTERN_T* pattern) {
 
   Does the matched-elements for the pattern have qvalues available?
 **********************************************************************/
-BOOLEAN_T has_pattern_qvalues(PATTERN_T *pattern) {
+bool has_pattern_qvalues(PATTERN_T *pattern) {
   return pattern->qvalues_computed;
 }
 
@@ -1299,8 +1299,8 @@ void clear_pattern_score(PATTERN_T *pattern) {
 
   Does a pattern object have a score?
 **********************************************************************/
-BOOLEAN_T has_pattern_score(PATTERN_T *pattern) {
-  return pattern->score != NULL ? TRUE : FALSE;
+bool has_pattern_score(PATTERN_T *pattern) {
+  return pattern->score != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -1418,16 +1418,16 @@ int get_pattern_max_stored_matches(PATTERN_T *pattern) {
 
   It fails if the new max is smaller than the current number of nodes.
 
-  Returns TRUE if successful, FALSE otherwise.
+  Returns true if successful, false otherwise.
 **********************************************************************/
-BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
+bool set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
 
   assert(pattern != NULL);
 
   HEAP *current_heap = pattern->element_heap;
   if (pattern->max_stored_matches == max) {
     // No point in doing anything, the max isn't changing.
-    return TRUE;
+    return true;
   }
   else if (max > get_num_nodes(current_heap)) {
     HEAP *new_heap = create_heap(
@@ -1445,7 +1445,7 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
     destroy_heap(current_heap);
     pattern->element_heap = new_heap;
     pattern->max_stored_matches = max;
-    return TRUE;
+    return true;
   }
   else {
     // Can't make max size of heap smaller than the current number of nodes.
@@ -1455,7 +1455,7 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
         "Warning: The maximum size of the heap cannot be decreased.\n"
       );
     }
-    return FALSE;
+    return false;
   }
 }
 
@@ -1488,7 +1488,7 @@ int get_pattern_num_stored_matches(PATTERN_T *pattern) {
   pattern object.
 **********************************************************************/
 MATCHED_ELEMENT_T **get_pattern_stored_matches(PATTERN_T *pattern) {
-  if (pattern->is_complete != TRUE) {
+  if (pattern->is_complete != true) {
     die("Attempt to retreive list of elements before pattern is complete.");
   }
   return pattern->elements;
@@ -1504,12 +1504,12 @@ MATCHED_ELEMENT_T **get_pattern_stored_matches(PATTERN_T *pattern) {
   if it's greater the pvalues we've already thrown away, we refuse to
   add it. Also, check max_stored_matches. If we've
   hit the limit, purge the heap of the least significian matched elements.
-  Set to FALSE the Boolean that indicates that set of matched elements
+  Set to false the Boolean that indicates that set of matched elements
   is complete.
 
-  Returns TRUE if the element was added, FALSE otherwise
+  Returns true if the element was added, false otherwise
 **********************************************************************/
-BOOLEAN_T add_pattern_matched_element(
+bool add_pattern_matched_element(
   PATTERN_T *pattern,
   MATCHED_ELEMENT_T *element
 ) {
@@ -1517,7 +1517,7 @@ BOOLEAN_T add_pattern_matched_element(
   assert(element != NULL);
   assert(pattern != NULL);
 
-  if (pattern->is_complete == TRUE) {
+  if (pattern->is_complete == true) {
     // Don't add matched elements if pattern is marked as complete.
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
@@ -1525,13 +1525,13 @@ BOOLEAN_T add_pattern_matched_element(
         "Warning: trying to add matched elements to pattern marked as complete.\n"
       );
     }
-    return FALSE;
+    return false;
   }
 
   if (element->pvalue > pattern->max_pvalue_retained) {
     // Don't add the matched element if its pvalue is less
     // significant then pvalues we've already thrown away.
-    return FALSE;
+    return false;
   }
 
   if (pattern->max_stored_matches > 0
@@ -1547,12 +1547,12 @@ BOOLEAN_T add_pattern_matched_element(
     // Add the element to the pattern.
     add_node_heap(pattern->element_heap, (void *) element);
     ++pattern->num_stored_matches;
-    return TRUE;
+    return true;
   }
   else {
     // Don't bother adding elements who's pvalue execeeds the
     // least sig. matched element retained.
-    return FALSE;
+    return false;
   }
 }
 
@@ -1564,7 +1564,7 @@ BOOLEAN_T add_pattern_matched_element(
   This is used when reading matches from an existing CisML file
   and there is no need to filter matches through the heap.
 
-  Returns TRUE if the element was added, FALSE otherwise
+  Returns true if the element was added, false otherwise
 **********************************************************************/
 void add_pattern_matched_element_no_heap(
   PATTERN_T *pattern,
@@ -1597,7 +1597,7 @@ void add_pattern_matched_element_no_heap(
 void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
 
   assert(pattern != NULL);
-  assert(pattern->is_complete == TRUE);
+  assert(pattern->is_complete == true);
   assert(pattern->elements != NULL);
 
   int element_index = 0;
@@ -1621,10 +1621,10 @@ void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
 static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
 
   assert(pattern != NULL);
-  assert(pattern->is_complete == FALSE);
+  assert(pattern->is_complete == false);
 
   const float PERCENT_ELEMENT_DISCARD = 0.5;
-  static BOOLEAN_T have_moved_sequences = FALSE;
+  static bool have_moved_sequences = false;
 
   HEAP *heap = pattern->element_heap;
 
@@ -1876,9 +1876,9 @@ void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   Does a scanned_sequence object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
+bool has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
   assert(scanned_sequence != NULL);
-  return scanned_sequence->pvalue != NULL ? TRUE : FALSE;
+  return scanned_sequence->pvalue != NULL ? true : false;
 
 }
 
@@ -1927,9 +1927,9 @@ void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   Does a scanned_sequence object have a score?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
+bool has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
   assert(scanned_sequence != NULL);
-  return scanned_sequence->score != NULL ? TRUE : FALSE;
+  return scanned_sequence->score != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -1976,8 +1976,8 @@ void clear_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   Does a scanned_sequence object have a length?
 **********************************************************************/
-BOOLEAN_T has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence) {
-  return scanned_sequence->length != NULL ? TRUE : FALSE;
+bool has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence) {
+  return scanned_sequence->length != NULL ? true : false;
 }
 
 /**********************************************************************
@@ -2181,11 +2181,11 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 
   // Initialze optional fields
   element->score = 0.0;
-  element->has_score = FALSE;
+  element->has_score = false;
   element->pvalue = 0.0;
-  element->has_pvalue = FALSE;
+  element->has_pvalue = false;
   element->qvalue = 0.0;
-  element->has_qvalue = FALSE;
+  element->has_qvalue = false;
   element->clusterid = NULL;
   element->sequence = NULL;
   element->strand = (start < stop) ? '+' : '-';
@@ -2225,11 +2225,11 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
 
   // Initialze optional fields
   element->score = 0.0;
-  element->has_score = FALSE;
+  element->has_score = false;
   element->pvalue = 0.0;
-  element->has_pvalue = FALSE;
+  element->has_pvalue = false;
   element->qvalue = 0.0;
-  element->has_qvalue = FALSE;
+  element->has_qvalue = false;
   element->clusterid = NULL;
   element->strand = '\0';
 
@@ -2333,7 +2333,7 @@ void set_matched_element_score(
 ) {
   assert(element != NULL);
   element->score = score;
-  element->has_score = TRUE;
+  element->has_score = true;
 }
 
 /**********************************************************************
@@ -2341,7 +2341,7 @@ void set_matched_element_score(
 
   Does a matched_element object have a score?
 **********************************************************************/
-BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element) {
+bool has_matched_element_score(MATCHED_ELEMENT_T *element) {
   return element->has_score;
 }
 
@@ -2366,7 +2366,7 @@ void set_matched_element_pvalue(
 ) {
   assert(element != NULL);
   element->pvalue = pvalue;
-  element->has_pvalue = TRUE;
+  element->has_pvalue = true;
 }
 
 /**********************************************************************
@@ -2374,7 +2374,7 @@ void set_matched_element_pvalue(
 
   Does a matched_element object have a pvalue?
 **********************************************************************/
-BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
+bool has_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
   return element->has_pvalue;
 }
 
@@ -2399,7 +2399,7 @@ void set_matched_element_qvalue(
 ) {
   assert(element != NULL);
   element->qvalue = qvalue;
-  element->has_qvalue = TRUE;
+  element->has_qvalue = true;
 }
 
 /**********************************************************************
@@ -2407,7 +2407,7 @@ void set_matched_element_qvalue(
 
   Does a matched_element object have a qvalue?
 **********************************************************************/
-BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
+bool has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
   return element->has_qvalue;
 }
 
@@ -2613,7 +2613,7 @@ void print_cisml_matched_elements(
 
   double qthresh = get_cisml_site_qvalue_cutoff(cisml);
   double pthresh = get_cisml_site_pvalue_cutoff(cisml);
-  BOOLEAN_T have_output_sequence_start = FALSE;
+  bool have_output_sequence_start = false;
   STR_T *buffer;
   buffer = str_create(10);
 
@@ -2621,7 +2621,7 @@ void print_cisml_matched_elements(
   // for this sequence. Output the scanned sequence
   // starting XML tag.
   if (!have_output_sequence_start) {
-    have_output_sequence_start = TRUE;
+    have_output_sequence_start = true;
     // print_cisml_scanned_sequence_start(cisml, out, element->parent_sequence);
   }
 
@@ -2849,7 +2849,7 @@ void print_cisml_patterns(
         = get_pattern_scanned_sequences(patterns[i]);
       print_cisml_scanned_sequences(cisml, out, num_seq, sequences);
 
-      if (has_pattern_qvalues(patterns[i]) == TRUE) {
+      if (has_pattern_qvalues(patterns[i]) == true) {
           fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
       }
 
@@ -3044,12 +3044,12 @@ static void print_cisml_xml_header(FILE* out, const char *stylesheet) {
 
   Print the opening section of the CisML XML
 **********************************************************************/
-void print_cisml_start(FILE* out, char *program_name, BOOLEAN_T print_header,
-                const char *stylesheet, BOOLEAN_T print_namespace) {
+void print_cisml_start(FILE* out, char *program_name, bool print_header,
+                const char *stylesheet, bool print_namespace) {
   STR_T *buffer;
   buffer = str_create(10);
 
-  if (print_header == TRUE) {
+  if (print_header == true) {
     print_cisml_xml_header(out, NULL);
   }
   fputs("<cis-element-search\n", out);
@@ -3085,8 +3085,8 @@ void print_cisml_end(FILE* out) {
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
-                const char *stylesheet, BOOLEAN_T print_namespace) {
+void print_cisml(FILE* out, CISML_T *cisml, bool print_header,
+                const char *stylesheet, bool print_namespace) {
 
   char *program_name = get_cisml_program_name(cisml);
   print_cisml_start(out, program_name, print_header, NULL, print_namespace);
@@ -3139,7 +3139,7 @@ static int matched_elements_compare_by_pvalue
  * or by sequence name and position.
  *************************************************************************/
 void sort_matched_elements(
-  BOOLEAN_T sort_by_pvalue,
+  bool sort_by_pvalue,
   int num_elements,
   MATCHED_ELEMENT_T **elements
 ) {
@@ -3182,7 +3182,7 @@ void sort_matched_elements(
 void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
 
   assert(pattern != NULL);
-  assert(pattern->is_complete == TRUE);
+  assert(pattern->is_complete == true);
 
   int num_stored_matches = get_pattern_num_stored_matches(pattern);
   long num_scanned_positions = get_pattern_num_scanned_positions(pattern);
@@ -3208,8 +3208,8 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
 
     // Convert them to q-values.
     compute_qvalues(
-      FALSE, // Don't stop with FDR
-      TRUE, // Try to esimate pi0
+      false, // Don't stop with FDR
+      true, // Try to esimate pi0
       NULL, // Don't store pi-zero in a file.
       NUM_BOOTSTRAPS,
       NUM_BOOTSTRAP_SAMPLES,
@@ -3235,7 +3235,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
     // matched-elements back into positon order.
   }
 
-  pattern->qvalues_computed = TRUE;
+  pattern->qvalues_computed = true;
 
 }
 
@@ -3322,8 +3322,8 @@ void multi_pattern_calculate_qvalues(
 
   // Convert them to q-values.
   compute_qvalues(
-    FALSE, // Don't stop with FDR
-    TRUE, // Try to esimate pi0
+    false, // Don't stop with FDR
+    true, // Try to esimate pi0
     NULL, // Don't store pi-zero in a file.
     NUM_BOOTSTRAPS,
     NUM_BOOTSTRAP_SAMPLES,
@@ -3367,8 +3367,8 @@ bool print_full_results(
   char *html_filename,
   char *text_filename,
   char *gff_filename,
-  BOOLEAN_T allow_clobber,
-  BOOLEAN_T print_namespace
+  bool allow_clobber,
+  bool print_namespace
 ) {
 
   bool success = true;
@@ -3377,7 +3377,7 @@ bool print_full_results(
   if (create_output_directory(
        output_dirname,
        allow_clobber,
-       FALSE /* Don't print warning messages */
+       false /* Don't print warning messages */
       )
     ) {
     // Failed to create output directory.
@@ -3404,7 +3404,7 @@ bool print_full_results(
   }
 
   // Output XML
-  print_cisml(xml_file, cisml, TRUE, HTML_STYLESHEET,print_namespace);
+  print_cisml(xml_file, cisml, true, HTML_STYLESHEET,print_namespace);
   fclose(xml_file);
 
   // Output HTML
@@ -3454,7 +3454,7 @@ bool print_cisml_as_text(CISML_T *cisml) {
   }
 
   // Output CisML
-  print_cisml(xml_file, cisml, FALSE, NULL, TRUE);
+  print_cisml(xml_file, cisml, false, NULL, true);
 
   fclose(xml_file);
 
@@ -3486,7 +3486,7 @@ struct cismlp {
   PATTERN_T *pattern;
   SCANNED_SEQUENCE_T *scan;
   MATCHED_ELEMENT_T *match;
-  BOOLEAN_T done;
+  bool done;
 };
 
 /**********************************************************************
@@ -3498,7 +3498,7 @@ void cismlp_start_cisml(void* status) {
   data = (CISMLP_T*)status;
   data->cisml = mm_malloc(sizeof(CISML_T));
   memset(data->cisml, 0, sizeof(CISML_T));
-  data->done = FALSE;
+  data->done = false;
 }
 void cismlp_start_cis_element_search(void* status) {
   // <status>
@@ -3656,7 +3656,7 @@ void cismlp_end_pattern(void* status) {
   CISMLP_T *data;
   data = (CISMLP_T*)status;
   assert(data->pattern != NULL);
-  data->pattern->is_complete = TRUE;
+  data->pattern->is_complete = true;
   if (data->multi != NULL) {
     add_multi_pattern_pattern(data->multi, data->pattern);
   } else {
@@ -3688,7 +3688,7 @@ void cismlp_end_cisml(void* status) {
   assert(data->pattern == NULL);
   assert(data->scan == NULL);
   assert(data->match == NULL);
-  data->done = TRUE;
+  data->done = true;
 }
 
 /**********************************************************************

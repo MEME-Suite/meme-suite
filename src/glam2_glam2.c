@@ -198,7 +198,7 @@ int main(int argc, char **argv) {
   glam2psfmlen = (glam2psfm != NULL ? strlen(glam2psfm) : 0);
   command_length = (glam2htmllen > glam2psfmlen ? glam2htmllen : glam2psfmlen) +
     strlen(d.txt_filename) + strlen(d.html_filename) + 50;
-  command = xmalloc(command_length);
+  command = mm_malloc(command_length);
   if (glam2html != NULL) {
     // run glam2html
     sprintf(command, "%s < %s > %s",  glam2html, d.txt_filename, d.html_filename);

@@ -11,26 +11,26 @@ static const int MAX_ALPH_SIZE = 100;
 
 // Structure for tracking momo command line parameters.
 typedef enum filtertype {
-  le,                                 // <=
-  lt,                                   // <
-  eq,                                   // =
-  gt,                                   // >
-  ge                                  // >=
+  Le,                                 // <=
+  Lt,                                   // <
+  Eq,                                   // =
+  Gt,                                   // >
+  Ge                                  // >=
 } FILTERTYPE_T;
 
 // Structure for tracking momo command line algorithm.
 typedef enum algorithm {
-  none,
-  simple,
-  motifx,
-  modl
+  No_algorithm,
+  Simple,
+  Motifx,
+  Modl
 } ALGORITHM_T;
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
-  fasta,
-  prealigned,
-  psm,
+  Psm,
+  Fasta,
+  Prealigned
 } FILETYPE_T;
 
 // Structure for tracking momo command line parameters.
@@ -39,12 +39,11 @@ typedef struct options {
   
   ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
   
-  BOOLEAN_T allow_clobber;              // Allow overwritting of files in output directory.
-  BOOLEAN_T eliminate_repeats;          // Eliminate Repeats ?
-  BOOLEAN_T filter;                     // Filter?
-  BOOLEAN_T hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
-  BOOLEAN_T remove_unknowns;                 // Remove sequences with unknown flanks
-  BOOLEAN_T single_motif_per_mass;      // Create a single motif per mass ?
+  bool allow_clobber;              // Allow overwritting of files in output directory.
+  bool filter;                     // Filter?
+  bool hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
+  bool remove_unknowns;                 // Remove sequences with unknown flanks
+  bool single_motif_per_mass;      // Create a single motif per mass ?
   
   char* command_line;                   // Full command line
   char* filter_field;                   // Field to filter on
@@ -61,8 +60,8 @@ typedef struct options {
   double filter_threshold;              // Threshold to Filter on
   double score_threshold;               // Motif-X Score Threshold
   
-  FILETYPE_T fg_filetype;
-  FILETYPE_T bg_filetype;
+  FILETYPE_T filetype;			// Type of PSM input file
+  FILETYPE_T bg_filetype;		// Type of protein database background file
   
   FILTERTYPE_T filter_type;             // Type to filter
 
@@ -74,6 +73,7 @@ typedef struct options {
   int min_occurrences;                  // Number of Occurrences
   int no_decrease_stop_iteration;       // Number of iterations of no decrease in dl before stopping algorithm
   int width;                            // Motif Width
+  int verbosity;
 } MOMO_OPTIONS_T;
 
 // Structure for tracking summary of results
@@ -106,7 +106,7 @@ typedef struct modinfo {
   HASH_TABLE bg_seq_table;
   ARRAYLST_T * bg_seq_list;
   ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
-  BOOLEAN_T* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
+  bool* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
                                                   // amino acid. false otherwise.
   ARRAYLST_T* modl_ops;                           // Only used for MoDL algorithm. Contains a list of MODL_STEP_T*.
 } MOD_INFO_T;

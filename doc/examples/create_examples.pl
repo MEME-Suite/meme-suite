@@ -90,24 +90,23 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"ame"}) {
     print "Creating AME example\n";
     create_example(
-      ["ame", "-oc", "ame_example_output_files", "-control", "lex0.fna",
-        "-bgformat", "0", "-scoring", "avg", "-method", "ranksum", "crp0.fna", "dpinteract.meme"],
+      ["ame", "-oc", "ame_example_output_files", "-control", "--shuffle--",
+        "-scoring", "avg", "-method", "fisher", "Klf1.fna", "JASPAR_CORE_2014.meme"],
       "ame_example_output_files",
-      ["example-datasets/crp0.fna",
-        "example-datasets/lex0.fna",
-        "example-datasets/dpinteract.meme"],
-      [\&test_html, "ame.html", \&test_exists, "ame.txt"]);
+      ["example-datasets/Klf1.fna",
+        "example-datasets/JASPAR_CORE_2014.meme"],
+      [\&test_html, "ame.html", \&test_exists, "ame.tsv", \&test_exists, "sequences.tsv"]);
   }
   # centrimo
   if ($negate_list xor $listed_examples->{"centrimo"}) {
     print "Creating CentriMo example\n";
     create_example(
-      ["centrimo", "-oc", "centrimo_example_output_files", "-local",
-        "-ethresh", "1", "mm9_tss_500bp_sampled_1000.fna", "some_vertebrates.meme"],
+      ["centrimo", "--oc", "centrimo_example_output_files", "--local",
+        "--ethresh", "1", "mm9_tss_500bp_sampled_1000.fna", "some_vertebrates.meme"],
       "centrimo_example_output_files",
       [ "example-datasets/mm9_tss_500bp_sampled_1000.fna",
         "example-datasets/some_vertebrates.meme"],
-      [\&test_html, "centrimo.html", \&test_exists, "centrimo.txt",
+      [\&test_html, "centrimo.html", \&test_exists, "centrimo.tsv",
         \&test_exists, "site_counts.txt"]);
   }
   # dreme
@@ -130,7 +129,7 @@ sub create_examples {
       "fimo_example_output_files",
       [ "example-datasets/mm9_tss_500bp_sampled_1000.fna",
         "example-datasets/some_vertebrates.meme"],
-      [\&test_html, "fimo.html", \&test_exists, "fimo.txt",
+      [\&test_html, "fimo.html", \&test_exists, "fimo.tsv",
         \&test_exists, "fimo.gff", \&test_exists, "fimo.xml",
         \&test_exists, "cisml.xml"
       ]);
@@ -193,7 +192,7 @@ sub create_examples {
       "mcast_example_output_files",
       ["example-datasets/Klf1.dreme",
        "example-datasets/Klf1.fna"],
-      [\&test_html, "mcast.html", \&test_exists, "mcast.txt",
+      [\&test_html, "mcast.html", \&test_exists, "mcast.tsv",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
   }
   # meme
@@ -264,7 +263,7 @@ sub create_examples {
       "tomtom_example_output_files", 
       [ "example-datasets/STRGGTCAN.meme", 
         "example-datasets/JASPAR_CORE_2014.meme"],
-      [\&test_html, "tomtom.html", \&test_exists, "tomtom.txt", \&test_exists, "tomtom.xml"]);
+      [\&test_html, "tomtom.html", \&test_exists, "tomtom.tsv", \&test_exists, "tomtom.xml"]);
   }
 }
 

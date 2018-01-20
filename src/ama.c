@@ -165,12 +165,12 @@ typedef struct motif_and_pssm {
 static double score_sequence(
   ALPH_T*       alph,         // alphabet (IN)
   SEQ_T*        seq,          // sequence to scan (IN)
-  double        *logcumback,  // cumulative bkg probability of sequence (IN)
+  LCB_T         *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T   *pssm_pair,   // pos and neg pssms (IN)
   SCORING_EN    method,       // method used for scoring (IN)
   int           last,         // score only last <n> or score all if <n> 
                               //                                  is zero (IN)
-  BOOLEAN_T* isFeasible       // FLAG indicated if there is at least one position
+  bool* isFeasible       // FLAG indicated if there is at least one position
                               // where the motif could be matched against (OUT)
 )
 {
@@ -221,7 +221,7 @@ static double score_sequence(
       odds = 1.0;
       // For each position in the motif window
       for (m_pos = 0, iseq = isequence+s_pos; m_pos < w; m_pos++, iseq++) {
-        if (*iseq == -1) {
+        if (*iseq == -1) {		// Skip ambiguous characters
           N_scored--; 
           odds = 0; 
           break; 
@@ -287,21 +287,21 @@ static double score_sequence(
 void ama_sequence_scan(
   ALPH_T*     alph,         // alphabet
   SEQ_T       *sequence,    // the sequence to scan (IN)
-  double      *logcumback,  // cumulative bkg probability of sequence (IN)
+  LCB_T       *logcumback,  // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T *pssm_pair,   // the pos/neg pssms (IN)
   int         scoring,      // AVG_ODDS or MAX_ODDS (IN)
-  BOOLEAN_T   pvalues,      // compute p-values (IN)
+  bool   pvalues,      // compute p-values (IN)
   int         last,         // use only last <n> sequence positions
                             // or 0 if all positions should be used
   SCANNED_SEQUENCE_T* scanned_seq,// the scanned sequence results (OUT)
-  BOOLEAN_T* need_postprocessing // Flag indicating the need for postprocessing (OUT)
+  bool* need_postprocessing // Flag indicating the need for postprocessing (OUT)
 )
 {
   assert(sequence != NULL);
   assert(pssm_pair != NULL);
 
   // FLAG indicates if sequence was suitable for motif matching
-  BOOLEAN_T isFeasible = true;
+  bool isFeasible = true;
 
   // Score the sequence.
   double odds = score_sequence(alph, sequence, logcumback, 
@@ -425,7 +425,7 @@ void print_score(CISML_T* cisml, FILE* gff_file) {
  
  adjust/normalize scores and p-values
  **********************************************************************/
-void post_process(CISML_T* cisml, ARRAYLST_T* motifs, BOOLEAN_T normalize_scores){
+void post_process(CISML_T* cisml, ARRAYLST_T* motifs, bool normalize_scores){
   int m_index, seq_index;
   MOTIF_AND_PSSM_T *combo;
   for (m_index = 0; m_index < get_cisml_num_patterns(cisml); ++m_index) {
@@ -663,7 +663,7 @@ static void process_command_line(int argc, char **argv, AMA_OPTIONS_T *options) 
   if (argc > optind) options->bg_filename = argv[optind++];
 
   if (options->sdbg_order >= 0) {
-    if (options->bg_filename) usage("A background file can not be used together with --sdbg.");
+    if (options->bg_filename) usage("A background file cannot be used together with --sdbg.");
   } else {
     if (!options->bg_filename) usage("You must provide a background file unless you specify --sdbg.");
   }
@@ -707,9 +707,7 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   // Read the motifs and background model.
   //
   //this reads any meme file, xml, txt and html
-  mread = mread_create(opts->motif_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, opts->bg_filename);
-  mread_set_pseudocount(mread, opts->pseudocount);
+  mread = mread_create(opts->motif_filename, OPEN_MFILE, false);
 
   // sanity check, since the rest of the code relies on the motifs being complementable
   alph = alph_hold(mread_get_alphabet(mread));
@@ -721,6 +719,10 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
     fprintf(stderr, "Warning: The motif alphabet does not have exactly 2 complementary pairs so \"GC binning\" will be disabled.\n");
     opts->num_gc_bins = 1;
   }
+
+  // read the background
+  mread_set_bg_source(mread, opts->bg_filename, alph);
+  mread_set_pseudocount(mread, opts->pseudocount);
 
   pos_bg_freqs = mread_get_background(mread);
   rev_bg_freqs = NULL;
@@ -800,10 +802,10 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   return motifs;
 }
 
-static double * log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
+static LCB_T *log_cumulative_background(ALPH_T *alph, const int sdbg_order, SEQ_T *sequence) {
   BGCALC_T *calc;
   ARRAY_T *cp;
-  double *logcumback;
+  LCB_T *logcumback;
   const char *raw_seq;
   int i;
   if (sdbg_order < 0) die("No such thing as a negative background order");
@@ -843,7 +845,7 @@ int main(int argc, char **argv) {
   SEQ_T *sequence;
   RBTREE_T *seq_ids;
   RBNODE_T *seq_node;
-  double *logcumback;
+  LCB_T *logcumback;
   ALPH_T *alph;
 
   // process the command

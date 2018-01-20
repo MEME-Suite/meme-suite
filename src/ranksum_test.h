@@ -50,7 +50,7 @@ RSR_T *ranksum_from_sets(
 **********************************************************************/
 RSR_T *ranksum_from_groups(
 	double* samples,  	/* the sample set */
-	BOOLEAN_T* group,	/* set of the group each samples belongs to */
+	bool* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 );
 
@@ -73,7 +73,7 @@ double get_ranksum_rank(RSD_T *dataset, int position);
 **********************************************************************/
 void set_ranksum_groups(
 	RSD_T *dataset,		/* the dataset */
-	BOOLEAN_T* groups	/* the groups to be assigned to the data*/
+	bool* groups	/* the groups to be assigned to the data*/
 );
 
 /**********************************************************************
@@ -86,7 +86,7 @@ void set_ranksum_groups(
   run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
   does not change between the ranksum tests but the groups (classes) do.
 **********************************************************************/
-void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group);
+void set_ranksum_group(RSD_T *dataset, int position, bool group);
 
 /**********************************************************************
   get_ranksum_dataset()
@@ -103,7 +103,7 @@ void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group);
 **********************************************************************/
 RSD_T *get_ranksum_dataset(
 	double* samples,  	/* the sample set */
-	BOOLEAN_T* group,	/* set of the group each samples belongs to */
+	bool* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 );
 
@@ -119,7 +119,7 @@ RSD_T *get_ranksum_dataset2(
 	void* samples,  	/* the sample set */
   double (*get_sample)(const void*, int), /* sample accessor */
 	void* group,	/* set of the group each samples belongs to */
-  BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
+  bool (*get_group)(const void*, int), /* group accessor */
 	int size 			/* the size of sample set  */
 );
 
@@ -144,33 +144,33 @@ RSR_T* run_ranksum_test_on_ordered_dataset(
 );
 
 /**********************************************************************
-  RSR_get_p_left()
+  RSR_get_log_p_left()
 
-  returns the p-value for the left side (lesser)
+  returns the log p-value for the left side (lesser)
 **********************************************************************/
-double RSR_get_p_left(RSR_T* ranksum_result);
+double RSR_get_log_p_left(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_right()
+  RSR_get_log_p_right()
 
-  returns the p-value for the right side (greater)
+  returns the log p-value for the right side (greater)
 **********************************************************************/
-double RSR_get_p_right(RSR_T* ranksum_result);
+double RSR_get_log_p_right(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_onetailed()
+  RSR_get_log_p_onetailed()
 
-  returns the p-value for the one tailed side (the smaller one of left
+  returns the log p-value for the one tailed side (the smaller one of left
   and right)
 **********************************************************************/
-double RSR_get_p_onetailed(RSR_T* ranksum_result);
+double RSR_get_log_p_onetailed(RSR_T* ranksum_result);
 
 /**********************************************************************
-  RSR_get_p_twotailed()
+  RSR_get_log_p_twotailed()
 
-  returns the p-value for the twotailed test
+  returns the log p-value for the twotailed test
 **********************************************************************/
-double RSR_get_p_twotailed(RSR_T* ranksum_result);
+double RSR_get_log_p_twotailed(RSR_T* ranksum_result);
 
 /**********************************************************************
   RSR_get_u()

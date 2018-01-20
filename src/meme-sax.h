@@ -19,7 +19,7 @@ struct meme_io_xml_callbacks {
   void (*start_meme)(void *, int, int, int, char *); //major version, minor version, patch version, release date
   void (*end_meme)(void *);
   //start meme
-  void (*start_training_set)(void *, char *, int); // datafile, length
+  void (*start_training_set)(void *, char *, int, int); // datafile, length, positions
   void (*end_training_set)(void *);
   //start training_set
   void (*start_alphabet)(void *, MEME_IO_XML_ALPH_T, char *, int); // alphabet type, name, extends flag
@@ -75,11 +75,16 @@ struct meme_io_xml_callbacks {
   void (*handle_num_sequences)(void *, int); // num sequences TODO
   void (*handle_num_positions)(void *, int); // num positions TODO
   void (*handle_seed)(void *, long); // seed
-  void (*handle_ctfrac)(void *, double); //ctfrac TODO
+  void (*handle_seqfrac)(void *, double); //seqfrac TODO
+  void (*handle_hsfrac)(void *, double); //hsfrac TODO
   void (*handle_maxwords)(void *, double); //maxwords TODO
+  void (*handle_searchsize)(void *, double); //searchsize TODO
   void (*handle_maxsize)(void *, double); //maxsize TODO
+  void (*handle_norand)(void *, char *); //norand TODO
   void (*handle_csites)(void *, double); //csites TODO
   void (*handle_strands)(void *, int); // strands 0 = NA, 1 = Forward strand only, 2 = Both strands
+  void (*handle_brief)(void *, int); // brief 0 = normal output, 1 = suppress output of large tables
+  void (*handle_psp_file)(void *, char *); // PSP file
   void (*handle_priors_file)(void *, char *); // priors file
   void (*handle_reason_for_stopping)(void *, char *); // reason for stopping
   void (*handle_back_order)(void *, int); // Markov background model order

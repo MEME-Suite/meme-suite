@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "fasta-io.h"
 #include "momo.h"
@@ -38,10 +37,10 @@ MOD_INFO_T* init_modinfo(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
   
   // Create and init an entry inside the mod table
   modinfo->mod_occurrences = 1;
-  modinfo->seq_table = (options->eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
+  modinfo->seq_table = (options->eliminate_repeat_width) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
   modinfo->seq_list = arraylst_create();
   modinfo->motifinfos = arraylst_create();
-  modinfo->amino_acids = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN) * strlen(alph_letters));
+  modinfo->amino_acids = (bool*) mm_malloc(sizeof(bool) * strlen(alph_letters));
   for (i = 0; i < strlen(alph_letters); ++i) {
     modinfo->amino_acids[i] = false;
   }
@@ -113,18 +112,34 @@ void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                      SEQ_T*** all_sequences,
                                      int* num_sequences) {
   char* protein_database_filename = options->protein_database_filename;
-  FILETYPE_T bg_filetype = options->bg_filetype;
   ALPH_T* alph = summary->alph;
   
   if (protein_database_filename) {
-    FILE *fasta_fp;
-    fasta_fp = fopen(protein_database_filename, "r");
-    if (options->bg_filetype == fasta) {
-      read_many_fastas(alph, fasta_fp, MAX_SEQ, num_sequences, all_sequences);
-    } else { // else prealigned
-      read_many_line_delimited_sequences(alph, fasta_fp, MAX_SEQ, num_sequences, options->width, all_sequences);
+    FILE *fp = fopen(protein_database_filename, "r");
+    // Determine if file is FASTA format or not.
+    int c;
+    int previous_c = '\n';
+    bool is_fasta = false;
+    while ((c = getc(fp)) != EOF) {
+      if (! (c == ' ' || c == '\t' || c == '\n')) {	// non-whitespace found
+        if (c == '>' && previous_c == '\n') {		// FASTA ID line found
+          is_fasta = true;
+        } else if (c == '>') {
+	  die("Unknown file type: the '>' of FASTA ID lines must be the first character in a line.\n");
+        }
+        ungetc(c, fp);					// push back first non-whitespace
+        break;
+      }
+      previous_c = c;
     }
-    fclose(fasta_fp);
+    if (is_fasta) {
+      read_many_fastas(alph, fp, MAX_SEQ, num_sequences, all_sequences);
+    } else { // else Prealigned
+      read_many_line_delimited_sequences(alph, fp, MAX_SEQ, num_sequences, options->width, all_sequences);
+    }
+    fclose(fp);
+    options->bg_filetype = is_fasta ? Fasta : Prealigned;
+    if (! is_fasta) options->hash_fasta = false;
   }
 }
 
@@ -159,7 +174,7 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
   int k;
   
   if (options->hash_fasta && options->protein_database_filename) {
-    HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE);	// hash table of mods
+    HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE, NULL);	// hash table of mods
     ARRAYLST_T * hash_fasta_table_keys = arraylst_create(); // hash table keys
     int hash_fasta_width = options->hash_fasta_width;
     char* kmer = mm_malloc(hash_fasta_width + 1);
@@ -196,7 +211,7 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
  * Returns whether the given value in the filter field passes
  * the filter threshold specified by the user
  */
-BOOLEAN_T check_filter_threshold(char* value_str,
+bool check_filter_threshold(char* value_str,
                                  MOMO_OPTIONS_T* options) {
   if (!options->filter) {
     return true;
@@ -204,13 +219,13 @@ BOOLEAN_T check_filter_threshold(char* value_str,
     FILTERTYPE_T filter_type = options->filter_type;
     double filter_threshold = options->filter_threshold;
     double value = atof(value_str);
-    if (filter_type == le) {
+    if (filter_type == Le) {
       return (value <= filter_threshold);
-    } else if (filter_type == lt) {
+    } else if (filter_type == Lt) {
       return (value < filter_threshold);
-    } else if (filter_type == eq) {
+    } else if (filter_type == Eq) {
       return (value == filter_threshold);
-    } else if (filter_type == gt) {
+    } else if (filter_type == Gt) {
       return (value > filter_threshold);
     } else { // filter_type = ge
       return (value >= filter_threshold);
@@ -286,12 +301,12 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
   char* motif_str = mm_malloc(motif_width + 1);
   set_kmer(&motif_str, sequence, idx - motif_width/2, motif_width);
   
-  BOOLEAN_T contains_unknowns = strchr(motif_str, 'X');
+  bool contains_unknowns = strchr(motif_str, 'X');
   
   // Store the sequence.
   if (!(options->remove_unknowns && contains_unknowns)) {
     SEQ_T* newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
-    if (options->eliminate_repeats) {
+    if (options->eliminate_repeat_width) {
       if (!hash_lookup_str(eliminate_repeat_str, *seq_table)) {
         hash_insert_str_value(eliminate_repeat_str, newsequence, *seq_table);
         HASH_TABLE_ENTRY* hash_entry = hash_lookup_str(eliminate_repeat_str, *seq_table);
@@ -322,7 +337,7 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
                     int num_sequences,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
-                    BOOLEAN_T passes_threshold) {
+                    bool passes_threshold) {
   int i;
   
   // Set up variables
@@ -346,6 +361,51 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
 }
 
 /**
+ * Get file type: PSM, FASTA or prealigned
+ * Looks for 
+ *   1) FASTA if first character of first non-empty line is ">"
+ *   2) PSM if first non-empty line has >1 tab-separated fields
+ *   3) prealigned (raw), otherwise
+*/
+FILETYPE_T get_filetype(
+  FILE *fp
+) {
+  // Find the first non-empty line.
+  int i;
+  char *line = NULL;
+  size_t len = 0;
+  ssize_t n_read = 0;
+  bool found = false;
+  bool tab_found;
+  while (!found && (n_read = getline(&line, &len, fp)) != -1) {
+    tab_found = false;
+    for (i=0; !found && i<n_read; i++) {
+      if (line[i] != ' ' && line[i] != '\t') found = true;	// non-blank line found
+    }
+  }
+  // Determine the file type.
+  FILETYPE_T filetype;
+  if (line[0] == '>') {
+    filetype = Fasta;
+fprintf(stderr, "type = fasta\n");
+  } else if (strstr(line, "\t") != NULL) {
+    filetype = Psm;
+fprintf(stderr, "type = psm\n");
+  } else {
+    filetype = Prealigned;
+fprintf(stderr, "type = prealigned\n");
+  }
+
+  // Free the line string.
+  //if (line) myfree(line);  // Acts like it wasn't malloc'ed.
+
+  // Rewind the input.
+  rewind(fp);
+  
+  return(filetype);   
+} // get_filetype
+
+/**
  * Parse a PSM header line. We want to locat the idx of filter_value, sequence, scan, and protein_id
  */
 void parse_tsv_header(MOMO_OPTIONS_T* options,
@@ -357,7 +417,7 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
                       size_t* len) {
   int i = 0;
   
-  getline(header, len, fp);            // read the first line, this should be the header
+  int dummy = getline(header, len, fp);            // read the first line, this should be the header
   *header = strtok(*header, "\n");     // strip new line
   
   char *token;
@@ -381,16 +441,10 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
   
   // ensure that input file has required columns
   if (*index_of_sequence == -1) {
-    die("Could not find a sequence column inside the psm file.");
+    die("Could not find the sequence column named '%s' inside the PSM file.", options->sequence_column);
   }
-/*  if (*index_of_scan == -1) {
-    die("Could not find scan number inside the psm file.");
-  }
-  if (*index_of_protein == -1) {
-    die("Could not find a protein id column inside the psm file.");
-  }*/
   if (options->filter && *index_of_filter == -1) {
-    die("Could not find the filter column inside the psm file.");
+    die("Could not find the filter column named '%s' inside the PSM file.", options->filter);
   }
 }
 
@@ -508,6 +562,9 @@ void add_phospho_file_to_table(char* phospho_filename,
   if (fp == NULL) {
     die("Failed to read filename: %s", phospho_filename);
   }
+
+  // get the type of the input file
+  options->filetype = get_filetype(fp);
   
   // parse header to find the indices of required data
   int index_of_filter = -1;           // the tab-delimited index of filter;
@@ -515,7 +572,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   int index_of_scan = -1;             // the tab-delimited index of scan;
   int index_of_protein = -1;          // the tab-delimited index of protein id;
 
-  if (options->fg_filetype == psm) {
+  if (options->filetype == Psm) {
     parse_tsv_header(options, &index_of_filter, &index_of_sequence, &index_of_scan, &index_of_protein, fp, &line, &len);
   }
   
@@ -535,19 +592,14 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* scan = NULL;
     char* protein_id = NULL;
     
-    if (options->fg_filetype == psm) {
+    if (options->filetype == Psm) {
       parse_tsv_bodyline(options, &filter_value, &unprocessed_sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
-    } else { // prealigned or prealigned fasta
-      if (!(options->fg_filetype == fasta && line != NULL && line[0] == '>')) {
-        parse_prealigned_bodyline(&unprocessed_sequence, line, options->width);
-      }
-    }
-    // this means that this line does not have a sequence (e.g. fasta id lines)
-    if (unprocessed_sequence == NULL) {
-      continue;
+    } else { // Prealigned/Fasta
+      if (line == NULL || line[0] == '>') continue; 	// Skip FASTA ID lines.
+      parse_prealigned_bodyline(&unprocessed_sequence, line, options->width);
     }
     
-    if (options->fg_filetype != psm) {
+    if (options->filetype != Psm) {
       sequence = strdup(unprocessed_sequence);
     } else {
       // PSMs may appear in different formats, we will modify them to be in standard crux
@@ -594,8 +646,8 @@ void add_phospho_file_to_table(char* phospho_filename,
       }
     }
     
-    // check whether or not this psm passes the filter threshold.
-    BOOLEAN_T passes_threshold = options->fg_filetype == prealigned || options->fg_filetype == fasta || check_filter_threshold(filter_value, options);
+    // check whether or not this PSM passes the filter threshold.
+    bool passes_threshold = options->filetype == Prealigned || check_filter_threshold(filter_value, options);
     
     // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
     // and simply [mod_mass] when we create a single mod per mass.
@@ -616,10 +668,10 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* modless = NULL;
     
     // note that after we obtain the mods, we need to free them.
-    if (options->fg_filetype == psm) {
+    if (options->filetype == Psm) {
       // sequence contains multiple mods
       get_tsv_mod_array(mod_array, &modless, sequence);
-    } else { // fg_filetype = prealigned or fasta
+    } else { // filetype = Prealigned or Fasta
       // sequence only contains a single mod
       get_prealigned_mod_array(mod_array, &modless, sequence);
     }
@@ -691,7 +743,7 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
  * these letters and add these to the background sequences.
  */
 void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
-  if (options->algorithm == motifx || options->algorithm == modl) {
+  if (options->algorithm == Motifx || options->algorithm == Modl) {
     int i;
     int j;
     int k;
@@ -704,20 +756,20 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       // initialize the background table and list
       MOD_INFO_T* modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
       ARRAYLST_T* bg_seq_list = arraylst_create();
-      HASH_TABLE bg_seq_table = (options->eliminate_repeats) ? hash_create(DATA_HASH_SIZE) : NULL;
+      HASH_TABLE bg_seq_table = (options->eliminate_repeat_width) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
       modinfo->bg_seq_list = bg_seq_list;
       modinfo->bg_seq_table = bg_seq_table;
       
       // amino acids for this mod
-      BOOLEAN_T* amino_acids = modinfo->amino_acids;
+      bool* amino_acids = modinfo->amino_acids;
       
       // for each sequence
       for (j = 0; j < num_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
-        // if fasta, we need to search the entire protein
+        // if FASTA , we need to search the entire protein
         for (k = 0; k < strlen(protein); ++k) {
-          if (options->bg_filetype == fasta || (options->bg_filetype == prealigned && k == options->width/2)) {
+          if (options->bg_filetype == Fasta || (options->bg_filetype == Prealigned && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
             if (alph_letters_substring) {
               int aa_idx = alph_letters_substring - alph_letters;

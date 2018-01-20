@@ -487,7 +487,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  set_tvar(box, "tvar_sites", make_sites(motif));
+  if (data.sequence_db.primary_count > data.options.brief) {
+    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+  } else {
+    set_tvar(box, "tvar_sites", make_sites(motif));
+  }
 
   offset = 32; // 1* 5px padding + 2 * 10px padding + 2 * 2px border + 3px ??
 
@@ -714,7 +718,6 @@ function make_blocks() {
 
   container.appendChild(outer_tbl);
 
-  
   seq_count = data["sequence_db"]["sequences"].length;
   in_view = Math.max(Math.ceil(view_height / 25), 1);
   i = append_blocks_entries(tbody, 0, in_view);
@@ -1354,12 +1357,14 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  for (i = 0; i < sequences.length; i++) {
-    sequence = sequences[i];
-    sequence["sites"] = [];
-    if (sequence["length"] > max_seq_len) {
-      max_seq_len = sequence["length"];
-    }
+  if (sequences) {		// no sequences if -brief
+    for (i = 0; i < sequences.length; i++) {
+      sequence = sequences[i];
+      sequence["sites"] = [];
+      if (sequence["length"] > max_seq_len) {
+	max_seq_len = sequence["length"];
+      }
+   }
   }
   data["sequence_db"]["max_length"] = max_seq_len;
   // use hsl colours
@@ -1395,7 +1400,11 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    make_blocks();
+    if (data.sequence_db.primary_count > data.options.brief) {
+      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+    } else {
+      make_blocks();
+    }
   } else {
     $("motifs").innerHTML = "<p>No significant motifs found!</p>"; // clear content
     $("motifs").innerHTML += "<p><b>" + data["stop_reason"] + "</b></p>";

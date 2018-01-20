@@ -29,7 +29,7 @@ void count_mfasta(const mfasta *m, int *counts) {
 void rc_fasta(fasta *f, const int alph_size) {
   const int seqlen = f->seqlen;  /* might be zero */
   const int *seq = f->seq;  /* might be NULL */
-  int *rcseq = xmalloc(seqlen * sizeof(int));  /* might be NULL */
+  int *rcseq = mm_malloc(seqlen * sizeof(int));  /* might be NULL */
   int i;
   for (i = 0; i < seqlen; ++i)
     rcseq[seqlen - i - 1] = seq[i] < alph_size ?
@@ -81,7 +81,7 @@ static void *moremem(void *buf, int *mem) {
   if (!can_mul_int(*mem, 2))
     die("%s: memory requirement too large: %d * 2 bytes\n", prog_name, *mem);
   *mem *= 2;
-  return xrealloc(buf, *mem);
+  return mm_realloc(buf, *mem);
 }
 
 /* read FASTA title line */
@@ -99,7 +99,7 @@ static size_t get_title(char **title, FILE *fp) {
 static int get_seq(int **seq, FILE *fp) {
   int len = 0;  /* sequence length so far */
   int mem = sizeof(int);  /* bytes allocated to sequence so far */
-  int *buf = xmalloc(mem);  /* sequence */
+  int *buf = mm_malloc(mem);  /* sequence */
   register int c;
 
   while((c = getc(fp)) != EOF) {
@@ -152,7 +152,7 @@ int fasta_read(fasta *f, FILE *fp) {
 void mfasta_read(mfasta *m, FILE *fp) {
   int num = 0;  /* number of fastas read so far */
   int mem = sizeof(fasta);  /* bytes allocated for fastas so far */
-  fasta *f = xmalloc(mem);  /* fastas */
+  fasta *f = mm_malloc(mem);  /* fastas */
 
   while (fasta_read(&f[num], fp) != EOF) {
     ++num;

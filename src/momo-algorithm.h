@@ -9,9 +9,9 @@ typedef enum motifx_status {
 } MOTIFX_STATUS_T;
 
 typedef struct regexmotif {
-  BOOLEAN_T* conserved;
+  bool* conserved;
   MATRIX_T* residues;
-//  BOOLEAN_T* representation;
+//  bool* representation;
 //  ARRAYLST_T* residues;
 }  REGEX_MOTIF_T;
 

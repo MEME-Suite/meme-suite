@@ -12,10 +12,10 @@
 #include <string.h>
 
 /* The parameter sets selected for training by the user. */
-BOOLEAN_T trans_train = FALSE;
-BOOLEAN_T length_train = FALSE;
-BOOLEAN_T spacer_train = FALSE;
-BOOLEAN_T motif_train = FALSE;
+bool trans_train = false;
+bool length_train = false;
+bool spacer_train = false;
+bool motif_train = false;
 
 char*  TRAIN_STRS[] = {"invalid", "none", "trans", "length", "spacer",
 		       "motif", "all"};
@@ -31,28 +31,28 @@ void add_train_type
   case INVALID_TRAIN :
     die("Invalid train type.\n");
   case NONE_TRAIN :
-    trans_train = FALSE;
-    length_train = FALSE;
-    spacer_train = FALSE;
-    motif_train = FALSE;
+    trans_train = false;
+    length_train = false;
+    spacer_train = false;
+    motif_train = false;
     break;
   case TRANS_TRAIN :
-    trans_train = TRUE;
+    trans_train = true;
     break;
   case LENGTH_TRAIN :
-    length_train = TRUE;
+    length_train = true;
     break;
   case SPACER_TRAIN :
-    spacer_train = TRUE;
+    spacer_train = true;
     break;
   case MOTIF_TRAIN :
-    motif_train = TRUE;
+    motif_train = true;
     break;
   case ALL_TRAIN :
-    trans_train = TRUE;
-    length_train = TRUE;
-    spacer_train = TRUE;
-    motif_train = TRUE;
+    trans_train = true;
+    length_train = true;
+    spacer_train = true;
+    motif_train = true;
     break;
   }
 }
@@ -60,7 +60,7 @@ void add_train_type
 /***************************************************************************
  * Are any of the emission distributions being trained?
  ***************************************************************************/
-BOOLEAN_T train_emissions()
+bool train_emissions()
 {
   return(spacer_train || motif_train);
 }
@@ -68,7 +68,7 @@ BOOLEAN_T train_emissions()
 /***************************************************************************
  * Are any of the transition distributions being trained?
  ***************************************************************************/
-BOOLEAN_T train_transitions()
+bool train_transitions()
 {
   return(trans_train || length_train);
 }
@@ -76,7 +76,7 @@ BOOLEAN_T train_transitions()
 /***************************************************************************
  * Is a particular parameter subset being trained?
  ***************************************************************************/
-BOOLEAN_T do_train
+bool do_train
   (TRAIN_T train_what) 
 {
   switch (train_what) {
@@ -95,7 +95,7 @@ BOOLEAN_T do_train
   case ALL_TRAIN :
     die("Invalid train type.\n");
   }
-  return(FALSE); /* Unreachable. */
+  return(false); /* Unreachable. */
 }  
   
 
@@ -135,17 +135,17 @@ char*  train_string()
 /***************************************************************************
  * Determine whether transitions from a given state should be trained.
  ***************************************************************************/
-BOOLEAN_T train_state_transition
+bool train_state_transition
   (MHMM_STATE_T * this_state)
 {
   switch(this_state->type) {
   case START_MOTIF_STATE :
   case MID_MOTIF_STATE :
     /* Internal motif transitions are always 1.0. */
-    return(FALSE);
+    return(false);
   case END_STATE :
     /* The end state has no outgoing transitions. */
-    return(FALSE);
+    return(false);
   case START_STATE :
   case END_MOTIF_STATE :
     /* Only train motif-to-motif transitions if it was asked for. */
@@ -156,20 +156,20 @@ BOOLEAN_T train_state_transition
   case INVALID_STATE :
     die("Invalid state type.\n");
   }
-  return(FALSE); /* Unreachable. */
+  return(false); /* Unreachable. */
 }
 
 /***************************************************************************
  * Determine whether emissions from a given state should be trained.
  ***************************************************************************/
-BOOLEAN_T train_state_emissions
+bool train_state_emissions
   (MHMM_STATE_T * this_state)
 {
   switch(this_state->type) {
   case END_STATE :
   case START_STATE :
     /* The start and end states have no emissions. */
-    return(FALSE);
+    return(false);
   case START_MOTIF_STATE :
   case MID_MOTIF_STATE :
   case END_MOTIF_STATE :
@@ -181,6 +181,6 @@ BOOLEAN_T train_state_emissions
   case INVALID_STATE :
     die("Invalid state type.\n");
   }
-  return(FALSE); /* Unreachable. */
+  return(false); /* Unreachable. */
 }
 

@@ -28,16 +28,16 @@
 DATA_BLOCK_READER_T *new_data_block_reader(
   void *data,
   void (*free)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*close)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*reset)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*is_eof)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*get_next_block)(
+  bool (*close)(DATA_BLOCK_READER_T *reader),
+  bool (*reset)(DATA_BLOCK_READER_T *reader),
+  bool (*is_eof)(DATA_BLOCK_READER_T *reader),
+  bool (*get_next_block)(
     DATA_BLOCK_READER_T *reader, 
     DATA_BLOCK_T *data_block 
   ),
-  BOOLEAN_T (*unget_block)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence)
+  bool (*unget_block)(DATA_BLOCK_READER_T *reader),
+  bool (*go_to_next_sequence)(DATA_BLOCK_READER_T *reader),
+  bool (*get_seq_name)(DATA_BLOCK_READER_T *reader, char **sequence)
 ) {
   DATA_BLOCK_READER_T *reader = mm_malloc(sizeof(DATA_BLOCK_READER_T) * 1);
   reader->data = data;
@@ -121,8 +121,8 @@ SEQ_T *get_next_seq_from_readers(
 ) {
 
   // Move to the next sequence in the fasta file.
-  BOOLEAN_T got_seq = fasta_reader->go_to_next_sequence(fasta_reader);
-  if (got_seq == FALSE) {
+  bool got_seq = fasta_reader->go_to_next_sequence(fasta_reader);
+  if (got_seq == false) {
     // Reached EOF
     return NULL;
   }
@@ -145,8 +145,8 @@ SEQ_T *get_next_seq_from_readers(
 
   // Move to the next sequence in the priors file.
   if (prior_reader) {
-    BOOLEAN_T got_priors_seq = prior_reader->go_to_next_sequence(prior_reader);
-    if (got_priors_seq == FALSE) {
+    bool got_priors_seq = prior_reader->go_to_next_sequence(prior_reader);
+    if (got_priors_seq == false) {
       die("Unable to read sequence from priors file.");
     }
     // Check that the sequence name from the FASTA reader matches
@@ -208,8 +208,8 @@ void get_prior_from_reader(
     // Allocate prior block if not we've not already done so
     *prior_block = new_prior_block();
     // Fill in first data for block 
-    BOOLEAN_T result = prior_reader->get_next_block(prior_reader, *prior_block);
-    if (result == FALSE) {
+    bool result = prior_reader->get_next_block(prior_reader, *prior_block);
+    if (result == false) {
       die("Failed to read first prior from sequence %s.", seq_name);
     }
   }
@@ -229,8 +229,8 @@ void get_prior_from_reader(
   else {
     // Sequence position is after current prior position.
     // Try reading the next prior block.
-    BOOLEAN_T priors_remaining = FALSE;
-    while ((priors_remaining = prior_reader->get_next_block(prior_reader, *prior_block)) != FALSE) {
+    bool priors_remaining = false;
+    while ((priors_remaining = prior_reader->get_next_block(prior_reader, *prior_block)) != false) {
       block_position = get_start_pos_for_data_block(*prior_block);
       block_extent = get_num_read_into_data_block(*prior_block);
       if (block_position > seq_position) {
@@ -243,7 +243,7 @@ void get_prior_from_reader(
         break;
       }
     }
-    if (priors_remaining == FALSE && verbosity > NORMAL_VERBOSE) {
+    if (priors_remaining == false && verbosity > NORMAL_VERBOSE) {
       fprintf(stderr, "Warning: reached end of priors for sequence %s.\n", seq_name);
     }
   }
@@ -288,17 +288,17 @@ void get_prior_array_from_reader(
     priors[i] = default_prior;
   }
 
-  BOOLEAN_T result;
+  bool result;
   size_t prior_start;
   size_t prior_length;
   size_t prior_end;
   DATA_BLOCK_T *prior_block = new_prior_block();
 
   // Read and copy prior blocks until we've filled in the array
-  while (TRUE) {
+  while (true) {
 
     result = prior_reader->get_next_block(prior_reader, prior_block);
-    if (result == FALSE) {
+    if (result == false) {
       // Reached the end of priors for this sequence
       break;
     }
@@ -314,8 +314,8 @@ void get_prior_array_from_reader(
     // Copy the priors into the array
     size_t start_intersect = MAX(prior_start, seq_start);
     size_t end_intersect = MIN(prior_end, seq_end);
-    BOOLEAN_T overlap = (end_intersect >= start_intersect);
-    if (overlap == TRUE) {
+    bool overlap = (end_intersect >= start_intersect);
+    if (overlap == true) {
       // FIXEME CEG
       // size_t num_to_copy = end_intersect - start_intersect + 1;
       size_t num_to_copy = end_intersect - start_intersect;

@@ -8,7 +8,6 @@
 #include <string.h>
 #include <math.h>
 #include "display.h"
-#include "display_globals.h"
 #include "dir.h"
 #include "momo.h"
 #include "momo-output.h"
@@ -45,7 +44,7 @@ void create_simple_motif(SUMMARY_T* summary,
   motifinfo->motif = allocate_motif(mod_info->mod_name, "", summary->alph, freqs, NULL);
   motifinfo->seqs = arraylst_create();
   for (i = 0; i < arraylst_size(mod_info->seq_list); ++i) {
-    SEQ_T* seqobject = options->eliminate_repeats ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list);
+    SEQ_T* seqobject = options->eliminate_repeat_width ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list);
     arraylst_add(get_raw_sequence(seqobject), motifinfo->seqs);
   }
   motifinfo->fg_size = arraylst_size(mod_info->seq_list);

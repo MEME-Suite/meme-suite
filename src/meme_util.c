@@ -78,11 +78,12 @@ void get_not_o(
   for (i=0; i<n_samples; i++){ // sequence 
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    double *weights = s->weights; // prb not in a previous site 
+    WEIGHTS_T *weights = s->weights; // prb not in a previous site 
     double *not_o = s->not_o; // prb not overlapping a site 
     int *log_not_o = s->log_not_o; // log prb not overlapping a site 
 
     if (lseq < w) continue; // sequence to short for motif 
+    skip_group_if_required(dataset, s, i);	// ignore holdout groups
 
     for (j=0; j <= lseq - w; j++) { // site start 
       not_o[j] = 1.0; // assume not overlapping 
@@ -115,7 +116,7 @@ MODEL *create_model(
   OBJTYPE objfun // MEME objective function
 )
 {
-  MODEL *model = (MODEL *) mymalloc(sizeof(MODEL));
+  MODEL *model = (MODEL *) mm_malloc(sizeof(MODEL));
 
   model->mtype = mtype;
   model->invcomp = invcomp;
@@ -158,8 +159,6 @@ void copy_model(
   m2->min_w = m1->min_w;
   m2->max_w = m1->max_w;
   m2->pw = m1->pw;
-  m2->min_nsites = m1->min_nsites;
-  m2->max_nsites = m1->max_nsites;
   m2->psites = m1->psites;
   if (m1->maxima) { // copy maxima if they exist 
     Resize(m2->maxima, m1->nsites_dis+1, p_prob);
@@ -189,6 +188,8 @@ void copy_model(
   m2->mll_1 = m1->mll_1;
   m2->logpv = m1->logpv;
   m2->logev = m1->logev; 
+  m2->llr = m1->llr;
+  m2->site_threshold = m1->site_threshold;
   m2->ID = m1->ID; 
   m2->iter = m1->iter; 
   m2->iseq = m1->iseq;
@@ -251,7 +252,7 @@ SITE *get_sites(
       int lseq = s->length; // length of sequence 
       double max_zij = -1; // flag no z_ij found 
       int best_j = 0; // position of site (1..m) 
-      double *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
+      Z_T *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue; // sequence to short for motif 
 
@@ -288,7 +289,7 @@ SITE *get_sites(
     for (i=0; i<n_samples; i++) { // sequence 
       SAMPLE *s = samples[i]; // sample 
       int lseq = s->length; // length of sequence 
-      double *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
+      Z_T *zi = s->z;                // z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue; // sequence to short for motif 
 
@@ -417,12 +418,10 @@ int get_pred_sites (
   }
 
   // Put highest pY into first scratch array if using both DNA strands:
-  if (ic) {
-    combine_strands(dataset->samples, dataset->n_samples, w);
-  }
+  if (ic) combine_strands(dataset, w);
 
   // The maxima in pY indicate the sites that would be predicted by the seed:
-  int n_maxima = get_max(mtype, dataset, false, w, psites, ic, true);
+  int n_maxima = get_max(mtype, dataset, false, w, 0, psites, ic, true);
 
   return n_maxima;
 }
@@ -628,6 +627,274 @@ int *make_geometric_prog (
   return progression;
 }
 
+/**********************************************************************/
+/*
+        erase
+
+        For all models:
+          Reset the weights of the letters to probabilisticaly "erase"
+          the ones which occur in sites already found.
+
+*/
+/**********************************************************************/
+void erase(
+  DATASET *dataset, // the dataset 
+  MODEL *model // the model 
+)
+{
+  int i, j, k;
+  int n_samples = dataset->n_samples; // number of sequences 
+  SAMPLE **samples = dataset->samples; // the sequences 
+  int w = model->w; // width of motif 
+  bool revcomp = model->invcomp;             // using both strands
+
+  /*
+    Set z from the maxima stored in the learned model.
+  */
+  set_z(model, dataset);
+
+  /*
+     z_ij is taken as the probability of a site occurring at i,j.
+     The probability of a position being in a site is taken
+     as the maximum of the z_ij for sites containing (overlapping) it.
+     w_ij is set to 1-max(z_ij) times its previous value which
+     reflects the independence assumption among motifs.
+  */
+  for (i=0; i<n_samples; i++)           { // sequence 
+    WEIGHTS_T *weights = samples[i]->weights; // w_ij 
+    int lseq = samples[i]->length; // seq length 
+    Z_T *zi = samples[i]->z;                 // zi[j], j in [-lseq...+lseq]
+
+    if (lseq < w) continue; // sample too short for motif 
+
+    for (j=0; j<lseq; j++) { // position 
+      double max_z = 0.0;
+      // find largest probability that site overlaps this position 
+      for (k=MAX(0,j-w+1); k<=j && k<lseq-w+1; k++) {
+        int kk = k+1;                           // |Z_i| = kk
+        double z = revcomp ? MIN(1.0,Zi(-kk)+Zi(kk)) : Zi(kk);
+        max_z = MAX(max_z, z);
+      }
+      max_z = MIN(1.0, max_z); // fix roundoff errors 
+      // update the probability that position not in a site 
+      weights[j] *= 1.0 - max_z;
+    }
+  }
+
+  if (PRINT_W) print_wij(dataset);
+} // erase 
+
+/**********************************************************************/
+/*
+  create_priors
+*/
+/**********************************************************************/
+PRIORS *create_priors(
+  PTYPE ptype, // type of prior to use
+  // beta for dirichlet priors;
+  // < 0 only returns alphabet
+  double beta,
+  DATASET *dataset, // the dataset
+  char *plib_name // name of prior library
+)
+{
+  int i;
+  PRIORS *priors;
+  priors = (PRIORS *) mm_malloc(sizeof(PRIORS));
+  memset(priors, 0, sizeof(PRIORS));
+  priors->ptype = ptype;
+
+  // set up the prior counts
+  switch (ptype) {
+    case Addone: // add one prior
+      for (i = 0; i < alph_size_core(dataset->alph); i++) {
+        priors->prior_count[i] = 1.0;
+      }
+      break;
+    case Dirichlet: // simple dirichlet prior
+      for (i = 0; i < alph_size_core(dataset->alph); i++) {
+        priors->prior_count[i] = beta * get_array_item(i, dataset->back);
+      }
+      break;
+    case Dmix: // mixture of dirichlet's
+    case Mega: // megaprior heuristic
+    case MegaP: // mod. megaprior heuristic
+    {
+      priors->plib = read_PriorLib(plib_name, beta, dataset->alph);
+      // get b=0 prior for modified mega prior heuristic
+      if (ptype == MegaP || ptype == Mega) { // used adj freq with Mega
+        double b = 0;
+        priors->plib0 = read_PriorLib(plib_name, b, dataset->alph);
+      }
+      break;
+    }
+  }
+  return priors;
+} // create_priors
+
+/***************************************************************************/
+/*
+        init_meme_background
+
+        Read in the background Markov model (-bfile given), 
+	or estimate a higher-order model from the dataset (-markov_order given), 
+	or use the residue frequencies adjusted by add-one prior.
+
+        Precalculate the log cumulative background probabilities.
+
+        The log probability of any substring of any sequence will then
+        be accessible via:
+                Log_back(sample[i]->logcumback, j, w)
+        where j is the start of the length-w substring of sequence i.
+*/
+/***************************************************************************/
+void init_meme_background (
+  char *bfile, // background model file 
+  bool rc, // average reverse comps 
+  DATASET *dataset, // the dataset 
+  char *alph_file, // alphabet file
+  char *alph_str, // alphabet name
+  int order, // (maximum) order of Markov model to load or order to create
+  char *seqfile,	// name of a sequence file (required)
+  bool status // print status message
+)
+{
+  int i, j;
+  SAMPLE **samples = dataset->samples; // the sequences 
+  int n_samples = dataset->n_samples; // # of sequences in dataset 
+  ARRAY_T *back; // freq. of tuples 
+  char *tmp_bfile = NULL;
+
+  // Get the background Markov model
+  if (bfile) {				// -bfile given
+    // read in background model
+    // if order==-1, get the highest order available
+    int old_order = order;
+    back = load_markov_model(dataset->alph, &order, bfile);
+    if (old_order != -1 && old_order != order) {
+      fprintf(stderr, "WARNING: background order %d requested by the given file only contains order %d.\n",
+	order, old_order);
+    }
+  } else if (order != -1) {		// -markov_order given
+    // use fasta-get-markov to get model of desired order
+    char cmd[100]; 
+    char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
+    tmp_bfile = mktemp(template);
+    int argc = 0;
+    char *argv[20];
+    argv[argc++] = "fasta-get-markov";
+    argv[argc++] = "-m";
+    char order_str[10]; sprintf(order_str, "%d", order);
+    argv[argc++] = order_str;
+    argv[argc++] = "-pseudo";
+    argv[argc++] = "0.1";
+    if (alph_file) {
+      argv[argc++] = "-alph";
+      argv[argc++] = alph_file;
+    }
+    if (strcmp(alph_str, "DNA") == 0) argv[argc++] = "-dna";
+    if (strcmp(alph_str, "RNA") == 0) argv[argc++] = "-rna";
+    if (strcmp(alph_str, "PROTEIN") == 0) argv[argc++] = "-protein";
+    if (! rc) argv[argc++] = "-norc";
+    argv[argc++] = "-nosummary";
+    argv[argc++] = "-nostatus";
+    argv[argc++] = seqfile;
+    argv[argc++] = tmp_bfile;
+    fasta_get_markov(argc, argv);
+    //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
+    back = load_markov_model(dataset->alph, &order, tmp_bfile);
+    sprintf(cmd, "rm -f %s\n", tmp_bfile); 
+    int dummy = system(cmd);
+  } else {			// not -bfile and not -markov_order (old way)
+    // use dataset frequencies + 1 as 0-order background model
+    double *res_freq, wtr;
+    int alen_core;
+    res_freq = dataset->res_freq; // weighted residue freq 
+    wtr = dataset->wgt_total_res; // weighted non-ambiguous letter count 
+    alen_core = alph_size_core(dataset->alph);
+    order = 0;
+    back = allocate_array(alen_core);
+    for (i = 0; i < alen_core; i++) {
+      // adjust residue frequencies with add-one prior to avoid 0s
+      // and round to avoid system dependencies
+      double f;
+      RND(((res_freq[i] * wtr) + 1) / (wtr + alen_core), 8, f);
+      set_array_item(i, f, back);
+    }
+  }
+  if (rc) average_rc_markov_model(dataset->alph, order, back);
+  // add x-tuples to model
+  extend_markov_model(dataset->alph, true, SUM_FREQS, back);
+  // normalize for each prefix if the model is higher order
+  for (i = 0; i < get_array_length(back); i += alph_size_wild(dataset->alph)) {
+    normalize_subarray(i, alph_size_core(dataset->alph), 1e-7, back); 
+    set_array_item(i + alph_wild(dataset->alph), 1.0, back);
+  }
+  // store background model
+  dataset->back = back;
+  dataset->back_order = order;
+ // precalculate the log cumulative background probabilities for each seq 
+  dataset->log_total_prob = 0;
+  for (i = 0; i < n_samples; i++) { // sequence 
+    SAMPLE *s = samples[i]; // sequence 
+    // compute probabilites 
+    dataset->log_total_prob += calculate_log_cumulative_background(
+        dataset->alph, true, dataset->back_order, dataset->back, s->seq,
+        s->logcumback);
+  } // sequence 
+
+  if (! NO_STATUS && status) fprintf(stderr, "BACKGROUND: using background model of order %d\n", order);
+
+} // init_meme_background 
+
+/**********************************************************************/
+/*
+        init_model
+
+        Initialize a model from a starting point.
+
+        Returns false if starting point was not valid.
+*/
+/**********************************************************************/
+bool init_model(
+  S_POINT *s_point, // the starting point 
+  MODEL *model, // the model to intialize 
+  DATASET *dataset, // the dataset 
+  int imotif // motif number 
+)
+{
+  int w0;
+
+  // skip if no good starting point found for w0, nsites0 
+  if (s_point->score == LITTLE) { return false; }
+
+  // initialize the new motif 
+  strcpy(model->cons0, s_point->cons0);
+  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
+  w0 = model->w = model->pw = s_point->w0;
+  init_theta(model->theta, s_point->e_cons0, w0, dataset->map, dataset->alph);
+
+  // initialize lambda 
+  model->lambda = MIN(s_point->nsites0/wps(dataset, w0), 1);
+  model->pal = dataset->pal;
+
+  // initialize prior estimate of number of sites 
+  model->psites = s_point->nsites0;
+
+  if (PRINTALL) {
+    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
+      1, model->lambda, wps(dataset, w0));
+    print_theta(0, "", 2, model->nsites_dis, model->theta, model->w, 0, "",
+      dataset, stdout);
+  }
+
+  // init motif number 
+  model->imotif = imotif;
+  model->iseq = s_point->iseq;
+  model->ioff = s_point->ioff;
+
+  return true;
+} // init_model 
 
 /*
  * Local Variables:

@@ -19,7 +19,7 @@
  *
  * Return: Was an alignment successfully read?
  ****************************************************************************/
-BOOLEAN_T read_clustalw (FILE* clustalw_file, ALIGNMENT_T** alignment);
+bool read_clustalw (FILE* clustalw_file, ALIGNMENT_T** alignment);
 
 /****************************************************************************
  * Create an alignment obbject from the named file file in CLUSTALW 
@@ -35,7 +35,7 @@ ALIGNMENT_T* read_alignment_from_clustalw_file(char* filename);
  ****************************************************************************/
 void print_clustalw( 
     FILE* outfile,
-    BOOLEAN_T show_residue_count,
+    bool show_residue_count,
     ALIGNMENT_T* alignment
 );
 

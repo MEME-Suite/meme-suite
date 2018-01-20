@@ -77,7 +77,7 @@ void append_to_nth_string
 /*************************************************************************
  * Does the given string list have any space left in it?
  *************************************************************************/
-BOOLEAN_T have_space
+bool have_space
   (STRING_LIST_T* a_list);
 
 /*************************************************************************
@@ -124,14 +124,14 @@ void remove_strings
 /*************************************************************************
  * Does a given string appear in a given list?
  *************************************************************************/
-BOOLEAN_T have_string
+bool have_string
   (char*          a_string,
    STRING_LIST_T* a_list);
 
 /*************************************************************************
  * Does a given sub-string appear in a given list?
  *************************************************************************/
-BOOLEAN_T have_substring
+bool have_substring
   (char*           a_substring,
    STRING_LIST_T*  a_list);
 
@@ -159,7 +159,7 @@ void sort_string_list
  *************************************************************************/
 void sort_string_list_by_score
   (STRING_LIST_T* a_list,
-   BOOLEAN_T      reverse); //Descending order
+   bool      reverse); //Descending order
 
 /***************************************************************************
  * Given two sets, A and B, find 
@@ -211,7 +211,7 @@ void free_string_list
 /*************************************************************************
  * Test two string lists for equality.  Order matters.
  *************************************************************************/
-BOOLEAN_T equal_string_lists
+bool equal_string_lists
   (STRING_LIST_T* a_list,
    STRING_LIST_T* b_list);
 
@@ -220,7 +220,7 @@ BOOLEAN_T equal_string_lists
  *
  * Optionally, print the duplicated strings to stderr.
  *************************************************************************/
-BOOLEAN_T has_duplicates
+bool has_duplicates
   (char*          message, // If message == "", then don't print the list to stderr.
    STRING_LIST_T* my_list);
 

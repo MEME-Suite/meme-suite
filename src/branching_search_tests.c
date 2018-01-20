@@ -73,15 +73,15 @@ static void npyb_tests_basic() {
   ALPH_T *alph;
   alph = alph_dna();
   // Objects required during tests...
-  DATASET *test_ds = (DATASET *) mymalloc(sizeof(DATASET));
+  DATASET *test_ds = (DATASET *) mm_malloc(sizeof(DATASET));
   test_ds->samples = NULL;
   test_ds->n_samples = 1;
   // Just one sequence, of length 5:
   int length = 5;
   Resize(test_ds->samples, 1, SAMPLE *);
-  SAMPLE *test_s = (SAMPLE *) mymalloc(sizeof(SAMPLE));
+  SAMPLE *test_s = (SAMPLE *) mm_malloc(sizeof(SAMPLE));
   test_s->seq = "ACGTA";
-  test_s->res = (char *) mymalloc(length * (int) sizeof(char));
+  test_s->res = (char *) mm_malloc(length * (int) sizeof(char));
   test_s->length = length;
   int i;
   for (i=0; i<length; i++) { 
@@ -265,8 +265,8 @@ static void npyb_tests_realistic() {
   trace("Started realistic tests...\n");
 
   // Instantiate a realistic dataset from the file "../tests/crp0.s":
-  DATASET *test_ds = read_seq_file("../tests/crp0.s", DNA0, FALSE);
-  set_seq_groups_to_skip(test_ds, FALSE, FALSE, FALSE);
+  DATASET *test_ds = read_seq_file("../tests/crp0.s", DNA0, false);
+  set_seq_groups_to_include(test_ds, true, true, true);
 
   // Setup some other variables required by both get_pY and npyb:
   int test_w = 15;

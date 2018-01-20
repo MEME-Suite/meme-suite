@@ -142,7 +142,7 @@ int buf_capacity(BUF_T *buf) {
  * equal it. If the new capacity is smaller
  * than the mark it is removed.
  */
-void buf_set_capacity(BUF_T *buf, int capacity, BOOLEAN_T update_limit) {
+void buf_set_capacity(BUF_T *buf, int capacity, bool update_limit) {
   buf->buffer = mm_realloc(buf->buffer, sizeof(char)*capacity);
   buf->capacity = capacity;
   if (buf->limit > capacity) { 
@@ -222,7 +222,7 @@ int buf_remaining(BUF_T *buf) {
  *
  * see the helper function buf_is_delim_letter
  */
-int buf_find_next(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN_T negate_is_delim) {
+int buf_find_next(BUF_T *buf, int (*is_delim)(void*, int), void* config, bool negate_is_delim) {
   int i, j;
   //look for a delimiter or the end
   if (negate_is_delim) {
@@ -250,10 +250,10 @@ int buf_find_next(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN
 int buf_is_delim_letter(void *delims, int letter) {
   char *letters = (char*)delims;
   while (*letters != '\0') {
-    if (*letters == letter) return TRUE;
+    if (*letters == letter) return true;
     ++letters;
   }
-  return FALSE;
+  return false;
 }
 
 /*
@@ -444,8 +444,8 @@ int buf_getstr(BUF_T *buf, char *dest, int n) {
  * memory would need to add one). 
  *
  */
-char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN_T negate_is_delim, 
-    BOOLEAN_T done, char *target, int size, int* slen) {
+char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, bool negate_is_delim, 
+    bool done, char *target, int size, int* slen) {
   int index;
   int needed_size;
   index = buf_find_next(buf, is_delim, config, negate_is_delim);
@@ -484,7 +484,7 @@ char* buf_get_token(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLE
  * Skips over any delimiters that are at the front of the buffer.
  * returns the number of delimiters skipped
  */
-int buf_consume(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN_T negate_is_delim) {
+int buf_consume(BUF_T *buf, int (*is_delim)(void*, int), void* config, bool negate_is_delim) {
   int index, count;
   index = buf_find_next(buf, is_delim, config, !negate_is_delim);
   if (index == -1) index = buf->limit;
@@ -501,17 +501,17 @@ int buf_consume(BUF_T *buf, int (*is_delim)(void*, int), void* config, BOOLEAN_T
  * NULL. Automatically skips any of the specified delimeters at the start. 
  */
 /*
-char* buf_get_token(BUF_T *buf, char *delimiters, int delimiter_count, BOOLEAN_T done) {
+char* buf_get_token(BUF_T *buf, char *delimiters, int delimiter_count, bool done) {
   int i, j, start, len;
-  BOOLEAN_T isdelim;
+  bool isdelim;
   char *token;
 
   //skip delimiters at the start
   for (i = buf->position; i < buf->limit; ++i) {
-    isdelim = FALSE;
+    isdelim = false;
     for (j = 0; j < delimiter_count; ++j) {
       if ((buf->buffer)[i] == delimiters[j]) {
-        isdelim = TRUE;
+        isdelim = true;
         break;
       }
     }
@@ -530,10 +530,10 @@ char* buf_get_token(BUF_T *buf, char *delimiters, int delimiter_count, BOOLEAN_T
   start = i;
   //look for another delimiter or the end
   for (i = start+1; i < buf->limit; ++i) {
-    isdelim = FALSE;
+    isdelim = false;
     for (j = 0; j < delimiter_count; ++j) {
       if ((buf->buffer)[i] == delimiters[j]) {
-        isdelim = TRUE;
+        isdelim = true;
         break;
       }
     }
@@ -586,7 +586,7 @@ int buf_printf(BUF_T *buf, const char *fmt, ...) {
  * The expected string must be smaller than the buffer or this will 
  * cause a fatal error.
  */
-int buf_unexpected(BUF_T *buf, const char *expected, BOOLEAN_T ignorecase) {
+int buf_unexpected(BUF_T *buf, const char *expected, bool ignorecase) {
   int i;
   i = buf->position;
   while (*expected != '\0') {
@@ -687,7 +687,7 @@ int buf_fread_until(BUF_T *buf, FILE *fp, FILE *outfp, int count, BMSTR_T **stri
   assert(strings != NULL);
   buf_mark(buf);
   index = buf_bm_search(buf, count, strings);
-  while (TRUE) {
+  while (true) {
     if (outfp) {
       limit = buf_limit(buf);
       buf_set_limit(buf, buf_position(buf));
@@ -729,7 +729,7 @@ int buf_fread_until(BUF_T *buf, FILE *fp, FILE *outfp, int count, BMSTR_T **stri
  * If a file read error occurs then NULL is returned with strlen set to zero.
  */
 char* buf_fread_token(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int), 
-    void* config, BOOLEAN_T negate_is_delim, char *target, int size, int *strlen) {
+    void* config, bool negate_is_delim, char *target, int size, int *strlen) {
   int index, block, need, offset, size_ok;
   char *token;
 
@@ -747,7 +747,7 @@ char* buf_fread_token(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int),
     token = NULL;
   } 
 
-  while(TRUE) {
+  while(true) {
     index = buf_find_next(buf, is_delim, config, negate_is_delim);
     if (index == -1) {
       block = buf_remaining(buf);
@@ -756,16 +756,16 @@ char* buf_fread_token(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int),
     }
     need += block;
 
-    size_ok = FALSE;
+    size_ok = false;
     if (target == NULL && (size == 0 || size > need)) { //we're allowed to allocate more
-      size_ok = TRUE;
+      size_ok = true;
       if (token) { //the allocation can be increased
         token = mm_realloc(token, sizeof(char)*(need+1));
       } else { //the initial allocation needs to be made
         token = mm_malloc(sizeof(char)*(need+1));
       }
     } else if (target && size > need) {
-      size_ok = TRUE;
+      size_ok = true;
     }
     if (!size_ok) { 
       //not enough space to read the token
@@ -803,10 +803,10 @@ char* buf_fread_token(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int),
  * consumes all the delimiters returning the number of delimiters that it consumes.
  * returns -1 on read error.
  */
-int buf_fread_consume(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int), void* config, BOOLEAN_T negate_is_delim) {
+int buf_fread_consume(BUF_T *buf, FILE *fp, int (*is_delim)(void*, int), void* config, bool negate_is_delim) {
   int index, count;
   count = 0;
-  while (TRUE) {
+  while (true) {
     index = buf_find_next(buf, is_delim, config, !negate_is_delim);
     if (index == -1) {
       count += buf_remaining(buf);
@@ -851,10 +851,10 @@ static int is_newline(void *config, int letter) {
 int buf_fread_next_line(BUF_T *buf, FILE *fp) {
   int len, total;
   //consume the rest of the line
-  len = buf_fread_consume(buf, fp, is_newline, NULL, TRUE);
+  len = buf_fread_consume(buf, fp, is_newline, NULL, true);
   if (len == -1) return -1;
   total = len;
-  len = buf_fread_consume(buf, fp, is_newline, NULL, FALSE);
+  len = buf_fread_consume(buf, fp, is_newline, NULL, false);
   if (len == -1) return -1;
   total += len;
   return total;
@@ -870,7 +870,7 @@ int buf_fread_next_line(BUF_T *buf, FILE *fp) {
  * The expected string must be smaller than the buffer or this will 
  * cause a fatal error. If a file read error occurs than it returns -1;
  */
-int buf_fread_unexpected(BUF_T *buf, FILE *fp, char *expected, BOOLEAN_T ignorecase) {
+int buf_fread_unexpected(BUF_T *buf, FILE *fp, char *expected, bool ignorecase) {
   int i;
   i = buf->position;
   while (*expected != '\0') {

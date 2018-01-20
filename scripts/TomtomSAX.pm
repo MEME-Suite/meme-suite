@@ -60,7 +60,8 @@ my $ST_IN_MODEL = [
   &_struc_alphabet(ATRS_AS => 'alphabet_atrs'),
   {ELE => 'strands', VAL => qr/^(both|forward|none)$/},
   {ELE => 'background', ATRS => [
-      {ATR => 'from', VAL => qr/^(first_target|file)$/},
+      #{ATR => 'from', VAL => qr/^(--query--|file)$/},
+      {ATR => 'from', VAL => $trim_re},
       {ATR => 'file', OPT => $text_re},
       \&_get_alphabet_atrs
     ], WATCH => \&_watch_ele_background},

@@ -31,7 +31,7 @@
       a set of sequences given a binding motif, treating each position
       in the sequence as a possible binding event. The score is calculated by
       averaging the likelihood ratio scores for all feasible binding events to
-      the given sequence (and to its reverse strand for complentable alphabets).
+      the given sequence (and to its reverse strand for complementable alphabets).
       The binding strength at
       each potential site is defined as the likelihood ratio of the site under
       the motif versus under a zero-order background model provided by the
@@ -49,6 +49,7 @@
       <span class="popt">--sdbg</span> option below).</p>
       <p>If the input file contains more than one motif, the motifs will be
       processed consecutively.</p>
+      <p><b>Note:</b> AMA does not score sequence positions that contain ambiguous characters.</p>
       <p>Full details are given in the supplement to the GOMO paper:</p>
       <span class="citation">
       Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey, 
@@ -59,16 +60,16 @@
     </div>
     <h3>Inputs</h3>
     <div class="indent">
-      <h4>Motif File</h4>
-      <p>A file containing a list of motifs, in
-      <a href="meme-format.html">MEME Motif format</a>.</p>
-      <h4>Sequence File</h4>
-      <p>A file containing a collection of sequences in
-      <a href="fasta-format.html">FASTA</a> format.</p>
-      <h4>Background File</h4>
-      <p>A file containing 0-order Markov Model in
+      <h4><span class='popt'>&lt;motif file&gt;</h4>
+      <p>The name of a file containing motifs in <a href="meme-format.html">MEME Motif format</a>.</p>
+      <h4><span class='popt'>&lt;sequence file&gt;</h4>
+      <p>The name of a file containing a sequences in <a href="fasta-format.html">FASTA</a> format.</p>
+      <h4><span class='popt'>[&lt;background file&gt;]</h4>
+      <p>(Optional sometimes) The name of a file containing a 0-order Markov Model in
       <a href="bfile-format.html">background model format</a> such as produced
       by <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>.
+      If both strands are being scored, the background model will be modified by averaging the 
+      frequencies of letters and their reverse complements.
       <br><b>Note:</b> This is a required option unless <span class="popt">--sdbg</span> is
       specified.</p>
     </div>
@@ -124,7 +125,7 @@
             <td>A pseudocount to be added to each count in the motif matrix,
             after first multiplying by the corresponding background
             frequency.</td>
-            <td>A pseudocount of 0.1 is applied.</td>
+            <td>A pseudocount of 0.01 is applied.</td>
           </tr>
           <tr>
             <td class="popt">--norc</td><td>&nbsp;</td>
@@ -182,7 +183,7 @@
             <td>Sequences are processed independently of each other.</td>
           </tr>
           <tr>
-            <td class="popt">--o-format</td><td><span class="popt">GFF2</span>|<span class="popt">cisml</span></td>
+            <td class="popt">--o-format</td><td><span class="popt">gff</span>|<span class="popt">cisml</span></td>
             <td>Set the output file format.</td>
             <td>CISML output format is used.</td>
           </tr>

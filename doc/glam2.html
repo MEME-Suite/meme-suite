@@ -31,7 +31,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-	<code>glam2 [options] &lt;alphabet&gt; &lt;sequences&gt;</code>
+	<code>glam2 [options] &lt;alphabet&gt; &lt;sequence file&gt;</code>
       </div>
     </div>
 
@@ -44,27 +44,38 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Inputs</h3>
       <div class="indent">
-	<h4>Alphabet</h4>
-	<p>The Alphabet of the sequences. This can be 'p' for protein sequences,
-	'n' for nucleotide sequences or the name of an
+        <h4><span class='popt'>&lt;alphabet&gt;</span></h4>
+	<p>The alphabet of the sequences. This can be 'p' for protein sequences,
+	'n' for nucleotide sequences or the name of a
 	<a href="glam2_alphabet.html">GLAM2 alphabet file</a>.</p>
-	<h4>Sequences</h4>
+        <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
 	<p>A file containing <a href="fasta-format.html">FASTA formatted sequences</a>.</p>
       </div>
 
       <h3>Outputs</h3>
       <div class="indent">
 	<p>Outputs 
-        <a href=examples/glam2_example_output_files/glam2.html><code>glam2.html</code></a> and 
-        <a href=examples/glam2_example_output_files/glam2.txt><code>glam2.txt</code></a> 
-	to the selected directory.  See the <a href=glam2_tut.html>tutorial</a>
-	for a detailed description of GLAM2's output.</p>
+        <p>
+          GLAM2 writes its output to files in a directory named
+          <code>glam2_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-O</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/glam2_example_output_files/glam2.html><code>glam2.html</code></a> -
+	    an HTML file containing the results in a human-readable format</li>
+          <li><a href=examples/glam2_example_output_files/glam2.txt><code>glam2.txt</code></a> -
+	    a plain text file containing the results</li>
+        </ul>
+        <p>
+	  See the <a href=glam2_tut.html>tutorial</a> for a detailed description of GLAM2's output.
+        </p>
       </div>
 
       <h3>Warnings</h3>
       <div class="indent">
 	<p>GLAM2 might occasionally issue this warning: 'accuracy loss due
-	to numeric underflow'. If this happens, its ability to optimise the
+	to numeric underflow'. If this happens, its ability to optimize the
 	alignment may be harmed: see <a href="GLAM2_method.pdf">GLAM2
 	methods (PDF)</a> for details. To fix this, try increasing
 	<span class="popt">-u</span>, or possibly decreasing
@@ -81,7 +92,7 @@
 	      <th>Option</th>
 	      <th>Parameter</th>
 	      <th>Description</th>
-	      <th>Default Behaviour</th>
+	      <th>Default Behavior</th>
 	    </tr>
 	  </thead>
 	  <tbody>
@@ -158,7 +169,7 @@
 	      residue abundances. The residue abundances are estimated by counting
 	      the residue types in all the input sequences, and adding pseudocounts.
 	      The total number of pseudocounts is equal to the alphabet size
-	      mutiplied by the <span class="popt">-q</span> parameter. The
+	      multiplied by the <span class="popt">-q</span> parameter. The
 	      allocation of pseudocounts among the residue types depends on the
 	      <a href="glam2_alphabet.html">alphabet</a>.</td>
 	      <td></td>
@@ -246,11 +257,9 @@
 	    <tr>
 	      <th colspan="4">Cosmetic</th>
 	    </tr>
-	    <tr>
-	      <td class="popt">-h</td><td>&nbsp;</td>
-	      <td>Show all options with their default settings and exit.</td>
-	      <td>Run as normal.</td>
-	    </tr>
+	    <script>
+              wropt("all-help", {"short": true});
+	    </script>
 	    <tr>
 	      <td class="popt">-p</td><td>&nbsp;</td>
 	      <td>Print information about the algorithm's state before each
@@ -268,11 +277,9 @@
 	      <td>Run quietly, suppressing unnecessary messages.</td>
 	      <td></td>
 	    </tr>
-            <tr>
-              <td class="popt">-version</td><td></td>
-              <td>Display the version and exit.</td>
-              <td>Run as normal.</td>
-            </tr>
+	    <script>
+	      wropt("all-version");
+	    </script>
 	  </tbody>
 	</table>
       </div>

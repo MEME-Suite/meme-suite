@@ -28,7 +28,7 @@ void print_aln(FILE *fp, glam2_aln *aln, data *d) {
   const glam2_col *cols = aln->cols;
   const fasta *seqs = d->seqs.f;
   const int coord_width = digits(d->seqs.maxlen);
-  int *max_insert = xmalloc(width * sizeof(int));
+  int *max_insert = mm_malloc(width * sizeof(int));
   int i, j, k;
 
   /* get maximum insert size at each position: */
@@ -83,7 +83,7 @@ void print_consensus(FILE *fp, const glam2_aln *aln, const data *d) {
   const int alph_size = cols->alph_size;
   const int coord_width = digits(d->seqs.maxlen);
   int **counts = xmalloc2(width, alph_size * sizeof(int));
-  int *max_insert = xmalloc(width * sizeof(int));
+  int *max_insert = mm_malloc(width * sizeof(int));
   int i, j;
 
   for (i = 0; i < width; ++i)
@@ -191,24 +191,24 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   sprintf(path, "%s/logo%d", logodir, imotif);
   CL_create1(
     &motif,                   // first motif
-    FALSE,                    // no error bars
-    FALSE,                    // ssc
+    false,                    // no error bars
+    false,                    // ssc
     "GLAM2 (no SSC)",         // program name
     path,                     // output file path
-    TRUE,                     // output eps
-    TRUE                      // output png
+    true,                     // output eps
+    true                      // output png
   );
 
   // create logo with small sample correction and error bars
   sprintf(path, "%s/logo_ssc%d", logodir, imotif);
   CL_create1(
     &motif,                   // first motif
-    TRUE,                     // error bars
-    TRUE,                     // ssc
+    true,                     // error bars
+    true,                     // ssc
     "GLAM2 (with SSC)",       // program name
     path,                     // output file path
-    TRUE,                     // output eps
-    TRUE                      // output png
+    true,                     // output eps
+    true                      // output png
   );
 
   alph_release(alphabet);

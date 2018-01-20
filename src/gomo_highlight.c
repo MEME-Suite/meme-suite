@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2009, UQ
  *
- * GOMO highlight uses the GO Heirarchy to mark results
+ * GOMo highlight uses the GO Heirarchy to mark results
  * as being implied when a more specific term in the heirarcy is
  * also a significant result. It also adds additional information
  * relating to the term, such as its name grouping and relative 
@@ -43,7 +43,7 @@ struct GONode {
   int pcount;
   GONODE_T **children;
   int ccount;
-  BOOLEAN_T marked;
+  bool marked;
 };
 
 /*
@@ -168,13 +168,13 @@ char* next_token(BUF_T *buffer, FILE *fp, char *delimiters, int dcount) {
   }
   buf_flip(buffer);
   //got to the end of the file
-  return buf_get_token(buffer, delimiters, dcount, TRUE);
+  return buf_get_token(buffer, delimiters, dcount, true);
 }
 */
 char* next_token(BUF_T *buffer, FILE *fp, int (*is_delim)(void*, int)) {
   char *token;
   int strlen;
-  token = buf_fread_token(buffer, fp, is_delim, NULL, FALSE, NULL, 0, &strlen);
+  token = buf_fread_token(buffer, fp, is_delim, NULL, false, NULL, 0, &strlen);
   if (token == NULL) {
     if (ferror(fp)) {
       die("Error occured while reading the file, error was given as: %s\n", strerror(ferror(fp)));
@@ -186,7 +186,7 @@ char* next_token(BUF_T *buffer, FILE *fp, int (*is_delim)(void*, int)) {
 
 void consume(BUF_T *buffer, FILE *fp, int (*is_delim)(void*, int)) {
   int num;
-  num = buf_fread_consume(buffer, fp, is_delim, NULL, FALSE);
+  num = buf_fread_consume(buffer, fp, is_delim, NULL, false);
   if (num < 0) {
     if (ferror(fp)) {
       die("Error occured while reading the file, error was given as: %s\n", strerror(ferror(fp)));
@@ -265,11 +265,11 @@ inline static int is_quote(void *config, int letter) {
  */
 void skip_comments(BUF_T *buffer, FILE *fp) {
   //while there's a # character to consume
-  while (buf_fread_consume(buffer, fp, is_comment_start, NULL, FALSE) > 0) {
+  while (buf_fread_consume(buffer, fp, is_comment_start, NULL, false) > 0) {
     //consume anything that isn't a newline character
-    if (buf_fread_consume(buffer, fp, is_newline, NULL, TRUE) == -1) break;
+    if (buf_fread_consume(buffer, fp, is_newline, NULL, true) == -1) break;
     //consume the newline
-    if (buf_fread_consume(buffer, fp, is_newline, NULL, FALSE) == -1) break;
+    if (buf_fread_consume(buffer, fp, is_newline, NULL, false) == -1) break;
   }
   if (ferror(fp)) {
     die("Error reading file");
@@ -287,7 +287,7 @@ GODAG_T* load_go_dag(char *file) {
   int i, j, token_count, node_index;
   BUF_T *buffer;
   FILE *fp;
-  BOOLEAN_T primary;
+  bool primary;
 
   if (!file_exists(file)) {
     die("Couldn't load GO DAG as passed file \"%s\" does not exist\n", file);
@@ -313,7 +313,7 @@ GODAG_T* load_go_dag(char *file) {
   free(token);
   godag->nodes = (GONODE_T*)mm_malloc(sizeof(GONODE_T)*godag->node_count);
   for (i = 0; i < godag->node_count; ++i) {
-    godag->nodes[i].marked = FALSE;
+    godag->nodes[i].marked = false;
     godag->nodes[i].id = NULL;
     //read the grouping of the node
     godag->nodes[i].group = next_token(buffer, fp, is_newline);
@@ -407,9 +407,9 @@ GODAG_T* load_go_dag(char *file) {
     consume(buffer, fp, is_tab);
     //detect if it is a primary or alternate id
     if (strncmp(token, ">", 1) == 0) {
-      primary = TRUE;
+      primary = true;
     } else if (strncmp(token, "+", 1) == 0) {
-      primary = FALSE;
+      primary = false;
     } else {
       die("Unexpected token value \"%s\", expected either \">\" or \"+\"\n", token);
     }
@@ -476,7 +476,7 @@ GONODE_T* find(GODAG_T *godag, char *goid) {
 void recursive_mark(GONODE_T *node) {
   int i;
   if (!node->marked) {
-    node->marked = TRUE;
+    node->marked = true;
     for (i = 0; i < node->pcount; ++i) {
       recursive_mark(node->parents[i]);
     }
@@ -496,7 +496,7 @@ void mark(GONODE_T *node) {
 void recursive_clear(GONODE_T *node) {
   int i;
   if (node->marked) {
-    node->marked = FALSE;
+    node->marked = false;
     for (i = 0; i < node->ccount; ++i) {
       recursive_clear(node->children[i]);
     }
@@ -582,7 +582,7 @@ char* get_name(GONODE_T *node) {
 /*
 int read_until_match(BUF_T *buffer, FILE *fp, FILE *outfp, MATCH_T **matches, int num) {
   int i, pos, remain, best, besti;
-  BOOLEAN_T match;
+  bool match;
   for (i = 0; i < num; ++i) {
     if (buf_capacity(buffer) < matches[i]->length) {
       die("Buffer too small to complete match\n");
@@ -592,7 +592,7 @@ int read_until_match(BUF_T *buffer, FILE *fp, FILE *outfp, MATCH_T **matches, in
   buf_mark(buffer);
   best = -1;
   besti = -1;
-  match = FALSE;
+  match = false;
   for (i = 0; i < num; ++i) { //find the match or possible match that starts at the earliest position
     buf_reset(buffer);
     remain = buf_kmp_search(buffer, matches[i]->string, matches[i]->table, matches[i]->length);
@@ -632,7 +632,7 @@ int read_until_match(BUF_T *buffer, FILE *fp, FILE *outfp, MATCH_T **matches, in
     buf_mark(buffer);
     best = -1;
     besti = -1;
-    match = FALSE;
+    match = false;
     for (i = 0; i < num; ++i) { //find the match or possible match that starts at the earliest position
       buf_reset(buffer);
       remain = buf_kmp_search(buffer, matches[i]->string, matches[i]->table, matches[i]->length);
@@ -930,7 +930,7 @@ int main(int argc, char** argv) {
   GODAG_T *godag;
   int i;
   if (argc < 2) {
-    printf("Usage:\n\tgomo_highlight <GO DAG> <GOMO XML>+\n");
+    printf("Usage:\n\tgomo_highlight <GO DAG> <GOMo XML>+\n");
     return 0;
   }
   godag = load_go_dag(argv[1]);

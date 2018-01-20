@@ -21,6 +21,7 @@ struct fscope {
   int vminor;
   int vpatch;
   int strands;
+  int brief;
   char *release;
   ARRAY_T *background;
   ARRAYLST_T *scanned_sites;
@@ -804,15 +805,24 @@ int mxml_get_strands(void *data) {
 }
 
 /*****************************************************************************
- * Get the motif background
+ * Get the motif brief
  ****************************************************************************/
-BOOLEAN_T mxml_get_bg(void *data, ARRAY_T **bg) {
+int mxml_get_brief(void *data) {
   MXML_T *parser;
   parser = (MXML_T*)data;
-  if (parser->data->fscope.background == NULL) return FALSE;
+  return parser->data->fscope.brief;
+}
+
+/*****************************************************************************
+ * Get the motif background
+ ****************************************************************************/
+bool mxml_get_bg(void *data, ARRAY_T **bg) {
+  MXML_T *parser;
+  parser = (MXML_T*)data;
+  if (parser->data->fscope.background == NULL) return false;
   *bg = resize_array(*bg, get_array_length(parser->data->fscope.background));
   copy_array(parser->data->fscope.background, *bg);
-  return TRUE;
+  return true;
 }
 
 /*****************************************************************************
@@ -846,7 +856,7 @@ void* mxml_file_optional(void *data, int option) {
   if (parser->data->fscope.options_found & option) {
     if (parser->data->fscope.options_returned & option) {
       die("Sorry, optional values are only returned once. "
-          "This is because we can not guarantee that the "
+          "This is because we cannot guarantee that the "
           "previous caller did not deallocate the memory. "
           "Hence this is a feature to avoid memory bugs.\n");
       return NULL;

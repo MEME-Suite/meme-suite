@@ -87,7 +87,7 @@ static double tamura_nei_evaluator(
 struct evomodel {
   ALPH_T*        alph;
   MODEL_TYPE_T   type;
-  BOOLEAN_T      use_halpern_bruno;
+  bool      use_halpern_bruno;
   int            num_params;   // Number of model parameters
   char**         param_names;  // Names of the parameters, useful for debugging
   double*        param_values;
@@ -109,8 +109,8 @@ struct evomodel {
   ****************************************************************************/
 void print_evomodel(EVOMODEL_T* model)
 {
-  print_array(model->equil_freqs, 8, 4, TRUE, stdout);
-  print_matrix(model->rate_matrix, 8, 4, TRUE, stdout);
+  print_array(model->equil_freqs, 8, 4, true, stdout);
+  print_matrix(model->rate_matrix, 8, 4, true, stdout);
 }
 
 /*******************************************************************
@@ -125,7 +125,7 @@ EVOMODEL_T** make_motif_models(
   double bg_rate,
   double purine_pyrimidine,
   double transition_transversion,
-  BOOLEAN_T use_halpern_bruno
+  bool use_halpern_bruno
 ) 
 {
   int asize = alph_size_core(get_motif_alph(motif));
@@ -156,7 +156,7 @@ EVOMODEL_T** make_motif_models(
       double value = get_matrix_cell(i - 1, j, get_motif_freqs(motif));
       set_array_item(j, value, site_specific_freqs);
     }
-    if (use_halpern_bruno == FALSE) {
+    if (use_halpern_bruno == false) {
       // If not using Halpern-Bruno use site specific freqs for 
       // equilibrium freqs.
       model = make_model(
@@ -272,7 +272,7 @@ EVOMODEL_T* make_psfm_model(ARRAY_T* equil_freqs) {
   model->type = SINGLE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
 
   // No parameters for the SINGLE_MODEL
   model->num_params = 0;
@@ -296,7 +296,7 @@ EVOMODEL_T* make_avg_psfm_model (ARRAY_T* equil_freqs) {
   model->type = AVERAGE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
 
   // No parameters for the AVERAGE_MODEL
   model->num_params = 0;
@@ -327,7 +327,7 @@ EVOMODEL_T* make_jc_model (
   model->type = JC_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = jc_evaluator;
 
   // The only parameter for Jukes-Cantor is the subsitution substitution_rate
@@ -369,7 +369,7 @@ EVOMODEL_T* make_k2_model(
   model->type = K2_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = k2_evaluator;
 
   // The only parameters for the Kimura 2 parameter model
@@ -430,7 +430,7 @@ EVOMODEL_T* make_f81_model(
   model->type = F81_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = f81_evaluator;
 
   // The parameters for the F81 model are the equilibrium base frequencies.
@@ -489,7 +489,7 @@ EVOMODEL_T* make_f84_model(
   model->type = F84_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = f84_evaluator;
 
   // The parameters for the F84 model are the equilibrium 
@@ -552,7 +552,7 @@ EVOMODEL_T* make_hky_model(
   model->type = HKY_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = hky_evaluator;
 
   // The parameters for the HKY model are the equilibrium 
@@ -618,7 +618,7 @@ EVOMODEL_T* make_tamura_nei_model(
   model->type = TAMURA_NEI_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
-  model->use_halpern_bruno = FALSE;
+  model->use_halpern_bruno = false;
   model->evaluator = tamura_nei_evaluator;
 
   // The parameters for the Tamura-Nei model are the equilibrium 
@@ -716,7 +716,7 @@ void make_halpern_bruno_model(EVOMODEL_T* model, ARRAY_T* site_specific_freqs) {
     }
   }
   model->rate_matrix = hb_matrix;
-  model->use_halpern_bruno = TRUE;
+  model->use_halpern_bruno = true;
   // Now replace the equilibrium frequecies with the site-specific ones
   // so that pruning algorithm will work.
   copy_array(site_specific_freqs, model->equil_freqs);
@@ -824,7 +824,7 @@ MATRIX_T* get_model_prob_matrix(ALPH_T* alph, double t, const EVOMODEL_T* model)
 
   MATRIX_T* prob_matrix = NULL;
 
-  if (model->use_halpern_bruno == TRUE) {
+  if (model->use_halpern_bruno == true) {
     prob_matrix = matrix_exponential(t, model->rate_matrix);
   } else {
     int asize = alph_size_core(alph);
@@ -851,7 +851,7 @@ MATRIX_T* old_get_model_prob_matrix(ALPH_T* alph, const EVOMODEL_T* model, doubl
 
   MATRIX_T* prob_matrix = NULL;
 
-  if (model->use_halpern_bruno == TRUE) {
+  if (model->use_halpern_bruno == true) {
     prob_matrix = matrix_exponential(t, model->rate_matrix);
   } else {
     int asize = alph_size_core(alph);
@@ -872,7 +872,7 @@ MATRIX_T* old_get_model_prob_matrix(ALPH_T* alph, const EVOMODEL_T* model, doubl
   return prob_matrix;
 }
 
-BOOLEAN_T uses_halpern_bruno(const EVOMODEL_T* model) {
+bool uses_halpern_bruno(const EVOMODEL_T* model) {
 
   assert(model != NULL);
 

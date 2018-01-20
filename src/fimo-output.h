@@ -2,9 +2,11 @@
 #include "fimo.h"
 
 /***********************************************************************
-  Print plain text record for motif site to standard output.
+  Print TSV record for a motif site.
  ***********************************************************************/
-void print_site_as_text(
+void print_site_as_tsv(
+  FILE *tsv_out,
+  bool print_qvalue,
   MATCHED_ELEMENT_T *match,
   SCANNED_SEQUENCE_T *scanned_seq
 );

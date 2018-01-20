@@ -8,14 +8,17 @@ ame_webservice - Run ame.
 ame_webservice [options] <sequences> <motifs>+
 
   Options: 
+    -control_type user|shuffle|none	user: use sequences provided via -control
+					shuffle: use shuffled primary sequences
+					none: use no control sequences
     -control <control sequences>  Use the specified control sequences.
+    -kmer <k>			  preserve frequencies when shuffling letters
     -xalph <alphabet file>        Translate the motifs to the alphabet.
     -method 
     -scoring
     -pvalue_threshold
     -pwm_threshold
-    -pvalue_report_threshold
-    -bgformat
+    -evalue_report_threshold
     -bgfile
     -help                         Show this brief help message.
 
@@ -41,9 +44,9 @@ my $motif_db_dir = '@MEMEDB@/motif_databases';
 my $sequences;
 my @motifs;
 # Optional parameters
-my ($control, $xalph_file, $bgfile, $bgformat,
-  $pvalue_threshold, $pwm_threshold, $pvalue_report_threshold);
-my $method = "ranksum";
+my ($control_type, $control, $xalph_file, $bgfile, $bgformat,
+  $pvalue_threshold, $pwm_threshold, $evalue_report_threshold, $kmer);
+my $method = "fisher";
 my $scoring = "avg";
 #status page
 my $status = new StatusPage('AME', \@ARGV);
@@ -56,12 +59,14 @@ my $opts_ok = do {
   '<>' => arg_checks(
       opt_uploaded(\$sequences),
       opt_db_or_uploaded(\@motifs, $motif_db_dir, 'db')),
+  'control_type=s' => opt_choice(\$control_type, 'user', 'shuffle', 'none'),
   'control=s' => opt_uploaded(\$control),
-  'method=s' => opt_choice(\$method, 'ranksum', 'fisher'),
+  'kmer=f' => \$kmer,
+  'method=s' => opt_choice(\$method, 'fisher', 'ranksum', 'pearson', 'spearman', '3dmhg', '4dmhg'),
   'scoring=s' => opt_choice(\$scoring, 'avg', 'max', 'sum', 'totalhits'),
   'pvalue-threshold=f' => opt_number(\$pvalue_threshold, '>', 0, '<=', 1),
   'pwm-threshold=f' => \$pwm_threshold,
-  'pvalue-report-threshold=f' => opt_number(\$pvalue_report_threshold, '>', 0, '<=', 1),
+  'evalue-report-threshold=f' => opt_number(\$evalue_report_threshold, '>', 0, '<=', 1e300),
   'bgformat=s' => opt_choice(\$bgformat, '0', '1', '2'),
   'bgfile=s' => opt_uploaded(\$bgfile),
   'xalph=s' => opt_uploaded(\$xalph_file)
@@ -79,7 +84,8 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # declare some derived file names
 # setup status page
 $status->add_file('html', 'ame.html', 'AME HTML output');
-$status->add_file('text', 'ame.txt', 'AME text output');
+$status->add_file('tsv', 'ame.tsv', 'AME TSV output');
+$status->add_file('seq', 'sequences.tsv', 'AME true- and false-positive sequences') if ($method eq 'fisher');
 $status->add_file('pos', $sequences, 'Uploaded Sequences');
 $status->add_file('neg', $control, 'Uploaded Control Sequences');
 $status->add_file('alph', $xalph_file, 'Uploaded Alphabet');
@@ -95,36 +101,19 @@ unless ($opts_ok) {
 symlink($motif_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
 $status->set_cleanup( sub { unlink('db'); } );
-# if a control is not supplied then shuffle the sequences to create a control
-unless (defined($control)) {
-  # when no alphabet is provided extract one from the motifs
-  my $afile = $xalph_file;
-  unless (defined($afile)) {
-    # Run meme2alph
-    $afile = 'alphabet.txt';
-    $status->update_file('alph', FILE => $afile, DESC => 'Calculated Alphabet');
-    $status->run(PROG => 'meme2alph', BIN => $libexec_dir,
-      ARGS => [$motifs[0], $afile], REASON => 'to extract alphabet');
-  }
-  # Run fasta-shuffle-letters
-  $control = 'shuffled_' . $sequences;
-  $status->update_file('neg', FILE => $control, DESC => 'Shuffled Control Sequences');
-  $status->run(PROG => 'fasta-shuffle-letters', BIN => $libexec_dir,
-    ARGS => ['-alph', $afile, '-kmer', 2, '-tag', '-dinuc', '-seed', 1,
-      $sequences, $control]);
-}
 # Run AME
-my @ame_args = ('--verbose', 1, '--oc', '.', '--control', $control);
+my @ame_args = ('--verbose', 1, '--oc', '.');
 if (defined($bgfile)) {
-  push(@ame_args, '--bgformat', 2, '--bgfile', $bgfile);
-} elsif (defined($bgformat)) {
-  push(@ame_args, '--bgformat', $bgformat);
+  push(@ame_args, '--bgfile', $bgfile);
 }
 push(@ame_args, '--scoring', $scoring, '--method', $method);
 push(@ame_args, '--pvalue-threshold', $pvalue_threshold) if defined $pvalue_threshold;
-push(@ame_args, '--pwm-threshold', $pwm_threshold) if defined $pwm_threshold;
-push(@ame_args, '--pvalue-report-threshold', $pvalue_report_threshold) if defined $pvalue_report_threshold;
+push(@ame_args, '--pwm-threshold', $pwm_threshold) if (defined $pwm_threshold && $method eq 'fisher' && $control_type eq 'none');
+push(@ame_args, '--evalue-report-threshold', $evalue_report_threshold) if defined $evalue_report_threshold;
 push(@ame_args, '--xalph', $xalph_file) if defined $xalph_file;
+push(@ame_args, '--control', $control) if $control;
+push(@ame_args, '--control', "--shuffle--") if $control_type eq 'shuffle';
+push(@ame_args, '--kmer', $kmer) if defined $kmer;
 push(@ame_args, $sequences, @motifs);
 $status->run(PROG => 'ame', BIN => $bin_dir, ARGS => \@ame_args);
 # done

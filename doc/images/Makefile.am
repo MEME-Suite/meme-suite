@@ -22,6 +22,14 @@ PROGRAM_ICONS = \
   tomtom_icon.png
 
 OTHER_IMAGES = \
+  exp28b.1.anr.png \
+  exp28b.1.oops.png \
+  exp28b.1.zoops.png \
+  exp28b.6.anr.png \
+  exp28b.6.oops.png \
+  exp28b.6.zoops.png \
+  exp28d.kmers.png \
+  exp28d.triples.png \
   memesuite_icon.ico \
   memesuite_icon.png \
   uq_logo.png \

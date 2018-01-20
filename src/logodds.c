@@ -339,7 +339,7 @@ int read_log_odds(
       ++len;
     }
     // set the name of the motif to be the order in which it was loaded 
-    lo->meme_name = mymalloc(len*sizeof(char));
+    lo->meme_name = mm_malloc(len*sizeof(char));
     snprintf(lo->meme_name, len, "%d", nmotifs+1);
     lo->imotif = nmotifs+1;     // loading order of motif 
 
@@ -647,82 +647,6 @@ void scale_lo(
   } // imotif 
 
 } // scale_lo 
-
-/**********************************************************************/
-/*
-        shuffle_cols
-
-        Shuffle the columns of each motif.
-*/
-/**********************************************************************/
-void shuffle_cols(
-  LO *los[], // array of pointers to log-odds matrices 
-  int nmotifs // number of log-odds matrices in los 
-)
-{
-  int i, j, imotif, maxlen, w, a;
-  double **tmp;
-  int *permute;
-  LO *lo;
-
-  srand_mt(0); // FIXME I don't think it makes sense to seed the RNG inside this function.
-  tmp = NULL;
-  permute = NULL;
-  maxlen = 0;
-  a = (nmotifs > 0 ? los[0]->alen : 0); // length of alphabet 
-  for (imotif = 0; imotif < nmotifs; imotif++) {
-    lo = los[imotif];
-    w = lo->w; // width of motif
-
-    // check we have enough space in our arrays
-    if (w > maxlen) {
-      permute = mm_realloc(permute, sizeof(int) * maxlen);
-      tmp = mm_realloc(tmp, sizeof(double*) * maxlen);
-      for (i = maxlen; i < w; i++) {
-        tmp[i] = mm_malloc(sizeof(double) * a);
-      }
-      maxlen = w;
-    }
-
-    // setup a permute list using an inside-out Fisher-Yates shuffle
-    // http://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle#The_.22inside-out.22_algorithm
-    for (i = 0;  i < w; i++) {
-      j = (int)(drand_mt() * (i + 1));
-      if (j != i) {
-        permute[i] = permute[j];
-      }
-      // in this case we are using a source which is a ordered list of numbers,
-      // hence it is equal to i
-      permute[j] = i; //permute[j] = source[i];
-    }
-
-    // announce 
-    printf("Permuting columns of motif %d: ", imotif+1);
-    for (i = 0; i < w; i++) printf("%d ", permute[i]);
-    printf("\n");
-
-    // move logodds to tmp in permuted column order 
-    for (i = 0; i < w; i++) {
-      for (j = 0; j < a; j++) {
-        tmp[i][j] = lo->logodds[permute[i]][j];
-      }
-    }
-
-    // update logodds 
-    for (i = 0; i < w; i++) {
-      for (j = 0; j < a; j++) {
-        lo->logodds[i][j] = tmp[i][j];
-      }
-    }
-  }
-  // free storage
-  free(permute);
-  for (i = 0; i < maxlen; i++) {
-    free(tmp[i]);
-  }
-  free(tmp);
-} // shuffle_cols 
-
 
 /**
  * convert_to_psfm

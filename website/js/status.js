@@ -276,8 +276,7 @@ function create_job_detail_background(item, inputs, even) {
     value = replace_tokens(text, "!!ORIG-NAME!!", fileOrig, "!!SAFE-NAME!!", fileSafe);
   } else { // source == "ORDER_X" where X is 0, 1, 2, 3 or 4
     order = input["order"];
-    value = document.createTextNode("A order-" + order + 
-        " background generated from the supplied sequences.");
+    value = document.createTextNode("A " + order + "-order background model generated from the supplied sequences.");
   }
   return create_row(even, item["name"], value);
 }

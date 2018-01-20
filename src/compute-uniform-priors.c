@@ -39,15 +39,15 @@ int main(int argc, char *argv[]) {
   char *seq_name = NULL;
 
   DATA_BLOCK_READER_T *prior_reader 
-    = new_prior_reader_from_psp(FALSE /* Don't parse genomic coord */, filename);
+    = new_prior_reader_from_psp(false /* Don't parse genomic coord */, filename);
   DATA_BLOCK_T *prior_block = new_prior_block();
 
   if (uniform_prior < 0.0L) {
     // Set uniform_prior to mean of all priors in the file
     int num_priors = 0;
     double sum_priors = 0.0L;
-    while (prior_reader->go_to_next_sequence(prior_reader) != FALSE) {
-      while (prior_reader->get_next_block(prior_reader, prior_block) != FALSE) {
+    while (prior_reader->go_to_next_sequence(prior_reader) != false) {
+      while (prior_reader->get_next_block(prior_reader, prior_block) != false) {
         num_priors += get_num_read_into_data_block(prior_block);
         sum_priors += get_prior_from_data_block(prior_block);
       }
@@ -58,11 +58,11 @@ int main(int argc, char *argv[]) {
   prior_reader->reset(prior_reader);
 
   // Print the same sequences, but with uniform priors
-  while (prior_reader->go_to_next_sequence(prior_reader) != FALSE) {
+  while (prior_reader->go_to_next_sequence(prior_reader) != false) {
     prior_reader->get_seq_name(prior_reader, &seq_name);
     printf(">%s\n", seq_name);
     int prior_idx = 0;
-    while (prior_reader->get_next_block(prior_reader, prior_block) != FALSE) {
+    while (prior_reader->get_next_block(prior_reader, prior_block) != false) {
       ++prior_idx;
       // Print uniform prior
       printf("%5.4f", uniform_prior);

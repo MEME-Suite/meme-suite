@@ -285,7 +285,7 @@ void remove_string
   (char*     a_string,
    STRING_LIST_T* a_list)
 {
-  BOOLEAN_T found_it;    /* Have we found the desired string? */
+  bool found_it;    /* Have we found the desired string? */
   char*    this_string; /* The current string. */
   int       i_string;    /* Index of the current string.*/
 
@@ -297,13 +297,13 @@ void remove_string
 	a_string);
   }
 
-  found_it = FALSE;
+  found_it = false;
   for (i_string = 0; i_string < get_num_strings(a_list) - 1; i_string++) {
     this_string = get_nth_string(i_string, a_list);
 
     /* Is this the string we are looking for? */
     if (strcmp(this_string, a_string) == 0) {
-      found_it = TRUE;
+      found_it = true;
     }
 
     /* Copy the next string into the current location. */
@@ -334,7 +334,7 @@ void remove_strings
 /*************************************************************************
  * Does a given string appear in a given list?
  *************************************************************************/
-BOOLEAN_T have_string
+bool have_string
   (char*           a_string,
    STRING_LIST_T*  a_list)
 {
@@ -346,16 +346,16 @@ BOOLEAN_T have_string
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     this_string = get_nth_string(i_string, a_list);
     if (strcmp(this_string, a_string) == 0) {
-      return(TRUE);
+      return(true);
     }
   }
-  return(FALSE);
+  return(false);
 }
 
 /*************************************************************************
  * Does a given sub-string appear in a given list?
  *************************************************************************/
-BOOLEAN_T have_substring
+bool have_substring
   (char*           a_substring,
    STRING_LIST_T*  a_list)
 {
@@ -367,10 +367,10 @@ BOOLEAN_T have_substring
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     this_string = get_nth_string(i_string, a_list);
     if (strstr(this_string, a_substring) != NULL) {
-      return(TRUE);
+      return(true);
     }
   }
-  return(FALSE);
+  return(false);
 }
 /*************************************************************************
  * Return a index of a string in the given list.
@@ -481,7 +481,7 @@ void sort_string_list
  *************************************************************************/
 void sort_string_list_by_score
   (STRING_LIST_T* a_list,
-   BOOLEAN_T      reverse) //Descending order
+   bool      reverse) //Descending order
 {
   check_null_list(a_list);
   
@@ -746,7 +746,7 @@ void free_string_list
 /*************************************************************************
  * Test two string lists for equality.  Order matters.
  *************************************************************************/
-BOOLEAN_T equal_string_lists
+bool equal_string_lists
  (STRING_LIST_T* a_list,
   STRING_LIST_T* b_list)
 {
@@ -757,16 +757,16 @@ BOOLEAN_T equal_string_lists
 
   // If there are different numbers of strings, then they cannot be equal.
   if (get_num_strings(a_list) != get_num_strings(b_list)) {
-    return(FALSE);
+    return(false);
   }
 
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     if (strcmp(get_nth_string(i_string, a_list),
 	       get_nth_string(i_string, b_list))) {
-      return(FALSE);
+      return(false);
     }
   }
-  return(TRUE);
+  return(true);
 }
 
 /*************************************************************************
@@ -774,12 +774,12 @@ BOOLEAN_T equal_string_lists
  *
  * Optionally, print the duplicated strings to stderr.
  *************************************************************************/
-BOOLEAN_T has_duplicates
+bool has_duplicates
   (char*          message, // If message == "", then don't print the list to stderr.
    STRING_LIST_T* my_list)
 {
-  BOOLEAN_T return_value = FALSE;
-  BOOLEAN_T printed_message = FALSE;
+  bool return_value = false;
+  bool printed_message = false;
 
   check_null_list(my_list);
 
@@ -790,7 +790,7 @@ BOOLEAN_T has_duplicates
     char* first_string = get_nth_string(i_string, my_list);
 
     // If a string appears more than twice, just print it the first time.
-    BOOLEAN_T already_printed = FALSE;
+    bool already_printed = false;
 
     // Look for another occurrence of this string.
     int j_string;
@@ -800,27 +800,27 @@ BOOLEAN_T has_duplicates
       // Are the strings the same, but with different indices?
       if ((i_string != j_string) && 
 	  (strcmp(first_string, second_string) == 0)) {
-	return_value = TRUE;
+	return_value = true;
 
 	// If requested, print the string.
 	if ((strcmp(message, "") != 0)
-	    && (already_printed == FALSE)) {
+	    && (already_printed == false)) {
 
 	  // Print the initial message, if one is given.
-	  if (printed_message == FALSE) {
+	  if (printed_message == false) {
 	    fprintf(stderr, "%s", message);
-	    printed_message = TRUE;
+	    printed_message = true;
 	  }
 
 	  fprintf(stderr, " %s", first_string);
-	  already_printed = TRUE;
+	  already_printed = true;
 	}
       }
     }
   }
 
   // Print the final EOL.  
-  if (printed_message == TRUE) {
+  if (printed_message == true) {
     fprintf(stderr, "\n");
   }
 

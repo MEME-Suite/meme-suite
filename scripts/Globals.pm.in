@@ -14,7 +14,6 @@ require Exporter;
 @ISA = qw(Exporter);
 @EXPORT = qw(
          $MAXTIME
-         $MAXDATASET
          $MAXMEMESEQS
          $MINMEMESEQW
          $MINW
@@ -25,11 +24,12 @@ require Exporter;
          $MINPSPW
          $MAXPSPW
 );
+         #$MAXDATASET
 
 our $MAXTIME = '@MAX_TIME@';
 
 # maximum size of training set
-our $MAXDATASET = 60000;         # change doc in  meme.in if you change this
+#our $MAXDATASET = 60000;         # change doc in  meme.in if you change this
 
 # maximum number of sequences in the MEMESEQ pipeline
 our $MAXMEMESEQS = 600;

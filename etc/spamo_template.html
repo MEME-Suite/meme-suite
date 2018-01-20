@@ -10,6 +10,8 @@
     <script src="delay_draw.js"></script>
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
+    <script src="simple-shared-doc.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="spamo_graph.js"></script>
     <script src="spamo_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
@@ -17,6 +19,18 @@
   </head>
   <body data-scrollpad="true">
     <!-- {{{ help topics -->
+    <div class="pop_content" id="pop_alph_name">
+      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+    </div>
+    <div class="pop_content" id="pop_alph_bg">
+      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+    </div>
+    <div class="pop_content" id="pop_results">
+      <script>print_doc("pop_results", "spamo-results-tsv");</script>
+      <script>print_doc("pop_results", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_primary_db">
       <p>The database of the primary motif.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -84,7 +98,7 @@
     </div>
     <div class="pop_content" id="pop_seqs_too_similar">
       <p>The number of sequences in the sequence database which were excluded 
-        because they were largly identical to other sequences when aligned on
+        because they were largely identical to other sequences when aligned on
         the primary motif site.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -119,7 +133,7 @@
     </div>
     <div class="pop_content" id="pop_sdb_redundant_motifs">
       <p>The number of motifs that while having significant spacings were less 
-        signficant than another motif that matched
+        significant than another motif that matched
       most of the same sites.</p>
     <div style="float:right; bottom:0px;">[ 
       <a href="javascript:help_popup()">close</a> ]</div>
@@ -281,7 +295,7 @@
       are important when only the secondary motif is palindromic; and all
       quadrants combined together (all) which is important when both motifs are
       palindromes.</dd> 
-      <dt>P-value</dt> 
+      <dt><i>P</i>-value</dt> 
       <dd>is the probability of the observed number (or more) sequences
           having the observed spacing between the primary and secondary motif,
           adjusted for multiple tests.  The number of multiple tests is the 
@@ -390,12 +404,16 @@
     </div>
     <!-- navigation -->
     <div class="pad2">
-      <a class="jump" href="#primary_motifs">Primary Motif</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+      <a class="jump" href="#primary_motifs">Primary Motifs</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#sequence_dbs">Sequence Database</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#secondary_dbs">Secondary Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump" href="#secondary_dbs">Secondary Motif Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="#program">Program information</a>
+        class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1" />
+      <script>
+        make_help_button($("results_help"), "pop_results");
+      </script>
     </div>
 
     <div id="primary_motifs" class="header">
@@ -423,11 +441,20 @@
           </tr>
         </tbody>
       </table>
+      <h4>Alphabet</h4>
+      <span id="bg_source"></span>
+      <div id="alpha_bg" class="pad"></div>
+      <script>
+      {
+        $("bg_source").appendChild(make_background_source("Background source", data.options['bgfile']));
+        $("alpha_bg").appendChild(make_alpha_bg_table(spamo_alphabet));
+      }
+      </script>
     </div>
     <script>make_pri_table();</script>
 
     <div id="sequence_dbs" class="header">
-      <h2>Sequence Databases</h2>
+      <h2>Sequence Database</h2>
       <span><a href="#secondary_dbs">Next</a> <a href="#primary_motifs">Previous</a> <a href="#">Top</a></span>
     </div>
     <div class="box">
@@ -546,10 +573,6 @@
 	  <td id="opt_pseudo"></td>
 	</tr>
 	<tr class="advanced">
-	  <th>Background model for motifs</th>
-	  <td id="opt_bgfile"></td>
-	</tr>
-	<tr class="advanced">
 	  <th>Bit threshold for trimming motif edges</th>
 	  <td id="opt_trim"></td>
 	</tr>
@@ -589,7 +612,6 @@
 	$("opt_overlap").textContent = data.options.redundant_overlap;
 	$("opt_joint").textContent = data.options.redundant_joint;
 	$("opt_pseudo").textContent = data.options.motif_pseudocount;
-	$("opt_bgfile").textContent = data.options.bgfile ? data.options.bgfile : "Computed from input sequences";
 	$("opt_trim").textContent = data.options.motif_trim;
 	$("opt_xalph").className = data.options.xalph ? "convert" : "no_convert";
 	$("opt_numgen").textContent = data.options.seed;

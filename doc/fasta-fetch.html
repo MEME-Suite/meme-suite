@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -22,15 +23,12 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Fetch sequences from a FASTA sequence file and 
-      write to standard output.</p>
+      <p>Fetch sequences from a FASTA sequence file. Requires
+          an index file made by <a href="fasta-make-index">fasta-make-index</a>.</p>
 
       <p>Reads sequence identifiers from the command line, from
       a file and from standard input, in that order.</p>
 
-      <p>Note: Assumes an index file has been made using <a
-        href="fasta-make-index.html">fasta-make-index</a>.
-      Sequence identifiers must be same as made by fasta-make-index.</p>
     </div>
 
     <h3>Input</h3>
@@ -56,7 +54,7 @@
             <th>Option</th>
             <th>Parameter</th>
             <th>Description</th>
-            <th>Default Behaviour</th>
+            <th>Default Behavior</th>
           </tr>
         </thead>
           <tbody>
@@ -97,11 +95,9 @@
               sequence.</td>
             <td>The entire sequence is printed.</td>
           </tr>
-          <tr>
-            <td class="popt">-h</td><td>&nbsp;</td>
-            <td>Print a help message and exit.</td>
-            <td>Runs as normal.</td>
-          </tr>
+	  <script>
+	    wropt("all-help", {"short": true});
+	  </script>
         </tbody>
       </table>
     </div>

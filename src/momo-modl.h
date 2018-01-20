@@ -50,7 +50,7 @@ double remove_motif(ARRAYLST_T* regexmotifs,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
                     MOD_INFO_T* mod_info,
-                    BOOLEAN update);
+                    bool update);
 
 void do_step(MODL_STEP_T* step,
              ARRAYLST_T* regexmotifs,

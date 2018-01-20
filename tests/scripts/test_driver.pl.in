@@ -6,7 +6,7 @@ use Cwd qw(abs_path);
 use Fcntl qw(O_WRONLY O_CREAT O_TRUNC);
 use File::Basename qw(fileparse);
 use File::Copy qw(copy);
-use File::Path qw(mkpath rmtree);
+use File::Path qw(mkpath remove_tree);
 use File::Spec::Functions qw(catfile catdir tmpdir file_name_is_absolute updir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
@@ -21,9 +21,11 @@ test_driver - Custom test driver for MEME Suite
 test_driver [options] <TEST>+
 
   Options:
+    --test=NAME
+      The name of the test to run.  Default: Run all tests.
+
     --test-name=NAME
-      The name of the test to report in logging. This program does not make use
-      of this option but it is required by the API.
+      The name to log for the test.
 
     --log-file=PATH.log
       The name of the log file to create. If this is not specified then a log
@@ -79,8 +81,7 @@ test_driver [options] <TEST>+
 
 =cut
 
-my $build_dir = "@BUILDDIR@";
-my $dist_dir = "@MYDISTDIR@";
+my $test_only = undef;
 my $test_name = undef;
 my $log_fh = undef;
 my $trs_fh = undef;
@@ -89,7 +90,7 @@ my $test_trs_fh = undef;
 my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
-my $cores = 1;
+my $cores = 5;
 my $update = undef;
 my $update_all = undef;
 my $comprehensive = 0; # FALSE
@@ -145,6 +146,7 @@ sub setup {
   my $log_filename = undef;
   my $trs_filename = undef;
   GetOptions(
+    "test=s" => \$test_only,
     "test-name=s" => \$test_name,
     "log-file=s" => \$log_filename,
     "trs-file=s" => \$trs_filename,
@@ -180,13 +182,11 @@ sub setup {
   my ($file_name, $file_dir) = fileparse(__FILE__);
   $file_dir = abs_path($file_dir);
   # other directories
-  $dist_dir = abs_path($dist_dir);
-  $build_dir = abs_path($build_dir);
+  my $dist_dir = abs_path(catdir($file_dir, '../..'));
   my $test_dir = catdir($dist_dir, 'tests');
   my $scripts_dir = catdir($dist_dir, 'scripts');
-  my $built_scripts_dir = catdir($build_dir, 'scripts');
-  my $data_dir = catdir($build_dir, 'etc');
-  my $bin_dir = catdir($build_dir, 'src');
+  my $data_dir = catdir($dist_dir, 'etc');
+  my $src_dir = catdir($dist_dir, 'src');
   # change the current directory to the test dir
   chdir($test_dir);
   # add the scripts directory to the library search path
@@ -201,11 +201,10 @@ sub setup {
   $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_DATA_DIR'} = $data_dir;
-  $ENV{'MEME_SCRIPT_DIR'} = $built_scripts_dir;
-  $ENV{'MEME_BIN_DIR'} = $bin_dir;
-  $ENV{'MEME_SECONDARY_BIN_DIR'} = $bin_dir;
-  $ENV{'MEME_BIN_DIRS'} = $bin_dir . ':' . $scripts_dir . ':' . $built_scripts_dir;
-  $ENV{'PATH'} = $ENV{'PATH'} . ':' . $ENV{MEME_BIN_DIRS};
+  $ENV{'MEME_SCRIPT_DIR'} = $scripts_dir;
+  $ENV{'MEME_LIBEXEC_DIR'} = $src_dir;
+  $ENV{'MEME_BIN_DIR'} = $src_dir;
+  $ENV{'MEME_BIN_DIRS'} = $src_dir . ':' . $scripts_dir;
 }
 
 sub teardown {
@@ -382,6 +381,7 @@ sub test {
     # don't actually do anything on a dry run.
     return 1 if ($dry_run);
   }
+  return 1 if (defined($test_only) && $name ne $test_only);
   return 1 if (defined($update) && $name ne $update);
   my ($status, $stdout_fh, $stdout_fn);
   my $failed = 1; #TRUE
@@ -417,12 +417,9 @@ sub test {
     SIGUSR2 => "user-defined signal 2"
   );
 
-  # We may need to relocate the working directory for out of source builds
-  $work_dir =  $build_dir . '/' . $work_dir;
-
   if (defined($program_dir)) {
     unless (file_name_is_absolute($program_dir)) {
-      $program_dir = catdir($build_dir, $program_dir);
+      $program_dir = catdir($ENV{'MEME_DIST_DIR'}, $program_dir);
     }
   } else {
     $program_dir = $ENV{'MEME_BIN_DIR'};
@@ -441,14 +438,14 @@ sub test {
   # create file to store stdout
   if ($with_stdout) {
     # clean out existing files from previous run
-    rmtree($work_dir) if (-e $work_dir);
+    remove_tree($work_dir) if (-e $work_dir);
     # create file to write standard output to
     mkpath($work_dir);
     ($stdout_fh, $stdout_fn) = tempfile(
       $program . '_XXXXX', SUFFIX => '_stdout', DIR => $work_dir, UNLINK => 0);
   } else {
     if (-e $work_dir) {
-      rmtree($work_dir);
+      remove_tree($work_dir);
     } else {
       # make sure the directory that work_dir is created in exists
       mkpath(catdir($work_dir, updir()));
@@ -547,10 +544,14 @@ sub test {
     my $diff;
     if ($type eq 'xml') {
       unless ($noxml) {
+        print $test_log_fh "reference $reference output $output\n";
         $diff = &DiffXML::diff_xml($reference, $output, @{$ignore});
+        #$diff = &DiffXML::diff_xml($output, $reference, @{$ignore});
       }
     } elsif ($type eq 'json') {
+      print $test_log_fh "reference $reference output $output\n";
       $diff = &DiffJSON::diff_json($reference, $output, @{$ignore});
+      #$diff = &DiffJSON::diff_json($output, $reference, @{$ignore});
     } else { # $type eq 'text'
       # Build the string describing patterns to ignore in diff.
       my $ignore_string = "";
@@ -581,7 +582,7 @@ sub test {
 CLEANUP:
   # remove the result folder
   if (-e $work_dir && !$failed && !$noclean) {
-    rmtree($work_dir);
+    remove_tree($work_dir);
   }
   # test result
   if ($failed) {

@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
   double pseudocount = 0.1;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
-  BOOLEAN_T use_halpern_bruno = FALSE;
+  bool use_halpern_bruno = false;
   char* ustar_label = NULL;	// TLB; create uniform star tree
   int i;
 
@@ -51,10 +51,10 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  // Define command line options. (FIXME: Repeated code)
-  // FIXME: Note that if you add or remove options you
+  // Define command line options.
+  // Note that if you add or remove options you
   // must change n_options.
-  int n_options = 12;
+  int n_options = 13;
   cmdoption const pmp_options[] = {
     {"hb", NO_VALUE},
     {"ustar", REQUIRED_VALUE},
@@ -65,6 +65,7 @@ int main(int argc, char *argv[]) {
     {"fg", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-name", REQUIRED_VALUE},
+    {"bfile", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
@@ -91,7 +92,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --motif <id> (default=all)\n");
 
   // Miscellaneous parameters
-  strcat(usage, "     --bgfile <background> (default from motif file)\n");
+  strcat(usage, "     --bfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
@@ -103,7 +104,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) { 
+  while (true) { 
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -139,7 +140,7 @@ int main(int argc, char *argv[]) {
         die("Unknown model: %s\n", option_value);
       }
     } else if (strcmp(option_name, "hb") == 0){
-        use_halpern_bruno = TRUE;
+        use_halpern_bruno = true;
     } else if (strcmp(option_name, "ustar") == 0){	// TLB; create uniform star tree
         ustar_label = option_value;
     } else if (strcmp(option_name, "pur-pyr") == 0){
@@ -156,7 +157,7 @@ int main(int argc, char *argv[]) {
         }
        add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
-    } else if (strcmp(option_name, "bgfile") == 0){
+    } else if (strcmp(option_name, "bgfile") == 0 || strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
         pseudocount = atof(option_value);
@@ -213,8 +214,8 @@ int main(int argc, char *argv[]) {
   ARRAYLST_T *motifs;
   ARRAY_T *bg_freqs;
 
-  mread = mread_create(meme_filename, OPEN_MFILE);
-  mread_set_bg_source(mread, bg_filename);
+  mread = mread_create(meme_filename, OPEN_MFILE, true);
+  mread_set_bg_source(mread, bg_filename, NULL);
   mread_set_pseudocount(mread, pseudocount);
   // read motifs
   motifs = mread_load(mread, NULL);
@@ -222,8 +223,6 @@ int main(int argc, char *argv[]) {
   bg_freqs = mread_get_background(mread);
   // check
   if (arraylst_size(motifs) == 0) die("No motifs in %s.", meme_filename);
-
-  
 
   // TLB; need to resize bg_freqs array to ALPH_SIZE items
   // or copy array breaks in HB mode.  This throws away
@@ -247,7 +246,7 @@ int main(int argc, char *argv[]) {
         // The selected  motif id won't included a strand indicator.
         bare_motif_id++;
       }
-      if (have_string(bare_motif_id, selected_motifs) == FALSE) {
+      if (have_string(bare_motif_id, selected_motifs) == false) {
         continue;
       }
     }
@@ -305,7 +304,7 @@ int main(int argc, char *argv[]) {
 	double value = get_matrix_cell(i, j, get_motif_freqs(motif));
 	set_array_item(j, value, site_specific_freqs);
       }
-      if (use_halpern_bruno == FALSE) {
+      if (use_halpern_bruno == false) {
 	models[0] = make_model(
 	  model_type,
 	  fg_rate,
@@ -404,7 +403,7 @@ int main(int argc, char *argv[]) {
   // CEG has not been able to reproduce it. valgrind says all is well.
   alph_release(alph);
   free_array(bg_freqs);
-  free_tree(TRUE, tree);
+  free_tree(true, tree);
   free_string_list(selected_motifs);
 
   return(0);

@@ -14,6 +14,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+#include <libgen.h> // for basename
 #include "matrix.h"
 #include "alphabet.h"
 #include "binomial.h"
@@ -30,32 +31,23 @@
 #include "utils.h"
 #include "seq.h"
 #include "fisher_exact.h"
+#include "bates.h"
+#include "motif-db.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
 
 const double DEFAULT_PSEUDOCOUNT = 0.1;
 const double DEFAULT_SCORE_THRESH = 5.0;
+const double DEFAULT_PVALUE_THRESH = 0.05;
 const double DEFAULT_EVALUE_THRESH = 10.0;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
 const char* TEMPLATE_FILENAME = "centrimo_template.html";
 const char* SITES_FILENAME = "site_counts.txt"; // Name of plain-text sites
-const char* TEXT_FILENAME = "centrimo.txt"; // Name of plain-text centrimo output
+const char* TSV_FILENAME = "centrimo.tsv"; // Name of TSV centrimo output
 const char* HTML_FILENAME = "centrimo.html"; // Name of HTML centrimo output
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-// output a message provided the verbosity is set appropriately
-#define DEBUG_MSG(debug_level, debug_msg) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg); \
-  } \
-}
-
-#define DEBUG_FMT(debug_level, debug_msg_format, ...) { \
-  if (verbosity >= debug_level) { \
-    fprintf(stderr, debug_msg_format, __VA_ARGS__); \
-  } \
-}
 
 // Structure for tracking centrimo command line parameters.
 typedef struct options {
@@ -68,10 +60,12 @@ typedef struct options {
   bool local; // Compute the enrichment of all bins
   bool noseq; // Do not store sequences in HTML output
   bool neg_sequences; // Use a set of negative sequences
-  bool disc; // Use Fisher's Exact Test
+  bool cd; // Use distance to center enrichment
   bool mcc; // Calculate Matthews Corrlelation Coefficent
-  bool optimize_score;
-  RBTREE_T *selected_motifs; // IDs of requested motifs.
+  bool use_pvalues;	// Threshold on p-values rather than log-odds scores
+  bool optimize_score;	// Find motif score that optimizes enrichment
+  ARRAYLST_T *include_patterns; // Wildcard patterns of motif names to include
+  ARRAYLST_T *exclude_patterns; // Wildcard patterns of motif names to exclude
 
   char* description; // description of job
   char* desc_file; // file containing description
@@ -92,12 +86,6 @@ typedef struct options {
   int max_win; // Maximum considered central window size
 } CENTRIMO_OPTIONS_T;
 
-typedef struct motif_db {
-  int id;
-  char* source;
-  ARRAYLST_T* motifs;
-} MOTIF_DB_T;
-
 typedef struct site {
   int start;
   char strand;
@@ -113,8 +101,8 @@ typedef struct sites {
 typedef struct best_site {
   double score;
   int sequence_number;
-  int offset; // this is an array index
-  int used; // number of items in array at above index
+  int offset; 		// this is an array index (into best_sites->sites)
+  int used; 		// number of items in array at above index (tied positions)
 } BEST_SITE_T;
 
 typedef struct best_sites {
@@ -125,7 +113,6 @@ typedef struct best_sites {
   int allocated_scores;
   int used_scores;
 } BEST_SITES_T;
-
 
 typedef struct counts {
   long total_sites;
@@ -140,7 +127,8 @@ typedef struct win_stats {
   int center;
   int spread; // this value is >= 1 and odd
   // how many bins are in the window
-  int n_bins;
+  // or what is the optimal distance (x2)
+  double n_bins;
   // how many sites appear in the window?
   double sites;
   double neg_sites;
@@ -173,7 +161,6 @@ typedef struct motif_stats {
   long neg_sites;
 } MOTIF_STATS_T;
 
-
 typedef struct buffer {
   SEQ_SITES_T* sites;
   BEST_SITES_T* pos_sites;
@@ -183,6 +170,24 @@ typedef struct buffer {
   SITE_COUNTS_T* pos_c_counts;
   SITE_COUNTS_T* neg_c_counts;
 } CENTRIMO_BUFFER_T;
+
+typedef struct result {
+  int db_index;
+  int motif_index;
+  MOTIF_T *motif;
+  int    motif_n_bins;          // total_width
+  long   motif_sites;           // total_sites
+  int    motif_n_tests;         // mult_tests
+  long   motif_neg_sites;
+  double window_log_adj_pvalue; // log_adj_p-value
+  int    window_center;         // for bin_location
+  double window_n_bins;         // bin_width
+  double window_sites;          // sites_in_bin
+  double window_log_pvalue;     // (log) p-value
+  double window_neg_sites;      //
+  double window_neg_log_adj_pvalue;
+  double window_fisher_log_adj_pvalue;
+} RESULT_T;
 
 #define SCORE_BLOCK 20
 #define BEST_SITE_BLOCK 100
@@ -227,6 +232,28 @@ static int window_stats_compare_pvalue(const void *w1, const void *w2) {
 }
 
 /*************************************************************************
+ * Compare two results in an arraylst in ascending order by window p-value.
+ * Takes pointers to pointers to RESULT_T.
+ *************************************************************************/
+static int results_compare_pvalue(const void *r1, const void *r2) {
+  RESULT_T *res1, *res2;
+  res1 = *((RESULT_T**) r1);
+  res2 = *((RESULT_T**) r2);
+  // sort by p-value ascending
+  double pv_diff = res1->window_log_adj_pvalue - res2->window_log_adj_pvalue;
+  if (pv_diff != 0) return (pv_diff < 0 ? -1 : 1);
+  // Resolve ties using the motif ID, then using window center.
+  // sort by DB index
+  int db_diff = res1->db_index - res2->db_index;
+  if (db_diff != 0) return db_diff;
+  // sort by motif index
+  int motif_diff = res1->motif_index - res2->motif_index;
+  if (motif_diff != 0) return motif_diff;
+  // sort by window center
+  return res1->window_center - res2->window_center;
+} // results_compare_pvalue
+
+/*************************************************************************
  * Routines for item comparison
  *************************************************************************/
 static int compare_best_site(const void *a, const void *b) {
@@ -251,7 +278,8 @@ static int compare_best_site(const void *a, const void *b) {
  ***********************************************************************/
 static void cleanup_options(CENTRIMO_OPTIONS_T *options) {
   alph_release(options->alphabet);
-  rbtree_destroy(options->selected_motifs);
+  arraylst_destroy(NULL, options->include_patterns);
+  arraylst_destroy(NULL, options->exclude_patterns);
   arraylst_destroy(NULL, options->motif_sources);
 }
 
@@ -269,12 +297,12 @@ static void usage(char *format, ...) {
     "     --oc <output dir>        allow overwriting; default: 'centrimo_out'\n"
     "     --neg <fasta file>       plot motif distributions in this set as well\n"
     "                               in the <sequence file> (positive sequences)\n"
-    "     --disc                   use Fisher's exact test instead of the\n"
-    "                               binomial test to compare the control and\n"
-    "                               the treatment (requires --neg <fasta file>)\n"
-    "     --xalph <alph file>     Name of the file containing a custom alphabet,\n"
-    "                              which specifies that motifs should be converted;\n"
-    "     --bfile <background>    background frequency model for PWMs;\n"
+    "                               and compute the relative enrichment\n"
+    "     --cd                     distance to sequence center enrichment;\n"
+    "                               default: region enrichment\n"
+    "     --xalph <alph file>      Name of the file containing a custom alphabet,\n"
+    "                               which specifies that motifs should be converted;\n"
+    "     --bfile <background>     0-order background frequency model for PWMs;\n"
     "                               default: base frequencies in input sequences\n"
     "     --local                  compute the enrichment of all regions;\n"
     "                               default: enrichment of central regions only\n"
@@ -293,7 +321,7 @@ static void usage(char *format, ...) {
     "                               default: use fixed score threshold\n"
     "     --norc                   do not scan with the reverse complement motif\n"
     "     --sep                    scan separately with reverse complement motif;\n"
-    "                               (requires --norc)\n"
+    "                               (implies --norc)\n"
     "     --flip                   'flip' sequences so that matches on the \n"
     "                               reverse strand are 'reflected' around center;\n"
     "                               default: do not flip sequences\n"
@@ -304,6 +332,10 @@ static void usage(char *format, ...) {
     "                               default: scan with all motifs\n"
     "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
     "                               default: %.3g\n"
+    "     --inc <pattern>          name pattern to select as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
+    "     --exc <pattern>          name pattern to exclude as motif; may be\n"
+    "                               repeated; default: all motifs are used\n"
     "     --ethresh <thresh>       evalue threshold for including in results;\n"
     "                               default: %g\n"
     "     --desc <description>     include the description in the output;\n"
@@ -331,15 +363,18 @@ static void usage(char *format, ...) {
 // An easy way of assigning a number to each option.
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
-enum Opts {OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF,
+enum Opts {
+  OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, OPT_INC, OPT_EXC,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_DISC, OPT_VERBOSITY, OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH};
+  OPT_CD, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
+  OPT_VERSION, OPT_XALPH
+  };
 
 /***********************************************************************
- Process command line options
+ Process command line options and return the command line string.
  ***********************************************************************/
-static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
+static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *options) {
   struct option centrimo_options[] = {
     {"xalph", required_argument, NULL, OPT_XALPH},
     {"bfile", required_argument, NULL, OPT_BFILE},
@@ -348,6 +383,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"seqlen", required_argument, NULL, OPT_SEQLEN},
     {"score", required_argument, NULL, OPT_SCORE},
     {"motif", required_argument, NULL, OPT_MOTIF},
+    {"inc", required_argument, NULL, OPT_INC},
+    {"exc", required_argument, NULL, OPT_EXC},
     {"motif-pseudo", required_argument, NULL, OPT_MOTIF_PSEUDO},
     {"ethresh", required_argument, NULL, OPT_ETHRESH},
     {"minreg", required_argument, NULL, OPT_MINREG},
@@ -361,7 +398,8 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
     {"local", no_argument, NULL, OPT_LOCAL},
     {"noseq", no_argument, NULL, OPT_NOSEQ},
     {"neg", required_argument, NULL, OPT_NEG},
-    {"disc", no_argument, NULL, OPT_DISC},
+    {"cd", no_argument, NULL, OPT_CD},
+    {"use_pvalues", no_argument, NULL, OPT_USE_PVALUES},
     {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
@@ -377,8 +415,9 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->local = false;
   options->noseq = false;
   options->neg_sequences = false;
-  options->disc = false;
+  options->cd = false;
   options->mcc = false;
+  options->use_pvalues = false;
   options->optimize_score = false;
   options->description = NULL;
   options->desc_file = NULL;
@@ -388,12 +427,13 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   options->seq_source = NULL;
   options->motif_sources = arraylst_create();
   options->seq_len = 0; // get the length from the first sequence
-  options->score_thresh = DEFAULT_SCORE_THRESH;
+  options->score_thresh = -BIG;
   options->pseudocount = DEFAULT_PSEUDOCOUNT;
   options->evalue_thresh = DEFAULT_EVALUE_THRESH;
   options->min_win = 0;
   options->max_win = 0;
-  options->selected_motifs = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
+  options->include_patterns = arraylst_create();
+  options->exclude_patterns = arraylst_create();
   verbosity = NORMAL_VERBOSE;
   // process arguments
   while (1) {
@@ -421,7 +461,11 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->score_thresh = atof(optarg);
         break;
       case OPT_MOTIF:
-        rbtree_put(options->selected_motifs, optarg, NULL);
+      case OPT_INC:
+        arraylst_add(optarg, options->include_patterns);
+        break;
+      case OPT_EXC:
+        arraylst_add(optarg, options->exclude_patterns);
         break;
       case OPT_MOTIF_PSEUDO:
         options->pseudocount = atof(optarg);
@@ -463,9 +507,12 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
         options->negseq_source = optarg;
         options->neg_sequences = true;
         break;
-      case OPT_DISC:
-        options->disc = true;
-        options->mcc = true;
+      case OPT_CD:
+        options->cd = true;
+        options->optimize_score = true;
+        break;
+      case OPT_USE_PVALUES:
+        options->use_pvalues = true;
         break;
       case OPT_OPTIMIZE_SCORE:
         options->optimize_score = true;
@@ -487,19 +534,42 @@ static void process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *opt
   // Must have sequence and motif file names
   if (argc < optind + 2) usage("Sequences and motifs are both required");
   if (options->scan_separately) options->scan_both_strands = false;
-  if (options->disc && !options->neg_sequences)
-    usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
-        " when you use discriminative mode (--disc).");
   if (options->mcc && !options->neg_sequences)
     usage("You must supply a FASTA file with the negative dataset (--neg <fasta file>)"
         " to calculate Matthews correlation coefficient (--mcc).");
   if (options->max_win && options->min_win >= options->max_win)
     usage("You must specify --minreg smaller than --maxreg.");
+  if (options->cd && options->local) usage("You may not specify --local with --cd.");
+  if (options->cd && options->neg_sequences) usage("You may not specify --neg with --cd.");
+  if (options->cd && options->min_win) usage("You may not specify --minreg with --cd.");
+  if (options->cd && options->max_win) usage("You may not specify --maxreg with --cd.");
+  if (options->score_thresh == -BIG) {		// no threshold given
+    options->score_thresh = options->use_pvalues ? DEFAULT_PVALUE_THRESH : DEFAULT_SCORE_THRESH;
+  }
+
   // Record the input file names
   options->seq_source = argv[optind++];
   for (; optind < argc; optind++)
     arraylst_add(argv[optind], options->motif_sources);
 
+  // make enough space for all the command line options, with one space between each
+  int line_length = 0;
+  int i;
+  for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
+  // add on argc to allow one char per word for separating space + terminal '\0'
+  char *commandline = (char*) mm_malloc(sizeof(char)*(line_length+argc));
+  int nextpos = 0;
+  for (i = 0; i < argc; i++) {
+    // been here before? put in a space before adding the next word
+    if (nextpos) {
+      commandline[nextpos] = ' ';
+      nextpos++;
+    }
+    char *nextword = (i == 0) ? basename(argv[0]) : argv[i];
+    strcpy(&commandline[nextpos], nextword);
+    nextpos += strlen (nextword);
+  }
+  return(commandline);
 }
 
 /*************************************************************************
@@ -559,6 +629,7 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   const int L = get_seq_length(sequence);
   const int w = pssm->w;
   const int end = L - w + 1;
+  double log_ntests = options->scan_both_strands ? log(2*end) : log(end);
   // check we got passed stuff
   assert(options != NULL);
   assert(sequence != NULL);
@@ -585,16 +656,24 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
   // I assume that unscaling a score will get the same result for the
   // reverse complement as otherwise I can't do this optimisation.
   assert(rev_pssm == NULL || 
-      (get_pssm_scale(rev_pssm) == get_pssm_scale(pssm) && 
-       get_pssm_offset(rev_pssm) == get_pssm_offset(pssm)));
+    (get_pssm_scale(rev_pssm) == get_pssm_scale(pssm) && 
+      get_pssm_offset(rev_pssm) == get_pssm_offset(pssm)));
   // Handle scores that are out of range
   if ((int)seq_sites->best >= get_array_length(pssm->pv)) {
     seq_sites->best = (double)(get_array_length(pssm->pv) - 1);
   }
-  // convert score to unscaled
-  seq_sites->best = get_unscaled_pssm_score(seq_sites->best, pssm);
-  // test that it passes the threshold
-  if (seq_sites->best < options->score_thresh) return;
+  // Convert the scaled score to unscaled or to the adjusted p-value
+  // and test return if it fails the threshold.
+  if (options->use_pvalues) {
+    // convert scaled score to (minus the) p-value
+    double log_pvalue = log(get_pssm_pv((int) seq_sites->best, pssm)); 
+    double adjusted_pvalue = exp(LOGEV(log_ntests, log_pvalue));
+    seq_sites->best = -1 * adjusted_pvalue;
+  } else {
+    // convert scaled score to unscaled score
+    seq_sites->best = get_unscaled_pssm_score(seq_sites->best, pssm);
+  }
+  if (seq_sites->best < options->score_thresh) return;	// score too small or p-value too large
   // Record the position of best site
   if (best->used_scores >= best->allocated_scores) {
     best->allocated_scores *= 2;
@@ -640,8 +719,7 @@ static void score_sequences(CENTRIMO_OPTIONS_T *options,
   best_sites->used_sites = 0;
   best_sites->used_scores = 0;
   for (i = 0; i < seqN; i++) {
-    score_sequence(options, sequences[i], 
-        pos_pssm, rev_pssm, sites, i, best_sites);
+    score_sequence(options, sequences[i], pos_pssm, rev_pssm, sites, i, best_sites);
   }
   qsort(best_sites->scores, best_sites->used_scores, sizeof(BEST_SITE_T), compare_best_site);
 }
@@ -824,7 +902,7 @@ static void output_site_counts(FILE* fh, bool scan_separately,
  *************************************************************************/
 static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv, 
     ARRAY_T* bg_freqs, SEQ_T** sequences, int seqN, int seq_skipped, int neg_seqN, 
-    int neg_seq_skipped, MOTIF_DB_T** dbs, int motifN, int seqlen,
+    int neg_seq_skipped, ARRAYLST_T* dbs, int motifN, int seqlen,
     HTMLWR_T** html_out, JSONWR_T** json_out) {
   int i;
   MOTIF_DB_T* db;
@@ -838,7 +916,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
     json = htmlwr_output(html);
     if (json == NULL) die("Template does not contain data section.\n");
   } else {
-    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template.\n");
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file\n");
     *html_out = NULL;
     *json_out = NULL;
     return;
@@ -854,20 +932,23 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
+  jsonwr_bool_prop(json, "cd", options->cd);
+  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
+  jsonwr_str_prop(json, "xalph", options->alph_file ? options->alph_file : "");
   jsonwr_str_prop(json, "bfile", options->bg_source);
-  jsonwr_dbl_prop(json, "motif-pseudo", options->pseudocount);
-  jsonwr_dbl_prop(json, "score", options->score_thresh);
+  jsonwr_dbl_prop(json, "motif_pseudo", options->pseudocount);
+  jsonwr_dbl_prop(json, "seqlen", options->seq_len);
+  jsonwr_bool_prop(json, "use_pvalues", options->use_pvalues);
+  jsonwr_dbl_prop(json, "score", options->score_thresh * (options->use_pvalues ? -1 : 1));
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
-  jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_lng_prop(json, "minbin", options->min_win);
   jsonwr_lng_prop(json, "maxbin", options->max_win);
-  jsonwr_bool_prop(json, "local", options->local);
   jsonwr_bool_prop(json, "norc", !options->scan_both_strands);
-  jsonwr_bool_prop(json, "sep", !options->scan_separately);
+  jsonwr_bool_prop(json, "sep", options->scan_separately);
   jsonwr_bool_prop(json, "flip", options->flip);
+  jsonwr_bool_prop(json, "local", options->local);
+  jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_bool_prop(json, "noseq", options->noseq);
-  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
-  jsonwr_bool_prop(json, "disc", options->disc);
   jsonwr_bool_prop(json, "mcc", options->mcc);
   jsonwr_end_object_value(json);
   // output description
@@ -905,7 +986,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_property(json, "motif_dbs");
   jsonwr_start_array_value(json);
   for (i = 0; i < arraylst_size(options->motif_sources); i++) {
-    db = dbs[i];
+    db = arraylst_get(i, dbs);
     jsonwr_start_object_value(json);
     jsonwr_str_prop(json, "source", db->source);
     jsonwr_lng_prop(json, "count", arraylst_size(db->motifs));
@@ -932,10 +1013,12 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
 /*************************************************************************
  * Output JSON data for a motif.
  *************************************************************************/
-static void output_motif_json(JSONWR_T* json, int sequence_length,
-    MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
-    bool store_sequences, bool negative_sequences,
-    bool discriminative, bool mcc, bool scan_separately) {
+static void output_motif_json(
+  CENTRIMO_OPTIONS_T *options, JSONWR_T* json, int sequence_length,
+  MOTIF_STATS_T *stats, SITE_COUNTS_T* counts, SITE_COUNTS_T* neg_counts,
+  bool store_sequences, bool negative_sequences,
+  bool mcc, bool scan_separately) 
+{
   WIN_STATS_T *window;
   MOTIF_T *motif;
   MATRIX_T *freqs;
@@ -955,7 +1038,7 @@ static void output_motif_json(JSONWR_T* json, int sequence_length,
   if (get_motif_nsites(motif) > 0) jsonwr_dbl_prop(json, "motif_nsites", get_motif_nsites(motif));
   jsonwr_lng_prop(json, "n_tested", stats->n_tests);
   //jsonwr_dbl_prop(json, "max_prob", stats->max_prob);
-  jsonwr_dbl_prop(json, "score_threshold", stats->score_threshold);
+  jsonwr_dbl_prop(json, "score_threshold", options->use_pvalues ? -stats->score_threshold : stats->score_threshold);
   if (get_motif_url(motif) && *get_motif_url(motif)) jsonwr_str_prop(json, "url", get_motif_url(motif));
   jsonwr_property(json, "pwm");
   jsonwr_start_array_value(json);
@@ -1034,21 +1117,6 @@ static void end_json(HTMLWR_T* html, JSONWR_T* json) {
 }
 
 /*************************************************************************
- * Output a log value in scientific notation
- *************************************************************************/
-static void print_log_value(FILE *file, double loge_val, int prec) {
-  double log10_val, e, m;
-  log10_val = loge_val / log(10);
-  e = floor(log10_val);
-  m = pow(10.0, (log10_val - e));
-  if ((m + (0.5 * pow(10, -prec))) >= 10) {
-    m = 1;
-    e += 1;
-  }
-  fprintf(file, "%.*fe%04.0f", prec, m, e);
-}
-
-/*************************************************************************
  * CentriMo sites (create file)
  *************************************************************************/
 static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {
@@ -1061,106 +1129,116 @@ static FILE* start_centrimo_sites(CENTRIMO_OPTIONS_T *options) {
 }
 
 /*************************************************************************
- * CentriMo text (create file)
- *************************************************************************/
-static FILE* start_centrimo_text(CENTRIMO_OPTIONS_T *options) {
-  char *file_path;
-  FILE *text_file;
-  // open centrimo text file
-  file_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
-  text_file = fopen(file_path, "w");
-  free(file_path);
-  fputs("# WARNING: this file is not sorted!\n"
-      "# db\tid                         alt\t"
-      "consensus\t"
-      " E-value\tadj_p-value\tlog_adj_p-value\t"
-      "bin_location\tbin_width\ttotal_width\tsites_in_bin\ttotal_sites\t"
-      "p_success\t p-value\tmult_tests", text_file);
-  if (options->neg_sequences) {
-    fputs("\tneg_sites_in_bin\tneg_sites\tneg_adj_pvalue\tlog_neg_adj_pvalue\tfisher_adj_pvalue\tlog_fisher_adj_pvalue", text_file);
-  }
-  fputs("\n", text_file);
-  return text_file;
-}
-
-/*************************************************************************
  * CentriMo text (output motif stats)
  *************************************************************************/
-static void output_centrimo_text(FILE* text_file, bool scan_separately,
-   bool negative_sequences, MOTIF_STATS_T* stats, int motifN, int sequence_length) {
-  //vars
-  MOTIF_DB_T *db;
-  MOTIF_T *motif;
-  WIN_STATS_T *window;
-  double log_motifN, actual_center, window_prob;
-  int pad;
+static void output_centrimo_text(
+  ARRAYLST_T *results,
+  char *commandline,
+  char *output_dirname,
+  bool scan_separately, 
+  bool negative_sequences, 
+  int motifN, 
+  int sequence_length 
+) {
+  int i;
+  int n_results = arraylst_size(results);
+  double log_motifN = log(motifN);
 
-  log_motifN = log(motifN);
-  motif = stats->motif;
-  char *motif_id = scan_separately ? get_motif_st_id(motif) : get_motif_id(motif);
-  window = arraylst_get(0, stats->windows);
-  db = stats->db;
-  // convert from the internal coordinate system
-  // adjust so the center of the sequence is reported as 0
-  actual_center = ((double) (window->center - sequence_length + 1)) / 2.0;
-  // calculate the probability of landing in the window
-  window_prob = (double) window->n_bins / stats->n_bins;
-
-  // write the motif DB
-  fprintf(text_file, "%4d\t", db->id + 1);
-  // write the motif name and alternate name, pad it so things nicely align
-  pad = 30 - strlen(motif_id) - 1;
-  if (pad < 0) pad = 0;
-  char *alt = get_motif_id2(motif);
-  fprintf(text_file, "%s %*s\t%s\t", motif_id, pad, alt[0] ? alt : get_motif_id(motif),
-    get_motif_consensus(motif));
-  // write the best window E-value
-  print_log_value(text_file, window->log_adj_pvalue + log_motifN, 1);
-  fputs("\t", text_file);
-  // write the best window adjusted p-value
-  fputs("   ", text_file);
-  print_log_value(text_file, window->log_adj_pvalue, 1);
-  fputs("\t", text_file);
-  // write the best window log adjusted p-value
-  fprintf(text_file, "%15.2f\t", window->log_adj_pvalue);
-  // write the best window stats as follows:
-  // center, included bins, total bins, included sites, total sites, probability
-  // need to use round function on window sites because fprintf does bankers rounding
-  // which is different to the javascript.
-  fprintf(text_file, "%12.1f\t%9d\t%11d\t%12.0f\t%11ld\t%9.5f\t",
-      actual_center, window->n_bins, stats->n_bins, 
-      round(window->sites), stats->sites, window_prob);
-  // write the best window log raw p-value
-  print_log_value(text_file, window->log_pvalue, 1);
-  fputs("\t", text_file);
-  // write the number of windows tested
-  fprintf(text_file, "%10d", stats->n_tests);
+  // Open centrimo text file and print header line.
+  char *file_path = make_path_to_file(output_dirname, TSV_FILENAME);
+  FILE *tsv_file = fopen(file_path, "w");
+  free(file_path);
+  fputs(
+    "db_index\tmotif_id\tmotif_alt_id\tconsensus\tE-value\tadj_p-value\tlog_adj_p-value\tbin_location\t"
+    "bin_width\ttotal_width\tsites_in_bin\ttotal_sites\tp_success\tp-value\tmult_tests", 
+     tsv_file);
   if (negative_sequences) {
-    fprintf(text_file, "\t%12.0f\t%11ld\t", window->neg_sites, stats->neg_sites);
-    // write adjusted p-value and its log
-    print_log_value(text_file, window->neg_log_adj_pvalue, 1);
-    fputs("\t", text_file);
-    fprintf(text_file, "%15.2f\t\t", window->neg_log_adj_pvalue);
-    // write adjusted Fisher's p-value and its log
-    print_log_value(text_file, window->fisher_log_adj_pvalue, 1);
-    fputs("\t", text_file);
-    fprintf(text_file, "%15.2f\t", window->fisher_log_adj_pvalue);
+    fputs("\tneg_sites_in_bin\tneg_sites\tneg_adj_pvalue\tlog_neg_adj_pvalue\tfisher_adj_pvalue\tlog_fisher_adj_pvalue", tsv_file);
   }
-  fprintf(text_file, "\n");
-}
+  fputs("\n", tsv_file);
+
+  // Sort the results by decreasing significance.
+  arraylst_qsort(results_compare_pvalue, results);
+
+  // Print out the results.
+  for (i=0; i<n_results; i++) {
+    RESULT_T *result = arraylst_get(i, results);
+    MOTIF_T *motif = result->motif;
+    //window = arraylst_get(0, stats->windows);
+    // convert from the internal coordinate system
+    // adjust so the center of the sequence is reported as 0
+    double actual_center = ((double) (result->window_center - sequence_length + 1)) / 2.0;
+    // calculate the probability of landing in the window
+    double window_prob = (double) result->window_n_bins / result->motif_n_bins;
+    // write the motif DB
+    fprintf(tsv_file, "%4d\t", result->db_index + 1);
+    // write the motif name 
+    if (scan_separately) {
+      fprintf(tsv_file, "'%s'\t", get_motif_st_id(motif));
+    } else {
+      fprintf(tsv_file, "%s\t", get_motif_id(motif));
+    }
+    // write the motif alternate name and consensus
+    char *alt = get_motif_id2(motif);
+    fprintf(tsv_file, "%s\t%s\t", alt[0] ? alt : "", get_motif_consensus(motif));
+    // write the best window E-value
+    print_log_value(tsv_file, result->window_log_adj_pvalue + log_motifN, 1);
+    fputs("\t", tsv_file);
+    // write the best window adjusted p-value
+    fputs("   ", tsv_file);
+    print_log_value(tsv_file, result->window_log_adj_pvalue, 1);
+    fputs("\t", tsv_file);
+    // write the best window log adjusted p-value
+    fprintf(tsv_file, "%15.2f\t", result->window_log_adj_pvalue);
+    // write the best window stats as follows:
+    // center, included bins, total bins, included sites, total sites, probability
+    // need to use round function on window sites because fprintf does bankers rounding
+    // which is different to the javascript.
+    fprintf(tsv_file, "%12.1f\t%9.1f\t%11d\t%12.0f\t%11ld\t%9.5f\t",
+      actual_center, result->window_n_bins, result->motif_n_bins, 
+      round(result->window_sites), result->motif_sites, window_prob);
+    // write the best window log raw p-value
+    print_log_value(tsv_file, result->window_log_pvalue, 1);
+    fputs("\t", tsv_file);
+    // write the number of windows tested
+    fprintf(tsv_file, "%10d", result->motif_n_tests);
+    if (negative_sequences) {
+      fprintf(tsv_file, "\t%12.0f\t%11ld\t", result->window_neg_sites, result->motif_neg_sites);
+      // write adjusted p-value and its log
+      print_log_value(tsv_file, result->window_neg_log_adj_pvalue, 1);
+      fprintf(tsv_file, "\t%15.2f\t", result->window_neg_log_adj_pvalue);
+      // write adjusted Fisher's p-value and its log
+      print_log_value(tsv_file, result->window_fisher_log_adj_pvalue, 1);
+      fprintf(tsv_file, "\t%15.2f\t", result->window_fisher_log_adj_pvalue);
+    }
+    fprintf(tsv_file, "\n");
+  } // n_entries
+  // Finish the TSV output
+  char *version_message = "# CentriMo (Local Motif Enrichment Analysis): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  fprintf(tsv_file, "\n%s", version_message);
+  fprintf(tsv_file, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/centrimo-output-format.html");
+  fprintf(tsv_file, "# %s\n", commandline);
+  fclose(tsv_file);
+} // output_centrimo_text
 
 /*************************************************************************
  * Read all the sequences into an array of SEQ_T
  *************************************************************************/
-static void read_sequences(ALPH_T *alph, char *seq_file_name,
-    SEQ_T ***sequences, int *seq_num, int *seq_skipped, int *seq_len) {
+static void centrimo_read_sequences(
+  ALPH_T *alph, 
+  char *seq_file_name,
+  SEQ_T ***sequences, 
+  int *seq_num, 
+  int *seq_skipped, 
+  int *seq_len
+) {
   const int max_sequence = 32768; // unlikely to be this big
   int i, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
-  if (!seq_fh) die("failed to open sequence file `%s'", seq_file_name);
+  if (!seq_fh) die("Failed to open sequence file `%s'", seq_file_name);
   *seq_num = 0;
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
-  if (fclose(seq_fh) != 0) die("failed to close sequence file\n");
+  if (fclose(seq_fh) != 0) die("Failed to close sequence file '%s'\n", seq_file_name);
   if (*seq_len == 0) *seq_len = get_seq_length((*sequences)[0]);
   // remove sequences that don't match the seq_len value
   move = 0;
@@ -1171,9 +1249,8 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
       // move to fill gaps in array
       if (move > 0) (*sequences)[i - move] = (*sequences)[i];
     } else {
-      fprintf(stderr, "Skipping sequence %s as its length (%d) does not "
-          "match the expected length (%d).\n", get_seq_name((*sequences)[i]), 
-          get_seq_length((*sequences)[i]), *seq_len);
+      fprintf(stderr, "Skipping sequence %s as its length (%d) does not match the expected length (%d).\n", 
+        get_seq_name((*sequences)[i]), get_seq_length((*sequences)[i]), *seq_len);
       free_seq((*sequences)[i]);
       move++;
     }
@@ -1182,134 +1259,74 @@ static void read_sequences(ALPH_T *alph, char *seq_file_name,
   *seq_skipped = move;
   for (i--; i >= *seq_num; i--) (*sequences)[i] = NULL;
   *sequences = mm_realloc(*sequences, sizeof(SEQ_T*) * (*seq_num));
-  if (*seq_num == 0) die("Failed to find a single sequence with the"
-      " expected length %d\n", *seq_len);  
-}
+  if (*seq_num == 0) die("Failed to find ANY sequences with the expected length %d\n", *seq_len);  
+} // read_sequences
 
 /*************************************************************************
- * Read a motif database
+ * Read a motif database and set the background model.
  *************************************************************************/
-static MOTIF_DB_T* read_motifs(CENTRIMO_OPTIONS_T *options, int id,
-    char* motif_source, ARRAY_T** bg) 
-{
-  // vars
-  int read_motifs, i;
-  MOTIF_DB_T* motifdb;
-  MREAD_T *mread;
-  MOTIF_T *motif;
-  ARRAYLST_T *motifs;
-  RBTREE_T *seen;
-  ALPH_T *db_alph;
+static MOTIF_DB_T* centrimo_read_motifs_and_background(
+  CENTRIMO_OPTIONS_T *options, 
+  int id,
+  char* motif_source, 
+  ARRAY_T** bg,
+  bool *stdin_used			// IN/OUT check and set if path is "-"
+) {
 
-  // Load the motifs and the background.
-  mread = mread_create(motif_source, OPEN_MFILE);
-  mread_set_pseudocount(mread, options->pseudocount);
-  if (id == 0) { 			// Get background first time only
-    if (options->bg_source) {           // background from file or motifs or uniform
-      mread_set_bg_source(mread, options->bg_source);
-      *bg = mread_get_background(mread);
-      options->bg_source = mread_get_other_bg_src(mread);
-    } else {				// background from sequences
-      *bg = calc_bg_from_file(options->alphabet, options->seq_source, false);
-      mread_set_background(mread, *bg);
-      options->bg_source = strdup("--sequences--");
-    }
-  } else {				// Use previously read background.
-    mread_set_background(mread, *bg);
-  }
+  return read_motifs_and_background(
+    id,				// db_index
+    motif_source, 		// motif file name (or special word)
+    "Query motifs", 		// type of DB for error messages
+    NULL,			// select one motif by name
+    NULL,			// select one motif by index
+    options->include_patterns,	// include only motif with names matching these patterns
+    options->exclude_patterns,	// exclude motifs with names matching these patterns
+    true,			// allow motifs with zero probability entries
+    options->scan_separately, 	// create RC copies, appended
+    options->pseudocount,	// multiply times background model
+    false,			// set_trim
+    0,				// trim_bit_threshold (not used)
+    &(options->bg_source),	// may be changed
+    options->scan_both_strands, // make bg symmetrical if alph complementable
+    bg,				// will be set if id==0
+    options->seq_source,	// sequence file name
+    options->alphabet,		// primary motif alphabet
+    true,			// set motif conversion alphabet
+    false,			// don't remove extension from name
+    false,			// don't remove '.meme' extension from name
+    false,			// don't replace underscores in name
+    stdin_used			// IN/OUT check and set if path is "-"
+  );
 
-  if (!alph_equal(options->alphabet, mread_get_alphabet(mread))) {
-    mread_set_conversion(mread, options->alphabet, *bg);
-  }
-
-  // load motifs
-  read_motifs = 0;
-  if (rbtree_size(options->selected_motifs) > 0) {
-    motifs = arraylst_create();
-    while (mread_has_motif(mread)) {
-      motif = mread_next_motif(mread);
-      read_motifs++;
-      if (rbtree_find(options->selected_motifs, get_motif_id(motif))) {
-        arraylst_add(motif, motifs);
-      } else {
-        DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (not selected).\n",
-            get_motif_id(motif), motif_source);
-        destroy_motif(motif);
-      }
-    }
-  } else {
-    motifs = mread_load(mread, NULL);
-    read_motifs = arraylst_size(motifs);    
-  }
-  // remove duplicate ID motifs
-  seen = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, NULL);
-  for (i = 0; i < arraylst_size(motifs); i++) {
-    motif = (MOTIF_T*)arraylst_get(i, motifs);
-    if (!rbtree_make(seen, get_motif_id(motif), NULL)) {
-      DEBUG_FMT(NORMAL_VERBOSE, "Discarding motif %s in %s (non-unique ID).\n",
-          get_motif_id(motif), motif_source);
-      arraylst_remove(i--, motifs);
-      destroy_motif(motif);
-    }
-  }
-  rbtree_destroy(seen);
-
-  // Add reverse complements if scanning strands separately
-  if (options->scan_separately) add_reverse_complements(motifs);
-
-  arraylst_fit(motifs);
-  if (read_motifs > 0) {
-    // check the alphabet
-    if (!alph_equal(options->alphabet, get_motif_alph((MOTIF_T*)arraylst_peek(motifs)))) {
-      die("Expected %s alphabet motifs\n", alph_name(options->alphabet));
-    }
-    // get the background
-    if (*bg == NULL) *bg = mread_get_background(mread);
-  } else {
-    fprintf(stderr, "Warning: Motif file %s contains no motifs.\n", motif_source);
-  }
-  // clean up motif reader
-  mread_destroy(mread);
-  // create motif db
-  motifdb = mm_malloc(sizeof(MOTIF_DB_T));
-  memset(motifdb, 0, sizeof(MOTIF_DB_T));
-  motifdb->id = id;
-  motifdb->source = strdup(motif_source);
-  motifdb->motifs = motifs;
-  return motifdb;
-}
+} // centrimo_read_motifs_and_background
 
 /*************************************************************************
- * Free a motif database
+ * Make a PSSM for CentriMo.
  *************************************************************************/
-static void free_db(MOTIF_DB_T* db) {
-  free(db->source);
-  arraylst_destroy(destroy_motif, db->motifs);
-  memset(db, 0, sizeof(MOTIF_DB_T));
-  free(db);
-}
-
-/*************************************************************************
- * Make a PSSM for centrimo
- *************************************************************************/
-static PSSM_T* make_pssm(ARRAY_T* bg_freqs, MOTIF_T *motif) {
+static PSSM_T* centrimo_make_pssm(
+  ARRAY_T* bg_freqs, 
+  MOTIF_T *motif
+) {
   PSSM_T *pssm;
-
-// Build PSSM for motif and tables for p-value calculation.
-// p-values are not used in centrimo, only scores
-  pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, //p-value background
-      NULL, // prior distribution
-      ALPHA, //non-motif specific scale factor
-      PSSM_RANGE, 0, // no GC bins
-      false // make log-likelihood pssm
-      );
+  // Build PSSM for motif and tables for p-value calculation.
+  // p-values are not used in CentriMo, only scores
+  pssm = build_motif_pssm(
+    motif, 
+    bg_freqs, 
+    bg_freqs, 		//p-value background
+    NULL, 		// prior distribution
+    ALPHA, 		//non-motif specific scale factor
+    PSSM_RANGE, 0, 	// no GC bins
+    false 		// make log-likelihood pssm
+  );
   return pssm;
 }
 
 /*************************************************************************
  * test_counts_sites
  *
- * For a given counts struct, make sure that the sum of each site is equals to total sites value
+ * For a given counts struct, make sure that the sum of each site is equal 
+ * to total_sites.
  *************************************************************************/
 static void test_counts_sites(SITE_COUNTS_T *counts) {
   int i;
@@ -1347,6 +1364,83 @@ static void compute_counts(BEST_SITES_T* best, SITE_COUNTS_T *counts, int* start
   if (start_index) *start_index = i;
   test_counts_sites(counts);
 }
+
+/*************************************************************************
+ * compute_distance_enrichment
+ *
+ * Compute the distance from the center of the best site to the 
+ * reference point in each sequence. 
+ *
+ * If --optimize_score, find the score threshold that gives 
+ * the most significant enrichment of the mean distance.
+ *
+ * Returns the best score threshold, its log p-value and the
+ * total number of sequences with sites above the score threshold.
+ * Also returns the number of times the statistical test was applied.
+ *
+ *************************************************************************/
+static int compute_distance_enrichment(
+  CENTRIMO_OPTIONS_T* options,  // user options
+  double ref_point,		// reference point in sequence
+  int seq_len,			// sequence length
+  int mlen, 			// motif width
+  BEST_SITES_T* best,		// scored sequences,
+  double *best_thresh,		// best score threshold (IN/OUT)
+  double *best_dist,		// best mean distance (OUT)
+  double *best_log_pv,		// best log p-value (OUT)
+  int *n_tests,			// number of times Bates applied (OUT)
+  SEQ_T **sequences
+) {
+  int i;
+  double total_seqs = 0;
+  int best_seqs = 0;
+
+  // Loop over sequences.
+  double dist_sum = 0;
+  double mean_dist = 0;
+  double log_pv = 0;
+  double previous_score = -BIG;
+  BEST_SITE_T *score = best->scores;
+  *best_log_pv = 0;
+  *n_tests = 0;
+  for (i=0; i < best->used_scores; i++) {	
+    score = best->scores+i;
+    double site_pos = best->sites[score->offset];
+    double dist = fabs(site_pos - ref_point)/2; 	// distance between site-center and reference point
+    // Get the average distance if there are ties in a single sequence.
+    if (score->used > 1) {
+      int j;
+      for (j=1; j<score->used; j++) {
+        site_pos = best->sites[score->offset + j];
+	dist += fabs(site_pos - ref_point)/2; 	// distance between site-center and reference point
+      }
+      dist /= score->used;	// average over ties
+    }
+    dist_sum += dist;		// total distance for all sequences up to this score
+    total_seqs++;
+    if (options->optimize_score || i==best->used_scores-1) {
+      // Look ahead to see if this is the last of a run of ties.
+      // If it is, compute the significance of the mean distance.
+      BEST_SITE_T *next_score = score + 1;
+      if (i==best->used_scores-1 || score->score != next_score->score) {
+	mean_dist = dist_sum/total_seqs;	// average distance for all sequences up to this score
+	// Note: this is only correct for CENTRAL enrichment because otherwise
+	// the computation of the Bates mean is wrong!!!
+	log_pv = get_dtc_log_pv(mean_dist, total_seqs, mlen, seq_len);
+	(*n_tests)++;
+	// Save score threshold and p-value if best so far.
+	if (*n_tests==0 || log_pv < *best_log_pv) {
+	  *best_log_pv = log_pv;
+	  if (options->optimize_score) *best_thresh = score->score;
+	  *best_dist = mean_dist;
+	  best_seqs = total_seqs;
+	} // best so far
+      } // ties
+    } // optimize score
+  } // sequence
+
+  return(best_seqs);
+} // compute_distance_enrichment
 
 /*************************************************************************
  * all_sequences_in_window
@@ -1481,21 +1575,15 @@ static void test_window(CENTRIMO_OPTIONS_T* options, double log_pvalue_thresh,
     neg_sites = neg_c_counts->sites[right] - (left ? neg_c_counts->sites[left - 1] : 0);
   }
   // calculate window significance
-  if (options->disc) {
-    // use Fisher's Exact Test
-    log_pvalue = window_FET(pve_sites, pve_c_counts->total_sites, neg_sites,
-        neg_c_counts->total_sites); 
-  } else {
-    // use Binomial Test
-    if (pve_sites <= *best_ignore) {
-      // we've previously seen a smaller or equal window that had at least this
-      // many sites and we skipped it because it did not meet the threshold
-      // it follows that we can skip this one too because it won't do better
-      return;
-    }
-    log_pvalue = window_binomial(pve_sites, pve_c_counts->total_sites, 
-        bins, n_bins);
+  if (pve_sites <= *best_ignore) {
+    // we've previously seen a smaller or equal window that had at least this
+    // many sites and we skipped it because it did not meet the threshold
+    // it follows that we can skip this one too because it won't do better
+    return;
   }
+  // use Binomial Test
+  log_pvalue = window_binomial(pve_sites, pve_c_counts->total_sites, 
+      bins, n_bins);
   log_adj_pvalue = LOGEV(log_n_tests, log_pvalue);
   if (log_adj_pvalue > log_pvalue_thresh) {
     // Note: best_ignore only used as a shortcut for binomial testing
@@ -1531,8 +1619,9 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
     BEST_SITES_T* pve_scores, BEST_SITES_T* neg_scores,
-    int seqN, int neg_seqN) {
-  int n_bins, n_minus, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
+    int seqN, int neg_seqN) 
+{
+  int n_bins, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
   int spread, max_spread, pos_first, pos_last, pos;
   int i, pve_index, neg_index;
   long best_total_sites, best_neg_total_sites;
@@ -1620,7 +1709,6 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       compute_counts(neg_scores, buffers->neg_counts, &neg_index, score_thresh_min);
       accumulate_site_counts(buffers->neg_counts, buffers->neg_c_counts);
     }
-
     if (options->local) {
       // calculate the first and last position for a window size of 1
       // pos_first = get_motif_length(motif) - 1;
@@ -1629,7 +1717,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       pos_first = get_motif_length(motif) - 1 + (min_win-1);
       pos_last = 2 * seq_len - get_motif_length(motif) - 1 - (min_win-1);
       // loop over window sizes increasing
-      //for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
+      //for (spread = 1; spread <= max_spread; spread += 2, pos_first++, pos_last--) 
       //fprintf(stderr, "pos_first %d pos_last %d max_spread %d n_bins %d min_win %d max_win %d\n", pos_first, pos_last, max_spread, n_bins, min_win, max_win);
       for (spread = 2*min_win-1; spread <= max_spread; spread += 2, pos_first++, pos_last--) {
         //loop over center positions
@@ -1684,7 +1772,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
       }
     }
     arraylst_clear(destroy_window, current_windows);
-  }
+  } // while (1)
+
   // fprintf(stderr, "n_tests %d n_actual %d\n", n_tests, n_actual_tests);
   assert(n_tests == n_actual_tests);
   arraylst_destroy(destroy_window, current_windows);
@@ -1715,8 +1804,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
   return motif_stats;
+  
 } // calculate_best_windows
-
 
 /*************************************************************************
  * Allocates memory for a best sites buffer
@@ -1731,6 +1820,74 @@ BEST_SITES_T* create_best_sites(int seqlen, int seqn) {
   bsites->sites = mm_malloc(sizeof(int) * bsites->allocated_sites);
   return bsites;
 }
+
+/*************************************************************************
+ * calculate_best_distance
+ *
+ * Optimize the p-value of the mean distance to the sequence center
+ * from the best site by adjusting the score threshold.
+ *
+ *************************************************************************/
+static MOTIF_STATS_T* calculate_best_distance(
+    CENTRIMO_OPTIONS_T* options, 
+    CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
+    MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
+    BEST_SITES_T* pve_scores, int seqN, SEQ_T **sequences) 
+{
+  MOTIF_STATS_T *motif_stats;
+
+  if (pve_scores->used_scores == 0) {
+    // no scores in the positive set, hence no best distance
+    return NULL;
+  }
+
+  // Create the motif and window stats objects.
+  motif_stats = mm_malloc(sizeof(MOTIF_STATS_T));
+  memset(motif_stats, 0, sizeof(MOTIF_STATS_T));
+  WIN_STATS_T *window = mm_malloc(sizeof(WIN_STATS_T));
+  memset(window, 0, sizeof(WIN_STATS_T));
+
+  //
+  // Compute the p-value of the mean distance to the reference point
+  // from the best site for either all sequences with at least one site
+  // or by adjusting the score threshold subject to
+  // the minimum threshold given by the user.
+  //
+  int mlen = get_motif_length(motif);	// motif length
+  double ref_point = seq_len;		// center: positions are X2
+  if (seq_len+mlen % 2) ref_point--;	// if parity different, adjust down
+  double log_pv;
+  double threshold = options->score_thresh;	// minimum score for a site to count
+  double distance = 0;
+  int n_tests;
+  int spread = 2*seq_len-1;
+  long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, &threshold, &distance, &log_pv, &n_tests, sequences);
+  
+  // Record results in motif_stats.
+  motif_stats->score_threshold = threshold;
+  motif_stats->n_tests = n_tests;
+  motif_stats->sites = pve_sites;
+  motif_stats->db = db;
+  motif_stats->motif = motif;
+  motif_stats->n_bins = seq_len - mlen + 1;
+  motif_stats->neg_sites = 0;
+  motif_stats->windows = arraylst_create();
+  if (!options->noseq) { 
+    motif_stats->seq_ids = all_sequences_in_window(ref_point, spread, threshold, pve_scores);
+  }
+
+  // Record the "window".
+  window->center = ref_point;
+  window->spread = 4*distance-1;		// so it will be odd
+  window->n_bins = 2*distance;
+  window->sites = pve_sites;
+  window->log_pvalue = log_pv;
+  window->log_adj_pvalue = LOGEV(log(n_tests), log_pv);
+  arraylst_add(window, motif_stats->windows);
+
+  return motif_stats;
+  
+} // calculate_best_distance
 
 /*************************************************************************
  * Frees memory for a best sites buffer
@@ -1776,96 +1933,6 @@ void destroy_buffers(CENTRIMO_BUFFER_T* buffers) {
 }
 
 /*************************************************************************
- * Writes documentation at end of text output file.
- *************************************************************************/
-void end_centrimo_text(FILE *text_file, bool neg_sequences) {
-  fputs("##\n# Detailed descriptions of columns in this file:\n#\n"
-      "# db:\tThe name of the database (file name) that contains the motif.\n"
-      "# id:\tA name for the motif that is unique in the motif database file.\n"
-      "# alt:\tAn alternate name of the motif that may be provided\n"
-      "#\tin the motif database file.\n"
-      "# consensus:\tA consensus sequence computed from the motif.\n"
-      "# E-value:\tThe expected number motifs that would have least one.\n"
-      "#\tregion as enriched for best matches to the motif as the reported region.\n"
-      "#\tThe E-value is the p-value multiplied by the number of motifs in the\n"
-      "#\tinput database(s).\n"
-      "# adj_p-value:\tThe probability that any tested region would be as enriched for\n"
-      "#\tbest matches to this motif as the reported region is.\n"
-      "#\tBy default the p-value is calculated by using the one-tailed binomial\n"
-      "#\ttest on the number of sequences with a match to the motif \n"
-      "#\tthat have their best match in the reported region, corrected for\n"
-      "#\tthe number of regions and score thresholds tested.\n"
-      "#\tThe test assumes that the probability that the best match in a sequence\n"
-      "#\tfalls in the region is the region width divided by the\n"
-      "#\tnumber of places a motif\n"
-      "#\tcan align in the sequence (sequence length minus motif width plus 1).\n"
-      "#\tWhen CentriMo is run in discriminative mode with a negative\n"
-      "#\tset of sequences, the p-value of a region is calculated\n"
-      "#\tusing the Fisher exact test on the \n"
-      "#\tenrichment of best matches in the positive sequences relative\n"
-      "#\tto the negative sequences, corrected\n"
-      "#\tfor the number of regions and score thresholds tested.\n"
-      "#\tThe test assumes that the probability that the best match (if any)\n"
-      "#\tfalls into a given region\n"
-      "#\tis the same for all positive and negative sequences.\n"
-      "# log_adj_p-value:\tLog of adjusted p-value.\n"
-      "# bin_location:\tLocation of the center of the most enriched region.\n"
-      "# bin_width:\tThe width (in sequence positions) of the most enriched region.\n"
-      "#\tA best match to the motif is counted as being in the region if the\n"
-      "#\tcenter of the motif falls in the region.\n"
-      "# total_width:\tThe window maximal size which can be reached for this motif:\n"
-      "#\t\trounded(sequence length - motif length +1)/2\n"
-      "# sites_in_bin:\tThe number of (positive) sequences whose best match to the motif\n"
-      "#\tfalls in the reported region.\n"
-      "#\tNote: This number may be less than the number of\n"
-      "#\t(positive) sequences that have a best match in the region.\n"
-      "#\tThe reason for this is that a sequence may have many matches that score\n"
-      "#\tequally best.\n"
-      "#\tIf n matches have the best score in a sequence, 1/n is added to the\n"
-      "#\tappropriate bin for each match.\n"
-      "# total_sites:\tThe number of sequences containing a match to the motif\n"
-      "#\tabove the score threshold.\n"
-      "# p_success:\tThe probability of falling in the enriched window:\n"
-      "#\t\tbin width / total width\n"
-      "# p-value:\tThe uncorrected p-value before it gets adjusted to the\n"
-      "#\tnumber of multiple tests to give the adjusted p-value.\n"
-      "# mult_tests:\tThis is the number of multiple tests (n) done for this motif.\n"
-      "#\tIt was used to correct the original p-value of a region for\n"
-      "#\tmultiple tests using the formula:\n"
-      "#\t\tp' = 1 - (1-p)^n where p is the uncorrected p-value.\n"
-      "#\tThe number of multiple tests is the number of regions\n"
-      "#\tconsidered times the number of score thresholds considered.\n"
-      "#\tIt depends on the motif length, sequence length, and the type of\n"
-      "#\toptimizations being done (central enrichment, local enrichment,\n"
-      "#\tscore optimization).\n",
-      text_file);
-  if (neg_sequences) {
-    fputs("# neg_sites_in_bin:\tThe number of negative sequences where the best\n"
-        "#\tmatch to the motif falls in the reported region.\n"
-        "#\tThis value is rounded but the underlying value may contain\n"
-        "#\tfractional counts.\n"
-        "#\tNote: This number may be less than the number of negative have a\n"
-        "#\tbest match in the region.\n"
-        "#\tThe reason for this is that a sequence may have many matches that\n"
-        "#\tscore equally best.\n"
-        "#\tIf n matches have the best score in a sequence, 1/n is added to the\n"
-        "#\tappropriate bin for each match.\n"
-        "# neg_sites:\tThe number of negative sequences containing a match to the\n"
-        "#\tmotif above the minimum score threshold.\n"
-        "#\tWhen score optimization is enabled the score threshold may be raised\n"
-        "#\thigher than the minimum.\n"
-        "# neg_adj_pvalue:\tThe probability that any tested region in the negative\n"
-        "#\tsequences would be as enriched for best matches to this motif\n"
-        "#\taccording to the Binomial test.\n"
-        "# log_neg_adj_pvalue:\tLog of negative adjusted p-value.\n"
-        "# fisher_adj_pvalue:\tFisher adjusted p-value before it gets adjusted to the\n"
-        "#\tnumber of motifs in the input database(s).\n"
-        "#\tRefers to the E-value definition using the discriminative mode.\n"
-        "# log_fisher_adj_pvalue:\tLog of Fisher adjusted p-value.\n",text_file);
-  }
-}  // end_centrimo_text
-
-/*************************************************************************
  * Entry point for centrimo
  *************************************************************************/
 int main(int argc, char *argv[]) {
@@ -1876,7 +1943,9 @@ int main(int argc, char *argv[]) {
   double log_pvalue_thresh, log_half;
   SEQ_T **sequences, **neg_sequences;
   ARRAY_T* bg_freqs;
-  MOTIF_DB_T **dbs, *db;
+  MOTIF_DB_T *db;
+  ARRAYLST_T *dbs = NULL;
+  ARRAYLST_T *results = NULL;
   MOTIF_STATS_T *motif_stats;
   MOTIF_T *motif, *rev_motif;
   PSSM_T *pos_pssm, *rev_pssm;
@@ -1886,7 +1955,10 @@ int main(int argc, char *argv[]) {
   JSONWR_T *json;
   
   // command line processing
-  process_command_line(argc, argv, &options);
+  char *commandline = process_command_line(argc, argv, &options);
+
+  // If using pvalue scores, multiply score threshold by -1.
+  if (options.use_pvalues) options.score_thresh *= -1;
 
   options.alphabet = NULL;
   if (options.alph_file != NULL) {
@@ -1895,41 +1967,45 @@ int main(int argc, char *argv[]) {
   }
 
   // Read all the alphabets and make sure they are the same.
+  DEBUG_FMT(NORMAL_VERBOSE, "Checking alphabets in %d motif files.\n", arraylst_size(options.motif_sources));
   read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
 
+  // Set the alphabet "pseudo-option".
   if (!alph_has_complement(options.alphabet)) {
     if (options.scan_separately)
-      usage("The option --sep can not be used with an unstranded alphabet.");
+      usage("The option --sep cannot be used with an unstranded alphabet.");
     options.scan_both_strands = false;
   }
 
-  // calculate the background (if not provided)
+  // load the motifs and get the background model
+  DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
   bg_freqs = NULL;
+  dbs = arraylst_create_sized(arraylst_size(options.motif_sources));
+  bool stdin_used = false;
+  for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
+    char* db_source;
+    db_source = (char*) arraylst_get(i, options.motif_sources);
+    MOTIF_DB_T *db = centrimo_read_motifs_and_background(&options, i, db_source, &bg_freqs, &stdin_used);
+    arraylst_add(db, dbs);
+    motifN += arraylst_size(db->motifs);
+  }
 
   // load the positive sequences
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading sequences.\n");
+  DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", options.neg_sequences ? "primary" : "");
   seqlen = options.seq_len;
-  read_sequences(options.alphabet, options.seq_source, &sequences, &seqN, 
+  centrimo_read_sequences(options.alphabet, options.seq_source, &sequences, &seqN, 
       &seq_skipped, &seqlen);
 
   // load the negative sequences
   if (options.neg_sequences) {
-    read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
-        &neg_seqN, &neg_seq_skipped, &seqlen);
+    DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
+    centrimo_read_sequences(options.alphabet, options.negseq_source, &neg_sequences,
+      &neg_seqN, &neg_seq_skipped, &seqlen);
   } else {
     neg_seqN = 0;
     neg_seq_skipped = 0;
   }
 
-  // load the motifs
-  DEBUG_MSG(NORMAL_VERBOSE, "Loading motifs.\n");
-  dbs = mm_malloc(sizeof(MOTIF_DB_T*) * arraylst_size(options.motif_sources));
-  for (motifN = 0, i = 0; i < arraylst_size(options.motif_sources); i++) {
-    char* db_source;
-    db_source = (char*) arraylst_get(i, options.motif_sources);
-    dbs[i] = read_motifs(&options, i, db_source, &bg_freqs);
-    motifN += arraylst_size(dbs[i]->motifs);
-  }
   // convert the evalue threshold into a pvalue threshold
   log_pvalue_thresh = log(options.evalue_thresh) - log(motifN);
   // if p-value threshold would be 1.0, reduce it slightly to
@@ -1940,52 +2016,70 @@ int main(int argc, char *argv[]) {
   // to allow the pvalue_thresh to be 1.0.
   if (log_pvalue_thresh > 0) log_pvalue_thresh = 0;
 
-  // Setup some things for double strand scanning
-  if (options.scan_both_strands == true) {
-    // Correct background by averaging on freq. for both strands.
-    average_freq_with_complement(options.alphabet, bg_freqs);
-    normalize_subarray(0, alph_size_core(options.alphabet), 0.0, bg_freqs);
-  }
-
   // Create output directory
   if (create_output_directory(options.output_dirname, options.allow_clobber,
-        (verbosity >= NORMAL_VERBOSE))) {
+    (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
   // open output files
   sites_file = start_centrimo_sites(&options);
-  text_out = start_centrimo_text(&options);
+  //text_out = start_centrimo_text(&options);
   start_json(&options, argc, argv, bg_freqs, sequences, seqN, seq_skipped, neg_seqN, 
-      neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
+    neg_seq_skipped, dbs, motifN, seqlen, &html, &json);
 
   // initialize local variables
   create_buffers(&options, &buffers, seqlen, seqN, neg_seqN);
   motif = rev_motif = NULL;
   pos_pssm = rev_pssm = NULL;
+  results = arraylst_create_sized(motifN);
 
   // calculate and output the best windows for each motif
+  int n_motifs_skipped = 0;
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
-    db = dbs[db_i];
+    db = arraylst_get(db_i, dbs);
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
-      DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d.\n", 
-          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif));
       // create the pssm
-      pos_pssm = make_pssm(bg_freqs, motif);
+      pos_pssm = centrimo_make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
       if (options.scan_both_strands) {
         rev_motif = dup_rc_motif(motif);
-        rev_pssm = make_pssm(bg_freqs, rev_motif);
+        rev_pssm = centrimo_make_pssm(bg_freqs, rev_motif);
+      }
+      double log_ntests = options.scan_both_strands ? log(2*seqlen) : log(seqlen);
+      double log_min_pvalue = log(get_pssm_min_pv(pos_pssm));
+      double min_adjusted_pvalue = exp(LOGEV(log_ntests, log_min_pvalue));
+      double max_score = get_pssm_max_raw_score(pos_pssm);
+      if (options.use_pvalues && min_adjusted_pvalue > -options.score_thresh) {
+        n_motifs_skipped++;
+        DEBUG_FMT(NORMAL_VERBOSE, 
+          "Skipping motif %s (%d/%d) of width %d because its minimum adjusted p-value (%.3g) is greater than the score threshold (%.3g).\n", 
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), min_adjusted_pvalue, -options.score_thresh);
+      } else if (!options.use_pvalues && max_score < options.score_thresh) {
+        n_motifs_skipped++;
+        DEBUG_FMT(NORMAL_VERBOSE, 
+          "Skipping motif %s (%d/%d) of width %d because its maximum score (%.2f) is less than the score threshold (%.2f).\n", 
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), max_score, options.score_thresh);
+      } else {
+        DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d max score %.2f min adjusted pvalue %.3g.\n", 
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), get_pssm_max_raw_score(pos_pssm), min_adjusted_pvalue);
       }
       // score the sequences
       score_sequences(&options, buffers.pos_sites, buffers.sites, sequences, seqN, pos_pssm, rev_pssm);
       if (options.neg_sequences) {
         score_sequences(&options, buffers.neg_sites, buffers.sites, neg_sequences, neg_seqN, pos_pssm, rev_pssm);
       }
-      // calculate the best windows 
-      motif_stats = calculate_best_windows(&options, &buffers,
-          log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN);
+      if (options.cd) {
+        // Use central distance enrichment.
+	motif_stats = calculate_best_distance(&options, &buffers,
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, seqN, sequences);
+      } else {
+        // Use region enrichment.
+	motif_stats = calculate_best_windows(&options, &buffers,
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN);
+      }
+
       // If there is a result to ouput
       if (motif_stats) {
         // recalculate the site counts for this specific score
@@ -1997,14 +2091,30 @@ int main(int argc, char *argv[]) {
         }
         // Output JSON results
         if (json) {
-          output_motif_json(json, seqlen, motif_stats, buffers.pos_counts, 
-              buffers.neg_counts, !options.noseq, options.neg_sequences, 
-              options.disc, options.mcc, options.scan_separately); // Write values into HTML file
+          output_motif_json(&options, json, seqlen, motif_stats, buffers.pos_counts, 
+	    buffers.neg_counts, !options.noseq, options.neg_sequences, 
+	    options.mcc, options.scan_separately); // Write values into HTML file
         }
         output_site_counts(sites_file, options.scan_separately, seqlen, db, motif, buffers.pos_counts, buffers.neg_counts);
         // Note: Fisher's stuff is computed in output_motif_json so it better be called!
-        output_centrimo_text(text_out, options.scan_separately, options.neg_sequences,
-          motif_stats, motifN, seqlen);
+        RESULT_T *result = mm_malloc(sizeof(RESULT_T));
+        result->db_index = db_i;
+        result->motif_index = motif_i;
+        result->motif = motif_stats->motif;
+        result->motif_n_bins = motif_stats->n_bins;
+        result->motif_n_tests = motif_stats->n_tests;
+        result->motif_sites = motif_stats->sites;
+        result->motif_neg_sites = motif_stats->neg_sites;
+        WIN_STATS_T *window = arraylst_get(0, motif_stats->windows);
+        result->window_center = window->center;
+        result->window_n_bins = window->n_bins;
+        result->window_sites = window->sites;
+        result->window_log_pvalue = window->log_pvalue;
+        result->window_log_adj_pvalue = window->log_adj_pvalue;
+        result->window_neg_sites = window->neg_sites;
+        result->window_neg_log_adj_pvalue = window->neg_log_adj_pvalue;
+        result->window_fisher_log_adj_pvalue = window->fisher_log_adj_pvalue;
+        arraylst_add(result, results);
       }
       // Free memory associated with this motif.
       destroy_stats(motif_stats);
@@ -2013,13 +2123,12 @@ int main(int argc, char *argv[]) {
       destroy_motif(rev_motif);
     } // looping over motifs
   } // looping over motif databases
-
-  end_json(html, json);
-  end_centrimo_text(text_out, options.neg_sequences);
+  output_centrimo_text(results, commandline, options.output_dirname, options.scan_separately, options.neg_sequences, motifN, seqlen);
   // finish writing files
+  end_json(html, json);
   fclose(sites_file);
-  fclose(text_out);
   // Clean up.
+  arraylst_destroy(free, results);
   destroy_buffers(&buffers);
   for (i = 0; i < seqN; ++i) {
     free_seq(sequences[i]);
@@ -2031,12 +2140,17 @@ int main(int argc, char *argv[]) {
     }
     free(neg_sequences);
   }
-  for (i = 0; i < arraylst_size(options.motif_sources); i++) {
-    free_db(dbs[i]);
-  }
-  free(dbs);
+  arraylst_destroy(destroy_motif_db, dbs);
   free_array(bg_freqs);
   cleanup_options(&options);
+  if (n_motifs_skipped > 0) {
+    fprintf(stderr, "Warning: %d/%d motifs were skipped due to the score threshold ", n_motifs_skipped, motifN);
+    if (options.use_pvalues) {
+      fprintf(stderr, "(%0.3g).\n         Consider increasing the score threshold or reducing the length of the sequences.\n", -options.score_thresh);
+    } else {
+      fprintf(stderr, "(%0.2f).\n         Consider decreasing the score threshold.\n", options.score_thresh);
+    }
+  }
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;
 } // main

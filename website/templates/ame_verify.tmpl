@@ -22,6 +22,22 @@ var verify =
       "key": "control"
     },
     {
+      "type" : "choice",
+      "name": "Control sequences",
+      "key": "control_type",
+      "options": {
+	//"user": "this choice should be ignored and nothing put in status message",
+        "shuffle": "Shuffled versions of the primary sequences.",
+        "none": "None.  Only one set of sequences will be input to AME."
+      }
+    },
+    {
+      "type": "number",
+      "name": "Shuffle K-mer Size",
+      "key": "kmer",
+      "any": "Shuffling conserves frequencies of words of size !!VALUE!!."
+    },
+    {
       "type": "motifs",
       "name": "Motifs",
       "key": "motifs"
@@ -36,19 +52,23 @@ var verify =
       "name": "Motif Enrichment Test",
       "key": "method",
       "options": {
+        "fisher": "Fisher's exact test",
         "ranksum": "Ranksum test",
-        "fisher": "Fisher's exact test"
+	"pearson": "Pearson CC",
+	"spearman": "Spearman CC",
+        "3dmhg": "3-dimensional multi-hypergeometric test",
+        "4dmhg": "4-dimensional multi-hypergeometric test"
       }
     },
     {
       "type": "number",
-      "name": "Fisher exact test threshold",
+      "name": "Fisher's Exact Test Threshold",
       "key": "pwm_threshold",
       "any": "True positive sequences must have a score &ge; !!VALUE!!."
     },
     {
       "type": "choice",
-      "name": "Sequence scoring method",
+      "name": "Sequence Scoring Method",
       "key": "scoring",
       "options": {
         "avg": "Average odds score",
@@ -59,13 +79,13 @@ var verify =
     },
     {
       "type": "number",
-      "name": "Match threshold",
+      "name": "Match Threshold",
       "key": "pvalue_threshold",
       "any": "Motif matches must have a <i>p</i>-value &le; !!VALUE!!."
     },
     {
       "type": "number",
-      "name": "Reporting threshold",
+      "name": "Reporting Threshold",
       "key": "pvalue_report_threshold",
       "any": "Reporting enriched motifs with a adjusted <i>p</i>-value &le; !!VALUE!!."
     }

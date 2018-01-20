@@ -32,12 +32,12 @@
   <body>
     <!-- Help Popups -->
     <!--{help/}-->
-    <div class="pop_content wide" id="pop_discr">
+    <div class="pop_content wide" id="pop_disc_mode">
       <dl>
-        <dt>Normal mode</dt>
+        <dt>Classic mode</dt>
         <dd>
         <p>You provide <b>one</b> set of sequences and MEME discovers motifs enriched 
-        in this set. Enrichment is measured relative to a random model based on 
+        in this set. Enrichment is measured relative to a (higher order) random model based on 
         frequencies of the letters in your sequences, or relative to the frequencies 
         given in a "Custom background model" that you may provide (see Advanced options).</p>
         </dd>
@@ -57,17 +57,28 @@
         We modify their approach to search for the "best" initial motif width, and 
         to handle protein sequences using
         <a href="javascript:help_popup(help_popup.activator, 'pop_spaced_triples')"
-          >spaced triples</a>.</p>
-        <p>Refer to the <a href="../doc/psp-gen.html#detail">psp-gen</a> documentation
+          >spaced triples</a>.
+        <br>Refer to the <a href="../doc/psp-gen.html#detail">psp-gen</a> documentation
 	and to <a href="http://www.biomedcentral.com/1471-2105/11/179">our paper</a>
         for more details.</p>
         </dd>
+
+        <dt>Differential Enrichment mode</dt>
+        <dd>
+        <p>You provide <b>two</b> sets of sequences and MEME discovers motifs that 
+        are enriched in the first (primary) set relative to the second (control) set.  
+	In Differential Enrichment mode, MEME optimizes an objective function based on the 
+	hypergeometric distribution to determine the relative enrichment of sites in the
+	primary sequences compared to the control sequences.
+        </p>
+        </dd>
+
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content wide" id="pop_psp">
-      <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to discovery mode description</a>
+      <a href="javascript:help_popup(help_popup.activator, 'pop_disc_mode')">&lt;&lt; back to discovery mode description</a>
       <p>Position-specific priors (PSPs) assign a probability that a motif
       starts at each possible location in your sequence data.  MEME uses PSPs to
       guide its search, biasing the search towards sites that have higher values
@@ -78,7 +89,7 @@
     </div>
 
     <div class="pop_content wide" id="pop_spaced_triples">
-      <a href="javascript:help_popup(help_popup.activator, 'pop_discr')">&lt;&lt; back to modes description</a>
+      <a href="javascript:help_popup(help_popup.activator, 'pop_disc_mode')">&lt;&lt; back to modes description</a>
       <p>Spaced triples are sub-sequences in which only the first and last
       letter (residue or amino acid for protein) and one interior letter are
       used in matches. For example, the subsequence MTFEKI contains the
@@ -102,25 +113,28 @@
     </div>
 
     <div class="pop_content" id="pop_sequences">
-      <p>Please enter sequences that you believe share one or more
-      motifs. When running MEME in "Discriminative mode", this set of sequences
+      <p>Please enter sequences that you believe share one or more motifs. 
+      When running MEME in "Discriminative" or Differential Enrichment" mode, this set of sequences
       is referred to as the "primary sequence set".</p>
-      <p>The sequences may contain no more than <b>60,000 characters total</b>
-      and must be in <a href="../doc/fasta-format.html">FASTA format</a>.</p>
+      <p>There may be at most <b>500,000 (primary) sequences</b>
+      in <a href="../doc/fasta-format.html">FASTA format</a>.  There is also
+      a limit of 80,000,000 bytes for the entire contents of the input form.</p>
       <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/crp0.fna"
       >example DNA sequences</a> which were used to create the <a 
       href="../doc/examples/meme_example_output_files/meme.html">sample output</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_control">
+    <div class="pop_content" id="pop_control_sequences">
       <p>Please enter sequences that you believe contain patterns you wish to
-      avoid making motifs from. This is referred to as the control set.</p>
-      
-      <p>The control set should contain sequences that are in some sense a
+      avoid making motifs from. This set of sequences is referred to as the "control sequence set.</p>
+      <p>The control sequence set should contain sequences that are in some sense a
       contrast to likely sites for motifs (e.g. sequences rejected as unlikely
       to contain a transcription factor binding site), but otherwise similar to
       the primary sequence set.</p>
+      <p>There may be at most <b>500,000 control sequences</b>
+      in <a href="../doc/fasta-format.html">FASTA format</a>.  There is also
+      a limit of 80,000,000 bytes for the entire contents of the input form.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -257,15 +271,16 @@
       method="POST" action="meme" id="meme_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform motif discovery on DNA, RNA or protein datasets.</p> 
+          <p class="meme">Perform motif discovery on DNA, RNA, protein or custom alphabet datasets.</p> 
           <!-- mode -->
-          <h2 class="meme">Select the motif discovery mode</h2>
+          <h2 class="meme">Select the motif discovery mode <div class="help" data-topic="pop_disc_mode"></div></h2>
           <div class="subcontent">
-            <input type="radio" name="discr" id="discr_off" value="0" checked>
-            <label for="discr_off">Normal mode</label>
-            <input type="radio" name="discr" id="discr_on" value="1">
-            <label for="discr_on">Discriminative mode</label>
-            <div class="help" data-topic="pop_discr"></div>
+            <input type="radio" name="disc_mode" id="classic" value="classic" checked>
+            <label for="classic">Classic mode</label>
+            <input type="radio" name="disc_mode" id="psp" value="psp">
+            <label for="psp">Discriminative mode</label>
+            <input type="radio" name="disc_mode" id="de" value="de">
+            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
           </div>
           <!-- /mode -->
 
@@ -286,8 +301,8 @@
           <!--{default}-->FILE<!--{/default}-->
           <!--{enable_weights/}-->
           <!--{min_seq_len}-->8<!--{/min_seq_len}-->
-          <!--{max_seq_count}-->1000<!--{/max_seq_count}-->
-          <!--{max_seq_total}-->60000<!--{/max_seq_total}-->
+          <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->100000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/sequences}-->
@@ -299,6 +314,8 @@
           <!--{title}-->Input the control sequences<!--{/title}--><br>
           <!--{subtitle}-->MEME will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
+          <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+          <!--{max_seq_total}-->100000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/control}-->
@@ -332,6 +349,7 @@
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
               <!--{enable_zero_order/}-->
+              <!--{enable_high_order/}-->
               <!--{enable_upload/}-->
               <!--{selected}-->zero<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
