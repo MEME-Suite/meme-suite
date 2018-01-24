@@ -782,16 +782,42 @@
 
       <h3>5. Setting PATH</h3>
       <div class="indent">
-        <p>To use the MEME Suite on the command-line you should set the environment variable PATH
-        so your shell can find the newly installed tools. The steps will depend on the shell
-        you use.</p>
-        <p>For the common Bourne-again shell (aka bash) you should edit the file called
-        <code>.profile</code> in your home directory to add the following line:</p>
-        <div class="command_list">export PATH=<span class="pdat">your install path</span>/bin:$PATH</div>
+        <p>
+        To use the MEME Suite on the command-line you should set the environment variable PATH
+        so that your shell can find the newly installed tools. 
+        The primary MEME Suite tools, <code>meme</code>, <code>dreme</code>,
+        <code>meme-chip</code>, <code>mast</code>, <code>fimo</code>, etc.,
+        will be stored in the <code>bin</code> subdirectory of the
+        installation. Supporting utilities are stored in the
+        <code>libexec/meme-<span class="pdat">version #</span>;</code>
+        subdirectory.
+        The steps to set your PATH will depend on the shell you use.
+        </p>
+        <p>For the Bash shell you should edit the file called
+        <code>.bash_profile</code> or <code>.profile</code> in your home directory.
+        Add the following line to include the primary MEME Suite tools in your
+        search PATH:</p>
+        <div class="command_list">
+        export PATH=<span class="pdat">your install path</span>/bin:$PATH
+        </div>
+        If you also want the supporting utilities added to your search PATH,
+        add the following two lines:
+        <div class="command_list">
+        export PATH=<span class="pdat">your install
+        path</span>/libexec/meme-<span class="pdat">version #</span>:$PATH
+        export PATH=<span class="pdat">your install path</span>/bin:$PATH
+        </div>
 
         <p>For C shell (aka csh and the similar tcsh) you should edit the file called
         <code>.cshrc</code> in your home directory to add the following line:</p>
         <div class="command_list">setenv PATH <span class="pdat">your install path</span>/bin:${PATH}</div>
+        If you also want the supporting utilities added to your search PATH,
+        add the following two lines:
+        <div class="command_list">
+        setenv PATH <span class="pdat">your install path</span>/libexec/meme-<span class="pdat">version #</span>:${PATH}
+        setenv PATH <span class="pdat">your install path</span>/bin:${PATH}
+        </div>
+
 
       </div>
 
