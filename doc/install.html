@@ -139,6 +139,7 @@
         </div>
     </li>
     <li>Edit your shell configuration file to add <code>$HOME/meme/bin</code>
+    and <code>$HOME/meme/libexec/meme_<script>version_string("VERSION");</script></code>
     to your shell's path. This can often be done by editing the file named
     <code>.profile</code> to add the following line:
     <div class="command_list"
@@ -695,8 +696,8 @@
         MEME will use try to use the installed versions. Otherwise, MEME will build its own copies
         of these libraries. If for some reason you want to force MEME Suite to build its own copies
         of <a href="http://xmlsoft.org">libxml2</a> and <a href="http://xmlsoft.org/XSLT/">libxslt</a>,
-        you can do so by using the <span class="cmd">enable-build-libxml2</span> and 
-        <span class="cmd">enable-build-libxslt</span> parameters. For example,<p>
+        you can do so by using the <span class="cmd">--enable-build-libxml2</span> and 
+        <span class="cmd">--enable-build-libxslt</span> options. For example,<p>
         <div class="command_list"
         >./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --enable-build-libxml2 --enable-build-libxslt
         </div>

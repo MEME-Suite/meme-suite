@@ -142,6 +142,16 @@ div.prog_logo, div.memesuitelogo {
   display: inline-block;
   text-decoration: none;
 }
+.imtip {
+  position: relative;
+  bottom: 4em;
+  left: 20em;
+}
+.imtip2 {
+  position: relative;
+  bottom: 4em;
+  left: 15.5em;
+}
 div.memesuitelogo {
   border-bottom-color: #008F8F;
   border-bottom-style: double;

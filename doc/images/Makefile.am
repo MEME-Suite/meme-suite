@@ -30,6 +30,7 @@ OTHER_IMAGES = \
   exp28b.6.zoops.png \
   exp28d.kmers.png \
   exp28d.triples.png \
+  improved_icon.png \
   memesuite_icon.ico \
   memesuite_icon.png \
   uq_logo.png \

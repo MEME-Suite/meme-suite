@@ -111,10 +111,30 @@ foreach my $obj (@objfuns) {
 # test psp
 &test('meme_psp', '',
   $meme, '',
-  [@pargs, catfile('common', 'psp_test.s'), '-psp', catfile('common', 'psp_test.psp'),
+  [@pargs, catfile('common', 'psp_test.s'), '-oc', 'results/meme'.$counter, '-psp', catfile('common', 'psp_test.psp'),
     '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
-    '-text', '-searchsize', '0'],
-  [{output => '-', reference => catfile('meme', 'meme.psp_test.classic.zoops.txt'), 
-    type => 'text', ignore => $meme_ignore{'text'}}],
+    '-searchsize', '0'],
+  [
+    {
+      output => 'results/meme'.$counter.'/meme.txt', 
+      reference => catfile('meme', 'meme.psp_test.classic.zoops.txt'), 
+      type => 'text', 
+      ignore => $meme_ignore{'text'}
+    },
+    {
+      output => 'results/meme'.$counter.'/meme.html', 
+      reference => catfile('meme', 'meme.psp_test.classic.zoops.html'), 
+      type => 'json', 
+      ignore => $meme_ignore{'json'}
+    },
+    {
+      output => 'results/meme'.$counter.'/meme.xml', 
+      reference => catfile('meme', 'meme.psp_test.classic.zoops.xml'), 
+      type => 'xml', 
+      ignore => $meme_ignore{'xml'}
+    }
+  ],
   catdir('results', 'meme' . $counter), $meme_dir
 );
+$counter++;
+

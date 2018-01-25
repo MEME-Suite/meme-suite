@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
+  control_sequences CDATA "" control_count CDATA "" control_positions CDATA "">
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -116,11 +116,12 @@
                 alt CDATA ""
                 width CDATA #REQUIRED
                 sites CDATA #REQUIRED
-                llr CDATA #REQUIRED
                 ic CDATA #REQUIRED
                 re CDATA #REQUIRED
-                bayes_threshold CDATA #REQUIRED
+                llr CDATA #REQUIRED
+                p_value CDATA #REQUIRED
                 e_value CDATA #REQUIRED
+                bayes_threshold CDATA #REQUIRED
                 elapsed_time CDATA #REQUIRED
                 url CDATA ""
 >
@@ -172,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<MEME version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="2730" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -259,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCWTCKKTGSRG" alt="MEME-1" width="12" sites="17" ic="7.7" re="8.6" llr="102" p_value="2.6e-001" e_value="2.9e-001" bayes_threshold="8.93015" elapsed_time="0.021856">
+<motif id="motif_1" name="GCWTCKKTGSRG" alt="MEME-1" width="12" sites="17" ic="7.7" re="8.6" llr="102" p_value="2.6e-001" e_value="2.9e-001" bayes_threshold="8.93015" elapsed_time="0.021178">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -724,7 +725,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GTRACACAKTKC" alt="MEME-2" width="12" sites="11" ic="12.5" re="12.5" llr="96" p_value="1.7e-001" e_value="1.8e-001" bayes_threshold="9.32678" elapsed_time="0.034420">
+<motif id="motif_2" name="GTRACACAKTKC" alt="MEME-2" width="12" sites="11" ic="12.5" re="12.5" llr="96" p_value="1.7e-001" e_value="1.8e-001" bayes_threshold="9.32678" elapsed_time="0.034321">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

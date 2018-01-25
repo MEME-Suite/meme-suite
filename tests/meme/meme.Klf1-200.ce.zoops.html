@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Sat Oct 28 09:21:30 2017 -0700",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200.fa", "-oc", "results/meme40", "-mod",
@@ -140,7 +140,7 @@
             "re": 12.4,
             "llr": 533,
             "bt": 11.7199,
-            "time": 3.757587,
+            "time": 3.984405,
             "psm": [
               [-165, 173, -297, -165], [-335, -128, -1197, 177], 
               [-1197, -1197, -1197, 196], [196, -1197, -1197, -1197], 
@@ -169,7 +169,7 @@
             "re": 17.1,
             "llr": 416,
             "bt": 9.66701,
-            "time": 7.372828,
+            "time": 8.265953,
             "psm": [
               [64, -1129, -1129, 123], [-1129, -1129, 204, -1129], 
               [-1129, -1129, 204, -1129], [-1129, -1129, 204, -1129], 
@@ -4714,7 +4714,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  if (data.options.brief) {
+  if (data.sequence_db.primary_count > data.options.brief) {
     set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
@@ -5584,7 +5584,7 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  if (sequences) {		// no sequences if --brief
+  if (sequences) {		// no sequences if -brief
     for (i = 0; i < sequences.length; i++) {
       sequence = sequences[i];
       sequence["sites"] = [];
@@ -5627,7 +5627,7 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    if (data.options.brief) {
+    if (data.sequence_db.primary_count > data.options.brief) {
       $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
     } else {
       make_blocks();

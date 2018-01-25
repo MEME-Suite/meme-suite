@@ -87,7 +87,8 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('html', 'centrimo.html', 'CentriMo HTML output');
-$status->add_file('text', 'centrimo.txt', 'CentriMo text output');
+$status->add_file('tsv', 'centrimo.tsv', 'CentriMo TSV output');
+$status->add_file('sites', 'site_counts.txt', 'CentriMo site counts');
 $status->add_file('fasta', $sequences, 'Input Sequences');
 $status->add_file('motif', $upmotif, 'Uploaded Motifs');
 $status->add_file('alph', $xalph_file, 'Uploaded Alphabet');

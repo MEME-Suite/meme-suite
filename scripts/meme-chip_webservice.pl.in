@@ -105,6 +105,8 @@ my $refresh = 10;
 
 #meme-chip output
 my $memechip_html = 'meme-chip.html';
+my $memechip_tsv = 'summary.tsv';
+my $memechip_motifs = 'combined.meme';
 
 # option defaults
 my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $norc, $pspgen,
@@ -251,7 +253,9 @@ foreach my $arg_error (@arg_errors) {
 
 # setup error page
 $file_list = [
-    {file => $memechip_html, desc => 'MEME-ChIP html output'},
+    {file => $memechip_html, desc => 'MEME-ChIP HTML output'},
+    {file => $memechip_tsv, desc => 'MEME-ChIP TSV output'},
+    {file => $memechip_motifs, desc => 'MEME-ChIP motif output'},
     {file => $alphf, desc => 'Uploaded Alphabet'},
     {file => $sequences, desc => 'Uploaded Sequences'},
     {file => $negfile, desc => 'Uploaded Negative sequences'},

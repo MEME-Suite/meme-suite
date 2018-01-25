@@ -275,8 +275,8 @@ EOF
   print REP $text;
   close(REP);
 
-  print "@BINDIR@/texit $report ; cp $report.ps $rep_dir\n";
-  system("@BINDIR@/texit $report; cp $report.ps $rep_dir");
+  print "@LIBEXECDIR@/texit $report ; cp $report.ps $rep_dir\n";
+  system("@LIBEXECDIR@/texit $report; cp $report.ps $rep_dir");
   system("ps2pdf $report.ps; cp $report.pdf $rep_dir");
   system("cp plot-usage*.ps $rep_dir");
 } # make_report

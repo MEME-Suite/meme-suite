@@ -23,20 +23,33 @@
       <ul>
         <li><b>Highlights</b></li>
           <ul>
-            <li><b>Larger inputs allowed with MEME:</b> MEME web-server now accepts inputs up to <b>10,000,000</b> characters (up from 60,000).</li>
-            <li><b>Speed enhancements:</b> Major speed enhancements have been made to MEME when used with large inputs.</li>
-	    <li><b>New MEME Objective Functions:</b> MEME has two new objective functions for finding differentially enriched
+            <li><b>MEME improvements:</b> 
+              <ul>
+                <li>Major <b>speed enhancements</b> have been made to MEME when used with <b>large inputs</b>.</li>
+	        <li><b>Two new objective functions</b> have been added to MEME for finding differentially enriched
 		and centrally enriched motifs, respectively.</li>
-            <li><b>Complete redesign of AME:</b> The AME tool has been completely redesigned, its speed enhanced, and many bugs have been corrected.</li>
-            <li><b>Improved MEME-ChIP output:</b> The MEME-ChIP tool now provides both an output summary in TSV format as well as
+                <li>The <b>MEME webserver</b> now allows much larger inputs.  Inputs may now contain up to <b>500,000</b> sequences
+		  (up from 1000).  The input form limit of <b>80,000,000</b> characters remains.</li>
+              </ul>
+            </li>
+            <li><b>AME improvements:</b> The AME tool has been completely redesigned, its speed enhanced, and many bugs have 
+		been corrected.</li>
+	    <li><b>MEME-ChIP improvements:</b>
+              <ul>
+                <li>MEME-ChIP now <b>uses all input sequences.</b> It no longer subsamples the input sequences if there are more than
+		600, which was previously needed due to MEME's time complexity with large inputs. The MEME-ChIP webserver
+		now accepts inputs with up to <b>500,000</b> sequences.  The input form limit of <b>80,000,000</b> characters remains.</li>
+                <li>The <b>MEME-ChIP output has been improved</b>, and now provides both an output summary in TSV format as well as
 		a file containing all the enriched motifs found in MEME format.</li>
+               </ul>
 	    <li><b>New (TSV) output files:</b> Most tools now also produce tab-separated value format (TSV) output files.
 		Links to each of the new output files have been added to the top of the tool's HTML output file.
 	        These TSV files simplify and enhance using the output of the tools
-		AME, CentriMo, MCAST, MEME-ChIP, SpaMo, GOMo, FIMO, and Tomtom.  Each TSV output file contains
+		AME, CentriMo, FIMO, GOMo, MCAST, MEME-ChIP, SpaMo and Tomtom.  Each TSV output file contains
 		a header line (without the "#" character so R will see the column names as variables).
 		The main TSV output files also contain the version number, documentation link and command line.</li>
-	    <li><b>More documentation:</b> Added documentation files for the output formats of AME, CentriMo, MEME-ChIP, SpaMo, GOMo, MCAST, FIMO, and Tomtom.
+	    <li><b>More documentation:</b> Added documentation files for the output formats of 
+                AME, CentriMo, FIMO, GOMo, MCAST, MEME-ChIP, SpaMo and Tomtom.
 	        The MEME documenation now includes plots of running time as a function of input size.</li>
 	    <li><b>Improved documentation:</b> 
               <ul>
@@ -45,7 +58,7 @@
                </ul>
 	    <li><b>Backward compatibility testing:</b> Added backward compatability testing of motif reading in motif-in.test (--comprehensive) for versions 
 		as old as 4.7.0.</li>
-            <li><b>Standard directory structure</b> Changed the directory structure of the MEME Suite installation to conform to the
+            <li><b>Standard directory structure:</b> The directory structure of the MEME Suite installation now conforms to the
               <a href="http://refspecs.linuxfoundation.org/fhs.shtml">Filesytem Hierarchy Standard</a>.</li>
 	    <li><b>Balanced background models:</b> When scanning both strands, all tools now "balance" the background model
 		(if the alphabet has complements) before using it to create pseudocounts for the motifs.</li>
@@ -238,21 +251,33 @@
                        documentation.</li>
                   </ul>
                 </li>
+
               </ul>
 
 	      <li><b>MEME Website</b>
 		<ul>
-		  <li> Added up to 4th order models from sequences in the MEME Website.</li>
-		  <li> Max sequences now 1,000,000 (from 1000).</li>
-		  <li> Max letters now 10,000,000 (from 60,000).</li>
+		  <li> Increased allowed input size: Max sequences now 1,000,000 (from 1000).</li>
+		  <li> Increased allowed input size: Max letters now 10,000,000 (from 60,000).</li>
+		  <li> Added ability to create up to 4th order models from the input sequences.</li>
+		  <li> Added "Differential Enrichment mode" as alternative to "Discriminative mode" (which
+			uses a position specific prior).</li>
 		</ul>
 	      </li>
+            </ul>
+
             <li><b>MEME-ChIP</b>
 	      <ul>
+		<li>Removed subsampling from MEME-ChIP--it now uses all the input sequences.</li>
 		<li>Created documentation file 'meme-chip-output-format.html'.</li>
 		<li>Added '-keepprimary' to command line.</li>
 		<li>Added new test for custom alphabet mode.</li>
 	      </ul>
+	    <li><b>MEME-ChIP Website</b>
+	      <ul>
+		  <li> Added "Differential Enrichment mode" as alternative to "Discriminative mode" (which
+			  uses a position specific prior).</li>
+		  <li> Added ability to create up to 4th order models from the input sequences.</li>
+		</ul>
             </li>
 
             <li><b>SpaMo</b>

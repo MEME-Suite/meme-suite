@@ -67,7 +67,7 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('html', 'mcast.html', 'MCAST HTML output');
-$status->add_file('text', 'mcast.txt', 'MCAST text output');
+$status->add_file('tsv', 'mcast.tsv', 'MCAST TSV output');
 $status->add_file('gff', 'mcast.gff', 'MCAST GFF output');
 $status->add_file('motif', $motifs, 'Input Motifs');
 $status->add_file('fasta', $sequences, 'Uploaded Sequences') if ($sequences !~ m/^db\//);

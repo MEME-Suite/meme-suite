@@ -73,7 +73,7 @@
       <p>--------------</p>
       <p>(1) These tests allow control sequences.</p>
       <p>(2) These tests require the "totalhits" sequence scoring method.</p>
-      <p>(3) This test requires FASTA scores in the sequence header lines.</p>
+      <p>(3) This test requires <a href="../doc/ame.html#fasta_scores">FASTA scores</a> in the sequence header lines.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -154,15 +154,14 @@
           <p class="meme">Perform standard (non-local) motif enrichment analysis.</p>
 
 	  <!-- mode -->
-          <h2 class="meme">Select the type of control sequences to use</h2>
+          <h2 class="meme">Select the type of control sequences to use <div class="help" data-topic="pop_generate"></div> </h2>
           <div class="subcontent">
             <input type="radio" name="control_type" id="generate_on" value="shuffle" checked>
             <label for="generate_on">Shuffled input sequences</label>
             <input type="radio" name="control_type" id="generate_off" value="user">
             <label for="generate_off">User-provided control sequences</label>
             <input type="radio" name="control_type" id="generate_none" value="none">
-            <label for="generate_none">NONE</label>
-            <div class="help" data-topic="pop_generate"></div>
+            <label for="generate_none">NONE</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
           </div>
           <!-- /mode -->
 
@@ -205,7 +204,9 @@
           <!--{/motifs}-->
 
 	  <!-- scoring -->
-	  <h2 class="meme">Select the sequence scoring method</h2>
+	  <h2 class="meme">Select the sequence scoring method
+            &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_2">&nbsp;
+          </h2>
           <div class="subcontent">
 	    <select class="meme" name="scoring" id="scoring">
 	      <option value="avg" selected>Average odds score</option>
@@ -219,7 +220,9 @@
 
 	  <!-- pvalue_threshold -->
 	  <div id="hits_area" style="display:none">
-	    <h2 class="meme">Choose the motif match threshold</h2>
+	    <h2 class="meme">Choose the motif match threshold
+              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_3">&nbsp;
+            </h2>
             <div class="subcontent">
 	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
 	      <input class="meme numonly sz5" type="text" id="pvalue_threshold"
@@ -230,7 +233,9 @@
 	  <!-- /pvalue_threshold-->
 
 	  <!-- method -->
-	  <h2 class="meme">Select the motif enrichment test</h2>
+	  <h2 class="meme">Select the motif enrichment test
+            &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_4">&nbsp;
+          </h2>
 	  <div class="subcontent">
 	    <select class="meme" name="method" id="method">
 	      <option value="fisher" selected>Fisher's exact test</option>

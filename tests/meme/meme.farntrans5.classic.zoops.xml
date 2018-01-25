@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
+  control_sequences CDATA "" control_count CDATA "" control_positions CDATA "">
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -116,11 +116,12 @@
                 alt CDATA ""
                 width CDATA #REQUIRED
                 sites CDATA #REQUIRED
-                llr CDATA #REQUIRED
                 ic CDATA #REQUIRED
                 re CDATA #REQUIRED
-                bayes_threshold CDATA #REQUIRED
+                llr CDATA #REQUIRED
+                p_value CDATA #REQUIRED
                 e_value CDATA #REQUIRED
+                bayes_threshold CDATA #REQUIRED
                 elapsed_time CDATA #REQUIRED
                 url CDATA ""
 >
@@ -172,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<MEME version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
 <training_set primary_sequences="common/farntrans5.s" primary_count="5" primary_positions="1900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -291,7 +292,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.094877">
+<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.097490">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1316,7 +1317,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.186558">
+<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.192095">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

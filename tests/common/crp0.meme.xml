@@ -172,7 +172,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<MEME version="5.0.0" release="Thu Jan 18 13:39:56 2018 -0800">
 <training_set primary_sequences="crp0.s" primary_count="18" primary_positions="1890" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -249,7 +249,7 @@
 <norand>no</norand>
 <csites>1000</csites>
 <strands>both</strands>
-<brief>0</brief>
+<brief>1000</brief>
 <psp_file></psp_file>
 <priors_file></priors_file>
 <reason_for_stopping>Stopped because requested number of motifs (3) found.</reason_for_stopping>
@@ -263,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.379634">
+<motif id="motif_1" name="TKTGANCNABNTCACAHWT" alt="MEME-1" width="19" sites="18" ic="15.9" re="15.3" llr="191" p_value="2.0e-049" e_value="4.3e-009" bayes_threshold="7.2817" elapsed_time="0.377039">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -956,7 +956,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.615847">
+<motif id="motif_2" name="CGGYGGGG" alt="MEME-2" width="8" sites="2" ic="15.0" re="17.5" llr="24" p_value="2.6e-003" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="0.612283">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1095,7 +1095,7 @@ CGG[CT]GGGG
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="GCATCRGRBSAGA" alt="MEME-3" width="13" sites="3" ic="21.7" re="22.9" llr="48" p_value="3.4e-006" e_value="1.8e+004" bayes_threshold="8.77981" elapsed_time="0.855920">
+<motif id="motif_3" name="GCATCRGRBSAGA" alt="MEME-3" width="13" sites="3" ic="21.7" re="22.9" llr="48" p_value="3.4e-006" e_value="1.8e+004" bayes_threshold="8.77981" elapsed_time="0.850196">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

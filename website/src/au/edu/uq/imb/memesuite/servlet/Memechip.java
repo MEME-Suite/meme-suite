@@ -227,7 +227,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
-    universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("adv_opts"));
+    universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("universal_opts"));
     memeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("meme_opts"));
     dremeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("dreme_opts"));
     centrimoOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("centrimo_opts"));
@@ -268,7 +268,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     main.set("control", control.getComponent());
     main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    main.set("adv_opts", universalOpts.getComponent());
+    main.set("universal_opts", universalOpts.getComponent());
     main.set("meme_opts", memeOpts.getComponent());
     main.set("dreme_opts", dremeOpts.getComponent());
     main.set("centrimo_opts", centrimoOpts.getComponent());

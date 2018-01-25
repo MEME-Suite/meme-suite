@@ -80,6 +80,7 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('html', 'tomtom.html', 'Tomtom HTML output');
+$status->add_file('tsv', 'tomtom.tsv', 'Tomtom TSV output');
 $status->add_file('xml', 'tomtom.xml', 'Tomtom XML output');
 $status->add_file('text', 'tomtom.txt', 'Tomtom text output');
 $status->add_file('qmot', $queries, 'Input query motifs');

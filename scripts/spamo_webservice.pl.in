@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 =head1 NAME
 
-spamo_webservice - Run spamo in a restricted mode and create an index webpage.
+spamo_webservice - Run SpaMo in a restricted mode and create an index webpage.
 
 =head1 SYNOPSIS
 
@@ -10,7 +10,7 @@ spamo_webservice [options] <sequences file> <primary motif> <secondary db patter
   Options:
     -xalph            force expansion of the secondary db motif's alphabet to equal the primary.
     -uploaded <file>  file containing uploaded secondary motif database
-    -margin <margin>  margin parameter passed to spamo
+    -margin <margin>  margin parameter passed to SpaMo 
     -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
     -help             brief help message
 
@@ -76,6 +76,7 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('html', 'spamo.html', 'SpaMo HTML output');
+$status->add_file('tsv', 'spamo.tsv', 'SpaMo TSV output');
 $status->add_file('xml', 'spamo.xml', 'SpaMo XML output');
 $status->add_file('dump', $dump_seqs_tar, 'Spamo dumped sequences');
 $status->add_file('seq', $sequences, 'Input sequences');

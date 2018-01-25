@@ -40,7 +40,7 @@ public class UpdateSequenceDB {
    * Creates a SQLite DataSource for the file.
    * @param dbFile the SQLite database file.
    * @return the created DataSource.
-   * @throws ClassNotFoundException when the SQLite library can not be found in the classpath
+   * @throws ClassNotFoundException when the SQLite library cannot be found in the classpath
    */
   private static SQLiteDataSource getDBSource(File dbFile) throws ClassNotFoundException {
     SQLiteDataSource ds;
@@ -1042,30 +1042,30 @@ public class UpdateSequenceDB {
 
   /**
    * Try to determine the bin directory by checking in order the existence of:
-   * 1. the command line option --bin
-   * 2. the environment variable MEME_BIN_DIR
+   * 1. the command line option --libexec
+   * 2. the environment variable MEME_LIBEXC_DIR
    * 3. the configured value for the ${prefix}/bin
    * 4. the environment variable PATH looking for a folder containing the program fasta-get-markov
    * If options 1-3 are used then the folder is also checked for
    * fasta-get-markov and a IOException is thrown when it is missing.
    * @param config the parsed command line arguments.
    * @return the directory containing the program fasta-get-markov.
-   * @throws IOException if fasta-get-markov can not be found.
+   * @throws IOException if fasta-get-markov cannot be found.
    */
   private static File getBinDir(JSAPResult config) throws IOException {
     File binDir = null;
-    if (config.contains("bin_dir")) {
-      binDir = config.getFile("bin_dir");
-    } else if (System.getenv("MEME_BIN_DIR") != null) {
-      binDir = new File(System.getenv("MEME_BIN_DIR"));
+    if (config.contains("libexec_dir")) {
+      binDir = config.getFile("libexec_dir");
+    } else if (System.getenv("MEME_LIBEXEC_DIR") != null) {
+      binDir = new File(System.getenv("MEME_LIBEXEC_DIR"));
     } else {
       // look for MemeSuite.properties
       InputStream inStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("MemeSuite.properties");
       if (inStream != null) {
         Properties properties = new Properties();
         properties.load(inStream);
-        if (properties.containsKey("bin.dir")) {
-          binDir = new File(properties.getProperty("bin.dir"));
+        if (properties.containsKey("libexec.dir")) {
+          binDir = new File(properties.getProperty("libexec.dir"));
         }
       }
     }
@@ -1081,11 +1081,11 @@ public class UpdateSequenceDB {
           break found;
         }
       }
-      throw new FileNotFoundException("Can not find runnable fasta-get-markov program in path.");
+      throw new FileNotFoundException("Cannot find runnable fasta-get-markov program in path.");
     } else {
       File fastaGetMarkov = new File(binDir, "fasta-get-markov");
       if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
-        throw new FileNotFoundException("Can not find runnable fasta-get-markov program at location " + binDir);
+        throw new FileNotFoundException("Cannot find runnable fasta-get-markov program at location " + binDir);
       }
     }
     return binDir;

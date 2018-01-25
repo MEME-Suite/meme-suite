@@ -262,7 +262,7 @@ public class MotifDBList extends DBList {
               //get details about the motif
               MotifStats stats = null;
               try {
-                stats = MotifValidator.validate(motifFile);
+                stats = MotifValidator.validate(motifFile, null);
               } catch (IOException ignored) { }
               if (stats == null) {
                 logger.log(Level.WARNING, "Failed to validate motifs in file: " + motifFile);

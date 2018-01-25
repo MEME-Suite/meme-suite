@@ -14,7 +14,7 @@
 <!-- Training-set elements -->
 <!ELEMENT training_set (alphabet, ambigs, sequence*, letter_frequencies)>
 <!ATTLIST training_set primary_sequences CDATA #REQUIRED primary_count CDATA #REQUIRED primary_positions CDATA #REQUIRED
-  control_sequences CDATA #REQUIRED control_count CDATA #REQUIRED control_positions CDATA #REQUIRED>
+  control_sequences CDATA "" control_count CDATA "" control_positions CDATA "">
 <!ELEMENT alphabet (letter*)>
 <!ATTLIST alphabet name CDATA #REQUIRED>
 <!ELEMENT ambigs (letter*)>
@@ -116,11 +116,12 @@
                 alt CDATA ""
                 width CDATA #REQUIRED
                 sites CDATA #REQUIRED
-                llr CDATA #REQUIRED
                 ic CDATA #REQUIRED
                 re CDATA #REQUIRED
-                bayes_threshold CDATA #REQUIRED
+                llr CDATA #REQUIRED
+                p_value CDATA #REQUIRED
                 e_value CDATA #REQUIRED
+                bayes_threshold CDATA #REQUIRED
                 elapsed_time CDATA #REQUIRED
                 url CDATA ""
 >
@@ -172,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<MEME version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="1890" control_sequences="Primary sequences shuffled preserving 3-mers" control_count="18" control_positions="1890">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -259,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AHSGYAWWWAAT" alt="MEME-1" width="12" sites="18" ic="9.0" re="8.3" llr="103" p_value="6.0e-001" e_value="6.0e-001" bayes_threshold="6.53916" elapsed_time="0.011169">
+<motif id="motif_1" name="AHSGYAWWWAAT" alt="MEME-1" width="12" sites="18" ic="9.0" re="8.3" llr="103" p_value="6.0e-001" e_value="6.0e-001" bayes_threshold="6.53916" elapsed_time="0.012412">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -742,7 +743,7 @@ A[TAC][GC][GC][CT][AC][AT][AT][TA][AC][ACG][TG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GTGADYDDDNTC" alt="MEME-2" width="12" sites="18" ic="8.5" re="8.7" llr="109" p_value="9.3e-001" e_value="9.3e-001" bayes_threshold="6.53916" elapsed_time="0.015867">
+<motif id="motif_2" name="GTGADYDDDNTC" alt="MEME-2" width="12" sites="18" ic="8.5" re="8.7" llr="109" p_value="9.3e-001" e_value="9.3e-001" bayes_threshold="6.53916" elapsed_time="0.017228">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

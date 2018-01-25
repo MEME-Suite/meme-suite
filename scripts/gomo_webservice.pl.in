@@ -72,8 +72,8 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # declare some derived file names
 # setup status page
 $status->add_file('html', 'gomo.html', 'GOMo HTML output');
+$status->add_file('tsv', 'gomo.tsv', 'GOMo TSV output');
 $status->add_file('xml', 'gomo.xml', 'GOMo XML output');
-$status->add_file('text', 'gomo.txt', 'GOMo text output');
 $status->add_file('motifs', $motifs, 'Input motifs');
 $status->add_file('marker');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");

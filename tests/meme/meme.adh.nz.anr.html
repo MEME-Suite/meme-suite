@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Sat Oct 28 09:21:30 2017 -0700",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/adh.s", "-oc", "results/meme46", "-mod", "anr",
@@ -315,7 +315,7 @@
             "re": 28.0,
             "llr": 602,
             "bt": 8.82305,
-            "time": 0.284375,
+            "time": 0.290482,
             "psm": [
               [
                 171, -323, -681, -627, -412, -668, -561, 95, -607, -329, 25,
@@ -680,7 +680,7 @@
             "re": 27.9,
             "llr": 600,
             "bt": 9.56736,
-            "time": 0.532996,
+            "time": 0.538102,
             "psm": [
               [
                 -156, -177, -355, 42, 226, -85, -75, -59, -294, 95, -185,
@@ -6059,7 +6059,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  if (data.options.brief) {
+  if (data.sequence_db.primary_count > data.options.brief) {
     set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
@@ -6929,7 +6929,7 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  if (sequences) {		// no sequences if --brief
+  if (sequences) {		// no sequences if -brief
     for (i = 0; i < sequences.length; i++) {
       sequence = sequences[i];
       sequence["sites"] = [];
@@ -6972,7 +6972,7 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    if (data.options.brief) {
+    if (data.sequence_db.primary_count > data.options.brief) {
       $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
     } else {
       make_blocks();

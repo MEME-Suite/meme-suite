@@ -217,7 +217,7 @@
     <div class="pop_content" id="pop_meme_norand">
       <p>If your (primary) sequences are sorted in order of confidence (best to worst)
       then you should select this option.  This will cause MEME not to randomize
-      the the order of the (primary) sequences before sampling them if 
+      the the order of the (primary) sequences before sampling starting points if 
       there are more than 1000 sequences.  See the 
       <a href="../doc/meme.html?doc_type=cmd#norand">MEME documentation</a> 
       for the <span class="popt">-norand</span> option for more details.</p>
@@ -323,7 +323,7 @@
           <!--{subtitle}-->Enter the (equal-length) nucleotide sequences to be analyzed.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
-          <!--{max_seq_total}-->100000000<!--{/max_seq_total}-->
+          <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
           </p>
@@ -337,7 +337,7 @@
           <!--{subtitle}-->MEME-ChIP will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
-          <!--{max_seq_total}-->100000000<!--{/max_seq_total}-->
+          <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/control}-->
@@ -355,32 +355,33 @@
 
           <!--{job_details/}-->
 
-          <!-- Advanced Options -->
+	  <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
-          <!--{adv_opts}-->
-            <!--{prefix}-->adv_opts<!--{/prefix}-->
-            <!--{title}-->Universal options<!--{/title}-->
-            <!--{change_fn}-->general_changed<!--{/change_fn}-->
-            <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
-          <!--{/adv_opts}-->
-          <div>
-            
-            <!--{bfile}-->
-              <!--{prefix}-->background<!--{/prefix}-->
-              <!--{alphabets}-->DNA<!--{/alphabets}-->
-              <!--{enable_zero_order/}-->
-              <!--{enable_high_order/}-->
-              <!--{enable_upload/}-->
-              <!--{selected}-->high<!--{/selected}-->
-              <!--{register}-->register_component<!--{/register}-->
-            <!--{/bfile}-->
 
-            <h3 class="meme top">Scan both DNA strands?</h3>
-            <input type="checkbox" value="1" id="norc" name="norc">
-            <label for="norc">scan given strand only</label>
-            <div class="help" data-topic="pop_norc"></div>
+	  <!--{universal_opts}-->
+	    <!--{prefix}-->universal_opts<!--{/prefix}-->
+	    <!--{title}-->Universal options<!--{/title}-->
+	    <!--{change_fn}-->general_changed<!--{/change_fn}-->
+	    <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
+	  <!--{/universal_opts}-->
+	  <div>
+	    <!--{bfile}-->
+	      <!--{prefix}-->background<!--{/prefix}-->
+	      <!--{alphabets}-->DNA<!--{/alphabets}-->
+	      <!--{enable_zero_order/}-->
+	      <!--{enable_high_order/}-->
+	      <!--{enable_upload/}-->
+	      <!--{selected}-->high<!--{/selected}-->
+	      <!--{register}-->register_component<!--{/register}-->
+	    <!--{/bfile}-->
 
-          </div>
+	    <h3 class="meme top">Scan both DNA strands?</h3>
+	    <input type="checkbox" value="1" id="norc" name="norc">
+	    <label for="norc">scan given strand only</label>
+	    <div class="help" data-topic="pop_norc"></div>
+
+	  </div>
+
           <!--{meme_opts}-->
             <!--{prefix}-->meme_opts<!--{/prefix}-->
             <!--{title}-->MEME options<!--{/title}-->
@@ -436,12 +437,15 @@
             <label for="meme_pal">look for palindromes only</label>
             <div class="help" data-topic="pop_meme_pal"></div>
 
-            <h3 class="meme">Should MEME randomize the sequence order before sampling?</h3>
+            <h3 class="meme">Should MEME randomize the sequence order before sampling starting points?
+              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_2">
+            </h3>
             <input type="checkbox" value="1" id="meme_norand" name="meme_norand">
-            <label for="meme_norand">Sequence order will not be randomized</label>
+              <label for="meme_norand">Sequence order will not be randomized</label>
             <div class="help" data-topic="pop_meme_norand"></div>
 
           </div>
+
           <!--{dreme_opts}-->
             <!--{prefix}-->dreme_opts<!--{/prefix}-->
             <!--{title}-->DREME options<!--{/title}-->

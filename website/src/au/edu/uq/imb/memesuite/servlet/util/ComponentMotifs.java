@@ -251,7 +251,8 @@ public class ComponentMotifs extends PageComponent {
         }
         try {out.close();} finally {out = null;}
         try {in.close();} finally {in = null;}
-        statistics = MotifValidator.validate(file);
+        //feedback.whine("Before " + fieldName + " did not pass validation.");
+        statistics = MotifValidator.validate(file, feedback);
         if (statistics == null) {
           feedback.whine("The " + fieldName + " did not pass validation.");
         } else if (!alphType.matches(statistics.getAlphabet())) {

@@ -27,16 +27,12 @@ function register_component(id, element, controler) {
 function check() {
   "use strict";
   var alphs = null;
-  if (alphabet != null) {
-    alphs = alphabet.get_alphabets();
-  }
   if (motifs != null) {
-    if (!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
-    if (alphs == null) alphs = motifs.get_alphabets();
+    alphs = motifs.get_alphabets();
   }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
-    if (alphs == null) alphs = sequences.get_alphabets();
+    //if (alphs == null) alphs = sequences.get_alphabets();
   }
   if (!check_job_details()) return false;
   return true;

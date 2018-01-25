@@ -61,7 +61,6 @@ function general_changed() {
   "use strict";
   if (background != null && background.changed()) return true;
   if ($("norc").checked) return true;
-  if ($("norand").checked) return true;
   return false;
 }
 
@@ -69,7 +68,6 @@ function general_reset(evt) {
   "use strict";
   if (background != null) background.reset();
   $("norc").checked = false;
-  $("norand").checked = false;
 }
 
 function meme_check(alphs) {

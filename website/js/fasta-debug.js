@@ -603,7 +603,7 @@ FastaHandler.prototype.summary = function () {
   };
   // file size warning
   if (this.max_file_size != null && this.file_size > this.max_file_size) {
-    add(false, "Large file", ["File is " + (Math.round(this.file_size / (1<<20) )) + "MB"])
+    add(false, "Large file. ", ["File is " + (Math.round(this.file_size / (1<<20) )) + "MB"] + ". ")
   }
   // encoding or format error
   help = " - re-save as plain text; either Unicode UTF-8 (no Byte Order Mark) or ASCII";
@@ -627,26 +627,26 @@ FastaHandler.prototype.summary = function () {
   }
   // alphabet warning
   if (this.sequence_count === 0) {
-    add(true, "No sequences found");
+    add(true, "No sequences found. ");
   }
   // junk
   if (this.junk.faults() > 0) {
     reason = "Found some text that is not part of any sequence or weights on " +
-      (this.junk.line_count == 1 ? "line " : "lines ") + this.junk.lines_str();
-    add(true, "Junk text found", [reason]);
+      (this.junk.line_count == 1 ? "line " : "lines ") + this.junk.lines_str() + ". ";
+    add(true, "Junk text found. ", [reason]);
   }
   // weights
   if (this.bad_weight.faults() > 0) {
     if (this.bad_weight.faults() == 1) {
       reason = "Found a sequence weight that was not in the correct " +
-        "range (0 < weight \u2264 1) on line " + this.bad_weight.lines_str();
+        "range (0 < weight \u2264 1) on line " + this.bad_weight.lines_str() + ". ";
     } else {
       reason = "Found " + this.bad_weight.faults() + " sequences weights that " +
         "were not in the correct range (0 < weight \u2264 1) on " +
         (this.bad_weight.line_count == 1 ? "line " : "lines ") +
-        this.bad_weight.lines_str();
+        this.bad_weight.lines_str() + ". ";
     }
-    add(true, "Sequence weights out of range", [reason]);
+    add(true, "Sequence weights out of range. ", [reason]);
   }
   // missing sequence identifiers
   if (this.missing_name.faults() > 0) {
@@ -657,7 +657,7 @@ FastaHandler.prototype.summary = function () {
         " sequence identifiers on lines ";
     }
     reason += this.missing_name.lines_str();
-    add(true, "Sequence identifier missing - all sequences must have identifiers", [reason]);
+    add(true, "Sequence identifier missing - all sequences must have identifiers. ", [reason]);
   }
   // duplicated sequence identifiers
   if (this.duplicate_name.faults() > 0) {
@@ -666,8 +666,8 @@ FastaHandler.prototype.summary = function () {
     } else {
       reason = "Found " + this.duplicate_name.faults() + " duplicated sequence identifiers on lines ";
     }
-    reason += this.duplicate_name.lines_str();
-    add(true, "Sequence identifier duplicated - identifiers must be unique", [reason]);
+    reason += this.duplicate_name.lines_str() + ". ";
+    add(true, "Sequence identifier duplicated - identifiers must be unique. ", [reason]);
   }
   // sequence length
   if (this.short_sequence.faults() > 0 || this.long_sequence.faults() > 0) {
@@ -680,7 +680,7 @@ FastaHandler.prototype.summary = function () {
         reason = "Found " + this.short_sequence.faults() + " sequences shorter " +
           "than the minimum allowed length of " + this.min_seq_length + " on lines ";
       }
-      reason += this.short_sequence.lines_str();
+      reason += this.short_sequence.lines_str() + ". ";
       reasons.push(reason);
     }
     if (this.long_sequence.faults() > 0) {
@@ -691,10 +691,10 @@ FastaHandler.prototype.summary = function () {
         reason = "Found " + this.long_sequence.faults() + " sequences longer " +
           "than the maximum allowed length of " + this.max_seq_length + " on lines ";
       }
-      reason += this.long_sequence.lines_str();
+      reason += this.long_sequence.lines_str() + ". ";
       reasons.push(reason);
     }
-    add(true, "Sequence length out of bounds", reasons);
+    add(true, "Sequence length out of bounds. ", reasons);
   }
   // sequence data problems
   if (this.seq_errors > 0) {
@@ -712,7 +712,7 @@ FastaHandler.prototype.summary = function () {
           "characters " + this.seq_gap.letters_sep() + " on ";
       }
       reason += (this.seq_gap.line_count == 1 ? "line " : "lines ") +
-        this.seq_gap.lines_str();
+        this.seq_gap.lines_str() + ". ";
       reasons.push(reason);
     }
     // report ambiguous characters
@@ -725,7 +725,7 @@ FastaHandler.prototype.summary = function () {
           "characters " + this.seq_ambig.letters_sep() + " on ";
       }
       reason += (this.seq_ambig.line_count == 1 ? "line " : "lines ") +
-        this.seq_ambig.lines_str();
+        this.seq_ambig.lines_str() + ". ";
       reasons.push(reason);
     }
     // report masking characters
@@ -738,7 +738,7 @@ FastaHandler.prototype.summary = function () {
           "characters " + this.seq_mask.letters_sep() + " on ";
       }
       reason += (this.seq_mask.line_count == 1 ? "line " : "lines ") +
-        this.seq_mask.lines_str();
+        this.seq_mask.lines_str() + ". ";
       reasons.push(reason);
     }
     // report lowercase characters
@@ -751,7 +751,7 @@ FastaHandler.prototype.summary = function () {
           "characters " + this.seq_lc.letters_sep() + " on ";
       }
       reason += (this.seq_lc.line_count == 1 ? "line " : "lines ") +
-        this.seq_lc.lines_str();
+        this.seq_lc.lines_str() + ". ";
       reasons.push(reason);
     }
     // report non-alpha characters
@@ -766,10 +766,10 @@ FastaHandler.prototype.summary = function () {
           "not in the alphabet on ";
       }
       reason += (this.seq_non_alpha.line_count == 1 ? "line " : "lines ") +
-        this.seq_non_alpha.lines_str();
+        this.seq_non_alpha.lines_str() + ". ";
       reasons.push(reason);
     }
-    add(true, "Sequence contains bad characters", reasons);
+    add(true, "Sequence contains bad characters. ", reasons);
   }
   // report comments
   if (this.comment.faults() > 0) {
@@ -778,19 +778,19 @@ FastaHandler.prototype.summary = function () {
     } else {
       reason = "Found " + this.comment.faults() + " comments on lines ";
     }
-    reason += this.comment.lines_str();
-    add(true, "Unsupported comments - comment lines must be removed", [reason]);
+    reason += this.comment.lines_str() + '.';
+    add(true, "Unsupported comments - comment lines must be removed. ", [reason]);
   }
   // report unusual chevrons
   if (this.chevron.faults() > 0) {
     if (this.chevron.faults() == 1) {
       reason = "Found a '>' character on line " + this.chevron.lines_str() +
-        " which is not at the begining";
+        " which is not at the beginning.";
     } else {
       reason = "Found " + this.chevron.faults() + " '>' characters on lines " + 
-        this.chevron.lines_str() + " where the '>' is not at the begining";
+        this.chevron.lines_str() + " where the '>' is not at the beginning.";
     }
-    add(false, "Potential malformed sequence start", [reason]);
+    add(false, "Potential malformed sequence start. ", [reason]);
   }
   // report long sequence identifiers
   if (this.long_name.faults() > 0) {
@@ -798,10 +798,10 @@ FastaHandler.prototype.summary = function () {
       reason = "Found a sequence with a long identifier on line ";
     } else {
       reason = "Found " + this.long_name.faults() + 
-        " sequences with long identifiers on lines ";
+        " sequences with long identifiers on lines. ";
     }
-    reason += this.long_name.lines_str();
-    add(false, "Long sequence identifiers may cause problems", [reason]);
+    reason += this.long_name.lines_str() + ". ";
+    add(false, "Long sequence identifiers may cause problems. ", [reason]);
 
   }
   // report long sequence descriptions
@@ -810,21 +810,21 @@ FastaHandler.prototype.summary = function () {
       reason = "Found a sequence with a long description on line ";
     } else {
       reason = "Found " + this.long_description.faults() + 
-        " sequences with long descriptions on lines ";
+        " sequences with long descriptions on lines. ";
     }
-    reason += this.long_description.lines_str();
-    add(false, "Long sequence descriptions may cause problems", [reason]);
+    reason += this.long_description.lines_str() + '.';
+    add(false, "Long sequence descriptions may cause problems. ", [reason]);
   }
   // report sequence count excess
   if (this.max_seq_count != null && this.sequence_count > this.max_seq_count) {
-    add(true, "Too many sequences", ["Found " + this.sequence_count + 
-        " sequences but this only accepts up to " + this.max_seq_count]);
+    add(true, "Too many sequences. ", ["Found " + this.sequence_count + 
+        " sequences but this program only accepts up to " + this.max_seq_count + ". "]);
   }
   // report sequence length total excess
   if (this.max_seq_total != null && this.sequence_total > this.max_seq_total) {
-    add(true, "Combined sequence length exceeds maximum", 
+    add(true, "Combined sequence length exceeds maximum. ", 
         ["Found sequences with lengths totaling " + this.sequence_total +
-        " but this only accepts a total length up to " + this.max_seq_total]);
+        " but this program only accepts a total length up to " + this.max_seq_total + ". "]);
   }
   // clear updated state
   this.updated = false;

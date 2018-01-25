@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.0.0",
-        "release": "Sat Oct 28 09:21:30 2017 -0700",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/adh.s", "-oc", "results/meme31", "-mod", "oops",
@@ -315,7 +315,7 @@
             "re": 19.5,
             "llr": 446,
             "bt": 8.18427,
-            "time": 0.042050,
+            "time": 0.042779,
             "psm": [
               [
                 -268, -317, -207, 137, -39, -68, 75, -358, 46, 20, 220, 59,
@@ -696,7 +696,7 @@
             "re": 20.0,
             "llr": 458,
             "bt": 8.18427,
-            "time": 0.071487,
+            "time": 0.075829,
             "psm": [
               [
                 202, 229, -661, -657, -622, 197, -580, -640, -674, -652, -576,
@@ -6153,7 +6153,7 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_ic", motif["ic"]);
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
-  if (data.options.brief) {
+  if (data.sequence_db.primary_count > data.options.brief) {
     set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
@@ -7023,7 +7023,7 @@ function pre_load_setup() {
   motifs = data["motifs"];
   sequences = data["sequence_db"]["sequences"];
   max_seq_len = 1;
-  if (sequences) {		// no sequences if --brief
+  if (sequences) {		// no sequences if -brief
     for (i = 0; i < sequences.length; i++) {
       sequence = sequences[i];
       sequence["sites"] = [];
@@ -7066,7 +7066,7 @@ function post_load_setup() {
   update_scroll_pad();
   if (data["motifs"].length > 0) {
     make_motifs();
-    if (data.options.brief) {
+    if (data.sequence_db.primary_count > data.options.brief) {
       $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
     } else {
       make_blocks();

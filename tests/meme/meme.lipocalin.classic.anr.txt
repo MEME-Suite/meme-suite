@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
+MEME version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme-suite.org .
@@ -225,7 +225,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.12 secs.
+Time  0.11 secs.
 
 ********************************************************************************
 
@@ -409,7 +409,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.21 secs.
+Time  0.20 secs.
 
 ********************************************************************************
 

@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 =head1 NAME
 
-momo_webservice - Run MOMO program
+momo_webservice - Run MoMo program
 
 =head1 SYNOPSIS
 

@@ -95,7 +95,14 @@ public class MotifValidator {
 
   }
 
-  private static void tagAtrs(XMLStreamReader cursor, boolean disallowUnknown, Attr... attributes) throws XMLStreamException{
+  private static void nextTag(XMLStreamReader cursor, FeedbackHandler feedback) throws XMLStreamException{
+    //boolean trace = true;		// Set true for debugging parsing problems
+    boolean trace = false;		// Set false for normal
+    cursor.nextTag();
+    if (trace && feedback != null) feedback.whine(cursor.getLocalName());
+  }
+
+  private static void tagAtrs(XMLStreamReader cursor, boolean disallowUnknown, FeedbackHandler feedback, Attr... attributes) throws XMLStreamException{
     final int len = cursor.getAttributeCount();
     Map<String,Attr> attributesLookup = new TreeMap<String, Attr>();
     for (Attr attribute : attributes) attributesLookup.put(attribute.name, attribute);
@@ -104,29 +111,32 @@ public class MotifValidator {
       String value = cursor.getAttributeValue(i);
       Attr attr = attributesLookup.get(name);
       if (attr == null) {
-        if (disallowUnknown) throw new XMLStreamException("Unknown attribute " + name, cursor.getLocation());
+        //if (disallowUnknown) throw new XMLStreamException("Unknown attribute " + name, cursor.getLocation());
+        if (disallowUnknown && feedback != null) feedback.whine("Unknown attribute " + name + " " + cursor.getLocation());
         continue;
       }
       if (!attr.store(value)) {
-        throw new XMLStreamException("Attribute " + name + " has invalid value", cursor.getLocation());
+        //throw new XMLStreamException("Attribute " + name + " has invalid value", cursor.getLocation());
+        if (feedback != null) feedback.whine("Attribute " + name + " has invalid value " + cursor.getLocation());
       }
     }
     for (Attr attribute : attributes) {
       if (attribute.isRequired() && attribute.getValue() == null) {
-        throw new XMLStreamException("Missing attribute " + attribute.name, cursor.getLocation());
+        //throw new XMLStreamException("Missing attribute " + attribute.name, cursor.getLocation());
+        if (feedback != null) feedback.whine("Missing attribute " + attribute.name + " " + cursor.getLocation());
       }
     }
   }
 
-  private static BigDecimal[] parseAlphabetArrayMemeXML(XMLStreamReader cursor, Map<String,String> id2sym, Alph alph) throws XMLStreamException {
+  private static BigDecimal[] parseAlphabetArrayMemeXML(XMLStreamReader cursor, FeedbackHandler feedback, Map<String,String> id2sym, Alph alph) throws XMLStreamException {
     BigDecimal[] values = new BigDecimal[alph.sizeCore()];
     Arrays.fill(values, null);
     cursor.require(START_ELEMENT, null, "alphabet_array");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     for (int i = 0; i < alph.sizeCore(); i++) {
       cursor.require(START_ELEMENT, null, "value");
       Attr letterId = new Attr("letter_id");
-      tagAtrs(cursor, true, letterId);
+      tagAtrs(cursor, true, null, letterId);
       String sym = id2sym.get(letterId.getValue());
       if (sym == null) throw new XMLStreamException("Unknown letter_id!", cursor.getLocation());
       Symbol symbol = alph.find(sym);
@@ -139,39 +149,44 @@ public class MotifValidator {
         throw new XMLStreamException("Value is not a number!", e);
       }
       cursor.require(END_ELEMENT, null, "value");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(END_ELEMENT, null, "alphabet_array");
     return values;
   }
 
-  private static BigDecimal[][] parseAlphabetMatrixMemeXML(XMLStreamReader cursor, Map<String,String> id2sym, Alph alph, int length) throws XMLStreamException {
+  private static BigDecimal[][] parseAlphabetMatrixMemeXML(XMLStreamReader cursor, FeedbackHandler feedback, Map<String,String> id2sym, Alph alph, int length) throws XMLStreamException {
     List<BigDecimal[]> values = new ArrayList<BigDecimal[]>();
     cursor.require(START_ELEMENT, null, "alphabet_matrix");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     for (int i = 0; i < length; i++) {
       cursor.require(START_ELEMENT, null, "alphabet_array");
-      values.add(parseAlphabetArrayMemeXML(cursor, id2sym, alph));
+      values.add(parseAlphabetArrayMemeXML(cursor, feedback, id2sym, alph));
       cursor.require(END_ELEMENT, null, "alphabet_array");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(END_ELEMENT, null, "alphabet_matrix");
     return values.toArray(new BigDecimal[values.size()][]);
   }
 
-  private static void parseMemeXML(MotifStats stats, XMLStreamReader cursor) throws XMLStreamException, AlphParser.AlphParseException {
+  private static void parseMemeXML(MotifStats stats, XMLStreamReader cursor, FeedbackHandler feedback) throws XMLStreamException, AlphParser.AlphParseException {
     Map<String,String> id2sym = new TreeMap<String, String>();
     cursor.require(START_ELEMENT, null, "MEME");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "training_set");
-    tagAtrs(cursor, true, new Attr("datafile"), new Attr("length"));
-    cursor.nextTag();
+    tagAtrs(cursor, true, feedback, 
+      // post 5.0 format
+      new Attr("primary_sequences", true), new Attr("primary_count", true), new Attr("primary_positions", true),
+      new Attr("control_sequences", true), new Attr("control_count", true), new Attr("control_positions", true),
+      // pre 5.0 format
+      new Attr("datafile", true), new Attr("length", true));
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "alphabet");
     Attr alphabetId = new AttrRegex("id", "^(amino-acid|nucleotide)$", true),
         alphabetLength = new AttrRegex("length", "^(\\d+)$", true),
         alphabetName = new Attr("name", true),
         alphabetLike = new AttrRegex("like", "^(?:rna|dna|protein)$", true);
-    tagAtrs(cursor, true, alphabetId, alphabetLength, alphabetName, alphabetLike);
+    tagAtrs(cursor, true, null, alphabetId, alphabetLength, alphabetName, alphabetLike);
     Alph alph;
     AlphParser parser = null;
     if (alphabetId.getValue() != null) {
@@ -185,60 +200,60 @@ public class MotifValidator {
       parser = new AlphParser();
       parser.parseHeader(alphabetName.getValue(), (alphabetLike.getValue() != null ? alphabetLike.getValue().toUpperCase() : null));
     }
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     while (!(cursor.isEndElement() && cursor.getLocalName().equals("alphabet"))) {
       cursor.require(START_ELEMENT, null, "letter");
       Attr letterAliases = new Attr("aliases", true), letterColour = new Attr("colour", true),
           letterComplement = new Attr("complement", true), letterEquals = new Attr("equals", true),
           letterId = new Attr("id"), letterName = new Attr("name", true), letterSymbol = new AttrRegex("symbol", "^(.)$");
-      tagAtrs(cursor, true, letterAliases, letterColour, letterComplement, letterEquals, letterId, letterName, letterSymbol);
-      cursor.nextTag();
+      tagAtrs(cursor, true, null, letterAliases, letterColour, letterComplement, letterEquals, letterId, letterName, letterSymbol);
+      nextTag(cursor, feedback);
       id2sym.put(letterId.getValue(), letterSymbol.getValue());
       if (parser != null) {
         parser.parseSymbol(letterSymbol.getValue(), letterName.getValue(), letterColour.getValue(),
             letterComplement.getValue(), letterEquals.getValue(), letterAliases.getValue());
       }
       cursor.require(END_ELEMENT, null, "letter");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     if (parser != null) {
       alph = parser.parseDone();
     }
     stats.setAlphabet(alph);
     cursor.require(END_ELEMENT, null, "alphabet");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (alphabetId.getValue() != null) {
       cursor.require(START_ELEMENT, null, "ambigs");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       while (!(cursor.isEndElement() && cursor.getLocalName().equals("ambigs"))) {
         cursor.require(START_ELEMENT, null, "letter");
-        tagAtrs(cursor, true, new Attr("id"), new Attr("symbol"));
-        cursor.nextTag();
+        tagAtrs(cursor, true, null, new Attr("id"), new Attr("symbol"));
+        nextTag(cursor, feedback);
         cursor.require(END_ELEMENT, null, "letter");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       }
       cursor.require(END_ELEMENT, null, "ambigs");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     do {
       cursor.require(START_ELEMENT, null, "sequence");
-      tagAtrs(cursor, true, new Attr("id"), new Attr("length"), new Attr("name"), new Attr("weight"));
-      cursor.nextTag();
+      tagAtrs(cursor, true, feedback, new Attr("id"), new Attr("length"), new Attr("name"), new Attr("weight"));
+      nextTag(cursor, feedback);
       cursor.require(END_ELEMENT, null, "sequence");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     } while (cursor.isStartElement() && cursor.getLocalName().equals("sequence"));
     cursor.require(START_ELEMENT, null, "letter_frequencies");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "alphabet_array");
-    parseAlphabetArrayMemeXML(cursor, id2sym, alph);
+    parseAlphabetArrayMemeXML(cursor, feedback, id2sym, alph);
     cursor.require(END_ELEMENT, null, "alphabet_array");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "letter_frequencies");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "training_set");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "model");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "command_line");
     for (cursor.next(); !(cursor.isEndElement() && cursor.getLocalName().equals("command_line")); cursor.next()) {
       if (!(cursor.isStartElement() && cursor.getLocalName().equals("arg") ||
@@ -247,243 +262,301 @@ public class MotifValidator {
       }
     }
     cursor.require(END_ELEMENT, null, "command_line");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "host");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "host");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "type");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "type");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "nmotifs");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "nmotifs");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "evalue_threshold");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "evalue_threshold");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "object_function");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "object_function");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
+    try {
+      // post 5.0
+      cursor.require(START_ELEMENT, null, "spfun");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "spfun");
+    } catch (XMLStreamException e) {
+      // pre 5.0
+      cursor.require(START_ELEMENT, null, "use_llr");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "use_llr");
+    }
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "min_width");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "min_width");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "max_width");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "max_width");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.isStartElement() && cursor.getLocalName().equals("minic")) {
       cursor.require(START_ELEMENT, null, "minic");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "minic");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(START_ELEMENT, null, "wg");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "wg");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "ws");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "ws");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "endgaps");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "endgaps");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.isStartElement() && cursor.getLocalName().equals("substring")) {
       cursor.require(START_ELEMENT, null, "substring");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "substring");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(START_ELEMENT, null, "minsites");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "minsites");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "maxsites");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "maxsites");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "wnsites");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "wnsites");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.isStartElement() && cursor.getLocalName().equals("prob")) {
       cursor.require(START_ELEMENT, null, "prob");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "prob");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(START_ELEMENT, null, "spmap");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "spmap");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "spfuzz");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "spfuzz");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "prior");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "prior");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "beta");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "beta");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "maxiter");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "maxiter");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "distance");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "distance");
-    cursor.nextTag();
-    cursor.require(START_ELEMENT, null, "num_sequences");
-    cursor.getElementText();
-    cursor.require(END_ELEMENT, null, "num_sequences");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
+    try {
+      // pre 5.0
+      cursor.require(START_ELEMENT, null, "num_sequences");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "num_sequences");
+      nextTag(cursor, feedback);
+    } catch (XMLStreamException e) {
+      // post 5.0
+    }
     cursor.require(START_ELEMENT, null, "num_positions");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "num_positions");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "seed");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "seed");
-    cursor.nextTag();
-    cursor.require(START_ELEMENT, null, "seqfrac");
-    cursor.getElementText();
-    cursor.require(END_ELEMENT, null, "seqfrac");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
+    try {
+      // post 5.0
+      cursor.require(START_ELEMENT, null, "hsfrac");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "hsfrac");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "searchsize");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "searchsize");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "maxsize");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "maxsize");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "norand");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "norand");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "csites");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "csites");
+    } catch (XMLStreamException e) {
+      // pre 5.0
+      cursor.require(START_ELEMENT, null, "ctfrac");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "ctfrac");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "maxwords");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "maxwords");
+    }
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "strands");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "strands");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
+    try {
+      // post 5.0
+      cursor.require(START_ELEMENT, null, "brief");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "brief");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "psp_file");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "psp_file");
+      nextTag(cursor, feedback);
+    } catch (XMLStreamException e) {
+      // pre 5.0
+    }
     cursor.require(START_ELEMENT, null, "priors_file");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "priors_file");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "reason_for_stopping");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "reason_for_stopping");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "background_frequencies");
-    tagAtrs(cursor, true, new Attr("source"));
-    cursor.nextTag();
+    tagAtrs(cursor, true, null, new Attr("source"), new Attr("order"));
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "alphabet_array");
-    parseAlphabetArrayMemeXML(cursor, id2sym, alph);
+    parseAlphabetArrayMemeXML(cursor, feedback, id2sym, alph);
     cursor.require(END_ELEMENT, null, "alphabet_array");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "background_frequencies");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "model");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "motifs");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     while (!(cursor.isEndElement() && cursor.getLocalName().equals("motifs"))) {
       cursor.require(START_ELEMENT, null, "motif");
       Attr aMotifWidth = new AttrRegex("width", "^(\\d+)$");
-      tagAtrs(cursor, true, new Attr("bayes_threshold"), new Attr("e_value"), new Attr("elapsed_time"), new Attr("ic"),
-          new Attr("id"), new Attr("llr"), new Attr("name"), new Attr("re"), new Attr("sites"), new Attr("url", true), aMotifWidth);
+      tagAtrs(cursor, true, feedback, new Attr("id"), new Attr("name"), new Attr("alt", true), aMotifWidth, new Attr("sites"), new Attr("ic"), new Attr("re"), new Attr("llr"), new Attr("p_value", true), new Attr("e_value"), new Attr("bayes_threshold"), new Attr("elapsed_time"), new Attr("url", true));
       int motifWidth;
       try {
         motifWidth = Integer.parseInt(aMotifWidth.getValue());
       } catch (NumberFormatException e) {
         throw new XMLStreamException("Failed to parse motif width as a number.", cursor.getLocation(), e);
       }
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(START_ELEMENT, null, "scores");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(START_ELEMENT, null, "alphabet_matrix");
-      parseAlphabetMatrixMemeXML(cursor, id2sym, alph, motifWidth);
+      parseAlphabetMatrixMemeXML(cursor, feedback, id2sym, alph, motifWidth);
       cursor.require(END_ELEMENT, null, "alphabet_matrix");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(END_ELEMENT, null, "scores");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(START_ELEMENT, null, "probabilities");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(START_ELEMENT, null, "alphabet_matrix");
-      parseAlphabetMatrixMemeXML(cursor, id2sym, alph, motifWidth);
+      parseAlphabetMatrixMemeXML(cursor, feedback, id2sym, alph, motifWidth);
       cursor.require(END_ELEMENT, null, "alphabet_matrix");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(END_ELEMENT, null, "probabilities");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       if (cursor.isStartElement() && cursor.getLocalName().equals("regular_expression")) {
         cursor.require(START_ELEMENT, null, "regular_expression");
         cursor.getElementText();
         cursor.require(END_ELEMENT, null, "regular_expression");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       }
       cursor.require(START_ELEMENT, null, "contributing_sites");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       do {
         cursor.require(START_ELEMENT, null, "contributing_site");
-        tagAtrs(cursor, true, new Attr("position"), new Attr("pvalue"), new Attr("sequence_id"), new Attr("strand", true));
-        cursor.nextTag();
+        tagAtrs(cursor, true, null, new Attr("position"), new Attr("pvalue"), new Attr("sequence_id"), new Attr("strand", true));
+        nextTag(cursor, feedback);
         cursor.require(START_ELEMENT, null, "left_flank");
         cursor.getElementText();
         cursor.require(END_ELEMENT, null, "left_flank");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
         cursor.require(START_ELEMENT, null, "site");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
         do {
           cursor.require(START_ELEMENT, null, "letter_ref");
-          tagAtrs(cursor, true, new Attr("letter_id"));
-          cursor.nextTag();
+          tagAtrs(cursor, true, null, new Attr("letter_id"));
+          nextTag(cursor, feedback);
           cursor.require(END_ELEMENT, null, "letter_ref");
-          cursor.nextTag();
+          nextTag(cursor, feedback);
         } while (!(cursor.isEndElement() && cursor.getLocalName().equals("site")));
         cursor.require(END_ELEMENT, null, "site");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
         cursor.require(START_ELEMENT, null, "right_flank");
         cursor.getElementText();
         cursor.require(END_ELEMENT, null, "right_flank");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
         cursor.require(END_ELEMENT, null, "contributing_site");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       } while (!(cursor.isEndElement() && cursor.getLocalName().equals("contributing_sites")));
       cursor.require(END_ELEMENT, null, "contributing_sites");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       cursor.require(END_ELEMENT, null, "motif");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       stats.addMotif(motifWidth);
     }
     cursor.require(END_ELEMENT, null, "motifs");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.isStartElement() && cursor.getLocalName().equals("scanned_sites_summary")) {
       cursor.require(START_ELEMENT, null, "scanned_sites_summary");
-      tagAtrs(cursor, true, new Attr("p_thresh"));
-      cursor.nextTag();
+      tagAtrs(cursor, true, null, new Attr("p_thresh"));
+      nextTag(cursor, feedback);
       do {
         cursor.require(START_ELEMENT, null, "scanned_sites");
-        tagAtrs(cursor, true, new Attr("num_sites"), new Attr("pvalue"), new Attr("sequence_id"));
-        cursor.nextTag();
+        tagAtrs(cursor, true, null, new Attr("num_sites"), new Attr("pvalue"), new Attr("sequence_id"));
+        nextTag(cursor, feedback);
         while (!(cursor.isEndElement() && cursor.getLocalName().equals("scanned_sites"))) {
           cursor.require(START_ELEMENT, null, "scanned_site");
-          tagAtrs(cursor, true, new Attr("motif_id"), new Attr("position"), new Attr("pvalue"),
+          tagAtrs(cursor, true, null, new Attr("motif_id"), new Attr("position"), new Attr("pvalue"),
               new AttrRegex("strand", "^(minus|none|plus)$"));
-          cursor.nextTag();
+          nextTag(cursor, feedback);
           cursor.require(END_ELEMENT, null, "scanned_site");
-          cursor.nextTag();
+          nextTag(cursor, feedback);
         }
         cursor.require(END_ELEMENT, null, "scanned_sites");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       } while (!(cursor.isEndElement() && cursor.getLocalName().equals("scanned_sites_summary")));
       cursor.require(END_ELEMENT, null, "scanned_sites_summary");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
+    //if (feedback != null) feedback.whine("at end of MEME")
     cursor.require(END_ELEMENT, null, "MEME");
   }
 
-  private static void parseDremeXML(MotifStats stats, XMLStreamReader cursor) throws XMLStreamException, AlphParser.AlphParseException {
+  private static void parseDremeXML(MotifStats stats, XMLStreamReader cursor, FeedbackHandler feedback) throws XMLStreamException, AlphParser.AlphParseException {
     cursor.require(START_ELEMENT, null, "dreme");
-    tagAtrs(cursor, true, new AttrRegex("version", "(\\d+\\.\\d+\\.\\d+)"), new Attr("release"));
-    cursor.nextTag();
+    tagAtrs(cursor, true, null, new AttrRegex("version", "(\\d+\\.\\d+\\.\\d+)"), new Attr("release"));
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "model");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "command_line");
     for (cursor.next(); !(cursor.isEndElement() && cursor.getLocalName().equals("command_line")); cursor.next()) {
       if (!(cursor.isStartElement() && cursor.getLocalName().equals("arg") || cursor.isEndElement() && cursor.getLocalName().equals("arg") || cursor.isCharacters())) {
@@ -491,96 +564,96 @@ public class MotifValidator {
       }
     }
     cursor.require(END_ELEMENT, null, "command_line");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "positives");
-    tagAtrs(cursor, true, new AttrRegex("count", "^(\\d+)$"), new Attr("file"),
+    tagAtrs(cursor, true, null, new AttrRegex("count", "^(\\d+)$"), new Attr("file"),
         new Attr("last_mod_date"), new Attr("name"));
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "positives");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "negatives");
-    tagAtrs(cursor, true, new AttrRegex("count", "^\\d+$"), new Attr("file", true),
+    tagAtrs(cursor, true, null, new AttrRegex("count", "^\\d+$"), new Attr("file", true),
         new AttrRegex("from", "^(?:file|shuffled)$"), new Attr("last_mod_date", true), new Attr("name"));
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "negatives");
     Alph alph;
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.getLocalName().equals("alphabet")) {
       AlphParser alphParser = new AlphParser();
       cursor.require(START_ELEMENT, null, "alphabet");
       Attr name = new Attr("name", true);
       Attr like = new AttrRegex("like", "^(?:rna|dna|protein)$", true);
-      tagAtrs(cursor, true, name, like);
+      tagAtrs(cursor, true, null, name, like);
       alphParser.parseHeader(name.getValue(), (like.getValue() != null ? like.getValue().toUpperCase() : null));
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       while (cursor.getLocalName().equals("letter")) {
         cursor.require(START_ELEMENT, null, "letter");
         Attr aAliases = new Attr("aliases", true), aColour = new Attr("colour", true),
             aComplement = new Attr("complement", true), aEquals = new Attr("equals", true), aId = new Attr("id"),
             aName = new Attr("name", true), aSymbol = new Attr("symbol");
-        tagAtrs(cursor, true, aAliases, aColour, aComplement, aEquals, aId, aName, aSymbol);
+        tagAtrs(cursor, true, null, aAliases, aColour, aComplement, aEquals, aId, aName, aSymbol);
         alphParser.parseSymbol(aSymbol.getValue(), aName.getValue(), aColour.getValue(), aComplement.getValue(),
             aEquals.getValue(), aAliases.getValue());
-        cursor.nextTag(); cursor.require(END_ELEMENT, null, "letter");
-        cursor.nextTag();
+        nextTag(cursor, feedback); cursor.require(END_ELEMENT, null, "letter");
+        nextTag(cursor, feedback);
       }
       cursor.require(END_ELEMENT, null, "alphabet");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       alph = alphParser.parseDone();
       cursor.require(START_ELEMENT, null, "strands");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "strands");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     } else {
       alph = AlphStd.DNA.getAlph(); // if the alphabet is not specified then assume DNA
     }
     stats.setAlphabet(alph);
     cursor.require(START_ELEMENT, null, "background");
-    cursor.nextTag(); cursor.require(END_ELEMENT, null, "background");
-    cursor.nextTag(); cursor.require(START_ELEMENT, null, "stop");
-    tagAtrs(cursor, true, new Attr("count", true), new Attr("evalue", true), new Attr("time", true));
-    cursor.nextTag(); cursor.require(END_ELEMENT, null, "stop");
-    cursor.nextTag();
+    nextTag(cursor, feedback); cursor.require(END_ELEMENT, null, "background");
+    nextTag(cursor, feedback); cursor.require(START_ELEMENT, null, "stop");
+    tagAtrs(cursor, true, null, new Attr("count", true), new Attr("evalue", true), new Attr("time", true));
+    nextTag(cursor, feedback); cursor.require(END_ELEMENT, null, "stop");
+    nextTag(cursor, feedback);
     if (cursor.getLocalName().equals("norc")) {
       cursor.require(START_ELEMENT, null, "norc");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "norc");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(START_ELEMENT, null, "ngen");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "ngen");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "add_pv_thresh");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "add_pv_thresh");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "seed");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "seed");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "host");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "host");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "when");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "when");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     if (cursor.isStartElement() && cursor.getLocalName().equals("description")) {
       cursor.require(START_ELEMENT, null, "description");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "description");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
     }
     cursor.require(END_ELEMENT, null, "model");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "motifs");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     while (!(cursor.isEndElement() && cursor.getLocalName().equals("motifs"))) {
       cursor.require(START_ELEMENT, null, "motif");
       Attr aLength = new AttrRegex("length", "^(\\d+)$");
-      tagAtrs(cursor, true, new Attr("evalue"), new Attr("id"), aLength, new Attr("n"),
+      tagAtrs(cursor, true, null, new Attr("evalue"), new Attr("id"), aLength, new Attr("n"),
           new Attr("nsites"), new Attr("p"), new Attr("pvalue"), new Attr("seq"), new Attr("unerased_evalue"));
       int motifLength;
       try {
@@ -588,44 +661,44 @@ public class MotifValidator {
       } catch (NumberFormatException e) {
         throw new XMLStreamException("Failed to parse length attribute as an integer", cursor.getLocation(), e);
       }
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       for (int i = 0; i < motifLength; i++) {
         cursor.require(START_ELEMENT, null, "pos");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
         cursor.require(END_ELEMENT, null, "pos");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       }
       while (!(cursor.isEndElement() && cursor.getLocalName().equals("motif"))) {
         cursor.require(START_ELEMENT, null, "match");
-        tagAtrs(cursor, true, new Attr("evalue"), new Attr("n"), new Attr("p"), new Attr("pvalue"), new Attr("seq"));
-        cursor.nextTag();
+        tagAtrs(cursor, true, null, new Attr("evalue"), new Attr("n"), new Attr("p"), new Attr("pvalue"), new Attr("seq"));
+        nextTag(cursor, feedback);
         cursor.require(END_ELEMENT, null, "match");
-        cursor.nextTag();
+        nextTag(cursor, feedback);
       }
       cursor.require(END_ELEMENT, null, "motif");
-      cursor.nextTag();
+      nextTag(cursor, feedback);
       stats.addMotif(motifLength);
     }
     cursor.require(END_ELEMENT, null, "motifs");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "run_time");
-    tagAtrs(cursor, true, new Attr("cpu"), new Attr("real"), new AttrRegex("stop", "^(count|evalue|time)$"));
-    cursor.nextTag();
+    tagAtrs(cursor, true, null, new Attr("cpu"), new Attr("real"), new AttrRegex("stop", "^(count|evalue|time)$"));
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "run_time");
-    cursor.nextTag();
+    nextTag(cursor, feedback);
     cursor.require(END_ELEMENT, null, "dreme");
   }
 
-  public static MotifStats validateAsXML(InputStream in) throws IOException, MotifParseException {
+  public static MotifStats validateAsXML(InputStream in, FeedbackHandler feedback) throws IOException, MotifParseException {
     MotifStats stats = new MotifStats();
     try {
       XMLInputFactory xmlif = XMLInputFactory.newFactory();
       XMLStreamReader cursor = xmlif.createXMLStreamReader(in,"UTF-8");
       while(!cursor.isStartElement()) cursor.next();
       if (cursor.getLocalName().equals("MEME")) {
-        parseMemeXML(stats, cursor);
+        parseMemeXML(stats, cursor, feedback);
       } else if (cursor.getLocalName().equals("dreme")) {
-        parseDremeXML(stats, cursor);
+        parseDremeXML(stats, cursor, feedback);
       } else {
         throw new MotifParseException("Expected a MEME or DREME XML file.");
       }
@@ -642,7 +715,7 @@ public class MotifValidator {
     return stats;
   }
 
-  public static MotifStats parseJson(HDataPullParser cursor) throws IOException, AlphParser.AlphParseException, HDataParseException {
+  public static MotifStats parseJson(HDataPullParser cursor, FeedbackHandler feedback) throws IOException, AlphParser.AlphParseException, HDataParseException {
     MotifStats stats = new MotifStats();
     cursor.next(JSON_START_DATA);
     cursor.next(JSON_START_OBJECT);
@@ -678,6 +751,7 @@ public class MotifValidator {
       cursor.next();
       cursor.next(JSON_START_OBJECT);
       if (cursor.isProperty("source")) cursor.nextStringProperty("source");
+      if (cursor.isProperty("order")) cursor.nextNumberProperty("order");
       cursor.nextListProperty("freqs", Number.class);
       cursor.next(JSON_END_OBJECT);
       cursor.next(JSON_END_PROPERTY); // end background
@@ -685,7 +759,18 @@ public class MotifValidator {
     if (isMeme) {
       cursor.next("sequence_db"); // start sequence_db
       cursor.next(JSON_START_OBJECT);
-      cursor.nextStringProperty("source");
+      if (cursor.isProperty("source")) {		// pre 5.0
+        cursor.nextStringProperty("source");
+      } else {					// post 5.0
+        cursor.nextStringProperty("primary_source");
+        cursor.nextNumberProperty("primary_count");
+        cursor.nextNumberProperty("primary_positions");
+        if (cursor.isProperty("control_source")) {	// optional
+        cursor.nextStringProperty("control_source");
+        cursor.nextNumberProperty("control_count");
+        cursor.nextNumberProperty("control_positions");
+        }
+      }
       if (cursor.isProperty("psp_source")) cursor.nextStringProperty("psp_source");
       cursor.nextListProperty("freqs", Number.class);
       cursor.next("sequences"); // start sequences
@@ -793,7 +878,7 @@ public class MotifValidator {
     return stats;
   }
 
-  public static MotifStats validateAsHTML(InputStream in) throws IOException, MotifParseException {
+  public static MotifStats validateAsHTML(InputStream in, FeedbackHandler feedback) throws IOException, MotifParseException {
     MotifStats stats = null;
     Pattern versionPattern = Pattern.compile("^\\s*MEME\\s+version\\s+(\\d+)(?:\\.(\\d+)(?:\\.(\\d+))?)?\\s*$");
     Pattern pspmNamePattern = Pattern.compile("^pspm(\\d+)$", Pattern.CASE_INSENSITIVE);
@@ -826,10 +911,12 @@ public class MotifValidator {
           break;
           case JSON_START_DATA: {
             try {
-              return parseJson(cursor);
+              return parseJson(cursor, feedback);
             } catch (AlphParser.AlphParseException e) {
+	      feedback.whine("AlphParseException"); //debug
               throw new MotifParseException(e);
             } catch (HDataParseException e) {
+	      feedback.whine("HDParseException"); //debug
               throw new MotifParseException(e);
             }
           }
@@ -962,14 +1049,15 @@ public class MotifValidator {
     }
   }
 
-  public static MotifStats validate(File file) throws IOException {
+  public static MotifStats validate(File file, FeedbackHandler feedback) throws IOException {
+  //public static MotifStats validate(File file) throws IOException {
     MotifStats stat = null;
     try {
-      stat = validateAsHTML(new FileInputStream(file));
+      stat = validateAsHTML(new FileInputStream(file), feedback);
       if (stat != null) return stat;
     } catch (MotifParseException e) { /* ignore */ }
     try {
-      stat = validateAsXML(new FileInputStream(file));
+      stat = validateAsXML(new FileInputStream(file), feedback);
       if (stat != null) return stat;
     } catch (MotifParseException e) { /* ignore */ }
     try {
@@ -980,7 +1068,8 @@ public class MotifValidator {
 
   public static void main(String[] args) throws IOException, MotifParseException {
     if (args.length == 1) {
-      MotifStats stats = validate(new File(args[0]));
+      MotifStats stats = validate(new File(args[0]), null);
+      //MotifStats stats = validate(new File(args[0]));
       System.out.print(stats);
     }
   }
