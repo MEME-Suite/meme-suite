@@ -1,6 +1,16 @@
 ##
 ## Process this file with automake to produce Makefile.in
 ##
+#####################################################################
+## Note:
+##
+## To run comprehensive tests, use:
+##	make check TFLAGS='--comprehensive'
+##
+## To run quicker tests, use:
+##	make check
+##
+#####################################################################
 
 AUTOMAKE_OPTIONS = no-dependencies
 
@@ -27,7 +37,7 @@ XFAIL_TESTS =
 
 check_SCRIPTS = test_driver
 
-TEST_LOG_DRIVER = $(PERL) -I $(top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver
+TEST_LOG_DRIVER = $(PERL) -I $(top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver $(TFLAGS)
 
 TESTS = $(TEST_FILES)
 EXTRA_DIST = $(DATA_FILES) $(OBSOLETE_TEST_FILES) test_driver.pl.in
