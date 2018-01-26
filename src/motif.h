@@ -113,6 +113,11 @@ bool test_motif_mark
 #define get_motif_strands(motif) (((motif)->flags & MOTIF_BOTH_STRANDS) != 0)
 
 /***********************************************************************
+ * Set the motif strands flag to true.
+ ***********************************************************************/
+#define set_motif_strands(motif) ((motif)->flags |= MOTIF_BOTH_STRANDS)
+
+/***********************************************************************
  * Get the motif alphabet size (non-ambiguous letters)
  ***********************************************************************/
 #define get_motif_alph_size(motif) (alph_size_core((motif)->alph))

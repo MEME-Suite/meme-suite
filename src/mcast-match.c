@@ -40,6 +40,10 @@ struct mcast_match_t {
   size_t stop;
 };
 
+static MOTIF_HIT_T *copy_motif_hit(
+  MOTIF_HIT_T *motif_hit
+);
+
 /***********************************************************************
  * allocate_mcast_match
  *
@@ -85,8 +89,7 @@ void *copy_mcast_match(void *m) {
     = new_object_list(NULL, NULL, NULL, free_motif_hit);
   MOTIF_HIT_T *motif_hit = retrieve_next_object(mcast_match->motif_hits);
   while (motif_hit != NULL) {
-    // FIXME actually do the copying
-    motif_hit = retrieve_next_object(mcast_match->motif_hits);
+    motif_hit = copy_motif_hit(retrieve_next_object(mcast_match->motif_hits));
   }
 
   new_mcast_match->seq_name = strdup(mcast_match->seq_name);
@@ -536,6 +539,27 @@ MOTIF_HIT_T *allocate_motif_hit(
 }
 
 /***********************************************************************
+ * copy_motif_hit
+ *
+ * This function copies a motif hit object.
+ ***********************************************************************/
+static MOTIF_HIT_T *copy_motif_hit(
+  MOTIF_HIT_T *motif_hit
+) {
+  return(
+    allocate_motif_hit(
+      motif_hit->motif_id,
+      motif_hit->motif_index,
+      motif_hit->seq,
+      motif_hit->strand,
+      motif_hit->start,
+      motif_hit->stop,
+      motif_hit->pvalue
+    )
+  );
+} // copy_motif_hit
+
+/***********************************************************************
  * free_motif_hit
  *
  * This function frees the memory associated with a motif hit object.
@@ -666,7 +690,7 @@ void print_mcast_match(FILE *output, void *m) {
 /**********************************************************************
   print_mcast_match_as_cisml
 
-  Print a heap of mcast_matches asCisML XML
+  Print a heap of mcast_matches as CisML XML
 **********************************************************************/
 void print_mcast_match_as_cisml(
   FILE* out, 
@@ -819,7 +843,7 @@ void mcast_print_results_as_cisml(
   print_cisml_end(out);
 
   fclose(out);
-}
+} // mcast_print_results_as_cisml
 
 /**********************************************************************
   mcast_print_results_as_gff
@@ -974,8 +998,7 @@ void mcast_print_results_as_html(
   assert(options != NULL);
   assert(mcast_matches != NULL);
   // Check if the alphabet has a complement and the motifs were created with both strands
-  // if both conditions are true then MAST searched with the reverse complement, otherwise norc is true.
-  // TODO maybe add a norc option?
+  // if both conditions are true then MCAST searched with the reverse complement, otherwise norc is true.
   norc = !(alph_has_complement(options->alphabet) && get_motif_strands(motif_at(motifs, 0)));
   // setup html monolith writer
   json = NULL;
@@ -1038,20 +1061,7 @@ void mcast_print_results_as_html(
 
   // determine background source
   char *bg_source = options->bg_filename ? options->bg_filename : "--nrdb--";
-#ifdef FRED
-  char *bg_source;
-  bool bg_file = false;
-  if (options->bg_filename == NULL || strcmp(options->bg_filename, "--nrdb--") == 0) {
-    bg_source = "--nrdb--";
-  } else if (strcmp(options->bg_filename, "--uniform--") == 0) {
-    bg_source = "--uniform--";
-  } else if (strcmp(options->bg_filename, "--motif--") == 0) {
-    bg_source = "--motif--";
-  } else {
-    bg_source = "file";
-    bg_file = true;
-  }
-#endif
+
   // background
   jsonwr_property(json, "background");
   jsonwr_start_object_value(json);
@@ -1142,7 +1152,6 @@ void mcast_print_results_as_html(
   // used to provide accurate edge padding for the needles
   jsonwr_lng_prop(json, "max_display_num", max_display_num);
   jsonwr_end_object_value(json); // end calc
-
 
   // write out the top matches
   int top = (num_matches < TOP_RESULTS ? num_matches : TOP_RESULTS);

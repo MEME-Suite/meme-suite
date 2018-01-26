@@ -47,9 +47,6 @@
 #include "transfac.h"
 #include "utils.h"
 
-//FIXME TLB
-char *OUTPUT_DIRNAME;
-
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -315,9 +312,6 @@ static void process_command_line(
       "Setting the --prior-dist option requires that the"
       " --psp option be set as well.\n");
   }
-
-//FIXME TLB
-  OUTPUT_DIRNAME = options->output_dirname;
 }
 
 /******************************************************************************
@@ -422,7 +416,6 @@ void read_motifs(
   ALPH_T **alph             // OUT
 ) {
 
-  bool has_reverse_strand;
   ARRAYLST_T *meme_motifs;
   double pseudocount = 0.0;
 
@@ -439,19 +432,26 @@ void read_motifs(
     //mread_set_bg_source(mread, "motif-file");
     mread_set_bg_source(mread, options->bg_filename, NULL);	// TLB; 13-Feb-2017
     mread_set_pseudocount(mread, pseudocount);
-    has_reverse_strand = (mread_get_strands(mread) == 2);
+
+    // Check the alphabet
+    // Note that we may be able to relax this constraint to any alphabet that has
+    // 2 complementary pairs.
+    *alph = alph_hold(mread_get_alphabet(mread));
+    ALPH_T *dna_alph = alph_dna();
+    if (!alph_equal(dna_alph, *alph)) {
+      die("The provided motifs don't seem to be in the DNA alphabet.");
+    }
+    alph_release(dna_alph);
     motifs = rbtree_create(motif_num_cmp, rbtree_intcpy, free, NULL, destroy_motif);
 
-    int motif_i, rc_motif_i, strands;
+    int motif_i, rc_motif_i;
     for (motif_i = 1, rc_motif_i = -1; mread_has_motif(mread); ++motif_i, --rc_motif_i) {
       motif = mread_next_motif(mread);
+      set_motif_strands(motif);		// needed if strands line was missing or bad
       rbtree_make(motifs, &motif_i, motif);
-      if (has_reverse_strand) {
-        rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
-      }
+      rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
     }
     *background = mread_get_background(mread);
-    *alph = alph_hold(mread_get_alphabet(mread));
     mread_destroy(mread);
 
     // Turn tree into simple array
@@ -474,14 +474,13 @@ void read_motifs(
     arraylst_destroy(free_transfac_motif, tfac_motifs);
   }
   else {
-    die("Unrecognized motif format. MCAST only support MEME and TRANSFAC");
+    die("Unrecognized motif format. MCAST only supports MEME and TRANSFAC formats.");
   }
 
   if (*num_motifs <= 0) {
     die("No motifs could be read from %s.", options->motif_filename);
   }
-
-}
+} // read_motifs
 
 /******************************************************************************
  * build_hmm_from_motifs
@@ -810,8 +809,6 @@ static double mcast_read_and_score(
         int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
         double n = end - start;
         gc = (get_seq_gc(end, sequence) - get_seq_gc(start, sequence)) / n;
-//FIXME 
-//fprintf(stdout, "GC: %.3f start %d end %d n %f end_gc %d start_gc %d span %d score %f\n", gc, start, end, n, get_seq_gc(end, sequence), get_seq_gc(start, sequence), span, viterbi_score);
 
         if (sample_score) {
           score_set->scores[score_index].s = viterbi_score;     /* unscaled score */
@@ -1276,7 +1273,7 @@ static void mcast_print_results(
     options
   );
 
-}
+} // mcast_print_results
 
 /**************************************************************************
 * Generate synthetic sequences and score them if fewer than
@@ -1294,7 +1291,7 @@ SCORE_SET *mcast_generate_synth_seq(
   EVD_SET evd_set,
   MCAST_OPTIONS_T *mcast_options,
   MHMMSCAN_OPTIONS_T *scan_options, // MHMMSCAN options
-  mt_state *prng // pseudo-random number generator
+  mt_state *prng  // pseudo-random number generator
 ) {
 
   DATA_BLOCK_READER_T *synth_fasta_reader;
@@ -1762,8 +1759,7 @@ static void mcast(
   myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);
-
-}
+} // mcast
 
 
 /***********************************************************************
@@ -1780,22 +1776,12 @@ int main(int argc, char* argv[]) {
   srand_mt(100);
 
   // Read the motifs from the file.
-  ALPH_T *alph, *dna_alph;
+  ALPH_T *alph;
   ARRAY_T *background;
   int num_motifs = 0;
   MOTIF_T *motifs = NULL;
   MHMM_T *hmm = NULL;
   read_motifs(&options, &background, &num_motifs, &motifs, &alph);
-
-  // Check the alphabet
-  // Note that we may be able to relax this constraint to any alphabet that has
-  // 2 complementary pairs.
-  dna_alph = alph_dna();
-  if (!alph_equal(dna_alph, alph)) {
-    die("The provided motifs don't seem to be in the builtin DNA alphabet.");
-  }
-  alph_release(dna_alph);
-  dna_alph = NULL;
 
   // Build the HMM from the motifs.
   build_hmm_from_motifs(&options, background, num_motifs, motifs, &hmm);

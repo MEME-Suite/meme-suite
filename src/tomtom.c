@@ -1762,6 +1762,7 @@ static void usage(char *format, ...) {
     "  -min-overlap <int>\n"
     "                   Minimum overlap between query and target;\n"
     "                    default: 1\n"
+    "  -norc            Do not score the reverse complements of targets\n"
     "  -incomplete-scores\n"
     "                   Ignore unaligned columns in computing scores\n"
     "                    default: use complete set of columns\n"
