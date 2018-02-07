@@ -40,6 +40,6 @@ check_SCRIPTS = test_driver
 TEST_LOG_DRIVER = $(PERL) -I $(top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver $(TFLAGS)
 
 TESTS = $(TEST_FILES)
-EXTRA_DIST = $(DATA_FILES) $(OBSOLETE_TEST_FILES) test_driver.pl.in
+EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) test_driver.pl.in
 
 CLEANFILES = test_driver

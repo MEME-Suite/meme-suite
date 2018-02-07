@@ -13,7 +13,7 @@ DATAFILES = \
 	seqs.bg \
 	seqs.norc.bg \
 	GO2Gene.map.csv \
-	gomo.smallthreshold.txt \
-	gomo.multipeSpecies.txt  						
+	gomo.smallthreshold.tsv \
+	gomo.multipleSpecies.tsv  						
 
 EXTRA_DIST = $(DATAFILES)

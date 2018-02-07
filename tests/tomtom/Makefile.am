@@ -12,19 +12,38 @@
 
 # These files should be included with the distribution.
 DATAFILES = \
-  tomtom.out.allr \
-  tomtom.out.blic1 \
-  tomtom.out.blic5 \
-  tomtom.out.ed \
-  tomtom.out.kullback \
-  tomtom.out.pearson \
-  tomtom.out.sandelin \
-  tomtom.complete.out.allr \
-  tomtom.complete.out.blic1 \
-  tomtom.complete.out.blic5 \
-  tomtom.complete.out.ed \
-  tomtom.complete.out.kullback \
-  tomtom.complete.out.pearson \
-  tomtom.complete.out.sandelin
-
+	dpinteract.meme \
+	tomtom.complete.out.allr.html \
+	tomtom.complete.out.allr.tsv \
+	tomtom.complete.out.blic1.html \
+	tomtom.complete.out.blic1.tsv \
+	tomtom.complete.out.blic5.html \
+	tomtom.complete.out.blic5.tsv \
+	tomtom.complete.out.ed.html \
+	tomtom.complete.out.ed.tsv \
+	tomtom.complete.out.kullback.html \
+	tomtom.complete.out.kullback.tsv \
+	tomtom.complete.out.pearson.html \
+	tomtom.complete.out.pearson.tsv \
+	tomtom.complete.out.sandelin.html \
+	tomtom.complete.out.sandelin.tsv \
+	tomtom.dna_with_covalent.html \
+	tomtom.dna_with_covalent.tsv \
+	tomtom.out.allr.html \
+	tomtom.out.allr.tsv \
+	tomtom.out.blic1.html \
+	tomtom.out.blic1.tsv \
+	tomtom.out.blic5.html \
+	tomtom.out.blic5.tsv \
+	tomtom.out.ed.html \
+	tomtom.out.ed.tsv \
+	tomtom.out.fish.tsv \
+	tomtom.out.kullback.html \
+	tomtom.out.kullback.tsv \
+	tomtom.out.pearson.html \
+	tomtom.out.pearson.tsv \
+	tomtom.out.rms.tsv \
+	tomtom.out.sandelin.html \
+	tomtom.out.sandelin.tsv
 EXTRA_DIST = $(DATAFILES)
+

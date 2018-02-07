@@ -824,8 +824,6 @@ void init_meme_background (
   bool status // print status message
 );
 
-#include "new_starts.h"
-#include "star.h"
 #include "llr.h"
 #include "em.h"
 #include "read_seq_file.h"

@@ -18,16 +18,24 @@ DATAFILES = \
 	crp0.fasta \
 	crp0.s \
 	crp0-test.fasta \
+	dna_with_covalent.alph \
+	dna_with_covalent.bg \
+	dna_with_covalent.fa \
+	dna_with_covalent.meme \
 	dros.fasta \
 	dros.oops.html \
 	extended_dna.alph \
 	farntrans5.s \
 	INO_up800.s \
 	Jaspar-subset.meme \
-	Klf1-200-100.s \
-	Klf1-200-100-shuffled.s \
-	Klf1-200.s \
-	Klf1.s \
+	Jaspar-subset2.meme \
+	Klf1-200-100.fa \
+	Klf1-200-100.combined.fa \
+	Klf1-200-100.combined.nofasta.fa \
+	Klf1-200-100.no_fasta.fa \
+	Klf1-200-100-shuffled.fa \
+	Klf1-200.fa \
+	Klf1.fa \
 	lex0.s \
 	lipocalin.s \
 	lipo.fasta \
@@ -36,6 +44,7 @@ DATAFILES = \
 	lipo-test.fasta \
 	MCM1.fasta \
 	mini-drosoph.s \
+	non-uniform.bg \
 	noq.s \
 	nr.freq \
 	nt.freq \

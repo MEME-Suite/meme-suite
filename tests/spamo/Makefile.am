@@ -10,12 +10,19 @@
 
 # These files should be included with the distribution.
 DATAFILES = \
-  limits.fasta \
-  limits.html \
-  primary.meme \
-  random.fasta \
-  random.html \
-  secondary.meme
-
+	dna_with_covalent.html \
+	dna_with_covalent.tsv \
+	dumpseqs.html \
+	dumpseqs.seqs_MA0039.2_db1_MA0039.2.tsv \
+	dumpseqs.seqs_MA0039.2_db1_MA0140.1.tsv \
+	dumpseqs.tsv \
+	limits.fasta \
+	limits.html \
+	limits.tsv \
+	primary.meme \
+	random.fasta \
+	random.html \
+	random.tsv \
+	secondary.meme
 
 EXTRA_DIST = $(DATAFILES)

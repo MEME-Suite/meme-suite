@@ -9,6 +9,28 @@
 ## Automake uses this file to generate a Makefile
 
 # These files should be included with the distribution.
-DATAFILES = centrimo.txt centrimo.html dreme-Klf1.xml site_counts.txt
+DATAFILES = \
+	cd_seq_bg_centrimo.html \
+	cd_seq_bg_centrimo.tsv \
+	cd_seq_bg_site_counts.txt \
+	dna_with_covalent_centrimo.html \
+	dna_with_covalent_centrimo.tsv \
+	dna_with_covalent_site_counts.txt \
+	dreme-Klf1.xml \
+	local_neg_centrimo.html \
+	local_neg_centrimo.tsv \
+	local_neg_site_counts.txt \
+	motif_bg_centrimo.html \
+	motif_bg_centrimo.tsv \
+	motif_bg_site_counts.txt \
+	neg_centrimo.html \
+	neg_centrimo.tsv \
+	neg_site_counts.txt \
+	seq_bg_centrimo.html \
+	seq_bg_centrimo.tsv \
+	seq_bg_site_counts.txt \
+	uni_bg_centrimo.html \
+	uni_bg_centrimo.tsv \
+	uni_bg_site_counts.txt
 
 EXTRA_DIST = $(DATAFILES)
