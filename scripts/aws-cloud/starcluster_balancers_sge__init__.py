@@ -736,6 +736,11 @@ class SGELoadBalancer(LoadBalancer):
         num_nodes = len(self._cluster.nodes)
 	# CEG
         #if num_nodes <= self.min_nodes:
+	log.info("CEG Searching for nodes to remove")
+	log.info("CEG Currently %d exec hosts are running" % len(self.stat.hosts))
+	if len(self.stat.hosts) <= 2:
+            log.info("Not removing nodes: only one exec host running.")
+            return
         if num_nodes <= 2:
             log.info("Not removing nodes: already at or below minimum (%d)"
                      % self.min_nodes)
