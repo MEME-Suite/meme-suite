@@ -196,7 +196,7 @@ void init_meme(
        hsfrac= atof(_OPTION_));
      DATA_OPTN(1, cefrac, <cefrac>, \tfraction sequence length for CE region \n\t\t\t\t(default: 0.25),
        cefrac= atof(_OPTION_));
-     DATA_OPTN(1, searchsize, <searchsize>, \tmaximum portion of primary dataset to use for motif search (in characters),
+     DATA_OPTN(1, searchsize, <ssize>, \tmaximum portion of primary dataset to use\n\t\t\t\tfor motif search (in characters),
        search_size = atoi(_OPTION_));
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters, max_size = atoi(_OPTION_));
      FLAG_OPTN(1, norand, \t\tdo not randomize the order of the input \n\t\t\t\tsequences with -searchsize,
@@ -283,7 +283,7 @@ void init_meme(
        print_pred = true);
      FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
        print_heaps = true);
-     DATA_OPTN(1, brief, <n>, \t\tomit sites and sequence tables in .txt output if more than <n> primary sequences,
+     DATA_OPTN(1, brief, <n>, \t\tomit sites and sequence tables in .txt\n\t\t\t\toutput if more than <n> primary sequences,
        brief = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
        NO_STATUS = true);
