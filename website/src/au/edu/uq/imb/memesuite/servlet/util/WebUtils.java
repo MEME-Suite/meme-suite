@@ -712,7 +712,7 @@ public class WebUtils {
       }
       List<String> cmd = new ArrayList<String>();
       // get the full path to ceqlogo
-      File ceqlogoPath = new File(msp.getBinDir(), "ceqlogo");
+      File ceqlogoPath = new File(msp.getLibExecDir(), "ceqlogo");
       // set program name
       cmd.add(ceqlogoPath.toString());
       // set descriptive fine text
