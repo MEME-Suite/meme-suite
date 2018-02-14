@@ -790,7 +790,7 @@ void ame_usage(char *format, ...) {
     "     --pvalue-threshold        <pvt> PWM hit threshold; default: %g\n"
     "     --length-correction       adjust PWM scores for sequence length;\n"
     "                                 default: don't correct for sequence length\n"
-    "     --evalue-report-threshold <pv> motif significance reporting threshold; default: %g\n"
+    "     --evalue-report-threshold <ev> motif significance reporting threshold; default: %g\n"
     "     --pwm-threshold           <pwmt> minimum PWM score for sequence to be positive\n"
     "                                 (requires --poslist fasta); default: %g\n" 
     "     --fasta-threshold         <ft> maximum FASTA score for sequence to be positive\n"
@@ -1428,6 +1428,7 @@ double *ame_scan_sequences(
   int num_seqs,		// the number of sequences
   SEQ_T **seq_list,	// the sequences
   ARRAY_T *bg_freqs,	// background model
+  int motif_idx,	// index of motif (0..)
   MOTIF_T *motif,	// the motif
   PSSM_T *pssm,		// the PSSM
   MOTIF_T *rc_motif,	// the reverse complement motif (or NULL)
@@ -1444,7 +1445,7 @@ double *ame_scan_sequences(
     int seq_len = get_seq_length(sequence);
 
     // Progress counter.
-    if ((i+1)%100==0) DEBUG_FMT(NORMAL_VERBOSE, "SEQ: %d/%d\r", i+1, num_seqs);
+    if ((i+1)%1000==0) DEBUG_FMT(NORMAL_VERBOSE, "MOTIF: %d SEQ: %d/%d\r", motif_idx+1, i+1, num_seqs);
 
     if (options.scoring == TOTAL_HITS && options.length_correction) {
       // Robert's backwards bonferroni (of course somebody else would have invented this)
@@ -1464,8 +1465,9 @@ double *ame_scan_sequences(
       bg_freqs	//background model
     );
 
-    char *seq_name = get_seq_name(sequence);
   } // sequence
+
+  if (motif_idx==0) fprintf(stderr, "\n");
 
   return(scores);
 } // ame_scan_sequences
@@ -2667,11 +2669,12 @@ AME_RESULT_T **compute_motif_enrichment(
 	num_seqs,	// the number of sequences
 	sequences,	// the sequences
 	background,	// background model
+        id,		// overall index of motif
 	motif,		// the motif
 	pssm,		// the PSSM
 	rc_motif,	// the reverse complement motif (or NULL)
 	rc_pssm 	// the reverse complement PSSM (or NULL)
-      ); 
+      );
       // Get the statistical score for this motif.
       rsr[id] = ame_get_motif_score(
 	motif,		// the motif
