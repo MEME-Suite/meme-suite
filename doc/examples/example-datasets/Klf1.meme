@@ -22,4 +22,4 @@ letter-probability matrix: alength= 4 w= 11 nsites= 526 E= 0
   0.000000	  0.965779	  0.000000	  0.034221	
   0.532319	  0.066540	  0.000000	  0.401141	
 
-URL http://jaspar.genereg.net?ID=MA0493.1&rm=present&collection=CORE
+URL http://jaspar2018.genereg.net/matrix/MA0493.1

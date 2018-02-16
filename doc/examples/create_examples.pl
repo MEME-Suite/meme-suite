@@ -91,10 +91,10 @@ sub create_examples {
     print "Creating AME example\n";
     create_example(
       ["ame", "-oc", "ame_example_output_files", "-control", "--shuffle--",
-        "-scoring", "avg", "-method", "fisher", "Klf1.fna", "JASPAR_CORE_2014.meme"],
+        "-scoring", "avg", "-method", "fisher", "Klf1.fna", "JASPAR2018_CORE_non-redundant.meme"],
       "ame_example_output_files",
       ["example-datasets/Klf1.fna",
-        "example-datasets/JASPAR_CORE_2014.meme"],
+        "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "ame.html", \&test_exists, "ame.tsv", \&test_exists, "sequences.tsv"]);
   }
   # centrimo
@@ -210,9 +210,9 @@ sub create_examples {
     print "Creating MEME-ChIP example\n";
     create_example(
       ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
-        "-db", "JASPAR_CORE_2014.meme", "Klf1.fna"],
+        "-db", "JASPAR2018_CORE_non-redundant.meme", "Klf1.fna"],
       "memechip_example_output_files",
-      [ "example-datasets/JASPAR_CORE_2014.meme",
+      [ "example-datasets/JASPAR2018_CORE_non-redundant.meme",
         "example-datasets/Klf1.fna"],
       [\&test_html, "index.html"]);
   }
@@ -246,11 +246,11 @@ sub create_examples {
     print "Creating SpaMo example\n";
     create_example(
       ["spamo", "-oc", "spamo_example_output_files", "-png", 
-        "Klf1.fna", "Klf1.meme", "JASPAR_CORE_2014.meme"],
+        "Klf1.fna", "Klf1.meme", "JASPAR2018_CORE_non-redundant.meme"],
       "spamo_example_output_files",
       [ "example-datasets/Klf1.fna",
         "example-datasets/Klf1.meme",
-        "example-datasets/JASPAR_CORE_2014.meme"],
+        "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "spamo.html", \&test_exists, "spamo.tsv"]);
   }
   # tomtom
@@ -259,10 +259,10 @@ sub create_examples {
     create_example(
       ["tomtom", "-oc", "tomtom_example_output_files", "-min-overlap", "5",
         "-dist", "pearson", "-evalue", "-thresh", "10", "-no-ssc",
-        "STRGGTCAN.meme", "JASPAR_CORE_2014.meme"],
+        "STRGGTCAN.meme", "JASPAR2018_CORE_non-redundant.meme"],
       "tomtom_example_output_files", 
       [ "example-datasets/STRGGTCAN.meme", 
-        "example-datasets/JASPAR_CORE_2014.meme"],
+        "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.tsv", \&test_exists, "tomtom.xml"]);
   }
 }

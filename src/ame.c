@@ -82,7 +82,7 @@ typedef struct  {
   bool log_pwmscores;
   bool linreg_switchxy;
   bool clobber; // true if we can replace existing output directory
-  bool silent; // suppress version and command line output; for testing: discourage in normal use
+  bool noseq;	// suppress output of sequence TSV file
   char* pearson_dump_dir;
   int fix_partition;
   ARRAYLST_T *include_patterns; // Wildcard patterns of motif names to include
@@ -173,7 +173,7 @@ void ame_set_defaults() {
   default_options.log_fscores = false;
   default_options.linreg_switchxy = true;
   default_options.clobber = true;
-  default_options.silent = false;
+  default_options.noseq = false;
   default_options.fix_partition = -1; //i.e. disabled.
   default_options.include_patterns = arraylst_create();
   default_options.exclude_patterns = arraylst_create();
@@ -293,11 +293,13 @@ static void ame_start_output(
   jsonwr_dbl_prop(options.json_output, "fisher_fasta_threshold", options.fisher_fasta_threshold);
   jsonwr_dbl_prop(options.json_output, "pvalue_threshold", options.pvalue_threshold);
   jsonwr_dbl_prop(options.json_output, "evalue_report_threshold", options.evalue_report_threshold);
+  jsonwr_bool_prop(options.json_output, "noseq", options.noseq); 
   jsonwr_bool_prop(options.json_output, "length_correction", options.length_correction);
   jsonwr_bool_prop(options.json_output, "log_fscores", options.log_fscores);
   jsonwr_bool_prop(options.json_output, "log_pwmscores", options.log_pwmscores);
   jsonwr_bool_prop(options.json_output, "linreg_switchxy", options.linreg_switchxy);
   jsonwr_bool_prop(options.json_output, "fix_partition", (options.control_filename || options.fix_partition > 0));
+
   if (options.control_filename) {
     jsonwr_str_prop(options.json_output, "partition", "number of primary sequences");
   } else if (options.fix_partition > 0) {
@@ -541,7 +543,7 @@ void output_tp_fp_sequences(
     if (class_pos) {
       n_found++;
       if (!first_motif && n_found==1) seqwr("#\n");
-      seqwr("%s\t%s\t%s\t%#.3g\t%#.3g\t%s\n",
+      seqwr("%s\t%s\t%s\t%.6g\t%.6g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
 	get_seq_name(sequences[rankings[i]->seq_idx]),
@@ -862,7 +864,7 @@ void ame_getopt(int argc, char *argv[]) {
     {"method", REQUIRED_VALUE},
     {"poslist", REQUIRED_VALUE},
     {"verbose", REQUIRED_VALUE},
-    {"silent", NO_VALUE},
+    {"noseq", NO_VALUE},
     {"length-correction", NO_VALUE},
     {"linreg-switchxy", NO_VALUE},
     {"log-fscores", NO_VALUE},
@@ -972,8 +974,8 @@ void ame_getopt(int argc, char *argv[]) {
         ame_usage("You must specify a value for --verbose in the range [1..5].\n");
         ame_terminate(1);
       }
-    } else if (strcmp(option_name, "silent") == 0) {
-      options.silent = true; // omit from usage message: for generating test output
+    } else if (strcmp(option_name, "noseq") == 0) {
+      options.noseq = true; 		// suppress sequence TSV file
     } else if (strcmp(option_name, "length-correction") == 0) {
       options.length_correction = true;
     } else if (strcmp(option_name, "log-fscores") == 0) {
@@ -1146,6 +1148,9 @@ void ame_getopt(int argc, char *argv[]) {
     nextpos += strlen (nextword);
   }
 
+  // Sequences are only output if the method is FISHER.
+  if (FISHER_METHOD != options.pvalue_method) options.noseq = true;
+
   // Open the output files.
   if (create_output_directory(options.outputdir, options.clobber, 
      options.verbose > QUIET_VERBOSE)) { // only warn in higher verbose modes
@@ -1153,8 +1158,10 @@ void ame_getopt(int argc, char *argv[]) {
   }
   char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
   options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
-  path = make_path_to_file(options.outputdir, SEQ_FILENAME);
-  options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+  if (! options.noseq) {
+    path = make_path_to_file(options.outputdir, SEQ_FILENAME);
+    options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+  } 
   myfree(path);
 
 } // ame_getopt
@@ -1445,7 +1452,7 @@ double *ame_scan_sequences(
     int seq_len = get_seq_length(sequence);
 
     // Progress counter.
-    if ((i+1)%1000==0) DEBUG_FMT(NORMAL_VERBOSE, "MOTIF: %d SEQ: %d/%d\r", motif_idx+1, i+1, num_seqs);
+    if ((i+1)%1000==0 || i+1==num_seqs) DEBUG_FMT(NORMAL_VERBOSE, "MOTIF: %d SEQ: %d/%d\r", motif_idx+1, i+1, num_seqs);
 
     if (options.scoring == TOTAL_HITS && options.length_correction) {
       // Robert's backwards bonferroni (of course somebody else would have invented this)
@@ -2388,7 +2395,7 @@ AME_RESULT_T *ame_get_motif_score(
     rsr->log_evalue = rsr->log_corrected_pvalue + log(num_motifs);
     rsr->is_significant = (rsr->log_evalue <= log(options.evalue_report_threshold));
     // Print the TP and FP sequences to the sequence TSV file.
-    if (FISHER_METHOD == options.pvalue_method && rsr->is_significant) {
+    if (!options.noseq && rsr->is_significant) {
       output_tp_fp_sequences(
 	first_sig_motif,// first motif ever
 	db_source,	// filename of motif DB

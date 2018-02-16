@@ -158,6 +158,11 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/fimo_out_5/fimo.html \
   memechip_example_output_files/fimo_out_5/fimo.tsv \
   memechip_example_output_files/fimo_out_5/fimo.xml \
+  memechip_example_output_files/fimo_out_6/cisml.xml \
+  memechip_example_output_files/fimo_out_6/fimo.gff \
+  memechip_example_output_files/fimo_out_6/fimo.html \
+  memechip_example_output_files/fimo_out_6/fimo.tsv \
+  memechip_example_output_files/fimo_out_6/fimo.xml \
   memechip_example_output_files/Klf1.fna \
   memechip_example_output_files/meme-chip.html \
   memechip_example_output_files/meme_out/logo1.eps \
@@ -194,6 +199,8 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/spamo_out_4/spamo.tsv \
   memechip_example_output_files/spamo_out_5/spamo.html \
   memechip_example_output_files/spamo_out_5/spamo.tsv \
+  memechip_example_output_files/spamo_out_6/spamo.html \
+  memechip_example_output_files/spamo_out_6/spamo.tsv \
   memechip_example_output_files/summary.tsv \
   momo_example_output_files/momo.html \
   momo_example_output_files/momo.txt \

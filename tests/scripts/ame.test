@@ -71,7 +71,7 @@ foreach my $method (@methods) {
 
       &test('ame'.$counter, '',
 	'ame', '',
-	['--verbose', $verbose, '--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter, '--silent',
+	['--verbose', $verbose, '--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter,
 	  @args, @sequences
 	],
         $checks,

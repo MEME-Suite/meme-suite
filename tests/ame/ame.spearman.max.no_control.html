@@ -7,14 +7,14 @@
       //@JSON_VAR data
       var data = {
         "version": "5.0.0",
-        "revision": "458534be0d90a08dae21ea18f830bb1de7ece0f8",
-        "release": "Sat Oct 28 09:21:30 2017 -0700",
+        "revision": "362c288b14effa415d33deb3a0f8c31b6e3f0bc4",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "program": "AME",
         "cmd": [
           "ame", "--verbose", "1", "--method", "spearman", "--scoring", "max",
-          "--oc", "results/ame37", "--silent", "--evalue-report-threshold",
-          "100", "--bgfile", "--uniform--", "--poslist", "fasta",
-          "--pwm-threshold", "60", "common/Klf1-200-100.combined.fa",
+          "--oc", "results/ame37", "--evalue-report-threshold", "100",
+          "--bgfile", "--uniform--", "--poslist", "fasta", "--pwm-threshold",
+          "60", "common/Klf1-200-100.combined.fa",
           "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
@@ -26,6 +26,7 @@
           "fisher_fasta_threshold": 0.001,
           "pvalue_threshold": 0.0002,
           "evalue_report_threshold": 100,
+          "noseq": true,
           "length_correction": false,
           "log_fscores": false,
           "log_pwmscores": false,
@@ -534,7 +535,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 
     </script>
     <script type="text/javascript">
@@ -5726,7 +5727,7 @@ div.big.prog_logo {
         make_help_button($("results_help"), "pop_results");
       </script>
       <script>
-        if (data['options']['pvalue_method'] == "Fisher's exact test") {
+        if (data['options']['noseq'] == false) {
           document.write("&nbsp;&nbsp;|&nbsp;&nbsp;\n");
           document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">\n');
           make_help_button($("sequences_help"), "pop_sequences");

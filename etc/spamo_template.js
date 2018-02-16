@@ -535,7 +535,7 @@ function update_selected_secondary(manager) {
   // fill in details of the secondary
   name = manager.block.querySelector(".sa_name");
   name.innerHTML = "";
-  name.appendChild(make_name(manager.secondary.motif));
+  name.appendChild(make_name(manager.secondary.motif, false, true));
   //_set_text(manager.block.querySelector(".sa_cluster"), manager.secondary.cluster.motif.id);
   _set_text(manager.block.querySelector(".sa_cluster"), make_name_txt(manager.secondary.cluster.motif));
   _set_text(manager.block.querySelector(".sa_evalue"), (best_sp.pvalue * manager.nmotifs).toExponential(2));

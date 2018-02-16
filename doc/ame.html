@@ -320,6 +320,23 @@
               wropt("all-pseudo", {"ddash": true, "legacy": true});
               wropt("all-inc", {"inc": true, "ddash": true, "centrimo": true});
               wropt("all-inc", {"inc": false, "ddash": true, "centrimo": true});
+            </script>
+            <tr>
+              <td class="popt">--noseq</td>
+              <td>&nbsp;</td>
+              <td>(<span class='popt'>--method fisher</span> only) 
+		Do not output the TSV (tab-separated values) file 
+                <a href=examples/ame_example_output_files/sequences.tsv><code>sequences.tsv</code></a>.
+		<b>Note: </b>This option is <b>recommended</b> when there are many many
+		motifs and many input sequences as the TSV file can become
+		extremely large.
+              </td>
+              <td>AME outputs file 
+                <a href=examples/ame_example_output_files/sequences.tsv><code>sequences.tsv</code></a>,
+		which lists the true- and false-positive sequences identified 
+		by AME using Fisher's Exact test.</td>
+            </tr>
+            <script>
               wropt("all-help", {"ddash": true});
               wropt("all-version", {"ddash": true});
             </script>
