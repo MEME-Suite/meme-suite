@@ -563,8 +563,8 @@ void init_meme(
     neg_dataset = read_seq_file(datafile, alph, revcomp, true);
     // Note: don't allow kmer<2 or runs of Ns will be broken up in repeatmasked
     // sequences, messing up the statistics.
-    if (kmer < 2 || kmer > 6) {
-      fprintf(stderr, "Option '-shuf' must be in the range [2,..,6].\n");
+    if (kmer < 1 || kmer > 6) {
+      fprintf(stderr, "Option '-shuf' must be in the range [1,..,6].\n");
       exit(1);
     }
     // Shuffle the order of the sequences, then their letters.

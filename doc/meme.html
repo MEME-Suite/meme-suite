@@ -303,7 +303,14 @@
               <td class="popt">-shuf</td>
 	      <td><span class="pdat">kmer</span></td>
               <td>Preserve the frequencies of words of this size when shuffling primary sequences
-		  to create control sequences.  <span class="pdat">kmer</span> must be in the range [2,..,6].
+		  to create control sequences.  <span class="pdat">kmer</span> 
+		  must be in the range [1,..,6]. 
+		  <b>Note: </b>Using <span class="pdat">kmer</span> = 1 is not advised if your 
+		  sequences have been masked 
+		  (e.g., using <a href="http://repeatmasker.org">RepeatMasker</a>) 
+		  since the runs of "N"s in the masked sequence will be broken up by shuffling, 
+		  resulting in shuffled sequences with very different statistical properties 
+		  than the primary sequences.
               <td>MEME preserves the frequencies of words of length 2.
               <td>
             </tr>

@@ -19,7 +19,7 @@ if (&is_comprehensive()) {
    $err = 1;
   }
   if (! defined $ENV{'OLD_MEME_LIBEXEC_DIR'}) {
-    &process_result("ERROR", "motif-in", "", "--comprehensive needs environment variable OLD_MEME_LIBEXEC_DIR set to the bin/ of an OLDER version of MEME.");
+    &process_result("ERROR", "motif-in", "", "--comprehensive needs environment variable OLD_MEME_LIBEXEC_DIR set to the libexec/ of an OLDER version of MEME.");
    $err = 1;
   }
   exit(1) if $err;
