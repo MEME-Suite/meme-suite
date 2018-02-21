@@ -33,8 +33,6 @@ use XML::Compile::Transport::SOAPHTTP;
 use XML::LibXML;
 use XML::LibXML::XPathContext;
 
-$|++;
-
 sub main {
   my $help = 0; # FALSE
   my $server = 'http://pedagogix-tagc.univ-mrs.fr/rsat/web_services/RSATWS.wsdl';
