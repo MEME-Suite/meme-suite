@@ -23,13 +23,17 @@ rsat-retrieve-seq [options] <organism>
 
 =cut
 
+use Data::Dumper;
 use Getopt::Long;
+use LWP::Simple;
 use Pod::Usage;
 use XML::Compile::SOAP11;
 use XML::Compile::WSDL11;
 use XML::Compile::Transport::SOAPHTTP;
+use XML::LibXML;
+use XML::LibXML::XPathContext;
 
-use Data::Dumper;
+$|++;
 
 sub main {
   my $help = 0; # FALSE
@@ -90,7 +94,7 @@ sub main {
   #     Admit imprecise positions if value = 1.
   #
   my %args = (
-    'output' => 'client',
+    'output' => 'server',
     'organism' => $organism,
     'all' => 1,
     'noorf' => 1,
@@ -107,17 +111,39 @@ sub main {
     'imp_pos' => 0
   );
 
+  # Obtain the network address of the server from the WSDL document
   my $wsdl = XML::LibXML->new->parse_file($server);
+  my $xpc = XML::LibXML::XPathContext->new($wsdl);
+  $xpc->registerNs('wsdl', 'http://schemas.xmlsoap.org/wsdl/');
+  $xpc->registerNs('soap', 'http://schemas.xmlsoap.org/wsdl/soap/');
+  my $result = $xpc->findnodes('//wsdl:service/wsdl:port/soap:address/@location');
+  if ($result->size != 1) {
+    die("No server URL found in WSDL document");
+  }
+  my $net_address = $result->to_literal;
+  # Trim the URL to the server 
+  $net_address =~ s/\/web_services.*$//;
+
+  # Request the sequence from the retreive_seq service
+  # defined in the WSDL document.
   my $proxy = XML::Compile::WSDL11->new($wsdl);
-  # Generating a request message based on the WSDL
   my $client = $proxy->compileClient('retrieve_seq');
 
   my $answer = $client->( request => {%args});
 
   if ( defined $answer ) {
-    if ($answer->{output}->{response}->{client}) {
-      print $answer->{output}->{response}->{client};
-      exit 0;
+    # The URL for the sequence file should be in the server field.
+    if ($answer->{output}->{response}->{server}) {
+      my $url = $answer->{output}->{response}->{server};
+      # Replace the boilerplate at the start of the
+      # URL with server network address
+      $url =~ s/\$RSAT\/public_html/$net_address/;
+      # Request the URL and stream to standardd out
+      my $result = getprint($url);
+      if ($result != 200) {
+        die("HTTP response code: $result\n");
+      }
+      exit 0
     } else {
       print STDERR Dumper($answer);
       exit 1;
