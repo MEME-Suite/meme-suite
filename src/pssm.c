@@ -592,7 +592,6 @@ void get_pv_lookup_pos_dep(
   ARRAY_T* pv = pssm->pv 
     = get_pdf_table(pssm, background_matrix, scaled_lo_prior_dist);
 
-
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
     double p_iplus1 = get_array_item(i+1, pv);
@@ -1059,7 +1058,19 @@ PSSM_T* build_motif_pssm(
   if (no_log) { 
     copy_matrix(saved_pssm_matrix, pssm->matrix);
     free_matrix(saved_pssm_matrix);
-  }
+    pssm->matrix_is_scaled = false;
+    pssm->nolog_max_score = 1;
+    // Get the largest score in each row and multiply them.
+    int i, j;
+    for (i=0; i<pssm->w; i++) {
+      double large = -BIG;
+      for (j=0; j<pssm->alphsize; j++) {
+	double x = get_matrix_cell(i, j, pssm->matrix);
+	large = MAX(large, x);
+      }
+      pssm->nolog_max_score *= large;
+    }
+  } // no_log
 
   return pssm;
 }
@@ -1089,7 +1100,8 @@ PSSM_T* build_matrix_pssm(
   // create the pssm
   PSSM_T* pssm = allocate_pssm(alphabet, w, asize, 0);
   pssm->matrix_is_log = true;
-  copy_matrix(matrix, pssm->matrix); //FIXME what if the matrix is too large because of ambiguous characters?!
+  //FIXME what if the matrix is too large because of ambiguous characters?!
+  copy_matrix(matrix, pssm->matrix); 
 
   // Scale the pssm and set the scale and offset in the PSSM object.
   if (range > 0) {

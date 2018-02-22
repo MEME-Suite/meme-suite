@@ -37,6 +37,7 @@ function options_changed() {
   if ($("thresh_type").value !== "1") return true;
   if (!/^\s*10\s*$/.test($("thresh").value)) return true;
   if (!$("complete_scoring").checked) return true;
+  if ($("norc").checked) return true;
   return false;
 }
 
@@ -46,6 +47,7 @@ function options_reset() {
   $("thresh_type").value = "1";
   $("thresh").value = 10;
   $("complete_scoring").checked = true;
+  $("norc").checked = false;
 }
 
 function on_ch_instant_run() {

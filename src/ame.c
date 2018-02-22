@@ -44,7 +44,7 @@
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-#define MIN_PEARSON_SAMPLES 30		// Don't trust p-value estimate below 30 samples.
+#define MIN_PEARSON_SAMPLES 30	// Don't trust p-value estimate below 30 samples.
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
 #define MARGIN_WARNING 2
@@ -413,6 +413,7 @@ static void ame_read_sequences(
   char *type,			// for error messages
   int *num_seqs,		// IN/OUT the total number of sequences (all files so far)
   int *num_skipped,		// IN/OUT the total number of sequences skipped (this file)
+  double *avg_length,		// IN/OUT average length of sequences
   SEQ_T ***sequences,		// IN/OUT sequences read (all files so far)
   bool get_fasta_scores,	// get seq_fscores and set fasta_scores
   bool *fasta_scores,		// OUT set true/false depending on if FASTA scores were provided in sequence IDs 
@@ -431,6 +432,7 @@ static void ame_read_sequences(
 
   // Remove the new sequences that are too short.
   int i, j;
+  double total_length = 0;
   for (i=j=old_num_seqs; i < *num_seqs; i++) {
     int length = get_seq_length((*sequences)[i]);
       char *name1 = get_seq_name((*sequences)[i]);
@@ -439,6 +441,7 @@ static void ame_read_sequences(
       DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d)\n", 
 	type, name, seq_source, length, max_width);
     } else {
+      total_length += length;
       (*sequences)[j++] = (*sequences)[i];
     }
   }
@@ -451,6 +454,7 @@ static void ame_read_sequences(
   }
   *num_skipped = *num_seqs - j;	// number of sequences skipped (from this file)
   *num_seqs = j;		// number of sequences saved (from all files)
+  *avg_length = ((old_num_seqs*(*avg_length))+total_length) / *num_seqs;
   if (get_fasta_scores) *seq_fscores = read_fasta_scores(*num_seqs, *sequences, fasta_scores);
 
 } // ame_read_sequences
@@ -1294,7 +1298,7 @@ static PSSM_T* ame_make_pssm(
  * site in the sequence using the given nucleotide frequencies.
  *
  * This function is a lightweight version based on the one contained in
- * motiph-scoring. Several calculations that are unnecessary for gomo
+ * motiph-scoring. Several calculations that are unnecessary for GOMo
  * have been removed in order to speed up the process
  *************************************************************************/
 static double ame_score_sequence(
@@ -1347,20 +1351,14 @@ static double ame_score_sequence(
 
   // return odds as requested (MAX or AVG scoring)
   double requested_odds = 0.0;
-  if (method == AVG_ODDS){
+  if (method == AVG_ODDS || method == SUM_ODDS) {
     for (seq_index = 0; seq_index < max_index; seq_index++) {
       requested_odds += scores[seq_index];
     }
-    requested_odds /= max_index + 1;
+    if (method == AVG_ODDS) requested_odds /= max_index + 1;
   } else if (method == MAX_ODDS){
     for (seq_index = 0; seq_index < max_index; seq_index++) {
-      if (scores[seq_index] > requested_odds){
-        requested_odds = scores[seq_index];
-      }
-    }
-  } else if (method == SUM_ODDS) {
-    for (seq_index = 0; seq_index < max_index; seq_index++) {
-      requested_odds += scores[seq_index];
+      if (scores[seq_index] > requested_odds) requested_odds = scores[seq_index];
     }
   } else if (method == TOTAL_HITS) {
     for (seq_index = 0; seq_index < max_index; seq_index++) {
@@ -1389,11 +1387,11 @@ double ame_sequence_scan(
     PSSM_T* pssm,	// the PSSM
     PSSM_T* rc_pssm,	// the RC PSSM
     int scoring,        // the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
-    bool scan_both_strands, //Should we scan with both motifs and combine scores
-    double threshold,   // Threshold to use in TOTAL_HITS mode with a PWM
+    bool scan_both_strands, // should we scan with both motifs and combine scores
+    double threshold,   // threshold to use in TOTAL_HITS mode with a PWM
     ARRAY_T* bg_freqs   //background model
 ) {
- // Score the forward strand.
+  // Score the forward strand.
   double score = ame_score_sequence(
     sequence,
     motif,
@@ -1461,15 +1459,15 @@ double *ame_scan_sequences(
 
     // Score the sequence.
     scores[i] = ame_sequence_scan(
-      sequence,	// the sequence to scan INPUT
+      sequence,		// the sequence to scan INPUT
       motif,		// the motif to scan with INPUT
-      rc_motif,	// the RC motif
+      rc_motif,		// the RC motif
       pssm,		// the PSSM
-      rc_pssm,	// the RC PSSM
-      options.scoring,// the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
-      use_rc, 	// Should we scan with both motifs and combine scores
-      scaled_pvalue_threshold,	// Threshold to use in TOTAL_HITS mode with a PWM
-      bg_freqs	//background model
+      rc_pssm,		// the RC PSSM
+      options.scoring,	// the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
+      use_rc, 		// Should we scan with both motifs and combine scores
+      scaled_pvalue_threshold,	// threshold to use in TOTAL_HITS mode with a PWM
+      bg_freqs		//background model
     );
 
   } // sequence
@@ -1730,6 +1728,7 @@ AME_RESULT_T *ame_do_fisher_test(
   AME_RANK_T** rankings, 
   int num_seqs,
   int db_id,
+  double min_pwm_thresh,
   MOTIF_T *motif
 ) {
   int i;
@@ -1771,6 +1770,7 @@ AME_RESULT_T *ame_do_fisher_test(
       // so p_thresh is on FASTA and tp_thresh is on PWM scores.
       if (rankings[i]->f_rank == split) p_thresh = rankings[i]->f_score; // save true p_thresh
       tp_thresh = rankings[i]->pwm_score;
+      if (i>0 && tp_thresh < min_pwm_thresh) continue;
       log_pright = getLogFETPvalue(tp, pos, fp, neg, false);
       num_tests++;
       if (lowest_log_pval >= log_pright) {
@@ -2273,7 +2273,9 @@ void ame_assign_ranks(
     if (type == 1) {	// FASTA
       for (i=0; i<num_seqs; i++) rankings[i]->f_rank = (i+1);
     } else {		// PWM
-      for (i=0; i<num_seqs; i++) rankings[i]->pwm_rank = (i+1);
+      for (i=0; i<num_seqs; i++) {
+        rankings[i]->pwm_rank = (i+1);
+      }
     }
   }
 } // ame_assign ranks
@@ -2289,6 +2291,7 @@ AME_RESULT_T *ame_get_motif_score(
   int num_seqs,			// number of sequences
   SEQ_T **sequences,		// the sequences
   double *scores,		// sequence PWM scores for this motif
+  double min_score_thresh,	// minumum score threshold for motif
   int num_motifs,		// the number of motifs (for E-value)
   bool fasta_scores,		// FASTA scores given?
   ARRAY_T *seq_fscores		// FASTA scores for sequences
@@ -2381,7 +2384,7 @@ AME_RESULT_T *ame_get_motif_score(
   // Apply the selected method.
   if (highest_score > 0) {
     if (FISHER_METHOD == options.pvalue_method) {
-      rsr = ame_do_fisher_test(rankings, num_seqs, db_id, motif);
+      rsr = ame_do_fisher_test(rankings, num_seqs, db_id, min_score_thresh, motif);
     } else if (RANKSUM_METHOD == options.pvalue_method) {
       rsr = ame_do_ranksum_test(rankings, num_seqs, scores, db_id, motif);
     } else if (PEARSON_METHOD == options.pvalue_method || SPEARMAN_METHOD == options.pvalue_method) {
@@ -2631,6 +2634,7 @@ AME_RESULT_T **compute_motif_enrichment(
   ARRAYLST_T *dbs,		// the motif DBs
   ARRAY_T *background,		// the motif background
   int num_seqs, 		// the number of sequences
+  double avg_length,		// average length of sequences
   SEQ_T **sequences,		// the sequences
   bool fasta_scores, 		// FASTA scores given? 
   ARRAY_T *seq_fscores,		// FASTA scores for sequences
@@ -2645,6 +2649,7 @@ AME_RESULT_T **compute_motif_enrichment(
   PSSM_T *pssm = NULL, *rc_pssm = NULL;
   bool use_log_odds = (TOTAL_HITS == options.scoring);
   bool use_rc = alph_has_complement(options.alphabet);
+  double min_score_thresh = 1;
   *min_sequence_score = +1e300;
   *max_sequence_score = -1e300;
   *max_median_sequence_score = -1e300;
@@ -2691,6 +2696,7 @@ AME_RESULT_T **compute_motif_enrichment(
 	num_seqs,	// number of sequences
         sequences,	// the sequences
 	scores,		// sequence PWM scores for this motif
+	min_score_thresh, // minumum pwm threshold for motif
         total_motifs,	// the number of motifs (for E-value)
 	fasta_scores,	// FASTA scores given?
 	seq_fscores	// FASTA scores for sequences
@@ -2773,11 +2779,12 @@ int main(int argc, char *argv[]) {
   char *type = options.control_filename ? "primary " : "single set of ";
   DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", type);
   int num_seqs = 0, num_skipped = 0;
+  double avg_length = 0;	// average sequence length
   bool get_fasta_scores = (options.control_filename == NULL);
   bool fasta_scores = false;	// true if sequence ID lines have scores in them
   ARRAY_T *seq_fscores;		// the FASTA scores (or input order ranks) of the (primary) sequences
   ame_read_sequences(max_width, options.alphabet, options.seq_source, type,
-    &num_seqs, &num_skipped, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
+    &num_seqs, &num_skipped, &avg_length, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
   int pos_num_seqs = num_seqs;
 
   // Append the control sequences.
@@ -2802,7 +2809,7 @@ int main(int argc, char *argv[]) {
       DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
       get_fasta_scores = false;		// Never read FASTA scores from control sequences.
       ame_read_sequences(max_width, options.alphabet, options.control_filename, "control", 
-	&num_seqs, &neg_num_skipped, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
+	&num_seqs, &neg_num_skipped, &avg_length, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
       neg_num_seqs = num_seqs - options.fix_partition;
     }
   } // control
@@ -2850,6 +2857,7 @@ int main(int argc, char *argv[]) {
     dbs,
     background,		// the motif background
     num_seqs, 		// the number of sequences
+    avg_length,		// average length of sequences
     sequences,		// the sequences
     fasta_scores, 	// FASTA scores given? 
     seq_fscores,	// FASTA scores for sequences

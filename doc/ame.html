@@ -183,7 +183,7 @@
 		    score threshold (see <span class='popt'>--pwm-threshold</span>, below).
 		    If you specify which sequences are 'positive' using 
 		    either '<span class='popt'>--control</span>' or '<span class='popt'>--fix-partition</span>',
-		    AME instead maximizes over all possible PWM thresholds. 
+		    AME instead maximizes over all possible PWM thresholds <b>greater than or equal to 1</b>.
 		    </dd>
                   <dt><code>ranksum</code> -</dt> 
 		    <dd>the one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test.
@@ -226,7 +226,7 @@
 		The PWM score assigned to a sequence is either:
                 <dl>
                   <dt><code>avg</code> -</dt> <dd>the average motif odds score of all positions in the sequence</dd>
-                  <dt><code>max</code> -</dt> <dd>the maximum motif odds score of any position in the sequence</dd>
+                  <dt><code>max</code> -</dt> <dd>the maximum motif odds score over all positions in the sequence</dd>
                   <dt><code>sum</code> -</dt> <dd>the sum of the motif odds scores of all positions in the sequence</dd>
               <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score 
 		<i>p</i>-value is less than the <code>--pvalue-threshold</code> (see below).</dd>

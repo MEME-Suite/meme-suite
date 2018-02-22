@@ -123,6 +123,17 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_kmer">
+      <p>Select the size of the k-mer to preserve the frequencies of when
+	shuffling the letters of sequences to create the background sequences.
+	Selecting a value of 1 may work better than the default (kmer=2) in some
+	cases.  Be wary of setting the k-mer to less than 2 
+	if the primary sequences contain long runs of a single
+	letter, as is the case with repeat-masked sequences.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_background">
       <p>
       The background model normalizes for biased distribution of single letters 
@@ -278,10 +289,11 @@
             <div id="kmer_area" style="display:none">
 	      <h3 class="meme">Shuffling preserves frequencies words of what size?</h3>
 	      <span class="pad">
-	      <label for="kmer">Word size:</label>
-	      <input class="meme intonly sz2" type="number" name="kmer" value="2"
-	      step="1" min="1" max="10" size="2" id="kmer">
+		<label for="kmer">Word size:</label>
+		<input class="meme intonly sz2" type="number" name="kmer" value="2"
+		step="1" min="1" max="10" size="2" id="kmer">
 	      </span>
+              <div class="help" data-topic="pop_kmer"></div>
             </div>
             <!--{/kmer}-->
 

@@ -16,6 +16,7 @@ tomtom_webservice [options] <query motifs> <motif databases>
     -uptargets <file>             uploaded target motifs
     -xalph                        allow expansion of the target motifs alphabet
     -incomplete_scores            don't included unaligned parts of the motif in scoring
+    -norc 			  don't score reverse complement of target motifs
     -niced                        run tomtom niced
     -help                         brief help message
 
@@ -44,7 +45,7 @@ my $queries;
 my @targets;
 # option defaults
 my ($uptargets, $qv, $ev, $dist);
-my ($xalph, $incomplete_scores, $niced) = (0, 0, 0); #FALSE
+my ($xalph, $incomplete_scores, $norc, $niced) = (0, 0, 0, 0); #FALSE
 my @query_names = ();
 my @query_indexes = ();
 #status page
@@ -64,6 +65,7 @@ my $opts_ok = do {
   'uptargets=s' => opt_uploaded(\$uptargets),
   'xalph' => \$xalph,
   'incomplete_scores' => \$incomplete_scores,
+  'norc' => \$norc,
   'niced' => \$niced
   );
 };
@@ -104,6 +106,7 @@ push(@tomtom_args, '-evalue', '-thresh', $ev) if (defined($ev));
 push(@tomtom_args, '-thresh', $qv) if (defined($qv));
 push(@tomtom_args, '-xalph') if ($xalph);
 push(@tomtom_args, '-incomplete-scores') if ($incomplete_scores);
+push(@tomtom_args, '-norc') if ($norc);
 push(@tomtom_args, $queries, @targets);
 $status->run(PROG => 'tomtom', BIN => $bin_dir, ARGS => \@tomtom_args, NICE => ($niced ? 19 : undef));
 # done

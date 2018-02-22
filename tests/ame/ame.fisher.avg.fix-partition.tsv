@@ -1,14 +1,14 @@
 rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	FASTA_max	pos	neg	PWM_min	TP	%TP	FP	%FP
-1	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	1.05e-8	3.56e-6	4.62e-5	338	123	123	215	0.645	70	56.91	55	25.58
-2	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	5.80e-8	1.96e-5	2.55e-4	338	123	123	215	0.518	73	59.35	63	29.30
-3	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	1.39e-7	4.71e-5	6.12e-4	338	123	123	215	1.13	57	46.34	41	19.07
-4	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	5.72e-7	1.93e-4	2.51e-3	338	123	123	215	9.79	16	13.01	1	0.47
-5	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	6.64e-6	2.24e-3	2.92e-2	338	123	123	215	1.1	35	28.46	20	9.30
-6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	6.59e-5	2.20e-2	2.86e-1	338	123	123	215	8.25	30	24.39	18	8.37
-7	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	2.73e-4	8.82e-2	1.15e0	338	123	123	215	4.06	27	21.95	17	7.91
-8	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	4.72e-4	1.47e-1	1.92e0	338	123	123	215	1.38	27	21.95	18	8.37
-9	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	4.72e-4	1.47e-1	1.92e0	338	123	123	215	1.38	27	21.95	18	8.37
+1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	1.39e-7	1.46e-5	1.90e-4	105	123	123	215	1.13	57	46.34	41	19.07
+2	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	5.72e-7	2.69e-5	3.49e-4	47	123	123	215	9.79	16	13.01	1	0.47
+3	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	8.98e-7	6.73e-5	8.75e-4	75	123	123	215	4.85	32	26.02	14	6.51
+4	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	4.70e-6	3.85e-4	5.01e-3	82	123	123	215	1.38	43	34.96	29	13.49
+5	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	6.64e-6	3.79e-4	4.92e-3	57	123	123	215	1.1	35	28.46	20	9.30
+6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	6.59e-5	4.40e-3	5.72e-2	67	123	123	215	8.25	30	24.39	18	8.37
+7	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	2.73e-4	4.28e-2	5.56e-1	160	123	123	215	4.06	27	21.95	17	7.91
+8	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	4.72e-4	2.19e-2	2.85e-1	47	123	123	215	1.38	27	21.95	18	8.37
+9	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	4.72e-4	2.19e-2	2.85e-1	47	123	123	215	1.38	27	21.95	18	8.37
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Feb 15 2018 at 14:16:54
+# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Feb 21 2018 at 18:27:47
 # The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
 # ame --verbose 1 --method fisher --scoring avg --oc results/ame6 --evalue-report-threshold 2 --fix-partition 123 common/Klf1-200-100.combined.nofasta.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

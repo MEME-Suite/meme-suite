@@ -55,6 +55,12 @@ var verify =
       "name": "Complete Scoring",
       "key": "completeScoring",
       "on": "Tomtom will score all columns, even those that do not overlap with the other motif."
+    },
+    {
+      "type": "flag",
+      "name": "Reverse Complements",
+      "key": "noRc",
+      "on": "Tomtom will only score the given target motifs, not their reverse complements."
     }
   ]
 }<!--{/message}-->;
@@ -89,7 +95,8 @@ var data = {
     "comparisonFunction": "pearson",
     "isEvalueThreshold": true,
     "threshold": 10.0,
-    "completeScoring": true
+    "completeScoring": true,
+    "noRc": false
   }
 };
 </script>
@@ -101,5 +108,3 @@ var data = {
 <script>display_job_information($("info"), verify["items"], data);</script>
 </body>
 </html>
-
-

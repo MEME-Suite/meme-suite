@@ -47,6 +47,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     public boolean isEvalueThreshold;
     public double threshold;
     public boolean completeScoring;
+    public boolean noRc;
     public boolean immediateRun;
 
     @Override
@@ -59,6 +60,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       out.property("threshold", threshold);
       out.property("xalph", xalph);
       out.property("completeScoring", completeScoring);
+      out.property("noRc", noRc);
       out.property("immediateRun", immediateRun);
       out.endObject();
     }
@@ -90,6 +92,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   //        -mi <index>                   filter query motifs by file order; repeatable
   //        -uptargets <file>             uploaded target motifs
   //        -incomplete_scores            don't included unaligned parts of the motif in scoring
+  //        -norc            		  don't score reverse complements of target motifs
   //        -niced                        run tomtom niced
   //        -help                         brief help message
       List<String> args = new ArrayList<String>();
@@ -113,6 +116,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       }
       if (xalph) addArgs(args, "-xalph");
       if (!completeScoring) addArgs(args, "-incomplete_scores");
+      if (noRc) addArgs(args, "-norc");
       if (immediateRun) addArgs(args, "-niced");
       addArgs(args, queryMotifs.getName());
       if (targetMotifs instanceof MotifDB) {
@@ -270,6 +274,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           (data.isEvalueThreshold ? 10 : 0.1));
       // should overlaps be ignored or included in scoring?
       data.completeScoring = paramBool(request, "complete_scoring");
+      data.noRc = paramBool(request, "no_rc");
       error = false;
     } finally {
       if (error) data.cleanUp();

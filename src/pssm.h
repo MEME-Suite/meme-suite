@@ -57,6 +57,7 @@ struct pssm {
   ARRAY_T **gc_pv;	// P-value tables for different GC contents: [gc_bin, score].
   int min_score;	// Smallest index with non-zero pdf.
   int max_score;	// Largest index with non-zero pdf.
+  double nolog_max_score;
   MOTIF_T *motif;	// may be NULL but can be useful e.g. for id
 };
 

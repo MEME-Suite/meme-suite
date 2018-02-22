@@ -49,6 +49,49 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_comparison_function">
+      <p>
+	Select the motif comparison function.
+      </p>
+      <ul>
+        <li><b>Pearson Correlation Coefficient</b> -
+        The Pearson correlation coefficient between the aligned columns of the query and target motif,
+	maximized over all alignments of the two motifs.</li>
+        <li><b>Euclidean Distance</b> -
+        The sum of the Euclidean distance between aligned columns of the query and target motif,
+	minimized over all alignments of the two motifs.</li>
+        <li><b>Sandelin-Wasserman Similarity</b> -
+        The similarity function defined in Sandelin A, Wasserman WW, 
+        "Constrained binding site diversity within families of transcription 
+	factors enhances pattern discovery bioinformatics", <i>J Mol Biol.</i>, 
+	2004, <b>338</b>:207-215,
+	maximized over all alignments of the two motifs.</li>
+      </ul>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_thresh">
+      <p>Only matches with a significance (select <i>E</i>-value or <i>q</i>-value on the left)
+	 less than or equal to the value (given on the right) will be reported.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_complete_scoring">
+      <p>If selected, even unaligned columns in the target and query motifs are used
+	in computing the comparison function.  Otherwise, only the aligned columns
+	are considered in computing the comparison function.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_norc">
+      <p>If selected, only the target motifs as given are compared with the
+	query motif.  Otherwise, both the target motif and its reverse complement
+	are compared with the query (for complementable alphabets).
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     
 
     <div class="content_box">
@@ -95,7 +138,7 @@
           <h2 class="meme">Run immediately</h2>
           <div class="subcontent">
             <input type="checkbox" value="1" name="instant_run" id="instant_run" checked>
-            <label class="h4equiv" for="instant_run">Search for one motif without queuing</label>
+            <label class="h4equiv" for="instant_run">Search for one motif without queueing</label>
             <div class="help" data-topic="pop_instant_run"></div>
           </div>
 
@@ -136,6 +179,15 @@
                 <input type="checkbox" name="complete_scoring" id="complete_scoring" class="meme" value="1" checked>
                 <label for="complete_scoring">complete scoring</label>
                 <div class="help" data-topic="pop_complete_scoring"></div>
+              </div>
+              <!-- norc -->
+              <h3 class="meme">Scoring reverse complement motifs
+                &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">&nbsp;
+              </h3>
+              <div class="subcontent">
+                <input type="checkbox" name="no_rc" id="no_rc" class="meme" value="1">
+                <label for="no_rc">Do not score the reverse complements of target motifs</label>
+                <div class="help" data-topic="pop_norc"></div>
               </div>
             </div>
           </div>
