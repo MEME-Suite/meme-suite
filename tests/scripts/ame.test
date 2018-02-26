@@ -24,6 +24,7 @@ foreach my $method (@methods) {
       push(@args, '--evalue-report-threshold', '100') if ($method ne 'fisher');
       # these args must come last
       my $cntrl_str;
+      push(@args, '--hit-odds-fraction', 0.85) if ($scoring eq 'totalhits');
       if ($cntrl eq 'yes') {
         next if ($method eq 'pearson' || $method eq 'spearman' || $method eq '3dmhg' || $method eq '4dmhg'); 
         push(@args, '--bgfile', '--motif--', '-motif-pseudo', '0') if ($scoring ne 'sum');
@@ -35,11 +36,11 @@ foreach my $method (@methods) {
       } elsif ($cntrl eq 'no') {
         push(@args, '--bgfile', '--uniform--');
         push(@args, '--poslist', 'pwm', '--fasta-threshold', -7.3) if ($scoring eq 'sum');
-        push(@args, '--poslist', 'fasta', '--pwm-threshold', 60) if ($scoring ne 'sum' && $scoring ne 'totalhits');
+        push(@args, '--poslist', 'fasta', '--hit-odds-fraction', 0.85) if ($scoring ne 'sum' && $scoring ne 'totalhits');
         push(@args, $primary_only);
         $cntrl_str = 'no_control';
       } elsif ($cntrl eq 'fix') {
-        push(@args, '--fix-partition', 123);
+        push(@args, '--fix-partition', 169);
         push(@args, $primary_only_nofasta);
         $cntrl_str = 'fix-partition';
       }
@@ -83,12 +84,13 @@ foreach my $method (@methods) {
 } # method
 
 $out = "dna_with_covalent";
-&test('ame'.$counter, '--xalph, --inc, --exc, --bgfile',
+&test('ame'.$counter, '--xalph, --inc, --exc, --bgfile, --kmer, --motif-pseudo',
   'ame', '',
   ['--oc', 'results/ame'.$counter, '--verbose', 1,
     '--xalph', 'common/'.$out.'.alph',
     '--inc', 'MA00*', '--inc', 'MA04*', '--exc', 'MA007*', '--inc', 'T*',
-    '--bgfile', 'common/dna_with_covalent.bg',
+    '--bgfile', 'common/dna_with_covalent.bg', '--kmer', '1',
+    '--control', '--shuffle--', '--motif-pseudo', '1',
     'common/dna_with_covalent.fa', 'common/Jaspar-subset.meme',
     'common/Jaspar-subset2.meme', 'common/dna_with_covalent.meme'
   ],

@@ -73,11 +73,10 @@ typedef struct  {
   int rs_method; //QUICK_RS or BETTER_RS
   int positive_list; //POS_FASTA or POS_PWM
   int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
-  double fisher_pwm_threshold;
   double fisher_fasta_threshold;
-  double pvalue_threshold; //threshold for the mhg test with pwms.
+  //double pvalue_threshold; //threshold for the mhg test with pwms.
+  double hit_odds_fraction;		// fraction of maximum log-odds for strong site
   double evalue_report_threshold; //threshold for reporting a motif in output.
-  bool length_correction;
   bool log_fscores;
   bool log_pwmscores;
   bool linreg_switchxy;
@@ -164,11 +163,10 @@ void ame_set_defaults() {
   default_options.rs_method = QUICK_RS;
   default_options.positive_list = POS_FASTA;
   default_options.pvalue_method = FISHER_METHOD; 
-  default_options.fisher_pwm_threshold = 1;
   default_options.fisher_fasta_threshold = 1e-3;
-  default_options.pvalue_threshold = 2e-4;
+  //default_options.pvalue_threshold = 2e-4;
+  default_options.hit_odds_fraction = 0.25;
   default_options.evalue_report_threshold = 10.0;
-  default_options.length_correction = false;
   default_options.log_pwmscores = false;
   default_options.log_fscores = false;
   default_options.linreg_switchxy = true;
@@ -289,12 +287,10 @@ static void ame_start_output(
   jsonwr_str_prop(options.json_output, "positive_list", (options.positive_list == POS_FASTA) ? "FASTA" : "MOTIF");
   jsonwr_str_prop(options.json_output, "pvalue_method", PVALUE_METHOD_NAMES[options.pvalue_method]);
   jsonwr_dbl_prop(options.json_output, "pseudocount", options.pseudocount);
-  jsonwr_dbl_prop(options.json_output, "fisher_pwm_threshold", options.fisher_pwm_threshold);
   jsonwr_dbl_prop(options.json_output, "fisher_fasta_threshold", options.fisher_fasta_threshold);
-  jsonwr_dbl_prop(options.json_output, "pvalue_threshold", options.pvalue_threshold);
+  jsonwr_dbl_prop(options.json_output, "hit_odds_fraction", options.hit_odds_fraction);
   jsonwr_dbl_prop(options.json_output, "evalue_report_threshold", options.evalue_report_threshold);
   jsonwr_bool_prop(options.json_output, "noseq", options.noseq); 
-  jsonwr_bool_prop(options.json_output, "length_correction", options.length_correction);
   jsonwr_bool_prop(options.json_output, "log_fscores", options.log_fscores);
   jsonwr_bool_prop(options.json_output, "log_pwmscores", options.log_pwmscores);
   jsonwr_bool_prop(options.json_output, "linreg_switchxy", options.linreg_switchxy);
@@ -663,16 +659,16 @@ void ame_terminate(int status) {
  */
 
 /*************************************************************************
- * Compare two scores (log_pright), increasing.
+ * Compare two log evalues, increasing.
  * Break ties using motif idx, then db idx.
  *************************************************************************/
-int ame_compare_scores (const void *a, const void *b)
+int ame_compare_log_evalues(const void *a, const void *b)
 {
   AME_RESULT_T r1 = **(AME_RESULT_T**)a;
   AME_RESULT_T r2 = **(AME_RESULT_T**)b;
-  if (r2.log_pright - r1.log_pright < 0.0) {
+  if (r2.log_evalue - r1.log_evalue < 0.0) {
     return 1;
-  } else if (r2.log_pright - r1.log_pright > 0.0){
+  } else if (r2.log_evalue - r1.log_evalue > 0.0){
     return -1;
   } else {
     if (r1.motif->idx < r2.motif->idx) {
@@ -683,7 +679,7 @@ int ame_compare_scores (const void *a, const void *b)
       return(r1.db_idx - r2.db_idx);
     }
   }
-} // ame_compare_scores
+} // ame_compare_log_evalues
 
 /*************************************************************************
  * Compare two mean squared error, increasing.
@@ -793,12 +789,8 @@ void ame_usage(char *format, ...) {
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
     "                                 default: avg\n"
-    "     --pvalue-threshold        <pvt> PWM hit threshold; default: %g\n"
-    "     --length-correction       adjust PWM scores for sequence length;\n"
-    "                                 default: don't correct for sequence length\n"
+    "     --hit-odds-fraction       <fraction> fraction of maximum log-odds for a hit; default: %g\n"
     "     --evalue-report-threshold <ev> motif significance reporting threshold; default: %g\n"
-    "     --pwm-threshold           <pwmt> minimum PWM score for sequence to be positive\n"
-    "                                 (requires --poslist fasta); default: %g\n" 
     "     --fasta-threshold         <ft> maximum FASTA score for sequence to be positive\n"
     "                                 (requires --poslist pwm); default: %g\n"
     "     --fix-partition           <int> number of sequences in positive partition;\n"
@@ -828,9 +820,8 @@ void ame_usage(char *format, ...) {
     fprintf(stderr, "\n");
   }
   fprintf(stderr, usage, 
-    default_options.pvalue_threshold, 
+    default_options.hit_odds_fraction, 
     default_options.evalue_report_threshold, 
-    default_options.fisher_pwm_threshold,
     default_options.fisher_fasta_threshold,
     default_options.pseudocount,
     default_options.kmer,
@@ -846,7 +837,7 @@ void ame_usage(char *format, ...) {
 * Get and process the command line options.
 *****************************************************************************/
 void ame_getopt(int argc, char *argv[]) {
-  const int num_options = 29; // change this if the number of options changes
+  const int num_options = 27; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},
@@ -861,15 +852,13 @@ void ame_getopt(int argc, char *argv[]) {
     {"exc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"fasta-threshold", REQUIRED_VALUE},
-    {"pwm-threshold", REQUIRED_VALUE},
-    {"pvalue-threshold", REQUIRED_VALUE},
+    {"hit-odds-fraction", REQUIRED_VALUE},
     {"evalue-report-threshold", REQUIRED_VALUE},
     {"scoring", REQUIRED_VALUE},
     {"method", REQUIRED_VALUE},
     {"poslist", REQUIRED_VALUE},
     {"verbose", REQUIRED_VALUE},
     {"noseq", NO_VALUE},
-    {"length-correction", NO_VALUE},
     {"linreg-switchxy", NO_VALUE},
     {"log-fscores", NO_VALUE},
     {"log-pwmscores", NO_VALUE},
@@ -920,12 +909,10 @@ void ame_getopt(int argc, char *argv[]) {
      arraylst_add(option_value, options.include_patterns);
     } else if (strcmp(option_name, "exc") == 0) {
      arraylst_add(option_value, options.exclude_patterns);
-    } else if (strcmp(option_name, "pwm-threshold") == 0) {
-      options.fisher_pwm_threshold = atof(option_value);
     } else if (strcmp(option_name, "fasta-threshold") == 0) {
       options.fisher_fasta_threshold = atof(option_value);
-    } else if (strcmp(option_name, "pvalue-threshold") == 0) {
-      options.pvalue_threshold = atof(option_value);
+    } else if (strcmp(option_name, "hit-odds-fraction") == 0) {
+      options.hit_odds_fraction= atof(option_value);
     } else if (strcmp(option_name, "evalue-report-threshold") == 0) {
       options.evalue_report_threshold = atof(option_value);
     } else if (strcmp(option_name, "scoring") == 0) {
@@ -980,8 +967,6 @@ void ame_getopt(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "noseq") == 0) {
       options.noseq = true; 		// suppress sequence TSV file
-    } else if (strcmp(option_name, "length-correction") == 0) {
-      options.length_correction = true;
     } else if (strcmp(option_name, "log-fscores") == 0) {
       options.log_fscores = true;
     } else if (strcmp(option_name, "log-pwmscores") == 0) {
@@ -1070,12 +1055,6 @@ void ame_getopt(int argc, char *argv[]) {
       bad_options = true;
     }
   }
-  if (options.fisher_pwm_threshold != default_options.fisher_pwm_threshold) {
-    if (options.pvalue_method != FISHER_METHOD && options.positive_list != POS_FASTA) { 
-      fprintf(stderr, "Error: '--pwm-threshold' requires '--method fisher' and '--poslist fasta'.\n");
-      bad_options = true;
-    }
-  }
 
   if (options.positive_list == POS_PWM) {
     if (options.fix_partition > 0) {
@@ -1111,10 +1090,6 @@ void ame_getopt(int argc, char *argv[]) {
       fprintf(stderr, "Error: You must use '--scoring totalhits' with '--method 3dmhg' or '--method 4dmhg'.\n");
       bad_options = true;
     }
-    if (options.length_correction) {
-      fprintf(stderr, "Error: You must use '--scoring totalhits' with '--length-correction'.\n");
-      bad_options = true;
-    }
   }
 
   if (options.log_pwmscores && options.pvalue_method != PEARSON_METHOD) {
@@ -1131,8 +1106,6 @@ void ame_getopt(int argc, char *argv[]) {
     ame_usage("Type 'ame --h' to see the complete command usage message.\n");
     ame_terminate(1);
   }
-
-  if (options.length_correction) DEBUG_MSG(NORMAL_VERBOSE, "Enabling length correction mode for total hits scoring.\n");
 
   // make enough space for all the command line options, with one space between each
   int line_length = 0;
@@ -1326,7 +1299,7 @@ static double ame_score_sequence(
   // For each site in the sequence
   int seq_index;
   for (seq_index = 0; seq_index < max_index; seq_index++) {
-    double score = (method == TOTAL_HITS) ? 0 : 1;
+    double score = 1;
 
     // For each site in the motif window
     int motif_position, aindex;
@@ -1337,14 +1310,7 @@ static double ame_score_sequence(
       if (c == '-' || c == '.') break;
       aindex = alph_index(alphabet, c);
       if (aindex >= asize) break;
-
-      if (method == TOTAL_HITS) {
-        // log-odds
-        score += get_pssm_score(motif_position, aindex, pssm);
-      } else {
-        // odds
-        score *= get_pssm_score(motif_position, aindex, pssm);
-      }
+      score *= get_pssm_score(motif_position, aindex, pssm);
     }
     scores[seq_index] = score;
   }
@@ -1356,17 +1322,15 @@ static double ame_score_sequence(
       requested_odds += scores[seq_index];
     }
     if (method == AVG_ODDS) requested_odds /= max_index + 1;
-  } else if (method == MAX_ODDS){
+  } else if (method == MAX_ODDS) {
     for (seq_index = 0; seq_index < max_index; seq_index++) {
       if (scores[seq_index] > requested_odds) requested_odds = scores[seq_index];
     }
   } else if (method == TOTAL_HITS) {
     for (seq_index = 0; seq_index < max_index; seq_index++) {
-      if (scores[seq_index] >= get_pssm_pv_length(pssm)) scores[seq_index] = get_pssm_pv_length(pssm)-1;
-      double pvalue = get_pssm_pv((int)scores[seq_index], pssm);
-      if (pvalue < threshold) requested_odds++; 	// It's a hit.
-      DEBUG_FMT(HIGHER_VERBOSE, "Window Data: %s\t%s\t%i\t%g\t%g\t%g\n",
-        get_seq_name(seq), get_motif_id(motif), seq_index, scores[seq_index], pvalue, threshold);
+      if (scores[seq_index] >= threshold) requested_odds++; 	// It's a hit.
+      DEBUG_FMT(HIGHER_VERBOSE, "Window Data: %s\t%s\t%i\t%g\t%g\n",
+      get_seq_name(seq), get_motif_id(motif), seq_index, scores[seq_index], threshold);
     }
   } else {
     die("Unknown value for --scoring in ame_score_sequence.");
@@ -1430,6 +1394,7 @@ double ame_sequence_scan(
  * Scan the sequences with the given motif.  Returns the list of scores.
  *************************************************************************/
 double *ame_scan_sequences(
+  double min_score_thresh, // the hit threshold
   int num_seqs,		// the number of sequences
   SEQ_T **seq_list,	// the sequences
   ARRAY_T *bg_freqs,	// background model
@@ -1441,7 +1406,7 @@ double *ame_scan_sequences(
 ) {
   int i;
   bool use_rc = rc_motif != NULL;
-  double scaled_pvalue_threshold = options.pvalue_threshold;
+  //double scaled_pvalue_threshold = options.pvalue_threshold;
   double *scores = mm_malloc(sizeof(double) * num_seqs);  // list of sequence scores
 
   // Score each sequence.
@@ -1452,11 +1417,6 @@ double *ame_scan_sequences(
     // Progress counter.
     if ((i+1)%1000==0 || i+1==num_seqs) DEBUG_FMT(NORMAL_VERBOSE, "MOTIF: %d SEQ: %d/%d\r", motif_idx+1, i+1, num_seqs);
 
-    if (options.scoring == TOTAL_HITS && options.length_correction) {
-      // Robert's backwards bonferroni (of course somebody else would have invented this)
-      scaled_pvalue_threshold = exp(ame_bonferroni_correction(log(options.pvalue_threshold), 1.0/seq_len));
-    }
-
     // Score the sequence.
     scores[i] = ame_sequence_scan(
       sequence,		// the sequence to scan INPUT
@@ -1466,7 +1426,7 @@ double *ame_scan_sequences(
       rc_pssm,		// the RC PSSM
       options.scoring,	// the scoring function to apply AVG_ODDS, MAX_ODDS or TOTAL_HITS
       use_rc, 		// Should we scan with both motifs and combine scores
-      scaled_pvalue_threshold,	// threshold to use in TOTAL_HITS mode with a PWM
+      min_score_thresh,	// threshold to use in TOTAL_HITS mode with a PWM
       bg_freqs		//background model
     );
 
@@ -1765,7 +1725,7 @@ AME_RESULT_T *ame_do_fisher_test(
       } else {
         fp++;
       }
-      // Add to our motif list if most signficant so far.
+      // Add to our motif list if most significant so far.
       // --poslist is not allowed with --fix-partition or control
       // so p_thresh is on FASTA and tp_thresh is on PWM scores.
       if (rankings[i]->f_rank == split) p_thresh = rankings[i]->f_score; // save true p_thresh
@@ -1815,14 +1775,14 @@ AME_RESULT_T *ame_do_fisher_test(
 	  if (i < split) {
 	    // Positive sequence
 	    if (POS_FASTA == options.positive_list) {
-	      (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? tp++ : fn++;
+	      (rankings[i]->pwm_score >= min_pwm_thresh) ? tp++ : fn++;
 	    } else {
 	      (rankings[i]->f_score <= options.fisher_fasta_threshold) ? tp++ : fn++;
 	    }
 	  } else {
 	    // Negative sequence
 	    if (POS_FASTA == options.positive_list) {
-	      (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? fp++ : tn++;
+	      (rankings[i]->pwm_score >= min_pwm_thresh) ? fp++ : tn++;
 	    } else {
 	      (rankings[i]->f_score <= options.fisher_fasta_threshold) ? fp++ : tn++;
 	    }
@@ -1832,9 +1792,9 @@ AME_RESULT_T *ame_do_fisher_test(
 	i = split - 1;		// update values for this sequence
 	if (POS_FASTA == options.positive_list) {
 	  // It used to be a negative sequence:
-	  (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? fp-- : tn--;
+	  (rankings[i]->pwm_score >= min_pwm_thresh) ? fp-- : tn--;
 	  // It now is a positive sequence:
-	  (rankings[i]->pwm_score >= options.fisher_pwm_threshold) ? tp++ : fn++;
+	  (rankings[i]->pwm_score >= min_pwm_thresh) ? tp++ : fn++;
 	} else {
 	  // It used to be a negative sequence:
 	  (rankings[i]->f_score <= options.fisher_fasta_threshold) ? fp-- : tn--;
@@ -1846,7 +1806,7 @@ AME_RESULT_T *ame_do_fisher_test(
       // Add to our motif list if most signficant so far.
       if (POS_FASTA == options.positive_list) {
         p_thresh = rankings[split-1]->f_score;
-        tp_thresh = options.fisher_pwm_threshold;
+        tp_thresh = min_pwm_thresh;
       } else {
         p_thresh = rankings[split-1]->pwm_score;
         tp_thresh = options.fisher_fasta_threshold;
@@ -2603,7 +2563,7 @@ void ame_finish_output(
   jsonwr_dbl_prop(options.json_output, "max_median_sequence_score", max_median_sequence_score);
 
   // Sort the results.
-  qsort(rsr, num_motifs, sizeof(AME_RESULT_T*), ame_compare_scores);
+  qsort(rsr, num_motifs, sizeof(AME_RESULT_T*), ame_compare_log_evalues);
 
   // Output the motif results
   jsonwr_property(options.json_output, "motifs");
@@ -2647,9 +2607,9 @@ AME_RESULT_T **compute_motif_enrichment(
   MOTIF_DB_T *db = NULL;
   MOTIF_T *motif = NULL, *rc_motif = NULL;
   PSSM_T *pssm = NULL, *rc_pssm = NULL;
-  bool use_log_odds = (TOTAL_HITS == options.scoring);
+  //bool use_log_odds = (TOTAL_HITS == options.scoring);
+  bool use_log_odds = false;
   bool use_rc = alph_has_complement(options.alphabet);
-  double min_score_thresh = 1;
   *min_sequence_score = +1e300;
   *max_sequence_score = -1e300;
   *max_median_sequence_score = -1e300;
@@ -2671,6 +2631,25 @@ AME_RESULT_T **compute_motif_enrichment(
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // Create the PSSM.
       pssm = ame_make_pssm(use_log_odds, background, motif);
+      // Set the minimum score threshold.
+      double min_score_thresh = 1;
+      int n_sites = (avg_length - pssm->w + 1) * (use_rc ? 2 : 1);
+      // A strong site has odds score corresponding to hit_odds_fraction * the maximum log-odds score possible.
+      double epsilon = 1e-15;		// because of roundoff
+      double strong_site_score = (1-epsilon)*exp(options.hit_odds_fraction * log(pssm->nolog_max_score));
+      if (MAX_ODDS == options.scoring) {
+	// sequence has a strong site
+	min_score_thresh = strong_site_score;
+      } else if (SUM_ODDS == options.scoring) {
+	// sequence has a strong site and rest of sequence averages odds=1 per site
+	min_score_thresh = strong_site_score + n_sites - 1;
+      } else if (AVG_ODDS == options.scoring) {
+	// sequence has a strong site and rest of sequence averages odds=1 per site
+	min_score_thresh = (strong_site_score + n_sites - 1) / n_sites;
+      } else if (TOTAL_HITS == options.scoring) {
+	// sequence has at least one site
+	min_score_thresh = strong_site_score;
+      }
       // If required, do the same for the reverse complement motif.
       if (use_rc) {
         rc_motif = dup_rc_motif(motif);
@@ -2678,6 +2657,7 @@ AME_RESULT_T **compute_motif_enrichment(
       }
       // Scan with the motif to determine sequence scores.
       double *scores = ame_scan_sequences(
+        min_score_thresh,// the hit threshold
 	num_seqs,	// the number of sequences
 	sequences,	// the sequences
 	background,	// background model
@@ -2696,7 +2676,7 @@ AME_RESULT_T **compute_motif_enrichment(
 	num_seqs,	// number of sequences
         sequences,	// the sequences
 	scores,		// sequence PWM scores for this motif
-	min_score_thresh, // minumum pwm threshold for motif
+	options.scoring==TOTAL_HITS ? 1 : min_score_thresh, // minumum pwm threshold for motif
         total_motifs,	// the number of motifs (for E-value)
 	fasta_scores,	// FASTA scores given?
 	seq_fscores	// FASTA scores for sequences

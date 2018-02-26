@@ -75,7 +75,14 @@
 		<li>Added a TSV file listing positive sequences for significant motifs (Fisher only).</li>
 		<li>Added links to the TSV files at top of HTML output.</li>
 	        <li>Made p-value computations in log space.</li>
-	        <li>fisher method: now performs optimization over motif score thresholds
+		<li>Replaced the option --pvalue-threshold with option --hit-odds-fraction,
+			which defines hits as having scores at least X% of the maximum
+			possible score for the motif.  Whereas --pvalue-threshold only
+			applied to the <i>totalhits</i> scoring method, --hit-odds-fraction applies
+			to all scoring methods.</li>
+		<li>Removed option --pwm-threshold.  The positive sequence score threshold 
+			for the fisher method now uses the --hit-odds-fraction option.
+	        <li>fisher method: now performs optimization over sequence score thresholds
 		    in --fix-partition or --control modes.</li>
 		<li>linreg method: renamed to 'pearson', it now computes p-values and optimizes the p-value of the
 			Pearson's correlation coefficient, rather than mean squared error.</li>

@@ -179,11 +179,14 @@
                   <dt><code>fisher</code> -</dt> 
                    <dd>the one-tailed Fisher's Exact test. 
 		    By default, AME performs partition maximization, <b>labeling</b> sequences
-		    sorted by FASTA score, and <b>classifies</b> them using a PWM
-		    score threshold (see <span class='popt'>--pwm-threshold</span>, below).
+		    sorted by FASTA score, and <b>classifies</b> them using 
+		    the <span class='pdat'>hit threshold</span> 
+		    (see <span class='popt'>--hit-odds-fraction</span>, below).
 		    If you specify which sequences are 'positive' using 
 		    either '<span class='popt'>--control</span>' or '<span class='popt'>--fix-partition</span>',
-		    AME instead maximizes over all possible PWM thresholds <b>greater than or equal to 1</b>.
+		    AME instead maximizes over all possible PWM thresholds that are at least as large as
+		    the <span class='pdat'>sequence threshold</span> defined for the scoring method in
+		    use (see <span class='popt'>--scoring</span>, below).
 		    </dd>
                   <dt><code>ranksum</code> -</dt> 
 		    <dd>the one-tailed Wilcoxon rank-sum test, also known as the Mann-Whitney U test.
@@ -225,41 +228,36 @@
               <td>The method for scoring a single sequence for matches to a motif's PWM.
 		The PWM score assigned to a sequence is either:
                 <dl>
-                  <dt><code>avg</code> -</dt> <dd>the average motif odds score of all positions in the sequence</dd>
-                  <dt><code>max</code> -</dt> <dd>the maximum motif odds score over all positions in the sequence</dd>
-                  <dt><code>sum</code> -</dt> <dd>the sum of the motif odds scores of all positions in the sequence</dd>
-              <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose motif score 
-		<i>p</i>-value is less than the <code>--pvalue-threshold</code> (see below).</dd>
+                  <dt><code>avg</code> -</dt> <dd>the average motif odds score of all positions in the sequence;
+		  the <span class='pdat'>sequence threshold</span> assumes that the sequence has one "hit"
+		  (see <span class='popt'>--hit-odds-fraction</span>, below)
+		  and the rest of the sites in the sequence have an average odds of 1.</dd>
+                  <dt><code>max</code> -</dt> <dd>the maximum motif odds score over all positions in the sequence;
+		  the <span class='pdat'>sequence threshold</span> is equal to <span class='pdat'>hit threshold</span> 
+		  (see <span class='popt'>--hit-odds-fraction</span>, below).</dd>
+                  <dt><code>sum</code> -</dt> <dd>the sum of the motif odds scores of all positions in the sequence;
+		  the <span class='pdat'>sequence threshold</span> assumes that the sequence has one "hit"
+		  (see <span class='popt'>--hit-odds-fraction</span>, below)
+		  and the rest of the sites in the sequence have an average odds of 1.</dd>
+                  <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose odds score 
+		  is at least <span class="pdat">hit score</span> (see <code>--hit-odds-fraction</code>, below);
+		  the <span class='pdat'>sequence threshold</span> is 1.</dd>
                 </dl>
               </td>
               <td>The <code>avg</code> scoring method is used.</td>
             </tr>
             <tr>
-              <td class="popt">--pvalue-threshold</td><td><span class="pdat">pvalue</span></td>
-              <td>Threshold to consider single motif hit significant; only valid with <code>totalhits</code>
-              scoring method.</td>
-              <td>A <i>p</i>-value threshold of 0.0002 is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">--length-correction</td><td>&nbsp;</td>
-              <td>Correct for length bias by making the hit <i>p</i>-value threshold more stringent
-		for longer sequences;  only valid with the <code>totalhits</code> scoring method.
-                </td>
-              <td>The same <i>p</i>-value threshold (set with option <span class="popt">--pvalue-threshold</span>)
-		is used for determining hits regardless of sequence length.</td>
+              <td class="popt">--hit-odds-fraction</td><td><span class="pdat">fraction</span></td>
+              <td>The <span class='pdat'>hit threshold</span> for a motif is defined as
+		<span class="pdat">fraction</span> times the maximum possible odds score for the motif.
+		A position is considered a "hit" if its odds score is 
+		greater than or equal to the <span class='pdat'>hit threshold</span>.</td>
+              <td>A value of 0.25 is used.</td>
             </tr>
             <tr>
               <td class="popt">--evalue-report-threshold</td><td><span class="pdat">evalue</span></td>
               <td><i>E</i>-value threshold for reporting a motif as significantly enriched.</td>
               <td>A threshold of 10 is used for reporting a motif.</td>
-            </tr>
-            <tr>
-              <td class="popt">--pwm-threshold</td><td><span class="pdat">score</span></td>
-              <td>For the Fisher's exact test only when you use <code>--poslist fasta</code>,
-		and you do not use <code>--control</code> or <code>--fix-partition</code>.
-		AME will <b>classify</b> sequences with PWM scores <b>above</b> 
-		<span class="pdat">score</span> as 'positives'.</td>
-              <td>A minimum PWM score of 1 is used by AME to classify a sequence as 'positive'.</td>
             </tr>
             <tr>
               <td class="popt">--fasta-threshold</td><td><span class="pdat">score</span></td>

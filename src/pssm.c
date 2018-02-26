@@ -22,6 +22,7 @@
 #include "array.h"       // Routines for floating point arrays.
 #include "alphabet.h"    // The alphabet.
 #include "fasta-io.h"
+#include "binary-search.h"
 #include "pssm.h"        // PSSM routines.
 
 // 2 gives the best speed.
@@ -1447,3 +1448,47 @@ void print_pssm(
   }
   fprintf(stderr, "\n");
 } // print_pssm
+
+// comparator for binary search
+int double_bsearch_compar(
+  const void *key,
+  const void *entry
+) {
+  double sought_pv = *((double*)key);
+  double found_pv = *((double*)entry);
+  if (sought_pv < found_pv) {
+    return +1;
+  } else if (sought_pv > found_pv) {
+    return -1;
+  } else {
+    return 0;
+  }
+}
+
+// Get the unscaled ("raw") score corresponding to a given p-value using binary search.
+double pssm_pvalue_to_score(
+  PSSM_T *pssm,			// a pssm
+  double pvalue			// a p-value
+) 
+{
+  int len = get_pssm_pv_length(pssm);
+  double *pv = mm_malloc(len * sizeof(double));
+
+  // copy the p-values to an array
+  int i;
+  for (i=0; i<len; i++) {
+    pv[i] = get_pssm_pv(i, pssm);
+  }
+  
+  // perform binary search
+  int scaled_score = binary_search(&pvalue, pv, len, sizeof(double), double_bsearch_compar);
+  double unscaled_score = (scaled_score >= 0) ? 
+    pssm_scaled_to_raw(scaled_score, pssm) :
+    pssm_scaled_to_raw(-scaled_score-1, pssm);
+    
+  // free the array
+  myfree(pv);
+
+  // return the unscaled score
+  return(unscaled_score);
+} // pssm_pvalue_to_score

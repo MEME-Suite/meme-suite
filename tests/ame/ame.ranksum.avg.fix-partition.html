@@ -13,7 +13,7 @@
         "cmd": [
           "ame", "--verbose", "1", "--method", "ranksum", "--scoring", "avg",
           "--oc", "results/ame18", "--evalue-report-threshold", "100",
-          "--fix-partition", "123", "common/Klf1-200-100.combined.nofasta.fa",
+          "--fix-partition", "169", "common/Klf1-200-100.combined.nofasta.fa",
           "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
@@ -21,17 +21,15 @@
           "positive_list": "FASTA",
           "pvalue_method": "Wilcoxon rank-sum test",
           "pseudocount": 0.1,
-          "fisher_pwm_threshold": 1,
           "fisher_fasta_threshold": 0.001,
-          "pvalue_threshold": 0.0002,
+          "hit_odds_fraction": 0.25,
           "evalue_report_threshold": 100,
           "noseq": true,
-          "length_correction": false,
           "log_fscores": false,
           "log_pwmscores": false,
           "linreg_switchxy": true,
           "fix_partition": true,
-          "partition": 123,
+          "partition": 169,
           "kmer": 2
         },
         "motif_dbs": [
@@ -134,6 +132,35 @@
         "motifs": [
           {
             "db": 0,
+            "id": "MA0039.2",
+            "alt": "Klf4",
+            "len": 10,
+            "motif_evalue": 0,
+            "motif_nsites": 4340,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE",
+            "pwm": [
+              [0.338559, 0.0186864, 0.235701, 0.407053], 
+              [0.0202813, 0.00207975, 0.97625, 0.00138769], 
+              [0.00322865, 0.00299873, 0.990775, 0.00299866], 
+              [0.00322665, 0.00828761, 0.9848, 0.00368664], 
+              [0.0636973, 0.441937, 0.00253474, 0.491831], 
+              [0.00506961, 0.00345872, 0.983639, 0.00783254], 
+              [0.0096765, 0.0184254, 0.501721, 0.470177], 
+              [0.0608763, 0.0106116, 0.899685, 0.0288271], 
+              [0.0284051, 0.0300211, 0.874842, 0.0667322], 
+              [0.0587464, 0.660953, 0.0647593, 0.215542]
+            ],
+            "pos": 169,
+            "neg": 0,
+            "tp": -1,
+            "fp": -1,
+            "positive_thresh": 169,
+            "true_positive_thresh": 0,
+            "number_of_tests": 1,
+            "corrected_pvalue": "1.55e-11",
+            "evalue": "2.01e-10"
+          }, {
+            "db": 0,
             "id": "MA0140.1",
             "alt": "Tal1::Gata1",
             "len": 18,
@@ -160,15 +187,15 @@
               [0.809359, 0.017337, 0.127765, 0.0455389], 
               [0.186056, 0.187077, 0.544548, 0.0823186]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "5.51e-9",
-            "evalue": "7.16e-8"
+            "corrected_pvalue": "3.82e-11",
+            "evalue": "4.96e-10"
           }, {
             "db": 0,
             "id": "MA0035.2",
@@ -190,71 +217,15 @@
               [0.357997, 0.224251, 0.339998, 0.0777543], 
               [0.371747, 0.207251, 0.274749, 0.146253]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.88e-8",
-            "evalue": "6.34e-7"
-          }, {
-            "db": 0,
-            "id": "MA0039.2",
-            "alt": "Klf4",
-            "len": 10,
-            "motif_evalue": 0,
-            "motif_nsites": 4340,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE",
-            "pwm": [
-              [0.338559, 0.0186864, 0.235701, 0.407053], 
-              [0.0202813, 0.00207975, 0.97625, 0.00138769], 
-              [0.00322865, 0.00299873, 0.990775, 0.00299866], 
-              [0.00322665, 0.00828761, 0.9848, 0.00368664], 
-              [0.0636973, 0.441937, 0.00253474, 0.491831], 
-              [0.00506961, 0.00345872, 0.983639, 0.00783254], 
-              [0.0096765, 0.0184254, 0.501721, 0.470177], 
-              [0.0608763, 0.0106116, 0.899685, 0.0288271], 
-              [0.0284051, 0.0300211, 0.874842, 0.0667322], 
-              [0.0587464, 0.660953, 0.0647593, 0.215542]
-            ],
-            "pos": 123,
-            "neg": 0,
-            "tp": -1,
-            "fp": -1,
-            "positive_thresh": 123,
-            "true_positive_thresh": 0,
-            "number_of_tests": 1,
-            "corrected_pvalue": "1.09e-6",
-            "evalue": "1.42e-5"
-          }, {
-            "db": 0,
-            "id": "MA0300.1",
-            "alt": "GAT1",
-            "len": 8,
-            "motif_evalue": 0,
-            "motif_nsites": 100,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0300.1&rm=present&collection=CORE",
-            "pwm": [
-              [0.128833, 0.43546, 0.188182, 0.247526], 
-              [0.170078, 0.419832, 0.0502014, 0.359889], 
-              [0.000248194, 0.000251306, 0.999252, 0.000248194], 
-              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
-              [0.000248194, 0.000251306, 0.000251306, 0.999249], 
-              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
-              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
-              [0.0305209, 0.0910695, 0.847889, 0.0305209]
-            ],
-            "pos": 123,
-            "neg": 0,
-            "tp": -1,
-            "fp": -1,
-            "positive_thresh": 123,
-            "true_positive_thresh": 0,
-            "number_of_tests": 1,
-            "corrected_pvalue": "9.39e-6",
-            "evalue": "1.22e-4"
+            "corrected_pvalue": "4.85e-11",
+            "evalue": "6.31e-10"
           }, {
             "db": 0,
             "id": "MA0309.1",
@@ -273,100 +244,42 @@
               [0.0398126, 0.376113, 0.583826, 0.000248194], 
               [0.389859, 0.180071, 0.269982, 0.160088]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "2.36e-5",
-            "evalue": "3.07e-4"
+            "corrected_pvalue": "1.01e-7",
+            "evalue": "1.32e-6"
           }, {
             "db": 0,
-            "id": "MA0443.1",
-            "alt": "btd",
-            "len": 10,
-            "motif_evalue": 0,
-            "motif_nsites": 30,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
-            "pwm": [
-              [0.465942, 0.100504, 0.233394, 0.200161], 
-              [0.333051, 0.000835739, 0.665288, 0.000825391], 
-              [0.133715, 0.000835739, 0.598842, 0.266606], 
-              [0.0672709, 0.000835739, 0.931068, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.0672709, 0.931068, 0.000835739, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.000825391, 0.000835739, 0.665288, 0.333051], 
-              [0.499164, 0.034058, 0.333061, 0.133715]
-            ],
-            "pos": 123,
-            "neg": 0,
-            "tp": -1,
-            "fp": -1,
-            "positive_thresh": 123,
-            "true_positive_thresh": 0,
-            "number_of_tests": 1,
-            "corrected_pvalue": "8.01e-4",
-            "evalue": "1.04e-2"
-          }, {
-            "db": 1,
-            "id": "MA0443.1",
-            "alt": "btd",
-            "len": 10,
-            "motif_evalue": 0,
-            "motif_nsites": 30,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
-            "pwm": [
-              [0.465942, 0.100504, 0.233394, 0.200161], 
-              [0.333051, 0.000835739, 0.665288, 0.000825391], 
-              [0.133715, 0.000835739, 0.598842, 0.266606], 
-              [0.0672709, 0.000835739, 0.931068, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.0672709, 0.931068, 0.000835739, 0.000825391], 
-              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
-              [0.000825391, 0.000835739, 0.665288, 0.333051], 
-              [0.499164, 0.034058, 0.333061, 0.133715]
-            ],
-            "pos": 123,
-            "neg": 0,
-            "tp": -1,
-            "fp": -1,
-            "positive_thresh": 123,
-            "true_positive_thresh": 0,
-            "number_of_tests": 1,
-            "corrected_pvalue": "8.01e-4",
-            "evalue": "1.04e-2"
-          }, {
-            "db": 0,
-            "id": "MA0270.1",
-            "alt": "AFT2",
+            "id": "MA0300.1",
+            "alt": "GAT1",
             "len": 8,
             "motif_evalue": 0,
             "motif_nsites": 100,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE",
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0300.1&rm=present&collection=CORE",
             "pwm": [
-              [0.0801683, 0.449802, 0.269982, 0.200048], 
-              [0.699549, 0.000251306, 0.299952, 0.000248194], 
-              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.128833, 0.43546, 0.188182, 0.247526], 
+              [0.170078, 0.419832, 0.0502014, 0.359889], 
+              [0.000248194, 0.000251306, 0.999252, 0.000248194], 
               [0.999249, 0.000251306, 0.000251306, 0.000248194], 
-              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
-              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
-              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
-              [0.0910664, 0.424069, 0.272706, 0.212157]
+              [0.000248194, 0.000251306, 0.000251306, 0.999249], 
+              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
+              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
+              [0.0305209, 0.0910695, 0.847889, 0.0305209]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.56e-3",
-            "evalue": "5.93e-2"
+            "corrected_pvalue": "2.26e-7",
+            "evalue": "2.93e-6"
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -387,44 +300,100 @@
               [0.126524, 0.126562, 0.743846, 0.00306719], 
               [0.249981, 0.00310565, 0.00310565, 0.743808]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "9.23e-3",
-            "evalue": "1.20e-1"
+            "corrected_pvalue": "6.21e-6",
+            "evalue": "8.07e-5"
           }, {
-            "db": 1,
-            "id": "MA0039.1",
-            "alt": "Klf4",
+            "db": 0,
+            "id": "MA0270.1",
+            "alt": "AFT2",
+            "len": 8,
+            "motif_evalue": 0,
+            "motif_nsites": 100,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE",
+            "pwm": [
+              [0.0801683, 0.449802, 0.269982, 0.200048], 
+              [0.699549, 0.000251306, 0.299952, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.0910664, 0.424069, 0.272706, 0.212157]
+            ],
+            "pos": 169,
+            "neg": 0,
+            "tp": -1,
+            "fp": -1,
+            "positive_thresh": 169,
+            "true_positive_thresh": 0,
+            "number_of_tests": 1,
+            "corrected_pvalue": "7.00e-4",
+            "evalue": "9.10e-3"
+          }, {
+            "db": 0,
+            "id": "MA0443.1",
+            "alt": "btd",
             "len": 10,
             "motif_evalue": 0,
-            "motif_nsites": 49,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.1&rm=present&collection=CORE",
+            "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
             "pwm": [
-              [0.367105, 0.183811, 0.0412452, 0.407838], 
-              [0.672603, 0.000512337, 0.265278, 0.0616053], 
-              [0.611504, 0.0616116, 0.306011, 0.0208724], 
-              [0.468938, 0.0208788, 0.387478, 0.122706], 
-              [0.265272, 0.122712, 0.591144, 0.0208724], 
-              [0.407838, 0.0819791, 0.468944, 0.0412389], 
-              [0.733704, 0.0819791, 0.102346, 0.0819727], 
-              [0.652237, 0.0412452, 0.265278, 0.0412389], 
-              [0.265272, 0.0208788, 0.67261, 0.0412389], 
-              [0.0412389, 0.0208788, 0.937376, 0.000505993]
+              [0.465942, 0.100504, 0.233394, 0.200161], 
+              [0.333051, 0.000835739, 0.665288, 0.000825391], 
+              [0.133715, 0.000835739, 0.598842, 0.266606], 
+              [0.0672709, 0.000835739, 0.931068, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.0672709, 0.931068, 0.000835739, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.000825391, 0.000835739, 0.665288, 0.333051], 
+              [0.499164, 0.034058, 0.333061, 0.133715]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "2.23e-2",
-            "evalue": "2.90e-1"
+            "corrected_pvalue": "1.57e-3",
+            "evalue": "2.04e-2"
+          }, {
+            "db": 1,
+            "id": "MA0443.1",
+            "alt": "btd",
+            "len": 10,
+            "motif_evalue": 0,
+            "motif_nsites": 30,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE",
+            "pwm": [
+              [0.465942, 0.100504, 0.233394, 0.200161], 
+              [0.333051, 0.000835739, 0.665288, 0.000825391], 
+              [0.133715, 0.000835739, 0.598842, 0.266606], 
+              [0.0672709, 0.000835739, 0.931068, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.0672709, 0.931068, 0.000835739, 0.000825391], 
+              [0.000825391, 0.000835739, 0.997513, 0.000825391], 
+              [0.000825391, 0.000835739, 0.665288, 0.333051], 
+              [0.499164, 0.034058, 0.333061, 0.133715]
+            ],
+            "pos": 169,
+            "neg": 0,
+            "tp": -1,
+            "fp": -1,
+            "positive_thresh": 169,
+            "true_positive_thresh": 0,
+            "number_of_tests": 1,
+            "corrected_pvalue": "1.57e-3",
+            "evalue": "2.04e-2"
           }, {
             "db": 0,
             "id": "MA0079.2",
@@ -445,15 +414,44 @@
               [0.171648, 0.712968, 0.000716688, 0.114668], 
               [0.0861776, 0.741457, 0.0861865, 0.0861776]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "1.45e-1",
-            "evalue": "1.88e0"
+            "corrected_pvalue": "1.52e-2",
+            "evalue": "1.98e-1"
+          }, {
+            "db": 1,
+            "id": "MA0039.1",
+            "alt": "Klf4",
+            "len": 10,
+            "motif_evalue": 0,
+            "motif_nsites": 49,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.1&rm=present&collection=CORE",
+            "pwm": [
+              [0.367105, 0.183811, 0.0412452, 0.407838], 
+              [0.672603, 0.000512337, 0.265278, 0.0616053], 
+              [0.611504, 0.0616116, 0.306011, 0.0208724], 
+              [0.468938, 0.0208788, 0.387478, 0.122706], 
+              [0.265272, 0.122712, 0.591144, 0.0208724], 
+              [0.407838, 0.0819791, 0.468944, 0.0412389], 
+              [0.733704, 0.0819791, 0.102346, 0.0819727], 
+              [0.652237, 0.0412452, 0.265278, 0.0412389], 
+              [0.265272, 0.0208788, 0.67261, 0.0412389], 
+              [0.0412389, 0.0208788, 0.937376, 0.000505993]
+            ],
+            "pos": 169,
+            "neg": 0,
+            "tp": -1,
+            "fp": -1,
+            "positive_thresh": 169,
+            "true_positive_thresh": 0,
+            "number_of_tests": 1,
+            "corrected_pvalue": "2.47e-2",
+            "evalue": "3.21e-1"
           }, {
             "db": 0,
             "id": "MA0091.1",
@@ -476,15 +474,15 @@
               [0.000563362, 0.0685978, 0.454085, 0.476754], 
               [0.0912662, 0.0912733, 0.0459224, 0.771538]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "1.97e-1",
-            "evalue": "2.56e0"
+            "corrected_pvalue": "4.02e-2",
+            "evalue": "5.23e-1"
           }, {
             "db": 0,
             "id": "MA0163.1",
@@ -509,15 +507,15 @@
               [0.00137261, 0.00138982, 0.885368, 0.11187], 
               [0.11187, 0.00138982, 0.885368, 0.00137261]
             ],
-            "pos": 123,
+            "pos": 169,
             "neg": 0,
             "tp": -1,
             "fp": -1,
-            "positive_thresh": 123,
+            "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.81e-1",
-            "evalue": "6.25e0"
+            "corrected_pvalue": "6.35e-1",
+            "evalue": "8.25e0"
           }
         ]
       };
@@ -5620,7 +5618,7 @@ div.big.prog_logo {
     </div>
     <div class="pop_content" id="pop_tp_thresh">
       <p>The (optimal) score threshold for <b>classifying</b> sequences as 'positive' determined by AME (or provided by
-	you using <code>--pwm-threshold</code> or <code>--fasta-threshold</code>).
+	you using <code>--hit-odds-fraction</code> or <code>--fasta-threshold</code>).
         <br>
         By default, the true positive and false positive sequences are those with sequence motif scores &ge; the value shown.
         <br>
@@ -5749,11 +5747,6 @@ div.big.prog_logo {
       <script>
         // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
-	if (data['options']['scoring'] == 'total_hits') {
-	  document.write('Motif hit threshold (<i>p</i>-value): ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
-            data['options']['length_correction'] + '<br>');
-        }
         if (data['background']['source'] == '--sequences--') {
 	  document.write('Background model source: letter frequencies in (primary) sequences file (' + data['sequence_db']['source'] + ')<br>');
         } else if (data['background']['source'] == '--motif--') {
@@ -5815,7 +5808,7 @@ div.big.prog_logo {
             document.write("Classifying positives: sequences with the motif scores &ge; 'TP Thresh' are classified as positive<br>");
           } else {
             if (data['options']['positive_list'] == "FASTA") {
-              document.write("Classifying positives: sequences with motif score &ge; " + data['options']['fisher_pwm_threshold'] + " are classified as 'positive'<br>");
+              document.write("Classifying positives: sequences with motif score &ge; " + 100*data['options']['hit_odds_fraction'] + "% of the maximum possible score are classified as 'positive'<br>");
             } else {
               document.write("Classifying positives: sequences with FASTA score &le; " + data['options']['fisher_fasta_threshold'] + " are classified as 'positive'<br>");
             }
@@ -5827,7 +5820,6 @@ div.big.prog_logo {
         // Special for no-threshold methods
         if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
           || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
-          document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
           var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
           if (data['options']['linreg_switchxy']) {
@@ -5844,7 +5836,7 @@ div.big.prog_logo {
           document.write('Observed sequence motif scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
         if (data['motifs'].length != 0) {
-          document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
+          // document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
 	  document.write('<br><i>E</i>-value threshold for reporting results: ' + 
 	    data['options']['evalue_report_threshold'] + '<br>');
         }

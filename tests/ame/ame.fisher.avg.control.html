@@ -22,12 +22,10 @@
           "positive_list": "FASTA",
           "pvalue_method": "Fisher's exact test",
           "pseudocount": 0,
-          "fisher_pwm_threshold": 1,
           "fisher_fasta_threshold": 0.001,
-          "pvalue_threshold": 0.0002,
+          "hit_odds_fraction": 0.25,
           "evalue_report_threshold": 2,
           "noseq": false,
-          "length_correction": false,
           "log_fscores": false,
           "log_pwmscores": false,
           "linreg_switchxy": true,
@@ -163,9 +161,9 @@
             "fp": 22,
             "positive_thresh": 169,
             "true_positive_thresh": 5.18747,
-            "number_of_tests": 188,
-            "corrected_pvalue": "2.87e-40",
-            "evalue": "3.73e-39"
+            "number_of_tests": 167,
+            "corrected_pvalue": "2.55e-40",
+            "evalue": "3.31e-39"
           }, {
             "db": 0,
             "id": "MA0140.1",
@@ -200,9 +198,9 @@
             "fp": 34,
             "positive_thresh": 169,
             "true_positive_thresh": 3.74141,
-            "number_of_tests": 215,
-            "corrected_pvalue": "3.84e-18",
-            "evalue": "4.99e-17"
+            "number_of_tests": 160,
+            "corrected_pvalue": "2.86e-18",
+            "evalue": "3.72e-17"
           }, {
             "db": 0,
             "id": "MA0035.2",
@@ -228,9 +226,9 @@
             "fp": 58,
             "positive_thresh": 169,
             "true_positive_thresh": 2.724,
-            "number_of_tests": 199,
-            "corrected_pvalue": "2.83e-15",
-            "evalue": "3.67e-14"
+            "number_of_tests": 175,
+            "corrected_pvalue": "2.48e-15",
+            "evalue": "3.23e-14"
           }, {
             "db": 0,
             "id": "MA0270.1",
@@ -250,9 +248,9 @@
             "fp": 54,
             "positive_thresh": 169,
             "true_positive_thresh": 4.18542,
-            "number_of_tests": 156,
-            "corrected_pvalue": "3.58e-13",
-            "evalue": "4.66e-12"
+            "number_of_tests": 141,
+            "corrected_pvalue": "3.24e-13",
+            "evalue": "4.21e-12"
           }, {
             "db": 1,
             "id": "MA0039.1",
@@ -279,9 +277,9 @@
             "fp": 112,
             "positive_thresh": 169,
             "true_positive_thresh": 2.21596,
-            "number_of_tests": 410,
-            "corrected_pvalue": "2.26e-10",
-            "evalue": "2.93e-9"
+            "number_of_tests": 370,
+            "corrected_pvalue": "2.04e-10",
+            "evalue": "2.65e-9"
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -303,9 +301,9 @@
             "fp": 158,
             "positive_thresh": 169,
             "true_positive_thresh": 1.51648,
-            "number_of_tests": 320,
-            "corrected_pvalue": "1.32e-7",
-            "evalue": "1.72e-6"
+            "number_of_tests": 273,
+            "corrected_pvalue": "1.13e-7",
+            "evalue": "1.46e-6"
           }, {
             "db": 0,
             "id": "MA0300.1",
@@ -326,9 +324,9 @@
             "fp": 71,
             "positive_thresh": 169,
             "true_positive_thresh": 1.67451,
-            "number_of_tests": 176,
-            "corrected_pvalue": "5.36e-7",
-            "evalue": "6.97e-6"
+            "number_of_tests": 155,
+            "corrected_pvalue": "4.72e-7",
+            "evalue": "6.14e-6"
           }, {
             "db": 0,
             "id": "MA0079.2",
@@ -353,9 +351,9 @@
             "fp": 87,
             "positive_thresh": 169,
             "true_positive_thresh": 2.05343,
-            "number_of_tests": 241,
-            "corrected_pvalue": "1.15e-6",
-            "evalue": "1.50e-5"
+            "number_of_tests": 206,
+            "corrected_pvalue": "9.84e-7",
+            "evalue": "1.28e-5"
           }, {
             "db": 0,
             "id": "MA0309.1",
@@ -375,9 +373,9 @@
             "fp": 84,
             "positive_thresh": 169,
             "true_positive_thresh": 2.73417,
-            "number_of_tests": 247,
-            "corrected_pvalue": "4.01e-6",
-            "evalue": "5.21e-5"
+            "number_of_tests": 220,
+            "corrected_pvalue": "3.57e-6",
+            "evalue": "4.64e-5"
           }, {
             "db": 0,
             "id": "MA0443.1",
@@ -399,9 +397,9 @@
             "fp": 69,
             "positive_thresh": 169,
             "true_positive_thresh": 1.32183,
-            "number_of_tests": 165,
-            "corrected_pvalue": "1.87e-5",
-            "evalue": "2.44e-4"
+            "number_of_tests": 116,
+            "corrected_pvalue": "1.32e-5",
+            "evalue": "1.71e-4"
           }, {
             "db": 1,
             "id": "MA0443.1",
@@ -423,9 +421,9 @@
             "fp": 69,
             "positive_thresh": 169,
             "true_positive_thresh": 1.32183,
-            "number_of_tests": 165,
-            "corrected_pvalue": "1.87e-5",
-            "evalue": "2.44e-4"
+            "number_of_tests": 116,
+            "corrected_pvalue": "1.32e-5",
+            "evalue": "1.71e-4"
           }
         ]
       };
@@ -5528,7 +5526,7 @@ div.big.prog_logo {
     </div>
     <div class="pop_content" id="pop_tp_thresh">
       <p>The (optimal) score threshold for <b>classifying</b> sequences as 'positive' determined by AME (or provided by
-	you using <code>--pwm-threshold</code> or <code>--fasta-threshold</code>).
+	you using <code>--hit-odds-fraction</code> or <code>--fasta-threshold</code>).
         <br>
         By default, the true positive and false positive sequences are those with sequence motif scores &ge; the value shown.
         <br>
@@ -5657,11 +5655,6 @@ div.big.prog_logo {
       <script>
         // Motif scoring stuff.
         document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
-	if (data['options']['scoring'] == 'total_hits') {
-	  document.write('Motif hit threshold (<i>p</i>-value): ' + data['options']['pvalue_threshold'] + '<br>');
-          document.write('Correct for sequence length bias by subtracting expected number of matches: ' + 
-            data['options']['length_correction'] + '<br>');
-        }
         if (data['background']['source'] == '--sequences--') {
 	  document.write('Background model source: letter frequencies in (primary) sequences file (' + data['sequence_db']['source'] + ')<br>');
         } else if (data['background']['source'] == '--motif--') {
@@ -5723,7 +5716,7 @@ div.big.prog_logo {
             document.write("Classifying positives: sequences with the motif scores &ge; 'TP Thresh' are classified as positive<br>");
           } else {
             if (data['options']['positive_list'] == "FASTA") {
-              document.write("Classifying positives: sequences with motif score &ge; " + data['options']['fisher_pwm_threshold'] + " are classified as 'positive'<br>");
+              document.write("Classifying positives: sequences with motif score &ge; " + 100*data['options']['hit_odds_fraction'] + "% of the maximum possible score are classified as 'positive'<br>");
             } else {
               document.write("Classifying positives: sequences with FASTA score &le; " + data['options']['fisher_fasta_threshold'] + " are classified as 'positive'<br>");
             }
@@ -5735,7 +5728,6 @@ div.big.prog_logo {
         // Special for no-threshold methods
         if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
           || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
-          document.write('Normalize motif scores to be comparable: ' + data['options']['linreg_normalise'] + '<br>');
           var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
           var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
           if (data['options']['linreg_switchxy']) {
@@ -5752,7 +5744,7 @@ div.big.prog_logo {
           document.write('Observed sequence motif scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
         }
         if (data['motifs'].length != 0) {
-          document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
+          // document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
 	  document.write('<br><i>E</i>-value threshold for reporting results: ' + 
 	    data['options']['evalue_report_threshold'] + '<br>');
         }

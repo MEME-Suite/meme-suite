@@ -208,4 +208,10 @@ void print_pssm(
   PSSM_T* pssm
 );
 
+// Find the unscaled (raw) score corresponding most closely to a given p-value.
+double pssm_pvalue_to_score(
+  PSSM_T *pssm,                 // a pssm
+  double pvalue                 // a p-value
+);
+
 #endif
