@@ -119,7 +119,7 @@ unless (defined($bfile)) {
   $bfile = $sequences . '.bg';
   $status->update_file('bfile', FILE => $bfile, DESC => 'Calculated Background');
   $status->run(PROG => 'fasta-get-markov', BIN => $libexec_dir,
-    ARGS => ['-nostatus', '-nosummary', '-m', 1, '-alph', $afile, $sequences, $bfile],
+    ARGS => ['-nostatus', '-nosummary', '-m', 0, '-alph', $afile, $sequences, $bfile],
     REASON => 'to calculate background');
 }
 # Run centrimo
