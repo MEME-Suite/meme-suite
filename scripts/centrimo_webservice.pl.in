@@ -130,7 +130,7 @@ push(@centrimo_args, '--norc') if ($norc);
 push(@centrimo_args, '--sep') if ($sep);
 push(@centrimo_args, '--flip') if ($flip);
 push(@centrimo_args, '--local') if ($local);
-push(@centrimo_args, '--optimize_score') if ($optsc);
+push(@centrimo_args, '--optimize-score') if ($optsc);
 push(@centrimo_args, '--score', $score) if (defined($score));
 push(@centrimo_args, '--ethresh', $ethresh) if (defined($ethresh));
 push(@centrimo_args, '--maxreg', $maxreg) if (defined($maxreg));

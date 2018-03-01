@@ -1955,7 +1955,8 @@ function make_other_settings() {
   $("opt_motif_pseudo").textContent = data.options.motif_pseudo;
   $("opt_seqlen").textContent = data.options.seqlen == 0 ? "None" : data.options.seqlen;
   $("opt_use_pvalues").textContent = data.options.use_pvalues ? "p-values" : "log-odds scores";
-  $("opt_score").textContent = data.options.use_pvalues ? data.options.score : data.options.score + " (bits)";
+  $("opt_score").textContent = data.options.use_pvalues ? data.options.score : 
+    data.options.use_lo_fraction ? 100*data.options.score + "% of maximum log-odds score" : data.options.score + " (bits)";
   $("opt_optimize_score").textContent = data.options.optimize_score ? "Yes" : "No";
   $("opt_minreg").textContent = data.options.minbin;
   $("opt_maxreg").textContent = data.options.maxbin;

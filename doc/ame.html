@@ -181,7 +181,7 @@
 		    By default, AME performs partition maximization, <b>labeling</b> sequences
 		    sorted by FASTA score, and <b>classifies</b> them using 
 		    the <span class='pdat'>hit threshold</span> 
-		    (see <span class='popt'>--hit-odds-fraction</span>, below).
+		    (see <span class='popt'>--hit-lo-fraction</span>, below).
 		    If you specify which sequences are 'positive' using 
 		    either '<span class='popt'>--control</span>' or '<span class='popt'>--fix-partition</span>',
 		    AME instead maximizes over all possible PWM thresholds that are at least as large as
@@ -230,27 +230,27 @@
                 <dl>
                   <dt><code>avg</code> -</dt> <dd>the average motif odds score of all positions in the sequence;
 		  the <span class='pdat'>sequence threshold</span> assumes that the sequence has one "hit"
-		  (see <span class='popt'>--hit-odds-fraction</span>, below)
+		  (see <span class='popt'>--hit-lo-fraction</span>, below)
 		  and the rest of the sites in the sequence have an average odds of 1.</dd>
                   <dt><code>max</code> -</dt> <dd>the maximum motif odds score over all positions in the sequence;
-		  the <span class='pdat'>sequence threshold</span> is equal to <span class='pdat'>hit threshold</span> 
-		  (see <span class='popt'>--hit-odds-fraction</span>, below).</dd>
+		  the <span class='pdat'>sequence threshold</span> is equal to <span class='pdat'>hit threshold</span>
+		  (see <span class='popt'>--hit-lo-fraction</span>, below).</dd>
                   <dt><code>sum</code> -</dt> <dd>the sum of the motif odds scores of all positions in the sequence;
 		  the <span class='pdat'>sequence threshold</span> assumes that the sequence has one "hit"
-		  (see <span class='popt'>--hit-odds-fraction</span>, below)
+		  (see <span class='popt'>--hit-lo-fraction</span>, below)
 		  and the rest of the sites in the sequence have an average odds of 1.</dd>
                   <dt><code>totalhits</code> -</dt> <dd>the total number of positions in the sequence whose odds score 
-		  is at least <span class="pdat">hit score</span> (see <code>--hit-odds-fraction</code>, below);
+		  is at least <span class="pdat">hit score</span> (see <code>--hit-lo-fraction</code>, below);
 		  the <span class='pdat'>sequence threshold</span> is 1.</dd>
                 </dl>
               </td>
               <td>The <code>avg</code> scoring method is used.</td>
             </tr>
             <tr>
-              <td class="popt">--hit-odds-fraction</td><td><span class="pdat">fraction</span></td>
+              <td class="popt">--hit-lo-fraction</td><td><span class="pdat">fraction</span></td>
               <td>The <span class='pdat'>hit threshold</span> for a motif is defined as
-		<span class="pdat">fraction</span> times the maximum possible odds score for the motif.
-		A position is considered a "hit" if its odds score is 
+		<span class="pdat">fraction</span> times the maximum possible log-odds score for the motif.
+		A position is considered a "hit" if the log-odds score is 
 		greater than or equal to the <span class='pdat'>hit threshold</span>.</td>
               <td>A value of 0.25 is used.</td>
             </tr>

@@ -40,6 +40,7 @@
 const double DEFAULT_PSEUDOCOUNT = 0.1;
 const double DEFAULT_SCORE_THRESH = 5.0;
 const double DEFAULT_PVALUE_THRESH = 0.05;
+const double DEFAULT_LO_FRACTION = 0.25;
 const double DEFAULT_EVALUE_THRESH = 10.0;
 const double ALPHA = 1.0; // Non-motif specific scale factor.
 const char* TEMPLATE_FILENAME = "centrimo_template.html";
@@ -63,6 +64,7 @@ typedef struct options {
   bool cd; // Use distance to center enrichment
   bool mcc; // Calculate Matthews Corrlelation Coefficent
   bool use_pvalues;	// Threshold on p-values rather than log-odds scores
+  bool use_lo_fraction;	// Score threshold is fraction of maximum log-odds
   bool optimize_score;	// Find motif score that optimizes enrichment
   ARRAYLST_T *include_patterns; // Wildcard patterns of motif names to include
   ARRAYLST_T *exclude_patterns; // Wildcard patterns of motif names to exclude
@@ -78,9 +80,9 @@ typedef struct options {
   ARRAYLST_T* motif_sources; // Names of files containing motifs.
   int seq_len; // Only accept sequences with this length
 
-  double score_thresh; // Minimum value of site score (bits).
-  double pseudocount; // Pseudocount added to motif PSPM.
-  double evalue_thresh; // Don't report results with worse evalue
+  double score_thresh;		// Minimum value of site score (bits).
+  double pseudocount; 		// Pseudocount added to motif PSPM.
+  double evalue_thresh; 	// Don't report results with worse evalue
 
   int min_win; // Minimum considered central window size
   int max_win; // Maximum considered central window size
@@ -298,44 +300,43 @@ static void usage(char *format, ...) {
     "     --neg <fasta file>       plot motif distributions in this set as well\n"
     "                               in the <sequence file> (positive sequences)\n"
     "                               and compute the relative enrichment\n"
-    "     --cd                     distance to sequence center enrichment;\n"
-    "                               default: region enrichment\n"
-    "     --xalph <alph file>      Name of the file containing a custom alphabet,\n"
+    "     --xalph <alph file>      name of the file containing a custom alphabet,\n"
     "                               which specifies that motifs should be converted;\n"
     "     --bfile <background>     0-order background frequency model for PWMs;\n"
     "                               default: base frequencies in input sequences\n"
-    "     --local                  compute the enrichment of all regions;\n"
-    "                               default: enrichment of central regions only\n"
-    "     --maxreg <maxreg>        maximum width of any region to consider;\n"
-    "                               default: use the sequence length\n"
-    "     --minreg <minreg>        minimum width of any region to consider;\n"
-    "                               must be less than <maxreg>;\n"
-    "                               default: 1 bp\n"
-    "     --score <S>              score threshold for PWMs, in bits;\n"
-    "                               sequences without a site with score >= <S>\n"
-    "                               are ignored;\n"
-    "                               default: %.1g\n"
-    "     --optimize_score         search for optimized score above the threshold\n"
-    "                               given by '--score' argument. Slow computation\n"
-    "                               due to multiple tests.\n"
-    "                               default: use fixed score threshold\n"
-    "     --norc                   do not scan with the reverse complement motif\n"
-    "     --sep                    scan separately with reverse complement motif;\n"
-    "                               (implies --norc)\n"
-    "     --flip                   'flip' sequences so that matches on the \n"
-    "                               reverse strand are 'reflected' around center;\n"
-    "                               default: do not flip sequences\n"
-    "     --seqlen <length>        use sequences with this length; default: use\n"
-    "                               sequences with the same length as the first\n"
-    "     --motif <ID>             only scan with this motif; options may be\n"
-    "                               repeated to specify more than one motif;\n"
-    "                               default: scan with all motifs\n"
     "     --motif-pseudo <pseudo>  pseudo-count to use creating PWMs;\n"
     "                               default: %.3g\n"
     "     --inc <pattern>          name pattern to select as motif; may be\n"
     "                               repeated; default: all motifs are used\n"
     "     --exc <pattern>          name pattern to exclude as motif; may be\n"
     "                               repeated; default: all motifs are used\n"
+    "     --seqlen <length>        use sequences with this length; default: use\n"
+    "                               sequences with the same length as the first\n"
+    "     --score <S>              score threshold for PWMs, in bits;\n"
+    "                               sequences without a site with score >= <S>\n"
+    "                               are ignored;\n"
+    "                               default: %.1g\n"
+    "     --use-lo-fraction        score threshold <S> is fraction of maximum log-odds\n"
+    "     --use-pvalues            use p-values instead of PWM scores\n"
+    "     --norc                   do not scan with the reverse complement motif\n"
+    "     --sep                    scan separately with reverse complement motif;\n"
+    "                               (implies --norc)\n"
+    "     --flip                   'flip' sequences so that matches on the \n"
+    "                               reverse strand are 'reflected' around center;\n"
+    "                               default: do not flip sequences\n"
+    "     --optimize-score         search for optimized score above the threshold\n"
+    "                               given by '--score' argument. Slow computation\n"
+    "                               due to multiple tests.\n"
+    "                               default: use fixed score threshold\n"
+    "     --maxreg <maxreg>        maximum width of any region to consider;\n"
+    "                               default: use the sequence length\n"
+    "     --minreg <minreg>        minimum width of any region to consider;\n"
+    "                               must be less than <maxreg>;\n"
+    "                               default: 1 bp\n"
+    "     --local                  compute the enrichment of all regions;\n"
+    "                               default: enrichment of central regions only\n"
+    "     --cd                     distance to sequence center enrichment;\n"
+    "                               default: region enrichment\n"
     "     --ethresh <thresh>       evalue threshold for including in results;\n"
     "                               default: %g\n"
     "     --desc <description>     include the description in the output;\n"
@@ -367,8 +368,8 @@ enum Opts {
   OPT_BFILE, OPT_O, OPT_OC, OPT_SEQLEN, OPT_SCORE, OPT_MOTIF, OPT_INC, OPT_EXC,
   OPT_MOTIF_PSEUDO, OPT_ETHRESH, OPT_MINREG, OPT_MAXREG, OPT_NORC, OPT_SEP,
   OPT_FLIP, OPT_NOFLIP, OPT_DESC, OPT_DFILE, OPT_LOCAL, OPT_NOSEQ, OPT_NEG,
-  OPT_CD, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_OPTIMIZE_SCORE, 
-  OPT_VERSION, OPT_XALPH
+  OPT_CD, OPT_VERBOSITY, OPT_USE_PVALUES, OPT_USE_LO_FRACTION,
+  OPT_OPTIMIZE_SCORE, OPT_VERSION, OPT_XALPH
   };
 
 /***********************************************************************
@@ -399,7 +400,8 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
     {"noseq", no_argument, NULL, OPT_NOSEQ},
     {"neg", required_argument, NULL, OPT_NEG},
     {"cd", no_argument, NULL, OPT_CD},
-    {"use_pvalues", no_argument, NULL, OPT_USE_PVALUES},
+    {"use-pvalues", no_argument, NULL, OPT_USE_PVALUES},
+    {"use-lo-fraction", no_argument, NULL, OPT_USE_LO_FRACTION},
     {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
@@ -418,6 +420,7 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
   options->cd = false;
   options->mcc = false;
   options->use_pvalues = false;
+  options->use_lo_fraction = false;
   options->optimize_score = false;
   options->description = NULL;
   options->desc_file = NULL;
@@ -514,6 +517,9 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
       case OPT_USE_PVALUES:
         options->use_pvalues = true;
         break;
+      case OPT_USE_LO_FRACTION:
+        options->use_lo_fraction = true;
+        break;
       case OPT_OPTIMIZE_SCORE:
         options->optimize_score = true;
         break;
@@ -531,6 +537,7 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
         die("Unhandled option %d", opt);
     }
   }
+
   // Must have sequence and motif file names
   if (argc < optind + 2) usage("Sequences and motifs are both required");
   if (options->scan_separately) options->scan_both_strands = false;
@@ -543,8 +550,29 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
   if (options->cd && options->neg_sequences) usage("You may not specify --neg with --cd.");
   if (options->cd && options->min_win) usage("You may not specify --minreg with --cd.");
   if (options->cd && options->max_win) usage("You may not specify --maxreg with --cd.");
+
+  // --use-pvalues and --use-lo-fraction incompatible
+  if (options->use_pvalues && options->use_lo_fraction) {
+    die("You cannot specify both --use_pvalues and --use_lo_fraction.\n");
+  }
+
+  // set default score threshold if none given
   if (options->score_thresh == -BIG) {		// no threshold given
-    options->score_thresh = options->use_pvalues ? DEFAULT_PVALUE_THRESH : DEFAULT_SCORE_THRESH;
+    options->score_thresh = options->use_pvalues ? DEFAULT_PVALUE_THRESH : 
+      options->use_lo_fraction ? DEFAULT_LO_FRACTION : DEFAULT_SCORE_THRESH;
+  }
+
+  // check that lo_fraction is in range (0,1].
+  if (options->use_lo_fraction) {
+    if (options->score_thresh <= 0 || options->score_thresh > 1) {
+      die("The score threshold must be in the range (0,1] if you use --use_lo_fraction.\n");
+    }
+  }
+
+  options->alphabet = NULL;
+  if (options->alph_file != NULL) {
+    options->alphabet = alph_load(options->alph_file, true);
+    if (options->alphabet == NULL) exit(EXIT_FAILURE);
   }
 
   // Record the input file names
@@ -618,7 +646,7 @@ static inline void score_motif_site(const char strand, const int start,
  *************************************************************************/
 static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence, 
     PSSM_T* pssm, PSSM_T* rev_pssm, SEQ_SITES_T* seq_sites, int seq_number,
-    BEST_SITES_T* best) {
+    BEST_SITES_T* best, double score_thresh) {
   int8_t *iseq;
   int i, pos;
   int *a_site;
@@ -673,7 +701,7 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
     // convert scaled score to unscaled score
     seq_sites->best = get_unscaled_pssm_score(seq_sites->best, pssm);
   }
-  if (seq_sites->best < options->score_thresh) return;	// score too small or p-value too large
+  if (seq_sites->best < score_thresh) return;	// score too small or p-value too large
   // Record the position of best site
   if (best->used_scores >= best->allocated_scores) {
     best->allocated_scores *= 2;
@@ -714,12 +742,12 @@ static void score_sequence(CENTRIMO_OPTIONS_T *options, SEQ_T* sequence,
  **************************************************************************/
 static void score_sequences(CENTRIMO_OPTIONS_T *options,
     BEST_SITES_T *best_sites, SEQ_SITES_T *sites, SEQ_T** sequences, int seqN, 
-    PSSM_T* pos_pssm, PSSM_T* rev_pssm) {
+    PSSM_T* pos_pssm, PSSM_T* rev_pssm, double score_thresh) {
   int i;
   best_sites->used_sites = 0;
   best_sites->used_scores = 0;
   for (i = 0; i < seqN; i++) {
-    score_sequence(options, sequences[i], pos_pssm, rev_pssm, sites, i, best_sites);
+    score_sequence(options, sequences[i], pos_pssm, rev_pssm, sites, i, best_sites, score_thresh);
   }
   qsort(best_sites->scores, best_sites->used_scores, sizeof(BEST_SITE_T), compare_best_site);
 }
@@ -926,7 +954,6 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_str_prop(json, "version", VERSION);
   jsonwr_str_prop(json, "revision", REVISION);
   jsonwr_str_prop(json, "release", ARCHIVE_DATE);
-  //jsonwr_str_prop(json, "program", options->local ? "LocoMo" : "CentriMo");
   jsonwr_str_prop(json, "program", "CentriMo");
   // output cmd, have
   jsonwr_args_prop(json, "cmd", argc, argv);
@@ -938,8 +965,9 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_str_prop(json, "bfile", options->bg_source);
   jsonwr_dbl_prop(json, "motif_pseudo", options->pseudocount);
   jsonwr_dbl_prop(json, "seqlen", options->seq_len);
+  jsonwr_bool_prop(json, "use_lo_fraction", options->use_lo_fraction);
   jsonwr_bool_prop(json, "use_pvalues", options->use_pvalues);
-  jsonwr_dbl_prop(json, "score", options->score_thresh * (options->use_pvalues ? -1 : 1));
+  jsonwr_dbl_prop(json, "score", options->score_thresh); //* (options->use_pvalues ? -1 : 1));
   jsonwr_bool_prop(json, "optimize_score", options->optimize_score);
   jsonwr_lng_prop(json, "minbin", options->min_win);
   jsonwr_lng_prop(json, "maxbin", options->max_win);
@@ -1309,13 +1337,12 @@ static PSSM_T* centrimo_make_pssm(
 ) {
   PSSM_T *pssm;
   // Build PSSM for motif and tables for p-value calculation.
-  // p-values are not used in CentriMo, only scores
   pssm = build_motif_pssm(
     motif, 
     bg_freqs, 
-    bg_freqs, 		//p-value background
+    bg_freqs, 		// p-value background
     NULL, 		// prior distribution
-    ALPHA, 		//non-motif specific scale factor
+    ALPHA, 		// non-motif specific scale factor
     PSSM_RANGE, 0, 	// no GC bins
     false 		// make log-likelihood pssm
   );
@@ -1619,7 +1646,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
     BEST_SITES_T* pve_scores, BEST_SITES_T* neg_scores,
-    int seqN, int neg_seqN) 
+    int seqN, int neg_seqN,
+    double score_thresh) 
 {
   int n_bins, min_win, max_win, n_windows, n_scores, n_tests, n_actual_tests;
   int spread, max_spread, pos_first, pos_last, pos;
@@ -1800,7 +1828,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   }
   motif_stats->n_tests = n_tests;
   motif_stats->n_bins = n_bins;
-  motif_stats->score_threshold = options->optimize_score ? best_score_thresh : options->score_thresh;
+  motif_stats->score_threshold = options->optimize_score ? best_score_thresh : score_thresh;
   motif_stats->sites = best_total_sites;
   motif_stats->neg_sites = best_neg_total_sites;
   return motif_stats;
@@ -1832,7 +1860,8 @@ static MOTIF_STATS_T* calculate_best_distance(
     CENTRIMO_OPTIONS_T* options, 
     CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
     MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
-    BEST_SITES_T* pve_scores, int seqN, SEQ_T **sequences) 
+    BEST_SITES_T* pve_scores, int seqN, SEQ_T **sequences,
+    double score_thresh) 
 {
   MOTIF_STATS_T *motif_stats;
 
@@ -1857,7 +1886,7 @@ static MOTIF_STATS_T* calculate_best_distance(
   double ref_point = seq_len;		// center: positions are X2
   if (seq_len+mlen % 2) ref_point--;	// if parity different, adjust down
   double log_pv;
-  double threshold = options->score_thresh;	// minimum score for a site to count
+  double threshold = score_thresh;	// minimum score for a site to count
   double distance = 0;
   int n_tests;
   int spread = 2*seq_len-1;
@@ -1957,15 +1986,6 @@ int main(int argc, char *argv[]) {
   // command line processing
   char *commandline = process_command_line(argc, argv, &options);
 
-  // If using pvalue scores, multiply score threshold by -1.
-  if (options.use_pvalues) options.score_thresh *= -1;
-
-  options.alphabet = NULL;
-  if (options.alph_file != NULL) {
-    options.alphabet = alph_load(options.alph_file, true);
-    if (options.alphabet == NULL) exit(EXIT_FAILURE);
-  }
-
   // Read all the alphabets and make sure they are the same.
   DEBUG_FMT(NORMAL_VERBOSE, "Checking alphabets in %d motif files.\n", arraylst_size(options.motif_sources));
   read_motif_alphabets(options.motif_sources, options.alph_file != NULL, &(options.alphabet));
@@ -2051,33 +2071,40 @@ int main(int argc, char *argv[]) {
       double log_min_pvalue = log(get_pssm_min_pv(pos_pssm));
       double min_adjusted_pvalue = exp(LOGEV(log_ntests, log_min_pvalue));
       double max_score = get_pssm_max_raw_score(pos_pssm);
-      if (options.use_pvalues && min_adjusted_pvalue > -options.score_thresh) {
+      // Set the score threshold for this motif.
+      double epsilon = 1e-15;			// because of roundoff
+      double score_thresh = (options.use_lo_fraction) ? 
+        ((1-epsilon) * options.score_thresh * max_score) :
+        (options.score_thresh);
+      if (options.use_pvalues && min_adjusted_pvalue > score_thresh) {
         n_motifs_skipped++;
         DEBUG_FMT(NORMAL_VERBOSE, 
           "Skipping motif %s (%d/%d) of width %d because its minimum adjusted p-value (%.3g) is greater than the score threshold (%.3g).\n", 
-          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), min_adjusted_pvalue, -options.score_thresh);
-      } else if (!options.use_pvalues && max_score < options.score_thresh) {
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), min_adjusted_pvalue, score_thresh);
+      } else if (!options.use_pvalues && max_score < score_thresh) {
         n_motifs_skipped++;
         DEBUG_FMT(NORMAL_VERBOSE, 
           "Skipping motif %s (%d/%d) of width %d because its maximum score (%.2f) is less than the score threshold (%.2f).\n", 
-          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), max_score, options.score_thresh);
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), max_score, score_thresh);
       } else {
         DEBUG_FMT(NORMAL_VERBOSE, "Using motif %s (%d/%d) of width %d max score %.2f min adjusted pvalue %.3g.\n", 
-          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), get_pssm_max_raw_score(pos_pssm), min_adjusted_pvalue);
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), max_score, min_adjusted_pvalue);
       }
       // score the sequences
-      score_sequences(&options, buffers.pos_sites, buffers.sites, sequences, seqN, pos_pssm, rev_pssm);
+      if (options.use_pvalues) score_thresh *= -1;
+      score_sequences(&options, buffers.pos_sites, buffers.sites, sequences, seqN, pos_pssm, rev_pssm, score_thresh);
       if (options.neg_sequences) {
-        score_sequences(&options, buffers.neg_sites, buffers.sites, neg_sequences, neg_seqN, pos_pssm, rev_pssm);
+        score_sequences(&options, buffers.neg_sites, buffers.sites, neg_sequences, neg_seqN, pos_pssm, rev_pssm, score_thresh);
       }
       if (options.cd) {
         // Use central distance enrichment.
 	motif_stats = calculate_best_distance(&options, &buffers,
-	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, seqN, sequences);
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, seqN, sequences, score_thresh);
       } else {
         // Use region enrichment.
 	motif_stats = calculate_best_windows(&options, &buffers,
-	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN);
+	  log_pvalue_thresh, db, motif, seqlen, buffers.pos_sites, buffers.neg_sites, seqN, neg_seqN,
+	  score_thresh);
       }
 
       // If there is a result to ouput
@@ -2146,7 +2173,7 @@ int main(int argc, char *argv[]) {
   if (n_motifs_skipped > 0) {
     fprintf(stderr, "Warning: %d/%d motifs were skipped due to the score threshold ", n_motifs_skipped, motifN);
     if (options.use_pvalues) {
-      fprintf(stderr, "(%0.3g).\n         Consider increasing the score threshold or reducing the length of the sequences.\n", -options.score_thresh);
+      fprintf(stderr, "(%0.3g).\n         Consider increasing the score threshold or reducing the length of the sequences.\n", options.score_thresh);
     } else {
       fprintf(stderr, "(%0.2f).\n         Consider decreasing the score threshold.\n", options.score_thresh);
     }

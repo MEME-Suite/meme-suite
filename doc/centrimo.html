@@ -107,22 +107,6 @@
               wropt("all-oc", {"ddash": true, "dir": "centrimo_out"});
             </script>
             <tr>
-              <td class="popt">--cd</td>
-              <td>&nbsp;</td>
-              <td>Measure enrichment using the average distance between the center of the best site
-	      and the sequence center. The score threshold is varied to optimize the significance
-	      of the (small) distance, which is computed using the cumulative Bates distribution.
-	      <b>Note 1:</b> Only sequences with a site at or above the minimum score are considered
-		(see the <span class="popt">--score</span> option, below).
-	      <b>Note 2:</b> If a sequence has ties for best site, their average distance is used.
-	      <b>Note 3:</b> This option implies the <span class="popt">--optimize_score</span> option,
-		and may not be used with options <span class="popt">--local</span>,
-		<span class="popt">--neg</span>, <span class="popt">--minreg</span> or 
-		<span class="popt">--maxreg</span>.
-              <td>Enrichment is measured by counting the number of times the best site
-		occurs in the the central region vs. the flanks of the sequence.</td>
-            </tr>
-            <tr>
               <td class="popt">--neg</td><td><span class="pdat">control sequence file</span></td>
               <td>Plot the motif distributions in this set (the control sequences) as well.
               Also, for each enriched region in the primary sequences, the significance of the 
@@ -150,42 +134,41 @@
               <th colspan="4">Scanning</th>
             </tr>
             <tr>
-              <td class="popt">--use_pvalues</td> 
-              <td></span></td>   
-              <td>Use the adjusted motif <i>p</i>-value of potential sites for scoring motifs.
-		The <i>p</i>-value of a potential site is adjusted for the number of possible 
-		positions a site could occur in the given sequence.</td>
-              <td>Use the motif log-odds score for scoring motifs.</td>
-            </tr>
-            <tr>
               <td class="popt">--score</td> 
               <td><span class="pdat">S</span></td>   
               <td>The score threshold for predicting motif sites. 
-		By default, motif log-odds scores are used
-		and this threshold is in bits.  If either the <span class="popt">--cd</span>
-                or <span class="popt">--use_pvalues</span> options is given, 
-		adjusted motif <i>p</i>-values are used.  Sequences without a match 
-                with score &ge; <span class="pdat">S</span> (log-odds) or 
+		By default, motif log-odds scores are used and the threshold 
+		<span class="pdat">S</span> is in bits.  
+		If option <span class="popt">--use-lo-fraction</span> is given,
+	        motif log-odds scorea are still used, but
+		the score threshold is <span class="pdat">S</span> times the maximum
+		log-odds score possible for the motif.
+		If option <span class="popt">--use-pvalues</span> is given, 
+		adjusted motif <i>p</i>-values are used instead of log-odds scores.  
+		Sequences without a match with score &ge; <span class="pdat">S</span> (log-odds) or 
                 &le; <span class="pdat">S</span> (<i>p</i>-values) are ignored.</td> 
-              <td>A score of 5 (bits) or 0.05 (<i>p</i>-values).
+              <td>A threshold of 5 bits (default), 25% of maximum 
+		(<span class="popt">--use-lo-fraction</span>), or 
+		0.05 (<span class="popt">--use-pvalues</span>) is used.
             </tr>
             <tr>
-              <td class="popt">--optimize_score</td><td>&nbsp;</td>
-              <td>Search for the optimal score subject to the constraint given by
-              the <span class="popt">--score</span> option.</td>
-              <td>The score threshold is used (see option <span class="popt">--score</span>, above).</td>
+              <td class="popt">--use-lo-fraction</td> 
+              <td></span></td>   
+              <td>The score threshold <span class="pdat">S</span> (see option
+		<span class="popt">--score</span>, above) gives the fraction
+		of the maximum log-odds score for a motif site.
+	        Not compatible with option <span class="popt">--use-pvalues</span>.</td>
+              <td>The score threshold <span class="pdat">S</span> is in bits.</td>
             </tr>
             <tr>
-              <td class="popt">--maxreg</td> 
-              <td><span class="pdat">max region</span></td>   
-              <td>The maximum region size to consider.</td> 
-              <td>Try all region sizes up to the sequence width.</td>
-            </tr>
-            <tr>
-              <td class="popt">--minreg</td> 
-              <td><span class="pdat">min region</span></td>   
-              <td>The minimum region size to consider.  Must be less than <span class="pdat">max region</span>.</td> 
-              <td>Try regions 1 bp and larger.</td>
+              <td class="popt">--use-pvalues</td> 
+              <td></span></td>   
+              <td>Use the adjusted motif <i>p</i>-value of potential sites for scoring motifs.
+		The <i>p</i>-value of a potential site is adjusted for the number of possible 
+		positions a site could occur in the given sequence.
+		See option <span class="popt">--score</span> for how to set the <i>p</i>-value threshold.  
+	        Not compatible with option <span class="popt">--use-lo-fraction</span>.</td>
+              <td>Use the motif log-odds score for scoring motifs.</td>
             </tr>
             <tr>
               <td class="popt">--norc</td> 
@@ -205,14 +188,53 @@
             <tr>
               <td class="popt">--flip</td> 
               <td>&nbsp;</td>   
-              <td>reverse complement matches appear 'reflected' around sequence centers.</td>
+              <td>Reverse complement matches appear 'reflected' around sequence centers.</td>
               <td>Do not 'flip' the sequence; use rc of motif instead.</td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr>
+              <th colspan="4">Enrichment</th>
+            </tr>
+            <tr>
+              <td class="popt">--optimize-score</td><td>&nbsp;</td>
+              <td>Search for the optimal score subject to the constraint given by
+              the <span class="popt">--score</span> option.</td>
+              <td>The score threshold is used (see option <span class="popt">--score</span>, above).</td>
+            </tr>
+            <tr>
+              <td class="popt">--maxreg</td> 
+              <td><span class="pdat">max region</span></td>   
+              <td>The maximum region size to consider.</td> 
+              <td>Try all region sizes up to the sequence width.</td>
+            </tr>
+            <tr>
+              <td class="popt">--minreg</td> 
+              <td><span class="pdat">min region</span></td>   
+              <td>The minimum region size to consider.  Must be less than <span class="pdat">max region</span>.</td> 
+              <td>Try regions 1 bp and larger.</td>
             </tr>
             <tr>
               <td class="popt">--local</td>
               <td>&nbsp;</td>
               <td>Compute enrichment of all regions.</td>
               <td>Compute enrichment of central regions.</td>
+            </tr>
+            <tr>
+              <td class="popt">--cd</td>
+              <td>&nbsp;</td>
+              <td>Measure enrichment using the average distance between the center of the best site
+	      and the sequence center. The score threshold is varied to optimize the significance
+	      of the (small) distance, which is computed using the cumulative Bates distribution.
+	      <b>Note 1:</b> Only sequences with a site at or above the minimum score are considered
+		(see the <span class="popt">--score</span> option, below).
+	      <b>Note 2:</b> If a sequence has ties for best site, their average distance is used.
+	      <b>Note 3:</b> This option implies the <span class="popt">--optimize-score</span> option,
+		and may not be used with options <span class="popt">--local</span>,
+		<span class="popt">--neg</span>, <span class="popt">--minreg</span> or 
+		<span class="popt">--maxreg</span>.
+              <td>Enrichment is measured by counting the number of times the best site
+		occurs in the the central region vs. the flanks of the sequence.</td>
             </tr>
           </tbody>
           <tbody>

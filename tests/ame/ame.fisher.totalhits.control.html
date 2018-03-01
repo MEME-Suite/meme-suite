@@ -13,7 +13,7 @@
         "cmd": [
           "ame", "--verbose", "1", "--method", "fisher", "--scoring",
           "totalhits", "--oc", "results/ame2", "--evalue-report-threshold",
-          "2", "--hit-odds-fraction", "0.85", "--bgfile", "--motif--",
+          "2", "--hit-lo-fraction", "0.85", "--bgfile", "--motif--",
           "-motif-pseudo", "0", "--control", "--shuffle--", "--seed", "5",
           "common/Klf1-200-100.fa", "common/Jaspar-subset.meme",
           "common/Jaspar-subset2.meme"
@@ -24,7 +24,7 @@
           "pvalue_method": "Fisher's exact test",
           "pseudocount": 0,
           "fisher_fasta_threshold": 0.001,
-          "hit_odds_fraction": 0.85,
+          "hit_lo_fraction": 0.85,
           "evalue_report_threshold": 2,
           "noseq": false,
           "log_fscores": false,

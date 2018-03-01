@@ -13,7 +13,7 @@
         "cmd": [
           "ame", "--verbose", "1", "--method", "spearman", "--scoring",
           "totalhits", "--oc", "results/ame34", "--evalue-report-threshold",
-          "100", "--hit-odds-fraction", "0.85", "--fix-partition", "169",
+          "100", "--hit-lo-fraction", "0.85", "--fix-partition", "169",
           "common/Klf1-200-100.combined.nofasta.fa",
           "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
@@ -23,7 +23,7 @@
           "pvalue_method": "Spearman's correlation coefficient",
           "pseudocount": 0.1,
           "fisher_fasta_threshold": 0.001,
-          "hit_odds_fraction": 0.85,
+          "hit_lo_fraction": 0.85,
           "evalue_report_threshold": 100,
           "noseq": true,
           "log_fscores": false,

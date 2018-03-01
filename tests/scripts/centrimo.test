@@ -199,3 +199,62 @@ my $motif_pseudo = 1;
   ],
   'results/centrimo7'
 );
+
+&test('centrimo8', 'centrimo with --neg, sequence bg (default), --use-lo-fraction',
+  'centrimo', '',
+  ['--verbosity', 1, '--oc', 'results/centrimo8', 
+    '--neg', 'common/Klf1-200.fa', '--use-lo-fraction',
+    '--motif-pseudo', $motif_pseudo,
+    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+  [
+    {
+      output => 'results/centrimo8/site_counts.txt', 
+      reference => 'centrimo/neg_lo_site_counts.txt', 
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/centrimo8/centrimo.tsv', 
+      reference => 'centrimo/neg_lo_centrimo.tsv', 
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/centrimo8/centrimo.html', 
+      reference => 'centrimo/neg_lo_centrimo.html', 
+      type => 'json', ignore => [
+        'data:(version|revision|release|cmd)',
+        'data:sequence_db:source'
+      ]
+    }
+  ],
+  'results/centrimo8'
+);
+
+&test('centrimo9', 'centrimo with --neg, sequence bg (default), --use-pvalues',
+  'centrimo', '',
+  ['--verbosity', 1, '--oc', 'results/centrimo9', 
+    '--neg', 'common/Klf1-200.fa', '--use-pvalues', '--score', '0.1',
+    '--motif-pseudo', $motif_pseudo,
+    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+  [
+    {
+      output => 'results/centrimo9/site_counts.txt', 
+      reference => 'centrimo/neg_pv_site_counts.txt', 
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/centrimo9/centrimo.tsv', 
+      reference => 'centrimo/neg_pv_centrimo.tsv', 
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/centrimo9/centrimo.html', 
+      reference => 'centrimo/neg_pv_centrimo.html', 
+      type => 'json', ignore => [
+        'data:(version|revision|release|cmd)',
+        'data:sequence_db:source'
+      ]
+    }
+  ],
+  'results/centrimo9'
+);
+

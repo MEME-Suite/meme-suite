@@ -61,12 +61,6 @@ var verify =
       }
     },
     {
-      "type": "number",
-      "name": "Fisher's Exact Test Threshold",
-      "key": "pwm_threshold",
-      "any": "True positive sequences must have a score &ge; !!VALUE!!."
-    },
-    {
       "type": "choice",
       "name": "Sequence Scoring Method",
       "key": "scoring",
@@ -80,14 +74,14 @@ var verify =
     {
       "type": "number",
       "name": "Match Threshold",
-      "key": "pvalue_threshold",
-      "any": "Motif matches must have a <i>p</i>-value &le; !!VALUE!!."
+      "key": "hit_lo_fraction",
+      "any": "Motif matches must have a log-odds score &ge; !!VALUE!! times the maximum possible log-odds score."
     },
     {
       "type": "number",
       "name": "Reporting Threshold",
-      "key": "pvalue_report_threshold",
-      "any": "Reporting enriched motifs with a adjusted <i>p</i>-value &le; !!VALUE!!."
+      "key": "evalue_report_threshold",
+      "any": "Reporting enriched motifs with a adjusted <i>E</i>-value &le; !!VALUE!!."
     }
   ]
 }<!--{/message}-->;

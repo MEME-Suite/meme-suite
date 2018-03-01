@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>Centrimo</title>
+    <title>CentriMo</title>
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
         "version": "5.0.0",
-        "revision": "48440e74becf9a42fdce6853783753780f3eddb5",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "revision": "362c288b14effa415d33deb3a0f8c31b6e3f0bc4",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "--verbosity", "1", "--oc", "results/centrimo5",
@@ -22,6 +22,7 @@
           "bfile": "--sequences--",
           "motif_pseudo": 1,
           "seqlen": 0,
+          "use_lo_fraction": false,
           "use_pvalues": false,
           "score": 5,
           "optimize_score": false,
@@ -1726,7 +1727,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.0";
 
     </script>
     <script type="text/javascript">
@@ -1832,7 +1833,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -3166,7 +3167,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -3363,7 +3364,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -5770,7 +5771,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -6092,7 +6093,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -6477,7 +6478,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -6523,7 +6524,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>
@@ -7530,7 +7531,7 @@ CentrimoGraph.prototype.draw_x_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -7578,7 +7579,7 @@ CentrimoGraph.prototype.draw_top_axis = function(ctx, w, h) {
   var scale_x, length, tic_inc, tic_min, tic_max, i, x;
   // pixels per unit
   scale_x = w / (this.end - this.start);
-  // calcuate a good tic increment
+  // calculate a good tic increment
   length = this.end - this.start;
   if (length > 50) {
     // multiple of 10
@@ -10376,7 +10377,7 @@ div.big.prog_logo {
         sequences.</p></dd>
         <dt>Zoom</dt>
         <dd>Drag a range on the graph to zoom into that section. Clicking
-        "Undo Zoom" will return the view to the preiously displayed part of the
+        "Undo Zoom" will return the view to the previously displayed part of the
         graph and clicking "Center on 0" will move the view so 0 is in the
         center.</dd>
         <dt>Download EPS</dt>
@@ -10521,7 +10522,7 @@ div.big.prog_logo {
     <div class="pop_content" id="pop_bin_sites">
       <script>print_doc_para("pop_bin_sites", "centrimo-sites-in-bin", "<span id='ins_bin_sites'></span>");</script>
       <script>
-	$("ins_bin_sites").innerHTML = (data['options']['cd']) ? "anywhere in the sequence" : "in the reported region";
+	$("ins_bin_sites").innerHTML = (data['options']['cd']) ? "is anywhere in the sequence." : "is in the reported region.";
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -10724,7 +10725,7 @@ div.big.prog_logo {
             <table class="graph_list" id="graph_list"><tbody></tbody></table>
           </div>
           <div id="unused_colours_section">
-            <h5>Unused Colours&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"></div></h5>
+            <h5>Unused Colors&nbsp;<div class="help" onclick="help_popup(this, 'pop_unused_colours')"></div></h5>
             <span id="unused_colours"></span>
           </div>
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"></div></h5>

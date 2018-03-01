@@ -50,8 +50,7 @@ function check() {
     if(!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
     if (alphs == null) alphs = motifs.get_alphabets();
   }
-  if (!check_num_value("sequence match threshold", "pwm_threshold", null, null, 1)) return false;
-  if (!check_num_value("motif match threshold", "pvalue_threshold", 0, 1, 0.0002)) return false;
+  if (!check_num_value("motif match log-odds fraction", "hit_lo_fraction", 0, 1, 0.25)) return false;
   if (!check_num_value("E-value report threshold", "evalue_report_threshold", 0, 1e300, 10)) return false;
   if (!check_job_details()) return false;
   if (background != null && !background.check(alphs)) return false;
@@ -60,9 +59,8 @@ function check() {
 
 function options_changed() {
   if ($("scoring").value != "avg") return true;
-  if ($("pvalue_threshold").value != 0.0002) return true;
+  if ($("hit_lo_fraction").value != 0.25) return true;
   if ($("method").value != "fisher") return true;
-  if ($("pwm_threshold").value != 1) return true;
   if ($("kmer").value != 2) return true;
   if (!/^\s*10\s*$/.test($("evalue_report_threshold").value)) return true;
   if (background != null && background.changed()) return true;
@@ -72,12 +70,11 @@ function options_changed() {
 function options_reset(evt) {
   //reset options
   $("scoring").value = "avg";
-  $("pvalue_threshold").value = 0.0002;
-  $('hits_area').style.display = 'none';
+  $("hit_lo_fraction").value = 0.25;
+  //$('hits_area').style.display = 'none';
   $("method").value = "fisher";
-  $("pwm_threshold").value = 1;
   $("kmer").value = 2;
-  $('fisher_pwm_area').style.display = 'none';
+  //$('fisher_pwm_area').style.display = 'none';
   $("evalue_report_threshold").value = 10;
   if (background != null) background.reset();
 }
@@ -103,7 +100,7 @@ function on_ch_generate() {
   var method_value = $('method').value;
   $('control').style.display = $('generate_off').checked ? 'block' : 'none';
   // Only allow setting fisher pwm threshold if there is no control sequence file.
-  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
+  //$('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
   // Only allow setting kmer value if using a shuffled control.
   $('kmer_area').style.display = $('generate_on').checked ? 'block' : 'none';
   // Allow a control set only with fisher and ranksum methods.
@@ -125,14 +122,14 @@ function on_ch_method() {
     $('generate_none').checked = true;
   }
   // Only allow setting fisher pwm threshold if there is no control sequence file.
-  $('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
+  //$('fisher_pwm_area').style.display = $('generate_none').checked && /(fisher)/.test(method_value) ? 'block' : 'none';
   // Only allow setting kmer value if using a shuffled control.
   $('kmer_area').style.display = $('generate_on').checked ? 'block' : 'none';
 }
 
 function on_ch_scoring() {
   var scoring_value = $('scoring').value;
-  $('hits_area').style.display = /(totalhits)/.test(scoring_value) ? 'block' : 'none';
+  //$('hits_area').style.display = /(totalhits)/.test(scoring_value) ? 'block' : 'none';
   var method_value = $('method').value;
   if (! /(totalhits)/.test(scoring_value) && /(3dmhg|4dmhg)/.test(method_value)) {
     $('method').selectIndex = 1;

@@ -10,6 +10,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    1	'-MA0270.1'	AFT2	SACACCCS	1.4e-2	   6.3e-4	          -7.37	         0.0	    113.0	        493	         195	        582	  0.22921	5.2e-9	    121768	          40	        123	1.0e0	           0.00	1.0e0	           0.00	
    1	'+MA0035.2'	Gata1	DSAGATAAGVV	3.3e-2	   1.5e-3	          -6.51	        22.0	    158.0	        490	         362	        877	  0.32245	1.2e-8	    119802	          75	        189	1.0e0	           0.00	1.0e0	           0.00	
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Oct 11 2017 at 17:45:58
-# The format of this file is described at http://meme-suite.org/doc/centrimo-output-format.html.
+# CentriMo (Local Motif Enrichment Analysis): Version 5.0.0 compiled on Feb 28 2018 at 13:31:34
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/centrimo-output-format.html.
 # centrimo --verbosity 1 --oc results/centrimo7 --local --sep --neg common/Klf1-200.fa --motif-pseudo 1 --bfile common/non-uniform.bg common/Klf1.fa common/Jaspar-subset.meme

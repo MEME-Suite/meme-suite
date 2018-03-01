@@ -75,7 +75,7 @@ typedef struct  {
   int pvalue_method; //RANKSUM_METHOD or FISHER_METHOD
   double fisher_fasta_threshold;
   //double pvalue_threshold; //threshold for the mhg test with pwms.
-  double hit_odds_fraction;		// fraction of maximum log-odds for strong site
+  double hit_lo_fraction;		// fraction of maximum log-odds for strong site
   double evalue_report_threshold; //threshold for reporting a motif in output.
   bool log_fscores;
   bool log_pwmscores;
@@ -165,7 +165,7 @@ void ame_set_defaults() {
   default_options.pvalue_method = FISHER_METHOD; 
   default_options.fisher_fasta_threshold = 1e-3;
   //default_options.pvalue_threshold = 2e-4;
-  default_options.hit_odds_fraction = 0.25;
+  default_options.hit_lo_fraction = 0.25;
   default_options.evalue_report_threshold = 10.0;
   default_options.log_pwmscores = false;
   default_options.log_fscores = false;
@@ -288,7 +288,7 @@ static void ame_start_output(
   jsonwr_str_prop(options.json_output, "pvalue_method", PVALUE_METHOD_NAMES[options.pvalue_method]);
   jsonwr_dbl_prop(options.json_output, "pseudocount", options.pseudocount);
   jsonwr_dbl_prop(options.json_output, "fisher_fasta_threshold", options.fisher_fasta_threshold);
-  jsonwr_dbl_prop(options.json_output, "hit_odds_fraction", options.hit_odds_fraction);
+  jsonwr_dbl_prop(options.json_output, "hit_lo_fraction", options.hit_lo_fraction);
   jsonwr_dbl_prop(options.json_output, "evalue_report_threshold", options.evalue_report_threshold);
   jsonwr_bool_prop(options.json_output, "noseq", options.noseq); 
   jsonwr_bool_prop(options.json_output, "log_fscores", options.log_fscores);
@@ -789,7 +789,7 @@ void ame_usage(char *format, ...) {
     "                                 statistical test; default: fisher\n"
     "     --scoring                 [avg|max|sum|totalhits] sequence scoring method;\n"
     "                                 default: avg\n"
-    "     --hit-odds-fraction       <fraction> fraction of maximum log-odds for a hit; default: %g\n"
+    "     --hit-lo-fraction         <fraction> fraction of maximum log-odds for a hit; default: %g\n"
     "     --evalue-report-threshold <ev> motif significance reporting threshold; default: %g\n"
     "     --fasta-threshold         <ft> maximum FASTA score for sequence to be positive\n"
     "                                 (requires --poslist pwm); default: %g\n"
@@ -820,7 +820,7 @@ void ame_usage(char *format, ...) {
     fprintf(stderr, "\n");
   }
   fprintf(stderr, usage, 
-    default_options.hit_odds_fraction, 
+    default_options.hit_lo_fraction, 
     default_options.evalue_report_threshold, 
     default_options.fisher_fasta_threshold,
     default_options.pseudocount,
@@ -852,7 +852,7 @@ void ame_getopt(int argc, char *argv[]) {
     {"exc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"fasta-threshold", REQUIRED_VALUE},
-    {"hit-odds-fraction", REQUIRED_VALUE},
+    {"hit-lo-fraction", REQUIRED_VALUE},
     {"evalue-report-threshold", REQUIRED_VALUE},
     {"scoring", REQUIRED_VALUE},
     {"method", REQUIRED_VALUE},
@@ -911,8 +911,8 @@ void ame_getopt(int argc, char *argv[]) {
      arraylst_add(option_value, options.exclude_patterns);
     } else if (strcmp(option_name, "fasta-threshold") == 0) {
       options.fisher_fasta_threshold = atof(option_value);
-    } else if (strcmp(option_name, "hit-odds-fraction") == 0) {
-      options.hit_odds_fraction= atof(option_value);
+    } else if (strcmp(option_name, "hit-lo-fraction") == 0) {
+      options.hit_lo_fraction= atof(option_value);
     } else if (strcmp(option_name, "evalue-report-threshold") == 0) {
       options.evalue_report_threshold = atof(option_value);
     } else if (strcmp(option_name, "scoring") == 0) {
@@ -2634,9 +2634,9 @@ AME_RESULT_T **compute_motif_enrichment(
       // Set the minimum score threshold.
       double min_score_thresh = 1;
       int n_sites = (avg_length - pssm->w + 1) * (use_rc ? 2 : 1);
-      // A strong site has odds score corresponding to hit_odds_fraction * the maximum log-odds score possible.
+      // A strong site has odds score corresponding to hit_lo_fraction * the maximum log-odds score possible.
       double epsilon = 1e-15;		// because of roundoff
-      double strong_site_score = (1-epsilon)*exp(options.hit_odds_fraction * log(pssm->nolog_max_score));
+      double strong_site_score = (1-epsilon)*exp(options.hit_lo_fraction * log(pssm->nolog_max_score));
       if (MAX_ODDS == options.scoring) {
 	// sequence has a strong site
 	min_score_thresh = strong_site_score;

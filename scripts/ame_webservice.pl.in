@@ -16,9 +16,8 @@ ame_webservice [options] <sequences> <motifs>+
     -xalph <alphabet file>        Translate the motifs to the alphabet.
     -method 
     -scoring
-    -pvalue_threshold
-    -pwm_threshold
-    -evalue_report_threshold
+    -hit-lo-fraction
+    -evalue-report-threshold
     -bgfile
     -help                         Show this brief help message.
 
@@ -45,7 +44,7 @@ my $sequences;
 my @motifs;
 # Optional parameters
 my ($control_type, $control, $xalph_file, $bgfile, $bgformat,
-  $pvalue_threshold, $pwm_threshold, $evalue_report_threshold, $kmer);
+  $hit_lo_fraction, $evalue_report_threshold, $kmer);
 my $method = "fisher";
 my $scoring = "avg";
 #status page
@@ -64,8 +63,7 @@ my $opts_ok = do {
   'kmer=f' => \$kmer,
   'method=s' => opt_choice(\$method, 'fisher', 'ranksum', 'pearson', 'spearman', '3dmhg', '4dmhg'),
   'scoring=s' => opt_choice(\$scoring, 'avg', 'max', 'sum', 'totalhits'),
-  'pvalue-threshold=f' => opt_number(\$pvalue_threshold, '>', 0, '<=', 1),
-  'pwm-threshold=f' => \$pwm_threshold,
+  'hit-lo-fraction=f' => opt_number(\$hit_lo_fraction, '>', 0, '<=', 1),
   'evalue-report-threshold=f' => opt_number(\$evalue_report_threshold, '>', 0, '<=', 1e300),
   'bgformat=s' => opt_choice(\$bgformat, '0', '1', '2'),
   'bgfile=s' => opt_uploaded(\$bgfile),
@@ -107,8 +105,7 @@ if (defined($bgfile)) {
   push(@ame_args, '--bgfile', $bgfile);
 }
 push(@ame_args, '--scoring', $scoring, '--method', $method);
-push(@ame_args, '--pvalue-threshold', $pvalue_threshold) if defined $pvalue_threshold;
-push(@ame_args, '--pwm-threshold', $pwm_threshold) if (defined $pwm_threshold && $method eq 'fisher' && $control_type eq 'none');
+push(@ame_args, '--hit-lo-fraction', $hit_lo_fraction) if defined $hit_lo_fraction;
 push(@ame_args, '--evalue-report-threshold', $evalue_report_threshold) if defined $evalue_report_threshold;
 push(@ame_args, '--xalph', $xalph_file) if defined $xalph_file;
 push(@ame_args, '--control', $control) if $control;

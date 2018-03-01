@@ -83,29 +83,21 @@
         The 'PWM score' assigned to a sequence is either:
       </p>
       <ul>
-        <li>Average odds score - the average PWM motif of the sequence 
+        <li>Average odds score - the average PWM motif score of the sequence 
           (note: 'motif scores' are odds scores, not log-odds scores as in some other MEME Suite tools)
-          in the sequence
         <li>Maximum odds score - the maximum motif score of the sequence
         <li>Total odds score - the sum of the motif scores of the sequence
           than the motif match threshold. 
         <li>Total hits - the total number of positions in the sequence 
-          whose motif score <i>p</i>-value is less (more significant) 
+          whose motif score is greater than the "hit threshold" for the motif
       </ul>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_pwm_threshold">
-      <p>For the <code>Fisher's exact test</code> enrichment method only. 
-        This is the minimum PWM score for a sequence to be a 'true positive'.
-	(This value is <b>ignored</b> unless you specify "NONE" for the control sequences.)
-      </p>
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-
-    <div class="pop_content" id="pop_pvalue_threshold">
-      <p>Threshold for considering a single motif match significant. This is only used with 
-        the <code>Total matches</code> PWM scoring method.
+    <div class="pop_content" id="pop_hit_lo_fraction">
+      <p>The "hit threshold" for a motif is defined as this <b>fraction</b> times 
+	the maximum possible log-odds score for the motif.
+	A position is considered a "hit" if the log-odds score is greater than or equal to the "hit threshold".
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -229,20 +221,6 @@
           </div>  
 	  <!-- /scoring  -->
 
-	  <!-- pvalue_threshold -->
-	  <div id="hits_area" style="display:none">
-	    <h2 class="meme">Choose the motif match threshold
-              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_3">&nbsp;
-            </h2>
-            <div class="subcontent">
-	      <label for="pvalue_threshold"><i>p</i>-value &le;</label>
-	      <input class="meme numonly sz5" type="text" id="pvalue_threshold"
-		 name="pvalue_threshold" size="5" value="0.0002" min="0" max="1" step="any">
-	      <div class="help" data-topic="pop_pvalue_threshold"></div>
-	    </div>
-	  </div>
-	  <!-- /pvalue_threshold-->
-
 	  <!-- method -->
 	  <h2 class="meme">Select the motif enrichment test
             &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_4">&nbsp;
@@ -267,15 +245,13 @@
           <!--{advanced_options/}-->
           <div>
 
-            <!-- pwm_threshold -->
-            <div id="fisher_pwm_area" style="display:none">
-              <h3 class="meme">Choose the Fisher's exact test PWM score threshold</h3>
-              <label for="pwm_threshold">PWM score &ge;</label>
-              <input class="meme numonly sz5" type="text" id="pwm_threshold"
-                 name="pwm_threshold" size="5" value="1" step="any">
-              <div class="help" data-topic="pop_pwm_threshold"></div>
-            </div>
-            <!-- /pwm_threshold-->
+            <!-- hit log-odds fraction-->
+	    <h3 class="meme">Choose the (fractional) score threshold for hits</h3>
+	    <label for="hit_lo_fraction">Fraction of maximum log-odds</label>
+	    <input class="meme numonly sz5" type="text" id="hit_lo_fraction"
+	       name="hit_lo_fraction" size="5" value="0.25" step="any">
+	    <div class="help" data-topic="pop_hit_lo_fraction"></div>
+            <!-- /hit log-odds fraction-->
 
             <!-- reporting threshold-->
             <h3 class="meme">Set the <i>E</i>-value threshold for reporting enriched motifs</h3>

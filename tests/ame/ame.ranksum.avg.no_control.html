@@ -14,7 +14,7 @@
           "ame", "--verbose", "1", "--method", "ranksum", "--scoring", "avg",
           "--oc", "results/ame16", "--evalue-report-threshold", "100",
           "--bgfile", "--uniform--", "--poslist", "fasta",
-          "--hit-odds-fraction", "0.85", "common/Klf1-200-100.combined.fa",
+          "--hit-lo-fraction", "0.85", "common/Klf1-200-100.combined.fa",
           "common/Jaspar-subset.meme", "common/Jaspar-subset2.meme"
         ],
         "options": {
@@ -23,7 +23,7 @@
           "pvalue_method": "Wilcoxon rank-sum test",
           "pseudocount": 0.1,
           "fisher_fasta_threshold": 0.001,
-          "hit_odds_fraction": 0.85,
+          "hit_lo_fraction": 0.85,
           "evalue_report_threshold": 100,
           "noseq": true,
           "log_fscores": false,

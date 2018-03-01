@@ -43,8 +43,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     public String description;
     public String method;
     public String scoring;
-    public Double pvalue_threshold;
-    public Double pwm_threshold;
+    public Double hit_lo_fraction;
     public Integer kmer;
     public Double evalue_report_threshold;
     public AlphabetDataSource alphabet;
@@ -64,8 +63,7 @@ public class Ame extends SubmitJob<Ame.Data> {
       out.property("method", method);
       out.property("scoring", scoring);
       if (control_type != null) out.property("control_type", control_type);
-      if (pvalue_threshold != null) out.property("pvalue_threshold", pvalue_threshold);
-      if (pwm_threshold != null) out.property("pwm_threshold", pwm_threshold);
+      if (hit_lo_fraction != null) out.property("hit_lo_fraction", hit_lo_fraction);
       if (kmer != null) out.property("kmer", kmer);
       if (evalue_report_threshold != null) out.property("evalue_report_threshold", evalue_report_threshold);
       out.endObject();
@@ -99,11 +97,8 @@ public class Ame extends SubmitJob<Ame.Data> {
       }
       addArgs(args, "-method", method);
       addArgs(args, "-scoring", scoring);
-      if (pvalue_threshold != null) {
-        addArgs(args, "-pvalue-threshold", pvalue_threshold);
-      }
-      if (pwm_threshold != null) {
-        addArgs(args, "-pwm-threshold", pwm_threshold);
+      if (hit_lo_fraction != null) {
+        addArgs(args, "-hit-lo-fraction", hit_lo_fraction);
       }
       if (kmer != null) {
         addArgs(args, "-kmer", kmer);
@@ -283,16 +278,7 @@ public class Ame extends SubmitJob<Ame.Data> {
    }
     data.method = WebUtils.paramChoice(request, "method", "fisher", "ranksum", "pearson", "spearman", "3dmhg", "4dmhg");
     data.scoring = WebUtils.paramChoice(request, "scoring", "avg", "max", "sum", "totalhits");
-    if (data.scoring.equals("totalhits")) {
-      data.pvalue_threshold = WebUtils.paramNumber(feedback, "motif match threshold", request, "pvalue_threshold", 0.0, 1.0, 0.0002);
-    } else {
-      data.pvalue_threshold = null;
-    }
-    if (data.method.equals("fisher") && data.control_type.equals("none")) {
-      data.pwm_threshold = WebUtils.paramNumber(feedback, "sequence match threshold", request, "pwm_threshold", -1e100, +1e100, 1.0);
-    } else {
-      data.pwm_threshold = null;
-    }
+    data.hit_lo_fraction = WebUtils.paramNumber(feedback, "motif match log-odds fraction", request, "hit_lo_fraction", 0.0, 1.0, 0.25);
 
     // get advanced options
     data.evalue_report_threshold = paramNumber(feedback, "E-value report threshold", request, "evalue_report_threshold", 0.0, 1e300, 10.0);
