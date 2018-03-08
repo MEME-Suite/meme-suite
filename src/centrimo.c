@@ -1857,24 +1857,19 @@ BEST_SITES_T* create_best_sites(int seqlen, int seqn) {
  *
  *************************************************************************/
 static MOTIF_STATS_T* calculate_best_distance(
-    CENTRIMO_OPTIONS_T* options, 
-    CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
-    MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
-    BEST_SITES_T* pve_scores, int seqN, SEQ_T **sequences,
-    double score_thresh) 
+  CENTRIMO_OPTIONS_T* options, 
+  CENTRIMO_BUFFER_T* buffers, double log_pvalue_thresh, 
+  MOTIF_DB_T *db, MOTIF_T* motif, int seq_len, 
+  BEST_SITES_T* pve_scores, int seqN, SEQ_T **sequences,
+  double score_thresh) 
 {
-  MOTIF_STATS_T *motif_stats;
+  MOTIF_STATS_T *motif_stats = NULL;
+  WIN_STATS_T *window = NULL;
 
   if (pve_scores->used_scores == 0) {
     // no scores in the positive set, hence no best distance
     return NULL;
   }
-
-  // Create the motif and window stats objects.
-  motif_stats = mm_malloc(sizeof(MOTIF_STATS_T));
-  memset(motif_stats, 0, sizeof(MOTIF_STATS_T));
-  WIN_STATS_T *window = mm_malloc(sizeof(WIN_STATS_T));
-  memset(window, 0, sizeof(WIN_STATS_T));
 
   //
   // Compute the p-value of the mean distance to the reference point
@@ -1891,28 +1886,38 @@ static MOTIF_STATS_T* calculate_best_distance(
   int n_tests;
   int spread = 2*seq_len-1;
   long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, &threshold, &distance, &log_pv, &n_tests, sequences);
-  
-  // Record results in motif_stats.
-  motif_stats->score_threshold = threshold;
-  motif_stats->n_tests = n_tests;
-  motif_stats->sites = pve_sites;
-  motif_stats->db = db;
-  motif_stats->motif = motif;
-  motif_stats->n_bins = seq_len - mlen + 1;
-  motif_stats->neg_sites = 0;
-  motif_stats->windows = arraylst_create();
-  if (!options->noseq) { 
-    motif_stats->seq_ids = all_sequences_in_window(ref_point, spread, threshold, pve_scores);
-  }
 
-  // Record the "window".
-  window->center = ref_point;
-  window->spread = 4*distance-1;		// so it will be odd
-  window->n_bins = 2*distance;
-  window->sites = pve_sites;
-  window->log_pvalue = log_pv;
-  window->log_adj_pvalue = LOGEV(log(n_tests), log_pv);
-  arraylst_add(window, motif_stats->windows);
+  // Compute the adjusted p-value
+  double log_adj_pvalue = LOGEV(log(n_tests), log_pv);
+  
+  // Record results in motif_stats if it passes the threshold.
+  if (log_adj_pvalue <= log_pvalue_thresh) {
+
+    motif_stats = mm_malloc(sizeof(MOTIF_STATS_T));
+    memset(motif_stats, 0, sizeof(MOTIF_STATS_T));
+    motif_stats->score_threshold = threshold;
+    motif_stats->n_tests = n_tests;
+    motif_stats->sites = pve_sites;
+    motif_stats->db = db;
+    motif_stats->motif = motif;
+    motif_stats->n_bins = seq_len - mlen + 1;
+    motif_stats->neg_sites = 0;
+    motif_stats->windows = arraylst_create();
+    if (!options->noseq) { 
+      motif_stats->seq_ids = all_sequences_in_window(ref_point, spread, threshold, pve_scores);
+    }
+
+    // Record the "window".
+    window = mm_malloc(sizeof(WIN_STATS_T));
+    memset(window, 0, sizeof(WIN_STATS_T));
+    window->center = ref_point;
+    window->spread = 4*distance-1;		// so it will be odd
+    window->n_bins = 2*distance;
+    window->sites = pve_sites;
+    window->log_pvalue = log_pv;
+    window->log_adj_pvalue = log_adj_pvalue;
+    arraylst_add(window, motif_stats->windows);
+  }
 
   return motif_stats;
   

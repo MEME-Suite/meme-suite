@@ -146,7 +146,7 @@ my $motif_pseudo = 1;
 &test('centrimo6', '--cd, centrimo with flip, sequence bg (default)',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo6', '--cd', '-flip',
-    '--motif-pseudo', $motif_pseudo,
+    '--motif-pseudo', $motif_pseudo, '--ethresh', 1e-43,
     'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
   [
     {
@@ -173,7 +173,7 @@ my $motif_pseudo = 1;
 
 &test('centrimo7', 'centrimo with --local, --sep, --neg, --bfile file',
   'centrimo', '',
-  ['--verbosity', 1, '--oc', 'results/centrimo7', 
+  ['--verbosity', 1, '--oc', 'results/centrimo7', '--ethresh', 3e-2,
     '--local', '--sep', '--neg', 'common/Klf1-200.fa',
     '--motif-pseudo', $motif_pseudo, '--bfile', 'common/non-uniform.bg',
     'common/Klf1.fa', 'common/Jaspar-subset.meme'],
