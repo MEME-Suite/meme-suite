@@ -447,6 +447,49 @@ function update_sequence_list(manager) {
       manager.block.querySelector(".sa_contr_seqs_dl"));
 }
 
+function download_all_contr_seqs(type) {
+  var primary, filename;
+  var secondaries, secondary, secondary_id;
+  var spacings, spacing;
+  var seqs, mimetype, text, pvalue;
+  var i, j, k, n;
+
+  text = "";
+  n = 0;
+  for (i = 0; i < data.primaries.length; i++) {
+    primary = data.primaries[i].motif;
+    secondaries = data.primaries[i].secondaries;
+    for (j = 0; j < secondaries.length; j++) {
+      secondary = secondaries[j];
+      secondary_id = data.secondary_motifs[secondary.idx].id;
+      spacings = secondary.spacings;
+      for (k = 0; k < spacings.length; k++) {
+        spacing = spacings[k];
+        pvalue = spacing.pvalue;
+        filename = "seqs_" + primary.id + "_with_" + secondary_id + 
+          "_g" + spacing.bin + "_o" + spacing.orient;
+        seqs = spacing.seqs;
+        seqs = seqs.map( function (seqidx) { return data.sequence_names[seqidx]; } );
+        if (type == "txt") {
+          filename += '.txt';
+          mimetype = "text/plain";
+        } else if (type == "bed") {
+          filename += '.bed';
+          mimetype = "text/x-bed";
+          seqs = seqs.map( function (seqid) { return seqid.replace(/^([^:]+):(\d+)-(\d+)$/, "$1\t$2\t$3"); } );
+        } else {
+          if (console && console.log) console.log("Unknown file type: ." + type);
+        }
+        if (n>0) text += "\n";
+        n++;
+        text += "# " + n + " " + filename + " " + pvalue + "\n" + seqs.join("\n");
+      }
+    }
+  }
+  //if (console && console.log) console.log(text);
+  prepare_download(text, mimetype, "spamo_contr_seqs." + type);
+}
+
 //FIXME_TLB
 function isArray(x) {
     return x.constructor.toString().indexOf("Array") > -1;

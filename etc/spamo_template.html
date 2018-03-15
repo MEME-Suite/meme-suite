@@ -338,12 +338,66 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_download_seqs">
+      <p>This causes a file named <code>spamo_contr_seqs.txt</code> or 
+	<code>spamo_contr_seqs.bed</code>
+	to be downloaded.  The file contains the <b>contributing sequence IDs</b> 
+	for each significant spacing.</p>
+      <p>Each group of sequence IDs begins
+	with a comment line containing (1) the rank of the spacing, (2) the name of the file
+	that would contain the sequence IDs if you had used the 
+	"Contributing Sequence IDs Download" function for a single spacing, 
+	and (3) the <i>p</i>-value of the spacing.  (<b>Note: </b>See the help bubble for
+	"Contributing Sequence IDs", below, for the format and meaning of the file names.)</p>
+      <p>The sequence identifiers will be as they appear in the input sequence file
+	(Plain) or in UCSC Genome Browser format (BED), 
+	depending on which file you choose to download.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_seq_ids">
-      <p>This lists the FASTA sequence identifiers of the subset of sequences
-        that contain the significant motif spacing.</p>
+      <p>This lists the sequence identifiers of the subset of sequences
+        that contain the significant motif spacing.  You can choose either
+	the original sequence ID format (Plain) or UCSC Genome Browser format 
+	(BED) using the menu below.
+      </p>
       <p>These identifiers can be cut-and-pasted into other 
         programs for further analysis (e.g., Genome Ontology
         analysis or location analysis in the case ChIP-seq peak regions).</p>
+      <p>
+	You can also download the identifiers using the "Download" link below.
+	They will be placed in a file with name:
+        <table>
+	  <tr><th><code>seqs_&lt;prim&gt;_with_&lt;scnd&gt;_g&lt;gap&gt;_o&lt;orient&gt;</code></th></tr>
+        </table>
+	and extension <code>.txt</code> if you choose "Plain Format"
+	or with the extension <code>.bed</code> if you choose BED format. 
+	The fields in brackets in the file name have the following meanings:
+        <table>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>name</th> <th>meaning</th> </tr>
+          <tr><td><code>&lt;prim&gt;</code></td><td>the ID of the primary motif</td></tr>
+          <tr><td><code>&lt;scnd&gt;</code></td><td>the ID of the secondary motif</td></tr>
+          <tr><td><code>&lt;gap&gt;</code></td><td>the width of the spacing</td></tr>
+          <tr><td><code>&lt;orient&gt;</td><td></code>an integer code denoting the 
+ 	  orientation of the spacing.</td></tr>
+        </table>
+      </p>
+      <p>
+        The orientation codes are:
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>orientation code</th> <th>enriched quadrant(s)</th> </tr>
+          <tr> <td>0</td> <td>up+</td> </tr>
+          <tr> <td>1</td> <td>dn+</td> </tr>
+          <tr> <td>2</td> <td>up-</td> </tr>
+          <tr> <td>3</td> <td>dn-</td> </tr>
+          <tr> <td>4</td> <td>up+/up-</td> </tr>
+          <tr> <td>5</td> <td>up+/dn-</td> </tr>
+          <tr> <td>6</td> <td>up-/dn+</td> </tr>
+          <tr> <td>7</td> <td>dn+/dn-</td> </tr>
+          <tr> <td>8</td> <td>all</td> </tr>
+        </table>
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -410,10 +464,8 @@
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1" />
-      <script>
-        make_help_button($("results_help"), "pop_results");
-      </script>
+	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<div class="help" data-topic="pop_results"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump">Contributing Sequence IDs</a> <a class="jump" href="#" onclick="download_all_contr_seqs('txt');">[Download Plain]</a>&nbsp;<a class="jump" href="#" onclick="download_all_contr_seqs('bed');">[Download BED]</a>&nbsp;<div class="help" data-topic="pop_download_seqs"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2" />
     </div>
 
     <div id="primary_motifs" class="header">
@@ -775,7 +827,7 @@
             <div style="text-align:center"><a href="#" class="sa_selected_graph_dl">Download as EPS</a></div>
           </div>
           <div class="sp_info">
-            <h3>Contributing Sequences (<span class="sa_contr_seq_count"></span>) <div class="help" data-topic="pop_seq_ids"></div></h3>
+            <h3>Contributing Sequence IDs (<span class="sa_contr_seq_count"></span>) <div class="help" data-topic="pop_seq_ids"></div></h3>
             <textarea class="sa_contr_seqs" cols="30" wrap="off" readonly></textarea>
             <br>
             <select class="sa_contr_seqs_format">
