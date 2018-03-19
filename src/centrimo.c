@@ -1398,7 +1398,7 @@ static void compute_counts(BEST_SITES_T* best, SITE_COUNTS_T *counts, int* start
  * Compute the distance from the center of the best site to the 
  * reference point in each sequence. 
  *
- * If --optimize_score, find the score threshold that gives 
+ * Find the score threshold that gives 
  * the most significant enrichment of the mean distance.
  *
  * Returns the best score threshold, its log p-value and the
@@ -1414,6 +1414,7 @@ static int compute_distance_enrichment(
   BEST_SITES_T* best,		// scored sequences,
   double *best_thresh,		// best score threshold (IN/OUT)
   double *best_dist,		// best mean distance (OUT)
+  //double *best_sd,		// best SD of distance (OUT)
   double *best_log_pv,		// best log p-value (OUT)
   int *n_tests,			// number of times Bates applied (OUT)
   SEQ_T **sequences
@@ -1425,8 +1426,10 @@ static int compute_distance_enrichment(
   // Loop over sequences.
   double dist_sum = 0;
   double mean_dist = 0;
+  //double sd_dist = BIG;
   double log_pv = 0;
   double previous_score = -BIG;
+  double mean = 0, sum = 0;			// for inline computation of standard deviation
   BEST_SITE_T *score = best->scores;
   *best_log_pv = 0;
   *n_tests = 0;
@@ -1445,12 +1448,17 @@ static int compute_distance_enrichment(
     }
     dist_sum += dist;		// total distance for all sequences up to this score
     total_seqs++;
+    // in-line computation of standard deviation
+    //double delta = mean + (dist - mean) / total_seqs;
+    //sum += (dist - mean) * (dist - delta);
+    //mean = delta;
     if (options->optimize_score || i==best->used_scores-1) {
       // Look ahead to see if this is the last of a run of ties.
       // If it is, compute the significance of the mean distance.
       BEST_SITE_T *next_score = score + 1;
       if (i==best->used_scores-1 || score->score != next_score->score) {
 	mean_dist = dist_sum/total_seqs;	// average distance for all sequences up to this score
+        //if (total_seqs > 1) sd_dist = sqrt(sum/(total_seqs - 1));
 	// Note: this is only correct for CENTRAL enrichment because otherwise
 	// the computation of the Bates mean is wrong!!!
 	log_pv = get_dtc_log_pv(mean_dist, total_seqs, mlen, seq_len);
@@ -1460,6 +1468,7 @@ static int compute_distance_enrichment(
 	  *best_log_pv = log_pv;
 	  if (options->optimize_score) *best_thresh = score->score;
 	  *best_dist = mean_dist;
+	  //*best_sd = sd_dist;
 	  best_seqs = total_seqs;
 	} // best so far
       } // ties
@@ -1883,9 +1892,14 @@ static MOTIF_STATS_T* calculate_best_distance(
   double log_pv;
   double threshold = score_thresh;	// minimum score for a site to count
   double distance = 0;
+  double sd = BIG;
   int n_tests;
   int spread = 2*seq_len-1;
-  long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, &threshold, &distance, &log_pv, &n_tests, sequences);
+  long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, 
+    &threshold, &distance, // &sd, 
+    &log_pv, &n_tests, sequences);
+//FIXME
+//fprintf(stderr, "threshold %f distance %f SD %f pv %g\n", threshold, distance, sd, exp(log_pv));
 
   // Compute the adjusted p-value
   double log_adj_pvalue = LOGEV(log(n_tests), log_pv);

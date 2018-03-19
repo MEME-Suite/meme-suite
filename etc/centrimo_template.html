@@ -318,6 +318,22 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_concentration">
+      <p><b>Concentration</b> is defined as the total probability of all the positions in the central
+	region whose width is the same as the size of the "smoothing window".
+	You can change the size of the smoothing window using the "Window:" 
+	input field in the <b>Graph</b> options section, above.</p>
+      <p>The "concentration" of the motif sites in the central window
+	can somtimes be more informative than the <i>E</i>-value.  For example,
+	in some ChIP-seq datasets, motifs for cofactors show more significant
+	enrichment overall (smaller <i>E</i>-value), but are less
+	concentrated in a small (20 to 50bp) window than the motif for
+	the ChIP-ed transcription factor.  In such cases, you may wish
+	to sort the motifs by Concentration, using the <b>Sort:</b>
+	menu, below.</p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_nbinstested">
       <script>print_doc_para("pop_nbinstested", "centrimo-mult-tests");</script>
       <div style="float:right; bottom:0px;">[ 
@@ -465,7 +481,8 @@
           <h5>Graph&nbsp;<div class="help" onclick="help_popup(this, 'pop_graph')"></div></h5>
           <div>
             <label for="plot_type">Smoothing:</label>
-            <select id="plot_type" onchange="recreate_table=true; make_MP_graph(); recreate_table=false">
+            <!-- <select id="plot_type" onchange="recreate_table=true; make_MP_graph(); recreate_table=false">-->
+            <select id="plot_type" onchange="make_MP_graph('smoothing');">
               <option value="0">Moving Average</option>
               <option value="1" selected>Weighted Moving Average</option>
             </select>
@@ -474,25 +491,26 @@
             <label for="windo">Window:</label>
             <input type="number" style="min-width:40px;" id="windo" 
             onkeypress="num_keys(event)"
-            onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" step="1" min="1">
+            onchange="make_MP_graph('window'); get_central_probability(); make_CEM_table()" value="20" size="2" step="1" min="1">
+            <!-- onchange="recreate_table=true; make_MP_graph(); recreate_table=false" value="20" size="2" step="1" min="1"> -->
           </div>
           <div>
             <label for="legend">Legend:</label>
-            <select id="legend" onchange="make_MP_graph()">
+            <select id="legend" onchange="make_MP_graph('legend')">
               <option value="0">Disabled</option>
               <option value="1" selected>Enabled (click on graph to move)</option>
             </select>
           </div>
           <div>
             <label for="plot_distance">X-axis:</label>
-            <select id="plot_distance" onchange="make_MP_graph()">
+            <select id="plot_distance" onchange="make_MP_graph('x-axis')">
               <option value="0">Position of Best Site in Sequence</option>
               <option value="1">Distance of Best Site from Sequence Center</option>
             </select>
           </div>
           <div id="CB_show_plot_negative">
             <label for="plot_negative">Negative sequences:</label>
-            <select id="plot_negative" onchange="make_MP_graph()">
+            <select id="plot_negative" onchange="make_MP_graph('plot-negative')">
               <option value="0">Not plotted</option>
               <option value="1" selected>Plotted as dashed line</option>
             </select>
@@ -536,6 +554,8 @@
                   onclick="help_popup(this, 'pop_name')"></div></th>
               <th class="col_consensus">Consensus&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_consensus')"></div></th>
+              <th class="col_concentration">Concentration&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_concentration')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 
@@ -709,6 +729,11 @@
             <input type="checkbox" id="show_consensus" value="1" 
             onclick="toggle_column('hide_consensus')" checked>
             <label for="show_consensus">Show Consensus</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_concentration" value="1" 
+            onclick="toggle_column('hide_concentration')" checked>
+            <label for="show_concentration">Show Concentration</label>
           </div>
           <div >
             <input type="checkbox" id="show_evalue" value="1" 

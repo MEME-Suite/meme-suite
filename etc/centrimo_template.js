@@ -2,6 +2,7 @@ var centrimo_alphabet = new Alphabet(data.alphabet, data.background);
 var palate = ["white", "cyan", "blue", "#FF00FF", "#00FF00", "red", "orange", "#008000", "#8A2BE2", "black"];
 var text_palate = ["black", "black", "white", "white", "black", "white", "black", "white", "white", "white"];
 var INT_MAX = 9007199254740992;
+var default_smoothing_window = 20;
 
 var s_motifs = [];
 var s_swatches = [];
@@ -25,6 +26,7 @@ var sort_table = {
     {"name": "<i>E</i>-value", "fn": sort_motif_evalue, "priority": 1, "pair": "evalue"},
     {"name": "Fisher <i>E</i>-value", "fn": sort_motif_fisherpv, "priority": 2, 
       "show": data['options']['neg_sequences'], "pair": "fisherpv"},
+    {"name": "Concentration", "fn": sort_motif_concentration, "pair": "evalue"},
     {"name": "Region Position", "fn": sort_motif_position, "pair": "position"},
     {"name": "Region Distance", "fn": sort_motif_center, "pair": "center"},
     {"name": "Region Width", "fn": sort_motif_spread, "pair": "spread"},
@@ -36,7 +38,7 @@ var sort_table = {
     {"name": "Matthew's Correlation Coefficient", "fn": sort_motif_mcc, 
       "show": data['options']['mcc'], "pair": "mcc"},
     {"name": "Sequence Matches", "fn": sort_motif_total_sites, "pair": "evalue"},
-    {"name": "Max Probability", "fn": sort_motif_probability, "pair": "evalue"},
+    {"name": "Max Probability", "fn": sort_motif_max_probability, "pair": "evalue"},
     {"name": "ID", "fn": sort_motif_id, "pair": "evalue"},
     {"name": "Alt ID", "fn": sort_motif_alt, "pair": "evalue"},
     {"name": "Consensus", "fn": sort_motif_consensus, "pair": "evalue"},
@@ -78,6 +80,27 @@ function name_from_source(source) {
   noext = file.replace(/\.[^\.]+$/, "");
   return noext.replace(/_/g, " ");
 }
+
+/*
+ * get_central_probability
+ *
+*/
+function get_central_probability() {
+  var i, j;
+  var windo = default_smoothing_window;
+  if ($("windo"))  windo = parseInt($("windo").value);
+  var half_windo = windo / 2;
+  var motifs = data["motifs"];
+  for (i = 0; i < motifs.length; i++) {
+    var motif = motifs[i];
+    var sites = motif["sites"];
+    var sum = 0;
+    var j1 = Math.round(-half_windo - ((motif["len"] / 2) - (data["seqlen"] / 2) + 0.5));
+    var j2 = j1 + windo;
+    for (j = j1; j <= j2; j++) sum += sites[j];
+    motif["central_prob"] = sum / motif["total_sites"];
+  }
+} // get_central_probability
 
 /*
  * pre_load_setup
@@ -688,8 +711,8 @@ function display_seq_ids() {
 /*
  * find_highest_peaks
  *
- * Locate highest peaks for every motifs
- * Compute every x position and keep the highest one
+ * Locate highest peaks for every motif.
+ * Compute every x position and keep the highest one.
  */
 /*
 function find_highest_peaks(smoothing_type) {
@@ -816,6 +839,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_hpeak", !$("show_hpeak").checked); //max prob location
   toggle_class(tbl, "hide_nbinstested", !$("show_nbinstested").checked);
   toggle_class(tbl, "hide_score", !$("show_score").checked);
+  get_central_probability();
   make_PM_table();
   make_CEM_table();
   make_MP_graph();
@@ -949,11 +973,25 @@ function sort_motif_spread(m1, m2) {
 }
 
 /*
- * sort_motif_probability
+ * sort_central_probability
+ *
+ * Takes 2 motif objects and compares them based on the concentration
+ * of sites in the central region of width equal to the smoothing
+ * window width.
+ */
+function sort_motif_concentration(m1, m2) {
+  var diff;
+  diff = m2['central_prob'] - m1['central_prob'];
+  if (diff != 0) return diff;
+  return sort_motif_evalue(m1, m2);
+}
+
+/*
+ * sort_motif_max_probability
  *
  * Takes 2 motif objects and compares them based on the maximum probability.
  */
-function sort_motif_probability(m1, m2) {
+function sort_motif_max_probability(m1, m2) {
   var diff;
   diff = m2['max_prob'] - m1['max_prob'];
   if (diff != 0) return diff;
@@ -1231,6 +1269,7 @@ function make_CEM_main_row(tbody, motif) {
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
   add_text_cell(row, motif['consensus'], "col_consensus");
+  add_text_cell(row, motif["central_prob"].toFixed(4), "col_centralprob");
   add_text_cell(row, evstr(peak, 'log_adj_pvalue'), 'col_evalue');
   if (data['options']['neg_sequences']) {
     add_text_cell(row, evstr(peak, 'fisher_log_adj_pvalue'), "col_fisherpv");
@@ -1836,8 +1875,7 @@ function make_MP_graph2(ctx, width, height) {
   // get the graph settings
   windo = parseInt($("windo").value);
   if (isNaN(windo) || windo < 1) {
-    windo = 20;
-    $("windo").value = 20;
+    $("windo").value = windo = default_smoothing_window;
   }
   type = parseInt($("plot_type").value);
   legend = parseInt($("legend").value);

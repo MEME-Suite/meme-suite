@@ -99,7 +99,7 @@ var shared_doc = {
     {"if": "spamo", "yes": "<b>secondary</b> "},
     {"if": "centrimo", "yes": ""},
     "motifs with names matching the pattern. The pattern can ",
-    "contain shell like wildcards (e.g., '*') though they must be escaped ",
+    "contain shell-like wildcards (e.g., '*') though they must be escaped ",
     "or quoted to prevent the shell from auto-expanding them. ",
     "This option may be may be repeated, and ",
     {"if": "inc", "yes": "<b>only</b> ", "no": "any "},
