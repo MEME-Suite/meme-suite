@@ -150,7 +150,7 @@ var MotifInput = function(container, options) {
 };
 
 /******************************************************************************
- * Check for constaint violations.
+ * Check for constraint violations.
  * true = Ok, false = invalid.
  ******************************************************************************/
 MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
@@ -335,6 +335,7 @@ MotifInput.prototype.reset = function() {
   this._text_alphabet_update();
   // reset the file input
   this.file_input.value = "";
+  this.file_meta = null;
   this._file_update();
   // reset the custom alphabet file input
   this.cust_input.value = "";

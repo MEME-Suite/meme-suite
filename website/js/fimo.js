@@ -4,12 +4,7 @@ var sequences = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "alphabet") {
-    alphabet = controler;
-    element.addEventListener("alphabet_changed", function (e) {
-      if (sequences != null) sequences.set_custom_alphabet(e.detail.has_custom, e.detail.alphabet);
-    }, false);
-  } else if (id == "motifs") {
+  if (id == "motifs") {
     motifs = controler;
     element.addEventListener("motifs_loaded", function() {
       if (sequences != null) {
@@ -32,7 +27,6 @@ function check() {
   }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
-    //if (alphs == null) alphs = sequences.get_alphabets();
   }
   if (!check_job_details()) return false;
   return true;

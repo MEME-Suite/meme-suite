@@ -343,6 +343,9 @@ AlphabetInput.prototype._radio_update = function(radio_button) {
   }
   this.last_radio = radio_button;
   this.cust_input.disabled = !this.radio_custom_on.checked;
+  if (!this.radio_custom_on.checked) {
+    this.cust_input.value = "";
+  }
   toggle_class(this.container, "custom", this.radio_custom_on.checked);
 };
 
@@ -361,7 +364,7 @@ var SequenceInput = function(container, options) {
   this.alph_type = AlphType[options.alph_type];
   if (this.alph_type == null) throw new Error("Unknown alphabet type");
   this.custom_alphabet = null;
-  this.expected_atype = null;
+  this.expected_alphabet = null;
   // for making XMLHttpRequests
   this._xml_alph = this.alph_type.bitset();
   this._xml_short = (options.short_only ? 1 : 0);
@@ -491,12 +494,16 @@ SequenceInput.prototype.set_expected_alphabet = function(alphabet) {
   if (alphabet != null && typeof alphabet == "object" && alphabet instanceof Alphabet) {
     alph_names = ["DNA", "RNA", "PROTEIN"];
     for (i = 0; i < alph_names.length; i++) {
-      if (AlphStd[alph_names[i]].equals(alphabet)) {
-        this.expected_atype = alph_names[i];
+      if (AlphStd[alph_names[i]].equals(alphabet.name)) {
+        this.expected_alphabet = alphabet;
+        break;
       }
     }
+    if (i == alph_names.length) {
+      this.custom_alphabet = alphabet;
+    }
   } else {
-    this.expected_atype = null;
+    this.expected_alphabet = null;
   }
   this._load_priors();
 }
@@ -948,7 +955,7 @@ SequenceInput.prototype._load_priors = function() {
   version_opt = this.db_version.options[this.db_version.selectedIndex];
   // assuming there was a selected version then get the sequences associated with it
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
-  alph = this.expected_atype;
+  alph = this.expected_alphabet ? this.expected_alphabet.name : null;
   if (alph == null) {
     // see if there is a single alphabet and automatically select it if there is
     alphs = [];
