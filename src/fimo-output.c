@@ -305,6 +305,14 @@ void print_fimo_gff_file(
       int k = 0;
       for (k = 0; k < num_matches; ++k) {
         ++pattern_id;
+        double pvalue = get_matched_element_pvalue(matches[k]);
+        double qvalue = get_matched_element_qvalue(matches[k]);
+        if (options.threshold_type == PV_THRESH) {
+          if (pvalue > options.output_threshold) continue;
+        }
+        else {
+          if (qvalue > options.output_threshold) continue;
+        }
         int start =  get_matched_element_start(matches[k]);
         int stop = get_matched_element_stop(matches[k]);
         if (stop < start) {
@@ -314,7 +322,7 @@ void print_fimo_gff_file(
         char *motif_id2 = get_pattern_name(patterns[i]);
         char qvalue_field[100];
         if (options.compute_qvalues) {
-          sprintf(qvalue_field, "qvalue= %.3g;", get_matched_element_qvalue(matches[k]));
+          sprintf(qvalue_field, "qvalue= %.3g;", qvalue);
         } else {
           qvalue_field[0] = '\0';
         }
@@ -335,7 +343,7 @@ void print_fimo_gff_file(
           motif_id2 ? motif_id2 : "",
           pattern_id,
           get_scanned_sequence_name(seqs[j]),
-          get_matched_element_pvalue(matches[k]),
+          pvalue,
           qvalue_field,
           get_matched_element_sequence(matches[k])
         );
