@@ -133,6 +133,7 @@ struct cisml {
   double *sequence_pvalue_cutoff; // May return NULL
   double *site_pvalue_cutoff; // May return NULL
   double *site_qvalue_cutoff; // May return NULL
+  int num_passing_cutoff; // Number of matches passing significance cuttoff
   char* sequence_filter; // May return NULL
 
   int num_allocated_multi_patterns; // Size of multi-pattern array.
@@ -189,6 +190,7 @@ CISML_T *allocate_cisml(
   cisml->sequence_pvalue_cutoff = NULL;
   cisml->site_pvalue_cutoff = NULL;
   cisml->site_qvalue_cutoff = NULL;
+  cisml->num_passing_cutoff = 0;
   cisml->sequence_filter = NULL;
   cisml->num_multi_patterns = 0;
   cisml->num_allocated_multi_patterns = 0;
@@ -365,6 +367,16 @@ double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
   else {
     return 1.0;
   }
+}
+
+/**********************************************************************
+  get_cisml_num_passing_cuttoff
+
+  Returns the number of matches passing the significance cuttoff
+**********************************************************************/
+int get_cisml_num_passing_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->num_passing_cutoff;
 }
 
 /**********************************************************************
@@ -2633,6 +2645,7 @@ void print_cisml_matched_elements(
     if (element->pvalue > pthresh || element->qvalue > qthresh) {
       continue;
     }
+    (cisml->num_passing_cutoff)++;
 
     fprintf(
       out,

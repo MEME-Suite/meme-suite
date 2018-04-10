@@ -161,6 +161,13 @@ bool has_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 double get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
+  get_cisml_num_passing_cuttoff
+
+  Returns the number of matches passing the significance cuttoff
+**********************************************************************/
+int get_cisml_num_passing_cutoff(CISML_T *cisml);
+
+/**********************************************************************
   set_cisml_site_pvalue_cutoff
 
   Sets the site_pvalue_cutoff member in a cisml object.

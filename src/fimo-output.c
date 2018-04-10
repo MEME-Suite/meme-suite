@@ -444,15 +444,15 @@ void fimo_print_database_and_motifs(
 }
 
 void fimo_print_counts(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options) {
-  int num_stored_matches = get_cisml_num_stored_matches(cisml);
+  int num_passing_cutoff = get_cisml_num_passing_cutoff(cisml);
   fprintf(
     fimo_file,
     "There were %d motif occurences with a %c-value less than %.3g.\n",
-    num_stored_matches,
+    num_passing_cutoff,
     options.threshold_type == PV_THRESH ? 'p' : 'q',
     options.output_threshold
   );
-  if (num_stored_matches >= MAX_HTML_MATCHES) {
+  if (num_passing_cutoff >= MAX_HTML_MATCHES) {
     fprintf(
       fimo_file,
       "<b>Only the most significant %d matches are shown here.</b>\n",
