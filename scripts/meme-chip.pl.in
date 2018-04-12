@@ -983,8 +983,15 @@ sub dreme {
   push(@args, '-t', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
   push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
+  # Finding DREME is a little complicated since it's source is in the script
+  # directory, but it gets installed into the primary bin directory, but
+  # we need to find DREME during testing, as well as after installation.
+  my $dreme_bin_dir = $bin_dir;
+  if ($ENV{'MEME_INTERNAL_TESTING'}) {
+    $dreme_bin_dir = $ENV{'MEME_SCRIPT_DIR'};
+  }
   &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      PROG => 'dreme', BIN => $dreme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
         {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
         {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}

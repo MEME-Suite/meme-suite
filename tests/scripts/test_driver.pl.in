@@ -198,6 +198,7 @@ sub setup {
   require DiffJSON;
   DiffJSON->import('diff_json');
   # set the environment so the programs can find their resources
+  $ENV{'MEME_INTERNAL_TESTING'} = 1;
   $ENV{'PERL5LIB'} = $scripts_dir . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'PYTHONPATH'} = $scripts_dir . (defined($ENV{'PYTHONPATH'}) ? ':' . $ENV{'PYTHONPATH'} : '');
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
