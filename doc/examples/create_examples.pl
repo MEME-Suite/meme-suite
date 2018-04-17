@@ -221,6 +221,7 @@ sub create_examples {
     print "Creating MoMo example\n";
     create_example(
     ["momo", "simple", "-oc", "momo_example_output_files",
+    "--psm-type", "tide",
     "small-tide-mod.txt"],
     "momo_example_output_files",
     ["example-datasets/small-tide-mod.txt"],

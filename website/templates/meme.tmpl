@@ -344,59 +344,59 @@
           
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
-          <!--{advanced_options/}-->
-          <div>
-            <!--{bfile}-->
-              <!--{prefix}-->background<!--{/prefix}-->
-              <!--{enable_zero_order/}-->
-              <!--{enable_high_order/}-->
-              <!--{enable_upload/}-->
-              <!--{selected}-->zero<!--{/selected}-->
-              <!--{register}-->register_component<!--{/register}-->
-            <!--{/bfile}-->
+	    <!--{advanced_options/}-->
+            <div>
+	      <!--{bfile}-->
+		<!--{prefix}-->background<!--{/prefix}-->
+		<!--{enable_zero_order/}-->
+		<!--{enable_high_order/}-->
+		<!--{enable_upload/}-->
+		<!--{selected}-->zero<!--{/selected}-->
+		<!--{register}-->register_component<!--{/register}-->
+	      <!--{/bfile}-->
 
-            <h3 class="meme">How wide can motifs be?</h3>
-            <span class="pad">
-            <label for="minw">Minimum width:</label>
-            <input class="meme intonly sz2" type="number" name="minw" value="6"
-            step="1" min="2" max="300" size="2" id="minw">
-            </span>
+	      <h3 class="meme">How wide can motifs be?</h3>
+	      <span class="pad">
+	      <label for="minw">Minimum width:</label>
+	      <input class="meme intonly sz2" type="number" name="minw" value="6"
+	      step="1" min="2" max="300" size="2" id="minw">
+	      </span>
 
-            <label for="maxw">Maximum width:</label>
-            <input class="meme intonly sz2" type="number" name="maxw" value="50"
-            step="1" min="2" max="300"  size="2" id="maxw">
-            <div class="help" data-topic="pop_width"></div>
+	      <label for="maxw">Maximum width:</label>
+	      <input class="meme intonly sz2" type="number" name="maxw" value="50"
+	      step="1" min="2" max="300"  size="2" id="maxw">
+	      <div class="help" data-topic="pop_width"></div>
 
-            <div id="sites">
-              <h3 class="meme">How many sites must each motif have?</h3>
-              <span class="enabopt pad">
-              <input type="checkbox" value="1" name="minsites_enable" id="minsites_enable">
-              <label for="minsites">Minimum sites:</label>
-              <input class="meme intonly sz2" type="number" id="minsites" 
-              name="minsites" value="2" step="1" min="2" max="600" size="2">
-              </span>
-              <span class="enabopt">
-              <input type="checkbox" value="1" name="maxsites_enable" id="maxsites_enable">
-              <label for="maxsites">Maximum sites:</label>
-              <input class="meme intonly sz3" type="number" id="maxsites" 
-              name="maxsites" value="600" step="1" min="2" max="600" size="3">
-              </span>
-              <div class="help" data-topic="pop_sites"></div>
+	      <div id="sites">
+		<h3 class="meme">How many sites must each motif have?</h3>
+		<span class="enabopt pad">
+		<input type="checkbox" value="1" name="minsites_enable" id="minsites_enable">
+		<label for="minsites">Minimum sites:</label>
+		<input class="meme intonly sz2" type="number" id="minsites" 
+		name="minsites" value="2" step="1" min="2" max="600" size="2">
+		</span>
+		<span class="enabopt">
+		<input type="checkbox" value="1" name="maxsites_enable" id="maxsites_enable">
+		<label for="maxsites">Maximum sites:</label>
+		<input class="meme intonly sz3" type="number" id="maxsites" 
+		name="maxsites" value="600" step="1" min="2" max="600" size="3">
+		</span>
+		<div class="help" data-topic="pop_sites"></div>
+	      </div>
+	      
+	      <h3 class="meme top">Can motif sites be on both strands? (DNA/RNA only)</h3>
+	      <input class="meme" type="checkbox" id="norc" name="norc" value="1">
+	      <label for="norc">search given strand only</label>
+	      <div class="help" data-topic="pop_norc"></div>
+	      <h3 class="meme">Should MEME restrict the search to palindromes? (DNA only)</h3>
+	      <input class="meme" type="checkbox" name="pal" value="1" id="pal">
+	      <label for="pal">look for palindromes only</label>
+	      <div class="help" data-topic="pop_pal"></div>
+	      <h3 class="meme">Should MEME shuffle the sequences?</h3>
+	      <input class="meme" type="checkbox" id="shuffle" name="shuffle" value="1">
+	      <label for="shuffle">Shuffle the sequences</label>
+	      <div class="help" data-topic="pop_shuffle"></div>
             </div>
-            
-            <h3 class="meme top">Can motif sites be on both strands? (DNA/RNA only)</h3>
-            <input class="meme" type="checkbox" id="norc" name="norc" value="1">
-            <label for="norc">search given strand only</label>
-            <div class="help" data-topic="pop_norc"></div>
-            <h3 class="meme">Should MEME restrict the search to palindromes? (DNA only)</h3>
-            <input class="meme" type="checkbox" name="pal" value="1" id="pal">
-            <label for="pal">look for palindromes only</label>
-            <div class="help" data-topic="pop_pal"></div>
-            <h3 class="meme">Should MEME shuffle the sequences?</h3>
-            <input class="meme" type="checkbox" id="shuffle" name="shuffle" value="1">
-            <label for="shuffle">Shuffle the sequences</label>
-            <div class="help" data-topic="pop_shuffle"></div>
-          </div>
           </div>
           <!-- /Advanced Options -->
           <!-- Search and clear buttons -->

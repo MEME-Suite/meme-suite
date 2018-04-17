@@ -50,6 +50,7 @@ typedef struct options {
   char* html_path;                      // Path to MOMO HTML output file
   char* output_dirname;                 // Name of the output directory
   char* protein_database_filename;      // Name of file file containg protein fasta database.
+  char* psm_type; 			// Type of PSM file
   char* sequence_column;                // Sequence column name in psm file
   char* text_path;                      // Path to MOMO plain-text output file
 
@@ -71,7 +72,7 @@ typedef struct options {
   int max_iterations;                   // Maximum number of iterations for modl
   int max_motifs;                       // Maximum number of motifs for modl
   int min_occurrences;                  // Number of Occurrences
-  int no_decrease_stop_iteration;       // Number of iterations of no decrease in dl before stopping algorithm
+  int max_no_decrease;       		// Number of iterations of no decrease in MDL before stopping algorithm
   int width;                            // Motif Width
   int verbosity;
 } MOMO_OPTIONS_T;

@@ -360,40 +360,51 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
   free(kmerloc);
 }
 
+/*
+	Get the contents of the next non-empty line.
+	(Empty means nothing but whitespace.)
+	Return number of characters read, or -1 if EOF or error.
+*/
+static int getline_nonempty(
+  char **linep,			// IN/OUT; pass pointer to NULL on first call;
+				// used by getline; do not free
+  size_t *linecapp,			// IN/OUT; used by getline
+  FILE *stream			// IN; the open file pointer
+) {
+  int i;
+  ssize_t n_read = 0;
+  bool found = false;
+  while (!found && (n_read = getline(linep, linecapp, stream)) != -1) {
+    for (i=0; !found && i<n_read; i++) if (! isspace((*linep)[i])) found = true;
+  }
+  return(n_read);
+} // getline_nonempty
+
 /**
- * Get file type: PSM, FASTA or prealigned
+ * Get file type: PSM, FASTA or Raw 
  * Looks for 
  *   1) FASTA if first character of first non-empty line is ">"
  *   2) PSM if first non-empty line has >1 tab-separated fields
- *   3) prealigned (raw), otherwise
+ *   3) Raw, otherwise
 */
 FILETYPE_T get_filetype(
   FILE *fp
 ) {
+  FILETYPE_T filetype;
   // Find the first non-empty line.
-  int i;
   char *line = NULL;
   size_t len = 0;
-  ssize_t n_read = 0;
-  bool found = false;
-  bool tab_found;
-  while (!found && (n_read = getline(&line, &len, fp)) != -1) {
-    tab_found = false;
-    for (i=0; !found && i<n_read; i++) {
-      if (line[i] != ' ' && line[i] != '\t') found = true;	// non-blank line found
+  if (getline_nonempty(&line, &len, fp) != -1) {
+    // Determine the file type.
+    if (line[0] == '>') {
+      filetype = Fasta;
+    } else if (strstr(line, "\t") != NULL) {
+      filetype = Psm;
+    } else {
+      filetype = Prealigned;
     }
-  }
-  // Determine the file type.
-  FILETYPE_T filetype;
-  if (line[0] == '>') {
-    filetype = Fasta;
-fprintf(stderr, "type = fasta\n");
-  } else if (strstr(line, "\t") != NULL) {
-    filetype = Psm;
-fprintf(stderr, "type = psm\n");
   } else {
     filetype = Prealigned;
-fprintf(stderr, "type = prealigned\n");
   }
 
   // Free the line string.
@@ -416,35 +427,40 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
                       FILE* fp, char** header,
                       size_t* len) {
   int i = 0;
-  
-  int dummy = getline(header, len, fp);            // read the first line, this should be the header
-  *header = strtok(*header, "\n");     // strip new line
-  
-  char *token;
-  token = strtok(*header, "\t");
-  while(token != NULL) {
-    if (strcmp(token, options->sequence_column) == 0) {
-      *index_of_sequence = i;
+  if (getline_nonempty(header, len, fp) != -1) {
+    *header = strtok(*header, "\n");	// strip new line
+    char *token;
+    token = strtok(*header, "\t");	// get first token
+    while(token != NULL) {
+      // Trim leading & trailing whitespace from token.
+      while (isspace(*token)) token++;
+      int t_end = strlen(token)-1;
+      while (t_end >= 0 && isspace(token[t_end])) t_end--;
+      char t_save = token[t_end+1];
+      token[t_end+1] = '\0';
+      if (strcmp(token, options->sequence_column) == 0) {
+	*index_of_sequence = i;
+      }
+      if (options->filter && strcmp(token, options->filter_field) == 0) {
+	*index_of_filter = i;
+      }
+      if (strcmp(token, "scan") == 0) {
+	*index_of_scan = i;
+      }
+      if (strcmp(token, "protein id") == 0) {
+	*index_of_protein = i;
+      }
+      token[t_end+1] = t_save;
+      token = strtok(NULL, "\t");	// Get next token;
+      i++;
     }
-    if (options->filter && strcmp(token, options->filter_field) == 0) {
-      *index_of_filter = i;
-    }
-    if (strcmp(token, "scan") == 0) {
-      *index_of_scan = i;
-    }
-    if (strcmp(token, "protein id") == 0) {
-      *index_of_protein = i;
-    }
-    token = strtok(NULL, "\t");
-    i++;
   }
-  
   // ensure that input file has required columns
   if (*index_of_sequence == -1) {
-    die("Could not find the sequence column named '%s' inside the PSM file.", options->sequence_column);
+    die("Could not find the modified peptide column named '%s' in the PSM file.", options->sequence_column);
   }
   if (options->filter && *index_of_filter == -1) {
-    die("Could not find the filter column named '%s' inside the PSM file.", options->filter);
+    die("Could not find the filter column named '%s' in the PSM file.", options->filter_field);
   }
 }
 
@@ -486,6 +502,7 @@ void parse_tsv_bodyline(MOMO_OPTIONS_T* options,
  * Given a sequence, duplicate it into modless sequence and fill
  * an array with each position indicating whether or not it has a mod. 
  * If yes, then will contain the mod name. Otherwise, it is set to NULL.
+ * The mod is always assume to be in the center of the sequence (position len/2).
  */
 void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence) {
   *modless = strdup(sequence);
@@ -565,14 +582,21 @@ void add_phospho_file_to_table(char* phospho_filename,
 
   // get the type of the input file
   options->filetype = get_filetype(fp);
-  
+
   // parse header to find the indices of required data
   int index_of_filter = -1;           // the tab-delimited index of filter;
   int index_of_sequence = -1;         // the tab-delimited index of column sequence
   int index_of_scan = -1;             // the tab-delimited index of scan;
   int index_of_protein = -1;          // the tab-delimited index of protein id;
 
+  // check for sequence_column if it is a PSM file, and parse the header.
   if (options->filetype == Psm) {
+    if (options->sequence_column == NULL) {
+      fprintf(stderr, "File \'%s\' is in PSM format so you must use option --psm-type or --sequence-column.\n", 
+	phospho_filename);
+      fprintf(stderr, "%s", options->usage);
+      exit(EXIT_FAILURE);
+    }
     parse_tsv_header(options, &index_of_filter, &index_of_sequence, &index_of_scan, &index_of_protein, fp, &line, &len);
   }
   
@@ -580,7 +604,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   ARRAYLST_T * mod_table_keys = summary->mod_table_keys;
   
   // for each body line (PSM) inside the file:
-  while ((read = getline(&line, &len, fp)) != -1) {
+  while ((read = getline_nonempty(&line, &len, fp)) != -1) {
     // strip new line and make a copy
     line = strtok(line, "\n");
     
@@ -675,7 +699,7 @@ void add_phospho_file_to_table(char* phospho_filename,
       // sequence only contains a single mod
       get_prealigned_mod_array(mod_array, &modless, sequence);
     }
-    
+
     // update the tables for each valid mod:
     for (i = 0; i < seq_len; i++) {
       char* mod = arraylst_get(i, mod_array);

@@ -30,7 +30,7 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   int l;
   
   for (i = 0; i < strlen(alph_letters); ++i) {
-    fprintf(momo_file, "%c %f ", alph_letters[i], get_array_item_defcheck(i, bg_freqs));
+    fprintf(momo_file, "%c %8.6f ", alph_letters[i], get_array_item_defcheck(i, bg_freqs));
   }
   fprintf(momo_file, "\n\n");
 
@@ -54,7 +54,7 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
         MATRIX_T* freqs = get_motif_freqs(motif);
         for (k = 0; k < options.width; k++) {
           for (l = 0; l < strlen(alph_letters); l++) {
-            fprintf(momo_file, "%f\t", get_matrix_cell_defcheck(k, l, freqs));
+            fprintf(momo_file, "%8.6f\t", get_matrix_cell_defcheck(k, l, freqs));
           }
           fprintf(momo_file, "\n");
         }
@@ -75,7 +75,7 @@ void momo_print_command_line(FILE *momo_file, MOMO_OPTIONS_T options) {
 void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   int i;
   
-  fprintf(momo_file, "PARAMETERS:\n");
+  fprintf(momo_file, "PARAMETERS:\n\n");
   
   // Algorithm
   ALGORITHM_T algorithm = options.algorithm;
@@ -87,20 +87,43 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
     fprintf(momo_file, "algorithm: modl\n");
   }
   
-  // Arraylists
+  // PTM files
   ARRAYLST_T* phospho_filenames = options.phospho_filenames;
   fprintf(momo_file, "post-translationally modified peptide filenames: \n");
   for (i = 0; i < arraylst_size(phospho_filenames); ++i) {
     char* phospho_filename = arraylst_get(i, phospho_filenames);
     fprintf(momo_file, "\tfile %d: %s\n", i+1, phospho_filename);
   }
+
+  // PTM types and mod pep column.
+  FILETYPE_T filetype = options.filetype;
+  FILETYPE_T bg_filetype = options.bg_filetype;
+  if (filetype == Psm) {
+    fprintf(momo_file, "PTM filetype: %s\n", options.psm_type ? options.psm_type : "PSM");
+    fprintf(momo_file, "modified peptide column: '%s'\n", options.sequence_column);
+  } else if (filetype == Prealigned) {
+    fprintf(momo_file, "PTM filetype: Raw\n");
+  } else { // fasta
+    fprintf(momo_file, "PTM filetype: FASTA\n");
+  }
+
+  // Context sequence
+  if (options.protein_database_filename) fprintf(momo_file, "protein database filename: %s\n", options.protein_database_filename);
+  if (options.protein_database_filename) {
+    if (bg_filetype == Psm) {
+      fprintf(momo_file, "protein database format: PSM (error!)\n");
+    } else if (bg_filetype == Prealigned) {
+      fprintf(momo_file, "protein database format: Raw\n");
+    } else { // fasta
+      fprintf(momo_file, "protein database format: FASTA\n");
+    }
+  }
   
-  // Booleans
-  fprintf(momo_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
-  fprintf(momo_file, "\teliminate repeat width: %d\n", options.eliminate_repeat_width);
+  fprintf(momo_file, "motif width: %d\n", options.width);
+
   fprintf(momo_file, "filter: %s\n", (options.filter ? "true" : "false"));
   if (options.filter) {
-    fprintf(momo_file, "\tfilter field: %s\n", options.filter_field);
+    fprintf(momo_file, "\tfilter field: '%s'\n", options.filter_field);
     if (options.filter_type == Le) {
       fprintf(momo_file, "\tfilter type: <=\n");
     } else if (options.filter_type == Lt) {
@@ -114,51 +137,37 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
     } else {
       fprintf(momo_file, "\tfilter type is unknown!\n");
     }
-    fprintf(momo_file, "\tfilter threshold: %f\n", options.filter_threshold);
+    fprintf(momo_file, "\tfilter threshold: %g\n", options.filter_threshold);
   }
+
+  fprintf(momo_file, "remove unknowns: %s\n", (options.remove_unknowns ? "true" : "false"));
+  fprintf(momo_file, "eliminate repeats: %s\n", options.eliminate_repeat_width > 0 ? "true" : "false");
+  if (options.eliminate_repeat_width > 0)
+    fprintf(momo_file, "\teliminate repeat width: %d\n", options.eliminate_repeat_width);
+  fprintf(momo_file, "min occurrences: %d\n", options.min_occurrences);
+  fprintf(momo_file, "single motif per mass: %s\n", (options.single_motif_per_mass ? "true" : "false"));
   fprintf(momo_file, "hash fasta: %s\n", (options.hash_fasta ? "true" : "false"));
   fprintf(momo_file, "\thash fasta width: %d\n", options.hash_fasta_width);
-  fprintf(momo_file, "remove unknowns: %s\n", (options.remove_unknowns ? "true" : "false"));
-  fprintf(momo_file, "single motif per mass: %s\n", (options.single_motif_per_mass ? "true" : "false"));
-  
-  // char* values
-  fprintf(momo_file, "command line: %s\n", options.command_line);
-  fprintf(momo_file, "html path: %s\n", options.html_path);
-  fprintf(momo_file, "output dirname: %s\n", options.output_dirname);
-  if (options.protein_database_filename) fprintf(momo_file, "protein database filename: %s\n", options.protein_database_filename);
-  fprintf(momo_file, "text path: %s\n", options.text_path);
 
-  // const char* values
-  fprintf(momo_file, "html filename: %s\n", options.HTML_FILENAME);
-  fprintf(momo_file, "text filename: %s\n", options.TEXT_FILENAME);
+  //fprintf(momo_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
+  //fprintf(momo_file, "html path: %s\n", options.html_path);
+  //fprintf(momo_file, "output dirname: %s\n", options.output_dirname);
+  //fprintf(momo_file, "text path: %s\n", options.text_path);
+  //fprintf(momo_file, "html filename: %s\n", options.HTML_FILENAME);
+  //fprintf(momo_file, "text filename: %s\n", options.TEXT_FILENAME);
 
-  // doubles
-  fprintf(momo_file, "score threshold: %f\n", options.score_threshold);
+  if (options.algorithm == Motifx) {
+    fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
+    fprintf(momo_file, "score threshold: %g\n", options.score_threshold);
+  }
+
+  if (options.algorithm == Modl) {
+    fprintf(momo_file, "max motifs: %d\n", options.max_motifs);
+    fprintf(momo_file, "max iterations: %d\n", options.max_iterations);
+    fprintf(momo_file, "max no decrease iterations: %d\n", options.max_no_decrease);
+  }
   
-  // filetypes:
-  FILETYPE_T filetype = options.filetype;
-  FILETYPE_T bg_filetype = options.bg_filetype;
-  if (filetype == Psm) {
-    fprintf(momo_file, "fg filetype: PSM\n");
-  } else if (filetype == Prealigned) {
-    fprintf(momo_file, "fg filetype: prealigned\n");
-  } else { // fasta
-    fprintf(momo_file, "fg filetype: FASTA\n");
-  }
-  if (options.protein_database_filename) {
-    if (bg_filetype == Psm) {
-      fprintf(momo_file, "There was an error since bg filetype: PSM\n");
-    } else if (bg_filetype == Prealigned) {
-      fprintf(momo_file, "bg filetype: prealigned\n");
-    } else { // fasta
-      fprintf(momo_file, "bg filetype: FASTA\n");
-    }
-  }
-    
   // ints
-  fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
-  fprintf(momo_file, "min occurrences: %d\n", options.min_occurrences);
-  fprintf(momo_file, "width: %d\n", options.width);
 
   fprintf(momo_file, "\n");
 
@@ -202,11 +211,11 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       CL_create1(currmotif, false, false, "MoMo", motif_file, false, true);
       
       if (options.algorithm == Motifx) {
-        fprintf(momo_file, "final_pattern: %s score: %.12f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
+        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
       } else if (options.algorithm == Simple) {
         fprintf(momo_file, "final_pattern: %s foreground_size: %d<br>\n", motifid, currmotifinfo->fg_size);
       } else { // Modl
-        fprintf(momo_file, "final_pattern: %s score: %f foreground_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_size);
+        fprintf(momo_file, "final_pattern: %s score: %g foreground_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_size);
       }
       
       fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
@@ -239,7 +248,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       double minDL = INFINITY;
       for (j = 0; j < arraylst_size(modl_ops); ++j) {
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
-        fprintf(momo_file, "<li>STEP: %d, DL: %f<br>\n", j, step->score);
+        fprintf(momo_file, "<li>STEP: %d, DL: %g<br>\n", j, step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
         
         if (step->score < minDL) {
@@ -251,7 +260,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
         }
       }
       fprintf(momo_file, "</ul>\n");
-      fprintf(momo_file, "Final DL: %f<br>\n", minDL);
+      fprintf(momo_file, "Final DL: %g<br>\n", minDL);
       free_matrix(bg_freqs);
     }
   }

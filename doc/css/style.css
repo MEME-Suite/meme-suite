@@ -69,6 +69,12 @@ span.pdat {
   background: #E4ECEC;
 }
 
+span.pdatnb {
+  white-space: nowrap;
+  solid gray;
+  background: #E4ECEC;
+}
+
 span.poptional {
   display: inline-block;
   border: 2px dashed red;

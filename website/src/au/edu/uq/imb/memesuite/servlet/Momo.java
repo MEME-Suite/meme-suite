@@ -45,14 +45,15 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String filterField;
     public String filterType;
     public Double filterThresh;
-//    public Integer maxw;
     public boolean singlePerMass;
+    public boolean removeUnknowns;
     
     public Integer countThreshold;
     public Double scoreThreshold;
-    public Integer nmotifs;
+    public Integer maxMotifs;
+    public Integer maxIterations;
+    public Integer maxNoDecrease;
     public String algorithm;
-    public String fgFiletype;
     public String psmColumnName;
 
     public Data() {
@@ -87,20 +88,17 @@ public class Momo extends SubmitJob<Momo.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
-      if (singlePerMass) addArgs(args, "-single_per_mass");
+      if (singlePerMass) addArgs(args, "-single-per-mass");
+      if (removeUnknowns) addArgs(args, "-remove-unknowns");
       if (width != null) addArgs(args, "-width", width);
-      if (eliminateWidth != null) addArgs(args, "-eliminate_width", eliminateWidth);
+      if (eliminateWidth != null) addArgs(args, "-eliminate-width", eliminateWidth);
       if (filterField != null && filterType != null && filterThresh != null) {
-        addArgs(args, "-filter_field", escapeOpal(filterField));
-        addArgs(args, "-filter_type", filterType);
-        addArgs(args, "-filter_thresh", filterThresh);
+        addArgs(args, "-filter-field", escapeOpal(filterField));
+        addArgs(args, "-filter-type", filterType);
+        addArgs(args, "-filter-thresh", filterThresh);
       }
       
-      if (fgFiletype != null) addArgs(args, "-fg_filetype", fgFiletype);
-      if (fgFiletype.equals("psm")) {
-        if (psmColumnName != null) addArgs(args, "-psm_column_name", escapeOpal(psmColumnName));
-      }
-      
+      if (psmColumnName != null) addArgs(args, "-psm-column-name", escapeOpal(psmColumnName));
       if (flank != null) {
         if (flank instanceof SequenceDataSource) {
           addArgs(args, "-flank", ((SequenceDataSource) flank).getName());
@@ -111,14 +109,18 @@ public class Momo extends SubmitJob<Momo.Data> {
         }
       }
       for (PsmDataSource psm : psms) {
-        addArgs(args, "-psm", psm.getName());
+        addArgs(args, "-ptm", psm.getName());
       }
       
+      if (occurs != null) addArgs(args, "-occurs", occurs);
       if (algorithm.equals("alg_simp")) {
-        if (occurs != null) addArgs(args, "-occurs", occurs);
       } else if (algorithm.equals("alg_mtfx")) {
-        if (countThreshold != null) addArgs(args, "-count_threshold", countThreshold);
-        if (scoreThreshold != null) addArgs(args, "-score_threshold", scoreThreshold);
+        if (countThreshold != null) addArgs(args, "-count-threshold", countThreshold);
+        if (scoreThreshold != null) addArgs(args, "-score-threshold", scoreThreshold);
+      } else if (algorithm.equals("alg_modl")) {
+        if (maxMotifs != null) addArgs(args, "-max-motifs", maxMotifs);
+        if (maxIterations != null) addArgs(args, "-max-iterations", maxIterations);
+        if (maxNoDecrease != null) addArgs(args, "-max-no-decrease", maxNoDecrease);
       }
       if (algorithm != null) addArgs(args, "-algorithm", algorithm);
       
@@ -150,20 +152,22 @@ public class Momo extends SubmitJob<Momo.Data> {
         out.property("filter_thresh", filterThresh);
       }
       
-      if (fgFiletype != null) out.property("fg_filetype", fgFiletype);
-      if (fgFiletype == "psm") {
-        if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
-      }
+      if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
       if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
       if (width != null) out.property("width", width);
       
       out.property("single_per_mass", singlePerMass);
+      out.property("remove_unknowns", removeUnknowns);
       
-      if (algorithm == "alg_simp") {
-        if (occurs != null) out.property("occurs", occurs);
-      } else if (algorithm == "alg_mtfx") {
+      if (occurs != null) out.property("occurs", occurs);
+      if (algorithm.equals("alg_simp")) {
+      } else if (algorithm.equals("alg_mtfx")) {
         if (countThreshold != null) out.property("count_threshold", countThreshold);
         if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
+      } else if (algorithm.equals("alg_modl")) {
+        if (maxMotifs != null) out.property("max_motifs", maxMotifs);
+        if (maxIterations != null) out.property("max_iterations", maxIterations);
+        if (maxNoDecrease!= null) out.property("max_no_decrease", maxNoDecrease);
       }
       if (algorithm != null) out.property("algorithm", algorithm);
       
@@ -230,9 +234,10 @@ public class Momo extends SubmitJob<Momo.Data> {
         Part filePart = request.getPart("psm_" + i);
         if (filePart == null) throw new ServletException("Part psm_" + i + " is missing!");
         String fileName = getPartFilename(filePart);
+        if (fileName.equals("")) { continue; }
         psmName.setOriginalName(fileName);
         if (filePart.getSize() == 0) {
-          feedback.whine("PSM &quot;" + escapeForXML(fileName) + "&quot; is empty!");
+          feedback.whine("PTM &quot;" + escapeForXML(fileName) + "&quot; is empty!");
           continue;
         }
         data.psms.add(new PsmDataSource(getPartTempFile(filePart), psmName));
@@ -248,10 +253,10 @@ public class Momo extends SubmitJob<Momo.Data> {
         data.filterThresh = psmFilterThreshold;
       }
 
-      data.fgFiletype = paramChoice(request, "fg_filetype", "psm", "prealigned", "fasta");
       data.psmColumnName = paramRequire(request, "psm_column_name");
+      if (data.psmColumnName.equals("")) { data.psmColumnName = null; }
       
-      // get the flanking sequences for the PSMs
+      // get the flanking sequences for the PTMs
       data.flank = flanks.getSequences(flankName, request, feedback);
       // check if the flanking sequences need running through purge
       if (paramBool(request, "eliminate_enable")) {
@@ -260,12 +265,16 @@ public class Momo extends SubmitJob<Momo.Data> {
       // get the minimum number of occurrences needed to turn something into a motif
       data.occurs = paramInteger(feedback, "occurrences", request, "occurs", 1, null, 5);
       // get the minimum motif width
-      data.width = paramInteger(feedback, "minimum width",
-          request, "width", 2, 300, 7);
+      data.width = paramInteger(feedback, "minimum width", request, "width", 2, 300, 7);
       data.singlePerMass = paramBool(request, "single_per_mass");
+      data.removeUnknowns = paramBool(request, "remove_unknowns");
       
       data.countThreshold = paramInteger(feedback, "count_threshold", request, "count_threshold", 1, null, 20);
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
+
+      data.maxMotifs = paramInteger(feedback, "max_motifs", request, "max_motifs", 1, null, 100);
+      data.maxIterations = paramInteger(feedback, "max_iterations", request, "max_iterations", 1, null, 50);
+      data.maxNoDecrease = paramInteger(feedback, "max_no_decrease", request, "max_no_decrease", 1, null, 10);
 			
       data.algorithm = paramChoice(request, "algorithm", "alg_simp", "alg_mtfx", "alg_modl");
       

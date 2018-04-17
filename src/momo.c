@@ -51,7 +51,8 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.text_path = NULL;
 
   options.phospho_filenames = arraylst_create();
-  options.sequence_column = "sequence";
+  options.psm_type = NULL;
+  options.sequence_column = NULL;
   
   options.filter = false;
   options.filter_field = NULL;
@@ -75,7 +76,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   // MoDL options
   options.max_motifs = 100;
   options.max_iterations = 50;
-  options.no_decrease_stop_iteration = 10;
+  options.max_no_decrease = 10;
 
   // No longer user-settable.
   options.filetype = Psm;
@@ -186,28 +187,28 @@ static char* get_usage_message(
 
   // Common stuff.
   sprintf(msg1,
-    "Usage: momo %s [options] <psm file>+\n" 
+    "Usage: momo %s [options] <ptm file>+\n" 
     "\n"
     "   Options:\n"
     "     --o <output dir> (default: %s)\n"
     "     --oc <output dir> (default: %s)\n"
-    "     --sequence-column [column name] (default: \"%s\")\n"
+    "     --psm-type comet|ms-gf+|tide|percolator\n"
+    "     --sequence-column [column name]\n"
+    "     --width [positive odd integer] (default: %d)\n"
+    "     --protein-database <protein sequence file> (default: %s)\n"
     "     --filter [field],lt|le|eq|ge|gt,[threshold] (default: no filter)\n"
     "     --remove-unknowns T|F (default: %c)\n"
     "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default: %d)\n"
     "     --min-occurrences [non-negative] (default: %d)\n"
-    "     --width [positive odd integer] (default: %d)\n"
-    "     --single-motif-per-mass T|F (default: %c)\n"
-    "     --protein-database <protein sequence file> (default: %s)\n"
+    "     --single-motif-per-mass\n"
     "     --hash-fasta [positive integer or 0 for linear search] (default: %d)\n",
     (algorithm == Simple) ? "simple" : (algorithm == Motifx ? "motifx" : "modl"),
-    options->output_dirname, options->output_dirname, options->sequence_column,
+    options->output_dirname, options->output_dirname, 
+    options->width,
+    options->protein_database_filename ? options->protein_database_filename : "None",
     options->remove_unknowns ? 'T' : 'F', 
     options->eliminate_repeat_width, 
     options->min_occurrences,
-    options->width,
-    options->single_motif_per_mass ? 'T' : 'F',
-    options->protein_database_filename ? options->protein_database_filename : "None",
     options->hash_fasta_width
   );
 
@@ -224,10 +225,10 @@ static char* get_usage_message(
     sprintf(msg2, 
       "     --max-motifs [positive integer] (default: %d)\n"
       "     --max-iterations [positive integer] (default: %d)\n"
-      "     --no-decrease-stop-iteration [positive integer] (default: %d)\n",
+      "     --max-no-decrease [positive integer] (default: %d)\n",
       options->max_motifs,
       options->max_iterations,
-      options->no_decrease_stop_iteration
+      options->max_no_decrease
     );
   } else {
     msg2[0] = '\0';
@@ -277,6 +278,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Define command line options.
   cmdoption const momo_simple_options[] = {
+    {"psm-type", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
@@ -292,10 +294,12 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"width", REQUIRED_VALUE},
   };
   cmdoption const momo_motifx_options[] = {
+    {"psm-type", REQUIRED_VALUE},
     {"count-threshold", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
+    {"min-occurrences", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
@@ -308,12 +312,14 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"width", REQUIRED_VALUE},
   };
   cmdoption const momo_modl_options[] = {
+    {"psm-type", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
+    {"min-occurrences", REQUIRED_VALUE},
     {"max-iterations", REQUIRED_VALUE},
     {"max-motifs", REQUIRED_VALUE},
-    {"no-decrease-stop-iteration", REQUIRED_VALUE},
+    {"max-no-decrease", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
@@ -396,8 +402,8 @@ static MOMO_OPTIONS_T process_momo_command_line(
     else if (strcmp(option_name, "max-motifs") == 0){
       options.max_motifs = atoi(option_value);
     }
-    else if (strcmp(option_name, "no-decrease-stop-iteration") == 0){
-      options.no_decrease_stop_iteration = atoi(option_value);
+    else if (strcmp(option_name, "max-no-decrease") == 0){
+      options.max_no_decrease = atoi(option_value);
     }
     else if (strcmp(option_name, "min-occurrences") == 0){
       options.min_occurrences = atoi(option_value);
@@ -418,14 +424,14 @@ static MOMO_OPTIONS_T process_momo_command_line(
     else if (strcmp(option_name, "score-threshold") == 0){
       options.score_threshold = atof(option_value);
     }
+    else if (strcmp(option_name, "psm-type") == 0){
+      options.psm_type = option_value;
+    }
     else if (strcmp(option_name, "sequence-column") == 0){
       options.sequence_column = option_value;
     }
     else if (strcmp(option_name, "single-motif-per-mass") == 0){
-      if (!(strcmp(option_value, "T") == 0 || strcmp(option_value, "F") == 0)) {
-        die("Error reading single-motif-per-mass");
-      }
-      options.single_motif_per_mass = (strcmp(option_value, "T") == 0);
+      options.single_motif_per_mass = true;
     }
     else if (strcmp(option_name, "remove-unknowns") == 0){
       if (!(strcmp(option_value, "T") == 0 || strcmp(option_value, "F") == 0)) {
@@ -460,10 +466,30 @@ static MOMO_OPTIONS_T process_momo_command_line(
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
   }
+
+  // Set the sequence_column if it is not given and
+  // --psm-type is given.
+  if (options.sequence_column == NULL) {
+    if (options.psm_type != NULL) {
+      if (strcmp(options.psm_type, "comet") == 0) {
+        options.sequence_column = "modified sequence";
+      } else if (strcmp(options.psm_type, "ms-gf+") == 0) {
+        options.sequence_column = "Peptide";
+      } else if (strcmp(options.psm_type, "tide") == 0) {
+        options.sequence_column = "sequence";
+      } else if (strcmp(options.psm_type, "percolator") == 0) {
+        options.sequence_column = "sequence";
+      } else {
+	fprintf(stderr, "Unknown value for --psm-type %s\n", options.psm_type);
+	fprintf(stderr, "%s", options.usage);
+	exit(EXIT_FAILURE);
+      }
+    }
+  }
   
   // Motif X must have protein database
   if ((algorithm == Motifx || algorithm == Modl) && ! options.protein_database_filename) {
-    die("Must provide protein-database if using motif-x or modl algorithm");
+    die("You must use option --protein-database when you specify the motifx or modl algorithms.");
   }
   
   // Record the command line
@@ -546,7 +572,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   
   // Initialize background frequencies
   initialize_background_frequencies(options, &summary, all_sequences, num_sequences);
-  
+
   // See momo-input.c
   // For each PSM file, we will add the information to a mod table. Each mod is hashed
   // to its mod entry.

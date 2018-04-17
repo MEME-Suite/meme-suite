@@ -11,17 +11,29 @@
 #include "prealigned-io.h"
 
 /****************************************************************************
- * Reads a single prealigned sequence int sequence line. Throws an error
+ * Reads a single prealigned sequence line. Throws an error
  * if required width is not 0 and sequence length not equal to required width.
  ****************************************************************************/
 void parse_prealigned_bodyline(char** sequence, char* line, int required_width) {
   if (!line) {
     *sequence = NULL;
   } else {
-    if (required_width != 0 && strlen(line) != required_width) {
-      die("The sequence length (%d) differs from the specified motif width (%d).  The sequence is: %s\n", strlen(line), required_width, line);
-    }
     *sequence = strdup(line);
+    // remove any whitespace from the line
+    int i, j;
+    char *s = *sequence;
+    char *t = *sequence;
+    for ( ; *s != '\0'; s++) { 
+      if (! isspace(*s)) {
+        *t = *s;
+        t++;
+      } 
+    }
+    *t = '\0';
+    // check the sequence for length
+    if (required_width != 0 && strlen(*sequence) != required_width) {
+      die("The sequence length (%d) differs from the specified (or default) motif width (%d).  The sequence is: %s\n", strlen(line), required_width, line);
+    }
   }
 }
 

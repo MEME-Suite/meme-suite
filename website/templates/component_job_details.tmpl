@@ -36,6 +36,7 @@
             <h4 class="meme">(Optional) Enter your email address.
               <div class="help" data-topic="pop_email"></div></h4>
             <input type="email" name="email" id="email" size="40"
+                onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
                 class="meme"/>
             </div>
             <!-- /email -->

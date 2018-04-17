@@ -33,11 +33,11 @@ void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count, MATRIX_T* bg_freqs, i
   int j;
   for (i = 0; i < get_num_rows(bg_freqs); ++i) {
     for (j = 0; j < get_num_cols(bg_freqs); ++j) {
-      double p = get_matrix_cell_defcheck(i, j, bg_freqs);
-      double cxj = get_matrix_cell_defcheck(i, j, phospho_count);
+      double p = get_matrix_cell(i, j, bg_freqs);
+      double cxj = get_matrix_cell(i, j, phospho_count);
       int n = num_phospho_seqs;
       double log_value = log_betai(cxj, n-cxj+1, p);
-      set_matrix_cell_defcheck(i, j, log_value, bg_freqs);
+      set_matrix_cell(i, j, log_value, bg_freqs);
     }
   }
 }
@@ -58,8 +58,8 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
   int j;
   for (i = 0; i < get_num_rows(binomial); ++i) {
     for (j = 0; j < get_num_cols(binomial); ++j) {
-      double binomial_value = get_matrix_cell_defcheck(i, j, binomial);
-      double count_value = get_matrix_cell_defcheck(i, j, phospho_count);
+      double binomial_value = get_matrix_cell(i, j, binomial);
+      double count_value = get_matrix_cell(i, j, phospho_count);
       // 1. value cannot be nan/inf
       // 2. log(value) < log(options->score_threshold)
       // 3. value should not be the modified location
@@ -67,7 +67,7 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
         if (binomial_value < *lowest || isnan(*lowest)) {
           *row_idx = i;
           *col_idx = j;
-          *lowest = get_matrix_cell_defcheck(i, j, binomial);
+          *lowest = get_matrix_cell(i, j, binomial);
         }
       }
       
@@ -240,7 +240,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     // fill out the rest of the pattern (e.g. if you have pattern ..ASAAA, and realize the actual pattern is A.ASAAA
     for (i = 0; i < options->width; i++) {
       for (j = 0; j < strlen(alph_letters); j++) {
-        if ((int) get_matrix_cell_defcheck(i, j, result_count_matrix) == *num_active_copy) {
+        if ((int) get_matrix_cell(i, j, result_count_matrix) == *num_active_copy) {
           pattern[i] = alph_letters[j];
         }
       }

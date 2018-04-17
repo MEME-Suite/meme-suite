@@ -114,6 +114,7 @@ function on_load() {
   // add listener to the form to check the fields before submit
   $("meme_form").addEventListener("submit", on_form_submit, false);
   $("meme_form").addEventListener("reset", on_form_reset, false);
+  fix_reset();
 }
 
 // add a load

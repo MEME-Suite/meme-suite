@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8"/>
-<title>MOMO verification</title>
+<title>MoMo verification</title>
 <link href="../css/status.css" rel="stylesheet" type="text/css" />
 <script src="../doc/js/utilities.js"></script>
 <script src="../js/status.js"></script>
@@ -18,9 +18,25 @@ var verify =
       "key": "psms"
     },
     {
+      "type": "cname",
+      "name": "Name of Modified Peptide Column",
+      "key": "psm_column_name",
+      "any": "MoMo will assume modified peptides are in the \'!!VALUE!!\' column."
+    },
+    {
       "type": "sequences",
-      "name": "Match Flanks",
-      "key": "flank"
+      "name": "Context Sequences",
+      "key": "sequences"
+    },
+    {
+      "type": "choice",
+      "name": "Algorithm",
+      "key": "algorithm",
+      "options": {
+        "alg_simp": "MoMo will use the Simple algorithm.",
+        "alg_mtfx": "MoMo will use the motif-x algorithm.",
+        "alg_modl": "MoMo will use the MoDL algorithm."
+      }
     },
     {
       "type": "count",
@@ -73,40 +89,34 @@ var verify =
       "any": "Motif-X will use a score threshold of !!VALUE!!."
     },
     {
-      "type": "choice",
-      "name": "Filetype",
-      "key": "fg_filetype",
-      "options": {
-        "psm": "MoMo will assume modification files are in tab-separated psm values format.",
-        "fasta": "MoMo will assume modification files are in prealigned fasta format.",
-        "prealigned": "MoMo will assume modification files are in prealigned format."
-      }
+      "type": "count",
+      "name": "Maximum Motifs",
+      "key": "max_motifs",
+      "one": "MoDL will output one motif.",
+      "any": "MoDL will stop after it finds !!VALUE!! motifs."
     },
     {
-      "type": "cname",
-      "name": "Name of Sequence Column",
-      "key": "psm_column_name",
-      "any": "MoMo will assume sequences are in the !!VALUE!! column."
+      "type": "count",
+      "name": "Maximum Iterations",
+      "key": "max_iterations",
+      "one": "MoDL will stop after 1 iteration.",
+      "any": "MoDL will stop after !!VALUE!! iterations."
     },
     {
-      "type": "choice",
-      "name": "Algorithm",
-      "key": "algorithm",
-      "options": {
-        "alg_simp": "MoMo will use the Simple algorithm.",
-        "alg_mtfx": "MoMo will use the Motif-X algorithm.",
-        "alg_modl": "MoMo will use the MoDL algorithm."
-      }
+      "type": "count",
+      "name": "Maximum No Decrease Iterations",
+      "key": "max_no_decrease",
+      "any": "MoDL will stop after !!VALUE!! iterations without a decrease in MDL."
     }
   ]
 }<!--{/message}-->;
 
 var data = {
-  "service": "MOMO",
+  "service": "MoMo",
   "id": "appMOMO_4.12.01381207214457-2050656034",
   "when":1381207216291,
   "expiry": 1381812016291,
-  "description": "This is a test of MOMO",
+  "description": "This is a test of MoMo",
   "inputs": {
     "psms": [
       {
@@ -250,8 +260,8 @@ var data = {
 </script>
 </head>
 <body>
-<!--{title}-->MOMO<!--{/title}--> - <!--{subtitle}-->Motifs of Post-translational Modifications<!--{/subtitle}--><br>
-<!--{logo}-->doc/images/momo_icon.png<!--{/logo}-->: <!--{alt}-->MOMO Logo<!--{/alt}--><br>
+<!--{title}-->MoMo<!--{/title}--> - <!--{subtitle}-->Motifs of Post-translational Modifications<!--{/subtitle}--><br>
+<!--{logo}-->doc/images/momo_icon.png<!--{/logo}-->: <!--{alt}-->MoMo Logo<!--{/alt}--><br>
 <div id="info"></div>
 <script>display_job_information($("info"), verify["items"], data);</script>
 </body>

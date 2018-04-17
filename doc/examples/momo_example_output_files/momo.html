@@ -35,7 +35,7 @@ a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration:
 </center>
 <hr>
 <p>
-MoMo version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
+MoMo version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
 </p>
 <p>
 For further information on how to interpret these results
@@ -342,42 +342,33 @@ final_pattern: Y79.9 foreground_size: 48<br>
 Command line:
 </p>
 <pre>
-momo simple -oc momo_example_output_files small-tide-mod.txt
+momo simple -oc momo_example_output_files --psm-type tide small-tide-mod.txt
 </pre>
-<p>
-Settings:
-</p>
 <pre>
 <table>
 PARAMETERS:
+
 algorithm: simple
 post-translationally modified peptide filenames: 
 	file 1: small-tide-mod.txt
-allow clobber: true
-	eliminate repeat width: 7
+PTM filetype: tide
+modified peptide column: 'sequence'
+motif width: 7
 filter: false
+remove unknowns: false
+eliminate repeats: true
+	eliminate repeat width: 7
+min occurrences: 5
+single motif per mass: false
 hash fasta: true
 	hash fasta width: 6
-remove unknowns: false
-single motif per mass: false
-command line: momo simple -oc momo_example_output_files small-tide-mod.txt
-html path: momo_example_output_files/momo.html
-output dirname: momo_example_output_files
-text path: momo_example_output_files/momo.txt
-html filename: momo.html
-text filename: momo.txt
-score threshold: 0.000000
-fg filetype: PSM
-count threshold: 0
-min occurrences: 5
-width: 7
 
 
 </table>
 </pre>
 <p>
 This information can be useful in the event you wish to report a
-problem with the MOMO software.
+problem with the MoMo software.
 </p>
 <hr>
 <span style="background-color: #DDDDFF"><a href="#top_buttons"><b>Go to top</b></a></span>
