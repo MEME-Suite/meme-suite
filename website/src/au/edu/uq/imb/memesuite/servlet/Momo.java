@@ -151,8 +151,8 @@ public class Momo extends SubmitJob<Momo.Data> {
         out.property("filter_type", filterType);
         out.property("filter_thresh", filterThresh);
       }
-      
       if (psmColumnName != null) out.property("psm_column_name", psmColumnName);
+      if (flank != null) out.property("sequences", flank);
       if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
       if (width != null) out.property("width", width);
       

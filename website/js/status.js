@@ -190,7 +190,7 @@ function create_job_detail_motif(item, inputs, even) {
   value.appendChild(document.createTextNode(text));
   text = null;
   var alph_obj = input["alphabet"];
-  var alph = alph_obj["name"];
+  var alph = (alph_obj != null) ? alph_obj["name"] : null;
   if (alph === "DNA") {
     text = "DNA";
   } else if (alph === "RNA") {
