@@ -122,7 +122,7 @@ function create_job_detail_sequence(item, inputs, even) {
   value.appendChild(document.createTextNode(text));
   text = null;
   if (typeof input["alphabet"] === "string") {
-    if (input["alphabet"] != "DNA") {
+    if (input["alphabet"] == "DNA") {
       text = "DNA";
     } else if (input["alphabet"] == "RNA") {
       text = "RNA";
@@ -187,15 +187,26 @@ function create_job_detail_motif(item, inputs, even) {
   } else {
     text = "One";
   }
-  if (input["alphabet"] == "DNA") {
-    text += " DNA";
-  } else if (input["alphabet"] == "RNA") {
-    text += " RNA";
-  } else if (input["alphabet"] == "PROTEIN") {
-    text += " protein";
+  value.appendChild(document.createTextNode(text));
+  text = null;
+  var alph_obj = input["alphabet"];
+  var alph = alph_obj["name"];
+  if (alph === "DNA") {
+    text = "DNA";
+  } else if (alph === "RNA") {
+    text = "RNA";
+  } else if (alph === "Protein") {
+    text = "protein";
+  }
+  if (text != null) {
+    alphabet = document.createElement("span");
+    alphabet.className = "alphabet";
+    alphabet.appendChild(document.createTextNode(text));
+    value.appendChild(document.createTextNode(" "));
+    value.appendChild(alphabet);
   }
   if (input["count"] > 1) {
-    text += " motifs, ";
+    text = " motifs, ";
     if (input["min"] === input["max"]) {
       text += "all " + input["min"] + " in width";
     } else {
@@ -203,7 +214,7 @@ function create_job_detail_motif(item, inputs, even) {
         " in width (average width " + input["avg"].toFixed(1) + ")";
     }
   } else {
-    text += " motif, with a width of " + input["min"];
+    text = " motif, with a width of " + input["min"];
   }
   value.appendChild(document.createTextNode(text));
   if (input["source"] == "file") {

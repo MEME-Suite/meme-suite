@@ -309,18 +309,21 @@ public class MotifValidator {
       cursor.require(END_ELEMENT, null, "minic");
       nextTag(cursor, feedback);
     }
-    cursor.require(START_ELEMENT, null, "wg");
-    cursor.getElementText();
-    cursor.require(END_ELEMENT, null, "wg");
-    nextTag(cursor, feedback);
-    cursor.require(START_ELEMENT, null, "ws");
-    cursor.getElementText();
-    cursor.require(END_ELEMENT, null, "ws");
-    nextTag(cursor, feedback);
-    cursor.require(START_ELEMENT, null, "endgaps");
-    cursor.getElementText();
-    cursor.require(END_ELEMENT, null, "endgaps");
-    nextTag(cursor, feedback);
+
+    if (cursor.isStartElement() && cursor.getLocalName().equals("wg")) {
+      cursor.require(START_ELEMENT, null, "wg");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "wg");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "ws");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "ws");
+      nextTag(cursor, feedback);
+      cursor.require(START_ELEMENT, null, "endgaps");
+      cursor.getElementText();
+      cursor.require(END_ELEMENT, null, "endgaps");
+      nextTag(cursor, feedback);
+    }
     if (cursor.isStartElement() && cursor.getLocalName().equals("substring")) {
       cursor.require(START_ELEMENT, null, "substring");
       cursor.getElementText();
@@ -404,9 +407,12 @@ public class MotifValidator {
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "norand");
       nextTag(cursor, feedback);
-      cursor.require(START_ELEMENT, null, "csites");
-      cursor.getElementText();
-      cursor.require(END_ELEMENT, null, "csites");
+      if (cursor.isStartElement() && cursor.getLocalName().equals("csites")) {
+	cursor.require(START_ELEMENT, null, "csites");
+	cursor.getElementText();
+	cursor.require(END_ELEMENT, null, "csites");
+        nextTag(cursor, feedback);
+      }
     } catch (XMLStreamException e) {
       // pre 5.0
       cursor.require(START_ELEMENT, null, "ctfrac");
@@ -416,8 +422,8 @@ public class MotifValidator {
       cursor.require(START_ELEMENT, null, "maxwords");
       cursor.getElementText();
       cursor.require(END_ELEMENT, null, "maxwords");
+      nextTag(cursor, feedback);
     }
-    nextTag(cursor, feedback);
     cursor.require(START_ELEMENT, null, "strands");
     cursor.getElementText();
     cursor.require(END_ELEMENT, null, "strands");

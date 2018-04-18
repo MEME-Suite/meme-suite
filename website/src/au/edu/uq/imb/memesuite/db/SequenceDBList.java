@@ -151,7 +151,7 @@ public class SequenceDBList extends DBList {
       pstmt.setLong(2, edition);
       pstmt.setInt(3, SQL.enumsToInt(alphabets));
       rset = pstmt.executeQuery();
-      if (!rset.next()) throw new SQLException("No sequence file by that combination of listing, edition and alphabets");
+      if (!rset.next()) throw new SQLException("No sequence file by that combination of listing, edition and alphabets; name: " + listingName + " edition: " + edition + " alphabets:" + alphabets);
       sequenceDB = loadSequenceFile(rset, listingName, listingDescription);
       rset.close(); rset = null;
       pstmt.close(); pstmt = null;

@@ -116,6 +116,10 @@ void read_protein_database_sequences(MOMO_OPTIONS_T* options,
   
   if (protein_database_filename) {
     FILE *fp = fopen(protein_database_filename, "r");
+    if (fp == NULL) {
+      fprintf(stderr, "Cannot open the protein database file `%s'.\n", protein_database_filename);
+      exit(1);
+    }
     // Determine if file is FASTA format or not.
     int c;
     int previous_c = '\n';

@@ -226,9 +226,7 @@ public class Mast extends SubmitJob<Mast.Data> {
     data.motifs = (MotifDataSource)motifs.getMotifs(motifsName, request, feedback);
     if (data.motifs != null) {
       if (alph == null) alph = data.motifs.getAlphabet();
-      if (data.translateDNA) {
-        alph = AlphStd.PROTEIN.getAlph();
-      }
+      if (data.translateDNA) alph = AlphStd.DNA.getAlph();
     }
     // get the sequences
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);

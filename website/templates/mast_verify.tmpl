@@ -19,7 +19,7 @@ var verify =
     {
       "type": "number",
       "name": "Motif Filter Threshold",
-      "key": "motifEvalue",
+      "key": "motif_evalue_enable",
       "any": "Only scan with motifs that list an <i>E</i>-value &le; !!VALUE!!."
     }, 
     {
@@ -30,7 +30,7 @@ var verify =
     {
       "type": "flag",
       "name": "Translate DNA",
-      "key": "translateDNA",
+      "key": "translate_dna",
       "on": "The DNA sequences will be translated to protein to enable scanning with protein motifs."
     },
     {
@@ -46,25 +46,25 @@ var verify =
     {
       "type": "number",
       "name": "Sequence Threshold",
-      "key": "seqEvalue",
+      "key": "seq_evalue",
       "any": "Report sequences with <i>E</i>-value &le; !!VALUE!!."
     },
     {
       "type": "flag",
       "name": "Per-sequence Composition",
-      "key": "useSeqComp",
+      "key": "use_seq_comp",
       "on": "The background model will be recomputed on a per-sequence basis rather than being based on the composition of the entire dataset."
     },
     {
       "type": "flag",
       "name": "Scaling Motif Display",
-      "key": "scaleM",
+      "key": "scale_m",
       "on": "The threshold used to display motif matches will be scaled on the sequence length."
     },
     {
       "type": "flag",
       "name": "Remove Redundant Motifs",
-      "key": "remCorr",
+      "key": "rem_corr",
       "on": "Redundant motifs will be removed from your query by MAST."
     }
   ]

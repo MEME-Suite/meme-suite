@@ -1,6 +1,7 @@
 
 var motifs = null;
 var sequences = null;
+var alphabet = null;
 
 function register_component(id, element, controler) {
   "use strict";
