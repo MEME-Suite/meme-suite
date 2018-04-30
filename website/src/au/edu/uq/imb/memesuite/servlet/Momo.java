@@ -217,7 +217,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     namer.createName("uuid");
     List<FileCoord.Name> psmNames = new ArrayList<FileCoord.Name>();
     for (int i = 1; request.getPart("psm_" + i) != null; i++) {
-      psmNames.add(namer.createName("peptide_spectrum_matches_" + i + ".psm"));
+      psmNames.add(namer.createName("peptide_spectrum_matches_" + i + ".tsv"));
     }
     FileCoord.Name flankName = namer.createName("match_flanks.faa");
 

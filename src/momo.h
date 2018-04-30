@@ -88,7 +88,6 @@ typedef struct summary {
   ARRAYLST_T * mod_table_keys;                    // Arraylist containing pointers to mod_table key entries
   
   HASH_TABLE hash_fasta_table;                    // O(1) lookup table for sequences in protein database
-  ARRAYLST_T * hash_fasta_table_keys;             // Arraylist containing pointers to hash_fasta_table key enetries
   
   ALPH_T * alph;                                  // Alphabet Used
   const char* alph_letters;

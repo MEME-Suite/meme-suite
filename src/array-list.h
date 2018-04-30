@@ -36,6 +36,11 @@ ARRAYLST_T *arraylst_create();
 void arraylst_destroy(void (*optional_item_destructor)(void*), ARRAYLST_T *arraylst);
 
 /*
+  Calls arraylst_destroy using "free" as the item desctructor.
+*/
+void arraylst_free(ARRAYLST_T *arraylst);
+
+/*
  * arraylst_preallocate
  * Ensures that space up to the passed size is avaliable so
  * that add operations won't cause unnecessary expansions. 

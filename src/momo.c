@@ -65,8 +65,8 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.single_motif_per_mass = false;
 
   options.protein_database_filename = NULL;
-  options.hash_fasta = true;
-  options.hash_fasta_width = 6;
+  options.hash_fasta = false;
+  options.hash_fasta_width = 0;
 
 
   // Motif-X options
@@ -96,7 +96,6 @@ static SUMMARY_T init_summary() {
   summary.num_modtype_passing = 0;
   
   summary.hash_fasta_table = NULL;
-  summary.hash_fasta_table_keys = NULL;
   HASH_TABLE mod_table = hash_create(DATA_HASH_SIZE, NULL);	// hash table of mods
   ARRAYLST_T * mod_table_keys = arraylst_create(); // hash table keys
   summary.mod_table = mod_table;
@@ -135,7 +134,7 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
 static void cleanup_summary(SUMMARY_T* summary) {
   int i;
 
-  // Each SUMMARY_T contains: alph, bg_freqs, mod_table/mod_table_keys, hash_fasta_table/hash_fasta_table_keys
+  // Each SUMMARY_T contains: alph, bg_freqs, mod_table/mod_table_keys, hash_fasta_table
 
   myfree(summary->alph_letters);
   
@@ -152,16 +151,8 @@ static void cleanup_summary(SUMMARY_T* summary) {
   arraylst_destroy(NULL, summary->mod_table_keys);
   hash_destroy(summary->mod_table);
   
-  // Clean up hash_fasta_table/hash_fasta_table_keys if used.
-  if (summary->hash_fasta_table != NULL) {
-    for (i = 0; i < arraylst_size(summary->hash_fasta_table_keys); ++i) {
-      HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, summary->hash_fasta_table_keys);
-      ARRAYLST_T * currlist = (ARRAYLST_T *) hash_get_entry_value(hash_entry);
-      arraylst_destroy(free, currlist);
-    }
-    arraylst_destroy(NULL, summary->hash_fasta_table_keys);
-    hash_destroy(summary->hash_fasta_table);
-  }
+  // Clean up hash_fasta_table if used.
+  if (summary->hash_fasta_table != NULL) hash_destroy(summary->hash_fasta_table);
 }
 
 static char* get_usage_message(
@@ -621,7 +612,7 @@ int main(int argc, char *argv[]) {
   // Print timing
   diff = clock() - start;
   int msec = diff * 1000 / CLOCKS_PER_SEC;
-//  printf("Time taken %d seconds %d milliseconds\n", msec/1000, msec%1000);
+  //  printf("Time taken %d seconds %d milliseconds\n", msec/1000, msec%1000);
   
   return 0;
 }

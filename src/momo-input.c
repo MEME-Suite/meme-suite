@@ -13,6 +13,7 @@
 #include "momo.h"
 #include "array-list.h"
 #include "io.h"
+#include "linked-list.h"
 #include "motif-in.h"
 #include "motif-spec.h"
 #include "seq-reader-from-fasta.h"
@@ -178,33 +179,34 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
   int k;
   
   if (options->hash_fasta && options->protein_database_filename) {
-    HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE, NULL);	// hash table of mods
-    ARRAYLST_T * hash_fasta_table_keys = arraylst_create(); // hash table keys
+    HASH_TABLE hash_fasta_table = hash_create(DATA_HASH_SIZE, (void (*)(void*))arraylst_free);	// hash table of kmers
     int hash_fasta_width = options->hash_fasta_width;
     char* kmer = mm_malloc(hash_fasta_width + 1);
+    double n_found = 0;
+    double n_test = 0;
     for (i = 0; i < num_sequences; i++) {
       char* raw_sequence = get_raw_sequence(all_sequences[i]);
       int raw_sequence_length = strlen(raw_sequence);
       for (j = 0; j < raw_sequence_length - hash_fasta_width + 1; ++j) {
+        n_test++;
         set_kmer(&kmer, raw_sequence, j, hash_fasta_width);
-        KMER_LOC_T * kmerloc = mm_malloc(sizeof(KMER_LOC_T));
+        KMER_LOC_T *kmerloc = mm_malloc(sizeof(KMER_LOC_T));
         kmerloc->seqidx = i;
         kmerloc->kmeridx = j;
-        if (!hash_lookup_str(kmer, hash_fasta_table)) {
-          ARRAYLST_T * locations = arraylst_create();
+        HASH_TABLE_ENTRY *hash_entry;
+        char *dptr = 0;
+        if (!(hash_entry = hash_lookup_str(kmer, hash_fasta_table))) {
+          ARRAYLST_T *locations = arraylst_create();
           arraylst_add(kmerloc, locations);
           hash_insert_str_value(kmer, locations, hash_fasta_table);
-          HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(kmer, hash_fasta_table);
-          arraylst_add(hash_entry, hash_fasta_table_keys);
         } else {
-          HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(kmer, hash_fasta_table);
-          ARRAYLST_T * locations = hash_get_entry_value(hash_entry);
+          n_found++;
+          ARRAYLST_T *locations = hash_get_entry_value(hash_entry);
           arraylst_add(kmerloc, locations);
         }
       }
     }
     summary->hash_fasta_table = hash_fasta_table;
-    summary->hash_fasta_table_keys = hash_fasta_table_keys;
     
     // Clean up
     myfree(kmer);
@@ -239,53 +241,55 @@ bool check_filter_threshold(char* value_str,
 
 /**
  * Given a peptide (modless), we want to see if we can find the protein
- * it originated from. If not, we will return the peptide.
+ * it originated from. If not, result is not changed.
  */
-void find_fasta(SUMMARY_T* summary,
-                 MOMO_OPTIONS_T* options,
-                 SEQ_T **all_sequences,
-                 int num_sequences,
-                 char* modless,
-                 KMER_LOC_T* result) {
+void find_fasta( 
+   SUMMARY_T* summary,
+   MOMO_OPTIONS_T* options,
+   SEQ_T **all_sequences,
+   int num_sequences,
+   char* modless,
+   KMER_LOC_T* result 
+) { 
   int i;
-  int j;
   int hash_fasta_width = options->hash_fasta_width;
   HASH_TABLE hash_fasta_table = summary->hash_fasta_table;
   
-  // Use the O(1) lookup table to find the location of the peptide within the protein database.
-  // Returns a kmer info object if found.
+  // Use hash search if possible, otherwise linear search to find
+  // the peptide in the protein database.
   if (options->hash_fasta && options->protein_database_filename && strlen(modless) >= hash_fasta_width) {
-    char* subseq = mm_malloc(hash_fasta_width + 1);
-    for (i = 0; i < strlen(modless) - hash_fasta_width + 1; ++i) {
-      set_kmer(&subseq, modless, 0, hash_fasta_width);
-      HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(subseq, hash_fasta_table);
-      if (hash_entry) {
-        ARRAYLST_T* kmerloclist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
-        for (j = 0; j < arraylst_size(kmerloclist); ++j) {
-          KMER_LOC_T* kmerloc = arraylst_get(j, kmerloclist);
-          char* protein = get_raw_sequence(all_sequences[kmerloc->seqidx]);
-          char* peptide = protein + kmerloc->kmeridx;
-          if (strncmp(modless, peptide, strlen(modless)) == 0) {
-            myfree(subseq);
-            result->seqidx = kmerloc->seqidx;
+    // Use the O(1) lookup table to find the location of the peptide within the protein database
+    // First, see if the prefix of the string is in the hash table.
+    // Temporarily truncate the string at the hash width.
+    char c_save = modless[hash_fasta_width];
+    modless[hash_fasta_width] = '\0';
+    HASH_TABLE_ENTRY *hash_entry = hash_lookup_str(modless, hash_fasta_table);
+    modless[hash_fasta_width] = c_save;	// restore string
+    if (hash_entry) {
+      ARRAYLST_T *kmerloclist = (ARRAYLST_T*) hash_get_entry_value(hash_entry);
+      // Then, see if the whole string matches one of the places beginning with its prefix.
+      for (i = 0; i < arraylst_size(kmerloclist); ++i) {
+	KMER_LOC_T *kmerloc = arraylst_get(i, kmerloclist);
+	char* protein = get_raw_sequence(all_sequences[kmerloc->seqidx]);
+	char* peptide = protein + kmerloc->kmeridx;
+	if (strncmp(modless, peptide, strlen(modless)) == 0) {
+	  result->seqidx = kmerloc->seqidx;
             result->kmeridx = kmerloc->kmeridx;
-            return;
-          }
+            break;		// protein found
         }
       }
     }
-    myfree(subseq);
-  }
-      
-  // Use linear search to find the location of a peptide within
-  // the protein database. Returns a kmer info object if found.
-  for (i = 0; i < num_sequences; i++) {
-    char* raw_sequence = get_raw_sequence(all_sequences[i]);
-    char* found = strstr(raw_sequence, modless);
-    if (found) {
-      result->seqidx = i;
-      result->kmeridx = found - raw_sequence;
-      return;
+  } else {
+    // Use linear search to find the location of a peptide within
+    // the protein database. Returns a kmer info object if found.
+    for (i = 0; i < num_sequences; i++) {
+      char* raw_sequence = get_raw_sequence(all_sequences[i]);
+      char* found = strstr(raw_sequence, modless);
+      if (found) {
+	result->seqidx = i;
+	result->kmeridx = found - raw_sequence;
+	break;			// protein found
+      }
     }
   }
 }

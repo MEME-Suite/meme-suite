@@ -345,8 +345,11 @@
                 each unique <span class="pdat">k</span>-mer to an arraylist of locations.
                 If <span class="pdat">k</span> is 0, the program will proceed using
                 linear search instead of creating a lookup table.
+		<b>Note: </b>With a full mammalian proteome as the protein database,
+		MoMo will typically run faster using hashing (e.g., set <span class="pdat">k</span> to 6)
+		if your PTM file(s) contain more than 50,000 peptide sequences in total.
               </td>
-              <td>Behave as if 6 was given for <span class="pdat">k</span>.</td>
+              <td>Behave as if 0 was given for <span class="pdat">k</span>.</td>
             </tr>
             <tr id="max_motifs">
               <td class="popt">--max-motifs</td><td><span class="pdat">num</span></td>

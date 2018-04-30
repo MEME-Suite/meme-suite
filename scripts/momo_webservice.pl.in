@@ -132,8 +132,17 @@ unless ($opts_ok) {
   $status->write_log();
   pod2usage(2);
 }
-
-#TODO put call to actual MOMO program here
+# create the symlink to the databases
+symlink($fasta_db_dir, 'db');
+# ensure it will be removed on completion (when the log is written)
+my @cleanup_files = ('db');
+$status->set_cleanup(
+  sub {
+    foreach my $file (@cleanup_files) {
+      unlink($file);
+    }
+  }
+);
 
 my $alg_string;
 $alg_string = "simple" if ($algorithm eq 'alg_simp');
