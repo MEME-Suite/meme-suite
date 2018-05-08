@@ -107,7 +107,8 @@ public class Mast extends SubmitJob<Mast.Data> {
       addArgs(args, "-nseqs", sequences.getSequenceCount());
       // Add URL for wrapping protein sequence IDs in output.
       Alph alph = motifs.getAlphabet();
-      if (alph != null && alph.getLikeAlphabet().toString() == "PROTEIN") {
+      Alph.Like like = alph.getLikeAlphabet();
+      if (alph != null && like != null && like.toString() == "PROTEIN") {
         addArgs(args, "-dl", escapeOpal("http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score"));
         strands = null;		// Suppress strands in status message.
       }
