@@ -78,6 +78,10 @@ function on_ch_discr() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
 
+function on_pageshow() {
+  sequences._source_update();
+  alphabet._radio_update(alphabet);
+}
 function on_load() {
   // add listeners for the motif discovery mode
   $("discr_off").addEventListener("click", on_ch_discr, false);
@@ -85,6 +89,7 @@ function on_load() {
   // add listener to the form to check the fields before submit
   $("dreme_form").addEventListener("submit", on_form_submit, false);
   $("dreme_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
 }
 
 // add a load

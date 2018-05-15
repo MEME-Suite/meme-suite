@@ -104,6 +104,11 @@ function on_ch_disc_mode() {
   $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
+function on_pageshow() {
+  sequences._source_update();
+  alphabet._radio_update(alphabet);
+}
+
 function on_load() {
   // add listeners for the motif discovery mode
   $("classic").addEventListener("click", on_ch_disc_mode, false);
@@ -114,6 +119,7 @@ function on_load() {
   // add listener to the form to check the fields before submit
   $("meme_form").addEventListener("submit", on_form_submit, false);
   $("meme_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
   fix_reset();
 }
 
