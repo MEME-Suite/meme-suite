@@ -137,6 +137,15 @@ function on_ch_scoring() {
   }
 }
 
+function on_pageshow() {
+  alphabet._radio_update(alphabet);
+  motifs._source_update();
+  sequences._source_update();
+  control_sequences._source_update();
+  background._source_update();
+  update_compare();
+}
+
 function on_load() {
   // add listeners for the control generation mode
   $("generate_off").addEventListener("click", on_ch_generate, false);
@@ -147,6 +156,7 @@ function on_load() {
   $("ame_form").addEventListener("reset", on_form_reset, false);
   $("method").addEventListener("change", on_ch_method, false);
   $("scoring").addEventListener("change", on_ch_scoring, false);
+  window.addEventListener('pageshow', on_pageshow, false);
   on_ch_scoring();
   on_ch_method();
 }
