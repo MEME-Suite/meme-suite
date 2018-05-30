@@ -425,6 +425,10 @@ function on_form_reset(evt) {
   }, 50);
 }
 
+function on_pageshow() {
+  sequences._source_update();
+}
+
 function on_load() {
   $("alg_simp").addEventListener("click", on_alg_change, false);
   $("alg_mtfx").addEventListener("click", on_alg_change, false);
@@ -443,6 +447,7 @@ function on_load() {
   $("momo_form").addEventListener("submit", on_form_submit, false);
   $("momo_form").addEventListener("reset", on_form_reset, false);
   $("filter_enable").addEventListener('change', updateFilterDisplay, false);
+  window.addEventListener('pageshow', on_pageshow, false);
   fix_reset();
 }
 
