@@ -82,6 +82,7 @@ function on_pageshow() {
   alphabet._radio_update(alphabet);
   sequences._source_update();
   control_sequences._source_update();
+  on_ch_discr();
 }
 
 function on_load() {
