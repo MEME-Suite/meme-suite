@@ -79,9 +79,11 @@ function on_ch_discr() {
 }
 
 function on_pageshow() {
-  sequences._source_update();
   alphabet._radio_update(alphabet);
+  sequences._source_update();
+  control_sequences._source_update();
 }
+
 function on_load() {
   // add listeners for the motif discovery mode
   $("discr_off").addEventListener("click", on_ch_discr, false);

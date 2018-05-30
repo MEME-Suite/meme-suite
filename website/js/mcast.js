@@ -65,10 +65,16 @@ function on_form_reset(evt) {
   }, 50);
 }
 
+function on_pageshow() {
+  motifs._source_update();
+  sequences._source_update();
+}
+
 function on_load() {
   // add listener to the form to check the fields before submit
   $("mcast_form").addEventListener("submit", on_form_submit, false);
   $("mcast_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
 }
 
 // add a load

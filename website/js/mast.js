@@ -102,8 +102,8 @@ function on_form_reset(evt) {
 }
 
 function on_pageshow() {
-  sequences._source_update();
   motifs._source_update();
+  sequences._source_update();
 }
 
 function on_load() {

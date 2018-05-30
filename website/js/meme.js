@@ -105,8 +105,9 @@ function on_ch_disc_mode() {
 }
 
 function on_pageshow() {
-  sequences._source_update();
   alphabet._radio_update(alphabet);
+  sequences._source_update();
+  control_sequences._source_update();
 }
 
 function on_load() {

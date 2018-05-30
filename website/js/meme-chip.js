@@ -204,6 +204,13 @@ function on_ch_norc() {
   }
 }
 
+function on_pageshow() {
+  alphabet._radio_update(alphabet);
+  motifs._source_update();
+  sequences._source_update();
+  control_sequences._source_update();
+}
+
 function on_load() {
   "use strict";
   // add listeners for the motif discovery and enrichment mode
@@ -218,6 +225,7 @@ function on_load() {
   // add listener to the form to check the fields before submit
   $("memechip_form").addEventListener("submit", on_form_submit, false);
   $("memechip_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
 }
 
 // anon function to avoid polluting global scope

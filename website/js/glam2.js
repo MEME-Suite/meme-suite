@@ -99,10 +99,15 @@ function on_form_reset(evt) {
   }, 50);
 }
 
+function on_pageshow() {
+  sequences._source_update();
+}
+
 function on_load() {
   // add listener to the form to check the fields before submit
   $("glam2_form").addEventListener("submit", on_form_submit, false);
   $("glam2_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
 }
 
 // add a load
