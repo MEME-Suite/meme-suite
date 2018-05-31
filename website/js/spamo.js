@@ -56,10 +56,17 @@ function on_form_reset(evt) {
   }, 50);
 }
 
+function on_pageshow() {
+  sequences._source_update();
+  primary_motif._source_update();
+  secondary_motifs._source_update();
+}
+
 function on_load() {
   // add listener to the form to check the fields before submit
   $("spamo_form").addEventListener("submit", on_form_submit, false);
   $("spamo_form").addEventListener("reset", on_form_reset, false);
+  window.addEventListener('pageshow', on_pageshow, false);
 }
 
 // add a load

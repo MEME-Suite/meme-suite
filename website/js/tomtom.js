@@ -37,7 +37,7 @@ function options_changed() {
   if ($("thresh_type").value !== "1") return true;
   if (!/^\s*10\s*$/.test($("thresh").value)) return true;
   if (!$("complete_scoring").checked) return true;
-  if ($("norc").checked) return true;
+  if ($("no_rc").checked) return true;
   return false;
 }
 
@@ -47,7 +47,7 @@ function options_reset() {
   $("thresh_type").value = "1";
   $("thresh").value = 10;
   $("complete_scoring").checked = true;
-  $("norc").checked = false;
+  $("no_rc").checked = false;
 }
 
 function on_ch_instant_run() {
@@ -98,13 +98,19 @@ function on_form_reset(evt) {
   }, 50);
 }
 
+function on_pageshow() {
+  hide_processing();
+  query_motifs._source_update();
+  target_motifs._source_update();
+}
+
 function on_load() {
   "use strict";
   // monitor changes to instant run setting
   on_ch_instant_run();
   $("instant_run").addEventListener('click', on_ch_instant_run, false);
   // add a listener to hide the "processing" message when the user returns to the page via the back button
-  window.addEventListener('pageshow', hide_processing, false);
+  window.addEventListener('pageshow', on_pageshow, false);
   // add listener to the form to check the fields before submit
   $("tomtom_form").addEventListener("submit", on_form_submit, false);
   $("tomtom_form").addEventListener("reset", on_form_reset, false);
