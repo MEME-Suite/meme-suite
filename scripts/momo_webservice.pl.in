@@ -124,7 +124,6 @@ $status->add_file('txt', 'momo.txt', 'MOMO TXT output');
 for (my $i = 0; $i < scalar(@ptms); $i++) {
   $status->add_file('ptm'.$i, $ptms[$i]->{file}, 'Post-translational modifications (PTM) file ' . ($i + 1));
 }
-$status->add_file('flank', $flank_file, 'Context file');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments

@@ -11,6 +11,7 @@ window.onload = function() {
   var num_psms = sessionStorage.getItem("num_psms");
   if (! num_psms || num_psms==0) {
     sessionStorage.setItem("num_psms", 1);
+    sessionStorage.setItem("psm_1_format", "unknown");
     num_psms = 1;
   }
   for (i = 1; i <= num_psms; i++) {
@@ -422,6 +423,7 @@ function on_form_reset(evt) {
   window.setTimeout(function(evt) {
     remove_ptm(null);
     fix_reset();
+    sessionStorage.clear();     // reset all storage
   }, 50);
 }
 

@@ -1761,6 +1761,10 @@ def main():
         else:
             print("minw (%d) must not be greater than maxw (%d)" % (minw, maxw), file=sys.stderr); sys.exit(1)
 
+    # check -e in range
+    if (ethresh <= 0):
+        print("ethresh (%f) must be greater than 0" % (ethresh), file=sys.stderr); sys.exit(1)
+
     # initialze width range
     if minw == -1:
         minw = mink
