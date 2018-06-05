@@ -182,7 +182,7 @@ sub setup {
   my ($file_name, $file_dir) = fileparse(__FILE__);
   $file_dir = abs_path($file_dir);
   # other directories
-  my $dist_dir = abs_path(catdir($file_dir, '../../..'));
+  my $dist_dir = abs_path(catdir($file_dir, '../..'));
   my $test_dir = catdir($dist_dir, 'tests');
   my $scripts_dir = catdir($dist_dir, 'scripts');
   my $data_dir = catdir($dist_dir, 'etc');
@@ -204,7 +204,6 @@ sub setup {
   $ENV{'MEME_DIST_DIR'} = $dist_dir;
   $ENV{'MEME_DATA_DIR'} = $data_dir;
   $ENV{'MEME_SCRIPT_DIR'} = $scripts_dir;
-  $ENV{'MEME_TEST_DIR'} = $dist_dir . '/tests';
   $ENV{'MEME_LIBEXEC_DIR'} = $src_dir;
   $ENV{'MEME_SECONDARY_BIN_DIR'} = $src_dir;
   $ENV{'MEME_BIN_DIR'} = $src_dir;
@@ -466,7 +465,6 @@ sub test {
 
   # put together options
   my $messages = '';
-  print "$program_dir\n";
   %opts = (
     PROG => $program, BIN => $program_dir, ARGS => $real_arguments,
     ($with_stdin  ? (IN_FILE => $stdin) : ()),
