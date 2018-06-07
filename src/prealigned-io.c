@@ -68,7 +68,7 @@ void read_many_line_delimited_sequences
   /* Read the sequences one by one. */
   i_seq = *num_seqs;
   while ((read = getline(&line, &len, file)) != -1) {
-    line = strtok(line, "\n");
+    line = strsep(&line, "\n");
     
     char* sequence = NULL;
     parse_prealigned_bodyline(&sequence, line, required_width);

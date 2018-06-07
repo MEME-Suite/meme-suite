@@ -436,10 +436,9 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
                       size_t* len) {
   int i = 0;
   if (getline_nonempty(header, len, fp) != -1) {
-    *header = strtok(*header, "\n");	// strip new line
+    *header = strsep(header, "\n");	// strip new line
     char *token;
-    token = strtok(*header, "\t");	// get first token
-    while(token != NULL) {
+    while((token = strsep(header, "\t")) != NULL) {
       // Trim leading & trailing whitespace from token.
       while (isspace(*token)) token++;
       int t_end = strlen(token)-1;
@@ -459,7 +458,6 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
 	*index_of_protein = i;
       }
       token[t_end+1] = t_save;
-      token = strtok(NULL, "\t");	// Get next token;
       i++;
     }
   }
@@ -486,9 +484,8 @@ void parse_tsv_bodyline(MOMO_OPTIONS_T* options,
                         int index_of_protein,
                         char* line) {
   char* token;
-  token = strtok(line, "\t");
   int i = 0;
-  while (token != NULL) {
+  while ((token = strsep(&line, "\t")) != NULL) {
     if (i == index_of_sequence) {
       *sequence = strdup(token);
     }
@@ -501,7 +498,6 @@ void parse_tsv_bodyline(MOMO_OPTIONS_T* options,
     if (options->filter && i == index_of_filter) {
       *filter_value = strdup(token);
     }
-    token = strtok(NULL, "\t");
     i++;
   }
 }
@@ -614,7 +610,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   // for each body line (PSM) inside the file:
   while ((read = getline_nonempty(&line, &len, fp)) != -1) {
     // strip new line and make a copy
-    line = strtok(line, "\n");
+    line = strsep(&line, "\n");
     
     char* unprocessed_sequence = NULL;
     char* sequence = NULL;
