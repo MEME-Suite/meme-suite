@@ -48,7 +48,7 @@ char *momo_html_string  =
 "or to get a copy of the MoMo software please access\n"
 "<a href=\"http://meme.nbcr.net\">http://meme.nbcr.net</a></p>\n"
 "<p>If you use MoMo in your research, please cite the following paper:<br>\n"
-"  A. Cheng, C. E. Grant, T. L. Bailey and W. S. Noble, \"MoMo: Discovery of post-translational modification motifs\", bioRxiv, preprint, 2017.\n" 
+"  Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, \"MoMo: Discovery of post-translational modification motifs\", bioRxiv, preprint, 2017.\n" 
 "  <a href='https://www.biorxiv.org/content/early/2017/06/27/153882'>[full text]</a></p>\n"
 "<hr>\n"
 "<center><big><b><a name=\"sec_i\">Results</a></b></big></center>\n"
