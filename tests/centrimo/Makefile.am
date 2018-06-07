@@ -25,6 +25,12 @@ DATAFILES = \
 	motif_bg_site_counts.txt \
 	neg_centrimo.html \
 	neg_centrimo.tsv \
+	neg_lo_centrimo.tsv \
+	neg_lo_centrimo.html \
+	neg_lo_site_counts.txt \
+	neg_pv_centrimo.tsv \
+	neg_pv_centrimo.html \
+	neg_pv_site_counts.txt \
 	neg_site_counts.txt \
 	seq_bg_centrimo.html \
 	seq_bg_centrimo.tsv \
@@ -32,5 +38,4 @@ DATAFILES = \
 	uni_bg_centrimo.html \
 	uni_bg_centrimo.tsv \
 	uni_bg_site_counts.txt
-
 EXTRA_DIST = $(DATAFILES)

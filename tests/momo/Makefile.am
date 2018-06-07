@@ -15,21 +15,35 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
+	default-no-fasta.html \
 	default-no-fasta.txt \
+	default-comet-no-fasta.html \
   default-comet-no-fasta.txt \
+	default-msgf-no-fasta.html \
   default-msgf-no-fasta.txt \
+	default-with-fasta-no-mass-in-motif-names.html \
 	default-with-fasta-no-mass-in-motif-names.txt \
+	default-with-fasta.html \
 	default-with-fasta.txt \
+	elim0.html \
 	elim0.txt \
+	elim3.html \
 	elim3.txt \
+	filterxcorrrankle3.html \
 	filterxcorrrankle3.txt \
+	modl-default.html \
 	modl-default.txt \
+	mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.html \
 	mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.txt \
+	mtfx-s0.05-c1-no-mass-in-motif-names.html \
 	mtfx-s0.05-c1-no-mass-in-motif-names.txt \
+	mtfx-s0.05-c1-smpmT.html \
 	mtfx-s0.05-c1-smpmT.txt \
+	mtfx-s0.05-c1.html \
 	mtfx-s0.05-c1.txt \
 	small-comet-mod.txt \
 	small-msgf-mod.txt \
+	single-motif-per-mass.html \
 	single-motif-per-mass.txt \
 	small-tide-mod-1-out-of-2.txt \
 	small-tide-mod-2-out-of-2.txt \
