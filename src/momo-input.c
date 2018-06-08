@@ -297,10 +297,11 @@ void find_fasta(
 /**
  * Adds a kmer to a sequence list (and table if eliminate repeats) can refer to either bg or fg sequences
  */
-void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, char* sequence, int idx, MOMO_OPTIONS_T* options) {
+void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, char* sequence, int idx, MOMO_OPTIONS_T* options,
+  int eliminate_repeat_width) {
   // Set up variables
   int motif_width = options->width;
-  int eliminate_repeat_width = options->eliminate_repeat_width;
+  //int eliminate_repeat_width = options->eliminate_repeat_width;
   
   // Create eliminate_repeat_str and motif_str. This is the mod
   // along with its flanking amino acids for the respective length.
@@ -363,7 +364,7 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
   int start_of_mod = (kmerloc->kmeridx >= 0) ? kmerloc->kmeridx + mod_index : mod_index;
   
   if (passes_threshold) {
-    add_kmer_to_sequence_list(&modinfo->seq_table, &modinfo->seq_list, protein, start_of_mod, options);
+    add_kmer_to_sequence_list(&modinfo->seq_table, &modinfo->seq_list, protein, start_of_mod, options, eliminate_repeat_width);
   }
   free(kmerloc);
 }
@@ -795,14 +796,16 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       for (j = 0; j < num_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
-        // if FASTA , we need to search the entire protein
+        // if FASTA, we need to search the entire protein
         for (k = 0; k < strlen(protein); ++k) {
           if (options->bg_filetype == Fasta || (options->bg_filetype == Prealigned && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
             if (alph_letters_substring) {
               int aa_idx = alph_letters_substring - alph_letters;
               if (amino_acids[aa_idx]) {
-                add_kmer_to_sequence_list(&bg_seq_table, &bg_seq_list, protein, k, options);
+                // eliminate repeats of kmers since motif-x does
+                int eliminate_repeat_width = options->width;
+                add_kmer_to_sequence_list(&bg_seq_table, &bg_seq_list, protein, k, options, eliminate_repeat_width);
               }
             }
           }
