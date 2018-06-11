@@ -21,10 +21,6 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
                            MOMO_OPTIONS_T* options,
                            SUMMARY_T* summary);
 
-void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count,
-                                  MATRIX_T* bg_freqs,
-                                  int num_phospho_seqs);
-
 void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY_T* summary);
 
 void create_motifs(MOMO_OPTIONS_T* options,

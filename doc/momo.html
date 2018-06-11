@@ -184,7 +184,7 @@
 	        the <span class="popt">--sequence-column</span> option, below.
 	      </td>
             <tr>
-              <td class="popt">--sequence-column</td><td><span class="popt"><span class="pdat">name</span></td>
+              <td class="popt">--sequence-column</td><td><span class="pdat">name</span></td>
 	      <td>The name of the column containing the <b>modified peptides</b> in the PTM file. 
 		This option is required if the PTM file(s)
 		are in <a href="psm-format.html">PSM format</a> unless you use
@@ -307,7 +307,8 @@
 		matches any other character, shorter peptides will match longer ones that
 		contain them, and will be subject to elimination.
 	      </td>
-              <td>Behave as if 7 was given for <span class="pdat">num</span>.
+              <td>Behave as if the value <span class="pdat">width</span> (see option <span class="popt">--width</span>, above)
+		 was given for <span class="pdat">num</span>.
             </tr>
             <tr id="min_occurrences">
               <td class="popt">--min-occurrences</td><td><span class="pdat">num</span></td>
@@ -379,6 +380,18 @@
               <td>The largest binomial probability for a residue/position pair to be 
 		counted as significant during each recursive iteration of motif-x.</td>
               <td>Behave as if 1e-6 was given for <span class="pdat">num</span>. 
+            </tr>
+            <tr id="harvard">
+              <td class="popt">--harvard</td><td></td>
+              <td>Mimic the behavior of (the Harvard version of) 
+		<a href=http://motif-x.med.harvard.edu/motif-x.html>motif-x</a> 
+		more closely by only calculating binomial <i>p</i>-values no smaller than 
+		10<sup>-16</sup> for residue/position pairs. 
+		Smaller <i>p</i>-values are set to 10<sup>-16</sup>, 
+	        and ties are broken by sorting residue/position pairs by decreasing number of peptides
+		that match them.</td>
+              <td>Calculate residue/position pair binomial <i>p</i>-values in log-space, allowing
+	      <i>p</i>-values as small as e<sup>(-10<sup>300</sup>)</sup></span>. 
             </tr>
 	    <script>wropt("all-verbosity", {"ddash": true});</script>
 	    <script>wropt("all-version", {"ddash": true});</script>

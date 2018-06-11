@@ -154,7 +154,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo11', '',
 'momo', '',
-['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", 'momo/small-tide-mod.txt'],
+['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--count-threshold', "1", '--harvard', 'momo/small-tide-mod.txt'],
 [
   {output => $txt_file, reference => 'momo/mtfx-s0.05-c1.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/mtfx-s0.05-c1.html', type => 'text', ignore => $momo_ignore}

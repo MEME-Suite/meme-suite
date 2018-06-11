@@ -39,27 +39,24 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-    unsigned long num_passing = (unsigned long) arraylst_size(mod_entry->seq_list);
-    if (num_passing >= options.min_occurrences) {
-      ARRAYLST_T* motifs = mod_entry->motifinfos;
-      for (j = 0; j < arraylst_size(motifs); ++j) {
-        MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
-        MOTIF_T* motif = motifinfo->motif;
+    ARRAYLST_T* motifs = mod_entry->motifinfos;
+    for (j = 0; j < arraylst_size(motifs); ++j) {
+      MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
+      MOTIF_T* motif = motifinfo->motif;
 
-        unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
-        
-        fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
-        fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
+      unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
+      
+      fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
+      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
 
-        MATRIX_T* freqs = get_motif_freqs(motif);
-        for (k = 0; k < options.width; k++) {
-          for (l = 0; l < strlen(alph_letters); l++) {
-            fprintf(momo_file, "%8.6f\t", get_matrix_cell_defcheck(k, l, freqs));
-          }
-          fprintf(momo_file, "\n");
-        }
-        fprintf(momo_file, "\n");
+      MATRIX_T* freqs = get_motif_freqs(motif);
+      for (k = 0; k < options.width; k++) {
+	for (l = 0; l < strlen(alph_letters); l++) {
+	  fprintf(momo_file, "%8.6f\t", get_matrix_cell_defcheck(k, l, freqs));
+	}
+	fprintf(momo_file, "\n");
       }
+      fprintf(momo_file, "\n");
     }
   }
 };
@@ -211,7 +208,8 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       CL_create1(currmotif, false, false, "MoMo", motif_file, false, true);
       
       if (options.algorithm == Motifx) {
-        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size);
+        double fold_enrich = (double) currmotifinfo->fg_match*currmotifinfo->bg_size / (currmotifinfo->bg_match*currmotifinfo->fg_size);
+        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase %.2f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich);
       } else if (options.algorithm == Simple) {
         fprintf(momo_file, "final_pattern: %s foreground_size: %d<br>\n", motifid, currmotifinfo->fg_size);
       } else { // Modl
