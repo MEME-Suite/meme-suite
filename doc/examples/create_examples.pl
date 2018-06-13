@@ -220,11 +220,14 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"momo"}) {
     print "Creating MoMo example\n";
     create_example(
-    ["momo", "simple", "-oc", "momo_example_output_files",
-    "--psm-type", "tide",
-    "small-tide-mod.txt"],
+    ["momo", "motifx", "-oc", "momo_example_output_files",
+    "--sequence-column", "Motif Peptide",
+    "--width", "13", "--min-occurrences", "5", "--count-threshold", "20",
+    "--protein-database", "ensembl_Plasmodium_falciparum_38.200.fa",
+    "pr8b00062_si_002.ptm"],
     "momo_example_output_files",
-    ["example-datasets/small-tide-mod.txt"],
+    [ "example-datasets/ensembl_Plasmodium_falciparum_38.200.fa",
+      "example-datasets/pr8b00062_si_002.ptm"],
     [\&test_html, "momo.html", \&test_exists, "momo.txt"]);
   }
 

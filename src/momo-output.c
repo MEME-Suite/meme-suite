@@ -8,6 +8,7 @@
 #include "ceqlogo.h"
 #include "momo-algorithm.h"
 #include "momo-modl.h"
+#include "fisher_exact.h"
 
 const int MAX_HTML_MATCHES = 1000;
 
@@ -44,10 +45,15 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
       MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
       MOTIF_T* motif = motifinfo->motif;
 
-      unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
-      
       fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
-      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
+      unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
+      if (motif->log_evalue > -BIG) {
+	double m1, e1;
+	exp10_logx(motif->log_evalue/log(10.0), m1, e1, 1);
+	fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= %3.1fe%+04.0f\n", (int) (strlen(alph_letters)), options.width, motif_list_size, m1, e1);
+      } else {
+	fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
+      }
 
       MATRIX_T* freqs = get_motif_freqs(motif);
       for (k = 0; k < options.width; k++) {
@@ -69,20 +75,26 @@ void momo_print_command_line(FILE *momo_file, MOMO_OPTIONS_T options) {
   fputs(options.command_line, momo_file);
 };
 
+void print_algorithm_name(MOMO_OPTIONS_T options, FILE *fp) {
+  ALGORITHM_T algorithm = options.algorithm;
+  if (algorithm == Simple) {
+    fprintf(fp, "simple");
+  } else if (algorithm == Motifx) {
+    fprintf(fp, "motifx");
+  } else if (algorithm == Modl) { 
+    fprintf(fp, "modl");
+  } else {
+    fprintf(fp, "UNKNOWN");
+  }
+}
+
 void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   int i;
   
   fprintf(momo_file, "PARAMETERS:\n\n");
   
   // Algorithm
-  ALGORITHM_T algorithm = options.algorithm;
-  if (algorithm == Simple) {
-    fprintf(momo_file, "algorithm: simple\n");
-  } else if (algorithm == Motifx) {
-    fprintf(momo_file, "algorithm: motifx\n");
-  } else { // algorithm == Modl
-    fprintf(momo_file, "algorithm: modl\n");
-  }
+  fprintf(momo_file, "algorithm: "); print_algorithm_name(options, momo_file); fprintf(momo_file, "\n");
   
   // PTM files
   ARRAYLST_T* phospho_filenames = options.phospho_filenames;
@@ -171,10 +183,28 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   
 };
 
+static int n_tests(
+  char *motifid,
+  int w,
+  int alen
+) {
+  int i;
+  int len = strlen(motifid);				// characters in motif name
+  int n = w-1;						// non-key,non-X positions in motif
+  // Get the number of non-key,non-X positions in the motif.
+  for (i=0; i<len; i++) if (motifid[i] == 'X') n--;
+  // Add one position for the final tests that failed if n < w-1.
+  if (n < w-1) n++;
+  int n_tests = alen * n * (w - (n+1)/2.0);
+  //printf("motif %s len %d w %d n %d n_tests %d\n", motifid, len, w, n, n_tests);
+  return(n_tests);
+} // n_tests
+
 void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary) {
   
   fprintf(momo_file, "SUMMARY:\n");
   fprintf(momo_file, "<ul>\n");
+  fprintf(momo_file, "<li>Algorithm: "); print_algorithm_name(options, momo_file); fprintf(momo_file, "</li>\n");
   fprintf(momo_file, "<li>Number of Mods: %lu</li>\n", summary.num_mod);
   fprintf(momo_file, "<li>Number of Mod Types: %lu</li>\n", summary.num_modtype);
   fprintf(momo_file, "<li>Number of Mods Passing Filters: %lu</li>\n", summary.num_mod_passing);
@@ -209,11 +239,18 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       
       if (options.algorithm == Motifx) {
         double fold_enrich = (double) currmotifinfo->fg_match*currmotifinfo->bg_size / (currmotifinfo->bg_match*currmotifinfo->fg_size);
-        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase %.2f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich);
+        double log_pvalue = getLogFETPvalue(currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, false);
+        double log_n_tests = log(n_tests(motifid, currmotif->length, strlen(summary.alph_letters)));
+        double log_evalue = currmotif->log_evalue = log_pvalue+log_n_tests;
+        double m1, e1;
+	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
+        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
       } else if (options.algorithm == Simple) {
-        fprintf(momo_file, "final_pattern: %s foreground_size: %d<br>\n", motifid, currmotifinfo->fg_size);
-      } else { // Modl
-        fprintf(momo_file, "final_pattern: %s score: %g foreground_size: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_size);
+        currmotif->log_evalue = -BIG;
+        fprintf(momo_file, "final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);
+      } else { 			// Modl
+        currmotif->log_evalue = -BIG;
+        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match);
       }
       
       fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
@@ -338,19 +375,20 @@ void print_momo_results(MOMO_OPTIONS_T options, SUMMARY_T summary) {
   // Create directory for motifs to have a location
   create_directory(options);
   
+  // Print HTML (must come first so it can set the E-values)
+  FILE *momo_file = fopen(options.html_path, "w");
+  if (!momo_file) {
+    die("Couldn't open file %s for output.\n", options.html_path);
+  }
+  print_momo_html_file(momo_file, options, summary);
+  fclose(momo_file);
+
   // Print plain text.
-  FILE *momo_file = fopen(options.text_path, "w");
+  momo_file = fopen(options.text_path, "w");
   if (!momo_file) {
     die("Couldn't open file %s for output.\n", options.text_path);
   }
   print_momo_text_file(momo_file, options, summary);
   fclose(momo_file);
   
-  // Print HTML
-  momo_file = fopen(options.html_path, "w");
-  if (!momo_file) {
-    die("Couldn't open file %s for output.\n", options.html_path);
-  }
-  print_momo_html_file(momo_file, options, summary);
-  fclose(momo_file);
 }

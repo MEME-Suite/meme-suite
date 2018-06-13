@@ -202,11 +202,45 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/spamo_out_6/spamo.html \
   memechip_example_output_files/spamo_out_6/spamo.tsv \
   memechip_example_output_files/summary.tsv \
+  momo_example_output_files/KXXXXX_S79.9_XDXXXX.png \
   momo_example_output_files/momo.html \
   momo_example_output_files/momo.txt \
-  momo_example_output_files/S79.9.png \
-  momo_example_output_files/T79.9.png \
-  momo_example_output_files/Y79.9.png \
+  momo_example_output_files/XDXXXX_S79.9_XDXXXX.png \
+  momo_example_output_files/XXSXXX_Y79.9_XXXXXX.png \
+  momo_example_output_files/XXXDXX_S79.9_XXXDXX.png \
+  momo_example_output_files/XXXRXX_S79.9_NXXXXX.png \
+  momo_example_output_files/XXXRXX_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXSXX_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXXDX_S79.9_DXXXXX.png \
+  momo_example_output_files/XXXXDX_T79.9_XXXXXX.png \
+  momo_example_output_files/XXXXSX_T79.9_XXXXXX.png \
+  momo_example_output_files/XXXXSX_Y79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXD_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXE_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXG_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXN_S79.9_XEXXXX.png \
+  momo_example_output_files/XXXXXN_S79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXS_T79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXS_Y79.9_XXXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_DXDXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_DXXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_PXXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XDEXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XDXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XEXXXK.png \
+  momo_example_output_files/XXXXXX_S79.9_XEXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XNXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XSXXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XXDXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XXEXXX.png \
+  momo_example_output_files/XXXXXX_S79.9_XXSXXX.png \
+  momo_example_output_files/XXXXXX_T79.9_DXXXXX.png \
+  momo_example_output_files/XXXXXX_T79.9_XDXXXX.png \
+  momo_example_output_files/XXXXXX_T79.9_XEXXXX.png \
+  momo_example_output_files/XXXXXX_T79.9_XSXXXX.png \
+  momo_example_output_files/XXXXXX_T79.9_XXEXXX.png \
+  momo_example_output_files/XXXXXX_Y79.9_SXXXXX.png \
+  momo_example_output_files/XXXXXX_Y79.9_XSXXXX.png \
   motiph_example_output_files/cisml-to-html.xsl \
   motiph_example_output_files/cisml.css \
   motiph_example_output_files/motiph.gff \

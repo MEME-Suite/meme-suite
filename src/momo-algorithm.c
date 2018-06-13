@@ -43,8 +43,8 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
   if (!count) {
     count = allocate_matrix(options->width, strlen(alph_letters));
   }
-  //init_matrix(0.0, count);
-  init_matrix(1e-10, count);
+  //init_matrix(1e-10, count);
+  init_matrix(0.0, count);
   
   for (i = 0; i < arraylst_size(sequences); ++i) {
     if (!status || (*status)[i] == ACTIVE) {

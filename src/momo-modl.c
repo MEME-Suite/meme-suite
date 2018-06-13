@@ -871,7 +871,7 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     MOTIF_INFO_T* motifinfo = mm_malloc(sizeof(MOTIF_INFO_T));
     motifinfo->motif = allocate_motif(mod_name, "", summary->alph, freqs, NULL);
     motifinfo->seqs = matching_chars;
-    motifinfo->fg_size = arraylst_size(matching_chars);
+    motifinfo->fg_match = arraylst_size(matching_chars);
     motifinfo->score = score;
     arraylst_add(motifinfo, mod_info->motifinfos);
     

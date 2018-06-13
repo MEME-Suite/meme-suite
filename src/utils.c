@@ -1262,6 +1262,9 @@ char *get_command_line(int argc, char* argv[]) {
   for (i = 0; i < argc; i++) {
     int arg_length = strlen(argv[i]) + 2; // +1 for leading space,
                                           // +1 for trailing null
+    // Put argument in quotes if it contains white space.
+    bool has_whitespace = strchr(argv[i], ' ') || strchr(argv[i], '\t');
+    if (has_whitespace) arg_length += 2;
     total_arg_length += arg_length;
     // Do we have space left in the buffer?
     if (total_arg_length > buffer_size) {
@@ -1273,7 +1276,9 @@ char *get_command_line(int argc, char* argv[]) {
       // Add leading space if not in the first arugment.
       strcat(command_line, " ");
     }
+    if (has_whitespace) strcat(command_line, "'");
     strcat(command_line, argv[i]);
+    if (has_whitespace) strcat(command_line, "'");
   }
 
   return command_line;

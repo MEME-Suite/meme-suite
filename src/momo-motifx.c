@@ -20,6 +20,7 @@
 #include "read_seq_file.h"
 #include "momo-algorithm.h"
 #include "momo-motifx.h"
+#include "fisher_exact.h"
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
@@ -144,26 +145,25 @@ MATRIX_T* add_to_pattern(char* pattern,
   
   // Set binomial to bg count, normalize to frequencies, and then convert it into a binomial matrix
   MATRIX_T* binomial = duplicate_matrix(bg_count);	// at this point it is a bg count matrix
-  normalize_rows(0.0, binomial);                    // at this point it is a bg freq matrix
+  normalize_rows(0.0, binomial);			// at this point it is a bg freq matrix
   convert_bg_freqs_to_binomial(phospho_count, binomial, *num_active, options->harvard);
   
   // Find minimum, and update if passes thresholds.
   int row_idx = -1;
   int col_idx = -1;
   double minimum = NAN;
-  //double count_value = -1;
   find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, summary, options);
   
   // clean up binomial after usage.
   free_matrix(binomial);
   
   // If one of the position/residue pairs pass, update pattern and statuses, then try to add another character to the pattern.
-  //if (count_value > options->min_occurrences && row_idx >= 0 && col_idx >= 0) {
   if (row_idx >= 0 && col_idx >= 0) {
     pattern[row_idx] = alph_letters[col_idx];
     *motif_score = *motif_score - (minimum / log(10));
     
     // remove sequences an update matrices for phospho and bg
+    double num_active_save = *num_active;
     remove_sequences_and_update_matrix(alph_letters[col_idx],
                                        row_idx,
                                        phospho_seqs,
@@ -172,27 +172,28 @@ MATRIX_T* add_to_pattern(char* pattern,
                                        phospho_count,
                                        summary,
                                        options);
-    remove_sequences_and_update_matrix(alph_letters[col_idx],
-                                       row_idx,
-                                       bg_seqs,
-                                       bg_status,
-                                       num_bg_active,
-                                       bg_count,
-                                       summary,
-                                       options);
-    
-    return add_to_pattern(pattern,
-                          phospho_seqs,
-                          bg_seqs,
-                          phospho_status,
-                          bg_status,
-                          num_active,
-                          num_bg_active,
-                          phospho_count,
-                          bg_count,
-                          motif_score,
-                          summary,
-                          options);
+    if (num_active_save != *num_active) {
+      remove_sequences_and_update_matrix(alph_letters[col_idx],
+					 row_idx,
+					 bg_seqs,
+					 bg_status,
+					 num_bg_active,
+					 bg_count,
+					 summary,
+					 options);
+      return add_to_pattern(pattern,
+			    phospho_seqs,
+			    bg_seqs,
+			    phospho_status,
+			    bg_status,
+			    num_active,
+			    num_bg_active,
+			    phospho_count,
+			    bg_count,
+			    motif_score,
+			    summary,
+                            options);
+    }
   }
   return phospho_count;
 }
@@ -234,11 +235,14 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   // Set the pattern, num active copy, num bg active copy, motif score, and get a count of the sequences
   MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, summary, options);
   
-  // If any of the characters are not X, then we have found a pattern
   bool found_pattern = false;
-  for (i = 0; i < options->width; ++i) {
-    if (pattern[i] != 'X') {
-      found_pattern = true;
+  // Quit if there are no more foreground or background sequences.
+  if (*num_bg_active > 0 && *num_active > 0) {
+    // If any of the characters are not X, then we have found a pattern
+    for (i = 0; i < options->width; ++i) {
+      if (pattern[i] != 'X') {
+	found_pattern = true;
+      }
     }
   }
   
@@ -318,6 +322,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
                         options,
                         summary);
   }
+
   // free up space
   myfree(pattern);
   myfree(num_active_copy);
