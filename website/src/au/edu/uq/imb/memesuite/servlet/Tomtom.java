@@ -14,6 +14,7 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 import org.apache.commons.io.FileUtils;
 
 import java.io.*;
+import java.net.URL;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -391,10 +392,16 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (!result.isFile()) {
           throw new ServletException("Tomtom did not create an index.html file");
         }
-	      String tomcatURL = msp.getSiteURL(); 
-        tomcatURL = tomcatURL.substring(0, tomcatURL.lastIndexOf("/"));
-        tomcatURL = tomcatURL.substring(0, tomcatURL.lastIndexOf("/"));
-        response.sendRedirect(tomcatURL + "/opal-jobs/" + jobName);
+	      URL siteURL = new URL(msp.getSiteURL()); 
+        String outputURLString = siteURL.getProtocol() +"://" + siteURL.getHost();
+        int port = siteURL.getPort();
+        if (port > 0) {
+          // The site URL contains an explicit port value
+          // so repeat that here.
+          outputURLString = outputURLString + ":" + Integer.toString(port);
+        }
+        outputURLString = outputURLString + "/opal-jobs/" + jobName;
+        response.sendRedirect(outputURLString );
       } finally {
         tracker.setFinished();
       }
