@@ -39,11 +39,14 @@ typedef struct options {
   
   ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
   
-  bool allow_clobber;              // Allow overwritting of files in output directory.
-  bool filter;                     // Filter?
-  bool hash_fasta;                 // Use a O(1) lookup table on protein database to speed up search
+  bool allow_clobber;			// Allow overwritting of files in output directory.
+  bool filter;				// Filter?
+  bool hash_fasta;			// Use a O(1) lookup table on protein database to speed up search
   bool remove_unknowns;                 // Remove sequences with unknown flanks
-  bool single_motif_per_mass;      // Create a single motif per mass ?
+  bool single_motif_per_mass; 		// Create a single motif per mass ?
+  bool harvard;				// mimic original motif-x behavior by 
+					// truncating binomial p-value at 1e-16 and subtracting count*1e-6
+					// from log_p; this sorts ties by the number of matching peptides 
   
   char* command_line;                   // Full command line
   char* filter_field;                   // Field to filter on

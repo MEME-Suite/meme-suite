@@ -28,15 +28,18 @@
  * Given a bg frequency matrix and a phospho count matrix, we will convert the bg
  * freq matrix into a binomial matrix. No reason to keep a bg freq matrix, so we will recycle.
  */
-void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count, MATRIX_T* bg_freqs, int num_phospho_seqs) {
+void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count, MATRIX_T* bg_freqs, int num_phospho_seqs, bool harvard) {
   int i;
   int j;
+  double min_log_prob = -16 * log(10);
   for (i = 0; i < get_num_rows(bg_freqs); ++i) {
     for (j = 0; j < get_num_cols(bg_freqs); ++j) {
       double p = get_matrix_cell(i, j, bg_freqs);
       double cxj = get_matrix_cell(i, j, phospho_count);
       int n = num_phospho_seqs;
       double log_value = log_betai(cxj, n-cxj+1, p);
+      // Mimic original motif-x where 1e-16 is smallest p-value, and ties sorted by number of matches?
+      if (harvard && log_value < min_log_prob) log_value = min_log_prob - cxj*1e-6;
       set_matrix_cell(i, j, log_value, bg_freqs);
     }
   }
@@ -53,9 +56,11 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
                                          int* row_idx,
                                          int* col_idx,
                                          double* lowest,
+                         		 SUMMARY_T* summary,
                                          MOMO_OPTIONS_T* options) {
   int i;
   int j;
+  const char* alph_letters = summary->alph_letters;
   for (i = 0; i < get_num_rows(binomial); ++i) {
     for (j = 0; j < get_num_cols(binomial); ++j) {
       double binomial_value = get_matrix_cell(i, j, binomial);
@@ -67,7 +72,7 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
         if (binomial_value < *lowest || isnan(*lowest)) {
           *row_idx = i;
           *col_idx = j;
-          *lowest = get_matrix_cell(i, j, binomial);
+          *lowest = binomial_value;
         }
       }
       
@@ -140,18 +145,20 @@ MATRIX_T* add_to_pattern(char* pattern,
   // Set binomial to bg count, normalize to frequencies, and then convert it into a binomial matrix
   MATRIX_T* binomial = duplicate_matrix(bg_count);	// at this point it is a bg count matrix
   normalize_rows(0.0, binomial);                    // at this point it is a bg freq matrix
-  convert_bg_freqs_to_binomial(phospho_count, binomial, *num_active);
+  convert_bg_freqs_to_binomial(phospho_count, binomial, *num_active, options->harvard);
   
   // Find minimum, and update if passes thresholds.
   int row_idx = -1;
   int col_idx = -1;
   double minimum = NAN;
-  find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, options);
+  //double count_value = -1;
+  find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, summary, options);
   
   // clean up binomial after usage.
   free_matrix(binomial);
   
   // If one of the position/residue pairs pass, update pattern and statuses, then try to add another character to the pattern.
+  //if (count_value > options->min_occurrences && row_idx >= 0 && col_idx >= 0) {
   if (row_idx >= 0 && col_idx >= 0) {
     pattern[row_idx] = alph_letters[col_idx];
     *motif_score = *motif_score - (minimum / log(10));

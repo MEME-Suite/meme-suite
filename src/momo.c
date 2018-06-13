@@ -57,7 +57,8 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.filter = false;
   options.filter_field = NULL;
   options.filter_threshold = 0.0;
-  options.eliminate_repeat_width = 7;
+  //options.eliminate_repeat_width = 7;
+  options.eliminate_repeat_width = -1;
   options.min_occurrences = (algorithm == Motifx) ? 0 : 5;
   options.remove_unknowns = (algorithm == Motifx) ? true : false;
   
@@ -72,6 +73,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   // Motif-X options
   options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
+  options.harvard = false;
 
   // MoDL options
   options.max_motifs = 100;
@@ -189,7 +191,7 @@ static char* get_usage_message(
     "     --protein-database <protein sequence file> (default: %s)\n"
     "     --filter [field],lt|le|eq|ge|gt,[threshold] (default: no filter)\n"
     "     --remove-unknowns T|F (default: %c)\n"
-    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default: %d)\n"
+    "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default: width)\n"
     "     --min-occurrences [non-negative] (default: %d)\n"
     "     --single-motif-per-mass\n"
     "     --hash-fasta [positive integer or 0 for linear search] (default: %d)\n",
@@ -198,7 +200,7 @@ static char* get_usage_message(
     options->width,
     options->protein_database_filename ? options->protein_database_filename : "None",
     options->remove_unknowns ? 'T' : 'F', 
-    options->eliminate_repeat_width, 
+    //options->eliminate_repeat_width, 
     options->min_occurrences,
     options->hash_fasta_width
   );
@@ -208,7 +210,8 @@ static char* get_usage_message(
   } else if (algorithm == Motifx) {
     sprintf(msg2, 
       "     --count-threshold [positive integer] (default: %d)\n"
-      "     --score-threshold [positive value] (default: %.1e)\n",
+      "     --score-threshold [positive value] (default: %.1e)\n"
+      "     --harvard (default: compute binomial CDF correctly)\n",
       options->count_threshold,
       options->score_threshold
     );
@@ -301,6 +304,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
+    {"harvard", NO_VALUE},
   };
   cmdoption const momo_modl_options[] = {
     {"psm-type", REQUIRED_VALUE},
@@ -357,9 +361,12 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);
-      if (options.eliminate_repeat_width && options.eliminate_repeat_width % 2 != 1) {
+      if (options.eliminate_repeat_width > 0 && options.eliminate_repeat_width % 2 != 1) {
         die("--eliminate-repeats must be odd or 0.");
       }
+    }
+    else if (strcmp(option_name, "harvard") == 0) {
+      options.harvard = true;
     }
     else if (strcmp(option_name, "filter") == 0){
       options.filter = true;
@@ -456,6 +463,11 @@ static MOMO_OPTIONS_T process_momo_command_line(
   if (argc < option_index + 1) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
+  }
+  
+  // Set the eliminate_repeat_width to width if it is not given. 
+  if (options.eliminate_repeat_width == -1) {
+    options.eliminate_repeat_width = options.width;
   }
 
   // Set the sequence_column if it is not given and

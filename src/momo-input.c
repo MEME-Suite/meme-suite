@@ -297,7 +297,8 @@ void find_fasta(
 /**
  * Adds a kmer to a sequence list (and table if eliminate repeats) can refer to either bg or fg sequences
  */
-void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, char* sequence, int idx, MOMO_OPTIONS_T* options) {
+void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, char* sequence, int idx, MOMO_OPTIONS_T* options
+  ) {
   // Set up variables
   int motif_width = options->width;
   int eliminate_repeat_width = options->eliminate_repeat_width;
@@ -314,7 +315,7 @@ void add_kmer_to_sequence_list(HASH_TABLE* seq_table, ARRAYLST_T** seq_list, cha
   // Store the sequence.
   if (!(options->remove_unknowns && contains_unknowns)) {
     SEQ_T* newsequence = allocate_seq("tempname", "tempdescription", 0, motif_str);
-    if (options->eliminate_repeat_width) {
+    if (eliminate_repeat_width) {
       if (!hash_lookup_str(eliminate_repeat_str, *seq_table)) {
         hash_insert_str_value(eliminate_repeat_str, newsequence, *seq_table);
         HASH_TABLE_ENTRY* hash_entry = hash_lookup_str(eliminate_repeat_str, *seq_table);
@@ -351,7 +352,6 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
   // Set up variables
   MOD_INFO_T * modinfo = hash_get_entry_value(hash_lookup_str(mod_name, mod_table));
   int motif_width = options->width;
-  int eliminate_repeat_width = options->eliminate_repeat_width;
   
   // For this mod, we will create a kmerinfo object.
   KMER_LOC_T* kmerloc = mm_malloc(sizeof(kmerloc));
@@ -795,7 +795,7 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       for (j = 0; j < num_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
-        // if FASTA , we need to search the entire protein
+        // if FASTA, we need to search the entire protein
         for (k = 0; k < strlen(protein); ++k) {
           if (options->bg_filetype == Fasta || (options->bg_filetype == Prealigned && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
