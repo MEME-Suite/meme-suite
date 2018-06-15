@@ -80,9 +80,9 @@ void print_algorithm_name(MOMO_OPTIONS_T options, FILE *fp) {
   if (algorithm == Simple) {
     fprintf(fp, "simple");
   } else if (algorithm == Motifx) {
-    fprintf(fp, "motifx");
+    fprintf(fp, "motif-x");
   } else if (algorithm == Modl) { 
-    fprintf(fp, "modl");
+    fprintf(fp, "MoDL");
   } else {
     fprintf(fp, "UNKNOWN");
   }
@@ -166,7 +166,7 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   //fprintf(momo_file, "text filename: %s\n", options.TEXT_FILENAME);
 
   if (options.algorithm == Motifx) {
-    fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
+    //fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
     fprintf(momo_file, "score threshold: %g\n", options.score_threshold);
   }
 
@@ -244,7 +244,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
         double log_evalue = currmotif->log_evalue = log_pvalue+log_n_tests;
         double m1, e1;
 	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
-        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
+        fprintf(momo_file, "final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = -BIG;
         fprintf(momo_file, "final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);

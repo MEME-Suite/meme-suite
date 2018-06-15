@@ -222,7 +222,7 @@ sub create_examples {
     create_example(
     ["momo", "motifx", "-oc", "momo_example_output_files",
     "--sequence-column", "Motif Peptide",
-    "--width", "13", "--min-occurrences", "5", "--count-threshold", "20",
+    "--width", "13", "--min-occurrences", "5", "--min-occurrences", "20",
     "--protein-database", "ensembl_Plasmodium_falciparum_38.200.fa",
     "pr8b00062_si_002.ptm"],
     "momo_example_output_files",

@@ -59,7 +59,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.filter_threshold = 0.0;
   //options.eliminate_repeat_width = 7;
   options.eliminate_repeat_width = -1;
-  options.min_occurrences = (algorithm == Motifx) ? 0 : 5;
+  options.min_occurrences = (algorithm == Motifx) ? 20 : 5;
   options.remove_unknowns = (algorithm == Motifx) ? true : false;
   
   options.width = 7;
@@ -71,7 +71,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
 
 
   // Motif-X options
-  options.count_threshold = (algorithm == Motifx) ? 20 : 0;
+  //options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
   options.harvard = false;
 
@@ -209,10 +209,10 @@ static char* get_usage_message(
     msg2[0] = '\0';
   } else if (algorithm == Motifx) {
     sprintf(msg2, 
-      "     --count-threshold [positive integer] (default: %d)\n"
+      //"     --count-threshold [positive integer] (default: %d)\n"
       "     --score-threshold [positive value] (default: %.1e)\n"
       "     --harvard (default: compute binomial CDF correctly)\n",
-      options->count_threshold,
+      //options->count_threshold,
       options->score_threshold
     );
   } else if (algorithm == Modl) {
@@ -289,7 +289,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   };
   cmdoption const momo_motifx_options[] = {
     {"psm-type", REQUIRED_VALUE},
-    {"count-threshold", REQUIRED_VALUE},
+    //{"count-threshold", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
@@ -356,9 +356,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    else if (strcmp(option_name, "count-threshold") == 0) {
-      options.count_threshold = atoi(option_value);
-    }
+    //else if (strcmp(option_name, "count-threshold") == 0) {
+    //  options.count_threshold = atoi(option_value);
+    //}
     else if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);
       if (options.eliminate_repeat_width > 0 && options.eliminate_repeat_width % 2 != 1) {

@@ -69,7 +69,8 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
       // 1. value cannot be nan/inf
       // 2. log(value) < log(options->score_threshold)
       // 3. value should not be the modified location
-      if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->count_threshold) {
+      //if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->count_threshold) {
+      if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->min_occurrences) {
         if (binomial_value < *lowest || isnan(*lowest)) {
           *row_idx = i;
           *col_idx = j;

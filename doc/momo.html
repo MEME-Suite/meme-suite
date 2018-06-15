@@ -328,8 +328,17 @@
 		that contain it.  Furthermore, only motifs containing at least <span class="pdat">num</span>
 		modified peptides will be reported. 
               </td>
-              <td id="min_occurrences_5">Behave as if 5 was given for <span class="pdat">num</span>.</td>
-              <td id="min_occurrences_0">Behave as if 0 was given for <span class="pdat">num</span>.</td>
+              <td>Behave as if 0 was given for <span class="pdat">num</span>.</td>
+            </tr>
+            <tr id="min_occurrences_motifx">
+              <td class="popt">--min-occurrences</td><td><span class="pdat">num</span></td>
+              <td>The minimum number of sequences in the post-translationally modified 
+		 data set needed to match the residue/position pair for each recursive iteration of motif-x.
+		MoMo only attempts to construct a motif for a particular modification of an amino acid
+                if there are at least <span class="pdat">num</span> modified peptides
+                (after eliminating repeats, see option <span class="popt">--eliminate-repeats</span>, above)
+                that contain it.
+              <td>Behave as if 20 was given for <span class="pdat">num</span>.</td>
             </tr>
             <tr>
               <td class="popt">--single-motif-per-mass</td><td></td>
@@ -379,12 +388,6 @@
               </td>
               <td>Behave as if 10 was given for <span class="pdat">num</span>.</td>
             </tr>
-            <tr id="count_threshold">
-              <td class="popt">--count-threshold</td><td><span class="pdat">num</span></td>
-              <td>The minimum number of sequences in the post-translationally modified 
-		 data set needed to match the residue/position pair for each recursive iteration of motif-x.</td>
-              <td>Behave is if 20 was given for <span class="pdat">num</span>.</td>
-            </tr>
             <tr id="score_threshold">
               <td class="popt">--score-threshold</td><td><span class="pdat">num</span></td>
               <td>The largest binomial probability for a residue/position pair to be 
@@ -422,10 +425,9 @@
         document.getElementById("remove_unknowns_t").style.display = (document.getElementById('alg_mtfx').checked ? 'table-cell' : 'none');
         document.getElementById("remove_unknowns_f").style.display = (document.getElementById('alg_mtfx').checked ? 'none' : 'table-cell');
 
-        document.getElementById("min_occurrences_5").style.display = (document.getElementById('alg_mtfx').checked ? 'table-cell' : 'none');
-        document.getElementById("min_occurrences_0").style.display = (document.getElementById('alg_mtfx').checked ? 'none' : 'table-cell');
+        document.getElementById("min_occurrences_motifx").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
+        document.getElementById("min_occurrences").style.display = (document.getElementById('alg_mtfx').checked ? 'none' : 'table-row');
 
-        document.getElementById("count_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
         document.getElementById("score_threshold").style.display = (document.getElementById('alg_mtfx').checked ? 'table-row' : 'none');
         
         document.getElementById("max_iterations").style.display = (document.getElementById('alg_modl').checked ? 'table-row' : 'none');

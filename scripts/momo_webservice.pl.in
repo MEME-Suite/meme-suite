@@ -56,15 +56,15 @@ my $algorithm;
 my @ptms = (); # list of PTM objects with optional filters
 my $psm_type;
 my $psm_column_name;
-my $width = 7;
+my $width;
 my $flank_file;
 # option defaults
 my ($filter_field, $filter_type, $filter_thresh);
 my $remove_unknowns = 0; # FALSE
-my $eliminate_width = 0;
+my $eliminate_width = 0; # don't eliminate repeats
 my $occurs;
 my $single_per_mass = 0; # FALSE
-my ($count_threshold, $score_threshold, $max_motifs, $max_iterations, $max_no_decrease);
+my ($score_threshold, $max_motifs, $max_iterations, $max_no_decrease);
 #status page
 my $status = new StatusPage('MOMO', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -89,9 +89,8 @@ my $opts_ok = do {
   #'filter-thresh=f' => opt_number(\$filter_thresh, '>', 0),
   'filter-thresh=f' => opt_number(\$filter_thresh),
   'remove-unknowns' => \$remove_unknowns,
-  'eliminate-width=i' => opt_integer(\$eliminate_width, 0, 50),
+  'eliminate-width=i' => opt_integer(\$eliminate_width, 0, 51),
   'occurs=i' => opt_integer(\$occurs, 1),
-  'count-threshold=i' => opt_integer(\$count_threshold, 1, 50),
   'score-threshold=f' => opt_number(\$score_threshold, '<', 1),
   'score-threshold=f' => opt_number(\$score_threshold, '>', 0),
   'max-motifs=i' => opt_integer(\$max_motifs, 1, 1000),
@@ -161,7 +160,6 @@ push(@momo_args, '--remove-unknowns', 'T') if ($remove_unknowns != 0);
 push(@momo_args, '--eliminate-repeats', $eliminate_width);
 push(@momo_args, '--min-occurrences', $occurs) if (defined($occurs));
 push(@momo_args, '--single-motif-per-mass') if ($single_per_mass != 0);
-push(@momo_args, '--count-threshold', $count_threshold) if (defined($count_threshold));
 push(@momo_args, '--score-threshold', $score_threshold) if (defined($score_threshold));
 push(@momo_args, '--max-motifs', $max_motifs) if (defined($max_motifs));
 push(@momo_args, '--max-iterations', $max_iterations) if (defined($max_iterations));

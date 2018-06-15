@@ -35,6 +35,7 @@ function on_alg_change() {
   //$("occurrences").style.display = ($('alg_mtfx').checked ? 'none' : 'block');
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
   $("modl_thresholds").style.display = ($('alg_modl').checked ? 'block' : 'none');
+  $("occurs").value = ($('alg_mtfx').checked ? 20 : 5);
 }
 
 function add_ptm() {
@@ -241,16 +242,23 @@ function on_file_change(psm_name) {
    
       // Set the probable modified peptide column name and update the
       // filter menu if this is the first PTM file.
-      if (psm_name == "psm_1") {
-        if (check_column_name(filetype.header)) {
-	  $("psm_column_name").value = filetype.header;
+      if (psm_name == "psm_1") { 
+        if (filetype.format == "unknown PSM format" && filetype.header == "") {
+          // new first file of unknown PSM format; allow blank column name
 	  updateColumnName(filetype.format);	// Update the modified peptide column name
+	  $("psm_column_name").value = "";
 	  updateFilterMenu();			// Update the filter menu.
         } else {
-          if (sessionStorage.getItem("num_psms") > 1) {
+	  if (check_column_name(filetype.header)) {
+	    updateColumnName(filetype.format);	// Update the modified peptide column name
 	    $("psm_column_name").value = filetype.header;
-          }
-          return false;
+	    updateFilterMenu();			// Update the filter menu.
+	  } else {
+	    if (sessionStorage.getItem("num_psms") > 1) {
+	      $("psm_column_name").value = filetype.header;
+	    }
+	    return false;
+	  }
         }
       } else {
         if (! check_column_name($("psm_column_name").value)) {
@@ -370,20 +378,19 @@ function check() {
   }
   // Check the job details.
   if (!check_job_details()) return false;
-  if (!check_int_value("motif width", "width", 1, 51, 7)) return false;
+  if (!check_int_value("motif width", "width", 1, 51, 13)) return false;
   return true;
 }
 
 function options_changed() {
   if ($("filter_enable").checked) return true;
   if (!/^\s*5\s*$/.test($("occurs").value)) return true;
-  if (!/^\s*7\s*$/.test($("width").value)) return true;
+  if (!/^\s*13\s*$/.test($("width").value)) return true;
   if ($("single_per_mass").checked) return true;
   if ($("remove_unknowns").checked) return true;
   if (!$("eliminate_enable").checked) return true;
-  if (!/^\s*7\s*$/.test($("eliminate_width").value)) return true;
-  if (!/^\s*20\s*$/.test($("count_threshold").value)) return true;
-  if (!/^\s*0.05\s*$/.test($("score_threshold").value)) return true;
+  if (!/^\s*13\s*$/.test($("eliminate_width").value)) return true;
+  if (!/^\s*0.000001\s*$/.test($("score_threshold").value)) return true;
   if (!/^\s*100\s*$/.test($("max_motifs").value)) return true;
   if (!/^\s*50\s*$/.test($("max_iterations").value)) return true;
   if (!/^\s*10\s*$/.test($("max_no_decrease").value)) return true;
@@ -392,13 +399,12 @@ function options_changed() {
 
 function options_reset(evt) {
   $("occurs").value = 5;
-  $("width").value = 7;
+  $("width").value = 13;
   $("single_per_mass").checked = false;
   $("remove_unknowns").checked = false;
   $("eliminate_enable").checked = true;
-  $("eliminate_width").value = 7;
-  $("count_threshold").value = 20;
-  $("score_threshold").value = 0.05;
+  $("eliminate_width").value = 13;
+  $("score_threshold").value = 0.000001;
   $("max_motifs").value = 100;
   $("max_iterations").value = 50;
   $("max_no_decrease").value = 10;

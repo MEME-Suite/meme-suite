@@ -162,7 +162,6 @@ public class Momo extends SubmitJob<Momo.Data> {
       if (occurs != null) out.property("occurs", occurs);
       if (algorithm.equals("alg_simp")) {
       } else if (algorithm.equals("alg_mtfx")) {
-        if (countThreshold != null) out.property("count_threshold", countThreshold);
         if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
       } else if (algorithm.equals("alg_modl")) {
         if (maxMotifs != null) out.property("max_motifs", maxMotifs);
@@ -269,7 +268,6 @@ public class Momo extends SubmitJob<Momo.Data> {
       data.singlePerMass = paramBool(request, "single_per_mass");
       data.removeUnknowns = paramBool(request, "remove_unknowns");
       
-      data.countThreshold = paramInteger(feedback, "count_threshold", request, "count_threshold", 1, null, 20);
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
 
       data.maxMotifs = paramInteger(feedback, "max_motifs", request, "max_motifs", 1, null, 100);

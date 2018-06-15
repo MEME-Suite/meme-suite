@@ -314,7 +314,7 @@
 	      <h3 class="meme">How wide will the motifs be?</h3>
 	      <div>
 		<label for="width">&nbsp;&nbsp;Width:</label>
-		<input class="meme intonly sz2" type="number" name="width" value="7"
+		<input class="meme intonly sz2" type="number" name="width" value="13"
 		onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		step="2" min="1" max="300" size="2" id="width">
 		<div class="help" data-topic="pop_width"></div>
@@ -365,7 +365,7 @@
 	      <div class="enabopt">
 		&nbsp;&nbsp;<input type="checkbox" value="1" name="eliminate_enable" id="eliminate_enable" checked>
 		<label for="eliminate_width">Eliminate peptides whose central regions are identical for width: </label>
-		<input class="meme intonly sz2" type="number" name="eliminate_width" value="7"
+		<input class="meme intonly sz2" type="number" name="eliminate_width" value="13"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  step="2" min="1" max="300" size="2" id="eliminate_width">
 		<div class="help" data-topic="pop_eliminate_repeats"></div>
@@ -389,14 +389,8 @@
 
 	      <div id="motifx_thresholds" style="display:none">
 		<h3 class="meme">Thresholds for motif-x?</h3>
-		<label for="count_threshold">&nbsp;&nbsp;Count Threshold:</label>
-		<input class="meme intonly sz2" type="number" name="count_threshold" value="20"
-		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
-		  step="1" min="1" size="2" id="count_threshold">
-		<div class="help" data-topic="pop_occurs"></div>
-		<br>
 		<label for="score_threshold">&nbsp;&nbsp;<i>P</i>-value Threshold:</label>
-		<input class="meme intonly sz4" type="text" name="score_threshold" value="0.05"
+		<input class="meme intonly sz4" type="text" name="score_threshold" value="0.000001"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  size="4" id="score_threshold">
 		<div class="help" data-topic="pop_score"></div>
