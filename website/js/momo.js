@@ -22,7 +22,7 @@ window.onload = function() {
     if (i==1) { updateColumnName($(psm_format).innerHTML); }
   }
   check_column_name($("psm_column_name").value);
-}
+} // window.onload
 
 function register_component(id, element, controler) {
   "use strict";
@@ -31,11 +31,10 @@ function register_component(id, element, controler) {
   }
 }
 
-function on_alg_change() {
-  //$("occurrences").style.display = ($('alg_mtfx').checked ? 'none' : 'block');
+function on_alg_change(partial) {
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
   $("modl_thresholds").style.display = ($('alg_modl').checked ? 'block' : 'none');
-  $("occurs").value = ($('alg_mtfx').checked ? 20 : 5);
+  if (partial != 1) {$("occurs").value = ($('alg_mtfx').checked ? 20 : 5);}
 }
 
 function add_ptm() {
@@ -69,17 +68,19 @@ function add_ptm() {
 function guess_ptm_file_type(ptm_file) {
   var header = sessionStorage.getItem(ptm_file + "_line0").split('\t');
   var nfields = header.length;
+  var old_psm_column_name = sessionStorage.getItem("psm_column_name");
   var filetype = {};
   if (/^>/.test(header[0])) {
     filetype.format = "FASTA";
-    filetype.header= "";
+    filetype.psm_column_name= "";
   } else if (nfields == 1) {
     filetype.format = "Raw"
-    filetype.header= "";
+    filetype.psm_column_name= "";
   } else {
     var ms_found = false;
     var peptide_found = false;
     var sequence_found = false;
+    var old_name_found = false;
     for (i=0; i<nfields; i++) {
       // See if column name is one of the known ones.
       hdr = trim_whitespace(header[i]);
@@ -89,24 +90,30 @@ function guess_ptm_file_type(ptm_file) {
 	peptide_found = true;
       } else if (hdr == 'sequence') {
 	sequence_found = true;
+      } else if (old_psm_column_name && hdr == old_psm_column_name) {
+        old_name_found = true;
       }
     }
     if (ms_found == true) {			// comet
       filetype.format = 'comet';
-      filetype.header = 'modified sequence';
+      filetype.psm_column_name = 'modified sequence';
     } else if (peptide_found == true) {		// ms-gf+
       filetype.format = 'ms-gf+';
-      filetype.header = 'Peptide';
+      filetype.psm_column_name = 'Peptide';
     } else if (sequence_found == true) {	// tide/percolator
       filetype.format = 'tide/percolator';
-      filetype.header = 'sequence';
+      filetype.psm_column_name = 'sequence';
     } else {					// unknown PSM format
       filetype.format = 'unknown PSM format';
-      filetype.header = '';
+      if (old_name_found) { 
+        filetype.psm_column_name = old_psm_column_name;
+      } else {
+        filetype.psm_column_name = '';
+      }
     }
   }
   return filetype;
-}
+} // guess_ptm_file_type
 
 function trim_whitespace(string) {
   // Trim leading and trailing whitespace.
@@ -184,19 +191,35 @@ function check_column_name(psm_column_name) {
 // Check that all files have the named column.
 function on_column_name_change() {
   var psm_column_name_old = $("psm_column_name").oldvalue;	// local copy of old value
-  var psm_column_name_new = $("psm_column_name").value;	// local copy of new value
+  var psm_column_name_new = $("psm_column_name").value;		// local copy of new value
+  var success = false;
 
   // Check that all files have the specified column.
   if (! check_column_name(psm_column_name_new)) {
     // Restore the column name to the old name.
     $("psm_column_name").value = psm_column_name_old;
-    return false;
   } else {
     // Replace column name with its trimmed value.
     $("psm_column_name").value = trim_whitespace(psm_column_name_new);
-    return true;
+    success = true;
   }
+
+  // Save the column name.
+  sessionStorage.setItem("psm_column_name", $("psm_column_name").value);
+
+  // Display the filter if the column name was set for the first time.
+  if ($("psm_column_name").oldvalue == "" && $("psm_column_name").value != "") {
+    updateFilterMenu();
+    updateFilterDisplay();
+  }
+
+  return success;
 } // on_column_name_change
+
+function on_filter_field_change() {
+  var filter_field = $("filter_field");
+  sessionStorage.setItem("filter_field", filter_field.value);
+} // on_filter_field_change
 
 function on_file_change(psm_name) {
   var filter_enable = $("filter_enable");
@@ -243,19 +266,21 @@ function on_file_change(psm_name) {
       // Set the probable modified peptide column name and update the
       // filter menu if this is the first PTM file.
       if (psm_name == "psm_1") { 
-        if (filetype.format == "unknown PSM format" && filetype.header == "") {
-          // new first file of unknown PSM format; allow blank column name
+        //if (filetype.format == "unknown PSM format" && filetype.psm_column_name == "") {
+        if (filetype.format == "unknown PSM format") {
+          // new first file of unknown PSM format.
 	  updateColumnName(filetype.format);	// Update the modified peptide column name
-	  $("psm_column_name").value = "";
+	  $("psm_column_name").value = filetype.psm_column_name;
+	  //$("psm_column_name").value = "";
 	  updateFilterMenu();			// Update the filter menu.
         } else {
-	  if (check_column_name(filetype.header)) {
+	  if (check_column_name(filetype.psm_column_name)) {
 	    updateColumnName(filetype.format);	// Update the modified peptide column name
-	    $("psm_column_name").value = filetype.header;
+	    $("psm_column_name").value = filetype.psm_column_name;
 	    updateFilterMenu();			// Update the filter menu.
 	  } else {
 	    if (sessionStorage.getItem("num_psms") > 1) {
-	      $("psm_column_name").value = filetype.header;
+	      $("psm_column_name").value = filetype.psm_column_name;
 	    }
 	    return false;
 	  }
@@ -298,19 +323,28 @@ function updateFilterMenu() {
     // Add each field as an option in the table and save in sessionStorage
     // so the data will persist after refresh/reload of the page.
     var num_fields = 0;
+    var old_filter_field = sessionStorage.getItem("filter_field");
+    var new_filter_field;
     filter_field.options.length = 0;
     for (i = 0; i < header.length && i < fields.length; i++) {
       if (!isNaN(fields[i])) {	// numeric field
 	filter_field.options.add(new Option(header[i], header[i], false, false));
+        // Use first numeric as filter field unless we find the saved field.
+        if (num_fields == 0 || (old_filter_field && old_filter_field == header[i])) {
+          new_filter_field = header[i];
+        } 
 	num_fields++;
-      } 
+      }
     }
+    $("filter_field").value = new_filter_field;
+    sessionStorage.setItem("filter_field", new_filter_field);
   }
   
   if (filter_field.options.length == 0) {
     filter_enable.checked = false;
   }
   filter_enable.disabled = (filter_field.options.length == 0);
+
   updateFilterDisplay();
 
 } // updateFilterMenu
@@ -324,9 +358,12 @@ function remove_ptm(evt) {
     $("psm_" + num_rows).value = $("psm_" + num_rows).defaultValue;
     var psm_format = "psm_" + num_rows + "_format";
     $(psm_format).innerHTML = '';
-    $("psm_column_name").style.display = 'none';
     sessionStorage.setItem(psm_format, '');
-    if (num_rows > 1) $("psm_row_" + num_rows).style.display = "none";	// always display row 1
+    if (num_rows == 1) { 
+      $("psm_column_name").style.display = 'none';	// always display row 1
+    } else {
+      $("psm_row_" + num_rows).style.display = "none"
+    }
     num_rows--;
     if (evt) break;	// clear last row only
   }
@@ -411,7 +448,7 @@ function options_reset(evt) {
 }
 
 function fix_reset() {
-  on_alg_change();
+  on_alg_change(1);
   updateFilterMenu(); 		// update the filter menu from the first PTM file
 }
 
@@ -455,6 +492,7 @@ function on_load() {
   $("momo_form").addEventListener("submit", on_form_submit, false);
   $("momo_form").addEventListener("reset", on_form_reset, false);
   $("filter_enable").addEventListener('change', updateFilterDisplay, false);
+  $("filter_field").addEventListener('change', on_filter_field_change, false);
   window.addEventListener('pageshow', on_pageshow, false);
   fix_reset();
 }

@@ -31,7 +31,7 @@ use Time::HiRes;
 
 use lib qw(@PERLLIBDIR@);
 use Alphabet qw(dna rna protein);
-use ExecUtils qw(invoke stringify_args);
+use ExecUtils qw(invoke stringify_args stringify_args_noesc);
 use Globals;
 
 # Setup logging
@@ -628,7 +628,7 @@ sub run {
     }
   }
 
-  $self->add_message('Starting '.$prog.'<br><code>' . stringify_args($prog, @args) . '</code>');
+  $self->add_message('Starting '.$prog.'<br><code>' . stringify_args_noesc($prog, @args) . '</code>');
   $self->update("Starting");
 
   my ($time, $oot, $status_code);

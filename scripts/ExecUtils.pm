@@ -9,7 +9,7 @@ use warnings;
 
 require Exporter;
 our @ISA = qw(Exporter);
-our @EXPORT_OK = qw(invoke stringify_arg stringify_args stringify_args2);
+our @EXPORT_OK = qw(invoke stringify_arg stringify_args stringify_args2 stringify_args_noesc);
 
 use Fcntl qw(SEEK_SET);
 use File::Spec::Functions qw(catfile tmpdir);
@@ -243,10 +243,10 @@ sub invoke {
 # Escapes and quotes an argument
 #
 sub stringify_arg {
-  my ($argcpy) = @_;
+  my ($argcpy, $noesc) = @_;
   die("Undefined argument value!") unless defined $argcpy;
   # escape shell characters (Bourne shell specific)
-  $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g;
+  $argcpy =~ s/([;<>\*\|`&\$!#\(\)\[\]\{\}:'"])/\\$1/g unless (defined $noesc);
   # quote string if it contains spaces
   $argcpy = "\"$argcpy\"" if $argcpy =~ m/\s/;
   return $argcpy;
@@ -265,6 +265,15 @@ sub stringify_args {
   for (my $i = 0; $i < scalar(@_); $i++) {
     die("Undefined argument at position $i after \"" . ($i > 0 ? $_[$i-1] : '') . "\"") unless defined $_[$i];
     push(@dest, &stringify_arg($_[$i]));
+  }
+  return join(' ', @dest);
+}
+
+sub stringify_args_noesc {
+  my @dest = ();
+  for (my $i = 0; $i < scalar(@_); $i++) {
+    die("Undefined argument at position $i after \"" . ($i > 0 ? $_[$i-1] : '') . "\"") unless defined $_[$i];
+    push(@dest, &stringify_arg($_[$i], 1));
   }
   return join(' ', @dest);
 }
