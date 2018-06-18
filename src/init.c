@@ -582,7 +582,7 @@ void init_meme(
       fprintf(stderr, "The primary dataset is too large (%d > %d).  Rerun with larger -maxsize.\n", 
         dataset->total_res, max_size);
       exit(1);
-    } else if (neg_dataset->total_res > max_size) {
+    } else if (neg_dataset && neg_dataset->total_res > max_size) {
       fprintf(stderr, "The control dataset is too large (%d > %d).  Rerun with larger -maxsize.\n", 
         neg_dataset->total_res, max_size);
       exit(1);
