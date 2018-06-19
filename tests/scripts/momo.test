@@ -38,7 +38,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo3', '',
 'momo', '',
-['simple', '--oc', $out_dir, '--psm-type', 'tide', '--single-motif-per-mass', 'T', 'momo/small-tide-mod.txt'],
+['simple', '--oc', $out_dir, '--psm-type', 'tide', '--single-motif-per-mass', 'momo/small-tide-mod.txt'],
 [
   {output => $txt_file, reference => 'momo/single-motif-per-mass.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/single-motif-per-mass.html', type => 'text', ignore => $momo_ignore}
@@ -169,7 +169,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo12', '',
 'momo', '',
-['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--single-motif-per-mass', "T", 'momo/small-tide-mod.txt'],
+['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--single-motif-per-mass', 'momo/small-tide-mod.txt'],
 [
   {output => $txt_file, reference => 'momo/mtfx-s0.05-c1-smpmT.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/mtfx-s0.05-c1-smpmT.html', type => 'text', ignore => $momo_ignore}
