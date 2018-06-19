@@ -431,9 +431,8 @@ static void ame_read_sequences(
   double total_length = 0;
   for (i=j=old_num_seqs; i < *num_seqs; i++) {
     int length = get_seq_length((*sequences)[i]);
-      char *name1 = get_seq_name((*sequences)[i]);
     if (length < max_width) {
-      char *name = get_seq_name((*sequences[i]));
+      char *name = get_seq_name((*sequences)[i]);
       DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d)\n", 
 	type, name, seq_source, length, max_width);
     } else {
