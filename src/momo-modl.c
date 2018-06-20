@@ -809,7 +809,8 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
                         int max_motifs,
                         SUMMARY_T* summary,
                         MOMO_OPTIONS_T* options,
-                        MOD_INFO_T * mod_info) {
+                        MOD_INFO_T * mod_info,
+			int n_tests) {
   int i;
   int j;
   
@@ -832,17 +833,23 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
   arraylst_qsort(final_regex_motif_score_compare, finalscores);
   
   ARRAYLST_T* seq_list = mod_info->seq_list;
+  ARRAYLST_T* bg_seq_list = mod_info->bg_seq_list;
   
   // each seq should only be added to one motif. True if seq is part of a motif
   bool status[arraylst_size(seq_list)];
+  bool bg_status[arraylst_size(bg_seq_list)];
   for (i = 0; i < arraylst_size(seq_list); ++i) {
     status[i] = false;
+  }
+  for (i = 0; i < arraylst_size(bg_seq_list); ++i) {
+    bg_status[i] = false;
   }
   
   for (i = 0; i < arraylst_size(finalscores); ++i) {
     FINAL_REGEX_MOTIF_SCORES_T* final_regexmotif_score = arraylst_get(i, finalscores);
     REGEX_MOTIF_T* motif = final_regexmotif_score->motif;
     double score = final_regexmotif_score->score;
+    int bg_match;
     
     char* mod_name = regexmotif_to_string(motif, mod_info, summary, options);
     ARRAYLST_T* matching_seqs = arraylst_create();
@@ -854,6 +861,15 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
         arraylst_add(arraylst_get(j, seq_list), matching_seqs);
         arraylst_add(sequence, matching_chars);
         status[j] = true;
+      }
+    }
+    bg_match = 0;
+    for (j = 0; j < arraylst_size(bg_seq_list); ++j) {
+      SEQ_T* bg_seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, bg_seq_list)) : arraylst_get(j, bg_seq_list));
+      char* bg_sequence = get_raw_sequence(bg_seq_object);
+      if (!bg_status[j] && sequence_contains_regexmotif(motif, bg_sequence, options, summary)) {
+        bg_match++;
+        bg_status[j] = true;
       }
     }
     
@@ -872,7 +888,11 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     motifinfo->motif = allocate_motif(mod_name, "", summary->alph, freqs, NULL);
     motifinfo->seqs = matching_chars;
     motifinfo->fg_match = arraylst_size(matching_chars);
+    motifinfo->fg_size = arraylst_size(mod_info->seq_list);
+    motifinfo->bg_match = bg_match;
+    motifinfo->bg_size = arraylst_size(mod_info->bg_seq_list);
     motifinfo->score = score;
+    motifinfo->n_tests = n_tests;
     arraylst_add(motifinfo, mod_info->motifinfos);
     
     // clean up
@@ -935,6 +955,7 @@ void create_modl_motifs(SUMMARY_T* summary,
   //   3. remove (optional)
   // NOTE3: The possible operations are different than as described in the paper...
   // NOTE4: I dont understand why score of last element == minDL even a condition for loop terminiation ??
+  int n_tests = 0;
   while (arraylst_size(best_ops)-1 <= max_iterations &&
          (((MODL_STEP_T*) arraylst_peek(best_ops))->score == minDL || no_decrease < max_no_decrease)) {
     // Try merge existing motifs
@@ -992,12 +1013,13 @@ void create_modl_motifs(SUMMARY_T* summary,
         minDL = remove_step->score;
       }
     }
+    n_tests++;
   }
   
   mod_info->modl_ops = best_ops;
   
   ARRAYLST_T* finalmotifs = get_best_motif_list(best_ops, minDL, bg_freqs, max_motifs, summary, options, mod_info);
-  set_motifinfo_list(finalmotifs, minDL, bg_freqs, max_motifs, summary, options, mod_info);
+  set_motifinfo_list(finalmotifs, minDL, bg_freqs, max_motifs, summary, options, mod_info, n_tests);
   
   // cleanup
   for (i = 0; i < arraylst_size(regexmotifs); ++i) {
@@ -1013,213 +1035,3 @@ void create_modl_motifs(SUMMARY_T* summary,
   free_matrix(bg_freqs);
 
 }
-
-/* PLEASE IGNORE. This is the remenants of the MoDL algorithm implemented as described in paper. Will use some
- of it later on for simple greedy algorithm.
- 
-double add_residue(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number, int position,
-             int residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, bool update) {
-  // Original state
-  REGEX_MOTIF_T* regexmotif = regexmotifs[number];
-  double init_state = get_matrix_cell(position, residue, regexmotif->residues);
-  bool init_conserved = regexmotif->conserved[position];
-  
-  regexmotif->conserved[position] = true;
-  set_matrix_cell(position, residue, 1.0, regexmotif->residues);
-  
-  double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-  
-  // Revert to original state if not update
-  if (!update) {
-    regexmotif->conserved[position] = init_conserved;
-    set_matrix_cell(position, residue, init_state, regexmotif->residues);
-  }
-  return dl;
-}
-
-double remove_motif(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number,
-              MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info, bool update) {
-  REGEX_MOTIF_T* regexmotif = regexmotifs[number];
-  regexmotifs[number] = NULL;
-  double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-  if (!update) {
-    regexmotifs[number] = regexmotif;
-  } else {
-    cleanup_regexmotif(regexmotif);
-  }
-  return dl;
-}
-
-MODL_STEP_T get_best_add_remove(bool new_motif, REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, int number, int position,
-                                  int residue, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info) {
-  int i;
-  // Original state
-  REGEX_MOTIF_T* regexmotif = regexmotifs[number];
-  double init_state = get_matrix_cell(position, residue, regexmotif->residues);
-  bool init_conserved = regexmotif->conserved[position];
-  
-  MODL_STEP_T best_add;
-  best_add.op = new_motif ? ADD : MERGE;
-  best_add.number = number;
-  best_add.position = position;
-  best_add.residue = residue;
-  best_add.score = add_residue(regexmotifs, bg_freqs, max_motifs, number, position, residue, options, summary, mod_info, true);
-  
-  // try remove
-  for (i = 0; i < max_motifs; ++i) {
-    if (regexmotifs[i] != NULL && i != number) {
-      double add_remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
-      if (add_remove_dl < best_add.score) {
-        best_add.op = new_motif ? ADD_REMOVE : MERGE_REMOVE;
-        best_add.remove_number = i;
-        best_add.score = add_remove_dl;
-      }
-    }
-  }
-  
-  // Revert to original state if not update
-  regexmotif->conserved[position] = init_conserved;
-  set_matrix_cell(position, residue, init_state, regexmotif->residues);
-  
-  return best_add;
-}
-
-void do_step(MODL_STEP_T step, REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info) {
-  if (step.op == ADD || step.op == ADD_REMOVE) {
-    // create a motif at position i;
-    regexmotifs[step.number] = init_regexmotif(options, summary);
-  }
-  if (step.op != REMOVE) {
-    add_residue(regexmotifs, bg_freqs, max_motifs, step.number, step.position, step.residue, options, summary, mod_info, true);
-  }
-  if (step.op == REMOVE || step.op == ADD_REMOVE || step.op == MERGE_REMOVE) {
-    cleanup_regexmotif(regexmotifs[step.remove_number]);
-    regexmotifs[step.remove_number] = NULL;
-  }
-}
-
-MODL_STEP_T get_best_step(REGEX_MOTIF_T** regexmotifs, MATRIX_T* bg_freqs, int max_motifs, MOMO_OPTIONS_T* options, SUMMARY_T* summary, MOD_INFO_T* mod_info) {
-  const char* alph_letters = summary->alph_letters;
-  int width_no_center = options->width - 1;
-  int i;
-  int j;
-  int k;
-  
-  MODL_STEP_T best_step;
-  best_step.score = INFINITY;
-  
-  // null_idx
-  int null_idx = 0;
-  while (regexmotifs[null_idx] != NULL && null_idx < max_motifs) {
-    null_idx++;
-  }
-  
-  bool new_motif = (regexmotifs[null_idx] == NULL);
-  
-  // Get best step for add, merge, add/remove, merge/remove
-  for (i = 0; i < max_motifs; ++i) {
-    if (new_motif && i == null_idx) {
-      regexmotifs[i] = init_regexmotif(options, summary);
-    }
-    if (regexmotifs[i] != NULL) {
-      for (j = 0; j < width_no_center; ++j) {
-        for (k = 0; k < strlen(alph_letters); ++k) {
-          if (get_matrix_cell(j, k, regexmotifs[i]->residues) == 0) {
-            MODL_STEP_T best_add_remove = get_best_add_remove(new_motif && i == null_idx, regexmotifs, bg_freqs, max_motifs, i, j, k, options, summary, mod_info);
-            if (best_add_remove.score < best_step.score) {
-              best_step.op = best_add_remove.op;
-              best_step.number = best_add_remove.number;
-              best_step.position = best_add_remove.position;
-              best_step.residue = best_add_remove.residue;
-              best_step.remove_number = best_add_remove.remove_number;
-              best_step.score = best_add_remove.score;
-            }
-          }
-        }
-      }
-    }
-    if (new_motif && i == null_idx) {
-      cleanup_regexmotif(regexmotifs[i]);
-      regexmotifs[i] = NULL;
-    }
-  }
-  
-  // Get best step for remove
-  for (i = 0; i < max_motifs; ++i) {
-    if (regexmotifs[i] != NULL) {
-      double remove_dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
-      if (remove_dl < best_step.score) {
-        best_step.op = REMOVE;
-        best_step.remove_number = i;
-        best_step.score = remove_dl;
-      }
-    }
-  }
-  return best_step;
-}
-
-void create_modl_motifs(SUMMARY_T* summary,
-                          MOMO_OPTIONS_T* options,
-                          MOD_INFO_T * mod_info,
-                          SEQ_T** all_sequences,
-                          int num_sequences) {
-  
-  const char* alph_letters = summary->alph_letters;
-  int i;
-  int j;
-  int k;
-  int max_motifs = options->max_motifs;
-  int max_iterations = options->max_iterations;
-  int max_no_decrease = options->no_decrease;
-  
-  // background frequencies
-  MATRIX_T* bg_freqs = NULL;
-  bg_freqs = get_count_matrix(bg_freqs, mod_info->bg_seq_list, NULL, options, summary);
-  for (i = 0; i < options->width; ++i ) {
-    for (j = 0; j < strlen(alph_letters); ++j) {
-      set_matrix_cell(i,j,get_matrix_cell(i,j,bg_freqs)/arraylst_size(mod_info->bg_seq_list),bg_freqs);
-    }
-  }
-  
-  REGEX_MOTIF_T** regexmotifs = mm_malloc(sizeof(REGEX_MOTIF_T*) * max_motifs);
-  for (i = 0; i < max_motifs; ++i) {
-    regexmotifs[i] = NULL; // init_regexmotif(options->width);
-  }
-  
-  int curr_iteration = 0;
-  int no_decrease = 0;
-  double curr_DL = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-  printf("NULL DL: %f\n", curr_DL);
-  
-  ARRAYLST_T* best_motifs = arraylst_create();
-  
-  while (curr_iteration <= max_iterations && no_decrease < no_decrease) {
-    MODL_STEP_T best_step = get_best_step(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-    printf("Step: %d, number: %d, position: %d, residue: %d, score: %f\n", curr_iteration, best_step.number, best_step.position, best_step.residue, best_step.score);
-    printOp(best_step);
-    do_step(best_step, regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-    // store remaining motif and score in arraylist
-    for (i = 0; i < max_motifs; ++i) {
-      if (regexmotifs[i] != NULL) {
-        printf("%s\n", regexmotif_to_string(regexmotifs[i], mod_info, summary, options));
-      }
-    }
-    curr_iteration++;
-    if (best_step.score < curr_DL) {
-      no_decrease = 0;
-      curr_DL = best_step.score;
-    } else {
-      no_decrease++;
-    }
-  }
-  
-  double dl = compute_MDL(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-  
-  for (i = 0; i < max_motifs; ++i) {
-    if (regexmotifs[i] != NULL) {
-      printf("%s\n", regexmotif_to_string(regexmotifs[i], mod_info, summary, options));
-    }
-  }
-  printf("Final DL: %f\n", dl);
-  
-}*/

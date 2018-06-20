@@ -61,45 +61,50 @@
 		as described below under the <span class="popt">--width</span> option.
 	  </li>
           <li><b><span class="popt">motifx</span>:</b>
-		The motif-x algorithm utilizes a greedy iterative search to discover motifs by recursively 
-		picking the most statistically significant position/residue pair according to 
-		binomial probabilility, reducing the dataset (foreground and background) to only sequences containing that pair, 
-		and continuing until no more position/residue pairs are significant according 
-		to a user-defined threshold.  If this motif has at least one statistically significant 
-		position/residue pair, all instances of the pattern are removed, 
-		and the algorithm continues to generate motifs until this condition fails.
-		For each motif, the HTML output file reports the motif score (the sum over the significant position/residue 
-		pairs of -log(p<sub>binomial</sub>)), the number of foreground matches, the foreground size, the number
-		of background matches, the background size, the fold increase, and the <i>E</i>-value (number
-		of position/residue pairs tested times the <i>p</i>-value of the hypergeometric test on the four counts).
-		The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
-                Schwartz, D. and Gygi, S. P. (2005). 
-	        "An iterative statistical approach to the identification of protein phosphorylation motifs from 
-		large-scale data sets".  <i>Nature Biotechnology</i>, 23(11), 1391-1398.
+	    The motif-x algorithm utilizes a greedy iterative search to discover motifs by recursively 
+	    picking the most statistically significant position/residue pair according to 
+	    binomial probabilility, reducing the dataset (foreground and background) 
+	    to only sequences containing that pair, 
+	    and continuing until no more position/residue pairs are significant according 
+	    to a user-defined threshold.  If this motif has at least one statistically significant 
+	    position/residue pair, all instances of the pattern are removed, 
+	    and the algorithm continues to generate motifs until this condition fails.
+	    For each motif, the HTML output file reports the motif score 
+	    (the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>)), 
+	    the number of foreground matches, the foreground size, the number of background matches, 
+	    the background size, the fold increase, and the <i>E</i>-value 
+	    (the number of position/residue pairs tested times the <i>p</i>-value of the 
+	    hypergeometric test on the four counts).
+	    The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
+	    Schwartz, D. and Gygi, S. P. (2005). 
+	    "An iterative statistical approach to the identification of protein phosphorylation motifs from 
+	    large-scale data sets".  <i>Nature Biotechnology</i>, 23(11), 1391-1398.
 	  </li>
           <li><b><span class="popt">modl</span>:</b>
-	     The MoDL algorithm is based on the principle of minimum description length (MDL). 
-	     It searches for a set of motifs that minimizes the number of bits to encode the set of 
-	     modified peptides and motifs, using a greedy iterative approach. 
-	     The algorithm uses a list of candidate single-residue motifs (excluding the modified site) 
-	     that exist in the modification dataset. Then, starting with an empty initial set of motifs, 
-	     the algorithm generates five potential motif <i>sets</i> by either (1) removing a candidate motif, 
-	     (2) adding a candidate motif, (3) adding a candidate motif then removing a motif, 
-	     (4) merging a motif with a candidate motif, or (5) merging a motif with a candidate motif 
-	     and then removing a motif. The algorithm then chooses the potential motif set with the 
-	     minimum description length, and makes it the new 'initial' set of motifs.  
-	     The algorithm iterates the above steps a specified 
-	     number of times <i>t</i>, or until the description length of the motif set does not change 
-	     for <i>L</i> iterations (<i>t=50</i> and <i>L=10</i> by default). 
-	     For each motif in the final motif set,
-	     the HTML output file reports the motif score (the increase in description length in bits
-	     if that motif was removed from the final set of motifs), 
-	     and the number of matches to the motif in the input peptides ('foreground_matches').
-	     The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
-             Ritz, A., Shakhnarovich, G., Salomon, A., and Raphael, B. (2009). 
-	     "Discovery of phosphorylation motif mixtures in phosphoproteomics data".  
-             <i>Bioinformatics</i>, 25(1), 14-21.
-        </li>
+	    The MoDL algorithm is based on the principle of minimum description length (MDL). 
+	    It searches for a set of motifs that minimizes the number of bits to encode the set of 
+	    modified peptides and motifs, using a greedy iterative approach. 
+	    The algorithm uses a list of candidate single-residue motifs (excluding the modified site) 
+	    that exist in the modification dataset. Then, starting with an empty initial set of motifs, 
+	    the algorithm generates five potential motif <i>sets</i> by either (1) removing a candidate motif, 
+	    (2) adding a candidate motif, (3) adding a candidate motif then removing a motif, 
+	    (4) merging a motif with a candidate motif, or (5) merging a motif with a candidate motif 
+	    and then removing a motif. The algorithm then chooses the potential motif set with the 
+	    minimum description length, and makes it the new 'initial' set of motifs.  
+	    The algorithm iterates the above steps a specified 
+	    number of times <i>t</i>, or until the description length of the motif set does not change 
+	    for <i>L</i> iterations (<i>t=50</i> and <i>L=10</i> by default). 
+	    For each motif in the final motif set,
+	    the HTML output file reports the motif score (the increase in description length in bits
+	    if that motif was removed from the final set of motifs), 
+	    the number of foreground matches, the foreground size, the number of background matches,
+            the background size, the fold increase, and the <i>E</i>-value
+            (the number of motif sets tested times the <i>p</i>-value of the hypergeometric test on the four counts).
+	    The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
+            Ritz, A., Shakhnarovich, G., Salomon, A., and Raphael, B. (2009). 
+	    "Discovery of phosphorylation motif mixtures in phosphoproteomics data".  
+            <i>Bioinformatics</i>, 25(1), 14-21.
+          </li>
         </ul>
         </p>
 

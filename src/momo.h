@@ -122,6 +122,7 @@ typedef struct motifinfo {
   int fg_size;
   int bg_match;
   int bg_size;
+  int n_tests;
 } MOTIF_INFO_T;
 
 #endif

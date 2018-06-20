@@ -236,20 +236,18 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       strncat(motif_file, motifid, strlen(motifid));
       CL_create1(currmotif, false, false, "MoMo", motif_file, false, true);
       
-      if (options.algorithm == Motifx) {
+      if (options.algorithm == Motifx || options.algorithm == Modl) {
         double fold_enrich = (double) currmotifinfo->fg_match*currmotifinfo->bg_size / (currmotifinfo->bg_match*currmotifinfo->fg_size);
         double log_pvalue = getLogFETPvalue(currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, false);
-        double log_n_tests = log(n_tests(motifid, currmotif->length, strlen(summary.alph_letters)));
+        double log_n_tests = (options.algorithm == Modl) ? log(currmotifinfo->n_tests) :
+	 log(n_tests(motifid, currmotif->length, strlen(summary.alph_letters)));
         double log_evalue = currmotif->log_evalue = log_pvalue+log_n_tests;
         double m1, e1;
 	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
         fprintf(momo_file, "  <li>final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
       } else if (options.algorithm == Simple) {
-        currmotif->log_evalue = -BIG;
+        currmotif->log_evalue = 0;
         fprintf(momo_file, "  <li>final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);
-      } else { 			// Modl
-        currmotif->log_evalue = -BIG;
-        fprintf(momo_file, "  <li>final_pattern: %s score: %g foreground_matches: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match);
       }
       
       fprintf(momo_file, "      <img src=\"%s\" alt=\"sequence logo of motif\"><br>\n", motif_name);
