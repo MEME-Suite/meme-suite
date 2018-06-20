@@ -209,7 +209,6 @@ function on_pageshow() {
   motifs._source_update();
   sequences._source_update();
   control_sequences._source_update();
-  on_ch_discr();
 }
 
 function on_load() {
