@@ -202,21 +202,20 @@ static int n_tests(
 
 void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary) {
   
-  fprintf(momo_file, "SUMMARY:\n");
-  fprintf(momo_file, "<ul>\n");
-  fprintf(momo_file, "<li>Algorithm: "); print_algorithm_name(options, momo_file); fprintf(momo_file, "</li>\n");
-  fprintf(momo_file, "<li>Number of Mods: %lu</li>\n", summary.num_mod);
-  fprintf(momo_file, "<li>Number of Mod Types: %lu</li>\n", summary.num_modtype);
-  fprintf(momo_file, "<li>Number of Mods Passing Filters: %lu</li>\n", summary.num_mod_passing);
-  fprintf(momo_file, "<li>Number of Mod Types Passing Filters: %lu</li>\n", summary.num_modtype_passing);
-  fprintf(momo_file, "</ul>\n");
-  fprintf(momo_file, "<br>\n");
+  fprintf(momo_file, "  <li>\n");
+  fprintf(momo_file, "    SUMMARY:\n");
+  fprintf(momo_file, "    <ul>\n");
+  fprintf(momo_file, "      <li>Algorithm: "); print_algorithm_name(options, momo_file); fprintf(momo_file, "</li>\n");
+  fprintf(momo_file, "      <li>Number of Mods: %lu</li>\n", summary.num_mod);
+  fprintf(momo_file, "      <li>Number of Mod Types: %lu</li>\n", summary.num_modtype);
+  fprintf(momo_file, "      <li>Number of Mods Passing Filters: %lu</li>\n", summary.num_mod_passing);
+  fprintf(momo_file, "      <li>Number of Mod Types Passing Filters: %lu</li>\n", summary.num_modtype_passing);
+  fprintf(momo_file, "    </ul><br>\n");
+  fprintf(momo_file, "  </li>\n");
   
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   
-  int i;
-  int j;
-  int k;
+  int i, j, k;
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
@@ -244,23 +243,31 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
         double log_evalue = currmotif->log_evalue = log_pvalue+log_n_tests;
         double m1, e1;
 	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
-        fprintf(momo_file, "final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
+        fprintf(momo_file, "  <li>final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = -BIG;
-        fprintf(momo_file, "final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);
+        fprintf(momo_file, "  <li>final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);
       } else { 			// Modl
         currmotif->log_evalue = -BIG;
-        fprintf(momo_file, "final_pattern: %s score: %g foreground_matches: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match);
+        fprintf(momo_file, "  <li>final_pattern: %s score: %g foreground_matches: %d<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match);
       }
       
-      fprintf(momo_file, "<img src=\"%s\">\n<br>\n", motif_name);
-      fprintf(momo_file, "<ul>\n");
+      fprintf(momo_file, "      <img src=\"%s\" alt=\"sequence logo of motif\"><br>\n", motif_name);
+      fprintf(momo_file, 
+        "      <button onclick=\"change_display('occ_%d_%d')\">Show/Hide Motif Occurrences</button>\n"
+        "      <div style='display:none' id='occ_%d_%d'>\n"
+        "        <pre class='console'>\n",
+        i, j, i, j);
       for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
         char* curr_motifinfo_seq = arraylst_get(k, currmotifinfo->seqs);
-       fprintf(momo_file, "<li>%s</li>\n", curr_motifinfo_seq);
+        fprintf(momo_file, "%s\n", curr_motifinfo_seq);
       }
-      fprintf(momo_file, "</ul>\n");
-      fprintf(momo_file, "<br>\n");
+      fprintf(momo_file, 
+        "      </pre>\n"
+        "    </div>\n"
+        "    <br><br>\n"
+        "  </li>\n"
+      );
       
       // cleanup
       myfree(motif_name);
@@ -268,8 +275,13 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
     }
     // Print out MoDL log
     if (options.algorithm == Modl) {
-      fprintf(momo_file, "<b>MoDL Log</b><br>\n");
-      fprintf(momo_file, "<ul>\n");
+      fprintf(momo_file,
+        "  <li>\n"
+        "    <button onclick=\"change_display('log_%d')\"><b>Show/Hide MoDL Log:</b></button>\n"
+        "    <div style='display:none' id='log_%d'>\n"
+        "      <ul>\n"
+        "        <li><b>MoDL Log</b></li>\n",
+        i, i);
       MATRIX_T* bg_freqs = NULL;
       bg_freqs = get_count_matrix(bg_freqs, mod_entry->bg_seq_list, NULL, &options, &summary);
       for (j = 0; j < options.width; ++j) {
@@ -283,24 +295,23 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       double minDL = INFINITY;
       for (j = 0; j < arraylst_size(modl_ops); ++j) {
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
-        fprintf(momo_file, "<li>STEP: %d, DL: %g<br>\n", j, step->score);
+        fprintf(momo_file, "      <li>STEP: %d, DL: %g<br>\n", j, step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
-        
-        if (step->score < minDL) {
-          minDL = step->score;
-        }
-        
+        if (step->score < minDL) minDL = step->score;
         for (k = 0; k < arraylst_size(temp_list); ++k) {
-          fprintf(momo_file, "%s<br></li>\n", regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
+          fprintf(momo_file, "        %s<br>\n", regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
         }
+        fprintf(momo_file, "      </li>\n");
       }
-      fprintf(momo_file, "</ul>\n");
-      fprintf(momo_file, "Final DL: %g<br>\n", minDL);
+      fprintf(momo_file, 
+        "      </ul>\n"
+        "    </div><br>\n"
+        "    <b>Final DL: %g</b>\n" 
+        "  <br><br></li>\n",
+        minDL);
       free_matrix(bg_freqs);
-    }
-  }
-  
-  fprintf(momo_file, "\n");
+    } // modl
+  } // i
   
 };
 
@@ -343,7 +354,6 @@ void print_momo_html_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
       }
     }
   }
-  
 }
 
 void create_directory(MOMO_OPTIONS_T options) {
