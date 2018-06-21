@@ -80,6 +80,9 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.max_iterations = 50;
   options.max_no_decrease = 10;
 
+  // Hidden options
+  options.printp = false;
+
   // No longer user-settable.
   options.filetype = Psm;
   options.bg_filetype = Fasta;
@@ -162,7 +165,7 @@ static char* get_usage_message(
   MOMO_OPTIONS_T *options
 ) {
 
-  if (algorithm == No_algorithm) {
+  if (algorithm == No_algorithm || algorithm == Unknown_algorithm) {
     return "Usage: momo <algorithm> [options] <arguments>\n"
       "\n"
       "MoMo supports the following algorithms:\n"
@@ -171,7 +174,7 @@ static char* get_usage_message(
       "  modl\n"
       "\n"
       "Options and arguments are specific to each command.\n\n"
-      "Type \'momo <command>\' for details.\n";
+      "Type \'momo <command>\' for details.\n\n";
   }
 
   char *msg1 = (char *) malloc(2000);
@@ -212,6 +215,7 @@ static char* get_usage_message(
       //"     --count-threshold [positive integer] (default: %d)\n"
       "     --score-threshold [positive value] (default: %.1e)\n"
       "     --harvard (default: compute binomial CDF correctly)\n",
+      //"     --printp print p-values for debugging (hidden option)\n",
       //options->count_threshold,
       options->score_threshold
     );
@@ -220,6 +224,7 @@ static char* get_usage_message(
       "     --max-motifs [positive integer] (default: %d)\n"
       "     --max-iterations [positive integer] (default: %d)\n"
       "     --max-no-decrease [positive integer] (default: %d)\n",
+      //"     --printp print p-values for debugging (hidden option)\n",
       options->max_motifs,
       options->max_iterations,
       options->max_no_decrease
@@ -244,7 +249,7 @@ static char* get_usage_message(
   myfree(msg3);
   myfree(msg3);
   return(msg);
-}
+} // get_usage_message
 
 /***********************************************************************
  Process command line options
@@ -262,6 +267,8 @@ static MOMO_OPTIONS_T process_momo_command_line(
       algorithm = Motifx;
     } else if (strcmp(argv[1], "modl") == 0) {
       algorithm = Modl;
+    } else {
+      algorithm = Unknown_algorithm;
     }
   }
   
@@ -289,7 +296,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
   };
   cmdoption const momo_motifx_options[] = {
     {"psm-type", REQUIRED_VALUE},
-    //{"count-threshold", REQUIRED_VALUE},
     {"eliminate-repeats", REQUIRED_VALUE},
     {"filter", REQUIRED_VALUE},
     {"hash-fasta", REQUIRED_VALUE},
@@ -305,6 +311,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
     {"harvard", NO_VALUE},
+    {"printp", NO_VALUE},
   };
   cmdoption const momo_modl_options[] = {
     {"psm-type", REQUIRED_VALUE},
@@ -324,6 +331,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"verbosity", REQUIRED_VALUE},
     {"version", NO_VALUE},
     {"width", REQUIRED_VALUE},
+    {"printp", NO_VALUE},
   };
   
   // Get the options for the corresponding algorithm
@@ -450,17 +458,26 @@ static MOMO_OPTIONS_T process_momo_command_line(
         die("Width must be odd");
       }
     }
+    else if (strcmp(option_name, "printp") == 0) {
+      options.printp = true;
+    }
   }
   option_index++;
   
   // Must have algorithm
   if (algorithm == No_algorithm) {
+    fprintf(stderr, "\nYou must specify the algorithm!\n\n");
+    fprintf(stderr, "%s", options.usage);
+    exit(EXIT_FAILURE);
+  } else if (algorithm == Unknown_algorithm) {
+    fprintf(stderr, "\nYou must specify one of the known algorithms!\n\n");
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
   }
   
   // Must have peptide-spectrum-match (PSM) file name
   if (argc < option_index + 1) {
+    fprintf(stderr, "\nYou must specify at least one PTM file!\n\n");
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
   }
@@ -492,7 +509,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Motif X must have protein database
   if ((algorithm == Motifx || algorithm == Modl) && ! options.protein_database_filename) {
-    die("You must use option --protein-database when you specify the motifx or modl algorithms.");
+    die("You must use option --protein-database when you specify the motifx or modl algorithms!");
   }
   
   // Record the command line

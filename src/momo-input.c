@@ -392,7 +392,7 @@ static int getline_nonempty(
  * Get file type: PSM, FASTA or Raw 
  * Looks for 
  *   1) FASTA if first character of first non-empty line is ">"
- *   2) PSM if first non-empty line has >1 tab-separated fields
+ *   2) PSM if first non-empty line has >1 tab-delimited fields
  *   3) Raw, otherwise
 */
 FILETYPE_T get_filetype(
@@ -608,6 +608,7 @@ void add_phospho_file_to_table(char* phospho_filename,
   ARRAYLST_T * mod_table_keys = summary->mod_table_keys;
   
   // for each body line (PSM) inside the file:
+  bool found_mod = false;
   while ((read = getline_nonempty(&line, &len, fp)) != -1) {
     // strip new line and make a copy
     line = strsep(&line, "\n");
@@ -708,6 +709,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     for (i = 0; i < seq_len; i++) {
       char* mod = arraylst_get(i, mod_array);
       if (mod != NULL) {
+        found_mod = true;
         char* mod_name = (options->single_motif_per_mass) ? mod + 1 : mod; // e.g. 79.9 or S79.9
         HASH_TABLE_ENTRY* hash_entry = hash_lookup_str(mod_name, mod_table);
         // update the mod_table for each mod.
@@ -744,11 +746,23 @@ void add_phospho_file_to_table(char* phospho_filename,
     myfree(scan);
     myfree(protein_id);
     
-  }
+  } // getline_nonempty
   
   // clean up
   myfree(line);
   fclose(fp);
+
+  // Check that at least one modified peptide was found
+  if (!found_mod && options->filetype == Psm) {
+    fprintf(stderr, 
+      "\nFATAL: No modified peptides were found in the PSM format (tab-delimited) file\n"
+      "  \'%s\'.\n"
+      "Check that the peptides are in an allowable format (with modification weights)\n"
+      "or enter them in 'raw' or 'FASTA' format.\n"
+      "Refer to http://meme-suite.org/doc/psm-format.html for allowable formats.\n",
+	phospho_filename);
+    exit(EXIT_FAILURE);
+  }
 }
 
 /**
