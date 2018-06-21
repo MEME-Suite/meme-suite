@@ -168,6 +168,7 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   if (options.algorithm == Motifx) {
     //fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
     fprintf(momo_file, "score threshold: %g\n", options.score_threshold);
+    fprintf(momo_file, "p-value calculations: %s\n", options.harvard ? "inaccurate (emulate original motif-x)" : "accurate");
   }
 
   if (options.algorithm == Modl) {

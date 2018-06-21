@@ -35,6 +35,7 @@ momo_webservice [options] [-ptm <ptm file>]+
                                             they contain 'X'
     -single-per-mass                      A single motif will be generated for each distinct
                                             modification mass.
+    -harvard				  emulate original motif-x (including p-value hack)
     -help                                 Show this brief help message.
 
 =cut
@@ -60,10 +61,11 @@ my $width;
 my $flank_file;
 # option defaults
 my ($filter_field, $filter_type, $filter_thresh);
-my $remove_unknowns = 0; # FALSE
+my $remove_unknowns;
 my $eliminate_width = 0; # don't eliminate repeats
 my $occurs;
 my $single_per_mass = 0; # FALSE
+my $harvard = 0;	 # FALSE
 my ($score_threshold, $max_motifs, $max_iterations, $max_no_decrease);
 #status page
 my $status = new StatusPage('MOMO', \@ARGV);
@@ -88,7 +90,7 @@ my $opts_ok = do {
   'filter-type=s' => opt_choice(\$filter_type, 'lt', 'le', 'eq', 'ge', 'gt'),
   #'filter-thresh=f' => opt_number(\$filter_thresh, '>', 0),
   'filter-thresh=f' => opt_number(\$filter_thresh),
-  'remove-unknowns' => \$remove_unknowns,
+  'remove-unknowns=s' => opt_choice(\$remove_unknowns, 'T', 'F'),
   'eliminate-width=i' => opt_integer(\$eliminate_width, 0, 51),
   'occurs=i' => opt_integer(\$occurs, 1),
   'score-threshold=f' => opt_number(\$score_threshold, '<', 1),
@@ -96,7 +98,8 @@ my $opts_ok = do {
   'max-motifs=i' => opt_integer(\$max_motifs, 1, 1000),
   'max-iterations=i' => opt_integer(\$max_iterations, 1, 1000),
   'max-no-decrease=i' => opt_integer(\$max_no_decrease, 1, 1000),
-  'single-per-mass' => \$single_per_mass
+  'single-per-mass' => \$single_per_mass,
+  'harvard' => \$harvard
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -156,10 +159,11 @@ if (defined($filter_field) && defined($filter_type) && defined($filter_thresh)) 
   my $filter_string = "$filter_field,$filter_type,$filter_thresh";
   push(@momo_args, '--filter', $filter_string) 
 }
-push(@momo_args, '--remove-unknowns', 'T') if ($remove_unknowns != 0);
 push(@momo_args, '--eliminate-repeats', $eliminate_width);
+push(@momo_args, '--remove-unknowns', $remove_unknowns) if (defined($remove_unknowns));
 push(@momo_args, '--min-occurrences', $occurs) if (defined($occurs));
 push(@momo_args, '--single-motif-per-mass') if ($single_per_mass != 0);
+push(@momo_args, '--harvard') if ($harvard != 0);
 push(@momo_args, '--score-threshold', $score_threshold) if (defined($score_threshold));
 push(@momo_args, '--max-motifs', $max_motifs) if (defined($max_motifs));
 push(@momo_args, '--max-iterations', $max_iterations) if (defined($max_iterations));

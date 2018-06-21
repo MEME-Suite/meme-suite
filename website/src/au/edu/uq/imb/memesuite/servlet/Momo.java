@@ -46,6 +46,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String filterType;
     public Double filterThresh;
     public boolean singlePerMass;
+    public boolean harvard;
     public boolean removeUnknowns;
     
     public Integer countThreshold;
@@ -89,6 +90,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String cmd() {
       StringBuilder args = new StringBuilder();
       if (singlePerMass) addArgs(args, "-single-per-mass");
+      if (harvard) addArgs(args, "-harvard");
       if (removeUnknowns) addArgs(args, "-remove-unknowns");
       if (width != null) addArgs(args, "-width", width);
       if (eliminateWidth != null) addArgs(args, "-eliminate-width", eliminateWidth);
@@ -163,6 +165,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       if (algorithm.equals("alg_simp")) {
       } else if (algorithm.equals("alg_mtfx")) {
         if (scoreThreshold != null) out.property("score_threshold", scoreThreshold);
+        if (harvard) out.property("harvard", harvard);
       } else if (algorithm.equals("alg_modl")) {
         if (maxMotifs != null) out.property("max_motifs", maxMotifs);
         if (maxIterations != null) out.property("max_iterations", maxIterations);
@@ -267,6 +270,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       data.width = paramInteger(feedback, "minimum width", request, "width", 2, 300, 7);
       data.singlePerMass = paramBool(request, "single_per_mass");
       data.removeUnknowns = paramBool(request, "remove_unknowns");
+      data.harvard = paramBool(request, "harvard");
       
       data.scoreThreshold = paramNumber(feedback, "score_threshold", request, "score_threshold", 0.0, 1.0, 0.000001);
 

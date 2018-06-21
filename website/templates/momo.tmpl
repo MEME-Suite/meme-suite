@@ -138,6 +138,18 @@
         </table>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="harvard">
+      <p>
+        Mimic the behavior of (the Harvard version of)
+        <a href=http://motif-x.med.harvard.edu/motif-x.html>motif-x</a>
+        more closely by only calculating binomial <i>p</i>-values no smaller than
+        10<sup>-16</sup> for residue/position pairs.
+        Smaller <i>p</i>-values are set to 10<sup>-16</sup>,
+        and ties are broken by sorting residue/position pairs by decreasing number of peptides
+        that match them.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_remove_unknowns">
       <p>
 	All peptides that contain an 'X' (after expansion and padding, see option 'Width:', above) 
@@ -394,6 +406,11 @@
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  size="4" id="score_threshold">
 		<div class="help" data-topic="pop_score"></div>
+		<div id="harvard">
+		  &nbsp;&nbsp;<input class="meme" type="checkbox" id="harvard" name="harvard" value="1">
+		  <label for="single_per_mass">Emulate original motif-x (with inaccurate <i>p</i>-values for large datasets)?</label>
+		  <div class="help" data-topic="harvard"></div>
+		</div>
 	      </div>
 
 	      <div id="modl_thresholds" style="display:none">
