@@ -239,12 +239,18 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       
       if (options.algorithm == Motifx || options.algorithm == Modl) {
         double fold_enrich = (double) currmotifinfo->fg_match*currmotifinfo->bg_size / (currmotifinfo->bg_match*currmotifinfo->fg_size);
+        double ntests = (options.algorithm == Modl) ? currmotifinfo->n_tests : n_tests(motifid, currmotif->length, strlen(summary.alph_letters));
+        double log_n_tests = log(ntests);
         double log_pvalue = getLogFETPvalue(currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, false);
-        double log_n_tests = (options.algorithm == Modl) ? log(currmotifinfo->n_tests) :
-	 log(n_tests(motifid, currmotif->length, strlen(summary.alph_letters)));
-        double log_evalue = currmotif->log_evalue = log_pvalue+log_n_tests;
+        double log_evalue = currmotif->log_evalue = log_pvalue + log_n_tests;
         double m1, e1;
 	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
+        if (options.printp) { 
+          double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
+          double m2, e2;
+	  exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
+          printf("ntests: %.1f norm_p-value: %4.2fe%+04.0f E-value: %4.2fe%+04.0f\n", ntests, m2, e2, m1, e1);
+        }
         fprintf(momo_file, "  <li>final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;
