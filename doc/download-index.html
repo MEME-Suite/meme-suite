@@ -64,7 +64,7 @@
   <script>
     function shrinkwrap(id) {
       var elem = document.getElementById(id);
-      if (!elem) throw new Error("shrinkwrap called on non-existent id.");
+      if (!elem) throw new Error("shrinkwrap called on non-existant id.");
       var patch_count = elem.getElementsByTagName("li").length;
       var container = document.createElement('div');
       container.className = "hide_files";
@@ -88,11 +88,11 @@
   <h2>MEME Suite Releases</h2>
   <p>This is a listing of the MEME Suite releases listed newest to oldest.</p>
   <h3>Databases</h3>
-  <p>These are the motif databases and GOMo sequence databases used on the MEME Suite websites.
+  <p>These are the motif databases and GOMo seqence databases used on the MEME Suite websites.
   Sequence databases for any program other than GOMo can be bulk downloaded using 
   the update-sequence-db tool provided with the MEME Suite software.</p>
   <ul>
-    <li><a href="Databases/motifs/motif_databases.12.15.tgz">Motif Databases</a> (updated 14 Sep 2016)</li>
+    <li><a href="Databases/motifs/motif_databases.12.17.tgz">Motif Databases</a> (updated 07 Dec 2017)</li>
     <li><a href="Databases/gomo/gomo_databases.3.2.tgz">GOMo Databases</a> (updated Feb. 17 2015)</li>
   </ul>
   
@@ -109,6 +109,27 @@
       <th class="left">Patches</th>
     </tr>
     <tr class="highlight">
+      <td>5.0.1</td><td>June 21 2018</td>
+      <td></td>
+      <td></td>
+      <td><a href="5.0.1/meme_5.0.1.tar.gz">meme_5.0.1.tar.gz</a></td>
+      <td></td>
+      <td>
+      </td>
+    </tr>
+    <tr>
+      <td>5.0.0</td><td>June 07 2018</td>
+      <td>June 13 2018</td>
+      <td><a href="5.0.0/readme.html">Readme</a></td>
+      <td><a href="5.0.0/meme_5.0.0_1.tar.gz">meme_5.0.0_1.tar.gz</a></td>
+      <td><a href="5.0.0/meme_5.0.0.tar.gz">meme_5.0.0.tar.gz</a></td>
+      <td>
+        <ul>
+	<li><a href="5.0.0/patch_5.0.0_1">patch_5.0.0_1</a></li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td>4.12.0</td><td>June 27 2017</td><td></td>
       <td></td>
       <td><a href="4.12.0/meme_4.12.0.tar.gz">meme_4.12.0.tar.gz</a></td>

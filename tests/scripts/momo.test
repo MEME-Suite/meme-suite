@@ -1,6 +1,6 @@
 #!/usr/bin/perl test_driver
 
-$momo_ignore = ['MoMo version', 'momo', 'hash', 'PTM filetype'];
+$momo_ignore = ['MEME version', 'MoMo version', 'momo', 'hash', 'PTM filetype'];
 my $momo_dir = 'src/parallel';
 
 # Test momo default input (PSM), default width (7) 
