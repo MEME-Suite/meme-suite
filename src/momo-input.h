@@ -1,7 +1,9 @@
 #include "array-list.h"
 #include "momo.h"
 
-void cleanup_modinfo(MOD_INFO_T* modinfo);
+void cleanup_modinfo(
+  MOMO_OPTIONS_T* options,
+  MOD_INFO_T* modinfo);
 
 /**
  * If a protein database is provided, parse the sequences
@@ -29,8 +31,19 @@ void create_hash_fasta_preprocess_table(
 void add_phospho_files_to_table(
   MOMO_OPTIONS_T* options,
   SUMMARY_T* summary,
-  SEQ_T** all_sequences,
-  int num_sequences);
+  SEQ_T** bg_sequences,
+  int num_bg_sequences,
+  SEQ_T*** fg_sequences,
+  int* num_fg_sequences
+  );
+
+/**
+  Add a shuffled copy of each foreground sequence (preserving central residue).
+**/
+void add_shuffled_sequences_to_table(
+  MOMO_OPTIONS_T *options,
+  SUMMARY_T *summary
+);
 
 /**
  * Given a list of sequences, we want to set the background sequences for all modifications. For example,

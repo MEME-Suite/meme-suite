@@ -34,7 +34,7 @@ a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration:
 </center>
 <hr>
 <p>
-MoMo version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
+MoMo version 5.0.1 (Release date: Fri Sep 29 13:40:17 2017 -0700)
 </p>
 <p>
 For further information on how to interpret these results
@@ -62,7 +62,7 @@ or to get a copy of the MoMo software please access
       <li>Number of Mod Types Passing Filters: 3</li>
     </ul><br>
   </li>
-  <li>final_pattern: S79.9 foreground_matches: 114<br>
+  <li>motif: S79.9 fg_matches: 114<br>
       <img src="S79.9.png" alt="sequence logo of motif"><br>
       <button onclick="change_display('occ_0_0')">Show/Hide Motif Occurrences</button>
       <div style='display:none' id='occ_0_0'>
@@ -185,7 +185,7 @@ DFLSKXX
     </div>
     <br><br>
   </li>
-  <li>final_pattern: T79.9 foreground_matches: 90<br>
+  <li>motif: T79.9 fg_matches: 90<br>
       <img src="T79.9.png" alt="sequence logo of motif"><br>
       <button onclick="change_display('occ_1_0')">Show/Hide Motif Occurrences</button>
       <div style='display:none' id='occ_1_0'>
@@ -284,7 +284,7 @@ XWYTLLE
     </div>
     <br><br>
   </li>
-  <li>final_pattern: Y79.9 foreground_matches: 48<br>
+  <li>motif: Y79.9 fg_matches: 48<br>
       <img src="Y79.9.png" alt="sequence logo of motif"><br>
       <button onclick="change_display('occ_2_0')">Show/Hide Motif Occurrences</button>
       <div style='display:none' id='occ_2_0'>
@@ -350,15 +350,16 @@ XXWYTLL
 Command line:
 </p>
 <pre>
-/Users/t.bailey/meme_hg/meme/src/parallel/momo simple --oc results/momo1 --sequence-column sequence momo/small-tide-mod.txt
+/Users/t.bailey/meme_hg/meme/src/momo simple --oc results/momo10 --psm-type tide momo/small-tide-mod-1-out-of-2.txt momo/small-tide-mod-2-out-of-2.txt
 </pre>
 <pre>
 PARAMETERS:
 
 algorithm: simple
 post-translationally modified peptide filenames: 
-	file 1: momo/small-tide-mod.txt
-PTM filetype: PSM
+	file 1: momo/small-tide-mod-1-out-of-2.txt
+	file 2: momo/small-tide-mod-2-out-of-2.txt
+PTM filetype: tide
 modified peptide column: 'sequence'
 motif width: 7
 filter: false

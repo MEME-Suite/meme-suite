@@ -15,6 +15,14 @@ typedef struct regexmotif {
 //  ARRAYLST_T* residues;
 }  REGEX_MOTIF_T;
 
+void get_counts_from_motifid(
+  char *motifid,                                // contains RE plus "-", "." and numbers
+  ARRAYLST_T* seqs,                             // sequences
+  int *matches,                                 // number of matches
+  int *size,                                    // number of possible sites
+  MOMO_OPTIONS_T* options			// momo options
+);
+
 MATRIX_T* get_count_matrix(MATRIX_T* count,
                            ARRAYLST_T* sequences,
                            MOTIFX_STATUS_T** status,
@@ -24,6 +32,4 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
 void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY_T* summary);
 
 void create_motifs(MOMO_OPTIONS_T* options,
-                   SUMMARY_T* summary,
-                   SEQ_T** all_sequences,
-                   int num_sequences);
+                   SUMMARY_T* summary);

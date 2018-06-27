@@ -47,7 +47,7 @@ void create_simple_motif(SUMMARY_T* summary,
     SEQ_T* seqobject = options->eliminate_repeat_width ? hash_get_entry_value(arraylst_get(i, mod_info->seq_list)) : arraylst_get(i, mod_info->seq_list);
     arraylst_add(get_raw_sequence(seqobject), motifinfo->seqs);
   }
-  motifinfo->fg_match = arraylst_size(mod_info->seq_list);
+  motifinfo->fg_matches = arraylst_size(mod_info->seq_list);
   arraylst_add(motifinfo, mod_info->motifinfos);
   
   // clean up

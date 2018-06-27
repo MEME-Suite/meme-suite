@@ -26,6 +26,7 @@
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
+#define NUM_ALLOC 1000 /* Allocate how many sequences at once? */
 
 /***********************************************************************
  Initialize mod info
@@ -57,7 +58,9 @@ MOD_INFO_T* init_modinfo(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
 /***********************************************************************
  Clean up mod info
  ***********************************************************************/
-void cleanup_modinfo(MOD_INFO_T* modinfo) {
+void cleanup_modinfo(
+  MOMO_OPTIONS_T* options,
+  MOD_INFO_T* modinfo) {
   int i;
   // Each MOD_INFO_T contains: motifinfos, mod_name, mod_occurrences, seq_list/seq_table, bg_sequences, amino_acids
   
@@ -82,7 +85,7 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
   }
   
   // clean up bg sequences
-  if (modinfo->bg_seq_list != NULL) {
+  if (options->db_background && modinfo->bg_seq_list != NULL) {
     for (i=0; i < arraylst_size(modinfo->bg_seq_list); ++i) {
       free_seq(modinfo->bg_seq_table == NULL ? arraylst_get(i, modinfo->bg_seq_list) : hash_get_entry_value(arraylst_get(i, modinfo->bg_seq_list)));
     }
@@ -110,42 +113,40 @@ void cleanup_modinfo(MOD_INFO_T* modinfo) {
  */
 void read_protein_database_sequences(MOMO_OPTIONS_T* options,
                                      SUMMARY_T* summary,
-                                     SEQ_T*** all_sequences,
-                                     int* num_sequences) {
+                                     SEQ_T*** bg_sequences,
+                                     int* num_bg_sequences) {
   char* protein_database_filename = options->protein_database_filename;
   ALPH_T* alph = summary->alph;
   
-  if (protein_database_filename) {
-    FILE *fp = fopen(protein_database_filename, "r");
-    if (fp == NULL) {
-      fprintf(stderr, "Cannot open the protein database file `%s'.\n", protein_database_filename);
-      exit(1);
-    }
-    // Determine if file is FASTA format or not.
-    int c;
-    int previous_c = '\n';
-    bool is_fasta = false;
-    while ((c = getc(fp)) != EOF) {
-      if (! (c == ' ' || c == '\t' || c == '\n')) {	// non-whitespace found
-        if (c == '>' && previous_c == '\n') {		// FASTA ID line found
-          is_fasta = true;
-        } else if (c == '>') {
-	  die("Unknown file type: the '>' of FASTA ID lines must be the first character in a line.\n");
-        }
-        ungetc(c, fp);					// push back first non-whitespace
-        break;
-      }
-      previous_c = c;
-    }
-    if (is_fasta) {
-      read_many_fastas(alph, fp, MAX_SEQ, num_sequences, all_sequences);
-    } else { // else Prealigned
-      read_many_line_delimited_sequences(alph, fp, MAX_SEQ, num_sequences, options->width, all_sequences);
-    }
-    fclose(fp);
-    options->bg_filetype = is_fasta ? Fasta : Prealigned;
-    if (! is_fasta) options->hash_fasta = false;
+  FILE *fp = fopen(protein_database_filename, "r");
+  if (fp == NULL) {
+    fprintf(stderr, "Cannot open the protein database file `%s'.\n", protein_database_filename);
+    exit(1);
   }
+  // Determine if file is FASTA format or not.
+  int c;
+  int previous_c = '\n';
+  bool is_fasta = false;
+  while ((c = getc(fp)) != EOF) {
+    if (! (c == ' ' || c == '\t' || c == '\n')) {	// non-whitespace found
+      if (c == '>' && previous_c == '\n') {		// FASTA ID line found
+	is_fasta = true;
+      } else if (c == '>') {
+	die("Unknown file type: the '>' of FASTA ID lines must be the first character in a line.\n");
+      }
+      ungetc(c, fp);					// push back first non-whitespace
+      break;
+    }
+    previous_c = c;
+  }
+  if (is_fasta) {
+    read_many_fastas(alph, fp, MAX_SEQ, num_bg_sequences, bg_sequences);
+  } else { // else Prealigned
+    read_many_line_delimited_sequences(alph, fp, MAX_SEQ, num_bg_sequences, options->width, bg_sequences);
+  }
+  fclose(fp);
+  options->bg_filetype = is_fasta ? Fasta : Prealigned;
+  if (! is_fasta) options->hash_fasta = false;
 }
 
 /**
@@ -172,8 +173,8 @@ void set_kmer(char** result, char* sequence, int start_idx, int k) {
  */
 void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
-                                        SEQ_T** all_sequences,
-                                        int num_sequences) {
+                                        SEQ_T** bg_sequences,
+                                        int num_bg_sequences) {
   int i;
   int j;
   int k;
@@ -184,8 +185,8 @@ void create_hash_fasta_preprocess_table(MOMO_OPTIONS_T* options,
     char* kmer = mm_malloc(hash_fasta_width + 1);
     double n_found = 0;
     double n_test = 0;
-    for (i = 0; i < num_sequences; i++) {
-      char* raw_sequence = get_raw_sequence(all_sequences[i]);
+    for (i = 0; i < num_bg_sequences; i++) {
+      char* raw_sequence = get_raw_sequence(bg_sequences[i]);
       int raw_sequence_length = strlen(raw_sequence);
       for (j = 0; j < raw_sequence_length - hash_fasta_width + 1; ++j) {
         n_test++;
@@ -246,8 +247,8 @@ bool check_filter_threshold(char* value_str,
 void find_fasta( 
    SUMMARY_T* summary,
    MOMO_OPTIONS_T* options,
-   SEQ_T **all_sequences,
-   int num_sequences,
+   SEQ_T **bg_sequences,
+   int num_bg_sequences,
    char* modless,
    KMER_LOC_T* result 
 ) { 
@@ -270,7 +271,7 @@ void find_fasta(
       // Then, see if the whole string matches one of the places beginning with its prefix.
       for (i = 0; i < arraylst_size(kmerloclist); ++i) {
 	KMER_LOC_T *kmerloc = arraylst_get(i, kmerloclist);
-	char* protein = get_raw_sequence(all_sequences[kmerloc->seqidx]);
+	char* protein = get_raw_sequence(bg_sequences[kmerloc->seqidx]);
 	char* peptide = protein + kmerloc->kmeridx;
 	if (strncmp(modless, peptide, strlen(modless)) == 0) {
 	  result->seqidx = kmerloc->seqidx;
@@ -282,8 +283,8 @@ void find_fasta(
   } else {
     // Use linear search to find the location of a peptide within
     // the protein database. Returns a kmer info object if found.
-    for (i = 0; i < num_sequences; i++) {
-      char* raw_sequence = get_raw_sequence(all_sequences[i]);
+    for (i = 0; i < num_bg_sequences; i++) {
+      char* raw_sequence = get_raw_sequence(bg_sequences[i]);
       char* found = strstr(raw_sequence, modless);
       if (found) {
 	result->seqidx = i;
@@ -342,8 +343,8 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
                     char* mod_name,
                     char* protein_id,
                     char* scan,
-                    SEQ_T** all_sequences,
-                    int num_sequences,
+                    SEQ_T** bg_sequences,
+                    int num_bg_sequences,
                     MOMO_OPTIONS_T* options,
                     SUMMARY_T* summary,
                     bool passes_threshold) {
@@ -357,9 +358,9 @@ void add_mod_to_mod_list(HASH_TABLE mod_table,
   KMER_LOC_T* kmerloc = mm_malloc(sizeof(kmerloc));
   kmerloc->seqidx = -1;
   kmerloc->kmeridx = -1;
-  find_fasta(summary, options, all_sequences, num_sequences, modless, kmerloc);
+  find_fasta(summary, options, bg_sequences, num_bg_sequences, modless, kmerloc);
   
-  char* protein = (kmerloc->seqidx >= 0) ? get_raw_sequence(all_sequences[kmerloc->seqidx]) : modless;
+  char* protein = (kmerloc->seqidx >= 0) ? get_raw_sequence(bg_sequences[kmerloc->seqidx]) : modless;
   int start_of_mod = (kmerloc->kmeridx >= 0) ? kmerloc->kmeridx + mod_index : mod_index;
   
   if (passes_threshold) {
@@ -508,12 +509,16 @@ void parse_tsv_bodyline(MOMO_OPTIONS_T* options,
  * If yes, then will contain the mod name. Otherwise, it is set to NULL.
  * The mod is always assume to be in the center of the sequence (position len/2).
  */
-void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence) {
+void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequence, const char *alph_letters) {
   *modless = strdup(sequence);
   char* mod = mm_malloc(2);
-  mod[0] = sequence[strlen(sequence)/2];
-  mod[1] = '\0';
-  arraylst_put(strlen(sequence)/2, mod, mod_array);
+  int center = strlen(sequence)/2;
+  // Make sure center is a valid character.
+  if (strchr(alph_letters, sequence[center])) { 
+    mod[0] = sequence[center];
+    mod[1] = '\0';
+    arraylst_put(center, mod, mod_array);
+  }
 }
 
 /**
@@ -521,7 +526,7 @@ void get_prealigned_mod_array(ARRAYLST_T* mod_array, char** modless,  char* sequ
  * an array with each position indicating whether or not it has a mod.
  * If yes, then will contain the mod name. Otherwise, it is set to NULL.
  */
-void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
+void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence, const char *alph_letters) {
   size_t seq_len = strlen(sequence);
   *modless = mm_malloc(seq_len + 1);
   *modless[0] = '\0';
@@ -529,29 +534,32 @@ void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
   char* sequence_mod_copy = strdup(sequence);
   char* sequence_mod_iterator = sequence_mod_copy;
   char* ptr1 = strchr(sequence_mod_iterator, '[');
-  char* ptr2 = strchr(sequence_mod_iterator, ']');
+  char* ptr2 = strchr(sequence_mod_iterator, ']');  
   
   // while mod has been found
   while (ptr1 && ptr2) {
     // find the length of the mod. For example, S[79.0] = 5 since we disregard the brackets.
     int mod_len = ptr2-ptr1;
-    
-    // create a copy of the mod
-    char* mod = mm_malloc(mod_len + 1);
-    strncpy(mod, ptr1-1, 1);
-    strncpy(mod+1, ptr1+1, mod_len - 1);
-    mod[mod_len] = '\0';
-    
-    // update the modless sequence
-    strncat(*modless, sequence_mod_iterator, ptr1-sequence_mod_iterator);
-    
-    // store the mod at its proper index.
-    arraylst_put(strlen(*modless) - 1, mod, mod_array);
-    
-    //update
-    sequence_mod_iterator = ptr2+1;
-    ptr1 = strchr(sequence_mod_iterator, '[');
-    ptr2 = strchr(sequence_mod_iterator, ']');
+
+    // make sure mod is valid letter
+    if (ptr1 > sequence_mod_iterator && strchr(alph_letters, *(ptr1-1))) {
+      // create a copy of the mod
+      char* mod = mm_malloc(mod_len + 1);
+      strncpy(mod, ptr1-1, 1);
+      strncpy(mod+1, ptr1+1, mod_len - 1);
+      mod[mod_len] = '\0';
+      
+      // update the modless sequence
+      strncat(*modless, sequence_mod_iterator, ptr1-sequence_mod_iterator);
+      
+      // store the mod at its proper index.
+      arraylst_put(strlen(*modless) - 1, mod, mod_array);
+      
+      //update
+      sequence_mod_iterator = ptr2+1;
+      ptr1 = strchr(sequence_mod_iterator, '[');
+      ptr2 = strchr(sequence_mod_iterator, ']');
+    }
   }
   // add the remaining amino acids to the end of modless
   strncat(*modless, sequence_mod_iterator, strlen(sequence_mod_iterator));
@@ -566,14 +574,15 @@ void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence) {
 void add_phospho_file_to_table(char* phospho_filename,
                                   MOMO_OPTIONS_T* options,
                                   SUMMARY_T* summary,
-                                  SEQ_T** all_sequences,
-                                  int num_sequences) {
+                                  SEQ_T** bg_sequences,
+                                  int num_bg_sequences,
+                                  SEQ_T*** fg_sequences,
+                                  int* num_fg_sequences) {
   
-  int i = 0;
-  int j = 0;
+  int i = 0, j = 0;
   const char* alph_letters = summary->alph_letters;
   ALPH_T* alph = summary->alph;
-  
+
   // open and prepare file for reading
   FILE* fp;
   char* line = NULL;
@@ -697,16 +706,32 @@ void add_phospho_file_to_table(char* phospho_filename,
     char* modless = NULL;
     
     // note that after we obtain the mods, we need to free them.
+    int i_start, i_end;
     if (options->filetype == Psm) {
       // sequence contains multiple mods
-      get_tsv_mod_array(mod_array, &modless, sequence);
+      get_tsv_mod_array(mod_array, &modless, sequence, alph_letters);
+      i_start = 0;
+      i_end = seq_len;
     } else { // filetype = Prealigned or Fasta
       // sequence only contains a single mod
-      get_prealigned_mod_array(mod_array, &modless, sequence);
+      get_prealigned_mod_array(mod_array, &modless, sequence, alph_letters);
+      i_start = seq_len/2;
+      i_end = i_start + 1;
+    }
+
+    // Add modless as a "sequence" to output if using the foreground as background.
+    if (! options->db_background) {
+      if (*num_fg_sequences/NUM_ALLOC == 0) {
+	*fg_sequences = (*num_fg_sequences == 0) ?
+	  (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * NUM_ALLOC) :
+	  (SEQ_T**)mm_realloc(*fg_sequences, sizeof(SEQ_T*) * (*num_fg_sequences+NUM_ALLOC));
+      }
+      (*fg_sequences)[*num_fg_sequences] = allocate_seq("", "", 0, modless);
+      (*num_fg_sequences)++;
     }
 
     // update the tables for each valid mod:
-    for (i = 0; i < seq_len; i++) {
+    for (i = i_start; i < i_end; i++) {
       char* mod = arraylst_get(i, mod_array);
       if (mod != NULL) {
         found_mod = true;
@@ -730,7 +755,7 @@ void add_phospho_file_to_table(char* phospho_filename,
         currmodinfo->amino_acids[strchr(alph_letters, mod[0]) - alph_letters] = true;
         
         // find the flanks of this mod and add it to the list of sequences associated with the mod name
-        add_mod_to_mod_list(mod_table, modless, i, mod_name, protein_id, scan, all_sequences, num_sequences, options, summary, passes_threshold);
+        add_mod_to_mod_list(mod_table, modless, i, mod_name, protein_id, scan, bg_sequences, num_bg_sequences, options, summary, passes_threshold);
       }
     }
     
@@ -771,24 +796,89 @@ void add_phospho_file_to_table(char* phospho_filename,
  */
 void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
                                         SUMMARY_T* summary,
-                                        SEQ_T** all_sequences,
-                                        int num_sequences) {
+                                        SEQ_T** bg_sequences,
+                                        int num_bg_sequences,
+					SEQ_T*** fg_sequences,
+                                        int* num_fg_sequences
+                               ) {
   int i;
+  *fg_sequences = NULL;
+  *num_fg_sequences = 0;
+
   for (i = 0; i < arraylst_size(options->phospho_filenames); ++i) {
-      add_phospho_file_to_table((char*) arraylst_get(i, options->phospho_filenames), options, summary, all_sequences, num_sequences);
+      add_phospho_file_to_table((char*) arraylst_get(i, options->phospho_filenames), options, summary, bg_sequences, num_bg_sequences, fg_sequences, num_fg_sequences);
   }
 }
+
+/**
+  Add a shuffled copy of each foreground sequence (preserving central residue).
+**/
+void add_shuffled_sequences_to_table(
+  MOMO_OPTIONS_T *options, 
+  SUMMARY_T *summary 
+) 
+{
+  if (options->algorithm == Motifx || options->algorithm == Modl) {
+    int i, j, k;
+    ARRAYLST_T *mod_table_keys = summary->mod_table_keys;
+    const char *alph_letters = summary->alph_letters;
+    char *noctr = mm_malloc(sizeof(char) * options->width);
+    char *shuf1 = mm_malloc(sizeof(char) * options->width);
+    char *shuf2 = mm_malloc(sizeof(char) * (options->width + 1));
+
+    // for each mod
+    for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
+      // initialize the shuffled table and list
+      MOD_INFO_T *modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
+      ARRAYLST_T *shuf_seq_list = arraylst_create();
+      HASH_TABLE shuf_seq_table = (options->eliminate_repeat_width) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
+      modinfo->shuf_seq_list = shuf_seq_list;
+      modinfo->bg_seq_table = shuf_seq_table;
+      ARRAYLST_T *phospho_seqs = modinfo->seq_list;
+
+      // for each sequence
+      for (j = 0; j < arraylst_size(phospho_seqs); ++j) {
+        SEQ_T *active_sequence = 
+          (options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, phospho_seqs)) : arraylst_get(j, phospho_seqs);
+        char *curr_seq = get_raw_sequence(active_sequence);
+        // shuffle the sequence keeping the center untouched
+        k = options->width/2;
+        // remove the central position
+        char save_char = curr_seq[k];
+        strncpy(noctr, curr_seq, k);
+        strcpy(noctr+k, curr_seq+k+1);
+	// setup the globals in ushuffle
+	ushuffle1(noctr, options->width-1, 1);
+        // create a shuffled copy of the sequence from the globals in ushuffle
+        ushuffle2(shuf1);
+        shuf1[options->width-1] = '\0';
+        // replace the central position
+        strncpy(shuf2, shuf1, k);
+        shuf2[k] = save_char;
+        strcpy(shuf2+k+1, shuf1+k);
+	add_kmer_to_sequence_list(&shuf_seq_table, &shuf_seq_list, shuf2, k, options);
+      } // seq (j)
+    } // mod (i)
+    free(noctr);
+    free(shuf1);
+    free(shuf2);
+  } // valid pgm
+} // add_shuffled_sequences_to_table
 
 /**
  * Given a list of sequences, set the background sequences for all modifications. For example,
  * if a mod is associated with amino acids S,T,Y, then find all the kmers centralized around
  * these letters and add these to the background sequences.
  */
-void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summary, SEQ_T** protein_database_sequences, int num_sequences) {
+void add_background_sequences_to_table(
+  MOMO_OPTIONS_T* options, 
+  SUMMARY_T* summary, 
+  SEQ_T** protein_database_sequences, 
+  int num_bg_sequences
+) 
+{
   if (options->algorithm == Motifx || options->algorithm == Modl) {
-    int i;
-    int j;
-    int k;
+    int i, j, k;
     
     ARRAYLST_T* mod_table_keys = summary->mod_table_keys;
     const char* alph_letters = summary->alph_letters;
@@ -806,7 +896,7 @@ void add_background_sequences_to_table(MOMO_OPTIONS_T* options, SUMMARY_T* summa
       bool* amino_acids = modinfo->amino_acids;
       
       // for each sequence
-      for (j = 0; j < num_sequences; ++j) {
+      for (j = 0; j < num_bg_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
         // if FASTA, we need to search the entire protein

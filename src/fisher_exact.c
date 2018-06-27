@@ -23,6 +23,8 @@ double _log10;
 double _log0_99999999;
 double _log1_00000001;
 
+double* log_factorial;
+
 // Global constants for hypergeometric computation
 #define _log_zero (-1e10)		// Zero on the log scale.
 #define _log_small (-0.5e10)		// Threshold below which everything is zero

@@ -7,6 +7,4 @@
  */
 void create_motifx_motifs(SUMMARY_T* summary,
                           MOMO_OPTIONS_T* options,
-                          MOD_INFO_T * mod_info,
-                          SEQ_T** all_sequences,
-                          int num_sequences);
+                          MOD_INFO_T * mod_info);

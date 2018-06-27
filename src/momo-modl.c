@@ -559,10 +559,7 @@ MODL_STEP_T* get_best_append(ARRAYLST_T* regexmotifs,
                              MOMO_OPTIONS_T* options,
                              SUMMARY_T* summary,
                              MOD_INFO_T* mod_info) {
-  int i;
-  int j;
-  int k;
-  int l;
+  int i, j, k, l;
   const char* alph_letters = summary->alph_letters;
   int width_no_center = options->width - 1;
   
@@ -849,7 +846,7 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     FINAL_REGEX_MOTIF_SCORES_T* final_regexmotif_score = arraylst_get(i, finalscores);
     REGEX_MOTIF_T* motif = final_regexmotif_score->motif;
     double score = final_regexmotif_score->score;
-    int bg_match;
+    int bg_matches;
     
     char* mod_name = regexmotif_to_string(motif, mod_info, summary, options);
     ARRAYLST_T* matching_seqs = arraylst_create();
@@ -863,12 +860,12 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
         status[j] = true;
       }
     }
-    bg_match = 0;
+    bg_matches = 0;
     for (j = 0; j < arraylst_size(bg_seq_list); ++j) {
       SEQ_T* bg_seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, bg_seq_list)) : arraylst_get(j, bg_seq_list));
       char* bg_sequence = get_raw_sequence(bg_seq_object);
       if (!bg_status[j] && sequence_contains_regexmotif(motif, bg_sequence, options, summary)) {
-        bg_match++;
+        bg_matches++;
         bg_status[j] = true;
       }
     }
@@ -887,12 +884,18 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     MOTIF_INFO_T* motifinfo = mm_malloc(sizeof(MOTIF_INFO_T));
     motifinfo->motif = allocate_motif(mod_name, "", summary->alph, freqs, NULL);
     motifinfo->seqs = matching_chars;
-    motifinfo->fg_match = arraylst_size(matching_chars);
+    motifinfo->fg_matches = arraylst_size(matching_chars);
     motifinfo->fg_size = arraylst_size(mod_info->seq_list);
-    motifinfo->bg_match = bg_match;
+    motifinfo->bg_matches = bg_matches;
     motifinfo->bg_size = arraylst_size(mod_info->bg_seq_list);
     motifinfo->score = score;
     motifinfo->n_tests = n_tests;
+    // Get the counts of all matches in foreground sequences.
+    get_counts_from_motifid(mod_name, mod_info->seq_list, &(motifinfo->afg_matches), &(motifinfo->afg_size), options);
+    // Get the counts of all matches in background sequences.
+    get_counts_from_motifid(mod_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
+    // Get the counts of all matches in shuffled foreground sequences.
+    get_counts_from_motifid(mod_name, mod_info->shuf_seq_list, &(motifinfo->sfg_matches), &(motifinfo->sfg_size), options);
     arraylst_add(motifinfo, mod_info->motifinfos);
     
     // clean up
@@ -913,14 +916,11 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
  */
 void create_modl_motifs(SUMMARY_T* summary,
                         MOMO_OPTIONS_T* options,
-                        MOD_INFO_T * mod_info,
-                        SEQ_T** all_sequences,
-                        int num_sequences) {
+                        MOD_INFO_T * mod_info
+                        ) {
 
   const char* alph_letters = summary->alph_letters;
-  int i;
-  int j;
-  int k;
+  int i, j, k;
   int max_motifs = options->max_motifs;
   int max_iterations = options->max_iterations;
   int max_no_decrease = options->max_no_decrease;
@@ -928,9 +928,12 @@ void create_modl_motifs(SUMMARY_T* summary,
   // background frequencies
   MATRIX_T* bg_freqs = NULL;
   bg_freqs = get_count_matrix(bg_freqs, mod_info->bg_seq_list, NULL, options, summary);
+  int alphsize = strlen(alph_letters);
+  double prior = 0.05;
   for (i = 0; i < options->width; ++i ) {
-    for (j = 0; j < strlen(alph_letters); ++j) {
-      set_matrix_cell(i,j,get_matrix_cell(i,j,bg_freqs)/arraylst_size(mod_info->bg_seq_list),bg_freqs);
+    for (j = 0; j < alphsize; ++j) {
+      // add prior
+      set_matrix_cell(i,j,(get_matrix_cell(i,j,bg_freqs)+prior)/(arraylst_size(mod_info->bg_seq_list)+alphsize*prior),bg_freqs);
     }
   }
   
@@ -977,7 +980,7 @@ void create_modl_motifs(SUMMARY_T* summary,
     MODL_STEP_T* add_step = get_best_add(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
     MODL_STEP_T* append_step = get_best_append(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
     MODL_STEP_T* replace_step = get_best_replace(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
-    
+
     // Figure out which is the best of the three and apply.
     MODL_STEP_T* best_add_append_replace = add_step;
     if (arraylst_size(regexmotifs) > 0) {

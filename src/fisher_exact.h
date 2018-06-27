@@ -13,7 +13,7 @@
 #define FISHER_EXACT_H_
 #include <stdbool.h>
 
-double* log_factorial;
+//double* log_factorial;
 void fisher_exact_init(int len);
 double fet(int a, int b, int c, int d);
 void fisher_exact_destruct();

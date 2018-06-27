@@ -63,6 +63,7 @@ PROGS = \
   gomo \
   mast \
   mcast \
+  momo \
   spamo \
   tomtom
 
@@ -167,6 +168,12 @@ libcommon_la_SOURCES = \
   mhmms.c \
   mhmmscan.c \
   mhmm-state.c \
+  momo-algorithm.c \
+  momo-input.c \
+  momo-modl.c \
+  momo-motifx.c \
+  momo-output.c \
+  momo-simple.c \
   motif.c \
   motif-db.c \
   motif-in.c \
@@ -391,6 +398,10 @@ mast_SOURCES = \
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mcast_SOURCES = mcast.c
+
+momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+momo_LDADD = libcommon.la $(LIBXML2_LIBS)
+momo_SOURCES = momo.c fisher_exact.c
 
 meme2alph_CFLAGS = $(AM_CFLAGS)
 meme2alph_LDADD = libcommon.la

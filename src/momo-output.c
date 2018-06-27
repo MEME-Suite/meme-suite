@@ -22,13 +22,8 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
   fprintf(momo_file, "Background letter frequencies\n");
   
   const char* alph_letters = summary.alph_letters;
-
   ARRAY_T * bg_freqs = summary.bg_freqs;
-  
-  int i;
-  int j;
-  int k;
-  int l;
+  int i, j, k, l;
   
   for (i = 0; i < strlen(alph_letters); ++i) {
     fprintf(momo_file, "%c %8.6f ", alph_letters[i], get_array_item_defcheck(i, bg_freqs));
@@ -47,13 +42,9 @@ void print_momo_text_file(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T sum
 
       fprintf(momo_file, "MOTIF %s\n", get_motif_id(motif));
       unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
-      if (motif->log_evalue > -BIG) {
-	double m1, e1;
-	exp10_logx(motif->log_evalue/log(10.0), m1, e1, 1);
-	fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= %3.1fe%+04.0f\n", (int) (strlen(alph_letters)), options.width, motif_list_size, m1, e1);
-      } else {
-	fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= 0\n", (int) (strlen(alph_letters)), options.width, motif_list_size);
-      }
+      double m1, e1;
+      exp10_logx(motif->log_evalue/log(10.0), m1, e1, 1);
+      fprintf(momo_file, "letter-probability matrix: alength= %d w= %d nsites= %lu E= %3.1fe%+04.0f\n", (int) (strlen(alph_letters)), options.width, motif_list_size, m1, e1);
 
       MATRIX_T* freqs = get_motif_freqs(motif);
       for (k = 0; k < options.width; k++) {
@@ -158,15 +149,7 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   fprintf(momo_file, "hash fasta: %s\n", (options.hash_fasta ? "true" : "false"));
   fprintf(momo_file, "\thash fasta width: %d\n", options.hash_fasta_width);
 
-  //fprintf(momo_file, "allow clobber: %s\n", (options.allow_clobber ? "true" : "false"));
-  //fprintf(momo_file, "html path: %s\n", options.html_path);
-  //fprintf(momo_file, "output dirname: %s\n", options.output_dirname);
-  //fprintf(momo_file, "text path: %s\n", options.text_path);
-  //fprintf(momo_file, "html filename: %s\n", options.HTML_FILENAME);
-  //fprintf(momo_file, "text filename: %s\n", options.TEXT_FILENAME);
-
   if (options.algorithm == Motifx) {
-    //fprintf(momo_file, "count threshold: %d\n", options.count_threshold);
     fprintf(momo_file, "score threshold: %g\n", options.score_threshold);
     fprintf(momo_file, "p-value calculations: %s\n", options.harvard ? "inaccurate (emulate original motif-x)" : "accurate");
   }
@@ -180,8 +163,6 @@ void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options) {
   // ints
 
   fprintf(momo_file, "\n");
-
-  
 };
 
 static int n_tests(
@@ -230,31 +211,64 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       strncat(motif_name, motifid, strlen(motifid));
       strncat(motif_name, ".png", 4);
       
-      char* motif_file = mm_malloc(strlen(options.output_dirname) + strlen(motifid) + 2);
-      motif_file[0] = '\0';
-      strncat(motif_file, options.output_dirname, strlen(options.output_dirname));
-      strncat(motif_file, "/", 1);
-      strncat(motif_file, motifid, strlen(motifid));
-      CL_create1(currmotif, false, false, "MoMo", motif_file, false, true);
+      char* logo_file = mm_malloc(strlen(options.output_dirname) + strlen(motifid) + 2);
+      logo_file[0] = '\0';
+      strncat(logo_file, options.output_dirname, strlen(options.output_dirname));
+      strncat(logo_file, "/", 1);
+      strncat(logo_file, motifid, strlen(motifid));
+      CL_create1(currmotif, false, false, "MoMo", logo_file, false, true);
       
       if (options.algorithm == Motifx || options.algorithm == Modl) {
-        double fold_enrich = (double) currmotifinfo->fg_match*currmotifinfo->bg_size / (currmotifinfo->bg_match*currmotifinfo->fg_size);
+        double score = currmotifinfo->score;
         double ntests = (options.algorithm == Modl) ? currmotifinfo->n_tests : n_tests(motifid, currmotif->length, strlen(summary.alph_letters));
         double log_n_tests = log(ntests);
-        double log_pvalue = getLogFETPvalue(currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, false);
-        double log_evalue = currmotif->log_evalue = log_pvalue + log_n_tests;
+        // to emulate original motif-x we use the counts in the remaining sequences;
+	// otherwise we use all the matches in all the sequences
+        int fg_matches, fg_size, bg_matches, bg_size;
+        if (options.harvard) {
+          fg_matches = currmotifinfo->fg_matches; 
+          fg_size = currmotifinfo->fg_size;
+          bg_matches = currmotifinfo->bg_matches; 
+          bg_size = currmotifinfo->bg_size;
+        } else {
+          fg_matches = currmotifinfo->afg_matches; 
+          fg_size = currmotifinfo->afg_size;
+          bg_matches = currmotifinfo->abg_matches; 
+          bg_size = currmotifinfo->abg_size;
+        }
+        // Get p-value and E-value based on background.
+        double log_pvalue = getLogFETPvalue(fg_matches, fg_size, bg_matches, bg_size, false);
+        double log_evalue = log_pvalue + log_n_tests;
         double m1, e1;
 	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
-        if (options.printp) { 
-          double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
-          double m2, e2;
-	  exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
-          printf("ntests: %.1f norm_p-value: %4.2fe%+04.0f E-value: %4.2fe%+04.0f\n", ntests, m2, e2, m1, e1);
+	// Get p-value and E-value based on shuffled foreground.
+	int sfg_matches = currmotifinfo->sfg_matches;
+	int sfg_size = currmotifinfo->sfg_size;
+	double sfg_log_pvalue = getLogFETPvalue(fg_matches, fg_size, sfg_matches, sfg_size, false);
+	double sfg_log_evalue = currmotif->log_evalue = sfg_log_pvalue + log_n_tests;
+	double m2, e2;
+	exp10_logx(sfg_log_evalue/log(10.0), m2, e2, 1);
+        // Get fold enrichements.
+        double bg_fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
+        double sfg_fold = (double) fg_matches*sfg_size / (sfg_matches*fg_size);
+	fprintf(momo_file, "  <li>motif: %s score: %.2f fg: %d/%d bg: %d/%d fg/bg: %.1f", motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold);
+        if (options.db_background) {
+	  fprintf(momo_file, " sfg: %d/%d fg/sfg: %.1f E-value (fg vs bg): %3.1fe%+04.0f E-value (fg vs sfg): %3.1fe%+04.0f", sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
+        } else {
+	  fprintf(momo_file, " sfg: %d/%d fg/sfg: %.1f E-value (fg vs bg): %3.1fe%+04.0f E-value (fg vs sfg): %3.1fe%+04.0f", sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
         }
-        fprintf(momo_file, "  <li>final_pattern: %s score: %.2f foreground_matches: %d foreground_size: %d bg_matches: %d bg_size: %d fold_increase: %.2f E-value: %3.1fe%+04.0f<br>\n", motifid, currmotifinfo->score, currmotifinfo->fg_match, currmotifinfo->fg_size, currmotifinfo->bg_match, currmotifinfo->bg_size, fold_enrich, m1, e1);
+        fprintf(momo_file, "<br>\n");
+
+	if (options.printp) { 
+          double m1, e1, m2, e2;
+	  exp10_logx(sfg_log_pvalue/log(10.0), m1, e1, 1);
+          double sfg_log_norm_pvalue = LOGEV(log_n_tests, sfg_log_pvalue);
+	  exp10_logx(sfg_log_norm_pvalue/log(10.0), m2, e2, 1);
+          printf("%s ntests: %.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, ntests, m1, e1, m2, e2); 
+        }
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;
-        fprintf(momo_file, "  <li>final_pattern: %s foreground_matches: %d<br>\n", motifid, currmotifinfo->fg_match);
+        fprintf(momo_file, "  <li>motif: %s fg_matches: %d<br>\n", motifid, currmotifinfo->fg_matches);
       }
       
       fprintf(momo_file, "      <img src=\"%s\" alt=\"sequence logo of motif\"><br>\n", motif_name);
@@ -276,7 +290,7 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
       
       // cleanup
       myfree(motif_name);
-      myfree(motif_file);
+      myfree(logo_file);
     }
     // Print out MoDL log
     if (options.algorithm == Modl) {

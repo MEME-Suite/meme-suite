@@ -282,6 +282,7 @@ void copy_motif
 {
   int size;
   memset(dest, 0, sizeof(MOTIF_T));
+  dest->idx = source->idx;
   strcpy(dest->id, source->id);
   strcpy(dest->id2, source->id2);
   if (source->consensus) dest->consensus = strdup(source->consensus);

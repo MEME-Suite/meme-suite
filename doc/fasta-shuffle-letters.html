@@ -81,9 +81,16 @@
             <td>A value of 1 is used.</td>
           </tr>
           <tr>
+            <td class="popt">-preserve</td><td><span class="pdat">pos</span></td>
+            <td>The position (1-relative) to preserve within each sequence during shuffling. 
+	    All other positions are shuffled in each sequence, but position <span class="pdat">pos</span>
+	    remains untouched.  If <span class="pdat">pos</span> is greater than the 
+	    sequence length, the entire sequence is shuffled.</td>
+            <td>Each sequence is shuffled in its entirety.</td>
+          </tr>
+          <tr>
             <td class="popt">-copies</td><td><span class="pdat">num</span></td>
-            <td>The number of shuffled copies to create for each sequence in the
-            source.</td>
+            <td>The number of shuffled copies to create for each sequence in the source.</td>
             <td>A single shuffled sequence is created for each sequence in the source.</td>
           </tr>
 	  <script>

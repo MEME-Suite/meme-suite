@@ -38,10 +38,11 @@ typedef enum filetype {
 typedef struct options {
   ALGORITHM_T algorithm;
   
-  ARRAYLST_T* phospho_filenames;            // List of filenames containg psms.
+  ARRAYLST_T* phospho_filenames;        // List of filenames containg psms.
   
   bool allow_clobber;			// Allow overwritting of files in output directory.
   bool filter;				// Filter?
+  bool db_background;			// Use protein database as background (rather than shuffled foreground).
   bool hash_fasta;			// Use a O(1) lookup table on protein database to speed up search
   bool remove_unknowns;                 // Remove sequences with unknown flanks
   bool single_motif_per_mass; 		// Create a single motif per mass ?
@@ -101,17 +102,19 @@ typedef struct summary {
 
 // Structure containing information for a given mod type
 typedef struct modinfo {
-  char* mod_name;                                 // Name of mod
+  char *mod_name;                                 // Name of mod
   unsigned long mod_occurrences;                  // Number of times this mod occurs in the file
-  ARRAYLST_T * seq_list;                         // If eliminate repeats, then this will be the keys
+  ARRAYLST_T *seq_list;                           // If eliminate repeats, then this will be the keys
                                                   //   for seq_table. Otherwise, it is a list of sequences that pass filters
   HASH_TABLE seq_table;                           // If eliminate repeats, will hash from char* representation
                                                   //   for sequences of length eliminate_repeats that pass filters to respective
                                                   //   sequences.
-  HASH_TABLE bg_seq_table;
-  ARRAYLST_T * bg_seq_list;
-  ARRAYLST_T* motifinfos;                         // the list of motifs for this mod.
-  bool* amino_acids;                         // a boolean array for each amino acid. true if this mod is associated with the
+  ARRAYLST_T *shuf_seq_list;			  // Shuffled foreground sequences.
+  HASH_TABLE shuf_seq_table;			  // Shuffled foreground sequences.
+  ARRAYLST_T *bg_seq_list;			  // From background file.
+  HASH_TABLE bg_seq_table;			  // From background file.
+  ARRAYLST_T *motifinfos;                         // the list of motifs for this mod.
+  bool *amino_acids;                              // a boolean array for each amino acid. true if this mod is associated with the
                                                   // amino acid. false otherwise.
   ARRAYLST_T* modl_ops;                           // Only used for MoDL algorithm. Contains a list of MODL_STEP_T*.
 } MOD_INFO_T;
@@ -120,11 +123,17 @@ typedef struct motifinfo {
   MOTIF_T* motif;                                 // Motif
   ARRAYLST_T* seqs;                               // Sequences that make up this motif
   double score;
-  int fg_match;
-  int fg_size;
-  int bg_match;
-  int bg_size;
   int n_tests;
+  int fg_matches;                                 // matches in remaining foreground sequences (harvard-style)
+  int fg_size;                                    // possible sites in in remaining foreground sequences
+  int bg_matches;                                 // matches in remaining background sequences
+  int bg_size;                                    // possible sites in remaining background sequences
+  int afg_matches;                                // matches in all foreground sequences
+  int afg_size;                                   // possible sites in in all foreground sequences
+  int abg_matches;                                // matches in all background sequences
+  int abg_size;                                   // possible sites in in all background sequences
+  int sfg_matches;                                // matches in all shuffled foreground sequences
+  int sfg_size;                                   // possible sites in all shuffled sequences
 } MOTIF_INFO_T;
 
 #endif

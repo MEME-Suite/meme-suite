@@ -55,7 +55,7 @@
 		observed frequencies of the amino acids in the equal-length 
 		modified peptides, aligned on their central residue (the modified amino acid).  
 		For each motif, the HTML output file reports 
-		the number of matches to the motif in the input peptides ('foreground_matches').
+		the number of matches to the motif in the input peptides ('fg_matches').
 		If the modified peptides in the input PTM file(s) have differing lengths,
 		their lengths are adjusted to be equal, 
 		as described below under the <span class="popt">--width</span> option.
@@ -64,18 +64,27 @@
 	    The motif-x algorithm utilizes a greedy iterative search to discover motifs by recursively 
 	    picking the most statistically significant position/residue pair according to 
 	    binomial probabilility, reducing the dataset (foreground and background) 
-	    to only sequences containing that pair, 
+	    to only peptides containing that pair, 
 	    and continuing until no more position/residue pairs are significant according 
 	    to a user-defined threshold.  If this motif has at least one statistically significant 
 	    position/residue pair, all instances of the pattern are removed, 
 	    and the algorithm continues to generate motifs until this condition fails.
-	    For each motif, the HTML output file reports the motif score 
-	    (the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>)), 
-	    the number of foreground matches, the foreground size, the number of background matches, 
-	    the background size, the fold increase, and the <i>E</i>-value 
-	    (the number of position/residue pairs tested times the <i>p</i>-value of the 
-	    hypergeometric test on the four counts).
-	    The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
+	    For each motif, the HTML output file reports 
+            <ul>
+	      <li>the motif score (the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>)),</li>
+	      <li>the foreground ('fg') peptide counts (matches/total),</li>
+	      <li>the background ('bg') peptide counts (matches/total),</li>
+	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
+	      <li>the shuffled foreground ('sfg') peptide counts (matches/total),</li>
+	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'), and</li>
+	      <li>the <i>E</i>-value based on the foreground counts vs. the background counts
+		(the number of position/residue pairs tested times the <i>p</i>-value of the 
+		Fisher exact test on the four counts).</li>
+            </ul>
+	    <b>Note 1: </b>The foreground and background counts are based on
+	    <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
+	    is specified, in which case the counts are based on the <i>remaining</i> peptides.<br>
+	    <b>Note 2: </b>The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
 	    Schwartz, D. and Gygi, S. P. (2005). 
 	    "An iterative statistical approach to the identification of protein phosphorylation motifs from 
 	    large-scale data sets".  <i>Nature Biotechnology</i>, 23(11), 1391-1398.
@@ -95,12 +104,20 @@
 	    number of times <i>t</i>, or until the description length of the motif set does not change 
 	    for <i>L</i> iterations (<i>t=50</i> and <i>L=10</i> by default). 
 	    For each motif in the final motif set,
-	    the HTML output file reports the motif score (the increase in description length in bits
-	    if that motif was removed from the final set of motifs), 
-	    the number of foreground matches, the foreground size, the number of background matches,
-            the background size, the fold increase, and the <i>E</i>-value
-            (the number of motif sets tested times the <i>p</i>-value of the hypergeometric test on the four counts).
-	    The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
+	    the HTML output file reports 
+            <ul>
+              <li>the motif score (the increase in description length in bits
+	        if that motif was removed from the final set of motifs), 
+	      <li>the foreground ('fg') peptide counts (matches / total),</li>
+	      <li>the background ('bg') peptide counts (matches / total),</li>
+	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
+	      <li>the shuffled foreground ('sfg') peptide counts (matches / total),</li>
+	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'), and</li>
+              <li>the <i>E</i>-value based on the foreground counts vs. the background counts
+		(the number of position/residue pairs tested times the <i>p</i>-value of the 
+		Fisher exact test on the four counts).</li>
+            </ul>
+	    <b>Note 1: </b>The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
             Ritz, A., Shakhnarovich, G., Salomon, A., and Raphael, B. (2009). 
 	    "Discovery of phosphorylation motif mixtures in phosphoproteomics data".  
             <i>Bioinformatics</i>, 25(1), 14-21.
@@ -110,6 +127,7 @@
 
         <h4><span class='popt'>&lt;PTM file&gt;+</span></h4>
         <p>The names of one or more files with peptide sequences containing a post-translationally modified amino acid.
+	(These are referred to as the "foreground" peptides.)
 	Each file must be either in <a href="psm-format.html">PSM format</a>, <a href="fasta-format.html">FASTA format</a>,
 	or "Raw" (one sequence per line) format.  All files must use the same format, and MoMo will attempt to determine the 
 	format of the file(s) using the following rules, in order:
@@ -242,12 +260,23 @@
                  <b>PSM format:</b> Motifs of width the length of the longest modified peptide are generated.
               </td>
             </tr>
+            <tr id="db_background">
+              <td class="popt">--db-background</td><td></td>
+              <td>The background peptides for the motif-x and MoDL algorithms will be extracted
+		from the protein database (see option <span class="popt">--protein-database</span>, below).
+              </td>
+              <td>Shuffled versions (preserving the central residue) of each of the foreground peptides
+		will be used as the background peptides for the motif-x and MoDL algorithms.
+              </td>
+            </tr>
             <tr id="protein_database">
               <td class="popt">--protein-database</td><td><span class="pdat">protein database file</span></td>
               <td>A protein database that will be used to allow expansion of modified peptides
 		from PSM formatted PTM input file(s) 
 		(see option <span class="popt">--width</span>, above),
-		and for estimating the amino acid background frequencies.
+		for estimating the amino acid background frequencies, and
+		potentiall for creating a set of background peptides (see option
+	        <span class="popt">--db_background</span>, above).
                 (This is typically the protein database that was used to generate the PTM input file(s).)
                 This file may be in either <a href="fasta-format">FASTA</a> or Raw format.  
 		If it is in FASTA format, the sequences may be of any length.
@@ -281,8 +310,8 @@
               <td>
 	      Modified peptides from PTM file(s) in PSM format are padded using the <a href=iupac.html>Protein IUPAC</a> 'X'
 	      character as required, and the amino acid background frequencies are derived from the frequencies in the
-	      <a href=ftp://ftp.ncbi.nlm.nih.gov/blast/db>NCBI non-redundant protein database</a> as of September 22, 1996.
-            </td>
+	      foreground peptides (after expansion and padding).
+              </td>
             </tr>
             <tr>
               <td class="popt">--filter</td><td><span class="popt"><span class="pdat">field</span>,lt|le|eq|ge|gt,<span class="pdat">threshold</span>
@@ -307,8 +336,8 @@
               <td>If TRUE (<span class="popt">T</span>), all modified peptides that contain an 'X' 
 		(after expansion and padding, see option <span class="popt">--width</span>, above)
 	        will be removed from the analysis.</td>
-              <td id="remove_unknowns_f">Do not remove sequences just because they contain an 'X'.</td>
-              <td id="remove_unknowns_t">Remove sequences if they contain an 'X'.</td>
+              <td id="remove_unknowns_f">Do not remove peptides just because they contain an 'X'.</td>
+              <td id="remove_unknowns_t">Remove peptides if they contain an 'X'.</td>
             </tr>
             <tr>
               <td class="popt">--eliminate-repeats</td><td><span class="pdat">num</span></td>
@@ -337,7 +366,7 @@
             </tr>
             <tr id="min_occurrences_motifx">
               <td class="popt">--min-occurrences</td><td><span class="pdat">num</span></td>
-              <td>The minimum number of sequences in the post-translationally modified 
+              <td>The minimum number of peptides in the post-translationally modified 
 		 data set needed to match the residue/position pair for each recursive iteration of motif-x.
 		MoMo only attempts to construct a motif for a particular modification of an amino acid
                 if there are at least <span class="pdat">num</span> modified peptides
@@ -372,7 +401,7 @@
                 linear search instead of creating a lookup table.
 		<b>Note: </b>With a full mammalian proteome as the protein database,
 		MoMo will typically run faster using hashing (e.g., set <span class="pdat">k</span> to 6)
-		if your PTM file(s) contain more than 50,000 peptide sequences in total.
+		if your PTM file(s) contain more than 50,000 peptides in total.
               </td>
               <td>Behave as if 0 was given for <span class="pdat">k</span>.</td>
             </tr>

@@ -1,7 +1,7 @@
 #!/usr/bin/perl test_driver
 
 $momo_ignore = ['MEME version', 'MoMo version', 'momo', 'hash', 'PTM filetype'];
-my $momo_dir = 'src/parallel';
+my $momo_dir = 'src';
 
 # Test momo default input (PSM), default width (7) 
 $out_dir = 'results/momo1';
@@ -169,7 +169,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo12', '',
 'momo', '',
-['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--single-motif-per-mass', 'momo/small-tide-mod.txt'],
+['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--db-background', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--single-motif-per-mass', '--harvard', 'momo/small-tide-mod.txt'],
 [
   {output => $txt_file, reference => 'momo/mtfx-s0.05-c1-smpmT.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/mtfx-s0.05-c1-smpmT.html', type => 'text', ignore => $momo_ignore}
@@ -183,7 +183,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo13', '',
 'momo', '',
-['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
+['motifx', '--oc', $out_dir, '--db-background', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
 [
   {output => $txt_file, reference => 'momo/mtfx-s0.05-c1-no-mass-in-motif-names.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/mtfx-s0.05-c1-no-mass-in-motif-names.html', type => 'text', ignore => $momo_ignore}
@@ -197,7 +197,7 @@ $txt_file = catfile($out_dir, 'momo.txt');
 $html_file = catfile($out_dir, 'momo.html');
 &test('momo14', '',
 'momo', '',
-['motifx', '--oc', $out_dir, '--protein-database', 'momo/small-yeast-prealigned-no-unknowns.txt', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
+['motifx', '--oc', $out_dir, '--db-background', '--protein-database', 'momo/small-yeast-prealigned-no-unknowns.txt', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
 [
   {output => $txt_file, reference => 'momo/mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.txt', type => 'text', ignore => $momo_ignore},
   {output => $html_file, reference => 'momo/mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.html', type => 'text', ignore => $momo_ignore}

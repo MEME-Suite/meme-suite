@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <regex.h>
 #include "display.h"
 #include "dir.h"
 #include "momo.h"
@@ -25,6 +26,75 @@
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
+
+/**
+ * The counts of matches given a MOMO motif ID (modified regular expression) and a set of sequences.
+ *
+**/
+void get_counts_from_motifid(
+  char *motifid,				// contains RE plus "-", "." and numbers
+  ARRAYLST_T* seqs,				// sequences
+  int *n_matches,				// number of matches
+  int *size,					// number of possible sites
+  MOMO_OPTIONS_T* options			// momo options
+) {
+  #define NUM_SUBMATCHES 6
+  #define ERROR_MESSAGE_SIZE 100
+  #define BUFFER_SIZE 512
+  char error_message[ERROR_MESSAGE_SIZE];
+  int status = 0;
+  static regex_t motif_regex;
+  static regmatch_t matches[NUM_SUBMATCHES];
+  int  i, j;
+
+  // Create a regular expression string from the motifid.
+  char *regexp_str = malloc(sizeof(char) * (strlen(motifid) + 1));
+  for (i=j=0; i < strlen(motifid); i++) {
+    // Skip added characters.
+    if (motifid[i] == '_' || (motifid[i]-'0' >= 0 && motifid[i]-'0' <= 9) || motifid[i] == '.') {
+      // skip
+    } else {
+      // Convert 'X' to '.'.
+      regexp_str[j++] = (motifid[i] == 'X') ? '.' : motifid[i];
+    }
+  }
+  regexp_str[j] = '\0';
+  //printf("motifid %s regexp_str %s\n", motifid, regexp_str);
+
+  // Create a regular expression from the string.
+  status = regcomp(
+    &motif_regex,
+    regexp_str,
+    REG_EXTENDED
+  );
+  if (status != 0) {
+    regerror(status, &motif_regex, error_message, ERROR_MESSAGE_SIZE);
+    die(
+      "Error while intitializing regular expression\n"
+      "for counting occurrences in shuffled sequences: %s\n",
+      error_message
+    );
+  }
+
+  // Count the occurrences of the RE in the sequences.
+  *size = arraylst_size(seqs);
+  *n_matches = 0;
+  for (i = 0; i < *size; ++i) {
+    char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeat_width ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, seqs)) : arraylst_get(i, seqs)));
+    status = regexec(&motif_regex, curr_seq, NUM_SUBMATCHES, matches, 0);
+    if (!status) (*n_matches)++;
+    if(status && status != REG_NOMATCH ){
+      regerror(status, &motif_regex, error_message, 100);
+      die("Error scanning sequence with regex: %s\n"
+          "error message is %s\n",
+          curr_seq,
+          error_message
+      );
+    }
+  }
+
+  free(regexp_str);
+} // get_counts_from_motifid
 
 /**
  * Using an array list of sequences (or hash table entries), creates and returns a count matrix.
@@ -85,9 +155,8 @@ void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY
  * sets the number of (passing) mods/modtypes.
  */
 void create_motifs(MOMO_OPTIONS_T* options,
-                          SUMMARY_T* summary,
-                          SEQ_T** all_sequences,
-                          int num_sequences) {
+                          SUMMARY_T* summary
+                          ) {
   
   ALPH_T* alph = summary->alph;
   const char* alph_letters = summary->alph_letters;
@@ -126,9 +195,9 @@ void create_motifs(MOMO_OPTIONS_T* options,
       if (options->algorithm == Simple) {
         create_simple_motif(summary, options, mod_entry);
       } else if (options->algorithm == Motifx) {
-        create_motifx_motifs(summary, options, mod_entry, all_sequences, num_sequences);
+        create_motifx_motifs(summary, options, mod_entry);
       } else if (options->algorithm == Modl) {
-        create_modl_motifs(summary, options, mod_entry, all_sequences, num_sequences);
+        create_modl_motifs(summary, options, mod_entry);
       }
     }
   }

@@ -20,7 +20,6 @@
 #include "read_seq_file.h"
 #include "momo-algorithm.h"
 #include "momo-motifx.h"
-#include "fisher_exact.h"
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
@@ -257,7 +256,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
         }
       }
     }
-    
+
     // create the pattern name
     char* pattern_name = mm_malloc(strlen(pattern) + strlen(modname) + 3);
     pattern_name[0] = '\0';
@@ -266,7 +265,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     strncat(pattern_name, modname, strlen(modname));
     strncat(pattern_name, "_", 1);
     strncat(pattern_name, pattern + strlen(pattern)/2 + 1, strlen(pattern)/2);
-    
+
     // convert this count matrix into frequencies
     normalize_rows(0.0, result_count_matrix);
     
@@ -277,10 +276,16 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     motifinfo->motif = motif;
     motifinfo->seqs = arraylst_create();
     motifinfo->score = *motif_score;
-    motifinfo->fg_match = *num_active_copy;
+    motifinfo->fg_matches = *num_active_copy;
     motifinfo->fg_size = *num_active;
-    motifinfo->bg_match = *num_bg_active_copy;
+    motifinfo->bg_matches = *num_bg_active_copy;
     motifinfo->bg_size = *num_bg_active;
+    // Get the counts of all matches in foreground sequences.
+    get_counts_from_motifid(pattern_name, mod_info->seq_list, &(motifinfo->afg_matches), &(motifinfo->afg_size), options);
+    // Get the counts of all matches in background sequences.
+    get_counts_from_motifid(pattern_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
+    // Get the counts of all matches in shuffled foreground sequences.
+    get_counts_from_motifid(pattern_name, mod_info->shuf_seq_list, &(motifinfo->sfg_matches), &(motifinfo->sfg_size), options);
     for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
       MOTIFX_STATUS_T status = (*phospho_status)[i];
       if (status == ACTIVE) {
@@ -349,9 +354,8 @@ MOTIFX_STATUS_T* init_status_array(int size) {
  */
 void create_motifx_motifs(SUMMARY_T* summary,
                           MOMO_OPTIONS_T* options,
-                          MOD_INFO_T * mod_info,
-                          SEQ_T** all_sequences,
-                          int num_sequences) {
+                          MOD_INFO_T * mod_info
+                          ) {
   
   int i;
   ARRAYLST_T* phospho_seqs = mod_info->seq_list;

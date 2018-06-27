@@ -228,6 +228,7 @@ MOTIF_DB_T *read_motifs_and_background(
     MOTIF_T *motif = mread_next_motif(mread);
     if (check_include_names || check_include_indices) {
       int motif_index = get_motif_idx(motif);
+
       if (include_names && rbtree_find(include_names, get_motif_id(motif))) {
 	// keep motif as name is selected
       } else if (include_indices && rbtree_find(include_indices, &motif_index)) {
