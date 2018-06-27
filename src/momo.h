@@ -21,6 +21,7 @@ typedef enum filtertype {
 // Structure for tracking momo command line algorithm.
 typedef enum algorithm {
   No_algorithm,
+  Unknown_algorithm,
   Simple,
   Motifx,
   Modl
@@ -47,6 +48,7 @@ typedef struct options {
   bool harvard;				// mimic original motif-x behavior by 
 					// truncating binomial p-value at 1e-16 and subtracting count*1e-6
 					// from log_p; this sorts ties by the number of matching peptides 
+  bool printp;				// print normalized p-values for debuggin
   
   char* command_line;                   // Full command line
   char* filter_field;                   // Field to filter on
