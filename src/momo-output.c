@@ -176,7 +176,7 @@ static int n_tests(
   // Get the number of non-key,non-X positions in the motif.
   for (i=0; i<len; i++) if (motifid[i] == 'X') n--;
   // Add one position for the final tests that failed if n < w-1.
-  if (n < w-1) n++;
+  // if (n < w-1) n++; (removed because empirical p-values suffered)
   int n_tests = alen * n * (w - (n+1)/2.0);
   //printf("motif %s len %d w %d n %d n_tests %d\n", motifid, len, w, n, n_tests);
   return(n_tests);
