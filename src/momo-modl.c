@@ -517,8 +517,7 @@ MODL_STEP_T* get_best_add(ARRAYLST_T* regexmotifs,
                           MOMO_OPTIONS_T* options,
                           SUMMARY_T* summary,
                           MOD_INFO_T* mod_info) {
-  int i;
-  int j;
+  int i, j;
   const char* alph_letters = summary->alph_letters;
   int width_no_center = options->width - 1;
   
@@ -1016,7 +1015,8 @@ void create_modl_motifs(SUMMARY_T* summary,
         minDL = remove_step->score;
       }
     }
-    n_tests++;
+    //n_tests++;
+    n_tests += 2;		// better empirically on sample of size 1
   }
   
   mod_info->modl_ops = best_ops;

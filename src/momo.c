@@ -221,7 +221,7 @@ static char* get_usage_message(
       //"     --count-threshold [positive integer] (default: %d)\n"
       "     --score-threshold [positive value] (default: %.1e)\n"
       "     --harvard (default: compute binomial CDF correctly)\n",
-      //"     --printp print p-values for debugging (hidden option)\n",
+      //"     --printp print ntestfs, sfg p-value and sfg normalized p-value for debugging (hidden option)\n",
       //options->count_threshold,
       options->score_threshold
     );
