@@ -519,10 +519,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
   }
   
-  // Motif X must have protein database
-  //if ((algorithm == Motifx || algorithm == Modl) && ! options.protein_database_filename) {
-  //  die("You must use option --protein-database when you specify the motifx or modl algorithms!");
-  //}
+  // --db-background requires --protein-database
   if (options.db_background && ! options.protein_database_filename) {
     die("You must use option --protein-database when you specify option --db-background!");
   }
@@ -585,7 +582,6 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   
   // Initialize the summary object
   SUMMARY_T summary = init_summary();
-  
 
   // If a protein database is provided and in FASTA format, we will read it into
   // an array of sequences.
@@ -607,6 +603,13 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   int num_fg_sequences = 0;
   add_phospho_files_to_table(options, &summary, bg_sequences, num_bg_sequences, &fg_sequences, &num_fg_sequences);
 
+  // Free up the memory used by background sequences if they are no longer needed.
+  if (! options->db_background && bg_sequences) {
+    for (i = 0; i < num_bg_sequences; ++i) free_seq(bg_sequences[i]);
+    myfree(bg_sequences);
+    bg_sequences = NULL;
+  }
+
   // Add shuffled copy of each sequence to table for computing accurate E-values.
   add_shuffled_sequences_to_table(options, &summary);
   
@@ -624,7 +627,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
     HASH_TABLE mod_table = summary.mod_table;
     ARRAYLST_T *mod_table_keys = summary.mod_table_keys;
     for (i = 0; i < arraylst_size(mod_table_keys); i++) {
-      // Get the mod entry
+      // Get the mod entry.
       HASH_TABLE_ENTRY *hash_entry = arraylst_get(i, mod_table_keys);
       MOD_INFO_T *mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
       mod_entry->bg_seq_list = mod_entry->shuf_seq_list;
@@ -636,13 +639,13 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   // Using the mod table, we will generate frequencies and create motifs for each mod.
   create_motifs(options, &summary);
   
-  // Free up the memory used by background sequences
+  // Free up the memory used by background sequences.
   if (bg_sequences) {
     for (i = 0; i < num_bg_sequences; ++i) free_seq(bg_sequences[i]);
     myfree(bg_sequences);
   }
 
-  // Free up the memory used by foreground sequences
+  // Free up the memory used by foreground sequences.
   if (fg_sequences) {
     for (i = 0; i < num_fg_sequences; ++i) free_seq(fg_sequences[i]);
     myfree(fg_sequences);

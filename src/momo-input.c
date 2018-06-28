@@ -47,6 +47,8 @@ MOD_INFO_T* init_modinfo(MOMO_OPTIONS_T* options, SUMMARY_T* summary) {
     modinfo->amino_acids[i] = false;
   }
   modinfo->mod_name = NULL;
+  modinfo->shuf_seq_table = NULL;
+  modinfo->shuf_seq_list = NULL;
   modinfo->bg_seq_table = NULL;
   modinfo->bg_seq_list = NULL;
   
@@ -89,7 +91,6 @@ void cleanup_modinfo(
     for (i=0; i < arraylst_size(modinfo->bg_seq_list); ++i) {
       free_seq(modinfo->bg_seq_table == NULL ? arraylst_get(i, modinfo->bg_seq_list) : hash_get_entry_value(arraylst_get(i, modinfo->bg_seq_list)));
     }
-    
     arraylst_destroy(NULL, modinfo->bg_seq_list);
     if (modinfo->bg_seq_table != NULL) {
       hash_destroy(modinfo->bg_seq_table);
@@ -721,12 +722,12 @@ void add_phospho_file_to_table(char* phospho_filename,
 
     // Add modless as a "sequence" to output if using the foreground as background.
     if (! options->db_background) {
-      if (*num_fg_sequences/NUM_ALLOC == 0) {
+      if (*num_fg_sequences % NUM_ALLOC == 0) {
 	*fg_sequences = (*num_fg_sequences == 0) ?
 	  (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * NUM_ALLOC) :
-	  (SEQ_T**)mm_realloc(*fg_sequences, sizeof(SEQ_T*) * (*num_fg_sequences+NUM_ALLOC));
+	  (SEQ_T**)mm_realloc(*fg_sequences, sizeof(SEQ_T*) * ((*num_fg_sequences)+NUM_ALLOC));
       }
-      (*fg_sequences)[*num_fg_sequences] = allocate_seq("", "", 0, modless);
+      (*fg_sequences)[*num_fg_sequences] = allocate_seq(NULL, NULL, 0, modless);
       (*num_fg_sequences)++;
     }
 
@@ -830,11 +831,11 @@ void add_shuffled_sequences_to_table(
     for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
       // initialize the shuffled table and list
       MOD_INFO_T *modinfo = (MOD_INFO_T*) hash_get_entry_value(arraylst_get(i, mod_table_keys));
+      ARRAYLST_T *phospho_seqs = modinfo->seq_list;
       ARRAYLST_T *shuf_seq_list = arraylst_create();
       HASH_TABLE shuf_seq_table = (options->eliminate_repeat_width) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
       modinfo->shuf_seq_list = shuf_seq_list;
-      modinfo->bg_seq_table = shuf_seq_table;
-      ARRAYLST_T *phospho_seqs = modinfo->seq_list;
+      modinfo->shuf_seq_table = shuf_seq_table;
 
       // for each sequence
       for (j = 0; j < arraylst_size(phospho_seqs); ++j) {
