@@ -293,8 +293,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
-    {"db-background", NO_VALUE},
-    {"seed", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", NO_VALUE},
@@ -310,9 +308,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"min-occurrences", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
-    {"protein-database", REQUIRED_VALUE},
-    {"db-background", NO_VALUE},
     {"seed", REQUIRED_VALUE},
+    {"db-background", NO_VALUE},
+    {"protein-database", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"score-threshold", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
@@ -334,9 +332,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"max-no-decrease", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"db-background", NO_VALUE},
-    {"seed", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", NO_VALUE},
@@ -630,7 +628,9 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   } else {
     // Using foreground for background frequencies.
     initialize_background_frequencies(options, &summary, fg_sequences, num_fg_sequences);
-    // Create new set of shuffled foreground sequences to use as background peptides.
+    // Create new (identical) set of shuffled foreground sequences to use as background peptides.
+    srand_mt(options->seed);
+    set_randfunc((randfunc_t) random_mt); // for ushuffle 
     add_shuffled_sequences_to_table(options, &summary, true);
   }
 
