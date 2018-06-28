@@ -816,7 +816,8 @@ void add_phospho_files_to_table(MOMO_OPTIONS_T* options,
 **/
 void add_shuffled_sequences_to_table(
   MOMO_OPTIONS_T *options, 
-  SUMMARY_T *summary 
+  SUMMARY_T *summary,
+  bool background			// use as bg_seq if true, otherwise as "shuf_seq"
 ) 
 {
   if (options->algorithm == Motifx || options->algorithm == Modl) {
@@ -834,8 +835,13 @@ void add_shuffled_sequences_to_table(
       ARRAYLST_T *phospho_seqs = modinfo->seq_list;
       ARRAYLST_T *shuf_seq_list = arraylst_create();
       HASH_TABLE shuf_seq_table = (options->eliminate_repeat_width) ? hash_create(DATA_HASH_SIZE, NULL) : NULL;
-      modinfo->shuf_seq_list = shuf_seq_list;
-      modinfo->shuf_seq_table = shuf_seq_table;
+      if (background) {
+	modinfo->bg_seq_list = shuf_seq_list;
+	modinfo->bg_seq_table = shuf_seq_table;
+      } else {
+	modinfo->shuf_seq_list = shuf_seq_list;
+	modinfo->shuf_seq_table = shuf_seq_table;
+      }
 
       // for each sequence
       for (j = 0; j < arraylst_size(phospho_seqs); ++j) {

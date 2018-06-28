@@ -76,8 +76,11 @@
 	      <li>the background ('bg') peptide counts (matches/total),</li>
 	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
 	      <li>the shuffled foreground ('sfg') peptide counts (matches/total),</li>
-	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'), and</li>
-	      <li>the <i>E</i>-value based on the foreground counts vs. the background counts
+	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'),</li>
+	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts
+		(the number of position/residue pairs tested times the <i>p</i>-value of the 
+		Fisher exact test on the four counts), and </li>
+	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts
 		(the number of position/residue pairs tested times the <i>p</i>-value of the 
 		Fisher exact test on the four counts).</li>
             </ul>
@@ -112,8 +115,11 @@
 	      <li>the background ('bg') peptide counts (matches / total),</li>
 	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
 	      <li>the shuffled foreground ('sfg') peptide counts (matches / total),</li>
-	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'), and</li>
-              <li>the <i>E</i>-value based on the foreground counts vs. the background counts
+	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'),</li>
+              <li>the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts
+		(the number of position/residue pairs tested times the <i>p</i>-value of the 
+		Fisher exact test on the four counts), and</li>
+	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts 
 		(the number of position/residue pairs tested times the <i>p</i>-value of the 
 		Fisher exact test on the four counts).</li>
             </ul>
@@ -260,6 +266,15 @@
                  <b>PSM format:</b> Motifs of width the length of the longest modified peptide are generated.
               </td>
             </tr>
+            <tr id="seed">
+              <td class="popt">--seed</td><td><span class="pdat">seed</span></td>
+              <td>The seed for initializing the random number generator used for shuffling foreground
+		peptides (preserving the central residue) for determining more accurate <i>E</i>-values.  
+		A <i>second</i> set of shuffled foreground peptides (preserving the central residue)
+		is created for use as the background peptides unless you 
+		specify option <span class="popt">--db_background</span>, below.</td>
+              <td>A value of 0 is used.</td>
+	    </tr>
             <tr id="db_background">
               <td class="popt">--db-background</td><td></td>
               <td>The background peptides for the motif-x and MoDL algorithms will be extracted

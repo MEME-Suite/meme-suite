@@ -42,7 +42,8 @@ void add_phospho_files_to_table(
 **/
 void add_shuffled_sequences_to_table(
   MOMO_OPTIONS_T *options,
-  SUMMARY_T *summary
+  SUMMARY_T *summary,
+  bool background			// use as background if true
 );
 
 /**

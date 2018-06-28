@@ -72,7 +72,7 @@ typedef struct options {
   
   FILTERTYPE_T filter_type;             // Type to filter
 
-  //int count_threshold;                  // Motif-X Count Threshold
+  int seed;				// Random number seed
   int eliminate_repeat_width;           // Eliminate Repeat length
   int hash_fasta_width;                 // Kmer length used for O(1) lookup table
   int max_iterations;                   // Maximum number of iterations for modl

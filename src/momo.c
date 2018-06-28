@@ -69,6 +69,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
 
   options.protein_database_filename = NULL;
   options.db_background = false;
+  options.seed = 0;
   options.hash_fasta = false;
   options.hash_fasta_width = 0;
 
@@ -197,19 +198,18 @@ static char* get_usage_message(
     "     --sequence-column [column name]\n"
     "     --width [positive odd integer] (default: %d)\n"
     "     --protein-database <protein sequence file> (default: %s)\n"
-    "     --db-background\n"
     "     --filter [field],lt|le|eq|ge|gt,[threshold] (default: no filter)\n"
     "     --remove-unknowns T|F (default: %c)\n"
     "     --eliminate-repeats [positive odd integer or 0 for no elimination] (default: width)\n"
     "     --min-occurrences [non-negative] (default: %d)\n"
     "     --single-motif-per-mass\n"
     "     --hash-fasta [positive integer or 0 for linear search] (default: %d)\n",
+    //"     --printp print ntestfs, sfg p-value and sfg normalized p-value for debugging (hidden option)\n",
     (algorithm == Simple) ? "simple" : (algorithm == Motifx ? "motifx" : "modl"),
     options->output_dirname, options->output_dirname, 
     options->width,
     options->protein_database_filename ? options->protein_database_filename : "None",
     options->remove_unknowns ? 'T' : 'F', 
-    //options->eliminate_repeat_width, 
     options->min_occurrences,
     options->hash_fasta_width
   );
@@ -218,19 +218,19 @@ static char* get_usage_message(
     msg2[0] = '\0';
   } else if (algorithm == Motifx) {
     sprintf(msg2, 
-      //"     --count-threshold [positive integer] (default: %d)\n"
+      "     --seed [non-negative integer]\n"
+      "     --db-background\n"
       "     --score-threshold [positive value] (default: %.1e)\n"
       "     --harvard (default: compute binomial CDF correctly)\n",
-      //"     --printp print ntestfs, sfg p-value and sfg normalized p-value for debugging (hidden option)\n",
-      //options->count_threshold,
       options->score_threshold
     );
   } else if (algorithm == Modl) {
     sprintf(msg2, 
+      "     --seed [non-negative integer]\n"
+      "     --db-background\n"
       "     --max-motifs [positive integer] (default: %d)\n"
       "     --max-iterations [positive integer] (default: %d)\n"
       "     --max-no-decrease [positive integer] (default: %d)\n",
-      //"     --printp print p-values for debugging (hidden option)\n",
       options->max_motifs,
       options->max_iterations,
       options->max_no_decrease
@@ -294,6 +294,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"db-background", NO_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", NO_VALUE},
@@ -311,6 +312,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"db-background", NO_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"score-threshold", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
@@ -334,6 +336,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     {"oc", REQUIRED_VALUE},
     {"protein-database", REQUIRED_VALUE},
     {"db-background", NO_VALUE},
+    {"seed", REQUIRED_VALUE},
     {"remove-unknowns", REQUIRED_VALUE},
     {"sequence-column", REQUIRED_VALUE},
     {"single-motif-per-mass", NO_VALUE},
@@ -373,9 +376,6 @@ static MOMO_OPTIONS_T process_momo_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    //else if (strcmp(option_name, "count-threshold") == 0) {
-    //  options.count_threshold = atoi(option_value);
-    //}
     else if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);
       if (options.eliminate_repeat_width > 0 && options.eliminate_repeat_width % 2 != 1) {
@@ -438,6 +438,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (strcmp(option_name, "db-background") == 0){
       options.db_background = true;
+    }
+    else if (strcmp(option_name, "seed") == 0){
+      options.seed = atoi(option_value);
     }
     else if (strcmp(option_name, "score-threshold") == 0){
       options.score_threshold = atof(option_value);
@@ -523,7 +526,11 @@ static MOMO_OPTIONS_T process_momo_command_line(
   if (options.db_background && ! options.protein_database_filename) {
     die("You must use option --protein-database when you specify option --db-background!");
   }
-  
+
+  // set random number generators
+  srand_mt(options.seed);
+  set_randfunc((randfunc_t) random_mt); // for ushuffle 
+
   // Record the command line
   options.command_line = get_command_line(argc, argv);
   
@@ -611,7 +618,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   }
 
   // Add shuffled copy of each sequence to table for computing accurate E-values.
-  add_shuffled_sequences_to_table(options, &summary);
+  add_shuffled_sequences_to_table(options, &summary, false);
   
   // Initialize background frequencies.
   if (options->db_background) {
@@ -623,16 +630,8 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
   } else {
     // Using foreground for background frequencies.
     initialize_background_frequencies(options, &summary, fg_sequences, num_fg_sequences);
-    // Make bg mod table point to shuffled sequences.
-    HASH_TABLE mod_table = summary.mod_table;
-    ARRAYLST_T *mod_table_keys = summary.mod_table_keys;
-    for (i = 0; i < arraylst_size(mod_table_keys); i++) {
-      // Get the mod entry.
-      HASH_TABLE_ENTRY *hash_entry = arraylst_get(i, mod_table_keys);
-      MOD_INFO_T *mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
-      mod_entry->bg_seq_list = mod_entry->shuf_seq_list;
-      mod_entry->bg_seq_table = mod_entry->shuf_seq_table;
-    } 
+    // Create new set of shuffled foreground sequences to use as background peptides.
+    add_shuffled_sequences_to_table(options, &summary, true);
   }
 
   // See momo-algorithm.c
