@@ -45,6 +45,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     public String filterField;
     public String filterType;
     public Double filterThresh;
+    public boolean dbBackground;
     public boolean singlePerMass;
     public boolean harvard;
     public boolean removeUnknowns;
@@ -89,6 +90,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (dbBackground) addArgs(args, "-db-background");
       if (singlePerMass) addArgs(args, "-single-per-mass");
       if (harvard) addArgs(args, "-harvard");
       if (removeUnknowns) addArgs(args, "-remove-unknowns");
@@ -158,6 +160,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       if (eliminateWidth != null) out.property("eliminate_width", eliminateWidth);
       if (width != null) out.property("width", width);
       
+      out.property("db_background", dbBackground);
       out.property("single_per_mass", singlePerMass);
       out.property("remove_unknowns", removeUnknowns);
       
@@ -221,7 +224,7 @@ public class Momo extends SubmitJob<Momo.Data> {
     for (int i = 1; request.getPart("psm_" + i) != null; i++) {
       psmNames.add(namer.createName("peptide_spectrum_matches_" + i + ".tsv"));
     }
-    FileCoord.Name flankName = namer.createName("match_flanks.faa");
+    FileCoord.Name flankName = namer.createName("hand_typed_seqs.faa");
 
     Data data = new Data();
     boolean error = true;
@@ -268,6 +271,7 @@ public class Momo extends SubmitJob<Momo.Data> {
       data.occurs = paramInteger(feedback, "occurrences", request, "occurs", 1, null, 5);
       // get the minimum motif width
       data.width = paramInteger(feedback, "minimum width", request, "width", 2, 300, 7);
+      data.dbBackground = paramBool(request, "db_background");
       data.singlePerMass = paramBool(request, "single_per_mass");
       data.removeUnknowns = paramBool(request, "remove_unknowns");
       data.harvard = paramBool(request, "harvard");

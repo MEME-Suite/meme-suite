@@ -260,11 +260,16 @@ void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summa
         fprintf(momo_file, "<br>\n");
 
 	if (options.printp) { 
-          double m1, e1, m2, e2;
+          double m1, e1, m2, e2, m3, e3, m4, e4;
+
+	  exp10_logx(log_pvalue/log(10.0), m3, e3, 1);
+          double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
+	  exp10_logx(log_norm_pvalue/log(10.0), m4, e4, 1);
+
 	  exp10_logx(sfg_log_pvalue/log(10.0), m1, e1, 1);
           double sfg_log_norm_pvalue = LOGEV(log_n_tests, sfg_log_pvalue);
 	  exp10_logx(sfg_log_norm_pvalue/log(10.0), m2, e2, 1);
-          printf("%s ntests: %.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, ntests, m1, e1, m2, e2); 
+          printf("%s ntests: %.0f p-value %4.2fe%+04.0f norm_p-value %4.2fe%+04.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, ntests, m3, e3, m4, e4, m1, e1, m2, e2); 
         }
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;

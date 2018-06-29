@@ -32,6 +32,8 @@ function register_component(id, element, controler) {
 }
 
 function on_alg_change(partial) {
+  $("db_bkg").style.display = (($('alg_mtfx').checked || $('alg_modl').checked)
+    ? 'block' : 'none');
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
   $("modl_thresholds").style.display = ($('alg_modl').checked ? 'block' : 'none');
   if (partial != 1) {$("occurs").value = ($('alg_mtfx').checked ? 20 : 5);}
@@ -409,8 +411,11 @@ function check() {
   if (sequences != null) {
     if (!sequences.check()) return false;
   }
-  if (sequences.source.value == "noseq" && ($('alg_mtfx').checked || $('alg_modl').checked)) {
-    alert("Please input context sequences or select the 'Simple' algorithm.");
+  if ((! $('alg_mtfx').checked) && $('harvard').checked) {
+    $('harvard').checked = false;
+  }
+  if (sequences.source.value == "noseq" && $('db_background').checked) {
+    alert("Please input context sequences or uncheck 'Get background peptides' under 'Advanced options'.");
     return false;
   }
   // Check the job details.
@@ -504,5 +509,5 @@ function on_load() {
     "use strict";
     window.removeEventListener("load", load, false);
     on_load();
-  }, false);
+  }, false)
 })();
