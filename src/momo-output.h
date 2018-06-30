@@ -20,7 +20,6 @@ void print_momo_html_file(
 
 void momo_print_command_line(FILE *momo_file, MOMO_OPTIONS_T options);
 void momo_print_parameters(FILE *momo_file, MOMO_OPTIONS_T options);
-void momo_print_summary(FILE *momo_file, MOMO_OPTIONS_T options, SUMMARY_T summary);
 
 void create_directory(MOMO_OPTIONS_T options);
 

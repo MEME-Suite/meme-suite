@@ -118,6 +118,7 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 
 $status->add_file('html', 'momo.html', 'MOMO HTML output');
+$status->add_file('tsv', 'momo.tsv', 'MOMO TSV output');
 $status->add_file('txt', 'momo.txt', 'MOMO TXT output');
 
 for (my $i = 0; $i < scalar(@ptms); $i++) {

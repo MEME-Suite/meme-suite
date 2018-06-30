@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>MoMo Output Formats - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/constants.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+
+    <h2>MoMo Output Formats</h2>
+
+    <ul>
+      <h3><li><a href="#html_results">MoMo Results HTML Format</a></li></h3>
+      <h3><li><a href="#tsv_results">MoMo Results TSV Format</a></li></h3>
+      <h3><li><a href="#txt_motifs">MoMo Results Text Format</a></li></h3>
+    </ul>
+
+    <div id="html_results">
+      <h3> MoMo Results HTML Format</h3>
+      <p>See this <a href="examples/momo_example_output_files/momo.html">sample HTML results file</a>.</p>
+      <p>
+	The MoMo HTML file contains five sections:
+	<ul>
+	  <li>Links: links to 1) the first motif found, 2) debugging information, 
+	  3) the results in TSV format, and the motifs in <a href="meme-format.html">MEME motif format</a></li>
+	  <li>Program Information: version, availability and citation information</li>
+	  <li>Peptide Preprocessing: information on MoMo's preprocessing of the modified peptides in its input</li>
+	  <li>Results: the motifs found by MoMo</li>
+	  <li>Debugging Information: the command line and the parameters given to MoMo</li>
+	</ul>
+      </p>
+      <p>
+        Motifs are reported in the Results section in the order in which they are found
+	by MoMo. The entry for each motif contains three entries:
+        <ul>
+          <li>Motif Description Line: the regular expression for the motif and various statistics</li>
+	  <li>Sequence Logo: a visual representation of the motif</li>
+	  <li>Motif Occurrences: the list of foreground peptides matching the motif</li>
+        </ul>
+      </p>
+      <p>
+	The Motif Description Line contains the following fields, depending on the algorithm you chose:
+        <ul>
+          <li>simple
+	    <ul>
+	      <li>'motif:' - the regular expression describing the motif.  'X' represents
+		    the wildcard character.  The central peptided and its modification
+		    weight (if any) is surrounded by the '_' character.</li>
+	      <li>'fg_matches:' - the number of peptides matching the motif.
+	    </ul>
+          </li>
+          <li>motif-x or modl
+	    <ul>
+	      <li>'motif:' - the regular expression describing the motif.  'X' represents
+		    the wildcard character.  The central peptided and its modification
+		    weight (if any) is surrounded by the '_' character.</li>
+	       <li>'score:' - the algorithm-dependent score.
+		  For motif-x, this is the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>);
+		  for modl, this is the increase in description length in bits if that motif was removed from the final set of motifs.
+              </li>
+	      <li>'fg:' - the number of foreground peptides matching the motif, followed by '/', 
+		followed by the total number of foreground peptides with the given central modification.
+              </li>
+	      <li>'bg:' - the number of background peptides matching the motif, followed by '/', 
+		followed by the total number of background peptides with the given central modification.
+              </li>
+	      <li>'fg/bg:' - the fold enrichment of the foreground vs. the background counts.
+	      </li>
+	      <li>'sfg:' - the number of shuffled foreground peptides matching the motif, followed by '/', 
+		followed by the total number of shuffled foreground peptides with the given central modification.
+              </li>
+	      <li>'fg/sfg:' - the fold enrichment of the foreground vs. the shuffled foreground counts.
+              </li>
+	      <li>'E-value (fg vs bg):' - the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts.
+              </li>
+	      <li>'E-value (fg vs sfg):' - the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts
+              </li>
+	    </ul>
+	    <li><b>Note 1: </b><i>E</i>-values are the <i>p</i>-value of the Fisher exact test on the 
+		appropriate four counts (match and total) times the number of independent tests, <i>N</i>.</li>
+	    <li><b>Note 2: </b>The number of indepedent tests, <i>N</i>, depends on the algorithm:
+	      <ul>
+		<li>motif-x: <i>N</i>=the number of position/residue pairs tested</li>
+		<li>modl: <i>N</i>=the number of motif sets tested</li>
+	      </ul>
+            <li><b>Note 3: </b>For motif-x, the foreground and background counts are based on
+              <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
+              is specified, in which case the counts are based on the <i>remaining</i> peptides.
+            </li>
+          </ul>
+        </ul>
+      </p>
+    </div>
+
+    <div id="tsv_results">
+      <h3>MoMo Results TSV Format</h3>
+      <p>See this <a href="examples/momo_example_output_files/momo.tsv">sample TSV results file</a>.</p>
+      <p>
+	The Results TSV file contains the same information as the Motif Description Line in the HTML
+	output format.  The column headers are self-explanatory.
+      </p>
+    </div>
+
+    <div id="txt_motifs">
+      <h3>MoMo Results Text Format</h3>
+      <p>See this <a href="examples/momo_example_output_files/momo.txt">sample motifs file</a>.</p>
+      <p>
+	The Results Text file contains each of the motifs found by MoMo in <a href="meme-format.html">MEME motif format</a>.
+	MoMo creates these position-frequency matrix motifs by aligning the foreground peptides matching
+	the motif and computing the position-frequency matrix.  No pseudo-counts are added.
+      </p>
+    </div>
+
+  </body>
+</html>

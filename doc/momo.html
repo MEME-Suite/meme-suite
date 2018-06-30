@@ -54,8 +54,6 @@
 	        in the input PTM file(s). The weights in the PWM are the
 		observed frequencies of the amino acids in the equal-length 
 		modified peptides, aligned on their central residue (the modified amino acid).  
-		For each motif, the HTML output file reports 
-		the number of matches to the motif in the input peptides ('fg_matches').
 		If the modified peptides in the input PTM file(s) have differing lengths,
 		their lengths are adjusted to be equal, 
 		as described below under the <span class="popt">--width</span> option.
@@ -69,25 +67,8 @@
 	    to a user-defined threshold.  If this motif has at least one statistically significant 
 	    position/residue pair, all instances of the pattern are removed, 
 	    and the algorithm continues to generate motifs until this condition fails.
-	    For each motif, the HTML output file reports 
-            <ul>
-	      <li>the motif score (the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>)),</li>
-	      <li>the foreground ('fg') peptide counts (matches/total),</li>
-	      <li>the background ('bg') peptide counts (matches/total),</li>
-	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
-	      <li>the shuffled foreground ('sfg') peptide counts (matches/total),</li>
-	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'),</li>
-	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts
-		(the number of position/residue pairs tested times the <i>p</i>-value of the 
-		Fisher exact test on the four counts), and </li>
-	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts
-		(the number of position/residue pairs tested times the <i>p</i>-value of the 
-		Fisher exact test on the four counts).</li>
-            </ul>
-	    <b>Note 1: </b>The foreground and background counts are based on
-	    <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
-	    is specified, in which case the counts are based on the <i>remaining</i> peptides.<br>
-	    <b>Note 2: </b>The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
+            <br>
+	    The <a href="http://motif-x.med.harvard.edu">motif-x algorithm</a> is described in the paper
 	    Schwartz, D. and Gygi, S. P. (2005). 
 	    "An iterative statistical approach to the identification of protein phosphorylation motifs from 
 	    large-scale data sets".  <i>Nature Biotechnology</i>, 23(11), 1391-1398.
@@ -106,24 +87,7 @@
 	    The algorithm iterates the above steps a specified 
 	    number of times <i>t</i>, or until the description length of the motif set does not change 
 	    for <i>L</i> iterations (<i>t=50</i> and <i>L=10</i> by default). 
-	    For each motif in the final motif set,
-	    the HTML output file reports 
-            <ul>
-              <li>the motif score (the increase in description length in bits
-	        if that motif was removed from the final set of motifs), 
-	      <li>the foreground ('fg') peptide counts (matches / total),</li>
-	      <li>the background ('bg') peptide counts (matches / total),</li>
-	      <li>the fold enrichment of the foreground vs. the background counts ('fg/bg'),</li>
-	      <li>the shuffled foreground ('sfg') peptide counts (matches / total),</li>
-	      <li>the fold enrichment of the foreground vs. the shuffled foreground counts ('fg/sfg'),</li>
-              <li>the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts
-		(the number of position/residue pairs tested times the <i>p</i>-value of the 
-		Fisher exact test on the four counts), and</li>
-	      <li>the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts 
-		(the number of position/residue pairs tested times the <i>p</i>-value of the 
-		Fisher exact test on the four counts).</li>
-            </ul>
-	    <b>Note 1: </b>The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
+	    <br>The <a href="http://compbio.cs.brown.edu/projects/modl">MoDL algorithm</a> is described in the paper
             Ritz, A., Shakhnarovich, G., Salomon, A., and Raphael, B. (2009). 
 	    "Discovery of phosphorylation motif mixtures in phosphoproteomics data".  
             <i>Bioinformatics</i>, 25(1), 14-21.
@@ -167,13 +131,20 @@
         </p>
         <ul>
           <li><a href=examples/momo_example_output_files/momo.html><code>momo.html</code></a> - 
-	    an HTML file that provides the results in an interactive, human-readable format</li>
+	    an HTML file that provides the results in a human-readable format</li>
+          <li><a href=examples/momo_example_output_files/momo.tsv><code>momo.tsv</code></a> - 
+	     a TSV (tab-separated values) file that provides the results in a format suitable 
+             for parsing by scripts and viewing with Excel</li> 
           <li><a href=examples/momo_example_output_files/momo.txt><code>momo.txt</code></a> - 
 	    a plain text file containing the motifs discovered by MoMo in <a href="meme-format.html">MEME Motif Format</a></li>
           <li><a href=examples/momo_example_output_files/S79.9.png><code>&lt;name&gt;.png</code></a> -
             PNG image files containing sequence logos for each of the
-            motifs found by MoMo (where &lt;name&gt; is the motif name)
+            motifs found by MoMo (where &lt;name&gt; is the motif name)</li>
         </ul>
+        <p>
+          <b>Note:</b> See this detailed description of the <a href=momo-output-format.html>MoMo output formats</a>
+          for more information.
+        </p>
       </div>
 
       <h3>Options</h3>

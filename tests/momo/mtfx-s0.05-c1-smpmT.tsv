@@ -1,0 +1,6 @@
+motif	score	fg match	fg size	bg match	bg size	fg/bg	sfg match	sfg size	fg/sfg	E-value (fg vs bg)	E-value (fg vs sfg)
+XRX_79.9_XXX	2.20	21	249	214	4630	1.8	27	249	0.8	9.6e-001	1.0e+002
+
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
+# /Users/t.bailey/meme_hg/meme/src/momo motifx --oc results/momo12 --psm-type tide --db-background --protein-database momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --single-motif-per-mass --harvard momo/small-tide-mod.txt

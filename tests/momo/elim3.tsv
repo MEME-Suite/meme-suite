@@ -1,0 +1,8 @@
+motif	fg_matches
+S79.9	104
+T79.9	75
+Y79.9	39
+
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
+# /Users/t.bailey/meme_hg/meme/src/momo simple --oc results/momo5 --psm-type tide --eliminate-repeats 3 --protein-database momo/small-yeast.fasta momo/small-tide-mod.txt

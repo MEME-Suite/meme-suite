@@ -382,7 +382,7 @@ MemeMenu.data = {
           "info": "FASTA sequence format is the main sequence format read by tools in the MEME Suite.",
           "url": "doc/fasta-format.html"
         }, {
-          "title": "MEME Motif",
+          "title": "MEME Motif format",
           "info": "MEME motif format is the main motif format read by tools in the MEME Suite.",
           "url": "doc/meme-format.html"
         }, {
@@ -410,8 +410,12 @@ MemeMenu.data = {
           "info": "MEME-ChIP produces an HTML results file, a TSV file containing a summary of its results, and a file containing all significant motifs in MEME motif format.",
           "url": "doc/meme-chip-output-format.html"
         }, {
+          "title": "MoMo output formats",
+          "info": "MoMo produces an HTML results file, a TSV results file, a file of motifs in MEME format, and PNG sequence logo files.",
+          "url": "doc/momo-output-format.html"
+        }, {
           "title": "SpaMo output formats",
-          "info": "SpaMo produces an HTML results file and a TSV results file",
+          "info": "SpaMo produces an HTML results file and a TSV results file.",
           "url": "doc/spamo-output-format.html"
         }, {
           "title": "Tomtom output formats",

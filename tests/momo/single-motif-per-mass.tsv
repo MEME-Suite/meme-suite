@@ -1,0 +1,6 @@
+motif	fg_matches
+79.9	252
+
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
+# /Users/t.bailey/meme_hg/meme/src/momo simple --oc results/momo3 --psm-type tide --single-motif-per-mass momo/small-tide-mod.txt

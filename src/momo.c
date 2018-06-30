@@ -52,6 +52,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.output_dirname = "momo_out";
   options.allow_clobber = true;
   options.text_path = NULL;
+  options.tsv_path = NULL;
 
   options.phospho_filenames = arraylst_create();
   options.psm_type = NULL;
@@ -73,6 +74,8 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.hash_fasta = false;
   options.hash_fasta_width = 0;
 
+  options.paper = "Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, \"MoMo: Discovery of post-translational modification motifs\", bioRxiv, preprint, 2017.";
+  options.link = "https://www.biorxiv.org/content/early/2017/06/27/153882";
 
   // Motif-X options
   //options.count_threshold = (algorithm == Motifx) ? 20 : 0;
@@ -131,6 +134,7 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
   myfree(options->command_line);
   myfree(options->html_path);
   myfree(options->text_path);
+  myfree(options->tsv_path);
   if (options->filter) {
     myfree(options->filter_field);
   }
@@ -541,9 +545,11 @@ static MOMO_OPTIONS_T process_momo_command_line(
   // Set up path values for needed stylesheets and output files.
   options.HTML_FILENAME = "momo.html";
   options.TEXT_FILENAME = "momo.txt";
+  options.TSV_FILENAME = "momo.tsv";
   
   options.html_path = make_path_to_file(options.output_dirname, options.HTML_FILENAME);
   options.text_path = make_path_to_file(options.output_dirname, options.TEXT_FILENAME);
+  options.tsv_path = make_path_to_file(options.output_dirname, options.TSV_FILENAME);
   
   return options;
   

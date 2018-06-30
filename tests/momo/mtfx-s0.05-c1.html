@@ -21,7 +21,8 @@ a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {text-decoration:
 <tr>
 <td bgcolor="#DDFFDD"><a href="#sec_i"><b>High-scoring Motif Occurences</b></a></td>
 <td bgcolor="#DDDDFF"><a href="#debugging_information"><b>Debugging Information</b></a></td>
-<td bgcolor="#FFDDDD"><a href="momo.txt"><b>Results in MEME format</b></a></td>
+<td bgcolor="#FFDD00"><a href="momo.tsv"><b>Results in TSV format</b></a></td>
+<td bgcolor="#FFDDFF"><a href="momo.txt"><b>Results in MEME format</b></a></td>
 </tr>
 </table>
 <br>
@@ -41,19 +42,11 @@ For further information on how to interpret these results
 or to get a copy of the MoMo software please access
 <a href="http://meme.nbcr.net">http://meme.nbcr.net</a></p>
 <p>If you use MoMo in your research, please cite the following paper:<br>
-  Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, "MoMo: Discovery of post-translational modification motifs", bioRxiv, preprint, 2017.
-  <a href='https://www.biorxiv.org/content/early/2017/06/27/153882'>[full text]</a></p>
+Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, "MoMo: Discovery of post-translational modification motifs", bioRxiv, preprint, 2017.
+<a href='https://www.biorxiv.org/content/early/2017/06/27/153882'>[full text]</a></p>
 <hr>
-<center><big><b><a name="sec_i">Results</a></b></big></center>
+<center><big><b><a name="sec_i">Peptide Preprocessing</a></b></big></center>
 <hr>
-<ul>
-  <li>
-    The full set of motif occurences can be seen in the
-    tab-delimited plain text output file
-    <a href="momo.txt">momo.txt</a>. 
-  </li>
-  <li>
-    SUMMARY:
     <ul>
       <li>Algorithm: motif-x</li>
       <li>Number of Mods: 435</li>
@@ -61,7 +54,10 @@ or to get a copy of the MoMo software please access
       <li>Number of Mods Passing Filters: 249</li>
       <li>Number of Mod Types Passing Filters: 3</li>
     </ul><br>
-  </li>
+
+<hr>
+<center><big><b><a name="sec_i">Results</a></b></big></center>
+<hr>
   <li>motif: XNX_S79.9_XXX score: 4.14 fg: 7/111 bg: 1/111 fg/bg: 7.0 sfg: 1/111 fg/sfg: 7.0 E-value (fg vs bg): 3.9e+000 E-value (fg vs sfg): 3.9e+000<br>
       <img src="XNX_S79.9_XXX.png" alt="sequence logo of motif"><br>
       <button onclick="change_display('occ_0_0')">Show/Hide Motif Occurrences</button>
@@ -452,7 +448,6 @@ VLLYNAK
     <br><br>
   </li>
 
-</ul>
 <hr>
 <center><big><b><a name="debugging_information">DEBUGGING INFORMATION</a></b></big></center>
 <hr>

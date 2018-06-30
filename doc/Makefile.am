@@ -33,6 +33,7 @@ NORMAL_FILES = \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \
+  centrimo-output-format.html \
   centrimo-tutorial.html \
   ceqlogo.html \
   chen2meme.html \
@@ -105,6 +106,7 @@ NORMAL_FILES = \
   mhmmscan-format.html \
   mhmms.html \
   momo.html \
+  momo-output-format.html \
   motif-shuffle-columns.html \
   motif-consensus.html \
   motif_conversion.html \

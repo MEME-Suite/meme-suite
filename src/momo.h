@@ -58,10 +58,14 @@ typedef struct options {
   char* protein_database_filename;      // Name of file file containg protein fasta database.
   char* psm_type; 			// Type of PSM file
   char* sequence_column;                // Sequence column name in psm file
-  char* text_path;                      // Path to MOMO plain-text output file
+  char* text_path;                      // Path to MOMO motifs in meme format
+  char* tsv_path;                       // Path to MOMO TSV output file
+  char* paper;				// Name of paper to cite.
+  char* link;				// Link of paper to cite.
 
   const char* HTML_FILENAME;            // Name of HTML output file.
-  const char* TEXT_FILENAME;            // Name of plain-text output file.
+  const char* TEXT_FILENAME;            // Name of motifs in MEME format output file.
+  const char* TSV_FILENAME;             // Name of TSV output file.
   const char* usage;                    // Usage statment
   
   double filter_threshold;              // Threshold to Filter on

@@ -1,0 +1,24 @@
+motif	score	fg match	fg size	bg match	bg size	fg/bg	sfg match	sfg size	fg/sfg	E-value (fg vs bg)	E-value (fg vs sfg)
+XXX_S_GXL	3.82	3	111	5	2057	11.1	1	111	3.0	1.3e+000	6.8e+001
+XXX_S_XGX	1.49	13	111	140	2057	1.7	9	111	1.4	5.4e+000	3.0e+001
+XXL_T_EXX	3.50	4	90	10	1629	7.2	1	90	4.0	1.0e+000	4.0e+001
+XRY_T_XXX	2.91	2	90	3	1629	12.1	0	90	inf	5.4e+000	5.5e+001
+XXX_T_XXD	1.33	11	90	93	1629	2.1	5	90	2.2	2.1e+000	1.1e+001
+RXX_T_XPX	2.89	2	90	3	1629	12.1	0	90	inf	5.4e+000	5.5e+001
+XXE_T_XXP	3.19	2	90	2	1629	18.1	1	90	2.0	3.3e+000	1.1e+002
+XXX_T_GXE	3.04	3	90	7	1629	7.8	1	90	3.0	2.8e+000	6.8e+001
+VKX_T_XXX	3.73	5	90	16	1629	5.7	1	90	5.0	8.1e-001	2.3e+001
+XXV_T_XXK	3.38	3	90	6	1629	9.1	0	90	inf	2.0e+000	2.7e+001
+XEL_T_XXX	2.87	3	90	9	1629	6.0	1	90	3.0	4.8e+000	6.8e+001
+XXC_T_XXX	1.33	3	90	22	1629	2.5	2	90	1.5	1.7e+001	6.0e+001
+AKE_Y_XXG	3.67	2	48	2	944	19.7	0	48	inf	4.7e+000	8.9e+001
+XXX_Y_XDV	3.54	3	48	6	944	9.8	0	48	inf	1.6e+000	2.7e+001
+XXR_Y_TXX	2.90	2	48	3	944	13.1	0	48	inf	4.6e+000	5.4e+001
+XXX_Y_XXG	1.56	8	48	56	944	2.8	8	48	1.0	1.1e+000	7.3e+001
+XXI_Y_RXX	3.01	2	48	5	944	7.9	0	48	inf	9.1e+000	5.4e+001
+XXX_Y_VXX	1.42	6	48	56	944	2.1	2	48	3.0	8.7e+000	1.6e+001
+XXR_Y_XFX	2.99	2	48	3	944	13.1	1	48	2.0	4.6e+000	1.1e+002
+
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
+# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
+# /Users/t.bailey/meme_hg/meme/src/momo motifx --oc results/momo14 --db-background --protein-database momo/small-yeast-prealigned-no-unknowns.txt --score-threshold 0.05 --min-occurrences 1 momo/small-tide-mod-phospho.txt
