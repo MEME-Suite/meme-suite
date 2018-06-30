@@ -64,7 +64,8 @@ NORMAL_FILES = \
   fasta-subsample.html \
   fasta-unique-names.html \
   fimo.html \
-	fimo-tutorial.html \
+  fimo-output-format.html \
+  fimo-tutorial.html \
   fisher_exact.html \
   fitevd.html \
   gendb.html \
@@ -89,6 +90,7 @@ NORMAL_FILES = \
   mast.html \
   matrix2meme.html \
   mcast.html \
+  mcast-output-format.html \
   meme.html \
   meme2alph.html \
   meme-chip.html \
@@ -115,7 +117,7 @@ NORMAL_FILES = \
   overview.html \
   pmp_bf.html \
   priority2meme.html \
-	psm-format.html \
+  psm-format.html \
   psp-format.html \
   psp-gen.html \
   purge.html \
@@ -134,6 +136,7 @@ NORMAL_FILES = \
   taipale2meme.html \
   tamo2meme.html \
   tomtom.html \
+  tomtom-output-format.html \
   transfac2meme.html \
   transfac-format.html \
   uniprobe2meme.html \
