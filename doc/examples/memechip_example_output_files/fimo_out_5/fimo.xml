@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<fimo version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
+<fimo version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation=  xmlns:fimo="http://noble.gs.washington.edu/schema/fimo"
 >
-<command-line>/Users/t.bailey/meme_hg/meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA1063.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna</command-line>
+<command-line>fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA1063.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna</command-line>
 <settings>
 <setting name="output directory">memechip_example_output_files/fimo_out_5</setting>
 <setting name="MEME file name">JASPAR2018_CORE_non-redundant.meme</setting>

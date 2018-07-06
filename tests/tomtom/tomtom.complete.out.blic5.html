@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "Tomtom",
-        "version": "5.0.0",
-        "release": "Wed Oct 11 17:39:42 2017 -0700",
+        "version": "5.0.1",
+        "release": "Fri Sep 29 13:40:17 2017 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-dist", "blic5", "-oc",
           "results/tomtom15", "common/sample.meme", "common/sample.meme"
@@ -101,7 +101,7 @@
             "name": "sample",
             "loaded": 5,
             "excluded": 0,
-            "last_modified": "Thu Jun 22 17:02:23 2017"
+            "last_modified": "Fri Dec  1 15:18:43 2017"
           }
         ],
         "target_dbs": [
@@ -110,7 +110,7 @@
             "name": "sample",
             "loaded": 5,
             "excluded": 0,
-            "last_modified": "Thu Jun 22 17:02:23 2017"
+            "last_modified": "Fri Dec  1 15:18:43 2017"
           }
         ],
         "queries": [
@@ -477,9 +477,9 @@
         ],
         "runtime": {
           "host": "Timothys-iMac.rd.unr.edu",
-          "when": "Fri Oct 13 16:53:09 2017",
-          "cycles": 127702,
-          "seconds": 0.128
+          "when": "Thu Jul  5 17:06:31 2018",
+          "cycles": 132256,
+          "seconds": 0.132
         }
       };
     </script>
@@ -589,7 +589,7 @@ function coords(elem) {
  *
  * Positions a popup relative to an anchor element.
  *
- * The avaliable positions are:
+ * The available positions are:
  * 0 - Centered below the anchor.
  */
 function position_popup(anchor, popup, position) {
@@ -1439,7 +1439,7 @@ function print_doc(id, doc_type) {
 	starting with the character "#".
         </p>
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Signficant Sequences TSV Format</a>,
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
           are described below.
         </p>
         <table class="dark" style="width:100%" border=1>
@@ -1824,7 +1824,7 @@ function print_doc(id, doc_type) {
 		<li>min_gene_count - the minimum number of genes that a GO term was annotated 
 		  with before GOMo would calculate a score for it.</li>
 		<li>motifs - if present then a space delimited list of the motifs that GOMo
-		  calculated a score for, othewise GOMo scored all motifs.</li>
+		  calculated a score for, otherwise GOMo scored all motifs.</li>
 		<li>shuffle_scores - the number of times GOMo generated a shuffled mapping of
 		  gene id to gene id to be used to generate scores from the null model.</li>
 		<li>q_threshold - GOMo filtered the results to only show those with a better
@@ -1870,7 +1870,7 @@ function print_doc(id, doc_type) {
 	      Information about the GO term.<br />
 	      <ul>
 		<li>id - the GO identifier.</li>
-		<li>score - the geometic mean across all species of the rank-sum test <i>p</i>-value.</li>
+		<li>score - the geometric mean across all species of the rank-sum test <i>p</i>-value.</li>
 		<li>pvalue - the empirically calculated <i>p</i>-value.</li>
 		<li>qvalue - the empirically calculated q-value.</li>
 		<li>annotated - the number of genes annotated with the go term.</li>
@@ -2456,7 +2456,7 @@ function make_alpha_bg_table(alph, freqs) {
       //
       // process_draw_tasks
       //
-      // Called on a delay to process the next avaliable
+      // Called on a delay to process the next available
       // draw task.
       //
       function process_draw_tasks() {
@@ -2573,7 +2573,7 @@ var Alphabet = function(alphabet, background) {
     update_array(this.encode2core, this.symbols[i].aliases, i);
     update_array(this.encode, this.symbols[i].aliases, i);
   }
-  // map ambigous symbols to index
+  // map ambiguous symbols to index
   ambigs = {};
   for (i = this.ncore; i < this.symbols.length; i++) {
     update_array(this.encode, this.symbols[i].symbol, i);
@@ -2770,7 +2770,7 @@ Alphabet.prototype.get_colour = function(alph_index) {
   }
   return "#" + this.symbols[alph_index].colour;
 };
-// get the rgb componets of the colour at the index
+// get the rgb components of the colour at the index
 Alphabet.prototype.get_rgb = function(alph_index) {
   "use strict";
   if (alph_index < 0 || alph_index >= this.symbols.length) {
@@ -5177,7 +5177,7 @@ function alternate_logo(logo, image_id, scale) {
 }
 
 /*
- * Specifes that the element with the specified id
+ * Specifies that the element with the specified id
  * should be replaced with a generated logo.
  */
 function replace_logo(logo, replace_id, scale, title_txt, display_style) {
@@ -6031,7 +6031,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
     </div>
     
     <div class="pop_content" id="pop_dl_type">
-      <p>Two image formats, png and eps, are avaliable. The pixel based portable
+      <p>Two image formats, png and eps, are available. The pixel based portable
       network graphic (png) format is commonly used on the Internet and the
       Encapsulated PostScript (eps) format is more suitable for publications
       that might require scaling.</p>
@@ -6332,7 +6332,7 @@ td.none span.strand_none, td.given span.strand_given, td.both span.strand_both,
           <th>Distance Measure</th>
           <td id="opt_dist">
             <span class="dist_allr">Average log-likelihood ratio</span>
-            <span class="dist_ed">Euclidian distance</span>
+            <span class="dist_ed">Euclidean distance</span>
             <span class="dist_kullback">Kullback-Leibler divergence</span>
             <span class="dist_pearson">Pearson correlation coefficient</span>
             <span class="dist_sandelin">Sandelin-Wasserman function</span>

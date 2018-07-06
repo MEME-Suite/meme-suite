@@ -1,8 +1,8 @@
-<dreme version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
+<dreme version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
   <model>
     <command_line>dreme -verbosity 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled</command_line>
-    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Mon Mar 19 17:24:07 PDT 2018" />
-    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Mon Mar 19 17:24:07 PDT 2018" />
+    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Thu Jul 05 17:37:24 PDT 2018" />
+    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Thu Jul 05 17:37:24 PDT 2018" />
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -27,7 +27,7 @@
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
     <host>Timothys-iMac.rd.unr.edu</host>
-    <when>Mon Mar 19 17:31:18 PDT 2018</when>
+    <when>Thu Jul 05 17:42:36 PDT 2018</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="MCRCCCW" length="7" nsites="443" p="369" n="76" pvalue="1.8e-063" evalue="5.8e-059" unerased_evalue="5.8e-059">
@@ -58,5 +58,5 @@
       <match seq="TTATCA" p="114" n="17" pvalue="1.8e-020" evalue="5.6e-016"/>
     </motif>
   </motifs>
-  <run_time cpu="18.54" real="19.45" stop="evalue"/>
+  <run_time cpu="11.64" real="11.96" stop="evalue"/>
 </dreme>

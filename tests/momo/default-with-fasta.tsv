@@ -3,6 +3,6 @@ S79.9	114
 T79.9	90
 Y79.9	48
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
-# /Users/t.bailey/meme_hg/meme/src/momo simple --oc results/momo4 --psm-type tide --protein-database momo/small-yeast.fasta --width 11 --hash-fasta 0 momo/small-tide-mod.txt
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jul  5 2018 at 13:28:52
+# The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
+# momo simple --oc results/momo4 --psm-type tide --protein-database momo/small-yeast.fasta --width 11 --hash-fasta 0 momo/small-tide-mod.txt

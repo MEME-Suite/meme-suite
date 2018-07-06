@@ -20,6 +20,6 @@ V_AP4_01	V_E47_01	0	0.000350862	0.00175431	0.00175431	15	AGAACCAGCTGCGGTCAG	GCGG
 V_AP4_01	V_MYOD_01	-2	0.00117328	0.00586641	0.00391094	12	AGAACCAGCTGCGGTCAG	CAACAGGTGGTG	+
 V_AP4_01	V_CMYB_01	-1	0.168768	0.843838	0.241096	17	AGAACCAGCTGCGGTCAG	CCCCCAACCGCCATTGGG	-
 
-# Tomtom (Motif Comparison Tool): Version 5.0.0 compiled on Oct 12 2017 at 10:44:06
+# Tomtom (Motif Comparison Tool): Version 5.0.1 compiled on Jul  5 2018 at 13:29:13
 # The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
-# /Users/t.bailey/meme_hg/discriminative-meme/src/tomtom -verbosity 1 -dist kullback -oc results/tomtom11 common/sample.meme common/sample.meme
+# tomtom -verbosity 1 -dist kullback -oc results/tomtom11 common/sample.meme common/sample.meme

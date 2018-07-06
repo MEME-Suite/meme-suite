@@ -1,11 +1,11 @@
-# DREME 5.0.0
+# DREME 5.0.1
 #     command: dreme -verbosity 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled
-#   positives: 812 from memechip_example_output_files/seqs-centered (Mon Mar 19 17:24:07 PDT 2018)
-#   negatives: 812 from memechip_example_output_files/seqs-shuffled (Mon Mar 19 17:24:07 PDT 2018)
+#   positives: 812 from memechip_example_output_files/seqs-centered (Thu Jul 05 17:37:24 PDT 2018)
+#   negatives: 812 from memechip_example_output_files/seqs-shuffled (Thu Jul 05 17:37:24 PDT 2018)
 #        host: Timothys-iMac.rd.unr.edu
-#        when: Mon Mar 19 17:31:18 PDT 2018
+#        when: Thu Jul 05 17:42:36 PDT 2018
 
-MEME version 5.0.0
+MEME version 5.0.1
 
 ALPHABET "DNA" DNA-LIKE
 A "Adenine" CC0000 ~ T "Thymine" 008000
@@ -72,4 +72,4 @@ letter-probability matrix: alength= 4 w= 6 nsites= 281 E= 5.7e-041
 
 
 # Stopping reason: E-value threshold exceeded
-#    Running time: 19.45 seconds
+#    Running time: 11.96 seconds

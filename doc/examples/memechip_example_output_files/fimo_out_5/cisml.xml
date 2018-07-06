@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>fimo</program-name>
 <parameters>
-<command-line>/Users/t.bailey/meme_hg/meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA1063.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna</command-line>
+<command-line>fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA1063.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna</command-line>
 <pattern-file>JASPAR2018_CORE_non-redundant.meme</pattern-file>
 <sequence-file>memechip_example_output_files/Klf1.fna</sequence-file>
 <site-pvalue-cutoff>0.0001</site-pvalue-cutoff>

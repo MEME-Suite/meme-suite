@@ -9,6 +9,7 @@
 #include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <libgen.h> // for basename
 #include <stdarg.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -1260,10 +1261,11 @@ char *get_command_line(int argc, char* argv[]) {
   int i = 0;
   // Work through each of the arguments
   for (i = 0; i < argc; i++) {
-    int arg_length = strlen(argv[i]) + 2; // +1 for leading space,
+    char *nextword = (i == 0) ? basename(argv[0]) : argv[i];
+    int arg_length = strlen(nextword) + 2; // +1 for leading space,
                                           // +1 for trailing null
     // Put argument in quotes if it contains white space.
-    bool has_whitespace = strchr(argv[i], ' ') || strchr(argv[i], '\t');
+    bool has_whitespace = strchr(nextword, ' ') || strchr(nextword, '\t');
     if (has_whitespace) arg_length += 2;
     total_arg_length += arg_length;
     // Do we have space left in the buffer?
@@ -1277,9 +1279,9 @@ char *get_command_line(int argc, char* argv[]) {
       strcat(command_line, " ");
     }
     if (has_whitespace) strcat(command_line, "'");
-    strcat(command_line, argv[i]);
+    strcat(command_line, nextword);
     if (has_whitespace) strcat(command_line, "'");
-  }
+  } // i
 
   return command_line;
 }

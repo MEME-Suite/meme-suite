@@ -6,6 +6,6 @@ TTTCCYDWTTBGGAAATW	MEME-1	Scer	120	137	-	10.3571	1.71e-05	0.0158	TTTTCCCATTTAGGA
 TTTCCYDWTTBGGAAATW	MEME-1	Scer	121	138	+	10.0857	1.86e-05	0.0158	TTTCCTAAATGGGAAAAA
 TTTCCYDWTTBGGAAATW	MEME-1	Scer	2331	2348	-	3.94286	9.3e-05	0.0657	TTTCGCTTTTCAGAAGTA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Oct 11 2017 at 17:46:00
+# FIMO (Find Individual Motif Occurrences): Version 5.0.1 compiled on Jul  5 2018 at 13:29:07
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
-# /Users/t.bailey/meme_hg/discriminative-meme/src/fimo --oc results/fimo1 --motif-pseudo 0.01 fimo/MCM1.meme.html fimo/spiked.fasta
+# fimo --oc results/fimo1 --motif-pseudo 0.01 fimo/MCM1.meme.html fimo/spiked.fasta

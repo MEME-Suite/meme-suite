@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <math.h>
 #include <string.h>
+#include <libgen.h> // for basename
 #include "alphabet.h"
 #include "config.h"
 #include "html-monolith.h"
@@ -1021,7 +1022,12 @@ void mcast_print_results_as_html(
   jsonwr_str_prop(json, "revision", REVISION);
   
   // output command line
+  char *arg0 = argv[0];
+  argv[0] = mm_malloc(sizeof(char) * (strlen(arg0)+1));
+  strcpy(argv[0], arg0);
+  argv[0] = basename(argv[0]);
   jsonwr_str_array_prop(json, "cmd", argv, argc);
+  argv[0] = arg0;
 
   // output settings
   jsonwr_property(json, "settings");
@@ -1281,6 +1287,12 @@ void mcast_print_results_as_text(
       free(seq_prime);
     }
   }
+
+  // Finish the TSV output
+  char *version_message = "# MCAST (Motif Cluster Alignment and Search Tool): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
+  fprintf(out, "\n%s", version_message);
+  fprintf(out, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/mcast-output-format.html");
+  fprintf(out, "# %s\n", options->command_line);
 
   if (out != stdout) {
     fclose(out);

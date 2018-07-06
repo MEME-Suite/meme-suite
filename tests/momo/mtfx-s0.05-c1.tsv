@@ -26,6 +26,6 @@ IXX_Y79.9_XXX	1.75	5	34	2	44	3.2	2	48	3.5	1.5e+001	1.2e+001
 XXX_Y79.9_EXX	1.51	3	29	1	42	4.3	3	48	1.7	2.2e+001	4.9e+001
 XLX_Y79.9_XXX	1.98	7	26	4	41	2.8	5	48	2.6	8.0e+000	8.2e+000
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Jun 29 2018 at 17:19:44
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/momo-output-format.html.
-# /Users/t.bailey/meme_hg/meme/src/momo motifx --oc results/momo11 --psm-type tide --protein-database momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --harvard --seed 273 momo/small-tide-mod.txt
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Jul  5 2018 at 13:28:52
+# The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
+# momo motifx --oc results/momo11 --psm-type tide --protein-database momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --harvard --seed 273 momo/small-tide-mod.txt

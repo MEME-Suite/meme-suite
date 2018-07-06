@@ -19,6 +19,6 @@ MA1099.1	Hes1	chr15	80591617	80591626	+	9.64384	6.9e-05	1	GCCACGTGTG
 MA1099.1	Hes1	chr3	51034187	51034196	+	9.58904	7.59e-05	1	GCCACGTGTT
 MA1099.1	Hes1	chr10	57252320	57252329	-	9.56164	8.1e-05	1	CGCACGCGAA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.0 compiled on Feb 26 2018 at 18:39:50
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/fimo-output-format.html.
-# /Users/t.bailey/meme_hg/meme/BUILD/bin/fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA1099.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna
+# FIMO (Find Individual Motif Occurrences): Version 5.0.1 compiled on Jul  5 2018 at 13:29:07
+# The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
+# fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_4 --bgfile memechip_example_output_files/background --motif MA1099.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna

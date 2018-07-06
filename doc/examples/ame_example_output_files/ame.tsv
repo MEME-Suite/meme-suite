@@ -82,8 +82,8 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 81	JASPAR2018_CORE_non-redundant.meme	MA1279.1	COG1	RWAAAAADDAAAAAGTRAAAA	5.18e-9	2.97e-6	4.17e-3	574	904	904	1808	6.74	91	10.07	76	4.20
 82	JASPAR2018_CORE_non-redundant.meme	MA0339.1	MIG3	CCCCRCV	2.94e-9	3.06e-6	4.29e-3	1041	904	904	1808	1.77	254	28.10	328	18.14
 83	JASPAR2018_CORE_non-redundant.meme	MA0480.1	Foxo1	TSYTGTTTACH	6.23e-9	3.18e-6	4.46e-3	510	904	904	1808	2.43	137	15.15	142	7.85
-84	JASPAR2018_CORE_non-redundant.meme	MA1233.1	AT1G71450	CDCCRCCRCCDCCRCCGYCR	1.70e-8	3.24e-6	4.55e-3	191	904	904	1808	1.12	99	10.95	90	4.98
-85	JASPAR2018_CORE_non-redundant.meme	MA1380.1	AT2G20110	WTTTAAATTTTTWAA	1.70e-8	3.24e-6	4.55e-3	191	904	904	1808	1.08	99	10.95	90	4.98
+84	JASPAR2018_CORE_non-redundant.meme	MA1380.1	AT2G20110	WTTTAAATTTTTWAA	1.70e-8	3.24e-6	4.55e-3	191	904	904	1808	1.08	99	10.95	90	4.98
+85	JASPAR2018_CORE_non-redundant.meme	MA1233.1	AT1G71450	CDCCRCCRCCDCCRCCGYCR	1.70e-8	3.24e-6	4.55e-3	191	904	904	1808	1.12	99	10.95	90	4.98
 86	JASPAR2018_CORE_non-redundant.meme	MA0332.1	MET28	CTGTGG	3.86e-9	3.28e-6	4.61e-3	850	904	904	1808	4.37	255	28.21	331	18.31
 87	JASPAR2018_CORE_non-redundant.meme	MA0199.1	Optix	TGATA	5.71e-9	4.00e-6	5.62e-3	701	904	904	1808	2.06	73	8.08	53	2.93
 88	JASPAR2018_CORE_non-redundant.meme	MA0041.1	Foxd3	GWWTGTTTDTTT	9.73e-9	4.43e-6	6.22e-3	455	904	904	1808	1.79	138	15.27	145	8.02
@@ -202,6 +202,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 201	JASPAR2018_CORE_non-redundant.meme	MA0305.1	GCR2	GCTTCCH	4.16e-6	5.36e-3	7.53e0	1292	904	904	1808	1.44	371	41.04	583	32.25
 202	JASPAR2018_CORE_non-redundant.meme	MA0788.1	POU3F3	WWTATGCWAATTW	1.88e-5	5.38e-3	7.56e0	287	904	904	1808	1.11	116	12.83	140	7.74
 
-# AME (Analysis of Motif Enrichment): Version 5.0.0 compiled on Feb 22 2018 at 18:37:56
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.0.1 compiled on Jun 29 2018 at 18:10:00
+# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
 # ame -oc ame_example_output_files -control --shuffle-- -scoring avg -method fisher Klf1.fna JASPAR2018_CORE_non-redundant.meme
