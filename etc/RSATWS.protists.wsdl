@@ -62,7 +62,7 @@ Default is organism dependant (example: Saccharomyces cerevisiae = -800).</xsd:d
               <xsd:documentation>Type of genome features to load. Supported: CDS, mRNA, tRNA, rRNA. </xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-	  <xsd:element name="type" type="xsd:string" minOccurs="0">
+	  <xsd:element name="sequence_type" type="xsd:string" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation> Sequence type. Supported: upstream, downstream, ORF (unspliced open reading frame).</xsd:documentation>
             </xsd:annotation>
@@ -7159,7 +7159,8 @@ The output graph will thus consist in the graph induced by all nodes of the firs
   <service name="RSATWebServices">
     <documentation>Web services for the Regulatory Sequence Analysis Tools (RSAT). Tools developed by Jacques van Helden (jvanheld@bigre.ulb.ac.be), SOAP/WSDL interface developed by Olivier Sand (oly@bigre.ulb.ac.be).</documentation>
     <port name="RSATWSPortType" binding="tns:RSATWSBinding">
-       <soap:address location="http://rsat.sb-roscoff.fr//web_services/RSATWS.cgi"/>
+       <soap:address location="http://rsat01.biologie.ens.fr/rsat/web_services/RSATWS.cgi"/>
+<!--      <soap:address location="http://protists.rsat.eu//web_services/RSATWS.cgi"/> -->
 <!--       <soap:address location="http://rsat.ulb.ac.be/rsat/web_services/RSATWS.cgi"/>-->
 <!--       <soap:address location="http://localhost/rsat/web_services/RSATWS.cgi"/>-->
     </port>
