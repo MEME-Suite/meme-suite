@@ -45,40 +45,25 @@ public class GenbankUpdater extends SequenceUpdater {
     host = conf.getProperty("host", "ftp.ncbi.nih.gov").trim();
     path = conf.getProperty("path", "/genbank/").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
-    groups = conf.getProperty("groups", "Bacteria Fungi").trim().split("\\s+");
+    groups = conf.getProperty("groups", "bacteria fungi").trim().split("\\s+");
     retain = getConfInt(conf, "retain", 1, null, 1);
   }
 
   protected int queryReleaseNumber(FTPClient ftp) throws IOException {
-    final String RELEASE_NUMBER_FILE = path + "GB_Release_Number";
-    FTPFile[] files = ftp.listFiles(RELEASE_NUMBER_FILE);
-    if (files.length == 0) throw new IOException("Could not find the release number file \"" +
-        RELEASE_NUMBER_FILE + "\".");
-    if (files.length != 1) throw new IOException("Got more than one file returned for the release number file \"" +
-        RELEASE_NUMBER_FILE + "\".");
-    FTPFile file = files[0];
-    if (file.isDirectory()) throw new IOException("The release number file \"" +
-        RELEASE_NUMBER_FILE + "\" turned out to be a directory.");
-    if (file.getSize() > 20) throw new IOException("The release number file \"" +
-        RELEASE_NUMBER_FILE + "\" was larger than expected.");
-    ByteArrayOutputStream storage = new ByteArrayOutputStream((int)file.getSize());
-    if (!ftp.retrieveFile(RELEASE_NUMBER_FILE, storage)) {
-      throw new IOException("Failed to retrieve the release number file \"" + RELEASE_NUMBER_FILE + "\".");
-    }
-    int releaseNumber;
-    Matcher m = releaseNumPattern.matcher(storage.toString("UTF-8"));
-    if (m.matches()) {
-      try {
-        releaseNumber = Integer.parseInt(m.group(1), 10);
-      } catch (NumberFormatException e) {
-        throw new IOException("Could not convert the release number into an " +
-            "integer! Text was \"" + storage + "\"");
+    final String RELEASE_NOTES_DIR = path + "release.notes";
+    FTPFile[] files = ftp.listFiles(RELEASE_NOTES_DIR);
+    if (files.length == 0) throw new IOException("Could not find any files in the release notes directory \"" +
+        RELEASE_NOTES_DIR + "\".");
+    // Find release notes files with highest release number
+    int maxRelease = 0;
+    for (FTPFile notes_file : files) {
+      String name = notes_file.getName();
+      int releaseNumber =  Integer.parseInt(name.replaceAll("[^0-9]", ""));
+      if (releaseNumber > maxRelease) {
+        maxRelease = releaseNumber;
       }
-    } else {
-      throw new IOException("The release number file \"" + RELEASE_NUMBER_FILE +
-          "\" did not contain a number! Text was \"" + storage + "\"");
     }
-    return releaseNumber;
+    return maxRelease;
   }
 
   protected List<GenbankGenome> queryAvailableGenomes(FTPClient ftp) throws IOException {
