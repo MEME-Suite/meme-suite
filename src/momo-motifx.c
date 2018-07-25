@@ -51,16 +51,16 @@ void convert_bg_freqs_to_binomial(MATRIX_T* phospho_count, MATRIX_T* bg_freqs, i
  * that passes the score and count threshold. If none is found, then
  * row_idx, col_idx, and lowest will not be modified.
  */
-void find_most_significant_within_matrix(MATRIX_T* binomial,
+int find_most_significant_within_matrix(MATRIX_T* binomial,
                                          MATRIX_T* phospho_count,
                                          int* row_idx,
                                          int* col_idx,
                                          double* lowest,
                          		 SUMMARY_T* summary,
                                          MOMO_OPTIONS_T* options) {
-  int i;
-  int j;
+  int i, j;
   const char* alph_letters = summary->alph_letters;
+  int n_tests = 0;
   for (i = 0; i < get_num_rows(binomial); ++i) {
     for (j = 0; j < get_num_cols(binomial); ++j) {
       double binomial_value = get_matrix_cell(i, j, binomial);
@@ -69,16 +69,20 @@ void find_most_significant_within_matrix(MATRIX_T* binomial,
       // 2. log(value) < log(options->score_threshold)
       // 3. value should not be the modified location
       //if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->count_threshold) {
-      if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && binomial_value < log(options->score_threshold) && count_value >= options->min_occurrences) {
-        if (binomial_value < *lowest || isnan(*lowest)) {
-          *row_idx = i;
-          *col_idx = j;
-          *lowest = binomial_value;
+      if (i != options->width/2 && !isnan(binomial_value) && !isinf(binomial_value) && count_value >= options->min_occurrences) {
+        n_tests++;			// increment number of candidate residue/position pairs tested
+        if (binomial_value < log(options->score_threshold)) {
+	  if (binomial_value < *lowest || isnan(*lowest)) {
+	    *row_idx = i;
+	    *col_idx = j;
+	    *lowest = binomial_value;
+	  }
         }
       }
       
     }
   }
+  return n_tests;
 }
 
 /**
@@ -138,6 +142,7 @@ MATRIX_T* add_to_pattern(char* pattern,
                          MATRIX_T* phospho_count,
                          MATRIX_T* bg_count,
                          double* motif_score,
+                         int* n_tests,
                          SUMMARY_T* summary,
                          MOMO_OPTIONS_T* options) {
   int i;
@@ -152,7 +157,7 @@ MATRIX_T* add_to_pattern(char* pattern,
   int row_idx = -1;
   int col_idx = -1;
   double minimum = NAN;
-  find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, summary, options);
+  *n_tests += find_most_significant_within_matrix(binomial, phospho_count, &row_idx, &col_idx, &minimum, summary, options);
   
   // clean up binomial after usage.
   free_matrix(binomial);
@@ -191,6 +196,7 @@ MATRIX_T* add_to_pattern(char* pattern,
 			    phospho_count,
 			    bg_count,
 			    motif_score,
+			    n_tests,
 			    summary,
                             options);
     }
@@ -214,8 +220,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
                          MOD_INFO_T* mod_info,
                          MOMO_OPTIONS_T* options,
                          SUMMARY_T* summary) {
-  int i;
-  int j;
+  int i, j; 
   
   const char* alph_letters = summary->alph_letters;
   
@@ -231,9 +236,10 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   *num_bg_active_copy = *num_bg_active;
   double* motif_score = mm_malloc(sizeof(double));
   *motif_score = 0;
+  int n_tests = 0;
   
   // Set the pattern, num active copy, num bg active copy, motif score, and get a count of the sequences
-  MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, summary, options);
+  MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, &n_tests, summary, options);
   
   bool found_pattern = false;
   // Quit if there are no more foreground or background sequences.
@@ -275,6 +281,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     set_motif_nsites(motif, *num_active_copy);
     motifinfo->motif = motif;
     motifinfo->seqs = arraylst_create();
+    motifinfo->n_tests = n_tests;
     motifinfo->score = *motif_score;
     motifinfo->fg_matches = *num_active_copy;
     motifinfo->fg_size = *num_active;
@@ -349,7 +356,7 @@ MOTIFX_STATUS_T* init_status_array(int size) {
 }
 
 /**
- * Creates and stores a motifs using the motif-x
+ * Creates and stores motifs using the motif-x
  * algorithm for a given mod until no more are left.
  */
 void create_motifx_motifs(SUMMARY_T* summary,

@@ -126,8 +126,8 @@ typedef struct modinfo {
 typedef struct motifinfo {
   MOTIF_T* motif;                                 // Motif
   ARRAYLST_T* seqs;                               // Sequences that make up this motif
-  double score;
-  int n_tests;
+  double score;					  // motif score
+  int n_tests;					  // number of tests made during search for motif
   int fg_matches;                                 // matches in remaining foreground sequences (harvard-style)
   int fg_size;                                    // possible sites in in remaining foreground sequences
   int bg_matches;                                 // matches in remaining background sequences

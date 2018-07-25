@@ -219,6 +219,7 @@ void momo_print_motifs(
 ) {
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   int i, j, k;
+  char *evalue_accurate = options.db_background ? "no" : "yes";
 
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
@@ -242,64 +243,93 @@ void momo_print_motifs(
       
       if (options.algorithm == Motifx || options.algorithm == Modl) {
         double score = currmotifinfo->score;
-        double ntests = (options.algorithm == Modl) ? currmotifinfo->n_tests : n_tests(motifid, currmotif->length, strlen(summary.alph_letters));
-        double log_n_tests = log(ntests);
         // to emulate original motif-x we use the counts in the remaining sequences;
 	// otherwise we use all the matches in all the sequences
         int fg_matches, fg_size, bg_matches, bg_size;
         if (options.harvard) {
-          fg_matches = currmotifinfo->fg_matches; 
+          fg_matches = currmotifinfo->fg_matches;
           fg_size = currmotifinfo->fg_size;
-          bg_matches = currmotifinfo->bg_matches; 
+          bg_matches = currmotifinfo->bg_matches;
           bg_size = currmotifinfo->bg_size;
         } else {
-          fg_matches = currmotifinfo->afg_matches; 
+          fg_matches = currmotifinfo->afg_matches;
           fg_size = currmotifinfo->afg_size;
-          bg_matches = currmotifinfo->abg_matches; 
+          bg_matches = currmotifinfo->abg_matches;
           bg_size = currmotifinfo->abg_size;
         }
-        // Get p-value and E-value based on background.
+        // Get p-value, adjusted p-value and E-value.
+        double n_tests = currmotifinfo->n_tests;
+        double log_n_tests = log(n_tests);
+	double m1, m2, m3;
+	double e1, e2, e3;
+
         double log_pvalue = getLogFETPvalue(fg_matches, fg_size, bg_matches, bg_size, false);
+	exp10_logx(log_pvalue/log(10.0), m1, e1, 1);
+
+	double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
+	exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
+
         double log_evalue = log_pvalue + log_n_tests;
-        double m1, e1;
-	exp10_logx(log_evalue/log(10.0), m1, e1, 1);
-	// Get p-value and E-value based on shuffled foreground.
-	int sfg_matches = currmotifinfo->sfg_matches;
-	int sfg_size = currmotifinfo->sfg_size;
-	double sfg_log_pvalue = getLogFETPvalue(fg_matches, fg_size, sfg_matches, sfg_size, false);
-	double sfg_log_evalue = currmotif->log_evalue = sfg_log_pvalue + log_n_tests;
-	double m2, e2;
-	exp10_logx(sfg_log_evalue/log(10.0), m2, e2, 1);
-        // Get fold enrichements.
+	exp10_logx(log_evalue/log(10.0), m3, e3, 1);
+
         double bg_fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
-        double sfg_fold = (double) fg_matches*sfg_size / (sfg_matches*fg_size);
+
+	// Get p-value and E-value based on shuffled foreground.
+	//int sfg_matches = currmotifinfo->sfg_matches;
+	//int sfg_size = currmotifinfo->sfg_size;
+	//double sfg_log_pvalue = getLogFETPvalue(fg_matches, fg_size, sfg_matches, sfg_size, false);
+	//double sfg_log_evalue = currmotif->log_evalue = sfg_log_pvalue + log_n_tests;
+	//double m2, e2;
+	//exp10_logx(sfg_log_evalue/log(10.0), m2, e2, 1);
+        // Get fold enrichements.
+        //double bg_fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
+        //double sfg_fold = (double) fg_matches*sfg_size / (sfg_matches*fg_size);
+
         // Print TSV header if first motif.
 	if (i==0 && j==0) fprintf(tsv_file, 
-          "motif\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg\tsfg match"
-          "\tsfg size\tfg/sfg\tE-value (fg vs bg)\tE-value (fg vs sfg)\n");
+          //"motif\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg\tsfg match"
+          //"\tsfg size\tfg/sfg\tE-value (fg vs bg)\tE-value (fg vs sfg)\n");
+          "motif\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg\ttests"
+          "\tp-value\tadjusted p-value\tE-value\tE-value accurate?\n");
 	fprintf(html_file, 
+          //"  <li>motif: %s score: %.2f fg: %d/%d bg: %d/%d fg/bg: %.1f"
+	  //" sfg: %d/%d fg/sfg: %.1f E-value (fg vs bg): %3.1fe%+04.0f E-value (fg vs sfg): %3.1fe%+04.0f<br>\n",
+          //motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold,
+          //sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
+          //motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold,
+          //sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
           "  <li>motif: %s score: %.2f fg: %d/%d bg: %d/%d fg/bg: %.1f"
-	  " sfg: %d/%d fg/sfg: %.1f E-value (fg vs bg): %3.1fe%+04.0f E-value (fg vs sfg): %3.1fe%+04.0f<br>\n",
+	  "  tests: %.0f <i>p</i>-value: %3.1fe%+04.0f adjusted <i>p</i>-value: %3.1fe%+04.0f <i>E</i>-value: %3.1fe%+04.0f"
+          "  E-value accurate? %s<br>\n",
           motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold,
-          sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
+          n_tests, m1, e1, m2, e2, m3, e3, 
+          evalue_accurate);
 	fprintf(tsv_file, 
+          //"%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f" 
+	  //"\t%d\t%d\t%.1f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\n", 
+          //motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold,
+          //sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
           "%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f" 
-	  "\t%d\t%d\t%.1f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\n", 
+	  "\t%.0f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\t%s\n", 
           motifid, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold,
-          sfg_matches, sfg_size, sfg_fold, m1, e1, m2, e2);
+          n_tests, m1, e1, m2, e2, m3, e3, evalue_accurate);
 
         // Print the p-values for debugging.
 	if (options.printp) { 
-          double m1, e1, m2, e2, m3, e3, m4, e4;
+          //double m1, e1, m2, e2, m3, e3, m4, e4;
 
-	  exp10_logx(log_pvalue/log(10.0), m1, e1, 1);
-          double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
-	  exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
+	  //exp10_logx(log_pvalue/log(10.0), m1, e1, 1);
+          //double log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
+	  //exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
 
-	  exp10_logx(sfg_log_pvalue/log(10.0), m3, e3, 1);
-          double sfg_log_norm_pvalue = LOGEV(log_n_tests, sfg_log_pvalue);
-	  exp10_logx(sfg_log_norm_pvalue/log(10.0), m4, e4, 1);
-          printf("%s ntests: %.0f p-value %4.2fe%+04.0f norm_p-value %4.2fe%+04.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, ntests, m1, e1, m2, e2, m3, e3, m4, e4); 
+	  //exp10_logx(sfg_log_pvalue/log(10.0), m3, e3, 1);
+          //double sfg_log_norm_pvalue = LOGEV(log_n_tests, sfg_log_pvalue);
+	  //exp10_logx(sfg_log_norm_pvalue/log(10.0), m4, e4, 1);
+          //printf("%s ntests: %.0f p-value %4.2fe%+04.0f norm_p-value %4.2fe%+04.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, ntests, m1, e1, m2, e2, m3, e3, m4, e4); 
+          //printf("%s ntests: %d p-value %4.2fe%+04.0f norm_p-value %4.2fe%+04.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f\n", motifid, currmotifinfo->n_tests, m1, e1, m2, e2, m3, e3, m4, e4); 
+          //printf("%s ntests: %d p-value %4.2fe%+04.0f norm_p-value %4.2fe%+04.0f shuffled p-value %4.2fe%+04.0f shuffled norm_p-value: %4.2fe%+04.0f score: %.2f \n", motifid, currmotifinfo->n_tests, m1, e1, m2, e2, m3, e3, m4, e4, score);
+          printf("%s score: %.2f ntests: %.0f p-value: %4.2fe%+04.0f norm_p-value: %4.2fe%+04.0f E-value: %4.2fe%+04.0f E-value_accurate? %s\n", 
+            motifid, score, n_tests, m1, e1, m2, e2, m3, e3, evalue_accurate);
         }
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;

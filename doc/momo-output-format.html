@@ -75,24 +75,26 @@
               </li>
 	      <li>'fg/bg:' - the fold enrichment of the foreground vs. the background counts.
 	      </li>
-	      <li>'sfg:' - the number of shuffled foreground peptides matching the motif, followed by '/', 
-		followed by the total number of shuffled foreground peptides with the given central modification.
+	      <li>'tests:' - the number of independent tests performed in the search for the motif.
               </li>
-	      <li>'fg/sfg:' - the fold enrichment of the foreground vs. the shuffled foreground counts.
+	      <li>'<i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
+		enrichment of the motif in the foreground vs. the background peptides.
+	      <li>'adjusted <i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
+		enrichment of the motif in the foreground vs. the background peptides, adjusted
+		for the number of independent tests (1 - (1-p_value)^tests).
               </li>
-	      <li>'E-value (fg vs bg):' - the <i>E</i>-value based on the foreground counts vs. the <i>background</i> counts.
+	      <li>'<i>E</i>-value:' - the <i>p</i>-value times the number of independent tests.
               </li>
-	      <li>'E-value (fg vs sfg):' - the <i>E</i>-value based on the foreground counts vs. the <i>shuffled foreground</i> counts
+	      <li>'<i>E</i>-value accurate?' - 'yes' if the background is shuffled versions of the input peptides and the
+		algorithm is 'motif-x'.  If 'yes', the adjusted <i>p</i>-value will be accurate as well.
               </li>
 	    </ul>
-	    <li><b>Note 1: </b><i>E</i>-values are the <i>p</i>-value of the Fisher exact test on the 
-		appropriate four counts (match and total) times the number of independent tests, <i>N</i>.</li>
-	    <li><b>Note 2: </b>The number of indepedent tests, <i>N</i>, depends on the algorithm:
+	    <li><b>Note 1: </b>The number of indepedent tests, <i>N</i>, depends on the algorithm:
 	      <ul>
-		<li>motif-x: <i>N</i>=the number of position/residue pairs tested</li>
+		<li>motif-x: <i>N</i>=the number of position/residue pairs tested for statistical significance</li>
 		<li>modl: <i>N</i>=the number of motif sets tested</li>
 	      </ul>
-            <li><b>Note 3: </b>For motif-x, the foreground and background counts are based on
+            <li><b>Note 2: </b>For motif-x, the foreground and background counts are based on
               <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
               is specified, in which case the counts are based on the <i>remaining</i> peptides.
             </li>

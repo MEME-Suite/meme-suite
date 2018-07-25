@@ -23,6 +23,7 @@ typedef struct modl_step {
   int position;
   int residue;
   double score;
+  int n_tests;
 } MODL_STEP_T;
 
 // This is only used to rank the motifs in the final motif set

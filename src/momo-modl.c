@@ -132,6 +132,7 @@ MODL_STEP_T* init_modl_step(MODL_OP_T op,
   modl_step->position = position;
   modl_step->residue = residue;
   modl_step->score = score;
+  modl_step->n_tests = 0;
   return modl_step;
 }
 
@@ -498,6 +499,7 @@ MODL_STEP_T* get_best_merge(ARRAYLST_T* regexmotifs,
   for (i = 0; i < arraylst_size(regexmotifs); ++i) {
     for (j = i+1; j < arraylst_size(regexmotifs); ++j) {
       double dl = merge_motifs(regexmotifs, bg_freqs, max_motifs, i, j, options, summary, mod_info, false);
+      merge_step->n_tests++;
       if (dl < merge_step->score) {
         merge_step->mtfIdx1 = i;
         merge_step->mtfIdx2 = j;
@@ -531,6 +533,7 @@ MODL_STEP_T* get_best_add(ARRAYLST_T* regexmotifs,
       for (j = 0; j < strlen(alph_letters); ++j) {
         double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
                                 arraylst_size(regexmotifs)-1, i, j, options, summary, mod_info, false);
+	add_step->n_tests++;
         if (dl < add_step->score) {
           add_step->position = i;
           add_step->residue = j;
@@ -578,6 +581,7 @@ MODL_STEP_T* get_best_append(ARRAYLST_T* regexmotifs,
             if (get_matrix_cell(k, l, dup->residues) != 1.0) {
               double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
                                       arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, false);
+	      append_step->n_tests++;
               if (dl < append_step->score) {
                 append_step->mtfIdx1 = i;
                 append_step->mtfIdx2 = j;
@@ -633,6 +637,7 @@ MODL_STEP_T* get_best_replace(ARRAYLST_T* regexmotifs,
           if (get_matrix_cell(k, l, replace_motif->residues) != 1.0) {
             double dl = add_residue(regexmotifs, bg_freqs, max_motifs,
                                     arraylst_size(regexmotifs)-1, k, l, options, summary, mod_info, false);
+	    replace_step->n_tests++;
             if (dl < replace_step->score) {
               replace_step->mtfIdx1 = i;
               replace_step->mtfIdx2 = j;
@@ -667,6 +672,7 @@ MODL_STEP_T* get_best_remove(ARRAYLST_T* regexmotifs,
   MODL_STEP_T* remove_step = init_modl_step(REMOVE, 0, 0, 0, 0, INFINITY);
   for (i = 0; i < arraylst_size(regexmotifs) - 1; ++i) {
     double dl = remove_motif(regexmotifs, bg_freqs, max_motifs, i, options, summary, mod_info, false);
+    remove_step->n_tests++;
     if (dl < remove_step->score) {
       remove_step->mtfIdx1 = i;
       remove_step->score = dl;
@@ -1003,6 +1009,7 @@ void create_modl_motifs(SUMMARY_T* summary,
     
     // Try remove a motif if it helps decrease the DL...
     MODL_STEP_T* remove_step = get_best_remove(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
+    n_tests += remove_step->n_tests;
     // Do the remove if it decreases the DL (compared to the last DL)
     last_op = arraylst_peek(best_ops);
     if (remove_step->score < best_add_append_replace->score) {
@@ -1016,7 +1023,8 @@ void create_modl_motifs(SUMMARY_T* summary,
       }
     }
     //n_tests++;
-    n_tests += 2;		// better empirically on sample of size 1
+    //n_tests += 2;		// better empirically on sample of size 1
+    n_tests += 5;		// merge, add, append, replace, remove
   }
   
   mod_info->modl_ops = best_ops;
