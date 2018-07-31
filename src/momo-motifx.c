@@ -291,8 +291,6 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     get_counts_from_motifid(pattern_name, mod_info->seq_list, &(motifinfo->afg_matches), &(motifinfo->afg_size), options);
     // Get the counts of all matches in background sequences.
     get_counts_from_motifid(pattern_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
-    // Get the counts of all matches in shuffled foreground sequences.
-    get_counts_from_motifid(pattern_name, mod_info->shuf_seq_list, &(motifinfo->sfg_matches), &(motifinfo->sfg_size), options);
     for (i = 0; i < arraylst_size(phospho_seqs); ++i) {
       MOTIFX_STATUS_T status = (*phospho_status)[i];
       if (status == ACTIVE) {

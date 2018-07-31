@@ -208,7 +208,6 @@ static char* get_usage_message(
     "     --min-occurrences [non-negative] (default: %d)\n"
     "     --single-motif-per-mass\n"
     "     --hash-fasta [positive integer or 0 for linear search] (default: %d)\n",
-    //"     --printp print ntestfs, sfg p-value and sfg normalized p-value for debugging (hidden option)\n",
     (algorithm == Simple) ? "simple" : (algorithm == Motifx ? "motifx" : "modl"),
     options->output_dirname, options->output_dirname, 
     options->width,
@@ -621,9 +620,6 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
     bg_sequences = NULL;
   }
 
-  // Add shuffled copy of each sequence to table for computing accurate E-values.
-  add_shuffled_sequences_to_table(options, &summary, false);
-  
   // Initialize background frequencies.
   if (options->db_background) {
     // Using the protein database for the background, so

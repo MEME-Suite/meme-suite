@@ -899,8 +899,6 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     get_counts_from_motifid(mod_name, mod_info->seq_list, &(motifinfo->afg_matches), &(motifinfo->afg_size), options);
     // Get the counts of all matches in background sequences.
     get_counts_from_motifid(mod_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
-    // Get the counts of all matches in shuffled foreground sequences.
-    get_counts_from_motifid(mod_name, mod_info->shuf_seq_list, &(motifinfo->sfg_matches), &(motifinfo->sfg_size), options);
     arraylst_add(motifinfo, mod_info->motifinfos);
     
     // clean up

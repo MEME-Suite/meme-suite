@@ -136,8 +136,6 @@ typedef struct motifinfo {
   int afg_size;                                   // possible sites in in all foreground sequences
   int abg_matches;                                // matches in all background sequences
   int abg_size;                                   // possible sites in in all background sequences
-  int sfg_matches;                                // matches in all shuffled foreground sequences
-  int sfg_size;                                   // possible sites in all shuffled sequences
 } MOTIF_INFO_T;
 
 #endif
