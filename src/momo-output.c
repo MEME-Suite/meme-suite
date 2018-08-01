@@ -219,7 +219,7 @@ void momo_print_motifs(
 ) {
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   int i, j, k;
-  char *pvalue_accurate = options.db_background ? "no" : "yes";
+  char *pvalue_accurate = !options.db_background && options.algorithm == Motifx ? "yes" : "no";
 
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);

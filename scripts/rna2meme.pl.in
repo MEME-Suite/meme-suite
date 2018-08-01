@@ -19,14 +19,16 @@ use Pod::Usage;
 
 =head1 NAME
 
-rna2meme - takes a FASTA file with short RNA sequences and creates MEME motifs. 
+rna2meme - takes a FASTA file with micro-RNA sequences and creates 
+the complementary target motif for each FASTA sequence. 
 
 =head1 SYNOPSIS
 
 rna2meme [options] <filename or '-'>
 
  Options:
-  -rna                          Output RNA motifs instead of DNA motifs
+  -rna                          Output RNA motifs (default).
+  -dna                          Output DNA motifs instead of RNA motifs.
   -seed_start <offset>          starting offset of seed in RNA sequence,
                                 set to 0 to treat entire sequence as seed;
                                 default: 0
@@ -62,7 +64,7 @@ rna2meme [options] <filename or '-'>
                                 after the FASTA ID is substituted for
                                 MOTIF_AC; default: no url
 
-  Convert an RNA sequence to its binding motif in MEME format.
+  Convert each micro-RNA sequence to its target motif in MEME format.
 
   Writes standard output.
 
@@ -72,7 +74,8 @@ rna2meme [options] <filename or '-'>
 my $sites = 20;
 
 # Set option defaults
-my $is_rna = 0;
+my $is_rna = 1;
+my $is_dna = 0;
 my $start = 1;
 my $end = -1;
 my $seed_start = 0;
@@ -89,6 +92,7 @@ my $fasta_file;
 
 GetOptions(
   "rna" => \$is_rna,
+  "dna" => \$is_dna,
   "seed_start=i" => \$seed_start, "seed_end=i" => \$seed_end,
   "other_count=f" => \$other_count,
   "start=i" => \$start, "end=i" => \$end,
@@ -109,6 +113,7 @@ $fasta_file = shift(@ARGV);
 pod2usage("Only one FASTA file may be specified.") if @ARGV;
 
 # read the background file
+$is_rna = $is_dna ? 0 : 1;
 my %bg = &read_background_file($is_rna ? &rna() : &dna(), $bg_file);
 
 my $fasta_fp;
@@ -127,6 +132,7 @@ my $num_motifs = 0;
 while ($line = <$fasta_fp>) {
   chomp($line);
   if ($line =~ m/^>(.*)$/) {
+    $acc = ${seq} unless (defined $acc);
     process_seq() if $id;
     #$id = $1;
     $_ = $1;
@@ -136,6 +142,7 @@ while ($line = <$fasta_fp>) {
     $seq .= $line;
   }
 }
+$acc = ${seq} unless (defined $acc);
 process_seq() if $id;
 
 close($fasta_fp) unless ($fasta_file eq "-");

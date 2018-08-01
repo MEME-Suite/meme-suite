@@ -23,8 +23,10 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Convert each RNA sequence in the input to a DNA motif in
-      <a href="meme-format.html">MEME motif</a> format.</p>
+      <p>Convert each (micro-)RNA sequence in the (<a href="fasta-format.html">FASTA</a>) 
+      input to the <i>complementary</i> RNA motif in <a href="meme-format.html">MEME motif</a> format.  
+      The motif is intended to represent the mRNA target of a micro-RNA.
+      </p>
     </div>
 
     <h3>Input</h3>
@@ -32,13 +34,26 @@
       <h4><span class='popt'>&lt;sequence file&gt;</h4>
       <div class="indent">
         <p>The name of a file containing short <a href="fasta-format.html">FASTA formatted</a>
-        RNA sequences.  If the file name is '<code>-</code>' then the file is read from standard input.</p>
+        RNA sequences.  If the file name is '<code>-</code>' then the file is read from standard input.
+	The FASTA ID will be used as the ID of its target motif,
+	and the first word after the FASTA ID (if any) will be used as the alternate ID of the motif.
+	If no words follow the FASTA ID, the sequence itself will be used as the 
+	motif alternate ID.
+        </p>
       </div>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
-      <script>wrdoc("2meme-output");</script>
+      <script>wrdoc("2meme-output", {"sequence": true});</script>
+      The seed region will be upweighted, and 'wobble' (U:G, G:U) matches 
+      will be allowed, as described below under the options 
+      <span class="popt">-seed_start</span>,
+      <span class="popt">-seed_end</span>,
+      <span class="popt">-match</span>,
+      <span class="popt">-wobble</span>,
+      <span class="popt">-miss</span>, and
+      <span class="popt">-other_count</span>.
     </div>
 
     <h3>Options</h3>
@@ -57,9 +72,9 @@
             <th colspan="4">General Options</th>
           </tr>
           <tr>
-            <td class="popt">-rna</td><td>&nbsp;</td>
-            <td>Output RNA motifs instead of DNA motifs.</td>
-            <td>Output DNA motifs.</td> 
+            <td class="popt">-dna</td><td>&nbsp;</td>
+            <td>Output motifs using the DNA alphabet instead of the RNA alphabet.</td>
+            <td>Output motifs using the RNA alphabet.</td> 
           </tr>
           <tr>
             <td class="popt">-seed_start</td><td><span class="pdat">offset</span></td>
@@ -90,17 +105,18 @@
           </tr>
           <tr>
             <td class="popt">-match</td><td><span class="pdat">count</span></td>
-            <td>The count to assign to a match (complement).</td>
+            <td>The count to assign to a (Watson-Crick) match.</td>
             <td>A count of 1 is used.</td>
           </tr>
           <tr>
             <td class="popt">-wobble</td><td><span class="pdat">count</span></td>
-            <td>The count to assign to a U for a G, or a G for a U.</td>
-            <td>A count of 0.1 is used.</td> 
+            <td>The count to assign to a U in the micro-RNA matching a G in the target mRNA, 
+              or for a G in the micro-RNA matching a U in the target mRNA.</td>
+            <td>A count of 0.1 is used.</td>
           </tr>
           <tr>
             <td class="popt">-miss</td><td><span class="pdat">count</span></td>
-            <td>The count to assign to a non-match non-wobble.</td>
+            <td>The count to assign to a non-match, non-wobble pair.</td>
             <td>A count of 0.01 is used.</td>
           </tr>
           <tr>

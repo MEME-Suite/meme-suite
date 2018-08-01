@@ -424,7 +424,7 @@ var shared_doc = {
     "<p>Writes <a href=\"meme-format.html\">MEME motif format</a> to standard ",
     "output.</p>",
     "<p>A probability matrix and optionally a log-odds matrix are output for ",
-    "each motif in the file. ",
+    "each ", {"if": "sequence", "no": "motif", "yes": "sequence"}, " in the file. ",
     {"if": "meme", "no": [ "The probability matrix is computed using ",
     "pseudo-counts consisting of the background frequency (see ",
     "<span class=\"popt\">-bg</span>, below) multiplied by the total ",
