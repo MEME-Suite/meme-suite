@@ -1431,7 +1431,7 @@ double *ame_scan_sequences(
 
   } // sequence
 
-  if (motif_idx==0) fprintf(stderr, "\n");
+  if (verbosity >= NORMAL_VERBOSE && motif_idx==0) fprintf(stderr, "\n");
 
   return(scores);
 } // ame_scan_sequences
