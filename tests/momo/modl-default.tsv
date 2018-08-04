@@ -1,9 +1,9 @@
-motif	score	fg match	fg size	bg match	bg size	fg/bg	tests	p-value	adjusted p-value	p-value accurate?
-XXX_S79.9_[CIR]XX	12.60	16	114	4	114	4.0	84	4.3e-003	3.0e-001	no
-XXX_S79.9_XX[GN]	8.99	15	114	5	114	3.0	84	1.6e-002	7.5e-001	no
-[FLV]XX_T79.9_XXX	43.93	26	90	7	90	3.7	65	2.0e-004	1.3e-002	no
-XX[EK]_Y79.9_XXX	13.64	15	48	5	48	3.0	60	1.1e-002	4.9e-001	no
+motif	score	fg match	fg size	bg match	bg size	fg/bg	unadjusted p-value
+xxx_S79.9_[CIR]xx	12.60	16	114	4	114	4.0	4.3e-003
+xxx_S79.9_xx[GN]	8.99	15	114	5	114	3.0	1.6e-002
+[FLV]xx_T79.9_xxx	43.93	26	90	7	90	3.7	2.0e-004
+xx[EK]_Y79.9_xxx	13.64	15	48	5	48	3.0	1.1e-002
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Jul 31 2018 at 14:16:48
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  3 2018 at 16:40:42
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo modl --oc results/momo17 --psm-type tide --protein-database momo/small-yeast.fasta momo/small-tide-mod.txt

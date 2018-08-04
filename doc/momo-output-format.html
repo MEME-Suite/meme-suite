@@ -50,19 +50,26 @@
       <p>
 	The Motif Description Line contains the following fields, depending on the algorithm you chose:
         <ul>
-          <li>simple
+          <li><b>All algorithms</b>
 	    <ul>
-	      <li>'motif:' - the regular expression describing the motif.  'X' represents
-		    the wildcard character.  The central peptided and its modification
-		    weight (if any) is surrounded by the '_' character.</li>
+	      <li>'motif:' - (a string similar to) a regular expression describing the motif.  Lower case 'x' represents
+		    a match to any residue the non-central positions.  The central peptide and its modification
+		    weight (if any) is surrounded by '_' characters.  If --single-motif-per-mass was specified,
+		    the central peptide will be represented by an uppercase 'X', which also represents
+		    a match to any residue.
+              </li>
+	    </ul>
+          <li><b>simple</b>
+	    <ul>
+	      <li>'motif:' - the regular expression describing the motif.  Lower case 'x' represents
+		    the wildcard character in the non-central positions.  The central peptide and its modification
+		    weight (if any) is surrounded by '_' characters.  If --single-motif-per-mass was specified,
+		    the central peptide will be represented by an uppercase 'X'.</li>
 	      <li>'fg_matches:' - the number of peptides matching the motif.
 	    </ul>
           </li>
-          <li>motif-x or modl
+          <li><b>motif-x</b> or <b>modl</b>
 	    <ul>
-	      <li>'motif:' - the regular expression describing the motif.  'X' represents
-		    the wildcard character.  The central peptided and its modification
-		    weight (if any) is surrounded by the '_' character.</li>
 	       <li>'score:' - the algorithm-dependent score.
 		  For motif-x, this is the sum over the significant position/residue pairs of -log(p<sub>binomial</sub>);
 		  for modl, this is the increase in description length in bits if that motif was removed from the final set of motifs.
@@ -75,24 +82,28 @@
               </li>
 	      <li>'fg/bg:' - the fold enrichment of the foreground vs. the background counts.
 	      </li>
-	      <li>'tests:' - the number of independent tests performed in the search for the motif.
+	      <li>'unadjusted <i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
+		enrichment of the motif in the foreground vs. the background peptides.  This
+		value does <b>NOT</b> accurately represent the statistical significance of the
+		motif, but should be interpreted as a <b>score</b> only.
+	      </li>
+	    </ul>
+          <li><b>motif-x</b> -- The following additional fields appear for <b>motif-x</b> when used <b>without --db-background</b>, and
+		<b>DO</b> accurately represent the statistical significance of the motif.
+            <ul> 
+	      <li>'tests:' - the number of independent tests performed in the search for the motif,
+		which is the number of position/residue pairs motif-x tested for statistical significance.
               </li>
-	      <li>'<i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
-		enrichment of the motif in the foreground vs. the background peptides.
 	      <li>'adjusted <i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
 		enrichment of the motif in the foreground vs. the background peptides, adjusted
 		for the number of independent tests (1 - (1-p_value)^tests).
               </li>
-	      <li>'<i>p</i>-value accurate?' - 'yes' if the background is shuffled versions of the input peptides and the
-		algorithm is 'motif-x'.  If 'yes', the adjusted <i>p</i>-value will be accurate as well.
+	      <li>'<i>E</i>-value:' - the unadjusted <i>p</i>-value multiplied times the number of independent tests,
+		which gives an estimate of the number of motifs expected with the given unadjusted
+		<i>p</i>-value or better, if the input peptides were each shuffled.
               </li>
 	    </ul>
-	    <li><b>Note 1: </b>The number of indepedent tests, <i>N</i>, depends on the algorithm:
-	      <ul>
-		<li>motif-x: <i>N</i>=the number of position/residue pairs tested for statistical significance</li>
-		<li>modl: <i>N</i>=the number of motif sets tested</li>
-	      </ul>
-            <li><b>Note 2: </b>For motif-x, the foreground and background counts are based on
+            <li><b>Note 1: </b>For motif-x, the foreground and background counts are based on
               <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
               is specified, in which case the counts are based on the <i>remaining</i> peptides.
             </li>
@@ -105,8 +116,8 @@
       <h3>MoMo Results TSV Format</h3>
       <p>See this <a href="examples/momo_example_output_files/momo.tsv">sample TSV results file</a>.</p>
       <p>
-	The Results TSV file contains the same information as the Motif Description Line in the HTML
-	output format.  The column headers are self-explanatory.
+	The Results TSV file contains the <b>same information as the Motif Description Line</b> (see above)
+        in the HTML output format.  The column headers are self-explanatory.
       </p>
     </div>
 

@@ -226,9 +226,7 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   
   // Initialize pattern, sequence count, bg sequence count, and overall score for this motif.
   char* pattern = mm_malloc(options->width + 1);
-  for (i = 0; i < options->width; ++i) {
-    pattern[i] = 'X';
-  }
+  for (i = 0; i < options->width; ++i) pattern[i] = 'x';
   pattern[options->width] = '\0';
   int* num_active_copy = mm_malloc(sizeof(int));
   *num_active_copy = *num_active;
@@ -239,16 +237,15 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
   int n_tests = 0;
   
   // Set the pattern, num active copy, num bg active copy, motif score, and get a count of the sequences
-  MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, &n_tests, summary, options);
+  MATRIX_T* result_count_matrix = add_to_pattern(pattern, phospho_seqs, bg_seqs, phospho_status, bg_status, 
+    num_active_copy, num_bg_active_copy, phospho_count, bg_count, motif_score, &n_tests, summary, options);
   
   bool found_pattern = false;
   // Quit if there are no more foreground or background sequences.
   if (*num_bg_active > 0 && *num_active > 0) {
     // If any of the characters are not X, then we have found a pattern
     for (i = 0; i < options->width; ++i) {
-      if (pattern[i] != 'X') {
-	found_pattern = true;
-      }
+      if (pattern[i] != 'x') found_pattern = true;
     }
   }
   

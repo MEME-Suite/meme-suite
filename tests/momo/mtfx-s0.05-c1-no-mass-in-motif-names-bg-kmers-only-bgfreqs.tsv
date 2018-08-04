@@ -1,24 +1,24 @@
-motif	score	fg match	fg size	bg match	bg size	fg/bg	tests	p-value	adjusted p-value	p-value accurate?
-XXX_S_GXL	3.82	3	111	5	2057	11.1	180	6.1e-003	6.6e-001	no
-XXX_S_XGX	1.49	13	111	140	2057	1.7	160	4.5e-002	1.0e+000	no
-XXL_T_EXX	3.50	4	90	10	1629	7.2	159	4.7e-003	5.3e-001	no
-XRY_T_XXX	2.91	2	90	3	1629	12.1	150	2.4e-002	9.7e-001	no
-XXX_T_XXD	1.33	11	90	93	1629	2.1	144	1.7e-002	9.1e-001	no
-RXX_T_XPX	2.89	2	90	3	1629	12.1	145	2.4e-002	9.7e-001	no
-XXE_T_XXP	3.19	2	90	2	1629	18.1	144	1.5e-002	8.9e-001	no
-XXX_T_GXE	3.04	3	90	7	1629	7.8	155	1.3e-002	8.6e-001	no
-VKX_T_XXX	3.73	5	90	16	1629	5.7	159	3.7e-003	4.4e-001	no
-XXV_T_XXK	3.38	3	90	6	1629	9.1	150	9.3e-003	7.5e-001	no
-XEL_T_XXX	2.87	3	90	9	1629	6.0	148	2.2e-002	9.6e-001	no
-XXC_T_XXX	1.33	3	90	22	1629	2.5	119	1.4e-001	1.0e+000	no
-AKE_Y_XXG	3.67	2	48	2	944	19.7	136	1.3e-002	8.3e-001	no
-XXX_Y_XDV	3.54	3	48	6	944	9.8	139	7.3e-003	6.4e-001	no
-XXR_Y_TXX	2.90	2	48	3	944	13.1	131	2.1e-002	9.4e-001	no
-XXX_Y_XXG	1.56	8	48	56	944	2.8	124	9.2e-003	6.8e-001	no
-XXI_Y_RXX	3.01	2	48	5	944	7.9	123	4.1e-002	9.9e-001	no
-XXX_Y_VXX	1.42	6	48	56	944	2.1	115	7.2e-002	1.0e+000	no
-XXR_Y_XFX	2.99	2	48	3	944	13.1	111	2.1e-002	9.0e-001	no
+motif	score	fg match	fg size	bg match	bg size	fg/bg	unadjusted p-value
+xxx_S_GxL	3.82	3	111	5	2057	11.1	6.1e-003
+xxx_S_xGx	1.49	13	111	140	2057	1.7	4.5e-002
+xxL_T_Exx	3.50	4	90	10	1629	7.2	4.7e-003
+xRY_T_xxx	2.91	2	90	3	1629	12.1	2.4e-002
+xxx_T_xxD	1.33	11	90	93	1629	2.1	1.7e-002
+Rxx_T_xPx	2.89	2	90	3	1629	12.1	2.4e-002
+xxE_T_xxP	3.19	2	90	2	1629	18.1	1.5e-002
+xxx_T_GxE	3.04	3	90	7	1629	7.8	1.3e-002
+VKx_T_xxx	3.73	5	90	16	1629	5.7	3.7e-003
+xxV_T_xxK	3.38	3	90	6	1629	9.1	9.3e-003
+xEL_T_xxx	2.87	3	90	9	1629	6.0	2.2e-002
+xxC_T_xxx	1.33	3	90	22	1629	2.5	1.4e-001
+AKE_Y_xxG	3.67	2	48	2	944	19.7	1.3e-002
+xxx_Y_xDV	3.54	3	48	6	944	9.8	7.3e-003
+xxR_Y_Txx	2.90	2	48	3	944	13.1	2.1e-002
+xxx_Y_xxG	1.56	8	48	56	944	2.8	9.2e-003
+xxI_Y_Rxx	3.01	2	48	5	944	7.9	4.1e-002
+xxx_Y_Vxx	1.42	6	48	56	944	2.1	7.2e-002
+xxR_Y_xFx	2.99	2	48	3	944	13.1	2.1e-002
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Jul 30 2018 at 15:06:22
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  3 2018 at 16:40:42
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo motifx --oc results/momo14 --db-background --protein-database momo/small-yeast-prealigned-no-unknowns.txt --score-threshold 0.05 --min-occurrences 1 momo/small-tide-mod-phospho.txt

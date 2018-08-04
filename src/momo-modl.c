@@ -228,7 +228,7 @@ char* regexmotif_to_string(REGEX_MOTIF_T* regexmotif,
       strncat(result, mod_info->mod_name, strlen(mod_info->mod_name));
       strncat(result, "_", 1);
     } else if (!regexmotif->conserved[idx_no_center]) {
-      strncat(result, "X", 1);
+      strncat(result, "x", 1);
     } else {
       int residues_length = get_residues_length(regexmotif, summary, idx_no_center);
       if (residues_length > 1) {
@@ -837,31 +837,32 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
   ARRAYLST_T* seq_list = mod_info->seq_list;
   ARRAYLST_T* bg_seq_list = mod_info->bg_seq_list;
   
-  // each seq should only be added to one motif. True if seq is part of a motif
+  // Each seq should only be added to one motif. True if seq is part of a motif.
   bool status[arraylst_size(seq_list)];
   bool bg_status[arraylst_size(bg_seq_list)];
-  for (i = 0; i < arraylst_size(seq_list); ++i) {
-    status[i] = false;
-  }
-  for (i = 0; i < arraylst_size(bg_seq_list); ++i) {
-    bg_status[i] = false;
-  }
+  for (i = 0; i < arraylst_size(seq_list); ++i) status[i] = false;
+  for (i = 0; i < arraylst_size(bg_seq_list); ++i) bg_status[i] = false;
+  int fg_matches_total=0, bg_matches_total=0;
   
+  // Loop over motifs.
   for (i = 0; i < arraylst_size(finalscores); ++i) {
     FINAL_REGEX_MOTIF_SCORES_T* final_regexmotif_score = arraylst_get(i, finalscores);
     REGEX_MOTIF_T* motif = final_regexmotif_score->motif;
     double score = final_regexmotif_score->score;
-    int bg_matches;
+    int bg_matches, fg_matches;
     
     char* mod_name = regexmotif_to_string(motif, mod_info, summary, options);
     ARRAYLST_T* matching_seqs = arraylst_create();
     ARRAYLST_T* matching_chars = arraylst_create();
+    fg_matches = 0;
     for (j = 0; j < arraylst_size(seq_list); ++j) {
       SEQ_T* seq_object = (SEQ_T*) ((options->eliminate_repeat_width) ? hash_get_entry_value(arraylst_get(j, seq_list)) : arraylst_get(j, seq_list));
       char* sequence = get_raw_sequence(seq_object);
       if (!status[j] && sequence_contains_regexmotif(motif, sequence, options, summary)) {
         arraylst_add(arraylst_get(j, seq_list), matching_seqs);
         arraylst_add(sequence, matching_chars);
+        fg_matches++;
+        fg_matches_total++;		// matches of SET of motifs 
         status[j] = true;
       }
     }
@@ -871,6 +872,7 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
       char* bg_sequence = get_raw_sequence(bg_seq_object);
       if (!bg_status[j] && sequence_contains_regexmotif(motif, bg_sequence, options, summary)) {
         bg_matches++;
+        bg_matches_total++;		// matches of SET of motifs 
         bg_status[j] = true;
       }
     }
@@ -900,10 +902,19 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     // Get the counts of all matches in background sequences.
     get_counts_from_motifid(mod_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
     arraylst_add(motifinfo, mod_info->motifinfos);
-    
+
     // clean up
     free_matrix(freqs);
   }
+
+  // Add total matches to the SET of motifs to motifinfos.
+  //for (i = 0; i < arraylst_size(mod_info->motifinfos); ++i) {
+  //  MOTIF_INFO_T* motifinfo = arraylst_get(i, mod_info->motifinfos);
+  //  motifinfo->afg_matches = fg_matches_total;
+  //  motifinfo->afg_size = motifinfo->fg_size;
+  //  motifinfo->abg_matches = bg_matches_total;
+  //  motifinfo->abg_size = motifinfo->bg_size;
+  //}
   
   // Clean up
   for (i = 0; i < arraylst_size(finalscores); ++i) {
@@ -966,6 +977,7 @@ void create_modl_motifs(SUMMARY_T* summary,
          (((MODL_STEP_T*) arraylst_peek(best_ops))->score == minDL || no_decrease < max_no_decrease)) {
     // Try merge existing motifs
     MODL_STEP_T* merge_step = get_best_merge(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
+    n_tests += merge_step->n_tests;
     // Do the merge if it decreases the DL (compared to the last DL)
     MODL_STEP_T* last_op = arraylst_peek(best_ops);
     if (merge_step->score < last_op->score) {
@@ -981,8 +993,11 @@ void create_modl_motifs(SUMMARY_T* summary,
     
     // Add, append, replace [append and replace have options to remove as well]
     MODL_STEP_T* add_step = get_best_add(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
+    n_tests += add_step->n_tests;
     MODL_STEP_T* append_step = get_best_append(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
+    n_tests += append_step->n_tests;
     MODL_STEP_T* replace_step = get_best_replace(regexmotifs, bg_freqs, max_motifs, options, summary, mod_info);
+    n_tests += replace_step->n_tests;
 
     // Figure out which is the best of the three and apply.
     MODL_STEP_T* best_add_append_replace = add_step;
@@ -1022,7 +1037,7 @@ void create_modl_motifs(SUMMARY_T* summary,
     }
     //n_tests++;
     //n_tests += 2;		// better empirically on sample of size 1
-    n_tests += 5;		// merge, add, append, replace, remove
+    //n_tests += 5;		// merge, add, append, replace, remove
   }
   
   mod_info->modl_ops = best_ops;

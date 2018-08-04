@@ -50,12 +50,15 @@ void get_counts_from_motifid(
   // Create a regular expression string from the motifid.
   char *regexp_str = malloc(sizeof(char) * (strlen(motifid) + 1));
   for (i=j=0; i < strlen(motifid); i++) {
-    // Skip added characters.
-    if (motifid[i] == '_' || (motifid[i]-'0' >= 0 && motifid[i]-'0' <= 9) || motifid[i] == '.') {
+    // Check for single motif per mass (may be "__" or "_number").
+    if (motifid[i] == '_' && (motifid[i+1] == '_' || (motifid[i+1]-'0' >= 0 && motifid[i+1]-'0' <= 9))) {
+      // Convert '_' to '.' for (missing) central residue.
+      regexp_str[j++] = '.';
+    } else if (motifid[i] == '_' || (motifid[i]-'0' >= 0 && motifid[i]-'0' <= 9) || motifid[i] == '.') {
       // skip
     } else {
-      // Convert 'X' to '.'.
-      regexp_str[j++] = (motifid[i] == 'X') ? '.' : motifid[i];
+      // Convert 'x' to '.'.
+      regexp_str[j++] = (motifid[i] == 'x') ? '.' : motifid[i];
     }
   }
   regexp_str[j] = '\0';

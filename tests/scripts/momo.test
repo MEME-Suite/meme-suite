@@ -3,6 +3,8 @@
 $momo_ignore = ['MEME version', 'MoMo version', 'momo', 'hash', 'PTM filetype', '^#'];
 my $momo_dir = 'src';
 
+#goto test12;
+
 # Test momo default input (PSM), default width (7) 
 $out_dir = 'results/momo1';
 $out_file = 'momo/default-no-fasta';
@@ -173,6 +175,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 $out_dir, $momo_dir
 );
 
+test12:
 # Test motifx single motif per mass
 $out_dir = 'results/momo12';
 $out_file = 'momo/mtfx-s0.05-c1-smpmT';
