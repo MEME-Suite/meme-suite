@@ -3,7 +3,7 @@
 $momo_ignore = ['MEME version', 'MoMo version', 'momo', 'hash', 'PTM filetype', '^#'];
 my $momo_dir = 'src';
 
-#goto test12;
+#goto test18;
 
 # Test momo default input (PSM), default width (7) 
 $out_dir = 'results/momo1';
@@ -175,7 +175,6 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 $out_dir, $momo_dir
 );
 
-test12:
 # Test motifx single motif per mass
 $out_dir = 'results/momo12';
 $out_file = 'momo/mtfx-s0.05-c1-smpmT';
@@ -258,6 +257,22 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 &test('momo17', '',
 'momo', '',
 ['modl', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
+[
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
+  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+],
+$out_dir, $momo_dir
+);
+
+# Test momo modl -db-background
+$out_dir = 'results/momo18';
+$out_file = 'momo/modl-db-background';
+my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
+&test('momo18', '',
+'momo', '',
+['modl', '--oc', $out_dir, '--psm-type', 'tide', '--db-background', '--remove-unknowns', 'T',
+  '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
 [
   { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
   { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},

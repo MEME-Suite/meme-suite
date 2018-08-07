@@ -26,6 +26,7 @@
 	    <li>Fixed rna2meme bug when there is no word after the FASTA ID.</li>
 	    <li>Fixed bug that caused failure of notification email for AME web app</li>
 	    <li>Fixed bug that caused generation of spurious warning message file for AME web app</li>
+	    <li>Fixed bug that caused miscounting of background peptides in MoMo with MoDL algorithm.</li>
 	  </ul>
 	</li>
         <li>
@@ -35,6 +36,9 @@
 	    <li>Greatly improved computation of MoMo E-values.
 	    <li>Improved MoMo HTML output.
 	    <li>Added new MoMo TSV output file.
+            <li>Added new MoMo test.
+            <li>Fixed the momo.html file to give correct descriptions of --min-occurrences,
+                --remove-unknowns and --eliminate-repeats regarding affect on background peptides.</li>
             <li>Created documentation file 'momo-output-format.html'.</li>
             <li>Fixed the rna2meme documentation file 'rna2meme.html' to corectly describe its purpose.</li>
             <li>Fixed the motif_conversion.html file to give better example of rna2meme.</li>

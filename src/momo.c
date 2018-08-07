@@ -627,6 +627,7 @@ static SUMMARY_T get_summary(MOMO_OPTIONS_T* options) {
     // and save the background peptides in the table.
     initialize_background_frequencies(options, &summary, bg_sequences, num_bg_sequences);
     add_background_sequences_to_table(options, &summary, bg_sequences, num_bg_sequences);
+    //fprintf(stderr, "num_bg_sequences %d\n", num_bg_sequences);
   } else {
     // Using foreground for background frequencies.
     initialize_background_frequencies(options, &summary, fg_sequences, num_fg_sequences);

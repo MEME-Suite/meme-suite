@@ -318,7 +318,7 @@
             </tr>
             <tr>
               <td class="popt">--remove-unknowns</td><td><span class="popt">T|F</span></td>
-              <td>If TRUE (<span class="popt">T</span>), all modified peptides that contain an 'X' 
+              <td>If TRUE (<span class="popt">T</span>), all foreground and background peptides that contain an 'X' 
 		(after expansion and padding, see option <span class="popt">--width</span>, above)
 	        will be removed from the analysis.</td>
               <td id="remove_unknowns_f">Do not remove peptides just because they contain an 'X'.</td>
@@ -326,7 +326,7 @@
             </tr>
             <tr>
               <td class="popt">--eliminate-repeats</td><td><span class="pdat">num</span></td>
-              <td>Any groups of modified peptides whose <span class="pdat">num</span> 
+              <td>Any groups of peptides in the foreground or background sets whose <span class="pdat">num</span> 
 		central residues (after expansion and padding, see option <span class="popt">--width</span>, above)
 		are identical will be replaced with a single copy.
 		Because the window is symmetric around the central, 
@@ -342,19 +342,18 @@
             <tr id="min_occurrences">
               <td class="popt">--min-occurrences</td><td><span class="pdat">num</span></td>
               <td>Only attempt to construct a motif for a particular modification of an amino acid
-		if there are at least <span class="pdat">num</span> modified peptides 
+		if there are at least <span class="pdat">num</span> foreground and background peptides
 		(after eliminating repeats, see option <span class="popt">--eliminate-repeats</span>, above)
-		that contain it.  Furthermore, only motifs containing at least <span class="pdat">num</span>
-		modified peptides will be reported. 
+		that contain it.
               </td>
               <td>Behave as if 0 was given for <span class="pdat">num</span>.</td>
             </tr>
             <tr id="min_occurrences_motifx">
               <td class="popt">--min-occurrences</td><td><span class="pdat">num</span></td>
               <td>The minimum number of peptides in the post-translationally modified 
-		 data set needed to match the residue/position pair for each recursive iteration of motif-x.
-		MoMo only attempts to construct a motif for a particular modification of an amino acid
-                if there are at least <span class="pdat">num</span> modified peptides
+		data set needed to match the residue/position pair for each recursive iteration of motif-x.
+		Also, MoMo only attempts to construct a motif for a particular modification of an amino acid
+                if there are at least <span class="pdat">num</span> foreground and background peptides
                 (after eliminating repeats, see option <span class="popt">--eliminate-repeats</span>, above)
                 that contain it.
               <td>Behave as if 20 was given for <span class="pdat">num</span>.</td>

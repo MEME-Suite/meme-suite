@@ -208,6 +208,10 @@ void momo_print_motifs(
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
     ARRAYLST_T * motifs = mod_entry->motifinfos;
+
+    // Skip mods with no motifs.
+    if (arraylst_size(motifs) == 0) continue;
+
     for (j = 0; j < arraylst_size(motifs); ++j) {
       MOTIF_INFO_T* currmotifinfo = arraylst_get(j, motifs);
       MOTIF_T * currmotif = currmotifinfo->motif;
@@ -363,10 +367,12 @@ void momo_print_motifs(
       ARRAYLST_T* modl_ops = mod_entry->modl_ops;
       ARRAYLST_T* temp_list = arraylst_create();
       double minDL = INFINITY;
-      for (j = 0; j < arraylst_size(modl_ops); ++j) {
+      double initDL = 0;
+      for (j = 0; modl_ops && (j < arraylst_size(modl_ops)); ++j) {
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
         fprintf(html_file, "      <li>STEP: %d, DL: %g<br>\n", j, step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
+        if (j == 0 ) initDL = step->score;
         if (step->score < minDL) minDL = step->score;
         for (k = 0; k < arraylst_size(temp_list); ++k) {
           fprintf(html_file, "        %s<br>\n", regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
@@ -376,12 +382,12 @@ void momo_print_motifs(
       fprintf(html_file, 
         "      </ul>\n"
         "    </div><br>\n"
-        "    <b>Final DL: %g</b>\n" 
+        "    <b>Final DL: %g ( Decrease: %g )</b>\n" 
         "  <br><br></li>\n",
-        minDL);
+        minDL, minDL != INFINITY ? initDL-minDL : 0);
       free_matrix(bg_freqs);
     } // modl
-  } // i
+  } // mods
   
 } // momo_print_motifs
 

@@ -15,11 +15,9 @@ typedef struct regexmotif {
 //  ARRAYLST_T* residues;
 }  REGEX_MOTIF_T;
 
-void get_counts_from_motifid(
+int get_counts_from_motifid(
   char *motifid,                                // contains RE plus "-", "." and numbers
   ARRAYLST_T* seqs,                             // sequences
-  int *matches,                                 // number of matches
-  int *size,                                    // number of possible sites
   MOMO_OPTIONS_T* options			// momo options
 );
 

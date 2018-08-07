@@ -901,13 +901,14 @@ void add_background_sequences_to_table(
       
       // amino acids for this mod
       bool* amino_acids = modinfo->amino_acids;
-      
+
       // for each sequence
       for (j = 0; j < num_bg_sequences; ++j) {
         char* protein = get_raw_sequence(protein_database_sequences[j]);
         
-        // if FASTA, we need to search the entire protein
-        for (k = 0; k < strlen(protein); ++k) {
+        // if FASTA, we need to search the entire protein; k is the center
+        //for (k = 0; k < strlen(protein); ++k) {
+        for (k = options->width/2; k < strlen(protein) - options->width/2; ++k) {
           if (options->bg_filetype == Fasta || (options->bg_filetype == Prealigned && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
             if (alph_letters_substring) {

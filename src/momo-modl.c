@@ -898,9 +898,12 @@ void set_motifinfo_list(ARRAYLST_T* finalmotifs,
     motifinfo->score = score;
     motifinfo->n_tests = n_tests;
     // Get the counts of all matches in foreground sequences.
-    get_counts_from_motifid(mod_name, mod_info->seq_list, &(motifinfo->afg_matches), &(motifinfo->afg_size), options);
+    motifinfo->afg_size = arraylst_size(mod_info->seq_list);
+    motifinfo->afg_matches = get_counts_from_motifid(mod_name, mod_info->seq_list, options);
     // Get the counts of all matches in background sequences.
-    get_counts_from_motifid(mod_name, mod_info->bg_seq_list, &(motifinfo->abg_matches), &(motifinfo->abg_size), options);
+    motifinfo->abg_size = arraylst_size(mod_info->bg_seq_list);
+    motifinfo->abg_matches = get_counts_from_motifid(mod_name, mod_info->bg_seq_list, options);
+
     arraylst_add(motifinfo, mod_info->motifinfos);
 
     // clean up
@@ -1035,9 +1038,6 @@ void create_modl_motifs(SUMMARY_T* summary,
         minDL = remove_step->score;
       }
     }
-    //n_tests++;
-    //n_tests += 2;		// better empirically on sample of size 1
-    //n_tests += 5;		// merge, add, append, replace, remove
   }
   
   mod_info->modl_ops = best_ops;

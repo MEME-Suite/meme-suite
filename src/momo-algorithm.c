@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include <regex.h>
+#include <limits.h>
 #include "display.h"
 #include "dir.h"
 #include "momo.h"
@@ -31,11 +32,9 @@
  * The counts of matches given a MOMO motif ID (modified regular expression) and a set of sequences.
  *
 **/
-void get_counts_from_motifid(
+int get_counts_from_motifid(
   char *motifid,				// contains RE plus "-", "." and numbers
   ARRAYLST_T* seqs,				// sequences
-  int *n_matches,				// number of matches
-  int *size,					// number of possible sites
   MOMO_OPTIONS_T* options			// momo options
 ) {
   #define NUM_SUBMATCHES 6
@@ -80,12 +79,12 @@ void get_counts_from_motifid(
   }
 
   // Count the occurrences of the RE in the sequences.
-  *size = arraylst_size(seqs);
-  *n_matches = 0;
-  for (i = 0; i < *size; ++i) {
+  int size = arraylst_size(seqs);
+  int n_matches = 0;
+  for (i = 0; i < size; ++i) {
     char* curr_seq = get_raw_sequence((SEQ_T*) (options->eliminate_repeat_width ? hash_get_entry_value((HASH_TABLE_ENTRY*) arraylst_get(i, seqs)) : arraylst_get(i, seqs)));
     status = regexec(&motif_regex, curr_seq, NUM_SUBMATCHES, matches, 0);
-    if (!status) (*n_matches)++;
+    if (!status) n_matches++;
     if(status && status != REG_NOMATCH ){
       regerror(status, &motif_regex, error_message, 100);
       die("Error scanning sequence with regex: %s\n"
@@ -97,6 +96,8 @@ void get_counts_from_motifid(
   }
 
   free(regexp_str);
+
+  return(n_matches);
 } // get_counts_from_motifid
 
 /**
@@ -188,10 +189,11 @@ void create_motifs(MOMO_OPTIONS_T* options,
     num_types++;
     
     // For each passing mod, we will add to passing mod and mod type counter and create a motif
-    unsigned long num_passing = arraylst_size(mod_entry->seq_list);
-    if (num_passing >= options->min_occurrences) {
+    unsigned long fg_num_passing = arraylst_size(mod_entry->seq_list);
+    unsigned long bg_num_passing = mod_entry->bg_seq_list ? arraylst_size(mod_entry->bg_seq_list) : ULONG_MAX;
+    if (fg_num_passing >= options->min_occurrences && bg_num_passing >= options->min_occurrences) {
       // Increment counters
-      pass_mods += num_passing;
+      pass_mods += fg_num_passing;
       pass_types++;
       
       // Create motif
