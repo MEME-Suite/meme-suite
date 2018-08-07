@@ -370,7 +370,7 @@ void momo_print_motifs(
       double initDL = 0;
       for (j = 0; modl_ops && (j < arraylst_size(modl_ops)); ++j) {
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
-        fprintf(html_file, "      <li>STEP: %d, DL: %g<br>\n", j, step->score);
+        fprintf(html_file, "      <li>STEP: %d, DL: %.4f <br> \n", j, step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
         if (j == 0 ) initDL = step->score;
         if (step->score < minDL) minDL = step->score;
@@ -382,7 +382,7 @@ void momo_print_motifs(
       fprintf(html_file, 
         "      </ul>\n"
         "    </div><br>\n"
-        "    <b>Final DL: %g ( Decrease: %g )</b>\n" 
+        "    <b>Final DL: %.4f ( Decrease: %.2f )</b>\n" 
         "  <br><br></li>\n",
         minDL, minDL != INFINITY ? initDL-minDL : 0);
       free_matrix(bg_freqs);
