@@ -423,6 +423,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (strcmp(option_name, "min-occurrences") == 0){
       options.min_occurrences = atoi(option_value);
+      if (options.min_occurrences <= 0) die("Value of --min-occurrences must be greater than 0.");
     }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber

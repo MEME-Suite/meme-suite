@@ -12,8 +12,8 @@ SUBDIRS = \
   sample_opal_scripts
 
 EXAMPLES = \
-	glam2-aa-alph.txt \
-	glam2-dna-alph.txt \
+  glam2-aa-alph.txt \
+  glam2-dna-alph.txt \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
