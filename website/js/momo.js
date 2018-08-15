@@ -31,8 +31,14 @@ function register_component(id, element, controler) {
   }
 }
 
+function on_sequences_change() {
+  if (sequences.source.value == "noseq") $("db_background").checked = false;
+  on_alg_change();
+}
+
 function on_alg_change(partial) {
-  $("db_bkg").style.display = (($('alg_mtfx').checked || $('alg_modl').checked)
+  $("flanking_sequences").style.display = (($('alg_mtfx').checked || $('alg_modl').checked) ? 'block' : 'none');
+  $("db_bkg").style.display = ((sequences.source.value != "noseq" && ($('alg_mtfx').checked || $('alg_modl').checked))
     ? 'block' : 'none');
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
   $("modl_thresholds").style.display = ($('alg_modl').checked ? 'block' : 'none');
@@ -431,8 +437,10 @@ function options_changed() {
   if ($("single_per_mass").checked) return true;
   if ($("remove_unknowns").checked) return true;
   if (!$("eliminate_enable").checked) return true;
+  if ($("db_background").checked) return true;
   if (!/^\s*13\s*$/.test($("eliminate_width").value)) return true;
   if (!/^\s*0.000001\s*$/.test($("score_threshold").value)) return true;
+  if ($("harvard").checked) return true;
   if (!/^\s*100\s*$/.test($("max_motifs").value)) return true;
   if (!/^\s*50\s*$/.test($("max_iterations").value)) return true;
   if (!/^\s*10\s*$/.test($("max_no_decrease").value)) return true;
@@ -446,7 +454,9 @@ function options_reset(evt) {
   $("remove_unknowns").checked = false;
   $("eliminate_enable").checked = true;
   $("eliminate_width").value = 13;
+  $("db_background").checked = false;
   $("score_threshold").value = 0.000001;
+  $("harvard").checked = false;
   $("max_motifs").value = 100;
   $("max_iterations").value = 50;
   $("max_no_decrease").value = 10;
@@ -480,6 +490,7 @@ function on_pageshow() {
 }
 
 function on_load() {
+  $("sequences").addEventListener("click", on_sequences_change, false);
   $("alg_simp").addEventListener("click", on_alg_change, false);
   $("alg_mtfx").addEventListener("click", on_alg_change, false);
   $("alg_modl").addEventListener("click", on_alg_change, false);

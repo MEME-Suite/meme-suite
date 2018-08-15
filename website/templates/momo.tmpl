@@ -308,7 +308,7 @@
             <input type="button" value="+" id="more_psms"><input type="button" value="-" id="less_psms">
           </div>
 
-          <div id="flanking_sequences">
+          <div id="flanking_sequences" style="display:none">
             <!--{sequences}-->
             <p style="border: 1px solid black">
             <!--{prefix}-->sequences<!--{/prefix}--><br>
@@ -322,6 +322,12 @@
             <!--{register}-->register_component<!--{/register}-->
             </p>
             <!--{/sequences}-->
+	    <div id="db_bkg" style="display:none"> 
+	      <h3 class="meme top">Get background peptides from the context sequences?</h3>
+	      &nbsp;&nbsp;&nbsp;&nbsp;<input class="meme" type="checkbox" id="db_background" name="db_background" value="1">
+	      <label for="db_background">Extract the set of background peptides from the context sequences?</label>
+	      <div class="help" data-topic="pop_db_background"></div>
+	    </div>
           </div>
 
           <!--{job_details/}-->
@@ -404,13 +410,6 @@
 		&nbsp;&nbsp;<input class="meme" type="checkbox" id="single_per_mass" name="single_per_mass" value="1">
 		<label for="single_per_mass">Combine motifs with different central residues with the same modification mass?</label>
 		<div class="help" data-topic="pop_single_per_mass"></div>
-	      </div>
-
-              <div id="db_bkg" style="display:none"> 
-	        <h3 class="meme top">Get background peptides from the context sequences?</h3>
-		&nbsp;&nbsp;<input class="meme" type="checkbox" id="db_background" name="db_background" value="1">
-		<label for="db_background">Extract the set of background peptides from the context sequences?</label>
-		<div class="help" data-topic="pop_db_background"></div>
 	      </div>
 
 	      <div id="motifx_thresholds" style="display:none">
