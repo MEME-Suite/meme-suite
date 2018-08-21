@@ -33,7 +33,7 @@ char *fimo_html_string  =
 "<p>\n"
 "For further information on how to interpret these results\n"
 "or to get a copy of the FIMO software please access\n"
-"<a href=\"http://meme.nbcr.net\">http://meme.nbcr.net</a></p>\n"
+"<a href=\"http://meme-suite.org\">http://meme-suite.org</a></p>\n"
 "<p>If you use FIMO in your research, please cite the following paper:<br>\n"
 "Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,\n"
 "\"FIMO: Scanning for occurrences of a given motif\",\n"

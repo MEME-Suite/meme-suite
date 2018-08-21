@@ -52,7 +52,7 @@ char *momo_html_string  =
 "<p>\n"
 "For further information on how to interpret these results\n"
 "or to get a copy of the MoMo software please access\n"
-"<a href=\"http://meme.nbcr.net\">http://meme.nbcr.net</a></p>\n"
+"<a href=\"http://meme-suite.org\">http://meme-suite.org</a></p>\n"
 "@citing@"
 "<hr>\n"
 "<center><big><b><a name=\"sec_i\">Peptide Preprocessing</a></b></big></center>\n"
