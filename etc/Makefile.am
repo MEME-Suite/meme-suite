@@ -74,9 +74,6 @@ NORMAL_ETC_FILES = \
   dreme_template.js \
   eps_context.js \
   fimo_icon.png \
-  fimo-to-gff3.xsl \
-  fimo-to-html.xsl \
-  fimo-to-text.xsl \
   generate_js_wrapped_template.pl \
   generate_xsl_icons.pl \
   gomo-to-html.xsl \
