@@ -26,6 +26,8 @@ elm2meme - Converts ELM motifs into MEME motifs.
 elm2meme [options] <ELM file>+
 
  Options: 
+  -anchored			allow anchored motifs; 
+				default: skip anchored motifs
   -bg <background file>         file with background frequencies of letters; 
                                 default: uniform background
   -pseudo <total pseudocounts>  add <total pseudocounts> times letter 
@@ -44,6 +46,7 @@ elm2meme [options] <ELM file>+
 
 # Set option defaults
 my $help = 0;
+my $anchored = 0;
 my $bg_file;
 my $pseudo_total = 0;
 my $print_logodds = 0;
@@ -51,7 +54,7 @@ my $url_pattern = "";
 my @files = ();
 
 GetOptions(
-  "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total,
+  "anchored" => \$anchored, "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total,
   "logodds" => \$print_logodds, "url=s" => \$url_pattern, "help|?" => \$help) or pod2usage(2);
 #output help if requested
 pod2usage(1) if $help;
@@ -79,7 +82,9 @@ foreach my $file (@files) {
     #Accession ELMIdentifier Description Regex Probability #Instances #Instances_in_PDB
     my ($acc, $elmid, $func_site_name, $desc, $regex, $prob, $nsites, $inst_in_pdb) = @parts;
 
-    # can not handle motifs that must be anchored or are of variable length
+    # handle motifs that must be anchored? 
+    if ($anchored) { $regex =~ s/^\^|\$$//; }
+    # can not handle motifs that are of variable length
     if ($regex =~ m/(^|[^\[])\^/ || $regex =~ m/[\$\{\}\?\|\*\+]/) {
       $num_skipped++;
       printf STDERR "Skipping %15s %25s     %s\n", $acc, $elmid, $regex;

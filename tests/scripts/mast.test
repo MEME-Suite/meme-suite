@@ -7,7 +7,7 @@ my @models = ('oops', 'zoops', 'anr');
 my @extensions = ('html', 'txt', 'xml');
 my %mast_ignore = (
   'text' => [
-    '^#', 'mast', 'Time', 'MOTIF', 'motif_db source=', 'MAST version', 'Last updated', '^CPU:'
+    '^#', 'mast', 'Time', 'MOTIF', 'motif_db source=', 'MAST version', 'Last updated', '^CPU:', 'please access'
   ],
   'json' => [ 
     '^data:(version|release|cmd|runtime)', ':time', 'data:motif_dbs@1:(source|last_mod_date)', 
