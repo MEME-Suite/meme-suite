@@ -1,14 +1,11 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
+MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-For further information on how to interpret these results or to get
-a copy of the MEME software please access http://meme-suite.org .
+For further information on how to interpret please access http://meme-suite.org.
+To get a copy of the MEME software please access http://meme-suite.org.
 
-This file may be used as input to the MAST algorithm for searching
-sequence databases for matches to groups of motifs.  MAST is available
-for interactive use and downloading at http://meme-suite.org .
 ********************************************************************************
 
 
@@ -225,7 +222,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.11 secs.
+Time  0.14 secs.
 
 ********************************************************************************
 
@@ -409,7 +406,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.20 secs.
+Time  0.22 secs.
 
 ********************************************************************************
 

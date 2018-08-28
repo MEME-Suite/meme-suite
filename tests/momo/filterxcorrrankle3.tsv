@@ -3,6 +3,6 @@ S79.9	71
 T79.9	47
 Y79.9	29
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  3 2018 at 16:40:42
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo simple --oc results/momo7 --psm-type tide --filter 'xcorr rank,le,3' momo/small-tide-mod.txt

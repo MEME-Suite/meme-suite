@@ -85,7 +85,7 @@
           <li><a href=examples/meme_example_output_files/meme.html><code>meme.html</code></a> -
 	    an HTML file that provides the results in an interactive, human-readable format
           <li><a href=examples/meme_example_output_files/meme.txt><code>meme.txt</code></a> -
-	    a plain text file of the results for backwards compatability with earlier versions of MEME
+	    a plain text file of the results for backwards compatibility with earlier versions of MEME
           <li><a href=examples/meme_example_output_files/meme.xml><code>meme.xml</code></a> -
 	    an XML file that provides the results in a format designed for machine processing
           <li><a href=examples/meme_example_output_files/logo1.png><code>logoN.png,.eps</code></a> -
@@ -171,7 +171,11 @@
                     <td><span class="popt">classic</span></td><td>Classic</td>
                     <td>This is the original MEME objective function.  It scores
 			motifs using an approximation to the <i>E</i>-value of the 
-			information content of the motif.
+			information content of the motif. 
+			MEME will run much more quickly on larger datasets
+			but the results may differ from previous versions of
+			MEME. To more closely emulate previous versions of MEME,
+		       	see the <span class="popt">-searchsize</span> option, below.
                     </td>
                   </tr>
                   <tr>
@@ -216,7 +220,8 @@
 			from whole genome approaches such as ChIP-seq and CLIP-seq,
 			and the primary sequences should include adequate flanking
 			region around the expected motif sites--e.g., use sequences
-			of 500bp for ChIP-seq.  <b>Note: </b>The search for starting
+			of 500bp for ChIP-seq.  
+                        <br><b>Note: </b>The search for starting
 			points and their optimization are limited to the 
 			central regions of sequences, as determined by the 
 			<span class="popt">-cefrac</span> option, below.
@@ -311,7 +316,7 @@
               <td>Preserve the frequencies of words of this size when shuffling primary sequences
 		  to create control sequences.  <span class="pdat">kmer</span> 
 		  must be in the range [1,..,6]. 
-		  <b>Note: </b>Using <span class="pdat">kmer</span> = 1 is not advised if your 
+		  <br><b>Note: </b>Using <span class="pdat">kmer</span> = 1 is not advised if your 
 		  sequences have been masked 
 		  (e.g., using <a href="http://repeatmasker.org">RepeatMasker</a>) 
 		  since the runs of "N"s in the masked sequence will be broken up by shuffling, 
@@ -329,7 +334,7 @@
 		  primary sequences may be held out if the size of the primary
 		  sequences exceeds the value specified using the <span class="popt">-searchsize</span> option
 		  (see below).
-		  <b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
+		  <br><b>Note:</b> The letter frequencies in the final motifs reported by MEME are based 
 		  on <b>all</b> primary sequences, including those in the holdout set(s).
               </td>
               <td>MEME reserves 0.5 (50%) of the primary sequences for estimating the width, number
@@ -344,7 +349,7 @@
 		  Central Enrichment objective function 
 		  (<span class="popt">-objfun</span> <span class="popt">ce</span>)
 		  is specified.  
-		  <b>Note: </b>Candidate starting points and EM are also
+		  <br><b>Note: </b>Candidate starting points and EM are also
 		  restricted to this portion of the sequences with both the
 		  Central Enrichment
 		  (<span class="popt">-objfun</span> <span class="popt">ce</span>)
@@ -365,17 +370,20 @@
 		  <span class="pdat">searchsize</span> letters, 
 		  then MEME performs the search for motifs on a random
 		  sample of the primary sequences of (approximately) 
-		  <span class="pdat">searchsize</span> letters. If you specify
-		  <span class="pdat">searchsize</span> as 0, MEME will use
-		  <b>all</b> of the sequences (no sampling).
+		  <span class="pdat">searchsize</span> letters. 
                   To ensure that the order of the primary sequences has no effect,
 		  MEME orders the sequences alphabetically (by sequence, not sequence ID) 
 		  before choosing the sample (unless you specify
 		  option <span class="popt">-norand</span>, see below).
-		  <b>Note 1:</b> This only affects the search for motifs; the motif letter 
+		  <br><b>Note 1:</b> This option only affects the search for motifs; the motif letter 
 		  frequencies and sites reported by MEME are based on <b>all</b> primary sequences.
-		  <b>Note 2:</b> MEME's running time will increase roughly as the <b>square</b>
+		  <br><b>Note 2:</b> MEME's running time will increase roughly as the <b>square</b>
 		  of <span class="pdat">searchsize</span>.
+		  <br><b>Note 3:</b> If you specify <span class="pdat">searchsize</span> as <b>0</b>, 
+                  MEME will use <b>all</b> of the sequences (no sampling).  This will cause the 
+                  <span class="popt">classic</span> objective function to mostly closely
+		  emulate previous versions of MEME, and MEME will run very <b>slowly</b> on 
+		  large datasets.
               </td>
               <td>MEME performs sampling if the primary sequences contain more than 100,000 letters.
               (This is done to improve MEME's running time.)
@@ -387,8 +395,8 @@
  	      <td>If your (primary) sequences are sorted in order of confidence (best to worst)
               then you should select this option. It causes MEME not to randomize the order of the input sequences
 	      if there are more than <span class="pdat">searchsize</span> letters in the (primary) sequences 
-              (see the <span class="popt">-searchsize</span> option, above). <b>Note: </b>Using this
-	      option may make the results of MEME depend on the order of the (primary) sequences.</td>
+              (see the <span class="popt">-searchsize</span> option, above). 
+	      <br><b>Note: </b>Using this option may make the results of MEME depend on the order of the (primary) sequences.</td>
  	      <td>The order of the input sequences is randomized before applying
 	      the <span class="popt">-searchsize</span> option.  (This is done to ensure that
 	      MEME's results, by default, do not depend on the order of the input sequences.)</td>
@@ -404,18 +412,21 @@
 		  <span class="popt">zoops</span>,
 		  then the search for motifs is performed on a random sample of the primary sequences
 		  of (approximately) <span class="pdat">csites</span> sequences. 
-		  If the site distribution model is <span class="popt">anr</span>, sampling is not done, but 
+		  If the site distribution model is <span class="popt">anr</span>, sequence sampling is not done, but 
 		  the maximum number of sites a motif may have is limited to <span class="popt">csites</span>.
-		  <b>Note 1:</b> This only affects the search for motifs; the motif letter 
+		  <br><b>Note 1:</b> This only affects the search for motifs; the motif letter 
 		  frequencies and sites reported by MEME are based on <b>all</b> sequences.
-		  <b>Note 2:</b> MEME's running time will increase roughly as the <b>cube</b>
+		  <br><b>Note 2:</b> MEME's running time will increase roughly as the <b>cube</b>
 		  of <span class="pdat">csites</span> when it is larger than 10,000.
-	  	  <b>Note 3: </b>This option has no effect if the objective function is not Classic.
+	  	  <br><b>Note 3: </b>This option has no effect if the objective function is not Classic.
               </td>
-              <td> With the <b>Classic</b> objective function, MEME performs sampling if 
+              <td> With the <b>Classic</b> objective function, MEME performs sequence sampling if 
 		  there are more than 1000 primary sequences (site distribution models <span class="popt">oops</span> and 
 		  <span class="popt">zoops</span>), or limits the total number of sites per motif to 1000 
-		  (site distribution model <span class="popt">anr</span>).
+		  (site distribution model <span class="popt">anr</span>).  
+		  <br><b>Note: </b>You can suppress sequence sampling
+		  by setting <span class="pdat">searchsize</span> to 0 using the 
+		  <span class="popt">-searchsize</span> option, above.
               </td>
             </tr>
             <tr>
@@ -505,8 +516,9 @@
                       computer time than the first option (about ten times as
                       much) and is somewhat less sensitive to weak motifs which
                       do not repeat within a single sequence than the other two
-                      options. <b>Note</b>: <span class="popt">tcm</span> is a synomym
-		      for <span class="popt">anr</span> for backwards compatability.
+                      options. 
+ 		      <br><b>Note</b>: <span class="popt">tcm</span> is a synonym
+		      for <span class="popt">anr</span> for backwards compatibility.
 		    </td>
                   </tr>
                 </table>
@@ -548,17 +560,17 @@
               <th colspan="4">Number of Motif Occurrences</th>
             </tr>
             <tr>
-              <td class="popt">-nsites</td><td><span class="pdat">maxsites</span></td>
+              <td class="popt">-nsites</td><td><span class="pdat">nsites</span></td>
               <td>When the motif site distribution model allows, MEME will only
-                attempt to find motifs with <span class="pdat">maxsites</span> sites.
-                Specifying this option is equalivent to setting the
+                attempt to find motifs with <span class="pdat">nsites</span> sites.
+                Specifying this option is equivalent to setting the
                 <span class="popt">-minsites</span> and <span class="popt">-maxsites</span>
                 options to the same value.
                 When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>See the <span class="popt">-minsites</span> and
               <span class="popt">-maxsites</span> options for information on the
-              default behaviour.</td>
+              default behavior.</td>
             </tr>
             <tr>
               <td class="popt">-minsites</td><td><span class="pdat">minsites</span></td>
@@ -567,7 +579,7 @@
                 When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>The minimum number of sites is set to 2 when it is not
-                otherwise defined by the use of the <span class="dat">oops<span> model or the
+                otherwise defined by the use of the <span class="popt">oops</span> model or the
                 <span class="popt">-nsites</span> option.</td>
             </tr>
             <tr>
@@ -577,15 +589,17 @@
                 When the site distribution model is <span class="popt">oops</span> this is ignored and the
                 number of sites is set to the number of primary sequences.</td>
               <td>When the site distribution model is <span class="popt">zoops</span> 
-		this is set to the
-                number of primary sequences, however when it is <span class="popt">anr</span> 
-		this is set to
+		<span class="pdat">maxsites</span> is set to the number of primary sequences.
+                When the site distribution model is <span class="popt">anr</span> 
+		<span class="pdat">maxsites</span> is set to the maximum number of sites that will fit in the sequences.
+<!--
                 <code style="white-space:nowrap">min(5 &times; 
                   <span class="pdat">primary sequence count</span>, 
 		  <span class="pdat">csites</span>)</code>
 		when the objective function is <b>Classic</b>, and it is set to
                 <code style="white-space:nowrap">5 &times; <span class="pdat">primary sequence count</span></code>
 		for the other objective functions.
+-->
               </td>
             </tr>
             <tr>
@@ -596,7 +610,7 @@
                 <span class="popt">-maxsites</span> options. It is a number in
                 the range [0..1). The closer to one it is, the stronger the bias
                 towards motifs with exactly the expected number of sites.</td>
-              <td>The weighting is set to 0.8.</td>
+              <td>The value of <span class="pdat">weight</span> is set to 0.8.</td>
             </tr>
           </tbody>
 
@@ -626,7 +640,8 @@
 	      <td></td>
               <td>Find starting points for EM for each possible motif width
 		  from <span class="pdat">minw</span> to <span class="pdat">maxw</span>, 
-		  inclusive.  <b>Note:</b> Using this option with large
+		  inclusive. 
+		  <br><b>Note:</b> Using this option with large
 		  motif width ranges will slow MEME substantially.
                 </td>
               <td>MEME finds EM starting points only for widths in a geometric
@@ -640,7 +655,7 @@
 		using multiple alignments.</td>
               <td>With the <b>Classic</b> objective function, 
 		  the motif is trimmed to avoid insertions and deletions.
-		  <b>Note:</b> This is not done with the other objective functions,
+		  <br><b>Note:</b> This is not done with the other objective functions,
 		  so this option has no effect with them.</td>
             </tr>
             <tr>
@@ -782,7 +797,7 @@
                       <span class="popt">zoops</span> or <span class="popt">anr</span> models. This behaves like
                       <span class="popt">mega</span> until the last iteration of
                       EM when it reverts to <span class="popt">dmix</span>
-                      behaviour.</td>
+                      behavior.</td>
                   </tr>
                   <tr>
                     <td><span class="popt">addone</span></td><td>Add One</td>
@@ -915,12 +930,12 @@
                 can be used as the starting point for finding the motif.  If this
 		option is specified <i>N</i> times, starting point sampling will be
 		suppressed for the first <i>N</i> motifs.
-                <b>Note:</b> With DNA and RNA sequences, motifs shorter than 6 can
+                <br><b>Note:</b> With DNA and RNA sequences, motifs shorter than 6 can
 		be difficult for MEME to find, so you may want to pad the consensus
 		sequence with "N"s to width 6, e.g. <span class="popt">-cons NGATAA</span>
                 rather than <span class="popt">-cons GATAA</span>.</td>
               <td>Refer to the <span class="popt">-spmap</span> option for the
-              default behaviour.</td>
+              default behavior.</td>
             </tr>
           </tbody>
 
@@ -980,7 +995,10 @@
             <tr>
               <td class="popt">-maxsize</td><td><span class="pdat">maxsize</span></td>
               <td>Maximum allowed dataset size (in letters). You can set this in scripts to prevent very
-		large running times. A <span class="pdat">maxsize</span> value of 0 means "no limit".</td>
+		large running times. A <span class="pdat">maxsize</span> value of 0 means "no limit".
+                <br><b>Note:</b> Unlike previous versions of MEME, there is no limit on dataset size
+		by default, so this option does not normally need to be used.
+              </td>
               <td>No limit on dataset size.</td>
             </tr>
             <tr>
@@ -1143,9 +1161,9 @@
 	and the sites are sorted by their likelihood ratio scores. 
 	With the <b>Central Enrichment</b> objective function,
 	the binomial test is then applied to the counts of the number of times the
-	highest-scoring site occurs in the central vs. the flanking regions of the seqwuences.
+	highest-scoring site occurs in the central vs. the flanking regions of the sequences.
 	With the <b>Central Distance</b> objective function, the average distance of the
-	best site in each sequence to the center of the sequence is computed, and its signficance
+	best site in each sequence to the center of the sequence is computed, and its significance
 	is estimated using the Bates distribution.
         </p>
 <!--
@@ -1258,14 +1276,13 @@
       <h3 id="running_time">Running time on large inputs</h3>
       <div class="indent">
         <p>MEME's running time depends on the type of model you have chosen:
-	<span class="pdat">oops</span> &lt; <span class="pdat">zoops</span> &lt; <span class="pdat">anr</span>.
-	Running time also depends on the objective function 
-	you have chosen:
-	<span class="pdat">ce</span>,<span class="pdat">cd</span> 
-          &lt; <span class="pdat">de</span>, <span class="pdat">se</span> 
-	  &lt; <span class="pdat">classic</span>
-	  &laquo; <span class="pdat">nc</span>, 
-	for small datasets; <b>the order reverses (except for <span class="pdat">nc</span>)
+	<span class="popt">oops</span> &lt; <span class="popt">zoops</span> &lt; <span class="popt">anr</span>.
+	Running time also depends on the objective function you have chosen:
+	<span class="popt">ce</span>,<span class="popt">cd</span> 
+          &lt; <span class="popt">de</span>, <span class="popt">se</span> 
+	  &lt; <span class="popt">classic</span>
+	  &laquo; <span class="popt">nc</span>, 
+	for small datasets; <b>the order reverses (except for <span class="popt">nc</span>)
 	for very large datasets</b>.
 	Running time also is affected by the options
 	<span class="popt">-csites</span>,
@@ -1285,7 +1302,7 @@
 	  <table class="dark" style="width:100%">
 	    <tr><th>objective function</th><th>running time per motif (for large datasets)</th></tr>
 	    <tr>
-              <td><span class="pdat">classic</span>, <span class="pdat">nc</span></td>
+              <td><span class="popt">classic</span>, <span class="popt">nc</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
 	        motifs with up to <span class="pdat">csites</span> sites, 
 		where <i>n</i> is the size of the sequence file; 
@@ -1293,7 +1310,7 @@
               </td>
             </tr>
 	    <tr>
-              <td><span class="pdat">de</span>, <span class="pdat">se</span></td>
+              <td><span class="popt">de</span>, <span class="popt">se</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
 		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">hsfrac</span> letters, 
 		where <i>n</i> is the size of the (primary) sequence file;
@@ -1301,7 +1318,7 @@
               </td>
             </tr>
 	    <tr>
-              <td><span class="pdat">ce</span>, <span class="pdat">cd</span></td>
+              <td><span class="popt">ce</span>, <span class="popt">cd</span></td>
               <td>approximately <i>n</i>log(<i>n</i>) for
 		sequence files with up to <span class="pdat">searchsize</span> divided by <span class="pdat">cefrac</span> letters, 
 		where <i>n</i> is the size of the (primary) sequence file;

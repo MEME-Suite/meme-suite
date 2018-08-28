@@ -222,9 +222,10 @@
         <h2>Motif Cluster Alignment and Search Tool</h2>
       </div>
       <p class="spaced">
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+        For further information on how to interpret these results please access
+        <a href="@SITE_URL@/doc/mcast-output-format.html">@SITE_URL@/doc/mcast-output-format.html</a>. <br>
+ 	To get a copy of the MEME software please access 
+        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
       <p>If you use MCAST in your research please cite the following paper:<br>
       <span class="citation">

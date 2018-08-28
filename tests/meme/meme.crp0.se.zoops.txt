@@ -1,14 +1,11 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
+MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-For further information on how to interpret these results or to get
-a copy of the MEME software please access http://meme-suite.org .
+For further information on how to interpret please access http://meme-suite.org.
+To get a copy of the MEME software please access http://meme-suite.org.
 
-This file may be used as input to the MAST algorithm for searching
-sequence databases for matches to groups of motifs.  MAST is available
-for interactive use and downloading at http://meme-suite.org .
 ********************************************************************************
 
 
@@ -50,14 +47,14 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
+command: meme -minsites 3 -maxsites 17 common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Selective mHG
                               starts=   log likelihood ratio (LLR)
 strands: + -
 width:  minw=           12    maxw=           12
-nsites: minsites=        2    maxsites=       18    wnsites=       0.8
+nsites: minsites=        3    maxsites=       17    wnsites=       0.8
 theta:  spmap=         uni    spfuzz=        0.5
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
@@ -73,7 +70,7 @@ Background model order: 0
 
 
 ********************************************************************************
-MOTIF TKTRHGGWATTK MEME-1	width =  12  sites =  11  llr = 99  p-value = 2.4e-001  E-value = 2.4e-001
+MOTIF TKTRHGGWATTK MEME-1	width =  12  sites =  11  llr = 99  p-value = 1.1e-001  E-value = 1.1e-001
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif TKTRHGGWATTK MEME-1 Description
@@ -159,7 +156,7 @@ deop2                    (   70) TGTATCGAAGTG  1
 --------------------------------------------------------------------------------
 	Motif TKTRHGGWATTK MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.91118 E= 2.4e-001 
+log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.91118 E= 1.1e-001 
  -1010  -1010  -1010    172 
  -1010  -1010    148     58 
    -74   -111    -11     84 
@@ -177,7 +174,7 @@ log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.91118 E= 2.4e-001
 --------------------------------------------------------------------------------
 	Motif TKTRHGGWATTK MEME-1 position-specific probability matrix
 --------------------------------------------------------------------------------
-letter-probability matrix: alength= 4 w= 12 nsites= 11 E= 2.4e-001 
+letter-probability matrix: alength= 4 w= 12 nsites= 11 E= 1.1e-001 
  0.000000  0.000000  0.000000  1.000000 
  0.000000  0.000000  0.545455  0.454545 
  0.181818  0.090909  0.181818  0.545455 
@@ -207,7 +204,7 @@ Time  0.01 secs.
 
 
 ********************************************************************************
-MOTIF HCKGMTYSKATG MEME-2	width =  12  sites =   6  llr = 59  p-value = 5.0e-001  E-value = 5.0e-001
+MOTIF HCKGMTYSKATG MEME-2	width =  12  sites =   6  llr = 59  p-value = 6.8e-001  E-value = 6.8e-001
 ********************************************************************************
 --------------------------------------------------------------------------------
 	Motif HCKGMTYSKATG MEME-2 Description
@@ -278,7 +275,7 @@ deop2                    (   16) CCAGATCGCATT  1
 --------------------------------------------------------------------------------
 	Motif HCKGMTYSKATG MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.95317 E= 5.0e-001 
+log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.95317 E= 6.8e-001 
     13     77   -923     13 
   -923    235   -923   -923 
    -87   -923     77     72 
@@ -296,7 +293,7 @@ log-odds matrix: alength= 4 w= 12 n= 1692 bayes= 7.95317 E= 5.0e-001
 --------------------------------------------------------------------------------
 	Motif HCKGMTYSKATG MEME-2 position-specific probability matrix
 --------------------------------------------------------------------------------
-letter-probability matrix: alength= 4 w= 12 nsites= 6 E= 5.0e-001 
+letter-probability matrix: alength= 4 w= 12 nsites= 6 E= 6.8e-001 
  0.333333  0.333333  0.000000  0.333333 
  0.000000  1.000000  0.000000  0.000000 
  0.166667  0.000000  0.333333  0.500000 
@@ -320,7 +317,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 6 E= 5.0e-001
 
 
 
-Time  0.01 secs.
+Time  0.02 secs.
 
 ********************************************************************************
 

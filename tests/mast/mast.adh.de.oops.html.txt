@@ -1,10 +1,10 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
+	MAST version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-	For further information on how to interpret these results or to get
-	a copy of the MAST software please access http://meme-suite.org .
+	For further information on how to interpret these results please access http://meme-suite.org.
+	To get a copy of the MAST software please access http://meme-suite.org.
 ********************************************************************************
 
 
@@ -23,7 +23,7 @@ REFERENCE
 DATABASE AND MOTIFS
 ********************************************************************************
 	DATABASE adh.s (peptide)
-	Last updated on Tue Feb  2 11:33:11 2016
+	Last updated on Tue Jun 20 11:02:46 2017
 	Database contains 33 sequences, 9996 residues
 
 	MOTIFS meme.adh.de.oops.html (peptide)
@@ -758,6 +758,6 @@ CSGA_MYXXA
 
 
 CPU: Timothys-iMac.rd.unr.edu
-Time 0.007 secs.
+Time 0.013 secs.
 
 mast -oc results/mast21 -nostatus meme/meme.adh.de.oops.html common/adh.s

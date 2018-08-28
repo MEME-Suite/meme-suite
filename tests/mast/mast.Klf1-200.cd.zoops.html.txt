@@ -1,10 +1,10 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.0.0 (Release date: Sat Oct 28 09:21:30 2017 -0700)
+	MAST version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-	For further information on how to interpret these results or to get
-	a copy of the MAST software please access http://meme-suite.org .
+	For further information on how to interpret these results please access http://meme-suite.org.
+	To get a copy of the MAST software please access http://meme-suite.org.
 ********************************************************************************
 
 
@@ -23,7 +23,7 @@ REFERENCE
 DATABASE AND MOTIFS
 ********************************************************************************
 	DATABASE Klf1-200.fa (nucleotide)
-	Last updated on Sat Sep 16 10:09:04 2017
+	Last updated on Fri Jan 19 17:27:01 2018
 	Database contains 200 sequences, 100000 residues
 
 	Scores for positive and reverse complement strands are combined.
@@ -1719,6 +1719,6 @@ chr7:36132953-36133453
 
 
 CPU: Timothys-iMac.rd.unr.edu
-Time 0.022 secs.
+Time 0.023 secs.
 
 mast -oc results/mast24 -nostatus meme/meme.Klf1-200.cd.zoops.html common/Klf1-200.fa

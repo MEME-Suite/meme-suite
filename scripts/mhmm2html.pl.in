@@ -26,7 +26,6 @@ my $usage = "USAGE: mhmm2html [options] <file>
 my $docdir = "@DOCDIR@";
 
 # process_request.cgi is used to print plain text file
-#my $process_request = "http://meme-suite.org/cgi-bin/process_request.cgi";
 my $process_request = "../cgi-bin/mhmm_process_request.cgi";
 
 # Dimensions of motif occurrence diagrams.

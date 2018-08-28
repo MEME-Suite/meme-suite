@@ -1,6 +1,6 @@
 motif	fg_matches
 C160	43
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  3 2018 at 16:40:42
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo simple --oc results/momo16 --psm-type comet --sequence-column 'modified sequence' momo/small-comet-mod.txt

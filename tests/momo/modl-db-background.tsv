@@ -3,6 +3,6 @@ xxx_S79.9_xxL	26.57	17	111	174	2056	1.8	1.5e-002
 xxx_T79.9_xx[DP]	22.09	20	90	176	1629	2.1	1.9e-003
 xxx_Y79.9_xx[GV]	10.61	16	48	115	944	2.7	1.9e-004
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  7 2018 at 11:55:33
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo modl --oc results/momo18 --psm-type tide --db-background --remove-unknowns T --protein-database momo/small-yeast.fasta momo/small-tide-mod.txt

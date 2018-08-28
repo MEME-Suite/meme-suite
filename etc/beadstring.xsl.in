@@ -88,9 +88,10 @@
       (Release date: <xsl:value-of select="@release"/>)
     </p>
     <p>
-      For further information on how to interpret these results
-      or to get a copy of the Beadstring software please access
-      <a href="http://meme-suite.org">http://meme-suite.org</a>
+      For further information on how to interpret these results please access
+      <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+      To get a copy of the Beadstring software please access
+      <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
   </xsl:template>
 

@@ -97,7 +97,7 @@
         Suggested lengths are 500-bp for ChIP-seq, 100-bp for CLIP-seq and 1000bp for promoter regions.
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
       for use with CentriMo.</p>
-      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna"
+      <p>See the <a href="@SOURCE_URL@/meme-software/example-datasets/Klf1.fna"
       >example DNA sequences</a> which were used to create the <a 
       href="../doc/examples/centrimo_example_output_files/centrimo.html">sample output</a>
       to get an idea of input that works well for CentriMo.</p>
@@ -109,7 +109,8 @@
       <p><b>Note 1:</b> All sequences should be the same length as the primary sequences.</p>
       <p><b>Note 2:</b> You must convert your RNA sequences to the DNA alphabet (<tt>U</tt> to <tt>T</tt>)
       for use with CentriMo.</p>
-      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna">example DNA sequences</a> 
+      <p>See the <a href="@SOURCE_URL@/meme-software/example-datasets/Klf1.fna"
+      >example DNA sequences</a> 
       to get an idea of input that works well for CentriMo.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>

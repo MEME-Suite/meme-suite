@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
+<MEME version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
 <training_set primary_sequences="common/INO_up800.s" primary_count="7" primary_positions="5600" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -253,7 +253,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="0.899442">
+<motif id="motif_1" name="TTCACATGSMVCM" alt="MEME-1" width="13" sites="10" ic="18.4" re="19.5" llr="135" p_value="1.2e-037" e_value="9.1e-004" bayes_threshold="9.35682" elapsed_time="1.201195">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -614,7 +614,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="1.709123">
+<motif id="motif_2" name="VDMBNCCMSHTSWVYACYGKC" alt="MEME-2" width="21" sites="12" ic="16.9" re="20.6" llr="172" p_value="3.4e-040" e_value="2.0e+000" bayes_threshold="9.92778" elapsed_time="2.314124">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

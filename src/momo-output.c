@@ -70,10 +70,19 @@ void momo_finish_tsv_file(FILE *tsv_file, MOMO_OPTIONS_T options) {
   fprintf(tsv_file, "# %s\n", options.command_line);
 }
 
+void momo_print_interpreting(FILE *html_file, MOMO_OPTIONS_T options) {
+  fprintf(html_file, 
+    "For further information on how to interpret these results please access "
+    "<a href=\"%s/doc/momo-output-format.html\">%s/doc/momo-output-format.html</a>.<br />\n"
+    "To get a copy of the MoMo software please access "
+    "<a href=\"%s\">%s</a>.\n",
+    SITE_URL, SITE_URL, SOURCE_URL, SOURCE_URL);
+}
+
 void momo_print_citing(FILE *html_file, MOMO_OPTIONS_T options) {
   fprintf(html_file, 
-    "<p>If you use MoMo in your research, please cite the following paper:<br>\n"
-    "%s\n<a href='%s'>[full text]</a></p>\n", 
+    "If you use MoMo in your research, please cite the following paper:<br>\n"
+    "%s\n<a href='%s'>[full text]</a>\n", 
     options.paper, options.link);
 };
 
@@ -289,7 +298,8 @@ void momo_print_motifs(
           motif_name, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold, m1, e1
         );
         if (pvalue_accurate) { 
-	  fprintf(html_file, "  <b>tests:</b> %0.f  <b>adjusted <i>p</i>-value:</b> %3.1fe%+04.0f  <b><i>E</i>-value:</b> %3.1fe%+04.0f <br>\n", n_tests, m2, e2, m3, e3);
+	  //fprintf(html_file, "  <b>tests:</b> %0.f  <b>adjusted <i>p</i>-value:</b> %3.1fe%+04.0f  <b><i>E</i>-value:</b> %3.1fe%+04.0f <br>\n", n_tests, m2, e2, m3, e3);
+	  fprintf(html_file, "  <b>tests:</b> %0.f  <b>adjusted <i>p</i>-value:</b> %3.1fe%+04.0f <br>\n", n_tests, m2, e2);
         } else {
 	  fprintf(html_file, "<br>\n");
         }
@@ -298,14 +308,16 @@ void momo_print_motifs(
 	if (i==0 && j==0) fprintf(tsv_file, 
           "motif\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg"
           "\tunadjusted p-value%s",
-          (pvalue_accurate ? "\ttests\tadjusted p-value\tE-value\n" : "\n"));
+          //(pvalue_accurate ? "\ttests\tadjusted p-value\tE-value\n" : "\n"));
+          (pvalue_accurate ? "\ttests\tadjusted p-value\n" : "\n"));
         // Print TSV.
 	fprintf(tsv_file, 
           "%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f\t%3.1fe%+04.0f",
           motif_name, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold, m1, e1
         );
         if (pvalue_accurate) { 
-	  fprintf(tsv_file, "\t%.0f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\n", n_tests, m2, e2, m3, e3);
+	  //fprintf(tsv_file, "\t%.0f\t%3.1fe%+04.0f\t%3.1fe%+04.0f\n", n_tests, m2, e2, m3, e3);
+	  fprintf(tsv_file, "\t%.0f\t%3.1fe%+04.0f\n", n_tests, m2, e2);
         } else {
 	  fprintf(tsv_file, "\n");
         }
@@ -422,6 +434,9 @@ void print_momo_html_and_tsv_files(
       buffer[j] = '\0';
       if (strcmp("version", buffer) == 0) {
         momo_print_version(html_file);
+      }
+      else if (strcmp("interpreting", buffer) == 0) {
+        momo_print_interpreting(html_file, options);
       }
       else if (strcmp("citing", buffer) == 0) {
         momo_print_citing(html_file, options);

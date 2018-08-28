@@ -261,6 +261,7 @@ $file_list = [
     {file => $negfile, desc => 'Uploaded Negative sequences'},
     {file => $bfile, desc => 'Uploaded Background'},
     {file => $upmotif, desc => 'Uploaded Motifs'},
+    {file => $messages, desc => 'Messages'},
 ];
 
 if ($opts_ok) {

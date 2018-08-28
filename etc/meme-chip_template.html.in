@@ -151,6 +151,12 @@
       <h2>Motif Analysis of Large Nucleotide Datasets</h2>
     </div>
     <p>
+      For further information on how to interpret these results please access
+      <a href="@SITE_URL@/doc/meme-chip-output-format.html">@SITE_URL@/doc/meme-chip-output-format.html</a>.<br>
+      To get a copy of the MEME software please access
+      <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
+    </p>
+    <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />
       <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",

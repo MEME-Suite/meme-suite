@@ -165,9 +165,10 @@
         <h2>Analysis of Motif Enrichment</h2>
       </div>
       <p>
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+        For further information on how to interpret these results please access
+        <a href="@SITE_URL@/doc/ame-output-format.html">@SITE_URL@/doc/ame-output-format.html</a>.<br>
+	To get a copy of the MEME software please access 
+        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
       <p>If you use AME in your research, please cite the following paper:<br />
         <span class="citation">
@@ -433,7 +434,7 @@
         <script>document.write(data["version"]);</script> 
         (Release date: <script>document.write(data["release"]);</script>)<br>
         Copyright &copy; Robert McLeay &amp; Timothy Bailey 
-        <a href="mailto:meme-suite@uw.edu">meme-suite@uw.edu</a>, 2009.
+        <a href="mailto:@DEV_CONTACT@">@DEV_CONTACT@</a>, 2009.
       </div>
       <div class="subsection">
 	<h5 id="command">Command line summary</h5>

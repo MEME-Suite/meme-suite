@@ -193,6 +193,11 @@ esac
 # Check for configuration switches
 ####################################
 
+# set default source url -- change this if the master MEME SUITE website ever moves to a new URL.
+MASTER_URL="http://meme-suite.org"
+# set default developer contact -- change this if the master MEME SUITE contact email ever changes.
+MASTER_CONTACT="meme-suite@uw.edu"
+
 # Enable optimization by default
 OPT_FLAGS="$ac_cc_opt"
 
@@ -223,7 +228,7 @@ AC_ARG_ENABLE(
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
     mpidir,
-    [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
+    [  --with-mpidir=MPIDIR		Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
      MPICC="";
      MPIRUN="";
@@ -301,8 +306,8 @@ AC_ARG_ENABLE(
     web,
     [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
     [ if test "x$enableval" = "xyes"; then
-        OPAL_URL="http://meme-suite.org/opal2/services"
-        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://meme-suite.org/opal2/services)
+        OPAL_URL="$MASTER_URL/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to $MASTER_URL/opal2/services)
       else
         OPAL_URL="$enableval"
       fi
@@ -333,99 +338,115 @@ AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL             Set url for the website. Default is to have no website.],
+    [  --with-url=URL		Set URL for the website. Default is to use source URL.],
     [URL=$withval],
-    [URL="http://meme-suite.org"])
+    [URL="$MASTER_URL"])
 AC_DEFINE_UNQUOTED(SITE_URL, ["$URL"], [The site URL])
 
-# set website quota
+# set alternate website url
 AC_ARG_WITH(
-    quota,
-    [  --with-quota=COUNT/TIME    Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds. Default is to have no quota limits.],
-    [QUOTA=$withval],
-    [QUOTA=""])
+    alt_url,
+    [  --with-alt-url=URL		Set URL for the alternate website. Default is no alternate website.],
+    [ALT_URL=$withval],
+    [ALT_URL=""])
+AC_DEFINE_UNQUOTED(ALT_URL, ["$ALT_URL"], [The alternate site URL])
 
-# set previous url
+# set source url
+AC_ARG_WITH(
+    source_url,
+    [  --with-source-url=URL		Set URL for the source of the MEME SUITE source code and databases.],
+    [SOURCE_URL=$withval],
+    [SOURCE_URL="$MASTER_URL"])
+AC_DEFINE_UNQUOTED(SOURCE_URL, ["$SOURCE_URL"], [The URL of the MEME SUITE source code and databases.])
+
 AC_ARG_WITH(
     prev_url,
-    [  --with-prev-url=URL        Set url for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-url=URL		Set URL for the previous version link. Default is to have no link to a previous version.],
     [PREV_URL=$withval],
     [PREV_URL=""])
 
 # set previous version
 AC_ARG_WITH(
     prev_ver,
-    [  --with-prev-ver=VERSION    Set version for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-ver=VERSION	Set version for the previous version link. Default is to have no link to a previous version.],
     [PREV_VER=$withval],
     [PREV_VER=""])
 
 # set notices url
 AC_ARG_WITH(
     notices,
-    [  --with-notices=URL         Set url for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [  --with-notices=URL		Set URL for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
     [NOTICES_URL=$withval],
     [NOTICES_URL="./notices.txt"])
 
 # set news url
 AC_ARG_WITH(
     news,
-    [  --with-news=URL    Set url for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [  --with-news=URL		Set URL for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
     [NEWS_URL=$withval],
     [NEWS_URL="./news.txt"])
 
+# set website quota
+AC_ARG_WITH(
+    quota,
+    [  --with-quota=COUNT/TIME	Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds. Default is to have no quota limits.],
+    [QUOTA=$withval],
+    [QUOTA=""])
+
+# set previous url
 # set data lifetime
 AC_ARG_WITH(
    expiry,
-   [  --with-expiry=DAYS  Set the number of days that the website should expect jobs to exist. Default is 4 days.],
+   [  --with-expiry=DAYS		Set the number of days that the website should expect jobs to exist. Default is 4 days.],
    [EXPIRY=$withvar],
    [EXPIRY="4"])
     
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL Set url for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
+    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
     [GOSERVER_URL=$withval],
     [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
     
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default is to have no site contact.],
+    [  --with-contact=EMAIL	Set email of website administrator. Default is to have no site contact.],
     [CONTACT=$withval],
     [CONTACT=""])
 
 # set developer contact for website
 AC_ARG_WITH(
     dev_contact,
-    [  --with-dev-contact=EMAIL    Set email of developers. Default meme-suite@uw.edu.],
+    [  --with-dev-contact=EMAIL	Set email of developers. Default is current MEME SUITE email address.],
     [DEV_CONTACT=$withval],
-    [DEV_CONTACT="meme-suite@uw.edu"])
+    [DEV_CONTACT="$MASTER_CONTACT"])
 
 # set database location
 AC_ARG_WITH(
     db,
-    [  --with-db=DBDIR         Set path to databases. Default $prefix/share/meme${version}/db.],
+    [  --with-db=DBDIR		Set path to databases. Default $prefix/share/meme${version}/db.],
     [MEME_DB=$withval],
     [MEME_DB="\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db"])
 
 # set logs location
 AC_ARG_WITH(
     logs,
-    [  --with-logs=LOGDIR      Set path to logs. Default $prefix/var/meme${version}/LOGS.],
+    [  --with-logs=LOGDIR		Set path to logs. Default $prefix/var/meme${version}/LOGS.],
     [MEME_LOGS=$withval],
     [MEME_LOGS="\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS"])
 
 # set tempfile location
 AC_ARG_WITH(
     temp,
-    [  --with-temp=TEMPDIR     Set path to create temporary files.],
+    [  --with-temp=TEMPDIR		Set path to create temporary files.],
     [MEME_TEMP=$withval],
     [MEME_TEMP=""])
 
 # set path to Perl
 AC_ARG_WITH(
     perl,
-    [  --with-perl=NAME     Set path to Perl. Default is to take from user's PATH.],
+    [  --with-perl=NAME		Set path to Perl. Default is to take from user's PATH.],
     [PERL=$withval],
     [AC_PATH_PROG(PERL, perl)])
 AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
@@ -433,7 +454,7 @@ AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
 # set path to Python
 AC_ARG_WITH(
     python,
-    [  --with-python=NAME     Set path to Python. Default is to take from user's PATH.],
+    [  --with-python=NAME		Set path to Python. Default is to take from user's PATH.],
     [PYTHON=$withval],
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
@@ -442,7 +463,7 @@ AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
 # set path to Python 3
 AC_ARG_WITH(
     python3,
-    [  --with-python3=NAME     Set path to Python3. Default is to take from user's PATH.],
+    [  --with-python3=NAME		Set path to Python3. Default is to take from user's PATH.],
     [PYTHON3=$withval],
     [AC_PATH_PROG(PYTHON3, python3)])
 AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3])
@@ -451,7 +472,7 @@ AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
 # set path to convert utility
 AC_ARG_WITH(
     convert,
-    [  --with-convert=NAME     Set path to convert utility. Default is to take from user's PATH.],
+    [  --with-convert=NAME		Set path to convert utility. Default is to take from user's PATH.],
     [CONVERT=$withval],
     [AC_PATH_PROG(CONVERT, convert)])
 AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
@@ -460,7 +481,7 @@ AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 # set path to ghostscript utility (to replace convert)
 AC_ARG_WITH(
     gs,
-    [  --with-gs=NAME     Set path to ghostscript utility. Default is to take from user's PATH.],
+    [  --with-gs=NAME		Set path to ghostscript utility. Default is to take from user's PATH.],
     [GHOSTSCRIPT=$withval],
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
@@ -468,7 +489,7 @@ AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utilit
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 18000.],
+    [  --with-maxtime=TIME		Set wall time limit (sec) a web-submitted job may use. Default 18000.],
     [MAXTIME=$withval],
     [MAXTIME="18000"])
 
@@ -494,11 +515,13 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
-AC_SUBST(QUOTA)
+AC_SUBST(ALT_URL)
+AC_SUBST(SOURCE_URL)
 AC_SUBST(PREV_VER)
 AC_SUBST(PREV_URL)
 AC_SUBST(NOTICES_URL)
 AC_SUBST(NEWS_URL)
+AC_SUBST(QUOTA)
 AC_SUBST(EXPIRY)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
@@ -571,7 +594,9 @@ AC_CONFIG_FILES([Makefile \
     tests/spamo/Makefile \
     tests/scripts/Makefile \
     tests/tomtom/Makefile \
-    tests/web/Makefile])
+    tests/web/Makefile \
+    website/Makefile \
+    website/templates/Makefile])
 AC_OUTPUT
 
 # Raise warning if a EPS to PNG conversion utility can't be found.
@@ -614,7 +639,9 @@ echo \
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  MEME URL:                   ${URL}
+  SOURCE URL:		      ${SRC_URL}
+  WEBSITE URL:                ${URL}
+  ALTERNATE WEBSITE URL:      ${ALT_URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}

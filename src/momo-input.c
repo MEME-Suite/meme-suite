@@ -785,8 +785,8 @@ void add_phospho_file_to_table(char* phospho_filename,
       "  \'%s\'.\n"
       "Check that the peptides are in an allowable format (with modification weights)\n"
       "or enter them in 'raw' or 'FASTA' format.\n"
-      "Refer to http://meme-suite.org/doc/psm-format.html for allowable formats.\n",
-	phospho_filename);
+      "Refer to %s/doc/psm-format.html for allowable formats.\n",
+	phospho_filename, SITE_URL);
     exit(EXIT_FAILURE);
   }
 }

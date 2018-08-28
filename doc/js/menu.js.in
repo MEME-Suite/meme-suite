@@ -8,12 +8,13 @@ var MemeMenu = function() {
 MemeMenu.config = {
   "VERSION": "",
   "URL": "",
+  "ALT_URL": "",
   "PREV_VER": "",
   "PREV_URL": "",
   "NOTICES": "",
   "NEWS": "",
   "CONTACT": "",
-  "DEV_CONTACT": "meme-suite@uw.edu"
+  "DEV_CONTACT": "@DEV_CONTACT@"
 };
 // menu data defaults
 MemeMenu.data = null;

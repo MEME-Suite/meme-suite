@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.0.0",
-        "release": "Fri Sep 29 13:40:17 2017 -0700",
+        "version": "5.0.1",
+        "release": "Wed Aug 22 15:26:53 2018 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200-100.fa", "-oc", "results/meme34", "-mod",
@@ -141,7 +141,7 @@
             "re": 6.9,
             "llr": 808,
             "bt": 6.25409,
-            "time": 0.170046,
+            "time": 0.213625,
             "psm": [
               [-46, -120, -58, 112], [-287, 111, 26, -102], 
               [-184, -350, -288, 181], [-197, -72, 124, -40], 
@@ -176,7 +176,7 @@
             "re": 5.7,
             "llr": 664,
             "bt": 6.25409,
-            "time": 0.290928,
+            "time": 0.385819,
             "psm": [
               [-164, 154, -216, -90], [-124, 165, -350, -161], 
               [144, -198, -316, -8], [-193, 59, 72, -81], 
@@ -205,7 +205,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.0";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -4720,7 +4720,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
   if (data.sequence_db.primary_count > data.options.brief) {
-    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+    if (data.options.brief == 1000) {
+      set_tvar(box, "tvar_sites", "Output of sites suppressed because there were more than 1000 (primary) sequences.");
+    } else {
+      set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+    }
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
   }
@@ -5633,7 +5637,11 @@ function post_load_setup() {
   if (data["motifs"].length > 0) {
     make_motifs();
     if (data.sequence_db.primary_count > data.options.brief) {
-      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+      if (data.options.brief == 1000) {
+        $("blocks").innerHTML = "<p>Output of sites suppressed because there were more than 1000 (primary) sequences.</p>";
+      } else {
+        $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+      }
     } else {
       make_blocks();
     }
@@ -7166,9 +7174,10 @@ td.on span.substring_on, td.off span.substring_off {
         <h2>Multiple Em for Motif Elicitation</h2>
       </div>
       <p>
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+        For further information on how to interpret these results please access
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        To get a copy of the MEME software please access 
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
       <p>If you use MEME in your research, please cite the following paper:<br />
         <span class="citation">

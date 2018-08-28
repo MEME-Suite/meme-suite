@@ -36,7 +36,8 @@ SEDSPEC = \
   -e 's%@LIBEXECDIR@%$(memelibexecdir)%' \
   -e 's%@MEMELOGS@%$(MEME_LOGS)%' \
   -e 's%@MEMEDB@%$(MEME_DB)%' \
-  -e 's%@SITE_URL@%$(URL)%' \
+  -e 's%@SITE_URL@%$(URL)%g' \
+  -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' \
   -e 's%@MAX_TIME@%$(MAXTIME)%' \
   -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
@@ -179,16 +180,16 @@ OBSOLETE_UTILS = \
   mhmm2html
 
 # services
-DUALUSE_SERVICES = \
+BUILT_DUALUSE_SERVICES = \
   tomtom_webservice
-
-WEBSERVICE_SERVICES = \
+	
+BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
   centrimo_webservice \
   dreme_webservice \
   fimo_webservice \
-  glam2scan_webservice \
   glam2_webservice \
+  glam2scan_webservice \
   gomo_webservice \
   mast_webservice \
   mcast_webservice \
@@ -214,16 +215,16 @@ MEME_WEBUTILS =
 
 # WEBSITE OR WEBSERVICE
 if WEBSITE
-MEME_SERVICES += $(DUALUSE_SERVICES)
+MEME_SERVICES += $(BUILT_DUALUSE_SERVICES)
 else !WEBSITE
 if WEBSERVICE
-MEME_SERVICES += $(DUALUSE_SERVICES)
+MEME_SERVICES += $(BUILT_DUALUSE_SERVICES)
 endif WEBSERVICE
 endif !WEBSITE
 
 
 if WEBSERVICE
-MEME_SERVICES += $(WEBSERVICE_SERVICES)
+MEME_SERVICES += $(BUILT_WEBSERVICE_SERVICES)
 endif
 
 if WEBSITE
@@ -300,11 +301,12 @@ memelibexec_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
+  $(BUILT_WEBSERVICE_SERVICES) \
   $(BUILT_PERL_MOD) \
   $(BUILT_PYTHON_LIB) \
   $(BUILT_PYTHON3_LIB) \
   $(BUILT_UTILS) \
-	$(PROGS) \
+  $(PROGS) \
   $(WEBSITE_BUILT_WEBUTILS) \
   $(MEME_SERVICES)
 

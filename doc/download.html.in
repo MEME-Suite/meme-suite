@@ -54,14 +54,14 @@
       <h1>The MEME Suite</h1>
       <h2>Motif-based sequence analysis tools</h2>
     </div>
-    <noscript><iframe src="http://meme-suite.org/meme-software/index.html"></iframe></noscript>
+    <noscript><iframe src="@SOURCE_URL@/meme-software/index.html"></iframe></noscript>
     <script>
       (function() {
         // if you're reading this and wondering why on earth is he dynamically creating
         // the iframe then the answer is browsers really really like to cache iframes...
         var iframe = document.createElement("iframe");
         iframe.id = "IF_" + new Date().getTime(); // prevent Safari from using old data.
-        iframe.src = "http://meme-suite.org/meme-software/index.html?nocache=" + new Date().getTime();
+        iframe.src = "@SOURCE_URL@/meme-software/index.html?nocache=" + new Date().getTime();
         document.body.appendChild(iframe);
       })();
     </script>

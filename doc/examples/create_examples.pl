@@ -85,7 +85,6 @@ exit(0);
 
 sub create_examples {
   my ($negate_list, $listed_examples) = @_;
-  my $data = "http://meme-suite.org/meme-software/example-datasets/";
   # ame
   if ($negate_list xor $listed_examples->{"ame"}) {
     print "Creating AME example\n";

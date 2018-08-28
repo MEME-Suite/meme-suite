@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
+<mast version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nostatus</arg><arg>meme/meme.INO_up800.classic.zoops.xml</arg><arg>common/INO_up800.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.INO_up800.classic.zoops.xml" last_mod_date="Fri Oct 20 16:23:16 2017">
+		<motif_db source="meme/meme.INO_up800.classic.zoops.xml" last_mod_date="Wed Jan 24 18:36:41 2018">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -63,7 +63,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.22"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/INO_up800.s" last_mod_date="Tue Feb  2 11:33:11 2016" seq_count="7" residue_count="5600"/>
+		<sequence_db source="common/INO_up800.s" last_mod_date="Tue Jun 20 11:02:46 2017" seq_count="7" residue_count="5600"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="CHO2" comment="sequence of the region upstream from YGR157W" length="800">
@@ -186,5 +186,5 @@ GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Mon Oct 23 13:18:04 2017" cycles="6736" seconds="0.007"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Aug 17 17:08:59 2018" cycles="7509" seconds="0.008"/>
 </mast>

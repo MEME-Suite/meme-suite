@@ -76,23 +76,23 @@
       <dl>
         <dt>Tomtom</dt>
         <dd>Tomtom is a tool for searching for similar known motifs. 
-          [<a href="http://meme-suite.org/doc/tomtom.html?man_type=web">manual</a>]</dd>
+          [<a href="@SITE_URL@/doc/tomtom.html?man_type=web">manual</a>]</dd>
         <dt>MAST</dt>
         <dd>MAST is a tool for searching biological sequence databases for 
           sequences that contain one or more of a group of known motifs.
-          [<a href="http://meme-suite.org/doc/mast.html?man_type=web">manual</a>]</dd>
+          [<a href="@SITE_URL@/doc/mast.html?man_type=web">manual</a>]</dd>
         <dt>FIMO</dt>
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
-          [<a href="http://meme-suite.org/doc/fimo.html?man_type=web">manual</a>]</dd>
+          [<a href="@SITE_URL@/doc/fimo.html?man_type=web">manual</a>]</dd>
         <dt>GOMo</dt>
         <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
-          [<a href="http://meme-suite.org/doc/gomo.html?man_type=web">manual</a>]</dd>
+          [<a href="@SITE_URL@/doc/gomo.html?man_type=web">manual</a>]</dd>
         <dt>SpaMo</dt>
         <dd>SpaMo is a tool for inferring possible transcription factor
           complexes by finding motifs with enriched spacings.
-          [<a href="http://meme-suite.org/doc/spamo.html?man_type=web">manual</a>]</dd>
+          [<a href="@SITE_URL@/doc/spamo.html?man_type=web">manual</a>]</dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -538,9 +538,10 @@
         <h2>Multiple Em for Motif Elicitation</h2>
       </div>
       <p>
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+        For further information on how to interpret these results please access
+        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        To get a copy of the MEME software please access 
+        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
       <p>If you use MEME in your research, please cite the following paper:<br />
         <span class="citation">
@@ -548,7 +549,7 @@
           "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
           <em>Proceedings of the Second International Conference on Intelligent Systems 
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-          <a href="http://meme-suite.org/doc/ismb94.pdf">[pdf]</a> 
+          <a href="@SOURCE_URL@/doc/ismb94.pdf">[pdf]</a> 
         </span>
       </p>
     </div>

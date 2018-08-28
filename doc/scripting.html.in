@@ -80,7 +80,7 @@
     include the directory containing the Perl Opal client.</p>
 
     <p>The demonstration scripts use the
-    <a href="http://meme-suite.org">MEME Web Server</a>
+    <a href="@SOURCE_URL@">MEME Web Server</a>
     but you can use a local MEME web server by changing the service URL.
     This is specified in the variable <code>$location</code> in the Perl script,
     and in the variable <code>serviceURL</code> in the Python script.</p>

@@ -147,6 +147,7 @@ void init_meme(
   char *plib_name = NULL; // use default library 
   bool show_version = false;
   char *np = NULL;
+  bool sampling = true;		// sampling is on by default
 
   spcons = new_string_list();	// initialize the consensus sequence list
 
@@ -599,7 +600,11 @@ void init_meme(
   if (search_size == 0) {
     search_size = dataset->total_res;
     max_words = dataset->total_res;
-    if (!NO_STATUS) fprintf(stderr, "Setting '-searchsize' and 'maxwords' to the actual size of primary sequences: %d\n", search_size);
+    sampling = false;
+    if (!NO_STATUS) {
+      if (mtype != Tcm) fprintf(stderr, "Turning off sequence sampling due to -searchsize 0.\n");
+      fprintf(stderr, "Setting 'searchsize' to the actual size of primary sequences: %d\n", search_size);
+    }
   } else {
     search_size = MIN(dataset->total_res, search_size);
     // max_words scales as sqrt(search_size) so that overall runtime grows as n.
@@ -642,16 +647,18 @@ void init_meme(
   int search_size_nseqs = 0;					// move from here to groups 1&2
   int nseqs = dataset->n_samples;
   int slen = 0;
-  for (i=0; i<nseqs; i++) {
-    slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
-    // Get sequence index where search_size is reached or exceeded.
-    if (!search_size_nseqs && slen >= search_size) search_size_nseqs = i+1;	// number of sequences in group 0
+  if (search_size < dataset->total_res) {
+    for (i=0; i<nseqs; i++) {
+      slen += dataset->samples[i]->length * cefrac;		// adjust for removed flanks in CE mode
+      // Get sequence index where search_size is reached or exceeded.
+      if (!search_size_nseqs && slen >= search_size) search_size_nseqs = i+1;	// number of sequences in group 0
+    }
   }
   if (search_size_nseqs == 0) search_size_nseqs = nseqs;
 
   // Limit the number of sequences in group 0 for Classic and NC with non-TCM models.
   if (mtype != Tcm && (objfun == Classic || objfun == NC) && search_size_nseqs > classic_max_nsites) {
-    search_size_nseqs = classic_max_nsites;
+    if (sampling) search_size_nseqs = classic_max_nsites;
   }
 
   // Check that there are at least 2 sequences unless TCM.
@@ -865,7 +872,7 @@ void init_meme(
   // set number of occurrences of sites 
   if (nsites != 0) {
     if (mtype == Oops) {
-      fprintf(stderr, "You may not specify option '-sites' with option '-mod oops'.\n");
+      fprintf(stderr, "You may not specify option '-nsites' with option '-mod oops'.\n");
       exit(1);
     }
     min_nsites = max_nsites = nsites;

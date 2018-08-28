@@ -27,9 +27,11 @@
   <body>
     <div class="pop_content" id="pop_generate">
       <p>Choose whether or not to provide control sequences to AME.</p>
-      <p>AME can create control sequences for you by shuffling the
+      <p>If you choose "Shuffled input sequences", AME will
+	create control sequences for you by shuffling the
 	letters in each of your input sequences, preserving 2-mers.
-        If you provide control sequences they should have a similar 
+      </p>
+      <p>If you provide control sequences, they should have a similar 
 	length distribution to that of your primary sequences
 	or motif enrichment <i>p</i>-values will be inaccurate.
       </p>
@@ -37,7 +39,9 @@
 	are either sorted according to some secondary criterion, or that
 	they each contain a number (a 'FASTA score') in their FASTA 
 	header line.  AME will sort your sequences in <b>increasing</b> 
-	order of FASTA score.  The FASTA header line should have the
+	order of FASTA score and compute the enrichment of each motif in
+	sequences at the beginning of the sorted list.  
+	The FASTA header line should have the
 	format: <ul>>seq_name fasta_score other_text</ul>. 
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>

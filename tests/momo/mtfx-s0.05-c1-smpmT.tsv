@@ -1,6 +1,6 @@
 motif	score	fg match	fg size	bg match	bg size	fg/bg	unadjusted p-value
 xRx_X79.9_xxx	2.20	21	249	214	4629	1.8	8.1e-003
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug  6 2018 at 18:07:39
+# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo motifx --oc results/momo12 --psm-type tide --db-background --protein-database momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --single-motif-per-mass --harvard momo/small-tide-mod.txt

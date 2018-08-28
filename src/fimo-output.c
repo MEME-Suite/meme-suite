@@ -352,6 +352,15 @@ void print_fimo_gff_file(
   }
 }
 
+void fimo_print_interpreting(FILE *fimo_file) {
+  fprintf(fimo_file,
+    "For further information on how to interpret these results please access "
+    "<a href=\"%s/doc/fimo-output-format.html\">%s/doc/fimo-output-format.html</a>.<br>\n"
+    "To get a copy of the FIMO software please access "
+    "<a href=\"%s\">%s</a>\n",
+    SITE_URL, SITE_URL, SOURCE_URL, SOURCE_URL);
+}
+
 void fimo_print_version(FILE *fimo_file) {
   fprintf(fimo_file, "FIMO version %s, (Release date: %s)", VERSION, ARCHIVE_DATE);
 };
@@ -706,6 +715,9 @@ void print_fimo_html_file(
       buffer[j] = '\0';
       if (strcmp("version", buffer) == 0) {
         fimo_print_version(fimo_file);
+      }
+      else if (strcmp("interpreting", buffer) == 0) {
+        fimo_print_interpreting(fimo_file);
       }
       else if (strcmp("database_and_motifs", buffer) == 0) {
         fimo_print_database_and_motifs(fimo_file, options, motifs, bg_freq, num_seqs, num_residues);

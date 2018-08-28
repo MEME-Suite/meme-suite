@@ -77,9 +77,11 @@ foreach my $obj (@objfuns) {
       my $reference_root = catfile('meme', 'meme.'.$dset.'.'.$obj.'.'.$mod);
       my $ext = ($dset =~ /Klf1/) ? '.fa' : '.s';
       my @kargs = ($dset eq 'Klf1-200-100' && $obj eq 'classic') ? ('-csites', 30) : ();
+      my @adhargs = ($dset eq 'adh' && $mod ne 'oops') ? ('-nsites', 27) : ();
+      my @crpargs = ($dset eq 'crp0' && $mod ne 'oops') ? ('-minsites', 3, '-maxsites', 17) : ();
       &test('meme'.$counter, '',
         $meme, '',
-        [@pargs, @kargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
+        [@pargs, @kargs, @adhargs, @crpargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
           '-mod', $mod, @{$params{$dset}}, '-nmotifs', 2, @{$obj_params{$obj}}, '-nostatus'],
         [
           {

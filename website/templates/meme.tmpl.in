@@ -119,7 +119,7 @@
       <p>There may be at most <b>500,000 (primary) sequences</b>
       in <a href="../doc/fasta-format.html">FASTA format</a>.  There is also
       a limit of 80,000,000 bytes for the entire contents of the input form.</p>
-      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/crp0.fna"
+      <p>See the <a href="@SOURCE_URL@/meme-software/example-datasets/crp0.fna"
       >example DNA sequences</a> which were used to create the <a 
       href="../doc/examples/meme_example_output_files/meme.html">sample output</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>

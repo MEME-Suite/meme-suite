@@ -27,21 +27,35 @@
 	    <li>Fixed bug that caused failure of notification email for AME web app</li>
 	    <li>Fixed bug that caused generation of spurious warning message file for AME web app</li>
 	    <li>Fixed bug that caused miscounting of background peptides in MoMo with MoDL algorithm.</li>
+	    <li>Fixed bug that caused MEME not to honor the limits on nsites.</li>
+	    <li>Fixed menu link to MEME SUITE source code.</li>
+	    <li>Fixed missing Messages file link in MEME-ChIP output.</li>
+	    <li>Fixed missing output format documentation files.</li>
 	  </ul>
 	</li>
         <li>
 	  Improvements
 	  <ul>
-	    <li>Added shuffled foreground peptides as default for MoMo background peptides.
-	    <li>Greatly improved computation of MoMo E-values.
-	    <li>Improved MoMo HTML output.
-	    <li>Added new MoMo TSV output file.
-            <li>Added new MoMo test.
+	    <li>Added -searchsize 0 feature to MEME to make it emulate earlier versions of MEME
+		when used with -objfun classic.</li>
+	    <li>Added shuffled foreground peptides as default for MoMo background peptides.</li>
+	    <li>Greatly improved computation of MoMo E-values.</li>
+	    <li>Improved MoMo HTML output.</li>
+	    <li>Added new MoMo TSV output file.</li>
+            <li>Added new MoMo test.</li>
             <li>Fixed the momo.html file to give correct descriptions of --min-occurrences,
                 --remove-unknowns and --eliminate-repeats regarding affect on background peptides.</li>
             <li>Created documentation file 'momo-output-format.html'.</li>
             <li>Fixed the rna2meme documentation file 'rna2meme.html' to corectly describe its purpose.</li>
             <li>Fixed the motif_conversion.html file to give better example of rna2meme.</li>
+	    <li>Installation now allows the user to specify the URL for a local website, the
+		alternate local website, and the source code repository.  
+	        These locations are then updated throughout the installed command-line and website applications.  
+                If desired, these can all be set to local URLs so that no links will point 
+		outside of the user's installation of the MEME Suite.</li>
+	     <li>Updated tool output HTML to specify the location of help on interpreting
+		results and the repository fo downloading the source code as separate URLs.</li>
+	     <li>Re-formatted FIMO HTML output to resemble the other tools' output.</li>
 	  </ul>
 	</li>
       </ul>

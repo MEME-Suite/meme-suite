@@ -86,6 +86,6 @@ MA0607.1	Bhlha15	chr5	144386237	144386244	-	11.8387	9.28e-05	0.702	CCAGATGT
 MA0607.1	Bhlha15	chr1	154453660	154453667	-	11.8387	9.28e-05	0.702	CCATCTGT
 MA0607.1	Bhlha15	chr1	183146699	183146706	-	11.8387	9.28e-05	0.702	CCAGATGT
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.1 compiled on Jul  5 2018 at 13:29:07
+# FIMO (Find Individual Motif Occurrences): Version 5.0.1 compiled on Aug 24 2018 at 16:42:57
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_6 --bgfile memechip_example_output_files/background --motif MA0607.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna

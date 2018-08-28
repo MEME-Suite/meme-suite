@@ -442,9 +442,10 @@
         <h2>Spaced Motif Analysis Tool</h2>
       </div>
       <p>
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>. 
+        For further information on how to interpret these results please access
+        <a href="@SITE_URL@/doc/spamo-output-format.html">@SITE_URL@/doc/spamo-output-format.html</a>.<br> 
+	To get a copy of the MEME software please access 
+        <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>
       <p>
         If you use SpaMo in your research please cite the following paper:<br />

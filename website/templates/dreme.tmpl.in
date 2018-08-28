@@ -64,7 +64,7 @@
       the summit or center of the peak. 
       The more sequences that you can give DREME the 
       more subtle the motifs it can find.</p>
-      <p>See the <a href="http://meme-suite.org/meme-software/example-datasets/Klf1.fna"
+      <p>See the <a href="@SOURCE_URL@/meme-software/example-datasets/Klf1.fna"
       >example DNA sequences</a> which were used to create the <a
       href="../doc/examples/dreme_example_output_files/dreme.html">sample output</a>
       to get an idea of input that works well for DREME.</p>

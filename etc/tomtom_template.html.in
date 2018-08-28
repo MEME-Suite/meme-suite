@@ -255,9 +255,12 @@
     <h1>Tomtom</h1>
     <h2>Motif Comparison Tool</h2>
     </div>
-    <p>For further information on how to interpret these results or to get a 
-    copy of the MEME software please access 
-    <a href="http://meme.nbcr.net/">http://meme.nbcr.net</a>.</p>
+    <p>
+      For further information on how to interpret these results please access
+      <a href="@SITE_URL@/doc/tomtom-output-format.html">@SITE_URL@/doc/tomtom-output-format.html</a>.<br />
+      To get a copy of the MEME software please access 
+      <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
+    </p>
     <p>If you use TOMTOM in your research, please cite the following paper:<br>
       <span class="citation">
         Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,

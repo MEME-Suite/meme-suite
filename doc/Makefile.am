@@ -16,6 +16,17 @@ SUBDIRS = examples images css js
 copyright.html: copyright.html.in ../COPYING Makefile
 	$(SED) -e "/INSERT_COPYING_FILE/r ../COPYING" -e "/INSERT_COPYING_FILE/d" $< > copyright.html
 
+SOURCE_HTML_FILES = \
+  download.html.in \
+  general-faq.html.in \
+  install.html.in \
+  scripting.html.in 
+
+BUILT_HTML_FILES = \
+  download.html \
+  general-faq.html \
+  install.html \
+  scripting.html
 
 # Files Included in distribution and installed.
 NORMAL_FILES = \
@@ -46,7 +57,6 @@ NORMAL_FILES = \
   copyright.html \
   create-priors.html \
   dmix-format.html \
-  download.html \
   draw-mhmm.html \
   dreme.html \
   dreme-tutorial.html \
@@ -69,7 +79,6 @@ NORMAL_FILES = \
   fisher_exact.html \
   fitevd.html \
   gendb.html \
-  general-faq.html \
   getsize.html \
   glam2.html \
   glam2format.html \
@@ -82,7 +91,6 @@ NORMAL_FILES = \
   gomo.html \
   gomo-output-format.html \
   gomo_highlight.html \
-  install.html \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
@@ -128,7 +136,6 @@ NORMAL_FILES = \
   remove-alignment-gaps.html \
   rna2meme.html \
   scpd2meme.html \
-  scripting.html \
   shadow.html \
   sites2meme.html \
   spamo.html \
@@ -143,11 +150,18 @@ NORMAL_FILES = \
   update-sequence-db.html \
   ismb94.pdf
 
+SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
+
+%.html: %.html.in
+	$(SED) $(SED_URLS) $< > $@
+
 memedocdir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}/doc
 export memedocdir
-memedoc_DATA =  $(NORMAL_FILES)
+memedoc_DATA =  $(NORMAL_FILES) $(BUILT_HTML_FILES)
 
 # force the generation of copyright.html when making a website
 BUILT_SOURCES = copyright.html
 
-EXTRA_DIST = copyright.html.in $(NORMAL_FILES)
+CLEANFILES = $(BUILT_HTML_FILES)
+
+EXTRA_DIST = copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)

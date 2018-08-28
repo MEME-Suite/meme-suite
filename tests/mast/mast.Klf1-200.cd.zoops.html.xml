@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<mast version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast24</arg><arg>-nostatus</arg><arg>meme/meme.Klf1-200.cd.zoops.html</arg><arg>common/Klf1-200.fa</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.Klf1-200.cd.zoops.html" last_mod_date="Fri Dec  8 15:24:38 2017">
+		<motif_db source="meme/meme.Klf1-200.cd.zoops.html" last_mod_date="Wed Jan 24 18:37:21 2018">
 			<background A="0.256" C="0.244" G="0.244" T="0.256"/>
 		</motif_db>
 	</motif_dbs>
@@ -52,7 +52,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.61"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/Klf1-200.fa" last_mod_date="Sat Sep 16 10:09:04 2017" seq_count="200" residue_count="100000"/>
+		<sequence_db source="common/Klf1-200.fa" last_mod_date="Fri Jan 19 17:27:01 2018" seq_count="200" residue_count="100000"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="chr17:5112057-5112557" comment="" length="500">
@@ -1201,5 +1201,5 @@ ACTCCGCCTACCGGGACACTCCCAGGGAGTAGCCACTGGCCCTGAAGATAAGCCTCACCAAGGAATTCATTCAGA
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Dec  8 15:58:46 2017" cycles="21510" seconds="0.022"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Aug 24 16:48:58 2018" cycles="22508" seconds="0.023"/>
 </mast>

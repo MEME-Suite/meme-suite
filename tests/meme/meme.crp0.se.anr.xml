@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.0" release="Fri Sep 29 13:40:17 2017 -0700">
+<MEME version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="1890" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="18" control_positions="1890">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -220,7 +220,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme30 -mod anr -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
+<command_line>meme -minsites 3 -maxsites 17 common/crp0.s -oc results/meme30 -mod anr -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -230,8 +230,8 @@
 <min_width>12</min_width>
 <max_width>12</max_width>
 <substring>yes</substring>
-<minsites>2</minsites>
-<maxsites>90</maxsites>
+<minsites>3</minsites>
+<maxsites>17</maxsites>
 <wnsites>0.8</wnsites>
 <spmap>uni</spmap>
 <spfuzz>0.5</spfuzz>
@@ -260,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="2.3e-001" e_value="2.3e-001" bayes_threshold="7.33711" elapsed_time="0.011114">
+<motif id="motif_1" name="CAVMTCACAWWW" alt="MEME-1" width="12" sites="12" ic="14.0" re="13.6" llr="113" p_value="1.1e-001" e_value="1.1e-001" bayes_threshold="7.33711" elapsed_time="0.013447">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -635,7 +635,7 @@ CA[AGC][AC]TCACA[AT][TA][AT]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.7e-001" e_value="8.7e-001" bayes_threshold="7.91118" elapsed_time="0.015783">
+<motif id="motif_2" name="AKGCGKMAKSAG" alt="MEME-2" width="12" sites="7" ic="14.2" re="15.2" llr="74" p_value="8.5e-001" e_value="8.5e-001" bayes_threshold="7.91118" elapsed_time="0.020006">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

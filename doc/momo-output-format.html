@@ -96,12 +96,14 @@
               </li>
 	      <li>'adjusted <i>p</i>-value:' - the <i>p</i>-value of the Fisher Exact test on the
 		enrichment of the motif in the foreground vs. the background peptides, adjusted
-		for the number of independent tests (1 - (1-p_value)^tests).
+		for the number of independent tests (1 - (1-pvalue)^tests).
               </li>
+<!---
 	      <li>'<i>E</i>-value:' - the unadjusted <i>p</i>-value multiplied times the number of independent tests,
 		which gives an estimate of the number of motifs expected with the given unadjusted
 		<i>p</i>-value or better, if the input peptides were each shuffled.
               </li>
+--->
 	    </ul>
             <li><b>Note 1: </b>For motif-x, the foreground and background counts are based on
               <i>all</i> the peptides unless the <span class="popt">--harvard</span> option
@@ -128,6 +130,8 @@
 	The Results Text file contains each of the motifs found by MoMo in <a href="meme-format.html">MEME motif format</a>.
 	MoMo creates these position-frequency matrix motifs by aligning the foreground peptides matching
 	the motif and computing the position-frequency matrix.  No pseudo-counts are added.
+	For motif-x motifs, MoMo writes the value of 'tests' times the 'unadjusted p-value' in the <i>E</i>-value field,
+	and '1' in that field for all other types of motifs.
       </p>
     </div>
 

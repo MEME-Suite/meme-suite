@@ -7,13 +7,14 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.0.0",
-        "release": "Fri Sep 29 13:40:17 2017 -0700",
+        "version": "5.0.1",
+        "release": "Wed Aug 22 15:26:53 2018 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
-          "meme", "common/crp0.s", "-oc", "results/meme30", "-mod", "anr",
-          "-dna", "-revcomp", "-nmotifs", "2", "-objfun", "se", "-w", "12",
-          "-hsfrac", "0.6", "-shuf", "2", "-nostatus"
+          "meme", "-minsites", "3", "-maxsites", "17", "common/crp0.s", "-oc",
+          "results/meme30", "-mod", "anr", "-dna", "-revcomp", "-nmotifs",
+          "2", "-objfun", "se", "-w", "12", "-hsfrac", "0.6", "-shuf", "2",
+          "-nostatus"
         ],
         "options": {
           "mod": "anr",
@@ -23,8 +24,8 @@
           "spfun": "log likelihood ratio (LLR)",
           "minw": 12,
           "maxw": 12,
-          "minsites": 2,
-          "maxsites": 90,
+          "minsites": 3,
+          "maxsites": 17,
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
@@ -210,12 +211,12 @@
             "alt": "MEME-1",
             "len": 12,
             "nsites": 12,
-            "evalue": "2.3e-001",
+            "evalue": "1.1e-001",
             "ic": 14.0,
             "re": 13.6,
             "llr": 113,
             "bt": 7.33711,
-            "time": 0.011114,
+            "time": 0.013447,
             "psm": [
               [-1023, 209, -123, -186], [145, -23, -1023, -1023], 
               [45, 35, 77, -1023], [113, 77, -1023, -1023], 
@@ -343,12 +344,12 @@
             "alt": "MEME-2",
             "len": 12,
             "nsites": 7,
-            "evalue": "8.7e-001",
+            "evalue": "8.5e-001",
             "ic": 14.2,
             "re": 15.2,
             "llr": 74,
             "bt": 7.91118,
-            "time": 0.015783,
+            "time": 0.020006,
             "psm": [
               [149, -945, -45, -945], [-945, -945, 113, 91], 
               [-109, -45, 187, -945], [-945, 213, -45, -945], 
@@ -602,7 +603,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.0";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -5117,7 +5118,11 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   set_tvar(box, "tvar_re", motif["re"]);
   set_tvar(box, "tvar_bt", motif["bt"]);
   if (data.sequence_db.primary_count > data.options.brief) {
-    set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+    if (data.options.brief == 1000) {
+      set_tvar(box, "tvar_sites", "Output of sites suppressed because there were more than 1000 (primary) sequences.");
+    } else {
+      set_tvar(box, "tvar_sites", "Output of sites suppressed by -brief option.");
+    }
   } else {
     set_tvar(box, "tvar_sites", make_sites(motif));
   }
@@ -6030,7 +6035,11 @@ function post_load_setup() {
   if (data["motifs"].length > 0) {
     make_motifs();
     if (data.sequence_db.primary_count > data.options.brief) {
-      $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+      if (data.options.brief == 1000) {
+        $("blocks").innerHTML = "<p>Output of sites suppressed because there were more than 1000 (primary) sequences.</p>";
+      } else {
+        $("blocks").innerHTML = "<p>Output of motif locations suppressed by -brief option.</p>";
+      }
     } else {
       make_blocks();
     }
@@ -7563,9 +7572,10 @@ td.on span.substring_on, td.off span.substring_off {
         <h2>Multiple Em for Motif Elicitation</h2>
       </div>
       <p>
-        For further information on how to interpret these results or to get a 
-        copy of the MEME software please access 
-        <a href="http://meme-suite.org/">http://meme-suite.org</a>. 
+        For further information on how to interpret these results please access
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        To get a copy of the MEME software please access 
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
       <p>If you use MEME in your research, please cite the following paper:<br />
         <span class="citation">

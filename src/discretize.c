@@ -713,8 +713,8 @@ int estep_maxima_nsites(
   //
   if (mtype != Oops && thresh_in != -BIG) {
     // Binary search of maxima for maxima[i-1].prob < thresh_in <= maxima[i].prob
-    int lo = 0;
-    int hi = n_pos_maxima-1;
+    int lo = MAX(0, primary->min_nsites-1);
+    int hi = MIN(n_pos_maxima-1, primary->max_nsites-1);
     while (hi-lo > 1) {			// binary search
       int mid = (lo+hi)/2;		// midpoint
       if (model->maxima[mid].prob >= thresh_in) { lo = mid; } else { hi = mid; }
@@ -728,7 +728,7 @@ int estep_maxima_nsites(
   }
 
   //
-  // Get the best number of sites and get the p-value.
+  // Get the best number of sites and get the p-value for non-Classic models.
   //
   if (! (objfun == Classic || objfun == NC) ) {
     double log_ev;
@@ -769,9 +769,9 @@ static int classic_get_width_nsites_pvalue(
   MOTYPE mtype = model->mtype;			/* type of model */
   int nseqs = dataset->n_group[0];		// number of sequences for EM
   int csites = 					// maximum number of sites possible now
-    (mtype==Tcm) ? dataset->classic_max_nsites : MIN(nseqs,dataset->classic_max_nsites);
-  int min_nsites = MIN(csites,dataset->min_nsites);	/* minimum nsites */
-  int max_nsites = MIN(csites,dataset->max_nsites);	/* maximum nsites */
+    (mtype==Tcm) ? dataset->classic_max_nsites : MIN(nseqs, dataset->classic_max_nsites);
+  int min_nsites = MIN(csites, dataset->min_nsites);	/* minimum nsites */
+  int max_nsites = MIN(csites, dataset->max_nsites);	/* maximum nsites */
   bool invcomp = model->invcomp;     	/* reverse complement strand */
   bool pal = model->pal;     		/* force DNA palindromes */
   double col_scores[MAXSITE];			/* column scores */
@@ -1090,7 +1090,7 @@ static int greedy_trim_motif(
   double log_pv;				/* log p-value of score */
   double llr;					// LLR of best p-value
   int nsites;
-  double thresh_in;				// site threshold (for input)
+  double thresh_in = -BIG;			// site threshold (for input)
   double thresh_out;				// site threshold (for output)
   double scale=0;				// for adjusing min and max nsites
 
@@ -1170,7 +1170,6 @@ static int greedy_trim_motif(
     model->w = new_w;
 
     // Score motif using the parameters set above and find nsites and threshold.
-    // thresh_in = -BIG;
     nsites = estep_maxima_nsites(model, dataset, control, E_STEP, 
       dataset->primary_groups.trim, dataset->control_groups.trim,
       minsites, maxsites, thresh_in, &log_pv, &llr, &thresh_out);
@@ -1443,7 +1442,6 @@ void discretize(
   //
   // If some sequences were held out due to searchsize, put them back in
   // and get a better value of nsites using the score threshold found by em().
-  // This was moved here from discretize to save time.
   //
   if (
     (objfun == Classic || objfun == NC)

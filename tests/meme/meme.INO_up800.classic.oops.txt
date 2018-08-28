@@ -1,14 +1,11 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.0 (Release date: Fri Sep 29 13:40:17 2017 -0700)
+MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-For further information on how to interpret these results or to get
-a copy of the MEME software please access http://meme-suite.org .
+For further information on how to interpret please access http://meme-suite.org.
+To get a copy of the MEME software please access http://meme-suite.org.
 
-This file may be used as input to the MAST algorithm for searching
-sequence databases for matches to groups of motifs.  MAST is available
-for interactive use and downloading at http://meme-suite.org .
 ********************************************************************************
 
 
@@ -187,7 +184,7 @@ G[CG][GT][GC]CATGTGAA[AG]
 
 
 
-Time  0.24 secs.
+Time  0.32 secs.
 
 ********************************************************************************
 
@@ -315,7 +312,7 @@ TT[GC]AC[AT][CA][CT]TGC[TC]C[TA]G
 
 
 
-Time  0.46 secs.
+Time  0.61 secs.
 
 ********************************************************************************
 

@@ -45,21 +45,19 @@ BUILT_CONFIG_FILES = \
 SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
+  gomo-to-html.xsl.in \
   logging.conf.in \
   xsl-wrapper.in
 
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
   ame_icon.png \
-  ame_template.html \
   ame_template.css \
   ame_template.js \
-  beadstring.xsl \
   block_diagram.css \
   block_diagram.js \
   centrimo_graph.js \
   centrimo_icon.png \
-  centrimo_template.html \
   centrimo_template.css \
   centrimo_template.js \
   cisml.css \
@@ -69,30 +67,24 @@ NORMAL_ETC_FILES = \
   cisml-to-text.xsl \
   delay_draw.js \
   dreme_icon.png \
-  dreme_template.html \
   dreme_template.css \
   dreme_template.js \
   eps_context.js \
   generate_js_wrapped_template.pl \
   generate_xsl_icons.pl \
-  gomo-to-html.xsl \
   hmm-text.xsl \
   job_status.tmpl \
   mast_icon.png \
   mast_template.css \
-  mast_template.html \
   mast_template.js \
   mcast_icon.png \
   mcast_template.css \
-  mcast_template.html \
   mcast_template.js \
   meme.css \
   meme_icon.png \
-  meme_template.html \
   meme_template.css \
   meme_template.js \
   memechip_icon.png \
-  meme-chip_template.html \
   meme-chip_template.css \
   meme-chip_template.js \
   motif_logo.js \
@@ -102,26 +94,35 @@ NORMAL_ETC_FILES = \
   simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \
-  spamo_template.html \
   spamo_template.css \
   spamo_template.js \
   template.eps \
   tomtom_icon.png \
-  tomtom_template.html \
   tomtom_template.css \
   tomtom_template.js \
   utilities.js
 
 BUILT_ETC_FILES = \
+  ame_template.html \
+  beadstring.xsl \
+  centrimo_template.html \
   constants.js \
   constants.xsl \
   constants.js.xsl \
+  dreme_template.html \
+  gomo-to-html.xsl \
   icons.xsl \
   logging.conf \
+  mast_template.html \
+  mcast_template.html \
   meme.css.xsl \
+  meme_template.html \
+  meme-chip_template.html \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \
-  utilities.js.xsl
+  spamo_template.html \
+  tomtom_template.html \
+  utilities.js.xsl 
 
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@
@@ -129,13 +130,22 @@ BUILT_ETC_FILES = \
 %_$(VERSION).xml: %_config.xml.in
 	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' $? > $@
 
-SED_URLS = -e 's%@SITE_URL@%$(URL)%' -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
+SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
 
 constants.js: constants.js.in
 	$(SED) $(SED_URLS) $? > $@
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SED_URLS) $? > $@
+
+beadstring.xsl: beadstring.xsl.in
+	$(SED) $(SED_URLS) $? > $@
+
+%.html: %.html.in
+	$(SED) $(SED_URLS) $< > $@
+
+%-to-html.xsl: %-to-html.xsl.in
+	$(SED) $(SED_URLS) $< > $@
 
 icons.xsl: ../doc/images/gomo_icon.png
 	$(PERL) $(top_srcdir)/etc/generate_xsl_icons.pl $? > $@

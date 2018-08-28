@@ -1,10 +1,10 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.0.1 (Release date: Fri Sep 29 13:40:17 2017 -0700)
+	MAST version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-	For further information on how to interpret these results or to get
-	a copy of the MAST software please access http://meme-suite.org .
+	For further information on how to interpret these results please access http://meme-suite.org.
+	To get a copy of the MAST software please access http://meme-suite.org.
 ********************************************************************************
 
 
@@ -872,6 +872,6 @@ CSGA_MYXXA
 
 
 CPU: Timothys-iMac.rd.unr.edu
-Time 0.019 secs.
+Time 0.021 secs.
 
 mast -oc mast_example_output_files -dl http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score adh.meme adh.faa

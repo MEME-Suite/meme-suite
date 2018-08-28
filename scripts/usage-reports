@@ -13,13 +13,7 @@
 #
 
 HOME=/home/meme
-HOST=meme-suite.org
 PATH=$PATH:$HOME/meme/bin
 
-#cd $HOME/support/LOGS; update-plot-usage /home/meme/mhp meme $HOST:meme/LOGS/meme-log rumc mast $HOST:mhp/meme/LOGS/mast-log rum metameme nbcr5.sdsc.edu:mhp/METAMEME/metameme/website/LOGS/history.log rumc 
-
-#cd $HOME/support/LOGS; update-plot-usage /home/meme/mhp meme $HOST:meme/LOGS/meme-log rumc mast $HOST:meme/LOGS/mast-log rum 
-
-# scp doesn't work on meme-suite.org anymore
 cd $HOME/support/LOGS; update-plot-usage /home/meme/mhp meme $HOME/meme/LOGS/meme-log rumc mast $HOME/meme/LOGS/mast-log rum
 

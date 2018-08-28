@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.0" release="Sat Oct 28 09:21:30 2017 -0700">
+<mast version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast10</arg><arg>-nostatus</arg><arg>meme/meme.farntrans5.classic.zoops.txt</arg><arg>common/farntrans5.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.farntrans5.classic.zoops.txt" last_mod_date="Tue Nov  7 17:21:00 2017">
+		<motif_db source="meme/meme.farntrans5.classic.zoops.txt" last_mod_date="Wed Jan 24 18:36:46 2018">
 			<background A="0.0609182" C="0.0370112" D="0.0615183" E="0.060418" F="0.0437132" G="0.0750223" H="0.0302093" I="0.0526158" K="0.0505151" L="0.113033" M="0.0208065" N="0.0339103" P="0.0411124" Q="0.0385117" R="0.0406123" S="0.077623" T="0.0458138" V="0.0573171" W="0.0182058" Y="0.0411124"/>
 		</motif_db>
 	</motif_dbs>
@@ -114,7 +114,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.28"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/farntrans5.s" last_mod_date="Tue Feb  2 11:33:11 2016" seq_count="5" residue_count="1900"/>
+		<sequence_db source="common/farntrans5.s" last_mod_date="Tue Jun 20 11:02:46 2017" seq_count="5" residue_count="1900"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="BET2_YEAST" comment="YPT1/SEC4 PROTEINS GERANYLGERANYLTRANSFERASE BETA SUBUNIT (EC 2." length="325">
@@ -193,5 +193,5 @@ TLALLSSLEKLSDKFKEDTITWLLHRQVSSHGCMKFESELNASYDQSDDGGFQGRENKFADTCYAFWCLNSLHLL
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Nov 10 15:33:51 2017" cycles="18150" seconds="0.018"/>
+	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Aug 17 17:09:13 2018" cycles="19718" seconds="0.020"/>
 </mast>

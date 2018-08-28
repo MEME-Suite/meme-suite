@@ -2,6 +2,7 @@
 MemeMenu.config = {
   "VERSION": "@VERSION@",
   "URL": "@URL@",
+  "ALT_URL": "ALT_URL",
   "PREV_VER": "@PREV_VER@",
   "PREV_URL": "@PREV_URL@",
   "NOTICES": "@NOTICES_URL@",

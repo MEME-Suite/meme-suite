@@ -46,9 +46,9 @@ void write_header
   fprintf(outfile, "# Create date: %s", ctime(&current_time));
   fprintf(outfile, "# \n");
   fprintf(outfile, "# For further information on how to interpret these ");
-  fprintf(outfile, "results or to get a copy\n");
-  fprintf(outfile, "# of the MEME Suite software, ");
-  fprintf(outfile, "please access http://meme-suite.org .\n");
+  fprintf(outfile, "results please access %s.\n", SITE_URL);
+  fprintf(outfile, "# To get a copy of the MEME Suite software, ");
+  fprintf(outfile, "please access %s.\n", SOURCE_URL);
   fprintf(outfile, "# \n");
   fprintf(outfile, "# If you use MCAST in your research, please cite\n");
   fprintf(outfile, "# \n");
