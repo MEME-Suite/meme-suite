@@ -43,6 +43,16 @@ BUILT_CONFIG_FILES = \
   TOMTOM_$(VERSION).xml
 
 SOURCE_ETC_FILES = \
+  ame_template.html.in \
+  centrimo_template.html.in \
+  dreme_template.html.in \
+  mast_template.html.in \
+  mcast_template.html.in \
+  meme_template.html.in \
+  meme-chip_template.html.in \
+  spamo_template.html.in \
+  tomtom_template.html.in \
+  beadstring.xsl.in \
   constants.js.in \
   constants.xsl.in \
   gomo-to-html.xsl.in \

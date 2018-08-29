@@ -42,6 +42,9 @@ DATAFILES = \
 	modl-default.html \
 	modl-default.txt \
 	modl-default.tsv \
+	modl-db-background.txt \
+	modl-db-background.html \
+	modl-db-background.tsv \
 	mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.html \
 	mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.txt \
 	mtfx-s0.05-c1-no-mass-in-motif-names-bg-kmers-only-bgfreqs.tsv \
