@@ -32,7 +32,7 @@ void parse_prealigned_bodyline(char** sequence, char* line, int required_width) 
     *t = '\0';
     // check the sequence for length
     if (required_width != 0 && strlen(*sequence) != required_width) {
-      die("The sequence length (%d) differs from the specified (or default) motif width (%d).  The sequence is: %s\n", strlen(line), required_width, line);
+      die("The sequence length (%d) differs from the specified (or default) motif width (%d).  The sequence is: %s\n", strlen(*sequence), required_width, line);
     }
   }
 }
