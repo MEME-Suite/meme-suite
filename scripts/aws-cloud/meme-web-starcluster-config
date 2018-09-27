@@ -55,6 +55,7 @@ MASTER_IMAGE_ID = ami-ac3992d4
 MASTER_INSTANCE_TYPE = m3.large
 PERMISSIONS = http
 VOLUMES = testdata, testuser
+spot_bid = 0.1
 disable_queue = True
 plugins = sge
 
