@@ -24,12 +24,6 @@
 #include "ushuffle.h"
 #include "string-list.h"
 
-#ifndef EXP
-#define EXP 0
-#else
-#define EXP 1
-#endif
-
 // priors 
 #define PROTEIN_PLIB "prior30.plib"
 
@@ -171,6 +165,7 @@ void init_meme(
         default: COMMAND_LINE_ERROR;
       });
      FLAG_OPTN(1, h, \t\t\tprint this message, USAGE_MESSAGE);
+     FLAG_OPTN(2, h-exp, \t\tprint this message including experimental options, EXP_USAGE_MESSAGE);
      DATA_OPTN(1, o, <output dir>,
       \tname of directory for output files\n\t\t\t\twill not replace existing directory,
        *output_dirname = _OPTION_);
@@ -181,7 +176,7 @@ void init_meme(
        TEXT_ONLY = true);
      DATA_OPTN(1, objfun, classic|de|se|cd|ce, \tobjective function (default: classic),
        obj = _OPTION_);
-     DATA_OPTN(EXP, objfun, classic|de|se|ce|cd|nc|nz, \tobjective function (default: classic),
+     DATA_OPTN(2, objfun, classic|de|se|ce|cd|nc|nz, \tobjective function (default: classic),
        obj = _OPTION_);
      DATA_OPTN(1, test, mhg|mbn|mrs, \tstatistical test type (default: mhg),
        stat = _OPTION_);
@@ -253,7 +248,7 @@ void init_meme(
        markov_order = atoi(_OPTION_));
      DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file,
        pspfile = _OPTION_);
-     DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
+     DATA_OPTN(2, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
        pspfile = _OPTION_;psp2 = true);
      DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
        maxiter = atoi(_OPTION_));
@@ -271,18 +266,18 @@ void init_meme(
        mapname = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from,
        add_string(_OPTION_, spcons));
-     DATA_OPTN(EXP, heapsize, <hs>,
+     DATA_OPTN(2, heapsize, <hs>,
                \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
                main_hs = atoi(_OPTION_));
-     FLAG_OPTN(EXP, x_branch, \t\tperform x-branching, x_branch=true);
-     FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
+     FLAG_OPTN(2, x_branch, \t\tperform x-branching, x_branch=true);
+     FLAG_OPTN(2, no_x_branch, \t\tdo not perform x-branching, 
                no_x_branch=true);
-     FLAG_OPTN(EXP, w_branch, \t\tperform width branching, w_branch=true);
-     DATA_OPTN(EXP, bfactor, <bf>,
+     FLAG_OPTN(2, w_branch, \t\tperform width branching, w_branch=true);
+     DATA_OPTN(2, bfactor, <bf>,
        \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
-     FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
+     FLAG_OPTN(2, print_pred, \t\tprint out the sites predicted by meme,
        print_pred = true);
-     FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
+     FLAG_OPTN(2, print_heaps, \t\tprint heaps after each branching round,
        print_heaps = true);
      DATA_OPTN(1, brief, <n>, \t\tomit sites and sequence tables in\n\t\t\t\toutput if more than <n> primary sequences,
        brief = atoi(_OPTION_));
@@ -294,15 +289,15 @@ void init_meme(
        check_syntax = true);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = true);
      FLAG_OPTN(1, version, \t\tdisplay the version number and exit, show_version = true);
-     FLAG_OPTN(EXP, trace, \t\ttrace starting points, TRACE = true);
-     FLAG_OPTN(EXP, print_all, \t\tprint all debug information,
+     FLAG_OPTN(2, trace, \t\ttrace starting points, TRACE = true);
+     FLAG_OPTN(2, print_all, \t\tprint all debug information,
        PRINTALL = true);
-     FLAG_OPTN(EXP, print_w, \t\tprint erasure matrix, PRINT_W = true);
-     FLAG_OPTN(EXP, print_z, \t\tprint missing information matrix,
+     FLAG_OPTN(2, print_w, \t\tprint erasure matrix, PRINT_W = true);
+     FLAG_OPTN(2, print_z, \t\tprint missing information matrix,
        PRINT_Z = true);
-     FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM,
+     FLAG_OPTN(2, print_ll, \t\tprint log-likelihood during EM,
        PRINT_LL = true);
-     FLAG_OPTN(EXP, print_starts, \t\tprint starting points, 
+     FLAG_OPTN(2, print_starts, \t\tprint starting points, 
        PRINT_STARTS = true);
   )
 #endif
@@ -1019,7 +1014,9 @@ void init_meme(
   // get the type of mapping between sequences and thetas 
   if (strcmp(mapname, "uni") == 0) {
     map_type = Uni;
-    if (map_scale == -1) map_scale = .5; // default add .5 
+    //if (map_scale == -1) map_scale = .5; // default add .5 
+    int alen = alph_size_core(alph);
+    if (map_scale == -1) map_scale = 2.0/alen; // default add 2/alen
   } else if (strcmp(mapname, "pam") == 0) {
     map_type = Pam;
     if (map_scale == -1) map_scale = 120; // default PAM 120 

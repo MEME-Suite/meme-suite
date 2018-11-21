@@ -100,7 +100,7 @@ typedef struct MAST_OPTIONS {
   double e_max; // maximum sequence p-value to output 
   double m_thresh; // maximum motif p-value to output 
   double w_thresh; // maximum motif p-value--weak hits; default: m_thresh * 10
-  double min_ev; // minimum E-value of motifs to use 
+  double log_min_ev; // minimum E-value of motifs to use 
   int min_seqs; // lower bound on total sequence count, allows for earlier filtering of results with a large evalue
   bool adj_hit_pvalue; // use sequence p-value for m_thresh 
   bool shuffle; // shuffle the motif columns
@@ -195,12 +195,6 @@ char* MAST_DTD =
  * for some odd reason it doesn't */
 #define STRINGIZE2(s) #s
 #define STRINGIZE(s) STRINGIZE2(s)
-
-#ifndef EXP
-#define EXP 0
-#else
-#define EXP 1
-#endif
 
  // default e-thresh 
 #define EXPECT 10
@@ -896,7 +890,7 @@ static ARRAYLST_T* load_motifs(
       if (!rbtree_find(opts->ids, get_motif_id(motif)) && !rbtree_find(opts->idxs, &i)) {
         goto skip_motif;
       }
-    } else if (get_motif_evalue(motif) >= opts->min_ev) {
+    } else if (get_motif_log_evalue(motif) >= opts->log_min_ev) {
       goto skip_motif;
     }
     // check that the motif can be scaled
@@ -922,7 +916,7 @@ static ARRAYLST_T* load_motifs(
 
   if (nmotifs == 0) die("No motifs found in file \"%s\".\n", opts->mo_source);
   if (arraylst_size(motifs) == 0) {
-    die("The motif selection criteria is too strict and all motifs were excluded.\n");
+    die("The motif selection criteria are too strict (options -remcorr, -m, -c -mev) and all motifs were excluded.\n");
   }
 
   // return results
@@ -1931,7 +1925,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
   options->first_motifs = 0;
   options->e_max = EXPECT;
   options->m_thresh = MOTIF_THRESH_DEFAULT;
-  options->min_ev = BIG;
+  options->log_min_ev = BIG;
   options->min_seqs = 0;
   options->adj_hit_pvalue = false;
   options->shuffle = false;
@@ -1983,7 +1977,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
         options->first_motifs = atoi(optarg);
         break;
       case OPT_MEV:
-        options->min_ev = atof(optarg);
+        options->log_min_ev = log(atof(optarg));
         break;
       case OPT_DIAG:
         options->diagram = optarg;

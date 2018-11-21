@@ -4605,7 +4605,9 @@ int main(int argc, char **argv) {
     int bg_order = config.bg_order;
     bg = load_markov_model(alph, &bg_order, config.bg_file);
   } else {
+    // Note: get_nrdb_frequencies returns NULL if alph is not standard DNA or protein.
     bg = get_nrdb_frequencies(alph, NULL);
+    if (! bg) bg = get_uniform_frequencies(alph, NULL);
   }
 
   // generate sequences

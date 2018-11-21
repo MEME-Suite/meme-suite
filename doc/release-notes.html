@@ -18,6 +18,32 @@
 
     <p>
     <hr>
+      <b>MEME version 5.0.3</b>
+      <ul>
+	<li>
+	  Bug fixes
+	  <ul>
+	    <li>Fixed MAST bug: didn't read E-values of motifs correctly if they were >1e300; checks the log(E-value) of motifs now.
+	    <li>Fixed MEME bug: -cons option didn't work when the model type is DE or SE.
+	    <li>Fixed MEME bug: -mod zoops sensitivity was decreased for large datasets (greater than -searchsize)
+		due to incorrect setting of the initial fraction of sequences with sites.
+	    <li>Fixed gendb bug: -alph option caused crashing
+	    <li>Fixed AME bug: output erroneously called E-value threshold "Adjusted p-value threshold"
+	  </ul>
+	</li>
+        <li>
+	  Improvements
+	  <ul>
+	    <li>MEME: Improve results with large alphabets by making the default value of "fuzz" 
+		(see MEME option -spfuzz) depend on the alphabet size: fuzz = 2 / size_of_alphabet.
+	    <li>
+          </ul>
+        </li>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
       <b>MEME version 5.0.2</b>
       <ul>
 	<li>
@@ -59,6 +85,8 @@
 	  </ul>
 	</li>
       </ul>
+    </p>
+
     <p>
     <hr>
       <b>MEME version 5.0.1</b>
@@ -81,6 +109,8 @@
       </ul>
       </li>
       </ul>
+    </p>
+
     <p>
     <hr>
       <b>MEME version 5.0.0</b>

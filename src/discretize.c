@@ -231,6 +231,11 @@ int get_best_nsites(
       log_ev = get_log_sig(score, model->mtype, w, wN, N, model->invcomp, model->pal, dataset);
       RND(log_ev, RNDDIG, log_ev);
       log_pv = log_ev;				// Not real p-value.
+      if (TRACE) {
+	double m1, e1;
+	exp10_logx(log_ev/log(10.0), m1, e1, 1);
+	printf("get_best_nsites: score %f w %d wN %f N %d E-value %3.1fe%+04.0f\n", score, w, wN, N, m1, e1);
+      }
     } else if (objfun == CE || objfun == CD) {
       if (objfun == CD) {			// CD
         // Get p-value of average distance less than or equal to that observed.
@@ -290,7 +295,7 @@ int get_best_nsites(
     // Update the best observed success fraction.
     if (p_obs > best_p_obs) { best_p_obs = p_obs; } 
 
-    if (TRACE) printf("w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
+    if (TRACE) printf("get_best_nsites: w %d N %d wN %f log_ev %f \n", w, N, wN, log_ev);
 
     /* Save EV if best so far, breaking ties using LLR then nsites */
     if ( 

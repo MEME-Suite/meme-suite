@@ -51,7 +51,7 @@ double like_e_step(
   }
 
   /* calculate lambda for motif */
-  model->lambda = (double) nsites/wps(dataset, w); 
+  model->lambda = (double) nsites/wps(dataset, w, 1); 
 
   return 0; 
 } /* like_e_step */

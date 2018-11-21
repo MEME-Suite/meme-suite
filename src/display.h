@@ -1,13 +1,3 @@
-/*
- * $Id: display.h 1048 2006-07-06 20:07:44Z cegrant $
- * 
- * $Log$
- * Revision 1.1  2005/07/29 18:37:03  nadya
- * Initial revision
- *
- */
-
-
 #ifndef DISPLAY_H
 #define DISPLAY_H
 
@@ -105,6 +95,14 @@ extern void print_summary(
 
 extern void print_meme_doc(
   FILE *outfile         /* where to print IN */
+);
+
+/*
+  Get a single-letter consensus from a model.
+*/
+extern char *get_single_letter_consensus(
+  MODEL *model,
+  ALPH_T *alphabet
 );
 
 #endif

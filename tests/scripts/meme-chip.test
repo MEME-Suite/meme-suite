@@ -41,7 +41,7 @@ my %memechip_ignore = (
 );
 
 if (&is_comprehensive()) {
-  &test('meme-chip2', 'DNA meme-chip -xalph -db -db -bfile -meme-nmotifs -meme-p',
+  &test('meme-chip2', 'DNA meme-chip -xalph -db -bfile -meme-nmotifs -meme-p',
     'meme-chip', '',
     ['-oc', 'results/meme-chip2',
      '-meme-nmotifs', '1', '-meme-p', '6',

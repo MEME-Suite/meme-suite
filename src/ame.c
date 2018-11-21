@@ -2724,7 +2724,7 @@ int main(int argc, char *argv[]) {
     c0 = clock();
   }
 
-  DEBUG_FMT(NORMAL_VERBOSE, "Adjusted p-value threshold for reporting results: %g\n", options.evalue_report_threshold);
+  DEBUG_FMT(NORMAL_VERBOSE, "E-value threshold for reporting results: %g\n", options.evalue_report_threshold);
 
   // Set the alphabet "pseudo-option".
   bool xalph = (options.alph_file != NULL);

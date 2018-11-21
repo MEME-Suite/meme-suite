@@ -79,7 +79,7 @@ S_POINT *get_starts(
   double max_nsites = primary->max_nsites;        // max. allowed sites
   OBJTYPE objfun = primary->objfun;
 
-  if (objfun == DE || objfun == SE) {
+  if (e_cons==NULL && (objfun == DE || objfun == SE)) {
     // Best value of nsites for starting point found by optimization of statistical test.
     min_nsites = max_nsites = 0;
   } else {
@@ -409,7 +409,7 @@ static void substring_search (
 	// Only print sites for the s_point if its heap was non-empty:
 	if (get_num_nodes(heap) > 0) {
 	  SEED *best_seed = (SEED *)get_node(heap, get_best_node(heap));
-	  printf("w0=%3d, nsites0=%5.0f\n", curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0);
+	  printf("substring_search: w0=%3d, nsites0=%5.0f\n", curr_sp_row[sp_idx].w0, curr_sp_row[sp_idx].nsites0);
 	  print_seed(stdout, best_seed);
 	}
       } // best seed

@@ -276,19 +276,22 @@ void momo_print_motifs(
 
         // Get p-value, adjusted p-value and E-value.
         double n_tests = currmotifinfo->n_tests;
-	double m1, m2, m3;
-	double e1, e2, e3;
+	double m1=0, m2=0, m3=0;
+	double e1=0, e2=0, e3=0;
         double log_pvalue=0, log_norm_pvalue=0, log_evalue=0;
 
         // Calculate significance if motif-x.
 	log_pvalue = getLogFETPvalue(fg_matches, fg_size, bg_matches, bg_size, false);
 	exp10_logx(log_pvalue/log(10.0), m1, e1, 1);
-        if (pvalue_accurate) {
+        if (pvalue_accurate || options.printp) {
           double log_n_tests = log(n_tests);
 	  log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
 	  exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
 	  log_evalue = log_pvalue + log_n_tests;
 	  exp10_logx(log_evalue/log(10.0), m3, e3, 1);
+          if (!pvalue_accurate) {
+	    log_norm_pvalue = log_evalue = 0;
+          }
         }
         currmotif->log_evalue = log_evalue;
 

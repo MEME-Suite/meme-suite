@@ -108,7 +108,6 @@ static void print_log_odds(
   char *consensus,    // single-letter consensus
   DATASET *dataset,   // the dataset 
   int w,              // width of motif 
-  bool pair,          // double matrix if true 
   double **logodds,   // log-odds matrix 
   double bayes,       // threshold 
   double log_ev,      // log E-value of motif 
@@ -151,7 +150,6 @@ static LO *create_lo(
   int imotif, // load number of motif 
   int w, // width of motif 
   double **logodds, // single-letter logodds matrix 
-  bool pair,
   double threshold // Bayes optimal threshold 
 );
 static void score_sites(
@@ -250,11 +248,6 @@ static char *get_regexp(
   MODEL *model,       // the model 
   DATASET *dataset,   // the dataset 
   bool prosite        // true: [AK]-E-[EG]. false: [AK]E[EG] 
-);
-
-static char *get_single_letter_consensus(
-  MODEL *model,
-  ALPH_T *alphabet
 );
 
 /**********************************************************************/
@@ -451,7 +444,7 @@ void print_results(
     fprintf(
       outfile,
       "(best) w %3d nsites %5.1f lambda %8.7f RE/col %6.3f\n",
-      w, lambda*wps(dataset, w), lambda, model->rel
+      w, lambda*wps(dataset, w, 0), lambda, model->rel
     );
     fprintf(outfile, "\n(best) RE %6.3f\n\n", w * model->rel);
   }
@@ -485,7 +478,7 @@ void print_results(
 
   // create an LO structure and store it in the local array 
   Resize(los, imotif+1, LO*);
-  los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, false, thresh);
+  los[imotif] = create_lo(dataset->alph, model->imotif, w, logodds, thresh);
 
   // round background so p-values are same as for MAST
   for (i = 0; i < alph_size_core(dataset->alph); i++) {
@@ -525,7 +518,7 @@ void print_results(
 
   // print the logodds matrix 
   print_log_odds(
-    model->imotif, consensus, dataset, w, false, logodds, thresh, model->logev, outfile
+    model->imotif, consensus, dataset, w, logodds, thresh, model->logev, outfile
   );
   // destroy logodds matrix
   for (i = 0; i < w; i++) free(logodds[i]);
@@ -584,7 +577,6 @@ static LO *create_lo(
   int imotif,			// index of motif 
   int w,			// width of motif 
   double **logodds,		// single-letter logodds matrix 
-  bool pair,
   double threshold		// Bayes optimal threshold 
 )
 {
@@ -599,7 +591,6 @@ static LO *create_lo(
   lo->alph = alph_hold(alph);
   lo->alen = alph_size_wild(alph); // add 'X' column
   lo->w = lo->ws = w;
-  lo->pair = pair;
   lo->imotif = imotif;
   lo->thresh = threshold;
   //convert the index into a string
@@ -798,7 +789,6 @@ static void print_log_odds(
   char *consensus,  // single-letter consensus
   DATASET *dataset, // the dataset 
   int w,            // width of motif 
-  bool pair,        // double matrix if true 
   double **logodds, // log-odds matrix 
   double bayes,     // threshold 
   double log_ev,    // log E-value of motif 
@@ -806,9 +796,9 @@ static void print_log_odds(
 )
 {
   int i, j;
-  int n = wps(dataset, w);          // weighted possible sites 
-  char *type = pair ? "pair" : "";  // type of matrix 
-  double m1, e1;                    // for printing significance 
+  int n = wps(dataset, w, 0);		// weighted possible sites 
+  char *type = "";			// type of matrix 
+  double m1, e1;			// for printing significance 
 
 #ifdef PARALLEL
 #ifdef DEBUG_PARALLEL
@@ -818,9 +808,6 @@ static void print_log_odds(
 
   // get E-value of motif 
   exp10_logx(log_ev/log(10.0), m1, e1, 1);
-
-  // double w if printing a matrix pair 
-  if (pair) w *=2;
 
   for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
   fprintf(outfile, "\n\tMotif %s MEME-%d position-specific scoring matrix\n", consensus, imotif);
@@ -1277,7 +1264,7 @@ static void print_candidates(
       outfile,
       "%5d %6.1f %c%9.0f %5.3fe%+04.0f ",
       w,
-      candidates[w].lambda * wps(dataset, w),
+      candidates[w].lambda * wps(dataset, w, 0),
       (candidates[w].pal ? 'P' : ' '),
       candidates[w].ll,
       m, e
@@ -2557,7 +2544,7 @@ static void align_sites(
 /*
   Get a single-letter consensus from a model.
 */
-static char *get_single_letter_consensus(
+extern char *get_single_letter_consensus(
   MODEL *model,
   ALPH_T *alphabet
 ) {

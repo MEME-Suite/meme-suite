@@ -73,9 +73,16 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 // possible sites for a dataset, width combination 
 #define ps(d, w) MAX((d)->n_samples,((d)->total_res-((d)->n_samples * ((w)-1))))
 
+// Fraction of sequences in included groups
+#define group_scale(d) ( (d)->n_included / (double) (d)->n_samples )
+
 // tlb 6-18-99; added with wgt_total_res 
-#define wps(d, w) ( MAX (wps1(d, w), 2) )
-#define wps1(d, w) ( (d)->wgt_total_res - ((d)->n_samples * ( (w) - 1) ) )
+// TLB 8-OCT-2018; added the scale factor to account for just the included sequences
+//FIXME revert
+//#define wps(d, w, inc) ( MAX (wps1(d, w, inc), 2) )
+//#define wps1(d, w, inc) ( (d)->wgt_total_res - ((d)->n_samples * ( (w) - 1) ) )
+#define wps(d, w, inc) ( MAX (wps1(d, w, inc), 2) )
+#define wps1(d, w, inc) ( ( (inc) ? group_scale(d) : 1) * ( (d)->wgt_total_res - ((d)->n_samples * ( (w) - 1) ) ) )
 
 // number of occurrences of a motif based on dataset, w, lambda 
 #define nsites(d, w, l) ((l) * ps(d, w))
@@ -112,6 +119,10 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
     dataset->include_group[0] = groups[0]; \
     dataset->include_group[1] = groups[1]; \
     dataset->include_group[2] = groups[2]; \
+    dataset->n_included = \
+      (dataset->include_group[0]?dataset->n_group[0]:0) \
+      + (dataset->include_group[1]?dataset->n_group[1]:0) \
+      + (dataset->include_group[2]?dataset->n_group[2]:0); \
   }
 
 #define restore_seq_groups_to_include(dataset) \
@@ -119,6 +130,10 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
     dataset->include_group[0] = dataset->save_include_group[0]; \
     dataset->include_group[1] = dataset->save_include_group[1]; \
     dataset->include_group[2] = dataset->save_include_group[2]; \
+    dataset->n_included = \
+      (dataset->include_group[0]?dataset->n_group[0]:0) \
+      + (dataset->include_group[1]?dataset->n_group[1]:0) \
+      + (dataset->include_group[2]?dataset->n_group[2]:0); \
   }
 
 // Advance s_idx to just before next group if samples's group is to be skipped.
@@ -467,6 +482,7 @@ typedef struct Dataset {
   bool include_region[3];		// Which sequence regions to include in search for stats and EM 
 					// (0:l_flank, 1:center, 2:r_flank)
   bool save_include_region[3];		// Saves previous state of include_region
+  int n_included;			// Number of sequences in included groups
   GROUP_T primary_groups;		// primary sequence groups to use for EM, motif trimming, p-values and nsites
   GROUP_T control_groups;		// control sequence groups to use for EM, motif trimming, p-values and nsites
   int last_seed_seq;			// Last sequence to search for seed words.

@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
+<MEME version="5.0.2" release="Wed Aug 22 15:26:53 2018 -0700">
 <training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="16900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -246,329 +246,329 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WBNSYNTGBRCTYTGYYT" alt="MEME-1" width="18" sites="38" ic="11.7" re="11.7" llr="307" p_value="1.4e-039" e_value="2.4e+000" bayes_threshold="9.20428" elapsed_time="0.716217">
+<motif id="motif_1" name="WCVCCSTGSACYTTGTTT" alt="MEME-1" width="18" sites="8" ic="18.4" re="18.4" llr="102" p_value="1.4e-039" e_value="2.4e+000" bayes_threshold="9.7075" elapsed_time="0.567562">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">28</value>
-<value letter_id="C">-267</value>
-<value letter_id="G">-109</value>
-<value letter_id="T">112</value>
+<value letter_id="A">59</value>
+<value letter_id="C">-965</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">133</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-78</value>
-<value letter_id="C">60</value>
-<value letter_id="G">14</value>
-<value letter_id="T">-33</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">157</value>
+<value letter_id="G">-1</value>
+<value letter_id="T">-965</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">15</value>
+<value letter_id="A">59</value>
 <value letter_id="C">-1</value>
 <value letter_id="G">-1</value>
-<value letter_id="T">-15</value>
+<value letter_id="T">-99</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-265</value>
-<value letter_id="C">110</value>
-<value letter_id="G">50</value>
-<value letter_id="T">-192</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">180</value>
+<value letter_id="G">-101</value>
+<value letter_id="T">-965</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-192</value>
-<value letter_id="C">87</value>
-<value letter_id="G">-56</value>
-<value letter_id="T">28</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">180</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">-99</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-54</value>
-<value letter_id="C">14</value>
-<value letter_id="G">27</value>
-<value letter_id="T">1</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-207</value>
-<value letter_id="C">-523</value>
-<value letter_id="G">-293</value>
-<value letter_id="T">186</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-523</value>
-<value letter_id="C">-61</value>
-<value letter_id="G">134</value>
-<value letter_id="T">-38</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">-523</value>
-<value letter_id="C">67</value>
+<value letter_id="A">-99</value>
+<value letter_id="C">58</value>
 <value letter_id="G">58</value>
-<value letter_id="T">-19</value>
+<value letter_id="T">-99</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">87</value>
-<value letter_id="C">-86</value>
-<value letter_id="G">10</value>
-<value letter_id="T">-85</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">-965</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">201</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-207</value>
-<value letter_id="C">128</value>
-<value letter_id="G">24</value>
-<value letter_id="T">-292</value>
+<value letter_id="A">-99</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">131</value>
+<value letter_id="T">-965</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-523</value>
-<value letter_id="C">10</value>
-<value letter_id="G">-523</value>
-<value letter_id="T">153</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">58</value>
+<value letter_id="G">99</value>
+<value letter_id="T">-99</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-1189</value>
-<value letter_id="C">55</value>
-<value letter_id="G">-93</value>
+<value letter_id="A">133</value>
+<value letter_id="C">-101</value>
+<value letter_id="G">-101</value>
+<value letter_id="T">-99</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-99</value>
+<value letter_id="C">131</value>
+<value letter_id="G">-1</value>
+<value letter_id="T">-965</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-965</value>
+<value letter_id="C">99</value>
+<value letter_id="G">-965</value>
 <value letter_id="T">101</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-1189</value>
-<value letter_id="C">-1189</value>
-<value letter_id="G">-325</value>
-<value letter_id="T">197</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">-101</value>
+<value letter_id="T">133</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-324</value>
-<value letter_id="C">-226</value>
-<value letter_id="G">179</value>
-<value letter_id="T">-224</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">-965</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">201</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-224</value>
-<value letter_id="C">55</value>
-<value letter_id="G">-1189</value>
-<value letter_id="T">122</value>
+<value letter_id="A">-965</value>
+<value letter_id="C">-965</value>
+<value letter_id="G">199</value>
+<value letter_id="T">-965</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-124</value>
-<value letter_id="C">74</value>
-<value letter_id="G">-1189</value>
-<value letter_id="T">93</value>
+<value letter_id="A">-99</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">133</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-165</value>
-<value letter_id="C">-9</value>
-<value letter_id="G">-1189</value>
-<value letter_id="T">146</value>
+<value letter_id="A">-99</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">133</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">-965</value>
+<value letter_id="C">-101</value>
+<value letter_id="G">-965</value>
+<value letter_id="T">182</value>
 </alphabet_array>
 </alphabet_matrix>
 </scores>
 <probabilities>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">0.302550</value>
-<value letter_id="C">0.039556</value>
-<value letter_id="G">0.118503</value>
-<value letter_id="T">0.539392</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.144655</value>
-<value letter_id="C">0.381661</value>
-<value letter_id="G">0.276398</value>
-<value letter_id="T">0.197286</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.276234</value>
-<value letter_id="C">0.250082</value>
-<value letter_id="G">0.250082</value>
-<value letter_id="T">0.223602</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.039392</value>
-<value letter_id="C">0.539556</value>
-<value letter_id="G">0.355345</value>
-<value letter_id="T">0.065708</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.065708</value>
-<value letter_id="C">0.460608</value>
-<value letter_id="G">0.171135</value>
-<value letter_id="T">0.302550</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.170971</value>
-<value letter_id="C">0.276398</value>
-<value letter_id="G">0.302714</value>
-<value letter_id="T">0.249918</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.059170</value>
-<value letter_id="C">0.006620</value>
-<value letter_id="G">0.032936</value>
-<value letter_id="T">0.901275</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.006538</value>
-<value letter_id="C">0.164515</value>
-<value letter_id="G">0.638199</value>
-<value letter_id="T">0.190748</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.006538</value>
-<value letter_id="C">0.401357</value>
-<value letter_id="G">0.375041</value>
-<value letter_id="T">0.217064</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.453906</value>
-<value letter_id="C">0.138199</value>
-<value letter_id="G">0.269778</value>
-<value letter_id="T">0.138117</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.059170</value>
-<value letter_id="C">0.611883</value>
-<value letter_id="G">0.296094</value>
-<value letter_id="T">0.032854</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.006538</value>
-<value letter_id="C">0.269778</value>
-<value letter_id="G">0.006620</value>
-<value letter_id="T">0.717064</value>
+<value letter_id="A">0.375000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.625000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.368421</value>
-<value letter_id="G">0.131579</value>
-<value letter_id="T">0.500000</value>
+<value letter_id="C">0.750000</value>
+<value letter_id="G">0.250000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.375000</value>
+<value letter_id="C">0.250000</value>
+<value letter_id="G">0.250000</value>
+<value letter_id="T">0.125000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.875000</value>
+<value letter_id="G">0.125000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.875000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.125000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.125000</value>
+<value letter_id="C">0.375000</value>
+<value letter_id="G">0.375000</value>
+<value letter_id="T">0.125000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
 <value letter_id="C">0.000000</value>
-<value letter_id="G">0.026316</value>
-<value letter_id="T">0.973684</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.026316</value>
-<value letter_id="C">0.052632</value>
-<value letter_id="G">0.868421</value>
-<value letter_id="T">0.052632</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.052632</value>
-<value letter_id="C">0.368421</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.578947</value>
+<value letter_id="T">1.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.105263</value>
-<value letter_id="C">0.421053</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.473684</value>
+<value letter_id="A">0.125000</value>
+<value letter_id="C">0.250000</value>
+<value letter_id="G">0.625000</value>
+<value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.078947</value>
-<value letter_id="C">0.236842</value>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.375000</value>
+<value letter_id="G">0.500000</value>
+<value letter_id="T">0.125000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.625000</value>
+<value letter_id="C">0.125000</value>
+<value letter_id="G">0.125000</value>
+<value letter_id="T">0.125000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.125000</value>
+<value letter_id="C">0.625000</value>
+<value letter_id="G">0.250000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.500000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.684211</value>
+<value letter_id="T">0.500000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.250000</value>
+<value letter_id="G">0.125000</value>
+<value letter_id="T">0.625000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">1.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.000000</value>
+<value letter_id="G">1.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.125000</value>
+<value letter_id="C">0.250000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.625000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.125000</value>
+<value letter_id="C">0.250000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.625000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.125000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.875000</value>
 </alphabet_array>
 </alphabet_matrix>
 </probabilities>
 <regular_expression>
-[TA][CG][ACGT][CG][CT][GCT]TG[CGT][AG][CG][TC][TC]TG[TC][TC][TC]
+[TA][CG][ACG]CC[CG]T[GC][GC]A[CG][CT][TC]TG[TC][TC]T
 </regular_expression>
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CCAAMCACCTHYCCC" alt="MEME-2" width="15" sites="5" ic="22.9" re="22.9" llr="79" p_value="8.8e-013" e_value="1.9e+004" bayes_threshold="11.5458" elapsed_time="1.323519">
+<motif id="motif_2" name="CCAACCACCTYYCCC" alt="MEME-2" width="15" sites="4" ic="23.9" re="23.9" llr="66" p_value="8.8e-013" e_value="1.9e+004" bayes_threshold="11.6162" elapsed_time="1.072455">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
-<value letter_id="A">-897</value>
-<value letter_id="C">167</value>
-<value letter_id="G">-33</value>
-<value letter_id="T">-897</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">157</value>
+<value letter_id="G">-1</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
-<value letter_id="C">167</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-31</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">157</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">1</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">169</value>
-<value letter_id="C">-33</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="A">159</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">169</value>
-<value letter_id="C">-33</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="A">159</value>
+<value letter_id="C">-1</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">69</value>
-<value letter_id="C">125</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="A">1</value>
+<value letter_id="C">157</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-31</value>
-<value letter_id="C">167</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">199</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">201</value>
-<value letter_id="C">-897</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="C">-865</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
+<value letter_id="A">-865</value>
 <value letter_id="C">199</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
+<value letter_id="A">-865</value>
 <value letter_id="C">199</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
-<value letter_id="C">-897</value>
-<value letter_id="G">-897</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">-865</value>
+<value letter_id="G">-865</value>
 <value letter_id="T">201</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-31</value>
-<value letter_id="C">67</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">69</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">99</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">101</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
-<value letter_id="C">67</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">127</value>
+<value letter_id="A">-865</value>
+<value letter_id="C">99</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">101</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
+<value letter_id="A">-865</value>
 <value letter_id="C">199</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
+<value letter_id="A">-865</value>
 <value letter_id="C">199</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">-897</value>
+<value letter_id="A">-865</value>
 <value letter_id="C">199</value>
-<value letter_id="G">-897</value>
-<value letter_id="T">-897</value>
+<value letter_id="G">-865</value>
+<value letter_id="T">-865</value>
 </alphabet_array>
 </alphabet_matrix>
 </scores>
@@ -576,37 +576,37 @@
 <alphabet_matrix>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.800000</value>
-<value letter_id="G">0.200000</value>
+<value letter_id="C">0.750000</value>
+<value letter_id="G">0.250000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.800000</value>
+<value letter_id="C">0.750000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.200000</value>
+<value letter_id="T">0.250000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.800000</value>
-<value letter_id="C">0.200000</value>
-<value letter_id="G">0.000000</value>
-<value letter_id="T">0.000000</value>
-</alphabet_array>
-<alphabet_array>
-<value letter_id="A">0.800000</value>
-<value letter_id="C">0.200000</value>
+<value letter_id="A">0.750000</value>
+<value letter_id="C">0.250000</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.400000</value>
-<value letter_id="C">0.600000</value>
+<value letter_id="A">0.750000</value>
+<value letter_id="C">0.250000</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.800000</value>
+<value letter_id="A">0.250000</value>
+<value letter_id="C">0.750000</value>
+<value letter_id="G">0.000000</value>
+<value letter_id="T">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">1.000000</value>
 <value letter_id="G">0.000000</value>
 <value letter_id="T">0.000000</value>
 </alphabet_array>
@@ -635,16 +635,16 @@
 <value letter_id="T">1.000000</value>
 </alphabet_array>
 <alphabet_array>
-<value letter_id="A">0.200000</value>
-<value letter_id="C">0.400000</value>
+<value letter_id="A">0.000000</value>
+<value letter_id="C">0.500000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.400000</value>
+<value letter_id="T">0.500000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
-<value letter_id="C">0.400000</value>
+<value letter_id="C">0.500000</value>
 <value letter_id="G">0.000000</value>
-<value letter_id="T">0.600000</value>
+<value letter_id="T">0.500000</value>
 </alphabet_array>
 <alphabet_array>
 <value letter_id="A">0.000000</value>
@@ -667,7 +667,7 @@
 </alphabet_matrix>
 </probabilities>
 <regular_expression>
-[CG][CT][AC][AC][CA][CA]ACCT[CTA][TC]CCC
+[CG][CT][AC][AC][CA]CACCT[CT][CT]CCC
 </regular_expression>
 <contributing_sites>
 </contributing_sites>

@@ -487,7 +487,7 @@ int main(
         } /* frame */
         printf(" \\\\\n");
       } /* letters used */
-      free_array(freqs);
+      if (freqs) free_array(freqs);
     } /* print_table */
   }
 

@@ -132,7 +132,7 @@ void subseq7(
 
   convert_to_lmap(map, lmap, primary->alph);
 
-  if (TRACE) { printf("w= %d\n", w); }
+  if (TRACE) { printf("subseq7: w= %d\n", w); }
 
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif.
@@ -355,8 +355,8 @@ void subseq7(
     } //sp_idx
   } // print_pred
 
-  if (TRACE){
-    printf("Tested %d possible starts...\n", n_starts);
+  if (TRACE) {
+    printf("subseq7: Tested %d possible starts...\n", n_starts);
   }
 
 } // subseq7
@@ -884,7 +884,7 @@ int align_top_subsequences(
           }
           seq[i] = '\0';
 	  fprintf(stdout, 
-	    "( %3d %3d ) ( %*.*s ) %.*s score %.2f wN %.1f nsites0 %6d\n",
+	    "subseq7: ( %3d %3d ) ( %*.*s ) %.*s score %.2f wN %.1f nsites0 %6d\n",
 	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -score, wN, nsites0);
 	} else {
 	  fprintf(stdout, 

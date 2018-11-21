@@ -176,11 +176,11 @@ void m_step(
 
   // M step for observed lambda 
   model->nsites_obs = q;
-  model->lambda_obs = MIN(model->nsites_obs / wps(dataset, w), 1.0);
+  model->lambda_obs = MIN(model->nsites_obs / wps(dataset, w, 1), 1.0);
 
   // M step for estimated lambda 
   model->nsites = q*(1-wnsites) + model->psites*wnsites;
-  model->lambda = MIN(model->nsites / wps(dataset, w), 1.0);
+  model->lambda = MIN(model->nsites / wps(dataset, w, 1), 1.0);
 
 } // m_step 
 
@@ -224,7 +224,7 @@ double e_step(
     gamma = 1.0;
   } else if (mtype==Zoops) {
     // value of gamma takes into account sequence weighting
-    double weighted_m = wps(dataset,w)/n_samples;
+    double weighted_m = wps(dataset,w, 1) / dataset->n_included;
     gamma = MIN(1.0,(model->lambda*weighted_m));
   }
   log_1mgamma = LOG(1.0 - gamma);

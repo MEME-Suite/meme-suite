@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.2 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-For further information on how to interpret please access http://meme-suite.org.
+For further information on how to interpret please access http://localhost:8080/meme_5.0.1.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -177,7 +177,7 @@ malk                     (   53) GTAAGGAATTTC  1
 --------------------------------------------------------------------------------
 	Motif DTGTGKMATTGT MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 2444 bayes= 7.07444 E= 4.5e-001 
+log-odds matrix: alength= 4 w= 12 n= 2444 bayes= 6.53916 E= 4.5e-001 
    -45  -1081     77     55 
   -145  -1081    -82    135 
    -87  -1081    209  -1081 
@@ -332,7 +332,7 @@ tnaa                     (   71) CGAATCACAATC  1
 --------------------------------------------------------------------------------
 	Motif BWSDTCACANWW MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 2444 bayes= 7.07444 E= 1.4e-001 
+log-odds matrix: alength= 4 w= 12 n= 2444 bayes= 6.53916 E= 1.4e-001 
   -245     18    118    -13 
     87   -182    -82    -13 
   -145     50    135   -145 
@@ -374,7 +374,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 18 E= 1.4e-001
 
 
 
-Time  0.06 secs.
+Time  0.04 secs.
 
 ********************************************************************************
 

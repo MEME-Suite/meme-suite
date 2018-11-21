@@ -122,15 +122,6 @@ SCORE **score_it(
       // motif score (positive motif) 
       for (k=0, h=hash_seq+j; k<r; k++, h+=inc2) score += logodds2(k, *h);
 
-      // 3-class score 
-      if (lo->pair) {
-        int neg = 0; // subsequence score, neg motif 
-        double score3; // 3-class bit score 
-        for (k=r, h=hash_seq+j; k<2*r; k++, h+=inc2) neg += logodds2(k, *h);
-        score3 = score3class(score, neg, lo);
-        score = bit_to_scaled(score3, 1, lo->scale3, lo->offset3);
-      }
-      
       if (!reverse_comp) {
         scores[imotif][j].score = score;
         scores[imotif][j].ic = false;

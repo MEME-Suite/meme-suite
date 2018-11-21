@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.2 (Release date: Wed Aug 22 15:26:53 2018 -0700)
 
-For further information on how to interpret please access http://meme-suite.org.
+For further information on how to interpret please access http://localhost:8080/meme_5.0.1.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -91,7 +91,7 @@ sequence             A
 --------------------------------------------------------------------------------
 	Motif NMWGGGTGKGGY MEME-1 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 19507 bayes= 6.83827 E= 3.3e-003 
+log-odds matrix: alength= 4 w= 12 n= 19507 bayes= 6.24988 E= 3.3e-003 
    -11    -46     47     -7 
      0     76    -41    -87 
     89   -440   -241     95 
@@ -133,7 +133,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 169 E= 3.3e-003
 
 
 
-Time  0.78 secs.
+Time  0.62 secs.
 
 ********************************************************************************
 
@@ -170,7 +170,7 @@ sequence
 --------------------------------------------------------------------------------
 	Motif RCWGAGCAGAGA MEME-2 position-specific scoring matrix
 --------------------------------------------------------------------------------
-log-odds matrix: alength= 4 w= 12 n= 19507 bayes= 6.83827 E= 3.6e-001 
+log-odds matrix: alength= 4 w= 12 n= 19507 bayes= 6.24988 E= 3.6e-001 
    108   -171     21   -122 
    -43    104    -40   -120 
    107   -195   -150     39 
@@ -212,7 +212,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 169 E= 3.6e-001
 
 
 
-Time  1.46 secs.
+Time  1.12 secs.
 
 ********************************************************************************
 

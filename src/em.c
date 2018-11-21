@@ -88,6 +88,12 @@ void em(
   }
 
   // Perform EM for number of iterations or until no improvement 
+  char *cons;
+  if (PRINT_LL) {
+    cons = get_single_letter_consensus(model, dataset->alph);
+    printf("iter=0 w=%d consensus=%s\n", model->w, cons);
+    myfree(cons);
+  }
   for (iter=0; iter < maxiter; iter++) {
     int w = model->w;           // width of motif 
     THETA theta = model->theta; // final theta of motif 
@@ -110,12 +116,14 @@ void em(
 
     // print status if requested 
     if (PRINT_LL) {
-      double nsites_obs = model->lambda_obs * wps(dataset, w);
+      double nsites_obs = model->lambda_obs * wps(dataset, w, 1);
       double ll0 = model->mll_0;
       double ll1 = model->mll_1;
       double llr = ll1 - ll0;
-      printf("iter=%d w=%d llr=%8.2f nsites_obs=%6.1f\n",
-        iter, model->w, llr, nsites_obs);
+      cons = get_single_letter_consensus(model, dataset->alph);
+      printf("iter=%d w=%d llr=%8.2f nsites_obs=%6.1f consensus=%s\n",
+        iter+1, model->w, llr, nsites_obs, cons);
+      myfree(cons);
       printf("w %d ll1 = %f ll0 = %f\n", model->w, ll1, ll0);
     }
     if (PRINTALL) {

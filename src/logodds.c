@@ -27,7 +27,6 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
   lo->ws = lo->w * nsyms;   // motif width in sequence 
   lo->ev = get_motif_evalue(mo);
   lo->is_bad = false;
-  lo->pair = false; //according to Tim this isn't used anymore, I haven't investigated...
 
   //create the score matrix and best matching sequence
   lo->best_seq = mm_malloc(sizeof(char) * (lo->w + 1));
@@ -170,7 +169,6 @@ void free_log_odds(LO *lo) {
   free_2array(lo->logodds, lo->w);
   if (lo->logodds2 != NULL) {
     nrows = (lo->w + 1) / 2;
-    if (lo->pair) nrows *= 2;
     free_2array(lo->logodds2, nrows);
   }
   // free the best sequence snippits
@@ -274,7 +272,6 @@ int read_log_odds(
       // there's no scanf specifier for bool so we have to read it in as int
       // and then assign it... it would probably have worked anyway
       // but I don't like warnings.
-      lo->pair = (pair != 0);
     }
 
     // create the score matrix and best matching sequence
@@ -343,7 +340,6 @@ int read_log_odds(
     snprintf(lo->meme_name, len, "%d", nmotifs+1);
     lo->imotif = nmotifs+1;     // loading order of motif 
 
-    if (lo->pair) lo->w /= 2; // double matrix-- divide width in half 
     lo->ws = lo->w * (translate_dna ? 3 : 1); // motif width in sequence 
 
     // create reverse complement of best sequence if DNA motif 
@@ -542,7 +538,6 @@ void make_double_lo(
     // each possible pair of letters.  Alphabet length is extended
     // by one for the "blank" character necessary when the sequence length
     // or motif length is odd.
-    if (lo->pair) nrows *= 2; // double number of rows if 2 motifs 
     create_2array(logodds2, double, nrows, ncols);
     for (i = 0; i < w; i += 2) { // motif position 
       for (j = 0; j < alen; j++) { // letter in position+0 
@@ -550,9 +545,6 @@ void make_double_lo(
           // Note when k = alen it is the special "blank" character NOT THE WILDCARD!
           isym = (j * (alen + 1)) + k;
           logodds2[i/2][isym] = ((i == (w-1) || k == alen) ? logodds[i][j] : logodds[i][j] + logodds[i+1][k]);
-          if (lo->pair) {
-            logodds2[(nrows/2)+(i/2)][isym] = ((i == (w - 1) || k == alen) ? logodds[w+i][j] : logodds[w+i][j] + logodds[w+i+1][k]);
-          }
         } // letter 1 
       } // letter 0 
     } // motif position 
@@ -602,15 +594,11 @@ void scale_lo(
       for (j=0; j<a; j++) {
         small = MIN(small, lo->logodds(i,j));
         large = MAX(large, lo->logodds(i,j));
-        if (lo->pair) { // negative motif 
-          smalln = MIN(smalln, lo->logodds(w+i,j));
-          largen = MAX(largen, lo->logodds(w+i,j));
-        }
       }
     }
 
     // skip this motif if it has no information 
-    if (large==small || (lo->pair && largen==smalln)) {
+    if (large==small) {
       lo->scale = 0;
       continue;
     }
@@ -619,28 +607,12 @@ void scale_lo(
     lo->scale = range/(large-small); // positive motif 
     RND(lo->scale, RNDDIG, lo->scale); // round to RNDDIG places 
     lo->offset = small;
-    if (lo->pair) { // negative motif 
-      // set scale factor and offset for 3-class scores 
-      lo->scalen = range/(largen-smalln);
-      lo->offsetn = smalln;
-      lo->ln_lambda1 = log(250000.0); // needed by score3class 
-      lo->ln_lambda2 = 0; // needed by score3class 
-      small = score3class(0, 0, lo);
-      large = score3class(size-1, size-1, lo);
-      lo->scale3 =  (size-1)/(large-small);
-      RND(lo->scale3, RNDDIG, lo->scale3); // round to RNDDIG places 
-      lo->offset3 = small;
-    }
 
     // scale, offset and round logodds matrix entries to range [0..range] 
     for (i=0; i<w; i++) {
       for (j=0; j<a; j++) {
         lo->logodds(i,j) =
           bit_to_scaled(lo->logodds(i,j), 1, lo->scale, lo->offset);
-        if (lo->pair) { // negative motif 
-          lo->logodds(w+i,j) =
-            bit_to_scaled(lo->logodds(w+i,j), 1, lo->scalen, lo->offsetn);
-        }
       }
     }
 

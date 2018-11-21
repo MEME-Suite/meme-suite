@@ -4,7 +4,7 @@
 *       Author: Timothy L. Bailey                                       *
 *                                                                       *
 *       Copyright                                                       *
-*       (1994 - 2017) The Regents of the University of California.      *
+*       (1994 - 2018) The Regents of the University of California.      *
 *       All Rights Reserved.                                            *
 *                                                                       *
 *       Permission to use, copy, modify, and distribute any part of     *
@@ -621,6 +621,10 @@ static bool save_candidate(
   /* objective function value */
   double sig = model->logev;
   double llr = model->llr;
+  double m1, e1;                    // for printing significance 
+
+  // get E-value of motif
+  exp10_logx(sig/log(10.0), m1, e1, 1);
 
   /* print the results for this w0, nsites0 and THETA */
   if (PRINT_STARTS) {
@@ -631,11 +635,13 @@ static bool save_candidate(
 #endif
       s_point->w0, s_point->nsites0, s_point->w0, s_point->cons0, model->cons);
 #if defined(PARALLEL) && defined(DEBUG_PARALLEL)
-    fprintf(stdout, "w %3d nsites %4d sig %20.10g --> %20.10g \n\n", 
-      w, model->nsites_dis, s_point->score, exp(sig));
+    fprintf(stdout, "w %3d nsites %4d sig %20.10g --> %3.1fe%+04.0f \n\n", 
+      //w, model->nsites_dis, s_point->score, exp(sig));
+      w, model->nsites_dis, s_point->score, m1, e1);
 #else
-    printf("w %3d nsites %4d sig %20.10g --> %20.10g\n\n", 
-      w, model->nsites_dis, s_point->score, exp(sig));
+    printf("w %3d nsites %4d sig %20.10g --> %3.1fe%+04.0f\n\n", 
+      //w, model->nsites_dis, s_point->score, exp(sig));
+      w, model->nsites_dis, s_point->score, m1, e1);
 #endif
     fflush(stdout);
   }
