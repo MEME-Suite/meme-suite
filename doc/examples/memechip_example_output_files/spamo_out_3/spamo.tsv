@@ -2,6 +2,6 @@ prim_db	prim_id	prim_alt	prim_cons	sec_db	sec_id	sec_alt	sec_cons	trim_left	trim
 JASPAR2018_CORE_non-redundant	MA0014.3	PAX5	RRGCGTGACCNN	JASPAR2018_CORE_non-redundant	MA0924.1	pal-1	GTAATWAA	0	0	.	.	.	9.10e+00	95	4	3	10	5.60e-07	5.04e-06
 JASPAR2018_CORE_non-redundant	MA0014.3	PAX5	RRGCGTGACCNN	JASPAR2018_CORE_non-redundant	MA0924.1	pal-1	GTAATWAA	0	0	.	.	.	9.10e+00	95	8	3	10	4.40e-06	3.96e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.1 compiled on Aug 24 2018 at 16:43:00
-# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.2 compiled on Nov 15 2018 at 14:38:10
+# The format of this file is described at http://localhost:8080/meme_5.0.1/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_3 -bgfile memechip_example_output_files/background -keepprimary -primary MA0014.3 memechip_example_output_files/Klf1.fna JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR2018_CORE_non-redundant.meme

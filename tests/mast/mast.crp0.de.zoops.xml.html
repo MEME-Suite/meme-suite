@@ -7,7 +7,7 @@
       // @JSON_VAR data
       var data = {
         "program": "MAST",
-        "version": "5.0.1",
+        "version": "5.0.2",
         "release": "Wed Aug 22 15:26:53 2018 -0700",
         "cmd": [
           "mast", "-oc", "results/mast5", "-nostatus",
@@ -103,45 +103,45 @@
         "motif_dbs": [
           {
             "source": "meme/meme.crp0.de.zoops.xml",
-            "last_mod_date": "Fri Aug 17 16:32:28 2018",
+            "last_mod_date": "Tue Nov 20 16:29:43 2018",
             "bg": [0.304, 0.196, 0.196, 0.304]
           }
         ],
         "motifs": [
           {
             "db": 0,
-            "id": "TGMGTKWKCTCA",
+            "id": "KGMGYDDKBTCA",
             "alt": "MEME-1",
             "len": 12,
-            "nsites": 6,
-            "evalue": "9.3e-001",
+            "nsites": 7,
+            "evalue": "7.5e-001",
             "psm": [
-              [-923, -923, -23, 145], [-923, -23, 209, -923], 
-              [72, 77, -923, -87], [-923, -923, 235, -923], 
-              [-923, -23, -23, 113], [-87, -923, 135, 13], 
-              [72, -923, -23, 13], [-923, -923, 77, 113], 
-              [-923, 177, -23, -87], [-923, -923, -23, 145], 
-              [-923, 235, -923, -923], [145, -923, -923, -87]
+              [-945, -45, 54, 91], [-945, -45, 213, -945], 
+              [91, 113, -945, -945], [-945, -945, 213, -109], 
+              [-945, 54, -45, 91], [-9, -945, 54, 49], [-9, -945, 113, -9], 
+              [-945, -945, 154, 49], [-945, 113, 54, -9], 
+              [-945, -945, 54, 123], [-945, 235, -945, -945], 
+              [172, -945, -945, -945]
             ]
           }, {
             "db": 0,
-            "id": "TGTKTAATTGTG",
+            "id": "TSTKTAAYTGTG",
             "alt": "MEME-2",
             "len": 12,
             "nsites": 7,
-            "evalue": "9.3e-001",
+            "evalue": "9.9e-001",
             "psm": [
-              [-945, -945, -45, 149], [-109, -45, 154, -109], 
+              [-945, -945, -45, 149], [-109, 54, 154, -945], 
               [-945, 54, -945, 123], [-945, -945, 113, 91], 
-              [-945, -945, 54, 123], [172, -945, -945, -945], 
-              [172, -945, -945, -945], [-109, -45, -945, 123], 
-              [-945, -945, -945, 172], [-109, -945, 187, -109], 
-              [-945, -945, -945, 172], [-9, -945, 187, -945]
+              [-945, -945, -45, 149], [172, -945, -945, -945], 
+              [172, -945, -945, -945], [-109, 54, -945, 91], 
+              [-109, -945, -945, 149], [-109, -945, 187, -109], 
+              [-109, -945, -945, 149], [-9, -945, 187, -945]
             ]
           }
         ],
         "correlation": [
-          [null, 0.35], [0.35, null]
+          [null, 0.25], [0.25, null]
         ],
         "sequence_dbs": [
           {
@@ -159,8 +159,8 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 2.39e-07,
-                "evalue": 4.3e-06
+                "combined_pvalue": 3.18e-06,
+                "evalue": 5.7e-05
               }
             ],
             "segs": [
@@ -172,8 +172,8 @@
                     "pos": 13,
                     "idx": 0,
                     "rc": false,
-                    "pvalue": 1.1e-06,
-                    "match": "++++++++++++"
+                    "pvalue": 4.1e-06,
+                    "match": "++++++ +++++"
                   }
                 ]
               }, {
@@ -184,8 +184,8 @@
                     "pos": 75,
                     "idx": 1,
                     "rc": false,
-                    "pvalue": 3.2e-07,
-                    "match": "++++++++++++"
+                    "pvalue": 1.3e-06,
+                    "match": "++++ +++++++"
                   }
                 ]
               }
@@ -197,8 +197,8 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 2.71e-05,
-                "evalue": 0.00049
+                "combined_pvalue": 5.01e-05,
+                "evalue": 0.0009
               }
             ],
             "segs": [
@@ -210,7 +210,7 @@
                     "pos": 34,
                     "idx": 1,
                     "rc": false,
-                    "pvalue": 1.1e-05,
+                    "pvalue": 1.5e-05,
                     "match": "+ +++++++++ "
                   }
                 ]
@@ -222,130 +222,8 @@
                     "pos": 82,
                     "idx": 0,
                     "rc": false,
-                    "pvalue": 4.8e-06,
-                    "match": "++++++ ++ ++"
-                  }
-                ]
-              }
-            ]
-          }, {
-            "db": 0,
-            "name": "bglr1",
-            "comment": "76",
-            "length": 105,
-            "score": [
-              {
-                "combined_pvalue": 4.18e-04,
-                "evalue": 0.0075
-              }
-            ],
-            "segs": [
-              {
-                "pos": 0,
-                "data": "ACAAATCCCAATAACTTAATTATTGGGATTTGTTATATATAACTTTATAAATTCCTAAAATTACACAAAGTTAAT",
-                "hits": [
-                  {
-                    "pos": 55,
-                    "idx": 1,
-                    "rc": true,
-                    "pvalue": 1.3e-05,
-                    "match": " + +++++++++"
-                  }
-                ]
-              }, {
-                "pos": 75,
-                "data": "AACTGTGAGCATGGTCATATTTTTATCAAT",
-                "hits": [
-                  {
-                    "pos": 80,
-                    "idx": 0,
-                    "rc": false,
-                    "pvalue": 8.2e-05,
-                    "match": "++++  ++ +++"
-                  }
-                ]
-              }
-            ]
-          }, {
-            "db": 0,
-            "name": "pbr322",
-            "comment": "53",
-            "length": 105,
-            "score": [
-              {
-                "combined_pvalue": 6.33e-04,
-                "evalue": 0.011
-              }
-            ],
-            "segs": [
-              {
-                "pos": 0,
-                "data": "CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG",
-                "hits": [
-                  {
-                    "pos": 2,
-                    "idx": 1,
-                    "rc": false,
-                    "pvalue": 4.2e-05,
-                    "match": " ++++++ + ++"
-                  }, {
-                    "pos": 57,
-                    "idx": 0,
-                    "rc": true,
-                    "pvalue": 4.0e-05,
-                    "match": "+++ +++ ++++"
-                  }
-                ]
-              }
-            ]
-          }, {
-            "db": 0,
-            "name": "malt",
-            "comment": "41",
-            "length": 105,
-            "score": [
-              {
-                "combined_pvalue": 1.86e-03,
-                "evalue": 0.033
-              }
-            ],
-            "segs": [
-              {
-                "pos": 0,
-                "data": "GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA",
-                "hits": [
-                  {
-                    "pos": 35,
-                    "idx": 1,
-                    "rc": false,
-                    "pvalue": 4.4e-06,
-                    "match": "+ ++++++++++"
-                  }
-                ]
-              }
-            ]
-          }, {
-            "db": 0,
-            "name": "tnaa",
-            "comment": "71 ",
-            "length": 105,
-            "score": [
-              {
-                "combined_pvalue": 2.67e-03,
-                "evalue": 0.048
-              }
-            ],
-            "segs": [
-              {
-                "pos": 75,
-                "data": "TGATTCGATTCACATTTAAACAATTTCAGA",
-                "hits": [
-                  {
-                    "pos": 85,
-                    "idx": 1,
-                    "rc": true,
-                    "pvalue": 1.7e-06,
-                    "match": "++++ +++++++"
+                    "pvalue": 7.2e-06,
+                    "match": "++++++++++++"
                   }
                 ]
               }
@@ -357,8 +235,8 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 4.29e-03,
-                "evalue": 0.077
+                "combined_pvalue": 8.44e-05,
+                "evalue": 0.0015
               }
             ],
             "segs": [
@@ -370,8 +248,46 @@
                     "pos": 54,
                     "idx": 1,
                     "rc": false,
-                    "pvalue": 3.1e-06,
-                    "match": "+ ++++++++++"
+                    "pvalue": 1.1e-06,
+                    "match": "++++++++++++"
+                  }
+                ]
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "bglr1",
+            "comment": "76",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 1.83e-04,
+                "evalue": 0.0033
+              }
+            ],
+            "segs": [
+              {
+                "pos": 0,
+                "data": "ACAAATCCCAATAACTTAATTATTGGGATTTGTTATATATAACTTTATAAATTCCTAAAATTACACAAAGTTAAT",
+                "hits": [
+                  {
+                    "pos": 55,
+                    "idx": 1,
+                    "rc": true,
+                    "pvalue": 1.6e-05,
+                    "match": " + +++++++++"
+                  }
+                ]
+              }, {
+                "pos": 75,
+                "data": "AACTGTGAGCATGGTCATATTTTTATCAAT",
+                "hits": [
+                  {
+                    "pos": 80,
+                    "idx": 0,
+                    "rc": false,
+                    "pvalue": 2.6e-05,
+                    "match": "+++++  +++++"
                   }
                 ]
               }
@@ -383,8 +299,8 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 1.01e-02,
-                "evalue": 0.18
+                "combined_pvalue": 2.26e-04,
+                "evalue": 0.0041
               }
             ],
             "segs": [
@@ -393,61 +309,88 @@
                 "data": "ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG",
                 "hits": [
                   {
-                    "pos": 22,
+                    "pos": 14,
+                    "idx": 1,
+                    "rc": false,
+                    "pvalue": 4.8e-05,
+                    "match": "++++++++ + +"
+                  }, {
+                    "pos": 46,
                     "idx": 0,
-                    "rc": true,
-                    "pvalue": 1.7e-05,
-                    "match": " ++++++++ ++"
+                    "rc": false,
+                    "pvalue": 1.1e-05,
+                    "match": "+++++ ++++++"
                   }
                 ]
               }
             ]
           }, {
             "db": 0,
-            "name": "malk",
-            "comment": "29 61",
+            "name": "pbr322",
+            "comment": "53",
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 2.20e-02,
-                "evalue": 0.4
+                "combined_pvalue": 1.23e-03,
+                "evalue": 0.022
               }
             ],
             "segs": [
               {
                 "pos": 0,
-                "data": "GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT",
+                "data": "CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG",
                 "hits": [
                   {
-                    "pos": 16,
+                    "pos": 2,
+                    "idx": 1,
+                    "rc": false,
+                    "pvalue": 3.7e-05,
+                    "match": " ++++++++ ++"
+                  }, {
+                    "pos": 57,
                     "idx": 0,
                     "rc": true,
-                    "pvalue": 2.7e-05,
-                    "match": "++++++++++  "
+                    "pvalue": 9.5e-05,
+                    "match": "+++ + + ++++"
                   }
                 ]
               }
             ]
           }, {
             "db": 0,
-            "name": "ilv",
-            "comment": "39",
+            "name": "tnaa",
+            "comment": "71 ",
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 2.07e-01,
-                "evalue": 3.7
+                "combined_pvalue": 1.68e-03,
+                "evalue": 0.03
+              }
+            ],
+            "segs": [
+              {
+                "pos": 75,
+                "data": "TGATTCGATTCACATTTAAACAATTTCAGA",
+                "hits": [
+                  {
+                    "pos": 85,
+                    "idx": 1,
+                    "rc": true,
+                    "pvalue": 1.8e-06,
+                    "match": "++++ +++++++"
+                  }
+                ]
               }
             ]
           }, {
             "db": 0,
-            "name": "ompa",
-            "comment": "48",
+            "name": "malt",
+            "comment": "41",
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 2.41e-01,
-                "evalue": 4.3
+                "combined_pvalue": 3.55e-02,
+                "evalue": 0.64
               }
             ]
           }, {
@@ -457,8 +400,19 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 3.03e-01,
-                "evalue": 5.5
+                "combined_pvalue": 8.02e-02,
+                "evalue": 1.4
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "malk",
+            "comment": "29 61",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 8.24e-02,
+                "evalue": 1.5
               }
             ]
           }, {
@@ -468,17 +422,61 @@
             "length": 105,
             "score": [
               {
-                "combined_pvalue": 3.05e-01,
-                "evalue": 5.5
+                "combined_pvalue": 1.44e-01,
+                "evalue": 2.6
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "ilv",
+            "comment": "39",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 3.92e-01,
+                "evalue": 7.1
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "ompa",
+            "comment": "48",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 4.36e-01,
+                "evalue": 7.9
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "trn9cat",
+            "comment": "1 84",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 4.86e-01,
+                "evalue": 8.7
+              }
+            ]
+          }, {
+            "db": 0,
+            "name": "cya",
+            "comment": "50",
+            "length": 105,
+            "score": [
+              {
+                "combined_pvalue": 4.95e-01,
+                "evalue": 8.9
               }
             ]
           }
         ],
         "runtime": {
           "host": "Timothys-iMac.rd.unr.edu",
-          "when": "Fri Aug 24 16:48:54 2018",
-          "cycles": 10282,
-          "seconds": 0.010
+          "when": "Tue Nov 20 17:36:59 2018",
+          "cycles": 6704,
+          "seconds": 0.007
         }
       };
     </script>
@@ -7341,7 +7339,7 @@ td.motif_same {
       </div>
       <p class="spaced">
         For further information on how to interpret these results 
-        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        <a href="http://localhost:8080/meme_5.0.1">http://localhost:8080/meme_5.0.1</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
