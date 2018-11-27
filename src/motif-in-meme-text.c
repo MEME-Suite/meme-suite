@@ -810,8 +810,6 @@ static bool state_pre_motif(MTEXT_T *parser, const char *line) {
 	parser->fscope.bg_source = regex_str(matches+1, substr);
       }
     }
-//FIXME
-fprintf(stderr, "state_pre_motif: bg_source %s\n", parser->fscope.bg_source);
     parser->counter = 0;
     parser->sum = 0;
     parser->state = MTEXT_IN_BACKGROUND;
