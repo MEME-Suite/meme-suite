@@ -493,11 +493,13 @@ void prepare_sequence (
 )
 {
   int i_seq;        // Index in the sequence.
-  int badchar;      // Number of characters converted.
+  int badchar;      // Number of non-alphabetic characters converted.
+  int maskedchar;   // Number of lower-case (masked) characters converted.
   char wildcard;    // Wildcard character
 
   wildcard = alph_wildcard(alph);
   badchar = 0;
+  maskedchar = 0;
 
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
 
@@ -508,11 +510,20 @@ void prepare_sequence (
         fprintf(stderr, "%c -> %c\n", c, wildcard);
       }
       (sequence->sequence)[i_seq] = wildcard;
-      badchar++;
+      if (alph_is_known(alph, c) && hard_mask && islower(c)) {
+        maskedchar++;
+      } else {
+        badchar++;
+      }
     }
   }
 
   // Tell the user about the conversions.
+  if (maskedchar) {
+    fprintf(stderr, "Warning: converted %d lower-case (masked) ", maskedchar);
+    fprintf(stderr, "characters to %c in sequence %s.\n", wildcard, 
+      get_seq_name(sequence));
+  }
   if (badchar) {
     fprintf(stderr, "Warning: converted %d non-alphabetic ", badchar);
     fprintf(stderr, "characters to %c in sequence %s.\n", wildcard, 

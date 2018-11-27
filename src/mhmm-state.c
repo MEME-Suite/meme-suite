@@ -62,12 +62,11 @@ MHMM_T* allocate_mhmm(ALPH_T* alph, int num_states) {
  *
  * Returns a pointer to local static storage.
  ************************************************************************/
-#define MAX_MOTIF_ID 50
 char* get_state_motif_id
   (bool     stranded,
    MHMM_STATE_T* this_state)
 {
-  static char return_value[MAX_MOTIF_ID];
+  static char return_value[MAX_MOTIF_ID_LENGTH];
 
   // Didn't ask for strand, but strand is in the motif ID, then strip it off.
   if ((!stranded) && 
