@@ -21,7 +21,7 @@
       <b>MEME version 5.0.3</b>
       <ul>
 	<li>
-	  Bug fixes
+	  Bug fixes:
 	  <ul>
 	    <li>Fixed MAST bug: didn't read E-values of motifs correctly if they were >1e300; checks the log(E-value) of motifs now.
 	    <li>Fixed MEME bug: -cons option didn't work when the model type is DE or SE.
@@ -31,6 +31,7 @@
 	    <li>Fixed AME bug: output erroneously called E-value threshold "Adjusted p-value threshold"
 	    <li>Fixed AME bug: crashed sometimes when sequence names were > 100 characters (bug in shuffle_seq())
 	    <li>Fixed bug: parsing of MEME model file alphabet line was failing if they were missing the trailing ":"
+	    <li>Fixed FIMO bug: crash occurred if a motif in a MEME text file had zero alphabet length
 	  </ul>
 	</li>
         <li>

@@ -356,6 +356,12 @@ static void fimo_read_motifs(
 
   *motifs = mread_load(mread, NULL);
   options->alphabet = alph_hold(mread_get_alphabet(mread));
+
+  // Check that the reading of the motif file was successful.
+  if (options->alphabet == NULL) {
+    die("An error occurred reading the motif file.\n");
+  }
+
   *bg_freqs = mread_get_background(mread);
   options->bg_filename = mread_get_other_bg_src(mread);
   mread_destroy(mread);
