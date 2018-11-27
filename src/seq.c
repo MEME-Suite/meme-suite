@@ -755,15 +755,18 @@ SEQ_T *shuffle_seq (
   ushuffle(seq->sequence, new_seq->sequence, seq->length, kmer);
 
   // Create the new name, shortening if necessary.
-  int pad = log(i_copy)/log(10) + 1;	// number of digits in the copy number
+  int l_copy = log(i_copy)/log(10) + 1; // number of digits in the copy number
+  char *c_shuf = "_shuf_";
+  int pad = strlen(c_shuf);
+  int max_seq_name = MAX_SEQ_NAME - pad - l_copy;       // leave room for copy number
   char name[MAX_SEQ_NAME+1];
-  int len = strlen(seq->name);
   strncpy(name, seq->name, MAX_SEQ_NAME);
-  if (len > MAX_SEQ_NAME - pad) {
-    len = MAX_SEQ_NAME - pad;
+  int len = strlen(seq->name);
+  if (len > max_seq_name) {
+    len = max_seq_name;
     name[len] = '\0';
   }
-  sprintf(new_seq->name, "%s_shuf_%-3i", seq->name, i_copy);
+  sprintf(new_seq->name, "%s%s%-i", name, c_shuf, i_copy);
 
   return(new_seq);
 } // shuffle_seq

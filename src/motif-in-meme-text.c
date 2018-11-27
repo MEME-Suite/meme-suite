@@ -142,7 +142,7 @@ static const char * POS_STRAND_RE = "\\+";
 static const char * NEG_STRAND_RE = "-";
 static const char * LETTER_FREQ_RE = "^Letter frequencies in dataset:$";
 static const char * BACKGROUND_RE = "^[[:space:]]*Background[[:space:]]+"
-    "letter[[:space:]]+frequencies([[:space:]].*)?$";
+    "letter[[:space:]]+frequencies(:|[[:space:]].*)?$";
 static const char * BG_SOURCE_RE = "^[[:space:]]+\\(from[[:space:]]+"
     "(.*)\\):.*$";
 static const char * FREQ_PAIR_RE = "^[[:space:]]*([A-Za-z0-9\\.\\*\\-])[[:space:]]+"
@@ -804,10 +804,14 @@ static bool state_pre_motif(MTEXT_T *parser, const char *line) {
     parser->sum = 0;
     parser->state = MTEXT_IN_LETTER_FREQ;
   } else if (regexec_or_die("background", &(parser->re.background), line, 2, matches, 0)) {
-    substr = line+(matches[1].rm_so);
-    if (regexec_or_die("background source", &(parser->re.bg_source), substr, 2, matches, 0)) {
-      parser->fscope.bg_source = regex_str(matches+1, substr);
+    if (matches[1].rm_so >= 0) {			// don't parse if nothing remained
+      substr = line+(matches[1].rm_so);
+      if (regexec_or_die("background source", &(parser->re.bg_source), substr, 2, matches, 0)) {
+	parser->fscope.bg_source = regex_str(matches+1, substr);
+      }
     }
+//FIXME
+fprintf(stderr, "state_pre_motif: bg_source %s\n", parser->fscope.bg_source);
     parser->counter = 0;
     parser->sum = 0;
     parser->state = MTEXT_IN_BACKGROUND;

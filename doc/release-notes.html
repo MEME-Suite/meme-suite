@@ -29,6 +29,8 @@
 		due to incorrect setting of the initial fraction of sequences with sites.
 	    <li>Fixed gendb bug: -alph option caused crashing
 	    <li>Fixed AME bug: output erroneously called E-value threshold "Adjusted p-value threshold"
+	    <li>Fixed AME bug: crashed sometimes when sequence names were > 100 characters (bug in shuffle_seq())
+	    <li>Fixed bug: parsing of MEME model file alphabet line was failing if they were missing the trailing ":"
 	  </ul>
 	</li>
         <li>
