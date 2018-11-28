@@ -33,6 +33,8 @@
 	    <li>Fixed bug: parsing of MEME model file alphabet line was failing if they were missing the trailing ":".
 	    <li>Fixed FIMO bug: crash occurred if a motif in a MEME text file had zero alphabet length.
 	    <li>Fixed MCAST bug: crash occurred if a motif ID was longer than 50 characters.
+	    <li>Fixed MEME bug: crash when sequence name contained a non-ASCII character; now replaces them with
+		underscores.
 	  </ul>
 	</li>
         <li>

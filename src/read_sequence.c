@@ -66,6 +66,11 @@ bool read_sequence(
       if ((i % RCHUNK) == 0) {
         Resize(name, i+RCHUNK, char);
       }
+      // change any non-ASCII codes to '_'
+      if (c > 127) {
+        fprintf(stderr, "FASTA sequence ID contains the illegal character code %d; converted to '_'\n", c);
+        c = '_';
+      }
       name[i++] = c;                        /* non-blank: add to name */
     }
   }
