@@ -788,7 +788,7 @@ static void calculate_trimmed_filtered_sequences(
       if (revcomp) copy_string_with_rc(alph, p1, revcomp1, trim_len, true);
 
       // Compare with second sequence on both strands.
-      for (node2=rbtree_next(node); node2 != NULL; node2=rbtree_next(node2)) {
+      for (node2=rbtree_next(node); node2 != NULL; node2=next) {
         next = rbtree_next(node2);
         sequence2 = (SEQUENCE_T*)rbtree_value(node2);
         match2 = get_array_item(0, sequence2->primary_matches);
