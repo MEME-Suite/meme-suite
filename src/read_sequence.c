@@ -68,7 +68,7 @@ bool read_sequence(
       }
       // change any non-ASCII codes to '_'
       if (c > 127) {
-        fprintf(stderr, "FASTA sequence ID contains the illegal character code %d; converted to '_'\n", c);
+        fprintf(stderr, "FASTA sequence ID contains the non-ASCII character code %d; converted to '_'\n", c);
         c = '_';
       }
       name[i++] = c;                        /* non-blank: add to name */
