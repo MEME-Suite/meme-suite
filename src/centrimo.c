@@ -1263,7 +1263,7 @@ static void centrimo_read_sequences(
   const int max_sequence = 32768; // unlikely to be this big
   int i, move;
   FILE * seq_fh = fopen(seq_file_name, "r");
-  if (!seq_fh) die("Failed to open sequence file `%s'", seq_file_name);
+  if (!seq_fh) die("Failed to open sequence file '%s'", seq_file_name);
   *seq_num = 0;
   read_many_fastas(alph, seq_fh, max_sequence, seq_num, sequences);
   if (fclose(seq_fh) != 0) die("Failed to close sequence file '%s'\n", seq_file_name);
@@ -1287,7 +1287,7 @@ static void centrimo_read_sequences(
   *seq_skipped = move;
   for (i--; i >= *seq_num; i--) (*sequences)[i] = NULL;
   *sequences = mm_realloc(*sequences, sizeof(SEQ_T*) * (*seq_num));
-  if (*seq_num == 0) die("Failed to find ANY sequences with the expected length %d\n", *seq_len);  
+  if (*seq_num == 0) die("File '%s' does not contain ANY sequences with the expected length (%d).\n", seq_file_name, *seq_len);  
 } // read_sequences
 
 /*************************************************************************
