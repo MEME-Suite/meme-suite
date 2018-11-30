@@ -11,7 +11,7 @@ use File::Path qw(rmtree);
 # You must set the OLD_MEME_BIN_DIR environment variable if you use --comprehensive since
 # it will test the ability to input motifs produced by that (older) version of MEME.
 my @dist_dirs = ($ENV{'MEME_DIST_DIR'});
-my $np = 5;
+my $np = &is_valgrind() ? 1 : 5;
 my $err = 0;
 if (&is_comprehensive()) {
   if (! defined $ENV{'OLD_MEME_BIN_DIR'}) {
@@ -119,6 +119,7 @@ foreach my $dist_dir (@dist_dirs) {
     print $tlog_fh '*' x 79 . "\n";
     print $tlog_fh 'Generating ' . $input->{prog} . " motifs...\n";
     print $tlog_fh &ExecUtils::stringify_args($opts{PROG}, @{$opts{ARGS}}), "\n";
+    $opts{VALGRIND} = "valgrind" if &is_valgrind();
     my $status = &ExecUtils::invoke(%opts);
     print $tlog_fh $messages;
     # now try to parse each motif
@@ -141,6 +142,7 @@ foreach my $dist_dir (@dist_dirs) {
 	);
 	# run the program
 	print $tlog_fh &ExecUtils::stringify_args($opts{PROG}, @{$opts{ARGS}}), "\n";
+        $opts{VALGRIND} = "valgrind" if &is_valgrind;
 	my $status2 = &ExecUtils::invoke(%opts);
 	print $tlog_fh $messages;
 	# count the number of generated EPS files

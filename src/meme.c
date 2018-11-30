@@ -148,7 +148,7 @@ int meme_main(
 
 #ifdef PARALLEL
   int start_start, incr;
-  (void) exec_parallel(argc, argv);     // Relaunch using MPI if -p <np> given.
+  exec_parallel(argc, argv);     // Relaunch using MPI if -p <np> given.
   // Initialize MPI. 
   mpInit(&argc, &argv);
   // turn off printing if parallel and not the main processor 
@@ -578,7 +578,7 @@ int meme_main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At mpFinalize\n", mpMyID()); fflush(stderr);
 #endif
-  mpFinalize();
+  if (dataset->mpi) mpFinalize();
 #endif
 
   return (output_error ? 1 : 0);

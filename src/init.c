@@ -142,6 +142,7 @@ void init_meme(
   bool show_version = false;
   char *np = NULL;
   bool sampling = true;		// sampling is on by default
+  static bool mpi = false;	// not using MPI
 
   spcons = new_string_list();	// initialize the consensus sequence list
 
@@ -285,6 +286,7 @@ void init_meme(
        NO_STATUS = true);
      DATA_OPTN(1, p, <np>, \t\tuse parallel version with <np> processors, np = _OPTION_);
      DATA_OPTN(1, sf, <sf>, \t\tprint <sf> as name of sequence file, sf = _OPTION_);
+     FLAG_OPTN(2, mpi, \t\tdo not use (set by exec_parallel), mpi = true);
      FLAG_OPTN(2, check_syntax, \t\tcheck input syntax and exit,
        check_syntax = true);
      FLAG_OPTN(1, V, \t\t\tverbose mode, VERBOSE = true);
@@ -303,10 +305,9 @@ void init_meme(
 #endif
 
 #ifndef PARALLEL
-  // check input arguments 
-  if (np != NULL) {
+  if (c_np != NULL) {
     fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Running Serial MEME.\n");
-  }
+  } 
 #endif
 
   // exit if check_syntax is on 
@@ -1279,6 +1280,8 @@ void init_meme(
   else {
     dataset->output_directory = *output_dirname;
   }
+
+  dataset->mpi = mpi;
 
   // set up return values 
   *model_p = model;

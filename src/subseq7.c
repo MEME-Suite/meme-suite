@@ -787,9 +787,11 @@ int align_top_subsequences(
       wN += esw;				/* total sequence wgt */
 
       // For CE/CD objfun:
-      double dist = fabs((y+w/2.0) - (s->length/2.0));	// distance between site-center and sequence-center
-      dist_sum += esw * dist;				// (weighted) sum of site distances from center
-      if (dist <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
+      if (objfun == CE || objfun == CD) {
+	double dist = fabs((y+w/2.0) - (s->length/2.0));	// distance between site-center and sequence-center
+	dist_sum += esw * dist;				// (weighted) sum of site distances from center
+	if (dist <= dataset->ce_max_dist) in_region += esw;	// (weighted) number of sites in central region
+      }
 
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */

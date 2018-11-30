@@ -109,6 +109,13 @@ int exec_parallel(
   //fputs("np is: ", stderr); fputs(np, stderr); fputs("\n", stderr); 
  
   if (np != NULL) {
+    // Check -p <np>
+    int i_np;
+    int found = sscanf(np, "%d", &i_np);
+    if (found == 0 || (found > 0 && i_np < 1)) {
+      die("Illegal use of `-p <np>': <np> must be a positive integer.\n");
+    }
+
     // Convert MPI_CMD and np to a string. 
     char *mpi_cmd = (char*) mm_malloc(strlen(xstr(MPI_CMD))+strlen(np)+2);
     sprintf(mpi_cmd, "%s %s", xstr(MPI_CMD), np);
@@ -123,11 +130,13 @@ int exec_parallel(
         mpi_args[n++] = token; 
         token = strtok(NULL, "\t ");
       }
-
+    
       // Increase the size of the args array and shift arguments down to make room for mpi_cmd
       int new_iargs = iargs+n;
-      args = (char **) realloc(args, (new_iargs+1) * sizeof(char *));
-      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i]; // shift n places down
+      args = (char **) realloc(args, (new_iargs+1+1) * sizeof(char *));
+      // add the -mpi argument to the end of the commands arguments
+      args[iargs++] = "-mpi";
+      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i]; // shift n places to the right
       args[n] = resolved_path;                          // put real path to parallel program here
       for (i=0; i < n; i++) args[i] = mpi_args[i];      // put in mpi_cmd arguments
       args[iargs+n] = NULL;                           // required by execvp

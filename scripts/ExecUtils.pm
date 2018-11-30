@@ -74,6 +74,11 @@ sub invoke {
     }
     push(@nice, 'nice', '-n', int($opts{NICE}));
   }
+  # valgrind?
+  my @valg = ();
+  if (defined($opts{VALGRIND})) {
+    @valg = ($opts{VALGRIND});
+  }
   # program
   die("No program passed to invoke") unless defined($opts{PROG});
   my $exe = (defined($opts{BIN}) ? &catfile($opts{BIN}, $opts{PROG}) : $opts{PROG});
@@ -153,7 +158,7 @@ sub invoke {
       select($old_fh);
     }
     # run the program, this call shouldn't return unless it fails
-    exec(@nice, $exe, @args);
+    exec(@nice, @valg, $exe, @args);
     die("Exec failed");
   }
   # parent process continues

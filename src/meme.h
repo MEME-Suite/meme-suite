@@ -425,6 +425,7 @@ typedef struct Dataset {
   					// 0 means need to normalize first time
   double *res_freq;			// average letter frequencies 
   // *** MEME parameters ***
+  bool mpi;				// hidden parameter set by exec_parallel
   bool invcomp;				// use both strands if true
   bool pal;                  		// DNA palindrome flag:
   					//  0 : no palindromes
