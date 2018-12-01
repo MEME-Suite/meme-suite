@@ -549,6 +549,9 @@ int meme_main(
     }
   } // !no_print
 
+  // save mpi flag
+  bool mpi = dataset->mpi;
+
   free_model(model);  
   free_model(neg_model);
   free_model(best_model);
@@ -578,7 +581,7 @@ int meme_main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At mpFinalize\n", mpMyID()); fflush(stderr);
 #endif
-  if (dataset->mpi) mpFinalize();
+  if (mpi) mpFinalize();
 #endif
 
   return (output_error ? 1 : 0);

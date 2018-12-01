@@ -118,6 +118,11 @@ THETA init_map(
 
   // create the array for the sequence to theta map 
   create_2array(map, double, alen_core+1, alen_core+1);
+  for (i = 0; i < alen_core+1; i++) {
+    for (j = 0; j < alen_core+1; j++) {  
+      map[i][j] = 0;
+    }
+  }
 
   switch (type) {
     case Uni: {

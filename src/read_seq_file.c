@@ -252,6 +252,7 @@ DATASET *read_seq_file(
   DATASET *dataset = (DATASET *) mm_malloc(sizeof(DATASET));
   dataset->alph = alph_hold(alph);
   dataset->invcomp = use_comp;
+  dataset->seed = 0;
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
   dataset->samples = NULL;		/* no samples */

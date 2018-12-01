@@ -141,8 +141,8 @@ void init_meme(
   char *plib_name = NULL; // use default library 
   bool show_version = false;
   char *np = NULL;
-  bool sampling = true;		// sampling is on by default
-  static bool mpi = false;	// not using MPI
+  bool sampling = true;	// sampling is on by default
+  bool mpi = false;	// not using MPI
 
   spcons = new_string_list();	// initialize the consensus sequence list
 

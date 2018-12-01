@@ -264,7 +264,7 @@ sub arguments {
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
     DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
-    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => []};
+    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], VALGRIND => undef};
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -332,7 +332,8 @@ sub arguments {
     'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ},
     'centrimo-flip'     => \$options->{CENTRIMO_FLIP},
     'spamo-skip'        => \$options->{SPAMO_SKIP},
-    'fimo-skip'        => \$options->{FIMO_SKIP}
+    'fimo-skip'         => \$options->{FIMO_SKIP},
+    'valgrind'		=> \$options->{VALGRIND}
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display version
@@ -562,8 +563,9 @@ sub run_job {
   # run the command
   my $time;
   my $oot; # out of time flag
+  $opts->{VALGRIND} = "valgrind" if (defined $opts->{VALGRIND});
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
-    TIME => \$time, OOT => \$oot); 
+    TIME => \$time, OOT => \$oot, VALGRIND => $opts->{VALGRIND}); 
   $logger->debug("Finished invoke of $name with status $status") if $logger;
   print $progress_log "Finished invoke:\n".
       "  name: $name  status: $status  time: $time" . 

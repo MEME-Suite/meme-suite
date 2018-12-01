@@ -132,6 +132,7 @@ MODEL *create_model(
   model->max_w = max_w;
   model->cons[0] = 0;
   model->cons0[0] = 0;
+  model->nsites_dis = MINSITES;
 
   model->iter = 0;
   model->objfun = objfun;
