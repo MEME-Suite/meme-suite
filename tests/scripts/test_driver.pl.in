@@ -63,7 +63,7 @@ test_driver [options] <TEST>+
       Run slow tests.
 
    --valgrind
-      Run tests under valgrind.
+      Run tests under valgrind.  Implies --noclean.
 
     --noclean
       Do not remove test files from passing tests.
@@ -214,7 +214,10 @@ sub setup {
   $ENV{'MEME_BIN_DIR'} = $src_dir;
   $ENV{'MEME_BIN_DIRS'} = $src_dir . ':' . $scripts_dir;
 
-  $cores = 1 if &is_valgrind();
+  if (&is_valgrind()) {
+    $cores = 1;
+    $noclean = 1;
+  }
 }
 
 sub teardown {

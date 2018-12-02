@@ -122,6 +122,7 @@ void init(data *d) {
   init_scores(d);
   init_dp(d);
   init_hit(d);
+  d->a.quiet = false; 
   // Create output directory unless text-only.
   if (! d->a.text_only) {
     if (create_output_directory(d->a.out_dir, d->a.clobber, !d->a.quiet)) {
