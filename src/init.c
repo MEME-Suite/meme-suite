@@ -305,7 +305,7 @@ void init_meme(
 #endif
 
 #ifndef PARALLEL
-  if (c_np != NULL) {
+  if (np != NULL) {
     fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Running Serial MEME.\n");
   } 
 #endif
