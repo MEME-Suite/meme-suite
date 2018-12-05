@@ -540,7 +540,7 @@ MemeMenu.data = {
         {
           "title": "Main Server",
           "info": "Go to the main MEME Suite site.",
-          "url": "@DEV_CONTACT@",
+          "url": "@SITE_URL@",
           "absolute": true
         },
         {
