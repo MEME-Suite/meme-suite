@@ -1679,8 +1679,8 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   // calculate the multiple test correction
   //
   n_bins = seq_len - get_motif_length(motif) + 1;
-  // Insure that we have at least one "negative bin", max_win < n_bins
   max_win = n_bins - 1;
+  // Insure that we have at least one "negative bin", max_win < n_bins
   if (options->max_win && options->max_win >= n_bins) {
     fprintf(stderr, "--maxreg (%d) too large for motif; setting to %d\n", options->max_win, max_win);
   } else if (options->max_win) {
@@ -1717,7 +1717,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
   }
   n_tests = n_windows * n_scores;
   log_n_tests = log(n_tests);
-  // fprintf(stderr, "w %d l %d min_win %d max_win %d n_windows %d n_scores %d n_tests %d\n", get_motif_length(motif), seq_len, min_win, max_win, n_windows, n_scores, n_tests);
+  //fprintf(stderr, "w %d l %d min_win %d max_win %d n_windows %d n_scores %d n_tests %d\n", get_motif_length(motif), seq_len, min_win, max_win, n_windows, n_scores, n_tests);
   // reset vars
   pve_index = neg_index = 0;
   reset_site_counts(buffers->pos_counts);
@@ -2075,10 +2075,19 @@ int main(int argc, char *argv[]) {
 
   // calculate and output the best windows for each motif
   int n_motifs_skipped = 0;
+  int n_motifs_too_wide = 0;
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
     db = arraylst_get(db_i, dbs);
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
+      // skip motif if too wide for sequences
+      if (motif->length >= seqlen) {
+        n_motifs_too_wide++;
+        DEBUG_FMT(NORMAL_VERBOSE, 
+          "Skipping motif %s (%d/%d) of width %d because it is too wide for the sequences (>= %d).\n", 
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), seqlen);
+        continue;
+      }
       // create the pssm
       pos_pssm = centrimo_make_pssm(bg_freqs, motif);
       // If required, do the same for the reverse complement motif.
@@ -2189,6 +2198,9 @@ int main(int argc, char *argv[]) {
   arraylst_destroy(destroy_motif_db, dbs);
   free_array(bg_freqs);
   cleanup_options(&options);
+  if (n_motifs_too_wide > 0) {
+    fprintf(stderr, "Warning: %d/%d motifs were skipped because they were too wide for the sequences (>= %d).\n", n_motifs_too_wide, motifN, seqlen);
+  }
   if (n_motifs_skipped > 0) {
     fprintf(stderr, "Warning: %d/%d motifs were skipped due to the score threshold ", n_motifs_skipped, motifN);
     if (options.use_pvalues) {
