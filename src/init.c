@@ -588,7 +588,8 @@ void init_meme(
 
   // Check that there are enough sequences.
   if (mtype != Tcm && dataset->n_samples < 2) {
-    fprintf(stderr, "Your (primary) dataset must contain at least 2 sequences.\n");
+    fprintf(stderr, "Your (primary) dataset must contain at least 2 sequences unless you choose the"
+	"'Any Number of Repetitions' site distribution model'.\n");
     exit(1);
   }
 

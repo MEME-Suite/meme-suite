@@ -160,27 +160,27 @@
       are distributed among the sequences. Selecting the correct type of
       distribution improves the sensitivity and quality of the motif search.</p>
       <dl>
-        <dt>Zero or one occurrence per sequence</dt>
+        <dt>Zero or One Occurrence per Sequence (zoops)</dt>
         <dd>MEME assumes that each sequence may contain <b>at most</b> one
         occurrence of each motif. This option is useful when you suspect that
         some motifs may be missing from some of the sequences. In that case, the
-        motifs found will be more accurate than using the one occurrence per
-        sequence option. This option takes more computer time than the one 
-        occurrence per sequence option (about twice as much) and is slightly less
+        motifs found will be more accurate than using the One Occurrence per
+        Sequence option. This option takes more computer time than the One 
+        Occurrence Per Sequence option (about twice as much) and is slightly less
         sensitive to weak motifs present in all of the sequences.</dd>
-        <dt>One occurrence per sequence</dt>
+        <dt>One Occurrence Per Sequence (oops)</dt>
         <dd>MEME assumes that each sequence in the dataset contains
         <b>exactly</b> one occurrence of each motif. This option is the fastest
         and most sensitive but the motifs returned by MEME will be "blurry" (less specific) 
         if they do not occur in every input sequence.</dd>
-        <dt>Any number of repetitions</dt>
+        <dt>Any Number of Repetitions (anr)</dt>
         <dd>MEME assumes each sequence may contain <b>any number</b> of
         non-overlapping occurrences of each motif. This option is useful when
         you suspect that motifs repeat multiple times within a single sequence.
         In that case, the motifs found will be much more accurate than using one
         of the other options. This option can also be used to discover repeats
         within a single sequence. This option takes much more computer time than
-        the one occurrence per sequence option (about ten times as much) and is
+        the One Occurrence Per Sequence option (about ten times as much) and is
         somewhat less sensitive to weak motifs that do not repeat within a
         single sequence than the other two options.</dd>
       </dl>
@@ -220,9 +220,9 @@
       the primary sequence set:</p>
       <table>
       <tr><th>Distribution</th><th>Minimum</th><th>Maximum</th></tr>
-      <tr><td>Zero or one occurrence per sequence</td><td>sqrt(n)</td><td>n</td></tr>
-      <tr><td>One occurrence per sequence</td><td>n</td><td>n</td></tr>
-      <tr><td>Any number of repetitions</td><td>sqrt(n)</td><td>min(5*n, 600)</td></tr>
+      <tr><td>Zero or One Occurrence per Sequence</td><td>sqrt(n)</td><td>n</td></tr>
+      <tr><td>One Occurrence per Sequence</td><td>n</td><td>n</td></tr>
+      <tr><td>Any Number of Repetitions</td><td>sqrt(n)</td><td>min(5*n, 600)</td></tr>
       </table>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -326,9 +326,9 @@
             <h4 class="meme">How do you expect motif sites to be distributed in sequences?
             <div class="help" data-topic="pop_dist"></div></h4>
             <select class="meme" name="dist" id="dist">
-              <option value="zoops" selected><b>Zero or one</b> occurrence per sequence</option>
-              <option value="oops" ><b>One</b> occurrence per sequence</option>
-              <option value="anr" ><b>Any number</b> of repetitions</option>
+              <option value="zoops" selected>Zero or One Occurrence Per Sequence (zoops)</option>
+              <option value="oops" >One Occurrence Per Sequence (oops)</option>
+              <option value="anr" >Any Number of Repetitions (anr)</option>
             </select> 
           </div>
           <!-- /distribution -->

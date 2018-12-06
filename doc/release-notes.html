@@ -24,7 +24,18 @@
 	  Bug fixes:
 	  <ul>
 	    <li>Fixed CentriMo bug: crashed if a motif was as wide or wider than the sequences; now it skips the motif and prints a warning.</li>
-      <ul>
+            <li>Fixed AME bug: could crash if there was only one sequence in the input.</li>
+          </ul>
+        <li>
+	  Improvements
+	  <ul>
+	    <li>AME: Checks that there are a total of at least 2 primary and control sequences.</li>
+	    <li>AME webserver: Checks that there are a total of at least 2 primary and control sequences.</li>
+	    <li>MEME webserver: Checks that there are at least 2 primary sequences unless you specify
+		the 'Any Number of Repetitions' site distribution.</li>
+          </ul>
+        </li>
+      </ul>
     </p>
 
     <p>

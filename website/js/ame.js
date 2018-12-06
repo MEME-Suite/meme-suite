@@ -33,18 +33,41 @@ function register_component(id, element, controler) {
 function check() {
   "use strict";
   var alphs = null;
+  var min_seqs = 2;		// Change MIN_SEQS in src/ame.c too if this changes.
+  var num_sequences = 0;
+  var num_control_sequences = 0;
   if (alphabet != null) {
     alphs = alphabet.get_alphabets();
   }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
+    if (sequences.source.value == "file") {
+      num_sequences = sequences.file_dbh.sequence_count;
+    } else if (sequences.source.value == "text") {
+      num_sequences = sequences.text_dbh.sequence_count;
+    }
   }
   if ($("generate_off").checked) {
     if (control_sequences != null) {
       if(!control_sequences.check(alphs)) return false;
       if (alphs == null) alphs = control_sequences.get_alphabets();
+      if (control_sequences.source.value == "file") {
+	num_control_sequences = control_sequences.file_dbh.sequence_count;
+      } else if (control_sequences.source.value == "text") {
+	num_control_sequences = control_sequences.text_dbh.sequence_count;
+      }
     }
+  } else if ($("generate_on").checked) {
+    num_control_sequences = num_sequences;
+  }
+  // Check that there will be at least min_seqs sequences between
+  // the primary and control sequences.
+  if (num_sequences + num_control_sequences < min_seqs) {
+    alert("Please provide a total of at least " + min_seqs + " primary and control sequences.\n" +
+	"Your input contains " + num_sequences + " primary and " +
+        num_control_sequences + " control sequences.\n");
+    return false;
   }
   if (motifs != null) {
     if(!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
@@ -143,7 +166,6 @@ function on_pageshow() {
   sequences._source_update();
   control_sequences._source_update();
   background._source_update();
-  update_compare();
 }
 
 function on_load() {

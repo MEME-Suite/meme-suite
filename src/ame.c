@@ -44,6 +44,7 @@
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
+#define MIN_SEQS 2		// Require at least this many sequences in primary and control sets to prevent crashing.  Change min_seqs to match in website/js/ame.js if this changes.
 #define MIN_PEARSON_SAMPLES 30	// Don't trust p-value estimate below 30 samples.
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1
@@ -433,7 +434,7 @@ static void ame_read_sequences(
     int length = get_seq_length((*sequences)[i]);
     if (length < max_width) {
       char *name = get_seq_name((*sequences)[i]);
-      DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d)\n", 
+      DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d).\n", 
 	type, name, seq_source, length, max_width);
     } else {
       total_length += length;
@@ -441,11 +442,11 @@ static void ame_read_sequences(
     }
   }
 
-  if (j == 0) die("All %ssequences are shorter than the longest motif (%d).\n", max_width);
+  if (j == old_num_seqs) die("All %ssequences are shorter than the longest motif (%d).\n", type, max_width);
 
   if (j != *num_seqs) {
-    DEBUG_FMT(NORMAL_VERBOSE, "Warning: Removed %d primary sequence(s) that were shorter than the longest motif (%d)\n", 
-      *num_seqs-j, max_width);
+    DEBUG_FMT(NORMAL_VERBOSE, "Warning: Removed %d %ssequence(s) that were shorter than the longest motif (%d).\n", 
+      *num_seqs-j, type, max_width);
   }
   *num_skipped = *num_seqs - j;	// number of sequences skipped (from this file)
   *num_seqs = j;		// number of sequences saved (from all files)
@@ -2787,11 +2788,16 @@ int main(int argc, char *argv[]) {
     } else {
       DEBUG_MSG(NORMAL_VERBOSE, "Loading control sequences.\n");
       get_fasta_scores = false;		// Never read FASTA scores from control sequences.
-      ame_read_sequences(max_width, options.alphabet, options.control_filename, "control", 
+      ame_read_sequences(max_width, options.alphabet, options.control_filename, "control ", 
 	&num_seqs, &neg_num_skipped, &avg_length, &sequences, get_fasta_scores, &fasta_scores, &seq_fscores);
       neg_num_seqs = num_seqs - options.fix_partition;
     }
   } // control
+
+  if (num_seqs < MIN_SEQS) {
+    die("You must provide a total of at least %d (valid) primary and control sequences.\n"
+        "(%d primary and %d control sequences were removed.)\n", MIN_SEQS, num_skipped, neg_num_skipped);
+  }
 
   // Check that fix_partition value is legal.
   if (options.fix_partition > num_seqs) {

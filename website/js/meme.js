@@ -30,10 +30,23 @@ function register_component(id, element, controler) {
 function check() {
   "use strict";
   var alphs = null;
+  var min_seqs = 2;
+  var num_sequences = 0;
   if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
+    if (sequences.source.value == "file") {
+      num_sequences = sequences.file_dbh.sequence_count;
+    } else if (sequences.source.value == "text") {
+      num_sequences = sequences.text_dbh.sequence_count;
+    }
+  }
+  // Make sure there is at least min_seqs sequences unless ANR.
+  if (num_sequences < min_seqs && $("dist").value != "anr") {
+    alert("Please provide at least " + min_seqs + " primary sequences or\n" +
+        "select the 'Any Number of Repetitions' site distribution.\n");
+    return false;
   }
   if ( ! $("classic").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
