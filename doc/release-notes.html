@@ -25,6 +25,7 @@
 	  <ul>
 	    <li>Fixed CentriMo bug: crashed if a motif was as wide or wider than the sequences; now it skips the motif and prints a warning.</li>
             <li>Fixed AME bug: could crash if there was only one sequence in the input.</li>
+            <li>Fixed SpaMo bug: memory leak would exhaust memory with big input files.</li>
           </ul>
         <li>
 	  Improvements
@@ -33,7 +34,18 @@
 	    <li>AME webserver: Checks that there are a total of at least 2 primary and control sequences.</li>
 	    <li>MEME webserver: Checks that there are at least 2 primary sequences unless you specify
 		the 'Any Number of Repetitions' site distribution.</li>
+	    <li>MEME: reduce the amount of memory required, especially with the ANR model.  With ANR,
+		no more than 2,000,000 local maxima will ever be stored (1,000,000 each for primary and 
+		control sequences).</li>
+	    <li>FASTA input: programs will now skip sequences that are too long, rather than dying.
           </ul>
+        </li>
+        <li>
+	  Documentation
+	  <ul>
+	    <li>MEME: Clarify that -nsites and -maxsites override -csites if the model is ANR, 
+		and correct the description of the default for -maxsites.</li>
+	  </ul>
         </li>
       </ul>
     </p>

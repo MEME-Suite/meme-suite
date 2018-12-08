@@ -70,6 +70,17 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 // The pointer to zi is offset to point to Z_i=0 
 #define Zi(j) (zi[(j)])
 
+// Put a bound on the number of local maxima/dataset to keep memory under control.
+#define MAX_LOCAL_MAXIMA 1000000
+
+// Possible maxima for a set of datasets and model type and width combination.
+// With TCM model, there is a hard limit; otherwise one per sequence.
+#define pmax(p, c, m, w) (\
+  (m)==Tcm ? \
+    MIN(2*MAX_LOCAL_MAXIMA, ps((p), (w)) + ((c) ? ps((c), (w)) : 0 ) ) : \
+      ((c)==NULL ? (p)->n_samples : (p)->n_samples+(c)->n_samples) \
+  )
+
 // possible sites for a dataset, width combination 
 #define ps(d, w) MAX((d)->n_samples,((d)->total_res-((d)->n_samples * ((w)-1))))
 

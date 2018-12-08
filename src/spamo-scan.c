@@ -140,6 +140,7 @@ static inline ARRAY_T* best_in_region(
     myfree(hits_lo);
     return hits_array;
   } else {
+    myfree(hits_lo);
     return NULL;
   }
 
