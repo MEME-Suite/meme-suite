@@ -138,8 +138,10 @@
         sequence name is the string following the initial '&gt;' up to the first
         white space character. If the sequence name is of the form
         <code>text:number-number</code>, then the text portion will be used as the
-        sequence name. The numbers will be used as genomic coordinates, and the
-        first number will be used as the coordinate of the first position of
+        sequence name. If the <span class="popt">--parse-genomic-coord</span>
+        option is specified,
+        the numbers will be assumbed to be the genomic coordinates of the sequence. 
+        The first number will be used as the coordinate of the first position of
         the sequence. In all other cases the coordinate of the first position of
         the sequence is taken as 1.</p>
 
@@ -196,17 +198,18 @@
             <tr>
               <th colspan="4">General Options</th>
             </tr>
+            <tr>
+              <td class="popt">--alpha</td><td><span class="pdat">num</span></td>
+              <td>The alpha parameter for calculating position-specific priors,
+		used in conjunction with the <span class="popt">psp</span> option.
+              <span class="pdat">num</span> represents the fraction of all transcription factor binding 
+              sites that are binding sites for the TF of interest.
+              <span class="pdat">num</span> must be between 0 and 1.</td>
+              <td>An value of 1 is used.</td>
+            </tr>
             <script>
 	      wropt("all-bg", {"ddash": true, "bfile": true});
             </script>
-            <tr>
-              <td class="popt">--max-strand</td><td>&nbsp;</td>
-              <td>If matches on both strands at a given position satisfy the
-              output threshold, only report the match for the strand with the
-              higher score.  If the scores are tied, the matching strand is
-              chosen at random.</td>
-              <td>Both matches are reported.</td>
-            </tr>
             <tr>
               <td class="popt">--max-stored-scores</td><td><span class="pdat">max</span></td>
               <td>Set the maximum number of scores that will be stored.
@@ -217,6 +220,14 @@
               the q-value calculation will be approximate.
               </td>
               <td>The maximum number of stored matches is 100,000.</td>
+            </tr>
+            <tr>
+              <td class="popt">--max-strand</td><td>&nbsp;</td>
+              <td>If matches on both strands at a given position satisfy the
+              output threshold, only report the match for the strand with the
+              higher score.  If the scores are tied, the matching strand is
+              chosen at random.</td>
+              <td>Both matches are reported.</td>
             </tr>
             <tr>
               <td class="popt">--motif</td><td><span class="pdat">id</span></td>
@@ -244,17 +255,9 @@
             <script>
               wropt("all-o", {"ddash": true, "dir": "fimo_out"});
               wropt("all-oc", {"ddash": true, "dir": "fimo_out"});
+              wropt("all-pgc", {"ddash": true});
               wropt("all-psp", {"ddash": true});
             </script>
-            <tr>
-              <td class="popt">--alpha</td><td><span class="pdat">num</span></td>
-              <td>The alpha parameter for calculating position-specific priors,
-		used in conjunction with the <span class="popt">psp</span> option.
-              <span class="pdat">num</span> represents the fraction of all transcription factor binding 
-              sites that are binding sites for the TF of interest.
-              <span class="pdat">num</span> must be between 0 and 1.</td>
-              <td>An value of 1 is used.</td>
-            </tr>
             <tr>
               <td class="popt">--prior-dist</td><td><span class="pdat">file</span></td>
               <td>File containing binned distribution of priors.
