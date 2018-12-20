@@ -1,9 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alph;
-import au.edu.uq.imb.memesuite.data.MotifDataSource;
-import au.edu.uq.imb.memesuite.data.MotifInfo;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -30,6 +27,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   private ComponentMotifs primary;
   private ComponentMotifs secondaries;
   private ComponentSequences sequences;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
@@ -46,6 +44,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     public boolean dumpseqs;
     public boolean xalph;
     public Integer margin;
+    public Background background;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -55,6 +54,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       out.property("secondaries", secondaries);
       out.property("dumpseqs", dumpseqs);
       out.property("xalph", xalph);
+      out.property("background", background);
       if (margin != null) out.property("margin", margin);
       out.endObject();
     }
@@ -82,6 +82,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   //      Options:
   //        -uploaded <file>  file containing uploaded secondary motif database
   //        -margin <margin>  margin parameter passed to spamo
+  //        -bgfile <file>    background file (0-order)
   //        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
   //        -help             brief help message
       StringBuilder args = new StringBuilder();
@@ -98,6 +99,13 @@ public class Spamo extends SubmitJob<Spamo.Data> {
           addArgs(args, file.getFileName());
         }
       }
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bgfile", background.getBfile().getName());
+      } else if (background.getSource() == Background.Source.UNIFORM) {
+        addArgs(args, "-bgfile", "--uniform--"); // Use uniform background
+      } else if (background.getSource() == Background.Source.MEME) {
+        addArgs(args, "-bgfile", "--motif--"); // Use background in motif file
+      }
       return args.toString();
     }
   
@@ -109,6 +117,8 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       if (secondaries != null && secondaries instanceof MotifDataSource) {
         list.add((MotifDataSource) secondaries);
       }
+      if (background.getSource() == Background.Source.FILE)
+        list.add(background.getBfile());
       return list;
     }
   
@@ -132,6 +142,15 @@ public class Spamo extends SubmitJob<Spamo.Data> {
               ((MotifDataSource) secondaries).getFile());
         }
       }
+//System.out.printf("Hi %s\n", background.getSource().toString());
+System.out.printf("Spamo cleanup background = %d\n", background);
+if (background != null) {System.out.printf("Spamo cleanup background = %s\n", background.toString());}
+      if (background.getSource() == Background.Source.FILE) {
+        if (!background.getBfile().getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " +
+              background.getBfile().getFile());
+        }
+      }
     }
   }
 
@@ -149,6 +168,8 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     primary = new ComponentMotifs(context, tmplMain.getSubtemplate("primary"));
     secondaries = new ComponentMotifs(context, tmplMain.getSubtemplate("secondaries"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
+System.out.printf("Spamo init background = %s\n", background.toString());
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
@@ -185,6 +206,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     main.set("sequences", sequences.getComponent());
     main.set("primary", primary.getComponent(request.getParameter("motifs_embed")));
     main.set("secondaries", secondaries.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));

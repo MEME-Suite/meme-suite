@@ -269,6 +269,7 @@ void scan_spamo_secondary(
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
+    if (matches[sequence->index]) free_array(matches[sequence->index]);
     matches[sequence->index] = best_in_region(pssm, pssm_rc, sequence, regions, score_threshold, hits, hits_size, use_best_secondary);
   }
   //clean up the PSSMs

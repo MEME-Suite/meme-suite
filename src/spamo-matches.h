@@ -101,6 +101,7 @@ typedef struct {
   bool passes_evalue_cutoff;
   int *seqs;       // the ids of the best sequences
   int seq_count;
+  int norients;		// number of orientations
 } SECONDARY_MOTIF_T;
 
 typedef struct {

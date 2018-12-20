@@ -119,7 +119,7 @@
 	  specify the <code>--transfac</code>.  You can convert many other motif formats to MEME format
 	  using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
 	  available with the MEME Suite.  Input motifs that are likely to appear in the
-	  sequences.</p>
+	  sequences.  <b>Note: </b>All motifs must have width at least 2.</p>
 	</div>
 
         <h4><span class='popt'>&lt;sequence file&gt;</h4>
@@ -216,9 +216,17 @@
 	      <td>The maximum number of stored matches is 100,000.</td>
 	    </tr>
 	    <tr>
+	      <td class="popt">--max-total-width</td><td><span class="pdat">max</span></td>
+	      <td>Limit the combined width of all the input motifs to no more than 
+		<span class="pdat">max</span> columns.  This can be set to prevent
+		jobs from exceeding the available memory.  The memory requirements
+		of MCAST are quadratic in the combined widths of the motifs, and
+		can reach 5Gb when the combined width is greater than 8000 columns.</td>
+	      <td>MCAST does not limit the combined width of all motifs.</td>
+	    <tr>
 	      <td class="popt">--motif-pthresh</td><td><span class="pdat">pthresh</span></td>
-	      <td>sets the scale for calculating pscores for motif hits. The
-	      p-score for a hit with p-value <span class="pdat">p</span> is
+	      <td>Set the scale for calculating pscores for motif hits. The
+	      pscore for a hit with <i>p</i>-value <span class="pdat">p</span> is
 	      <div class="indent">
 		S = -log<sub>2</sub>(<span class="pdat">p</span>/<span class="pdat">pthresh</span>),
 	      </div>
@@ -278,7 +286,7 @@
 		A 0-order Markov model of nucleotide frequencies will be created by
 		choosing a GC content at random between the observed minimum and maximum values.
 		This model will be used to generate synthetic sequences, and the synthetic sequences
-		will be used to estimate the distribution of p-values.
+		will be used to estimate the distribution of <i>p</i>-values.
               </td>
 	      <td>No synthetic sequences will be generated.</td>
 	    </tr>

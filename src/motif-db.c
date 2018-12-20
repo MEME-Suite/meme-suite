@@ -77,16 +77,35 @@ MOTIF_DB_T* create_motif_db(
 } // create_motif_db
 
 /**************************************************************************
- * Destroy the motif db.
+ * Used by destroy_motif_db and destroy_motif_db_not_motifs.
  **************************************************************************/
-void destroy_motif_db(void *ptr) {
+static void destroy_motif_db2(void *ptr, bool save_motifs) {
   MOTIF_DB_T *db = (MOTIF_DB_T *)ptr;
   free(db->source);
   free(db->name);
+  if (save_motifs) {
+    arraylst_destroy(NULL, db->motifs);
+  } else {
+    arraylst_destroy(destroy_motif, db->motifs);
+  }
   if (db->matched_motifs) rbtree_destroy(db->matched_motifs);
   memset(db, 0, sizeof(MOTIF_DB_T));
   free(db);
 } // destroy_motif_db
+
+/**************************************************************************
+ * Destroy the motif db.
+ **************************************************************************/
+void destroy_motif_db(void *ptr) {
+  destroy_motif_db2(ptr, false);
+}
+
+/**************************************************************************
+ * Destroy the motif db but not the motifs.
+ **************************************************************************/
+void destroy_motif_db_not_motifs(void *ptr) {
+  destroy_motif_db2(ptr, true);
+}
 
 /******************************************************************
  *
@@ -276,9 +295,9 @@ destroy_motif:
       die("No motifs with names matching the %d given patterns were found in file '%s'.\n", 
         arraylst_size(include_patterns), motif_source);
     } else if (check_exclude_patterns) {
-      fprintf(stderr, "Warning: Motif file '%s' contains no motifs or all were excluded.\n", motif_source);
+      fprintf(stderr, "Warning: Motif file '%s' contains no valid motifs or all were excluded.\n", motif_source);
     } else {
-      fprintf(stderr, "Warning: Motif file '%s' contains no motifs.\n", motif_source);
+      fprintf(stderr, "Warning: Motif file '%s' contains no valid motifs.\n", motif_source);
     }
   } else if (include_patterns && motifs_found < arraylst_size(include_patterns)) {
     DEBUG_FMT(NORMAL_VERBOSE, "Only %d motif names in file '%s' matched the %d patterns you specified.\n",

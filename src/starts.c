@@ -278,6 +278,7 @@ static void global_search (
     // memory usage concerns. This did not appear necessary in our studies.
     int n_bins = MIN(max_novel, MAX_BINS);
     evaluated_seed_ht = hash_create(n_bins, NULL);
+    //evaluated_seed_ht = hash_create(n_bins, free);
   }
   
   // Perform substring search:

@@ -127,10 +127,11 @@
       <p>The background model normalizes for biased distribution of
       individual letters in your sequences.
       By default CentriMo will create a 0-order Markov sequence model from 
-      the letter frequencies in the primary input sequences.</p>
-      <p>Alternatively, you can specify a file containing a sequence model in
-      <a href="../doc/bfile-format.html">Markov background model format</a> by 
-      selecting 'Upload background model'.</p>
+      the letter frequencies in the primary input sequences.
+      You may also choose to use a uniform background model or to use
+      the background model specified by the motifs.</p>
+      <p>Alternately you may select "Upload background" and input a file containing
+      a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a script named
       "fasta-get-markov" that you can use to create sequence model files in
       the correct format from a FASTA sequence file.</p>
@@ -359,8 +360,9 @@
 
               <!--{bfile}-->
                 <!--{prefix}-->background<!--{/prefix}-->
-                <!--{alphabets}-->DNA<!--{/alphabets}-->
                 <!--{enable_zero_order/}-->
+		<!--{enable_uniform/}-->
+		<!--{enable_meme/}-->
                 <!--{enable_upload/}-->
                 <!--{selected}-->zero<!--{/selected}-->
                 <!--{register}-->register_component<!--{/register}-->

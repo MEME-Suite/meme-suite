@@ -31,6 +31,7 @@ public class Background implements JsonWr.JsonValue {
     public int getGeneratedOrder() {
       return this.modelOrder;
     }
+  
   }
   private Source source;
   private NamedFileDataSource bfile;
@@ -48,6 +49,12 @@ public class Background implements JsonWr.JsonValue {
     if (this.source != Source.FILE) throw new IllegalStateException(
         "Can't get the file of a background that does not have one!");
     return this.bfile;
+  }
+
+  @Override
+  public String toString() {
+    String buffer = " Background " + " source " + source;
+    return buffer;
   }
 
   @Override

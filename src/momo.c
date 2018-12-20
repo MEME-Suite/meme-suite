@@ -123,7 +123,7 @@ static SUMMARY_T init_summary() {
   summary.alph_letters = alph_letters;
   
   // cleanup
-  char* stored_string = str_destroy(alph_letters_string, 1);
+  char* stored_string = str_destroy(alph_letters_string, true);
   return summary;
 }
 
@@ -392,7 +392,9 @@ static MOMO_OPTIONS_T process_momo_command_line(
       char * pch = strtok(value, ",");
       options.filter_field = pch;
       pch = strtok(NULL, ",");
-      if (strcmp(pch, "le") == 0) {
+      if (pch == NULL) {
+        die ("Error reading filter field.");
+      } else if (strcmp(pch, "le") == 0) {
         options.filter_type = Le;
       } else if (strcmp(pch, "lt") == 0) {
         options.filter_type = Lt;
@@ -403,9 +405,12 @@ static MOMO_OPTIONS_T process_momo_command_line(
       } else if (strcmp(pch, "ge") == 0) {
         options.filter_type = Ge;
       } else {
-        die ("Error reading filter argument");
+        die ("Error reading filter comparison type.");
       }
       pch = strtok(NULL, ",");
+      if (pch == NULL) {
+        die ("Error reading filter threshold.");
+      }
       options.filter_threshold = atof(pch);
     }
     else if (strcmp(option_name, "hash-fasta") == 0){

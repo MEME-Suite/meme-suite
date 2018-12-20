@@ -103,20 +103,35 @@ EXAMPLE_OUTPUT_FILES = \
   mcast_example_output_files/mcast.tsv \
   mcast_example_output_files/mcast.xml \
   meme_example_output_files/logo1.eps \
+  meme_example_output_files/logo1.eps.orig \
   meme_example_output_files/logo1.png \
+  meme_example_output_files/logo1.png.orig \
   meme_example_output_files/logo2.eps \
+  meme_example_output_files/logo2.eps.orig \
   meme_example_output_files/logo2.png \
+  meme_example_output_files/logo2.png.orig \
   meme_example_output_files/logo3.eps \
+  meme_example_output_files/logo3.eps.orig \
   meme_example_output_files/logo3.png \
+  meme_example_output_files/logo3.png.orig \
   meme_example_output_files/logo_rc1.eps \
+  meme_example_output_files/logo_rc1.eps.orig \
   meme_example_output_files/logo_rc1.png \
+  meme_example_output_files/logo_rc1.png.orig \
   meme_example_output_files/logo_rc2.eps \
+  meme_example_output_files/logo_rc2.eps.orig \
   meme_example_output_files/logo_rc2.png \
+  meme_example_output_files/logo_rc2.png.orig \
   meme_example_output_files/logo_rc3.eps \
+  meme_example_output_files/logo_rc3.eps.orig \
   meme_example_output_files/logo_rc3.png \
+  meme_example_output_files/logo_rc3.png.orig \
   meme_example_output_files/meme.html \
+  meme_example_output_files/meme.html.orig \
   meme_example_output_files/meme.txt \
+  meme_example_output_files/meme.txt.orig \
   meme_example_output_files/meme.xml \
+  meme_example_output_files/meme.xml.orig \
   memechip_example_output_files/align_msgs.txt \
   memechip_example_output_files/background \
   memechip_example_output_files/centrimo_out/centrimo.html \

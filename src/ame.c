@@ -217,7 +217,7 @@ AME_RESULT_T *init_result(AME_RESULT_T *new_result,
 ) {
   if (!new_result) new_result = mm_malloc(sizeof(AME_RESULT_T));
   new_result->db_idx = db_idx;
-  new_result->motif = duplicate_motif(motif);
+  new_result->motif = motif;
   new_result->pos = pos;
   new_result->neg = neg;
   new_result->tp = tp;
@@ -436,6 +436,7 @@ static void ame_read_sequences(
       char *name = get_seq_name((*sequences)[i]);
       DEBUG_FMT(NORMAL_VERBOSE, "Removing %ssequence '%s' from file '%s' because it is shorter (%d) than widest motif (%d).\n", 
 	type, name, seq_source, length, max_width);
+      free_seq((*sequences)[i]);
     } else {
       total_length += length;
       (*sequences)[j++] = (*sequences)[i];
@@ -1135,6 +1136,7 @@ void ame_getopt(int argc, char *argv[]) {
   }
   char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
   options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+  myfree(path);
   if (! options.noseq) {
     path = make_path_to_file(options.outputdir, SEQ_FILENAME);
     options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
@@ -1584,6 +1586,11 @@ AME_RESULT_T *ame_do_pearson_test(
       }
     }
   }
+
+  // Free the arrays.
+  free(x);
+  free(y);
+
   // Record the number of tests.
   lowest_motif_result->num_tests = max(1, num_tests);
   return lowest_motif_result;
@@ -2691,8 +2698,8 @@ AME_RESULT_T **compute_motif_enrichment(
       //fprintf(stdout, "min %f max %f median %f max median %f\n", *min_sequence_score,*max_sequence_score,  median, *max_median_sequence_score);
       // Free memory associated with this motif.
       free_pssm(pssm);
-      free_pssm(rc_pssm);
-      destroy_motif(rc_motif);
+      if (rc_pssm) free_pssm(rc_pssm);
+      if (rc_motif) destroy_motif(rc_motif);
       myfree(scores);
     } // motif
   } // motif DB
@@ -2755,7 +2762,7 @@ int main(int argc, char *argv[]) {
   );
 
   // Load the primary sequences.
-  SEQ_T **sequences = NULL; 
+  SEQ_T **sequences = NULL;
   char *type = options.control_filename ? "primary " : "single set of ";
   DEBUG_FMT(NORMAL_VERBOSE, "Loading %ssequences.\n", type);
   int num_seqs = 0, num_skipped = 0;
@@ -2862,6 +2869,11 @@ int main(int argc, char *argv[]) {
     max_sequence_score,
     max_median_sequence_score
   );
+
+  // Free the motif databases.
+  arraylst_destroy(destroy_motif_db, dbs);
+
+  for (i=0; i<num_seqs; i++) free_seq(sequences[i]);
 
   cleanup_options();
 

@@ -1,0 +1,2411 @@
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:localtime
+   fun:STR_time
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_ZL23_collecting_in_criticalv
+   fun:lookUpImpOrForward
+   fun:lookUpImpOrForward
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+   fun:bootstrap_look_up2
+   fun:___notify_lib_init_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:mm_realloc
+   fun:resize
+   fun:str_vappendf
+   fun:str_appendf
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:mm_realloc
+   fun:resize
+   fun:str_vappendf
+   fun:str_appendf
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:mm_realloc
+   fun:resize
+   fun:str_vappendf
+   fun:str_appendf
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:mm_realloc
+   fun:resize
+   fun:str_vappendf
+   fun:str_appendf
+   fun:ghostscript_version
+   fun:eps_to_png2
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:objc_destroyWeak
+   fun:lookUpImpOrForward
+   fun:call_load_methods
+   fun:NXMapRemove
+   fun:objc_msgSendSuper2
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+   fun:bootstrap_look_up2
+   fun:___notify_lib_init_block_invoke
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:objc_destroyWeak
+   fun:lookUpImpOrForward
+   fun:call_load_methods
+   fun:NXMapRemove
+   fun:objc_msgSend
+   fun:_xpc_serializer_dispose
+   fun:_xpc_dispose
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:call_load_methods
+   fun:call_load_methods
+   fun:prepare_load_methods
+   fun:class_createInstance
+   fun:class_createInstance
+   fun:class_createInstance
+   fun:NXMapRemove
+   fun:objc_msgSend
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+   fun:libdispatch_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__Balloc_D2A
+   fun:__d2b_D2A
+   fun:__dtoa
+   fun:__vfprintf
+   fun:__v2printf
+   fun:vfprintf_l
+   fun:fprintf
+   fun:print_dataset_summary
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:mm_realloc
+   fun:resize
+   fun:str_vappendf
+   fun:str_appendf
+   fun:eps_to_png2
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__parsefloat_buf
+   fun:__svfscanf_l
+   fun:fscanf
+   fun:ghostscript_version
+   fun:eps_to_png2
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+   fun:libdispatch_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__smakebuf
+   fun:__srefill0
+   fun:__srefill
+   fun:__srget
+   fun:fgetc
+   fun:read_sequence
+   fun:read_seq_file
+   fun:init_meme
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_register
+   fun:ompi_mpi_register_params
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:__si_module_static_ds_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_ds
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:__si_module_static_mdns_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_mdns
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:__si_module_static_file_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_file
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:__si_module_static_cache_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_cache
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_register
+   fun:mca_pml_base_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_component_var_register
+   fun:libevent2021_register
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_register
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+   fun:si_module_with_name
+   fun:getaddrinfo
+   fun:opal_net_isaddr
+   fun:orte_proc_info
+   fun:orte_init
+   fun:ompi_mpi_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_output_set_output_file_info
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:__si_module_static_ds_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_ds
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+   fun:si_module_with_name
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_add
+   fun:ompi_message_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mm_malloc
+   fun:str_create
+   fun:get_single_letter_consensus
+   fun:print_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:realloc
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:realloc
+   fun:opal_progress_register
+   fun:mca_pml_base_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:do_open
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:do_open
+   fun:orte_dt_init
+   fun:orte_ess_base_std_prolog
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:do_open
+   fun:mca_pml_ob1_component_open
+   fun:mca_base_framework_components_open
+   fun:mca_pml_base_open
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_net_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_ZL23_collecting_in_criticalv
+   fun:lookUpImpOrForward
+   fun:lookUpImpOrForward
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+   fun:bootstrap_look_up2
+   fun:___notify_lib_init_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_thread_get_self
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:do_open
+   fun:pml_v_output_open
+   fun:mca_pml_v_component_open
+   fun:mca_base_framework_components_open
+   fun:mca_pml_base_open
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_add
+   fun:mca_pml_base_open
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mm_malloc
+   fun:str_create
+   fun:get_single_letter_consensus
+   fun:record_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_argv_append_nosize
+   fun:opal_show_help_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:LI_get_thread_info
+   fun:LI_set_thread_item
+   fun:getpwuid
+   fun:orte_session_dir_get_name
+   fun:orte_session_dir
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:localtime
+   fun:STR_time
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_libevent2021_event_mm_calloc_
+   fun:opal_libevent2021_event_config_new
+   fun:opal_event_init
+   fun:opal_event_base_open
+   fun:mca_base_framework_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_libevent2021_event_mm_malloc_
+   fun:evthread_posix_lock_alloc
+   fun:evthread_setup_global_lock_
+   fun:event_global_setup_locks_
+   fun:opal_libevent2021_evthread_set_lock_callbacks
+   fun:opal_libevent2021_evthread_use_pthreads
+   fun:opal_event_base_open
+   fun:mca_base_framework_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_libevent2021_event_mm_malloc_
+   fun:evthread_posix_lock_alloc
+   fun:evthread_setup_global_lock_
+   fun:evsig_global_setup_locks_
+   fun:event_global_setup_locks_
+   fun:opal_libevent2021_evthread_set_lock_callbacks
+   fun:opal_libevent2021_evthread_use_pthreads
+   fun:opal_event_base_open
+   fun:mca_base_framework_open
+   fun:opal_init
+   fun:orte_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_db_base_select
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_db_base_select
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_register
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:mca_base_component_find
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:mca_base_component_repository_init
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:objc_destroyWeak
+   fun:lookUpImpOrForward
+   fun:call_load_methods
+   fun:NXMapRemove
+   fun:objc_msgSendSuper2
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+   fun:bootstrap_look_up2
+   fun:___notify_lib_init_block_invoke
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:objc_destroyWeak
+   fun:lookUpImpOrForward
+   fun:call_load_methods
+   fun:NXMapRemove
+   fun:objc_msgSend
+   fun:_xpc_serializer_dispose
+   fun:_xpc_dispose
+   fun:-[OS_xpc_object _xref_dispose]
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:__si_module_static_file_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_file
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+   fun:si_module_with_name
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:info_constructor
+   fun:ompi_info_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:info_constructor
+   fun:ompi_info_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:register_variable
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:read_sequence
+   fun:read_seq_file
+   fun:init_meme
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:strdup
+   fun:opal_output_set_output_file_info
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:call_load_methods
+   fun:call_load_methods
+   fun:prepare_load_methods
+   fun:class_createInstance
+   fun:class_createInstance
+   fun:class_createInstance
+   fun:NXMapRemove
+   fun:objc_msgSend
+   fun:xpc_pipe_routine
+   fun:_xpc_interface_routine
+   fun:bootstrap_look_up3
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:orte_routed_base_open
+   fun:mca_base_framework_open
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:_ZL12realizeClassP10objc_class
+   fun:_os_object_alloc_realized
+   fun:_xpc_pipe_create
+   fun:xpc_pipe_create
+   fun:_od_xpc_pipe
+   fun:_od_running
+   fun:ds_user_byuid
+   fun:search_item_bynumber
+   fun:getpwuid
+   fun:orte_session_dir_get_name
+   fun:orte_session_dir
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_btl_base_select
+   fun:mca_bml_r2_component_init
+   fun:mca_bml_base_init
+   fun:mca_pml_ob1_component_init
+   fun:mca_pml_base_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_argv_append
+   fun:opal_argv_split_inter
+   fun:read_files
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_output_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:opal_install_dirs_expand_internal
+   fun:opal_installdirs_base_open
+   fun:mca_base_framework_open
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:_vasprintf
+   fun:asprintf
+   fun:mca_base_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+   fun:libdispatch_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:shuffle_dataset_order
+   fun:init_meme
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__Balloc_D2A
+   fun:__d2b_D2A
+   fun:__dtoa
+   fun:__vfprintf
+   fun:__v2printf
+   fun:__xvprintf
+   fun:vfprintf_l
+   fun:fprintf
+   fun:balance_loop1
+   fun:init_meme
+   fun:meme_main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:prq_cons
+   fun:orte_rml_oob_recv_buffer_nb
+   fun:orte_grpcomm_base_comm_start
+   fun:init
+   fun:orte_grpcomm_base_select
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_coll_self_comm_query
+   fun:mca_coll_base_comm_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_coll_self_comm_query
+   fun:mca_coll_base_comm_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_pml_ob1_add_comm
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_pml_ob1_add_comm
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:if_posix_open
+   fun:mca_base_framework_components_open
+   fun:mca_base_framework_open
+   fun:opal_ifbegin
+   fun:component_available
+   fun:orte_oob_base_select
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+   fun:si_module_with_name
+   fun:getaddrinfo
+   fun:opal_net_isaddr
+   fun:orte_proc_info
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_request_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_info_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_errhandler_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_errcode_intern_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_comm_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_comm_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_file_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_win_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__parsefloat_buf
+   fun:__svfscanf_l
+   fun:fscanf
+   fun:ghostscript_version
+   fun:eps_to_png2
+   fun:eps_to_png
+   fun:CL_create2
+   fun:CL_create1
+   fun:print_logo
+   fun:print_entropy
+   fun:print_results
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_set_item
+   fun:ompi_mpi_errcode_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_op_base_op_select
+   fun:ompi_op_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_convertor_create
+   fun:ompi_datatype_default_convertors_init
+   fun:ompi_datatype_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:opal_free_list_grow
+   fun:ompi_message_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:get_print_name_buffer
+   fun:orte_util_print_jobids
+   fun:orte_util_print_name_args
+   fun:component_available
+   fun:orte_oob_base_select
+   fun:orte_ess_base_app_setup
+   fun:rte_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mm_malloc
+   fun:allocate_matrix
+   fun:convert_matrix
+   fun:get_single_letter_consensus
+   fun:print_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mm_malloc
+   fun:allocate_matrix
+   fun:convert_matrix
+   fun:get_single_letter_consensus
+   fun:record_results
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_add
+   fun:ompi_datatype_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_info_set
+   fun:ompi_info_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:mca_coll_base_comm_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:mca_coll_base_comm_select
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:NXMapGet
+   fun:_ZL22copySwiftV1MangledNamePKcb
+   fun:_read_images
+   fun:map_images_nolock
+   fun:_ZL25batchFinalizeOnTwoThreadsP14_malloc_zone_tPFvP16auto_zone_cursorPFvPvS3_ES3_ES2_m
+   fun:_ZN4dyldL18notifyBatchPartialE17dyld_image_statesbPFPKcS0_jPK15dyld_image_infoE
+   fun:_ZN4dyld36registerImageStateBatchChangeHandlerE17dyld_image_statesPFPKcS0_jPK15dyld_image_infoE
+   fun:dyld_register_image_state_change_handler
+   fun:_objc_init
+   fun:_os_object_init
+   fun:libdispatch_init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_comm_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:mca_base_pvar_init
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_pointer_array_init
+   fun:ompi_group_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_free_list_grow
+   fun:mca_pml_ob1_enable
+   fun:mca_pml_v_enable
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_free_list_grow
+   fun:mca_pml_ob1_enable
+   fun:mca_pml_v_enable
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:__smakebuf
+   fun:__srefill0
+   fun:__srefill
+   fun:__srget
+   fun:fgetc
+   fun:read_sequence
+   fun:read_seq_file
+   fun:init_meme
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:__si_module_static_cache_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_cache
+   fun:si_module_with_name
+   fun:si_module_config_modules_for_category
+   fun:__si_module_static_search_block_invoke
+   fun:_dispatch_client_callout
+   fun:dispatch_once_f
+   fun:si_module_static_search
+   fun:si_module_with_name
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:mca_base_component_repository_retain
+   fun:open_component
+   fun:mca_base_component_find
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_argv_append_nosize
+   fun:save_filename
+   fun:dlopen_foreachfile
+   fun:mca_base_component_find
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:opal_init
+   fun:orte_init
+   fun:ompi_mpi_init
+   fun:MPI_Init
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:ompi_free_list_grow
+   fun:ompi_rb_tree_init
+   fun:mca_mpool_base_open
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:mca_base_var_group_init
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:hwloc_topology_init
+   fun:opal_hwloc_base_get_topology
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:malloc
+   fun:new_seed
+   fun:update_s_point_heaps
+   fun:subseq7
+   fun:substring_search
+   fun:global_search
+   fun:get_starts
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_add
+   fun:group_register
+   fun:register_variable
+   fun:mca_base_component_var_register
+   fun:mca_pml_ob1_component_register
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:mca_base_pvar_init
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   fun:opal_hash_table_init
+   fun:mca_base_var_init
+   fun:mca_base_param_init
+   fun:opal_init_util
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}
+{
+   <insert_a_suppression_name_here>
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:realloc
+   fun:opal_pointer_array_add
+   fun:register_variable
+   fun:mca_base_component_var_register
+   fun:mca_base_framework_components_register
+   fun:mca_base_framework_register
+   fun:mca_base_framework_open
+   fun:ompi_mpi_init
+   fun:MPI_Init
+   fun:mpInit
+   fun:meme_main
+   fun:main
+}

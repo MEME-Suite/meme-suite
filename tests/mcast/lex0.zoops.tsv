@@ -14,6 +14,6 @@ cluster-9	uvra	60	79	11.8537	0.52235	7.3129	0.5344	TACTGTATATTCATTCAGGT
 cluster-4	colicin-ib	99	118	12.6379	0.52246	7.3145	0.5344	TACTGTATATGTATCCATAT
 cluster-2	colicin-e1	97	116	12.2975	0.5344	7.4816	0.5344	TGCTGTATATAAAACCAGTG
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.1 compiled on Jul  5 2018 at 17:25:40
-# The format of this file is described at http://meme-suite.org/doc/mcast-output-format.html.
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.3 compiled on Dec 19 2018 at 15:33:25
+# The format of this file is described at http://localhost:8080/meme_5.0.3/doc/mcast-output-format.html.
 # mcast -oc results/mcast1 meme/meme.lex0.zoops.txt common/lex0.s

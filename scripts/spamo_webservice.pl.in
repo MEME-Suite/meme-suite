@@ -44,6 +44,7 @@ my @secondaries = ();
 my $dumpseqs = 0; # FALSE
 my $margin = undef;
 my $xalph = 0;
+my $bgfile = undef;
 my @up_secondaries = ();
 #status page
 my $status = new StatusPage('SPAMO', \@ARGV);
@@ -60,6 +61,7 @@ my $opts_ok = do {
   'margin=i' => opt_integer(\$margin, 0), 
   'uploaded=s' => opt_uploaded(\@up_secondaries),
   'xalph' => \$xalph,
+  'bgfile' => \$bgfile if defined $bgfile,
   'dumpseqs' => \$dumpseqs
   );
 };

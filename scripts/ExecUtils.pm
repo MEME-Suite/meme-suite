@@ -158,7 +158,9 @@ sub invoke {
       select($old_fh);
     }
     # run the program, this call shouldn't return unless it fails
-    exec(@nice, @valg, $exe, @args);
+    #exec(@nice, @valg, $exe, @args);
+    my $command = join(" ", @nice, @valg, $exe, map("'$_'", @args));
+    exec($command);
     die("Exec failed");
   }
   # parent process continues

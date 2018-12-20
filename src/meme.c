@@ -516,6 +516,7 @@ int meme_main(
       free_2array(motif_summaries[i].psfm, motif_summaries[i].width + 1);
       free(motif_summaries[i].sites);
       free(motif_summaries[i].regexp);
+      free(motif_summaries[i].consensus);
     }
     free(motif_summaries);
 
@@ -575,6 +576,7 @@ int meme_main(
   free(dataset->res_freq);
   for (i = 0; i < dataset->n_samples; i++) free_sample(dataset->samples[i]);
   free(dataset->samples);
+  if (dataset->input_order != dataset->samples) free(dataset->input_order);
   free(dataset);
 
 #ifdef PARALLEL

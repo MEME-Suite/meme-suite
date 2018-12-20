@@ -1049,6 +1049,7 @@ void mcast_print_results_as_html(
   jsonwr_dbl_prop(json, "alpha", alpha);
   jsonwr_dbl_prop(json, "min_match_score", options->dp_thresh);
   jsonwr_lng_prop(json, "max_gap", options->max_gap);
+  jsonwr_lng_prop(json, "max_total_width", options->max_total_width);
   jsonwr_dbl_prop(json, "cost_factor", options->egcost);
   jsonwr_dbl_prop(json, "gap_open_cost", options->gap_open);
   jsonwr_dbl_prop(json, "gap_extend_cost", options->gap_extend);

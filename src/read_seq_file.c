@@ -256,6 +256,7 @@ DATASET *read_seq_file(
   dataset->psp_w = 0;			// indicates no PSP was read
   dataset->log_psp_w = 0;		// so log_psp will get initialized
   dataset->samples = NULL;		/* no samples */
+  dataset->input_order = NULL;		// no samples yet
   dataset->n_samples = 0;		/* no samples yet */
   dataset->n_group[0] = dataset->n_group[1] = dataset->n_group[2] = 0;
   dataset->seq_weights = NULL;		// user-proved sequence weights
@@ -338,6 +339,7 @@ DATASET *read_seq_file(
 
     /* cleanup sequence (create_sample copies it) */
     myfree(sequence);
+    myfree(sample_name);
     myfree(sample_de);
     
   } /* sequences */
@@ -392,7 +394,8 @@ void shuffle_dataset_order(
   SAMPLE **samples = dataset->samples;
 
   // Save an array containing pointers to the samples in their
-  // input order.  It initially is just equal to dataset->samples.
+  // input order.  It initially is just a pointer to dataset->samples.
+  if (dataset->input_order && dataset->input_order != dataset->samples) free(dataset->input_order);
   dataset->input_order = NULL;		// Create new array.
   Resize(dataset->input_order, n, SAMPLE*);
   memcpy(dataset->input_order, samples, n*sizeof(SAMPLE*));

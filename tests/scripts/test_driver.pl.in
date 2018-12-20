@@ -483,7 +483,11 @@ sub test {
         ERR_VAR => \$messages, ERR_NAME => 'log') :
       (ALL_VAR => \$messages, ALL_NAME => 'log'))
   );
-  $opts{VALGRIND} = "valgrind" if &is_valgrind;
+  if (&is_valgrind) {
+    $opts{VALGRIND} = "valgrind --leak-check=yes";
+    my $suppr_file = catfile($program, "suppressions.vg");
+    $opts{VALGRIND} .= " --suppressions=$program/suppressions.vg" if (-e $suppr_file);
+  }
   # Print out the command
   print $test_log_fh '*' x 79 . "\n";
   print $test_log_fh "Test $name ...\n";

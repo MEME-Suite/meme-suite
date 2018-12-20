@@ -12,6 +12,6 @@ cluster-187	chr4	118241407	118241641	17.7641	0.00719	7.2547	0.70772	GGGTGGGGGCGG
 cluster-865	chr16	8687059	8687229	17.9013	0.0089363	9.0167	0.74721	CCCCACCCTCTGTGACAGCCTTATCACTGGAGTGGACAGGTGGGTGTGGCGTGCCATGGCTGTGCTATCAGCAGCCACCATGGCAGGCCTCTGTGCCCACTCCCAGCCTACTGCTGCCAGCCCTGCCCAGCAGGTCCACCTTGGAAATCTGCCCTGCAGCTGGTCTGGGGA
 cluster-1009	chr19	56466261	56466372	13.2404	0.0091094	9.1914	0.74721	AGATAAGGCTGGGTGTGGGGAAGTCAGCCAGAGCGGAGGAAGCTGCATAGCAAGAAGCAGAGACTGGGGTGGGGCTAGGGCAGTGTCTCACTAAGCAGAGGTTGGGGTGGGG
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.1 compiled on Aug 24 2018 at 16:42:52
-# The format of this file is described at http://meme-suite.org/doc/mcast-output-format.html.
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.3 compiled on Dec 19 2018 at 15:33:25
+# The format of this file is described at http://localhost:8080/meme_5.0.3/doc/mcast-output-format.html.
 # mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.dreme Klf1.fna

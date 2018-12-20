@@ -342,6 +342,10 @@
           <td id="opt_max_stored_scores"></td>
         </tr>
         <tr>
+          <th>Max Combined Motif Width</th>
+          <td id="opt_max_total_width"></td>
+        </tr>
+        <tr>
           <th>Motif <i>p</i>-value threshold</th>
           <td id="opt_motif_p_thresh"></td>
         </tr>

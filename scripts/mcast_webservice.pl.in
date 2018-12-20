@@ -14,7 +14,7 @@ mcast_webservice [options] <motifs> <sequence db>
         -prior-dist <db>      database containing priors
         -motif_pvthresh <pv>  p-value threshold for motif hits
         -max_gap  <gap>       Maximum allowed distance between adjacent hits
-        -output_evthresh <ev> Print matches with E-values less than E
+        -output_evthresh <ev> Print matches with E-values less than 
         -hardmask             Mask any lowercase sequence
         -help                 brief help message
 
@@ -33,6 +33,7 @@ use StatusPage qw(arg_checks opt_uploaded opt_db opt_number opt_integer opt_eval
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
+my $max_total_width = 1000;	# maximum combined motif width to prevent to large jobs
 # required parameters
 my ($motifs, $sequences);
 # option defaults
@@ -133,6 +134,7 @@ push(@mcast_args, '--psp', $psp) if (defined($psp));
 push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));
 push(@mcast_args, '--output-ethresh', $output_evthresh) if (defined($output_evthresh));
 push(@mcast_args, '--max-gap', $max_gap) if (defined($max_gap));
+push(@mcast_args, '--max-total-width', $max_total_width);
 push(@mcast_args, '--motif-pthresh', $motif_pvthresh) if (defined($motif_pvthresh));
 push(@mcast_args, $motifs, $sequences);
 $status->run(PROG => 'mcast', BIN => $bin_dir, ARGS => \@mcast_args);

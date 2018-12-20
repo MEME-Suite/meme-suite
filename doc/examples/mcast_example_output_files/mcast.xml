@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
+<mcast version="5.0.3" release="Tue Nov 20 17:37:42 2018 -0800">
 <command-line>mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.dreme Klf1.fna</command-line>
 <sequence-data num-sequences="904" num-residues="452000" />
 <alphabet>nucleotide</alphabet>
@@ -26,17 +26,18 @@
 <value letter="T">0.275</value>
 </background>
 <cisml-file>cisml.xml</cisml-file>
-<mcast-parmaeters>
+<mcast-parameters>
 <min-match-score>3.267</min-match-score>
 <e-thresh>10.000</e-thresh>
 <p-thresh>1.000</p-thresh>
 <q-thresh>1.000</q-thresh>
 <max-gap>50</max-gap>
+<max-total-width>-1</max-total-width>
 <cost-factor>1</cost-factor>
 <gap-open-cost>0.0653</gap-open-cost>
 <gap-extend-cost>0.0653</gap-extend-cost>
-</mcast-parmaeters>
-<e-value-parmaeters>
+</mcast-parameters>
+<e-value-parameters>
 <distribution>exponential</distribution>
 <status>Distribution estimated successfully.</status>
 <mu1>2.54</mu1>
@@ -46,5 +47,5 @@
 <num-scores-used>1009</num-scores-used>
 <num-matches>1009</num-matches>
 <db-length>452000</db-length>
-</e-value-parmaeters>
+</e-value-parameters>
 </mcast>

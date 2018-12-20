@@ -2557,8 +2557,10 @@ extern char *get_single_letter_consensus(
   str_clear(id_buf);
   motif2consensus(motif, id_buf, true);
   char *motif_id = str_internal(id_buf);
+  str_destroy(id_buf, true);
 
   // Free space.
+  free_matrix(freqs);
   destroy_motif(motif);
 
   return(motif_id);

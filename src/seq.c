@@ -29,14 +29,14 @@ struct seq {
   unsigned int offset;              // Offset from the start of complete sequence.
   unsigned int starting_coord;      // Starting coord of the start of complete sequence.
   float weight;                     // Sequence weight.
+  bool is_complete;                 // Is this the end of the sequence?
+  unsigned int num_priors;          // Number of priors
+  double total_gc;                  // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
   char *sequence;                   // The actual sequence.
   int8_t *isequence;                // indexed sequence
   int *intseq;                      // The sequence in integer format.
-  unsigned int num_priors;          // Number of priors
-  double *priors;                   // The priors corresponding to the sequence.
   int *gc;                          // Cumulative counts of the second complementary pair (G & C in DNA); note: 2Gb size limit.
-  double total_gc;                  // Total frequency of the second complementary pair (G & C in DNA) in sequence; Complementary alphabet with exactly 2 pairs only
-  bool is_complete;                 // Is this the end of the sequence?
+  double *priors;                   // The priors corresponding to the sequence.
 };
 
 
@@ -55,18 +55,18 @@ SEQ_T* allocate_seq(
   new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
 
   // Fill in the fields.
-  new_sequence->priors = NULL;
   new_sequence->length = 0;
   new_sequence->offset = offset;
   new_sequence->starting_coord = offset;
-  new_sequence->sequence = NULL;
-  new_sequence->isequence = NULL;
   new_sequence->weight = 1.0;
-  new_sequence->intseq = NULL;
-  new_sequence->gc = NULL;
+  new_sequence->is_complete = false;
   new_sequence->num_priors = 0;
   new_sequence->total_gc = 0;
-  new_sequence->is_complete = false;
+  new_sequence->sequence = NULL;
+  new_sequence->isequence = NULL;
+  new_sequence->intseq = NULL;
+  new_sequence->gc = NULL;
+  new_sequence->priors = NULL;
 
   // Store the name, truncating if necessary.
   new_sequence->name[0] = 0;
@@ -325,9 +325,7 @@ SEQ_T *copy_sequence
   (SEQ_T *source_sequence)
 {
   // Allocate the sequence object.
-  SEQ_T* new_sequence;
-
-  new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
+  SEQ_T* new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
 
   // Store the name
   // moving from one buffer to another of identical size so no truncation
@@ -340,16 +338,17 @@ SEQ_T *copy_sequence
   new_sequence->desc[MAX_SEQ_COMMENT] = '\0';
 
   // Fill in the always set fields
-  new_sequence->starting_coord = source_sequence->starting_coord;
   new_sequence->length = source_sequence->length;
   new_sequence->offset = source_sequence->offset;
+  new_sequence->starting_coord = source_sequence->starting_coord;
   new_sequence->weight = source_sequence->weight;
   new_sequence->is_complete = source_sequence->is_complete;
   new_sequence->num_priors = source_sequence->num_priors;
+  new_sequence->total_gc = source_sequence->total_gc;
 
   // copy over the sequence (note that either this or the isequence will be present)
   if (source_sequence->sequence != NULL) {
-    new_sequence->sequence = mm_malloc(sizeof(char) * (source_sequence->length + 1));
+    new_sequence->sequence = (char *)mm_malloc(sizeof(char) * (source_sequence->length + 1));
     memcpy(new_sequence->sequence, source_sequence->sequence, (sizeof(char) * source_sequence->length));
     new_sequence->sequence[source_sequence->length] = '\0';
   } else {
@@ -357,7 +356,7 @@ SEQ_T *copy_sequence
   }
   // copy over the isequence (note that either this or the sequence will be present)
   if (source_sequence->isequence != NULL) {
-    new_sequence->isequence = mm_malloc(sizeof(int8_t) * source_sequence->length);
+    new_sequence->isequence = (int8_t*)mm_malloc(sizeof(int8_t) * source_sequence->length);
     memcpy(new_sequence->isequence, source_sequence->isequence, (sizeof(int8_t) * source_sequence->length));
   } else {
     new_sequence->isequence = NULL;
@@ -375,11 +374,11 @@ SEQ_T *copy_sequence
     new_sequence->gc = (int*)mm_malloc(sizeof(int) * source_sequence->length);
     memcpy(new_sequence->gc, source_sequence->gc, (sizeof(int) * source_sequence->length));
   } else {
-    source_sequence->gc = NULL;
+    new_sequence->gc = NULL;
   }
   // copy over the priors
   if (source_sequence->priors && source_sequence->num_priors > 0) {
-    new_sequence->priors = mm_malloc(sizeof(double) * source_sequence->num_priors);
+    new_sequence->priors = (double*)mm_malloc(sizeof(double) * source_sequence->num_priors);
     memcpy(new_sequence->priors, source_sequence->priors, (sizeof(double) * source_sequence->num_priors));
   } else {
     new_sequence->priors = NULL;

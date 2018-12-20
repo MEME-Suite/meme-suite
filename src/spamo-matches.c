@@ -116,9 +116,9 @@ void destroy_sequence(void *sequence) {
   SEQUENCE_T *seq;
 
   seq = (SEQUENCE_T*)sequence;
-  free(seq->name);
-  free(seq->primary_matches);
-  if (seq->trimmed_primary_matches) free(seq->trimmed_primary_matches);
+  if (seq->name) free(seq->name);
+  if (seq->primary_matches) free_array(seq->primary_matches);
+  if (seq->trimmed_primary_matches) free_array(seq->trimmed_primary_matches);
   free(seq);
 }
 
@@ -126,16 +126,16 @@ void destroy_sequence(void *sequence) {
  * Used by create_secondary_motif to simplify the initilization of the
  * spacings array for each of the NQUAD spacing types.
  **************************************************************************/
-static void init_spacings(SPACING_T *frequencies, int bin_count) {
+static void init_spacings(SPACING_T *spacings, int bin_count) {
   int bin;
-  frequencies->bin_count = bin_count;
-  frequencies->count = (int*)mm_malloc(sizeof(int) * bin_count);
-  frequencies->pvalue = (double*)mm_malloc(sizeof(double) * bin_count);
-  frequencies->sequences = (LINKLST_T**)mm_malloc(sizeof(LINKLST_T*) * bin_count);
+  spacings->bin_count = bin_count;
+  spacings->count = (int*)mm_malloc(sizeof(int) * bin_count);
+  spacings->pvalue = (double*)mm_malloc(sizeof(double) * bin_count);
+  spacings->sequences = (LINKLST_T**)mm_malloc(sizeof(LINKLST_T*) * bin_count);
   for (bin = 0; bin < bin_count; ++bin) {
-    frequencies->count[bin] = 0;
-    frequencies->pvalue[bin] = 1;
-    frequencies->sequences[bin] = linklst_create();
+    spacings->count[bin] = 0;
+    spacings->pvalue[bin] = 1;
+    spacings->sequences[bin] = linklst_create();
   }
 }
 
@@ -143,13 +143,31 @@ static void init_spacings(SPACING_T *frequencies, int bin_count) {
  * Used by destroy_secondary_motif to deallocate memory for the count,
  * pvalue and sequences fields of the spacing type.
  **************************************************************************/
-static void destroy_spacings(SPACING_T *frequencies) {
+static void destroy_spacings(SPACING_T *spacings) {
   int bin;
-  free(frequencies->count);
-  free(frequencies->pvalue);
-  for (bin = 0; bin < frequencies->bin_count; ++bin) {
-    linklst_destroy(frequencies->sequences[bin]);
+  int bin_count = spacings->bin_count;
+  free(spacings->count);
+  free(spacings->pvalue);
+  for (bin = 0; bin < bin_count; ++bin) {
+    linklst_destroy(spacings->sequences[bin]);
   }
+  free(spacings->sequences);
+}
+
+/**************************************************************************
+ * Used by destroy_secondary_motif to deallocate memory for the significant
+ * spacings.
+ **************************************************************************/
+static void destroy_sig_spacings(SIGSPACE_T *sigs, int sig_count) {
+  int i;
+  for (i=0; i<sig_count; i++) {
+    int bin;
+    for (bin=0; bin<NQUADS; ++bin) {
+      destroy_motif(sigs[i].alignment_motif[bin]);
+    }
+    destroy_motif(sigs[i].inferred_motif);
+  }
+  free(sigs);
 }
 
 /**************************************************************************
@@ -159,12 +177,11 @@ static void destroy_spacings(SPACING_T *frequencies) {
  **************************************************************************/
 SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin, 
     MOTIF_DB_T *db, MOTIF_T *motif) {
-  int bin_count, i, norients;
+  int bin_count, i;
   SECONDARY_MOTIF_T *smotif;
   bool revcomp;
   // check if reverse complement motifs are supported
   revcomp = alph_has_complement(get_motif_alph(motif));
-  norients = (revcomp ? NORIENTS : 2);
   // create the secondary motif
   smotif = mm_malloc(sizeof(SECONDARY_MOTIF_T));
   smotif->idx = -1; // not assigned until written out
@@ -173,7 +190,10 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
   //calculate the number of bins needed for this motif
   bin_count = (int)((margin - get_motif_trimmed_length(motif) + 1) / bin) + 1;
   //allocate spacings
-  for (i = 0; i < norients; ++i) init_spacings((smotif->spacings)+i, bin_count);
+  smotif->norients = (revcomp ? NORIENTS : 2);
+  for (i = 0; i < smotif->norients; ++i) {
+    init_spacings((smotif->spacings)+i, bin_count);
+  }
   for (; i < NORIENTS; ++i) memset((smotif->spacings)+i, 0, sizeof(SPACING_T));
   smotif->total_spacings = 0;
   smotif->max_in_one_bin = 0;
@@ -196,10 +216,13 @@ SECONDARY_MOTIF_T* create_secondary_motif(int margin, int bin,
 void destroy_secondary_motif(void *p) {
   int i;
   SECONDARY_MOTIF_T *smotif = (SECONDARY_MOTIF_T*)p;
-  free_motif(smotif->motif);
-  free(smotif->motif);
-  for (i = 0; i < NORIENTS; ++i) destroy_spacings((smotif->spacings)+i);
-  if (smotif->sigs) free(smotif->sigs);
+  //destroy_motif(smotif->motif);
+  for (i = 0; i < smotif->norients; ++i) {
+    destroy_spacings((smotif->spacings)+i);
+  }
+  if (smotif->sigs) {
+    destroy_sig_spacings(smotif->sigs, smotif->sig_count);
+  }
   if (smotif->seqs) free(smotif->seqs);
   free(smotif);
 }
@@ -414,6 +437,9 @@ void create_alignment_motifs(
     alignment_motif[nquads] = allocate_motif(LOGO_NAME[nquads], "", alph, freqs, NULL);
     set_motif_nsites(alignment_motif[nquads++], num_seqs);
 
+    // Free the frequency matrix.
+    free_matrix(freqs);
+
     // Free the space for the alignment.
     for (i=0; i<num_seqs; i++) {
       free_seq(contr_seqs[i]);
@@ -524,17 +550,17 @@ MOTIF_T *create_inferred_secondary_motif(
   } 
   myfree(contr_seqs);
   free_alignment(alignment);
+  // Free the frequency matrix.
+  free_matrix(freqs);
 
   return(inferred_motif);
 } // create_inferred_secondary_motif
 
 static void add_secondary_spacing(SECONDARY_MOTIF_T *smotif, MOTIF_T *pmotif, int orient, int bin, double pvalue) {
-  SIGSPACE_T *sig;
-
   // create a new spacing object
   smotif->sig_count += 1;
   smotif->sigs = mm_realloc(smotif->sigs, sizeof(SIGSPACE_T) * smotif->sig_count);
-  sig = smotif->sigs+(smotif->sig_count - 1);
+  SIGSPACE_T *sig = smotif->sigs+(smotif->sig_count - 1);
   // set the values
   sig->pvalue = pvalue;
   sig->bin = bin;
@@ -614,21 +640,26 @@ static void compute_spacing_pvalue(
     if (revcomp) {
       // Double quadrant counts and priors
       smotif->spacings[UP_SEC_PAL].count[bin] = counts[UP_SEC_PAL] = counts[LEFT | SAME] + counts[LEFT | OPPO];
+      linklst_destroy(smotif->spacings[UP_SEC_PAL].sequences[bin]);
       smotif->spacings[UP_SEC_PAL].sequences[bin] = linklst_plus(smotif->spacings[LEFT | SAME].sequences[bin], smotif->spacings[LEFT | OPPO].sequences[bin]);
 
       smotif->spacings[UP_PRI_PAL].count[bin] = counts[UP_PRI_PAL] = counts[LEFT | SAME] + counts[RIGHT | OPPO];
+      linklst_destroy(smotif->spacings[UP_PRI_PAL].sequences[bin]);
       smotif->spacings[UP_PRI_PAL].sequences[bin] = linklst_plus(smotif->spacings[LEFT | SAME].sequences[bin], smotif->spacings[RIGHT | OPPO].sequences[bin]);
 
       smotif->spacings[DOWN_PRI_PAL].count[bin] = counts[DOWN_PRI_PAL] = counts[RIGHT | SAME] + counts[LEFT | OPPO];
+      linklst_destroy(smotif->spacings[DOWN_PRI_PAL].sequences[bin]);
       smotif->spacings[DOWN_PRI_PAL].sequences[bin] = linklst_plus(smotif->spacings[RIGHT | SAME].sequences[bin], smotif->spacings[LEFT | OPPO].sequences[bin]);
 
       smotif->spacings[DOWN_SEC_PAL].count[bin] = counts[DOWN_SEC_PAL] = counts[RIGHT | SAME] + counts[RIGHT | OPPO];
+      linklst_destroy(smotif->spacings[DOWN_SEC_PAL].sequences[bin]);
       smotif->spacings[DOWN_SEC_PAL].sequences[bin] = linklst_plus(smotif->spacings[RIGHT | SAME].sequences[bin], smotif->spacings[RIGHT | OPPO].sequences[bin]);
 
       probs[UP_SEC_PAL] = probs[UP_PRI_PAL] = probs[DOWN_PRI_PAL] = probs[DOWN_SEC_PAL] = 2 * prob;
 
       // "All" quadrant counts and priors
       smotif->spacings[BOTH_PAL].count[bin] = counts[BOTH_PAL] = counts[UP_SEC_PAL] + counts[DOWN_SEC_PAL];
+      linklst_destroy(smotif->spacings[BOTH_PAL].sequences[bin]);
       smotif->spacings[BOTH_PAL].sequences[bin] = linklst_plus(smotif->spacings[UP_SEC_PAL].sequences[bin], smotif->spacings[DOWN_SEC_PAL].sequences[bin]);
       probs[BOTH_PAL] = 4 * prob;
     }

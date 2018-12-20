@@ -38,6 +38,7 @@ static bool read_title_line
 
   // Read until the first occurrence of ">".
   do {
+    if (id_line)free(id_line);
     id_line = getline2(fasta_file);
   } while (id_line != NULL && id_line[0] != '>');
 
@@ -181,7 +182,7 @@ bool read_one_fasta
   
   // Create local static storage space.
   if (buffer == NULL) {
-    buffer = mm_malloc(sizeof(char) * max_seq_length);
+    buffer = mm_malloc(sizeof(char) * (max_seq_length+1));
   }
 
   // Read the sequence.
@@ -189,6 +190,9 @@ bool read_one_fasta
   if (!read_raw_sequence(alph, fasta_file, name, max_seq_length, buffer)) {
     //die("Sequence %s is too long (maximum=%d).\n", name, max_seq_length);
     fprintf(stderr, "Skipping sequence %s because it is too long (maximum=%d).\n", name, max_seq_length);
+    myfree(buffer);
+    myfree(name);
+    myfree(desc);
     return(false);
   }
     
@@ -360,6 +364,7 @@ void new_read_many_fastas
     char *raw_seq = get_sequence_from_data_block(seq_block);
     // save the start of the sequence (from the chr:start-stop) in ->offset
     (*sequences)[i_seq] = allocate_seq(fasta_seq_name, desc, start, raw_seq);
+    free(fasta_seq_name);
     free_data_block(seq_block);
 
     /* Allocate more space, if need be. */

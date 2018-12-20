@@ -73,6 +73,7 @@ typedef struct mcast_options {
 
   int max_gap;
   int max_stored_scores;
+  int max_total_width;		// limit total width of motifs unless this is -1.
 
   double alpha;
   double motif_pthresh;
@@ -110,6 +111,7 @@ static void process_command_line(
   options->prior_distribution_filename = NULL;
   options->max_gap = 50;
   options->max_stored_scores = 100000;
+  options->max_total_width = -1;
   options->alpha = 1.0;
   options->e_thresh = 10.0;
   options->p_thresh = 1.0;
@@ -126,6 +128,7 @@ static void process_command_line(
     {"bgfile", REQUIRED_VALUE},
     {"max-gap", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
+    {"max-total-width", REQUIRED_VALUE},
     {"motif-pthresh", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
@@ -161,6 +164,7 @@ static void process_command_line(
      "                                  (default = 50)\n"
      "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory;\n"
      "                                  (default=100000)\n"
+     "  --max-total-width <value>     Maximum combined width of all motifs; (default= no limit)\n"
      "  --motif-pthresh <value>       p-value threshold for motif hits; (default = 0.0005).\n"
      "  --o <output dir>              Name of output directory. Existing files will not be\n"
      "                                  overwritten. (default=mcast_out)\n"
@@ -214,8 +218,13 @@ static void process_command_line(
       }
     } else if (strcmp(option_name, "max-stored-scores") == 0) {
       options->max_stored_scores = atoi(option_value);
-      if (options->max_gap < 0) {
+      if (options->max_stored_scores < 0) {
         die("max-stored-scores must be positve!");
+      }
+    } else if (strcmp(option_name, "max-total-width") == 0) {
+      options->max_total_width = atoi(option_value);
+      if (options->max_total_width < 1) {
+        die("max-total-width must be positve!");
       }
     } else if (strcmp(option_name, "motif-pthresh") == 0) {
       options->motif_pthresh = atof(option_value);
@@ -363,6 +372,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->hard_mask = mcast_options->hard_mask;
   scan_options->max_gap = mcast_options->max_gap;
   scan_options->max_gap_set = true;
+  scan_options->max_total_width = mcast_options->max_total_width;
   scan_options->motif_pthresh = mcast_options->motif_pthresh;
   scan_options->motif_scoring = true;
   scan_options->e_thresh = mcast_options->e_thresh;
@@ -418,6 +428,10 @@ void read_motifs(
 
   ARRAYLST_T *meme_motifs;
   double pseudocount = 0.0;
+  int total_width = 0;
+  int max_total_width = options->max_total_width;
+  int n_skipped_total = 0;
+  int n_skipped_width = 0;
 
   MOTIF_T *motif;
   RBTREE_T *motifs = NULL;
@@ -447,12 +461,37 @@ void read_motifs(
     int motif_i, rc_motif_i;
     for (motif_i = 1, rc_motif_i = -1; mread_has_motif(mread); ++motif_i, --rc_motif_i) {
       motif = mread_next_motif(mread);
-      set_motif_strands(motif);		// needed if strands line was missing or bad
-      rbtree_make(motifs, &motif_i, motif);
-      rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
+      int width = get_motif_length(motif);
+      if (width < 2) {
+        DEBUG_FMT(NORMAL_VERBOSE,
+          "Skipping motif %s because its width (%d) is less than 2.\n", 
+	  get_motif_id(motif), width);
+        n_skipped_width++;
+        continue;
+      }
+      total_width += width;
+      if (max_total_width == -1 || total_width <= max_total_width) {
+	set_motif_strands(motif);		// needed if strands line was missing or bad
+	rbtree_make(motifs, &motif_i, motif);
+	rbtree_make(motifs, &rc_motif_i, dup_rc_motif(motif));
+      } else {
+        DEBUG_FMT(QUIET_VERBOSE,
+          "Skipping motif %s because the total combined widths of your motifs exceeds the allowed maximum (%d).\n", 
+	  get_motif_id(motif), max_total_width);
+        n_skipped_total++;
+      }
     }
     *background = mread_get_background(mread);
     mread_destroy(mread);
+
+    // Check that the size of the motifs is not too large.
+    if (n_skipped_width > 0) {
+      fprintf(stderr, "Skipped %d motif(s) because they were too short.\n", n_skipped_width);
+    }
+    if (max_total_width != -1 && total_width > max_total_width) {
+      fprintf(stderr, "Skipped %d motif(s) because the combined widths of your valid motifs exceeds the allowed maximum (%d > %d).\n", 
+	n_skipped_total, total_width, max_total_width);
+    }
 
     // Turn tree into simple array
     motif_tree_to_array(motifs, motif_array, num_motifs);
@@ -478,7 +517,7 @@ void read_motifs(
   }
 
   if (*num_motifs <= 0) {
-    die("No motifs could be read from %s.", options->motif_filename);
+    die("No valid motifs could be read from %s.", options->motif_filename);
   }
 } // read_motifs
 
@@ -686,6 +725,8 @@ static double mcast_read_and_score(
         get_seq_offset(sequence)
       );
     }
+
+    // Check that sequence is at least as long as the widest motif.
 
     // Convert the sequence to alphabet-specific indices. 
     prepare_sequence(sequence, log_hmm->alph, options->hard_mask);

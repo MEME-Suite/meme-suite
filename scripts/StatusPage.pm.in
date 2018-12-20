@@ -129,7 +129,9 @@ sub parse_uploaded {
   my $desc = &_opt_desc($opt);
   # uploaded files are dropped directly in the working directory so we remove all path
   my $filename = fileparse($filepath);
-  if (not &is_safe_name($filename)) {
+  if ($filename eq "--uniform--" || $filename eq "--motif--") {
+    $filename = "\'$filename\'";
+  } elsif (not &is_safe_name($filename)) {
     die("Value \"$filename\" invalid for $desc (does not fit allowed file name pattern)\n");
   } elsif (not -e $filename) {
     die("Value \"$filename\" invalid for $desc (file does not exist)\n");

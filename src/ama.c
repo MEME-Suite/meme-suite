@@ -1044,6 +1044,7 @@ int main(int argc, char **argv) {
   free_cisml(cisml);
   rbtree_destroy(options.selected_motifs);
   alph_release(alph);
+  free(options.command_line);
         
   // measure time
   if (verbosity >= NORMAL_VERBOSE) { // starting time
