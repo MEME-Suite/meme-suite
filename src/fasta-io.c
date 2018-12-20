@@ -187,7 +187,9 @@ bool read_one_fasta
   // Read the sequence.
   buffer[0] = '\0';
   if (!read_raw_sequence(alph, fasta_file, name, max_seq_length, buffer)) {
-    die("Sequence %s is too long (maximum=%d).\n", name, max_seq_length);
+    //die("Sequence %s is too long (maximum=%d).\n", name, max_seq_length);
+    fprintf(stderr, "Skipping sequence %s because it is too long (maximum=%d).\n", name, max_seq_length);
+    return(false);
   }
     
   // Allocate the new sequence object.

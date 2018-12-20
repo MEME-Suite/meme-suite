@@ -112,10 +112,13 @@ void subseq7(
   int n_samples = primary->n_samples;	/* number of primary sequences */
   SAMPLE **samples = primary->samples;	/* primary sequences */
   int n_starts = 0;			/* number of sampled start subseq */
+  int n_pos_maxima = 0, n_neg_maxima = 0;
   /* the local maxima positions are stored in MODEL */
-  int n_pos_maxima = ps(primary, w);	/* upper bound on # primary maxima */
-  int n_neg_maxima = control ? ps(control, w) : 0;	/* upper bound on # control maxima */
-  Resize(model->maxima, n_pos_maxima + n_neg_maxima, p_prob);
+  //int n_pos_maxima = ps(primary, w);	/* upper bound on # primary maxima */
+  //int n_neg_maxima = control ? ps(control, w) : 0;	/* upper bound on # control maxima */
+  //Resize(model->maxima, n_pos_maxima + n_neg_maxima, p_prob);
+  int max_maxima = pmax(primary, control, mtype, w);
+  Resize(model->maxima, max_maxima, p_prob);
   int lmap[MAXALPH][MAXALPH];		/* consensus letter vs. log frequency matrix */
   double col_scores[MAXSITE];		/* not used */
 #ifdef PARALLEL
@@ -556,7 +559,7 @@ static int local_max(
 
   /* Find the non-overlapping local maxima of p(Y_ij | theta_1) */
   n_maxima = 0;
-  for (i=0; i<n_samples; i++) {			/* sequence */
+  for (i=0; i<n_samples && n_maxima<MAX_LOCAL_MAXIMA; i++) {	/* sequence */
     SAMPLE *s = samples[i];
     int lseq = s->length;			/* length of sequence */
     int *pY = s->pY[0];				/* log p(Y_j | theta_1) */

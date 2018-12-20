@@ -412,8 +412,10 @@
 		  <span class="popt">zoops</span>,
 		  then the search for motifs is performed on a random sample of the primary sequences
 		  of (approximately) <span class="pdat">csites</span> sequences. 
-		  If the site distribution model is <span class="popt">anr</span>, sequence sampling is not done, but 
-		  the maximum number of sites a motif may have is limited to <span class="popt">csites</span>.
+		  If the site distribution model is <span class="popt">anr</span>, sequence sampling is not done, 
+		  but the maximum number of sites a motif may have is limited to <span class="pdat">csites</span>
+		  (unless this is overridden by the <span class="popt">-maxsites</span> 
+		  or <span class="popt">-nsites</span> options).
 		  <br><b>Note 1:</b> This only affects the search for motifs; the motif letter 
 		  frequencies and sites reported by MEME are based on <b>all</b> sequences.
 		  <br><b>Note 2:</b> MEME's running time will increase roughly as the <b>cube</b>
@@ -421,9 +423,10 @@
 	  	  <br><b>Note 3: </b>This option has no effect if the objective function is not Classic.
               </td>
               <td> With the <b>Classic</b> objective function, MEME performs sequence sampling if 
-		  there are more than 1000 primary sequences (site distribution models <span class="popt">oops</span> and 
-		  <span class="popt">zoops</span>), or limits the total number of sites per motif to 1000 
-		  (site distribution model <span class="popt">anr</span>).  
+		  there are more than 1000 primary sequences (site distribution 
+		  models <span class="popt">oops</span> and 
+		  <span class="popt">zoops</span>), or limits the total number of sites per motif to 
+		  1000 (site distribution model <span class="popt">anr</span>).  
 		  <br><b>Note: </b>You can suppress sequence sampling
 		  by setting <span class="pdat">searchsize</span> to 0 using the 
 		  <span class="popt">-searchsize</span> option, above.
@@ -591,15 +594,7 @@
               <td>When the site distribution model is <span class="popt">zoops</span> 
 		<span class="pdat">maxsites</span> is set to the number of primary sequences.
                 When the site distribution model is <span class="popt">anr</span> 
-		<span class="pdat">maxsites</span> is set to the maximum number of sites that will fit in the sequences.
-<!--
-                <code style="white-space:nowrap">min(5 &times; 
-                  <span class="pdat">primary sequence count</span>, 
-		  <span class="pdat">csites</span>)</code>
-		when the objective function is <b>Classic</b>, and it is set to
-                <code style="white-space:nowrap">5 &times; <span class="pdat">primary sequence count</span></code>
-		for the other objective functions.
--->
+		<span class="pdat">maxsites</span> is set to 5 times the number of primary sequences.
               </td>
             </tr>
             <tr>
