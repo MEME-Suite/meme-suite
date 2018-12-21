@@ -192,7 +192,6 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
               ((MotifDataSource) motifs).getFile());
         }
       }
-System.out.printf("Centrimo cleanup background = %s\n", background.toString());
       if (background.getSource() == Background.Source.FILE) {
         if (!background.getBfile().getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -218,7 +217,6 @@ System.out.printf("Centrimo cleanup background = %s\n", background.toString());
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     comparative = new ComponentSequences(context, tmplMain.getSubtemplate("comparative"));
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
-System.out.printf("Centrimo init background = %s\n", background.toString());
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());

@@ -156,15 +156,15 @@
 	      <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
 	      <div class="help" data-topic="pop_dumpseqs"></div>
 
-		<!--{bfile}-->
-		  <!--{prefix}-->background<!--{/prefix}-->
-		  <!--{enable_zero_order/}-->
-		  <!--{enable_uniform/}-->
-		  <!--{enable_meme/}-->
-		  <!--{enable_upload/}-->
-		  <!--{selected}-->zero<!--{/selected}-->
-		  <!--{register}-->register_component<!--{/register}-->
-		<!--{/bfile}-->
+              <!--{bfile}-->
+                <!--{prefix}-->background<!--{/prefix}-->
+                <!--{enable_zero_order/}-->
+                <!--{enable_uniform/}-->
+                <!--{enable_meme/}-->
+                <!--{enable_upload/}-->
+                <!--{selected}-->zero<!--{/selected}-->
+                <!--{register}-->register_component<!--{/register}-->
+              <!--{/bfile}-->
 	    </div>
 	  </div>
          

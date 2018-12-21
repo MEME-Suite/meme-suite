@@ -33,7 +33,8 @@ use StatusPage qw(arg_checks opt_uploaded opt_db opt_number opt_integer opt_eval
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
-my $max_total_width = 1000;	# maximum combined motif width to prevent to large jobs
+my $max_total_width = 4000;	# maximum combined motif width to prevent to large jobs
+				# 4000 results in heap usage under 1.5Gb
 # required parameters
 my ($motifs, $sequences);
 # option defaults

@@ -142,9 +142,6 @@ public class Spamo extends SubmitJob<Spamo.Data> {
               ((MotifDataSource) secondaries).getFile());
         }
       }
-//System.out.printf("Hi %s\n", background.getSource().toString());
-System.out.printf("Spamo cleanup background = %d\n", background);
-if (background != null) {System.out.printf("Spamo cleanup background = %s\n", background.toString());}
       if (background.getSource() == Background.Source.FILE) {
         if (!background.getBfile().getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
@@ -169,7 +166,6 @@ if (background != null) {System.out.printf("Spamo cleanup background = %s\n", ba
     primary = new ComponentMotifs(context, tmplMain.getSubtemplate("primary"));
     secondaries = new ComponentMotifs(context, tmplMain.getSubtemplate("secondaries"));
     background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
-System.out.printf("Spamo init background = %s\n", background.toString());
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
@@ -223,6 +219,7 @@ System.out.printf("Spamo init background = %s\n", background.toString());
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name primaryName = namer.createName("primary.meme");
     FileCoord.Name secondariesName = namer.createName("secondaries.meme");
+    FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
     Alph alph = null;
@@ -248,6 +245,7 @@ System.out.printf("Spamo init background = %s\n", background.toString());
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     // get the options
+    data.background = background.getBfile(backgroundName, request, feedback);
     data.dumpseqs = paramBool(request, "dumpseqs");
     data.margin = null; //TODO
     return data;

@@ -60,8 +60,8 @@ my $opts_ok = do {
       opt_db(\@secondaries, $motif_db_dir, 'db')),
   'margin=i' => opt_integer(\$margin, 0), 
   'uploaded=s' => opt_uploaded(\@up_secondaries),
+  'bgfile=s' => opt_uploaded(\$bgfile),
   'xalph' => \$xalph,
-  'bgfile' => \$bgfile if defined $bgfile,
   'dumpseqs' => \$dumpseqs
   );
 };
@@ -86,6 +86,7 @@ $status->add_file('pri', $primary, 'Input primary motif');
 for (my $i = 0; $i < scalar(@up_secondaries); $i++) {
   $status->add_file('sec_' . $i , $up_secondaries[$i], 'Input secondary motifs (uploaded)');
 }
+$status->add_file('bgfile', $bgfile, 'Uploaded Background');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
@@ -101,6 +102,7 @@ $status->set_cleanup( sub { unlink('db'); } );
 # Run SpaMo
 my @spamo_args = ('-verbosity', 1, '-oc', '.', '-numgen', 1);
 push(@spamo_args, ('-margin', $margin)) if $margin;
+push(@spamo_args, ('-bgfile', $bgfile)) if $bgfile;
 push(@spamo_args, '-dumpseqs') if $dumpseqs;
 push(@spamo_args, '-xalph') if $xalph;
 push(@spamo_args, $sequences, $primary,  @secondaries);
