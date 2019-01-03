@@ -125,7 +125,7 @@ if ($pdist && $pdist =~ m/\.gz$/) {
 # if it is a sequence database then get the computed background
 if ($sequences =~ m/^db\//) {
   $bfile = $sequences . '.bfile' if (-e ($sequences . '.bfile') && !defined($bfile));
-  $hardmask = 1;
+  #$hardmask = 1;
 }
 # Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);

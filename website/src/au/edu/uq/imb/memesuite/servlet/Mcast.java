@@ -40,6 +40,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public SequencePrior priors;
+    public boolean hardmask;
     public double motifPv;
     public int maxGap;
     public double outputEv;
@@ -53,6 +54,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       out.property("motifPv", motifPv);
       out.property("maxGap", maxGap);
       out.property("outputEv", outputEv);
+      out.property("hardmask", hardmask);
       out.endObject();
     }
 
@@ -84,6 +86,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   //            -motif_pvthresh <pv>  p-value threshold for motif hits
   //            -max_gap  <gap>       Maximum allowed distance between adjacent hits
   //            -output_evthresh <ev> Print matches with E-values less than E
+  //		-hardmask	      Hard mask lower-case nucleotides
   //            -help                 brief help message
       StringBuilder args = new StringBuilder();
       if (sequences instanceof SequenceDataSource) {
@@ -93,6 +96,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
         addArgs(args, "-psp", priors.getPriorsName());
         addArgs(args, "-prior-dist", priors.getPriorsDistName());
       }
+      if (hardmask) addArgs(args, "-hardmask");
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
       addArgs(args, "-output_evthresh", outputEv);
@@ -207,6 +211,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     data.priors = sequences.getPrior(request);
     // get the advanced options
+    data.hardmask = WebUtils.paramBool(request, "hardmask");
     data.motifPv = WebUtils.paramNumber(feedback, "motif p-value",
         request, "motif_pv", 0.0, 1.0, 0.0005);
     data.maxGap = WebUtils.paramInteger(feedback, "max gap between hits",
