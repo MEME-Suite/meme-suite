@@ -15,6 +15,7 @@
 #include "motif.h"
 #include "motif-spec.h"
 #include "motif-in.h"
+#include "user.h"
 
 // same default site count as Tomtom's website
 #define DEFAULT_SITE_COUNT 20
@@ -86,10 +87,10 @@ MOTIF_T* allocate_motif(
   motif->trim_right = 0;
 
   // Compute a single-letter consensus for the motif. 
-  STR_T *cons_buf = str_create(50);
+  STR_T *cons_buf = str_create(MAXSITE);
   str_clear(cons_buf);
   motif2consensus(motif, cons_buf, true);
-  motif->consensus = str_internal(cons_buf);
+  motif->consensus = str_destroy(cons_buf, true);
 
   return motif;
 }

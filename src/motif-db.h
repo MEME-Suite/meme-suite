@@ -50,6 +50,11 @@ MOTIF_DB_T* create_motif_db(
  **************************************************************************/
 void destroy_motif_db(void *motif_db);
 
+/**************************************************************************
+ * Destroy the motif db but not the motifs.
+ **************************************************************************/
+void destroy_motif_db_not_motifs(void *motif_db);
+
 /******************************************************************
  *
  * This function reads in (selected) motifs and sets

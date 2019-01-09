@@ -8,6 +8,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
@@ -18,6 +19,8 @@
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script src="../js/component_sequences.js"></script>
+    <script src="../js/bg_parser.js"></script>
+    <script src="../js/component_bfile.js"></script>
     <script src="../js/spamo.js"></script>
   </head>
   <body>
@@ -59,6 +62,21 @@
       <p>Using the menus below, input motifs to analyze for spacing relative to the primary motif.  
         Use the first menu below to choose how you want to input the motifs, and
 	the second menu to choose the particular motif database you require.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_background">
+      <p>The background model normalizes for biased distribution of
+      individual letters in your sequences.
+      By default SpaMo will create a 0-order Markov sequence model from
+      the letter frequencies in the primary input sequences.
+      You may also choose to use a uniform background model or to use
+      the background model specified by the motifs.</p>
+      <p>Alternately you may select "Upload background" and input a file containing
+      a <a href="../doc/bfile-format.html">background model</a>.</p>
+      <p>The downloadable version of the MEME Suite contains a script named
+      "fasta-get-markov" that you can use to create sequence model files in
+      the correct format from a FASTA sequence file.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -130,14 +148,26 @@
 
           <!--{job_details/}-->
 
+          <!-- Advanced Options -->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
-            <!--{advanced_options/}-->
-            <div>
-              <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
-              <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
-              <div class="help" data-topic="pop_dumpseqs"></div>
-            </div>
-          </div>
+	    <!--{advanced_options/}-->
+	    <div>
+	      <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
+	      <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
+	      <div class="help" data-topic="pop_dumpseqs"></div>
+
+              <!--{bfile}-->
+                <!--{prefix}-->background<!--{/prefix}-->
+                <!--{enable_zero_order/}-->
+                <!--{enable_uniform/}-->
+                <!--{enable_meme/}-->
+                <!--{enable_upload/}-->
+                <!--{selected}-->zero<!--{/selected}-->
+                <!--{register}-->register_component<!--{/register}-->
+              <!--{/bfile}-->
+	    </div>
+	  </div>
+         
 
           <!--{submit_reset/}-->
         </fieldset>

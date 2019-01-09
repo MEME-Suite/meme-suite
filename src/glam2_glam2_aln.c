@@ -56,3 +56,20 @@ void aln_copy(glam2_aln *a, const glam2_aln *b) {
   COPY(a->insert_counts, b->insert_counts, b->width);
   a->score = b->score;
 }
+
+// Free an array of alignments.
+void alns_destroy(glam2_aln *alns, int n_alns, int width) {
+  int i, j;
+  for (i=0; i<n_alns; i++) {
+    glam2_aln aln = alns[i];
+    free(aln.strands);
+    free(aln.insert_counts);
+    glam2_col *cols = aln.cols;
+    for (j=0; j<width; j++) {
+      free(cols[j].positions);
+      free(cols[j].matches);
+      free(cols[j].emission_counts);
+    }
+    free(cols);
+  }
+}

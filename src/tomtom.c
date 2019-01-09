@@ -927,6 +927,12 @@ static double one_blic_score(
       * log(get_array_item(i_alph, background));
   }
 
+  // Free arrays.
+  free_array(common_counts);
+  free_array(query_source);
+  free_array(target_source);
+  free_array(common_source);
+
   return(first_term - (second_term + third_term + fourth_term));
 
 }
@@ -1039,6 +1045,12 @@ static double one_llr_score(
     third_term += get_array_item(i_alph, target_counts)
       * log(get_array_item(i_alph, target_source));
   }
+
+  // Free arrays.
+  free_array(common_counts);
+  free_array(query_source);
+  free_array(target_source);
+  free_array(common_source);
 
   return(first_term - (second_term + third_term));
 
@@ -1698,6 +1710,8 @@ static ARRAYLST_T *load_motifs(
       false,                    // don't replace underscores in name
       stdin_used                // IN/OUT check and set if path is "-"
     );
+    free(bg_src);
+    bg_src = NULL;
 
     // Add the DB struct to the DB list.
     arraylst_add(db, dbs);
@@ -2068,6 +2082,10 @@ int main(int argc, char *argv[]) {
     &stdin_used,		// IN/OUT check and set if any path is "-"
     &query_motifs		// OUT The motifs
   );
+  // check that the query motif is valid
+  if (query_motifs == NULL || arraylst_size(query_motifs) == 0) {
+    die("The query motif you specified was not valid.");
+  }
   // Get the query motif alphabet if it isn't already set.
   if (!query_alph) {
     MOTIF_DB_T *query_db = (MOTIF_DB_T *)arraylst_get(0, query_dbs);
@@ -2087,6 +2105,10 @@ int main(int argc, char *argv[]) {
     &stdin_used,		// IN/OUT check and set if any path is "-"
     &target_motifs		// OUT The motifs
   );
+  // check that valid motif(s) were loaded
+  if (target_motifs==NULL || arraylst_size(target_motifs) < 1) {
+    die("No loadable (valid and non-excluded) motifs were found in the motif database(s) you specified.\n");
+  }
   // check that the target motif count is large enough
   if (arraylst_size(target_motifs) < MIN_TARGET_DATABASE_SIZE) {
     DEBUG_FMT(NORMAL_VERBOSE,
@@ -2423,10 +2445,12 @@ int main(int argc, char *argv[]) {
   }
   // cleanup
   destroy_mlen(t_mlen);
-  arraylst_destroy(destroy_motif_db, query_dbs);
-  arraylst_destroy(destroy_motif_db, target_dbs);
+  arraylst_destroy(destroy_motif_db_not_motifs, query_dbs);
+  arraylst_destroy(destroy_motif_db_not_motifs, target_dbs);
   free_motifs(query_motifs);
   free_motifs(target_motifs);
+  //arraylst_destroy(NULL, query_motifs);
+  //arraylst_destroy(NULL, target_motifs);
   free_array(bg);
   alph_release(query_alph);
   cleanup_arguments(&opts);

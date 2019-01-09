@@ -129,6 +129,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       }
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());
+      } else if (background.getSource() == Background.Source.UNIFORM) {
+        addArgs(args, "-bfile", "--uniform--"); // Use uniform background
+      } else if (background.getSource() == Background.Source.MEME) {
+        addArgs(args, "-bfile", "--motif--"); // Use background in motif file
       }
       if (strands.equals("given")) {
         addArgs(args, "-norc");

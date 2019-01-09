@@ -26,18 +26,31 @@
 	    <li>Fixed CentriMo bug: crashed if a motif was as wide or wider than the sequences; now it skips the motif and prints a warning.</li>
             <li>Fixed AME bug: could crash if there was only one sequence in the input.</li>
             <li>Fixed SpaMo bug: memory leak would exhaust memory with big input files.</li>
+            <li>Fixed FASTA bug: read_one_fasta was failing to leave room for trailing null in read buffer.</li>
+            <li>Fixed Tomtom bug: would crash if primary motif was not valid.</li>
+            <li>Fixed MCAST bug: would crash if any sequences was shorter than the widest motif.</li>
+            <li>Fixed MCAST bug: would crash if any motif was only 1 wide; now motifs are skipped if
+		their width is less than 2.</li>
+            <li>Fixed CentriMo bug: would crash if any motif was as long as the sequences; now motifs
+		are skipped if they are not at least 2 shorter than the sequences.</li>
+	    <li>Fixed missing documentation files fasta-center.html and fasta-dinucleotide-shuffle.html.</li>
           </ul>
         <li>
 	  Improvements
 	  <ul>
 	    <li>AME: Checks that there are a total of at least 2 primary and control sequences.</li>
 	    <li>AME webserver: Checks that there are a total of at least 2 primary and control sequences.</li>
+	    <li>CentriMo webserver: Added option to use a uniform background model, or the model in the motif file.</li>
+	    <li>MCAST webserver: Added option to not hard-mask (convert to 'N') lower-case nucleotides.</li>
 	    <li>MEME webserver: Checks that there are at least 2 primary sequences unless you specify
 		the 'Any Number of Repetitions' site distribution.</li>
+	    <li>SpaMo webserver: Added advanced option to specify the background model.</li>
 	    <li>MEME: reduce the amount of memory required, especially with the ANR model.  With ANR,
 		no more than 2,000,000 local maxima will ever be stored (1,000,000 each for primary and 
 		control sequences).</li>
 	    <li>FASTA input: programs will now skip sequences that are too long, rather than dying.
+	    <li>test_driver: added --valgrind switch to allow search for memory leaks.
+	    <li>Plugged many memory leaks.
           </ul>
         </li>
         <li>

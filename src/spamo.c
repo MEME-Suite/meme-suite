@@ -118,6 +118,9 @@ static void cleanup_options(SPAMO_OPTIONS_T *options) {
   arraylst_destroy(NULL, options->include_patterns);
   arraylst_destroy(NULL, options->exclude_patterns);
   arraylst_destroy(NULL, options->secondary_files);
+  if (options->bg_filename) free(options->bg_filename);
+  if (options->primary_index) rbtree_destroy(options->primary_index);
+  if (options->primary_name) rbtree_destroy(options->primary_name);
 }
 
 /**************************************************************************
@@ -663,7 +666,6 @@ static void calculate_trimmed_filtered_sequences(
         "sequences", &fasta_fp)) exit(EXIT_FAILURE);
   count = 0;
   read_many_fastas(alph, fasta_fp, MAX_SEQ, &count, &all_sequences);
-  //new_read_many_fastas(alph, options->sequences_file, MAX_SEQ, &count, &all_sequences);
   fclose(fasta_fp);
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
   (*sequence_db)->loaded = count;
@@ -672,11 +674,12 @@ static void calculate_trimmed_filtered_sequences(
   tooshort_count = 0;
 
   // create our set, ensuring no duplicate ids
+  //seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
   seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
   for (i = 0; i < count; ++i) {
     current = all_sequences[i];
 
-    // check that the sequence is long enough to have at minimum a single site for the primary
+    // check that the sequence is long enough to have at least a single site for the primary
     if (get_seq_length(current) < trim_len) {
       tooshort_count++;
       continue;
@@ -713,7 +716,7 @@ static void calculate_trimmed_filtered_sequences(
   if (tooshort_count > 0) {
     DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that were too "
       "short to be scanned with the current margin (%d) and primary motif "
-      "length (%d). Sequences must be at minimum %d long.\n", tooshort_count, 
+      "length (%d). Sequences must be at least %d long.\n", tooshort_count, 
       margin, get_motif_trimmed_length(primary_motif), trim_len);
   }
   (*sequence_db)->excluded_tooshort = tooshort_count;
@@ -731,7 +734,11 @@ static void calculate_trimmed_filtered_sequences(
     sequence = (SEQUENCE_T*)rbtree_value(node);
     if (!(sequence->primary_matches)) {
       DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": no primary match.\n", sequence->name);
-      rbtree_delete(seqs, node, NULL, NULL);
+      //rbtree_delete(seqs, node, NULL, NULL);
+      SEQUENCE_T *del_seq;
+      rbtree_delete(seqs, node, NULL, (void *) &del_seq);
+      if (del_seq->primary_matches) free_array(del_seq->primary_matches);
+      free(del_seq);
       nomatch_count++;
     }
     node = next;
@@ -756,7 +763,11 @@ static void calculate_trimmed_filtered_sequences(
       for (i=0; i<trim_len; i++) {
         if (alph_is_ambiguous(alph, p1[i])) {
           DEBUG_FMT(DUMP_VERBOSE, "Eliminating \"%s\": ambiguous characters in margins.\n", sequence->name);
-          rbtree_delete(seqs, node, NULL, NULL);
+          //rbtree_delete(seqs, node, NULL, NULL);
+	  SEQUENCE_T *del_seq;
+	  rbtree_delete(seqs, node, NULL, (void *) &del_seq);
+	  if (del_seq->primary_matches) free_array(del_seq->primary_matches);
+	  free(del_seq);
           nomatch_count++;
           break;
         }
@@ -830,7 +841,11 @@ static void calculate_trimmed_filtered_sequences(
               trim_len, trim_len, sequence->data+(match - margin - 1),
               trim_len, trim_len, neg_similarity > pos_similarity ? revcomp2 : sequence2->data+(match2 - margin - 1)
           );
-          rbtree_delete(seqs, node2, NULL, NULL);
+          //rbtree_delete(seqs, node2, NULL, NULL);
+	  SEQUENCE_T *del_seq;
+	  rbtree_delete(seqs, node2, NULL, (void *) &del_seq);
+	  if (del_seq->primary_matches) free_array(del_seq->primary_matches);
+	  free(del_seq);
           duplicate_count++;
         }
       } // node2
@@ -866,7 +881,7 @@ static void calculate_trimmed_filtered_sequences(
     sequence->name[name_len] = '\0';
   }
 
-  //now we have the name attribute allocated we must change the free function
+  //now we have the copied the name and data so we must change the free function
   rbtree_alter_value_free(seqs, destroy_sequence);
 
   // Erase any extra primary matches.
@@ -905,11 +920,15 @@ static void calculate_trimmed_filtered_sequences(
   }
   free(all_sequences);
   *sequences = seqs;
+  free(perm);
+  free(min_similarity);
+  if (revcomp1)free(revcomp1);
+  if (revcomp2)free(revcomp2);
 }
 
 /**************************************************************************
  * Loads the secondary motifs filtering them with the information in the
- * options structure.  Returs a list of MOTIF_DB_T.
+ * options structure.  Returns a list of MOTIF_DB_T.
  **************************************************************************/
 static ARRAYLST_T *load_secondary_motifs(
   SPAMO_OPTIONS_T *options, 
@@ -921,7 +940,7 @@ static ARRAYLST_T *load_secondary_motifs(
   int i;
 
   ARRAYLST_T *secondary_dbs = arraylst_create_sized(arraylst_size(options->secondary_files));
-  *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, free, NULL, destroy_secondary_motif);
+  *secondary_motifs = rbtree_create(secondary_key_compare, secondary_key_copy, free, NULL, NULL);
   RBTREE_T *secondary_names = rbtree_create(rbtree_strcmp, NULL, NULL, NULL, NULL);
 
   for (i = 0; i < arraylst_size(options->secondary_files); ++i) { //loop over the motif db files
@@ -967,7 +986,7 @@ static ARRAYLST_T *load_secondary_motifs(
         clump_motif_db_warning(&warn_type, MARGIN_WARNING, "Warning: The following "
 	  "secondary motifs in '%s' were excluded as they didn't fit in "
 	  "the margin:\n  ", secondary_file, get_motif_id(motif));
-        destroy_motif(motif);
+        //destroy_motif(motif);
         secondary_db->loaded--;
         secondary_db->excluded++;
         continue;
@@ -982,7 +1001,7 @@ static ARRAYLST_T *load_secondary_motifs(
       if (!created) {
         clump_motif_db_warning(&warn_type, DUPLICATE_WARNING, "Warning: The following "
           "duplicate secondary motifs in '%s' were excluded:\n  ", secondary_file, get_motif_id(motif));
-        destroy_motif(motif);
+        //destroy_motif(motif);
         secondary_db->loaded--;
         secondary_db->excluded++;
         continue;
@@ -1026,7 +1045,7 @@ static void load_secondary_matches(
   int n_secondary_motifs = rbtree_size(secondary_motifs);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Scanning For Secondary Matches\n");
-  matches = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * rbtree_size(sequences));
+  matches = (ARRAY_T**)mm_calloc(sizeof(ARRAY_T*), rbtree_size(sequences));
   hits_size = 4 * options->margin;
   hits = (int*)mm_malloc(sizeof(int) * hits_size);
   total = rbtree_size(secondary_motifs);
@@ -1656,6 +1675,7 @@ int main(int argc, char **argv) {
   //free the groupings of secondary motifs (but not the secondary motifs)
   linklst_destroy_all(sorted_secondary_motifs, destroy_grouped_motif);
   //free secondary motifs
+  rbtree_alter_value_free(secondary_motifs, destroy_secondary_motif);
   rbtree_destroy(secondary_motifs);
   arraylst_destroy(destroy_motif_db, secondary_dbs);
   //free sequences information (not including the actual trimmed sequences)
@@ -1663,11 +1683,10 @@ int main(int argc, char **argv) {
   destroy_sequence_db(sequence_db);
   //free trimmed sequences
   free(trimmed_sequence_data);
-  //free primary motif
-  free_motif(primary_motif);
-  free(primary_motif);
-  free_array(background);
+  //don't free primary motif--its in primary_db
+  //destroy_motif(primary_motif);
   destroy_motif_db(primary_db);
+  free_array(background);
   alph_release(alph);
   //free the command line options information
   cleanup_options(&options);

@@ -242,6 +242,7 @@ function make_other_settings() {
   $("opt_hard_mask").textContent = (data.settings.hard_mask ? "Yes" : "No");
   $("opt_max_gap").textContent = data.settings.max_gap;
   $("opt_max_stored_scores").textContent = data.settings.max_stored_scores;
+  $("opt_max_total_width").textContent = data.settings.max_total_width == -1 ? "unlimited" : data.settings.max_total_width;
   $("opt_motif_p_thresh").textContent = data.settings.motif_p_thresh;
   var thresh_type, thresh_value;
   if (data.settings.p_thresh != null) {

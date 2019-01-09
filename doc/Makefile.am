@@ -62,6 +62,8 @@ NORMAL_FILES = \
   dreme-tutorial.html \
   dust.html \
   elm2meme.html \
+  fasta-center.html \
+  fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
   fasta-format.html \
   fasta-get-markov.html \

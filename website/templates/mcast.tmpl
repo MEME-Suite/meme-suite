@@ -23,12 +23,27 @@
   </head>
   <body>
     <!--{help/}-->
+    <div class="pop_content" id="pop_hardmask">
+      <p>Checking this box instructs MCAST to mask all lower-case
+	nucleotides in the input sequences by converting them to the 'N'
+	character.  This is done by default, so you must un-check the
+	box if you do not want lower-case nucleotides to be masked.
+      </p>
+      <p>
+	<b>Note: </b>Leaving this box checked is STRONGLY advised when scanning
+	one of the built-in DNA databases as repetitive DNA regions have
+	been marked using lower-case via the <a href="http://repeatmasker.org">RepeatMasker</a> tool.
+	Un-checking this box can result in many FALSE POSITIVE results
+	in repetitive DNA regions.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_motif_pv">
       <p>This value sets the scale for calculating p-scores of motif hits. Hit
       <i>p</i>-values below this threshold get positive scores while hit
       <i>p</i>-values above this threshold get negative scores.</p>
       <p>The p-score <b>S</b> for a hit with <i>p</i>-value <b>p</b> is:<br>
-      <code><b>S</b> = -log<sub>2</sub>(<b>p</b> / <span class="pdat">hit p-value threshold</span>)</code></p>
+      <code><b>S</b> = -log<sub>2</sub>(<b>p</b> / <span class="pdat">hit <i>p</i>-value threshold</span>)</code></p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_max_gap">
@@ -82,7 +97,7 @@
             <div>
               <!-- hit pvalue -->
               <h3 class="meme">What <i>p</i>-value threshold should be used for scoring motif hits?</h3>
-              <label for="motif_pv">Hit </i>p</i>-value &lt;</label>
+              <label for="motif_pv">Hit <i>p</i>-value &lt;</label>
               <input class="meme numonly sz5" type="text" id="motif_pv"
               name="motif_pv" value="0.0005" step="any" min="0" max="1" size="5">
               <div class="help" data-topic="pop_motif_pv"></div>
@@ -108,6 +123,13 @@
               </select>
               <div class="help" data-topic="pop_output_ev"></div>
               <!-- /output evalue -->
+              <!-- hardmask -->
+              <h3 class="meme">Should lower-case nucleotides be masked?
+                &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1"></h3>
+              <input class="meme" type="checkbox" id="hardmask" name="hardmask" value="1" checked>
+	      <label for="hardmask">convert lower-case nucleotides to 'N'</label>
+              <div class="help" data-topic="pop_hardmask"></div>
+              <!-- /hardmask -->
             </div>
           </div>
           <!--{submit_reset/}-->

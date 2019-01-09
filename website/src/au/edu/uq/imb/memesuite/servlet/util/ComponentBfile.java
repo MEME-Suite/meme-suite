@@ -51,6 +51,16 @@ public class ComponentBfile extends PageComponent {
   }
 
   @Override
+  public String toString() {
+    String buffer = "background";
+    buffer += " prefix " + prefix;
+    buffer += " fieldName " + fieldName;
+    buffer += " registerFn " + registerFn;
+    buffer += " bg_selected " + bg_selected;
+    return buffer;
+  }
+
+  @Override
   public HTMLSub getComponent() {
     boolean selected = false;
     HTMLSub sub = tmplBgFile.getSubtemplate("component").toSub();

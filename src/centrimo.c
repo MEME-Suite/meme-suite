@@ -1811,7 +1811,7 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     arraylst_clear(destroy_window, current_windows);
   } // while (1)
 
-  // fprintf(stderr, "n_tests %d n_actual %d\n", n_tests, n_actual_tests);
+  //fprintf(stderr, "n_tests %d n_actual %d\n", n_tests, n_actual_tests);
   assert(n_tests == n_actual_tests);
   arraylst_destroy(destroy_window, current_windows);
   arraylst_qsort(window_stats_compare_pvalue, best_windows);
@@ -2081,11 +2081,11 @@ int main(int argc, char *argv[]) {
     for (motif_i = 0; motif_i < arraylst_size(db->motifs); motif_i++, i++) {
       motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // skip motif if too wide for sequences
-      if (motif->length >= seqlen) {
+      if (motif->length >= seqlen-1) {
         n_motifs_too_wide++;
         DEBUG_FMT(NORMAL_VERBOSE, 
           "Skipping motif %s (%d/%d) of width %d because it is too wide for the sequences (>= %d).\n", 
-          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), seqlen);
+          options.scan_separately ? get_motif_st_id(motif) : get_motif_id(motif), i, motifN, get_motif_length(motif), seqlen-1);
         continue;
       }
       // create the pssm
@@ -2199,7 +2199,7 @@ int main(int argc, char *argv[]) {
   free_array(bg_freqs);
   cleanup_options(&options);
   if (n_motifs_too_wide > 0) {
-    fprintf(stderr, "Warning: %d/%d motifs were skipped because they were too wide for the sequences (>= %d).\n", n_motifs_too_wide, motifN, seqlen);
+    fprintf(stderr, "Warning: %d/%d motifs were skipped because they were too wide for the sequences (>= %d).\n", n_motifs_too_wide, motifN, seqlen-1);
   }
   if (n_motifs_skipped > 0) {
     fprintf(stderr, "Warning: %d/%d motifs were skipped due to the score threshold ", n_motifs_skipped, motifN);
@@ -2209,6 +2209,8 @@ int main(int argc, char *argv[]) {
       fprintf(stderr, "(%0.2f).\n         Consider decreasing the score threshold.\n", options.score_thresh);
     }
   }
+  // Free the commandline.
+  free(commandline);
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;
 } // main

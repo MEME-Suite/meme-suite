@@ -844,7 +844,7 @@ static void compute_motif_scores (
   // Last position in sequence is not part of sequence.
   //
   set_array_item(0, 0, score_array);            // Position 0 not part of sequence.
-  for (i=1; i<length-w; i++) {  // motif start
+  for (i=1; length>w && i<length-w; i++) {  	// motif start (size_t is unsignd!)
     int* seq = int_sequence+i;                  // Letter at current position.
     double score = 0;                           // Score for match.
     // i : position in original sequence.

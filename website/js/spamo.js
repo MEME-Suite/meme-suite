@@ -2,6 +2,7 @@
 var sequences = null;
 var primary_motif = null;
 var secondary_motifs = null;
+var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
@@ -11,33 +12,39 @@ function register_component(id, element, controler) {
     primary_motif = controler;
   } else if (id == "secondaries") {
     secondary_motifs = controler;
+  } else if (id == "background") {
+    background = controler;
+console.dir(background);
   }
 }
 
 function check() {
   "use strict";
   var alphs = null;
-  if (primary_motif != null) {
-    if (!primary_motif.check(alphs)) return false;
-    if (alphs == null) alphs = primary_motif.get_alphabets();
-  }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
     if (alphs == null) alphs = sequences.get_alphabets();
+  }
+  if (primary_motif != null) {
+    if (!primary_motif.check(alphs)) return false;
+    if (alphs == null) alphs = primary_motif.get_alphabets();
   }
   if (secondary_motifs != null) {
     if (!secondary_motifs.check(alphs, true)) return false;
   }
   if (!check_job_details()) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 
 function options_changed() {
+  if (background != null && background.changed()) return true;
   if ($('dumpseqs').checked) return true;
   return false;
 }
 
 function options_reset() {
+  if (background != null) background.reset();
   $('dumpseqs').checked = false;
 }
 
@@ -60,6 +67,7 @@ function on_pageshow() {
   sequences._source_update();
   primary_motif._source_update();
   secondary_motifs._source_update();
+  background._source_update();
 }
 
 function on_load() {

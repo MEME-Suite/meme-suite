@@ -85,6 +85,7 @@ typedef struct mhmmscan_options {
 
   int       max_chars;           // Number of chars to read at once.
   int       max_gap;             // Maximum gap length to allow in matches.
+  int       max_total_width;     // Maximum combined motif width.
   int       max_seqs;            // Maximum number of sequences to print
   int       output_width;        // Width of output, in chars.
   int       pam_distance;        // PAM distance 

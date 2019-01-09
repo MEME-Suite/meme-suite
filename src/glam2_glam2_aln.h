@@ -60,4 +60,7 @@ void col_copy(glam2_col *a, const glam2_col *b);
 /* Assumes a's memory has already been allocated */
 void aln_copy(glam2_aln *a, const glam2_aln *b);
 
+// Free an array of alignments.
+void alns_destroy(glam2_aln *alns, int n_alns, int width);
+
 #endif

@@ -1318,7 +1318,7 @@ function check_num_range(description1, id1, default1, description2, id2, default
 /*
  * validate_background
  *
- * Takes a markov model background in text form, parses and validates it.
+ * Takes a Markov model background in text form, parses and validates it.
  * Returns an object with the boolean property ok. On success it is true
  * on error it is false. On error it has the additional properties: line and
  * reason. On success it has the property alphabet.
@@ -1405,7 +1405,7 @@ function validate_background(bg_str, delta) {
       // add it at the start but as all existing entries are zero we
       // actually just add another 0 to the end.
       indexes.push(0);
-      // test that the probabilities for the markov states approximately sum to 1
+      // test that the probabilities for the Markov states approximately sum to 1
       if (Math.abs(prob_sum - 1.0) > delta) {
         return {ok: false, line: items[j].line, 
           reason: "order-" + (indexes.length - 2) + 
@@ -1418,10 +1418,10 @@ function validate_background(bg_str, delta) {
     }
   }
   if (!order_complete) {
-    // not enough states for a markov model of this order
+    // not enough states for a Markov model of this order
     return {ok: false, line: lines.length, 
       reason: "not enough transitions for a complete order-" + 
-      (indexes.length - 1) + " markov model background"};
+      (indexes.length - 1) + " Markov model background"};
   }
   return {ok: true, alphabet: alphabet.join("")};
 }

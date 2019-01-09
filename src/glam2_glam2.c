@@ -89,8 +89,9 @@ void update_aln(glam2_aln *aln, data *d, const double temperature) {
     if (d->a.profile)
       fprintf(d->out, "site sample: seq=%d\n", seq_pick);
     site_sample(aln, seq_pick, d, temperature);
-  } else
+  } else {
     column_sample(aln, d, temperature);
+  }
   aln->score = aln_score(&d->scorer, aln);
 }
 
@@ -223,9 +224,60 @@ int main(int argc, char **argv) {
     output_error = true;
     fprintf(stderr, "Warning: could not find glam2psfm script! Failed to convert to MEME format motif!\n");
   }
+
+  // Free everything.
+  int i, j;
   free(command);
   free(glam2psfm);
   free(glam2html);
+  alns_destroy(alns, d.a.runs, d.a.max_width);
+  free(alns);
+
+  free(d.txt_filename);
+  free(d.html_filename);
+  free(d.psfm_filename);
+  free_mfasta(&(d.seqs));
+  free(d.seq_order);
+  alns_destroy(&(d.aln), 1, d.a.max_width);
+
+  free2(d.sm.dp_mat, d.a.max_width+1);
+  free2(d.sm.match_scores, d.a.max_width);
+  free(d.sm.delete_scores);
+  free(d.sm.insert_scores);
+
+  free(d.scorer.e_prior.weights);
+  for (i=0; i<d.scorer.e_prior.comp_num; i++) {
+    free(d.scorer.e_prior.components[i].alpha);
+    free(d.scorer.e_prior.components[i].alpha_lookup);
+    free(d.scorer.e_prior.components[i].sum_lookup);
+  }
+  free(d.scorer.e_prior.components);
+  free(d.scorer.e_prior.log_weights);
+  free(d.scorer.e_prior.scratch);
+  free(d.scorer.e_prior.counts);
+  free(d.scorer.e_prior.offsets);
+
+  free(d.scorer.d_prior.alpha_lookup.table);
+  free(d.scorer.d_prior.beta_lookup.table);
+  free(d.scorer.d_prior.sum_lookup.table);
+
+  free(d.scorer.i_prior.alpha_lookup.table);
+  free(d.scorer.i_prior.beta_lookup.table);
+  free(d.scorer.i_prior.sum_lookup.table);
+
+  free(d.scorer.bg.counts);
+  free(d.scorer.bg.probs);
+  free(d.scorer.bg.log_probs);
+
+  free(d.alph.prob);
+
+  free(d.col_sampler.offsets);
+  free(d.col_sampler.fits);
+  free(d.col_sampler.scores);
+  free(d.col_sampler.del_probs);
+  free(d.col_sampler.col.positions);
+  free(d.col_sampler.col.matches);
+  free(d.col_sampler.col.emission_counts);
   
   return (output_error ? 1 : 0);
 }

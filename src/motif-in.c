@@ -143,10 +143,11 @@ static void set_pseudo_bg(
       // check that the symbols in the background model match those in the alphabet
       STR_T *alph_letters_string = str_create(100);
       const char *alph_syms = alph_string(alph, alph_letters_string);
-      free(alph_letters_string);
       if (strcmp(alph_syms, bg_syms) != 0) {
         die("Error: The symbols in background file (%s) don't match those in the alphabet (%s).\n", bg_syms, alph_syms);
       }
+      str_destroy(alph_letters_string, false);
+      free(bg_syms);
     }
   }
   if (mread->other_bg) {
@@ -154,6 +155,7 @@ static void set_pseudo_bg(
   } else {
     // other_bg wasn't set yet above.
     // Can't use NRDB, so use background in motif.
+    if (mread->other_bg_src) free(mread->other_bg_src);
     mread->other_bg_src = strdup("--motif--");
     mread->pseudo_bg = mread->motif_bg;
   }
@@ -439,6 +441,7 @@ void mread_set_conversion(
   // clean up old bg
   if (mread->other_bg != NULL) free_array(mread->other_bg);
   mread->other_bg = NULL;
+  if (mread->other_bg_src) free(mread->other_bg_src);
   mread->other_bg_src = NULL;
 
   // copy bg
@@ -509,6 +512,7 @@ void mread_set_bg_source(
 
   // copy the passed source
   if (source != NULL) {
+    if (mread->other_bg_src != NULL) free(mread->other_bg_src);
     mread->other_bg_src = strdup(source);
   }
 

@@ -27,6 +27,7 @@ function register_component(id, element, controler) {
     motifs = controler;
   } else if (id == "background") {
     background = controler;
+console.dir(background);
   }
 }
 
