@@ -31,6 +31,11 @@
             <li>Fixed MCAST bug: would crash if any sequences was shorter than the widest motif.</li>
             <li>Fixed MCAST bug: would crash if any motif was only 1 wide; now motifs are skipped if
 		their width is less than 2.</li>
+	    <li>Fixed MCAST bug: would sometimes crash when --synth switch given.  MCAST
+		results are now slightly different (different <i>p</i>-, <i>E</i>- and <i>q</i>-values, mostly.)</li>
+	    <li>Fixed MCAST bug: crash could occur when there was only one or two motifs.</li>
+            <li>Fixed MCAST bug: output would not display properly sometimes when the number of motifs 
+		was very large.</li>
             <li>Fixed CentriMo bug: would crash if any motif was as long as the sequences; now motifs
 		are skipped if they are not at least 2 shorter than the sequences.</li>
 	    <li>Fixed missing documentation files fasta-center.html and fasta-dinucleotide-shuffle.html.</li>

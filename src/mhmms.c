@@ -1204,7 +1204,8 @@ EVD_SET calc_distr(
       break;
     case D_GCEXP:
       lspan = 101;
-      min_scores = 0;
+      //min_scores = 0;
+      min_scores = 2;		// old value could cause log(-1) in fit_score_distribution().
       break;
     default:
       die("Unknown distribution type.");

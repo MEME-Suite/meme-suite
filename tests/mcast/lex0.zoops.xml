@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.3" release="Tue Nov 20 17:37:42 2018 -0800">
+<mcast version="5.0.3" release="Thu Dec 20 14:47:00 2018 -0800">
 <command-line>mcast -oc results/mcast1 meme/meme.lex0.zoops.txt common/lex0.s</command-line>
 <sequence-data num-sequences="16" num-residues="3067" />
 <alphabet>nucleotide</alphabet>
@@ -26,10 +26,10 @@
 <e-value-parameters>
 <distribution>exponential</distribution>
 <status>Distribution estimated successfully.</status>
-<mu1>14</mu1>
+<mu1>14.1</mu1>
 <mu2>13</mu2>
 <sigma2>5.06</sigma2>
-<c>0.00654</c>
+<c>0.00875</c>
 <num-scores-used>13</num-scores-used>
 <num-matches>14</num-matches>
 <db-length>3067</db-length>

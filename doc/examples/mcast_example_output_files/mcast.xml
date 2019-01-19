@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.3" release="Tue Nov 20 17:37:42 2018 -0800">
+<mcast version="5.0.3" release="Thu Dec 20 14:47:00 2018 -0800">
 <command-line>mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.dreme Klf1.fna</command-line>
 <sequence-data num-sequences="904" num-residues="452000" />
 <alphabet>nucleotide</alphabet>
@@ -42,7 +42,7 @@
 <status>Distribution estimated successfully.</status>
 <mu1>2.54</mu1>
 <mu2>16</mu2>
-<sigma2>1.83</sigma2>
+<sigma2>1.81</sigma2>
 <c>0.997</c>
 <num-scores-used>1009</num-scores-used>
 <num-matches>1009</num-matches>

@@ -1402,8 +1402,7 @@ SCORE_SET *mcast_generate_synth_seq(
     set_array_item(idx_C, gc/2, background_for_gc);
     set_array_item(idx_G, gc/2, background_for_gc);
 
-    SEQ_T **seq;
-    seq = gendb(
+    (void) gendb(
       synth_seq_file, // output
       prng, // pseudo random number generator
       alph, // alphabet
@@ -1414,9 +1413,6 @@ SCORE_SET *mcast_generate_synth_seq(
       len // max length
     );
     fclose(synth_seq_file);
-    free_seq(seq[0]);
-    free(seq);
-
 
     db_size += len;        // Size of db so far.
 
@@ -1577,9 +1573,9 @@ static void mcast(
         false,
         hmm
       );
-      scan_options.dp_thresh = 
-        (scan_options.egcost * scan_options.max_gap * score_set->e_hit_score) / score_set->egap;
-
+      //scan_options.dp_thresh = 
+      scan_options.dp_thresh = (score_set->egap == 0) ? 1e17 :
+	(scan_options.egcost * scan_options.max_gap * score_set->e_hit_score) / score_set->egap;
       // This score set object is not used any further
       myfree(score_set->scores);
       myfree(score_set);
