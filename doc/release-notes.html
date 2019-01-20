@@ -24,6 +24,7 @@
 	  Bug fixes:
 	  <ul>
 	    <li>Fixed CentriMo bug: crashed if a motif was as wide or wider than the sequences; now it skips the motif and prints a warning.</li>
+            <li>Fixed AMA/GoMO bug: could crash if the motif was very wide.</li>
             <li>Fixed AME bug: could crash if there was only one sequence in the input.</li>
             <li>Fixed SpaMo bug: memory leak would exhaust memory with big input files.</li>
             <li>Fixed FASTA bug: read_one_fasta was failing to leave room for trailing null in read buffer.</li>

@@ -1153,6 +1153,7 @@ ARRAY_T* average_two_pvs(
     double p1 = get_matrix_cell(r1, s1, n_pv_lookup) - get_matrix_cell(r1, s1+1, n_pv_lookup); 
     if (p1 == 0) continue;
     double ama1 = get_array_item(s1, scaled_to_ama);
+    if (ama1 == 0) ama1 = SMALL_POS;
     //for (s2=min_score; s2<ncols-1; s2++) {
     // Only do above the diagonal to save time if convolving a row with itself.
     for (s2 = (r1==r2 ? s1 : min_score); s2 < ncols-1; s2++) {
@@ -1161,6 +1162,7 @@ ARRAY_T* average_two_pvs(
       if (p2 == 0) continue;
       // convert scaled log scores to ama scores
       double ama2 = get_array_item(s2, scaled_to_ama);
+      if (ama2 == 0) ama2 = SMALL_POS;
       // average the two ama scores
       double ama = (ama1 + ama2)/2;
       // convert new ama score to scaled log score

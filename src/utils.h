@@ -26,6 +26,7 @@ typedef int VERBOSE_T;
 
 #define BIG HUGE_VAL
 #define LITTLE -BIG
+#define SMALL_POS 1e-300
 
 #define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
 
@@ -236,20 +237,25 @@ PROB_T log_prob
 )
 
 /**************************************************************************
- * Compute the logarithm of x.  Returns LOG_ZERO if x==0.
+ * Compute the logarithm of x.  Returns SMALL_POS if x==0.
  **************************************************************************/
-static inline PROB_T my_log(PROB_T x) {
+static inline PROB_T my_log_helper(PROB_T x, bool base2) {
   double lx;
   if (x > 0.0) {
-    lx = log(x); // the macro below would copy this so don't calculate in the macro
-    return(LOG_VALUE(lx));
+    lx = log(x);
+    if (base2) {
+      return(LOG_VALUE(lx) * 1.44269504);
+    } else {
+      return(LOG_VALUE(lx));
+    }
   } else if (x < 0.0) {
     die("Tried to take the log of a negative value (%g).", x);
   } // else if (x == 0.0)
-  return(LOG_ZERO);
+  return(SMALL_POS);
 }
 
-#define my_log2(x)   (my_log(x) * 1.44269504)
+#define my_log(x)   my_log_helper(x, false)
+#define my_log2(x)  my_log_helper(x, true)
 
 
 /**************************************************************************
