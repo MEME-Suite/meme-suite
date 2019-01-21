@@ -648,20 +648,11 @@ public class HDataParser {
           break;
         default:
           data.position(data.position()-1);//unget
-          if (gap) { 
-            // not quoted so assume that it's actually another
-            // attribute and hence the previous attribute gets empty
-            // string as its value
-            HDataParser.this.emptyAttributeValue();
-            HDataParser.this.state = HDataParser.this.IN_TAG;
-            //System.out.println("State IN_TAG");
-          } else {
-            HDataParser.this.escapeChar = false;
-            HDataParser.this.state = HDataParser.this.NO_QUOTE;
-            //System.out.println("State NO_QUOTE");
-            if (HDataParser.this.valueHandler != null) {
-              HDataParser.this.valueHandler.start();
-            }
+          HDataParser.this.escapeChar = false;
+          HDataParser.this.state = HDataParser.this.NO_QUOTE;
+          //System.out.println("State NO_QUOTE");
+          if (HDataParser.this.valueHandler != null) {
+            HDataParser.this.valueHandler.start();
           }
       }
     }
