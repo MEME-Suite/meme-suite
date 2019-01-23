@@ -230,14 +230,18 @@ AC_ARG_WITH(
     mpidir,
     [  --with-mpidir=MPIDIR		Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
-     MPICC="";
-     MPIRUN="";
-     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
-     AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
-     MPILIBDIR=$mpidir/lib;
-     MPIINC="-DMPI -I$mpidir/include";
-     AC_CHECK_LIB([mpi], [MPI_Comm_rank])
-     parallel="yes";],
+       MPICC="";
+       MPIRUN="";
+       AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
+       AC_CHECK_FILE("$MPICC", , 
+         AC_MSG_ERROR(MPI compiler not found under user specified directory $mpidir!)  )
+       AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
+       AC_CHECK_FILE("$MPIRUN", , 
+         AC_MSG_ERROR(MPI runtime not found under user specified directory $mpidir!)  )
+       MPILIBDIR=$mpidir/lib;
+       MPIINC="-DMPI -I$mpidir/include";
+       AC_CHECK_LIB([mpi], [MPI_Comm_rank])
+       parallel="yes";],
     [
      AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
      AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
@@ -426,28 +430,36 @@ AC_ARG_WITH(
 AC_ARG_WITH(
     db,
     [  --with-db=DBDIR		Set path to databases. Default $prefix/share/meme${version}/db.],
-    [MEME_DB=$withval],
+    [MEME_DB=$withval
+    AC_CHECK_FILE("$MEME_DB", , 
+      AC_MSG_ERROR(user specified database directory $MEME_DB not found!) ) ],
     [MEME_DB="\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db"])
 
 # set logs location
 AC_ARG_WITH(
     logs,
     [  --with-logs=LOGDIR		Set path to logs. Default $prefix/var/meme${version}/LOGS.],
-    [MEME_LOGS=$withval],
+    [MEME_LOGS=$withval
+    AC_CHECK_FILE("$MEME_LOGS", , 
+      AC_MSG_ERROR(user specified log directory $MEME_LOGS not found!) ) ],
     [MEME_LOGS="\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS"])
 
 # set tempfile location
 AC_ARG_WITH(
     temp,
     [  --with-temp=TEMPDIR		Set path to create temporary files.],
-    [MEME_TEMP=$withval],
+    [MEME_TEMP=$withval
+    AC_CHECK_FILE("$MEME_TEMP", , 
+      AC_MSG_ERROR(user specified temp directory $MEME_TEMP not found!) ) ],
     [MEME_TEMP=""])
 
 # set path to Perl
 AC_ARG_WITH(
     perl,
     [  --with-perl=NAME		Set path to Perl. Default is to take from user's PATH.],
-    [PERL=$withval],
+    [PERL=$withval
+    AC_CHECK_FILE("$PERL", , 
+      AC_MSG_ERROR(user specified Perl binary $PERL not found!) ) ],
     [AC_PATH_PROG(PERL, perl)])
 AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
 
@@ -455,7 +467,9 @@ AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
 AC_ARG_WITH(
     python,
     [  --with-python=NAME		Set path to Python. Default is to take from user's PATH.],
-    [PYTHON=$withval],
+    [PYTHON=$withval
+    AC_CHECK_FILE("$PYTHON", , 
+      AC_MSG_ERROR(user specified Python binary $PYTHON not found!) ) ],
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
 AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
@@ -464,7 +478,9 @@ AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
 AC_ARG_WITH(
     python3,
     [  --with-python3=NAME		Set path to Python3. Default is to take from user's PATH.],
-    [PYTHON3=$withval],
+    [PYTHON3=$withval
+    AC_CHECK_FILE("$PYTHON3", , 
+      AC_MSG_ERROR(user specified Python 3 binary $PYTHON3 not found!) ) ],
     [AC_PATH_PROG(PYTHON3, python3)])
 AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3])
 AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
@@ -473,7 +489,9 @@ AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
 AC_ARG_WITH(
     convert,
     [  --with-convert=NAME		Set path to convert utility. Default is to take from user's PATH.],
-    [CONVERT=$withval],
+    [CONVERT=$withval
+    AC_CHECK_FILE("$CONVERT", , 
+      AC_MSG_ERROR(user specified convert utility $CONVERT not found!) ) ],
     [AC_PATH_PROG(CONVERT, convert)])
 AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 
@@ -482,7 +500,9 @@ AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 AC_ARG_WITH(
     gs,
     [  --with-gs=NAME		Set path to ghostscript utility. Default is to take from user's PATH.],
-    [GHOSTSCRIPT=$withval],
+    [GHOSTSCRIPT=$withval
+    AC_CHECK_FILE("$GHOSTSCRIPT", , 
+      AC_MSG_ERROR(user specified Ghostscript binary $GHOSTSCRIPT not found!) ) ],
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
