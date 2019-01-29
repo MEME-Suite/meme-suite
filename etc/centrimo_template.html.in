@@ -322,7 +322,9 @@
       <p><b>Concentration</b> is defined as the total probability of all the positions in the central
 	region whose width is the same as the size of the "smoothing window".
 	You can change the size of the smoothing window using the "Window:" 
-	input field in the <b>Graph</b> options section, above.</p>
+	input field in the <b>Graph</b> options section, above.
+        (A value of "NaN" indicates that the smoothing window size is too
+        large for the motif.)</p>
       <p>The "concentration" of the motif sites in the central window
 	can somtimes be more informative than the <i>E</i>-value.  For example,
 	in some ChIP-seq datasets, motifs for cofactors show more significant

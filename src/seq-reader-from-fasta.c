@@ -510,6 +510,10 @@ bool read_seq_header_from_seq_reader_from_fasta(
     }
     else {
       // Keep looking for EOL
+      if (c > 127) {
+        fprintf(stderr, "FASTA sequence header contains the non-ASCII character code %d; converted to '_'\n", c);
+        c = '_';
+      }
       fasta_reader->seq_header[seq_index] = c;
       ++seq_index;
     }

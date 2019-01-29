@@ -220,6 +220,11 @@ static int read_sequence_de(
     } else if (length <= MAXDELEN) {
       /* alocate space for descriptor string */
       if ((length % RCHUNK) == 0) Resize(de, length+RCHUNK, char);
+      // change any non-ASCII codes to '_'
+      if (c > 127) {
+        fprintf(stderr, "FASTA sequence descriptor contains the non-ASCII character code %d; converted to '_'\n", c);
+        c = '_';
+      }
       de[length++] = c;                        /* append character to de */
     }
     real_length++;
