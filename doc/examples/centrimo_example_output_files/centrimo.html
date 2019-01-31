@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.0.1",
-        "revision": "cd6c925a3d62ea60c952637c68dd5b93c755f634",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.4",
+        "revision": "11264aff89d27e981e78ffb5520ef28109c1a026",
+        "release": "Wed Jan 23 14:05:40 2019 -0800",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "--oc", "centrimo_example_output_files", "--local",
@@ -1498,7 +1498,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.4";
 
     </script>
     <script type="text/javascript">
@@ -10402,7 +10402,9 @@ div.big.prog_logo {
       <p><b>Concentration</b> is defined as the total probability of all the positions in the central
 	region whose width is the same as the size of the "smoothing window".
 	You can change the size of the smoothing window using the "Window:" 
-	input field in the <b>Graph</b> options section, above.</p>
+	input field in the <b>Graph</b> options section, above.
+        (A value of "NaN" indicates that the smoothing window size is too
+        large for the motif.)</p>
       <p>The "concentration" of the motif sites in the central window
 	can somtimes be more informative than the <i>E</i>-value.  For example,
 	in some ChIP-seq datasets, motifs for cofactors show more significant
@@ -10470,7 +10472,7 @@ div.big.prog_logo {
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org/doc/centrimo-output-format.html">http://meme-suite.org/doc/centrimo-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.0.4/doc/centrimo-output-format.html">http://localhost:8080/meme_5.0.4/doc/centrimo-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
