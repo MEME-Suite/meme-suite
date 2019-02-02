@@ -549,6 +549,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Set up path values for needed stylesheets and output files.
   options.HTML_FILENAME = "momo.html";
+  options.TEMPLATE_FILENAME = "momo_template.html";
   options.TEXT_FILENAME = "momo.txt";
   options.TSV_FILENAME = "momo.tsv";
   
@@ -676,7 +677,7 @@ int main(int argc, char *argv[]) {
   SUMMARY_T summary = get_summary(&options);
   
   // Print results
-  print_momo_results(options, summary);
+  print_momo_results(argc, argv, options, summary);
 
   // Clean up.
   cleanup_summary(&options, &summary);

@@ -17,6 +17,7 @@ typedef enum filtertype {
   Gt,                                   // >
   Ge                                  // >=
 } FILTERTYPE_T;
+static const char *filtertype_names[] = {"Le", "Lt", "Eq", "Gt", "Ge"};
 
 // Structure for tracking momo command line algorithm.
 typedef enum algorithm {
@@ -26,6 +27,7 @@ typedef enum algorithm {
   Motifx,
   Modl
 } ALGORITHM_T;
+static const char *algorithm_names[] ={"No algorithm", "Unknown algorithm", "simple", "motif-x", "MoDL"};
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
@@ -33,6 +35,7 @@ typedef enum filetype {
   Fasta,
   Prealigned
 } FILETYPE_T;
+static const char *filetype_names[] = {"PSM", "FASTA", "Prealigned"};
 
 // Structure for tracking momo command line parameters.
 typedef struct options {
@@ -64,6 +67,7 @@ typedef struct options {
   char* link;				// Link of paper to cite.
 
   const char* HTML_FILENAME;            // Name of HTML output file.
+  const char* TEMPLATE_FILENAME;        // Name of HTML template file.
   const char* TEXT_FILENAME;            // Name of motifs in MEME format output file.
   const char* TSV_FILENAME;             // Name of TSV output file.
   const char* usage;                    // Usage statment
