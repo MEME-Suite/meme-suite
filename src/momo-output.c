@@ -89,11 +89,8 @@ void momo_print_motifs(
   bool pvalue_accurate = (!options.db_background && options.algorithm == Motifx);
 
   // Loop over mods.
-fprintf(stderr, "howdy1\n");
   jsonwr_property(json_output, "mods");
   jsonwr_start_array_value(json_output);
-  
-fprintf(stderr, "howdy2\n");
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
@@ -103,14 +100,10 @@ fprintf(stderr, "howdy2\n");
     if (arraylst_size(motifs) == 0) continue;
 
     // Loop over motifs.
-//    jsonwr_property(json_output, "motifs");
-fprintf(stderr, "howdy3\n");
     jsonwr_start_object_value(json_output);
     jsonwr_str_prop(json_output, "mod_name", mod_entry->mod_name);
     jsonwr_property(json_output, "motifs");
-fprintf(stderr, "howdy4\n");
     jsonwr_start_array_value(json_output);
-fprintf(stderr, "howdy5\n");
     for (j = 0; j < arraylst_size(motifs); ++j) {
       MOTIF_INFO_T* currmotifinfo = arraylst_get(j, motifs);
       MOTIF_T * currmotif = currmotifinfo->motif;
@@ -247,8 +240,6 @@ fprintf(stderr, "howdy5\n");
       myfree(logo_file);
     } // motif
     jsonwr_end_array_value(json_output);
-fprintf(stderr, "howdy6\n");
-    jsonwr_end_object_value(json_output);
 
     // Print out MoDL log
     if (options.algorithm == Modl) {
@@ -265,34 +256,34 @@ fprintf(stderr, "howdy6\n");
       ARRAYLST_T* temp_list = arraylst_create();
       double minDL = INFINITY;
       double initDL = 0;
-      //jsonwr_start_object_value(json_output);
-      //jsonwr_property(json_output, "modl_log");
-      //jsonwr_start_object_value(json_output);
-      //jsonwr_start_array_value(json_output);
-      //jsonwr_start_object_value(json_output);
+      jsonwr_property(json_output, "modl_log");
+      jsonwr_start_object_value(json_output);
+      jsonwr_property(json_output, "modl_steps");
+      jsonwr_start_array_value(json_output);
       for (j = 0; modl_ops && (j < arraylst_size(modl_ops)); ++j) {
-        //jsonwr_start_object_value(json_output);
+        jsonwr_start_object_value(json_output);
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
-	//jsonwr_lng_prop(json_output, "step", j);
-	//jsonwr_dbl_prop(json_output, "dl", step->score);
+	jsonwr_lng_prop(json_output, "step", j);
+	jsonwr_dbl_prop(json_output, "score", step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
         if (j == 0 ) initDL = step->score;
         if (step->score < minDL) minDL = step->score;
-	//jsonwr_property(json_output, "regexmotifs");
-        //jsonwr_start_array_value(json_output);
+        jsonwr_property(json_output, "reg_exps");
+        jsonwr_start_array_value(json_output);
         for (k = 0; k < arraylst_size(temp_list); ++k) {
-	  //jsonwr_str_value(json_output, regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
+	  jsonwr_str_value(json_output, regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
         }
-        //jsonwr_end_array_value(json_output);
-        //jsonwr_end_object_value(json_output);
+        jsonwr_end_array_value(json_output);
+        jsonwr_end_object_value(json_output);
       }
-      //jsonwr_end_array_value(json_output);
-      //jsonwr_dbl_prop(json_output, "final_dl", minDL);
-      //jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
-      //jsonwr_end_object_value(json_output);
+      jsonwr_end_array_value(json_output);
+      jsonwr_dbl_prop(json_output, "final_dl", minDL);
+      jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
+      jsonwr_end_object_value(json_output);
 
       free_matrix(bg_freqs);
-    } // motif
+    } // MoDL 
+    jsonwr_end_object_value(json_output);
 
   } // mods
  jsonwr_end_array_value(json_output);
