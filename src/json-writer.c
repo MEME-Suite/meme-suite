@@ -78,7 +78,7 @@ static inline void enforce_state(JSON_EN state, int num, ...) {
     if (state == va_arg(argp, JSON_EN)) return;
   }
   va_end(argp);
-  die("Illegal state.");
+  die("Illegal state in json-writer.");
 }
 
 /*
@@ -101,7 +101,7 @@ static void unwind_stack(JSONWR_T *jsonwr) {
       jsonwr_null_value(jsonwr);
       break;
     default:
-      die("Illegal state.");
+      die("Illegal state in json-writer.");
     }
   }
 }

@@ -377,6 +377,14 @@
           <th>Gap Extend Cost</th>
           <td id="opt_gap_extend_cost"></td>
         </tr>
+        <tr>
+          <td colspan="2" style="text-align: center">
+            <a href="javascript:toggle_class(document.getElementById('tbl_settings'), 'hide_advanced')">
+              <span class="show_more">Show Advanced Settings</span>
+              <span class="show_less">Hide Advanced Settings</span>
+            </a>
+          </td>
+        </tr>
       </table>
       <script> make_other_settings(); </script>
     </div>

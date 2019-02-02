@@ -278,16 +278,68 @@
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
         <tr>
-          <th>Algorithm</th>
+          <th>algorithm</th>
           <td id="opt_algorithm"></td>
         </tr>
         <tr>
-          <th>Type of PSM files</th>
+          <th>type of PSM files</th>
           <td id="opt_psm_type"></td>
         </tr>
         <tr>
-          <th>Column containing the modified peptides</th>
+          <th>modified peptide column</th>
           <td id="opt_sequence_column"></td>
+        </tr>
+        <tr>
+          <th>PTM filetype</th>
+          <td id="opt_filetype"></td>
+        </tr>
+        <tr>
+          <th>motif width</th>
+          <td id="opt_width"></td>
+        </tr>
+        <tr>
+          <th>random number seed</th>
+          <td id="opt_seed"></td>
+        </tr>
+        <tr>
+          <th>source of background peptides</th>
+          <td id="opt_db_background"></td>
+        </tr>
+        <tr>
+          <th>protein database file</th>
+          <td id="opt_protein_database"></td>
+        </tr>
+        <tr>
+          <th>filter foreground peptides?</th>
+          <td id="opt_filter"></td>
+        </tr>
+        <tr>
+          <th>remove peptides if they contain 'X'?</th>
+          <td id="opt_remove_unknowns"></td>
+        </tr>
+        <tr>
+          <th>eliminate duplicate peptides?</th>
+          <td id="opt_eliminate_repeats"></td>
+        </tr>
+        <tr>
+          <th>minimum motif occurrences</th>
+          <td id="opt_min_occurrences"></td>
+        </tr>
+        <tr>
+          <th>generate single motif per mass?</th>
+          <td id="opt_single_motif_per_mass"></td>
+        </tr>
+        <tr>
+          <th>use hash table with protein database?</th>
+          <td id="opt_hash_fasta_width"></td>
+        </tr>
+        <tr>
+          <th>motif-x score threshold</th>
+          <td id="opt_score_threshold"></td>
+        </tr>
+        <tr>
+          <th>MoDL options</th>
+          <td id="opt_modl_options"></td>
         </tr>
       </table>
       <script> make_other_settings(); </script>

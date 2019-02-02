@@ -78,7 +78,6 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.link = "https://www.biorxiv.org/content/early/2017/06/27/153882";
 
   // Motif-X options
-  //options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
   options.harvard = false;
 

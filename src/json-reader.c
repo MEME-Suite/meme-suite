@@ -383,7 +383,7 @@ static inline int process_number_token(JSONRD_T *jsonrd, const char *chunk, size
         }
         break;
       default:
-        die("Illegal state");
+        die("Illegal state in json-reader.");
         return size;
     }
     str_append(jsonrd->buf, chunk+i, 1);

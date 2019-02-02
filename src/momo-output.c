@@ -1,7 +1,6 @@
 #include "motif-in.h"
 #include "config.h"
 #include "momo-output.h"
-#include "momo-html-string.h"
 #include "io.h"
 #include "motif-spec.h"
 #include "seq-reader-from-fasta.h"
@@ -88,6 +87,8 @@ void momo_print_motifs(
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   int i, j, k, m;
   bool pvalue_accurate = (!options.db_background && options.algorithm == Motifx);
+
+  jsonwr_start_array_value(json_output);
 
   // Loop over mods.
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
@@ -237,7 +238,9 @@ void momo_print_motifs(
 
     // Print out MoDL log
     if (options.algorithm == Modl) {
-      jsonwr_property(json_output, "log");
+fprintf(stderr, "howdy1\n");
+      jsonwr_start_object_value(json_output);
+      jsonwr_property(json_output, "modl_log");
       jsonwr_start_object_value(json_output);
 
       MATRIX_T* bg_freqs = NULL;
@@ -252,7 +255,8 @@ void momo_print_motifs(
       ARRAYLST_T* temp_list = arraylst_create();
       double minDL = INFINITY;
       double initDL = 0;
-      jsonwr_start_object_value(json_output);
+      jsonwr_start_array_value(json_output);
+fprintf(stderr, "howdy2\n");
       for (j = 0; modl_ops && (j < arraylst_size(modl_ops)); ++j) {
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
 	jsonwr_lng_prop(json_output, "step", j);
@@ -267,6 +271,7 @@ void momo_print_motifs(
         }
         jsonwr_end_array_value(json_output);
       }
+      jsonwr_end_array_value(json_output);
       jsonwr_dbl_prop(json_output, "final_dl", minDL);
       jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
       jsonwr_end_object_value(json_output);
@@ -275,7 +280,9 @@ void momo_print_motifs(
     } // modl
 
   } // mods
-  
+
+ jsonwr_end_array_value(json_output);
+
 } // momo_print_motifs
 
 /**********************************************************************
@@ -326,7 +333,7 @@ void print_momo_html_and_tsv_files(
     jsonwr_property(json_output, "filter");
     jsonwr_start_object_value(json_output);
     jsonwr_str_prop(json_output, "filter_field", options.filter_field);
-    jsonwr_str_prop(json_output, "filter_type", filtertype_names[(int) options.filter_field]);
+    jsonwr_str_prop(json_output, "filter_type", filtertype_names[(int) options.filter_type]);
     jsonwr_dbl_prop(json_output, "filter_threshold", options.filter_threshold);
     jsonwr_end_object_value(json_output);
   }
@@ -334,10 +341,15 @@ void print_momo_html_and_tsv_files(
   jsonwr_lng_prop(json_output, "eliminate_repeat_width", options.eliminate_repeat_width);
   jsonwr_lng_prop(json_output, "min_occurrences", options.min_occurrences);
   jsonwr_bool_prop(json_output, "single_motif_per_mass", options.single_motif_per_mass);
-  jsonwr_bool_prop(json_output, "hash_fasta", options.hash_fasta);
   jsonwr_lng_prop(json_output, "hash_fasta_width", options.hash_fasta_width);
-  jsonwr_dbl_prop(json_output, "score_threshold", options.score_threshold);
-  jsonwr_bool_prop(json_output, "harvard", options.harvard);
+  if (options.algorithm == Motifx) {
+    jsonwr_dbl_prop(json_output, "score_threshold", options.score_threshold);
+    jsonwr_bool_prop(json_output, "harvard", options.harvard);
+  } else if (options.algorithm == Modl) {
+    jsonwr_lng_prop(json_output, "max_motifs", options.max_motifs);
+    jsonwr_lng_prop(json_output, "max_iterations", options.max_iterations);
+    jsonwr_lng_prop(json_output, "max_no_decrease", options.max_no_decrease);
+  }
   jsonwr_end_object_value(json_output);
 
   // PTM files
@@ -363,9 +375,7 @@ void print_momo_html_and_tsv_files(
 
   // The motifs
   jsonwr_property(json_output, "motifs");
-  jsonwr_start_array_value(json_output);
   momo_print_motifs(json_output, tsv_file, options, summary);
-  jsonwr_end_array_value(json_output);
 
   // Finish the HTML output.
   if (html_output) {

@@ -17,7 +17,7 @@ typedef enum filtertype {
   Gt,                                   // >
   Ge                                  // >=
 } FILTERTYPE_T;
-static const char *filtertype_names[] = {"Le", "Lt", "Eq", "Gt", "Ge"};
+static const char *filtertype_names[] = {"<=", "<", "=", ">", ">="};
 
 // Structure for tracking momo command line algorithm.
 typedef enum algorithm {
