@@ -88,9 +88,12 @@ void momo_print_motifs(
   int i, j, k, m;
   bool pvalue_accurate = (!options.db_background && options.algorithm == Motifx);
 
-  jsonwr_start_array_value(json_output);
-
   // Loop over mods.
+fprintf(stderr, "howdy1\n");
+  jsonwr_property(json_output, "mods");
+  jsonwr_start_array_value(json_output);
+  
+fprintf(stderr, "howdy2\n");
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
@@ -100,6 +103,14 @@ void momo_print_motifs(
     if (arraylst_size(motifs) == 0) continue;
 
     // Loop over motifs.
+//    jsonwr_property(json_output, "motifs");
+fprintf(stderr, "howdy3\n");
+    jsonwr_start_object_value(json_output);
+    jsonwr_str_prop(json_output, "mod_name", mod_entry->mod_name);
+    jsonwr_property(json_output, "motifs");
+fprintf(stderr, "howdy4\n");
+    jsonwr_start_array_value(json_output);
+fprintf(stderr, "howdy5\n");
     for (j = 0; j < arraylst_size(motifs); ++j) {
       MOTIF_INFO_T* currmotifinfo = arraylst_get(j, motifs);
       MOTIF_T * currmotif = currmotifinfo->motif;
@@ -206,7 +217,7 @@ void momo_print_motifs(
         fprintf(tsv_file, "%s\t%d\n", motif_name, currmotifinfo->fg_matches);
       }
       
-      // Output JSON
+      // Output JSON for motif
       jsonwr_start_object_value(json_output);
 	jsonwr_str_prop(json_output, "motif_name", motif_name);
 	jsonwr_str_prop(json_output, "motif_png", motif_png);
@@ -221,7 +232,7 @@ void momo_print_motifs(
 	jsonwr_lng_prop(json_output, "n_tests", (int) n_tests);
 	jsonwr_dbl_prop(json_output, "m2", m2);
 	jsonwr_dbl_prop(json_output, "e2", e2);
-	jsonwr_property(json_output, "sequences");
+	jsonwr_property(json_output, "occurrences");
           jsonwr_start_array_value(json_output);
 	    for (k = 0; k < arraylst_size(currmotifinfo->seqs); ++k) {
 	      char *curr_motifinfo_seq = arraylst_get(k, currmotifinfo->seqs);
@@ -234,14 +245,13 @@ void momo_print_motifs(
       myfree(motif_name);
       myfree(motif_png);
       myfree(logo_file);
-    }
+    } // motif
+    jsonwr_end_array_value(json_output);
+fprintf(stderr, "howdy6\n");
+    jsonwr_end_object_value(json_output);
 
     // Print out MoDL log
     if (options.algorithm == Modl) {
-fprintf(stderr, "howdy1\n");
-      jsonwr_start_object_value(json_output);
-      jsonwr_property(json_output, "modl_log");
-      jsonwr_start_object_value(json_output);
 
       MATRIX_T* bg_freqs = NULL;
       bg_freqs = get_count_matrix(bg_freqs, mod_entry->bg_seq_list, NULL, &options, &summary);
@@ -255,32 +265,36 @@ fprintf(stderr, "howdy1\n");
       ARRAYLST_T* temp_list = arraylst_create();
       double minDL = INFINITY;
       double initDL = 0;
-      jsonwr_start_array_value(json_output);
-fprintf(stderr, "howdy2\n");
+      //jsonwr_start_object_value(json_output);
+      //jsonwr_property(json_output, "modl_log");
+      //jsonwr_start_object_value(json_output);
+      //jsonwr_start_array_value(json_output);
+      //jsonwr_start_object_value(json_output);
       for (j = 0; modl_ops && (j < arraylst_size(modl_ops)); ++j) {
+        //jsonwr_start_object_value(json_output);
         MODL_STEP_T* step = arraylst_get(j, modl_ops);
-	jsonwr_lng_prop(json_output, "step", j);
-	jsonwr_dbl_prop(json_output, "dl", step->score);
+	//jsonwr_lng_prop(json_output, "step", j);
+	//jsonwr_dbl_prop(json_output, "dl", step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
         if (j == 0 ) initDL = step->score;
         if (step->score < minDL) minDL = step->score;
-	jsonwr_property(json_output, "regexmotifs");
-        jsonwr_start_array_value(json_output);
+	//jsonwr_property(json_output, "regexmotifs");
+        //jsonwr_start_array_value(json_output);
         for (k = 0; k < arraylst_size(temp_list); ++k) {
-	  jsonwr_str_value(json_output, regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
+	  //jsonwr_str_value(json_output, regexmotif_to_string(arraylst_get(k, temp_list), mod_entry, &summary, &options));
         }
-        jsonwr_end_array_value(json_output);
+        //jsonwr_end_array_value(json_output);
+        //jsonwr_end_object_value(json_output);
       }
-      jsonwr_end_array_value(json_output);
-      jsonwr_dbl_prop(json_output, "final_dl", minDL);
-      jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
-      jsonwr_end_object_value(json_output);
+      //jsonwr_end_array_value(json_output);
+      //jsonwr_dbl_prop(json_output, "final_dl", minDL);
+      //jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
+      //jsonwr_end_object_value(json_output);
 
       free_matrix(bg_freqs);
-    } // modl
+    } // motif
 
   } // mods
-
  jsonwr_end_array_value(json_output);
 
 } // momo_print_motifs
@@ -358,9 +372,10 @@ void print_momo_html_and_tsv_files(
     ARRAYLST_T* ptm_filenames = options.phospho_filenames;
     for (i = 0; i < arraylst_size(ptm_filenames); ++i) {
       char* ptm_filename = arraylst_get(i, ptm_filenames);
-      jsonwr_start_object_value(json_output);
-      jsonwr_str_prop(json_output, "ptm_filename", ptm_filename); 
-      jsonwr_end_object_value(json_output);
+      //jsonwr_start_object_value(json_output);
+      //jsonwr_str_prop(json_output, "ptm_filename", ptm_filename); 
+      //jsonwr_end_object_value(json_output);
+      jsonwr_str_value(json_output, ptm_filename); 
     }
   jsonwr_end_array_value(json_output);
 
@@ -370,11 +385,9 @@ void print_momo_html_and_tsv_files(
   jsonwr_lng_prop(json_output, "num_mod", summary.num_mod); 
   jsonwr_lng_prop(json_output, "num_modtype", summary.num_modtype); 
   jsonwr_lng_prop(json_output, "num_mod_passing", summary.num_mod_passing); 
-  jsonwr_lng_prop(json_output, "num_modtype_passing", summary.num_modtype_passing); 
   jsonwr_end_object_value(json_output);
 
   // The motifs
-  jsonwr_property(json_output, "motifs");
   momo_print_motifs(json_output, tsv_file, options, summary);
 
   // Finish the HTML output.
