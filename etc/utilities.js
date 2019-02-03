@@ -666,3 +666,9 @@ function make_background_source(title, source, text) {
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
 }
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
+}

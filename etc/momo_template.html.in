@@ -38,6 +38,8 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#input_sec">Inputs & Settings</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="momo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="momo.txt">Results in MEME Format</a>&nbsp;<span id="results_help"></span>
@@ -68,159 +70,67 @@
     <h2 class="mainh pad2" id="data_sec">Discovered Motifs</h2>
     <div class="box">
       <!-- messages -->
-      <p>
       <script>
-        // Motif scoring stuff.
-        document.write('Sequence motif score: ' + data['options']['scoring'] + '<br>');
-        if (data['background']['source'] == '--sequences--') {
-	  document.write('Background model source: letter frequencies in (primary) sequences file (' + data['sequence_db']['source'] + ')<br>');
-        } else if (data['background']['source'] == '--motif--') {
-	  document.write('Background model source: frequencies given in the (first) motif input file (' + data['motif_dbs']['0']['source'] + ')<br>');
-        } else if (data['background']['source'] == '--uniform--') {
-	  document.write('Background model source: uniform frequencies<br>');
-        } else {
-	  document.write("Background model source: background file '" + data['background']['source'] + "'<br>");
-        }
-	document.write('Background model frequencies: ' + data['background']['frequencies'] + '<br>');
-	document.write('Total pseudocount added to a motif column: ' + data['options']['pseudocount'] + '<br>');
-        if (!data['control_db'] && !data['options']['fix_partition']) {
-          document.write('FASTA scores provided: ' +  (data['sequence_db']['fasta_scores'] ? 'yes' : 'no') + '<br>');
-        }
-       
-        // Statistical test stuff.
-	var fisher_method = data['options']['pvalue_method'] == "Fisher's exact test";
-	var fisher_partition = fisher_method && ! data['options']['fix_partition'];
-	var fisher_motif = fisher_method && data['options']['fix_partition'];
-        if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
-          || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
-          document.write('<br>Statistical test: the <i>p</i>-value of ' + data['options']['pvalue_method'] + '<br>');
-        } else {
-          var extra = fisher_partition ? " (optimized over partitions)" : fisher_motif ? " (optimized over motif scores)" : "";
-          document.write('<br>Statistical test: ' + data['options']['pvalue_method'] + extra + '<br>');
-        }
+	var mods = data['mods'];
+	for (var i = 0; i < mods.length; i++) {
+          var mod = mods[i];
 
-	// Labeling positives
-        var fasta_scores = data['sequence_db']['fasta_scores'];
-        if (data['control_db']) {
-          document.write("Labeling positives: all " + data['sequence_db']['count'] + " primary sequences are labeled as 'positive';" 
-            + " all " + data['control_db']['count'] + " control sequences are labeled as 'negative'<br>");
-        } else if (data['options']['fix_partition']) {
-          if (data['options']['positive_list'] == 'FASTA') {
-            var extra1 = fasta_scores ? " sequences with the lowest FASTA scores" : " sequences";
-            if (fasta_scores) {
-              document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the lowest FASTA scores are labeled as 'positive' (fixed partition)<br>");
-            } else {
-              document.write("Labeling positives: the first " + data['options']['partition'] + " sequences are labeled as 'positive' (fixed partition)<br>");
-            }
-          } else {
-            document.write("Labeling positives: the " + data['options']['partition'] + " sequences with the highest motif scores are labeled as 'positive (fixed partition)'<br>");
-          }
-        } else {
-          if (data['options']['positive_list'] == 'FASTA') {
-            if (fasta_scores) {
-              document.write("Labeling positives: sequences with FASTA scores &le; 'Pos Thresh' are labeled as 'positive'</br>");
-            } else {
-              document.write("Labeling positives: sequences with input ranks &le; 'Pos Thresh' are labeled as 'positive'</br>");
-            }
-          } else {
-            document.write("Labeling positives: sequences with the sequence motif scores &ge; 'Pos Thresh' are labeled as 'positive'<br>");
-          }
-        }
+	  var motifs = mod['motifs'];
+	  for (var j = 0; j < motifs.length; j++) {
+	    var motif = motifs[j];
+	    if (data['options']['algorithm'] == "simple") {
+	      document.write("<b>motif:</b> " + motif['motif_name'] +
+		" <b>fg_matches:</b> " + motif['fg_matches'])
+	    } else {
+	      document.write("<b>motif:</b> " + motif['motif_name'] +
+		" <b>score:</b> " + motif['score'] +
+		" <b>fg:</b> " + motif['fg_matches'] + "/" + motif['fg_size'] +
+		" <b>bg:</b> " + motif['bg_matches'] + "/" + motif['bg_size'] +
+		" <b>fg/bg:</b> " + motif['bg_fold'] +
+		" <b>unadjusted <i>p</i>-value:</b>" + motif['m1'] + "e" + motif['e1']);
+	    }
+	    if (motif['m2'] != 0 && motif['e2'] != 0) {
+	      document.write("<b>tests:</b> " + motif['n_tests'] +
+		" <b>adjusted <i>p</i>-value:</b>" + motif['m2'] + "e" + motif['e2']);
+	    }
+	    document.write("<br>\n");
 
-        // Classifying positives
-        if (fisher_method) {
-          if (data['options']['fix_partition']) {
-            document.write("Classifying positives: sequences with the motif scores &ge; 'TP Thresh' are classified as positive<br>");
-          } else {
-            if (data['options']['positive_list'] == "FASTA") {
-              document.write("Classifying positives: sequences with motif score &ge; " + 100*data['options']['hit_lo_fraction'] + "% of the maximum possible score are classified as 'positive'<br>");
-            } else {
-              document.write("Classifying positives: sequences with FASTA score &le; " + data['options']['fisher_fasta_threshold'] + " are classified as 'positive'<br>");
+	    // Motif Logo
+	    document.write("<img src='" + motif['motif_png'] + "' alt='sequence logo of motif'><br>\n");
+
+	    // Motif Occurrences
+	    document.write("<button onclick=\"change_display('occ_" + i + "_" + j + "')\"><b>Show/Hide Motif Occurrences</b></button>\n");
+	    document.write("<div style='display:none' id='occ_" + i + "_" + j + "'>\n");
+	    document.write("<pre class='console'>\n");
+            var occurrences = motif['occurrences'];
+	    for (var k = 0; k < occurrences.length; k++) {
+	      document.write(occurrences[k] + "\n");
+            }
+	    document.write("</pre>\n");
+	    document.write("</div><br><br>\n");
+          }
+
+          // MoDL Log
+          if (data['options']['algorithm'] == "MoDL") {
+            document.write("<button onclick=\"change_display('log_" + i + "_" + j + "')\"><b>Show/Hide MoDL Log:</b></button>\n");
+            document.write("<div style='display:none' id='log_" + i + "_" + j + "'>\n");
+            document.write("<ul>\n");
+            document.write("<li><b>MoDL Log</b></li>\n");
+            var modl_log = mod['modl_log'];
+	    var modl_steps = modl_log['modl_steps'];
+	    for (var k = 1; k < modl_steps.length; k++) {
+	      var step = modl_steps[k];
+	      document.write("<li>STEP: " + step['step'] + ", DL: " + step['score']);
+              var reg_exps = step['reg_exps'];
+	      for (var m = 1; m < reg_exps.length; m++) {
+	        document.write(reg_exps[m]);
+	      }
             }
           }
-        } else {
-          document.write("Classifying positives: not applicable; the test is based on only the 'positive' sequences and the remaining sequences are ignored <br>");
-        }
-
-        // Special for no-threshold methods
-        if (data['options']['pvalue_method'] == "Pearson's correlation coefficient" 
-          || data['options']['pvalue_method'] == "Spearman's correlation coefficient") {
-          var f = data['options']['log_fscores'] ? 'log(FASTA ID value)' : 'FASTA ID value';
-          var m = data['options']['log_pwmscores'] ? 'log(sequence motif score)' : 'sequence motif score';
-          if (data['options']['linreg_switchxy']) {
-            document.write('X: ' + m + '<br>');
-            document.write('Y: ' + f + '<br>');
-          } else {
-            document.write('X: ' + f + '<br>');
-            document.write('Y: ' + m + '<br>');
-          }
-        }
-
-	// General stuff.
-        if (fisher_partition) {
-          document.write('Observed sequence motif scores (maximum median of all motifs): ' + data['max_median_sequence_score'] + '</br>');
-        }
-        if (data['motifs'].length != 0) {
-          // document.write('Number of multiple tests for Bonferroni correction of <i>p</i>-value: ' + data['motifs'][0]['number_of_tests']);
-	  document.write('<br><i>E</i>-value threshold for reporting results: ' + 
-	    data['options']['evalue_report_threshold'] + '<br>');
-        }
-      </script>
-
-      </p>
-      <table class="results" id="results">
-        <thead>
-          <tr>
-            <th class="col_logo">Logo</th>
-            <th class="col_db">Database&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_db')"></div></th>
-            <th>ID&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_id')"></div></th>
-            <th class="col_name">Alt ID&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_name')"></div></th>
-            <!-- Used by: all methods -->
-            <th class="col_corrected_pvalue"><i>p</i>-value&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_adj_pvalue')"></div></th>
-            <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_evalue')"></div></th>
-            <th class="col_p_thresh">Pos Thresh &nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_p_thresh')"></div></th>
-            <th class="col_pos">Pos&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_pos')"></div></th>
-            <th class="col_neg">Neg&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_neg')"></div></th>
-            <th class="col_tp_thresh">TP Thresh &nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_tp_thresh')"></div></th>
-            <th class="col_tp">TP (%)&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_tp')"></div></th>
-            <th class="col_fp">FP (%)&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_fp')"></div></th>
-            <!-- Used by: LINREG_METHOD -->
-            <th class="col_pearsons_rho">Pearsons's CC (&rho;) &nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_pearsons_rho')"></div></th>
-            <!-- Used by: SPEARMAN_METHOD -->
-            <th class="col_spearmans_rho">Spearman's Rank CC (&rho;) &nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_spearmans_rho')"></div></th>
-            <!-- Used by: LINREG_METHOD -->
-            <th class="col_mean_square_error">Mean squared error&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_mse')"></div></th>
-            <th class="col_m">m&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_m')"></div></th>
-            <th class="col_b">b&nbsp;<div class="help" 
-                onclick="help_popup(this, 'pop_b')"></div></th>
-          </tr>
-        </thead>
-        <tbody>
-        </tbody>
-      </table>
-      <script>
-        if (data['motifs'].length > 0) {
-          make_results_table();
-        } else {
-          document.write("<br><b>No motifs passed the <i>E</i>-value threshold (" + data['options']['evalue_report_threshold'] + ").</b>");
         }
       </script>
     </div>
+
     <h2 id="input_sec" class="mainh pad2">Inputs & Settings</h2>
     <div class="box">
 

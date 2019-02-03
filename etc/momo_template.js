@@ -1,6 +1,3 @@
-pre_load_setup();
-var ame_alphabet = new Alphabet(data.alphabet, data.background['frequencies']);
-
 /*
  * name_from_source
  *
