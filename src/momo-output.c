@@ -376,6 +376,8 @@ void print_momo_html_and_tsv_files(
   jsonwr_lng_prop(json_output, "num_mod", summary.num_mod); 
   jsonwr_lng_prop(json_output, "num_modtype", summary.num_modtype); 
   jsonwr_lng_prop(json_output, "num_mod_passing", summary.num_mod_passing); 
+  jsonwr_lng_prop(json_output, "num_modtype_passing", summary.num_modtype_passing); 
+  jsonwr_lng_prop(json_output, "num_bg_mod", summary.num_bg_mod); 
   jsonwr_end_object_value(json_output);
 
   // The motifs

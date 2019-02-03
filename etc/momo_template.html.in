@@ -221,94 +221,80 @@
         }
       </script>
     </div>
-    <h2 id="input_sec" class="mainh pad2">Input Files</h2>
+    <h2 id="input_sec" class="mainh pad2">Inputs & Settings</h2>
     <div class="box">
-      <h4>Alphabet</h4>
-      <span id="bg_source"></span>
-      <div class="pad" id="alpha_bg"></div>
-      <script>
-      {
-        $("bg_source").appendChild(make_background_source("Background source", data.background['source']));
-        $("alpha_bg").appendChild(make_alpha_bg_table(momo_alphabet));
-      }
-      </script>
-      <h4>Sequences</h4>
-        <!-- This script prints the whole table so things will be "balanced". -->
+
 	<script>
           {
-            var db = data['sequence_db'];
-            document.write("<table class=\"inputs\">\n");
-            if (data['control_db']) {
-              document.write("<tr><th>Primary Sequences</th><th>Number</th><th>Control Sequences</th><th>Number</th></tr>");
+            document.write("<h4>Algorithm</h4>\n");
+            document.write("<ul>\n");
+            document.write("<li><b>Name:</b> " + data['options']['algorithm'] + "</li>\n");
+            document.write("<li><b>Motif Width:</b> " + data['options']['width'] + "</li>\n");
+            if (data['options']['algorithm'] != "motif-x") {
+              document.write("<li><b>Minimum Occurrences for Motifs:</b> " + data['options']['min_occurrences'] + "</li>\n");
             } else {
-              document.write("<tr><th>Primary Sequences</th><th>Number</th></tr>");
+              document.write("<li><b>Minimum Occurrences for Residue/Position pair:</b> " + data['options']['min_occurrences'] + "</li>\n");
             }
-            document.write("<tr><td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-            if (data['control_db']) {
-              var db = data['control_db'];
-              if (db['source'] == '--shuffle--') {
-		document.write("<td>primary sequences shuffled conserving " + data['options']['kmer'] + "-mer frequencies</td>");
-              } else {
-		document.write("<td>" + db['source'] + "</td>");
-              }
-              document.write("<td>" + db['count'] + "</td>");
+            if (data['options']['algorithm'] == "motif-x") {
+              document.write("<li><b>Binomial probability threshold for Residue/Position pair:</b> " + data['options']['score_threshold'] + "</li>\n");
             }
-            document.write("</tr></table>");
+            if (data['options']['algorithm'] == "MoDL") {
+              document.write("<li><b>MoDL stops after no decrease in MDL for</b> " + data['options']['max_no_decrease'] + " <b>iterations.</b></li>\n");
+              document.write("<li><b>MoDL stops after</b> " + data['options']['max_iterations'] + " <b>iterations.</b></li>\n");
+              document.write("<li><b>MoDL stops after</b> " + data['options']['max_motifs'] + " <b>motifs.</b></li>\n");
+            }
+ 
+            document.write("</ul>\n");
+
+            document.write("<h4>Post-translationally modified peptides</h4>\n");
+            document.write("<table class=\"inputs\">\n");
+            if (data['options']['filetype'] == "PSM") {
+              document.write("<tr><th><b>File Name</th><th>File Type</th><th>PSM Format</th><th>modified peptide column</th></tr>\n");
+            } else {
+              document.write("<tr><th><b>File Name</th><th>File Type</th></tr>\n");
+            }
+	    var ptm_files = data['ptm_files'];
+	    for (var i = 0; i < ptm_files.length; i++) {
+              document.write("<tr><td>" + ptm_files[i] + "</td><td>" + data['options']['filetype'] + "</td>\n");
+	      if (data['options']['filetype'] == "PSM") {
+		document.write("<td>" + 
+                  (data['options']['psm_type'] ? data['options']['psm_type'] : "not specified") + 
+		  "<td>'" + data['options']['sequence_column'] + "'" +
+                  "</td></tr>\n");
+	      }
+            }
+            document.write("</table>\n");
+
+            document.write("<ul>\n");
+	    document.write("<li><b>Number of Mods:</b> " + 
+	      data['summary']['num_mod'] + "</li>\n");
+	    document.write("<li><b>Number of Mod Types:</b>" + 
+	      data['summary']['num_modtype'] + "</li>\n");
+	    document.write("<li><b>Number of Mods Passing Filters:</b> " + 
+	      data['summary']['num_mod_passing'] + "</li>\n");
+	    document.write("<li><b>Number of Mod Types Passing Filters:</b> " + 
+	      data['summary']['num_modtype_passing'] + "</li>\n");
+            document.write("</ul>\n");
+
+            document.write("<h4>Protein Database and Control Peptides</h4>\n");
+            document.write("<ul>\n");
+            document.write("<li><b>Protein Database:</b> " + 
+	      (data['options']['protein_database'] ? data['options']['protein_database'] : "none provided") + 
+              "</li>\n");
+	    if (data['options']['hash_fasta_width'] != 0) {
+              document.write("<li><b>Hash size used to search protein database for peptides:</b> " + data['options']['hash_fasta_width'] + "-mers</li>\n");
+            }
+	    if (data['options']['db_background']) {
+              document.write("<li><b>Control peptides extracted from protein database:</b> " + data['summary']['num_bg_mod'] + "</li>\n");
+            } else {
+              document.write("<li><b>Control peptides from shuffled input peptides:</b> " + data['summary']['num_bg_mod'] + "</li>\n");
+            }
+            document.write("</ul>\n");
           }
 	</script>
-      <h4>Motifs</h4>
-      <table class="inputs">
-        <tr><th>Database</th><th>Source</th><th>Motif Count</th></tr>
-        <script>
-        {
-          var motif_dbs = data['motif_dbs'];
-          for (var i = 0; i < motif_dbs.length; i++) {
-            var db = motif_dbs[i];
-            document.write("<tr>");
-            document.write("<td>"  + db['name'] + "</td>");
-            document.write("<td>" + db['source'] + "</td>");
-            document.write("<td>" + db['count'] + "</td>");
-            document.write("</tr>");
-          }
-        }
-        </script>
-      </table>
 
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
-        <tr>
-          <th>algorithm</th>
-          <td id="opt_algorithm"></td>
-        </tr>
-        <tr>
-          <th>type of PSM files</th>
-          <td id="opt_psm_type"></td>
-        </tr>
-        <tr>
-          <th>modified peptide column</th>
-          <td id="opt_sequence_column"></td>
-        </tr>
-        <tr>
-          <th>PTM filetype</th>
-          <td id="opt_filetype"></td>
-        </tr>
-        <tr>
-          <th>motif width</th>
-          <td id="opt_width"></td>
-        </tr>
-        <tr>
-          <th>random number seed</th>
-          <td id="opt_seed"></td>
-        </tr>
-        <tr>
-          <th>source of background peptides</th>
-          <td id="opt_db_background"></td>
-        </tr>
-        <tr>
-          <th>protein database file</th>
-          <td id="opt_protein_database"></td>
-        </tr>
         <tr>
           <th>filter foreground peptides?</th>
           <td id="opt_filter"></td>
@@ -322,24 +308,12 @@
           <td id="opt_eliminate_repeats"></td>
         </tr>
         <tr>
-          <th>minimum motif occurrences</th>
-          <td id="opt_min_occurrences"></td>
-        </tr>
-        <tr>
           <th>generate single motif per mass?</th>
           <td id="opt_single_motif_per_mass"></td>
         </tr>
         <tr>
-          <th>use hash table with protein database?</th>
-          <td id="opt_hash_fasta_width"></td>
-        </tr>
-        <tr>
-          <th>motif-x score threshold</th>
-          <td id="opt_score_threshold"></td>
-        </tr>
-        <tr>
-          <th>MoDL options</th>
-          <td id="opt_modl_options"></td>
+          <th>random number seed</th>
+          <td id="opt_seed"></td>
         </tr>
       </table>
       <script> make_other_settings(); </script>

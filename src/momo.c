@@ -55,6 +55,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.tsv_path = NULL;
 
   options.phospho_filenames = arraylst_create();
+  options.phospho_filesizes = arraylst_create();
   options.psm_type = NULL;
   options.sequence_column = NULL;
   
@@ -138,6 +139,7 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
     myfree(options->filter_field);
   }
   arraylst_destroy(NULL, options->phospho_filenames);
+  arraylst_destroy(NULL, options->phospho_filesizes);
 }
 
 /***********************************************************************

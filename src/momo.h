@@ -41,7 +41,8 @@ static const char *filetype_names[] = {"PSM", "FASTA", "Prealigned"};
 typedef struct options {
   ALGORITHM_T algorithm;
   
-  ARRAYLST_T* phospho_filenames;        // List of filenames containg psms.
+  ARRAYLST_T* phospho_filenames;        // List of filenames containg PSMs.
+  ARRAYLST_T* phospho_filesizes;        // List of file sizes of above.
   
   bool allow_clobber;			// Allow overwritting of files in output directory.
   bool filter;				// Filter?
@@ -97,6 +98,7 @@ typedef struct summary {
   unsigned long num_modtype;                      // Number of Types of Modification
   unsigned long num_mod_passing;                  // Number of Modifications After Filtering
   unsigned long num_modtype_passing;              // Number of Types of Modifications After Filtering
+  unsigned long num_bg_mod;			  // Number of Background Modifications
   
   HASH_TABLE mod_table;                           // Hashes mod name to a modinfo struct
   ARRAYLST_T * mod_table_keys;                    // Arraylist containing pointers to mod_table key entries

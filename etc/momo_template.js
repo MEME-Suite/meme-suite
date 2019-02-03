@@ -158,14 +158,6 @@ function make_results_table() {
 }
 
 function make_other_settings() {
-  $("opt_algorithm").textContent = data.options.algorithm;
-  $("opt_psm_type").textContent = data.options.psm_type ? data.options.psm_type : "N/A";
-  $("opt_sequence_column").textContent = data.options.sequence_column ? "'" + data.options.sequence_column + "'" : "N/A";
-  $("opt_filetype").textContent = data.options.filetype ? data.options.filetype : "N/A";
-  $("opt_width").textContent = data.options.width;
-  $("opt_seed").textContent = data.options.seed;
-  $("opt_db_background").textContent = data.options.db_background ? "extracted from protein database" : "shuffled versions of foreground peptides";
-  $("opt_protein_database").textContent = data.options.protein_database ? data.options.protein_database : "N/A";
   $("opt_filter").textContent = data.options.filter ? 
     "'" + data.options.filter.filter_field + "' " + 
     data.options.filter.filter_type + " " + 
@@ -174,19 +166,6 @@ function make_other_settings() {
   $("opt_remove_unknowns").textContent = data.options.remove_unknowns ? "yes" : "no";
   $("opt_eliminate_repeats").textContent = data.options.eliminate_repeat_width != 0 ? 
     "yes, if their " + data.options.eliminate_repeat_width + " central residues match" : "no";
-  $("opt_min_occurrences").textContent = data.options.min_occurrences;
   $("opt_single_motif_per_mass").textContent = data.options.single_motif_per_mass ? "yes" : "no";
-  $("opt_hash_fasta_width").textContent = data.options.protein_database ? 
-    (data.options.hash_fasta_width != 0 ?
-    "yes, with hashing on " + data.options.hash_fasta_width + "-mers" : "no") : "N/A";
-  $("opt_score_threshold").textContent = data.options.algorithm == "motif-x" ? data.options.score_threshold : "N/A";
-  $("opt_modl_options").textContent = data.options.algorithm == "modl" ? 
-    "max motifs: " + data.options.max_motifs +
-    " max iterations: " + data.options.max_iterations +
-    " max no decrease: " + data.options.max_no_decrease
-    : "N/A";
-  
-  //$("opt_strands").textContent = data.options.norc ? (data.options.sep ? "scan with complementary motifs, too" : "scan given strands only") : "scan both strands if alphabet is complementable";
-  //$("opt_flip").textContent = data.options.flip ? "'reflected' around sequence centers" : "same as for positive strand";
-  //$("opt_noseq").textContent = data.options.noseq ? "No" : "Yes";
+  $("opt_seed").textContent = data.options.seed;
 } // make_other_settings

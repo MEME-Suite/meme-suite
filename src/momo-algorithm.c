@@ -175,6 +175,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
   unsigned long num_types = 0;
   unsigned long pass_mods = 0;
   unsigned long pass_types = 0;
+  unsigned long bg_mods = 0;
 
   // For each mod inside the mod table
   for (i = 0; i < arraylst_size(mod_table_keys); i++) {
@@ -195,6 +196,7 @@ void create_motifs(MOMO_OPTIONS_T* options,
       // Increment counters
       pass_mods += fg_num_passing;
       pass_types++;
+      bg_mods += bg_num_passing;
       
       // Create motif
       if (options->algorithm == Simple) {
@@ -210,5 +212,6 @@ void create_motifs(MOMO_OPTIONS_T* options,
   summary->num_mod = num_mods;
   summary->num_modtype = num_types;
   summary->num_mod_passing = pass_mods;
+  summary->num_bg_mod = bg_mods;
   summary->num_modtype_passing = pass_types;
 }
