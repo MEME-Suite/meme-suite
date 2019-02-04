@@ -21,7 +21,7 @@
 #define NON_MOTIF_ID_CHAR '.'
 
 // Maximum number of characters in a motif ID.
-#define MAX_MOTIF_ID_LENGTH 100
+#define MAX_MOTIF_ID_LENGTH 200
 #define MAX_MOTIF_URL_LENGTH 500
 
 typedef struct motif_t MOTIF_T;

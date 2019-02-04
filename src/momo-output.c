@@ -24,7 +24,7 @@ static void print_momo_text_file(FILE *text_file, MOMO_OPTIONS_T options, SUMMAR
   int i, j, k, l;
   
   for (i = 0; i < strlen(alph_letters); ++i) {
-    fprintf(text_file, "%c %8.6f ", alph_letters[i], get_array_item_defcheck(i, bg_freqs));
+    fprintf(text_file, "%c %8.6f ", alph_letters[i], get_array_item(i, bg_freqs));
   }
   fprintf(text_file, "\n\n");
 
@@ -38,7 +38,7 @@ static void print_momo_text_file(FILE *text_file, MOMO_OPTIONS_T options, SUMMAR
       MOTIF_INFO_T* motifinfo = arraylst_get(j, motifs);
       MOTIF_T* motif = motifinfo->motif;
 
-      fprintf(text_file, "MOTIF %s\n", get_motif_id(motif));
+      fprintf(text_file, "MOTIF %s    %s\n", get_motif_id(motif), get_motif_id2(motif));
       unsigned long motif_list_size = (unsigned long) arraylst_size(motifinfo->seqs);
       double m1, e1;
       exp10_logx(motif->log_evalue/log(10.0), m1, e1, 1);
@@ -47,7 +47,7 @@ static void print_momo_text_file(FILE *text_file, MOMO_OPTIONS_T options, SUMMAR
       MATRIX_T* freqs = get_motif_freqs(motif);
       for (k = 0; k < options.width; k++) {
 	for (l = 0; l < strlen(alph_letters); l++) {
-	  fprintf(text_file, "%8.6f\t", get_matrix_cell_defcheck(k, l, freqs));
+	  fprintf(text_file, "%8.6f\t", get_matrix_cell(k, l, freqs));
 	}
 	fprintf(text_file, "\n");
       }
@@ -87,6 +87,7 @@ void momo_print_motifs(
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   int i, j, k, m;
   bool pvalue_accurate = (!options.db_background && options.algorithm == Motifx);
+  const char* alph_letters = summary.alph_letters;
 
   // Loop over mods.
   jsonwr_property(json_output, "mods");
@@ -94,6 +95,7 @@ void momo_print_motifs(
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
     HASH_TABLE_ENTRY * hash_entry = arraylst_get(i, mod_table_keys);
     MOD_INFO_T * mod_entry = (MOD_INFO_T *) hash_get_entry_value(hash_entry);
+    char *mod_name = mod_entry->mod_name;
     ARRAYLST_T * motifs = mod_entry->motifinfos;
 
     // Skip mods with no motifs.
@@ -101,15 +103,16 @@ void momo_print_motifs(
 
     // Loop over motifs.
     jsonwr_start_object_value(json_output);
-    jsonwr_str_prop(json_output, "mod_name", mod_entry->mod_name);
+    jsonwr_str_prop(json_output, "mod_name", mod_name);
     jsonwr_property(json_output, "motifs");
     jsonwr_start_array_value(json_output);
     for (j = 0; j < arraylst_size(motifs); ++j) {
       MOTIF_INFO_T* currmotifinfo = arraylst_get(j, motifs);
-      MOTIF_T * currmotif = currmotifinfo->motif;
+      MOTIF_T* currmotif = currmotifinfo->motif;
       char* motifid = currmotif->id + 1;
 
       char* motif_name = mm_malloc(strlen(motifid) + 2);
+      char *motif_regexp = NULL;
       // Add a central 'X' in the motif name if doing single motif per mass.
       for (k=m=0; k < strlen(motifid); k++) {
         // Check for single motif per mass (may be "__" or "_number").
@@ -126,17 +129,64 @@ void momo_print_motifs(
 	}
       }
       motif_name[m] = '\0';
+      strncpy(currmotif->id+1, motif_name, MAX_MOTIF_ID_LENGTH);
 
-      char* motif_png = mm_malloc(strlen(motifid) + 5);
+      if (options.algorithm == Motifx || options.algorithm == Modl) {
+        motif_regexp = mm_malloc(strlen(motifid) + 2);
+        // Convert motif_name to PERL regular expression.
+	for (k=m=0; k < strlen(motif_name); k++) {
+	  if (motif_name[k] == 'x' || motif_name[k] == 'X') {
+	    motif_regexp[m++] = '.';
+	  } else if (motif_name[k]-'A' >= 0 && motif_name[k]-'Z' <= 0) {
+	    motif_regexp[m++] = motif_name[k];
+	  } else if (motif_name[k] == '[' || motif_name[k] == ']') {
+	    motif_regexp[m++] = motif_name[k];
+	  }
+	}
+	motif_regexp[m] = '\0';
+      } else {				// algorithm = simple
+        // Get regular expression for motif
+        // space for maximal size regexp [all letters-1]...[all letters-1] X width + Null
+        int alen = strlen(alph_letters);
+        int re_size = options.width*(alen+1) + 1;
+        motif_regexp = mm_malloc(re_size);
+        motif_regexp[0] = '\0';
+        char *letters = mm_malloc(alen + 1);
+        MATRIX_T* freqs = get_motif_freqs(currmotif);
+        int p = 0;
+	for (k = 0; k < options.width; k++) {
+          int n = 0;
+	  for (m = 0; m < alen; m++) {
+            double f = get_matrix_cell(k, m, freqs);
+	    if (f != 0) letters[n++] = alph_letters[m];
+	  }
+          letters[n] = '\0';
+          if (n == alen) {
+            motif_regexp[p++] = '.';
+          } else if (n == 1) {
+            motif_regexp[p++] = letters[0];
+          } else {
+            motif_regexp[p++] = '[';
+            strncpy(motif_regexp+p, letters, re_size-p);
+            p += n;
+            motif_regexp[p++] = ']';
+          }
+          motif_regexp[p] = '\0';
+	}
+        free(letters);
+      }
+      strncpy(currmotif->id2, motif_regexp, MAX_MOTIF_ID_LENGTH);
+
+      char* motif_png = mm_malloc(strlen(motif_name) + 5);
       motif_png[0] = '\0';
-      strncat(motif_png, motifid, strlen(motifid));
+      strncat(motif_png, motif_name, strlen(motif_name));
       strncat(motif_png, ".png", 4);
       
-      char* logo_file = mm_malloc(strlen(options.output_dirname) + strlen(motifid) + 2);
+      char* logo_file = mm_malloc(strlen(options.output_dirname) + strlen(motif_name) + 2);
       logo_file[0] = '\0';
       strncat(logo_file, options.output_dirname, strlen(options.output_dirname));
       strncat(logo_file, "/", 1);
-      strncat(logo_file, motifid, strlen(motifid));
+      strncat(logo_file, motif_name, strlen(motif_name));
       CL_create1(currmotif, false, false, "MoMo", logo_file, false, true);
       
       double score = currmotifinfo->score;
@@ -182,14 +232,14 @@ void momo_print_motifs(
 
         // Print TSV header if first motif.
 	if (i==0 && j==0) fprintf(tsv_file, 
-          "motif\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg"
+          "mod\tmotif\tregexp\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg"
           "\tunadjusted p-value%s",
           //(pvalue_accurate ? "\ttests\tadjusted p-value\tE-value\n" : "\n"));
           (pvalue_accurate ? "\ttests\tadjusted p-value\n" : "\n"));
         // Print TSV.
 	fprintf(tsv_file, 
-          "%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f\t%3.1fe%+04.0f",
-          motif_name, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold, m1, e1
+          "%s\t%s\t%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f\t%3.1fe%+04.0f",
+          mod_name, motif_name, motif_regexp, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold, m1, e1
         );
         if (pvalue_accurate) { 
 	  fprintf(tsv_file, "\t%.0f\t%3.1fe%+04.0f\n", n_tests, m2, e2);
@@ -204,25 +254,28 @@ void momo_print_motifs(
         }
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;
+        fg_matches = currmotifinfo->fg_matches;
         // Print TSV header if first motif.
-	if (i==0 && j==0) fprintf(tsv_file, "motif\tfg_matches\n");
+	if (i==0 && j==0) fprintf(tsv_file, "mod\tmotif\tregexp\tfg_matches\n");
         // Print TSV.
-        fprintf(tsv_file, "%s\t%d\n", motif_name, currmotifinfo->fg_matches);
+        fprintf(tsv_file, "%s\t%s\t%s\t%d\n", mod_name, motif_name, motif_regexp, fg_matches);
       }
       
       // Output JSON for motif
       jsonwr_start_object_value(json_output);
 	jsonwr_str_prop(json_output, "motif_name", motif_name);
 	jsonwr_str_prop(json_output, "motif_png", motif_png);
+	jsonwr_str_prop(json_output, "motif_regexp", motif_regexp);
 	jsonwr_dbl_prop(json_output, "score", score);
 	jsonwr_lng_prop(json_output, "fg_matches", fg_matches);
 	jsonwr_lng_prop(json_output, "fg_size", fg_size);
 	jsonwr_lng_prop(json_output, "bg_matches", bg_matches);
 	jsonwr_lng_prop(json_output, "bg_size", bg_size);
-	jsonwr_lng_prop(json_output, "bg_fold", bg_fold);
+	jsonwr_dbl_prop(json_output, "bg_fold", bg_fold);
 	jsonwr_dbl_prop(json_output, "m1", m1);
 	jsonwr_dbl_prop(json_output, "e1", e1);
 	jsonwr_lng_prop(json_output, "n_tests", (int) n_tests);
+	jsonwr_bool_prop(json_output, "pvalue_accurate", pvalue_accurate);
 	jsonwr_dbl_prop(json_output, "m2", m2);
 	jsonwr_dbl_prop(json_output, "e2", e2);
 	jsonwr_property(json_output, "occurrences");
@@ -236,6 +289,7 @@ void momo_print_motifs(
 
       // cleanup
       myfree(motif_name);
+      myfree(motif_regexp);
       myfree(motif_png);
       myfree(logo_file);
     } // motif
@@ -248,13 +302,14 @@ void momo_print_motifs(
       bg_freqs = get_count_matrix(bg_freqs, mod_entry->bg_seq_list, NULL, &options, &summary);
       for (j = 0; j < options.width; ++j) {
         for (k = 0; k < strlen(summary.alph_letters); ++k) {
-          set_matrix_cell_defcheck(j,k,get_matrix_cell_defcheck(j,k,bg_freqs)/arraylst_size(mod_entry->bg_seq_list),bg_freqs);
+          set_matrix_cell(j,k,get_matrix_cell(j,k,bg_freqs)/arraylst_size(mod_entry->bg_seq_list),bg_freqs);
         }
       }
       
       ARRAYLST_T* modl_ops = mod_entry->modl_ops;
       ARRAYLST_T* temp_list = arraylst_create();
       double minDL = INFINITY;
+      double minstep = 0;
       double initDL = 0;
       jsonwr_property(json_output, "modl_log");
       jsonwr_start_object_value(json_output);
@@ -267,7 +322,10 @@ void momo_print_motifs(
 	jsonwr_dbl_prop(json_output, "score", step->score);
         do_step(step, temp_list, bg_freqs, options.max_motifs, &options, &summary, mod_entry);
         if (j == 0 ) initDL = step->score;
-        if (step->score < minDL) minDL = step->score;
+        if (step->score < minDL) {
+          minDL = step->score;
+          minstep = j;
+        }
         jsonwr_property(json_output, "reg_exps");
         jsonwr_start_array_value(json_output);
         for (k = 0; k < arraylst_size(temp_list); ++k) {
@@ -277,6 +335,7 @@ void momo_print_motifs(
         jsonwr_end_object_value(json_output);
       }
       jsonwr_end_array_value(json_output);
+      jsonwr_dbl_prop(json_output, "final_step", minstep);
       jsonwr_dbl_prop(json_output, "final_dl", minDL);
       jsonwr_dbl_prop(json_output, "decrease", minDL != INFINITY ? initDL-minDL : 0);
       jsonwr_end_object_value(json_output);
@@ -333,7 +392,10 @@ void print_momo_html_and_tsv_files(
   jsonwr_lng_prop(json_output, "width", options.width);
   jsonwr_lng_prop(json_output, "seed", options.seed);
   jsonwr_bool_prop(json_output, "db_background", options.db_background);
-  if (options.protein_database_filename) jsonwr_str_prop(json_output, "protein_database", options.protein_database_filename);
+  if (options.protein_database_filename) {
+    jsonwr_str_prop(json_output, "protein_database", options.protein_database_filename);
+    jsonwr_str_prop(json_output, "protein_database_format", filetype_names[options.bg_filetype]);
+  }
   if (options.filter_field) {
     jsonwr_property(json_output, "filter");
     jsonwr_start_object_value(json_output);

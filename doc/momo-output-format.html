@@ -29,14 +29,19 @@
       <p>See this <a href="examples/momo_example_output_files/momo.html">sample HTML results file</a>.</p>
       <p>
 	The MoMo HTML file contains five sections:
-	<ul>
-	  <li>Links: links to 1) the first motif found, 2) debugging information, 
-	  3) the results in TSV format, and the motifs in <a href="meme-format.html">MEME motif format</a></li>
-	  <li>Program Information: version, availability and citation information</li>
-	  <li>Peptide Preprocessing: information on MoMo's preprocessing of the modified peptides in its input</li>
-	  <li>Results: the motifs found by MoMo</li>
-	  <li>Debugging Information: the command line and the parameters given to MoMo</li>
-	</ul>
+	<ol>
+	  <li><b>Header:</b> documentation on MoMo and citation information
+	  <li><b>Links:</b> links to 1) the discovered motifs, 2) inputs and settings,
+	  3) program information, 4) the results in TSV format, and, 
+          5) the motifs in <a href="meme-format.html">MEME motif format</a></li>
+	  <li><b>Discovered Motifs:</b> the motifs found by MoMo</li>
+	  <li><b>Inputs & Settings:</b> description of the algorithm and used and its input settings; 
+	    description of the post-translationally modified peptides in the input; 
+	    description of the protein database (if any) in the input and of the control
+	      peptides used (if any);
+	    description of other input settings to MoMo.
+	  <li><b>Program Information:</b> the software version and command line summary</li>
+	</ol>
       </p>
       <p>
         Motifs are reported in the Results section in the order in which they are found
@@ -52,19 +57,18 @@
         <ul>
           <li><b>All algorithms</b>
 	    <ul>
+	      <li>'mod:' - the post-translationally modified residue.</li> 
 	      <li>'motif:' - (a string similar to) a regular expression describing the motif.  Lower case 'x' represents
 		    a match to any residue the non-central positions.  The central peptide and its modification
 		    weight (if any) is surrounded by '_' characters.  If --single-motif-per-mass was specified,
 		    the central peptide will be represented by an uppercase 'X', which also represents
 		    a match to any residue.
               </li>
+	      <li>'regexp:' - a PERL regular expression suitable for searching for the motif 
+		in protein sequences using <a href="fasta-grep.html">fasta-grep</a> or PERL scripts.
 	    </ul>
           <li><b>simple</b>
 	    <ul>
-	      <li>'motif:' - the regular expression describing the motif.  Lower case 'x' represents
-		    the wildcard character in the non-central positions.  The central peptide and its modification
-		    weight (if any) is surrounded by '_' characters.  If --single-motif-per-mass was specified,
-		    the central peptide will be represented by an uppercase 'X'.</li>
 	      <li>'fg_matches:' - the number of peptides matching the motif.
 	    </ul>
           </li>

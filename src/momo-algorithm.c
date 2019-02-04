@@ -128,7 +128,7 @@ MATRIX_T* get_count_matrix(MATRIX_T* count,
       for (j = 0; j < options->width; j++) {
         if (strchr(alph_letters, raw_sequence[j])) {
           int aa_idx = strchr(alph_letters, raw_sequence[j]) - alph_letters;
-          set_matrix_cell_defcheck(j, aa_idx, get_matrix_cell_defcheck(j, aa_idx, count) + 1.0, count);
+          set_matrix_cell(j, aa_idx, get_matrix_cell(j, aa_idx, count) + 1.0, count);
         }
       }
     }
@@ -145,7 +145,7 @@ void print_matrix_to_terminal(MATRIX_T* matrix, MOMO_OPTIONS_T* options, SUMMARY
   int j;
   for (i = 0; i < options->width-1; i++) {
     for (j = 0; j < strlen(alph_letters); j++) {
-      printf("%.1f\t", get_matrix_cell_defcheck(i, j, matrix));
+      printf("%.1f\t", get_matrix_cell(i, j, matrix));
     }
     printf("\n");
   }

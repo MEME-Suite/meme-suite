@@ -582,7 +582,7 @@ static void initialize_background_frequencies(MOMO_OPTIONS_T* options,
       if (strchr(alph_letters, currseq[j])) {
 	int idx = strchr(alph_letters, currseq[j]) - alph_letters;
 	if (idx >= 0) {
-	  set_array_item_defcheck(idx, get_array_item_defcheck(idx, bg_freqs) + 1, bg_freqs);
+	  set_array_item(idx, get_array_item(idx, bg_freqs) + 1, bg_freqs);
 	}
       }
     }

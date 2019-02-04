@@ -813,7 +813,19 @@ void jsonwr_args_prop(JSONWR_T* jsonwr, const char* property, int argc, char** a
   jsonwr_str_value(jsonwr, basename(prog));
   free(prog);
   for (i = 1; i < argc; i++) {
-    jsonwr_str_value(jsonwr, argv[i]);
+    if (strchr(argv[i], ' ')) {
+      // arg contains whitespace, so protect it
+      int len = strlen(argv[i]);
+      char *tmp = mm_malloc(len + 3);
+      tmp[0] = '\'';
+      strcpy(tmp+1, argv[i]);
+      tmp[len+1] = '\'';
+      tmp[len+2] = '\0';
+      jsonwr_str_value(jsonwr, tmp);
+      free(tmp);
+    } else {
+      jsonwr_str_value(jsonwr, argv[i]);
+    }
   }
   jsonwr_end_array_value(jsonwr);
 }
