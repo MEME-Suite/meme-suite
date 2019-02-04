@@ -82,7 +82,32 @@
     </script>
     <h2 class="mainh pad2" id="data_sec">Discovered Motifs</h2>
     <div class="box">
-      <!-- messages -->
+      <table class="results" id="results">
+	<thead>
+	  <tr>
+            <th class="col_logo">Motif Logo</th>
+            <th class="col_mod">Mod</th>
+            <th class="col_motif">Motif</th>
+            <th class="col_regexp">Regular Expression</th>
+            <th class="col_score">Score</th>
+            <th class="col_fg">FG</th>
+            <th class="col_bg">BG</th>
+            <th class="col_fold">Fold Enrichment</th>
+            <th class="col_unadjusted_p">Unadjusted <i>p</i>-value</th>
+            <th class="col_n_tests">Tests</th>
+            <th class="col_adjusted_p">Adjusted <i>p</i>-value</th>
+            <th class="col_motif_occurrences">Motif Occurrences</th>
+            <th class="col_modl_log">MoDL Log</th>
+          </tr>
+        <tbody>
+        </tbody>
+        </thead>
+      </table>
+      <script>
+        make_results_table();
+      </script>
+
+<!--
       <script>
 	var mods = data['mods'];
 	for (var i = 0; i < mods.length; i++) {
@@ -106,11 +131,11 @@
 		" <b>score:</b> " + motif['score'].toFixed(2) + 
 		" <b>fg:</b> " + motif['fg_matches'] + "/" + motif['fg_size'] +
 		" <b>bg:</b> " + motif['bg_matches'] + "/" + motif['bg_size'] +
-		" <b>fg/bg:</b> " + motif['bg_fold'].toFixed(1) +
+		" <b>fg/bg:</b> " + motif['fold'].toFixed(1) +
 		" <b>unadjusted <i>p</i>-value:</b> " + motif['m1'].toFixed(1) + "e" + motif['e1']
               );
 	    }
-	    if (motif['pvalue_accurate']) {
+	    if (data['pvalues_accurate']) {
 	      document.write(" <b>tests:</b> " + motif['n_tests'] +
 		" <b>adjusted <i>p</i>-value:</b> " + motif['m2'].toFixed(1) + "e" + motif['e2']);
 	    }
@@ -161,6 +186,7 @@
           }
         }
       </script>
+--!>
     </div>
 
     <h2 id="input_sec" class="mainh pad2">Inputs & Settings</h2>

@@ -86,10 +86,11 @@ void momo_print_motifs(
 ) {
   ARRAYLST_T * mod_table_keys = summary.mod_table_keys;
   int i, j, k, m;
-  bool pvalue_accurate = (!options.db_background && options.algorithm == Motifx);
+  bool pvalues_accurate = (!options.db_background && options.algorithm == Motifx);
   const char* alph_letters = summary.alph_letters;
 
   // Loop over mods.
+  jsonwr_bool_prop(json_output, "pvalues_accurate", pvalues_accurate);
   jsonwr_property(json_output, "mods");
   jsonwr_start_array_value(json_output);
   for (i = 0; i < arraylst_size(mod_table_keys); ++i) {
@@ -192,7 +193,7 @@ void momo_print_motifs(
       double score = currmotifinfo->score;
       double n_tests = currmotifinfo->n_tests;
       int fg_matches=0, fg_size=0, bg_matches=0, bg_size=0;
-      double bg_fold=0;
+      double fold=0;
       double m1=0, m2=0, m3=0;
       double e1=0, e2=0, e3=0;
       double log_pvalue=0, log_norm_pvalue=0, log_evalue=0;
@@ -211,20 +212,20 @@ void momo_print_motifs(
 	  bg_matches = currmotifinfo->abg_matches;
 	  bg_size = currmotifinfo->abg_size;
         }
-        bg_fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
+        fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
 
         // Get p-value, adjusted p-value and E-value.
 
         // Calculate significance if motif-x.
 	log_pvalue = getLogFETPvalue(fg_matches, fg_size, bg_matches, bg_size, false);
 	exp10_logx(log_pvalue/log(10.0), m1, e1, 1);
-        if (pvalue_accurate || options.printp) {
+        if (pvalues_accurate || options.printp) {
           double log_n_tests = log(n_tests);
 	  log_norm_pvalue = LOGEV(log_n_tests, log_pvalue);
 	  exp10_logx(log_norm_pvalue/log(10.0), m2, e2, 1);
 	  log_evalue = log_pvalue + log_n_tests;
 	  exp10_logx(log_evalue/log(10.0), m3, e3, 1);
-          if (!pvalue_accurate) {
+          if (!pvalues_accurate) {
 	    log_norm_pvalue = log_evalue = 0;
           }
         }
@@ -234,14 +235,13 @@ void momo_print_motifs(
 	if (i==0 && j==0) fprintf(tsv_file, 
           "mod\tmotif\tregexp\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg"
           "\tunadjusted p-value%s",
-          //(pvalue_accurate ? "\ttests\tadjusted p-value\tE-value\n" : "\n"));
-          (pvalue_accurate ? "\ttests\tadjusted p-value\n" : "\n"));
+          (pvalues_accurate ? "\ttests\tadjusted p-value\n" : "\n"));
         // Print TSV.
 	fprintf(tsv_file, 
           "%s\t%s\t%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f\t%3.1fe%+04.0f",
-          mod_name, motif_name, motif_regexp, score, fg_matches, fg_size, bg_matches, bg_size, bg_fold, m1, e1
+          mod_name, motif_name, motif_regexp, score, fg_matches, fg_size, bg_matches, bg_size, fold, m1, e1
         );
-        if (pvalue_accurate) { 
+        if (pvalues_accurate) { 
 	  fprintf(tsv_file, "\t%.0f\t%3.1fe%+04.0f\n", n_tests, m2, e2);
         } else {
 	  fprintf(tsv_file, "\n");
@@ -250,7 +250,7 @@ void momo_print_motifs(
         // Print the p-values for debugging.
 	if (options.printp && options.algorithm == Motifx) { 
           printf("%s score: %.2f ntests: %.0f p-value: %4.2fe%+04.0f norm_p-value: %4.2fe%+04.0f E-value: %4.2fe%+04.0f p-value_accurate? %s\n", 
-            motif_name, score, n_tests, m1, e1, m2, e2, m3, e3, pvalue_accurate ? "yes" : "no");
+            motif_name, score, n_tests, m1, e1, m2, e2, m3, e3, pvalues_accurate ? "yes" : "no");
         }
       } else if (options.algorithm == Simple) {
         currmotif->log_evalue = 0;
@@ -271,11 +271,10 @@ void momo_print_motifs(
 	jsonwr_lng_prop(json_output, "fg_size", fg_size);
 	jsonwr_lng_prop(json_output, "bg_matches", bg_matches);
 	jsonwr_lng_prop(json_output, "bg_size", bg_size);
-	jsonwr_dbl_prop(json_output, "bg_fold", bg_fold);
+	jsonwr_dbl_prop(json_output, "fold", fold);
 	jsonwr_dbl_prop(json_output, "m1", m1);
 	jsonwr_dbl_prop(json_output, "e1", e1);
 	jsonwr_lng_prop(json_output, "n_tests", (int) n_tests);
-	jsonwr_bool_prop(json_output, "pvalue_accurate", pvalue_accurate);
 	jsonwr_dbl_prop(json_output, "m2", m2);
 	jsonwr_dbl_prop(json_output, "e2", e2);
 	jsonwr_property(json_output, "occurrences");

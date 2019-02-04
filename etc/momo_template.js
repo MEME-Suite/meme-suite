@@ -1,36 +1,10 @@
 /*
- * name_from_source
- *
- * Makes a file name more human friendly to read.
- */
-function name_from_source(source) {
-  if (source == "-") {
-    return "-"
-  }
-  //assume source is a file name
-  var file = source.replace(/^.*\/([^\/]+)$/,"$1");
-  var noext = file.replace(/\.[^\.]+$/, "");
-  return noext.replace(/_/g, " ");
-}
-
-/*
  * pre_load_setup
  *
  *  Sets up initial variables which may be
  *  required for the HTML document creation.
  */
 function pre_load_setup() {
-  var seq_db = data['sequence_db'];
-  if (!seq_db['name']) seq_db['name'] = name_from_source(seq_db['source']);
-  // get the names of the motif databases
-  var dbs = data['motif_dbs'];
-  var motif_count = 0;
-  for (var i = 0; i < dbs.length; i++) {
-    var db = dbs[i];
-    if (!db['name']) db['name'] = name_from_source(db['source']);
-    motif_count += db['count'];
-  }
-  dbs['count'] = motif_count;
 }
 
 /*
@@ -82,76 +56,42 @@ function add_text_cell(row, text, cls) {
   add_cell(row, node, cls);
 }
 
-function toExp(num, prec) {
-  if (typeof(num) === "number") return num.toExponential(prec);
-  return "";
+/*
+ * add_img_cell
+ *
+ * Add an IMG cell to the table row.
+ */
+function add_img_cell(row, src, alt, height, width, cls) {
+  var node = null;
+  if (src) {
+    node = document.createElement("img");
+    node.setAttribute("src", src)
+    if (alt) { node.setAttribute("alt", alt) }
+    if (height > 0) { node.setAttribute("height", height) }
+    if (width > 0) { node.setAttribute("width", width) }
+  }
+  add_cell(row, node, cls);
 }
 
 /*
- * make_results_table
+ * add_textarea_cell
  *
- * Add the results to the results table.
+ * Add an textarea cell to the table row.
  */
-function make_results_table() {
-  // clear the table and add the items
-  var tbl = $("results");
-  // If the partition is fixed, the number of positives doesn't change.
-  if (data['options']['fix_partition']) {
-    tbl.className += " no_pos no_neg no_p_thresh";
-  }
-  if (data['options']['pvalue_method'] == "Fisher's exact test") {
-    // Fisher only shows the optimal score if the partition is fixed.
-    if (! data['options']['fix_partition']) tbl.className += " no_tp_thresh";
-  } else {
-    // Non-fisher methods only use the positive sequences.
-    tbl.className += " no_neg"
-    // Non-fisher methods don't classify the sequences.
-    tbl.className += " no_tp_fp";
-    // Non-fisher methods don't show a score threshold.
-    tbl.className += " no_tp_thresh";
-  }
-  if (data['options']['pvalue_method'] == "Spearman's correlation coefficient") { 
-    tbl.className += " spearman";
-  } else if (data['options']['pvalue_method'] == "linear regression") { 
-    tbl.className += " linreg";
-  } else {
-    tbl.className += " other";
-  }
-  var tbody = tbl.tBodies[0];
-  while (tbody.rows.length > 0) {
-    tbody.deleteRow(0);
-  }
-  var motif_dbs = data['motif_dbs'];
-  var motifs = data['motifs'];
-  // add the new rows to the table
-  for (var i = 0; i < motifs.length; i++) {
-    var motif = motifs[i];
-    var row = tbody.insertRow(tbody.rows.length);
-    row.id = "db_" + motif['db'] + "_motif_" + motif['id'];
-    row['motif'] = motif;
-    var canvas = document.createElement('canvas');
-    var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
-	motif['motif_nsites'], motif['motif_evalue']);
-    var logo = logo_1(ame_alphabet, '', pspm);
-    draw_logo_on_canvas(logo, canvas, false, 0.5);
-    add_cell(row, canvas, 'col_logo');
-    add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
-    add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
-    add_text_cell(row, motif['alt'], 'col_name');
-    add_text_cell(row, motif['corrected_pvalue'], 'col_corrected_pvalue');
-    add_text_cell(row, motif['evalue'], 'col_evalue');
-    add_text_cell(row, (motif['positive_thresh']).toFixed(2), 'col_p_thresh');
-    add_text_cell(row, motif['pos'].toFixed(0), 'col_pos');
-    add_text_cell(row, motif['neg'].toFixed(0), 'col_neg');
-    add_text_cell(row, (motif['true_positive_thresh']).toFixed(2), 'col_tp_thresh');
-    add_text_cell(row, motif['tp'].toFixed(0) + ' (' + (motif['pos']!=0 ? (100*motif['tp']/motif['pos']).toFixed(1) : '0') + "%)", 'col_tp');
-    add_text_cell(row, motif['fp'].toFixed(0) + ' (' + (motif['neg']!=0 ? (100*motif['fp']/motif['neg']).toFixed(1) : '0') + "%)", 'col_fp');
-    add_text_cell(row, toExp(motif['pearsons_rho'], 2), 'col_pearsons_rho');
-    add_text_cell(row, toExp(motif['spearmans_rho'], 2), 'col_spearmans_rho');
-    add_text_cell(row, toExp(motif['mean_square_error'], 2), 'col_mean_square_error');
-    add_text_cell(row, toExp(motif['m'], 2), 'col_m');
-    add_text_cell(row, toExp(motif['b'], 2), 'col_b');
-  }
+function add_textarea_cell(row, rows, cols, text, readonly, cls) {
+  var node = null;
+  node = document.createElement("textarea");
+  if (rows>0) node.setAttribute("rows", rows);
+  if (cols>0) node.setAttribute("cols", cols);
+  if (readonly) node.setAttribute("readonly", true);
+  //node.setAttribute("data-role", "none");
+  node.value = text;
+  add_cell(row, node, cls);
+} // add_textarea_cell
+
+function toExp(num, prec) {
+  if (typeof(num) === "number") return num.toExponential(prec);
+  return "";
 }
 
 function make_other_settings() {
@@ -166,3 +106,105 @@ function make_other_settings() {
   $("opt_single_motif_per_mass").textContent = data.options.single_motif_per_mass ? "yes" : "no";
   $("opt_seed").textContent = data.options.seed;
 } // make_other_settings
+
+/*
+ * make_results_table
+ *
+ * Add the results to the results table.
+ */
+function make_results_table() {
+  var width = data['options']['width'];
+
+  // clear the table and add the items
+  var tbl = $("results");
+
+  if (data['options']['algorithm'] == "simple") {
+    tbl.className += " no_score no_bg no_fold no_unadjusted_p no_n_tests no_adjusted_p no_modl_log";
+  } else if (data['options']['algorithm'] == "MoDL") {
+    tbl.className += " no_n_tests no_adjusted_p";
+  } else if (data['options']['algorithm'] == "motif-x") {
+    tbl.className += " no_modl_log";
+    if (! data['pvalues_accurate']) {
+      tbl.className += " no_n_tests no_adjusted_p";
+    }
+  }
+
+  var tbody = tbl.tBodies[0];
+  while (tbody.rows.length > 0) {
+    tbody.deleteRow(0);
+  }
+
+  // add the rows to the table
+  var mods = data['mods'];
+  for (var i = 0; i < mods.length; i++) {
+    var mod = mods[i];
+
+    var motifs = mod['motifs'];
+    for (var j = 0; j < motifs.length; j++) {
+      var motif = motifs[j];
+
+      // Get text containing the motif occurrences.
+      var occurrences = motif['occurrences'];
+      var occ_text = "";
+      for (var k = 0; k < occurrences.length; k++) {
+	occ_text += occurrences[k] + "\n";
+      }
+
+      // Get the text containing the Log.
+      var modl_log_text = "";
+      var modl_log_text_width = 0;
+      if (data['options']['algorithm'] == "MoDL") {
+	var modl_log = mod['modl_log'];
+	var modl_steps = modl_log['modl_steps'];
+        var text = "";
+	for (var k = 0; k < modl_steps.length; k++) {
+          text = "";
+	  var step = modl_steps[k];
+	  if (k == modl_log['final_step']) text += "*";
+	  text += "STEP: " + step['step'] + ", DL: " + step['score'] + "\n";
+          if (text.length > modl_log_text_width) modl_log_text_width = text.length;
+          modl_log_text += text;
+	  var reg_exps = step['reg_exps'];
+	  for (var m = 0; m < reg_exps.length; m++) {
+	    text = "  " + reg_exps[m] + "\n";
+            if (text.length > modl_log_text_width) modl_log_text_width = text.length;
+            modl_log_text += text;
+	  }
+	}
+
+        modl_log_text += "\n";
+        text = "Final Step: " + modl_log['final_step'] + "\n";
+        if (text.length > modl_log_text_width) modl_log_text_width = text.length;
+        modl_log_text += text;
+        text = "Final DL: " + modl_log['final_dl'].toFixed(2) + "\n";
+        if (text.length > modl_log_text_width) modl_log_text_width = text.length;
+        modl_log_text += text;
+        text = "Decrease: " + modl_log['decrease'].toFixed(2) + "\n";
+        if (text.length > modl_log_text_width) modl_log_text_width = text.length;
+        modl_log_text += text;
+      } // modl_log
+
+      var row = tbody.insertRow(tbody.rows.length);
+      row.id = "mod_" + mod['mod_name'] + "_motif_" + motif['motif_name'];
+      row['motif'] = motif;
+      add_img_cell(row, motif['motif_png'], 'sequence logo of motif', 175, 0, 'col_logo');
+      add_text_cell(row, mod['mod_name'], 'col_mod');
+      add_text_cell(row, motif['motif_name'], 'col_motif');
+      add_text_cell(row, motif['motif_regexp'], 'col_regexp');
+      add_text_cell(row, motif['score'].toFixed(2), 'col_score');
+      if (data['options']['algorithm'] == "simple") {
+	add_text_cell(row, motif['fg_matches'], 'col_fg');
+      } else {
+	add_text_cell(row, motif['fg_matches'] + "/" + motif['fg_size'], 'col_fg');
+      }
+      add_text_cell(row, motif['bg_matches'] + "/" + motif['bg_size'], 'col_bg');
+      add_text_cell(row, motif['fold'].toFixed(1), 'col_fold');
+      add_text_cell(row, motif['m1'].toFixed(1) + "e" + motif['e1'], 'col_unadjusted_p');
+      add_text_cell(row, motif['n_tests'], 'col_n_tests');
+      add_text_cell(row, motif['m2'].toFixed(1) + "e" + motif['e2'], 'col_adjusted_p');
+      add_textarea_cell(row, 10, width+1, occ_text, true, 'col_motif_occurrences');
+      // Only show the MoDL log for first motif with a given mod.
+      if (j==0) add_textarea_cell(row, 10, modl_log_text_width, modl_log_text, true, 'col_modl_log');
+    }
+  }
+} // make_results_table

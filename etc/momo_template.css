@@ -1,8 +1,8 @@
-table.inputs, table.alpha_bg_table {
+table.inputs {
   margin-top: 20px;
   border-collapse:collapse;
 }
-table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
+table.inputs * td, table.inputs * th {
   padding-left: 15px;
   padding-right: 15px;
   padding-top: 1px;
@@ -22,22 +22,13 @@ table.results * td.logo {
   height: 20px;
 }
 
-table.no_tp_fp .col_fp,
-table.no_tp_fp .col_tp,
-table.no_p_thresh .col_p_thresh,
-table.no_tp_thresh .col_tp_thresh,
-table.no_pos .col_pos,
-table.no_neg .col_neg,
-table.linreg .col_spearmans_rho,
-table.spearman .col_pearsons_rho,
-table.spearman .col_mean_square_error, 
-table.spearman .col_m, 
-table.spearman .col_b,
-table.other .col_pearsons_rho,
-table.other .col_spearmans_rho,
-table.other .col_mean_square_error, 
-table.other .col_m, 
-table.other .col_b {
+table.no_score .col_score,
+table.no_bg .col_bg,
+table.no_fold .col_fold,
+table.no_unadjusted_p .col_unadjusted_p,
+table.no_n_tests .col_n_tests,
+table.no_adjusted_p .col_adjusted_p,
+table.no_modl_log .col_modl_log {
   display: none;
 }
 
