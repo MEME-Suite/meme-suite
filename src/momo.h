@@ -33,9 +33,9 @@ static const char *algorithm_names[] ={"No algorithm", "Unknown algorithm", "sim
 typedef enum filetype {
   Psm,
   Fasta,
-  Prealigned
+  Raw 
 } FILETYPE_T;
-static const char *filetype_names[] = {"PSM", "FASTA", "Prealigned"};
+static const char *filetype_names[] = {"PSM", "FASTA", "Raw"};
 
 // Structure for tracking momo command line parameters.
 typedef struct options {
