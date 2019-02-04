@@ -33,6 +33,34 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
+    case 'momo-tsv-output':
+      html = `
+	<p>
+          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that contains one line 
+	  for each motif found and that is suitable for parsing by scripts and viewing with Excel.
+          The first line contains the (tab-separated) names of the fields.
+	  The meanings of the fields are described in 
+	  <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">MoMo Results TSV Format</a>.
+	  Your command line is given at the end of the file in a comment line starting with the
+	  character '#'.
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'momo-meme-output':
+      html = `
+	<p>
+          MoMo a file ('momo.txt') that contains each discovered motif 
+          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
+          that is suitable for use with other MEME Suite programs.
+	  The contents of the file are described in
+	  <a href="` + site_url + `/doc/momo-output-format.html#txt_motifs">MoMo Results Text Format</a>.
+	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
     case 'ame-results-header':
       html = `
 	<p>

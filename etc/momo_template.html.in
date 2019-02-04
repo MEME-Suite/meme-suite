@@ -13,6 +13,16 @@
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
+    <div class="pop_content" id="pop_tsv">
+      <script>print_doc("pop_tsv", "momo-tsv-output");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_meme">
+      <script>print_doc("pop_meme", "momo-meme-output");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <!-- Page start -->
       <div class="prog_logo big">
         <img src="momo_icon.png" alt="MoMo Logo">
@@ -28,8 +38,8 @@
       <p>If you use MoMo in your research, please cite the following paper:<br />
         <span class="citation">
           Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
-          &quot;Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble&quot;, <i>Bioinformatics</i>, <b>??</b>??, 2019.
-          <a href="http://??">[full text]</a>
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, accepted for publication December 20, 2018.
+          <a href="https://academic.oup.com/bioinformatics/advance-article/doi/10.1093/bioinformatics/bty1058/5267823">[full text]</a>
         </span>
       </p>
     <!-- navigation -->
@@ -40,11 +50,14 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="momo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="momo.txt">Results in MEME Format</a>&nbsp;<span id="results_help"></span>
+      <a class="jump" href="momo.tsv">Results in TSV Format</a>&nbsp;<span id="tsv_help"></span>
       <script>
-        make_help_button($("results_help"), "pop_results");
+        make_help_button($("tsv_help"), "pop_tsv");
+      </script>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="momo.txt">Results in MEME Format</a>&nbsp;<span id="meme_help"></span>
+      <script>
+        make_help_button($("meme_help"), "pop_meme");
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
