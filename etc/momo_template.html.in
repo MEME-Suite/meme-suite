@@ -23,6 +23,72 @@
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_logo">
+      <script>print_doc_para("pop_logo", "momo-logo");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_mod">
+      <script>print_doc_para("pop_mod", "momo-mod");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_motif">
+      <script>print_doc_para("pop_motif", "momo-motif");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_regexp">
+      <script>print_doc_para("pop_regexp", "momo-regexp");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_score">
+      <script>print_doc_para("pop_score", "momo-score");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_fg">
+      <script>print_doc_para("pop_fg", "momo-fg");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bg">
+      <script>print_doc_para("pop_bg", "momo-bg");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_fold">
+      <script>print_doc_para("pop_fold", "momo-fold");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_unadjusted_p">
+      <script>print_doc_para("pop_unadjusted_p", "momo-unadjusted-p");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_n_tests">
+      <script>print_doc_para("pop_n_tests", "momo-n-tests");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_adjusted_p">
+      <script>print_doc_para("pop_adjusted_p", "momo-adjusted-p");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_occurrences">
+      <script>print_doc_para("pop_occurrences", "momo-occurrences");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_modl_log">
+      <script>print_doc_para("pop_modl_log", "momo-modl-log");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <!-- Page start -->
       <div class="prog_logo big">
         <img src="momo_icon.png" alt="MoMo Logo">
@@ -38,7 +104,7 @@
       <p>If you use MoMo in your research, please cite the following paper:<br />
         <span class="citation">
           Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
-          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, accepted for publication December 20, 2018.
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, accepted for publication December 18, 2018.
           <a href="https://academic.oup.com/bioinformatics/advance-article/doi/10.1093/bioinformatics/bty1058/5267823">[full text]</a>
         </span>
       </p>
@@ -85,19 +151,32 @@
       <table class="results" id="results">
 	<thead>
 	  <tr>
-            <th class="col_logo">Motif Logo</th>
-            <th class="col_mod">Mod</th>
-            <th class="col_motif">Motif</th>
-            <th class="col_regexp">Regular Expression</th>
-            <th class="col_score">Score</th>
-            <th class="col_fg">FG</th>
-            <th class="col_bg">BG</th>
-            <th class="col_fold">Fold Enrichment</th>
-            <th class="col_unadjusted_p">Unadjusted <i>p</i>-value</th>
-            <th class="col_n_tests">Tests</th>
-            <th class="col_adjusted_p">Adjusted <i>p</i>-value</th>
-            <th class="col_motif_occurrences">Motif Occurrences</th>
-            <th class="col_modl_log">MoDL Log</th>
+            <th class="col_logo">Motif Logo&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_logo')"></div></th>
+            <th class="col_mod" nowrap>Mod&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_mod')"></div></th>
+            <th class="col_motif" nowrap>Motif&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_motif')"></div></th>
+            <th class="col_regexp">Regular Expression&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_regexp')"></div></th>
+            <th class="col_score">Score&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_score')"></div></th>
+            <th class="col_fg">FG&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_fg')"></div></th>
+            <th class="col_bg">BG&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_bg')"></div></th>
+            <th class="col_fold" center>Fold Enrichment&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_fold')"></div></th>
+            <th class="col_unadjusted_p">Unadjusted <i>p</i>-value&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_unadjusted_p')"></div></th>
+            <th class="col_n_tests">Tests&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_n_tests')"></div></th>
+            <th class="col_adjusted_p">Adjusted <i>p</i>-value&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_adjusted_p')"></div></th>
+            <th class="col_occurrences">Motif Occurrences&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_occurrences')"></div></th>
+            <th class="col_modl_log">MoDL Log&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_modl_log')"></div></th>
           </tr>
         <tbody>
         </tbody>

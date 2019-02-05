@@ -996,7 +996,113 @@ function get_doc_text(doc_type, extra) {
 	in genomic coordinates.
       `);
 
-    // AME
+    // MoMo output fields
+    case 'momo-logo':
+      return(`
+        MoMo creates a sequence logo for each motif it discovers using
+        the <a href="` + site_url + `/doc/ceqlogo.html">ceqlogo</a> utility.
+      `);
+    case 'momo-mod':
+      return(`
+	The post-translationally modified residue located
+        at the center of the motif.
+      `);
+    case 'momo-motif':
+      return(`
+        (A string similar to) a regular expression describing the motif.
+        Lower case 'x' represents a match to any residue the non-central 
+	positions.
+        The central peptide and its modification weight (if any) is surrounded
+        by '_' characters. If --single-motif-per-mass was specified, the central
+        peptide will be represented by an uppercase 'X', which also represents a
+        match to any residue.  With the 'simple' algorithm, all non-central
+        positions will contain an 'x', regardless of which residues appeared in
+        the input sequences.  (See the Regular Expression column of the output
+        for further information.)
+      `);
+    case 'momo-regexp':
+      return(`
+	A PERL regular expression suitable for searching for the motif in
+        protein sequences using 
+	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
+	or PERL scripts. The PERL wildcard character '.' matches any
+	resudue. Groups of residues in square brackets '[]' match
+	any of those residues. For the 'motif-x' and 'MoDL' algorithms,
+	this is the regular expression for the motif as output by that
+	algorithm.  For the 'simple' algorithm,
+	this regular expression includes all of the residues 
+	in the motif occurrences that match the motif.
+      `);
+    case 'momo-score':
+      return(` 
+	The algorithm-dependent score of the motif.
+        For algorithm 'motif-x', this is the sum over the significant 
+	position/residue pairs of -log(p<sub>binomial</sub>);
+        for algorithm 'MoDL', this is the increase in description length in 
+	bits if the motif were to be removed from the final set of motifs.
+      `);
+    case 'momo-fg':
+      return(`
+	The number of foreground peptides ('fg match') matching the motif,
+	followed by '/', followed by the total number of foreground 
+	peptides with the given central modification ('fg size').  For the
+	'simple' algorithm, only 'fg match' is shown.
+      `);
+    case 'momo-bg':
+      return(`
+	The number of background peptides ('bg match') matching the motif,
+	followed by '/', followed by the total number of background 
+	peptides with the given central modification ('bg size').  
+      `);
+    case 'momo-fold':
+      return(`
+	The fold enrichment of the foreground matches vs. the background
+	matches.  This is equal to 
+	('fg match'/'fg size') / ('bg match'/'bg size').
+      `);
+    case 'momo-unadjusted-p':
+      return(`
+	The <i>p</i>-value of the Fisher Exact test on the
+        enrichment of the motif in the foreground vs. the background peptides.
+	This value does <b>NOT</b> accurately represent the statistical 
+	significance of the motif, and should be interpreted 
+	as a <b>score</b> only.
+      `);
+    case 'momo-n-tests':
+      return(`
+	The number of independent tests performed in the search for the motif,
+        which is the number of position/residue pairs algorithm 'motif-x' 
+	tested for statistical significance.
+      `);
+    case 'momo-adjusted-p':
+      return(`
+	The <i>p</i>-value of the Fisher Exact test on the
+        enrichment of the motif in the foreground vs. the background 
+	peptides, adjusted for the number of independent tests 
+	(1 - (1-pvalue)<sup>tests</sup>).
+      `);
+    case 'momo-occurrences':
+      return(`
+	The modified peptides matching the motif.
+      `);
+    case 'momo-modl-log':
+      return(`
+	The log of steps taken by the 'MoDL' algorithm in discovering the
+	group of motifs.  The log is only shown on the line for the
+	first motif in a group output by 'MoDL'.  
+	The description length (DL) given the motifs in the group is 
+	reported for each step, followed by the motifs in the group.  
+	The step (e.g., group of motifs) 
+	achieving the lowest description length is preceded by an aserisk ('*').
+	<p>
+	The steps are followed by three lines stating the
+	final step number, the description length of the motifs in 
+	the final group, and the decrease in description length
+	relative to the empty group (Step 0).
+	</p>
+      `);
+
+    // AME output fields
     case 'ame-pvalue':
       return(`
 	The optimal enrichment <i>p</i>-value of the motif according to the statistical test;

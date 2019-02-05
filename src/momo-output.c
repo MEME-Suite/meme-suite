@@ -15,7 +15,7 @@
  *********************************************************************/
 static void print_momo_text_file(FILE *text_file, MOMO_OPTIONS_T options, SUMMARY_T summary) {
   
-  fprintf(text_file, "MoMo version %s\n\n", VERSION);
+  fprintf(text_file, "MEME version %s\n\n", VERSION);
   fprintf(text_file, "Alphabet= %.*s\n\n", 20, summary.alph->symbols + 1);
   fprintf(text_file, "Background letter frequencies\n");
   
@@ -146,6 +146,23 @@ void momo_print_motifs(
 	}
 	motif_regexp[m] = '\0';
       } else {				// algorithm = simple
+        // Create expanded motif name.
+        int w = options.width;
+        int idw = strlen(currmotif->id);
+        motif_name = mm_realloc(motif_name, idw + w + 4);
+        for (k=0; k < w/2; k++) {
+          motif_name[k] = 'x';
+        }
+        motif_name[k++] = '_';
+        for (m=1; m < idw; m++, k++) {
+          motif_name[k] = currmotif->id[m];
+        }
+        motif_name[k++] = '_';
+        for (m=0; m < w/2; m++, k++) {
+          motif_name[k] = 'x';
+        }
+        motif_name[k] = '\0';
+
         // Get regular expression for motif
         // space for maximal size regexp [all letters-1]...[all letters-1] X width + Null
         int alen = strlen(alph_letters);
@@ -176,6 +193,7 @@ void momo_print_motifs(
 	}
         free(letters);
       }
+      strncpy(currmotif->id+1, motif_name, MAX_MOTIF_ID_LENGTH);
       strncpy(currmotif->id2, motif_regexp, MAX_MOTIF_ID_LENGTH);
 
       char* motif_png = mm_malloc(strlen(motif_name) + 5);

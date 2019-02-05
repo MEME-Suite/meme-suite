@@ -146,14 +146,16 @@ function make_results_table() {
       // Get text containing the motif occurrences.
       var occurrences = motif['occurrences'];
       var occ_text = "";
-      for (var k = 0; k < occurrences.length; k++) {
+      var n_occ = occurrences.length;
+      for (var k = 0; k < n_occ; k++) {
 	occ_text += occurrences[k] + "\n";
       }
 
       // Get the text containing the Log.
       var modl_log_text = "";
       var modl_log_text_width = 0;
-      if (data['options']['algorithm'] == "MoDL") {
+      var n_steps = 0;
+      if (j == 0 && data['options']['algorithm'] == "MoDL") {
 	var modl_log = mod['modl_log'];
 	var modl_steps = modl_log['modl_steps'];
         var text = "";
@@ -162,24 +164,30 @@ function make_results_table() {
 	  var step = modl_steps[k];
 	  if (k == modl_log['final_step']) text += "*";
 	  text += "STEP: " + step['step'] + ", DL: " + step['score'] + "\n";
+	  n_steps += 1;
           if (text.length > modl_log_text_width) modl_log_text_width = text.length;
           modl_log_text += text;
 	  var reg_exps = step['reg_exps'];
 	  for (var m = 0; m < reg_exps.length; m++) {
 	    text = "  " + reg_exps[m] + "\n";
+	    n_steps += 1;
             if (text.length > modl_log_text_width) modl_log_text_width = text.length;
             modl_log_text += text;
 	  }
 	}
 
         modl_log_text += "\n";
+	n_steps += 1;
         text = "Final Step: " + modl_log['final_step'] + "\n";
+	n_steps += 1;
         if (text.length > modl_log_text_width) modl_log_text_width = text.length;
         modl_log_text += text;
         text = "Final DL: " + modl_log['final_dl'].toFixed(2) + "\n";
+	n_steps += 1;
         if (text.length > modl_log_text_width) modl_log_text_width = text.length;
         modl_log_text += text;
         text = "Decrease: " + modl_log['decrease'].toFixed(2) + "\n";
+	n_steps += 1;
         if (text.length > modl_log_text_width) modl_log_text_width = text.length;
         modl_log_text += text;
       } // modl_log
@@ -202,9 +210,9 @@ function make_results_table() {
       add_text_cell(row, motif['m1'].toFixed(1) + "e" + motif['e1'], 'col_unadjusted_p');
       add_text_cell(row, motif['n_tests'], 'col_n_tests');
       add_text_cell(row, motif['m2'].toFixed(1) + "e" + motif['e2'], 'col_adjusted_p');
-      add_textarea_cell(row, 10, width+1, occ_text, true, 'col_motif_occurrences');
+      add_textarea_cell(row, n_occ < 10 ? n_occ : 10, width+1, occ_text, true, 'col_motif_occurrences');
       // Only show the MoDL log for first motif with a given mod.
-      if (j==0) add_textarea_cell(row, 10, modl_log_text_width, modl_log_text, true, 'col_modl_log');
+      if (j==0) add_textarea_cell(row, n_steps < 10 ? n_steps : 10, modl_log_text_width, modl_log_text, true, 'col_modl_log');
     }
   }
 } // make_results_table

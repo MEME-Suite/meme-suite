@@ -12,6 +12,7 @@ table.results {
   border-collapse:collapse;
 }
 table.results * td, table.results * th {
+  text-align:center;
   padding-left: 15px;
   padding-right: 15px;
   padding-top: 1px;
