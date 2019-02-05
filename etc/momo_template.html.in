@@ -153,9 +153,9 @@
 	  <tr>
             <th class="col_logo">Motif Logo&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_logo')"></div></th>
-            <th class="col_mod" nowrap>Mod&nbsp;<div class="help"
+            <th class="col_mod">Mod&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_mod')"></div></th>
-            <th class="col_motif" nowrap>Motif&nbsp;<div class="help"
+            <th class="col_motif">Motif&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_motif')"></div></th>
             <th class="col_regexp">Regular Expression&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_regexp')"></div></th>

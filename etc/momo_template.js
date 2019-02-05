@@ -114,6 +114,7 @@ function make_other_settings() {
  */
 function make_results_table() {
   var width = data['options']['width'];
+  var nlines = 9;
 
   // clear the table and add the items
   var tbl = $("results");
@@ -210,9 +211,9 @@ function make_results_table() {
       add_text_cell(row, motif['m1'].toFixed(1) + "e" + motif['e1'], 'col_unadjusted_p');
       add_text_cell(row, motif['n_tests'], 'col_n_tests');
       add_text_cell(row, motif['m2'].toFixed(1) + "e" + motif['e2'], 'col_adjusted_p');
-      add_textarea_cell(row, n_occ < 10 ? n_occ : 10, width+1, occ_text, true, 'col_motif_occurrences');
+      add_textarea_cell(row, n_occ < nlines ? n_occ : nlines, width+1, occ_text, true, 'col_motif_occurrences');
       // Only show the MoDL log for first motif with a given mod.
-      if (j==0) add_textarea_cell(row, n_steps < 10 ? n_steps : 10, modl_log_text_width, modl_log_text, true, 'col_modl_log');
+      if (j==0) add_textarea_cell(row, n_steps < nlines ? n_steps : nlines, modl_log_text_width, modl_log_text, true, 'col_modl_log');
     }
   }
 } // make_results_table
