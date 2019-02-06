@@ -251,9 +251,9 @@ void momo_print_motifs(
 
         // Print TSV header if first motif.
 	if (i==0 && j==0) fprintf(tsv_file, 
-          "mod\tmotif\tregexp\tscore\tfg match\tfg size\tbg match\tbg size\tfg/bg"
-          "\tunadjusted p-value%s",
-          (pvalues_accurate ? "\ttests\tadjusted p-value\n" : "\n"));
+          "mod\tmotif\tregexp\tscore\tfg_match\tfg_size\tbg_match\tbg_size\tfg/bg"
+          "\tunadjusted_p-value%s",
+          (pvalues_accurate ? "\ttests\tadjusted_p-value\n" : "\n"));
         // Print TSV.
 	fprintf(tsv_file, 
           "%s\t%s\t%s\t%.2f\t%d\t%d\t%d\t%d\t%.1f\t%3.1fe%+04.0f",

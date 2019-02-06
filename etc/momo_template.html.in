@@ -14,7 +14,7 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_tsv">
-      <script>print_doc("pop_tsv", "momo-tsv-output");</script>
+      <script>print_doc("pop_tsv", "momo-tsv-header");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -49,12 +49,26 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_fg">
+      For the simple algorithm: fg_match <br>
+      For the other algorithms: fg_match / fg_size <br>
+      <p>
+      <script>print_doc_para("pop_fg", "momo-fg-size");</script>
+      </p>
+      <p>
       <script>print_doc_para("pop_fg", "momo-fg");</script>
+      </p>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bg">
+      For the simple algorithm: bg_match <br>
+      For the other algorithms: bg_match / bg_size <br>
+      <p>
+      <script>print_doc_para("pop_bg", "momo-bg-size");</script>
+      </p>
+      <p>
       <script>print_doc_para("pop_bg", "momo-bg");</script>
+      </p>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -185,87 +199,6 @@
       <script>
         make_results_table();
       </script>
-
-<!--
-      <script>
-	var mods = data['mods'];
-	for (var i = 0; i < mods.length; i++) {
-          var mod = mods[i];
-
-	  var motifs = mod['motifs'];
-	  for (var j = 0; j < motifs.length; j++) {
-	    var motif = motifs[j];
-	    if (data['options']['algorithm'] == "simple") {
-	      document.write(
-                "<b>mod:</b> " + mod['mod_name'] +
-                " <b>motif:</b> " + motif['motif_name'] +
-                " <b>regexp:</b> " + motif['motif_regexp'] +
-		" <b>fg_matches:</b> " + motif['fg_matches']
-              );
-	    } else {
-	      document.write(
-                "<b>mod:</b> " + mod['mod_name'] +
-                " <b>motif:</b> " + motif['motif_name'] +
-                " <b>regexp:</b> " + motif['motif_regexp'] +
-		" <b>score:</b> " + motif['score'].toFixed(2) + 
-		" <b>fg:</b> " + motif['fg_matches'] + "/" + motif['fg_size'] +
-		" <b>bg:</b> " + motif['bg_matches'] + "/" + motif['bg_size'] +
-		" <b>fg/bg:</b> " + motif['fold'].toFixed(1) +
-		" <b>unadjusted <i>p</i>-value:</b> " + motif['m1'].toFixed(1) + "e" + motif['e1']
-              );
-	    }
-	    if (data['pvalues_accurate']) {
-	      document.write(" <b>tests:</b> " + motif['n_tests'] +
-		" <b>adjusted <i>p</i>-value:</b> " + motif['m2'].toFixed(1) + "e" + motif['e2']);
-	    }
-	    document.write("<br>\n");
-
-	    // Motif Logo
-	    document.write("<img src='" + motif['motif_png'] + "' alt='sequence logo of motif'><br>\n");
-
-	    // Motif Occurrences
-	    document.write("<button onclick=\"change_display('occ_" + i + "_" + j + "')\"><b>Show/Hide Motif Occurrences</b></button>\n");
-	    document.write("<div style='display:none' id='occ_" + i + "_" + j + "'>\n");
-	    document.write("<pre class='console'>\n");
-            var occurrences = motif['occurrences'];
-	    for (var k = 0; k < occurrences.length; k++) {
-	      document.write(occurrences[k] + "\n");
-            }
-	    document.write("</pre>\n");
-	    document.write("</div><br><br>\n");
-          }
-
-          // MoDL Log
-          if (data['options']['algorithm'] == "MoDL") {
-            document.write("<button onclick=\"change_display('log_" + i + "_" + j + "')\"><b>Show/Hide MoDL Log for mod '</b>" + mod['mod_name'] + "'</button>\n");
-            document.write("<div style='display:none' id='log_" + i + "_" + j + "'>\n");
-            document.write("<pre>\n");
-            //document.write("<li><b>MoDL Log</b></li>\n");
-            var modl_log = mod['modl_log'];
-	    var modl_steps = modl_log['modl_steps'];
-	    for (var k = 0; k < modl_steps.length; k++) {
-	      var step = modl_steps[k];
-	      if (k == modl_log['final_step']) {document.write("<b>");}
-	      document.write("STEP: " + step['step'] + ", DL: " + step['score'] + "\n");
-	      if (k == modl_log['final_step']) {document.write("</b>");}
-              var reg_exps = step['reg_exps'];
-	      for (var m = 0; m < reg_exps.length; m++) {
-		document.write("  " + reg_exps[m] + "\n");
-	      }
-            }
-            document.write(
-	      "\n" +
-              "<b>Final Step: </b>" + modl_log['final_step'] +
-              " <b>Final DL: </b>" + modl_log['final_dl'].toFixed(2) + 
-              " <b>Decrease: </b>" + modl_log['decrease'].toFixed(2) + 
-              "\n"
-            );
-            document.write("</pre>\n");
-            document.write("</div><br><br>\n");
-          }
-        }
-      </script>
---!>
     </div>
 
     <h2 id="input_sec" class="mainh pad2">Inputs & Settings</h2>

@@ -33,17 +33,46 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'momo-tsv-output':
+    case 'momo-tsv-header':
       html = `
 	<p>
-          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that contains one line 
-	  for each motif found and that is suitable for parsing by scripts and viewing with Excel.
+          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
+	  contains one line for each motif found and that is suitable 
+	  for parsing by scripts and viewing with Excel.
           The first line contains the (tab-separated) names of the fields.
 	  The meanings of the fields are described in 
-	  <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">MoMo Results TSV Format</a>.
-	  Your command line is given at the end of the file in a comment line starting with the
-	  character '#'.
+	  <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">
+	  MoMo Results TSV Format</a>.  Your command line is given at the 
+	  end of the file in a comment line starting with the character '#'.
 	</p>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'momo-tsv-description':
+      html = `
+        <p>
+          The names and meanings of each of the fields in <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">MoMo Results TSV Format</a>,
+          which depend on the motif discovery algorithm you chose, are described below.  Not all fields
+	  are present for all algorithms, and the field numbers are indicated for each algorithm
+	  in the first three columns of the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
+          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
+          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_doc_text('momo-mod') + `</td> </tr>
+          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_doc_text('momo-motif') + `</td> </tr>
+          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_doc_text('momo-regexp') + `</td> </tr>
+          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_doc_text('momo-score') + `</td> </tr>
+          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_doc_text('momo-fg') + `</td> </tr>
+          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_doc_text('momo-fg-size') + `</td> </tr>
+          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo-bg') + `</td> </tr>
+          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo-bg-size') + `</td> </tr>
+          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo-fold') + `</td> </tr>
+          <tr> <td>10</td> <td>10</td> <td> </td> <td nowrap>unadjusted_p-value</td> <td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
+          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo-n-tests') + `</td> </tr>
+          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo-adjusted-p') + `</td> </tr>
+	</table>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
@@ -64,12 +93,12 @@ function print_doc(id, doc_type) {
     case 'ame-results-header':
       html = `
 	<p>
-          AME outputs a tab-separated values (TSV) file ('ame.tsv') that contains one line for each motif
-	  found to be significantly enriched.
+          AME outputs a tab-separated values (TSV) file ('ame.tsv') that 
+	  contains one line for each motif found to be significantly enriched.
 	  The lines are sorted in order of decreasing statistical significance.
           The first line contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the file in a comment line starting with the
-	  character '#'.
+	  Your command line is given at the end of the file in a comment 
+	  line starting with the character '#'.
 	</p>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -79,7 +108,8 @@ function print_doc(id, doc_type) {
       html = `
 	<p>
 	  The <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a> 
-	  differs depending on the choice of method for measuring motif enrichment, as shown in the following table. 
+	  differs depending on the choice of method for measuring motif 
+	  enrichment, as shown in the following table. 
 	</p>
 	<table style="width:100%" border=1>
 	  <tr>
@@ -1015,10 +1045,11 @@ function get_doc_text(doc_type, extra) {
         The central peptide and its modification weight (if any) is surrounded
         by '_' characters. If --single-motif-per-mass was specified, the central
         peptide will be represented by an uppercase 'X', which also represents a
-        match to any residue.  With the 'simple' algorithm, all non-central
+        match to any residue.  With the simple algorithm, all non-central
         positions will contain an 'x', regardless of which residues appeared in
         the input sequences.  (See the Regular Expression column of the output
-        for further information.)
+        for further information.) Motifs are reported in the order 
+	in which they are found by MoMo, and are not sorted in any way.
       `);
     case 'momo-regexp':
       return(`
@@ -1027,59 +1058,77 @@ function get_doc_text(doc_type, extra) {
 	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
 	or PERL scripts. The PERL wildcard character '.' matches any
 	resudue. Groups of residues in square brackets '[]' match
-	any of those residues. For the 'motif-x' and 'MoDL' algorithms,
+	any of those residues. For the motif-x and MoDL algorithms,
 	this is the regular expression for the motif as output by that
-	algorithm.  For the 'simple' algorithm,
+	algorithm.  For the simple algorithm,
 	this regular expression includes all of the residues 
 	in the motif occurrences that match the motif.
       `);
     case 'momo-score':
       return(` 
 	The algorithm-dependent score of the motif.
-        For algorithm 'motif-x', this is the sum over the significant 
+        For algorithm motif-x, this is the sum over the significant 
 	position/residue pairs of -log(p<sub>binomial</sub>);
-        for algorithm 'MoDL', this is the increase in description length in 
+        for algorithm MoDL, this is the increase in description length in 
 	bits if the motif were to be removed from the final set of motifs.
       `);
     case 'momo-fg':
       return(`
-	The number of foreground peptides ('fg match') matching the motif,
-	followed by '/', followed by the total number of foreground 
-	peptides with the given central modification ('fg size').  For the
-	'simple' algorithm, only 'fg match' is shown.
+	fg_match is the number of foreground peptides that match the motif.
+        <b>Note: </b>For motif-x, the foreground counts are based on
+        <b>all</b> the peptides unless the 
+	<span class="popt">--harvard</span> option is specified, in which 
+	case the counts are based on the <b>remaining</b> peptides.
+      `);
+    case 'momo-fg-size':
+      return(`
+	fg_size is the total number of foreground peptides with the given 
+	central modification.
       `);
     case 'momo-bg':
       return(`
-	The number of background peptides ('bg match') matching the motif,
-	followed by '/', followed by the total number of background 
-	peptides with the given central modification ('bg size').  
+	bg_match is the number of background peptides that match the motif.
+        <b>Note: </b>For motif-x, the background counts are based on
+        <b>all</b> the peptides unless the 
+	<span class="popt">--harvard</span> option is specified, in which 
+	case the counts are based on the <b>remaining</b> peptides.
+      `);
+    case 'momo-bg-size':
+      return(`
+	bg_size is the total number of background peptides with the given 
+	central modification.
       `);
     case 'momo-fold':
       return(`
 	The fold enrichment of the foreground matches vs. the background
-	matches.  This is equal to 
-	('fg match'/'fg size') / ('bg match'/'bg size').
+	matches.  This is equal to: <br>
+	&nbsp;&nbsp;(fg_match / fg_size) / (bg_match / bg_size).
       `);
     case 'momo-unadjusted-p':
       return(`
 	The <i>p</i>-value of the Fisher Exact test on the
         enrichment of the motif in the foreground vs. the background peptides.
-	This value does <b>NOT</b> accurately represent the statistical 
+	This value does <b>not</b> accurately represent the statistical 
 	significance of the motif, and should be interpreted 
 	as a <b>score</b> only.
       `);
     case 'momo-n-tests':
       return(`
 	The number of independent tests performed in the search for the motif,
-        which is the number of position/residue pairs algorithm 'motif-x' 
-	tested for statistical significance.
+        which is the number of position/residue pairs algorithm motif-x 
+	tested for statistical significance.  <b>Note:</b> This field only appears for
+	motif-x, and only when the <span class="popt">--db-background</span> option is <b>not</b>
+	used.
       `);
     case 'momo-adjusted-p':
       return(`
 	The <i>p</i>-value of the Fisher Exact test on the
         enrichment of the motif in the foreground vs. the background 
 	peptides, adjusted for the number of independent tests 
-	(1 - (1-pvalue)<sup>tests</sup>).
+	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
+	accurately represent the statistical significance of the motif.
+	<b>Note 2:</b> This field only appears for motif-x, and only when the 
+	<span class="popt">--db-background</span> option is <b>not</b> used.
       `);
     case 'momo-occurrences':
       return(`
@@ -1087,9 +1136,9 @@ function get_doc_text(doc_type, extra) {
       `);
     case 'momo-modl-log':
       return(`
-	The log of steps taken by the 'MoDL' algorithm in discovering the
+	The log of steps taken by the MoDL algorithm in discovering the
 	group of motifs.  The log is only shown on the line for the
-	first motif in a group output by 'MoDL'.  
+	first motif in a group output by MoDL.  
 	The description length (DL) given the motifs in the group is 
 	reported for each step, followed by the motifs in the group.  
 	The step (e.g., group of motifs) 
