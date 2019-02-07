@@ -33,29 +33,18 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'momo-tsv-header':
+    case 'momo-tsv-description':
       html = `
-	<p>
+        <p>
           MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
 	  contains one line for each motif found and that is suitable 
 	  for parsing by scripts and viewing with Excel.
           The first line contains the (tab-separated) names of the fields.
-	  The meanings of the fields are described in 
-	  <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">
-	  MoMo Results TSV Format</a>.  Your command line is given at the 
-	  end of the file in a comment line starting with the character '#'.
-	</p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-tsv-description':
-      html = `
-        <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/momo-output-format.html#tsv_results">MoMo Results TSV Format</a>,
-          which depend on the motif discovery algorithm you chose, are described below.  Not all fields
-	  are present for all algorithms, and the field numbers are indicated for each algorithm
-	  in the first three columns of the table below.
+	  The table below describes the meaning of each field.
+          Not all fields are present for all algorithms, and the field numbers are 
+	  indicated for each algorithm in the first three columns of the table.
+	  Your command line is given at the end of the file in a comment line 
+	  starting with the character '#'.
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
@@ -69,7 +58,7 @@ function print_doc(id, doc_type) {
           <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo-bg') + `</td> </tr>
           <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo-bg-size') + `</td> </tr>
           <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo-fold') + `</td> </tr>
-          <tr> <td>10</td> <td>10</td> <td> </td> <td nowrap>unadjusted_p-value</td> <td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
+          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
           <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo-n-tests') + `</td> </tr>
           <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo-adjusted-p') + `</td> </tr>
 	</table>
@@ -632,7 +621,8 @@ function print_doc(id, doc_type) {
           <tr> <td>8</td> <td>p-value</td> <td> The <i>p</i>-value of the motif occurrence. `
             + get_doc_text('motif-match-p-value') + `</td> </tr>
           <tr> <td>9</td> <td>q-value</td> <td>The q-value of the motif occurrence. `
-            + get_doc_text('bh-q-value', 'FIMO') + ` <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+            + get_doc_text('bh-q-value', 'FIMO') + ` <b>Note:</b> This column is empty if 
+	   you used the <code>--text</code> switch.</td> </tr>
           <tr> <td>10</td> <td>sequence</td> <td>The region of the sequence matched to the motif.</td> </tr>
         </table>
       `;
@@ -829,7 +819,7 @@ function print_doc(id, doc_type) {
           <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast-cluster-p-value') + ` </td> </tr>
           <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast-cluster-E-value') + ` </td> </tr>
           <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('bh-q-value', 'MCAST') + ` 
-	    <b>Note:</b> This column is empty if you used the <span class=popt>--text</span> switch.</td> </tr>
+	    <b>Note:</b> This column is empty if you used the <code>--text</code> switch.</td> </tr>
           <tr> <td>9</td> <td>sequence</td> <td>The region of the sequence matched to the motif cluster.</td> </tr>
         </table>
       `;
@@ -1043,10 +1033,10 @@ function get_doc_text(doc_type, extra) {
         Lower case 'x' represents a match to any residue the non-central 
 	positions.
         The central peptide and its modification weight (if any) is surrounded
-        by '_' characters. If --single-motif-per-mass was specified, the central
-        peptide will be represented by an uppercase 'X', which also represents a
-        match to any residue.  With the simple algorithm, all non-central
-        positions will contain an 'x', regardless of which residues appeared in
+        by '_' characters. If option <code>--single-motif-per-mass</code> 
+	was specified, the central peptide will be represented by an uppercase 'X', 
+	which also represents a match to any residue.  With the simple algorithm, 
+	all non-central positions will contain an 'x', regardless of which residues appeared in
         the input sequences.  (See the Regular Expression column of the output
         for further information.) Motifs are reported in the order 
 	in which they are found by MoMo, and are not sorted in any way.
@@ -1057,7 +1047,7 @@ function get_doc_text(doc_type, extra) {
         protein sequences using 
 	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
 	or PERL scripts. The PERL wildcard character '.' matches any
-	resudue. Groups of residues in square brackets '[]' match
+	resudue. Groups of residues in square brackets '[ ]' match
 	any of those residues. For the motif-x and MoDL algorithms,
 	this is the regular expression for the motif as output by that
 	algorithm.  For the simple algorithm,
@@ -1077,7 +1067,7 @@ function get_doc_text(doc_type, extra) {
 	fg_match is the number of foreground peptides that match the motif.
         <b>Note: </b>For motif-x, the foreground counts are based on
         <b>all</b> the peptides unless the 
-	<span class="popt">--harvard</span> option is specified, in which 
+	<code>--harvard</code> option is specified, in which 
 	case the counts are based on the <b>remaining</b> peptides.
       `);
     case 'momo-fg-size':
@@ -1090,7 +1080,7 @@ function get_doc_text(doc_type, extra) {
 	bg_match is the number of background peptides that match the motif.
         <b>Note: </b>For motif-x, the background counts are based on
         <b>all</b> the peptides unless the 
-	<span class="popt">--harvard</span> option is specified, in which 
+	<code>--harvard</code> option is specified, in which 
 	case the counts are based on the <b>remaining</b> peptides.
       `);
     case 'momo-bg-size':
@@ -1117,7 +1107,7 @@ function get_doc_text(doc_type, extra) {
 	The number of independent tests performed in the search for the motif,
         which is the number of position/residue pairs algorithm motif-x 
 	tested for statistical significance.  <b>Note:</b> This field only appears for
-	motif-x, and only when the <span class="popt">--db-background</span> option is <b>not</b>
+	motif-x, and only when the <code>--db-background</code> option is <b>not</b>
 	used.
       `);
     case 'momo-adjusted-p':
@@ -1128,7 +1118,7 @@ function get_doc_text(doc_type, extra) {
 	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
 	accurately represent the statistical significance of the motif.
 	<b>Note 2:</b> This field only appears for motif-x, and only when the 
-	<span class="popt">--db-background</span> option is <b>not</b> used.
+	<code>--db-background</code> option is <b>not</b> used.
       `);
     case 'momo-occurrences':
       return(`

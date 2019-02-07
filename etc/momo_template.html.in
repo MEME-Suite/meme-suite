@@ -13,8 +13,8 @@
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
-    <div class="pop_content" id="pop_tsv">
-      <script>print_doc("pop_tsv", "momo-tsv-header");</script>
+    <div class="pop_content_wide" id="pop_tsv">
+      <script>print_doc("pop_tsv", "momo-tsv-description");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
