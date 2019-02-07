@@ -1,9 +1,9 @@
-motif	fg_matches
-T+79.966	16
-S+79.966	28
-Y+79.966	15
-C+57.021	10
+mod	motif	regexp	fg_matches
+T+79.966	xxx_T+79.966_xxx	[ADFLNRSV][AEFHIKLNT][AFGIKLSTV]T[ACEFGHIKRSTV][ADGKLNPQRSWY][ADEFGKPRSY]	16
+S+79.966	xxx_S+79.966_xxx	[ADEFGHKNRSTVY][ACDEGILMNPSTVY][ACDEGHKLMNQRSTY]S[ACDEFGHKLNPRSVW][ACDFGLNPQRSWY][ACEFGIKMNQRTY]	28
+Y+79.966	xxx_Y+79.966_xxx	[AGILPTV][EHINST][AEFGHKLPVY]Y[CDEKLNS][AEGIKRST][EGILNPS]	15
+C+57.021	xxx_C+57.021_xxx	[CDLNST][ACEFGKRS][ACDEGINSTY]C[CEGIPRS][CGNRSVY][CENPR]	10
 
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
+# MoMo (Modification Motifs): Version 5.0.4 compiled on Feb  6 2019 at 15:58:53
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo simple --oc results/momo15 --psm-type ms-gf+ --sequence-column Peptide momo/small-msgf-mod.txt

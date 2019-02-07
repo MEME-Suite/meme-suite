@@ -115,7 +115,7 @@ $out_dir, $momo_dir
 
 # Test filetype raw
 $out_dir = 'results/momo8';
-$out_file = 'momo/default-with-fasta-no-mass-in-motif-names';
+$out_file = 'momo/default-with-fasta-no-mass-in-motif-names-raw';
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test('momo8', '',
 'momo', '',
@@ -131,7 +131,7 @@ $out_dir, $momo_dir
 
 # Test filetype fasta
 $out_dir = 'results/momo9';
-$out_file = 'momo/default-with-fasta-no-mass-in-motif-names';
+$out_file = 'momo/default-with-fasta-no-mass-in-motif-names-fasta';
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test('momo9', '',
 'momo', '',
@@ -147,7 +147,7 @@ $out_dir, $momo_dir
 
 # Test multiple file analysis
 $out_dir = 'results/momo10';
-$out_file = 'momo/default-no-fasta';
+$out_file = 'momo/default-no-fasta-multi';
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test('momo10', '',
 'momo', '',

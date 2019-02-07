@@ -88,7 +88,7 @@ div.pop_content {
 div.pop_content_wide {
   position:absolute;
   z-index:1;
-  width:500px;
+  width:700px;
   padding: 5px;
   background: #E4ECEC;
   font-size: 12px;
@@ -218,3 +218,7 @@ div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}

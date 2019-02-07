@@ -39,12 +39,12 @@ function print_doc(id, doc_type) {
           MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
 	  contains one line for each motif found and that is suitable 
 	  for parsing by scripts and viewing with Excel.
-          The first line contains the (tab-separated) names of the fields.
-	  The table below describes the meaning of each field.
+          The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the TSV file in a comment line 
+	  starting with the character '#'.
+          The names and meanings of each of the fields are described in the table below.
           Not all fields are present for all algorithms, and the field numbers are 
 	  indicated for each algorithm in the first three columns of the table.
-	  Your command line is given at the end of the file in a comment line 
-	  starting with the character '#'.
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
@@ -69,248 +69,81 @@ function print_doc(id, doc_type) {
     case 'momo-meme-output':
       html = `
 	<p>
-          MoMo a file ('momo.txt') that contains each discovered motif 
+          MoMo outputs a file ('momo.txt') that contains each discovered motif 
           in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
           that is suitable for use with other MEME Suite programs.
-	  The contents of the file are described in
-	  <a href="` + site_url + `/doc/momo-output-format.html#txt_motifs">MoMo Results Text Format</a>.
-	</p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'ame-results-header':
-      html = `
+	  MoMo creates these position-frequency matrix motifs by aligning the foreground 
+	  peptides matching the motif and computing the position-frequency matrix.  
+	  No pseudo-counts are added.  
 	<p>
-          AME outputs a tab-separated values (TSV) file ('ame.tsv') that 
-	  contains one line for each motif found to be significantly enriched.
-	  The lines are sorted in order of decreasing statistical significance.
-          The first line contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the file in a comment 
-	  line starting with the character '#'.
+	</p>
+          For motif-x motifs where the adjusted
+	  <i>p</i>-value can be accurately calculated (e.g., you did not specify the
+	  <code>--db-background</code> option), MoMo writes the value of 
+	  <code>tests</code> times the <code>unadjusted_p-value</code> 
+	  in the <i>E</i>-value field. In all other cases, MoMo writes
+	  '1' in the <i>E</i>-value field of the motif.
 	</p>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'ame-results-table':
-      html = `
-	<p>
-	  The <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a> 
-	  differs depending on the choice of method for measuring motif 
-	  enrichment, as shown in the following table. 
-	</p>
-	<table style="width:100%" border=1>
-	  <tr>
-	    <th>Method</th>
-	    <th colspan=19>Output Columns</th>
-	  </tr>
-	  <tr>
-	    <th></th> 
-	    <th>1</th>
-	    <th>2</th>
-	    <th>3</th>
-	    <th>4</th>
-	    <th>5</th>
-	    <th>6</th>
-	    <th>7</th>
-	    <th>8</th>
-	    <th>9</th>
-	    <th>10</th>
-	    <th>11</th>
-	    <th>12</th>
-	    <th>13 </th>
-	    <th>14 </th>
-	    <th>15 </th>
-	    <th>16 </th>
-	    <th>17 </th>
-	    <th>18 </th>
-	    <th>19 </th>
-	  </tr>
-	  <tr>
-	    <td>fisher</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>FASTA_max </td>
-	    <td>pos </td>
-	    <td>neg </td>
-	    <td>PWM_min</td>
-	    <td>TP </td>
-	    <td>%TP </td>
-	    <td>FP </td>
-	    <td>%FP </td>
-	    </td> <td>
-	    </td> <td>
-	  </tr>
-	  <tr>
-	    <td>ranksum</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>FASTA_max </td>
-	    <td>pos </td>
-	    <td>neg</td>
-	    <td>U </td>
-	    <td>pleft </td>
-	    <td>pright </td>
-	    <td>pboth </td>
-	    <td>adj_pleft </td>
-	    <td>adj_pright </td>
-	    <td>adj_both</td>
-	  </tr>
-	  <tr>
-	    <td>3dmhg</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>FASTA_max </td>
-	    <td>pos </td>
-	    <td>neg</td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	  </tr>
-	  <tr>
-	    <td>4dmhg</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>FASTA_max </td>
-	    <td>pos </td>
-	    <td>neg</td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	  </tr>
-	  <tr>
-	    <td>pearson</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>Pearson_CC </td>
-	    <td>mean_squared_error </td>
-	    <td>slope </td>
-	    <td>intercept</td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	  </tr>
-	  <tr>
-	    <td>spearman</td>
-	    <td>rank </td>
-	    <td>motif_DB </td>
-	    <td>motif_ID </td>
-	    <td>motif_alt_ID </td>
-	    <td>consensus </td>
-	    <td>p-value </td>
-	    <td>adj_p-value </td>
-	    <td>E-value</td>
-	    <td>tests </td>
-	    <td>Spearman_CC</td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	    </td> <td>
-	  </tr>
-        </table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'ame-results-description':
+    case 'ame-tsv-description':
       html = `
         <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_results">AME Results TSV Format</a>,
-          which depend on the method of enrichment analysis you chose, are described below.
-        </p>
+          AME outputs a tab-separated values (TSV) file ('ame.tsv') that 
+	  contains one line for each motif found to be significantly enriched,
+	  sorted in order of decreasing statistical significance.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line is given at the end of the TSV file in a comment 
+	  line starting with the character '#'.
+          The names and meanings of each of the fields are described in the table below.
+	  Not all fields are present for all types of enrichment analysis,
+	  and the field numbers are indicated for each type of analysis
+	  in the first six columns of the table.
+	</p>
         <table class="dark" style="width:100%" border=1>
-	  <tr> <th>method</th> <th>field</th> <th>name</th> <th>contents</th> </tr>	
-    	  <tr> <td>all</td> <td>1</td> <td>rank</td> <td>The rank of the significance of the motif in the sorted results.</td> </tr>
-    	  <tr> <td>all</td> <td>2</td> <td>motif_DB</td> <td> ` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
-    	  <tr> <td>all</td> <td>3</td> <td>motif_ID</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
-    	  <tr> <td>all</td> <td>4</td> <td>motif_alt_ID</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
-    	  <tr> <td>all</td> <td>5</td> <td>consensus</td> <td> ` + get_doc_text('motif-cons') + `</td> </tr>
-    	  <tr> <td>all</td> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('ame-pvalue') + `</td> </tr>
-    	  <tr> <td>all</td> <td>7</td> <td>adj_p-value</td> <td> ` + get_doc_text('ame-adj-pvalue') + `</td> </tr>
-    	  <tr> <td>all</td> <td>8</td> <td>E-value</td> <td> ` + get_doc_text('ame-evalue') + `</td> </tr>
-    	  <tr> <td>all</td> <td>9</td> <td>tests</td> <td>The number of tests performed; used in correcting the <i>p</i>-value</td> </tr>
-	  <tr> <td colspan=4></td>
-          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>10</td> <td>FASTA_max</td> <td>The optimal threshold for <b>labeling</b> sequences as positive;
+          <tr> <th colspan=6>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
+          <tr> <th>fisher</th> <th>ranksum</th> <th>3dmhg</th> <th>4dmhg</th> <th>pearson</th> <th>spearman</th> </tr> 
+    	  <tr> <td colspan=6 class='ctr'>1</td> <td>rank</td> <td>The rank of the significance of the motif in the sorted results.</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>2</td> <td>motif_DB</td> <td> ` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>2</td> <td>motif_ID</td> <td> ` + get_doc_text('motif-id') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>4</td> <td>motif_alt_ID</td> <td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>5</td> <td>consensus</td> <td> ` + get_doc_text('motif-cons') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>6</td> <td>p-value</td> <td> ` + get_doc_text('ame-pvalue') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>7</td> <td>adj_p-value</td> <td> ` + get_doc_text('ame-adj-pvalue') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>8</td> <td>E-value</td> <td> ` + get_doc_text('ame-evalue') + `</td> </tr>
+    	  <tr> <td colspan=6 class='ctr'>9</td> <td>tests</td> <td>The number of tests performed; used in correcting the <i>p</i>-value</td> </tr>
+	  <tr> <td colspan=8></td> </tr>
+          <tr> <td colspan=4 class='ctr'>10</td> <td></td> <td></td> <td>FASTA_max</td> <td>The optimal threshold for <b>labeling</b> sequences as positive;
             sequences with FASTA score less than or equal to the threshold are labeled as positive;
             this field will be contain the number of primary sequences if you provided
             a control file (using option <code>--control</code>); this field will contain the size of the
             partition if you specified one (using option <code>--fix-partition</code>).</td> </tr>
-          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>11</td> <td>pos</td> <td>The number of sequences <b>labeled</b> as positive.</td> </tr>
-          <tr> <td>fisher, ranksum, 3dmhg, 4dmhg</td> <td>12</td> <td>neg</td> <td>The number of sequences <b>labeled</b> as negative.</td> </tr>
-	  <tr> <td colspan=4></td>
-          <tr> <td>fisher</td> <td>13</td> <td>PWM_min</td> <td>The optimal threshold on PWM score for <b>classifying</b> sequences as positive;
+          <tr> <td colspan=4 class='ctr'>11</td> <td></td> <td></td> <td>pos</td> <td>The number of sequences <b>labeled</b> as positive.</td> </tr>
+          <tr> <td colspan=4 class='ctr'>12</td> <td></td> <td></td> <td>neg</td> <td>The number of sequences <b>labeled</b> as negative.</td> </tr>
+	  <tr> <td colspan=8></td> </tr>
+          <tr> <td class='ctr'>13</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td>PWM_min</td> <td>The optimal threshold on PWM score for <b>classifying</b> sequences as positive;
                 sequences with PWM score greater than or equal to the threshold are classified as positive.</td> </tr>
-          <tr> <td>fisher</td> <td>14</td> <td>TP</td> <td>The number of true positive sequences: sequences both <b>labeled</b> and <b>classified</b> as positive</td> </tr>
-          <tr> <td>fisher</td> <td>15</td> <td>%TP</td> <td>The percentage of true positive sequences: percentage of sequences <b>labeled</b> positive and <b>classified</b> as positive.</td> </tr>
-          <tr> <td>fisher</td> <td>16</td> <td>FP</td> <td>The number of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
-          <tr> <td>fisher</td> <td>17</td> <td>%TP</td> <td>The percentage of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
-	  <tr> <td colspan=4></td>
-          <tr> <td>ranksum</td> <td>13</td> <td>U</td> <td>The value of the Mann-Whitney <i>U</i> statistic.</td> </tr>
-          <tr> <td>ranksum</td> <td>14</td> <td>pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
-          <tr> <td>ranksum</td> <td>15</td> <td>pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
-          <tr> <td>ranksum</td> <td>16</td> <td>pboth</td> <td>The two-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
-          <tr> <td>ranksum</td> <td>17</td> <td>adj_pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
-          <tr> <td>ranksum</td> <td>18</td> <td>adj_pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
-          <tr> <td>ranksum</td> <td>19</td> <td>adj_both</td> <td>The two-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
-	  <tr> <td colspan=4></td>
-	  <tr> <td>pearson</td> <td>10</td> <td>Pearson_CC</td> <td>The correlation coefficient of the PWM and FASTA scores of positive sequences.</td> </tr>
-	  <tr> <td>pearson</td> <td>11</td> <td>mean_squared_error</td> <td>The mean-squared error of the regression line between PWM and FASTA scores.</td> </tr>
-	  <tr> <td>pearson</td> <td>12</td> <td>slope</td> <td>The slope of the regression line.</td> </tr>
-	  <tr> <td>pearson</td> <td>13</td> <td>intercept</td> <td>The y-intercept of the regression line.</td> </tr>
-	  <tr> <td colspan=4></td>
-	  <tr> <td>spearman</td> <td>10</td> <td>Spearman_CC</td> <td>The correlation coefficient of the PWM and FASTA ranks of positive sequences./td> </tr>
+          <tr> <td class='ctr'>14</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td>TP</td> <td>The number of true positive sequences: sequences both <b>labeled</b> and <b>classified</b> as positive</td> </tr>
+          <tr> <td class='ctr'>15</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td>%TP</td> <td>The percentage of true positive sequences: percentage of sequences <b>labeled</b> positive and <b>classified</b> as positive.</td> </tr>
+          <tr> <td class='ctr'>16</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td>FP</td> <td>The number of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
+          <tr> <td class='ctr'>17</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td>%TP</td> <td>The percentage of false positive sequences: sequences <b>labeled</b> negative but <b>classified</b> as positive.</td> </tr>
+	  <tr> <td colspan=8></td> </tr>
+          <tr> <td></td> <td class='ctr'>13</td> <td></td> <td></td> <td></td> <td></td> <td>U</td> <td>The value of the Mann-Whitney <i>U</i> statistic.</td> </tr>
+          <tr> <td></td> <td class='ctr'>14</td> <td></td> <td></td> <td></td> <td></td> <td>pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td></td> <td class='ctr'>15</td> <td></td> <td></td> <td></td> <td></td> <td>pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td></td> <td class='ctr'>16</td> <td></td> <td></td> <td></td> <td></td> <td>pboth</td> <td>The two-tailed <i>p</i>-value of the rank-sum test.</td> </tr>
+          <tr> <td></td> <td class='ctr'>17</td> <td></td> <td></td> <td></td> <td></td> <td>adj_pleft</td> <td>The left-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+          <tr> <td></td> <td class='ctr'>18</td> <td></td> <td></td> <td></td> <td></td> <td>adj_pright</td> <td>The right-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+          <tr> <td></td> <td class='ctr'>19</td> <td></td> <td></td> <td></td> <td></td> <td>adj_both</td> <td>The two-tailed <i>p</i>-value of the rank-sum test, adjusted for multiple tests.</td> </tr>
+	  <tr> <td colspan=8></td> </tr>
+	  <tr> <td></td> <td></td> <td></td> <td></td> <td class='ctr'>10</td> <td></td> <td>Pearson_CC</td> <td>The correlation coefficient of the PWM and FASTA scores of positive sequences.</td> </tr>
+	  <tr> <td></td> <td></td> <td></td> <td></td> <td class='ctr'>11</td> <td></td> <td>mean_squared_error</td> <td>The mean-squared error of the regression line between PWM and FASTA scores.</td> </tr>
+	  <tr> <td></td> <td></td> <td></td> <td></td> <td class='ctr'>12</td> <td></td> <td>slope</td> <td>The slope of the regression line.</td> </tr>
+	  <tr> <td></td> <td></td> <td></td> <td></td> <td class='ctr'>13</td> <td></td> <td>intercept</td> <td>The y-intercept of the regression line.</td> </tr>
+	  <tr> <td colspan=8></td> </tr>
+	  <tr> <td></td> <td></td> <td></td> <td></td> <td></td> <td class='ctr'>10</td> <td>Spearman_CC</td> <td>The correlation coefficient of the PWM and FASTA ranks of positive sequences./td> </tr>
         </table>
 	  </ul>
 	</p>
@@ -322,13 +155,10 @@ function print_doc(id, doc_type) {
       html = `
         <p>AME outputs a tab-separated values (TSV) file ('sequences.tsv') containing one line for
 	each sequence classified as 'positive' by AME for each significant motif.
-        The first line contains the (tab-separated) names of the fields.
 	The lines are grouped by motif, and groups are separated by a line
 	starting with the character "#".
-        </p>
-        <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/ame-output-format.html#tsv_sequences">AME Significant Sequences TSV Format</a>,
-          are described below.
+        The first line in the file contains the (tab-separated) names of the fields.
+        The names and meanings of each of the fields are described in the table below.
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -349,13 +179,11 @@ function print_doc(id, doc_type) {
           CentriMo outputs a tab-separated values (TSV) file ('centrimo.tsv') that contains one line for each 
 	  region found to be significantly enriched for a motif.
 	  The lines are sorted in order of decreasing statistical significance.
-          The first line contains the (tab-separated) names of the fields.
+          The first line in the file contains the (tab-separated) names of the fields.
           Your command line is given at the end of the file in a comment line starting with the
           character '#'.
-	</p>
-	<p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/centrimo-output-format.html#tsv_results">CentriMo Results TSV Format</a>,
-          which depend on whether or not you provide control sequences to CentriMo, are described below.
+          The names and meanings of each of the fields, which depend on whether or not you provide 
+	  control sequences to CentriMo, are described in the table below.
 	</p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -453,14 +281,10 @@ function print_doc(id, doc_type) {
           MEME-ChIP outputs a tab-separated values (TSV) file ('summary.tsv') that 
 	  contains one line for each motif found by MEME-ChIP.
 	  The lines are sorted in order of decreasing statistical significance.
-	  The first line contains the (tab-separated) names of the fields.
+	  The first line in the file contains the (tab-separated) names of the fields.
 	  Your command line is given at the end of the file in a comment line starting with the
 	  character '#'.
-	</p>
-	<p>
-          The names and meanings of the fields in the 
-	  <a href="` + site_url + `/doc/meme-chip-output-format.html">MEME-ChIP Results Summary TSV Format</a> 
-	  are described below. 
+          The names and meanings of the fields in the are described in the table below. 
 	</p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -507,12 +331,9 @@ function print_doc(id, doc_type) {
           SpaMo outputs a tab-separated values (TSV) file ('spamo.tsv') that contains one line for each motif
 	  found to be significantly enriched.
 	  The lines are grouped by secondary motif and sorted in order of decreasing statistical significance.
-          The first line contains the (tab-separated) names of the fields.
+          The first line in the file contains the (tab-separated) names of the fields.
 	  Your command line is given at the end of the file in a comment line starting with the character '#'.
-	</p>
-	<p>
-	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#results-tsv">SpaMo Results TSV Format</a> 
-	  are described below. 
+	  The names and meanings of each of the fields are described in the table below. 
 	</p>
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -553,11 +374,8 @@ function print_doc(id, doc_type) {
 	  The files are named 
           '<code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.txt</code>'.
 	  The rows in each file are sorted by sequence name.  
-	  The first line contains the (tab-separated) names of the fields.
-        </p>
-	<p>
-	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/spamo-output-format.html#tsv_dumpseqs">SpaMo Dumpseqs TSV Format</a> 
-	  are described below. 
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  The names and meanings of each of the fields are described in the table below. 
         </p>
 	<table class="dark" style="width:100%">
 	  <tr><th>field</th><th>name</th><th>contents</th></tr>
@@ -595,11 +413,7 @@ function print_doc(id, doc_type) {
           The lines are sorted in order of decreasing statistical significance (increasing <i>p</i>-value).
           The first line contains the (tab-separated) names of the fields.
           Your command line is given at the end of the file in a comment line starting with the
-          character '#'.
-        </p>
-	<p>
-	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/fimo-output-format.html#results-tsv">FIMO Results TSV Format</a> 
-	  are described below. 
+          character '#'.  The names and meanings of each of the fields are described in the table below. 
 	</p>
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -655,10 +469,7 @@ function print_doc(id, doc_type) {
           The lines are grouped by motif and sorted in order of decreasing statistical significance.
           The first line contains the (tab-separated) names of the fields.
           Your command line is given at the end of the file in a comment line starting with the character '#'.
-        </p>
-        <p>
-          The names and meanings of each of the fields in <a href="` + site_url + `/doc/gomo-output-format.html#results-tsv">GOMo Results TSV Format</a>
-          are described below.
+          The names and meanings of each of the fields are described in the table below.
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -797,12 +608,7 @@ function print_doc(id, doc_type) {
           The lines are sorted in order of decreasing statistical significance (increasing <i>p</i>-value).
           The first line contains the (tab-separated) names of the fields.
           Your command line is given at the end of the file in a comment line starting with the
-          character '#'.
-        </p>
-	<p>
-	  The names and meanings of each of the fields in 
-          <a href="` + site_url + `/doc/mcast-output-format.html#results-tsv">MCAST Results TSV Format</a> 
-	  are described below. 
+          character '#'.  The names and meanings of each of the fields are described in the table below.
 	</p>
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -853,10 +659,7 @@ function print_doc(id, doc_type) {
 	  The lines are grouped by query motif and sorted in order of decreasing statistical significance.
           The first line contains the (tab-separated) names of the fields.
 	  Your command line is given at the end of the file in a comment line starting with the character '#'.
-	</p>
-	<p>
-	  The names and meanings of each of the fields in <a href="` + site_url + `/doc/tomtom-output-format.html#results-tsv">Tomtom Results TSV Format</a> 
-	  are described below. 
+          The names and meanings of each of the fields are described in the table below.
 	</p>
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
@@ -1107,8 +910,7 @@ function get_doc_text(doc_type, extra) {
 	The number of independent tests performed in the search for the motif,
         which is the number of position/residue pairs algorithm motif-x 
 	tested for statistical significance.  <b>Note:</b> This field only appears for
-	motif-x, and only when the <code>--db-background</code> option is <b>not</b>
-	used.
+	motif-x, and only when the <code>--db-background</code> option is <b>not</b> used.
       `);
     case 'momo-adjusted-p':
       return(`
@@ -1118,11 +920,17 @@ function get_doc_text(doc_type, extra) {
 	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
 	accurately represent the statistical significance of the motif.
 	<b>Note 2:</b> This field only appears for motif-x, and only when the 
-	<code>--db-background</code> option is <b>not</b> used.
+	<span style="white-space: nowrap;"><code>--db-background</code></span>
+	option is <b>not</b> used.
       `);
     case 'momo-occurrences':
       return(`
 	The modified peptides matching the motif.
+        <b>Note: </b>For motif-x, the only the the
+	occurrences that are not covered by a previous
+	motif are shown, so there may be fewer occurrences
+	than indicated by <code>FG</code> unless you
+	specified the <code>--harvard</code> option.
       `);
     case 'momo-modl-log':
       return(`
