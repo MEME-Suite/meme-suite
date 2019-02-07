@@ -1,6 +1,17 @@
 #!/usr/bin/perl test_driver
 
-$momo_ignore = ['MEME version', 'MoMo version', 'momo', 'hash', 'PTM filetype', '^#'];
+# parts to ignore in MEME text, HTML or TSV output
+my %momo_ignore = (
+  'text' => [
+    'MEME version', '^#'
+  ],
+  'json' => [
+    '^data:(version|revision|release|cmd)'
+  ],
+  'tsv' => [
+    '^#'
+  ]
+);
 my $momo_dir = 'src';
 
 #goto test18;
@@ -13,9 +24,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--sequence-column', 'sequence', 'momo/small-tide-mod.txt'],
 [ 
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -29,9 +40,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', 
 '--width', '11', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -44,9 +55,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--single-motif-per-mass', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -60,9 +71,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta',
 '--width', '11', '--hash-fasta', '0', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -76,9 +87,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--eliminate-repeats', '3', 
 '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -91,9 +102,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--eliminate-repeats', '0', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -106,9 +117,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', '--filter', "xcorr rank,le,3", 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -122,9 +133,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['simple', '--oc', $out_dir,
 '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod-phospho.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -138,9 +149,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['simple', '--oc', $out_dir, 
 '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod-phospho.fasta'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -153,9 +164,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'tide', 'momo/small-tide-mod-1-out-of-2.txt', 'momo/small-tide-mod-2-out-of-2.txt'] ,
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -168,9 +179,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--harvard', '--seed', '273', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -183,9 +194,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['motifx', '--oc', $out_dir, '--psm-type', 'tide', '--db-background', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", '--single-motif-per-mass', '--harvard', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -198,9 +209,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['motifx', '--oc', $out_dir, '--db-background', '--protein-database', 'momo/small-yeast.fasta', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -213,9 +224,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['motifx', '--oc', $out_dir, '--db-background', '--protein-database', 'momo/small-yeast-prealigned-no-unknowns.txt', '--score-threshold', "0.05", '--min-occurrences', "1", 'momo/small-tide-mod-phospho.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -228,9 +239,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'ms-gf+', '--sequence-column', 'Peptide', 'momo/small-msgf-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -243,9 +254,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['simple', '--oc', $out_dir, '--psm-type', 'comet', '--sequence-column', 'modified sequence', 'momo/small-comet-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -258,9 +269,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 'momo', '',
 ['modl', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
@@ -274,9 +285,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 ['modl', '--oc', $out_dir, '--psm-type', 'tide', '--db-background', '--remove-unknowns', 'T',
   '--protein-database', 'momo/small-yeast.fasta', 'momo/small-tide-mod.txt'],
 [
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore},
-  { output => $html_out, reference => $html_ref, type => 'text', ignore => $momo_ignore},
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore}
+  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
+  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
+  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
 ],
 $out_dir, $momo_dir
 );
