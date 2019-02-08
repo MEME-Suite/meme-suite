@@ -382,7 +382,7 @@ void reduce_across_models(
   /* Make sure we have a handle for the reduction function. */
   if (init == 0) {
     init = 1;
-    MPI_Type_contiguous(9, MPI_DOUBLE, &reduction_packet_type);
+    MPI_Type_contiguous(8, MPI_DOUBLE, &reduction_packet_type);
     MPI_Type_commit(&reduction_packet_type);
     MPI_Op_create(max_packets, true, &max_packets_op);
   }
