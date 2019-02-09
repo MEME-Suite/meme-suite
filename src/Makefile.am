@@ -623,7 +623,6 @@ EXTRA_DIST = \
   mhmm-state.h \
   momo.h \
   momo-algorithm.h \
-  momo-html-string.h \
   momo-input.h \
   momo-modl.h \
   momo-motifx.h \

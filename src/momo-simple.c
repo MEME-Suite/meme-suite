@@ -49,6 +49,8 @@ void create_simple_motif(SUMMARY_T* summary,
   }
   motifinfo->fg_matches = arraylst_size(mod_info->seq_list);
   arraylst_add(motifinfo, mod_info->motifinfos);
+  motifinfo->score = 0;
+  motifinfo->n_tests = 0;
   
   // clean up
   free_matrix(freqs);

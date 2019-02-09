@@ -142,11 +142,11 @@ void read_protein_database_sequences(MOMO_OPTIONS_T* options,
   }
   if (is_fasta) {
     read_many_fastas(alph, fp, MAX_SEQ, num_bg_sequences, bg_sequences);
-  } else { // else Prealigned
+  } else { // else Raw 
     read_many_line_delimited_sequences(alph, fp, MAX_SEQ, num_bg_sequences, options->width, bg_sequences);
   }
   fclose(fp);
-  options->bg_filetype = is_fasta ? Fasta : Prealigned;
+  options->bg_filetype = is_fasta ? Fasta : Raw;
   if (! is_fasta) options->hash_fasta = false;
 }
 
@@ -411,10 +411,10 @@ FILETYPE_T get_filetype(
     } else if (strstr(line, "\t") != NULL) {
       filetype = Psm;
     } else {
-      filetype = Prealigned;
+      filetype = Raw;
     }
   } else {
-    filetype = Prealigned;
+    filetype = Raw;
   }
 
   // Free the line string.
@@ -633,7 +633,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     
     if (options->filetype == Psm) {
       parse_tsv_bodyline(options, &filter_value, &unprocessed_sequence, &scan, &protein_id, index_of_filter, index_of_sequence, index_of_scan, index_of_protein, line);
-    } else { // Prealigned/Fasta
+    } else { // Raw/Fasta
       if (line == NULL || line[0] == '>') continue; 	// Skip FASTA ID lines.
       parse_prealigned_bodyline(&unprocessed_sequence, line, options->width);
     }
@@ -686,7 +686,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     }
     
     // check whether or not this PSM passes the filter threshold.
-    bool passes_threshold = options->filetype == Prealigned || check_filter_threshold(filter_value, options);
+    bool passes_threshold = options->filetype == Raw || check_filter_threshold(filter_value, options);
     
     // NOTE: mod_name = X[mod_mass] when we create a mod per aminoacid + mod pair,
     // and simply [mod_mass] when we create a single mod per mass.
@@ -713,7 +713,7 @@ void add_phospho_file_to_table(char* phospho_filename,
       get_tsv_mod_array(mod_array, &modless, sequence, alph_letters);
       i_start = 0;
       i_end = seq_len;
-    } else { // filetype = Prealigned or Fasta
+    } else { // filetype = Raw or Fasta
       // sequence only contains a single mod
       get_prealigned_mod_array(mod_array, &modless, sequence, alph_letters);
       i_start = seq_len/2;
@@ -909,7 +909,7 @@ void add_background_sequences_to_table(
         // if FASTA, we need to search the entire protein; k is the center
         //for (k = 0; k < strlen(protein); ++k) {
         for (k = options->width/2; k < strlen(protein) - options->width/2; ++k) {
-          if (options->bg_filetype == Fasta || (options->bg_filetype == Prealigned && k == options->width/2)) {
+          if (options->bg_filetype == Fasta || (options->bg_filetype == Raw && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
             if (alph_letters_substring) {
               int aa_idx = alph_letters_substring - alph_letters;

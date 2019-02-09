@@ -17,6 +17,7 @@ typedef enum filtertype {
   Gt,                                   // >
   Ge                                  // >=
 } FILTERTYPE_T;
+static const char *filtertype_names[] = {"<=", "<", "=", ">", ">="};
 
 // Structure for tracking momo command line algorithm.
 typedef enum algorithm {
@@ -26,19 +27,22 @@ typedef enum algorithm {
   Motifx,
   Modl
 } ALGORITHM_T;
+static const char *algorithm_names[] ={"No algorithm", "Unknown algorithm", "simple", "motif-x", "MoDL"};
 
 // Structure for tracking momo command line parameters.
 typedef enum filetype {
   Psm,
   Fasta,
-  Prealigned
+  Raw 
 } FILETYPE_T;
+static const char *filetype_names[] = {"PSM", "FASTA", "Raw"};
 
 // Structure for tracking momo command line parameters.
 typedef struct options {
   ALGORITHM_T algorithm;
   
-  ARRAYLST_T* phospho_filenames;        // List of filenames containg psms.
+  ARRAYLST_T* phospho_filenames;        // List of filenames containg PSMs.
+  ARRAYLST_T* phospho_filesizes;        // List of file sizes of above.
   
   bool allow_clobber;			// Allow overwritting of files in output directory.
   bool filter;				// Filter?
@@ -64,6 +68,7 @@ typedef struct options {
   char* link;				// Link of paper to cite.
 
   const char* HTML_FILENAME;            // Name of HTML output file.
+  const char* TEMPLATE_FILENAME;        // Name of HTML template file.
   const char* TEXT_FILENAME;            // Name of motifs in MEME format output file.
   const char* TSV_FILENAME;             // Name of TSV output file.
   const char* usage;                    // Usage statment
@@ -93,6 +98,7 @@ typedef struct summary {
   unsigned long num_modtype;                      // Number of Types of Modification
   unsigned long num_mod_passing;                  // Number of Modifications After Filtering
   unsigned long num_modtype_passing;              // Number of Types of Modifications After Filtering
+  unsigned long num_bg_mod;			  // Number of Background Modifications
   
   HASH_TABLE mod_table;                           // Hashes mod name to a modinfo struct
   ARRAYLST_T * mod_table_keys;                    // Arraylist containing pointers to mod_table key entries

@@ -85,6 +85,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -205,3 +218,7 @@ div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}

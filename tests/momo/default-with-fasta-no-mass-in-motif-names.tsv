@@ -1,8 +1,0 @@
-motif	fg_matches
-S	114
-T	90
-Y	48
-
-# MoMo (Modification Motifs): Version 5.0.1 compiled on Aug 24 2018 at 16:42:54
-# The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
-# momo simple --oc results/momo9 --protein-database momo/small-yeast.fasta momo/small-tide-mod-phospho.fasta

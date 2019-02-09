@@ -736,3 +736,8 @@ p.submit_limit_warn:not(.active) {
 div.submit_buttons {
   text-align: center;
 }
+
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}

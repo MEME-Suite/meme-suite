@@ -49,7 +49,9 @@ SOURCE_ETC_FILES = \
   mast_template.html.in \
   mcast_template.html.in \
   meme_template.html.in \
+  momo_template.html.in \
   meme-chip_template.html.in \
+  momo_template.html.in \
   spamo_template.html.in \
   tomtom_template.html.in \
   beadstring.xsl.in \
@@ -94,6 +96,9 @@ NORMAL_ETC_FILES = \
   meme_icon.png \
   meme_template.css \
   meme_template.js \
+  momo_icon.png \
+  momo_template.css \
+  momo_template.js \
   memechip_icon.png \
   meme-chip_template.css \
   meme-chip_template.js \
@@ -127,6 +132,7 @@ BUILT_ETC_FILES = \
   mcast_template.html \
   meme.css.xsl \
   meme_template.html \
+  momo_template.html \
   meme-chip_template.html \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \

@@ -23,9 +23,8 @@
       <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_results">
-      <script>print_doc("pop_results", "ame-results-header");</script>
-      <script>print_doc("pop_results", "ame-results-description");</script>
+    <div class="pop_content_wide" id="pop_results">
+      <script>print_doc("pop_results", "ame-tsv-description");</script>
       <script>print_doc("pop_results", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>

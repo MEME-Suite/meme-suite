@@ -55,6 +55,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.tsv_path = NULL;
 
   options.phospho_filenames = arraylst_create();
+  options.phospho_filesizes = arraylst_create();
   options.psm_type = NULL;
   options.sequence_column = NULL;
   
@@ -78,7 +79,6 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.link = "https://www.biorxiv.org/content/early/2017/06/27/153882";
 
   // Motif-X options
-  //options.count_threshold = (algorithm == Motifx) ? 20 : 0;
   options.score_threshold = (algorithm == Motifx) ? 0.000001 : 0.0;
   options.harvard = false;
 
@@ -139,6 +139,7 @@ static void cleanup_options(MOMO_OPTIONS_T* options) {
     myfree(options->filter_field);
   }
   arraylst_destroy(NULL, options->phospho_filenames);
+  arraylst_destroy(NULL, options->phospho_filesizes);
 }
 
 /***********************************************************************
@@ -549,6 +550,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
   
   // Set up path values for needed stylesheets and output files.
   options.HTML_FILENAME = "momo.html";
+  options.TEMPLATE_FILENAME = "momo_template.html";
   options.TEXT_FILENAME = "momo.txt";
   options.TSV_FILENAME = "momo.tsv";
   
@@ -580,7 +582,7 @@ static void initialize_background_frequencies(MOMO_OPTIONS_T* options,
       if (strchr(alph_letters, currseq[j])) {
 	int idx = strchr(alph_letters, currseq[j]) - alph_letters;
 	if (idx >= 0) {
-	  set_array_item_defcheck(idx, get_array_item_defcheck(idx, bg_freqs) + 1, bg_freqs);
+	  set_array_item(idx, get_array_item(idx, bg_freqs) + 1, bg_freqs);
 	}
       }
     }
@@ -676,7 +678,7 @@ int main(int argc, char *argv[]) {
   SUMMARY_T summary = get_summary(&options);
   
   // Print results
-  print_momo_results(options, summary);
+  print_momo_results(argc, argv, options, summary);
 
   // Clean up.
   cleanup_summary(&options, &summary);
