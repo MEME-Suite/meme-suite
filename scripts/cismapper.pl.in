@@ -1,0 +1,328 @@
+#!@WHICHPERL@
+
+=head1 NAME
+
+cismapper -- does an analysis of the targets of regulatory elements
+
+=head1 SYNOPSIS
+
+cismapper [options] -re <re> -tp <td> -tf <tf>
+
+ Options:
+  -o                <dir>   : output to the specified directory, failing if the directory exists
+  -oc               <dir>   : output to the specified directory, overwriting if the directory exists
+=cut
+
+use strict;
+use warnings;
+
+use Carp;
+$SIG{ __DIE__ } = sub { Carp::confess( @_ ) };
+
+use Cwd qw(abs_path);
+use Data::Dumper;
+use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
+use File::Basename qw(fileparse);
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
+use File::Temp qw(tempfile);
+use File::Spec::Functions qw(abs2rel catfile catdir splitdir tmpdir);
+use Getopt::Long;
+use List::Util qw(min max);
+use Pod::Usage;
+use POSIX qw(floor);
+use Time::HiRes qw(gettimeofday tv_interval);
+use XML::Simple;
+
+use lib qw(@PERLLIBDIR@);
+use Globals;
+use ExecUtils qw(invoke stringify_args2);
+
+# Globals
+my $t0 = [&gettimeofday()];
+my $logger = undef;
+my $bin_dir = undef;
+my $etc_dir = undef;
+my $script_dir = undef;
+my $temp_dir = undef;
+my $version = undef;
+my $revision = undef;
+my $release = undef;
+my $progress_log = undef;
+my @cmd = (scalar fileparse($0), @ARGV);
+
+my @jobs = ();
+
+# Run CisMapper
+&main();
+
+#
+# Setup some globals
+#
+sub initialise {
+  # setup logging
+  eval {
+    require Log::Log4perl;
+    Log::Log4perl->import();
+    Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
+    $logger = Log::Log4perl->get_logger('meme.service.memechip');
+    $SIG{__DIE__} = sub {
+      return if ($^S);
+      $logger->fatal(@_);
+      die @_;
+    };
+    $logger->trace("call initialise");
+  };
+
+  # disable buffering on stdout (it should be selected by default)
+  $| = 1;
+
+  # setup primary binary directory
+  $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
+
+  # setup script directory
+  $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@LIBEXECDIR@';
+
+  # setup etc directory
+  $etc_dir = $ENV{'MEME_DATA_DIR'} ? $ENV{'MEME_DATA_DIR'} : '@APPCONFIGDIR@';
+
+  # setup temporary directory
+  $temp_dir = '@TMP_DIR@';
+  # use the perl default if none is supplied or the replace fails
+  $temp_dir = &tmpdir() if ($temp_dir eq '' || $temp_dir =~ m/^\@TMP[_]DIR\@$/);
+
+  # store program info
+  $version = '@ARCHIVE_VERSION@';
+  $revision = '@ARCHIVE_REVISION@';
+  $release = '@ARCHIVE_DATE@';
+}
+
+sub init_progress_log {
+  my ($out_dir) = @_;
+  my $progress_log_filename = catfile($out_dir, 'progress_log.txt');
+  sysopen($progress_log, $progress_log_filename, 
+    O_CREAT | O_TRUNC | O_WRONLY) or die("Failed to create progress log file");
+  # disable output buffering as this is meant to document when things go wrong
+  my $old_fh = select($progress_log); $| = 1; select($old_fh);
+}
+
+#
+# Parse the arguments
+#
+sub arguments {
+  $logger->trace("call arguments") if $logger;
+  # Set Option Defaults
+  my $options = {ECHO => 1, APP_VERBOSITY => 1, 
+    CLOBBER => 1, OUT_DIR => 'cismapper_out',
+    DESCRIPTION => undef, 
+    CONFIG => undef, HISTONE_NAME => undef,
+    RNA_SOURCE => undef, TISSUE => undef,
+    LOCUS => undef
+    };
+  # General Options
+  my $help = 0; # FALSE
+  my $show_version = 0; # FALSE
+  my @errors = ();
+  my @dbs = ();
+
+  # get the options from the arguments
+  my $options_success = 0; # FALSE
+  my $options_err = undef;
+  # redirect stderr to a temp file so we can get the error message from GetOptions
+  my $olderr;
+  my $tmperr = tempfile('GetOptions_XXXXXXXXXX', DIR => $temp_dir, UNLINK => 1);
+  open($olderr, ">&STDERR") or die("Can't dup STDERR: $!");
+  open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
+  # parse options
+  $options_success = GetOptions(
+    'help|?'          => \$help,
+    'version'         => \$show_version,
+    'noecho'          => sub {$options->{ECHO} = 0},
+    'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
+    'oc=s'            => \$options->{OUT_DIR},
+    'desc=s'          => \$options->{DESCRIPTION},
+    'fdesc=s'         => # slurp the description into a scalar
+      sub {
+	my ($param, $file) = @_;
+	open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
+	$options->{DESCRIPTION} = do { local( $/ ); <$fh>};
+	close($fh);
+      },
+    'config=s' 		=> \$options->{CONFIG},
+    'histone=s' 	=> \$options->{HISTONE_NAME},
+    'rna-source=s' 	=> \$options->{RNA_SOURCE},
+    'tissue=s' 		=> \$options->{TISSUE},
+    'locus=s' 		=> \$options->{LOCUS}
+  );
+  # display version
+  if ($show_version) {
+    print STDOUT $version, "\n";
+    exit(0);
+  }
+  # display help
+  pod2usage(1) if $help;
+  # reset STDERR
+  open(STDERR, ">&", $olderr) or die("Can't reset STDERR: $!");
+  # read argument parsing errors
+  seek($tmperr, 0, SEEK_SET);
+  while (<$tmperr>) {chomp; push(@errors, $_);}
+  close($tmperr);
+
+  # check that we're not clobbering something we're not meant to
+  if (-e $options->{OUT_DIR}) {
+    unless (-d $options->{OUT_DIR}) {
+      push(@errors, "Can't output to \"$options->{OUT_DIR}\" as it is not a directory.\n");
+    } elsif (!$options->{CLOBBER}) {
+      push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
+    }
+  }
+  # print errors
+  foreach my $error (@errors) {
+    print STDERR $error, "\n";
+  }
+  pod2usage(2) if @errors;
+  # return options
+  return $options;
+}
+
+sub job_ok {
+  $logger->trace("call job_ok") if $logger;
+  my ($registry, $job) = @_;
+  my $entry = $registry->{$job};
+  return defined($entry) && $entry->{status} == 0;
+}
+
+#
+# Run a job and do something with the command line and stuff...
+#
+sub run_job {
+  $logger->trace("call run_job") if $logger;
+  my ($opts, $registry, $name, $required, $job, $suppress_messages, $outputs) = @_;
+  # check that all requirements are avaliable
+  foreach my $require (@{$required}) {
+    my $reg = $registry->{$require};
+    unless (defined($reg) && $reg->{status} == 0) {
+      $logger->warn("skipped $name due to missing requirement $require") if $logger;
+      print $progress_log "Skipped $name due to missing requirement $require\n";
+      print "WARNING: skipped $name due to missing requirement $require.\n";
+      return; # missing requirement
+    }
+  }
+  # store any unstored messages
+  my %msg = ();
+  my $msg_file = catfile($opts->{OUT_DIR}, $name . "_msgs.txt");
+  if (!(defined($job->{ALL_FILE}) || defined($job->{ALL_VAR}))) {
+    if (!(defined($job->{ERR_FILE}) || defined($job->{ERR_VAR})) && 
+      !(defined($job->{OUT_FILE}) || defined($job->{OUT_VAR}))) {
+      $msg{ALL_FILE} = $msg_file;
+    } elsif (!(defined($job->{ERR_FILE}) || defined($job->{ERR_VAR}))) {
+      $msg{ERR_FILE} = $msg_file;
+    } elsif (!(defined($job->{OUT_FILE}) || defined($job->{OUT_VAR}))) {
+      $msg{OUT_FILE} = $msg_file;
+    }
+  }
+  # convert the command to a string
+  my $mono = `which mono`;
+  chomp $mono;
+  my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
+  # echo the command
+  $logger->debug("About to invoke: $cmd") if $logger;
+  print $progress_log "Invoking:\n  $cmd\n";
+  print STDOUT "Invoking:\n  $cmd\n";
+  print "Starting $job->{PROG}: $cmd\n" if ($opts->{ECHO});
+  # run the command
+  my $time;
+  my $oot; # out of time flag
+  my $dir = `pwd`;
+  my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
+    TIME => \$time, OOT => \$oot, VALGRIND => $mono);  # HACK!!
+  $logger->debug("Finished invoke of $name with status $status") if $logger;
+  print $progress_log "Finished invoke:\n".
+      "  name: $name  status: $status  time: $time" . 
+      ($oot ? "  (ran out of time!)\n" : "\n");
+  if ($opts->{ECHO}) {
+    # echo program messages
+    if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
+      my $fh;
+      sysopen($fh, $msg_file, O_RDONLY);
+      while (<$fh>) { print $_ };
+      close($fh);
+    }
+    # print timeout warnings
+    if ($oot) {
+      print "Ran out of time! Stopping $job->{PROG}\n"
+    }
+    # print sucess or failure to stdout
+    if ($status == 0) {
+      print "$job->{PROG} ran successfully in $time seconds\n"
+    } else {
+      if ($status == -1) {
+        print "$job->{PROG} failed to run\n";
+      } elsif ($status & 127) {
+        print "$job->{PROG} process died with signal " . ($status & 127) . 
+            ", " . (($status & 128) ? 'with' : 'without') . " coredump\n";
+      } else {
+        print "$job->{PROG} exited with error code " . ($status >> 8) . "\n";
+      }
+    }
+  }
+  # remove messages file if it's empty
+  unlink($msg_file) unless (-s $msg_file);
+  # find which directory it used
+  my $out_dir;
+  for (my $i = 0; $i < scalar(@{$job->{ARGS}})-1; $i++) {
+    my $arg = $job->{ARGS}->[$i];
+    if ($arg eq '-oc' || $arg eq '--oc') {
+      $out_dir = $job->{ARGS}->[$i+1] if (-d $job->{ARGS}->[$i+1]);
+      last;
+    }
+  }
+  # store the result
+  my $entry = {name => $name, cmd => $cmd, dir => $out_dir, 
+    messages => $msg_file, status => $status, time => $time, 
+    oot => $oot, outputs => $outputs};
+  $registry->{$name} = $entry;
+  push(@jobs, $entry); 
+} # run_job
+
+sub output {
+  $logger->trace("call output") if $logger;
+  print $progress_log "Writing output\n";
+}
+
+sub build_map {
+  $logger->trace("call CorrelationMapBuilder") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_build_map_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "build_map");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_build_map_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'build_map';
+  my $cismapper_dir = catdir($opts->{OUT_DIR}, 'cismapper_out');
+  my @args = ('-Mode', 'CorrelationMapBuilder', '-Stage', 'RunPipeline');
+  &run_job($opts, $registry, $job_id, [], {
+    PROG => 'CisMapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+}
+
+sub main {
+  my $commandline = join " ", @cmd;
+  &initialise();
+  my $opts = &arguments();
+  mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
+  &init_progress_log($opts->{OUT_DIR});
+  my $registry = {};
+  
+  &build_map($opts, $registry);
+
+  &output();
+
+  print $progress_log "Done\n";
+  close($progress_log);
+  $logger->trace("done") if $logger;
+}
