@@ -249,9 +249,10 @@ sub run_job {
     }
   }
   # convert the command to a string
-  my $mono = `which mono`;
-  chomp $mono;
-  my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
+  #my $mono = `which mono`;
+  #chomp $mono;
+  #my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
+  my $cmd .= @WHICHMONO@ . " " . &ExecUtils::stringify_args2(%{$job});
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
   print $progress_log "Invoking:\n  $cmd\n";
@@ -331,7 +332,7 @@ sub build_map {
   }
 
   my $job_id = 'build_map';
-  my $map_file = catdir($opts->{OUT_DIR}, 'map_file.tsv');
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
   my @args = (
     '-Mode', 'CorrelationMapBuilder', 
     '-Stage', 'RunPipeline',
@@ -387,7 +388,7 @@ sub predict_targets{
   }
 
   my $job_id = 'predict_targets';
-  my $map_file = catdir($opts->{OUT_DIR}, 'map_.tsv');
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
   my $targets_file = catdir($opts->{OUT_DIR}, 'targets.tsv');
   my @args = (
     '-Mode', 'PredictTargets', 

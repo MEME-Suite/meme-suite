@@ -225,6 +225,26 @@ AC_ARG_ENABLE(
      fi],
     [])
 
+# get mono info
+AC_ARG_WITH(
+    monodir,
+    [  --with-monodir=MONODIR		Set mono installation path. Default is path of found mono.],
+    [monodir="$withval";
+      MONO="";
+      XBUILD="";
+      AC_PATH_PROG(MONO, mono, [$monodir/bin])
+      AC_CHECK_FILE("$MONO", , 
+        AC_MSG_ERROR(mono not found under user specified directory $monodir!)  )
+      AC_PATH_PROG(XBUILD, xbuild, [$monodir/bin])
+      AC_CHECK_FILE("$XBUILD", , 
+        AC_MSG_ERROR(xbuild not found under user specified directory $monodir!)  )
+     ],
+     [
+       AC_PATH_PROG(MONO, mono)
+       AC_PATH_PROG(XBUILD, xbuild)
+     ]
+)
+
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
     mpidir,
@@ -524,6 +544,8 @@ AC_SUBST(MAST_PORT)
 AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
+AC_SUBST(MONO)
+AC_SUBST(XBUILD)
 AC_SUBST(MPICC)
 AC_SUBST(MPIRUN)
 AC_SUBST(MPIINC)
@@ -666,6 +688,8 @@ echo \
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
+  MONO:                       ${MONO}
+  XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
   PYTHON3:                    ${PYTHON3}

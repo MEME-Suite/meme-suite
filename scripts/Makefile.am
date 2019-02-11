@@ -21,6 +21,7 @@ SEDSPEC = \
   -e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
   -e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
   -e 's%@TMP_DIR@%$(MEME_TEMP)%' \
+  -e 's%@WHICHMONO@%$(MONO)%' \
   -e 's%@WHICHPERL@%$(PERL)%' \
   -e 's%@WHICHPYTHON@%$(PYTHON)%' \
   -e 's%@WHICHPYTHON3@%$(PYTHON3)%' \
