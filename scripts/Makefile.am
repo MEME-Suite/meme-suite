@@ -114,6 +114,7 @@ INPUT_FILES = $(wildcard *.in)
 BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
+  cismapper \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \

@@ -164,13 +164,18 @@ namespace Analyses
         /// </summary>
         /// <param name="o">O.</param>
         /// <param name="arg">Argument.</param>
-        protected void ReflectOptionalString(object o, TArgEnum arg)
+        /// <param name="defaultValue">optional default value.</param>
+        protected void ReflectOptionalString(object o, TArgEnum arg, string defaultValue)
         {
             string value = GetOptionalStringArg(this.CommandArgs, arg);
 
             if (value != null)
             {
                 this.GetProperty(o, arg).SetValue(o, value);
+            } 
+            else if (defaultValue != null) 
+            {
+                this.GetProperty(o, arg).SetValue(o, defaultValue);
             }
         }
 
@@ -211,7 +216,7 @@ namespace Analyses
         {
             foreach (var arg in args)
             {
-                this.ReflectOptionalString(o, arg);
+                this.ReflectOptionalString(o, arg, null);
             }
         }
 

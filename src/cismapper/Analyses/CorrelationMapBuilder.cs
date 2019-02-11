@@ -323,6 +323,11 @@ namespace Analyses
                 /// The name of the output file.
                 /// </summary>
                 MapFileName,
+
+                /// <summary>
+                /// The name of the output directory.
+                /// </summary>
+                OutDir,
             }
 
             /// <summary>
@@ -379,7 +384,8 @@ namespace Analyses
                         { Arguments.LocusFilterRange, "Optional parameter to remove loci within the specified distance of the transcript body (TSS to TTS)" },
                         { Arguments.LocusFileName, "Optional manual override of loci filename" },
                         { Arguments.UseGenes, "Optional flag to map genes instead of transcripts" },
-                        { Arguments.MapFileName, "Optional parameter to specificy file to contain the map" },
+                        { Arguments.MapFileName, "Optional parameter to specify file to contain the map" },
+                        { Arguments.OutDir, "Optional parameter to specify the output directory" },
                     };
                 }
             }
@@ -408,6 +414,8 @@ namespace Analyses
                     Arguments.LocusFileName,
                     Arguments.MapFileName,
                 });
+
+                this.ReflectOptionalString(builder, Arguments.OutDir, ".");
 
                 this.ReflectFlag(builder, Arguments.UseGenes);
                 this.ReflectOptionalInt(builder, Arguments.LocusFilterRange, 0);
@@ -467,6 +475,8 @@ namespace Analyses
             }
 
             public string MapFileName { get { return this.instance.MapFileName; } set { this.instance.MapFileName = value; } }
+
+            public string OutDir { get { return this.instance.OutDir; } set { this.instance.OutDir = value; } }
 
 
             /// <summary>

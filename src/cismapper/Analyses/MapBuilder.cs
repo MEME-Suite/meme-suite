@@ -58,7 +58,7 @@ namespace Analyses
         /// Gets or sets the name of the histone.
         /// </summary>
         /// <value>The name of the histone.</value>
-		string HistoneName { get; set; }
+	string HistoneName { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the locus file.
@@ -71,6 +71,12 @@ namespace Analyses
         /// </summary>
         /// <value>The name of the map file.</value>
         string MapFileName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the output directory.
+        /// </summary>
+        /// <value>The name of the output directory.</value>
+        string OutDir { get; set; }
 
         /// <summary>
         /// Gets or sets the rna source.
@@ -320,7 +326,6 @@ namespace Analyses
 		}
             
         private string mapFileName;
-
         public string MapFileName
         {
             get 
@@ -344,6 +349,20 @@ namespace Analyses
                 this.mapFileName = value;
             }
         }
+
+	private string outDir;
+        public string OutDir 
+        {
+            get 
+	    { 
+              return this.outDir; 
+            }
+	    set
+	    {
+		this.outDir = value;
+	    } 
+        }
+	
 
 		/// <summary>
 		/// Builds a map for a given cell line's loci. 
@@ -658,7 +677,7 @@ namespace Analyses
 			{
 				return Helpers.CheckInit(
 					ref this.processedLociFilename,
-                    () => string.Format(ConfigData.StringValues["ProcessedFileFormat/Loci"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
+                    () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/Loci"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
 			}
 		}
 
@@ -672,7 +691,7 @@ namespace Analyses
 			{
 				return Helpers.CheckInit(
 					ref this.processedTranscriptLocationFilename,
-                    () => string.Format(ConfigData.StringValues["ProcessedFileFormat/TranscriptLocation"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
+                    () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/TranscriptLocation"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
 			}
 		}
 
@@ -686,7 +705,7 @@ namespace Analyses
 			{
 				return Helpers.CheckInit(
 					ref this.processedExpressionFilename,
-                    () => string.Format(ConfigData.StringValues["ProcessedFileFormat/TranscriptExpression"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
+                    () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/TranscriptExpression"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
 			}
 		}
 

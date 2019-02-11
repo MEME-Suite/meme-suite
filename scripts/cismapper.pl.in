@@ -6,11 +6,17 @@ cismapper -- does an analysis of the targets of regulatory elements
 
 =head1 SYNOPSIS
 
-cismapper [options] -re <re> -tp <td> -tf <tf>
+cismapper [options]
 
  Options:
-  -o                <dir>   : output to the specified directory, failing if the directory exists
-  -oc               <dir>   : output to the specified directory, overwriting if the directory exists
+  -o <dir>   		output to the specified directory, failing if the directory exists
+  -oc <dir>   		output to the specified directory, overwriting if the directory exists
+  -config <config>	the name of the histone configuration file (XML)
+  -histone <histone>	the name of the histone (e.g., H3k27ac)
+  -rna-source <rna>	the type of RNA expression data (e.g., Cage)
+  -tissue <tissue>	the type of tissue; default: None
+  -locus <locus>	the name of the file of regulatory elements (BED)
+  -use-genes		use gene names; default: use TSSs
 =cut
 
 use strict;
@@ -42,6 +48,7 @@ use ExecUtils qw(invoke stringify_args2);
 my $t0 = [&gettimeofday()];
 my $logger = undef;
 my $bin_dir = undef;
+my $secondary_bin_dir = undef;
 my $etc_dir = undef;
 my $script_dir = undef;
 my $temp_dir = undef;
@@ -80,6 +87,9 @@ sub initialise {
   # setup primary binary directory
   $bin_dir = $ENV{'MEME_BIN_DIR'} ? $ENV{'MEME_BIN_DIR'} : '@BINDIR@';
 
+  # setup secondary bin directory
+  $secondary_bin_dir = $ENV{'MEME_SECONDARY_BIN_DIR'} ? $ENV{'MEME_SECONDARY_BIN_DIR'} : '@LIBEXECDIR@';
+
   # setup script directory
   $script_dir = $ENV{'MEME_SCRIPT_DIR'} ? $ENV{'MEME_SCRIPT_DIR'} : '@LIBEXECDIR@';
 
@@ -116,7 +126,7 @@ sub arguments {
     CLOBBER => 1, OUT_DIR => 'cismapper_out',
     DESCRIPTION => undef, 
     CONFIG => undef, HISTONE_NAME => undef,
-    RNA_SOURCE => undef, TISSUE => undef,
+    RNA_SOURCE => undef, TISSUE => 'None',
     LOCUS => undef
     };
   # General Options
@@ -152,7 +162,8 @@ sub arguments {
     'histone=s' 	=> \$options->{HISTONE_NAME},
     'rna-source=s' 	=> \$options->{RNA_SOURCE},
     'tissue=s' 		=> \$options->{TISSUE},
-    'locus=s' 		=> \$options->{LOCUS}
+    'locus=s' 		=> \$options->{LOCUS},
+    'use-genes' 	=> \$options->{USE_GENES}
   );
   # display version
   if ($show_version) {
@@ -175,6 +186,22 @@ sub arguments {
     } elsif (!$options->{CLOBBER}) {
       push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
     }
+  }
+  # Check tissue
+  unless (defined($options->{CONFIG})) {
+    push(@errors, "You must specify -config <config>.");
+  }
+  unless (defined($options->{HISTONE_NAME})) {
+    push(@errors, "You must specify -histone <histone>.");
+  }
+  unless (defined($options->{RNA_SOURCE})) {
+    push(@errors, "You must specify -rna-source <rna>.");
+  }
+  unless (defined($options->{TISSUE})) {
+    push(@errors, "You must specify -tissue <tissue>.");
+  }
+  unless (defined($options->{LOCUS})) {
+    push(@errors, "You must specify -locus <locus>.");
   }
   # print errors
   foreach my $error (@errors) {
@@ -304,11 +331,125 @@ sub build_map {
   }
 
   my $job_id = 'build_map';
-  my $cismapper_dir = catdir($opts->{OUT_DIR}, 'cismapper_out');
-  my @args = ('-Mode', 'CorrelationMapBuilder', '-Stage', 'RunPipeline');
+  my $map_file = catdir($opts->{OUT_DIR}, 'map_file.tsv');
+  my @args = (
+    '-Mode', 'CorrelationMapBuilder', 
+    '-Stage', 'RunPipeline',
+    '-Config', $opts->{CONFIG},
+    '-HistoneName', $opts->{HISTONE_NAME},
+    '-RnaSource', $opts->{RNA_SOURCE},
+    '-Tissue', $opts->{TISSUE},
+    '-LocusFileName', $opts->{LOCUS},
+    '-MapFileName', $map_file,
+    '-OutDir', $opts->{OUT_DIR}
+  );
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
-}
+    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # build_map
+
+sub predict_links {
+  $logger->trace("call PredictLinks") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_predict_links_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "predict_links");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_predict_links_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'predict_links';
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
+  my @args = (
+    '-Mode', 'PredictLinks', 
+    '-MapFileName', $map_file,
+    '-OutputFile', $links_file
+  );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  &run_job($opts, $registry, $job_id, [], {
+    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # predict_links
+
+sub predict_targets{
+  $logger->trace("call PredictTargets") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_predict_targets_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "predict_targets");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_predict_targets_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'predict_targets';
+  my $map_file = catdir($opts->{OUT_DIR}, 'map_.tsv');
+  my $targets_file = catdir($opts->{OUT_DIR}, 'targets.tsv');
+  my @args = (
+    '-Mode', 'PredictTargets', 
+    '-MapFileName', $map_file,
+    '-OutputFile', $targets_file
+  );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  &run_job($opts, $registry, $job_id, [], {
+    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # predict_targets
+
+sub predict_elements{
+  $logger->trace("call PredictElements") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_predict_elements_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "predict_elements");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_predict_elements_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'predict_elements';
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  my $elements_file = catdir($opts->{OUT_DIR}, 'elements.tsv');
+  my @args = (
+    '-Mode', 'PredictElements', 
+    '-MapFileName', $map_file,
+    '-OutputFile', $elements_file
+  );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  &run_job($opts, $registry, $job_id, [], {
+    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # predict_elements
+
+sub browser_track{
+  $logger->trace("call BrowserTrackFromMap") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_browser_track_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "browser_track");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_browser_track_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'browser_track';
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  my $track_file = catdir($opts->{OUT_DIR}, 'track.bed');
+  my @args = (
+    '-Mode', 'BrowserTrackFromMap', 
+    '-MapFileName', $map_file,
+    '-OutputFile', $track_file
+  );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  &run_job($opts, $registry, $job_id, [], {
+    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # browser_track
 
 sub main {
   my $commandline = join " ", @cmd;
@@ -319,6 +460,10 @@ sub main {
   my $registry = {};
   
   &build_map($opts, $registry);
+  &predict_links($opts, $registry);
+  &predict_targets($opts, $registry);
+  &predict_elements($opts, $registry);
+  &browser_track($opts, $registry);
 
   &output();
 

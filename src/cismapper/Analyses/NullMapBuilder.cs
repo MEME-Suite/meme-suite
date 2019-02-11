@@ -182,6 +182,7 @@ namespace Analyses
                 MapType,
                 LocusFileName,
                 MapFileName,
+	 	OutDir,
 
                 /// <summary>
                 /// Flag indicating the map file name maps genes
@@ -234,6 +235,7 @@ namespace Analyses
                         { Arguments.MapType, "Parameter specifying type of connectivity {" + string.Join(", ", Enum.GetNames(typeof(MapLinkFilter.LinkType))) + "}" },
                         { Arguments.LocusFileName, "Optional manual override of Locus filename" },
                         { Arguments.MapFileName, "Optional manual override of map filename" },
+                        { Arguments.OutDir, "Optional manual override of output directory" },
                         { Arguments.GeneMap, "Flag indicating the map file name maps genes" },
                     };
                 }
@@ -260,6 +262,10 @@ namespace Analyses
                     builder.MapFileName = commandArgs.StringEnumArgs[Arguments.MapFileName];
                     nullMapBuilder.GeneMap = commandArgs.Flags.Contains(Arguments.GeneMap.ToString());
                 }
+
+                builder.OutDir = commandArgs.StringEnumArgs.ContainsKey(Arguments.OutDir) ?
+		    commandArgs.StringEnumArgs[Arguments.OutDir] :
+                    builder.OutDir = ".";
 
                 builder.Tissue = commandArgs.StringEnumArgs[Arguments.Tissue];
                 builder.RnaSource = commandArgs.StringEnumArgs[Arguments.RnaSource];
@@ -325,8 +331,9 @@ namespace Analyses
             public string[] TissueSources { get { return this.instance.TissueSources; } set { this.instance.TissueSources = value; } }
             public string LocusFileName { get { return this.instance.LocusFileName; } set { this.instance.LocusFileName = value; } }
             public string MapFileName { get { return this.instance.MapFileName; } set { this.instance.MapFileName = value; } }
-			public string HistoneName { get { return this.instance.HistoneName; } set { this.instance.HistoneName = value; } }
-			public string RnaSource { get { return this.instance.RnaSource; } set { this.instance.RnaSource = value; } }
+            public string OutDir { get { return this.instance.OutDir; } set { this.instance.OutDir = value; } }
+	    public string HistoneName { get { return this.instance.HistoneName; } set { this.instance.HistoneName = value; } }
+	    public string RnaSource { get { return this.instance.RnaSource; } set { this.instance.RnaSource = value; } }
             public bool UseGenes { get { return this.instance.UseGenes; } set { this.instance.UseGenes = value; } }
             public int LocusFilterRange { get { return this.instance.LocusFilterRange; } set { this.instance.LocusFilterRange = value; } }
 			public void PreprocessExpression() { this.instance.PreprocessExpression(); }
