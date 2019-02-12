@@ -1,5 +1,20 @@
 #!@WHICHPERL@
 
+# Defaults
+my $mfc = 7;
+my $mme = 2;
+my $mld = 500000;
+my $hrd = 'MappingData/Human/Histone';
+my $hname = 'H3k27ac';
+my $tissues = 'A549,Bj';
+my $erd = 'MappingData/Human/Expression';
+my $eft = 'gtf';
+my $rna = 'unknown';
+my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
+my $atype = 'Gencode';
+my $atype_list = 'Gencode RefSeq';
+my $tissue = 'None';
+
 =head1 NAME
 
 cismapper -- does an analysis of the targets of regulatory elements
@@ -9,14 +24,29 @@ cismapper -- does an analysis of the targets of regulatory elements
 cismapper [options]
 
  Options:
-  -o <dir>   		output to the specified directory, failing if the directory exists
-  -oc <dir>   		output to the specified directory, overwriting if the directory exists
-  -config <config>	the name of the histone configuration file (XML)
-  -histone <histone>	the name of the histone (e.g., H3k27ac)
-  -rna-source <rna>	the type of RNA expression data (e.g., Cage)
-  -tissue <tissue>	the type of tissue; default: None
-  -locus <locus>	the name of the file of regulatory elements (BED)
-  -use-genes		use gene names; default: use TSSs
+  -o <dir>   		 	output to the specified directory, failing if the directory exists
+  -oc <dir>   			output to the specified directory, overwriting if the directory exists
+  -histone-root <hrd>		histone root directory; default: 'MappingData/Human/Histone'
+					histone files should be in subfolders '<hrd>/*'
+  -histone-name <hname>		the name of the histone; default: H3k27ac
+    					histone file names must match '<hrd>/*/*<hname>*Peak'
+  -tissues <tissues>		comma-separated list of tissue names
+  -expression-root <erd>	expression root directory; default: 'MappingData/Human/Expression'
+					expression files should be in subfolders '<hrd>/<t>'
+					where <t> is one of the tissue names in <tissues>
+  -expression-file-type <eft>	file type of expression files; default: 'gtf'
+  -rna-source <rna>		the type of RNA expression data (e.g., Cage); default: unknown
+    					expression file names must match '<erd>/*/<rna>.<eft>'
+  -annotation-file-name <afile>	annotation file name; default: MappingData/Human/gencode.v7.transcripts.gtf
+  -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: 'Gencode'
+  -annotation-add-fields <list>
+  -tissue <tissue>		the type of tissue; default: 'None'
+  -locus <locus>		the name of the file of regulatory elements (BED)
+  -use-genes			use gene names; default: use TSSs
+  -min-feature-count <mfc>	default: 7
+  -min-max-expresson <mme>	default: 2
+  -max-link-distance <mld>	default: 500000
+  -transcript-types <list>
 =cut
 
 use strict;
@@ -125,10 +155,24 @@ sub arguments {
   my $options = {ECHO => 1, APP_VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'cismapper_out',
     DESCRIPTION => undef, 
-    CONFIG => undef, HISTONE_NAME => undef,
-    RNA_SOURCE => undef, TISSUE => 'None',
-    LOCUS => undef
-    };
+    CONFIG => undef, 
+    HISTONE_ROOT => $hrd,
+    HISTONE_NAME => $hname,
+    TISSUES => $tissues, 
+    EXPRESSION_ROOT => $erd, 
+    EXPRESSION_FILE_TYPE => $eft, 
+    RNA_SOURCE => $rna, 
+    ANNOTATION_FILE_NAME => $afile,
+    ANNOTATION_TYPE => $atype,
+    ANNOTATION_ADD_FIELDS => undef,
+    TISSUE => $tissue,
+    LOCUS => undef, 
+    MIN_FEATURE_COUNT => $mfc, 
+    MIN_MAX_EXPRESSION => $mme, 
+    MAX_LINK_DISTANCE => $mld, 
+    TRANSCRIPT_TYPE => undef
+  };
+
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -158,12 +202,23 @@ sub arguments {
 	$options->{DESCRIPTION} = do { local( $/ ); <$fh>};
 	close($fh);
       },
-    'config=s' 		=> \$options->{CONFIG},
-    'histone=s' 	=> \$options->{HISTONE_NAME},
-    'rna-source=s' 	=> \$options->{RNA_SOURCE},
-    'tissue=s' 		=> \$options->{TISSUE},
-    'locus=s' 		=> \$options->{LOCUS},
-    'use-genes' 	=> \$options->{USE_GENES}
+    'config=s' 			=> \$options->{CONFIG},
+    'histone-root=s'		=> \$options->{HISTONE_ROOT},
+    'histone-name=s' 		=> \$options->{HISTONE_NAME},
+    'tissues=s'			=> \$options->{TISSUES},
+    'expression-root=s'		=> \$options->{EXPRESSION_ROOT},
+    'expression-file-type=s' 	=> \$options->{EXPRESSION_FILE_TYPE},
+    'rna-source=s' 		=> \$options->{RNA_SOURCE},
+    'annotation-file-name=s'	=> \$options->{ANNOTATION_FILE_NAME},
+    'annotation-type=s'		=> \$options->{ANNOTATION_TYPE},
+    'annotation-add-fields=s'	=> \$options->{ANNOTATION_ADD_FIELDS},
+    'tissue=s' 			=> \$options->{TISSUE},
+    'locus=s' 			=> \$options->{LOCUS},
+    'use-genes' 		=> \$options->{USE_GENES},
+    'min-feature-count=i'	=> \$options->{MIN_FEATURE_COUNT},
+    'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
+    'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE},
+    'transcript-type=s'		=> \$options->{TRANSCRIPT_TYPE}
   );
   # display version
   if ($show_version) {
@@ -187,22 +242,81 @@ sub arguments {
       push(@errors, "Can't output to \"$options->{OUT_DIR}\" as the directory already exists.\n");
     }
   }
-  # Check tissue
-  unless (defined($options->{CONFIG})) {
-    push(@errors, "You must specify -config <config>.");
+
+  # -histone-root and -histone-name
+  if ($options->{HISTONE_NAME} eq "") {
+    push(@errors, "You must specify a valid histone name with -histone-name <hname> (e.g., '$hname').");
   }
-  unless (defined($options->{HISTONE_NAME})) {
-    push(@errors, "You must specify -histone <histone>.");
+  if (-d $options->{HISTONE_ROOT}) {
+    my $glob_path = $options->{HISTONE_ROOT} . "/*/*" . $options->{HISTONE_NAME} . "*Peak";
+    my @files = glob($glob_path);
+    my $nfiles = @files;
+    if ($nfiles == 0) {
+      push(@errors, "No histone files found matching the path: $glob_path");
+    }
+  } else {
+    push(@errors, "Histone root directory '" . $options->{HISTONE_ROOT} . "' does not exist or is not a directory.");
+    push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
   }
-  unless (defined($options->{RNA_SOURCE})) {
-    push(@errors, "You must specify -rna-source <rna>.");
+
+  # -expression-root -expression-file-type -rna-source -tissues
+  if ($options->{TISSUES} eq "") {
+    push(@errors, "You must specify a (comma-separated) list of tissues with -tissues <tissues> (e.g., '$tissues').");
   }
-  unless (defined($options->{TISSUE})) {
-    push(@errors, "You must specify -tissue <tissue>.");
+  if ($options->{EXPRESSION_FILE_TYPE} eq "") {
+    push(@errors, "You must specify an expression file type with -expression-file-type <eft> (e.g., '$eft').");
   }
+  if ($options->{RNA_SOURCE} eq "") {
+    push(@errors, "You must specify a valid RNA source with -rna-source <rna> (e.g., '$rna').");
+  }
+  if (-d $options->{EXPRESSION_ROOT}) {
+    my @tissues = split ',', $options->{TISSUES};
+    my $nfiles = 0;
+    foreach my $tissue (@tissues) {
+      my $file = $options->{EXPRESSION_ROOT} . "/" . $tissue . "/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
+      $nfiles++ if (-e $file);
+    }
+    if ($nfiles == 0) {
+      my $glob_path = $options->{EXPRESSION_ROOT} . "/<tissues>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
+      push(@errors, "No expression files found matching the path: $glob_path\n  (<tissues> = '$options->{TISSUES}')");
+    }
+  } else {
+    push(@errors, "Expression root directory '" . $options->{EXPRESSION_ROOT} . "' does not exist or is not a directory.");
+    push(@errors, "You must specify a valid expression root directory with -expression-root <erd>.");
+  }
+
+  # annotation-file-name
+  unless (-e $options->{ANNOTATION_FILE_NAME}) {
+    push(@errors, "You must specify a valid annotation file with -annotation-file-name <afile>.");
+  }
+
+  # annotation-type
+  unless ($atype_list =~ /\b$options->{ANNOTATION_TYPE}\b/) {
+    push(@errors, "Invalid annotation type: '$options->{ANNOTATION_TYPE}'  Valid types are: $atype_list");
+    push(@errors, "You must specify a valid annotation type with -annotation-type <atype>.");
+  }
+
+if (0){
   unless (defined($options->{LOCUS})) {
     push(@errors, "You must specify -locus <locus>.");
   }
+  unless (defined($options->{MIN_FEATURE_COUNT})) {
+    push(@errors, "You must specify -min-feature-count <mfc>.");
+  }
+  unless (defined($options->{MIN_MAX_EXPRESSION})) {
+    push(@errors, "You must specify -min-max-expression <mme>.");
+  }
+  unless (defined($options->{MAX_LINK_DISTANCE})) {
+    push(@errors, "You must specify -max-link-distance <locus>.");
+  }
+  unless (defined($options->{ANNOTATION_ADD_FIELDS})) {
+    push(@errors, "You must specify -locus <locus>.");
+  }
+  unless (defined($options->{TRANSCRIPT_TYPE})) {
+    push(@errors, "You must specify -locus <locus>.");
+  }
+}
+
   # print errors
   foreach my $error (@errors) {
     print STDERR $error, "\n";
@@ -249,10 +363,8 @@ sub run_job {
     }
   }
   # convert the command to a string
-  #my $mono = `which mono`;
-  #chomp $mono;
-  #my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
-  my $cmd .= @WHICHMONO@ . " " . &ExecUtils::stringify_args2(%{$job});
+  my $mono = "@WHICHMONO@";
+  my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
   print $progress_log "Invoking:\n  $cmd\n";
@@ -459,7 +571,9 @@ sub main {
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
   &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
-  
+
+  #&create_config_file($opts, $registry);
+
   &build_map($opts, $registry);
   &predict_links($opts, $registry);
   &predict_targets($opts, $registry);
