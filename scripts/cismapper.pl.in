@@ -44,11 +44,13 @@ cismapper [options]
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
   -locus <locus>		(required) the name of the file of regulatory elements (BED)
+  -tissue <tissue>		the type of tissue from which the <locus> data are from; default: 'None'
+  -tissues <tissues>		comma-separated list of tissue names that are the sources of
+				the histone and expression data
   -histone-root <hrd>		histone root directory; default: 'MappingData/Human/Histone'
 					histone files should be in subfolders '<hrd>/*'
   -histone-name <hname>		the name of the histone; default: H3k27ac
     					histone file names must match '<hrd>/*/*<hname>*Peak'
-  -tissues <tissues>		comma-separated list of tissue names
   -expression-root <erd>	expression root directory; default: 'MappingData/Human/Expression'
 					expression files should be in subfolders '<hrd>/<t>'
 					where <t> is one of the tissue names in <tissues>
@@ -59,7 +61,6 @@ cismapper [options]
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: 'Gencode'
   -annotation-add-fields <list>	?? don't know what these are for
   -transcript-types <list>	types of transcript to use from annotation file
-  -tissue <tissue>		the type of tissue; default: 'None'
   -use-genes			use gene names; default: use TSSs
   -min-feature-count <mfc>	only consider links where there is both histone and 
 				expression data for at least this many tissues: default: 7
@@ -180,9 +181,10 @@ sub arguments {
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
     LOCUS => $locus, 
+    TISSUE => $tissue,
+    TISSUES => $tissues, 
     HISTONE_ROOT => $hrd,
     HISTONE_NAME => $hname,
-    TISSUES => $tissues, 
     EXPRESSION_ROOT => $erd, 
     EXPRESSION_FILE_TYPE => $eft, 
     RNA_SOURCE => $rna, 
@@ -190,7 +192,6 @@ sub arguments {
     ANNOTATION_TYPE => $atype,
     ANNOTATION_ADD_FIELDS => $afield_list,
     TRANSCRIPT_TYPES => $ttype_list, 
-    TISSUE => $tissue,
     USE_GENES => $use_genes,
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
@@ -229,9 +230,11 @@ sub arguments {
 	$options->{DESCRIPTION} = do { local( $/ ); <$fh>};
 	close($fh);
       },
+    'locus=s' 			=> \$options->{LOCUS},
+    'tissue=s' 			=> \$options->{TISSUE},
+    'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-name=s' 		=> \$options->{HISTONE_NAME},
-    'tissues=s'			=> \$options->{TISSUES},
     'expression-root=s'		=> \$options->{EXPRESSION_ROOT},
     'expression-file-type=s' 	=> \$options->{EXPRESSION_FILE_TYPE},
     'rna-source=s' 		=> \$options->{RNA_SOURCE},
@@ -239,8 +242,6 @@ sub arguments {
     'annotation-type=s'		=> \$options->{ANNOTATION_TYPE},
     'annotation-add-fields=s'	=> \$options->{ANNOTATION_ADD_FIELDS},
     'transcript-types=s'	=> \$options->{TRANSCRIPT_TYPES},
-    'tissue=s' 			=> \$options->{TISSUE},
-    'locus=s' 			=> \$options->{LOCUS},
     'use-genes' 		=> \$options->{USE_GENES},
     'min-feature-count=i'	=> \$options->{MIN_FEATURE_COUNT},
     'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
@@ -269,6 +270,11 @@ sub arguments {
     }
   }
 
+  # -tissues
+  if ($options->{TISSUES} eq "") {
+    push(@errors, "You must specify a (comma-separated) list of tissues with -tissues <tissues> (e.g., '$tissues').");
+  }
+
   # -histone-root and -histone-name
   if ($options->{HISTONE_NAME} eq "") {
     push(@errors, "You must specify a valid histone name with -histone-name <hname> (e.g., '$hname').");
@@ -285,10 +291,7 @@ sub arguments {
     push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
   }
 
-  # -expression-root -expression-file-type -rna-source -tissues
-  if ($options->{TISSUES} eq "") {
-    push(@errors, "You must specify a (comma-separated) list of tissues with -tissues <tissues> (e.g., '$tissues').");
-  }
+  # -expression-root -expression-file-type -rna-source
   if ($options->{EXPRESSION_FILE_TYPE} eq "") {
     push(@errors, "You must specify an expression file type with -expression-file-type <eft> (e.g., '$eft').");
   }
