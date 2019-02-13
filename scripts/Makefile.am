@@ -172,7 +172,7 @@ BUILT_UTILS += \
 endif
 
 UTILS = \
-	fasta-grep \
+  fasta-grep \
   plotgen \
   sd \
   $(BUILT_UTILS)
@@ -318,7 +318,7 @@ EXTRA_DIST = \
   $(NORMAL_PYTHON_LIB_SRC) \
   $(NORMAL_PYTHON3_LIB_SRC) \
   dependencies.pl \
-	fasta-grep \
+  fasta-grep \
   obo2dag.jar \
   plotgen \
   plot-usage \

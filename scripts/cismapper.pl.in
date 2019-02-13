@@ -1,19 +1,36 @@
 #!@WHICHPERL@
 
 # Defaults
+my $clobber = 1;
+my $out_dir = 'cismapper_out';
+my $locus = undef;
+my $hrd = 'MappingData/Human/Histone';
+my $hname = 'H3k27ac';
+my $tissues = 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
+my $erd = 'MappingData/Human/Expression';
+my $eft = 'gtf';
+my $rna = 'UNKNOWN';
+my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
+my $atype = 'Gencode';
+my $atype_list = 'Gencode RefSeq';	# not an input argument
+my $afield_list = 'gene_id,transcript_id';
+my $ttype_list = 'protein_coding,processed_transcript';
+my $tissue = 'None';
+my $use_genes = 0;
 my $mfc = 7;
 my $mme = 2;
 my $mld = 500000;
-my $hrd = 'MappingData/Human/Histone';
-my $hname = 'H3k27ac';
-my $tissues = 'A549,Bj';
-my $erd = 'MappingData/Human/Expression';
-my $eft = 'gtf';
-my $rna = 'unknown';
-my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
-my $atype = 'Gencode';
-my $atype_list = 'Gencode RefSeq';
-my $tissue = 'None';
+my $descr = undef;
+my $echo = 1;
+
+# ProcessedFileFormat (Constants)
+my $loci = 'tmp/CRM.{0}.{1}.{2}.bed';
+my $transcript_location = 'tmp/TrLoc.{0}.{1}.{2}.bed';
+my $transcript_expression = 'tmp/TrEx.{0}.{1}.{2}.tsv';
+
+# Other stuff
+my $tdir = 'tmp';
+my $config_file = "$tdir/BuildMap.xml";
 
 =head1 NAME
 
@@ -26,6 +43,7 @@ cismapper [options]
  Options:
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
+  -locus <locus>		(required) the name of the file of regulatory elements (BED)
   -histone-root <hrd>		histone root directory; default: 'MappingData/Human/Histone'
 					histone files should be in subfolders '<hrd>/*'
   -histone-name <hname>		the name of the histone; default: H3k27ac
@@ -35,18 +53,24 @@ cismapper [options]
 					expression files should be in subfolders '<hrd>/<t>'
 					where <t> is one of the tissue names in <tissues>
   -expression-file-type <eft>	file type of expression files; default: 'gtf'
-  -rna-source <rna>		the type of RNA expression data (e.g., Cage); default: unknown
+  -rna-source <rna>		the type of RNA expression data (e.g., Cage); default: UNKNOWN 
     					expression file names must match '<erd>/*/<rna>.<eft>'
   -annotation-file-name <afile>	annotation file name; default: MappingData/Human/gencode.v7.transcripts.gtf
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: 'Gencode'
-  -annotation-add-fields <list>
+  -annotation-add-fields <list>	?? don't know what these are for
+  -transcript-types <list>	types of transcript to use from annotation file
   -tissue <tissue>		the type of tissue; default: 'None'
-  -locus <locus>		the name of the file of regulatory elements (BED)
   -use-genes			use gene names; default: use TSSs
-  -min-feature-count <mfc>	default: 7
-  -min-max-expresson <mme>	default: 2
-  -max-link-distance <mld>	default: 500000
-  -transcript-types <list>
+  -min-feature-count <mfc>	only consider links where there is both histone and 
+				expression data for at least this many tissues: default: 7
+  -min-max-expresson <mme>	maximum expression of a target must be at least <mme> for
+				the target to be included in the map; default: 2
+  -max-link-distance <mld>	maximum distance between an RE and its target; default: 500000
+  -desc <text>  		description of the job
+  -fdesc <file>  		file containing plain text description of the job
+  -noecho                   	don't echo the commands run
+  -version			show version and exit
+  -help|?			show this message
 =cut
 
 use strict;
@@ -152,10 +176,10 @@ sub init_progress_log {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {ECHO => 1, APP_VERBOSITY => 1, 
-    CLOBBER => 1, OUT_DIR => 'cismapper_out',
-    DESCRIPTION => undef, 
-    CONFIG => undef, 
+  my $options = {ECHO => $echo, 
+    CLOBBER => $clobber, 
+    OUT_DIR => $out_dir,
+    LOCUS => $locus, 
     HISTONE_ROOT => $hrd,
     HISTONE_NAME => $hname,
     TISSUES => $tissues, 
@@ -164,13 +188,16 @@ sub arguments {
     RNA_SOURCE => $rna, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
-    ANNOTATION_ADD_FIELDS => undef,
+    ANNOTATION_ADD_FIELDS => $afield_list,
+    TRANSCRIPT_TYPES => $ttype_list, 
     TISSUE => $tissue,
-    LOCUS => undef, 
+    USE_GENES => $use_genes,
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
     MAX_LINK_DISTANCE => $mld, 
-    TRANSCRIPT_TYPE => undef
+    DESCRIPTION => $descr, 
+    ECHO => $echo,
+    CONFIG => undef	# not an input argument
   };
 
   # General Options
@@ -202,7 +229,6 @@ sub arguments {
 	$options->{DESCRIPTION} = do { local( $/ ); <$fh>};
 	close($fh);
       },
-    'config=s' 			=> \$options->{CONFIG},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-name=s' 		=> \$options->{HISTONE_NAME},
     'tissues=s'			=> \$options->{TISSUES},
@@ -212,13 +238,13 @@ sub arguments {
     'annotation-file-name=s'	=> \$options->{ANNOTATION_FILE_NAME},
     'annotation-type=s'		=> \$options->{ANNOTATION_TYPE},
     'annotation-add-fields=s'	=> \$options->{ANNOTATION_ADD_FIELDS},
+    'transcript-types=s'	=> \$options->{TRANSCRIPT_TYPES},
     'tissue=s' 			=> \$options->{TISSUE},
     'locus=s' 			=> \$options->{LOCUS},
     'use-genes' 		=> \$options->{USE_GENES},
     'min-feature-count=i'	=> \$options->{MIN_FEATURE_COUNT},
     'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
-    'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE},
-    'transcript-type=s'		=> \$options->{TRANSCRIPT_TYPE}
+    'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE}
   );
   # display version
   if ($show_version) {
@@ -296,26 +322,34 @@ sub arguments {
     push(@errors, "You must specify a valid annotation type with -annotation-type <atype>.");
   }
 
-if (0){
+  # annotation-add-fields
+  #unless ($afield_list =~ /\b$options->{ANNOTATION_TYPE}\b/) {
+  #  push(@errors, "Invalid annotation type: '$options->{ANNOTATION_TYPE}'  Valid types are: $afield_list");
+  #  push(@errors, "You must specify a valid annotation type with -annotation-type <atype>.");
+  #}
+
+  # transcript-types
+  # ?? $ttype_list
+
+  # locus
   unless (defined($options->{LOCUS})) {
     push(@errors, "You must specify -locus <locus>.");
   }
-  unless (defined($options->{MIN_FEATURE_COUNT})) {
-    push(@errors, "You must specify -min-feature-count <mfc>.");
+
+  # min-feature-count
+  unless ($options->{MIN_FEATURE_COUNT} > 1) {
+    push(@errors, "Illegal value for -min-feature-count <mfc>: $options->{MIN_FEATURE_COUNT}.  Must be > 0.");
   }
-  unless (defined($options->{MIN_MAX_EXPRESSION})) {
-    push(@errors, "You must specify -min-max-expression <mme>.");
+
+  # min-max-expression
+  unless ($options->{MIN_MAX_EXPRESSION} > 1) {
+    push(@errors, "Illegal value for -min-max-expression <mme>: $options->{MIN_MAX_EXPRESSION}.  Must be > 0.");
   }
-  unless (defined($options->{MAX_LINK_DISTANCE})) {
-    push(@errors, "You must specify -max-link-distance <locus>.");
+
+  # max-link-distance
+  unless ($options->{MAX_LINK_DISTANCE} > 1) {
+    push(@errors, "Illegal value for -max-link-distance <mld>: $options->{MAX_LINK_DISTANCE}.  Must be > 0.");
   }
-  unless (defined($options->{ANNOTATION_ADD_FIELDS})) {
-    push(@errors, "You must specify -locus <locus>.");
-  }
-  unless (defined($options->{TRANSCRIPT_TYPE})) {
-    push(@errors, "You must specify -locus <locus>.");
-  }
-}
 
   # print errors
   foreach my $error (@errors) {
@@ -430,6 +464,41 @@ sub output {
   print $progress_log "Writing output\n";
 }
 
+sub create_config_file{
+  my ($opts, $registry) = @_;
+  my $dir = catdir($opts->{OUT_DIR}, $tdir);
+  my $file = catdir($opts->{OUT_DIR}, $config_file);
+  $opts->{CONFIG} = $file;
+  unless (-d $dir) {
+    mkdir($dir) || die("Unable to create the temporary directory $dir: $!\n");
+  }
+  open(my $fh, ">", $file) || die("Unable to open configuration file $file for writing: $!");
+  my $contents = <<"END";
+<document>
+  <HistoneRoot>$opts->{HISTONE_ROOT}</HistoneRoot>
+  <ExpressionRoot>$opts->{EXPRESSION_ROOT}</ExpressionRoot>
+  <Tissues>$opts->{TISSUES}</Tissues>
+  <ExpressionFileType>$opts->{EXPRESSION_FILE_TYPE}</ExpressionFileType>
+  <MinFeatureCount>$opts->{MIN_FEATURE_COUNT}</MinFeatureCount>
+  <MinimaxExpression>$opts->{MIN_MAX_EXPRESSION}</MinimaxExpression>
+  <Annotation>
+    <Type>$opts->{ANNOTATION_TYPE}</Type>
+    <FileName>$opts->{ANNOTATION_FILE_NAME}</FileName>
+    <AdditionalFields>$opts->{ANNOTATION_ADD_FIELDS}</AdditionalFields>
+  </Annotation>
+  <TranscriptTypes>$opts->{TRANSCRIPT_TYPES}</TranscriptTypes>
+  <ProcessedFileFormat>
+    <Loci>$opts->{OUT_DIR}/$loci</Loci>
+    <TranscriptLocation>$opts->{OUT_DIR}/$transcript_location</TranscriptLocation>
+    <TranscriptExpression>$opts->{OUT_DIR}/$transcript_expression</TranscriptExpression>
+  </ProcessedFileFormat>
+  <MaximumLinkDistance>$opts->{MAX_LINK_DISTANCE}</MaximumLinkDistance>
+</document>
+END
+  print $fh $contents;
+  close($fh);
+} # create_config_file
+
 sub build_map {
   $logger->trace("call CorrelationMapBuilder") if $logger;
   my ($opts, $registry) = @_;
@@ -453,8 +522,7 @@ sub build_map {
     '-RnaSource', $opts->{RNA_SOURCE},
     '-Tissue', $opts->{TISSUE},
     '-LocusFileName', $opts->{LOCUS},
-    '-MapFileName', $map_file,
-    '-OutDir', $opts->{OUT_DIR}
+    '-MapFileName', $map_file
   );
   &run_job($opts, $registry, $job_id, [], {
     PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
@@ -560,6 +628,10 @@ sub browser_track{
     '-OutputFile', $track_file
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  # remove the browser track in case the program fails and create an empty one
+  unlink $track_file if (-e $track_file);
+  open(my $fh, ">", $track_file);
+  close($fh);
   &run_job($opts, $registry, $job_id, [], {
     PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # browser_track
@@ -572,7 +644,7 @@ sub main {
   &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
 
-  #&create_config_file($opts, $registry);
+  &create_config_file($opts, $registry);
 
   &build_map($opts, $registry);
   &predict_links($opts, $registry);

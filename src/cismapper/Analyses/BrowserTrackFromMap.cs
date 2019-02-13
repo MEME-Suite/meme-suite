@@ -67,6 +67,7 @@ namespace Analyses
             }
 
             var corrMap = TssRegulatoryMap.LoadMap(this.MapFileName, filter );
+            if (corrMap.Count == 0) return;
             if (this.UseGenes)
             {
                 corrMap = corrMap.ConvertToGenes();
