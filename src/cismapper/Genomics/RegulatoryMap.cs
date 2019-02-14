@@ -53,7 +53,7 @@ namespace Genomics
         /// <summary>
         /// The reversed map.
         /// </summary>
-        private TReverseImpl reversedMap;
+        //private TReverseImpl reversedMap;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Genomics.RegulatoryMap"/> class.

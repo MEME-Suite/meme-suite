@@ -37,12 +37,12 @@ namespace Analyses
         /// <summary>
         /// The nearest neighbor map.
         /// </summary>
-        private Dictionary<string, Dictionary<string, MapLink>> nearestNeighborMap;
+        //private Dictionary<string, Dictionary<string, MapLink>> nearestNeighborMap;
 
-		/// <summary>
-		/// The link data from the map
-		/// </summary>
-		private TssRegulatoryMap links;
+	/// <summary>
+	/// The link data from the map
+	/// </summary>
+	private TssRegulatoryMap links;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Genomics.BaseMapData"/> class.
