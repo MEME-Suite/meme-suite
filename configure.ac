@@ -629,7 +629,6 @@ AC_CONFIG_FILES([Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
     src/cismapper/Makefile \
-    src/cismapper/CisMapper/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
