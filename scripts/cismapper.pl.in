@@ -4,7 +4,7 @@
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus = undef;
-my $tissue = 'None';
+my $tissue = 'None';			# not an input argument
 my $tissues = 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
 my $hrd = 'MappingData/Human/Histone';
 my $hname = 'H3k27ac';
@@ -14,7 +14,7 @@ my $rna = 'UNKNOWN';
 my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
-my $afield_list = 'gene_id,transcript_id';
+#my $afield_list = 'gene_id,transcript_id';
 my $ttype_list = 'protein_coding,processed_transcript';
 my $use_genes = 0;
 my $mfc = 7;
@@ -44,7 +44,7 @@ cismapper [options] -locus <locus>
  Options:
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
-  -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED)
+  -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED3)
   -tissues <tissues>		comma-separated list of tissue names that are the sources of
 				the histone and expression data; 
 					default: $tissues
@@ -197,7 +197,7 @@ sub arguments {
     RNA_SOURCE => $rna, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
-    ANNOTATION_ADD_FIELDS => $afield_list,
+    #ANNOTATION_ADD_FIELDS => $afield_list,
     TRANSCRIPT_TYPES => $ttype_list, 
     USE_GENES => $use_genes,
     MIN_FEATURE_COUNT => $mfc, 
@@ -367,6 +367,8 @@ sub arguments {
   # locus
   unless (defined($options->{LOCUS})) {
     push(@errors, "You must specify -locus <locus>.");
+  } elsif (! -e $options->{LOCUS}) {
+    push(@errors, "You must specify a valid locus file with -locus <locus>.");
   }
 
   # min-feature-count
@@ -564,6 +566,7 @@ sub build_map {
     '-LocusFileName', $opts->{LOCUS},
     '-MapFileName', $map_file
   );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
     PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # build_map
@@ -583,7 +586,7 @@ sub predict_links {
 
   my $job_id = 'predict_links';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
+  my $links_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? "gene_links.tsv" : "tss_links.tsv");
   my @args = (
     '-Mode', 'PredictLinks', 
     '-MapFileName', $map_file,
@@ -609,7 +612,7 @@ sub predict_targets{
 
   my $job_id = 'predict_targets';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $targets_file = catdir($opts->{OUT_DIR}, 'targets.tsv');
+  my $targets_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_targets.tsv' : 'tss_targets.tsv');
   my @args = (
     '-Mode', 'PredictTargets', 
     '-MapFileName', $map_file,
@@ -635,7 +638,7 @@ sub predict_elements{
 
   my $job_id = 'predict_elements';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $elements_file = catdir($opts->{OUT_DIR}, 'elements.tsv');
+  my $elements_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_elements.tsv' : 'tss_elements.tsv');
   my @args = (
     '-Mode', 'PredictElements', 
     '-MapFileName', $map_file,
@@ -690,7 +693,14 @@ sub main {
   &predict_links($opts, $registry);
   &predict_targets($opts, $registry);
   &predict_elements($opts, $registry);
-  &browser_track($opts, $registry);
+  #&browser_track($opts, $registry);
+  $opts->{USE_GENES} = 1;
+  #&build_map($opts, $registry);
+  &predict_links($opts, $registry);
+  &predict_targets($opts, $registry);
+  &predict_elements($opts, $registry);
+  #&browser_track($opts, $registry);
+
 
   &output();
 

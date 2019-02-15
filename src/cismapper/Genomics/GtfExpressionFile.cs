@@ -303,7 +303,8 @@ namespace Genomics
                 transcriptNames.RemoveRange(1, transcriptNames.Count - 1);
             }
 
-			geneName = data["gene_id"].Select(x => x.Split('.') [0]).First();
+	    geneName = data["gene_id"].Select(x => x.Split('.') [0]).First();
+	    //geneName = data["gene_name"].Select(x => x.Split('.') [0]).First();
 
             var expressionData = data
                 .Where(x => ExpressionFieldFormat[expressionType].IsMatch(x.Key))

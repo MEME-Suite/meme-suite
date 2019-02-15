@@ -66,6 +66,7 @@ namespace Analyses
             var targets = this.Targets != null ? 
                 this.Targets
                     .Where(x => this.Map.ContainsKey(x))
+                    .OrderBy(x => this.Map[x].Values.Min(y => y.ConfidenceScore))
                     .ToArray() :
                 this.Map.Keys
                     .OrderBy(x => this.Map[x].Values.Min(y => y.ConfidenceScore))
@@ -74,12 +75,12 @@ namespace Analyses
 
             var elementLists = targets
                 .Select(t => this.Map[t].Values
-                .OrderBy(x => x.ConfidenceScore)
-                //.ThenBy(x => x.Correlation)
-                //.ThenBy(x => x.LocusName.Chr)
-                //.ThenBy(x => x.LocusStart)
-                //.ThenBy(x => x.LocusEnd)
-                //.ThenBy(x => x.TssName)
+                  .OrderBy(x => x.Correlation > 0 ? 0 : 1)
+                  .ThenBy(x => x.ConfidenceScore)
+                  .ThenBy(x => x.LocusName.Chr)
+                  .ThenBy(x => x.LocusStart)
+                  .ThenBy(x => x.LocusEnd)
+                  .ThenBy(x => x.TssName)
                 .ToList());
             
             Tables.ToNamedTsvFile(
@@ -90,12 +91,12 @@ namespace Analyses
                 .SelectMany(x => x)
                 .Select(x => new string[]
                 {
-                    x.LocusName,
                     x.TssName,
+                    x.LocusName,
 		    x.Correlation < 0 ? "-" : "+",
 		    x.ConfidenceScore.ToString(),
                 }),
-                new string[] { "Locus", "Tss", "Correlation_Direction", "Score", });
+                new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Correlation_Direction", "Score", });
         }
 
         /// <summary>

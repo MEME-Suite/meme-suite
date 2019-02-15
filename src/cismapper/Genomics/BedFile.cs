@@ -408,7 +408,7 @@ namespace Genomics
 
                 while ((line = tr.ReadLine()) != null)
                 {
-                    if (!string.IsNullOrWhiteSpace(line))
+                    if (!string.IsNullOrWhiteSpace(line) && line[0] != '#')
                     {
                         ParseFields(line.Split('\t'), FileLayout, data, ref i);
                     }

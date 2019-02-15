@@ -34,7 +34,7 @@ namespace Analyses
                         x.Correlation < 0 ? "-" : "+", 
 			x.ConfidenceScore.ToString(),
                     }),
-                new string[] { "Tss", "Locus", "Correlation_Direction", "Score", });
+                new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Correlation_Direction", "Score", });
         }
 
         /// <summary>
