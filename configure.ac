@@ -35,6 +35,27 @@ AC_PATH_PROG(ANT, ant)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname | head -n 1`", [Build host name])
 
+# C# compiler
+AC_PATH_PROG(CSC, csc, no)
+AC_PATH_PROG(MCS, mcs, no)
+AC_PATH_PROG(MONO, mono, no)
+
+CS="C#"
+if test "x$CSC" = "xno" -a "x$MCS" = "xno"  ; then
+	dnl AC_MSG_ERROR([You need to install a C# compiler])
+	AC_MSG_ERROR([No $CS compiler found])
+fi
+
+if test "x$MCS" = "xno" ; then
+	MCS=$CSC
+fi
+
+if test "x$MONO" = "xno"; then
+	AC_MSG_ERROR([No mono runtime found])
+fi
+
+
+
 # Checks for libraries.
 AC_CHECK_LIB([m], 
              [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
@@ -537,6 +558,7 @@ AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MEME_DIRECTORY="\${prefix}"
 
+AC_SUBST(MCS)
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
 AC_SUBST(MEME_PORT)
@@ -606,6 +628,8 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
+    src/cismapper/Makefile \
+    src/cismapper/CisMapper/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
