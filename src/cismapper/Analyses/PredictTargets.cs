@@ -27,6 +27,8 @@ namespace Analyses
             var targetList = this.Map
                 .Select(x => x.Value.Values.OrderBy(y => y.ConfidenceScore).First())
                 .OrderBy(x => x.ConfidenceScore)
+                .ThenBy(x => x.Correlation)
+                .ThenBy(x => x.TssName)
                 .ToList();
             
             Tables.ToNamedTsvFile(
@@ -38,9 +40,10 @@ namespace Analyses
                     .Select(x => new string[]
                     {
                         x.TssName,
-                        x.ConfidenceScore.ToString()
+                        x.Correlation < 0 ? "-" : "+",
+                        x.ConfidenceScore.ToString(),
                     }),
-                new string[] { "Tss", "Score", });
+                new string[] { "Tss", "Correlation_Direction", "Score", });
         }
 
         /// <summary>

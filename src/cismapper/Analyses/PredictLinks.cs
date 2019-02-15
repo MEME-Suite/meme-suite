@@ -30,9 +30,11 @@ namespace Analyses
                     .OrderBy(x => x.ConfidenceScore)
                     .Select(x => new string[]
                     {
-                        x.TssName, x.LocusName, x.ConfidenceScore.ToString(),
+                        x.TssName, x.LocusName, 
+                        x.Correlation < 0 ? "-" : "+", 
+			x.ConfidenceScore.ToString(),
                     }),
-                new string[] { "Tss", "Locus", "Score", });
+                new string[] { "Tss", "Locus", "Correlation_Direction", "Score", });
         }
 
         /// <summary>

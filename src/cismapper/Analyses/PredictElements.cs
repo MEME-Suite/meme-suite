@@ -71,10 +71,15 @@ namespace Analyses
                     .OrderBy(x => this.Map[x].Values.Min(y => y.ConfidenceScore))
                     .Select(x => (string)x)
                     .ToArray();
-            
+
             var elementLists = targets
                 .Select(t => this.Map[t].Values
                 .OrderBy(x => x.ConfidenceScore)
+                //.ThenBy(x => x.Correlation)
+                //.ThenBy(x => x.LocusName.Chr)
+                //.ThenBy(x => x.LocusStart)
+                //.ThenBy(x => x.LocusEnd)
+                //.ThenBy(x => x.TssName)
                 .ToList());
             
             Tables.ToNamedTsvFile(
@@ -87,9 +92,10 @@ namespace Analyses
                 {
                     x.LocusName,
                     x.TssName,
-                    x.ConfidenceScore.ToString()
+		    x.Correlation < 0 ? "-" : "+",
+		    x.ConfidenceScore.ToString(),
                 }),
-                new string[] { "Locus", "Tss", "Score", });
+                new string[] { "Locus", "Tss", "Correlation_Direction", "Score", });
         }
 
         /// <summary>

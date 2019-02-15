@@ -298,7 +298,7 @@ namespace Analyses
 		/// <param name="scoreData">Score data.</param>
 		/// <param name="location">Location.</param>
 		/// <param name="distance">Distance.</param>
-		abstract protected string FormatScoreBedLine(TLinkScore scoreData, Genomics.Location location, int distance);
+		abstract protected string FormatScoreTsvLine(TLinkScore scoreData, Genomics.Location location, int distance);
 
 		// Public Methods ===============================================================================================//
 
@@ -412,7 +412,7 @@ namespace Analyses
                                 distance = 0;
                             }
 
-                            tw.WriteLine(FormatScoreBedLine(entry, tss, distance));
+                            tw.WriteLine(FormatScoreTsvLine(entry, tss, distance));
                         }
                     }
                 }
@@ -1048,7 +1048,7 @@ namespace Analyses
         /// <returns>The correlation vectors.</returns>
         private List<TLinkData> BuildLinkData(string chromosome)
         {
-            Console.Write("Building correlation vectors");
+            Console.Write("Building correlation vectors ");
 
             List<TLinkData> data = new List<TLinkData>();
 
@@ -1122,7 +1122,7 @@ namespace Analyses
                             distance = drmEndDist;
                         }
                         //allTssDrmPairs.Add(string.Format("{0}#{1}", entry.Tss, entry.Drm));
-                        tw.WriteLine(FormatScoreBedLine(entry, location, distance));
+                        tw.WriteLine(FormatScoreTsvLine(entry, location, distance));
 
                         i++;
                     }

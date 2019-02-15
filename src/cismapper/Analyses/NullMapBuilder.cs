@@ -152,7 +152,7 @@ namespace Analyses
 		/// <param name="scoreData">Score data.</param>
 		/// <param name="location">Location.</param>
 		/// <param name="distance">Distance.</param>
-        protected override string FormatScoreBedLine(MapBuilderData.BaseLinkScore scoreData, Genomics.Location location, int distance)
+        protected override string FormatScoreTsvLine(MapBuilderData.BaseLinkScore scoreData, Genomics.Location location, int distance)
 		{
 			return string.Format("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", 
 				location.Chromosome, 

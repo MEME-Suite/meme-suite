@@ -292,20 +292,20 @@ namespace Tools
 
             double y3 = 1.0 - (LSMP2(a5, t, 5, x) - LSMP2(-a4, t, 4, x) + LSMP2(a3, t, 3, x) - LSMP2(-a2, t, 2, x) + LSM2(a1, t, x));
 
-            if (0 == 1)
-            {
-                Console.WriteLine(y + "\t" + y2 + "\t" + y3);
-                Console.WriteLine(y - y2);
-                Console.WriteLine(y - y3);
-                Console.WriteLine();
-            };
+            //if (0 == 1)
+            //{
+             //   Console.WriteLine(y + "\t" + y2 + "\t" + y3);
+              //  Console.WriteLine(y - y2);
+               // Console.WriteLine(y - y3);
+                //Console.WriteLine();
+            //};
 
             var pval =  0.5 * (1.0 + sign*y);
 
-            if (1 == 0)
-            {
-                Console.WriteLine(y + "\t" + x + "\t" + y3);
-            }
+            //if (1 == 0)
+            //{
+            //    Console.WriteLine(y + "\t" + x + "\t" + y3);
+            //}
 
             return pval;
         }
@@ -681,10 +681,10 @@ namespace Tools
                 throw new Exception("Invalid length for correlation");
             }
 
-            if (r > 0.99)
-            {
-                var z = 0.5 * (Math.Log(1 + r) - Math.Log(1 - r)) * Math.Sqrt(n - 3);
-            }
+            //if (r > 0.99)
+            //{
+             //   var z = 0.5 * (Math.Log(1 + r) - Math.Log(1 - r)) * Math.Sqrt(n - 3);
+            //}
             return 0.5 * (Math.Log(1 + r) - Math.Log(1 - r)) * Math.Sqrt( n - 3 );
         }
         

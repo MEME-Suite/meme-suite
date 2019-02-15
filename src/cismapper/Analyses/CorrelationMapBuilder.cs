@@ -170,10 +170,10 @@ namespace Analyses
         /// <param name="scoreData">Score data.</param>
         /// <param name="location">Location of the target gene.</param>
         /// <param name="distance">Locus-TSS distance.</param>
-        protected override string FormatScoreBedLine(LinkCorrelation scoreData, Location location, int distance)
+        protected override string FormatScoreTsvLine(LinkCorrelation scoreData, Location location, int distance)
         {
             return string.Format(
-                "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", 
+                "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7:F15}\t{8:0.000e+000}\t{9}\t{10}\t{11}", 
                 location.Chromosome, 
                 location.DirectionalStart, 
                 location.DirectionalStart, 
