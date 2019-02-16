@@ -208,7 +208,7 @@ namespace Genomics
                 case "transcript":
                     {
                         string transcriptName = nameData["transcript_id"];
-                        string geneName = nameData.ContainsKey("gene_name") ? nameData["gene_name"] : nameData["gene_id"];
+                        string geneName = nameData["gene_id"];
                         var trLocation = new Location
                         {
                             Name = transcriptName,

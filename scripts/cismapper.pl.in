@@ -3,14 +3,15 @@
 # Defaults
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
-my $locus = undef;
+my $locus = undef;			# required
+my $rna = "";				# required
 my $tissue = 'None';			# not an input argument
 my $tissues = 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
 my $hrd = 'MappingData/Human/Histone';
 my $hname = 'H3k27ac';
 my $erd = 'MappingData/Human/Expression';
 my $eft = 'gtf';
-my $rna = 'UNKNOWN';
+my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
 my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
@@ -45,6 +46,10 @@ cismapper [options] -locus <locus>
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
   -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED3)
+  -rna-source <rna>		(REQUIRED) the type of RNA expression data (e.g., Cage);
+    					expression file names must match '<erd>/*/<rna>.<eft>'
+					The legal values for <rna> are:
+					$rtype_list
   -tissues <tissues>		comma-separated list of tissue names that are the sources of
 				the histone and expression data; 
 					default: $tissues
@@ -57,8 +62,6 @@ cismapper [options] -locus <locus>
 					expression files should be in subfolders '<hrd>/<t>',
 					where <t> is one of the tissue names in <tissues>
   -expression-file-type <eft>	file type of expression files; default: $eft
-  -rna-source <rna>		the type of RNA expression data (e.g., Cage); default: $rna
-    					expression file names must match '<erd>/*/<rna>.<eft>'
   -annotation-file-name <afile>	annotation file name; 
 					default: $afile
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: $atype
@@ -188,13 +191,13 @@ sub arguments {
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
     LOCUS => $locus, 
+    RNA_SOURCE => $rna, 
     TISSUE => $tissue,
     TISSUES => $tissues, 
     HISTONE_ROOT => $hrd,
     HISTONE_NAME => $hname,
     EXPRESSION_ROOT => $erd, 
     EXPRESSION_FILE_TYPE => $eft, 
-    RNA_SOURCE => $rna, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
     #ANNOTATION_ADD_FIELDS => $afield_list,
@@ -224,13 +227,13 @@ sub arguments {
   open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
-    'help|?'          => \$help,
-    'version'         => \$show_version,
-    'noecho'          => sub {$options->{ECHO} = 0},
-    'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
-    'oc=s'            => \$options->{OUT_DIR},
-    'desc=s'          => \$options->{DESCRIPTION},
-    'fdesc=s'         => # slurp the description into a scalar
+    'help|?'          		=> \$help,
+    'version'         		=> \$show_version,
+    'noecho'          		=> sub {$options->{ECHO} = 0},
+    'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
+    'oc=s'            		=> \$options->{OUT_DIR},
+    'desc=s'          		=> \$options->{DESCRIPTION},
+    'fdesc=s'         		=> # slurp the description into a scalar
       sub {
 	my ($param, $file) = @_;
 	open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
@@ -238,13 +241,13 @@ sub arguments {
 	close($fh);
       },
     'locus=s' 			=> \$options->{LOCUS},
-    #'tissue=s' 			=> \$options->{TISSUE},
+    'rna-source=s' 		=> \$options->{RNA_SOURCE},
+    #'tissue=s' 		=> \$options->{TISSUE},
     'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-name=s' 		=> \$options->{HISTONE_NAME},
     'expression-root=s'		=> \$options->{EXPRESSION_ROOT},
     'expression-file-type=s' 	=> \$options->{EXPRESSION_FILE_TYPE},
-    'rna-source=s' 		=> \$options->{RNA_SOURCE},
     'annotation-file-name=s'	=> \$options->{ANNOTATION_FILE_NAME},
     'annotation-type=s'		=> \$options->{ANNOTATION_TYPE},
     'annotation-add-fields=s'	=> \$options->{ANNOTATION_ADD_FIELDS},
@@ -283,6 +286,19 @@ sub arguments {
     }
   }
 
+  # locus
+  unless (defined($options->{LOCUS})) {
+    push(@errors, "You must specify -locus <locus>.");
+  } elsif (! -e $options->{LOCUS}) {
+    push(@errors, "You must specify a valid locus file with -locus <locus>.");
+  }
+
+  # -rna-source
+  unless ($rtype_list =~ /\b$options->{RNA_SOURCE}\b/) {
+    push(@errors, "You must specify a valid RNA source type with -rna-source <rna>.");
+    push(@errors, "Valid RNA source types are: $rtype_list");
+  }
+
   # -tissues
   if ($options->{TISSUES} eq "") {
     push(@errors, "You must specify a (comma-separated) list of tissues with -tissues <tissues> (e.g., '$tissues').");
@@ -308,11 +324,6 @@ sub arguments {
   # -expression-file-type
   if ($options->{EXPRESSION_FILE_TYPE} eq "") {
     push(@errors, "You must specify an expression file type with -expression-file-type <eft> (e.g., '$eft').");
-  }
-
-  # -rna-source
-  if ($options->{RNA_SOURCE} eq "") {
-    push(@errors, "You must specify a valid RNA source with -rna-source <rna> (e.g., '$rna').");
   }
 
   # check that there are enough histone and expression files for the given tissues
@@ -345,9 +356,9 @@ sub arguments {
   }
 
   # annotation-file-name
-  unless (-e $options->{ANNOTATION_FILE_NAME}) {
-    push(@errors, "You must specify a valid annotation file with -annotation-file-name <afile>.");
-  }
+  #unless (-e $options->{ANNOTATION_FILE_NAME}) {
+  #  push(@errors, "You must specify a valid annotation file with -annotation-file-name <afile>.");
+  #}
 
   # annotation-type
   unless ($atype_list =~ /\b$options->{ANNOTATION_TYPE}\b/) {
@@ -363,13 +374,6 @@ sub arguments {
 
   # transcript-types
   # ?? $ttype_list
-
-  # locus
-  unless (defined($options->{LOCUS})) {
-    push(@errors, "You must specify -locus <locus>.");
-  } elsif (! -e $options->{LOCUS}) {
-    push(@errors, "You must specify a valid locus file with -locus <locus>.");
-  }
 
   # min-feature-count
   unless ($options->{MIN_FEATURE_COUNT} > 2) {
@@ -679,6 +683,59 @@ sub browser_track{
     PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # browser_track
 
+sub predict_gene_elements{
+  my ($opts, $registry) = @_;
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  my $elements_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_elements.tsv' : 'tss_elements.tsv');
+
+  # slurp the map file
+  open my $fh, '<', $map_file or die $!; 
+  my @lines = <$fh>;
+
+
+  my(@genes, @new, @loci, @corrs, %scores, @scores);
+  
+  # Get the gene score: minimum score over all its links.
+  for (@lines) {
+    chomp;
+    my @fields = split /\t/;
+    my $locus = $fields[6];
+    my $corr = $fields[7] > 0 ? 0 : 1;
+    my $score = $fields[8];
+    my $gene = $fields[11];
+    push @loci, $locus;
+    push @corrs, $corr;
+    push @scores, $score;
+    push @genes, $gene;
+    # Save minimum link score for gene.
+    $scores{$gene} = $score if (! defined($scores{$gene}) || $score < $scores{$gene});
+  }
+
+  # Sort links by gene score, 
+  # then by gene ID, 
+  # then by correlation direction (NO)
+  # then by link score
+  @new = @lines[ 
+      sort {
+        $scores{$genes[$a]} <=> $scores{$genes[$b]} ||
+        $genes[$a] cmp $genes[$b] ||
+        #$corrs[$a] <=> $corrs[$b] ||
+        $scores[$a] <=> $scores[$b] ||
+        $loci[$a] cmp $loci[$b]
+      }0..$#lines
+    ];
+
+  # Print results
+  for (@new) {
+    my @fields = split /\t/;
+    my $locus = $fields[6];
+    my $corr = $fields[7] > 0 ? 0 : 1;
+    my $score = $fields[8];
+    my $gene = $fields[11];
+    printf("%s\t%s\t%s\t%e\n", $gene, $locus, $corr?'-':'+', $score);
+  }
+} # predict_gene_elements
+
 sub main {
   my $commandline = join " ", @cmd;
   &initialise();
@@ -689,18 +746,18 @@ sub main {
 
   &create_config_file($opts, $registry);
 
-  &build_map($opts, $registry);
-  &predict_links($opts, $registry);
-  &predict_targets($opts, $registry);
-  &predict_elements($opts, $registry);
-  #&browser_track($opts, $registry);
-  $opts->{USE_GENES} = 1;
   #&build_map($opts, $registry);
   &predict_links($opts, $registry);
   &predict_targets($opts, $registry);
   &predict_elements($opts, $registry);
+  &browser_track($opts, $registry);
+  $opts->{USE_GENES} = 1;
+  #&build_map($opts, $registry);
+  #&predict_links($opts, $registry);
+  #&predict_targets($opts, $registry);
+  #&predict_elements($opts, $registry);
+  &predict_gene_elements($opts, $registry);
   #&browser_track($opts, $registry);
-
 
   &output();
 

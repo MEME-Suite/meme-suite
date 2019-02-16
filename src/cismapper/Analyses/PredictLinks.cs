@@ -28,11 +28,17 @@ namespace Analyses
                 this.OutputFile,
                 this.Map.Links
                     .OrderBy(x => x.ConfidenceScore)
+                    .ThenBy(x => x.TssName)
+		    .ThenBy(x => (x.Correlation > 0 ? 0 : 1))
+ 		    .ThenBy(x => x.LocusName.Chr)
+		    .ThenBy(x => x.LocusStart)
+		    .ThenBy(x => x.LocusEnd)
                     .Select(x => new string[]
                     {
-                        x.TssName, x.LocusName, 
+                        x.TssName, 
+                        x.LocusName, 
                         x.Correlation < 0 ? "-" : "+", 
-			x.ConfidenceScore.ToString(),
+			x.ConfidenceScore.ToString(x.ConfidenceScore == 0 ? "" : "0.000e+000"),
                     }),
                 new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Correlation_Direction", "Score", });
         }

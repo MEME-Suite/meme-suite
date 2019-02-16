@@ -568,36 +568,37 @@ namespace Analyses
         /// Gets the annotation set.
         /// </summary>
         /// <value>The annotation set.</value>
-		protected IAnnotation AnnotationSet
-		{
-			get
-			{
-				return Helpers.CheckInit(
-					ref this.annotationSet,
-					() =>
-					{
-						Console.WriteLine("Getting annotation set");
-						IAnnotation annotationSet = null;
-						switch (ConfigData.StringValues ["Annotation/Type"])
-						{
-							case "Gencode":
-								annotationSet = this.annotationSet = IUnknown.QueryInterface<IAnnotation>(this.UseGenes ?
-                                    GtfGencodeFile.LoadGenes(ConfigData.StringValues ["Annotation/FileName"]) :
-                                    GtfGencodeFile.LoadTranscripts(ConfigData.StringValues ["Annotation/FileName"]));
-								break;
-							case "RefSeq":
-                                annotationSet = this.annotationSet = IUnknown.QueryInterface<IAnnotation>(this.UseGenes ?
-                                    GtfGencodeFile.LoadGenes(ConfigData.StringValues ["Annotation/FileName"]) : 
-                                    GtfGencodeFile.LoadTranscripts(ConfigData.StringValues ["Annotation/FileName"]));
-								break;
-							default:
-								throw new Exception("Invalid annotation type: " + ConfigData.StringValues ["Annotation/Type"]);
-						}
-						annotationSet.ValidTranscriptTypes = this.TranscriptTypes;
-						return annotationSet;
-					});
-			}
-		}
+	protected IAnnotation AnnotationSet
+        {
+	    get
+	    {
+		return Helpers.CheckInit(
+		    ref this.annotationSet, () =>
+		        {   
+			    Console.WriteLine("Getting annotation set");
+			    IAnnotation annotationSet = null;
+			    switch (ConfigData.StringValues ["Annotation/Type"])
+			    {
+				case "Gencode":
+				    annotationSet = this.annotationSet = IUnknown.QueryInterface<IAnnotation>(this.UseGenes ?
+					GtfGencodeFile.LoadGenes(ConfigData.StringValues ["Annotation/FileName"]) :
+					GtfGencodeFile.LoadTranscripts(ConfigData.StringValues ["Annotation/FileName"])
+				    );
+				    break;
+				case "RefSeq":
+				    annotationSet = this.annotationSet = IUnknown.QueryInterface<IAnnotation>(this.UseGenes ?
+				    GtfGencodeFile.LoadGenes(ConfigData.StringValues ["Annotation/FileName"]) : 
+				    GtfGencodeFile.LoadTranscripts(ConfigData.StringValues ["Annotation/FileName"]));
+				    break;
+				default:
+				    throw new Exception("Invalid annotation type: " + ConfigData.StringValues ["Annotation/Type"]);
+			     }
+			     annotationSet.ValidTranscriptTypes = this.TranscriptTypes;
+			     return annotationSet;
+			 }
+                );
+	    }
+        }
         /// <summary>
         /// Gets or sets a value indicating whether this <see cref="Analyses.MapBuilder`2"/> uses genes.
         /// </summary>
@@ -732,17 +733,19 @@ namespace Analyses
 				return Helpers.CheckInit(
 					ref this.expressionFiles,
 					() => this.ExpressionFilenames.ToDictionary(x => x.Key, x =>
-					{
-                        IExpressionData data = IExpressionData.LoadExpressionData(
-                            Path.Combine(this.ConfigData.StringValues["ExpressionRoot"], x.Key, this.RnaSource + "." + this.ConfigData.StringValues ["ExpressionFileType"]), 
-                            this.RnaSource, 
-                            this.ConfigData.StringValues ["ExpressionFileType"], 
-                            this.AnnotationSet);
-						
-						Console.WriteLine("\ttranscript count: " + data.Transcripts.Count);
+					  {
+					    IExpressionData data = IExpressionData.LoadExpressionData(
+					      Path.Combine(this.ConfigData.StringValues["ExpressionRoot"], x.Key, this.RnaSource + "." + this.ConfigData.StringValues ["ExpressionFileType"]), 
+					      this.RnaSource, 
+					      this.ConfigData.StringValues ["ExpressionFileType"], 
+					      this.AnnotationSet
+                                            );
+					    
+					    Console.WriteLine("\ttranscript count: " + data.Transcripts.Count);
 
-						return data;
-					}));
+					    return data;
+					  }
+                                         ));
 			}
 		}
  
@@ -1053,7 +1056,7 @@ namespace Analyses
             List<TLinkData> data = new List<TLinkData>();
 
             int i = 0;
-            Console.Write(chromosome);
+            Console.WriteLine(chromosome);
             foreach (var tss in this.TranscriptLocusMap.Where(x => this.TranscriptChromosomes[x.Key] == chromosome)) //.Where(tss => this.TranscriptExpression.ContainsKey(tss.Key)))
             {
                 if (this.TranscriptExpression.ContainsKey(tss.Key))

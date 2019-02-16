@@ -75,13 +75,12 @@ namespace Analyses
 
             var elementLists = targets
                 .Select(t => this.Map[t].Values
-                  .OrderBy(x => x.Correlation > 0 ? 0 : 1)
-                  .ThenBy(x => x.ConfidenceScore)
+                  //.OrderBy(x => x.Correlation > 0 ? 0 : 1)
+                  .OrderBy(x => x.ConfidenceScore)
                   .ThenBy(x => x.LocusName.Chr)
                   .ThenBy(x => x.LocusStart)
                   .ThenBy(x => x.LocusEnd)
-                  .ThenBy(x => x.TssName)
-                .ToList());
+                  .ToList());
             
             Tables.ToNamedTsvFile(
                 this.OutputFile,
@@ -94,7 +93,7 @@ namespace Analyses
                     x.TssName,
                     x.LocusName,
 		    x.Correlation < 0 ? "-" : "+",
-		    x.ConfidenceScore.ToString(),
+		    x.ConfidenceScore.ToString(x.ConfidenceScore == 0 ? "" : "0.000e+000"),
                 }),
                 new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Correlation_Direction", "Score", });
         }

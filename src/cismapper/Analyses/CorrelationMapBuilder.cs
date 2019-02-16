@@ -173,7 +173,8 @@ namespace Analyses
         protected override string FormatScoreTsvLine(LinkCorrelation scoreData, Location location, int distance)
         {
             return string.Format(
-                "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7:F15}\t{8:0.000e+000}\t{9}\t{10}\t{11}",
+                "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7:F15}\t{8:" + 
+	          (scoreData.Pvalue == 0 ? "" : "0.000e+000") + "}\t{9}\t{10}\t{11}",
                 location.Chromosome,
                 location.DirectionalStart,
                 location.DirectionalStart,
@@ -397,8 +398,6 @@ namespace Analyses
             /// <param name="commandArgs">Command arguments.</param>
             public override void Execute(Args commandArgs)
             {
-                Console.WriteLine(commandArgs.StringEnumArgs[Arguments.Tissue]);
-
                 IMapBuilder builder = IUnknown.QueryInterface<IMapBuilder>(new CorrelationMapBuilder(
                     commandArgs.StringEnumArgs[Arguments.Config],
                     commandArgs.StringEnumArgs.GetOptional(Arguments.OmittedTissues)));
