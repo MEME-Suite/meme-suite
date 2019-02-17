@@ -187,7 +187,8 @@ sub init_progress_log {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {ECHO => $echo, 
+  my $options = {
+    ECHO => $echo, 
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
     LOCUS => $locus, 
@@ -214,6 +215,11 @@ sub arguments {
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
+  my $predict_gene_elements = 0;# hidden
+  my $map_file = undef;         # hidden
+  my $output_file = undef;      # hidden
+  my $annot_file = undef;       # hidden
+
   my @errors = ();
   my @dbs = ();
 
@@ -227,8 +233,12 @@ sub arguments {
   open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
-    'help|?'          		=> \$help,
+    'help'          		=> \$help,
     'version'         		=> \$show_version,
+    'predict-gene-elements'	=> \$predict_gene_elements,
+    'map-file=s'		=> \$map_file,
+    'output-file=s'		=> \$output_file,
+    'annot-file=s'              => \$annot_file,
     'noecho'          		=> sub {$options->{ECHO} = 0},
     'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            		=> \$options->{OUT_DIR},
@@ -257,6 +267,12 @@ sub arguments {
     'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
     'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE}
   );
+
+  # Short-circuit recursive call (hack)
+  if ($predict_gene_elements) {
+    &predict_gene_elements($map_file, $output_file, $annot_file);
+    return(0)
+  }
 
   # display version
   if ($show_version) {
@@ -441,7 +457,7 @@ sub run_job {
     }
   }
   # convert the command to a string
-  my $mono = "@WHICHMONO@";
+  my $mono = $job->{MONO} ? "@WHICHMONO@" : "";
   my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
@@ -572,7 +588,7 @@ sub build_map {
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 0, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # build_map
 
 sub predict_links {
@@ -598,7 +614,7 @@ sub predict_links {
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_links
 
 sub predict_targets{
@@ -624,10 +640,10 @@ sub predict_targets{
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_targets
 
-sub predict_elements{
+sub predict_elements {
   $logger->trace("call PredictElements") if $logger;
   my ($opts, $registry) = @_;
   my $t_predict_elements_start = [&gettimeofday()];
@@ -643,17 +659,34 @@ sub predict_elements{
   my $job_id = 'predict_elements';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
   my $elements_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_elements.tsv' : 'tss_elements.tsv');
-  my @args = (
-    '-Mode', 'PredictElements', 
-    '-MapFileName', $map_file,
-    '-OutputFile', $elements_file
-  );
-  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+
+  my $prog;
+  my @args;
+  my $mono;
+  if ($opts->{USE_GENES}) {
+    $mono = 0;
+    $prog = 'cismapper';
+    @args = (
+      '-predict-gene-elements',
+      '-map-file', $map_file,
+      '-output-file', $elements_file
+    );
+  } else {
+    $mono = 1;
+    $prog = 'CisMapper.exe';
+    @args = (
+      '-Mode', 'PredictElements',
+      '-MapFileName', $map_file,
+      '-OutputFile', $elements_file
+    );
+  }
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => $mono, PROG => $prog, BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+
+  return 1;
 } # predict_elements
 
-sub browser_track{
+sub browser_track {
   $logger->trace("call BrowserTrackFromMap") if $logger;
   my ($opts, $registry) = @_;
   my $t_browser_track_start = [&gettimeofday()];
@@ -680,22 +713,45 @@ sub browser_track{
   open(my $fh, ">", $track_file);
   close($fh);
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # browser_track
 
 sub predict_gene_elements{
-  my ($opts, $registry) = @_;
-  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $elements_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_elements.tsv' : 'tss_elements.tsv');
+  my ($map_file,  $elements_file, $annot_file) = @_;
+  my ($fh, @lines);
+
+  # Create a gene_id to gene_name dictionary
+  my %id_to_name = {};
+  open $fh, '<', $annot_file or die $!;
+  while (<$fh>) {
+    print "line: $_";
+    my @fields = split '\t';
+    my $data = $fields[8];
+    @fields = split ';', $data;
+    my ($gene_id, $gene_name) = ("", "");
+    for (@fields) {
+      #print "field: $_\n";
+      if (/^\s*(\S+)\s+"(\S+)"/) {
+        if ($1 eq "gene_id") {
+          my $id = $2;
+          $id =~ /^([^\.]+)/;
+          $gene_id = $1;
+        }
+        $gene_name = $2 if ($1 eq "gene_name");
+      }
+    }
+    print "ID: $gene_id NAME: $gene_name\n\n";
+  }
+  close $fh;
+  exit(0);
 
   # slurp the map file
-  open my $fh, '<', $map_file or die $!; 
-  my @lines = <$fh>;
-
-
-  my(@genes, @new, @loci, @corrs, %scores, @scores);
+  open $fh, '<', $map_file or die $!; 
+  @lines = <$fh>;
+  close $fh;
   
   # Get the gene score: minimum score over all its links.
+  my (@genes, @new, @loci, @corrs, %scores, @scores);
   for (@lines) {
     chomp;
     my @fields = split /\t/;
@@ -726,14 +782,18 @@ sub predict_gene_elements{
     ];
 
   # Print results
+  open $fh, '>', $elements_file or die $!; 
   for (@new) {
     my @fields = split /\t/;
     my $locus = $fields[6];
     my $corr = $fields[7] > 0 ? 0 : 1;
     my $score = $fields[8];
     my $gene = $fields[11];
-    printf("%s\t%s\t%s\t%e\n", $gene, $locus, $corr?'-':'+', $score);
+    printf($fh "%s\t%s\t%s\t%e\n", $gene, $locus, $corr?'-':'+', $score);
   }
+  close $fh;
+
+  exit(0);
 } # predict_gene_elements
 
 sub main {
@@ -747,17 +807,15 @@ sub main {
   &create_config_file($opts, $registry);
 
   #&build_map($opts, $registry);
-  &predict_links($opts, $registry);
-  &predict_targets($opts, $registry);
-  &predict_elements($opts, $registry);
+  #&predict_links($opts, $registry);    # pretty useless
+  &predict_targets($opts, $registry);   # "TSS Targets List"
+  &predict_elements($opts, $registry);  # "TSS Elements List"
   &browser_track($opts, $registry);
   $opts->{USE_GENES} = 1;
-  #&build_map($opts, $registry);
-  #&predict_links($opts, $registry);
-  #&predict_targets($opts, $registry);
-  #&predict_elements($opts, $registry);
-  &predict_gene_elements($opts, $registry);
-  #&browser_track($opts, $registry);
+  #&predict_links($opts, $registry);    # identical to gene_targets
+  &predict_targets($opts, $registry);   # "Gene Targets List" of paper.
+  &predict_elements($opts, $registry);  # "Gene Elements List" of paper.
+  &browser_track($opts, $registry);
 
   &output();
 

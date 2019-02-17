@@ -40,10 +40,12 @@ namespace Analyses
                     .Select(x => new string[]
                     {
                         x.TssName,
+ 			x.LocusName,
+			x.LinkLength.ToString(),
                         x.Correlation < 0 ? "-" : "+",
 			x.ConfidenceScore.ToString(x.ConfidenceScore == 0 ? "" : "0.000e+000"),
                     }),
-                new string[] { UseGenes ? "Gene" : "Tss", "Correlation_Direction", "Score", });
+                new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Distance", "Correlation_Sign", "Score", });
         }
 
         /// <summary>
