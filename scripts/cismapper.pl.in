@@ -17,7 +17,7 @@ my $erd = 'MappingData/Mouse/Encode/Expression';
 my $eft = 'bed';
 my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
 #my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
-my $afile = 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.gtf';
+my $afile = 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.named.gtf';
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
 #my $afield_list = 'gene_id,transcript_id';
@@ -764,13 +764,11 @@ sub make_tsv_files_helper {
   my %gene_id_to_name = {};
   open $fh, '<', $annot_file or die $!;
   while (<$fh>) {
-    #print "line: $_";
     my @fields = split '\t';
     my $data = $fields[8];
     @fields = split ';', $data;
     my ($gene_id, $gene_name) = ("", "");
     for (@fields) {
-      #print "field: $_\n";
       if (/^\s*(\S+)\s+"(\S+)"/) {
         if ($1 eq "gene_id") {
           my $id = $2;
