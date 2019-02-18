@@ -146,6 +146,7 @@ namespace Analyses
         /// <param name="pvalue">Pvalue to bin.</param>
         private int Bin(double pvalue, double[] binEdges)
         {
+            if (pvalue == 1) return 0;
             for (int i = 1; i < binEdges.Length; i++)
             {
                 if (pvalue < binEdges[i - 1] && pvalue >= binEdges[i])
