@@ -102,7 +102,7 @@ use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Path qw(mkpath);
 use File::Temp qw(tempfile);
-use File::Spec::Functions qw(catfile catdir tmpdir);
+use File::Spec::Functions qw(catfile catdir tmpdir abs2rel);
 use Getopt::Long;
 use List::Util qw(min max);
 use Time::HiRes qw(gettimeofday tv_interval);
@@ -111,6 +111,8 @@ use Time::HiRes qw(gettimeofday tv_interval);
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
+use JsonRdr;
+use HtmlMonolithWr;
 
 # Globals
 my $t0 = [&gettimeofday()];
@@ -529,7 +531,87 @@ sub run_job {
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
-}
+  my ($opts, $registry) = @_;
+
+  my $html_file = catfile($opts->{OUT_DIR}, 'cismapper.html');
+  my $htmlwr = new HtmlMonolithWr($etc_dir, 'cismapper_template.html',
+    $html_file, 'cismapper_data.js' => 'data');
+  $htmlwr->set_logger($logger) if $logger;
+  my $jsonwr = $htmlwr->output();
+  my $out_dir = abs_path($opts->{OUT_DIR});
+  $jsonwr->str_prop('version', $version);
+  $jsonwr->str_prop('revision', $revision);
+  $jsonwr->str_prop('release', $release);
+  $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION};
+  $jsonwr->str_array_prop('cmd', @cmd);
+
+  $jsonwr->property('options');
+  $jsonwr->start_array_value();
+  $jsonwr->end_array_value();
+
+  $jsonwr->property('programs');
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < scalar(@jobs); $i++){
+    my $job = $jobs[$i];
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('name', $job->{name});
+    $jsonwr->str_prop('cmd', $job->{cmd});
+    $jsonwr->num_prop('status', $job->{status});
+    $jsonwr->bool_prop('oot', $job->{oot});
+    $jsonwr->num_prop('time', $job->{time});
+    if (-e $job->{messages}) {
+      $jsonwr->str_prop('messages_file', abs2rel(abs_path($job->{messages}), $out_dir))
+    }
+    $jsonwr->property('outputs');
+    $jsonwr->start_array_value();
+    if ($job->{outputs}) {
+      for (my $j = 0; $j < scalar(@{$job->{outputs}}); $j++) {
+        my $output = $job->{outputs}->[$j];
+        if (-s $output->{FILE}) {
+          $jsonwr->start_object_value();
+          if ($output->{NAME}) {
+            $jsonwr->str_prop('name', $output->{NAME});
+          } else {
+            my ($name) = fileparse($output->{FILE});
+            $jsonwr->str_prop('name', $name);
+          }
+          $jsonwr->str_prop('file', abs2rel(abs_path($output->{FILE}), $out_dir));
+          $jsonwr->end_object_value();
+        }
+      }
+    }
+    $jsonwr->end_array_value();
+    $jsonwr->end_object_value();
+  } # programs
+  $jsonwr->end_array_value();
+
+  # slurp the gene_targets file
+  my $targets_file = catdir($opts->{OUT_DIR}, 'gene_targets.tsv');
+  my @lines;
+  open my $fh, '<', $targets_file or die("Can't open targets file $targets_file: $!"); 
+  @lines = <$fh>;
+  close $fh;
+
+  $jsonwr->property('gene_scores');
+  $jsonwr->start_array_value();
+  for (@lines) {
+    my @fields = split '\t';
+    next if ($fields[0] eq "Gene_ID");	# skip header line
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('gene_id', $fields[0]);
+    $jsonwr->str_prop('gene_name', $fields[1]);
+    $jsonwr->str_prop('tss', $fields[2]);
+    $jsonwr->str_prop('re_locus', $fields[3]);
+    $jsonwr->num_prop('distance', $fields[4]);
+    $jsonwr->str_prop('corr_sign', $fields[5]);
+    $jsonwr->num_prop('score', $fields[6]);
+    $jsonwr->num_prop('adj_score', $fields[7]);
+    $jsonwr->end_object_value();
+  }
+  $jsonwr->end_array_value();
+
+  $htmlwr->output();
+} # output
 
 sub create_config_file{
   my ($opts, $registry) = @_;
@@ -871,7 +953,7 @@ sub make_tsv_files_helper {
     my $score = $fields[8];
     my $gene = $fields[11];
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
-    my $n_loci = $tss_counts{$tss};
+    my $n_loci = $tss_count{$tss};
     my $adjusted_score = &ev($score, $n_loci);
     printf($fh "%s\t%s:%d-%d\t%s\t%s\t%.5f\t", $tss, @fields[0..2], @fields[5..7]);
     printf($fh "%.3e\t%.5e\t", $score, $adjusted_score);
@@ -985,7 +1067,7 @@ sub main {
 
   &build_map($opts, $registry) unless ($opts->{NO_MAP});
   &make_tsv_files($opts, $registry);
-  &browser_track($opts, $registry);
+  #&browser_track($opts, $registry);
 
   #&predict_links($opts, $registry);    # pretty useless
   #&predict_targets($opts, $registry);   # "TSS Targets List"
@@ -996,7 +1078,7 @@ sub main {
   #&predict_targets($opts, $registry);   # "Gene Targets List" of paper.
   #&predict_elements($opts, $registry);  # "Gene Elements List" of paper.
 
-  &output();
+  &output($opts, $registry);
 
   print $progress_log "Done\n";
   close($progress_log);

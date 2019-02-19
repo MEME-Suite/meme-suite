@@ -45,6 +45,7 @@ BUILT_CONFIG_FILES = \
 SOURCE_ETC_FILES = \
   ame_template.html.in \
   centrimo_template.html.in \
+  cismapper_template.html.in \
   dreme_template.html.in \
   mast_template.html.in \
   mcast_template.html.in \
@@ -72,6 +73,8 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
+  cismapper_template.css \
+  cismapper_template.js \
   cisml.css \
   cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
@@ -121,6 +124,7 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
+  cismapper_template.html \
   constants.js \
   constants.xsl \
   constants.js.xsl \

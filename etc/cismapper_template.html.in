@@ -1,0 +1,500 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Cismapper</title>
+    <script src="cismapper_data.js"></script>
+    <script src="constants.js"></script>
+    <script src="utilities.js"></script>
+    <script src="simple-shared-doc.js"></script>
+    <script src="cismapper_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="cismapper_template.css">
+    <link rel="stylesheet" type="text/css" href="meme.css">
+  </head>
+  <body onload="page_loaded()" onpageshow="page_shown(event)">
+    <!-- Popups -->
+    <div id="logo_popup" class="pop_logo">
+      <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
+      <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
+    </div>
+    <!-- Help popups -->
+    <div class="pop_content" id="pop_results">
+      <script>print_doc("pop_results", "cismapper-results-tsv");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_filtering">
+      <p>List only enriched motifs that meet the selected filter criteria below.</p>
+      <p><b>Selected motifs are always listed</b>; deselect all motifs first by clicking on
+      the "X" above the color swatches if you wish to filter all motifs.</p>
+      <p>To filter on "ID" or "Name", you can enter any Javascript regular
+      expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
+      for documentation on Javascript regular expression patterns.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_sorting">
+      <p>Sorting is applied after filtering where possible (the exception being
+      the "Top" filter) so the filters applied will affect the sort.  You can
+      choose the motif sorting feature using the "Motifs:" menu.</p> 
+      <p>If Cismapper is searching for locally enriched regions (not just centrally
+      enriched regions), then multiple regions may be found per motif, and
+      the "Regions:" menu will also be displayed.  In this case, 
+      Cismapper first sorts all regions using the feature
+      shown in the "Regions:" menu, and then it sorts the highest-ranked
+      region of each motif according to the feature shown in the "Motifs:" menu.
+      </p>
+      <p>
+      Unless you check the box next to the "Regions:" menu, it will automatically 
+      show the same feature as the "Motifs:"
+      menu (or "<i>E</i>-value" if a motif-only feature is chosen in the "Motifs:" menu). 
+      </p>
+      <p>
+      <b>Note:</b>The motif <i>p</i>-value shown in the plot legend will always be for
+      the region with the lowest <i>p</i>-value, and therefore may not match the value
+      shown in the table "<i>p</i>-value" column 
+      when the "Regions:" menu is not set to "<i>p</i>-value".
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_id">
+      <script>
+        var html2 = '<p>If more than one motif has the same ID, Cismapper uses only the first such motif.</p>';
+        print_doc_para('pop_id', 'motif-id');
+        document.getElementById('pop_id').insertAdjacentHTML('beforeend', html2);
+      </script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_name">
+      <script>print_doc_para('pop_name', 'motif-alt-id');</script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_consensus">
+      <script>print_doc("pop_consensus", "motif-consensus");</script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <!-- Page starts here -->
+    <div id="top" class="pad1">
+      <div class="prog_logo big">
+        <img src="cismapper_icon.png" alt="Cismapper Logo">
+        <h1>Cismapper</h1>
+        <h2>Prediction of Regulatory Targets</h2>
+      </div>
+      <p>
+        For further information on how to interpret these results please access
+        <a href="@SITE_URL@/doc/cismapper-output-format.html">@SITE_URL@/doc/cismapper-output-format.html</a>.</br>
+        To get a copy of the MEME software please access 
+        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
+      </p>
+      <p>If you use Cismapper in your research, please cite the following paper:<br />
+        <span class="citation">
+        </span>
+      </p>
+    </div>
+    <!-- navigation -->
+    <div class="pad2">
+      <a class="jump" href="#gene_target_sec">Gene Targets</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="#info_sec">Program information</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="results_help">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="results_help">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="results_help">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="results_help">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="results_help">
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <script>
+        make_help_button($("results_help"), "pop_results");
+        make_help_button($("sites_help"), "pop_sites");
+      </script>
+    </div>
+    <!-- alert the user when their browser is not up to the task -->
+    <noscript><h1 style="color:red">Javascript is required to view these results!</h1></noscript>
+    <h1 id="html5_warning" style="color:red; display:none;">Your browser does not support canvas!</h1>
+    <script>
+      if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
+    </script>
+    <h2 class="mainh pad2">Results</h2>
+    <div class="box">
+      <span id="ins_desc"></span>
+      <!-- write out the job description -->
+      <script>
+        if (data['job_description']) {
+          var node = $("ins_desc");
+          while (node.firstChild) node.removeChild(node.firstChild);
+          var header = document.createElement("h4");
+          header.id = "description";
+          header.appendChild(document.createTextNode("Description"));
+          node.appendChild(header);
+          var paragraphs = data['job_description'].split("\n\n");
+          for (var i = 0; i < paragraphs.length; i++) {
+            var p = document.createElement("p");
+            var lines = paragraphs[i].split("\n");
+            for (var j = 0; j < lines.length; j++) {
+              if (j != 0) p.appendChild(document.createElement('br'));
+              p.appendChild(document.createTextNode(lines[j]));
+            }
+            node.appendChild(p);
+          }
+        }
+      </script>
+      <div>
+        <div style="float:left; width:70%">
+          <h4 id="data_sec">Gene Targets</h4>
+          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
+            <thead>
+            <tr align="center">
+              <th class="deselect" onclick="clear_selection()" 
+                title="clear selection">&#x2612;</th>
+              <th class="col_db">Database&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_db')"></div></th>
+              <th class='col_id'>ID&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_id')"></div></th>
+              <th class="col_name">Alt ID&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_name')"></div></th>
+              <th class="col_consensus">Consensus&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_consensus')"></div></th>
+              <th class="col_concentration">Concentration&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_concentration')"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_3"></th>
+              <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_evalue')"></div></th>
+              <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 
+                    onclick="help_popup(this, 'pop_fisherpv')"></div></th>
+              <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_pvalue')"></div></th>
+              <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
+              <th class="col_MCC">MCC&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_MCC')"></div></th>
+              <th class="col_blocation">Region Center&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_location')"></div></th>
+              <th class='col_bwidth'>Region Width&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_binw')"></div></th>
+              <th class="col_bsites">Region Matches&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_bin_sites')"></div></th>
+              <th class="col_tsites">Sequence Matches&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_total_sites')"></div></th>
+              <th class="col_negbsites">Negative Region Matches&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
+              <th class="col_negtsites">Negative Sequence Matches&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
+              <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_prob')"></div></th>
+              <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_problocation')"></div></th>
+              <th class="col_nbinstested">Multiple Tests&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_nbinstested')"></div></th>
+              <th class="col_score">Score Threshold&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_score')"></div></th>
+              <th class="col_OEbins">Other Regions&nbsp;<div class="help" 
+                  onclick="help_popup(this, 'pop_OEbins')"></div></th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+        <div style="float:right; width:30%">
+          <div id="seq_area">
+            <h4>Matching sequences (out of <span id="ins_seqN"></span>) 
+              <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
+            <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
+            <h5>Union: <span id="matching_union_number">0</span> sequences 
+              (<span id="matching_union_percentage">0</span>%).</h5>
+            <h5>Intersection: <span id="matching_intersection_number">0</span>
+              sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
+                    <textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
+                    </div>
+          <h4>Filter &amp; Sort</h4>
+          <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
+              onclick="help_popup(this, 'pop_filtering')" ></div></h5>
+          <div id="filters">
+            <div >
+              <input type="checkbox" id="filter_on_top" value="1" 
+              onclick="toggle_filter(this, 'filter_top')">
+              <label for="filter_top" 
+                onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
+              <input type="number" id="filter_top" value="10" size="4" min="1" step="1"
+              onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_db" value="1" 
+              onclick="toggle_filter(this, 'filter_db')">
+              <label for="filter_db" 
+                onclick="enable_filter('filter_on_db', 'filter_db')"
+                >Database is</label>
+              <select id="filter_db" disabled>
+                <script>
+                  var filter_db = $("filter_db");
+                  filter_db.options.length = 0;
+                  for (var i = 0; i < data['motif_dbs'].length; i++) {
+                    var db = data['motif_dbs'][i];
+                    filter_db.add(new Option(db['name'], i));
+                  }
+                </script> 
+              </select>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_id" value="1" 
+              onclick="toggle_filter(this, 'filter_id')">
+              <label for="filter_id" 
+                onclick="enable_filter('filter_on_id', 'filter_id')"
+                >ID matches</label>
+              <input type="text" id="filter_id" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_alt" value="1" 
+              onclick="toggle_filter(this, 'filter_alt')">
+              <label for="filter_alt"
+                onclick="enable_filter('filter_on_alt', 'filter_alt')"
+                >Alt ID matches</label>
+              <input type="text" id="filter_alt" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_evalue" value="1" 
+              onclick="toggle_filter(this, 'filter_evalue')">
+              <label for="filter_evalue"
+                onclick="enable_filter('filter_on_evalue', 'filter_evalue')"
+                ><i>E</i>-value &le;</label>
+              <input type="text" id="filter_evalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div id='cb_filter_on_fisherpv' >
+              <input type="checkbox" id="filter_on_fisherpv" value="1" 
+              onclick="toggle_filter(this, 'filter_fisherpv')">
+              <label for="filter_fisherpv"
+                onclick="enable_filter('filter_on_fisherpv', 'filter_fisherpv')"
+                >Fisher <i>E</i>-value&le;</label>
+              <input type="text" id="filter_fisherpv" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_binwidth" value="1" 
+              onclick="toggle_filter(this, 'filter_binwidth')">
+              <label for="filter_binwidth"
+                onclick="enable_filter('filter_on_binwidth', 'filter_binwidth')"
+                >Region Width &le;</label>
+              <input type="number" id="filter_binwidth" value="200" size="7" 
+              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
+            <div id='CB_filter_on_negbintest'>
+              <input type="checkbox" id="filter_on_negbintest" value="1" 
+              onclick="toggle_filter(this, 'filter_negbintest')">
+              <label for="filter_negbintest"
+                onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
+                >Negative set <i>E</i>-value &ge;</label>
+              <input type="text" id="filter_negbintest" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+          </div>
+          <div style="margin: 5px 0;">
+            <h5>Sort&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_sorting')"></div></h5>
+            <div>
+              <label for="motif_sort">Motifs:&nbsp;&nbsp; </label>
+              <select id="motif_sort"></select>
+            </div>
+            <div id="box_peak_sort">
+              <input type="checkbox" id="allow_peak_sort" value="1" 
+              onclick="toggle_filter(this, 'peak_sort')">
+              <label for="peak_sort" 
+                onclick="enable_filter('allow_peak_sort', 'peak_sort')"
+                >Regions: </label>
+		          <select id="peak_sort" disabled></select>
+            </div>
+            <script>populate_sort_lists();</script>
+          </div>
+          <div>
+            <input type="button" value="Update" onclick="make_CEM_table()">
+          </div>
+          <h4>Columns to display</h4>
+          <div >
+            <input type="checkbox" id="show_db" value="1" 
+            onclick="toggle_column('hide_db')">
+            <label for="show_db">Show Database</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_id" value="1" 
+            onclick="toggle_column('hide_id')" checked>
+            <label for="show_id">Show ID</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_name" value="1" 
+            onclick="toggle_column('hide_name')" checked>
+            <label for="show_name">Show Alt ID</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_consensus" value="1" 
+            onclick="toggle_column('hide_consensus')" checked>
+            <label for="show_consensus">Show Consensus</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_concentration" value="1" 
+            onclick="toggle_column('hide_concentration')" checked>
+            <label for="show_concentration">Show Concentration</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_evalue" value="1" 
+            onclick="toggle_column('hide_evalue')" checked>
+            <label for="show_evalue">Show <i>E</i>-value</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_pvalue" value="1" 
+            onclick="toggle_column('hide_pvalue')">
+            <label for="show_pvalue">Show <i>p</i>-value</label>
+          </div>
+          <div id='cb_show_fisherpv'>
+            <input type="checkbox" id="show_fisherpv" value="1" 
+            onclick="toggle_column('hide_fisherpv')" checked>
+            <label for="show_fisherpv">Show Fisher <i>E</i>-value</label>
+          </div>
+          <div id='CB_show_MCC'>
+            <input type="checkbox" id="show_MCC" value="1" 
+            onclick="toggle_column('hide_MCC')">
+            <label for="show_MCC">Show Matthew's Correlation Coefficient</label>
+          </div>
+          <div id='CB_show_blocation'>
+            <input type="checkbox" id="show_blocation" value="1" 
+            onclick="toggle_column('hide_blocation')" checked>
+            <label for="show_blocation">Show Region Center</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bwidth" value="1" 
+            onclick="toggle_column('hide_bwidth')" checked>
+            <label for="show_bwidth">Show Region Width</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_bsites" value="1" 
+            onclick="toggle_column('hide_bsites')" checked>
+            <label for="show_bsites">Show Region Matches</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tsites" value="1" 
+            onclick="toggle_column('hide_tsites')">
+            <label for="show_tsites">Show Sequence Matches</label>
+          </div>
+          <div id='CB_show_negative_binomial'>
+            <input type="checkbox" id="show_negative_binomial" value="1" 
+            onclick="toggle_column('hide_negative_binomial')">
+            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
+          </div>
+          <div id='CB_show_negbsites'>
+            <input type="checkbox" id="show_negbsites" value="1" 
+            onclick="toggle_column('hide_negbsites')" checked>
+            <label for="show_negbsites">Show Negative Region Matches</label>
+          </div>
+          <div id='CB_show_negtsites'>
+            <input type="checkbox" id="show_negtsites" value="1" 
+            onclick="toggle_column('hide_negtsites')">
+            <label for="show_negtsites">Show Negative Sequence Matches</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_maxprob" value="1" 
+            onclick="toggle_column('hide_maxprob')">
+            <label for="show_maxprob">Show Max Probability</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_hpeak" value="1" 
+            onclick="toggle_column('hide_hpeak')">
+            <label for="show_hpeak">Show Max Probability Location</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_nbinstested" value="1" 
+            onclick="toggle_column('hide_nbinstested')">
+            <label for="show_nbinstested">Show Multiple Tests</label>
+          </div>
+          <div>
+            <input type="checkbox" id="show_score" value="1" 
+            onclick="toggle_column('hide_score')" checked>
+            <label for="show_score">Show Score Threshold</label>
+          </div>
+        </div>
+        <div style="clear:both"></div>
+      </div>
+    </div>
+    <h2 id="inputs" class="mainh pad2">Input Files</h2>
+
+      <h4>Other Settings</h4>
+      <table id="tbl_settings" class="inputs hide_advanced">
+	<tr>
+	  <th>Objective Function</th>
+	  <td id="opt_obj"></td>
+	</tr>
+	<tr>
+	  <th>Motif Pseudo-Counts</th>
+	  <td id="opt_motif_pseudo"></td>
+	</tr>
+	<tr>
+	  <th>Required sequence length</th>
+	  <td id="opt_seqlen"></td>
+	</tr>
+	<tr>
+	  <th>Site Scoring Method</th>
+	  <td id="opt_use_pvalues"></td>
+	</tr>
+	<tr>
+	  <th>Score Threshold</th>
+	  <td id="opt_score"></td>
+	</tr>
+	<tr>
+	  <th>Optimize Score Threshold?</th>
+	  <td id="opt_optimize_score"></td>
+	</tr>
+	<tr>
+	  <th>Minimum Region Size</th>
+	  <td id="opt_minreg"></td>
+	</tr>
+	<tr>
+	  <th>Maximum Region Size</th>
+	  <td id="opt_maxreg"></td>
+	</tr>
+	<tr>
+	  <th>Strand Handling</th>
+	  <td id="opt_strands"></td>
+	</tr>
+	<tr>
+	  <th>Plotting of Matches on Negative Strand</th>
+	  <td id="opt_flip"></td>
+	</tr>
+	<tr>
+	  <th>Sequence IDs Included in Output?</th>
+	  <td id="opt_noseq"></td>
+	</tr>
+	<tr>
+      </table>
+      <script> make_other_settings(); </script>
+
+    </div>
+
+    <div id="info_sec" class="bar">
+      <div class="subsection">
+        <a name="version"/>
+        <h5>Cismapper version</h5>
+        <span id="ins_version"></span>
+        (Release date: <span id="ins_release"></span>)
+        <script>
+          $("ins_version").innerHTML = data["version"];
+          $("ins_release").innerHTML = data["release"];
+        </script> 
+      </div>
+      <div class="subsection">
+        <a name="command" />
+        <h5>Command line summary</h5>
+        <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+        </textarea>
+        <script>$("cmd").value = data["cmd"].join(" ");</script>
+      </div>
+    </div>
+  </body>
+</html>
