@@ -592,7 +592,7 @@ sub output {
   @lines = <$fh>;
   close $fh;
 
-  $jsonwr->property('gene_scores');
+  $jsonwr->property('regulatory_links');
   $jsonwr->start_array_value();
   for (@lines) {
     my @fields = split '\t';

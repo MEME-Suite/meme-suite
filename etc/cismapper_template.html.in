@@ -13,16 +13,7 @@
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
-    <div id="logo_popup" class="pop_logo">
-      <canvas id="logo_popup_canvas" width="200" height="50"></canvas>
-      <canvas id="logo_popup_canvas_rc" width="200" height="50"></canvas>
-    </div>
     <!-- Help popups -->
-    <div class="pop_content" id="pop_results">
-      <script>print_doc("pop_results", "cismapper-results-tsv");</script>
-      <div style="float:right; bottom:0px;">[
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content" id="pop_filtering">
       <p>List only enriched motifs that meet the selected filter criteria below.</p>
       <p><b>Selected motifs are always listed</b>; deselect all motifs first by clicking on
@@ -81,7 +72,7 @@
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
-        <img src="cismapper_icon.png" alt="Cismapper Logo">
+        <img src="centrimo_icon.png" alt="Cismapper Logo">
         <h1>Cismapper</h1>
         <h2>Prediction of Regulatory Targets</h2>
       </div>
@@ -98,23 +89,25 @@
     </div>
     <!-- navigation -->
     <div class="pad2">
-      <a class="jump" href="#gene_target_sec">Gene Targets</a>
+      <a class="jump" href="#regulatory_links_sec">Predicted Regulatory Links</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="results_help">
+      <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help">
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="results_help">
+      <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help">
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="results_help">
+      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help">
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="results_help">
+      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help">
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="results_help">
-      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help">
       <script>
-        make_help_button($("results_help"), "pop_results");
-        make_help_button($("sites_help"), "pop_sites");
+        make_help_button($("gene_targets_help"), "pop_gene_targets");
+        make_help_button($("gene_elements_help"), "pop_gene_elements");
+        make_help_button($("tss_targets_help"), "pop_tss_targets");
+        make_help_button($("tss_elements_help"), "pop_tss_elements");
+        make_help_button($("links_help"), "pop_links");
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -149,54 +142,28 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="data_sec">Gene Targets</h4>
-          <table class="motifs hide_db hide_maxprob hide_tsites" id="motifs">
+          <h4 id="regulatory_links_sec">Predicted Regulatory Links</h4>
+          <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
               <th class="deselect" onclick="clear_selection()" 
                 title="clear selection">&#x2612;</th>
-              <th class="col_db">Database&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_db')"></div></th>
-              <th class='col_id'>ID&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_id')"></div></th>
-              <th class="col_name">Alt ID&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_name')"></div></th>
-              <th class="col_consensus">Consensus&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_consensus')"></div></th>
-              <th class="col_concentration">Concentration&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_concentration')"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_3"></th>
-              <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
-                    onclick="help_popup(this, 'pop_evalue')"></div></th>
-              <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 
-                    onclick="help_popup(this, 'pop_fisherpv')"></div></th>
-              <th class="col_pvalue"><i>p</i>-value&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_pvalue')"></div></th>
-              <th class="col_negative_binomial">Negative <i>p</i>-value&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_negative_binomial')"></div></th>
-              <th class="col_MCC">MCC&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_MCC')"></div></th>
-              <th class="col_blocation">Region Center&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_bin_location')"></div></th>
-              <th class='col_bwidth'>Region Width&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_binw')"></div></th>
-              <th class="col_bsites">Region Matches&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_bin_sites')"></div></th>
-              <th class="col_tsites">Sequence Matches&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_total_sites')"></div></th>
-              <th class="col_negbsites">Negative Region Matches&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_neg_bin_sites')"></div></th>
-              <th class="col_negtsites">Negative Sequence Matches&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_neg_total_sites')"></div></th>
-              <th class="col_maxprob">Max Probability&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_prob')"></div></th>
-              <th class="col_problocation">Max Probability Location&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_problocation')"></div></th>
-              <th class="col_nbinstested">Multiple Tests&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_nbinstested')"></div></th>
-              <th class="col_score">Score Threshold&nbsp;<div class="help" 
+              <th class="col_gene_id">Gene ID&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_gene_id')"></div></th>
+              <th class="col_gene_name">Gene Name&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_gene_name')"></div></th>
+              <th class='col_tss_id'>TSS ID&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_tss_id')"></div></th>
+              <th class='col_re_locus'>RE Locus&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_re_locus')"></div></th>
+              <th class="col_distance">Distance&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_distance')"></div></th>
+              <th class="col_correlation_sign">Correlation Sign&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
+              <th class="col_score">Score&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_OEbins">Other Regions&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_OEbins')"></div></th>
+              <th class="col_adjusted_score">Adjusted Score&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_adjusted_score')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -204,16 +171,6 @@
           </table>
         </div>
         <div style="float:right; width:30%">
-          <div id="seq_area">
-            <h4>Matching sequences (out of <span id="ins_seqN"></span>) 
-              <div class="help" onclick="help_popup(this, 'pop_SMmotifs')"></div></h4>
-            <script>$("ins_seqN").innerHTML = data['sequence_db']['count'];</script>
-            <h5>Union: <span id="matching_union_number">0</span> sequences 
-              (<span id="matching_union_percentage">0</span>%).</h5>
-            <h5>Intersection: <span id="matching_intersection_number">0</span>
-              sequences (<span id="matching_intersection_percentage">0</span>%).</h5>
-                    <textarea id="matching_intersection_sequences" rows="10" cols="50" readonly></textarea>
-                    </div>
           <h4>Filter &amp; Sort</h4>
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
@@ -227,198 +184,141 @@
               onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_db" value="1" 
-              onclick="toggle_filter(this, 'filter_db')">
-              <label for="filter_db" 
-                onclick="enable_filter('filter_on_db', 'filter_db')"
-                >Database is</label>
-              <select id="filter_db" disabled>
-                <script>
-                  var filter_db = $("filter_db");
-                  filter_db.options.length = 0;
-                  for (var i = 0; i < data['motif_dbs'].length; i++) {
-                    var db = data['motif_dbs'][i];
-                    filter_db.add(new Option(db['name'], i));
-                  }
-                </script> 
-              </select>
-            </div>
-            <div >
-              <input type="checkbox" id="filter_on_id" value="1" 
-              onclick="toggle_filter(this, 'filter_id')">
-              <label for="filter_id" 
-                onclick="enable_filter('filter_on_id', 'filter_id')"
-                >ID matches</label>
-              <input type="text" id="filter_id" value=".*" size="12" 
+              <input type="checkbox" id="filter_on_gene_id" value="1" 
+              onclick="toggle_filter(this, 'filter_gene_id')">
+              <label for="filter_gene_id" 
+                onclick="enable_filter('filter_on_gene_id', 'filter_gene_id')"
+                >Gene ID matches</label>
+              <input type="text" id="filter_gene_id" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_alt" value="1" 
-              onclick="toggle_filter(this, 'filter_alt')">
-              <label for="filter_alt"
-                onclick="enable_filter('filter_on_alt', 'filter_alt')"
-                >Alt ID matches</label>
-              <input type="text" id="filter_alt" value=".*" size="12" 
+              <input type="checkbox" id="filter_on_gene_name" value="1" 
+              onclick="toggle_filter(this, 'filter_gene_name')">
+              <label for="filter_gene_name" 
+                onclick="enable_filter('filter_on_gene_name', 'filter_gene_id')"
+                >Gene Name matches</label>
+              <input type="text" id="filter_gene_name" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_evalue" value="1" 
-              onclick="toggle_filter(this, 'filter_evalue')">
-              <label for="filter_evalue"
-                onclick="enable_filter('filter_on_evalue', 'filter_evalue')"
-                ><i>E</i>-value &le;</label>
-              <input type="text" id="filter_evalue" value="1" size="7" 
-              onkeypress="update_filter(event)" disabled>
-            </div>
-            <div id='cb_filter_on_fisherpv' >
-              <input type="checkbox" id="filter_on_fisherpv" value="1" 
-              onclick="toggle_filter(this, 'filter_fisherpv')">
-              <label for="filter_fisherpv"
-                onclick="enable_filter('filter_on_fisherpv', 'filter_fisherpv')"
-                >Fisher <i>E</i>-value&le;</label>
-              <input type="text" id="filter_fisherpv" value="1" size="7" 
+              <input type="checkbox" id="filter_on_tss_id" value="1" 
+              onclick="toggle_filter(this, 'filter_tss_id')">
+              <label for="filter_tss_id" 
+                onclick="enable_filter('filter_on_tss_id', 'filter_tss_id')"
+                >TSS ID matches</label>
+              <input type="text" id="filter_tss_id" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_binwidth" value="1" 
-              onclick="toggle_filter(this, 'filter_binwidth')">
-              <label for="filter_binwidth"
-                onclick="enable_filter('filter_on_binwidth', 'filter_binwidth')"
-                >Region Width &le;</label>
-              <input type="number" id="filter_binwidth" value="200" size="7" 
-              min="1" onkeypress="num_keys(event); update_filter(event)" disabled>
+              <input type="checkbox" id="filter_on_re_locus" value="1" 
+              onclick="toggle_filter(this, 'filter_re_locus')">
+              <label for="filter_re_locus" 
+                onclick="enable_filter('filter_on_tss_id', 'filter_re_locus')"
+                >RE Locus  matches</label>
+              <input type="text" id="filter_re_locus" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
             </div>
-            <div id='CB_filter_on_negbintest'>
-              <input type="checkbox" id="filter_on_negbintest" value="1" 
-              onclick="toggle_filter(this, 'filter_negbintest')">
-              <label for="filter_negbintest"
-                onclick="enable_filter('filter_on_negbintest', 'filter_negbintest')"
-                >Negative set <i>E</i>-value &ge;</label>
-              <input type="text" id="filter_negbintest" value="1" size="7" 
+            <div >
+              <input type="checkbox" id="filter_on_distance_ge" value="1" 
+              onclick="toggle_filter(this, 'filter_distance_ge')">
+              <label for="filter_distance_ge"
+                onclick="enable_filter('filter_on_distance_ge', 'filter_distance_ge')"
+                >Distance &ge;</label>
+              <input type="text" id="filter_distance_ge" value="0" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_distance_le" value="1" 
+              onclick="toggle_filter(this, 'filter_distance_le')">
+              <label for="filter_distance_le"
+                onclick="enable_filter('filter_on_distance_le', 'filter_distance_le')"
+                >Distance &le;</label>
+              <input type="text" id="filter_distance_le" value="1000000" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_correlation_sign" value="1" 
+              onclick="toggle_filter(this, 'filter_correlation_sign')">
+              <label for="filter_on_correlation_sign"
+                onclick="enable_filter('filter_on_correlation_sign', 'filter_correlation_sign')"
+                >Correlation Sign</label>
+              <input type="text" id="filter_correlation_sign" value="+" size="1" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_score" value="1" 
+              onclick="toggle_filter(this, 'filter_score')">
+              <label for="filter_score"
+                onclick="enable_filter('filter_on_score', 'filter_score')"
+                >Score &le;</label>
+              <input type="text" id="filter_score" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_adjusted_score" value="1" 
+              onclick="toggle_filter(this, 'filter_adjusted_score')">
+              <label for="filter_adjusted_score"
+                onclick="enable_filter('filter_on_adjusted_score', 'filter_adjusted_score')"
+                >Adjusted Score &le;</label>
+              <input type="text" id="filter_adjusted_score" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
+
           <div style="margin: 5px 0;">
             <h5>Sort&nbsp;<div class="help"
                 onclick="help_popup(this, 'pop_sorting')"></div></h5>
             <div>
-              <label for="motif_sort">Motifs:&nbsp;&nbsp; </label>
-              <select id="motif_sort"></select>
-            </div>
-            <div id="box_peak_sort">
-              <input type="checkbox" id="allow_peak_sort" value="1" 
-              onclick="toggle_filter(this, 'peak_sort')">
-              <label for="peak_sort" 
-                onclick="enable_filter('allow_peak_sort', 'peak_sort')"
-                >Regions: </label>
-		          <select id="peak_sort" disabled></select>
+              <label for="regulatory_link_sort"></label>
+              <select id="regulatory_link_sort"></select>
             </div>
             <script>populate_sort_lists();</script>
           </div>
           <div>
-            <input type="button" value="Update" onclick="make_CEM_table()">
+            <input type="button" value="Update" onclick="make_regulatory_links_table()">
           </div>
           <h4>Columns to display</h4>
           <div >
-            <input type="checkbox" id="show_db" value="1" 
-            onclick="toggle_column('hide_db')">
-            <label for="show_db">Show Database</label>
+            <input type="checkbox" id="show_gene_id" value="1" 
+            onclick="toggle_column('hide_gene_id')" checked>
+            <label for="show_gene_id">Show Gene ID</label>
           </div>
           <div >
-            <input type="checkbox" id="show_id" value="1" 
-            onclick="toggle_column('hide_id')" checked>
-            <label for="show_id">Show ID</label>
+            <input type="checkbox" id="show_gene_name" value="1" 
+            onclick="toggle_column('hide_gene_name')" checked>
+            <label for="show_gene_id">Show Gene Name</label>
           </div>
           <div >
-            <input type="checkbox" id="show_name" value="1" 
-            onclick="toggle_column('hide_name')" checked>
-            <label for="show_name">Show Alt ID</label>
+            <input type="checkbox" id="show_tss_id" value="1" 
+            onclick="toggle_column('hide_tss_id')" checked>
+            <label for="show_gene_id">Show TSS ID</label>
+          <div >
+            <input type="checkbox" id="show_re_locus" value="1" 
+            onclick="toggle_column('hide_re_locus')" checked>
+            <label for="show_name">Show RE Locus</label>
           </div>
           <div >
-            <input type="checkbox" id="show_consensus" value="1" 
-            onclick="toggle_column('hide_consensus')" checked>
-            <label for="show_consensus">Show Consensus</label>
+            <input type="checkbox" id="show_distance" value="1" 
+            onclick="toggle_column('hide_distance')" checked>
+            <label for="show_consensus">Show Distance</label>
           </div>
           <div >
-            <input type="checkbox" id="show_concentration" value="1" 
-            onclick="toggle_column('hide_concentration')" checked>
-            <label for="show_concentration">Show Concentration</label>
+            <input type="checkbox" id="show_correlation_sign" value="1" 
+            onclick="toggle_column('hide_correlation_sign')" checked>
+            <label for="show_concentration">Show Correlation Sign</label>
           </div>
           <div >
-            <input type="checkbox" id="show_evalue" value="1" 
-            onclick="toggle_column('hide_evalue')" checked>
-            <label for="show_evalue">Show <i>E</i>-value</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_pvalue" value="1" 
-            onclick="toggle_column('hide_pvalue')">
-            <label for="show_pvalue">Show <i>p</i>-value</label>
-          </div>
-          <div id='cb_show_fisherpv'>
-            <input type="checkbox" id="show_fisherpv" value="1" 
-            onclick="toggle_column('hide_fisherpv')" checked>
-            <label for="show_fisherpv">Show Fisher <i>E</i>-value</label>
-          </div>
-          <div id='CB_show_MCC'>
-            <input type="checkbox" id="show_MCC" value="1" 
-            onclick="toggle_column('hide_MCC')">
-            <label for="show_MCC">Show Matthew's Correlation Coefficient</label>
-          </div>
-          <div id='CB_show_blocation'>
-            <input type="checkbox" id="show_blocation" value="1" 
-            onclick="toggle_column('hide_blocation')" checked>
-            <label for="show_blocation">Show Region Center</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_bwidth" value="1" 
-            onclick="toggle_column('hide_bwidth')" checked>
-            <label for="show_bwidth">Show Region Width</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_bsites" value="1" 
-            onclick="toggle_column('hide_bsites')" checked>
-            <label for="show_bsites">Show Region Matches</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_tsites" value="1" 
-            onclick="toggle_column('hide_tsites')">
-            <label for="show_tsites">Show Sequence Matches</label>
-          </div>
-          <div id='CB_show_negative_binomial'>
-            <input type="checkbox" id="show_negative_binomial" value="1" 
-            onclick="toggle_column('hide_negative_binomial')">
-            <label for="show_negative_binomial">Show Negative <i>p</i>-value</label>
-          </div>
-          <div id='CB_show_negbsites'>
-            <input type="checkbox" id="show_negbsites" value="1" 
-            onclick="toggle_column('hide_negbsites')" checked>
-            <label for="show_negbsites">Show Negative Region Matches</label>
-          </div>
-          <div id='CB_show_negtsites'>
-            <input type="checkbox" id="show_negtsites" value="1" 
-            onclick="toggle_column('hide_negtsites')">
-            <label for="show_negtsites">Show Negative Sequence Matches</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_maxprob" value="1" 
-            onclick="toggle_column('hide_maxprob')">
-            <label for="show_maxprob">Show Max Probability</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_hpeak" value="1" 
-            onclick="toggle_column('hide_hpeak')">
-            <label for="show_hpeak">Show Max Probability Location</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_nbinstested" value="1" 
-            onclick="toggle_column('hide_nbinstested')">
-            <label for="show_nbinstested">Show Multiple Tests</label>
-          </div>
-          <div>
             <input type="checkbox" id="show_score" value="1" 
             onclick="toggle_column('hide_score')" checked>
-            <label for="show_score">Show Score Threshold</label>
+            <label for="show_evalue">Show Score</label>
           </div>
+          <div >
+            <input type="checkbox" id="show_adjusted_score" value="1" 
+            onclick="toggle_column('hide_adjusted_score')" checked>
+            <label for="show_evalue">Show Adjusted Score</label>
+          </div>
+
         </div>
         <div style="clear:both"></div>
       </div>
@@ -431,47 +331,6 @@
 	  <th>Objective Function</th>
 	  <td id="opt_obj"></td>
 	</tr>
-	<tr>
-	  <th>Motif Pseudo-Counts</th>
-	  <td id="opt_motif_pseudo"></td>
-	</tr>
-	<tr>
-	  <th>Required sequence length</th>
-	  <td id="opt_seqlen"></td>
-	</tr>
-	<tr>
-	  <th>Site Scoring Method</th>
-	  <td id="opt_use_pvalues"></td>
-	</tr>
-	<tr>
-	  <th>Score Threshold</th>
-	  <td id="opt_score"></td>
-	</tr>
-	<tr>
-	  <th>Optimize Score Threshold?</th>
-	  <td id="opt_optimize_score"></td>
-	</tr>
-	<tr>
-	  <th>Minimum Region Size</th>
-	  <td id="opt_minreg"></td>
-	</tr>
-	<tr>
-	  <th>Maximum Region Size</th>
-	  <td id="opt_maxreg"></td>
-	</tr>
-	<tr>
-	  <th>Strand Handling</th>
-	  <td id="opt_strands"></td>
-	</tr>
-	<tr>
-	  <th>Plotting of Matches on Negative Strand</th>
-	  <td id="opt_flip"></td>
-	</tr>
-	<tr>
-	  <th>Sequence IDs Included in Output?</th>
-	  <td id="opt_noseq"></td>
-	</tr>
-	<tr>
       </table>
       <script> make_other_settings(); </script>
 
