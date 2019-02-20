@@ -208,5 +208,8 @@ function sort_score(link1, link2) {
 function make_other_settings() {
 } // make_other_settings
 
+function make_regulatory_link_main_row() {
+} // make_regulatory_link_main_row
+
 function make_regulatory_links_table() {
 } // make_regulatory_links_table
