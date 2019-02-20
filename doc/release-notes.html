@@ -23,6 +23,10 @@
 	<li>
 	  Bug fixes:
 	  <ul>
+	    <li>Fixed MoMo bug: motif logo files contained square brackets, which didn't work over
+		the web; now they are replace by 'b' for '[' and 'd' for ']'.</li>
+	    <li>Fixed MoMo bug: MoDL algorithm could result in divide by zero when calculating
+		the fold change.</li>
 	    <li>Fixed MAST bug: could crash if FASTA sequence descriptor line contained non-ASCII character;
 		now replaces them with underscores.</li>
 	    <li>Fixed FIMO bug: could crash if FASTA sequence header line contained non-ASCII character;
@@ -31,13 +35,16 @@
         <li>
 	  Improvements:
 	  <ul>
+	    <li>MoMo Web Server: Added a gzipped tar file of the results
+		because the HTML file is not stand-alone--it requires the 
+		log PNG files.</li>
 	    <li>MoMo: Upgraded HTML output to use JSON like other MEME Suite 
 		programs, and added help bubbles,
-		improving its layout and readability.  
+		improving its layout and readability.  </li>
 	    <li>MoMo: Added PERL-style regular expressions for each 
 		discovered motif in the HTML, TSV and text (MEME) outputs.
 	    <li>MoMo: Simplified and improved documentation of MoMo's
-		output format.
+		output format.</li>
 	  </ul>
         <li>
 	  Documentation:

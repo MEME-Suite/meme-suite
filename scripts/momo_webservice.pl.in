@@ -6,11 +6,8 @@ momo_webservice - Run MoMo
 =head1 SYNOPSIS
 
 momo_webservice [options] [-ptm <ptm file>]+
-                          [ -filter-field <encoded field name> 
-                            -filter-type lt|le|eq|ge|gt 
-                            -filter-thresh <threshold> ] 
-
-    [-ptm <ptm file>]+                    Specify a PTM file for processing
+    algorithm alg_simp|alg_modl|alg_mtfx  Specify the algorithm (required)
+    [-ptm <ptm file>]+                    Specify a PTM file for processing (required)
     -psm-type <type>			  comet|ms-gf+|tide|percolator
     -psm-column-name <name>		  Name of column containing modified peptides
 					  (PTM file(s) must be in PSM format)
@@ -49,10 +46,13 @@ use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
 use StatusPage qw(arg_checks arg_end parse_uploaded opt_db_or_uploaded opt_choice opt_encoded opt_integer opt_number);
+use Cwd qw(getcwd abs_path);
+use File::Spec::Functions qw(abs2rel catfile splitdir);
 
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
+my $workdir = getcwd;
 # required parameters
 my $algorithm;
 my @ptms = (); # list of PTM objects with optional filters
@@ -117,6 +117,7 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 
+# add the tar file to the output listing
 $status->add_file('html', 'momo.html', 'MOMO HTML output');
 $status->add_file('tsv', 'momo.tsv', 'MOMO TSV output');
 $status->add_file('txt', 'momo.txt', 'MOMO TXT output');
@@ -143,6 +144,9 @@ $status->set_cleanup(
   }
 );
 
+# take a listing of all the files in the current directory
+my $before = &dir_listing_set($workdir);
+
 my $alg_string;
 $alg_string = "simple" if ($algorithm eq 'alg_simp');
 $alg_string = "motifx" if ($algorithm eq 'alg_mtfx');
@@ -151,7 +155,7 @@ $alg_string = "modl" if ($algorithm eq 'alg_modl');
 my @momo_args = ($alg_string, '-oc', '.', '--verbosity', 1);
 push(@momo_args, '--psm-type', $psm_type) if (defined($psm_type));
 push(@momo_args, '--sequence-column', $psm_column_name) if (defined($psm_column_name));
-push(@momo_args, '--width', $width);
+push(@momo_args, '--width', $width) if (defined($width));
 push(@momo_args, '--protein-database', $flank_file) if (defined($flank_file));
 push(@momo_args, '--db-background') if ($db_background != 0);
 if (defined($filter_field) && defined($filter_type) && defined($filter_thresh)) {
@@ -172,8 +176,78 @@ for (my $i = 0; $i < scalar(@ptms); $i++) {
 }
 $status->run(PROG => 'momo', BIN => $bin_dir, ARGS => \@momo_args);
 
+# Create a tar file of the directory
+# determine all files added
+my @tar_files = &added_files($before, &dir_listing_set($workdir));
+for (my $i = 0; $i < scalar(@ptms); $i++) {
+  push(@tar_files, $ptms[$i]->{file});
+}
+push(@tar_files, $flank_file) if (defined($flank_file));
+# create tar with all new files plus the input files
+my $tarname = &create_tar(@tar_files);
+$status->add_file('tar', $tarname, 'Gzipped Tar of all output');
+
 # done
 $status->add_message("Done");
 $status->update();
 $status->write_log();
+
+sub create_tar {
+  my @tar_files = @_;
+  my ($folder, $folder_dir, $tarname);
+  # we want to tar including the containing directory
+  # find the real name of the containing directory
+  $folder = (splitdir(abs_path()))[-1];
+  $folder_dir = abs_path('..');
+  # append the folder to the tar_files
+  for (my $i = 0; $i < scalar(@tar_files); $i++) {
+    $tar_files[$i] = abs2rel(abs_path($tar_files[$i]), $folder_dir);
+  }
+  $tarname = $folder . ".tar.gz";
+  my @args = ('-czf', $tarname, '-C', $folder_dir, @tar_files);
+  # run tar
+  my $status = system('tar', @args);
+  return $tarname;
+}
+
+sub added_files {
+  my ($before, $after) = @_;
+  my @list = ();
+  foreach my $file (keys %{$after}) {
+    push(@list, $file) unless ($before->{$file});
+  }
+  return @list;
+}
+
+sub dir_listing_set {
+  my ($dir) = @_;
+  my @list = &dir_listing($dir);
+  my %set = ();
+  foreach my $file (@list) {
+    $set{$file} = 1;
+  }
+  return \%set;
+}
+
+sub dir_listing {
+  my ($dir) = @_;
+  my @list = ();
+  my $dirh;
+  opendir($dirh, $dir);
+  while (1) {
+    my $fname = readdir($dirh);
+    last unless defined($fname);
+    next if ($fname eq '.' || $fname eq '..');
+    my $file = catfile($dir, $fname);
+    if (-d $file) {
+      unless (-l $file) { # skip symlinks
+        push(@list, &dir_listing($file));
+      }
+    } else {
+      push(@list, $file);
+    }
+  }
+  closedir($dirh);
+  return @list;
+}
 1;
