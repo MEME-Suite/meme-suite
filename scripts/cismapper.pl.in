@@ -69,7 +69,6 @@ cismapper [options] -locus <locus>
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: $atype
   -transcript-types <list>	types of transcript to use from annotation file; 
 					default: $ttype_list
-  -use-genes			use gene names; default: use TSSs not genes
   -min-feature-count <mfc>	only consider links where there is both histone and 
 				expression data for at least this many tissues: default: $mfc
   -min-max-expresson <mme>	maximum expression of a target must be at least <mme> for
@@ -89,6 +88,7 @@ USAGE
 # in the temporary file names.
 #  -tissue <tissue>		the type of tissue from which the <locus> data are from; 
 #					default: $tissue
+#  -use-genes			use genes; default: use TSSs not genes
 
 use strict;
 use warnings;
@@ -209,7 +209,7 @@ sub arguments {
     ANNOTATION_TYPE => $atype,
     #ANNOTATION_ADD_FIELDS => $afield_list,
     TRANSCRIPT_TYPES => $ttype_list, 
-    USE_GENES => $use_genes,
+    USE_GENES => $use_genes,	# removed from input
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
     MAX_LINK_DISTANCE => $mld, 
@@ -546,8 +546,21 @@ sub output {
   $jsonwr->str_array_prop('cmd', @cmd);
 
   $jsonwr->property('options');
-  $jsonwr->start_array_value();
-  $jsonwr->end_array_value();
+  $jsonwr->start_object_value();
+    $jsonwr->str_prop('locus', $opts->{LOCUS});
+    $jsonwr->str_prop('rna_source', $opts->{RNA_SOURCE});
+    $jsonwr->str_prop('tissues', $opts->{TISSUES});
+    $jsonwr->str_prop('histone_root', $opts->{HISTONE_ROOT});
+    $jsonwr->str_prop('histone_name', $opts->{HISTONE_NAME});
+    $jsonwr->str_prop('expression_root', $opts->{EXPRESSION_ROOT});
+    $jsonwr->str_prop('expression_file_type', $opts->{EXPRESSION_FILE_TYPE});
+    $jsonwr->str_prop('annotation_file_name', $opts->{ANNOTATION_FILE_NAME});
+    $jsonwr->str_prop('annotation_type', $opts->{ANNOTATION_TYPE});
+    $jsonwr->str_prop('transcript_types', $opts->{TRANSCRIPT_TYPES});
+    $jsonwr->str_prop('min_feature_count', $opts->{MIN_FEATURE_COUNT});
+    $jsonwr->str_prop('min_max_expression', $opts->{MIN_MAX_EXPRESSION});
+    $jsonwr->str_prop('max_link_distance', $opts->{MAX_LINK_DISTANCE});
+  $jsonwr->end_object_value();
 
   $jsonwr->property('programs');
   $jsonwr->start_array_value();
@@ -600,12 +613,12 @@ sub output {
     $jsonwr->start_object_value();
     $jsonwr->str_prop('gene_id', $fields[0]);
     $jsonwr->str_prop('gene_name', $fields[1]);
-    $jsonwr->str_prop('tss', $fields[2]);
+    $jsonwr->str_prop('tss_id', $fields[2]);
     $jsonwr->str_prop('re_locus', $fields[3]);
     $jsonwr->num_prop('distance', $fields[4]);
-    $jsonwr->str_prop('corr_sign', $fields[5]);
+    $jsonwr->str_prop('correlation_sign', $fields[5]);
     $jsonwr->num_prop('score', $fields[6]);
-    $jsonwr->num_prop('adj_score', $fields[7]);
+    $jsonwr->num_prop('adjusted_score', $fields[7]);
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();

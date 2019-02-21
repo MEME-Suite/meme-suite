@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>Cismapper</title>
+    <title>CisMapper</title>
     <script src="cismapper_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -14,6 +14,31 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
+    <div class="pop_content" id="pop_gene_targets">
+      <!-- <script>print_doc("pop_results", "centrimo-results-tsv");</script> -->
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_gene_elements">
+      <!-- <script>print_doc("pop_results", "centrimo-results-tsv");</script> -->
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_tss_targets">
+      <!-- <script>print_doc("pop_results", "centrimo-results-tsv");</script> -->
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_tss_elements">
+      <!-- <script>print_doc("pop_results", "centrimo-results-tsv");</script> -->
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_links">
+      <!-- <script>print_doc("pop_results", "centrimo-results-tsv");</script> -->
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_filtering">
       <p>List only enriched motifs that meet the selected filter criteria below.</p>
       <p><b>Selected motifs are always listed</b>; deselect all motifs first by clicking on
@@ -28,10 +53,10 @@
       <p>Sorting is applied after filtering where possible (the exception being
       the "Top" filter) so the filters applied will affect the sort.  You can
       choose the motif sorting feature using the "Motifs:" menu.</p> 
-      <p>If Cismapper is searching for locally enriched regions (not just centrally
+      <p>If CisMapper is searching for locally enriched regions (not just centrally
       enriched regions), then multiple regions may be found per motif, and
       the "Regions:" menu will also be displayed.  In this case, 
-      Cismapper first sorts all regions using the feature
+      CisMapper first sorts all regions using the feature
       shown in the "Regions:" menu, and then it sorts the highest-ranked
       region of each motif according to the feature shown in the "Motifs:" menu.
       </p>
@@ -51,7 +76,7 @@
     </div>
     <div class="pop_content" id="pop_id">
       <script>
-        var html2 = '<p>If more than one motif has the same ID, Cismapper uses only the first such motif.</p>';
+        var html2 = '<p>If more than one motif has the same ID, CisMapper uses only the first such motif.</p>';
         print_doc_para('pop_id', 'motif-id');
         document.getElementById('pop_id').insertAdjacentHTML('beforeend', html2);
       </script>
@@ -72,9 +97,9 @@
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
-        <img src="centrimo_icon.png" alt="Cismapper Logo">
-        <h1>Cismapper</h1>
-        <h2>Prediction of Regulatory Targets</h2>
+        <img src="cismapper_icon.png" alt="CisMapper Logo">
+        <h1>CisMapper</h1>
+        <h3>Prediction of Regulatory Links</h3>
       </div>
       <p>
         For further information on how to interpret these results please access
@@ -82,26 +107,26 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use Cismapper in your research, please cite the following paper:<br />
+      <p>If you use CisMapper in your research, please cite the following paper:<br />
         <span class="citation">
         </span>
       </p>
     </div>
     <!-- navigation -->
     <div class="pad2">
-      <a class="jump" href="#regulatory_links_sec">Predicted Regulatory Links</a>
+      <a class="jump" href="#regulatory_links_sec">Potential Regulatory Links</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help">
+      <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help">
+      <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help">
+      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help">
+      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help">
+      <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span>
       <script>
         make_help_button($("gene_targets_help"), "pop_gene_targets");
         make_help_button($("gene_elements_help"), "pop_gene_elements");
@@ -146,8 +171,6 @@
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
-              <th class="deselect" onclick="clear_selection()" 
-                title="clear selection">&#x2612;</th>
               <th class="col_gene_id">Gene ID&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_gene_id')"></div></th>
               <th class="col_gene_name">Gene Name&nbsp;<div class="help"
@@ -225,7 +248,7 @@
               <label for="filter_distance_ge"
                 onclick="enable_filter('filter_on_distance_ge', 'filter_distance_ge')"
                 >Distance &ge;</label>
-              <input type="text" id="filter_distance_ge" value="0" size="7" 
+              <input type="text" id="filter_distance_ge" value="-10000000" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -234,7 +257,7 @@
               <label for="filter_distance_le"
                 onclick="enable_filter('filter_on_distance_le', 'filter_distance_le')"
                 >Distance &le;</label>
-              <input type="text" id="filter_distance_le" value="1000000" size="7" 
+              <input type="text" id="filter_distance_le" value="10000000" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -293,6 +316,7 @@
             <input type="checkbox" id="show_tss_id" value="1" 
             onclick="toggle_column('hide_tss_id')" checked>
             <label for="show_gene_id">Show TSS ID</label>
+          </div>
           <div >
             <input type="checkbox" id="show_re_locus" value="1" 
             onclick="toggle_column('hide_re_locus')" checked>
@@ -318,18 +342,68 @@
             onclick="toggle_column('hide_adjusted_score')" checked>
             <label for="show_evalue">Show Adjusted Score</label>
           </div>
-
         </div>
         <div style="clear:both"></div>
       </div>
     </div>
     <h2 id="inputs" class="mainh pad2">Input Files</h2>
+    <div class="box">
+      <h4>Locus and Annotation Files</h4>
+      <table class="inputs">
+        <tr><th>File</th><th>File Name</th><th>File Type</th></tr>
+        <tr> <td>Locus File</td><td id="ins_locus_file_name"></td> <td></td></tr>
+        <tr> <td>Annotation File</td><td id="ins_annotation_file_name"></td> <td id=ins_annotation_type></td> </tr>
+        </tr>
+      </table>
+      <script>
+      {
+        $("ins_locus_file_name").innerHTML = data['options']['locus'];
+        $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
+        $("ins_annotation_type").innerHTML = data['options']['annotation_type'];
+      }
+      </script>
 
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
 	<tr>
-	  <th>Objective Function</th>
-	  <td id="opt_obj"></td>
+	  <th>RNA Source</th>
+	  <td id="opt_rna_source"></td>
+	</tr>
+	<tr>
+	  <th>Tissues </th>
+	  <td id="opt_tissues"></td>
+	</tr>
+	<tr>
+	  <th>Histone Root</th>
+	  <td id="opt_histone_root"></td>
+	</tr>
+	<tr>
+	  <th>Histone Name</th>
+	  <td id="opt_histone_name"></td>
+	</tr>
+	<tr>
+	  <th>Expression Root</th>
+	  <td id="opt_expression_root"></td>
+	</tr>
+	<tr>
+	  <th>Expression File Type</th>
+	  <td id="opt_expression_file_type"></td>
+	</tr>
+	<tr>
+	  <th>Transcript Types</th>
+	  <td id="opt_transcript_types"></td>
+	</tr>
+	<tr>
+	  <th>Minimum Feature Count</th>
+	  <td id="opt_min_feature_count"></td>
+	</tr>
+	<tr>
+	  <th>Minimum Maximum Expression</th>
+	  <td id="opt_min_max_expression"></td>
+	</tr>
+	<tr>
+	  <th>Maximum Link Distance</th>
+	  <td id="opt_max_link_distance"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>
@@ -339,7 +413,7 @@
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>
-        <h5>Cismapper version</h5>
+        <h5>CisMapper version</h5>
         <span id="ins_version"></span>
         (Release date: <span id="ins_release"></span>)
         <script>

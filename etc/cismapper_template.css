@@ -1,17 +1,37 @@
-table.results {
+table.regulatory_links {
   margin-top: 20px;
   border-collapse:collapse;
 }
-table.results * td, table.results * th {
+table.regulatory_links * td, 
+table.regulatory_links * th {
   padding-left: 15px;
   padding-right: 15px;
   padding-top: 1px;
   padding-bottom: 1px;
 }
-table.results* td.col_distance, table.results* td.col_score, 
-table.results * td.col_adjusted_score {
+
+table.regulatory_links * td.col_distance, 
+table.regulatory_links * td.col_score, 
+table.regulatory_links * td.col_adjusted_score {
   text-align: right;
   padding-right: 40px;
+}
+
+table.regulatory_links * td.col_correlation_sign {
+  text-align: center;
+  padding-right: 40px;
+}
+
+table.inputs {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+
+table.inputs * td, table.inputs * th {
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
 table.hide_gene_id .col_gene_id {
   display: none;
@@ -36,10 +56,6 @@ table.hide_score .col_score {
 }
 table.hide_adjusted_score .col_adjusted_score {
   display: none;
-}
-th.deselect {
-  font-size:25px; 
-  cursor: default;
 }
 div.filter {
   display: inline-block;
