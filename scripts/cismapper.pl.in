@@ -891,10 +891,17 @@ sub make_tsv_files_helper {
   # Get the TSS and gene score: minimum score over all its links
   # and save the other value in arrays.
   # Adjust the TSS scores for the number of loci.
+
+  # @scores		the raw link score, indexed by line number in the map file
+  # %re_scores		minimum TSS score adjusted by number of REs linked to it
+  # %tss_scores		minimum re_score of a TSS, adjusted by the number TSSes
+  # %gene_scores	minimum re_score of a gene, adjusted by the number genes
+  # %re_count		number of REs linked to the TSS
+
   my $file;
   my $have_tss_info = 0;
   my (@tsses, @genes, @new, @loci, @corrs, @scores);
-  my (%min_tss_scores, %tss_count, %tss_to_gene, %tsses, %genes);
+  my (%re_scores, %tss_scores, %gene_scores, %re_count, %tss_count, %tss_to_gene, %tsses, %genes);
   for (@lines) {
     chomp;
     my @fields = split /\t/;
@@ -909,49 +916,62 @@ sub make_tsv_files_helper {
     push @tsses, $tss;
     push @genes, $gene;
     # Update the count of the number of Loci for this TSS.
-    $tss_count{$tss} = defined $tss_count{$tss} ? $tss_count{$tss}+1 : 1;
+    $re_count{$tss} = defined $re_count{$tss} ? $re_count{$tss}+1 : 1;
     # Save minimum link score for TSS.
-    $min_tss_scores{$tss} = $score if (! defined($min_tss_scores{$tss}) || $score < $min_tss_scores{$tss});
+    $re_scores{$tss} = $score if (! defined($re_scores{$tss}) || $score < $re_scores{$tss});
     # Keep track of gene for this TSS.
     $tss_to_gene{$tss} = $gene;
+    # Update the count of the number TSSes for this Gene.
+    $tss_count{$gene} = defined $tss_count{$gene} ? $tss_count{$gene}+1 : 1;
     # Keep track of distinct tsses and genes.
     $tsses{$tss} = 1;
     $genes{$gene} = 1;
     $have_tss_info = 1 if (!$have_tss_info && $tss ne $gene);
   }
 
-  # Adjust the minimum TSS score by the number Loci that link to it.
-  # Save the minimum TSS score as score for gene, adjusted for the number of genes.
-  my (%adj_min_tss_scores, %adj_gene_scores);
-  my $n_genes = (keys %genes);
-  foreach my $tss (keys %tss_count) {
-    my $min_tss_score = $min_tss_scores{$tss};
-    my $n_loci = $tss_count{$tss};
-    my $adj_min_tss_score = $adj_min_tss_scores{$tss} = &ev($min_tss_score, $n_loci);
+  # Adjust the re_score for the number of loci linked to the TSS.
+  my $n_tsses = (keys %re_scores);
+  foreach my $tss (keys %re_scores) {
+    my $n_loci = $re_count{$tss};
+    my $re_score = $re_scores{$tss};
+    $re_score = $re_scores{$tss} = &ev($re_score, $n_loci);
+    # Adjust the re_score for the number of TSSes to get the tss_score.
+    $tss_scores{$tss} = &ev($re_score, $n_tsses);
+    # Save minimum RE score for this gene.
     my $gene = $tss_to_gene{$tss};
-    my $adj_gene_score = &ev($adj_min_tss_score, $n_genes);
-    $adj_gene_scores{$gene} = $adj_gene_score if (! defined($adj_gene_scores{$gene}) || $adj_gene_score < $adj_gene_scores{$gene});
+    $gene_scores{$gene} = $re_score if (! defined($gene_scores{$gene}) || $re_score < $gene_scores{$gene});
   }
 
-  # Put the adjusted TSS scores into arrays to make sorting faster.
-  my (@adj_tss_scores, @adj_min_tss_scores);
+  # Adjust the gene_score for the number of its TSSes
+  # and then for the number of genes.
+  my $n_genes = (keys %genes);
+  foreach my $gene (keys %gene_scores) {
+    my $gene_score = $gene_scores{$gene};
+    $gene_scores{$gene} = &ev($gene_score, $tss_count{$gene});
+    $gene_score = $gene_scores{$gene};
+    $gene_scores{$gene} = &ev($gene_score, $n_genes);
+  }
+
+  # Put the adjusted scores into arrays to make sorting faster.
+  my (@re_scores, @tss_scores, @gene_scores);
   for (@lines) {
     my @fields = split /\t/;
     my $tss = $fields[3];
     my $score = $fields[8];
-    push @adj_tss_scores, &ev($score, $tss_count{$tss});
-    push @adj_min_tss_scores, $adj_min_tss_scores{$tss};
+    push @re_scores, $re_scores{$tss};
+    push @tss_scores, $tss_scores{$tss};
+    push @gene_scores, $gene_scores{$tss};
   }
 
   # Links List
   #
-  # Sort links by adjusted TSS score, 
+  # Sort links by TSS score, 
   # then by TSS ID,
   # then by correlation direction,
   # then by locus.
   @new = @lines[ 
       sort {
-        $adj_tss_scores[$a] <=> $adj_tss_scores[$b] ||
+        $tss_scores[$a] <=> $tss_scores[$b] ||
         $tsses[$a] cmp $tsses[$b] ||
         $corrs[$a] <=> $corrs[$b] ||
         $loci[$a] cmp $loci[$b]
@@ -959,18 +979,19 @@ sub make_tsv_files_helper {
     ];
   my $links_file = catdir($outdir, 'links.tsv');
   open $fh, '>', $links_file or die("Can't open links file $links_file: $!"); 
-  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\tScore\tAdjusted_Score\tDistance\tHistone\tGene_ID\tGene_Name\n");
+  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\tScore\tRE_Score\tTSS_Score\tGene_Score\tDistance\tHistone\tGene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_gene\tNum_Genes\n");
   for (@new) {
     my @fields = split /\t/;
     my $tss = $fields[3];
     my $score = $fields[8];
     my $gene = $fields[11];
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
-    my $n_loci = $tss_count{$tss};
+    my $n_loci = $re_count{$tss};
     my $adjusted_score = &ev($score, $n_loci);
     printf($fh "%s\t%s:%d-%d\t%s\t%s\t%.5f\t", $tss, @fields[0..2], @fields[5..7]);
-    printf($fh "%.3e\t%.5e\t", $score, $adjusted_score);
-    printf($fh "%d\t%s\t%s\t%s\n", @fields[9..11], $gene_name);
+    printf($fh "%.3e\t%.5e\t%.5e\t%.5e\t", $score, $re_scores{$tss}, $tss_scores{$tss}, $gene_scores{$gene});
+    printf($fh "%d\t%s\t%s\t%s\t", @fields[9..11], $gene_name);
+    printf($fh "%d\t%d\t%d\t%d\n", $re_count{$tss}, $n_tsses, $tss_count{$gene}, $n_genes);
   }
   close $fh;
 
@@ -985,7 +1006,7 @@ sub make_tsv_files_helper {
     # then by locus.
     @new = @lines[ 
 	sort {
-	  $adj_min_tss_scores[$a] <=> $adj_min_tss_scores[$b] ||
+	  $tss_scores[$a] <=> $tss_scores[$b] ||
 	  $scores[$a] <=> $scores[$b] ||
 	  $tsses[$a] cmp $tsses[$b] ||
 	  $loci[$a] cmp $loci[$b]
@@ -993,8 +1014,8 @@ sub make_tsv_files_helper {
       ];
     open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
     open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-    printf($efh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tAdjusted_Score\n");
-    printf($tfh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tAdjusted_Score\n");
+    printf($efh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($tfh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
     for (@new) {
       my @fields = split /\t/;
       my $tss = $fields[3];
@@ -1004,16 +1025,15 @@ sub make_tsv_files_helper {
       my $distance = $fields[9];
       my $gene = $fields[11];
       my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
-      my $adjusted_score = $adj_min_tss_scores{$tss};
       # targets
       if ($tsses{$tss}) {
 	 printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-	   $tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $adjusted_score);
+	   $tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
          $tsses{$tss} = 0;
       }
       # elements
       printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-	$tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $adjusted_score);
+	$tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
     }
     close $tfh;
     close $efh;
@@ -1030,7 +1050,7 @@ sub make_tsv_files_helper {
   # then by locus.
   @new = @lines[ 
       sort {
-        $adj_gene_scores{$genes[$a]} <=> $adj_gene_scores{$genes[$b]} ||
+        $gene_scores[$a] <=> $gene_scores[$b] ||
         $scores[$a] <=> $scores[$b] ||
         $genes[$a] cmp $genes[$b] ||
 	$loci[$a] cmp $loci[$b]
@@ -1040,8 +1060,8 @@ sub make_tsv_files_helper {
   $elements_file = catdir($outdir, 'gene_elements.tsv');
   open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
   open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-  printf($tfh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tAdjusted_Score\n");
-  printf($efh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tAdjusted_Score\n");
+  printf($tfh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($efh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
   for (@new) {
     my @fields = split /\t/;
     my $tss = $fields[3];
@@ -1050,17 +1070,16 @@ sub make_tsv_files_helper {
     my $score = $fields[8];
     my $distance = $fields[9];
     my $gene = $fields[11];
-    my $adjusted_score = $adj_gene_scores{$gene};
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
     # targets
     if ($genes{$gene}) {
       printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-        $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $adjusted_score);
+        $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
       $genes{$gene} = 0;
     }
     # elements
     printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-      $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $adjusted_score);
+      $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
   }
   close $tfh;
   close $efh;
