@@ -262,7 +262,7 @@ namespace Genomics
                     var fields = x.Trim().Split(' ');
                     var value = (fields[0] == "level" ? fields[1] : fields[1].Replace("\"", "")).Trim();
 
-                    if (fields[0] == "gene_id" || fields[0] == "transcript_id")
+                    if (fields[0] == "gene_id" || fields[0] == "transcript_id" || fields[0] == "gene_name")
                     {
                         value = value.Split('.')[0].Trim();
                     }

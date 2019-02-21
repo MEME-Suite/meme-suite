@@ -27,7 +27,7 @@ namespace Analyses
             var targetList = this.Map
                 .Select(x => x.Value.Values.OrderBy(y => y.ConfidenceScore).First())
                 .OrderBy(x => x.ConfidenceScore)
-                .ThenBy(x => x.Correlation)
+                //.ThenBy(x => x.Correlation > 0 ? 0 : 1)
                 .ThenBy(x => x.TssName)
                 .ToList();
             
@@ -40,10 +40,12 @@ namespace Analyses
                     .Select(x => new string[]
                     {
                         x.TssName,
+ 			x.LocusName,
+			x.LinkLength.ToString(),
                         x.Correlation < 0 ? "-" : "+",
-                        x.ConfidenceScore.ToString(),
+			x.ConfidenceScore.ToString(x.ConfidenceScore == 0 ? "" : "0.000e+000"),
                     }),
-                new string[] { "Tss", "Correlation_Direction", "Score", });
+                new string[] { UseGenes ? "Gene" : "Tss", "Locus", "Distance", "Correlation_Sign", "Score", });
         }
 
         /// <summary>
@@ -77,4 +79,3 @@ namespace Analyses
         }
     }
 }
-

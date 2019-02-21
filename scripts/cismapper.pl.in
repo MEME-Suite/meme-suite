@@ -1,20 +1,22 @@
 #!@WHICHPERL@
 
 # Defaults
+my $mouse = 0;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
-my $locus = undef;
-my $tissue = 'None';
-my $tissues = 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
-my $hrd = 'MappingData/Human/Histone';
+my $locus = undef;			# required
+my $rna = "UNKNOWN";			# required
+my $tissue = 'None';			# not an input argument
+my $tissues = $mouse ? 'Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half' : 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
+my $hrd = $mouse ? 'MappingData/Mouse/Encode/Histone' : 'MappingData/Human/Histone';
 my $hname = 'H3k27ac';
-my $erd = 'MappingData/Human/Expression';
-my $eft = 'gtf';
-my $rna = 'UNKNOWN';
-my $afile = 'MappingData/Human/gencode.v7.transcripts.gtf';
+my $erd = $mouse ? 'MappingData/Mouse/Encode/Expression' : 'MappingData/Human/Expression';
+my $eft = $mouse ? 'bed' : 'gtf';
+my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
+my $afile = $mouae ? 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.named.gtf' : 'MappingData/Human/gencode.v7.transcripts.gtf';
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
-my $afield_list = 'gene_id,transcript_id';
+#my $afield_list = 'gene_id,transcript_id';
 my $ttype_list = 'protein_coding,processed_transcript';
 my $use_genes = 0;
 my $mfc = 7;
@@ -22,6 +24,7 @@ my $mme = 2;
 my $mld = 500000;
 my $descr = undef;
 my $echo = 1;
+my $no_map = 0;
 
 # ProcessedFileFormat (Constants)
 my $loci = 'tmp/CRM.{0}.{1}.{2}.bed';
@@ -44,7 +47,11 @@ cismapper [options] -locus <locus>
  Options:
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
-  -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED)
+  -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED3)
+  -rna-source <rna>		(REQUIRED) the type of RNA expression data (e.g., Cage);
+    					expression file names must match '<erd>/*/<rna>.<eft>'
+					The legal values for <rna> are:
+					$rtype_list
   -tissues <tissues>		comma-separated list of tissue names that are the sources of
 				the histone and expression data; 
 					default: $tissues
@@ -57,14 +64,11 @@ cismapper [options] -locus <locus>
 					expression files should be in subfolders '<hrd>/<t>',
 					where <t> is one of the tissue names in <tissues>
   -expression-file-type <eft>	file type of expression files; default: $eft
-  -rna-source <rna>		the type of RNA expression data (e.g., Cage); default: $rna
-    					expression file names must match '<erd>/*/<rna>.<eft>'
   -annotation-file-name <afile>	annotation file name; 
 					default: $afile
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: $atype
   -transcript-types <list>	types of transcript to use from annotation file; 
 					default: $ttype_list
-  -use-genes			use gene names; default: use TSSs not genes
   -min-feature-count <mfc>	only consider links where there is both histone and 
 				expression data for at least this many tissues: default: $mfc
   -min-max-expresson <mme>	maximum expression of a target must be at least <mme> for
@@ -72,6 +76,7 @@ cismapper [options] -locus <locus>
   -max-link-distance <mld>	maximum distance between an RE and its target; default: $mld
   -desc <text>  		plain text description of the job
   -fdesc <file>  		file containing plain text description of the job
+  -no-map			use existing map file in output directory; default: build map
   -noecho                   	don't echo the commands run; default: echo the commands
   -version			show version and exit
   -help				show this message
@@ -83,6 +88,7 @@ USAGE
 # in the temporary file names.
 #  -tissue <tissue>		the type of tissue from which the <locus> data are from; 
 #					default: $tissue
+#  -use-genes			use genes; default: use TSSs not genes
 
 use strict;
 use warnings;
@@ -96,7 +102,7 @@ use Fcntl qw(O_CREAT O_RDONLY O_WRONLY O_TRUNC SEEK_SET);
 use File::Basename qw(fileparse);
 use File::Path qw(mkpath);
 use File::Temp qw(tempfile);
-use File::Spec::Functions qw(catfile catdir tmpdir);
+use File::Spec::Functions qw(catfile catdir tmpdir abs2rel);
 use Getopt::Long;
 use List::Util qw(min max);
 use Time::HiRes qw(gettimeofday tv_interval);
@@ -105,6 +111,8 @@ use Time::HiRes qw(gettimeofday tv_interval);
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use ExecUtils qw(invoke stringify_args2);
+use JsonRdr;
+use HtmlMonolithWr;
 
 # Globals
 my $t0 = [&gettimeofday()];
@@ -184,22 +192,24 @@ sub init_progress_log {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {ECHO => $echo, 
+  my $options = {
+    NO_MAP => $no_map, 
+    ECHO => $echo, 
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
     LOCUS => $locus, 
+    RNA_SOURCE => $rna, 
     TISSUE => $tissue,
     TISSUES => $tissues, 
     HISTONE_ROOT => $hrd,
     HISTONE_NAME => $hname,
     EXPRESSION_ROOT => $erd, 
     EXPRESSION_FILE_TYPE => $eft, 
-    RNA_SOURCE => $rna, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
-    ANNOTATION_ADD_FIELDS => $afield_list,
+    #ANNOTATION_ADD_FIELDS => $afield_list,
     TRANSCRIPT_TYPES => $ttype_list, 
-    USE_GENES => $use_genes,
+    USE_GENES => $use_genes,	# removed from input
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
     MAX_LINK_DISTANCE => $mld, 
@@ -211,6 +221,11 @@ sub arguments {
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
+  my $make_tsv_files  = 0;	# hidden
+  my $map_file = undef;         # hidden
+  my $output_file = undef;      # hidden
+  my $annot_file = undef;       # hidden
+
   my @errors = ();
   my @dbs = ();
 
@@ -224,13 +239,18 @@ sub arguments {
   open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
-    'help|?'          => \$help,
-    'version'         => \$show_version,
-    'noecho'          => sub {$options->{ECHO} = 0},
-    'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
-    'oc=s'            => \$options->{OUT_DIR},
-    'desc=s'          => \$options->{DESCRIPTION},
-    'fdesc=s'         => # slurp the description into a scalar
+    'help'          		=> \$help,
+    'version'         		=> \$show_version,
+    'make-tsv-files'		=> \$make_tsv_files,
+    'map-file=s'		=> \$map_file,
+    'output-file=s'		=> \$output_file,
+    'annot-file=s'              => \$annot_file,
+    'no-map'          		=> \$options->{NO_MAP},
+    'noecho'          		=> sub {$options->{ECHO} = 0},
+    'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
+    'oc=s'            		=> \$options->{OUT_DIR},
+    'desc=s'          		=> \$options->{DESCRIPTION},
+    'fdesc=s'         		=> # slurp the description into a scalar
       sub {
 	my ($param, $file) = @_;
 	open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
@@ -238,13 +258,13 @@ sub arguments {
 	close($fh);
       },
     'locus=s' 			=> \$options->{LOCUS},
-    #'tissue=s' 			=> \$options->{TISSUE},
+    'rna-source=s' 		=> \$options->{RNA_SOURCE},
+    #'tissue=s' 		=> \$options->{TISSUE},
     'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-name=s' 		=> \$options->{HISTONE_NAME},
     'expression-root=s'		=> \$options->{EXPRESSION_ROOT},
     'expression-file-type=s' 	=> \$options->{EXPRESSION_FILE_TYPE},
-    'rna-source=s' 		=> \$options->{RNA_SOURCE},
     'annotation-file-name=s'	=> \$options->{ANNOTATION_FILE_NAME},
     'annotation-type=s'		=> \$options->{ANNOTATION_TYPE},
     'annotation-add-fields=s'	=> \$options->{ANNOTATION_ADD_FIELDS},
@@ -254,6 +274,12 @@ sub arguments {
     'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
     'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE}
   );
+
+  # Short-circuit recursive call (hack)
+  if ($make_tsv_files) {
+    &make_tsv_files_helper($options->{OUT_DIR}, $map_file, $annot_file);
+    return(0)
+  }
 
   # display version
   if ($show_version) {
@@ -283,6 +309,20 @@ sub arguments {
     }
   }
 
+  # locus
+  unless (defined($options->{LOCUS})) {
+    push(@errors, "You must specify -locus <locus>.");
+  } elsif (! -e $options->{LOCUS}) {
+    push(@errors, "RE locus file '$options->{LOCUS}' not found.");
+    push(@errors, "You must specify a valid locus file with -locus <locus>.");
+  }
+
+  # -rna-source
+  unless ($rtype_list =~ /\b$options->{RNA_SOURCE}\b/) {
+    push(@errors, "You must specify a valid RNA source type with -rna-source <rna>.");
+    push(@errors, "Valid RNA source types are: $rtype_list");
+  }
+
   # -tissues
   if ($options->{TISSUES} eq "") {
     push(@errors, "You must specify a (comma-separated) list of tissues with -tissues <tissues> (e.g., '$tissues').");
@@ -290,7 +330,7 @@ sub arguments {
 
   # -histone-root
   unless (-d $options->{HISTONE_ROOT}) {
-    push(@errors, "Histone root directory '" . $options->{HISTONE_ROOT} . "' does not exist or is not a directory.");
+    push(@errors, "Histone root directory '$options->{HISTONE_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
   }
 
@@ -301,18 +341,13 @@ sub arguments {
 
   # -expression-root 
   unless (-d $options->{EXPRESSION_ROOT}) {
-    push(@errors, "Expression root directory '" . $options->{EXPRESSION_ROOT} . "' does not exist or is not a directory.");
+    push(@errors, "Expression root directory '$options->{EXPRESSION_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid expression root directory with -expression-root <erd>.");
   }
 
   # -expression-file-type
   if ($options->{EXPRESSION_FILE_TYPE} eq "") {
     push(@errors, "You must specify an expression file type with -expression-file-type <eft> (e.g., '$eft').");
-  }
-
-  # -rna-source
-  if ($options->{RNA_SOURCE} eq "") {
-    push(@errors, "You must specify a valid RNA source with -rna-source <rna> (e.g., '$rna').");
   }
 
   # check that there are enough histone and expression files for the given tissues
@@ -346,12 +381,13 @@ sub arguments {
 
   # annotation-file-name
   unless (-e $options->{ANNOTATION_FILE_NAME}) {
+    push(@errors, "Annotation file '$options->{ANNOTATION_FILE_NAME}' not found.");
     push(@errors, "You must specify a valid annotation file with -annotation-file-name <afile>.");
   }
 
   # annotation-type
   unless ($atype_list =~ /\b$options->{ANNOTATION_TYPE}\b/) {
-    push(@errors, "Invalid annotation type: '$options->{ANNOTATION_TYPE}'  Valid types are: $atype_list");
+    push(@errors, "Invalid annotation type: '$options->{ANNOTATION_TYPE}'.  Valid types are: $atype_list");
     push(@errors, "You must specify a valid annotation type with -annotation-type <atype>.");
   }
 
@@ -363,11 +399,6 @@ sub arguments {
 
   # transcript-types
   # ?? $ttype_list
-
-  # locus
-  unless (defined($options->{LOCUS})) {
-    push(@errors, "You must specify -locus <locus>.");
-  }
 
   # min-feature-count
   unless ($options->{MIN_FEATURE_COUNT} > 2) {
@@ -435,7 +466,7 @@ sub run_job {
     }
   }
   # convert the command to a string
-  my $mono = "@WHICHMONO@";
+  my $mono = $job->{MONO} ? "@WHICHMONO@" : "";
   my $cmd .= $mono . " " . &ExecUtils::stringify_args2(%{$job});
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
@@ -500,7 +531,100 @@ sub run_job {
 sub output {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
-}
+  my ($opts, $registry) = @_;
+
+  my $html_file = catfile($opts->{OUT_DIR}, 'cismapper.html');
+  my $htmlwr = new HtmlMonolithWr($etc_dir, 'cismapper_template.html',
+    $html_file, 'cismapper_data.js' => 'data');
+  $htmlwr->set_logger($logger) if $logger;
+  my $jsonwr = $htmlwr->output();
+  my $out_dir = abs_path($opts->{OUT_DIR});
+  $jsonwr->str_prop('version', $version);
+  $jsonwr->str_prop('revision', $revision);
+  $jsonwr->str_prop('release', $release);
+  $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION};
+  $jsonwr->str_array_prop('cmd', @cmd);
+
+  $jsonwr->property('options');
+  $jsonwr->start_object_value();
+    $jsonwr->str_prop('locus', $opts->{LOCUS});
+    $jsonwr->str_prop('rna_source', $opts->{RNA_SOURCE});
+    $jsonwr->str_prop('tissues', $opts->{TISSUES});
+    $jsonwr->str_prop('histone_root', $opts->{HISTONE_ROOT});
+    $jsonwr->str_prop('histone_name', $opts->{HISTONE_NAME});
+    $jsonwr->str_prop('expression_root', $opts->{EXPRESSION_ROOT});
+    $jsonwr->str_prop('expression_file_type', $opts->{EXPRESSION_FILE_TYPE});
+    $jsonwr->str_prop('annotation_file_name', $opts->{ANNOTATION_FILE_NAME});
+    $jsonwr->str_prop('annotation_type', $opts->{ANNOTATION_TYPE});
+    $jsonwr->str_prop('transcript_types', $opts->{TRANSCRIPT_TYPES});
+    $jsonwr->str_prop('min_feature_count', $opts->{MIN_FEATURE_COUNT});
+    $jsonwr->str_prop('min_max_expression', $opts->{MIN_MAX_EXPRESSION});
+    $jsonwr->str_prop('max_link_distance', $opts->{MAX_LINK_DISTANCE});
+  $jsonwr->end_object_value();
+
+  $jsonwr->property('programs');
+  $jsonwr->start_array_value();
+  for (my $i = 0; $i < scalar(@jobs); $i++){
+    my $job = $jobs[$i];
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('name', $job->{name});
+    $jsonwr->str_prop('cmd', $job->{cmd});
+    $jsonwr->num_prop('status', $job->{status});
+    $jsonwr->bool_prop('oot', $job->{oot});
+    $jsonwr->num_prop('time', $job->{time});
+    if (-e $job->{messages}) {
+      $jsonwr->str_prop('messages_file', abs2rel(abs_path($job->{messages}), $out_dir))
+    }
+    $jsonwr->property('outputs');
+    $jsonwr->start_array_value();
+    if ($job->{outputs}) {
+      for (my $j = 0; $j < scalar(@{$job->{outputs}}); $j++) {
+        my $output = $job->{outputs}->[$j];
+        if (-s $output->{FILE}) {
+          $jsonwr->start_object_value();
+          if ($output->{NAME}) {
+            $jsonwr->str_prop('name', $output->{NAME});
+          } else {
+            my ($name) = fileparse($output->{FILE});
+            $jsonwr->str_prop('name', $name);
+          }
+          $jsonwr->str_prop('file', abs2rel(abs_path($output->{FILE}), $out_dir));
+          $jsonwr->end_object_value();
+        }
+      }
+    }
+    $jsonwr->end_array_value();
+    $jsonwr->end_object_value();
+  } # programs
+  $jsonwr->end_array_value();
+
+  # slurp the gene_targets file
+  my $targets_file = catdir($opts->{OUT_DIR}, 'gene_targets.tsv');
+  my @lines;
+  open my $fh, '<', $targets_file or die("Can't open targets file $targets_file: $!"); 
+  @lines = <$fh>;
+  close $fh;
+
+  $jsonwr->property('regulatory_links');
+  $jsonwr->start_array_value();
+  for (@lines) {
+    my @fields = split '\t';
+    next if ($fields[0] eq "Gene_ID");	# skip header line
+    $jsonwr->start_object_value();
+    $jsonwr->str_prop('gene_id', $fields[0]);
+    $jsonwr->str_prop('gene_name', $fields[1]);
+    $jsonwr->str_prop('tss_id', $fields[2]);
+    $jsonwr->str_prop('re_locus', $fields[3]);
+    $jsonwr->num_prop('distance', $fields[4]);
+    $jsonwr->str_prop('correlation_sign', $fields[5]);
+    $jsonwr->num_prop('score', $fields[6]);
+    $jsonwr->num_prop('adjusted_score', $fields[7]);
+    $jsonwr->end_object_value();
+  }
+  $jsonwr->end_array_value();
+
+  $htmlwr->output();
+} # output
 
 sub create_config_file{
   my ($opts, $registry) = @_;
@@ -564,9 +688,38 @@ sub build_map {
     '-LocusFileName', $opts->{LOCUS},
     '-MapFileName', $map_file
   );
+  push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # build_map
+
+sub make_tsv_files {
+  $logger->trace("call make_tsv_files") if $logger;
+  my ($opts, $registry) = @_;
+  my $t_make_tsv_files_start = [&gettimeofday()];
+  #my $full_timeout = &time_allocate($opts, "predict_links");
+  my $full_timeout = undef;
+
+  my $timeout = undef;
+  if (defined($full_timeout)) {
+    $timeout = $full_timeout - int(&tv_interval($t_make_tsv_files_start, [&gettimeofday()]) + 0.5);
+    last if $timeout <= 0;
+  }
+
+  my $job_id = 'make_tsv_files';
+  my $mono = 0;
+  my $prog = 'cismapper';
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  my $annot_file = $opts->{ANNOTATION_FILE_NAME};
+  my @args = (
+    '-make-tsv-files',
+    '-oc', $opts->{OUT_DIR},
+    '-map-file', $map_file,
+    '-annot-file', $annot_file
+  );
+  &run_job($opts, $registry, $job_id, [], {
+    MONO => $mono, PROG => $prog, BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+} # make_tsv_files
 
 sub predict_links {
   $logger->trace("call PredictLinks") if $logger;
@@ -583,7 +736,7 @@ sub predict_links {
 
   my $job_id = 'predict_links';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
+  my $links_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? "gene_links.tsv" : "tss_links.tsv");
   my @args = (
     '-Mode', 'PredictLinks', 
     '-MapFileName', $map_file,
@@ -591,7 +744,7 @@ sub predict_links {
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_links
 
 sub predict_targets{
@@ -609,7 +762,7 @@ sub predict_targets{
 
   my $job_id = 'predict_targets';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $targets_file = catdir($opts->{OUT_DIR}, 'targets.tsv');
+  my $targets_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_targets.tsv' : 'tss_targets.tsv');
   my @args = (
     '-Mode', 'PredictTargets', 
     '-MapFileName', $map_file,
@@ -617,10 +770,10 @@ sub predict_targets{
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_targets
 
-sub predict_elements{
+sub predict_elements {
   $logger->trace("call PredictElements") if $logger;
   my ($opts, $registry) = @_;
   my $t_predict_elements_start = [&gettimeofday()];
@@ -635,18 +788,36 @@ sub predict_elements{
 
   my $job_id = 'predict_elements';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $elements_file = catdir($opts->{OUT_DIR}, 'elements.tsv');
-  my @args = (
-    '-Mode', 'PredictElements', 
-    '-MapFileName', $map_file,
-    '-OutputFile', $elements_file
-  );
-  push (@args, '-UseGenes') if ($opts->{USE_GENES});
+  my $elements_file = catdir($opts->{OUT_DIR}, $opts->{USE_GENES} ? 'gene_elements.tsv' : 'tss_elements.tsv');
+
+  my $prog;
+  my @args;
+  my $mono;
+  if ($opts->{USE_GENES}) {
+    $mono = 0;
+    $prog = 'cismapper';
+    @args = (
+      '-output-tsv-files',
+      '-oc', $opts->{OUT_DIR},
+      '-map-file', $map_file,
+      '-output-file', $elements_file
+    );
+  } else {
+    $mono = 1;
+    $prog = 'CisMapper.exe';
+    @args = (
+      '-Mode', 'PredictElements',
+      '-MapFileName', $map_file,
+      '-OutputFile', $elements_file
+    );
+  }
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => $mono, PROG => $prog, BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+
+  return 1;
 } # predict_elements
 
-sub browser_track{
+sub browser_track {
   $logger->trace("call BrowserTrackFromMap") if $logger;
   my ($opts, $registry) = @_;
   my $t_browser_track_start = [&gettimeofday()];
@@ -673,8 +844,248 @@ sub browser_track{
   open(my $fh, ">", $track_file);
   close($fh);
   &run_job($opts, $registry, $job_id, [], {
-    PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # browser_track
+
+#
+# Compute the p-value of the minimum of n p-values.
+#
+sub ev {
+  my ($p, $n) = @_;
+  my $pv = $p*$n;
+  return($pv <= 0.001 ? $pv : 1 - (1-$p)**$n);
+}
+
+sub make_tsv_files_helper {
+  my ($outdir, $map_file, $annot_file) = @_;
+  my ($fh, @lines);
+
+  # Create a gene_id to gene_name dictionary
+  my %gene_id_to_name = {};
+  open $fh, '<', $annot_file or die $!;
+  while (<$fh>) {
+    my @fields = split '\t';
+    my $data = $fields[8];
+    @fields = split ';', $data;
+    my ($gene_id, $gene_name) = ("", "");
+    for (@fields) {
+      if (/^\s*(\S+)\s+"(\S+)"/) {
+        if ($1 eq "gene_id") {
+          my $id = $2;
+          $id =~ /^([^\.]+)/;
+          $gene_id = $1;
+        }
+        $gene_name = $2 if ($1 eq "gene_name");
+      }
+    }
+    #print "ID: $gene_id NAME: $gene_name\n\n";
+    if ($gene_id) { $gene_id_to_name{$gene_id} = $gene_name ? $gene_name : "."; }
+  }
+  close $fh;
+
+  # slurp the map file
+  open $fh, '<', $map_file or die("Can't open map file $map_file: $!"); 
+  @lines = <$fh>;
+  close $fh;
+  
+  # Get the TSS and gene score: minimum score over all its links
+  # and save the other value in arrays.
+  # Adjust the TSS scores for the number of loci.
+
+  # @scores		the raw link score, indexed by line number in the map file
+  # %re_scores		minimum TSS score adjusted by number of REs linked to it
+  # %tss_scores		minimum re_score of a TSS, adjusted by the number TSSes
+  # %gene_scores	minimum re_score of a gene, adjusted by the number genes
+  # %re_count		number of REs linked to the TSS
+
+  my $file;
+  my $have_tss_info = 0;
+  my (@tsses, @genes, @new, @loci, @corrs, @scores);
+  my (%re_scores, %tss_scores, %gene_scores, %re_count, %tss_count, %tss_to_gene, %tsses, %genes);
+  for (@lines) {
+    chomp;
+    my @fields = split /\t/;
+    my $tss = $fields[3];
+    my $locus = $fields[6];
+    my $corr = $fields[7] > 0 ? 0 : 1;
+    my $score = $fields[8];
+    my $gene = $fields[11];
+    push @loci, $locus;
+    push @corrs, $corr;
+    push @scores, $score;
+    push @tsses, $tss;
+    push @genes, $gene;
+    # Update the count of the number of Loci for this TSS.
+    $re_count{$tss} = defined $re_count{$tss} ? $re_count{$tss}+1 : 1;
+    # Save minimum link score for TSS.
+    $re_scores{$tss} = $score if (! defined($re_scores{$tss}) || $score < $re_scores{$tss});
+    # Keep track of gene for this TSS.
+    $tss_to_gene{$tss} = $gene;
+    # Update the count of the number TSSes for this Gene.
+    $tss_count{$gene} = defined $tss_count{$gene} ? $tss_count{$gene}+1 : 1;
+    # Keep track of distinct tsses and genes.
+    $tsses{$tss} = 1;
+    $genes{$gene} = 1;
+    $have_tss_info = 1 if (!$have_tss_info && $tss ne $gene);
+  }
+
+  # Adjust the re_score for the number of loci linked to the TSS.
+  my $n_tsses = (keys %re_scores);
+  foreach my $tss (keys %re_scores) {
+    my $n_loci = $re_count{$tss};
+    my $re_score = $re_scores{$tss};
+    $re_score = $re_scores{$tss} = &ev($re_score, $n_loci);
+    # Adjust the re_score for the number of TSSes to get the tss_score.
+    $tss_scores{$tss} = &ev($re_score, $n_tsses);
+    # Save minimum RE score for this gene.
+    my $gene = $tss_to_gene{$tss};
+    $gene_scores{$gene} = $re_score if (! defined($gene_scores{$gene}) || $re_score < $gene_scores{$gene});
+  }
+
+  # Adjust the gene_score for the number of its TSSes
+  # and then for the number of genes.
+  my $n_genes = (keys %genes);
+  foreach my $gene (keys %gene_scores) {
+    my $gene_score = $gene_scores{$gene};
+    $gene_scores{$gene} = &ev($gene_score, $tss_count{$gene});
+    $gene_score = $gene_scores{$gene};
+    $gene_scores{$gene} = &ev($gene_score, $n_genes);
+  }
+
+  # Put the adjusted scores into arrays to make sorting faster.
+  my (@re_scores, @tss_scores, @gene_scores);
+  for (@lines) {
+    my @fields = split /\t/;
+    my $tss = $fields[3];
+    my $score = $fields[8];
+    push @re_scores, $re_scores{$tss};
+    push @tss_scores, $tss_scores{$tss};
+    push @gene_scores, $gene_scores{$tss};
+  }
+
+  # Links List
+  #
+  # Sort links by TSS score, 
+  # then by TSS ID,
+  # then by correlation direction,
+  # then by locus.
+  @new = @lines[ 
+      sort {
+        $tss_scores[$a] <=> $tss_scores[$b] ||
+        $tsses[$a] cmp $tsses[$b] ||
+        $corrs[$a] <=> $corrs[$b] ||
+        $loci[$a] cmp $loci[$b]
+      }0..$#lines
+    ];
+  my $links_file = catdir($outdir, 'links.tsv');
+  open $fh, '>', $links_file or die("Can't open links file $links_file: $!"); 
+  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\tScore\tRE_Score\tTSS_Score\tGene_Score\tDistance\tHistone\tGene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_gene\tNum_Genes\n");
+  for (@new) {
+    my @fields = split /\t/;
+    my $tss = $fields[3];
+    my $score = $fields[8];
+    my $gene = $fields[11];
+    my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
+    my $n_loci = $re_count{$tss};
+    my $adjusted_score = &ev($score, $n_loci);
+    printf($fh "%s\t%s:%d-%d\t%s\t%s\t%.5f\t", $tss, @fields[0..2], @fields[5..7]);
+    printf($fh "%.3e\t%.5e\t%.5e\t%.5e\t", $score, $re_scores{$tss}, $tss_scores{$tss}, $gene_scores{$gene});
+    printf($fh "%d\t%s\t%s\t%s\t", @fields[9..11], $gene_name);
+    printf($fh "%d\t%d\t%d\t%d\n", $re_count{$tss}, $n_tsses, $tss_count{$gene}, $n_genes);
+  }
+  close $fh;
+
+  # TSS Targets and Elements List
+  my ($efh, $tfh);
+  my $targets_file = catdir($outdir, 'tss_targets.tsv');
+  my $elements_file = catdir($outdir, 'tss_elements.tsv');
+  if ($have_tss_info) {
+    # Sort links by the adjusted minimum TSS score,
+    # then by score,
+    # then by TSS ID
+    # then by locus.
+    @new = @lines[ 
+	sort {
+	  $tss_scores[$a] <=> $tss_scores[$b] ||
+	  $scores[$a] <=> $scores[$b] ||
+	  $tsses[$a] cmp $tsses[$b] ||
+	  $loci[$a] cmp $loci[$b]
+	}0..$#lines
+      ];
+    open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
+    open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
+    printf($efh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($tfh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    for (@new) {
+      my @fields = split /\t/;
+      my $tss = $fields[3];
+      my $locus = $fields[6];
+      my $corr = $fields[7] > 0 ? 0 : 1;
+      my $score = $fields[8];
+      my $distance = $fields[9];
+      my $gene = $fields[11];
+      my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
+      # targets
+      if ($tsses{$tss}) {
+	 printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+	   $tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
+         $tsses{$tss} = 0;
+      }
+      # elements
+      printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+	$tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
+    }
+    close $tfh;
+    close $efh;
+  } else {
+    unlink $targets_file if (-e $targets_file);
+    unlink $elements_file if (-e $elements_file);
+  }
+
+  # Gene Targets and Elements Lists
+  #
+  # Sort links by the adjusted minimum gene score, 
+  # then by link score,
+  # then by gene ID,
+  # then by locus.
+  @new = @lines[ 
+      sort {
+        $gene_scores[$a] <=> $gene_scores[$b] ||
+        $scores[$a] <=> $scores[$b] ||
+        $genes[$a] cmp $genes[$b] ||
+	$loci[$a] cmp $loci[$b]
+      }0..$#lines
+    ];
+  $targets_file = catdir($outdir, 'gene_targets.tsv');
+  $elements_file = catdir($outdir, 'gene_elements.tsv');
+  open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
+  open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
+  printf($tfh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($efh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  for (@new) {
+    my @fields = split /\t/;
+    my $tss = $fields[3];
+    my $locus = $fields[6];
+    my $corr = $fields[7] > 0 ? 0 : 1;
+    my $score = $fields[8];
+    my $distance = $fields[9];
+    my $gene = $fields[11];
+    my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
+    # targets
+    if ($genes{$gene}) {
+      printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+        $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
+      $genes{$gene} = 0;
+    }
+    # elements
+    printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+      $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
+  }
+  close $tfh;
+  close $efh;
+
+  exit(0);
+} # make_tsv_files_helper
 
 sub main {
   my $commandline = join " ", @cmd;
@@ -686,13 +1097,20 @@ sub main {
 
   &create_config_file($opts, $registry);
 
-  &build_map($opts, $registry);
-  &predict_links($opts, $registry);
-  &predict_targets($opts, $registry);
-  &predict_elements($opts, $registry);
-  &browser_track($opts, $registry);
+  &build_map($opts, $registry) unless ($opts->{NO_MAP});
+  &make_tsv_files($opts, $registry);
+  #&browser_track($opts, $registry);
 
-  &output();
+  #&predict_links($opts, $registry);    # pretty useless
+  #&predict_targets($opts, $registry);   # "TSS Targets List"
+  #&predict_elements($opts, $registry);  # "TSS Elements List"
+  #&browser_track($opts, $registry);
+  #$opts->{USE_GENES} = 1;
+  #&predict_links($opts, $registry);    # identical to gene_targets
+  #&predict_targets($opts, $registry);   # "Gene Targets List" of paper.
+  #&predict_elements($opts, $registry);  # "Gene Elements List" of paper.
+
+  &output($opts, $registry);
 
   print $progress_log "Done\n";
   close($progress_log);

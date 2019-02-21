@@ -54,10 +54,10 @@ namespace Genomics
             processed_transcript = 0x02,
         };
 
-		/// <summary>
-		/// The gencode files.
-		/// </summary>
-		private static readonly Dictionary<string, GtfGencodeFile> GencodeFiles = new Dictionary<string, GtfGencodeFile>();
+	/// <summary>
+	/// The gencode files.
+	/// </summary>
+	private static readonly Dictionary<string, GtfGencodeFile> GencodeFiles = new Dictionary<string, GtfGencodeFile>();
 
         /// <summary>
         /// Cache of valid transcript sets. Key is filename.TranscriptType.TrascriptType...
@@ -69,7 +69,6 @@ namespace Genomics
         /// </summary>
         private static readonly Dictionary<string, HashSet<string>> staticValidGenes = new Dictionary<string, HashSet<string>>();
 
-
         /// <summary>
         /// Cache of  ordered gene locations.
         /// </summary>
@@ -78,7 +77,7 @@ namespace Genomics
         /// <summary>
         /// The valid types backint the ValidGeneTypes property
         /// </summary>
-		private TranscriptType[] validTranscriptTypes;
+	private TranscriptType[] validTranscriptTypes;
 
         /// <summary>
         /// Filename of this instance
@@ -90,20 +89,20 @@ namespace Genomics
         /// </summary>
         abstract protected string Feature { get; }
 
-		/// <summary>
+	/// <summary>
         /// Load the specified filename and feature.
         /// </summary>
         /// <param name="filename">Filename.</param>
         /// <param name="feature">Feature.</param>
         public static GtfGencodeFile LoadGenes(string filename)
-		{
+	{
             if (!GencodeFiles.ContainsKey(filename + "_gene"))
-			{
+	    {
                 GencodeFiles.Add(filename, new GtfGencodeGeneFile(filename));
-			}
+	    }
 
-			return GencodeFiles [filename];
-		}
+	    return GencodeFiles [filename];
+	}
 
         public static GtfGencodeFile LoadTranscripts(string filename)
         {
@@ -115,32 +114,33 @@ namespace Genomics
             return GencodeFiles [filename];
         }
 
-		/// <summary>
-		/// Initializes a new instance of the <see cref="Genomics.GtfGencodeFile"/> class.
-		/// </summary>
-		/// <param name="filename">Filename.</param>
-		protected GtfGencodeFile(string filename)
+	/// <summary>
+	/// Initializes a new instance of the <see cref="Genomics.GtfGencodeFile"/> class.
+	/// </summary>
+	/// <param name="filename">Filename.</param>
+	protected GtfGencodeFile(string filename)
             : base (filename, new Layout 
-				{
-					Chromosome = 0,
-					Start = 3,
-					End = 4,
-					Strand = 6,
-					Name = 8
-            })
-		{
-            this.filename = filename;
-        }
+	     {
+		  Chromosome = 0,
+		  Start = 3,
+		  End = 4,
+		  Strand = 6,
+		  Name = 8
+             }
+          )
+	  {
+	      this.filename = filename;
+	  }
 
-		/// <summary>
-		/// Queries the interface.
-		/// </summary>
-		/// <returns>The interface.</returns>
-		/// <param name="t">T.</param>
-		override protected object QueryInterface(Type t)
-		{
-			return t == typeof(IAnnotation) ? new AnnotationProxy(this) as IAnnotation : base.QueryInterface(t);
-		}
+	/// <summary>
+	/// Queries the interface.
+	/// </summary>
+	/// <returns>The interface.</returns>
+	/// <param name="t">T.</param>
+	override protected object QueryInterface(Type t)
+	{
+		return t == typeof(IAnnotation) ? new AnnotationProxy(this) as IAnnotation : base.QueryInterface(t);
+	}
 
         /// <summary>
         /// Gets or sets the valid gene types.
@@ -189,9 +189,9 @@ namespace Genomics
         }
 
         /// <summary>
-        /// Gets the valid genes.
+        /// Gets the valid transcripts.
         /// </summary>
-        /// <returns>The valid genes.</returns>
+        /// <returns>The valid transcripts.</returns>
         public HashSet<string> ValidTranscripts
         {
             get
@@ -224,7 +224,7 @@ namespace Genomics
         {
             get
             {
-				var key = GenerateKey(this.validTranscriptTypes);
+		var key = GenerateKey(this.validTranscriptTypes);
 
                 if (!staticOrderedTranscriptLocations.ContainsKey(key))
                 {
@@ -259,124 +259,118 @@ namespace Genomics
             }
         }
 
-		/// <summary>
-		/// Parses the fields.
-		/// </summary>
-		/// <param name="fields">Fields.</param>
-		/// <param name="layout">Layout.</param>
-		/// <param name="data">Data.</param>
-		/// <param name="entryCount">Entry count.</param>
-        protected override void ParseFields(string[] fields, Layout layout, List<Tuple<Genomics.Location, string>> data, ref int entryCount)
-		{
-            if (fields[0][0] == '#')
-            {
-                return;
-            }
+	/// <summary>
+	/// Parses the fields.
+	/// </summary>
+	/// <param name="fields">Fields.</param>
+	/// <param name="layout">Layout.</param>
+	/// <param name="data">Data.</param>
+	/// <param name="entryCount">Entry count.</param>
+        protected override void ParseFields(string[] fields, Layout layout, List<Tuple<Genomics.Location, string>> data, ref int entryCount) {
+            if (fields[0][0] == '#') { return; }
 
-            if (fields [2] != this.Feature)
-            {
-                return;
-            }
+            if (fields [2] != this.Feature) { return; }
 
-			var nameData = ParseNameData(fields [layout.Name]);
+  	    var nameData = ParseNameData(fields [layout.Name]);
 
             var startSite = new Genomics.Location
-			{
-				Start = int.Parse(fields [layout.Start]),
-				End = int.Parse(fields [layout.End])
-			};
+	    {
+		Start = int.Parse(fields [layout.Start]),
+		End = int.Parse(fields [layout.End])
+	    };
 
-			linecount++;
-			if (linecount % 10000 == 0)
-			{
-				Console.WriteLine(linecount);
-			}
+	    linecount++;
+	    if (linecount % 10000 == 0)
+	    {
+		Console.WriteLine(linecount);
+	    }
 
-			var name = nameData["transcript_id"];
-			string geneName = nameData["gene_id"];
+	    var name = nameData["transcript_id"];
+	    string geneName = nameData["gene_id"];
 
             var location = new Genomics.Location
-			{
-				Name = nameData["transcript_id"],
-				Chromosome = fields [layout.Chromosome], 
-				Start = int.Parse(fields [layout.Start]),
-				End = int.Parse(fields [layout.End]),
-				Strand = fields [layout.Strand],
-				Data = fields,
-				AdditionalFields = nameData,
-				AlternateName = geneName + "." + startSite.DirectionalStart
-			};
+	    {
+		Name = nameData["transcript_id"],
+		Chromosome = fields [layout.Chromosome], 
+		Start = int.Parse(fields [layout.Start]),
+		End = int.Parse(fields [layout.End]),
+		Strand = fields [layout.Strand],
+		Data = fields,
+		AdditionalFields = nameData,
+		AlternateName = geneName + "." + startSite.DirectionalStart
+	    };
 
-            data.Add(new Tuple<Genomics.Location, string>(
-				location,
-				nameData["transcript_id"]));
-		}
-
-		private int linecount = 0;
+	    data.Add(new Tuple<Genomics.Location, string>(
+		location,
+		nameData["transcript_id"])
+	    );
+	}
+        
+        private int linecount = 0;
 
         /// <summary>
         /// Parses the name data producing a dictionary of all named data element lists
         /// </summary>
         /// <returns>The name data.</returns>
         /// <param name="name">Name.</param>
-		protected Dictionary<string, string> ParseNameData(string name)
-		{
-			return  name.Split(';').Where(x => !string.IsNullOrWhiteSpace(x))
-					.Select(x =>
-						{
-							var fields = x.Trim().Split(' ');
-							var value = (fields[0] == "level" ? fields[1] : fields[1].Replace("\"", "")).Trim();
+	protected Dictionary<string, string> ParseNameData(string name)
+        {
+            return  name.Split(';').Where(x => !string.IsNullOrWhiteSpace(x))
+	        .Select(x =>
+		    {
+			var fields = x.Trim().Split(' ');
+			var value = (fields[0] == "level" ? fields[1] : fields[1].Replace("\"", "")).Trim();
 
-							if (fields[0] == "gene_id" || fields[0] == "transcript_id")
-							{
-								value = value.Split('.')[0].Trim();
-							}
-	          
-							return new 
-							{
-								Key = fields[0],
-								Value = value
-							};
-						})
-	                    .ToLookup(x => x.Key, x => x.Value)
-	                    .ToDictionary(x => x.Key, x => x.First()); // Only unused fields 'ont' and 'tag' are multiply used per transcript
-		}
+			if (fields[0] == "gene_id" || fields[0] == "transcript_id")
+			{
+			    value = value.Split('.')[0].Trim();
+			}
+
+			return new 
+			{
+			    Key = fields[0],
+			    Value = value
+			};
+		      }
+                )
+
+		.ToLookup(x => x.Key, x => x.Value)
+		.ToDictionary(x => x.Key, x => x.First()); // Only unused fields 'ont' and 'tag' are multiply used per transcript
+        }
 
         /// <summary>
         /// Generates keys for cached data
         /// </summary>
         /// <returns>The key.</returns>
         /// <param name="types">Types.</param>
-        string GenerateKey(TranscriptType[] types)
-		{
-			if (types == null)
-			{
-				throw new Exception("Transcript types not set in annotation implementation " + System.Reflection.MethodInfo.GetCurrentMethod().Name);
-			}
+        string GenerateKey(TranscriptType[] types) {
+	    if (types == null)
+	    {
+		throw new Exception("Transcript types not set in annotation implementation " + System.Reflection.MethodInfo.GetCurrentMethod().Name);
+	    }
             return this.filename + "." + string.Join(".", types.OrderBy(x => x).Select(x => x.ToString()));
         }
 
-		private class AnnotationProxy : IAnnotation
-		{
-			private readonly GtfGencodeFile data;
+	private class AnnotationProxy : IAnnotation
+	{
+	    private readonly GtfGencodeFile data;
+	    public AnnotationProxy(GtfGencodeFile data)
+	    {
+		this.data = data;
+	    }
 
-			public AnnotationProxy(GtfGencodeFile data)
-			{
-				this.data = data;
-			}
-
-			override public string[] ValidTranscriptTypes { get { return this.data.ValidTranscriptTypes; } set { this.data.ValidTranscriptTypes = value; } }
+	    override public string[] ValidTranscriptTypes { get { return this.data.ValidTranscriptTypes; } set { this.data.ValidTranscriptTypes = value; } }
             override public HashSet<string> ValidGenes { get { return this.data.ValidGenes; } }
-			override public HashSet<string> ValidTranscripts { get { return this.data.ValidTranscripts; } }
-			override public Dictionary<string, List<Genomics.Location>> OrderedTranscriptLocations { get { return this.data.OrderedTranscriptLocations; } }
-			override public Dictionary<string, Dictionary<int, List<Genomics.Location>>> IndexedTranscriptLocations { get { return this.data.IndexedTranscriptLocations; } }
-			override public int MaxFeatureSize { get { return this.data.MaxFeatureSize; } }
-			// Analysis disable AccessToStaticMemberViaDerivedType
-			// Analysis disable MemberHidesStaticFromOuterClass
-			override public int IndexSize { get { return GtfGencodeFile.IndexSize; } }
-			// Analysis restore MemberHidesStaticFromOuterClass
-			// Analysis restore AccessToStaticMemberViaDerivedType
-		}
+	    override public HashSet<string> ValidTranscripts { get { return this.data.ValidTranscripts; } }
+	    override public Dictionary<string, List<Genomics.Location>> OrderedTranscriptLocations { get { return this.data.OrderedTranscriptLocations; } }
+	    override public Dictionary<string, Dictionary<int, List<Genomics.Location>>> IndexedTranscriptLocations { get { return this.data.IndexedTranscriptLocations; } }
+	    override public int MaxFeatureSize { get { return this.data.MaxFeatureSize; } }
+	    // Analysis disable AccessToStaticMemberViaDerivedType
+	    // Analysis disable MemberHidesStaticFromOuterClass
+	    override public int IndexSize { get { return GtfGencodeFile.IndexSize; } }
+	    // Analysis restore MemberHidesStaticFromOuterClass
+	    // Analysis restore AccessToStaticMemberViaDerivedType
+	}
     }
 }
 

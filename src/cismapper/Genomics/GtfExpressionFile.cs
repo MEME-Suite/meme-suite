@@ -92,75 +92,75 @@ namespace Genomics
                 false)
         {
             this.expressionType = type;
-			this.Annotation = annotation;
+	    this.Annotation = annotation;
 
             ParseFile();
         }
 
-		/// <summary>
-		/// Initializes a new instance of the <see cref="Genomics.GtfExpressionFile"/> class.
-		/// </summary>
-		/// <param name="type">Type.</param>
-		/// <param name="filename">Filename.</param>
-		public GtfExpressionFile(ExpressionType type, string filename)
-			: base(filename, new Layout 
+	/// <summary>
+	/// Initializes a new instance of the <see cref="Genomics.GtfExpressionFile"/> class.
+	/// </summary>
+	/// <param name="type">Type.</param>
+	/// <param name="filename">Filename.</param>
+	public GtfExpressionFile(ExpressionType type, string filename)
+		: base(filename, new Layout 
+			{
+				Chromosome = 0,
+				Start = 3,
+				End = 4,
+				Strand = 6,
+				Name = 8
+			},
+			false)
+	{
+		this.expressionType = type;
+
+		ParseFile();
+	}
+
+	/// <summary>
+	/// Queries the interface.
+	/// </summary>
+	/// <returns>The interface.</returns>
+	/// <param name="t">T.</param>
+	override protected object QueryInterface(Type t)
+	{
+		if (t == typeof(IExpressionData))
+		{
+			return new ExpressionDataProxy(this) as IExpressionData;
+		}
+
+		return base.QueryInterface(t);
+	}
+
+	/// <summary>
+	/// Gets a value indicating whether this instance is valid transcript name.
+	/// </summary>
+	/// <value><c>true</c> if this instance is valid transcript name; otherwise, <c>false</c>.</value>
+	protected Func<string, bool> IsValidTranscriptName
+	{
+		get
+		{
+			return Helpers.CheckInit(
+				ref this.isValidTranscriptName,
+				() =>
 				{
-					Chromosome = 0,
-					Start = 3,
-					End = 4,
-					Strand = 6,
-					Name = 8
-				},
-				false)
-		{
-			this.expressionType = type;
-
-			ParseFile();
-		}
-
-		/// <summary>
-		/// Queries the interface.
-		/// </summary>
-		/// <returns>The interface.</returns>
-		/// <param name="t">T.</param>
-		override protected object QueryInterface(Type t)
-		{
-			if (t == typeof(IExpressionData))
-			{
-				return new ExpressionDataProxy(this) as IExpressionData;
-			}
-
-			return base.QueryInterface(t);
-		}
-
-		/// <summary>
-		/// Gets a value indicating whether this instance is valid transcript name.
-		/// </summary>
-		/// <value><c>true</c> if this instance is valid transcript name; otherwise, <c>false</c>.</value>
-		protected Func<string, bool> IsValidTranscriptName
-		{
-			get
-			{
-				return Helpers.CheckInit(
-					ref this.isValidTranscriptName,
-					() =>
+					if (this.Annotation == null)
 					{
-						if (this.Annotation == null)
-						{
-							return transcriptName => true;
-						}
-						else
-						{
-							return transcriptName => this.Annotation.ValidTranscripts.Contains(transcriptName);
-						}
-					});
-			}
+						return transcriptName => true;
+					}
+					else
+					{
+						return transcriptName => this.Annotation.ValidTranscripts.Contains(transcriptName);
+					}
+				});
 		}
+	}
 
-		/// <summary>
-		/// Gets or sets the annotation.
-		/// </summary>
-		/// <value>The annotation.</value>
+	/// <summary>
+	/// Gets or sets the annotation.
+	/// </summary>
+	/// <value>The annotation.</value>
 		protected IAnnotation Annotation { get; set; }
 
         /// <summary>
@@ -198,11 +198,11 @@ namespace Genomics
                     () => this.Transcripts
                         .ToLookup(x => x.Value.AlternateName, x => x.Value)
                         .ToDictionary(x => x.Key, x => 
-                        {
-                            var gene = x.First();
-                            gene.Score = x.Sum(y => y.Score);
-                            return gene;
-                        }));
+			  {
+			      var gene = x.First();
+			      gene.Score = x.Sum(y => y.Score);
+			      return gene;
+			  }));
             }
         }
 
@@ -220,14 +220,14 @@ namespace Genomics
 
             if (EntryTypeFieldFormat [expressionType] == fields [2])
             {
-				string geneName = "";
-				List<string> transcriptNames = ParseNameData(fields [layout.Name], ref entryCount, out geneName);
+		string geneName = "";
+		List<string> transcriptNames = ParseNameData(fields [layout.Name], ref entryCount, out geneName);
 
                 var startSite = new Genomics.Location
-				{
-				    Start = int.Parse(fields [layout.Start]),
-					End = int.Parse(fields [layout.End])
-				};
+		    {
+			Start = int.Parse(fields [layout.Start]),
+			End = int.Parse(fields [layout.End])
+		    };
 
                 foreach (string transcriptName in transcriptNames)
                 {
@@ -241,15 +241,15 @@ namespace Genomics
                         End = int.Parse(fields [layout.End]),
                         Strand = fields [layout.Strand],
                         Score = expressionLevel,
-						Data = fields,
+			Data = fields,
                         AlternateName = geneName
                     };
 
-					// Short expression only measures exons, so use each exon
-					// start as it's own 'transcript' and 'gene'
+		    // Short expression only measures exons, so use each exon
+		    // start as it's own 'transcript' and 'gene'
                     if (expressionType == ExpressionType.Short)
                     {
-						name = transcriptName + "." + location.DirectionalStart;
+			name = transcriptName + "." + location.DirectionalStart;
 
                         location = new Genomics.Location
                         {
@@ -259,17 +259,14 @@ namespace Genomics
                             End = int.Parse(fields [layout.End]),
                             Strand = fields [layout.Strand],
                             Score = expressionLevel,
-							Data = fields,
+			    Data = fields,
                             AlternateName = geneName
                         };
                     }
 
-                    if (this.IsValidTranscriptName(name))
-					{
-                        data.Add(new Tuple<Genomics.Location, string>(
-							location,
-							name));
-					}
+                    if (this.IsValidTranscriptName(name)) {
+			 data.Add(new Tuple<Genomics.Location, string>(location, name));
+		    }
                 }
             }
         }
@@ -303,7 +300,7 @@ namespace Genomics
                 transcriptNames.RemoveRange(1, transcriptNames.Count - 1);
             }
 
-			geneName = data["gene_id"].Select(x => x.Split('.') [0]).First();
+	    geneName = data["gene_id"].Select(x => x.Split('.') [0]).First();
 
             var expressionData = data
                 .Where(x => ExpressionFieldFormat[expressionType].IsMatch(x.Key))

@@ -7,6 +7,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 PROGRAM_ICONS = \
   ame_icon.png \
   centrimo_icon.png \
+  cismapper_icon.png \
   dreme_icon.png \
   fimo_icon.png \
   glam2_icon.png \
