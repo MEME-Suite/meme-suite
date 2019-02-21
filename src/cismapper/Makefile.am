@@ -1,10 +1,10 @@
-cismappersharedlibdir=$(pkglibir)
-cismappersharedlib_SCRIPTS = Shared.dll
-cismappersharedlib_references = \
+cismapperlibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+cismapperlibexec_SCRIPTS = Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll
+Shared_references = \
   -r:System \
-	-r:System.xml \
-	-r:System.xml.Linq
-cismappersharedlib_sources = \
+	-r:System.Xml \
+	-r:System.Xml.Linq
+Shared_SOURCES = \
 	Shared/Properties/AssemblyInfo.cs \
 	Shared/Args.cs \
 	Shared/Base.cs \
@@ -14,29 +14,25 @@ cismappersharedlib_sources = \
 	Shared/IUnknown.cs \
 	Shared/RegressionConfig.cs
 
-Shared.dll: $(cismappersharedlib_sources)
-	$(MCS) $(cismappersharedlib_references) -target:library -out:$@ $^ 
+Shared.dll: $(Shared_SOURCES)
+	$(MCS) $(Shared_references) -target:library -out:$@ $^ 
 
-cismappertoolslibdir=$(pkglibir)
-cismappertoolslib_SCRIPTS = Tools.dll
-cismappertoolslib_references = \
+Tools_references = \
   -r:System 
-cismappertoolslib_sources = \
+Tools_SOURCES = \
 	Tools/Properties/AssemblyInfo.cs \
 	Tools/Stats.cs \
 	Tools/Utilities.cs
-cismappertoolslib_extra = Tools/RegressionHelpers.R
+Tools_extra = Tools/RegressionHelpers.R
 
-Tools.dll: $(cismappertoolslib_sources)
-	$(MCS) $(cismappertoolslib_references) -target:library -out:$@ $^ 
+Tools.dll: $(Tools_SOURCES)
+	$(MCS) $(Tools_references) -target:library -out:$@ $^ 
 
-cismapperdatalibdir=$(pkglibir)
-cismapperdatalib_SCRIPTS = Data.dll
-cismapperdatalib_references = \
+Data_references = \
 	-r:Shared.dll \
   -r:System \
 	-r:Tools.dll
-cismapperdatalib_sources = \
+Data_SOURCES = \
 	Data/Properties/AssemblyInfo.cs \
 	Data/AxisDescription.cs \
 	Data/Calculations.cs \
@@ -50,17 +46,15 @@ cismapperdatalib_sources = \
 	Data/Stats.cs \
 	Data/Tables.cs
 
-Data.dll: Shared.dll Tools.dll $(cismapperdatalib_sources)
-	$(MCS) $(cismapperdatalib_references) -target:library -out:$@ $(cismapperdatalib_sources)
+Data.dll: Shared.dll Tools.dll $(Data_SOURCES)
+	$(MCS) $(Data_references) -target:library -out:$@ $(Data_SOURCES)
 
-cismappergenomicslibdir=$(pkglibir)
-cismappergenomicslib_SCRIPTS = Genomics.dll
-cismappergenomicslib_references = \
+Genomics_references = \
 	-r:Data.dll \
 	-r:Shared.dll \
   -r:System \
 	-r:Tools.dll
-cismappergenomicslib_sources = \
+Genomics_SOURCES = \
 	Genomics/Properties/AssemblyInfo.cs \
 	Genomics/Alphabets.cs \
 	Genomics/BedExpressionFile.cs \
@@ -85,17 +79,15 @@ cismappergenomicslib_sources = \
   Genomics/TRFScorer.cs \
   Genomics/TssRegulatoryMap.cs
 
-Genomics.dll: Data.dll Shared.dll Tools.dll $(cismappergenomicslib_sources)
-	$(MCS) $(cismappergenomicslib_references) -target:library -out:$@ $(cismappergenomicslib_sources)
+Genomics.dll: Data.dll Shared.dll Tools.dll $(Genomics_SOURCES)
+	$(MCS) $(Genomics_references) -target:library -out:$@ $(Genomics_SOURCES)
 
-cismapperanalyseslibdir=$(pkglibir)
-cismapperanalyseslib_SCRIPTS = Analyses.dll
-cismapperanalyseslib_references = \
+Analyses_references = \
 	-r:Data.dll \
 	-r:Genomics.dll \
 	-r:Shared.dll \
   -r:System 
-cismapperanalyseslib_sources = \
+Analyses_SOURCES = \
 	Analyses/Properties/AssemblyInfo.cs \
 	Analyses/BaseAnalysis.cs \
 	Analyses/BaseData.cs \
@@ -121,12 +113,11 @@ cismapperanalyseslib_sources = \
 	Analyses/PredictTargets.cs \
 	Analyses/PredictionBase.cs
 
-Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(cismapperanalyseslib_sources)
-	$(MCS) $(cismapperanalyseslib_references) -target:library -out:$@ $(cismapperanalyseslib_sources)
+Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(Analyses_SOURCES)
+	$(MCS) $(Analyses_references) -target:library -out:$@ $(Analyses_SOURCES)
 
-cismapperdir=$(pkgbindir)
-cismapper_SCRIPTS = cismapper.exe
-cismapper_sources = \
+bin_SCRIPTS = cismapper.exe$(EXEEXT)
+cismapper_SOURCES = \
 	CisMapper/AssemblyInfo.cs \
 	CisMapper/CisMapper.cs \
 	CisMapper/MainClass.cs
@@ -141,22 +132,16 @@ cismapper_references = \
 	-r:System.Xml \
 	-r:System.Xml.Linq \
 	-r:Tools.dll
-cismapper.exe: Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_sources)
-	$(MCS) $(cismapper_references) -out:$@ $(cismapper_sources)
+cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_SOURCES)
+	$(MCS) $(cismapper_references) -out:$@ $(cismapper_SOURCES)
 
 EXTRA_DIST = \
- $(cismapperanalyseslib_sources) \
- $(cismapperdatalib_sources) \
- $(cismappergenomicslib_sources) \
- $(cismappersharedlib_sources) \
- $(cismappertoolslib_sources) \
- $(cismapper_sources) 
+	Tools/RegressionHelpers.R
 
 CLEANFILES = \
 	Analyses.dll \
 	Data.dll \
 	Genomics.dll \
 	Shared.dll \
-	Tools.dll \
-	cismapper.exe
+	Tools.dll
 
