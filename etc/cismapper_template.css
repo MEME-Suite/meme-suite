@@ -12,12 +12,22 @@ table.regulatory_links * th {
 
 table.regulatory_links * td.col_distance, 
 table.regulatory_links * td.col_score, 
-table.regulatory_links * td.col_adjusted_score {
+table.regulatory_links * td.col_re_score, 
+table.regulatory_links * td.col_tss_score, 
+table.regulatory_links * td.col_gene_score,
+table.regulatory_links * td.col_loci_per_tss,
+table.regulatory_links * td.col_num_tsses,
+table.regulatory_links * td.col_tsses_per_gene,
+table.regulatory_links * td.col_num_genes
+{
   text-align: right;
   padding-right: 40px;
 }
 
-table.regulatory_links * td.col_correlation_sign {
+table.regulatory_links * td.col_correlation_sign,
+table.regulatory_links * td.col_best_re,
+table.regulatory_links * td.col_best_tss
+{
   text-align: center;
   padding-right: 40px;
 }
@@ -42,21 +52,55 @@ table.hide_gene_name .col_gene_name {
 table.hide_tss_id .col_tss_id {
   display: none;
 }
+table.hide_tss_locus .col_tss_locus {
+  display: none;
+}
+table.hide_tss_strand .col_tss_strand {
+  display: none;
+}
 table.hide_re_locus .col_re_locus{
   display: none;
  }
 table.hide_distance .col_distance{
   display: none;
  }
+table.hide_correlation .col_correlation {
+  display: none;
+}
 table.hide_correlation_sign .col_correlation_sign {
   display: none;
 }
 table.hide_score .col_score {
   display: none;
 }
-table.hide_adjusted_score .col_adjusted_score {
+table.hide_re_score .col_re_score {
   display: none;
 }
+table.hide_best_re .col_best_re {
+  display: none;
+}
+table.hide_tss_score .col_tss_score {
+  display: none;
+}
+table.hide_best_tss .col_best_tss {
+  display: none;
+}
+table.hide_gene_score .col_gene_score {
+  display: none;
+}
+table.hide_loci_per_tss .col_loci_per_tss {
+  display: none;
+}
+table.hide_num_tsses .col_num_tsses {
+  display: none;
+}
+table.hide_tsses_per_gene .col_tsses_per_gene {
+  display: none;
+}
+table.hide_num_genes .col_num_genes {
+  display: none;
+}
+
 div.filter {
   display: inline-block;
   padding-right: 10px;

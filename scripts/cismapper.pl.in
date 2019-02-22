@@ -528,7 +528,7 @@ sub run_job {
   push(@jobs, $entry); 
 } # run_job
 
-sub output {
+sub output_html {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
   my ($opts, $registry) = @_;
@@ -598,33 +598,57 @@ sub output {
   } # programs
   $jsonwr->end_array_value();
 
-  # slurp the gene_targets file
-  my $targets_file = catdir($opts->{OUT_DIR}, 'gene_targets.tsv');
+  # slurp the links file
+  my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
   my @lines;
-  open my $fh, '<', $targets_file or die("Can't open targets file $targets_file: $!"); 
+  open my $fh, '<', $links_file or die("Can't open links file $links_file: $!"); 
   @lines = <$fh>;
   close $fh;
+
+  # determine if we have TSS info
+  my $have_tss_info = 0;
+  for (@lines) {
+    my @fields = split '\t';
+    my $tss_id = $fields[0];
+    my $gene_id = $fields[13];
+    if ($tss_id ne $gene_id) {
+      $have_tss_info = 1;
+      last;
+    }
+  }
+  $jsonwr->bool_prop('have_tss_info', $have_tss_info);
 
   $jsonwr->property('regulatory_links');
   $jsonwr->start_array_value();
   for (@lines) {
     my @fields = split '\t';
-    next if ($fields[0] eq "Gene_ID");	# skip header line
+    next if ($fields[0] eq "TSS_ID");	# skip header line
     $jsonwr->start_object_value();
-    $jsonwr->str_prop('gene_id', $fields[0]);
-    $jsonwr->str_prop('gene_name', $fields[1]);
-    $jsonwr->str_prop('tss_id', $fields[2]);
+    $jsonwr->str_prop('gene_id', $fields[13]);
+    $jsonwr->str_prop('gene_name', $fields[14]);
+    $jsonwr->str_prop('tss_id', $fields[0]);
+    $jsonwr->str_prop('tss_locus', $fields[1]);
+    $jsonwr->str_prop('tss_strand', $fields[2]);
     $jsonwr->str_prop('re_locus', $fields[3]);
-    $jsonwr->num_prop('distance', $fields[4]);
-    $jsonwr->str_prop('correlation_sign', $fields[5]);
-    $jsonwr->num_prop('score', $fields[6]);
-    $jsonwr->num_prop('adjusted_score', $fields[7]);
+    $jsonwr->num_prop('distance', $fields[11]);
+    $jsonwr->num_prop('correlation', $fields[4]);
+    $jsonwr->num_prop('score', $fields[5]);
+    $jsonwr->num_prop('re_score', $fields[6]);
+    $jsonwr->str_prop('best_re', $fields[7]);
+    $jsonwr->num_prop('tss_score', $fields[8]);
+    $jsonwr->str_prop('best_tss', $fields[9]);
+    $jsonwr->num_prop('gene_score', $fields[10]);
+    #$jsonwr->str_prop('histone', $fields[12]);
+    $jsonwr->num_prop('loci_per_tss', $fields[15]);
+    $jsonwr->num_prop('num_tsses', $fields[16]);
+    $jsonwr->num_prop('tsses_per_gene', $fields[17]);
+    $jsonwr->num_prop('num_genes', $fields[18]);
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
 
   $htmlwr->output();
-} # output
+} # output_html
 
 sub create_config_file{
   my ($opts, $registry) = @_;
@@ -897,11 +921,16 @@ sub make_tsv_files_helper {
   # %tss_scores		minimum re_score of a TSS, adjusted by the number TSSes
   # %gene_scores	minimum re_score of a gene, adjusted by the number genes
   # %re_count		number of REs linked to the TSS
+  # %best_re		the best RE for the given TSS
+  # %best_tss		the best TSS for the given gene
+  # distance		adjust distance for strand
 
   my $file;
   my $have_tss_info = 0;
   my (@tsses, @genes, @new, @loci, @corrs, @scores);
-  my (%re_scores, %tss_scores, %gene_scores, %re_count, %tss_count, %tss_to_gene, %tsses, %genes);
+  my (%re_scores, %tss_scores, %gene_scores);
+  my (%re_count, %tss_count, %tss_to_gene, %tsses, %genes);
+  my (%best_re, %best_tss);
   for (@lines) {
     chomp;
     my @fields = split /\t/;
@@ -918,7 +947,10 @@ sub make_tsv_files_helper {
     # Update the count of the number of Loci for this TSS.
     $re_count{$tss} = defined $re_count{$tss} ? $re_count{$tss}+1 : 1;
     # Save minimum link score for TSS.
-    $re_scores{$tss} = $score if (! defined($re_scores{$tss}) || $score < $re_scores{$tss});
+    if (! defined($re_scores{$tss}) || $score < $re_scores{$tss}) {
+      $re_scores{$tss} = $score;
+      $best_re{$tss} = $locus;
+    }
     # Keep track of gene for this TSS.
     $tss_to_gene{$tss} = $gene;
     # Update the count of the number TSSes for this Gene.
@@ -929,7 +961,7 @@ sub make_tsv_files_helper {
     $have_tss_info = 1 if (!$have_tss_info && $tss ne $gene);
   }
 
-  # Adjust the re_score for the number of loci linked to the TSS.
+  # Adjust the re_score for the number of RE loci linked to the TSS.
   my $n_tsses = (keys %re_scores);
   foreach my $tss (keys %re_scores) {
     my $n_loci = $re_count{$tss};
@@ -939,7 +971,10 @@ sub make_tsv_files_helper {
     $tss_scores{$tss} = &ev($re_score, $n_tsses);
     # Save minimum RE score for this gene.
     my $gene = $tss_to_gene{$tss};
-    $gene_scores{$gene} = $re_score if (! defined($gene_scores{$gene}) || $re_score < $gene_scores{$gene});
+    if (! defined($gene_scores{$gene}) || $re_score < $gene_scores{$gene}) {
+      $gene_scores{$gene} = $re_score;
+      $best_tss{$gene} = $tss;
+    }
   }
 
   # Adjust the gene_score for the number of its TSSes
@@ -979,17 +1014,27 @@ sub make_tsv_files_helper {
     ];
   my $links_file = catdir($outdir, 'links.tsv');
   open $fh, '>', $links_file or die("Can't open links file $links_file: $!"); 
-  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\tScore\tRE_Score\tTSS_Score\tGene_Score\tDistance\tHistone\tGene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_gene\tNum_Genes\n");
+  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\t" .
+    "Score\tRE_Score\tBest_RE\t" .
+    "TSS_Score\tBest_TSS\tGene_Score\t" .
+    "Distance\tHistone\tGene_ID\tGene_Name\tLoci_per_TSS\t" .
+    "Num_TSSes\tTSSes_per_gene\tNum_Genes\n"
+  );
   for (@new) {
     my @fields = split /\t/;
     my $tss = $fields[3];
+    my $strand = $fields[5];
+    my $locus = $fields[6];
     my $score = $fields[8];
+    my $distance = ($strand eq "+") ? -$fields[9] : $fields[9];
     my $gene = $fields[11];
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
     my $n_loci = $re_count{$tss};
-    my $adjusted_score = &ev($score, $n_loci);
+    my $best_re = ($locus eq $best_re{$tss}) ? "T" : "F";
+    my $best_tss = ($best_re eq "T" and $tss eq $best_tss{$gene}) ? "T" : "F";
     printf($fh "%s\t%s:%d-%d\t%s\t%s\t%.5f\t", $tss, @fields[0..2], @fields[5..7]);
-    printf($fh "%.3e\t%.5e\t%.5e\t%.5e\t", $score, $re_scores{$tss}, $tss_scores{$tss}, $gene_scores{$gene});
+    printf($fh "%.3e\t%.3e\t%1s\t", $score, $re_scores{$tss}, $best_re);
+    printf($fh "%.3e\t%1s\t%.3e\t", $tss_scores{$tss}, $best_tss, $gene_scores{$gene});
     printf($fh "%d\t%s\t%s\t%s\t", @fields[9..11], $gene_name);
     printf($fh "%d\t%d\t%d\t%d\n", $re_count{$tss}, $n_tsses, $tss_count{$gene}, $n_genes);
   }
@@ -1019,10 +1064,11 @@ sub make_tsv_files_helper {
     for (@new) {
       my @fields = split /\t/;
       my $tss = $fields[3];
+      my $strand = $fields[5];
       my $locus = $fields[6];
       my $corr = $fields[7] > 0 ? 0 : 1;
       my $score = $fields[8];
-      my $distance = $fields[9];
+      my $distance = ($strand eq "+") ? -$fields[9] : $fields[9];
       my $gene = $fields[11];
       my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
       # targets
@@ -1065,10 +1111,11 @@ sub make_tsv_files_helper {
   for (@new) {
     my @fields = split /\t/;
     my $tss = $fields[3];
+    my $strand = $fields[5];
     my $locus = $fields[6];
     my $corr = $fields[7] > 0 ? 0 : 1;
     my $score = $fields[8];
-    my $distance = $fields[9];
+    my $distance = ($strand eq "+") ? -$fields[9] : $fields[9];
     my $gene = $fields[11];
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
     # targets
@@ -1110,7 +1157,7 @@ sub main {
   #&predict_targets($opts, $registry);   # "Gene Targets List" of paper.
   #&predict_elements($opts, $registry);  # "Gene Elements List" of paper.
 
-  &output($opts, $registry);
+  &output_html($opts, $registry);
 
   print $progress_log "Done\n";
   close($progress_log);
