@@ -167,7 +167,7 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Predicted Regulatory Links</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links</h4>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
