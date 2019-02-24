@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 0;
+my $mouse = 1;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus = undef;			# required
@@ -13,7 +13,7 @@ my $hname = 'H3k27ac';
 my $erd = $mouse ? 'MappingData/Mouse/Encode/Expression' : 'MappingData/Human/Expression';
 my $eft = $mouse ? 'bed' : 'gtf';
 my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
-my $afile = $mouae ? 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.named.gtf' : 'MappingData/Human/gencode.v7.transcripts.gtf';
+my $afile = $mouse ? 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.named.gtf' : 'MappingData/Human/gencode.v7.transcripts.gtf';
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
 #my $afield_list = 'gene_id,transcript_id';
@@ -207,7 +207,6 @@ sub arguments {
     EXPRESSION_FILE_TYPE => $eft, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
-    #ANNOTATION_ADD_FIELDS => $afield_list,
     TRANSCRIPT_TYPES => $ttype_list, 
     USE_GENES => $use_genes,	# removed from input
     MIN_FEATURE_COUNT => $mfc, 
@@ -259,7 +258,6 @@ sub arguments {
       },
     'locus=s' 			=> \$options->{LOCUS},
     'rna-source=s' 		=> \$options->{RNA_SOURCE},
-    #'tissue=s' 		=> \$options->{TISSUE},
     'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-name=s' 		=> \$options->{HISTONE_NAME},
@@ -607,16 +605,24 @@ sub output_html {
 
   # determine if we have TSS info
   my $have_tss_info = 0;
+  my $num_tsses = 0;
+  my $num_genes = 0;
   for (@lines) {
+    chomp;
     my @fields = split '\t';
+    next if ($fields[0] eq "TSS_ID");	# skip header line
     my $tss_id = $fields[0];
     my $gene_id = $fields[13];
+    $num_tsses = $fields[16];
+    $num_genes = $fields[18];
     if ($tss_id ne $gene_id) {
       $have_tss_info = 1;
       last;
     }
   }
   $jsonwr->bool_prop('have_tss_info', $have_tss_info);
+  $jsonwr->num_prop('num_tsses', $num_tsses);
+  $jsonwr->num_prop('num_genes', $num_genes);
 
   $jsonwr->property('regulatory_links');
   $jsonwr->start_array_value();
@@ -640,9 +646,9 @@ sub output_html {
     $jsonwr->num_prop('gene_score', $fields[10]);
     #$jsonwr->str_prop('histone', $fields[12]);
     $jsonwr->num_prop('loci_per_tss', $fields[15]);
-    $jsonwr->num_prop('num_tsses', $fields[16]);
+    #$jsonwr->num_prop('num_tsses', $fields[16]);
     $jsonwr->num_prop('tsses_per_gene', $fields[17]);
-    $jsonwr->num_prop('num_genes', $fields[18]);
+    #$jsonwr->num_prop('num_genes', $fields[18]);
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -714,7 +720,7 @@ sub build_map {
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'cismapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # build_map
 
 sub make_tsv_files {
@@ -768,7 +774,7 @@ sub predict_links {
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'cisMapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_links
 
 sub predict_targets{
@@ -794,7 +800,7 @@ sub predict_targets{
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   &run_job($opts, $registry, $job_id, [], {
-    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'cismapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # predict_targets
 
 sub predict_elements {
@@ -828,7 +834,7 @@ sub predict_elements {
     );
   } else {
     $mono = 1;
-    $prog = 'CisMapper.exe';
+    $prog = 'cismapper.exe';
     @args = (
       '-Mode', 'PredictElements',
       '-MapFileName', $map_file,
@@ -836,7 +842,7 @@ sub predict_elements {
     );
   }
   &run_job($opts, $registry, $job_id, [], {
-    MONO => $mono, PROG => $prog, BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => $mono, PROG => $prog, BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 
   return 1;
 } # predict_elements
@@ -868,7 +874,7 @@ sub browser_track {
   open(my $fh, ">", $track_file);
   close($fh);
   &run_job($opts, $registry, $job_id, [], {
-    MONO => 1, PROG => 'CisMapper.exe', BIN => $secondary_bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
+    MONO => 1, PROG => 'cismapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
 } # browser_track
 
 #
@@ -953,11 +959,10 @@ sub make_tsv_files_helper {
     }
     # Keep track of gene for this TSS.
     $tss_to_gene{$tss} = $gene;
-    # Update the count of the number TSSes for this Gene.
-    $tss_count{$gene} = defined $tss_count{$gene} ? $tss_count{$gene}+1 : 1;
     # Keep track of distinct tsses and genes.
     $tsses{$tss} = 1;
     $genes{$gene} = 1;
+    # See if we have TSS info.
     $have_tss_info = 1 if (!$have_tss_info && $tss ne $gene);
   }
 
@@ -975,11 +980,13 @@ sub make_tsv_files_helper {
       $gene_scores{$gene} = $re_score;
       $best_tss{$gene} = $tss;
     }
+    # Update the count of the number TSSes for this Gene.
+    $tss_count{$gene} = defined $tss_count{$gene} ? $tss_count{$gene}+1 : 1;
   }
 
   # Adjust the gene_score for the number of its TSSes
   # and then for the number of genes.
-  my $n_genes = (keys %genes);
+  my $n_genes = (keys %gene_scores);
   foreach my $gene (keys %gene_scores) {
     my $gene_score = $gene_scores{$gene};
     $gene_scores{$gene} = &ev($gene_score, $tss_count{$gene});
@@ -1062,6 +1069,7 @@ sub make_tsv_files_helper {
     printf($efh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
     printf($tfh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
     for (@new) {
+      chomp;
       my @fields = split /\t/;
       my $tss = $fields[3];
       my $strand = $fields[5];
@@ -1109,6 +1117,7 @@ sub make_tsv_files_helper {
   printf($tfh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
   printf($efh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
   for (@new) {
+    chomp;
     my @fields = split /\t/;
     my $tss = $fields[3];
     my $strand = $fields[5];

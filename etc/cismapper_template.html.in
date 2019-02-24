@@ -122,10 +122,14 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help"></span>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <div id="tss_targets_tsv_file">
+        <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help"></span>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+      </div>
+      <div id="tss_elements_tsv_file">
+	<a id="tss_elements_tsv_file" class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+      </div>
       <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span>
       <script>
         make_help_button($("gene_targets_help"), "pop_gene_targets");
@@ -203,12 +207,16 @@
                   onclick="help_popup(this, 'pop_gene_score')"></div></th>
               <th class="col_loci_per_tss">RE Loci per TSS&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_loci_per_tss')"></div></th>
+<!--
               <th class="col_num_tsses">Num TSSes&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_num_tsses')"></div></th>
+-->
               <th class="col_tsses_per_gene">TSSes per Gene&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_tsses_per_gene')"></div></th>
+<!--
               <th class="col_num_genes">Num Genes&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_num_genes')"></div></th>
+-->
             </tr>
             </thead>
             <tbody>
@@ -222,21 +230,21 @@
           <div id="filters">
             <div >
               <input type="checkbox" id="filter_on_top" value="1" 
-              onclick="toggle_filter(this, 'filter_top')">
+              onclick="toggle_filter(this, 'filter_top')" checked>
               <label for="filter_top" 
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
-              <input type="number" id="filter_top" value="10" size="4" min="1" step="1"
+              <input type="number" id="filter_top" value="1000" size="5" min="1" step="1"
               onkeypress="num_keys(event); update_filter(event)" disabled>
             </div>
-            <div >
+            <div id="div_filter_on_best_tss">
               <input type="checkbox" id="filter_on_best_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_best_tss')">
+              onclick="toggle_filter(this, 'filter_best_tss')" checked>
               <label for="filter_best_tss" 
                 onclick="enable_filter('filter_on_best_tss', 'filter_best_tss')"
                 >Show only best TSS for each gene</label>
               <input type="hidden" id="filter_best_tss" value="T">
             </div>
-            <div >
+            <div id="div_filter_on_best_re">
               <input type="checkbox" id="filter_on_best_re" value="1" 
               onclick="toggle_filter(this, 'filter_best_re')" checked>
               <label for="filter_best_re" 
@@ -262,7 +270,7 @@
               <input type="text" id="filter_gene_name" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div id="div_filter_on_tss_id">
               <input type="checkbox" id="filter_on_tss_id" value="1" 
               onclick="toggle_filter(this, 'filter_tss_id')">
               <label for="filter_tss_id" 
@@ -363,7 +371,7 @@
             onclick="toggle_column('hide_gene_name')" checked>
             <label for="show_gene_name">Show Gene Name</label>
           </div>
-          <div >
+          <div id="div_show_tss_id">
             <input type="checkbox" id="show_tss_id" value="1" 
             onclick="toggle_column('hide_tss_id')" checked>
             <label for="show_tss_id">Show TSS ID</label>
@@ -413,7 +421,7 @@
             onclick="toggle_column('hide_best_re')" checked>
             <label for="show_best_re">Show best RE</label>
           </div>
-          <div >
+          <div id="div_show_tss_score">
             <input type="checkbox" id="show_tss_score" value="1" 
             onclick="toggle_column('hide_tss_score')" checked>
             <label for="show_tss_score">Show TSS Score</label>
@@ -433,32 +441,54 @@
             onclick="toggle_column('hide_loci_per_tss')" checked>
             <label for="show_loci_per_tss">Show RE Loci per TSS</label>
           </div>
-          <div >
+<!--
+          <div id="div_show_num_tsses">
             <input type="checkbox" id="show_num_tsses" value="1" 
             onclick="toggle_column('hide_num_tsses')" checked>
             <label for="show_num_tsses">Show Num TSSes</label>
           </div>
-          <div >
+-->
+          <div id="div_show_tsses_per_gene">
             <input type="checkbox" id="show_tsses_per_gene" value="1" 
             onclick="toggle_column('hide_tsses_per_gene')" checked>
             <label for="show_tsses_per_gene">Show TSSes per Gene</label>
           </div>
+<!--
           <div >
             <input type="checkbox" id="show_num_genes" value="1" 
             onclick="toggle_column('hide_num_genes')" checked>
             <label for="show_num_genes">Show Num Genes</label>
           </div>
+-->
         </div>
         <div style="clear:both"></div>
       </div>
     </div>
     <h2 id="inputs" class="mainh pad2">Input Files</h2>
     <div class="box">
-      <h4>Locus and Annotation Files</h4>
+      <h4>Locus File</h4>
       <table class="inputs">
-        <tr><th>File</th><th>File Name</th><th>File Type</th></tr>
-        <tr> <td>Locus File</td><td id="ins_locus_file_name"></td> <td></td></tr>
-        <tr> <td>Annotation File</td><td id="ins_annotation_file_name"></td> <td id=ins_annotation_type></td> </tr>
+      <table>
+        <tr> 
+          <th>File Name</th>
+        </tr>
+        <tr> 
+          <td id="ins_locus_file_name"></td> 
+        </tr>
+      </table>
+      <h4>Annotation File</h4>
+      <table class="inputs">
+        <tr> 
+          <th>File Name</th>
+          <th>File Type</th>
+          <th>Number of TSSes with Links</th>
+          <th>Number of Genes with Links</th> 
+        </tr>
+        <tr> 
+          <td id="ins_annotation_file_name"></td> 
+          <td id=ins_annotation_type></td> 
+          <td id="ins_num_tsses"></td>
+          <td id="ins_num_genes"></td>
         </tr>
       </table>
       <script>
@@ -466,6 +496,8 @@
         $("ins_locus_file_name").innerHTML = data['options']['locus'];
         $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
         $("ins_annotation_type").innerHTML = data['options']['annotation_type'];
+        $("ins_num_tsses").innerHTML = data['num_tsses'];
+        $("ins_num_genes").innerHTML = data['num_genes'];
       }
       </script>
 
