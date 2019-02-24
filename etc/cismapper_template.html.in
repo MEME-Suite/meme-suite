@@ -187,7 +187,7 @@
                   onclick="help_popup(this, 'pop_distance')"></div></th>
               <th class="col_correlation">Correlation&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
-              <th class="col_correlation_sign">Correlation Sign&nbsp;<div class="help"
+              <th class="col_correlation_sign">Corr.<br>Sign&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
               <th class="col_score">Score&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_score')"></div></th>
@@ -201,7 +201,7 @@
                   onclick="help_popup(this, 'pop_best_tss')"></div></th>
               <th class="col_gene_score">Gene Score&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_gene_score')"></div></th>
-              <th class="col_loci_per_tss">Loci per TSS&nbsp;<div class="help"
+              <th class="col_loci_per_tss">RE Loci per TSS&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_loci_per_tss')"></div></th>
               <th class="col_num_tsses">Num TSSes&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_num_tsses')"></div></th>
@@ -215,7 +215,7 @@
             </tbody>
           </table>
         </div>
-        <div style="float:right; width:30%">
+        <div style="float:right; width:21%">
           <h4>Filter &amp; Sort</h4>
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
@@ -227,6 +227,22 @@
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
               <input type="number" id="filter_top" value="10" size="4" min="1" step="1"
               onkeypress="num_keys(event); update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_best_tss" value="1" 
+              onclick="toggle_filter(this, 'filter_best_tss')">
+              <label for="filter_best_tss" 
+                onclick="enable_filter('filter_on_best_tss', 'filter_best_tss')"
+                >Show only best TSS for each gene</label>
+              <input type="hidden" id="filter_best_tss" value="T">
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_best_re" value="1" 
+              onclick="toggle_filter(this, 'filter_best_re')" checked>
+              <label for="filter_best_re" 
+                onclick="enable_filter('filter_on_best_re', 'filter_best_re')"
+                >Show only best RE locus for each TSS</label>
+              <input type="hidden" id="filter_best_re" value="T">
             </div>
             <div >
               <input type="checkbox" id="filter_on_gene_id" value="1" 
@@ -256,30 +272,43 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
+              <input type="checkbox" id="filter_on_tss_locus" value="1" 
+              onclick="toggle_filter(this, 'filter_tss_locus')">
+              <label for="filter_tss_locus" 
+                onclick="enable_filter('filter_on_tss_locus', 'filter_tss_locus')"
+                >RE Locus  matches</label>
+              <input type="text" id="filter_tss_locus" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
               <input type="checkbox" id="filter_on_re_locus" value="1" 
               onclick="toggle_filter(this, 'filter_re_locus')">
               <label for="filter_re_locus" 
-                onclick="enable_filter('filter_on_tss_id', 'filter_re_locus')"
+                onclick="enable_filter('filter_on_re_locus', 'filter_re_locus')"
                 >RE Locus  matches</label>
               <input type="text" id="filter_re_locus" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_distance_ge" value="1" 
-              onclick="toggle_filter(this, 'filter_distance_ge')">
-              <label for="filter_distance_ge"
-                onclick="enable_filter('filter_on_distance_ge', 'filter_distance_ge')"
-                >Distance &ge;</label>
-              <input type="text" id="filter_distance_ge" value="-10000000" size="8" 
+              <input type="checkbox" id="filter_on_absolute_distance" value="1" 
+              onclick="toggle_filter(this, 'filter_absolute_distance_le'); toggle_filter(this, 'filter_absolute_distance_ge')">
+              <input type="text" id="filter_absolute_distance_ge" value="0" size="7" 
+              onkeypress="update_filter(event)" disabled>
+              <label for="filter_absolute_distance"
+                onclick="enable_filter('filter_on_absolute_distance', 'filter_absolute_distance')"
+                >&le;|Distance|&le;</label>
+              <input type="text" id="filter_absolute_distance_le" value="1000000" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_distance_le" value="1" 
-              onclick="toggle_filter(this, 'filter_distance_le')">
-              <label for="filter_distance_le"
-                onclick="enable_filter('filter_on_distance_le', 'filter_distance_le')"
-                >Distance &le;</label>
-              <input type="text" id="filter_distance_le" value="10000000" size="8" 
+              <input type="checkbox" id="filter_on_distance" value="1" 
+              onclick="toggle_filter(this, 'filter_distance_le'); toggle_filter(this, 'filter_distance_ge')">
+              <input type="text" id="filter_distance_ge" value="-1000000" size="7" 
+              onkeypress="update_filter(event)" disabled>
+              <label for="filter_distance"
+                onclick="enable_filter('filter_on_distance', 'filter_distance')"
+                >&le; Distance &le;</label>
+              <input type="text" id="filter_distance_le" value="1000000" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -301,12 +330,12 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_adjusted_score" value="1" 
-              onclick="toggle_filter(this, 'filter_adjusted_score')">
-              <label for="filter_adjusted_score"
-                onclick="enable_filter('filter_on_adjusted_score', 'filter_adjusted_score')"
-                >Adjusted Score &le;</label>
-              <input type="text" id="filter_adjusted_score" value="1" size="7" 
+              <input type="checkbox" id="filter_on_gene_score" value="1" 
+              onclick="toggle_filter(this, 'filter_gene_score')">
+              <label for="filter_gene_score"
+                onclick="enable_filter('filter_on_gene_score', 'filter_gene_score')"
+                >Gene Score &le;</label>
+              <input type="text" id="filter_gene_score" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
@@ -332,37 +361,92 @@
           <div >
             <input type="checkbox" id="show_gene_name" value="1" 
             onclick="toggle_column('hide_gene_name')" checked>
-            <label for="show_gene_id">Show Gene Name</label>
+            <label for="show_gene_name">Show Gene Name</label>
           </div>
           <div >
             <input type="checkbox" id="show_tss_id" value="1" 
             onclick="toggle_column('hide_tss_id')" checked>
-            <label for="show_gene_id">Show TSS ID</label>
+            <label for="show_tss_id">Show TSS ID</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tss_locus" value="1" 
+            onclick="toggle_column('hide_tss_locus')" checked>
+            <label for="show_tss_locus">Show TSS Locus</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tss_strand" value="1" 
+            onclick="toggle_column('hide_tss_strand')" checked>
+            <label for="show_tss_strand">Show TSS Strand</label>
           </div>
           <div >
             <input type="checkbox" id="show_re_locus" value="1" 
             onclick="toggle_column('hide_re_locus')" checked>
-            <label for="show_name">Show RE Locus</label>
+            <label for="show_re_locus">Show RE Locus</label>
           </div>
           <div >
             <input type="checkbox" id="show_distance" value="1" 
             onclick="toggle_column('hide_distance')" checked>
-            <label for="show_consensus">Show Distance</label>
+            <label for="show_distance">Show Distance</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_correlation" value="1" 
+            onclick="toggle_column('hide_correlation')" checked>
+            <label for="show_correlation">Show Correlation </label>
           </div>
           <div >
             <input type="checkbox" id="show_correlation_sign" value="1" 
             onclick="toggle_column('hide_correlation_sign')" checked>
-            <label for="show_concentration">Show Correlation Sign</label>
+            <label for="show_correlation_sign">Show Correlation Sign</label>
           </div>
           <div >
             <input type="checkbox" id="show_score" value="1" 
             onclick="toggle_column('hide_score')" checked>
-            <label for="show_evalue">Show Score</label>
+            <label for="show_score">Show Score</label>
           </div>
           <div >
-            <input type="checkbox" id="show_adjusted_score" value="1" 
-            onclick="toggle_column('hide_adjusted_score')" checked>
-            <label for="show_evalue">Show Adjusted Score</label>
+            <input type="checkbox" id="show_re_score" value="1" 
+            onclick="toggle_column('hide_re_score')" checked>
+            <label for="show_re_score">Show RE Score</label>
+          </div>
+          <div style="display:none;">
+            <input type="checkbox" id="show_best_re" value="1" 
+            onclick="toggle_column('hide_best_re')" checked>
+            <label for="show_best_re">Show best RE</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tss_score" value="1" 
+            onclick="toggle_column('hide_tss_score')" checked>
+            <label for="show_tss_score">Show TSS Score</label>
+          </div>
+          <div style="display:none;">
+            <input type="checkbox" id="show_best_tss" value="1" 
+            onclick="toggle_column('hide_best_tss')" checked>
+            <label for="show_best_tss">Show best TSS</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_gene_score" value="1" 
+            onclick="toggle_column('hide_gene_score')" checked>
+            <label for="show_gene_score">Show Gene Score</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_loci_per_tss" value="1" 
+            onclick="toggle_column('hide_loci_per_tss')" checked>
+            <label for="show_loci_per_tss">Show RE Loci per TSS</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_num_tsses" value="1" 
+            onclick="toggle_column('hide_num_tsses')" checked>
+            <label for="show_num_tsses">Show Num TSSes</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_tsses_per_gene" value="1" 
+            onclick="toggle_column('hide_tsses_per_gene')" checked>
+            <label for="show_tsses_per_gene">Show TSSes per Gene</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_num_genes" value="1" 
+            onclick="toggle_column('hide_num_genes')" checked>
+            <label for="show_num_genes">Show Num Genes</label>
           </div>
         </div>
         <div style="clear:both"></div>

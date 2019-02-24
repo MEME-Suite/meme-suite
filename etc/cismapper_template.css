@@ -25,6 +25,7 @@ table.regulatory_links * td.col_num_genes
 }
 
 table.regulatory_links * td.col_correlation_sign,
+table.regulatory_links * td.col_tss_strand,
 table.regulatory_links * td.col_best_re,
 table.regulatory_links * td.col_best_tss
 {

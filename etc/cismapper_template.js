@@ -43,6 +43,19 @@ function page_shown(e) {
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
+    //$('filter_on_best_re').checked = true;
+    $('show_tss_locus').checked = false;
+    $('show_tss_strand').checked = false;
+    $('show_correlation').checked = false;
+    //$('show_score').checked = false;
+    $('show_re_score').checked = false;
+    $('show_best_re').checked = false;
+    $('show_tss_score').checked = false;
+    $('show_best_tss').checked = false;
+    $('show_loci_per_tss').checked = false;
+    $('show_num_tsses').checked = false;
+    $('show_tsses_per_gene').checked = false;
+    $('show_num_genes').checked = false;
 } // first_load_setup
 
 /*
@@ -54,12 +67,15 @@ function post_load_setup() {
   "use strict";
   var tbl, i;
 
+  $("filter_best_tss").disabled = !($("filter_on_best_tss").checked);
   $("filter_gene_id").disabled = !($("filter_on_gene_id").checked);
   $("filter_gene_name").disabled = !($("filter_on_gene_name").checked);
   $("filter_tss_id").disabled = !($("filter_on_tss_id").checked);
   $("filter_re_locus").disabled = !($("filter_on_re_locus").checked);
-  $("filter_distance_ge").disabled = !($("filter_on_distance_ge").checked);
-  $("filter_distance_le").disabled = !($("filter_on_distance_le").checked);
+  $("filter_absolute_distance_ge").disabled = !($("filter_on_absolute_distance").checked);
+  $("filter_absolute_distance_le").disabled = !($("filter_on_absolute_distance").checked);
+  $("filter_distance_ge").disabled = !($("filter_on_distance").checked);
+  $("filter_distance_le").disabled = !($("filter_on_distance").checked);
   $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
   $("filter_score").disabled = !($("filter_on_score").checked);
   $("filter_gene_score").disabled = !($("filter_on_gene_score").checked);
@@ -230,6 +246,7 @@ function sort_distance(link1, link2) {
 function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
+  if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
 } // sort_absolute_distance
 
@@ -276,7 +293,7 @@ function regulatory_link_sort_cmp(index) {
 }
 
 function get_filter() {
-  var filter, pat, value, count;
+  var filter, pat, value, value1, value2, count;
 
   filter = {};
 
@@ -290,6 +307,12 @@ function get_filter() {
     filter["count"] = count;
     $("filter_top").className = "";
   }
+
+  // get the best TSS filter
+  filter["on_best_tss"] = $("filter_on_best_tss").checked;
+
+  // get the best RE filter
+  filter["on_best_re"] = $("filter_on_best_re").checked;
 
   // get the gene id filter
   filter["on_gene_id"] = $("filter_on_gene_id").checked;
@@ -335,29 +358,62 @@ function get_filter() {
     filter["on_re_locus"] = false;
   }
 
-  // get the distance ge filter
-  filter["on_distance_ge"] = $("filter_on_distance_ge").checked;
-  value = parseFloat($("filter_distance_ge").value);
-  if (isNaN(value)) {
-    $("filter_distance_ge").className = "error";
-    filter["on_distance_ge"] = false;
+  // get the absolute distance filter
+  filter["on_absolute_distance"] = $("filter_on_absolute_distance").checked;
+  value1 = parseFloat($("filter_absolute_distance_ge").value);
+  value2 = parseFloat($("filter_absolute_distance_le").value);
+  if (isNaN(value1)) {
+    $("filter_absolute_distance_ge").className = "error";
+  } else if (isNaN(value2)) {
+    $("filter_absolute_distance_le").className = "error";
   } else {
-    $("filter_distance_ge").className = "";
-    filter["distance_ge"] = value;
+    if (value1 < 0 || value1 > value2) {
+      $("filter_absolute_distance_ge").className = "error";
+    }
+    if (value2 < 0) {
+      $("filter_absolute_distance_le").className = "error";
+    }
+  }
+  if (isNaN(value1) || isNaN(value2) || value1 < 0 || value2 < 0 || value1 > value2) {
+    filter["on_absolute_distance"] = false;
+    filter["on_absolute_distance_ge"] = false;
+    filter["on_absolute_distance_le"] = false;
+  } else {
+    filter["on_absolute_distance_ge"] = true;
+    $("filter_absolute_distance_ge").className = "";
+    filter["on_absolute_distance_le"] = true;
+    $("filter_absolute_distance_le").className = "";
+    filter["absolute_distance_ge"] = value1;
+    filter["absolute_distance_le"] = value2;
   }
 
-  // get the distance le filter
-  filter["on_distance_le"] = $("filter_on_distance_le").checked;
-  value = parseFloat($("filter_distance_le").value);
-  if (isNaN(value)) {
+  // get the distance filter
+  filter["on_distance"] = $("filter_on_distance").checked;
+  value1 = parseFloat($("filter_distance_ge").value);
+  value2 = parseFloat($("filter_distance_le").value);
+  if (isNaN(value1)) {
+    $("filter_distance_ge").className = "error";
+  } else if (isNaN(value2)) {
     $("filter_distance_le").className = "error";
+  } else {
+    if (value1 > value2) {
+      $("filter_distance_ge").className = "error";
+    }
+  }
+  if (isNaN(value1) || isNaN(value2) || value1 > value2) {
+    filter["on_distance"] = false;
+    filter["on_distance_ge"] = false;
     filter["on_distance_le"] = false;
   } else {
+    filter["on_distance_ge"] = true;
+    $("filter_distance_ge").className = "";
+    filter["on_distance_le"] = true;
     $("filter_distance_le").className = "";
-    filter["distance_le"] = value;
+    filter["distance_ge"] = value1;
+    filter["distance_le"] = value2;
   }
 
-  // get the correlation sign  filter
+  // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
   if (value == "") {
@@ -392,12 +448,20 @@ function get_filter() {
 } //get_filter
 
 function filter_regulatory_link(filter, regulatory_link) {
+  if (filter["on_best_tss"] && (regulatory_link["best_tss"]) != "T") return true;
+  if (filter["on_best_re"] && (regulatory_link["best_re"]) != "T") return true;
   if (filter["on_gene_id"] && !filter["gene_id"].test(regulatory_link["gene_id"])) return true;
   if (filter["on_gene_name"] && !filter["gene_name"].test(regulatory_link["gene_name"])) return true;
   if (filter["on_tss_id"] && !filter["tss_id"].test(regulatory_link["tss_id"])) return true;
   if (filter["on_re_locus"] && !filter["re_locus"].test(regulatory_link["re_locus"])) return true;
-  if (filter["on_distance_ge"] && (regulatory_link["distance"] < filter["distance_ge"])) return true;
-  if (filter["on_distance_le"] && (regulatory_link["distance"] > filter["distance_le"])) return true;
+  if (filter["on_absolute_distance"] && (
+    (Math.abs(regulatory_link["distance"]) < filter["absolute_distance_ge"]) ||
+    (Math.abs(regulatory_link["distance"]) > filter["absolute_distance_le"]))
+  ) return true;
+  if (filter["on_distance"] && (
+    (regulatory_link["distance"] < filter["distance_ge"]) ||
+    (regulatory_link["distance"] > filter["distance_le"]))
+  ) return true;
   if (filter["on_correlation_sign"] && (regulatory_link["correlation_sign"] != filter["correlation_sign"])) return true;
   if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
   if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
