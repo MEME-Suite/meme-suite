@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 1;
+my $mouse = 0;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus = undef;			# required
@@ -125,6 +125,7 @@ my $temp_dir = undef;
 my $version = undef;
 my $revision = undef;
 my $release = undef;
+my $source_url = undef;
 my $progress_log = undef;
 my @cmd = (scalar fileparse($0), @ARGV);
 
@@ -175,7 +176,8 @@ sub initialise {
   $version = '@ARCHIVE_VERSION@';
   $revision = '@ARCHIVE_REVISION@';
   $release = '@ARCHIVE_DATE@';
-}
+  $source_url = '@SOURCE_URL@';
+} # initialize
 
 sub init_progress_log {
   my ($out_dir) = @_;
@@ -600,7 +602,11 @@ sub output_html {
   my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
   my @lines;
   open my $fh, '<', $links_file or die("Can't open links file $links_file: $!"); 
-  @lines = <$fh>;
+  my $hdr = <$fh>;		# read the header line
+  while (<$fh>) {
+    next if (/^#/ || /^\s*$/);  # skip comment, blank lines
+    push(@lines, $_);
+  }
   close $fh;
 
   # determine if we have TSS info
@@ -610,7 +616,6 @@ sub output_html {
   for (@lines) {
     chomp;
     my @fields = split '\t';
-    next if ($fields[0] eq "TSS_ID");	# skip header line
     my $tss_id = $fields[0];
     my $gene_id = $fields[13];
     $num_tsses = $fields[16];
@@ -628,13 +633,12 @@ sub output_html {
   $jsonwr->start_array_value();
   for (@lines) {
     my @fields = split '\t';
-    next if ($fields[0] eq "TSS_ID");	# skip header line
     $jsonwr->start_object_value();
     $jsonwr->str_prop('gene_id', $fields[13]);
     $jsonwr->str_prop('gene_name', $fields[14]);
     $jsonwr->str_prop('tss_id', $fields[0]);
     $jsonwr->str_prop('tss_locus', $fields[1]);
-    $jsonwr->str_prop('tss_strand', $fields[2]);
+    $jsonwr->str_prop('strand', $fields[2]);
     $jsonwr->str_prop('re_locus', $fields[3]);
     $jsonwr->num_prop('distance', $fields[11]);
     $jsonwr->num_prop('correlation', $fields[4]);
@@ -862,16 +866,16 @@ sub browser_track {
 
   my $job_id = 'browser_track';
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  my $track_file = catdir($opts->{OUT_DIR}, 'track.bed');
+  my $tracks_file = catdir($opts->{OUT_DIR}, 'tracks.bed');
   my @args = (
     '-Mode', 'BrowserTrackFromMap', 
     '-MapFileName', $map_file,
-    '-OutputFile', $track_file
+    '-OutputFile', $tracks_file
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
   # remove the browser track in case the program fails and create an empty one
-  unlink $track_file if (-e $track_file);
-  open(my $fh, ">", $track_file);
+  unlink $tracks_file if (-e $tracks_file);
+  open(my $fh, ">", $tracks_file);
   close($fh);
   &run_job($opts, $registry, $job_id, [], {
     MONO => 1, PROG => 'cismapper.exe', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [ ]);
@@ -885,6 +889,13 @@ sub ev {
   my $pv = $p*$n;
   return($pv <= 0.001 ? $pv : 1 - (1-$p)**$n);
 }
+
+sub print_command_line {
+  my ($fh) = @_;
+  printf($fh "\n# CisMapper (Prediction of Regulatory Links): Version $version compiled on $release\n");
+  printf($fh "# The format of this file is described in $source_url/cismapper-output-format.html.\n");
+  printf($fh "# %s\n", join(" ", @cmd));
+} # print_command_line
 
 sub make_tsv_files_helper {
   my ($outdir, $map_file, $annot_file) = @_;
@@ -1021,11 +1032,11 @@ sub make_tsv_files_helper {
     ];
   my $links_file = catdir($outdir, 'links.tsv');
   open $fh, '>', $links_file or die("Can't open links file $links_file: $!"); 
-  printf($fh "TSS_ID\tTSS_Locus\tTSS_strand\tRE_Locus\tCorrelation\t" .
+  printf($fh "TSS_ID\tTSS_Locus\tStrand\tRE_Locus\tCorrelation\t" .
     "Score\tRE_Score\tBest_RE\t" .
     "TSS_Score\tBest_TSS\tGene_Score\t" .
     "Distance\tHistone\tGene_ID\tGene_Name\tLoci_per_TSS\t" .
-    "Num_TSSes\tTSSes_per_gene\tNum_Genes\n"
+    "Num_TSSes\tTSSes_per_Gene\tNum_Genes\n"
   );
   for (@new) {
     my @fields = split /\t/;
@@ -1045,6 +1056,7 @@ sub make_tsv_files_helper {
     printf($fh "%d\t%s\t%s\t%s\t", @fields[9..11], $gene_name);
     printf($fh "%d\t%d\t%d\t%d\n", $re_count{$tss}, $n_tsses, $tss_count{$gene}, $n_genes);
   }
+  &print_command_line($fh);
   close $fh;
 
   # TSS Targets and Elements List
@@ -1066,8 +1078,8 @@ sub make_tsv_files_helper {
       ];
     open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
     open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-    printf($efh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
-    printf($tfh "TSS\tGene_ID\tGene_Name\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($efh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($tfh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
     for (@new) {
       chomp;
       my @fields = split /\t/;
@@ -1081,14 +1093,16 @@ sub make_tsv_files_helper {
       my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
       # targets
       if ($tsses{$tss}) {
-	 printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-	   $tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
+	 printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+	   $tss, $gene, $gene_name, $strand, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
          $tsses{$tss} = 0;
       }
       # elements
-      printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+      printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
 	$tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
     }
+    &print_command_line($tfh);
+    &print_command_line($efh);
     close $tfh;
     close $efh;
   } else {
@@ -1114,8 +1128,8 @@ sub make_tsv_files_helper {
   $elements_file = catdir($outdir, 'gene_elements.tsv');
   open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
   open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-  printf($tfh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
-  printf($efh "Gene_ID\tGene_Name\tTSS\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($tfh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($efh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
   for (@new) {
     chomp;
     my @fields = split /\t/;
@@ -1129,14 +1143,16 @@ sub make_tsv_files_helper {
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
     # targets
     if ($genes{$gene}) {
-      printf($tfh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-        $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
+      printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+        $gene, $gene_name, $tss, $strand, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
       $genes{$gene} = 0;
     }
     # elements
-    printf($efh "%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
+    printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
       $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
   }
+  &print_command_line($tfh);
+  &print_command_line($efh);
   close $tfh;
   close $efh;
 
@@ -1155,7 +1171,7 @@ sub main {
 
   &build_map($opts, $registry) unless ($opts->{NO_MAP});
   &make_tsv_files($opts, $registry);
-  #&browser_track($opts, $registry);
+  &browser_track($opts, $registry);
 
   #&predict_links($opts, $registry);    # pretty useless
   #&predict_targets($opts, $registry);   # "TSS Targets List"

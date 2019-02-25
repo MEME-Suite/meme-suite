@@ -232,3 +232,16 @@ div.big.prog_logo {
 td.ctr {
   text-align: center;
 }
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}

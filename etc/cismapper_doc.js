@@ -1,0 +1,271 @@
+//
+// cismapper-doc.js
+//
+// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+//
+function print_cismapper_doc(id, doc_type) {
+  var html;
+  switch (doc_type) {
+    case 'gene-targets-tsv':
+      html = `
+	<p>
+	  CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
+	  that contains one line for each gene for which a potential regulatory link was found.
+	  The lines are sorted in order of increasing Gene_Score.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line and other program information is given at the end of the file in 
+	  comment lines starting with the character '#'.
+	  The names and meanings of each of the fields are described in the table below.
+	</p>
+	` + get_cismapper_doc_text('gene-table');
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'gene-elements-tsv':
+      html = `
+	<p>
+	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
+	  that contains one line for each potential regulatory link that was found.
+	  The lines are grouped by Gene, and the groups are sorted in order of increasing Gene_Score.
+	  Within groups, the lines are sorted first by Score, and then by RE_Locus.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line and other program information is given at the end of the file in 
+	  comment lines starting with the character '#'.
+	  The names and meanings of each of the fields are described in the table below.
+	</p>
+	` + get_cismapper_doc_text('gene-table');
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'tss-targets-tsv':
+      html = `
+	<p>
+	  If your annotation file provides TSS information
+	  CisMapper outputs a gene-centric tab-separated values (TSV) file ('tss_targets.tsv') 
+	  that contains one line for each TSS for which a potential regulatory link was found.
+	  The lines are sorted in order of increasing TSS_Score.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line and other program information is given at the end of the file in 
+	  comment lines starting with the character '#'.
+	  The names and meanings of each of the fields are described in the table below.
+	</p>
+	` + get_cismapper_doc_text('tss-table');
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'tss-elements-tsv':
+      html = `
+	<p>
+          If your annotation file provides TSS information
+	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
+	  that contains one line for each potential regulatory link that was found.
+	  The lines are grouped by TSS, and the groups are sorted in order of increasing TSS_Score.
+	  Within groups, the lines are sorted first by Score, then by TSS, and then by RE_Locus.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line and other program information is given at the end of the file in 
+	  comment lines starting with the character '#'.
+	  The names and meanings of each of the fields are described in the table below.
+	</p>
+	` + get_cismapper_doc_text('tss-table');
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'links-tsv':
+      html = `
+	<p>
+	  CisMapper outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
+	  that contains one line for each gene for which a potential regulatory link was found.
+	  The lines are sorted in order of increasing Gene_Score.
+	  The first line in the file contains the (tab-separated) names of the fields.
+	  Your command line and other program information is given at the end of the file in 
+	  comment lines starting with the character '#'.
+	  The names and meanings of each of the fields are described in the table below.
+	</p>
+	` + get_cismapper_doc_text('links-table');
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+    case 'tracks-bed':
+      html = `
+	<p>
+	  CisMapper outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
+	  browser for visualizing the potential regulatory links.
+	</p>
+	`;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+  } // switch
+} // print_cismapper_doc
+
+//
+// Function to return the HTML text of a given type.
+// This function can be used directly to document the output format (xx-output-format.html)
+// and indirectly via print_doc_para for help pop-ups in the actual output HTML,
+// to prevent duplication of documentation.
+//
+function get_cismapper_doc_text(doc_type, extra) {
+  var html;
+  if (extra == undefined) {extra = ""};
+
+  switch (doc_type) {
+    case 'gene-id':
+      return(`
+	The ID of the gene.
+      `);
+    case 'gene-name':
+      return(`
+        The name of the gene. This will be "." if there was no name provided for this 
+	gene in your annotation file.
+      `);
+    case 'tss-id':
+      return(`
+	The ID of the TSS (transcription start site) of the gene.
+        This will be the same as the gene ID if no TSS information was provided in
+        your regulatory element (RE) locus file.
+      `);
+    case 'tss-locus':
+      return(`
+	The genomic coordinates of the TSS (transcription start site) of the gene.
+      `);
+    case 'strand':
+      return(`
+	The chromosomal strand on which the gene is located.
+      `);
+    case 're-locus':
+      return(`
+	The genomic coordinates of a (potential) regulatory element (RE) you 
+	provided in your (RE) locus file.
+      `);
+    case 'distance':
+      return(`
+	The distance between the TSS and the RE_locus, taking Strand into account, 
+	so that negative distances mean the RE is upstream of the TSS.
+      `);
+    case 'histone':
+      return(`
+	The name of the histone modification used in constructing this map.
+      `);
+    case 'correlation':
+      return(`
+	The Pearson correlation between the expression of the 
+	TSS and the level of the histone modification at the RE_Locus.
+      `);
+    case 'correlation-sign':
+      return(`
+	The sign of the Pearson correlation of the expression of the 
+	TSS and the level of the histone modification at the RE_Locus.
+      `);
+    case 'score':
+      return(`
+	The unadjusted <i>p</i>-value of the Pearson correlation of the
+	potential regulatory link between this TSS and RE_Locus.
+	The Pearson correlation is between the expression of the 
+	TSS and the level of the histone modification at the RE_Locus.
+      `);
+    case 're-score':
+      return(`
+	Score is adjusted for the number of RE_Locus linked to the TSS. 
+        The adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+      `);
+    case 'best-re':
+      return(`
+	Equal to 'T' if the link between this RE and TSS has the best RE_Score
+	for the TSS.
+      `);
+    case 'tss-score':
+      return(`
+	Score is first adjusted for the number of RE_Locus linked to the TSS, 
+	then for the total number of TSSes (among all Genes) that have links.
+        Each adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+      `);
+    case 'best-tss':
+      return(`
+	Equal to 'T' if the link between this RE and TSS has the best TSS_Score
+	for the Gene.
+      `);
+    case 'gene-score':
+      return(`
+	The adjusted <i>p</i>-value of the Pearson correlation
+        of the potential regulatory link between a TSS and an RE_Locus. 
+	Score is first adjusted for the number of RE_Locus linked to the TSS, 
+	then for the number of TSSes of the gene, then for the total 
+	number of genes that have links.
+        Each adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+      `);
+    case 'loci-per-tss':
+      return(`
+	The number of RE_Locus linked to this TSS.
+      `);
+    case 'num-tsses':
+      return(`
+	The number of TSSes (of all Genes) that have links.
+      `);
+    case 'tsses-per-gene':
+      return(`
+	The number of TSSes of this gene that have links.
+      `);
+    case 'num-genes':
+      return(`
+	The number of Genes that have links.
+      `);
+    case 'gene-table':
+      return(`
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>1</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>2</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>3</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>4</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>5</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>6</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>7</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>8</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>9</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
+	</table>
+      `);
+    case 'tss-table':
+      return(`
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>1</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>2</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>3</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>4</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>5</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>6</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>7</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>8</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>9</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
+	</table>
+      `);
+    case 'links-table':
+      return(`
+	<table class="dark" style="width:100%" border=1>
+	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>1</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>2</td> <td>TSS_Locus</td> <td>` + get_cismapper_doc_text('tss-locus') + `</td> </tr>
+	  <tr> <td>3</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>4</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>5</td> <td>Correlation</td> <td>` + get_cismapper_doc_text('correlation') + `</td> </tr>
+	  <tr> <td>6</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>7</td> <td>RE_Score</td> <td>` + get_cismapper_doc_text('re-score') + `</td> </tr>
+	  <tr> <td>8</td> <td>Best_RE</td> <td>` + get_cismapper_doc_text('best-re') + `</td> </tr>
+	  <tr> <td>9</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
+	  <tr> <td>10</td> <td>Best_TSS</td> <td>` + get_cismapper_doc_text('best-tss') + `</td> </tr>
+	  <tr> <td>11</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
+	  <tr> <td>12</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>13</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
+	  <tr> <td>14</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>15</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>16</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
+	  <tr> <td>17</td> <td>Num_TSSes</td> <td>` + get_cismapper_doc_text('num-tsses') + `</td> </tr>
+	  <tr> <td>18</td> <td>TSSes_per_Gene</td> <td>` + get_cismapper_doc_text('tsses-per-gene') + `</td> </tr>
+	  <tr> <td>19</td> <td>Num_Genes</td> <td>` + get_cismapper_doc_text('num-genes') + `</td> </tr>
+      `);
+  } // switch
+} // get_cismapper_doc_text
+
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'doc_type', which is known to function get_cismapper_doc_text.
+// This function can be used in help pop-ups.
+//
+function print_cismapper_doc_para(id, doc_type, extra) {
+  html = `<p>` + get_cismapper_doc_text(doc_type, extra) + `</p>`;
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_doc_para

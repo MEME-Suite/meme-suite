@@ -26,7 +26,7 @@ table.regulatory_links * td.col_num_genes
 }
 
 table.regulatory_links * td.col_correlation_sign,
-table.regulatory_links * td.col_tss_strand,
+table.regulatory_links * td.col_strand,
 table.regulatory_links * td.col_best_re,
 table.regulatory_links * td.col_best_tss
 {
@@ -57,7 +57,7 @@ table.hide_tss_id .col_tss_id {
 table.hide_tss_locus .col_tss_locus {
   display: none;
 }
-table.hide_tss_strand .col_tss_strand {
+table.hide_strand .col_strand {
   display: none;
 }
 table.hide_re_locus .col_re_locus{

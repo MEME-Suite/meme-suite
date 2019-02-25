@@ -73,6 +73,7 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
+  cismapper_doc.js \
   cismapper_icon.png \
   cismapper_template.css \
   cismapper_template.js \

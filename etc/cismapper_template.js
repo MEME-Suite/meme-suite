@@ -44,7 +44,7 @@ function page_shown(e) {
  */
 function first_load_setup() {
     $('show_tss_locus').checked = false;
-    $('show_tss_strand').checked = false;
+    $('show_strand').checked = false;
     $('show_correlation').checked = false;
     $('show_re_score').checked = false;
     $('show_best_re').checked = false;
@@ -99,7 +99,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_gene_name", !$("show_gene_name").checked);
   toggle_class(tbl, "hide_tss_id", !$("show_tss_id").checked || !data["have_tss_info"]);
   toggle_class(tbl, "hide_tss_locus", !$("show_tss_locus").checked);
-  toggle_class(tbl, "hide_tss_strand", !$("show_tss_strand").checked);
+  toggle_class(tbl, "hide_strand", !$("show_strand").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
@@ -525,7 +525,7 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['gene_name'], 'col_gene_name');
   add_text_cell(row, link['tss_id'], 'col_tss_id');
   add_text_cell(row, link['tss_locus'], 'col_tss_locus');
-  add_text_cell(row, link['tss_strand'], 'col_tss_strand');
+  add_text_cell(row, link['strand'], 'col_strand');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
   add_text_cell(row, link['distance'], 'col_distance');
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
