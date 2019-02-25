@@ -128,7 +128,7 @@ cismapper_references = \
 	-r:Microsoft.CSharp \
 	-r:Shared.dll \
 	-r:System \
-	-r:System.core \
+	-r:System.Core \
 	-r:System.Xml \
 	-r:System.Xml.Linq \
 	-r:Tools.dll
@@ -136,6 +136,12 @@ cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll 
 	$(MCS) $(cismapper_references) -out:$@ $(cismapper_SOURCES)
 
 EXTRA_DIST = \
+	$(Analyses_SOURCES) \
+	$(cismapper_SOURCES) \
+	$(Data_SOURCES) \
+	$(Genomics_SOURCES) \
+	$(Shared_SOURCES) \
+	$(Tools_SOURCES) \
 	Tools/RegressionHelpers.R
 
 CLEANFILES = \
