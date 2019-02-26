@@ -2,83 +2,105 @@
 // cismapper-doc.js
 //
 // Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+// If no_replace is defined, the "id" is ignored and the HTML text is returned.
 //
-function print_cismapper_doc(id, doc_type) {
+function print_cismapper_doc(id, doc_type, no_replace) {
   var html;
   switch (doc_type) {
+    case 'html-short':
+      html = `
+	CisMapper outputs an HTML file that provides the results in a human-readable format; 
+	this file allows interactive selection, filtering and sorting of the potential regulatory links. 
+       `;
+      break;
+    case 'html':
+      html = `<p>` + print_cismapper_doc("", 'html-short', true) + `</p>`;
+      break;
+    case 'tsv-general':
+      html = `
+	The first line in the file contains the (tab-separated) names of the fields.
+	Your command line and other program information is given at the end of the file in 
+	comment lines starting with the character '#'.
+	The names and meanings of each of the fields are described in the table below.
+      `;
+      break;
+    case 'gene-targets-tsv-short':
+      html = `
+	CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
+	that contains one line for each gene for which a potential regulatory link was found.
+	The lines are sorted in order of increasing Gene_Score.
+      `;
+      break;
     case 'gene-targets-tsv':
       html = `
-	<p>
-	  CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
-	  that contains one line for each gene for which a potential regulatory link was found.
-	  The lines are sorted in order of increasing Gene_Score.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line and other program information is given at the end of the file in 
-	  comment lines starting with the character '#'.
-	  The names and meanings of each of the fields are described in the table below.
-	</p>
-	` + get_cismapper_doc_text('gene-table');
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+	<p>` +
+          print_cismapper_doc("", 'gene-targets-tsv-short', true) + 
+	  print_cismapper_doc("", 'tsv-general', true) + 
+          get_cismapper_doc_text('gene-table') + `
+	</p>`;
+      break;
+    case 'gene-elements-tsv-short':
+      html = `
+	CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
+	that contains one line for each potential regulatory link that was found.
+	The lines are grouped by Gene, and the groups are sorted in order of increasing Gene_Score.
+      `;
       break;
     case 'gene-elements-tsv':
       html = `
-	<p>
-	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
-	  that contains one line for each potential regulatory link that was found.
-	  The lines are grouped by Gene, and the groups are sorted in order of increasing Gene_Score.
-	  Within groups, the lines are sorted first by Score, and then by RE_Locus.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line and other program information is given at the end of the file in 
-	  comment lines starting with the character '#'.
-	  The names and meanings of each of the fields are described in the table below.
-	</p>
-	` + get_cismapper_doc_text('gene-table');
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+	<p>` + 
+          print_cismapper_doc("", 'gene-elements-tsv-short', true) + 
+	  print_cismapper_doc("", 'tsv-general', true) + 
+          get_cismapper_doc_text('gene-table') + `
+	</p>`;
+      break;
+    case 'tss-targets-tsv-short':
+      html = `
+	If your annotation file provides TSS information
+	CisMapper outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
+	that contains one line for each TSS for which a potential regulatory link was found.
+	The lines are sorted in order of increasing TSS_Score.
+      `;
       break;
     case 'tss-targets-tsv':
       html = `
-	<p>
-	  If your annotation file provides TSS information
-	  CisMapper outputs a gene-centric tab-separated values (TSV) file ('tss_targets.tsv') 
-	  that contains one line for each TSS for which a potential regulatory link was found.
-	  The lines are sorted in order of increasing TSS_Score.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line and other program information is given at the end of the file in 
-	  comment lines starting with the character '#'.
-	  The names and meanings of each of the fields are described in the table below.
-	</p>
-	` + get_cismapper_doc_text('tss-table');
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+	<p>` + 
+          print_cismapper_doc("", 'tss-targets-tsv-short', true) + 
+	  print_cismapper_doc("", 'tsv-general', true) + 
+          get_cismapper_doc_text('tss-table') + `
+	</p>`;
       break;
-    case 'tss-elements-tsv':
+    case 'tss-elements-tsv-short':
       html = `
-	<p>
           If your annotation file provides TSS information
 	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
 	  that contains one line for each potential regulatory link that was found.
 	  The lines are grouped by TSS, and the groups are sorted in order of increasing TSS_Score.
 	  Within groups, the lines are sorted first by Score, then by TSS, and then by RE_Locus.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line and other program information is given at the end of the file in 
-	  comment lines starting with the character '#'.
-	  The names and meanings of each of the fields are described in the table below.
-	</p>
-	` + get_cismapper_doc_text('tss-table');
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      `;
+      break;
+    case 'tss-elements-tsv':
+      html = `
+	<p>` + 
+          print_cismapper_doc("", 'tss-elements-tsv-short', true) + 
+	  print_cismapper_doc("", 'tsv-general', true) + 
+          get_cismapper_doc_text('tss-table') + `
+	</p>`;
+      break;
+    case 'links-tsv-short':
+      html = `
+	CisMapper outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
+	that contains one line for each gene for which a potential regulatory link was found.
+	The lines are sorted in order of increasing Gene_Score.
+      `;
       break;
     case 'links-tsv':
       html = `
-	<p>
-	  CisMapper outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
-	  that contains one line for each gene for which a potential regulatory link was found.
-	  The lines are sorted in order of increasing Gene_Score.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line and other program information is given at the end of the file in 
-	  comment lines starting with the character '#'.
-	  The names and meanings of each of the fields are described in the table below.
-	</p>
-	` + get_cismapper_doc_text('links-table');
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+	<p>` + 
+          print_cismapper_doc("", 'links-tsv-short', true) + 
+	  print_cismapper_doc("", 'tsv-general', true) + 
+	  get_cismapper_doc_text('links-table') + `
+	</p>`;
       break;
     case 'tracks-bed':
       html = `
@@ -87,9 +109,15 @@ function print_cismapper_doc(id, doc_type) {
 	  browser for visualizing the potential regulatory links.
 	</p>
 	`;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
   } // switch
+
+  // Return the text or insert it in the element.
+  if (typeof no_replace === "undefined") {
+    document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  } else {
+    return(html);
+  }
 } // print_cismapper_doc
 
 //
@@ -295,4 +323,4 @@ function get_cismapper_doc_text(doc_type, extra) {
 function print_cismapper_doc_para(id, doc_type, extra) {
   html = `<p>` + get_cismapper_doc_text(doc_type, extra) + `</p>`;
   document.getElementById(id).insertAdjacentHTML('beforeend', html);
-} // print_doc_para
+} // print_cismapper_doc_para

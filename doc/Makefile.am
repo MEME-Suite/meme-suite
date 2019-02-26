@@ -48,6 +48,7 @@ NORMAL_FILES = \
   centrimo-tutorial.html \
   ceqlogo.html \
   chen2meme.html \
+  cismapper-output-format.html \
   cite.html \
   clustalw2fasta.html \
   clustalw2phylip.html \

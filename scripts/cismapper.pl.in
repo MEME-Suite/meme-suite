@@ -43,7 +43,7 @@ cismapper -- does an analysis of the targets of regulatory elements
 =cut
 
 my $usage = <<USAGE;               # usage message
-cismapper [options] -locus <locus>
+cismapper [options] -locus <locus> -rna-source <rna>
 
  Options:
   -o <dir>   		 	output to the specified directory, failing if the directory exists
@@ -314,7 +314,7 @@ sub arguments {
 
   # locus
   unless (defined($options->{LOCUS})) {
-    push(@errors, "You must specify -locus <locus>.");
+    push(@errors, "You must specify a BED file with chromosomal loci with -locus <locus>.");
   } elsif (! -e $options->{LOCUS}) {
     push(@errors, "RE locus file '$options->{LOCUS}' not found.");
     push(@errors, "You must specify a valid locus file with -locus <locus>.");
@@ -659,7 +659,7 @@ sub output_html {
     $jsonwr->num_prop('gene_score', $fields[10]);
     $jsonwr->num_prop('loci_per_tss', $fields[16]);
     #$jsonwr->num_prop('num_tsses', $fields[17]);
-    $jsonwr->num_prop('tsses_per_gene', $fields[17]);
+    $jsonwr->num_prop('tsses_per_gene', $fields[18]);
     #$jsonwr->num_prop('num_genes', $fields[18]);
     $jsonwr->end_object_value();
   }
