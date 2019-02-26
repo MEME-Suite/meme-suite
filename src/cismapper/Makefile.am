@@ -1,5 +1,9 @@
 cismapperlibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
+
+if MONO_AVAILABLE
 cismapperlibexec_SCRIPTS = Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll
+endif
+
 Shared_references = \
   -r:System \
 	-r:System.Xml \
@@ -14,8 +18,10 @@ Shared_SOURCES = \
 	Shared/IUnknown.cs \
 	Shared/RegressionConfig.cs
 
+if MONO_AVAILABLE
 Shared.dll: $(Shared_SOURCES)
 	$(MCS) $(Shared_references) -target:library -out:$@ $^ 
+endif
 
 Tools_references = \
   -r:System 
@@ -25,8 +31,10 @@ Tools_SOURCES = \
 	Tools/Utilities.cs
 Tools_extra = Tools/RegressionHelpers.R
 
+if MONO_AVAILABLE
 Tools.dll: $(Tools_SOURCES)
 	$(MCS) $(Tools_references) -target:library -out:$@ $^ 
+endif
 
 Data_references = \
 	-r:Shared.dll \
@@ -46,8 +54,10 @@ Data_SOURCES = \
 	Data/Stats.cs \
 	Data/Tables.cs
 
+if MONO_AVAILABLE
 Data.dll: Shared.dll Tools.dll $(Data_SOURCES)
 	$(MCS) $(Data_references) -target:library -out:$@ $(Data_SOURCES)
+endif
 
 Genomics_references = \
 	-r:Data.dll \
@@ -79,8 +89,10 @@ Genomics_SOURCES = \
   Genomics/TRFScorer.cs \
   Genomics/TssRegulatoryMap.cs
 
+if MONO_AVAILABLE
 Genomics.dll: Data.dll Shared.dll Tools.dll $(Genomics_SOURCES)
 	$(MCS) $(Genomics_references) -target:library -out:$@ $(Genomics_SOURCES)
+endif
 
 Analyses_references = \
 	-r:Data.dll \
@@ -113,10 +125,11 @@ Analyses_SOURCES = \
 	Analyses/PredictTargets.cs \
 	Analyses/PredictionBase.cs
 
+if MONO_AVAILABLE
 Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(Analyses_SOURCES)
 	$(MCS) $(Analyses_references) -target:library -out:$@ $(Analyses_SOURCES)
+endif
 
-bin_SCRIPTS = cismapper.exe$(EXEEXT)
 cismapper_SOURCES = \
 	CisMapper/AssemblyInfo.cs \
 	CisMapper/CisMapper.cs \
@@ -132,8 +145,12 @@ cismapper_references = \
 	-r:System.Xml \
 	-r:System.Xml.Linq \
 	-r:Tools.dll
+
+if MONO_AVAILABLE
+bin_SCRIPTS = cismapper.exe$(EXEEXT)
 cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_SOURCES)
 	$(MCS) $(cismapper_references) -out:$@ $(cismapper_SOURCES)
+endif
 
 EXTRA_DIST = \
 	$(Analyses_SOURCES) \
