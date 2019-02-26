@@ -144,6 +144,11 @@ function get_cismapper_doc_text(doc_type, extra) {
 	The correlation is measured after log-transforming both
 	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
+    case 'best-histone':
+      return(`
+	Equal to 'T' if the link between this RE and TSS based on this histone 
+	has the best Score.
+      `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
@@ -220,58 +225,64 @@ function get_cismapper_doc_text(doc_type, extra) {
 	The number of Genes that have links.
       `);
     case 'gene-table':
+      var i = 1;
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>1</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>2</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>3</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>4</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>5</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>6</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>7</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>8</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>9</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
 	</table>
       `);
     case 'tss-table':
+      var i = 1;
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>1</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>2</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>3</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>4</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>5</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>6</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>7</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>8</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>9</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
 	</table>
       `);
     case 'links-table':
+      var i = 1;
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>1</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>2</td> <td>TSS_Locus</td> <td>` + get_cismapper_doc_text('tss-locus') + `</td> </tr>
-	  <tr> <td>3</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>4</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>5</td> <td>Correlation</td> <td>` + get_cismapper_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>6</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>7</td> <td>RE_Score</td> <td>` + get_cismapper_doc_text('re-score') + `</td> </tr>
-	  <tr> <td>8</td> <td>Best_RE</td> <td>` + get_cismapper_doc_text('best-re') + `</td> </tr>
-	  <tr> <td>9</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
-	  <tr> <td>10</td> <td>Best_TSS</td> <td>` + get_cismapper_doc_text('best-tss') + `</td> </tr>
-	  <tr> <td>11</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
-	  <tr> <td>12</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>13</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>14</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>15</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>16</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
-	  <tr> <td>17</td> <td>Num_TSSes</td> <td>` + get_cismapper_doc_text('num-tsses') + `</td> </tr>
-	  <tr> <td>18</td> <td>TSSes_per_Gene</td> <td>` + get_cismapper_doc_text('tsses-per-gene') + `</td> </tr>
-	  <tr> <td>19</td> <td>Num_Genes</td> <td>` + get_cismapper_doc_text('num-genes') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_cismapper_doc_text('tss-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_cismapper_doc_text('correlation') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_cismapper_doc_text('re-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Best_RE</td> <td>` + get_cismapper_doc_text('best-re') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Best_TSS</td> <td>` + get_cismapper_doc_text('best-tss') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Best_Histone</td> <td>` + get_cismapper_doc_text('best-histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Num_TSSes</td> <td>` + get_cismapper_doc_text('num-tsses') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSSes_per_Gene</td> <td>` + get_cismapper_doc_text('tsses-per-gene') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Num_Genes</td> <td>` + get_cismapper_doc_text('num-genes') + `</td> </tr>
       `);
   } // switch
 } // get_cismapper_doc_text

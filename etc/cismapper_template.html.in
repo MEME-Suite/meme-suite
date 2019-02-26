@@ -547,8 +547,12 @@
 	  <td id="opt_histone_root"></td>
 	</tr>
 	<tr>
-	  <th>Histone Name</th>
-	  <td id="opt_histone_name"></td>
+	  <th>Histone Names</th>
+	  <td id="opt_histone_names"></td>
+	</tr>
+	<tr>
+	  <th>Maximum Link Distances</th>
+	  <td id="opt_max_link_distances"></td>
 	</tr>
 	<tr>
 	  <th>Expression Root</th>
@@ -569,10 +573,6 @@
 	<tr>
 	  <th>Minimum Maximum Expression</th>
 	  <td id="opt_min_max_expression"></td>
-	</tr>
-	<tr>
-	  <th>Maximum Link Distance</th>
-	  <td id="opt_max_link_distance"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>

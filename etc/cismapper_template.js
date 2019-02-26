@@ -511,13 +511,13 @@ function make_other_settings() {
   $("opt_rna_source").textContent = data.options.rna_source;
   $("opt_tissues").textContent = data.options.tissues;
   $("opt_histone_root").textContent = data.options.histone_root;
-  $("opt_histone_name").textContent = data.options.histone_name;
+  $("opt_histone_names").textContent = data.options.histone_names;
+  $("opt_max_link_distances").textContent = data.options.max_link_distances;
   $("opt_expression_root").textContent = data.options.expression_root;
   $("opt_expression_file_type").textContent = data.options.expression_file_type;
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
-  $("opt_max_link_distance").textContent = data.options.max_link_distance;
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {

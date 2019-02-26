@@ -10,6 +10,7 @@ my $tissue = 'None';			# not an input argument
 my $tissues = $mouse ? 'Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half' : 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
 my $hrd = $mouse ? 'MappingData/Mouse/Encode/Histone' : 'MappingData/Human/Histone';
 my $hnames = 'H3k27ac,H3k4me3';
+my $mlds = '500000,1000';
 my $erd = $mouse ? 'MappingData/Mouse/Encode/Expression' : 'MappingData/Human/Expression';
 my $eft = $mouse ? 'bed' : 'gtf';
 my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
@@ -21,7 +22,6 @@ my $ttype_list = 'protein_coding,processed_transcript';
 my $use_genes = 0;
 my $mfc = 7;
 my $mme = 2;
-my $mld = 500000;
 my $descr = undef;
 my $echo = 1;
 my $no_map = 0;
@@ -53,16 +53,19 @@ cismapper [options] -locus <locus>
     					expression file names must match '<erd>/*/<rna>.<eft>'
 					The legal values for <rna> are:
 					$rtype_list
-  -tissues <tissues>		comma-separated list of tissue names that are the sources of
-				the histone and expression data; 
+  -tissues <tissues>		comma-separated list (no spaces) of tissue names that are the 
+				sources of the histone and expression data; 
 					default: $tissues
   -histone-root <hrd>		histone root directory; default: $hrd
 					histone files should be in subfolders '<hrd>/*'
-  -histone-names <hnames>	comma-separated list of histone names; default: $hnames
-    					histone file names must match '<hrd>/*/*<hname>*Peak'
+  -histone-names <hnames>	comma-separated list (no spaces) of histone names; default: $hnames
+    					Note: histone file names must match '<hrd>/*/*<hname>*Peak'
+  -max-link-distances <mlds>	comma-separated list of maximum distances between an RE and its target
+					default: $mlds
+					Note: there must be one distance for each histone name in <hnames>
   -expression-root <erd>	expression root directory;
 					default: $erd
-					expression files should be in subfolders '<hrd>/<t>',
+					Note: expression files should be in subfolders '<hrd>/<t>',
 					where <t> is one of the tissue names in <tissues>
   -expression-file-type <eft>	file type of expression files; default: $eft
   -annotation-file-name <afile>	annotation file name; 
@@ -74,7 +77,6 @@ cismapper [options] -locus <locus>
 				expression data for at least this many tissues: default: $mfc
   -min-max-expression <mme>	maximum expression of a target must be at least <mme> for
 				the target to be included in the map; default: $mme
-  -max-link-distance <mld>	maximum distance between an RE and its target; default: $mld
   -desc <text>  		plain text description of the job
   -fdesc <file>  		file containing plain text description of the job
   -no-map			use existing map file in output directory; default: build map
@@ -206,6 +208,7 @@ sub arguments {
     TISSUES => $tissues, 
     HISTONE_ROOT => $hrd,
     HISTONE_NAMES => $hnames,
+    MAX_LINK_DISTANCES => $mlds, 
     EXPRESSION_ROOT => $erd, 
     EXPRESSION_FILE_TYPE => $eft, 
     ANNOTATION_FILE_NAME => $afile,
@@ -214,7 +217,6 @@ sub arguments {
     USE_GENES => $use_genes,	# removed from input
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
-    MAX_LINK_DISTANCE => $mld, 
     DESCRIPTION => $descr, 
     ECHO => $echo,
     CONFIG => undef	# not an input argument
@@ -264,6 +266,7 @@ sub arguments {
     'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-names=s' 		=> \$options->{HISTONE_NAMES},
+    'max-link-distances=s'	=> \$options->{MAX_LINK_DISTANCES},
     'expression-root=s'		=> \$options->{EXPRESSION_ROOT},
     'expression-file-type=s' 	=> \$options->{EXPRESSION_FILE_TYPE},
     'annotation-file-name=s'	=> \$options->{ANNOTATION_FILE_NAME},
@@ -272,14 +275,13 @@ sub arguments {
     'transcript-types=s'	=> \$options->{TRANSCRIPT_TYPES},
     'use-genes' 		=> \$options->{USE_GENES},
     'min-feature-count=i'	=> \$options->{MIN_FEATURE_COUNT},
-    'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
-    'max-link-distance=i'	=> \$options->{MAX_LINK_DISTANCE}
+    'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION}
   );
 
   # Short-circuit recursive call (hack)
   if ($make_tsv_files) {
     &make_tsv_files_helper($options->{OUT_DIR}, $map_file, $annot_file);
-    return(0)
+    exit(0)
   }
 
   # display version
@@ -383,6 +385,21 @@ sub arguments {
     }
   } # histone
 
+  # max-link-distance
+  my $i;
+  my @distances = split ",", $options->{MAX_LINK_DISTANCES};
+  foreach my $distance (@distances) {
+    $i++;
+    $distance += 0;
+    unless ($distance > 1) {
+      push(@errors, "Illegal value for value-$i in -max-link-distances <mlds>: $distance.  Must be > 0.");
+    }
+  }
+  unless ($#distances == $#histones) {
+    push(@errors, "There must be the same number of (comma-separated) values in -max-link-distances as -histone-names:\n" .
+      "  '$options->{MAX_LINK_DISTANCES}' vs. '$options->{HISTONE_NAMES}'");
+  }
+
   # annotation-file-name
   unless (-e $options->{ANNOTATION_FILE_NAME}) {
     push(@errors, "Annotation file '$options->{ANNOTATION_FILE_NAME}' not found.");
@@ -403,11 +420,6 @@ sub arguments {
   # min-max-expression
   unless ($options->{MIN_MAX_EXPRESSION} > 1) {
     push(@errors, "Illegal value for -min-max-expression <mme>: $options->{MIN_MAX_EXPRESSION}.  Must be > 0.");
-  }
-
-  # max-link-distance
-  unless ($options->{MAX_LINK_DISTANCE} > 1) {
-    push(@errors, "Illegal value for -max-link-distance <mld>: $options->{MAX_LINK_DISTANCE}.  Must be > 0.");
   }
 
   # print errors
@@ -547,6 +559,7 @@ sub output_html {
     $jsonwr->str_prop('tissues', $opts->{TISSUES});
     $jsonwr->str_prop('histone_root', $opts->{HISTONE_ROOT});
     $jsonwr->str_prop('histone_names', $opts->{HISTONE_NAMES});
+    $jsonwr->str_prop('max_link_distances', $opts->{MAX_LINK_DISTANCES});
     $jsonwr->str_prop('expression_root', $opts->{EXPRESSION_ROOT});
     $jsonwr->str_prop('expression_file_type', $opts->{EXPRESSION_FILE_TYPE});
     $jsonwr->str_prop('annotation_file_name', $opts->{ANNOTATION_FILE_NAME});
@@ -554,7 +567,6 @@ sub output_html {
     $jsonwr->str_prop('transcript_types', $opts->{TRANSCRIPT_TYPES});
     $jsonwr->str_prop('min_feature_count', $opts->{MIN_FEATURE_COUNT});
     $jsonwr->str_prop('min_max_expression', $opts->{MIN_MAX_EXPRESSION});
-    $jsonwr->str_prop('max_link_distance', $opts->{MAX_LINK_DISTANCE});
   $jsonwr->end_object_value();
 
   $jsonwr->property('programs');
@@ -657,7 +669,7 @@ sub output_html {
 } # output_html
 
 sub create_config_file{
-  my ($opts, $registry) = @_;
+  my ($opts, $max_link_distance) = @_;
   my $dir = catdir($opts->{OUT_DIR}, $tdir);
   my $file = catdir($opts->{OUT_DIR}, $config_file);
   $opts->{CONFIG} = $file;
@@ -684,12 +696,9 @@ sub create_config_file{
     <TranscriptLocation>$opts->{OUT_DIR}/$transcript_location</TranscriptLocation>
     <TranscriptExpression>$opts->{OUT_DIR}/$transcript_expression</TranscriptExpression>
   </ProcessedFileFormat>
-  <MaximumLinkDistance>$opts->{MAX_LINK_DISTANCE}</MaximumLinkDistance>
+  <MaximumLinkDistance>$max_link_distance</MaximumLinkDistance>
 </document>
 END
-    # This field seems not to be used by cismapper.exe.
-    #<AdditionalFields>$opts->{ANNOTATION_ADD_FIELDS}</AdditionalFields>
-
   print $fh $contents;
   close($fh);
 } # create_config_file
@@ -715,8 +724,12 @@ sub build_map {
 
   # run cismapper.exe on each type of histone, appending to the map file
   my @histones = split ",", $opts->{HISTONE_NAMES};
+  my @distances = split ",", $opts->{MAX_LINK_DISTANCES};
+  my $i = 0;
   foreach my $histone (@histones) {
     my $job_id = 'build_map';
+    my $max_link_distance = $distances[$i++] + 0;
+    &create_config_file($opts, $max_link_distance);
     my @args = (
       '-Mode', 'CorrelationMapBuilder', 
       '-Stage', 'RunPipeline',
@@ -1089,8 +1102,8 @@ sub make_tsv_files_helper {
       ];
     open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
     open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-    printf($efh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
-    printf($tfh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($efh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\tScore\tTSS_Score\n");
+    printf($tfh "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\tScore\tTSS_Score\n");
     for (@new) {
       chomp;
       my @fields = split /\t/;
@@ -1100,17 +1113,18 @@ sub make_tsv_files_helper {
       my $corr = $fields[7] > 0 ? 0 : 1;
       my $score = $fields[8];
       my $distance = ($strand eq "+") ? -$fields[9] : $fields[9];
+      my $histone = $fields[10];
       my $gene = $fields[11];
       my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
       # targets
       if ($tsses{$tss}) {
-	 printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-	   $tss, $gene, $gene_name, $strand, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
+	 printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3e\t%.3e\n", 
+	   $tss, $gene, $gene_name, $strand, $locus, $distance, $histone, $corr?'-':'+', $score, $tss_scores{$tss});
          $tsses{$tss} = 0;
       }
       # elements
-      printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-	$tss, $gene, $gene_name, $locus, $distance, $corr?'-':'+', $score, $tss_scores{$tss});
+      printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3e\t%.3e\n", 
+	$tss, $gene, $gene_name, $strand, $locus, $distance, $histone, $corr?'-':'+', $score, $tss_scores{$tss});
     }
     &print_command_line($tfh);
     &print_command_line($efh);
@@ -1139,8 +1153,8 @@ sub make_tsv_files_helper {
   $elements_file = catdir($outdir, 'gene_elements.tsv');
   open $tfh, '>', $targets_file or die("Can't open targets file $targets_file: $!"); 
   open $efh, '>', $elements_file or die("Can't open elements file $elements_file: $!"); 
-  printf($tfh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
-  printf($efh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($tfh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\tScore\tGene_Score\n");
+  printf($efh "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\tScore\tGene_Score\n");
   for (@new) {
     chomp;
     my @fields = split /\t/;
@@ -1150,17 +1164,18 @@ sub make_tsv_files_helper {
     my $corr = $fields[7] > 0 ? 0 : 1;
     my $score = $fields[8];
     my $distance = ($strand eq "+") ? -$fields[9] : $fields[9];
+    my $histone = $fields[10];
     my $gene = $fields[11];
     my $gene_name = $gene_id_to_name{$gene} ? $gene_id_to_name{$gene} : ".";
     # targets
     if ($genes{$gene}) {
-      printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-        $gene, $gene_name, $tss, $strand, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
+      printf($tfh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3e\t%.3e\n", 
+        $gene, $gene_name, $tss, $strand, $locus, $distance, $histone, $corr?'-':'+', $score, $gene_scores{$gene});
       $genes{$gene} = 0;
     }
     # elements
-    printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%.3e\t%.3e\n", 
-      $gene, $gene_name, $tss, $locus, $distance, $corr?'-':'+', $score, $gene_scores{$gene});
+    printf($efh "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%.3e\t%.3e\n", 
+      $gene, $gene_name, $tss, $strand, $locus, $distance, $histone, $corr?'-':'+', $score, $gene_scores{$gene});
   }
   &print_command_line($tfh);
   &print_command_line($efh);
@@ -1177,11 +1192,9 @@ sub main {
   &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
 
-  &create_config_file($opts, $registry);
-
   &build_map($opts, $registry) unless ($opts->{NO_MAP});
   &make_tsv_files($opts, $registry);
-  &browser_track($opts, $registry);
+  #&browser_track($opts, $registry);
 
   #&predict_links($opts, $registry);    # pretty useless
   #&predict_targets($opts, $registry);   # "TSS Targets List"
