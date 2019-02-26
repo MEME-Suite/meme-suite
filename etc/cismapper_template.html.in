@@ -67,6 +67,10 @@
       <p><script>print_cismapper_doc_para("pop_distance", 'distance')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_histone">
+      <p><script>print_cismapper_doc_para("pop_histone", 'histone')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_correlation">
       <p><script>print_cismapper_doc_para("pop_correlation", 'correlation')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -209,6 +213,8 @@
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
               <th class="col_distance">Distance&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
+              <th class="col_histone">Histone&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_histone')"></div></th>
               <th class="col_correlation">Correlation&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
               <th class="col_correlation_sign">Corr.<br>Sign&nbsp;<div class="help"
@@ -415,6 +421,11 @@
             <input type="checkbox" id="show_distance" value="1" 
             onclick="toggle_column('hide_distance')" checked>
             <label for="show_distance">Show Distance</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_histone" value="1" 
+            onclick="toggle_column('hide_histone')" checked>
+            <label for="show_histone">Show Histone</label>
           </div>
           <div >
             <input type="checkbox" id="show_correlation" value="1" 

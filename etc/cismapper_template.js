@@ -45,6 +45,7 @@ function page_shown(e) {
 function first_load_setup() {
     $('show_tss_locus').checked = false;
     $('show_strand').checked = false;
+    $('show_histone').checked = false;
     $('show_correlation').checked = false;
     $('show_re_score').checked = false;
     $('show_best_re').checked = false;
@@ -102,6 +103,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
+  toggle_class(tbl, "hide_histone", !$("show_histone").checked);
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
   toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
   toggle_class(tbl, "hide_score", !$("show_score").checked);
@@ -528,6 +530,7 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['strand'], 'col_strand');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
   add_text_cell(row, link['distance'], 'col_distance');
+  add_text_cell(row, link['histone'], 'col_histone');
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
   add_text_cell(row, link['score'].toExponential(3), 'col_score');

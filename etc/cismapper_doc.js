@@ -138,29 +138,45 @@ function get_cismapper_doc_text(doc_type, extra) {
       `);
     case 'histone':
       return(`
-	The name of the histone modification used in constructing this map.
+	The name of the histone modification used in calculating the
+	Pearson correlation between expression of the TSS and
+	the level of the histone modification at the RE_Locus.
+	The correlation is measured after log-transforming both
+	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
+	The correlation is measured after log-transforming both
+	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
     case 'correlation-sign':
       return(`
 	The sign of the Pearson correlation of the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
+	The correlation is measured after log-transforming both
+	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
     case 'score':
       return(`
-	The unadjusted <i>p</i>-value of the Pearson correlation of the
+	The unadjusted, two-tailed <i>p</i>-value of the Pearson correlation of the
 	potential regulatory link between this TSS and RE_Locus.
 	The Pearson correlation is between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
+	The correlation is measured after log-transforming both
+	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)<br>
+	The two-tailed <i>p</i>-value is computed assuming the Fisher Z-Transform of
+	the correlation coefficient (r) is normally distributed:
+	<br>&nbsp;&nbsp;&nbsp;&nbsp; Z = (sqrt(N-3)/2) * (log(1+r) - log(1-r))<br>
+	where N is the number of tissues with TSS expression and RE_Locus
+	histone levels used in calculating r.
       `);
     case 're-score':
       return(`
-	Score is adjusted for the number of RE_Locus linked to the TSS. 
-        The adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+	The minimum Score of all potential regulatory links to the TSS,
+	adjusted for the number of RE_Locus linked to the TSS.
+        The adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
       `);
     case 'best-re':
       return(`
@@ -169,9 +185,10 @@ function get_cismapper_doc_text(doc_type, extra) {
       `);
     case 'tss-score':
       return(`
-	Score is first adjusted for the number of RE_Locus linked to the TSS, 
-	then for the total number of TSSes (among all Genes) that have links.
-        Each adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+	The minimum Score of all potential regulatory links to the TSS,
+	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score),
+        then for the total number of TSSes (among all Genes) that have links.
+        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
       `);
     case 'best-tss':
       return(`
@@ -180,12 +197,11 @@ function get_cismapper_doc_text(doc_type, extra) {
       `);
     case 'gene-score':
       return(`
-	The adjusted <i>p</i>-value of the Pearson correlation
-        of the potential regulatory link between a TSS and an RE_Locus. 
-	Score is first adjusted for the number of RE_Locus linked to the TSS, 
-	then for the number of TSSes of the gene, then for the total 
+	The minimum Score of all potential regulatory links to the Gene,
+	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score), 
+	then for the number of TSSes of the Gene, then for the total 
 	number of genes that have links.
-        Each adjustment is <br>new_score = 1 - (1 - score)<sup>n</sup>.
+        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
       `);
     case 'loci-per-tss':
       return(`

@@ -200,6 +200,11 @@ namespace Analyses
 		/// </summary>
 		private string processedExpressionFilename;
 
+		/// <summary>
+		/// The processed histone filename.
+		/// </summary>
+		private string processedHistoneFilename;
+
         /// <summary>
         /// The transcript types.
         /// </summary>
@@ -315,13 +320,24 @@ namespace Analyses
 
 			using (TextWriter tw = Helpers.CreateStreamWriter(this.ProcessedExpressionFilename))
 			{
-				tw.WriteLine(string.Join("\t", this.TissueSources));
+				tw.WriteLine("TSS_ID\t" + string.Join("\t", this.TissueSources));
 				tw.WriteLine(string.Join(
 					"\n", 
 					this.TranscriptExpression
 						.Select(x => x.Key + "\t" + string.Join(
 							"\t", 
 						this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
+			}
+			using (TextWriter tw2 = Helpers.CreateStreamWriter(this.ProcessedHistoneFilename))
+			{
+				tw2.WriteLine("RE_Locus\t" + string.Join("\t", this.TissueSources));
+				tw2.WriteLine(string.Join(
+					"\n", 
+					this.LocusData
+						.Select(x => x.Key + "\t" + string.Join(
+							"\t", 
+						this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
+			
 			}
 		}
             
@@ -376,7 +392,7 @@ namespace Analyses
 			Console.WriteLine("Building drm-tss pairs using histone " + this.HistoneName + ", expression type " + this.RnaSource + ", and Tissues:");
             Console.WriteLine("\t" + string.Join("\n\t", this.TissueSources));
 
-            using (TextWriter tw = Helpers.CreateStreamWriter(this.MapFileName))
+            using (TextWriter tw = Helpers.CreateStreamWriter(this.MapFileName, true)) // append to map file
             {
 
                 foreach (var chr in this.ChromosomeTranscripts)
@@ -700,15 +716,31 @@ namespace Analyses
         /// Gets the processed expression filename.
         /// </summary>
         /// <value>The processed expression filename.</value>
-		protected string ProcessedExpressionFilename
-		{
-			get
-			{
-				return Helpers.CheckInit(
-					ref this.processedExpressionFilename,
-                    () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/TranscriptExpression"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
-			}
-		}
+	protected string ProcessedExpressionFilename
+	{
+	  get
+	  {
+	    return Helpers.CheckInit(
+	      ref this.processedExpressionFilename,
+              () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/TranscriptExpression"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
+ 	  }
+	}
+
+        /// <summary>
+        /// Gets the processed histone filename.
+        /// </summary>
+        /// <value>The processed histone filename.</value>
+	protected string ProcessedHistoneFilename
+	{
+	  get
+	  {
+	    return Helpers.CheckInit(
+	      ref this.processedHistoneFilename,
+              () => string.Format(this.OutDir + "/" + ConfigData.StringValues["ProcessedFileFormat/Histone"], this.Tissue, this.RnaSource, this.HistoneName, this.TranscriptTypesString));
+	  }
+        }
+
+        /// <summary>
 
         /// <summary>
         /// Gets the maximum link distance.

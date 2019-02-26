@@ -66,6 +66,9 @@ table.hide_re_locus .col_re_locus{
 table.hide_distance .col_distance{
   display: none;
  }
+table.hide_histone .col_histone{
+  display: none;
+ }
 table.hide_correlation .col_correlation {
   display: none;
 }

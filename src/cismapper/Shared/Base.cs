@@ -23,11 +23,11 @@ namespace Shared
         /// </summary>
         /// <param name="file"></param>
         /// <returns></returns>
-        public static StreamWriter CreateStreamWriter(string file)
+        public static StreamWriter CreateStreamWriter(string file, bool append = false)
         {
             EnsureFilePathExists(file);
 
-            return new StreamWriter(file);
+            return new StreamWriter(file, append);
         }
 
         /// <summary>
