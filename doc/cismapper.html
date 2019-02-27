@@ -32,7 +32,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>cismapper [options] -locus &lt;locus_file&gt;</code>
+        <code>cismapper [options] &lt;locus_file&gt; &lt;rna_source&gt;</code>
       </div>
     </div>
 
@@ -45,12 +45,21 @@
     <div style='display:inline' id='man_cmd'>
       <h3>Input</h3>
       <div class="indent">
-        <h4><span class='popt'>&lt;locus file&gt;</span></h4>
+        <h4><span class='popt'>&lt;locus_file&gt;</span></h4>
         <div class="indent">
-          <p>The name of a file containing chromosome locations (loci) of potential regulatory elements in
- 	  <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a>.
+	  The name of a file containing chromosome locations (loci) of potential regulatory elements in
+	  <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a>.
 	  Typically, these would be transcription factor (TF) peaks from a TF ChIP-seq experiment,
 	  output by a peak-caller such as MACS.
+        </div>
+      </div>
+      <div class="indent">
+        <h4><span class='popt'>&lt;rna_source&gt;</span></h4>
+        <div class="indent">
+	  The type of RNA expression data that you are providing. This
+	  must be one of "LongPap", "LongPapMouse", "LongPam", "Short" or "Cage".
+	  See below under option <span class='popt'>-expression-file-type</span> for
+	  more information.
         </div>
       </div>
 
@@ -63,8 +72,8 @@
           The directory will contain:
         </p>
         <ul>
-          <li id="html"><a href=examples/cismapper_example_output_files/cismapper.html><code>cismapper.html</code></a> -
-	    <script>print_cismapper_doc("html", "html-short");</script>
+          <li id="html_file"><a href=examples/cismapper_example_output_files/cismapper.html><code>cismapper.html</code></a> -
+	    <script>print_cismapper_doc("html_file", "html-file-short");</script>
           </li>
           <li id="gene_targets_tsv">
             <a href=examples/cismapper_example_output_files/gene_targets.tsv><code>gene_targets.tsv</code></a> - 
@@ -82,11 +91,19 @@
             <a href=examples/cismapper_example_output_files/tss_elements.tsv><code>tss_elements.tsv</code></a> - 
 	    <script>print_cismapper_doc("tss_elements_tsv", "tss-elements-tsv-short");</script>
           </li>
+          <li id="links_tsv">
+            <a href=examples/cismapper_example_output_files/links.tsv><code>links.tsv</code></a> - 
+	    <script>print_cismapper_doc("links_tsv", "links-tsv-short");</script>
+          </li>
+          <li id="tracks_bed">
+            <a href=examples/cismapper_example_output_files/tracks.bed><code>tracks.bed</code></a> - 
+	    <script>print_cismapper_doc("tracks_bed", "tracks-bed-short");</script>
+          </li>
          
         </ul>
         <p>
-	  <b>Note:</b> See this detailed description of the <a href=cismapper-output-format.html>CisMapper output formats</a>
-	  for more information.
+	  <b>Note:</b> See this detailed description of the 
+	    <a href=cismapper-output-format.html>CisMapper output formats</a> for more information.
         </p>
         
       </div>
@@ -103,188 +120,224 @@
           </thead>
           <tbody>
             <tr>
-              <th colspan="4">Input/Output</th>
+              <th colspan="4">General Options</th>
             </tr>
             <script>
-              wropt("all-o", {"ddash": true, "dir": "cismapper_out"});
-              wropt("all-oc", {"ddash": true, "dir": "cismapper_out"});
+              wropt("all-o", {"dir": "cismapper_out"});
+              wropt("all-oc", {"dir": "cismapper_out"});
             </script>
             <tr>
-              <td class="popt">--neg</td><td><span class="pdat">control sequence file</span></td>
-              <td>Plot the motif distributions in this set (the control sequences) as well.
-              Also, for each enriched region in the primary sequences, the significance of the 
-              <b>relative</b> enrichment of the motif in that region in the primary
-              versus control sequences is evaluated using Fisher's exact test.
-              <td>&nbsp;</td>
+              <td class="popt">-tissues</td>
+              <td><span class="pdat">tissues</span></td>
+              <td>A comma-separated list (no spaces) of tissue names that are the
+		sources of the histone and expression data. These names are
+		assumed to also be the names of the subfolders where the
+		histone and expression data files are to be found by CisMapper.
+		See below under options <span class='popt'>-histone-root</span> and
+		<span class='popt'>-expression-root</span> for more information.
+	      </td>
+              <td>
+		The value of <span class="pdat">tissues</span> is set equal to
+		'<code>Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-histone-root</td>
+              <td><span class="pdat">hrd</span></td>
+              <td>
+		The root directory containing the histone modification files.
+		The files are assumed to be in 
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak format</a>.
+		The histone modification files should be subdirectories under 
+		the histone root directory, where each subfolder is named according
+		to the tissue from which the data is taken.  (See option <span class='popt'>-tissues</span>,
+		above.)  The subdirectories should be named 
+		'<code>&lt;hrd&gt;/&lt;t&gt;</code>', 
+		where <code>&lt;t&gt;</code>
+		is one of the tissue names in the comma-separated 
+		<span class="pdat">tissues</span> list.
+	      </td>
+              <td>
+		The value of <span class="pdat">hrd</span> is set to '<code>MappingData/Human/Histone</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-histone-names</td>
+              <td><span class="pdat">hnames</span></td>
+              <td>
+		A comma-separated list (no spaces) of histone modification names.
+		The histone modification file names must match
+		'<code>&lt;hrd&gt;/&lt;t&gt;/*&lt;hname&gt;*broadPeak</code>', 
+		where &lt;t&gt;</code> is one of the tissue names in the 
+		comma-separated <span class="pdat">tissues</span> list, and
+		<code>&lt;hname&gt;</code> is one of the histone names in the
+		comma-separated <span class="pdat">hnames</span> list.
+	      </td>
+              <td>
+		The value of <span class="pdat">hnames</span> is set to '<code>H3k27ac,H3k4me3</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-max-link-distances</td>
+              <td><span class="pdat">mlds</span></td>
+              <td>
+		A comma-separated list (no spaces) of maximum distances between a potential regulatory
+		element (RE) and its target. Note: there must be one distance for each histone
+		name in <span class="pdat">hnames</span>, and each distance is used with
+		the corresponding histone modification. 
+	      </td>
+              <td>
+		The value of <span class="pdat">mlds</span> is set to '<code>500000,1000</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-expression-root</td>
+              <td><span class="pdat">erd</span></td>
+              <td>
+		The root directory containing the RNA expression files.
+		The files are assumed to be in 
+		The RNA expression files should be subdirectories under 
+		the expression root directory, where each subfolder is named according
+		to the tissue from which the data is taken.  (See option <span class='popt'>-tissues</span>,
+		above.)  The subdirectories should be named 
+		'<code>&lt;erd&gt;/&lt;t&gt;</code>', 
+		where <code>&lt;t&gt;</code>
+		is one of the tissue names in the comma-separated 
+		<span class="pdat">tissues</span> list.
+	      </td>
+              <td>
+		The value of <span class="pdat">erd</span> is set to '<code>MappingData/Human/Expression</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-expression-file-type</td>
+              <td><span class="pdat">eft</span></td>
+              <td>
+		The file extension of the RNA expression files.
+		The files should be in 
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>.
+		The RNA expression file names must match
+		'<code>&lt;erd&gt;/&lt;t&gt;/*&lt;rna_source&gt;.&lt;eft&gt;</code>', 
+		where &lt;t&gt;</code> is one of the tissue names in the 
+		comma-separated <span class="pdat">tissues</span> list, and
+		<code>&lt;rna_source&gt;</code> was specified by you on the command line.
+	      </td>
+	      </td>
+              <td>
+		The value of <span class="pdat">eft</span> is set to '<code>gtf</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-annotation-file-name</td>
+              <td><span class="pdat">afile</span></td>
+              <td>
+		The name of an annotation file containing information on each of the
+		genes and transcription start sites referenced in your RNA expression
+		files. The annotation file should be in the variety of
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>
+		determined by option <span class="popt">-annotation-type</span>, below.
+	      </td>
+              <td>
+		The value of <span class="pdat">afile</span> is set to <br>
+		'<code>MappingData/Human/gencode.v7.transcripts.gtf</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-annotation-type</td>
+              <td><span class="popt">GenCode</span>|&#8203;<span class="popt">RefSeq</span></td>
+              <td>
+		The type of annotation file that you are providing.
+	      </td>
+              <td>
+		<span class="popt">GenCode</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-transcript-types</td>
+              <td><span class="pdat">ttypes</span></td>
+              <td>
+		A comma-separated list (no spaces) of RNA transcript types.
+		Only RNA expression data for these types of transcript will be used
+		by CisMapper.
+	      </td>
+              <td>
+		The value of <span class="pdat">ttypes</span> is set to <br>
+		'<code>protein_coding,processed_transcript</code>'.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-min-feature-count</td>
+              <td><span class="pdat">mfc</span></td>
+              <td>
+		CisMapper will only consider links where there is both histone and
+                expression data for at least this many tissues.
+	      </td>
+              <td>
+		7
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-min-max-expression</td>
+              <td><span class="pdat">mme</span></td>
+              <td>
+		CisMapper will only consider targets (genes or transcription start sites)
+		that have whose maximum expression across all tissues is at least 
+		<span class="pdat">mme</span>.  Furthermore, there must also be
+		at least a two-fold variation around the average expression of the target.
+	      </td>
+              <td>
+		2
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-max-html-score</td>
+              <td><span class="pdat">mhs</span></td>
+              <td>
+		Only links whose (unadjusted) score is less than or equal to 
+		<span class="pdat">mhs</span> will be included in the HTML output 
+		of CisMapper.  This threshold does not affect the other outputs
+		of CisMapper (e.g., the TSV files).
+	      </td>
+              <td>
+		0.05
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-desc</td>
+              <td><span class="pdat">text</span></td>
+              <td>
+		Plain text description of this run of CisMapper, which is
+		included in the HTML output file.
+	      </td>
+              <td>
+		No description is included in the HTML output file.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-fdesc</td>
+              <td><span class="pdat">file</span></td>
+              <td>
+		A plain text file containing a description of this run of CisMapper.
+		This text will be included in the HTML output file.
+	      </td>
+              <td>
+		No description is included in the HTML output file.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-noecho</td>
+              <td></td>
+              <td>
+		Do not echo commands as the are run.
+	      </td>
+              <td>
+		Echo commands as they are run.
+              </td>
             </tr>
             <script>
-              wropt("all-xalph", {"ddash": true});
-              wropt("all-bg", {"ddash": true, "bfile":true, "cismapper": true, "sequences": true});
-              wropt("all-pseudo", {"ddash": true});
-              wropt("all-inc", {"inc": true, "ddash": true, "cismapper": true});
-              wropt("all-inc", {"inc": false, "ddash": true, "cismapper": true});
+              wropt("all-help", {"short": true});
+              wropt("all-version");
             </script>
-            <tr>
-              <td class="popt">--seqlen</td><td><span class="pdat">length</span></td>
-              <td>Use sequences with the length <span class="pdat">length</span> 
-              ignoring all other sequences in the input file(s).</td>
-              <td>Use sequences with the same length as the first sequence,
-              ignoring all other sequences in the input file(s).</td>
-            </tr>
-          </tbody>
-          <tbody>
-            <tr>
-              <th colspan="4">Scanning</th>
-            </tr>
-            <tr>
-              <td class="popt">--score</td> 
-              <td><span class="pdat">S</span></td>   
-              <td>The score threshold for predicting motif sites. 
-		By default, motif log-odds scores are used and the threshold 
-		<span class="pdat">S</span> is in bits.  
-		If option <span class="popt">--use-lo-fraction</span> is given,
-	        motif log-odds scorea are still used, but
-		the score threshold is <span class="pdat">S</span> times the maximum
-		log-odds score possible for the motif.
-		If option <span class="popt">--use-pvalues</span> is given, 
-		adjusted motif <i>p</i>-values are used instead of log-odds scores.  
-		Sequences without a match with score &ge; <span class="pdat">S</span> (log-odds) or 
-                &le; <span class="pdat">S</span> (<i>p</i>-values) are ignored.</td> 
-              <td>A threshold of 5 bits (default), 25% of maximum 
-		(<span class="popt">--use-lo-fraction</span>), or 
-		0.05 (<span class="popt">--use-pvalues</span>) is used.
-            </tr>
-            <tr>
-              <td class="popt">--use-lo-fraction</td> 
-              <td></span></td>   
-              <td>The score threshold <span class="pdat">S</span> (see option
-		<span class="popt">--score</span>, above) gives the fraction
-		of the maximum log-odds score for a motif site.
-	        Not compatible with option <span class="popt">--use-pvalues</span>.</td>
-              <td>The score threshold <span class="pdat">S</span> is in bits.</td>
-            </tr>
-            <tr>
-              <td class="popt">--use-pvalues</td> 
-              <td></span></td>   
-              <td>Use the adjusted motif <i>p</i>-value of potential sites for scoring motifs.
-		The <i>p</i>-value of a potential site is adjusted for the number of possible 
-		positions a site could occur in the given sequence.
-		See option <span class="popt">--score</span> for how to set the <i>p</i>-value threshold.  
-	        Not compatible with option <span class="popt">--use-lo-fraction</span>.</td>
-              <td>Use the motif log-odds score for scoring motifs.</td>
-            </tr>
-            <tr>
-              <td class="popt">--norc</td> 
-              <td>&nbsp;</td>   
-              <td>Scan only the given strand of sequences.</td> 
-              <td>Scans the given and reverse complement strands of
-		sequences with complementable alphabets.</td>
-            </tr>
-            <tr>
-              <td class="popt">--sep</td> 
-              <td>&nbsp;</td>   
-              <td>Create a reverse complement for each given motif and
-		scan separately with both.  
-		<b>Note: </b>this option implies <span class="popt">--norc</span>.</td> 
-              <td>Scan with the given motifs only.</td>
-            </tr>
-            <tr>
-              <td class="popt">--flip</td> 
-              <td>&nbsp;</td>   
-              <td>Reverse complement matches appear 'reflected' around sequence centers.</td>
-              <td>Do not 'flip' the sequence; use rc of motif instead.</td>
-            </tr>
-          </tbody>
-          <tbody>
-            <tr>
-              <th colspan="4">Enrichment</th>
-            </tr>
-            <tr>
-              <td class="popt">--optimize-score</td><td>&nbsp;</td>
-              <td>Search for the optimal score subject to the constraint given by
-              the <span class="popt">--score</span> option.</td>
-              <td>The score threshold is used (see option <span class="popt">--score</span>, above).</td>
-            </tr>
-            <tr>
-              <td class="popt">--maxreg</td> 
-              <td><span class="pdat">max region</span></td>   
-              <td>The maximum region size to consider.</td> 
-              <td>Try all region sizes up to the sequence width.</td>
-            </tr>
-            <tr>
-              <td class="popt">--minreg</td> 
-              <td><span class="pdat">min region</span></td>   
-              <td>The minimum region size to consider.  Must be less than <span class="pdat">max region</span>.</td> 
-              <td>Try regions 1 bp and larger.</td>
-            </tr>
-            <tr>
-              <td class="popt">--local</td>
-              <td>&nbsp;</td>
-              <td>Compute enrichment of all regions.</td>
-              <td>Compute enrichment of central regions.</td>
-            </tr>
-            <tr>
-              <td class="popt">--cd</td>
-              <td>&nbsp;</td>
-              <td>Measure enrichment using the average distance between the center of the best site
-	      and the sequence center. The score threshold is varied to optimize the significance
-	      of the (small) distance, which is computed using the cumulative Bates distribution.
-	      <b>Note 1:</b> Only sequences with a site at or above the minimum score are considered
-		(see the <span class="popt">--score</span> option, below).
-	      <b>Note 2:</b> If a sequence has ties for best site, their average distance is used.
-	      <b>Note 3:</b> This option implies the <span class="popt">--optimize-score</span> option,
-		and may not be used with options <span class="popt">--local</span>,
-		<span class="popt">--neg</span>, <span class="popt">--minreg</span> or 
-		<span class="popt">--maxreg</span>.
-              <td>Enrichment is measured by counting the number of times the best site
-		occurs in the the central region vs. the flanks of the sequence.</td>
-            </tr>
-          </tbody>
-          <tbody>
-            <tr>
-              <th colspan="4">Output filtering</th>
-            </tr>
-            <tr>
-              <td class="popt">--ethresh</td>
-              <td><span class="pdat">thresh</span></td>
-              <td>Limit the results to motifs with an enriched region whose
-              <i>E</i>-value is less than <span class="pdat">thresh</span>.
-              Enrichment <i>E</i>-values are computed by first adjusting the binomial
-              <i>p</i>-value of a region for the number of regions tested using the
-              Bonferroni correction, and then multiplying the adjusted <i>p</i>-value
-              by the number of motifs in the input to CisMapper.</td>  
-              <td>Include motifs with <i>E</i>-values up to 10.</td>
-            </tr>
-          </tbody>
-          <tbody>
-            <tr>
-              <th colspan="4">Miscellaneous</th>
-            </tr>
-            <tr>
-              <td class="popt">--desc</td><td><span class="pdat">description</span></td>
-              <td>Include the text <span class="pdat">description</span> in the HTML
-              output.</td>
-              <td>No description in the HTML output.</td>
-            </tr>
-            <tr>
-              <td class="popt">--dfile</td><td><span class="pdat">desc file</span></td>
-              <td>Include the first 500 characters of text from the file
-              <span class="pdat">desc file</span> in the HTML output.</td>
-              <td>No description in the HTML output.</td>
-            </tr>
-            <tr>
-              <td class="popt">--noseq</td>
-              <td>&nbsp;</td>
-              <td>Do not store sequence IDs in the output of CisMapper.</td>
-              <td>CisMapper stores a list of the sequence IDs with matches in the
-              best region for each motif. This can potentially make the file
-              size much larger.</td>
-            </tr>
-            <script>
-              wropt("all-verbosity", {"ddash": true});
-              wropt("all-version", {"ddash": true});
-            </script>
-            </tr>
           </tbody>
         </table>
       </div>

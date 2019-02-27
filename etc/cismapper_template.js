@@ -518,6 +518,8 @@ function make_other_settings() {
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
+  $("opt_max_html_score").textContent = data.options.max_html_score;
+  $("opt_description").textContent = data.options.description;
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {

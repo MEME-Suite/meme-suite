@@ -2,19 +2,19 @@
 // cismapper-doc.js
 //
 // Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
-// If no_replace is defined, the "id" is ignored and the HTML text is returned.
+// If "id" is the empty string, the HTML text is just returned.
 //
-function print_cismapper_doc(id, doc_type, no_replace) {
+function print_cismapper_doc(id, doc_type) {
   var html;
   switch (doc_type) {
-    case 'html-short':
+    case 'html-file-short':
       html = `
 	CisMapper outputs an HTML file that provides the results in a human-readable format; 
 	this file allows interactive selection, filtering and sorting of the potential regulatory links. 
-       `;
+      `;
       break;
-    case 'html':
-      html = `<p>` + print_cismapper_doc("", 'html-short', true) + `</p>`;
+    case 'html-file':
+      html = `<p>` + print_cismapper_doc("", 'html-file-short') + `</p>`;
       break;
     case 'tsv-general':
       html = `
@@ -34,8 +34,8 @@ function print_cismapper_doc(id, doc_type, no_replace) {
     case 'gene-targets-tsv':
       html = `
 	<p>` +
-          print_cismapper_doc("", 'gene-targets-tsv-short', true) + 
-	  print_cismapper_doc("", 'tsv-general', true) + 
+          print_cismapper_doc("", 'gene-targets-tsv-short') + 
+	  print_cismapper_doc("", 'tsv-general') + 
           get_cismapper_doc_text('gene-table') + `
 	</p>`;
       break;
@@ -49,14 +49,14 @@ function print_cismapper_doc(id, doc_type, no_replace) {
     case 'gene-elements-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'gene-elements-tsv-short', true) + 
-	  print_cismapper_doc("", 'tsv-general', true) + 
+          print_cismapper_doc("", 'gene-elements-tsv-short') + 
+	  print_cismapper_doc("", 'tsv-general') + 
           get_cismapper_doc_text('gene-table') + `
 	</p>`;
       break;
     case 'tss-targets-tsv-short':
       html = `
-	If your annotation file provides TSS information
+	If your annotation file provides TSS information,
 	CisMapper outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
 	that contains one line for each TSS for which a potential regulatory link was found.
 	The lines are sorted in order of increasing TSS_Score.
@@ -65,14 +65,14 @@ function print_cismapper_doc(id, doc_type, no_replace) {
     case 'tss-targets-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'tss-targets-tsv-short', true) + 
-	  print_cismapper_doc("", 'tsv-general', true) + 
+          print_cismapper_doc("", 'tss-targets-tsv-short') + 
+	  print_cismapper_doc("", 'tsv-general') + 
           get_cismapper_doc_text('tss-table') + `
 	</p>`;
       break;
     case 'tss-elements-tsv-short':
       html = `
-          If your annotation file provides TSS information
+          If your annotation file provides TSS information,
 	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
 	  that contains one line for each potential regulatory link that was found.
 	  The lines are grouped by TSS, and the groups are sorted in order of increasing TSS_Score.
@@ -82,8 +82,8 @@ function print_cismapper_doc(id, doc_type, no_replace) {
     case 'tss-elements-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'tss-elements-tsv-short', true) + 
-	  print_cismapper_doc("", 'tsv-general', true) + 
+          print_cismapper_doc("", 'tss-elements-tsv-short') + 
+	  print_cismapper_doc("", 'tsv-general') + 
           get_cismapper_doc_text('tss-table') + `
 	</p>`;
       break;
@@ -97,26 +97,31 @@ function print_cismapper_doc(id, doc_type, no_replace) {
     case 'links-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'links-tsv-short', true) + 
-	  print_cismapper_doc("", 'tsv-general', true) + 
+          print_cismapper_doc("", 'links-tsv-short') + 
+	  print_cismapper_doc("", 'tsv-general') + 
 	  get_cismapper_doc_text('links-table') + `
 	</p>`;
       break;
+    case 'tracks-bed-short':
+      html = `
+	CisMapper outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
+	browser for visualizing the potential regulatory links.
+      `;
+      break;
     case 'tracks-bed':
       html = `
-	<p>
-	  CisMapper outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
-	  browser for visualizing the potential regulatory links.
+	<p>` + 
+          print_cismapper_doc("", 'tracks-bed-short') + `
 	</p>
 	`;
       break;
   } // switch
 
   // Return the text or insert it in the element.
-  if (typeof no_replace === "undefined") {
-    document.getElementById(id).insertAdjacentHTML('beforeend', html);
-  } else {
+  if (id == "") {
     return(html);
+  } else {
+    document.getElementById(id).insertAdjacentHTML('beforeend', html);
   }
 } // print_cismapper_doc
 

@@ -1,11 +1,11 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 0;
+my $mouse = 1;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
-my $locus = undef;			# required
-my $rna = "UNKNOWN";			# required
+my $locus_file = undef;			# required
+my $rna = undef;			# required
 my $tissue = 'None';			# not an input argument
 my $tissues = $mouse ? 'Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half' : 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
 my $hrd = $mouse ? 'MappingData/Mouse/Encode/Histone' : 'MappingData/Human/Histone';
@@ -18,10 +18,11 @@ my $afile = $mouse ? 'MappingData/Mouse/Encode/mm9RefSeq.transcripts.named.gtf' 
 my $atype = 'Gencode';
 my $atype_list = 'Gencode RefSeq';	# not an input argument
 #my $afield_list = 'gene_id,transcript_id';
-my $ttype_list = 'protein_coding,processed_transcript';
+my $ttypes = 'protein_coding,processed_transcript';
 my $use_genes = 0;
 my $mfc = 7;
 my $mme = 2;
+my $mhs = 0.05;
 my $descr = undef;
 my $echo = 1;
 my $no_map = 0;
@@ -43,55 +44,53 @@ cismapper -- does an analysis of the targets of regulatory elements
 =cut
 
 my $usage = <<USAGE;               # usage message
-cismapper [options] -locus <locus> -rna-source <rna>
+cismapper [options] <locus_file> <rna_source>
 
+ Required Arguments:
+  <locus_file>			the name of a file of potential regulatory elements (BED format)
+  <rna_source>			the type of RNA expression data from the list
+					$rtype_list
  Options:
   -o <dir>   		 	output to the specified directory, failing if the directory exists
   -oc <dir>   			output to the specified directory, overwriting if the directory exists
-  -locus <locus>		(REQUIRED) the name of the file of regulatory elements (BED3)
-  -rna-source <rna>		(REQUIRED) the type of RNA expression data (e.g., Cage);
-    					expression file names must match '<erd>/*/<rna>.<eft>'
-					The legal values for <rna> are:
-					$rtype_list
   -tissues <tissues>		comma-separated list (no spaces) of tissue names that are the 
 				sources of the histone and expression data; 
 					default: $tissues
   -histone-root <hrd>		histone root directory; default: $hrd
-					histone files should be in subfolders '<hrd>/*'
+					histone files should be in subfolders '<hrd>/<t>'
+					where <t> is one of the tissue names in <tissues> 
   -histone-names <hnames>	comma-separated list (no spaces) of histone names; default: $hnames
-    					Note: histone file names must match '<hrd>/*/*<hname>*Peak'
+    					Note: histone file names must match '<hrd>/<t>/*<hname>*broadPeak'
+					where <t> is one of the tissue names in <tissues> 
+					and <hname> is one of the histone names listed in <hnames>
   -max-link-distances <mlds>	comma-separated list of maximum distances between an RE and its target
 					default: $mlds
 					Note: there must be one distance for each histone name in <hnames>
   -expression-root <erd>	expression root directory;
 					default: $erd
-					Note: expression files should be in subfolders '<hrd>/<t>',
-					where <t> is one of the tissue names in <tissues>
+					Note: expression files should be in subfolders '<erd>/<t>'
+					where <t> is one of the tissue names in <tissues> 
   -expression-file-type <eft>	file type of expression files; default: $eft
+    					expression file names must match '<erd>/<t>/<rna_source>.<eft>'
+					where <t> is one of the tissue names in <tissues> 
   -annotation-file-name <afile>	annotation file name; 
 					default: $afile
   -annotation-type <atype>	type of annotation [Gencode|RefSeq]; default: $atype
-  -transcript-types <list>	types of transcript to use from annotation file; 
-					default: $ttype_list
+  -transcript-types <ttypes>	types of transcript to use from annotation file; 
+					default: $ttypes
   -min-feature-count <mfc>	only consider links where there is both histone and 
 				expression data for at least this many tissues: default: $mfc
   -min-max-expression <mme>	maximum expression of a target must be at least <mme> for
 				the target to be included in the map; default: $mme
+  -max-html-score <mhs>		only include links with this score or better in the HTML
+					output; default: $mhs
   -desc <text>  		plain text description of the job
   -fdesc <file>  		file containing plain text description of the job
-  -no-map			use existing map file in output directory; default: build map
+  -nomap			use existing map file in output directory; default: build map
   -noecho                   	don't echo the commands run; default: echo the commands
   -version			show version and exit
-  -help				show this message
+  -h				show this message
 USAGE
-
-# Removed this input option as it is not really needed; seems not to be used by cismapper.exe.
-#  -annotation-add-fields <list>	?? don't know what these are for; default: $afield_list
-# Removed this input option as it is not really needed.  "tissue" is just used
-# in the temporary file names.
-#  -tissue <tissue>		the type of tissue from which the <locus> data are from; 
-#					default: $tissue
-#  -use-genes			use genes; default: use TSSs not genes
 
 use strict;
 use warnings;
@@ -202,7 +201,7 @@ sub arguments {
     ECHO => $echo, 
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
-    LOCUS => $locus, 
+    LOCUS_FILE => $locus_file, 
     RNA_SOURCE => $rna, 
     TISSUE => $tissue,
     TISSUES => $tissues, 
@@ -213,10 +212,11 @@ sub arguments {
     EXPRESSION_FILE_TYPE => $eft, 
     ANNOTATION_FILE_NAME => $afile,
     ANNOTATION_TYPE => $atype,
-    TRANSCRIPT_TYPES => $ttype_list, 
+    TRANSCRIPT_TYPES => $ttypes, 
     USE_GENES => $use_genes,	# removed from input
     MIN_FEATURE_COUNT => $mfc, 
     MIN_MAX_EXPRESSION => $mme, 
+    MAX_HTML_SCORE => $mhs, 
     DESCRIPTION => $descr, 
     ECHO => $echo,
     CONFIG => undef	# not an input argument
@@ -243,13 +243,13 @@ sub arguments {
   open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
-    'help'          		=> \$help,
+    'h'          		=> \$help,
     'version'         		=> \$show_version,
     'make-tsv-files'		=> \$make_tsv_files,
     'map-file=s'		=> \$map_file,
     'output-file=s'		=> \$output_file,
     'annot-file=s'              => \$annot_file,
-    'no-map'          		=> \$options->{NO_MAP},
+    'nomap'          		=> \$options->{NO_MAP},
     'noecho'          		=> sub {$options->{ECHO} = 0},
     'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            		=> \$options->{OUT_DIR},
@@ -261,8 +261,6 @@ sub arguments {
 	$options->{DESCRIPTION} = do { local( $/ ); <$fh>};
 	close($fh);
       },
-    'locus=s' 			=> \$options->{LOCUS},
-    'rna-source=s' 		=> \$options->{RNA_SOURCE},
     'tissues=s'			=> \$options->{TISSUES},
     'histone-root=s'		=> \$options->{HISTONE_ROOT},
     'histone-names=s' 		=> \$options->{HISTONE_NAMES},
@@ -275,8 +273,12 @@ sub arguments {
     'transcript-types=s'	=> \$options->{TRANSCRIPT_TYPES},
     'use-genes' 		=> \$options->{USE_GENES},
     'min-feature-count=i'	=> \$options->{MIN_FEATURE_COUNT},
-    'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION}
+    'min-max-expression=f'	=> \$options->{MIN_MAX_EXPRESSION},
+    'max-html-score=f'		=> \$options->{MAX_HTML_SCORE}
   );
+  # get required options
+  $options->{LOCUS_FILE} = $ARGV[0];
+  $options->{RNA_SOURCE} = $ARGV[1];
 
   # Short-circuit recursive call (hack)
   if ($make_tsv_files) {
@@ -312,18 +314,19 @@ sub arguments {
     }
   }
 
-  # locus
-  unless (defined($options->{LOCUS})) {
-    push(@errors, "You must specify a BED file with chromosomal loci with -locus <locus>.");
-  } elsif (! -e $options->{LOCUS}) {
-    push(@errors, "RE locus file '$options->{LOCUS}' not found.");
-    push(@errors, "You must specify a valid locus file with -locus <locus>.");
+  # locus file
+  unless (defined($options->{LOCUS_FILE})) {
+    push(@errors, "You must specify a BED file with chromosomal loci on the command line with <locus_file>.");
+  } elsif (! -e $options->{LOCUS_FILE}) {
+    push(@errors, "RE locus file '$options->{LOCUS_FILE}' not found.");
+    push(@errors, "You must specify a valid locus file on the command line with <locus_file>.");
   }
 
   # -rna-source
-  unless ($rtype_list =~ /\b$options->{RNA_SOURCE}\b/) {
-    push(@errors, "You must specify a valid RNA source type with -rna-source <rna>.");
+  unless (defined $options->{RNA_SOURCE} and $rtype_list =~ /\b$options->{RNA_SOURCE}\b/) {
+    push(@errors, "You must specify a valid RNA source type on the command line.");
     push(@errors, "Valid RNA source types are: $rtype_list");
+    $options->{RNA_SOURCE} = undef;
   }
 
   # -tissues
@@ -355,35 +358,37 @@ sub arguments {
 
   # check that there are enough histone and expression files for the given tissues
   my @histones = split ",", $options->{HISTONE_NAMES};
-  foreach my $histone (@histones) {
-    my $n_both = 0;
-    printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n");
-    if ((-d $options->{HISTONE_ROOT}) && (-d $options->{EXPRESSION_ROOT}) ) {
-      my $histone_glob_path = $options->{HISTONE_ROOT} . "/*/*" . $histone . "*Peak";
-      my $expression_glob_path = $options->{EXPRESSION_ROOT} . "/<t>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
-      my @tissues = split ',', $options->{TISSUES};
-      printf(STDOUT "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
-      printf(STDOUT "%-20s %10s %10s %10s %10s\n", '='x20, '='x10, '='x10, '='x10, '='x10);
-      foreach my $tissue (@tissues) {
-	my $histone_glob_path = "$options->{HISTONE_ROOT}/$tissue/*$histone*Peak";
-	my @histone_files = glob($histone_glob_path);
-	my $expression_file = $options->{EXPRESSION_ROOT} . "/" . $tissue . "/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
-	my $found_histone = (@histone_files >0) ? "yes" : "no";
-	my $found_expression = (-e $expression_file) ? "yes" : "no";
-	my $found_both = ($found_histone eq "yes" && $found_expression eq "yes") ? "yes" : "no";
-	$n_both++ if $found_both eq "yes";
-	printf(STDOUT "%-20s %10s %10s %10s %10d\n", 
-	  $tissue, $found_histone, $found_expression, $found_both, $n_both);
+  if (defined $options->{RNA_SOURCE}) {
+    foreach my $histone (@histones) {
+      my $n_both = 0;
+      printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n");
+      if ((-d $options->{HISTONE_ROOT}) && (-d $options->{EXPRESSION_ROOT}) ) {
+	my $histone_glob_path = $options->{HISTONE_ROOT} . "/*/*" . $histone . "*broadPeak";
+	my $expression_glob_path = $options->{EXPRESSION_ROOT} . "/<t>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
+	my @tissues = split ',', $options->{TISSUES};
+	printf(STDOUT "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
+	printf(STDOUT "%-20s %10s %10s %10s %10s\n", '='x20, '='x10, '='x10, '='x10, '='x10);
+	foreach my $tissue (@tissues) {
+	  my $histone_glob_path = "$options->{HISTONE_ROOT}/$tissue/*$histone*broadPeak";
+	  my @histone_files = glob($histone_glob_path);
+	  my $expression_file = $options->{EXPRESSION_ROOT} . "/" . $tissue . "/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
+	  my $found_histone = (@histone_files >0) ? "yes" : "no";
+	  my $found_expression = (-e $expression_file) ? "yes" : "no";
+	  my $found_both = ($found_histone eq "yes" && $found_expression eq "yes") ? "yes" : "no";
+	  $n_both++ if $found_both eq "yes";
+	  printf(STDOUT "%-20s %10s %10s %10s %10d\n", 
+	    $tissue, $found_histone, $found_expression, $found_both, $n_both);
+	}
+	printf(STDOUT "\n");
+	if ($n_both < $options->{MIN_FEATURE_COUNT}) {
+	  push(@errors, "The number of tissues with both histone and expression data is too small ($n_both vs. $options->{MIN_FEATURE_COUNT}).");
+	  push(@errors, "Check that your files are in the correct locations or lower -min-feature-count.\n");
+	  push(@errors, "Histone files should be in the path: $histone_glob_path");
+	  push(@errors, "Expression files should be in the path: $expression_glob_path\n  where <t> is one of <tissues> = '$options->{TISSUES}'");
+	}
       }
-      printf(STDOUT "\n");
-      if ($n_both < $options->{MIN_FEATURE_COUNT}) {
-	push(@errors, "The number of tissues with both histone and expression data is too small ($n_both vs. $options->{MIN_FEATURE_COUNT}).");
-	push(@errors, "Check that your files are in the correct locations or lower -min-feature-count.\n");
-	push(@errors, "Histone files should be in the path: $histone_glob_path");
-	push(@errors, "Expression files should be in the path: $expression_glob_path\n  where <t> is one of <tissues> = '$options->{TISSUES}'");
-      }
-    }
-  } # histone
+    } # histone
+  } # valid RNA source
 
   # max-link-distance
   my $i;
@@ -418,8 +423,13 @@ sub arguments {
   }
 
   # min-max-expression
-  unless ($options->{MIN_MAX_EXPRESSION} > 1) {
-    push(@errors, "Illegal value for -min-max-expression <mme>: $options->{MIN_MAX_EXPRESSION}.  Must be > 0.");
+  unless ($options->{MIN_MAX_EXPRESSION} >= 1) {
+    push(@errors, "Illegal value for -min-max-expression <mme>: $options->{MIN_MAX_EXPRESSION}.  Must be >= 1.");
+  }
+
+  # max-html-score
+  unless ($options->{MAX_HTML_SCORE} > 0 and $options->{MAX_HTML_SCORE} <= 1) {
+    push(@errors, "Illegal value for -max-html-score <mhs>: $options->{MAX_HTML_SCORE}.  Must be >0 and <=1.");
   }
 
   # print errors
@@ -428,7 +438,7 @@ sub arguments {
   }
   if (@errors) {
     #print STDOUT $usage;
-    print STDOUT "\nType 'cismapper -help' for more help on using cismapper.\n";
+    print STDOUT "\nType 'cismapper -h' for more help on using cismapper.\n";
     exit(0);
   }
 
@@ -535,6 +545,12 @@ sub run_job {
   push(@jobs, $entry); 
 } # run_job
 
+sub remove_commas {
+  my ($string) = @_;
+  $string =~ tr/,/ /;
+  return($string);
+} # remove_commas
+
 sub output_html {
   $logger->trace("call output") if $logger;
   print $progress_log "Writing output\n";
@@ -549,24 +565,25 @@ sub output_html {
   $jsonwr->str_prop('version', $version);
   $jsonwr->str_prop('revision', $revision);
   $jsonwr->str_prop('release', $release);
-  $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION};
   $jsonwr->str_array_prop('cmd', @cmd);
 
   $jsonwr->property('options');
   $jsonwr->start_object_value();
-    $jsonwr->str_prop('locus', $opts->{LOCUS});
+    $jsonwr->str_prop('locus_file', $opts->{LOCUS_FILE});
     $jsonwr->str_prop('rna_source', $opts->{RNA_SOURCE});
-    $jsonwr->str_prop('tissues', $opts->{TISSUES});
+    $jsonwr->str_prop('tissues', &remove_commas($opts->{TISSUES}));
     $jsonwr->str_prop('histone_root', $opts->{HISTONE_ROOT});
-    $jsonwr->str_prop('histone_names', $opts->{HISTONE_NAMES});
-    $jsonwr->str_prop('max_link_distances', $opts->{MAX_LINK_DISTANCES});
+    $jsonwr->str_prop('histone_names', &remove_commas($opts->{HISTONE_NAMES}));
+    $jsonwr->str_prop('max_link_distances', &remove_commas($opts->{MAX_LINK_DISTANCES}));
     $jsonwr->str_prop('expression_root', $opts->{EXPRESSION_ROOT});
     $jsonwr->str_prop('expression_file_type', $opts->{EXPRESSION_FILE_TYPE});
     $jsonwr->str_prop('annotation_file_name', $opts->{ANNOTATION_FILE_NAME});
     $jsonwr->str_prop('annotation_type', $opts->{ANNOTATION_TYPE});
-    $jsonwr->str_prop('transcript_types', $opts->{TRANSCRIPT_TYPES});
+    $jsonwr->str_prop('transcript_types', &remove_commas($opts->{TRANSCRIPT_TYPES}));
     $jsonwr->str_prop('min_feature_count', $opts->{MIN_FEATURE_COUNT});
     $jsonwr->str_prop('min_max_expression', $opts->{MIN_MAX_EXPRESSION});
+    $jsonwr->str_prop('max_html_score', $opts->{MAX_HTML_SCORE});
+    $jsonwr->str_prop('description', $opts->{DESCRIPTION}) if $opts->{DESCRIPTION};
   $jsonwr->end_object_value();
 
   $jsonwr->property('programs');
@@ -640,6 +657,7 @@ sub output_html {
   $jsonwr->start_array_value();
   for (@lines) {
     my @fields = split '\t';
+    next if ($fields[5] > $opts->{MAX_HTML_SCORE});
     $jsonwr->start_object_value();
     $jsonwr->str_prop('gene_id', $fields[14]);
     $jsonwr->str_prop('gene_name', $fields[15]);
@@ -658,9 +676,7 @@ sub output_html {
     $jsonwr->str_prop('best_tss', $fields[9]);
     $jsonwr->num_prop('gene_score', $fields[10]);
     $jsonwr->num_prop('loci_per_tss', $fields[16]);
-    #$jsonwr->num_prop('num_tsses', $fields[17]);
     $jsonwr->num_prop('tsses_per_gene', $fields[18]);
-    #$jsonwr->num_prop('num_genes', $fields[18]);
     $jsonwr->end_object_value();
   }
   $jsonwr->end_array_value();
@@ -737,7 +753,7 @@ sub build_map {
       '-HistoneName', $histone,
       '-RnaSource', $opts->{RNA_SOURCE},
       '-Tissue', $opts->{TISSUE},
-      '-LocusFileName', $opts->{LOCUS},
+      '-LocusFileName', $opts->{LOCUS_FILE},
       '-MapFileName', $map_file
     );
     push (@args, '-UseGenes') if ($opts->{USE_GENES});
@@ -1195,16 +1211,6 @@ sub main {
   &build_map($opts, $registry) unless ($opts->{NO_MAP});
   &make_tsv_files($opts, $registry);
   #&browser_track($opts, $registry);
-
-  #&predict_links($opts, $registry);    # pretty useless
-  #&predict_targets($opts, $registry);   # "TSS Targets List"
-  #&predict_elements($opts, $registry);  # "TSS Elements List"
-  #&browser_track($opts, $registry);
-  #$opts->{USE_GENES} = 1;
-  #&predict_links($opts, $registry);    # identical to gene_targets
-  #&predict_targets($opts, $registry);   # "Gene Targets List" of paper.
-  #&predict_elements($opts, $registry);  # "Gene Elements List" of paper.
-
   &output_html($opts, $registry);
 
   print $progress_log "Done\n";

@@ -524,7 +524,7 @@
       </table>
       <script>
       {
-        $("ins_locus_file_name").innerHTML = data['options']['locus'];
+        $("ins_locus_file").innerHTML = data['options']['locus_file'];
         $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
         $("ins_annotation_type").innerHTML = data['options']['annotation_type'];
         $("ins_num_tsses").innerHTML = data['num_tsses'];
@@ -573,6 +573,14 @@
 	<tr>
 	  <th>Minimum Maximum Expression</th>
 	  <td id="opt_min_max_expression"></td>
+	</tr>
+	<tr>
+	  <th>Maximum HTML Score</th>
+	  <td id="opt_max_html_score"></td>
+	</tr>
+	<tr>
+	  <th>Job Description</th>
+	  <td id="opt_description"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>
