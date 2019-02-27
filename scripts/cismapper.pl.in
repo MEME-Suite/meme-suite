@@ -63,7 +63,8 @@ cismapper [options] <locus_file> <rna_source>
     					Note: histone file names must match '<hrd>/<t>/*<hname>*broadPeak'
 					where <t> is one of the tissue names in <tissues> 
 					and <hname> is one of the histone names listed in <hnames>
-  -max-link-distances <mlds>	comma-separated list of maximum distances between an RE and its target
+  -max-link-distances <mlds>	comma-separated list (no spaces) of maximum distances 
+					between an RE and its target;
 					default: $mlds
 					Note: there must be one distance for each histone name in <hnames>
   -expression-root <erd>	expression root directory;
