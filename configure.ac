@@ -43,7 +43,7 @@ AC_PATH_PROG(MONO, mono, no)
 CS="C#"
 if test "x$CSC" = "xno" -a "x$MCS" = "xno"  ; then
 	dnl AC_MSG_ERROR([You need to install a C# compiler])
-	AC_MSG_ERROR([No $CS compiler found])
+	AC_MSG_WARN([No $CS compiler found. CisMapper will not be installed. ])
 fi
 
 if test "x$MCS" = "xno" ; then
@@ -51,8 +51,10 @@ if test "x$MCS" = "xno" ; then
 fi
 
 if test "x$MONO" = "xno"; then
-	AC_MSG_ERROR([No mono runtime found])
+	AC_MSG_WARN([No mono runtime found. CisMapper will not be installed. ])
 fi
+
+AM_CONDITIONAL(MONO_AVAILABLE, test -f "$MONO" -a -f "$MCS" )
 
 
 
@@ -684,6 +686,7 @@ else
     [All required and optional Perl modules were found.] \
   )
 fi
+
 
 echo \
 "
