@@ -10,13 +10,13 @@ import java.sql.*;
 
 import org.sqlite.*;
 
-public class CisMapperDBList extends DBList {
+public class CismapperDBList extends DBList {
   private File tsv;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
-  public CisMapperDBList(File tsv) throws ClassNotFoundException, IOException, SQLException {
-    super(loadCisMapperTSV(tsv), true);
+  public CismapperDBList(File tsv) throws ClassNotFoundException, IOException, SQLException {
+    super(loadCismapperTSV(tsv), true);
     this.tsv = tsv;
   }
 
@@ -28,15 +28,15 @@ public class CisMapperDBList extends DBList {
     return tsv;
   }
 
-  public CisMapperDB getCisMapperListing(long listingId) throws SQLException {
-    CisMapperDB cismapperDB;
+  public CismapperDB getCismapperListing(long listingId) throws SQLException {
+    CismapperDB cismapperDB;
     Connection conn = null;
     PreparedStatement stmt = null;
     ResultSet rset = null;
     try {
       // create a database connection
       conn = ds.getConnection();
-      stmt = conn.prepareStatement(SQL.SELECT_CISMAPPER_PRIMARY_OF_LISTING);
+      stmt = conn.prepareStatement(SQL.SELECT_CISMAPPER_OF_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       if (!rset.next()) throw new SQLException("No listing by that ID");
@@ -50,7 +50,7 @@ public class CisMapperDBList extends DBList {
       String max_link_distances = rset.getString(8);
       String expression_root = rset.getString(9);
       String expression_file_type = rset.getString(10);
-      String anotation_file_name = rset.getString(11);
+      String annotation_file_name = rset.getString(11);
       String annotation_type = rset.getString(12);
       String transcript_types = rset.getString(13);
       int min_feature_count = rset.getInt(14);
@@ -58,7 +58,7 @@ public class CisMapperDBList extends DBList {
       rset.close(); rset = null;
       stmt.close(); stmt = null;
       conn.close(); conn = null;
-      cismapperDB = new CisMapperDB( listingId, name, description, genome_release, 
+      cismapperDB = new CismapperDB( listingId, name, description, genome_release, 
 	rna_source, tissues, histone_root, histone_names, max_link_distances, 
 	expression_root, expression_file_type, annotation_file_name, 
 	annotation_type, transcript_types, min_feature_count, min_max_expression
@@ -83,9 +83,9 @@ public class CisMapperDBList extends DBList {
       }
     }
     return cismapperDB;
-  } // getCisMapperListing
+  } // getCismapperListing
 
-  private static File loadCisMapperTSV(File tsv) throws ClassNotFoundException, IOException, SQLException {
+  private static File loadCismapperTSV(File tsv) throws ClassNotFoundException, IOException, SQLException {
     // load the JDBC needed
     Class.forName("org.sqlite.JDBC");
     // create the file to contain the database
@@ -103,9 +103,9 @@ public class CisMapperDBList extends DBList {
       Statement statement = connection.createStatement();
       statement.executeUpdate(SQL.CREATE_TBL_CATEGORY);
       statement.executeUpdate(SQL.CREATE_TBL_LISTING);
-      statement.executeUpdate(SQL.CREATE_TBL_CISMAPPER_PRIMARY);
+      statement.executeUpdate(SQL.CREATE_TBL_CISMAPPER);
       connection.setAutoCommit(false);
-      importCisMapperTSV(tsv, connection);
+      importCismapperTSV(tsv, connection);
       connection.commit();
     } finally {
       if (connection != null) {
@@ -119,9 +119,9 @@ public class CisMapperDBList extends DBList {
     }
     logger.log(Level.INFO, "Loaded CISMAPPER TSV \"" + tsv + "\" into \"" + db + "\"");
     return db;
-  } // loadCisMapperTSV
+  } // loadCismapperTSV
 
-  private static void importCisMapperTSV(File tsv, Connection connection) throws IOException, SQLException {
+  private static void importCismapperTSV(File tsv, Connection connection) throws IOException, SQLException {
     String line;
     Long categoryId = null;
     Pattern emptyLine = Pattern.compile("^\\s*$");
@@ -135,8 +135,8 @@ public class CisMapperDBList extends DBList {
           SQL.INSERT_CATEGORY, Statement.RETURN_GENERATED_KEYS);
       PreparedStatement pstmtListing = connection.prepareStatement(
           SQL.INSERT_LISTING, Statement.RETURN_GENERATED_KEYS);
-      PreparedStatement pstmtCisMapperPrimary = connection.prepareStatement(
-          SQL.INSERT_CISMAPPER_PRIMARY, Statement.NO_GENERATED_KEYS);
+      PreparedStatement pstmtCismapperPrimary = connection.prepareStatement(
+          SQL.INSERT_CISMAPPER, Statement.NO_GENERATED_KEYS);
       // now read the tsv file
       while ((line = in.readLine()) != null) {
         // skip any empty lines or comments
@@ -166,7 +166,7 @@ public class CisMapperDBList extends DBList {
           if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
           categoryId = rs.getLong(1);
           rs.close();
-          logger.log(Level.FINE, "Loaded CisMapper Category: " + name);
+          logger.log(Level.FINE, "Loaded Cismapper Category: " + name);
         } else {
           // listing
           if (values.length < 15) {
@@ -174,12 +174,24 @@ public class CisMapperDBList extends DBList {
                 " values but expected 15 for a CISMAPPER listing.");
             continue;
           }
-          String name = values[0];
-          String description = values[1];
+          int i = 0;
+          String name = values[i++];
+          String description = values[i++];
+          String genome_release = values[i++];
+          String rna_source = values[i++];
+          String tissues = values[i++];
+          String histone_root = values[i++];
+          String histone_names = values[i++];
+          String max_link_distances = values[i++];
+          String expression_root = values[i++];
+          String expression_file_type = values[i++];
+          String annotation_file_name = values[i++];
+          String annotation_type = values[i++];
+          String transcript_types = values[i++];
           int min_feature_count, min_max_expression;
           try {
-            promStart = Integer.parseInt(values[13], 10);
-            promStop = Integer.parseInt(values[14], 10);
+            min_feature_count = Integer.parseInt(values[i++], 10);
+            min_max_expression = Integer.parseInt(values[i++], 10);
           } catch (NumberFormatException e) {
             logger.log(Level.WARNING,
                 "CISMAPPER listing doesn't have numbers for the min_feature_count or min_max_expression;");
@@ -206,30 +218,29 @@ public class CisMapperDBList extends DBList {
           long listingId = rs.getLong(1);
           rs.close();
           // create the CISMAPPER primary listing
-          int i = 1; 
-          pstmtCisMapperPrimary.setLong(i++, listingId);
-          pstmtCisMapperPrimary.setString(i++, genome_release);
-          pstmtCisMapperPrimary.setString(i++, rna_source);
-          pstmtCisMapperPrimary.setString(i++, tissues);
-          pstmtCisMapperPrimary.setString(i++, histone_root);
-          pstmtCisMapperPrimary.setString(i++, histone_names);
-          pstmtCisMapperPrimary.setString(i++, max_link_distances);
-          pstmtCisMapperPrimary.setString(i++, expression_root);
-          pstmtCisMapperPrimary.setString(i++, expression_file_type);
-          pstmtCisMapperPrimary.setString(i++, annotation_file_name);
-          pstmtCisMapperPrimary.setString(i++, annotation_type);
-          pstmtCisMapperPrimary.setString(i++, transcript_types);
-          pstmtCisMapperPrimary.setString(i++, min_feature_count);
-          pstmtCisMapperPrimary.setString(i++, min_max_expression);
-          pstmtCisMapperPrimary.executeUpdate();
-          logger.log(Level.FINE, "Loaded CisMapper Listing: " + name);
+          i = 1; 
+          pstmtCismapperPrimary.setLong(i++, listingId);
+          pstmtCismapperPrimary.setString(i++, genome_release);
+          pstmtCismapperPrimary.setString(i++, rna_source);
+          pstmtCismapperPrimary.setString(i++, tissues);
+          pstmtCismapperPrimary.setString(i++, histone_root);
+          pstmtCismapperPrimary.setString(i++, histone_names);
+          pstmtCismapperPrimary.setString(i++, max_link_distances);
+          pstmtCismapperPrimary.setString(i++, expression_root);
+          pstmtCismapperPrimary.setString(i++, expression_file_type);
+          pstmtCismapperPrimary.setString(i++, annotation_file_name);
+          pstmtCismapperPrimary.setString(i++, annotation_type);
+          pstmtCismapperPrimary.setString(i++, transcript_types);
+          pstmtCismapperPrimary.setInt(i++, min_feature_count);
+          pstmtCismapperPrimary.setInt(i++, min_max_expression);
+          pstmtCismapperPrimary.executeUpdate();
+          logger.log(Level.FINE, "Loaded Cismapper Listing: " + name);
         }
       }
       // close the prepared statements
       pstmtCategory.close();
       pstmtListing.close();
-      pstmtCisMapperPrimary.close();
-      pstmtCisMapperSecondary.close();
+      pstmtCismapperPrimary.close();
     } finally {
       if (in != null) {
         try {
@@ -239,5 +250,5 @@ public class CisMapperDBList extends DBList {
         }
       }
     } // try
-  } // importCisMapperTSV
-} // class CisMapperDBList 
+  } // importCismapperTSV
+} // class CismapperDBList 

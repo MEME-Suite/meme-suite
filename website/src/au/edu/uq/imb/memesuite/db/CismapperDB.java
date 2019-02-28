@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * A cismapper database entry.
  */
-public class CisMapperDB implements JsonWr.JsonValue {
+public class CismapperDB implements JsonWr.JsonValue {
   private long listingId;
   private String name;
   private String description;
@@ -27,7 +27,7 @@ public class CisMapperDB implements JsonWr.JsonValue {
   private int min_feature_count;
   private int min_max_expression;
 
-  public CisMapperDB(
+  public CismapperDB(
     long listingId,
     String name,
     String description,

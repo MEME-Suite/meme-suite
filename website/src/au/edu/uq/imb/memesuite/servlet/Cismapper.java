@@ -1,7 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.db.CismapperDB;
-import au.edu.uq.imb.memesuite.db.CismapperDBSecondary;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -24,7 +23,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
-  private ComponentCismapper cismapperSequences;
+  private ComponentCismapper cismapperPanel;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
@@ -35,18 +34,12 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
-    public CismapperDB cismapperSequences;
-    public Double threshold;
-    public Integer shuffleRounds;
-    public boolean multiGenome;
+    public CismapperDB cismapperPanel;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
-      out.property("cismapperSequences", cismapperSequences);
-      if (threshold != null) out.property("threshold", threshold);
-      if (shuffleRounds != null) out.property("shuffleRounds", shuffleRounds);
-      out.property("multiGenome", multiGenome);
+      out.property("cismapperPanel", cismapperPanel);
       out.endObject();
     }
 
@@ -90,34 +83,35 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   //      Files present in the server cismapper databases can be specified by appending 'db/'
   //      to the file name.
       StringBuilder args = new StringBuilder();
-      if (shuffleRounds != null) addArgs(args, "-shuffle_scores", shuffleRounds);
-      if (threshold != null) addArgs(args, "-t", threshold);
-      addArgs(args, motifs.getName());
-      addArgs(args, "db/" + cismapperSequences.getGoMapFileName());
-      addArgs(args, "db/" + cismapperSequences.getSequenceFileName());
-      addArgs(args, "db/" + cismapperSequences.getBackgroundFileName());
-      if (multiGenome) {
-        for (CismapperDBSecondary secondary : cismapperSequences.getSecondaries()) {
-          addArgs(args, "db/" + secondary.getSequenceFileName());
-          addArgs(args, "db/" + secondary.getBackgroundFileName());
-        }
-      }
+      addArgs(args, loci.getName());
+      addArgs(args, cismapperPanel.getRnaSource);
+      addArgs(args, "-tissues " + cismapperPanel.getTissues());
+      addArgs(args, "-histone_root " + cismapperPanel.getHistoneRoot());
+      addArgs(args, "-histone_names " + cismapperPanel.getHistoneNames());
+      addArgs(args, "-max_link_distances " + cismapperPanel.getMaxLinkDistances());
+      addArgs(args, "-expression_root " + cismapperPanel.getExpressionRoot());
+      addArgs(args, "-expression_file_type " + cismapperPanel.getExpressionFileType());
+      addArgs(args, "-annotation_file_name " + cismapperPanel.getAnnotationFileName());
+      addArgs(args, "-annotation_type " + cismapperPanel.getAnnotationType());
+      addArgs(args, "-transcript_types " + cismapperPanel.getTranscriptTypes());
+      addArgs(args, "-min_feature_count " + cismapperPanel.getMinFeatureCount());
+      addArgs(args, "-min_max_expression " + cismapperPanel.getMinMaxExpression());
       return args.toString();
     }
   
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
-      if (motifs != null) list.add(motifs);
+      if (loci != null) list.add(loci);
       return list;
     }
   
     @Override
     public void cleanUp() {
-      if (motifs != null) {
-        if (!motifs.getFile().delete()) {
+      if (loci != null) {
+        if (!loci.getFile().delete()) {
           logger.log(Level.WARNING, "Unable to delete temporary file " +
-              motifs.getFile());
+              loci.getFile());
         }
       }
     }
@@ -134,7 +128,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/cismapper.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    cismapperSequences = new ComponentCismapper(context, tmplMain.getSubtemplate("cismapper_sequences"));
+    cismapperPanel = new ComponentCismapper(context, tmplMain.getSubtemplate("cismapper_panel"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
@@ -164,12 +158,12 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   @Override
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
-    main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        cismapperSequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+    main.set("help", new HTMLSub[]{header.getHelp(), loci.getHelp(),
+        cismapperPanel.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("motifs", motifs.getComponent(request.getParameter("motifs_embed")));
-    main.set("cismapper_sequences", cismapperSequences.getComponent());
+    main.set("loci", loci.getComponent(request.getParameter("loci_embed")));
+    main.set("cismapper_panel", cismapperPanel.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
@@ -183,19 +177,16 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
       HttpServletRequest request) throws IOException, ServletException {
     // setup default file names
     FileCoord namer = new FileCoord();
-    FileCoord.Name motifsName = namer.createName("motifs.meme");
+    FileCoord.Name lociName = namer.createName("loci.bed");
     namer.createName("description");
     namer.createName("uuid");
     Data data = new Data();
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
-    // get the sequences
-    data.cismapperSequences = cismapperSequences.getCismapperSequences(request);
-    data.threshold = paramNumber(feedback, "q-value threshold", request, "threshold", 0.0, 0.5, 0.05);
-    data.shuffleRounds = paramInteger(feedback, "shuffle rounds", request, "shuffle_rounds", 1, null, 10);
-    data.multiGenome = paramBool(request, "multi_genome");
+    // get the panel 
+    data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
     return data;
-  }
+  } // checkParameters
 }
 

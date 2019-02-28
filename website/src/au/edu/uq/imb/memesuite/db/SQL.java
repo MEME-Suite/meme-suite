@@ -86,6 +86,26 @@ public final class SQL {
     "  description TEXT NOT NULL\n" +
     ")";
 
+  /** Create a table to store information about a CisMapper database */
+  public static final String CREATE_TBL_CISMAPPER =
+    "CREATE TABLE tblCismapper (\n" +
+    "  listingId INTEGER REFERENCES tblListing (id),\n" +
+    "  genome_release TEXT UNIQUE NOT NULL,\n" +
+    "  rna_source TEXT UNIQUE NOT NULL,\n" +
+    "  tissues TEXT UNIQUE NOT NULL,\n" +
+    "  histone_root TEXT UNIQUE NOT NULL,\n" +
+    "  histone_names TEXT UNIQUE NOT NULL,\n" +
+    "  max_link_distances TEXT UNIQUE NOT NULL,\n" +
+    "  expression_root TEXT UNIQUE NOT NULL,\n" +
+    "  expression_file_type TEXT UNIQUE NOT NULL,\n" +
+    "  annotation_file_name TEXT UNIQUE NOT NULL,\n" +
+    "  annotation_type TEXT UNIQUE NOT NULL,\n" +
+    "  transcript_types TEXT UNIQUE NOT NULL,\n" +
+    "  min_feature_count INTEGER NOT NULL,\n" +
+    "  min_max_expression INTEGER NOT NULL,\n" +
+    "  PRIMARY KEY (listingId)\n" +
+    ")";
+
   /** Create a table to store information about a GOMO database */
   public static final String CREATE_TBL_GOMO_PRIMARY =
     "CREATE TABLE tblGomoPrimary (\n" +
@@ -138,6 +158,16 @@ public final class SQL {
     "INSERT INTO tblPriorFile\n" +
     "  (sequenceId, filePrior, fileDist, biosample, assay, source, url, description)\n" +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+  /** Insert a row describing cismapper input files */
+  public static final String INSERT_CISMAPPER =
+    "INSERT INTO tblCismapper\n" +
+    "  (listingId, genome_release, rna_source, tissues,\n" +
+    "      histone_root, histone_names, max_link_distances,\n" +
+    "      expression_root, expression_file_name, annotation_file_name,\n" +
+    "      annotation_type, transcription_types,\n" +
+    "      min_feature_count, min_max_expression)\n";
+
   /** Insert a row describing gomo input files */
   public static final String INSERT_GOMO_PRIMARY =
     "INSERT INTO tblGomoPrimary\n" +
@@ -297,6 +327,14 @@ public final class SQL {
   public static final String SELECT_PRIOR_BY_ID =
     "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
+
+  public static final String SELECT_CISMAPPER_OF_LISTING =
+    "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
+    "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
+    "    annotation_file_name, annotation_type, transcript_types, min_feature_count, min_max_expression\n" +
+    "FROM tblListing as l\n" +
+    "  INNER JOIN tblGomoPrimary AS g ON l.id = g.listingId\n" +
+    "WHERE l.id = ?";
 
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =
     "SELECT l.name, l.description, g.promoterStart, g.promoterStop,\n" +
