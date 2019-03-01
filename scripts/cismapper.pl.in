@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 1;
+my $mouse = 0;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus_file = undef;			# required
