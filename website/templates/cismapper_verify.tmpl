@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>CisMapper verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "loci",
+      "name": "Loci",
+      "key": "loci"
+    }
+  ]
+}<!--{/message}-->;
+
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of CisMapper.",
+  "inputs": {
+    "local": false,
+    "compare": false,
+    "sequences": {
+      "source": "file",
+      "safe-file": "a_file.fa",
+      "orig-file": "a file.fa",
+      "alphabet": "DNA",
+      "count": 18,
+      "min": 105,
+      "max": 105,
+      "avg": 105.0,
+      "total": 1890
+    },
+    "motifs": {
+      "source": "db",
+      "db_name": "Human and Mouse (Jolma2013)",
+      "db_description": "Human and Mouse high-throughput SELEX motifs from <a href=\"http://dx.doi.org/10.1016/j.cell.2012.12.009\"> Cell 2013. 152(1-2):327-339</a>.",
+      "alphabet": "DNA",
+      "count": 738,
+      "min": 7,
+      "max": 23,
+      "avg": 12.423,
+      "total": 9168
+    },
+    "strands": "both",
+    "minScore": 5.0,
+    "optScore": false,
+    "maxRegion": 200,
+    "evalueThreshold": 10.0,
+    "storeIds": true,
+    "background": {
+      "source": "FILE",
+      "file": {
+        "safe-file": "a_file.fa.bg",
+        "orig-file": "a file.fa.bg"
+      }
+    }
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->CisMapper<!--{/title}--> - <!--{subtitle}-->Local Motif Enrichment Analysis<!--{/subtitle}--><br>
+<!--{logo}-->doc/images/cismapper_icon.png<!--{/logo}-->: <!--{alt}-->CisMapper Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>
+

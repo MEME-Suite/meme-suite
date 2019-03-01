@@ -24,8 +24,6 @@ public class CismapperDB implements JsonWr.JsonValue {
   private String annotation_file_name;
   private String annotation_type;
   private String transcript_types;
-  private int min_feature_count;
-  private int min_max_expression;
 
   public CismapperDB(
     long listingId,
@@ -41,9 +39,7 @@ public class CismapperDB implements JsonWr.JsonValue {
     String expression_file_type,
     String annotation_file_name,
     String annotation_type,
-    String transcript_types,
-    int min_feature_count,
-    int min_max_expression
+    String transcript_types
   ) {
     this.listingId = listingId;
     this.name = name;
@@ -59,8 +55,6 @@ public class CismapperDB implements JsonWr.JsonValue {
     this.annotation_file_name = annotation_file_name;
     this.annotation_type = annotation_type;
     this.transcript_types = transcript_types;
-    this.min_feature_count = min_feature_count;
-    this.min_max_expression = min_max_expression;
   }
 
   public long getListingId() {
@@ -104,12 +98,6 @@ public class CismapperDB implements JsonWr.JsonValue {
   }
   public String getTranscriptTypes() {
     return transcript_types;
-  }
-  public int getMinFeatureCount() {
-    return min_feature_count;
-  }
-  public int getMinMaxExpression() {
-    return min_max_expression;
   }
 
   @Override

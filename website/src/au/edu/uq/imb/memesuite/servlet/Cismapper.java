@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
+import au.edu.uq.imb.memesuite.data.LociDataSource;
 import au.edu.uq.imb.memesuite.db.CismapperDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -23,6 +24,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
+  private ComponentLoci loci;
   private ComponentCismapper cismapperPanel;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
@@ -34,15 +36,36 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public LociDataSource loci;
     public CismapperDB cismapperPanel;
+    String rna_source;
+    String tissues;
+    String histone_root;
+    String histone_names;
+    String max_link_distances;
+    String expression_root;
+    String expression_file_type;
+    String annotation_file_name ;
+    String annotation_type;
+    String transcript_types;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
+      out.property("loci", loci);
       out.property("cismapperPanel", cismapperPanel);
+      out.property("rna_source", rna_source);
+      out.property("tissues", tissues);
+      out.property("histone_root", histone_root);
+      out.property("histone_names", histone_names);
+      out.property("max_link_distances", max_link_distances);
+      out.property("expression_root", expression_root);
+      out.property("expression_file_type", expression_file_type);
+      out.property("annotation_file_name", annotation_file_name);
+      out.property("annotation_type", annotation_type);
+      out.property("transcript_types", transcript_types);
       out.endObject();
     }
-
 
     @Override
     public String email() {
@@ -84,18 +107,16 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   //      to the file name.
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
-      addArgs(args, cismapperPanel.getRnaSource);
+      addArgs(args, cismapperPanel.getRnaSource());
       addArgs(args, "-tissues " + cismapperPanel.getTissues());
-      addArgs(args, "-histone_root " + cismapperPanel.getHistoneRoot());
-      addArgs(args, "-histone_names " + cismapperPanel.getHistoneNames());
-      addArgs(args, "-max_link_distances " + cismapperPanel.getMaxLinkDistances());
-      addArgs(args, "-expression_root " + cismapperPanel.getExpressionRoot());
-      addArgs(args, "-expression_file_type " + cismapperPanel.getExpressionFileType());
-      addArgs(args, "-annotation_file_name " + cismapperPanel.getAnnotationFileName());
-      addArgs(args, "-annotation_type " + cismapperPanel.getAnnotationType());
-      addArgs(args, "-transcript_types " + cismapperPanel.getTranscriptTypes());
-      addArgs(args, "-min_feature_count " + cismapperPanel.getMinFeatureCount());
-      addArgs(args, "-min_max_expression " + cismapperPanel.getMinMaxExpression());
+      addArgs(args, "-histone-root " + cismapperPanel.getHistoneRoot());
+      addArgs(args, "-histone-names " + cismapperPanel.getHistoneNames());
+      addArgs(args, "-max-link-distances " + cismapperPanel.getMaxLinkDistances());
+      addArgs(args, "-expression-root " + cismapperPanel.getExpressionRoot());
+      addArgs(args, "-expression-file-type " + cismapperPanel.getExpressionFileType());
+      addArgs(args, "-annotation-file-name " + cismapperPanel.getAnnotationFileName());
+      addArgs(args, "-annotation-type " + cismapperPanel.getAnnotationType());
+      addArgs(args, "-transcript-types " + cismapperPanel.getTranscriptTypes());
       return args.toString();
     }
   
@@ -118,7 +139,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   }
 
   public Cismapper() {
-    super("GOMO", "GOMo");
+    super("CISMAPPER", "CisMapper");
   }
 
   @Override
@@ -128,6 +149,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/cismapper.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
+    loci = new ComponentLoci(context, tmplMain.getSubtemplate("loci"));
     cismapperPanel = new ComponentCismapper(context, tmplMain.getSubtemplate("cismapper_panel"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
@@ -162,7 +184,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
         cismapperPanel.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("loci", loci.getComponent(request.getParameter("loci_embed")));
+    main.set("loci", loci.getComponent());
     main.set("cismapper_panel", cismapperPanel.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());
@@ -184,6 +206,8 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
+    // get the loci
+    data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
     // get the panel 
     data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
     return data;

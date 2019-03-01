@@ -168,7 +168,7 @@ public void contextDestroyed(ServletContextEvent sce) {
     private void updateCismapperDb() {
       CismapperDBList db = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
       File currentTsv = (db == null ? null : db.getTSV());
-      File foundTsv = findTsv(config, "cismapper_databases", "cismapper_db.tsv");
+      File foundTsv = findCsv(config, "cismapper_databases", "cismapper_db.tsv");
       if (foundTsv == null) return;
       if (currentTsv == null || !foundTsv.equals(currentTsv) ||
           db.lastModified() != foundTsv.lastModified()) {

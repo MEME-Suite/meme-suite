@@ -1,26 +1,26 @@
 
-var motifs = null;
+var loci = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "motifs") {
-    motifs = controler;
+  if (id == "loci") {
+    loci = controler;
   }
 }
 
 function check() {
-  if (motifs != null && !motifs.check()) return false;
+  if (loci != null && !loci.check()) return false;
   if (!check_job_details()) return false;
-  if (!check_num_value("significance threshold", "threshold", 0, 0.5, 0.05)) return false;
-  if (!check_int_value("score shuffling rounds", "shuffle_rounds", 1, null, 1000)) return false;
+  //if (!check_num_value("significance threshold", "threshold", 0, 0.5, 0.05)) return false;
+  //if (!check_int_value("score shuffling rounds", "shuffle_rounds", 1, null, 1000)) return false;
   return true;
 }
 
 function options_changed() {
   "use strict";
-  if (!/^\s*0\.05\s*$/.test($("threshold").value)) return true;
-  if (!/^\s*1000\s*$/.test($("shuffle_rounds").value)) return true;
-  if (!$("multi_genome").checked) return true;
+  //if (!/^\s*0\.05\s*$/.test($("threshold").value)) return true;
+  //if (!/^\s*1000\s*$/.test($("shuffle_rounds").value)) return true;
+  //if (!$("multi_genome").checked) return true;
   return false;
 }
 
@@ -47,7 +47,8 @@ function on_form_reset(evt) {
 }
 
 function on_pageshow() {
-  loci._source_update();
+//FIXME
+  //loci._source_update();
 }
 
 function on_load() {

@@ -53,15 +53,13 @@ public class CismapperDBList extends DBList {
       String annotation_file_name = rset.getString(11);
       String annotation_type = rset.getString(12);
       String transcript_types = rset.getString(13);
-      int min_feature_count = rset.getInt(14);
-      int min_max_expression = rset.getInt(15);
       rset.close(); rset = null;
       stmt.close(); stmt = null;
       conn.close(); conn = null;
       cismapperDB = new CismapperDB( listingId, name, description, genome_release, 
 	rna_source, tissues, histone_root, histone_names, max_link_distances, 
 	expression_root, expression_file_type, annotation_file_name, 
-	annotation_type, transcript_types, min_feature_count, min_max_expression
+	annotation_type, transcript_types
       );
     } finally {
       if (rset != null) {
@@ -188,15 +186,6 @@ public class CismapperDBList extends DBList {
           String annotation_file_name = values[i++];
           String annotation_type = values[i++];
           String transcript_types = values[i++];
-          int min_feature_count, min_max_expression;
-          try {
-            min_feature_count = Integer.parseInt(values[i++], 10);
-            min_max_expression = Integer.parseInt(values[i++], 10);
-          } catch (NumberFormatException e) {
-            logger.log(Level.WARNING,
-                "CISMAPPER listing doesn't have numbers for the min_feature_count or min_max_expression;");
-            continue;
-          }
           // check we have a category to store the listing under
           if (categoryId == null) {
             // create a dummy category with an empty name
@@ -231,8 +220,6 @@ public class CismapperDBList extends DBList {
           pstmtCismapperPrimary.setString(i++, annotation_file_name);
           pstmtCismapperPrimary.setString(i++, annotation_type);
           pstmtCismapperPrimary.setString(i++, transcript_types);
-          pstmtCismapperPrimary.setInt(i++, min_feature_count);
-          pstmtCismapperPrimary.setInt(i++, min_max_expression);
           pstmtCismapperPrimary.executeUpdate();
           logger.log(Level.FINE, "Loaded Cismapper Listing: " + name);
         }
