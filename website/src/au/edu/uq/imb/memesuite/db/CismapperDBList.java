@@ -133,8 +133,8 @@ public class CismapperDBList extends DBList {
           SQL.INSERT_CATEGORY, Statement.RETURN_GENERATED_KEYS);
       PreparedStatement pstmtListing = connection.prepareStatement(
           SQL.INSERT_LISTING, Statement.RETURN_GENERATED_KEYS);
-      PreparedStatement pstmtCismapperPrimary = connection.prepareStatement(
-          SQL.INSERT_CISMAPPER, Statement.NO_GENERATED_KEYS);
+      PreparedStatement pstmtCismapperDB = connection.prepareStatement(
+          SQL.INSERT_CISMAPPER_DB, Statement.NO_GENERATED_KEYS);
       // now read the tsv file
       while ((line = in.readLine()) != null) {
         // skip any empty lines or comments
@@ -143,9 +143,9 @@ public class CismapperDBList extends DBList {
         line = line.trim();
         // check we have enough items on the line to do something
         String[] values = line.split("\\s*\t\\s*");	// split on tab
-        if (values.length < 15) {
+        if (values.length < 13) {
           logger.log(Level.WARNING, "TSV line has " + values.length +
-              " values but expected 15.");
+              " values but expected 13.");
           continue;
         }
         // check that a name was supplied
@@ -154,80 +154,67 @@ public class CismapperDBList extends DBList {
           continue;
         }
         // test to see if we have a category or a selectable listing
-        if (emptyLine.matcher(values[0]).find()) {
-          // category
-          String name = values[0].trim();
-          pstmtCategory.setString(1, name);
-          pstmtCategory.executeUpdate();
-          // now get the category Id
-          ResultSet rs = pstmtCategory.getGeneratedKeys();
-          if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
-          categoryId = rs.getLong(1);
-          rs.close();
-          logger.log(Level.FINE, "Loaded Cismapper Category: " + name);
-        } else {
-          // listing
-          if (values.length < 15) {
-            logger.log(Level.WARNING, "TSV line has " + values.length +
-                " values but expected 15 for a CISMAPPER listing.");
-            continue;
-          }
-          int i = 0;
-          String name = values[i++];
-          String description = values[i++];
-          String genome_release = values[i++];
-          String rna_source = values[i++];
-          String tissues = values[i++];
-          String histone_root = values[i++];
-          String histone_names = values[i++];
-          String max_link_distances = values[i++];
-          String expression_root = values[i++];
-          String expression_file_type = values[i++];
-          String annotation_file_name = values[i++];
-          String annotation_type = values[i++];
-          String transcript_types = values[i++];
-          // check we have a category to store the listing under
-          if (categoryId == null) {
-            // create a dummy category with an empty name
-            pstmtCategory.setString(1, "");
-            pstmtCategory.executeUpdate();
-            // now get the category Id
-            ResultSet rs = pstmtCategory.getGeneratedKeys();
-            if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
-            categoryId = rs.getLong(1);
-            rs.close();
-          }
-          // now create the listing
-          pstmtListing.setLong(1, categoryId);
-          pstmtListing.setString(2, name);
-          pstmtListing.setString(3, description);
-          pstmtListing.executeUpdate();
-          ResultSet rs = pstmtListing.getGeneratedKeys();
-          if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
-          long listingId = rs.getLong(1);
-          rs.close();
-          // create the CISMAPPER primary listing
-          i = 1; 
-          pstmtCismapperPrimary.setLong(i++, listingId);
-          pstmtCismapperPrimary.setString(i++, genome_release);
-          pstmtCismapperPrimary.setString(i++, rna_source);
-          pstmtCismapperPrimary.setString(i++, tissues);
-          pstmtCismapperPrimary.setString(i++, histone_root);
-          pstmtCismapperPrimary.setString(i++, histone_names);
-          pstmtCismapperPrimary.setString(i++, max_link_distances);
-          pstmtCismapperPrimary.setString(i++, expression_root);
-          pstmtCismapperPrimary.setString(i++, expression_file_type);
-          pstmtCismapperPrimary.setString(i++, annotation_file_name);
-          pstmtCismapperPrimary.setString(i++, annotation_type);
-          pstmtCismapperPrimary.setString(i++, transcript_types);
-          pstmtCismapperPrimary.executeUpdate();
-          logger.log(Level.FINE, "Loaded Cismapper Listing: " + name);
-        }
+	// listing
+	if (values.length < 13) {
+	  logger.log(Level.WARNING, "TSV line has " + values.length +
+	      " values but expected 13 for a CISMAPPER listing.");
+	  continue;
+	}
+	int i = 0;
+	String name = values[i++];
+	String description = values[i++];
+	String genome_release = values[i++];
+	String rna_source = values[i++];
+	String tissues = values[i++];
+	String histone_root = values[i++];
+	String histone_names = values[i++];
+	String max_link_distances = values[i++];
+	String expression_root = values[i++];
+	String expression_file_type = values[i++];
+	String annotation_file_name = values[i++];
+	String annotation_type = values[i++];
+	String transcript_types = values[i++];
+	// check we have a category to store the listing under
+	if (categoryId == null) {
+	  // create a dummy category with an empty name
+	  pstmtCategory.setString(1, "");
+	  pstmtCategory.executeUpdate();
+	  // now get the category Id
+	  ResultSet rs = pstmtCategory.getGeneratedKeys();
+	  if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
+	  categoryId = rs.getLong(1);
+	  rs.close();
+	}
+	// now create the listing
+	pstmtListing.setLong(1, categoryId);
+	pstmtListing.setString(2, name);
+	pstmtListing.setString(3, description);
+	pstmtListing.executeUpdate();
+	ResultSet rs = pstmtListing.getGeneratedKeys();
+	if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
+	long listingId = rs.getLong(1);
+	rs.close();
+	// create the CISMAPPER primary listing
+	i = 1; 
+	pstmtCismapperDB.setLong(i++, listingId);
+	pstmtCismapperDB.setString(i++, genome_release);
+	pstmtCismapperDB.setString(i++, rna_source);
+	pstmtCismapperDB.setString(i++, tissues);
+	pstmtCismapperDB.setString(i++, histone_root);
+	pstmtCismapperDB.setString(i++, histone_names);
+	pstmtCismapperDB.setString(i++, max_link_distances);
+	pstmtCismapperDB.setString(i++, expression_root);
+	pstmtCismapperDB.setString(i++, expression_file_type);
+	pstmtCismapperDB.setString(i++, annotation_file_name);
+	pstmtCismapperDB.setString(i++, annotation_type);
+	pstmtCismapperDB.setString(i++, transcript_types);
+	pstmtCismapperDB.executeUpdate();
+	logger.log(Level.FINE, "Loaded Cismapper Listing: " + name);
       }
       // close the prepared statements
       pstmtCategory.close();
       pstmtListing.close();
-      pstmtCismapperPrimary.close();
+      pstmtCismapperDB.close();
     } finally {
       if (in != null) {
         try {

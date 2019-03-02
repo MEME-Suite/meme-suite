@@ -26,36 +26,35 @@
     </div>
     <!--{/help}-->
     <!--{component}-->
-          <h2 class="meme"><!--{title}-->Input the loci<!--{/title}--></h2>
-          <div class="subcontent">
-            <h4 class="meme"><!--{subtitle}-->Upload a BED file of genomic locations (loci).<!--{/subtitle}-->
-            <div class="help" data-topic="pop_${prefix}"></div></h4>
-            <div class="loci_input" id="${prefix}">
-              <div>
-              <select class="loci_source meme" name="${prefix}_source">
-                <optgroup class="loci" label="User supplied">
-                  <!--{file_option}-->
-                  <option class="loci" value="file" XXXXselectedXXXX>Upload loci</option>
-                  <!--{/file_option}-->
-                </optgroup>
-              </select>
-              <span class="loci_file">
-                <span class="background"></span>
-                <span class="indicator"></span>
-                <input type="file" class="meme" name="${prefix}_file"/>
-                <div class="popup"></div>
-              </span>
-              <script>
-                (function() {
-                  "use strict";
-                  var options = XXXXoptionsXXXX;
-                  var element = document.getElementById("${prefix}");
-                  var controler = new LociInput(element, options);
-                  XXXXregister_componentXXXX("${prefix}", element, controler);
-                })();
-              </script>
-            </div>
-          </div>
+    <h2 class="meme"><!--{title}-->Input the loci<!--{/title}--></h2>
+    <div class="subcontent">
+      <h4 class="meme"><!--{subtitle}-->Upload a BED file of genomic locations (loci).<!--{/subtitle}-->
+      <div class="help" data-topic="pop_${prefix}"></div></h4>
+      <div class="loci_input" id="${prefix}">
+	<select class="loci_source meme" name="${prefix}_source">
+	  <optgroup class="loci" label="User supplied">
+	    <!--{file_option}-->
+	    <option class="loci" value="file" XXXXselectedXXXX>Upload loci</option>
+	    <!--{/file_option}-->
+	  </optgroup>
+	</select>
+	<span class="loci_file">
+	  <span class="background"></span>
+	  <span class="indicator"></span>
+	  <input type="file" class="meme" name="${prefix}_file"/>
+	  <div class="popup"></div>
+	</span>
+	<script>
+	  (function() {
+	    "use strict";
+	    var options = XXXXoptionsXXXX;
+	    var element = document.getElementById("${prefix}");
+	    var controler = new LociInput(element, options);
+	    XXXXregister_componentXXXX("${prefix}", element, controler);
+	  })();
+        </script>
+      </div>
+    </div>
     <!--{/component}-->
   </body>
 </html>

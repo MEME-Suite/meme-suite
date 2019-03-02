@@ -90,17 +90,17 @@ public final class SQL {
   public static final String CREATE_TBL_CISMAPPER =
     "CREATE TABLE tblCismapper (\n" +
     "  listingId INTEGER REFERENCES tblListing (id),\n" +
-    "  genome_release TEXT UNIQUE NOT NULL,\n" +
-    "  rna_source TEXT UNIQUE NOT NULL,\n" +
-    "  tissues TEXT UNIQUE NOT NULL,\n" +
-    "  histone_root TEXT UNIQUE NOT NULL,\n" +
-    "  histone_names TEXT UNIQUE NOT NULL,\n" +
-    "  max_link_distances TEXT UNIQUE NOT NULL,\n" +
-    "  expression_root TEXT UNIQUE NOT NULL,\n" +
-    "  expression_file_type TEXT UNIQUE NOT NULL,\n" +
-    "  annotation_file_name TEXT UNIQUE NOT NULL,\n" +
-    "  annotation_type TEXT UNIQUE NOT NULL,\n" +
-    "  transcript_types TEXT UNIQUE NOT NULL,\n" +
+    "  genome_release TEXT NOT NULL,\n" +
+    "  rna_source TEXT NOT NULL,\n" +
+    "  tissues TEXT NOT NULL,\n" +
+    "  histone_root TEXT NOT NULL,\n" +
+    "  histone_names TEXT NOT NULL,\n" +
+    "  max_link_distances TEXT NOT NULL,\n" +
+    "  expression_root TEXT NOT NULL,\n" +
+    "  expression_file_type TEXT NOT NULL,\n" +
+    "  annotation_file_name TEXT NOT NULL,\n" +
+    "  annotation_type TEXT NOT NULL,\n" +
+    "  transcript_types TEXT NOT NULL,\n" +
     "  PRIMARY KEY (listingId)\n" +
     ")";
 
@@ -116,6 +116,7 @@ public final class SQL {
     "  PRIMARY KEY (listingId)\n" +
     ")";
 
+  /** Create a table to store information about a CisMapper database */
   public static final String CREATE_TBL_GOMO_SECONDARY =
     "CREATE TABLE tblGomoSecondary (\n" +
     "  listingId INTEGER REFERENCES tblListing (id),\n" +
@@ -158,12 +159,13 @@ public final class SQL {
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
   /** Insert a row describing cismapper input files */
-  public static final String INSERT_CISMAPPER =
+  public static final String INSERT_CISMAPPER_DB =
     "INSERT INTO tblCismapper\n" +
     "  (listingId, genome_release, rna_source, tissues,\n" +
     "      histone_root, histone_names, max_link_distances,\n" +
-    "      expression_root, expression_file_name, annotation_file_name,\n" +
-    "      annotation_type, transcription_types\n)";
+    "      expression_root, expression_file_type, annotation_file_name,\n" +
+    "      annotation_type, transcript_types)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
   /** Insert a row describing gomo input files */
   public static final String INSERT_GOMO_PRIMARY =

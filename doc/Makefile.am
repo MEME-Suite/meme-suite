@@ -46,6 +46,7 @@ NORMAL_FILES = \
   centrimo.html \
   centrimo-output-format.html \
   centrimo-tutorial.html \
+  cismapper-tutorial.html \
   ceqlogo.html \
   chen2meme.html \
   cismapper-output-format.html \

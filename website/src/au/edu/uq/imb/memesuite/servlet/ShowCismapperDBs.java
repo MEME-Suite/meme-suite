@@ -35,7 +35,6 @@ public class ShowCismapperDBs extends HttpServlet {
   private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
-  private HTMLTemplate secondaryTemplate;
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
@@ -46,7 +45,7 @@ public class ShowCismapperDBs extends HttpServlet {
     context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_cismapper_dbs.tmpl");
-    categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
+    //categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
   }
@@ -74,7 +73,7 @@ public class ShowCismapperDBs extends HttpServlet {
     HTMLSub out = template.toSub();
     if (cismapperDBList != null) {
       try {
-        out.getSub("content").set("category_li", new AllCategoryList(cismapperDBList));
+        //out.getSub("content").set("category_li", new AllCategoryList(cismapperDBList));
         out.getSub("content").set("category", new AllCategories(cismapperDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading categories", e);
@@ -176,19 +175,8 @@ public class ShowCismapperDBs extends HttpServlet {
       out.set("description", listing.getDescription());
       try {
         CismapperDB cismapperDB = cismapperDBList.getCismapperListing(listing.getID());
-        List<CismapperDBSecondary> secondaries = cismapperDB.getSecondaries();
-        if (!secondaries.isEmpty()) {
-          List<HTMLSub> list = new ArrayList<HTMLSub>();
-          for (CismapperDBSecondary secondary : secondaries) {
-            list.add(secondaryTemplate.toSub().set("description", secondary.getDescription()));
-          }
-          out.getSub("secondaries").set("secondary", list);
-        } else {
-          out.empty("secondaries");
-        }
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error querying CISMAPPER listing",  e);
-        out.empty("secondaries");
       }
       return out;
     }

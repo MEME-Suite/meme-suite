@@ -210,3 +210,30 @@ LociInput.prototype._source_update = function() {
   }
   this._fire_loci_checked_event();
 };
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+LociInput.prototype._file_update = function() {
+  "use strict";
+  if (this.source.value == "file") {
+    this._file_validate();
+  }
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+LociInput.prototype._file_validate = function() {
+  var file;
+  //if (this.parser) this.parser.cancel();
+  //if (!(file = this.file_input.files[0])) {
+  //  this.file_dbh.clear_indicators();
+  //  substitute_classes(this.container, ["rna", "dna", "protein"], []);
+  //  return;
+ // }
+  //this.file_dbh.configure(this.options);
+  //var alphabets = (this.custom_alphabet != null ? [this.custom_alphabet] : this.alph_type.get_standard_alphabets());
+  //this.parser = new FastaChecker(this.file_dbh, alphabets);
+  //this.parser.process_blob(file);
+};
