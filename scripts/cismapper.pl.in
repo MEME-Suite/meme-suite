@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 0;
+my $mouse = 1;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus_file = undef;			# required
@@ -9,8 +9,8 @@ my $rna = undef;			# required
 my $tissue = 'None';			# not an input argument
 my $tissues = $mouse ? 'Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half' : 'Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562';
 my $hrd = $mouse ? 'MappingData/Mouse/Encode/Histone' : 'MappingData/Human/Histone';
-my $hnames = 'H3k27ac,H3k4me3';
-my $mlds = '500000,1000';
+my $hnames = $mouse ? 'H3k27ac' : 'H3k27ac,H3k4me3';
+my $mlds = $mouse ? '500000' : '500000,1000';
 my $erd = $mouse ? 'MappingData/Mouse/Encode/Expression' : 'MappingData/Human/Expression';
 my $eft = $mouse ? 'bed' : 'gtf';
 my $rtype_list = 'LongPap LongPapMouse LongPam Short Cage';	# legal RNA expression types
