@@ -23,6 +23,11 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+// debugging FIXME
+//import java.lang.Object;
+//import java.io.Serializable;
+//import org.apache.commons.lang.builder.ToStringBuilder;
+
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CISMAPPER_DB_KEY;
 
@@ -32,7 +37,6 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CISMAPPER_DB_K
 public class ShowCismapperDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
-  private HTMLTemplate categoryLiTemplate;
   private HTMLTemplate categoryTemplate;
   private HTMLTemplate listingTemplate;
 
@@ -45,7 +49,6 @@ public class ShowCismapperDBs extends HttpServlet {
     context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/show_cismapper_dbs.tmpl");
-    //categoryLiTemplate = template.getSubtemplate("content").getSubtemplate("category_li");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
   }
@@ -73,7 +76,6 @@ public class ShowCismapperDBs extends HttpServlet {
     HTMLSub out = template.toSub();
     if (cismapperDBList != null) {
       try {
-        //out.getSub("content").set("category_li", new AllCategoryList(cismapperDBList));
         out.getSub("content").set("category", new AllCategories(cismapperDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading categories", e);
@@ -103,10 +105,6 @@ public class ShowCismapperDBs extends HttpServlet {
       throws IOException, ServletException {
     CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
     response.setContentType("application/xml; charset=UTF-8");
-    // turn off caching
-//    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
-//    response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
-//    response.setDateHeader("Expires", 0); // Proxies.
     PrintWriter out = null;
     try {
       Iterator<Listing> listingView = cismapperDBList.getListings(categoryId).iterator();
@@ -122,20 +120,6 @@ public class ShowCismapperDBs extends HttpServlet {
       throw new ServletException("Error getting CISMAPPER listings", e);
     } finally {
       if (out != null) out.close();
-    }
-  }
-
-  private class AllCategoryList extends HTMLSubGenerator<Category> {
-    private AllCategoryList(DBList cismapperDBList) throws SQLException {
-      super(cismapperDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
-    }
-
-    @Override
-    protected HTMLSub transform(Category item) {
-      HTMLSub out = categoryLiTemplate.toSub();
-      out.set("id", item.getID());
-      out.set("name", item.getName());
-      return out;
     }
   }
 
