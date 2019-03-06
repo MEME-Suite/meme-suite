@@ -158,9 +158,9 @@ public class ShowCismapperDBs extends HttpServlet {
       out.set("name", listing.getName());
       out.set("description", listing.getDescription());
       out.set("genome_release", listing.getGenomeRelease());
-      out.set("tissues", listing.getTissues());
-      out.set("histone_names", listing.getHistoneNames());
-      out.set("max_link_distances", listing.getMaxLinkDistances());
+      out.set("tissues", listing.getTissues().replace(",", " "));
+      out.set("histone_names", listing.getHistoneNames().replace(",", " "));
+      out.set("max_link_distances", listing.getMaxLinkDistances().replace(",", " "));
       out.set("rna_source", listing.getRnaSource());
       try {
         CismapperDB cismapperDB = cismapperDBList.getCismapperListing(listing.getID());
