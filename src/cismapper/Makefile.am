@@ -4,11 +4,11 @@ if MONO_AVAILABLE
 cismapperlibexec_SCRIPTS = Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll
 endif
 
-Shared_references = \
+Shared_lib_references = \
   -r:System \
 	-r:System.Xml \
 	-r:System.Xml.Linq
-Shared_SOURCES = \
+Shared_lib_source = \
 	Shared/Properties/AssemblyInfo.cs \
 	Shared/Args.cs \
 	Shared/Base.cs \
@@ -19,28 +19,28 @@ Shared_SOURCES = \
 	Shared/RegressionConfig.cs
 
 if MONO_AVAILABLE
-Shared.dll: $(Shared_SOURCES)
-	$(MCS) $(Shared_references) -target:library -out:$@ $^ 
+Shared.dll: $(Shared_lib_source)
+	$(MCS) $(Shared_lib_references) -target:library -out:$@ $^ 
 endif
 
-Tools_references = \
+Tools_lib_references = \
   -r:System 
-Tools_SOURCES = \
+Tools_lib_source = \
 	Tools/Properties/AssemblyInfo.cs \
 	Tools/Stats.cs \
 	Tools/Utilities.cs
 Tools_extra = Tools/RegressionHelpers.R
 
 if MONO_AVAILABLE
-Tools.dll: $(Tools_SOURCES)
-	$(MCS) $(Tools_references) -target:library -out:$@ $^ 
+Tools.dll: $(Tools_lib_source)
+	$(MCS) $(Tools_lib_references) -target:library -out:$@ $^ 
 endif
 
-Data_references = \
+Data_lib_references = \
 	-r:Shared.dll \
   -r:System \
 	-r:Tools.dll
-Data_SOURCES = \
+Data_lib_source = \
 	Data/Properties/AssemblyInfo.cs \
 	Data/AxisDescription.cs \
 	Data/Calculations.cs \
@@ -55,16 +55,16 @@ Data_SOURCES = \
 	Data/Tables.cs
 
 if MONO_AVAILABLE
-Data.dll: Shared.dll Tools.dll $(Data_SOURCES)
-	$(MCS) $(Data_references) -target:library -out:$@ $(Data_SOURCES)
+Data.dll: Shared.dll Tools.dll $(Data_lib_source)
+	$(MCS) $(Data_lib_references) -target:library -out:$@ $(Data_lib_source)
 endif
 
-Genomics_references = \
+Genomics_lib_references = \
 	-r:Data.dll \
 	-r:Shared.dll \
   -r:System \
 	-r:Tools.dll
-Genomics_SOURCES = \
+Genomics_lib_source = \
 	Genomics/Properties/AssemblyInfo.cs \
 	Genomics/Alphabets.cs \
 	Genomics/BedExpressionFile.cs \
@@ -90,16 +90,16 @@ Genomics_SOURCES = \
   Genomics/TssRegulatoryMap.cs
 
 if MONO_AVAILABLE
-Genomics.dll: Data.dll Shared.dll Tools.dll $(Genomics_SOURCES)
-	$(MCS) $(Genomics_references) -target:library -out:$@ $(Genomics_SOURCES)
+Genomics.dll: Data.dll Shared.dll Tools.dll $(Genomics_lib_source)
+	$(MCS) $(Genomics_lib_references) -target:library -out:$@ $(Genomics_lib_source)
 endif
 
-Analyses_references = \
+Analyses_lib_references = \
 	-r:Data.dll \
 	-r:Genomics.dll \
 	-r:Shared.dll \
   -r:System 
-Analyses_SOURCES = \
+Analyses_lib_source = \
 	Analyses/Properties/AssemblyInfo.cs \
 	Analyses/BaseAnalysis.cs \
 	Analyses/BaseData.cs \
@@ -126,11 +126,11 @@ Analyses_SOURCES = \
 	Analyses/PredictionBase.cs
 
 if MONO_AVAILABLE
-Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(Analyses_SOURCES)
-	$(MCS) $(Analyses_references) -target:library -out:$@ $(Analyses_SOURCES)
+Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(Analyses_lib_source)
+	$(MCS) $(Analyses_lib_references) -target:library -out:$@ $(Analyses_lib_source)
 endif
 
-cismapper_SOURCES = \
+cismapper_source = \
 	CisMapper/AssemblyInfo.cs \
 	CisMapper/CisMapper.cs \
 	CisMapper/MainClass.cs
@@ -148,17 +148,17 @@ cismapper_references = \
 
 if MONO_AVAILABLE
 bin_SCRIPTS = cismapper.exe$(EXEEXT)
-cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_SOURCES)
-	$(MCS) $(cismapper_references) -out:$@ $(cismapper_SOURCES)
+cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_source)
+	$(MCS) $(cismapper_references) -out:$@ $(cismapper_source)
 endif
 
 EXTRA_DIST = \
-	$(Analyses_SOURCES) \
-	$(cismapper_SOURCES) \
-	$(Data_SOURCES) \
-	$(Genomics_SOURCES) \
-	$(Shared_SOURCES) \
-	$(Tools_SOURCES) \
+	$(Analyses_lib_source) \
+	$(cismapper_source) \
+	$(Data_lib_source) \
+	$(Genomics_lib_source) \
+	$(Shared_lib_source) \
+	$(Tools_lib_source) \
 	Tools/RegressionHelpers.R
 
 CLEANFILES = \

@@ -249,7 +249,7 @@ public final class SQL {
     "    annotation_file_name, annotation_type, transcript_types\n" +
     "FROM tblListing as l\n" +
     "  INNER JOIN tblCismapper AS g ON l.id = g.listingId\n" +
-    "WHERE l.id = ?";
+    "WHERE l.categoryId = ?";
 
   /** Select listings of a motif category */
   public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
