@@ -215,6 +215,7 @@ public final class SQL {
     "SELECT COUNT(*) FROM tblListing WHERE categoryId = ?";
 
   // SELECT things
+
   /** Select all categories */
   public static final String SELECT_UNSORTED_CATEGORIES =
     "SELECT categoryId, c.name, COUNT(l.id), 0 AS has_priors\n" +
@@ -222,6 +223,7 @@ public final class SQL {
     "  INNER JOIN tblListing AS l\n" +
     "WHERE c.id = l.categoryId\n" +
     "GROUP BY c.id";
+
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
       "SELECT c.id, c.name, COUNT(DISTINCT l.id), MAX(p.id) IS NOT NULL AS has_priors\n" +
@@ -233,11 +235,22 @@ public final class SQL {
       "GROUP BY c.id\n" +
       "ORDER BY c.name ASC";
 
+  /** Select a sequence category */
   public static final String SELECT_CATEGORY_BY_NAME =
      "SELECT id FROM tblCategory WHERE name = ?";
+
   /** Select listings of a sequence category */
   public static final String SELECT_LISTINGS_OF_CATEGORY =
       "SELECT id, name, description, 7 AS alphabets, 0 AS has_priors FROM tblListing WHERE categoryId = ?";
+
+  public static final String SELECT_CISMAPPER_LISTINGS_OF_CATEGORY =
+    "SELECT id, name, description, 0, 0, genome_release, rna_source, tissues, histone_root, \n" +
+    "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
+    "    annotation_file_name, annotation_type, transcript_types\n" +
+    "FROM tblListing as l\n" +
+    "  INNER JOIN tblCismapper AS g ON l.id = g.listingId\n" +
+    "WHERE l.id = ?";
+
   /** Select listings of a motif category */
   public static final String SELECT_MOTIF_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
@@ -247,6 +260,7 @@ public final class SQL {
     "  INNER JOIN tblMotifFile AS m ON m.id = lm.motifFileId\n" +
     "WHERE l.categoryId = ? AND (m.alphabet & ?) != 0\n" +
     "  GROUP BY l.id"; // Note these should not be sorted, we want ordering as in the csv file
+
   /** Select listings of a sequence category */
   public static final String SELECT_SEQUENCE_LISTINGS_OF_CATEGORY =
     "SELECT l.id, l.name, l.description,\n" +
@@ -258,9 +272,11 @@ public final class SQL {
     "WHERE l.categoryId = ? AND s.obsolete = 0 AND (s.alphabet & ?) != 0 AND (NOT ? OR s.maxLen < "+SML+")\n" +
     "  GROUP BY l.id\n" +
     "ORDER BY ltrim(l.name) COLLATE NOCASE ASC";
+
   public static final String SELECT_LISTING =
     "SELECT name, description\n" +
     "FROM tblListing WHERE id = ?";
+
   public static final String SELECT_LISTING_BY_NAME =
     "SELECT id, name, description\n" +
     "FROM tblListing WHERE categoryId = ? AND name = ?";
@@ -286,6 +302,7 @@ public final class SQL {
     "WHERE listingId = ? AND obsolete = 0 AND (alphabet & ?) != 0 AND (NOT ? OR maxLen < "+SML+")\n" +
     "GROUP BY s.id\n" +
     "ORDER BY edition DESC, alphabet ASC";
+
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
       "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg,\n" +
@@ -302,6 +319,7 @@ public final class SQL {
     "  INNER JOIN tblListing AS l ON s.listingId = l.id\n" +
     "  INNER JOIN tblCategory AS c ON l.categoryId = c.id\n" +
     "WHERE c.name = ? AND l.name = ? AND s.alphabet & ? != 0 AND s.edition = ?";
+
   /* Used when we only want the latest  */
   public static final String SELECT_SEQUENCE_FILE_BY_INFO_NEWER =
     "SELECT c.id, l.id, s.id, s.obsolete\n" +
@@ -327,12 +345,12 @@ public final class SQL {
     "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
 
-  public static final String SELECT_CISMAPPER_OF_LISTING =
+  public static final String SELECT_CISMAPPER_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
     "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
     "    annotation_file_name, annotation_type, transcript_types\n" +
     "FROM tblListing as l\n" +
-    "  INNER JOIN tblGomoPrimary AS g ON l.id = g.listingId\n" +
+    "  INNER JOIN tblCismapper AS g ON l.id = g.listingId\n" +
     "WHERE l.id = ?";
 
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =

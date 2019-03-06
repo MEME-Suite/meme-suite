@@ -2,18 +2,20 @@ package au.edu.uq.imb.memesuite.db;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.*;
 import java.sql.*;
 
+import au.edu.uq.imb.memesuite.data.AlphStd;
 import org.sqlite.*;
 
 public class CismapperDBList extends DBList {
   private File tsv;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.cismapperdb");
 
   public CismapperDBList(File tsv) throws ClassNotFoundException, IOException, SQLException {
     super(loadCismapperTSV(tsv), true);
@@ -28,6 +30,14 @@ public class CismapperDBList extends DBList {
     return tsv;
   }
 
+  @Override
+  protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(SQL.SELECT_CISMAPPER_LISTINGS_OF_CATEGORY);
+    ps.setLong(1, categoryId);
+    //ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
+    return ps;
+  }
+
   public CismapperDB getCismapperListing(long listingId) throws SQLException {
     CismapperDB cismapperDB;
     Connection conn = null;
@@ -36,7 +46,7 @@ public class CismapperDBList extends DBList {
     try {
       // create a database connection
       conn = ds.getConnection();
-      stmt = conn.prepareStatement(SQL.SELECT_CISMAPPER_OF_LISTING);
+      stmt = conn.prepareStatement(SQL.SELECT_CISMAPPER_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       if (!rset.next()) throw new SQLException("No listing by that ID");

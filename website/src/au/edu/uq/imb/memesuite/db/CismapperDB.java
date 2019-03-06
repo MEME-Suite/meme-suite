@@ -105,6 +105,11 @@ public class CismapperDB implements JsonWr.JsonValue {
     out.startObject();
     out.property("name", getName());
     out.property("description", getDescription());
+    out.property("genome_release", getGenomeRelease());
+    out.property("tissues", getTissues());
+    out.property("histone_names", getHistoneNames());
+    out.property("max_link_distances", getMaxLinkDistances());
+    out.property("expression_file_type", getExpressionFileType());
     out.endObject();
   }
 }

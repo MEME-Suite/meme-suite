@@ -307,9 +307,14 @@ public class DBList {
       String description = rset.getString(3);
       EnumSet<AlphStd> alphabets = SQL.intToEnums(AlphStd.class, rset.getInt(4));
       boolean priors = rset.getBoolean(5);
-      return new Listing(id, name, description, alphabets, priors);
+      String genome_release = rset.getString(6);
+      String rna_source = rset.getString(7);
+      String tissues = rset.getString(8);
+      String histone_names = rset.getString(10);
+      String max_link_distances = rset.getString(11);
+      return new Listing(id, name, description, alphabets, priors, 
+	genome_release, tissues, histone_names, max_link_distances, rna_source);
     }
   }
-
 
 }
