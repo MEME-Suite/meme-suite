@@ -5,6 +5,7 @@ import au.edu.uq.imb.memesuite.db.CismapperDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
+import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
@@ -18,6 +19,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 
 
 public class Cismapper extends SubmitJob<Cismapper.Data> {
@@ -81,7 +83,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
-  
+
     @Override
     public String cmd() {
   //    cismapper_webservice [options] <locus_file> <rna_source> 
@@ -102,21 +104,25 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   //	-min-max-expression <mme>	maximum expression of a target must be at least <mme> for
   //					the target to be included in the map; default: 2
   //	-max-html-score <mhs>		only include links with this score or better in the HTML
+  //					default: 0.05
   //
   //      Files present in the server cismapper databases can be specified by appending 'db/'
   //      to the file name.
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
       addArgs(args, cismapperPanel.getRnaSource());
-      addArgs(args, "-tissues " + cismapperPanel.getTissues());
-      addArgs(args, "-histone-root " + cismapperPanel.getHistoneRoot());
-      addArgs(args, "-histone-names " + cismapperPanel.getHistoneNames());
-      addArgs(args, "-max-link-distances " + cismapperPanel.getMaxLinkDistances());
-      addArgs(args, "-expression-root " + cismapperPanel.getExpressionRoot());
-      addArgs(args, "-expression-file-type " + cismapperPanel.getExpressionFileType());
-      addArgs(args, "-annotation-file-name " + cismapperPanel.getAnnotationFileName());
-      addArgs(args, "-annotation-type " + cismapperPanel.getAnnotationType());
-      addArgs(args, "-transcript-types " + cismapperPanel.getTranscriptTypes());
+      addArgs(args, "-tissues", cismapperPanel.getTissues());
+      addArgs(args, "-histone-root", cismapperPanel.getHistoneRoot());
+      addArgs(args, "-histone-names", cismapperPanel.getHistoneNames());
+      addArgs(args, "-max-link-distances", cismapperPanel.getMaxLinkDistances());
+      addArgs(args, "-expression-root", cismapperPanel.getExpressionRoot());
+      addArgs(args, "-expression-file-type", cismapperPanel.getExpressionFileType());
+      addArgs(args, "-annotation-file-name", cismapperPanel.getAnnotationFileName());
+      addArgs(args, "-annotation-type", cismapperPanel.getAnnotationType());
+      addArgs(args, "-transcript-types", cismapperPanel.getTranscriptTypes());
+      addArgs(args, "-min-feature-count", "2");
+      addArgs(args, "-min-max-expression", "2");
+      addArgs(args, "-max-html-score", "0.05");
       return args.toString();
     }
   
@@ -146,6 +152,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   public void init() throws ServletException {
     super.init();
     // load the templates
+    HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplMain = cache.loadAndCache("/WEB-INF/templates/cismapper.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
@@ -208,9 +215,9 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     data.description = jobDetails.getDescription(request);
     // get the loci
     data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
+//FIXME System.out.println("data.loci: " + data.loci.toString());
     // get the panel 
     data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
     return data;
   } // checkParameters
 }
-

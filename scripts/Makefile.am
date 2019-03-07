@@ -188,6 +188,7 @@ BUILT_DUALUSE_SERVICES = \
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
   centrimo_webservice \
+  cismapper_webservice \
   dreme_webservice \
   fimo_webservice \
   glam2_webservice \

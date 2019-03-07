@@ -193,4 +193,3 @@ public class Gomo extends SubmitJob<Gomo.Data> {
     return data;
   }
 }
-
