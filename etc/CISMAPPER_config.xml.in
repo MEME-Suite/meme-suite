@@ -37,14 +37,14 @@
           <textDesc>comma-separated list (no spaces) of tissue names</textDesc>
         </param>
         <param>
-          <id>histone root</id>
+          <id>histone-root</id>
           <tag>-histone-root</tag>
           <paramType>STRING</paramType>
           <default></default>
           <textDesc>histone root directory</textDesc>
         </param>
         <param>
-          <id>histone names</id>
+          <id>histone-names</id>
           <tag>-histone-names</tag>
           <paramType>STRING</paramType>
           <default></default>
@@ -114,7 +114,7 @@
           <textDesc>only include links with this score or better in the HTML</textDesc>
         </param>
         <param>
-          <id>description</id>
+          <id>desc</id>
           <tag>-desc</tag>
           <paramType>STRING</paramType>
           <default></default>
@@ -124,14 +124,14 @@
 
       <untaggedParams>
         <param>
-          <id>loci</id>
+          <id>locus_file</id>
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
           <required>true</required>
           <textDesc>Upload Loci in BED format</textDesc>
         </param>
         <param>
-          <id>RNA expression data type</id>
+          <id>rna_source</id>
           <paramType>STRING</paramType>
           <required>true</required>
           <textDesc>the type of RNA expression data from the list: LongPap LongPapMouse LongPam Short Cage</textDesc>

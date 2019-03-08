@@ -162,11 +162,12 @@ public class ComponentLoci extends PageComponent {
         int numBytes;
 	while ((numBytes = in.read(buffer)) != -1) {
           out.write(buffer, 0, numBytes);
-        } 
+        }
         try {in.close();} finally {in = null;}
         try {out.close();} finally {out = null;}
         // check the statistics
         //statistics = handler.getStatsRecorder();
+        statistics = new LociStats();
         //success = checkSpec(statistics, feedback);
         success = true;
       //} catch (BedException e) {

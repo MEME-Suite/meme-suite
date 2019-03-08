@@ -112,17 +112,19 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
       addArgs(args, loci.getName());
       addArgs(args, cismapperPanel.getRnaSource());
       addArgs(args, "-tissues", cismapperPanel.getTissues());
-      addArgs(args, "-histone-root", cismapperPanel.getHistoneRoot());
+      addArgs(args, "-histone-root", "db/"+cismapperPanel.getHistoneRoot());
       addArgs(args, "-histone-names", cismapperPanel.getHistoneNames());
       addArgs(args, "-max-link-distances", cismapperPanel.getMaxLinkDistances());
-      addArgs(args, "-expression-root", cismapperPanel.getExpressionRoot());
+      addArgs(args, "-expression-root", "db/"+cismapperPanel.getExpressionRoot());
       addArgs(args, "-expression-file-type", cismapperPanel.getExpressionFileType());
-      addArgs(args, "-annotation-file-name", cismapperPanel.getAnnotationFileName());
+      addArgs(args, "-annotation-file-name", "db/"+cismapperPanel.getAnnotationFileName());
       addArgs(args, "-annotation-type", cismapperPanel.getAnnotationType());
       addArgs(args, "-transcript-types", cismapperPanel.getTranscriptTypes());
-      addArgs(args, "-min-feature-count", "2");
+      addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-min-max-expression", "2");
       addArgs(args, "-max-html-score", "0.05");
+      addArgs(args, "-nostatus");
+      addArgs(args, "-noecho");
       return args.toString();
     }
   
@@ -218,6 +220,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
 //FIXME System.out.println("data.loci: " + data.loci.toString());
     // get the panel 
     data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
+
     return data;
   } // checkParameters
 }

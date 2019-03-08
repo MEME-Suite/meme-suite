@@ -1,7 +1,7 @@
 #!@WHICHPERL@
 
 # Defaults
-my $mouse = 1;
+my $mouse = 0;
 my $clobber = 1;
 my $out_dir = 'cismapper_out';
 my $locus_file = undef;			# required
@@ -25,17 +25,22 @@ my $mme = 2;
 my $mhs = 0.05;
 my $descr = undef;
 my $echo = 1;
+my $nostatus = 0;
 my $no_map = 0;
+my $remove_map = 0;
 
 # ProcessedFileFormat (Constants)
-my $loci = 'tmp/CRM.{0}.{1}.{2}.bed';
-my $histone_level = 'tmp/HistLev.{0}.{1}.{2}.tsv';
-my $transcript_location = 'tmp/TrLoc.{0}.{1}.{2}.bed';
-my $transcript_expression = 'tmp/TrEx.{0}.{1}.{2}.tsv';
+#my $transcript_location = 'TrLoc.{0}.{1}.{2}.bed';
+my $transcript_location = 'TrLoc.bed';
+#my $loci = 'CRM.{0}.{1}.{2}.bed';
+my $loci = 'CRM.bed';
+#my $histone_level = 'HistLev.{0}.{1}.{2}.tsv';
+my $histone_level = 'HistLev.{2}.tsv';
+#my $transcript_expression = 'TrEx.{0}.{1}.{2}.tsv';
+my $transcript_expression = 'TrEx.tsv';
 
 # Other stuff
-my $tdir = 'tmp';
-my $config_file = "$tdir/BuildMap.xml";
+my $config_file = "BuildMap.xml";
 
 =head1 NAME
 
@@ -88,7 +93,9 @@ cismapper [options] <locus_file> <rna_source>
   -desc <text>  		plain text description of the job
   -fdesc <file>  		file containing plain text description of the job
   -nomap			use existing map file in output directory; default: build map
+  -remove-map			delete the map file when done
   -noecho                   	don't echo the commands run; default: echo the commands
+  -nostatus			don't print progress reports to the terminal
   -version			show version and exit
   -h				show this message
 USAGE
@@ -155,6 +162,10 @@ sub initialise {
     $logger->trace("call initialise");
   };
 
+  # setup MONO_PATH
+  #my $mono_path = $ENV{'MONO_PATH'} ? $ENV{'MONO_PATH'} : '@LIBEXECDIR@';
+  $ENV{'MONO_PATH'} = '@LIBEXECDIR@';
+
   # disable buffering on stdout (it should be selected by default)
   $| = 1;
 
@@ -199,7 +210,9 @@ sub arguments {
   # Set Option Defaults
   my $options = {
     NO_MAP => $no_map, 
+    REMOVE_MAP => $remove_map, 
     ECHO => $echo, 
+    STATUS => $nostatus, 
     CLOBBER => $clobber, 
     OUT_DIR => $out_dir,
     LOCUS_FILE => $locus_file, 
@@ -251,7 +264,9 @@ sub arguments {
     'output-file=s'		=> \$output_file,
     'annot-file=s'              => \$annot_file,
     'nomap'          		=> \$options->{NO_MAP},
+    'remove-map'       		=> \$options->{REMOVE_MAP},
     'noecho'          		=> sub {$options->{ECHO} = 0},
+    'nostatus'         		=> \$options->{NOSTATUS},
     'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            		=> \$options->{OUT_DIR},
     'desc=s'          		=> \$options->{DESCRIPTION},
@@ -362,13 +377,15 @@ sub arguments {
   if (defined $options->{RNA_SOURCE}) {
     foreach my $histone (@histones) {
       my $n_both = 0;
-      printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n");
+      unless($options->{NOSTATUS}) {printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n")};
       if ((-d $options->{HISTONE_ROOT}) && (-d $options->{EXPRESSION_ROOT}) ) {
 	my $histone_glob_path = $options->{HISTONE_ROOT} . "/*/*" . $histone . "*broadPeak";
 	my $expression_glob_path = $options->{EXPRESSION_ROOT} . "/<t>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
 	my @tissues = split ',', $options->{TISSUES};
-	printf(STDOUT "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
-	printf(STDOUT "%-20s %10s %10s %10s %10s\n", '='x20, '='x10, '='x10, '='x10, '='x10);
+        unless($options->{NOSTATUS}) {
+	  printf(STDOUT "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
+	  printf(STDOUT "%-20s %10s %10s %10s %10s\n", '='x20, '='x10, '='x10, '='x10, '='x10);
+        }
 	foreach my $tissue (@tissues) {
 	  my $histone_glob_path = "$options->{HISTONE_ROOT}/$tissue/*$histone*broadPeak";
 	  my @histone_files = glob($histone_glob_path);
@@ -377,10 +394,12 @@ sub arguments {
 	  my $found_expression = (-e $expression_file) ? "yes" : "no";
 	  my $found_both = ($found_histone eq "yes" && $found_expression eq "yes") ? "yes" : "no";
 	  $n_both++ if $found_both eq "yes";
-	  printf(STDOUT "%-20s %10s %10s %10s %10d\n", 
-	    $tissue, $found_histone, $found_expression, $found_both, $n_both);
+          unless($options->{NOSTATUS}) {
+	    printf(STDOUT "%-20s %10s %10s %10s %10d\n", 
+	      $tissue, $found_histone, $found_expression, $found_both, $n_both);
+          }
 	}
-	printf(STDOUT "\n");
+	unless($options->{NOSTATUS}) {printf(STDOUT "\n");}
 	if ($n_both < $options->{MIN_FEATURE_COUNT}) {
 	  push(@errors, "The number of tissues with both histone and expression data is too small ($n_both vs. $options->{MIN_FEATURE_COUNT}).");
 	  push(@errors, "Check that your files are in the correct locations or lower -min-feature-count.\n");
@@ -438,7 +457,6 @@ sub arguments {
     print STDERR $error, "\n";
   }
   if (@errors) {
-    #print STDOUT $usage;
     print STDOUT "\nType 'cismapper -h' for more help on using cismapper.\n";
     exit(0);
   }
@@ -489,18 +507,21 @@ sub run_job {
   # echo the command
   $logger->debug("About to invoke: $cmd") if $logger;
   print $progress_log "Invoking:\n  $cmd\n";
-  print STDOUT "Invoking:\n  $cmd\n";
-  print "Starting $job->{PROG}: $cmd\n" if ($opts->{ECHO});
+  unless($opts->{NOSTATUS}) {
+    print STDOUT "Invoking:\n  $cmd\n";
+    print "Starting $job->{PROG}: $cmd\n" if ($opts->{ECHO});
+  }
   # run the command
   my $time;
   my $oot; # out of time flag
-  my $dir = `pwd`;
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
     TIME => \$time, OOT => \$oot, VALGRIND => $mono);  # HACK!!
   $logger->debug("Finished invoke of $name with status $status") if $logger;
-  print $progress_log "Finished invoke:\n".
+  unless($opts->{NOSTATUS}) {
+    print $progress_log "Finished invoke:\n".
       "  name: $name  status: $status  time: $time" . 
       ($oot ? "  (ran out of time!)\n" : "\n");
+  }
   if ($opts->{ECHO}) {
     # echo program messages
     if (-s $msg_file && $opts->{ECHO} && !$suppress_messages) {
@@ -515,7 +536,7 @@ sub run_job {
     }
     # print sucess or failure to stdout
     if ($status == 0) {
-      print "$job->{PROG} ran successfully in $time seconds\n"
+      unless($opts->{NOSTATUS}) { print "$job->{PROG} ran successfully in $time seconds\n"; }
     } else {
       if ($status == -1) {
         print "$job->{PROG} failed to run\n";
@@ -687,12 +708,8 @@ sub output_html {
 
 sub create_config_file{
   my ($opts, $max_link_distance) = @_;
-  my $dir = catdir($opts->{OUT_DIR}, $tdir);
   my $file = catdir($opts->{OUT_DIR}, $config_file);
   $opts->{CONFIG} = $file;
-  unless (-d $dir) {
-    mkdir($dir) || die("Unable to create the temporary directory $dir: $!\n");
-  }
   open(my $fh, ">", $file) || die("Unable to open configuration file $file for writing: $!");
   my $contents = <<"END";
 <document>
@@ -1213,6 +1230,13 @@ sub main {
   &make_tsv_files($opts, $registry);
   #&browser_track($opts, $registry);
   &output_html($opts, $registry);
+
+  # remove some unnecessary files
+  unlink($transcript_location) if (-e $transcript_location);
+  unlink($loci) if (-e $loci);
+  unlink($config_file) if (-e $config_file);
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
+  unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
 
   print $progress_log "Done\n";
   close($progress_log);

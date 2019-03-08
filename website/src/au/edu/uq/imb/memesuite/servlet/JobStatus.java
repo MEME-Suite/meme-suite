@@ -140,6 +140,7 @@ public class JobStatus extends HttpServlet {
   }
 
   @Override
+  // This is were the known services get defined so results can be displayed.
   public void init() throws ServletException {
     ServletContext context = this.getServletContext();
     msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
@@ -149,6 +150,7 @@ public class JobStatus extends HttpServlet {
     reports = new TreeMap<String, HTMLTemplate>();
     reports.put("AME", cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl"));
     reports.put("CENTRIMO", cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl"));
+    reports.put("CISMAPPER", cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl"));
     reports.put("DREME", cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl"));
     reports.put("FIMO", cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl"));
     reports.put("GLAM2", cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl"));

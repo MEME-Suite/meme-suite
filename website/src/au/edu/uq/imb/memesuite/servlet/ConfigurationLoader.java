@@ -123,11 +123,11 @@ public void contextDestroyed(ServletContextEvent sce) {
       } catch (InterruptedException e) { /* ignore */ }
       // attempt to delete the generated databases
       MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-      motifDBList.cleanup();
+      if (motifDBList != null) {motifDBList.cleanup();}
       CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
-      cismapperDBList.cleanup();
+      if (cismapperDBList != null) {cismapperDBList.cleanup();}
       GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-      gomoDBList.cleanup();
+      if (gomoDBList != null) {gomoDBList.cleanup();}
       DBList db;
       while ((db = delayedCleanup.poll()) != null) {
         db.cleanup();
