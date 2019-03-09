@@ -54,6 +54,10 @@ USELESS_PROGS = \
   mhmm-io \
   xlate-in
 
+# files linked from the scripts directory
+SYMLINK_FILES = \
+  cismapper
+
 PROGS = \
   ame \
   centrimo \
