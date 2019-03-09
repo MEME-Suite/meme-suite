@@ -504,7 +504,7 @@
           <th>File Name</th>
         </tr>
         <tr> 
-          <td id="ins_locus_file_name"></td> 
+          <td id="ins_locus_file"></td> 
         </tr>
       </table>
       <h4>Annotation File</h4>
