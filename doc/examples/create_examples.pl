@@ -123,7 +123,8 @@ sub create_examples {
 	"-min-feature-count", "6",
 	"-histone-names", "H3k27ac,H3k4me3",
 	"-max-link-distances", "500000,1000",
-	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf"
+	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
+	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21"
       ],
       "cismapper_example_output_files",
       [ "example-datasets/P300.bed",
@@ -332,8 +333,7 @@ sub create_example {
       # assume this is a file name relative to the current directory
       my ($input_name, $input_path) = fileparse($input);
       #link $input, catfile($work_area, $input_name);	# DANGER-- if this is a directory, cleanup will wipe it out!
-      my $symlink_exists = eval {symlink "$cwd/$input", catfile($work_area, $input_name); 1 };
-      #print("symlink $input exists? $symlink_exists\n");
+      symlink "$cwd/$input", catfile($work_area, $input_name);
     } else {
       die("Unknown input file type!\n");
     }
@@ -375,7 +375,7 @@ sub create_example {
 
   cleanup:
   unless ($debug) {
-    print "Deleting work area $work_area\n";
+    print "Deleting work area\n";
     remove_tree($work_area);
   }
 }

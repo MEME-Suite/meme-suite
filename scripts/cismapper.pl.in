@@ -352,7 +352,7 @@ sub arguments {
 
   # -histone-root
   $options->{HISTONE_ROOT} =~ s/\/$//;   # remove trailing slash
-  unless (-d $options->{HISTONE_ROOT}) {
+  unless (-d abs_path($options->{HISTONE_ROOT})) {
     push(@errors, "Histone root directory '$options->{HISTONE_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
   }
@@ -364,7 +364,7 @@ sub arguments {
 
   # -expression-root 
   $options->{EXPRESSION_ROOT} =~ s/\/$//;   # remove trailing slash
-  unless (-d $options->{EXPRESSION_ROOT}) {
+  unless (-d abs_path($options->{EXPRESSION_ROOT})) {
     push(@errors, "Expression root directory '$options->{EXPRESSION_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid expression root directory with -expression-root <erd>.");
   }
@@ -380,7 +380,7 @@ sub arguments {
     foreach my $histone (@histones) {
       my $n_both = 0;
       unless($options->{NOSTATUS}) {printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n")};
-      if ((-d $options->{HISTONE_ROOT}) && (-d $options->{EXPRESSION_ROOT}) ) {
+      if (-d abs_path($options->{HISTONE_ROOT}) && -d abs_path($options->{EXPRESSION_ROOT})) {
 	my $histone_glob_path = $options->{HISTONE_ROOT} . "/*/*" . $histone . "*broadPeak";
 	my $expression_glob_path = $options->{EXPRESSION_ROOT} . "/<t>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
 	my @tissues = split ',', $options->{TISSUES};
