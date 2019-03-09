@@ -490,9 +490,11 @@ sub run_job {
       return; # missing requirement
     }
   }
+  my $msg_file = catfile($opts->{OUT_DIR}, $name . "_msgs.txt");
+  # remove any previous message file
+  unlink $msg_file if (-e $msg_file);
   # store any unstored messages
   my %msg = ();
-  my $msg_file = catfile($opts->{OUT_DIR}, $name . "_msgs.txt");
   if (!(defined($job->{ALL_FILE}) || defined($job->{ALL_VAR}))) {
     if (!(defined($job->{ERR_FILE}) || defined($job->{ERR_VAR})) && 
       !(defined($job->{OUT_FILE}) || defined($job->{OUT_VAR}))) {
@@ -517,7 +519,7 @@ sub run_job {
   my $time;
   my $oot; # out of time flag
   my $status = &ExecUtils::invoke(%{$job}, %msg, TMPDIR => $temp_dir,
-    TIME => \$time, OOT => \$oot, VALGRIND => $mono);  # HACK!!
+    TIME => \$time, OOT => \$oot, VALGRIND => $mono, LOGGER => $logger);  # HACK!!
   $logger->debug("Finished invoke of $name with status $status") if $logger;
   unless($opts->{NOSTATUS}) {
     print $progress_log "Finished invoke:\n".
@@ -928,7 +930,7 @@ sub browser_track {
     '-OutputFile', $tracks_file
   );
   push (@args, '-UseGenes') if ($opts->{USE_GENES});
-  # remove the browser track in case the program fails and create an empty one
+  # remove the browser track in case the program fails and creates an empty one
   unlink $tracks_file if (-e $tracks_file);
   open(my $fh, ">", $tracks_file);
   close($fh);
@@ -1234,9 +1236,12 @@ sub main {
   &output_html($opts, $registry);
 
   # remove some unnecessary files
-  unlink($transcript_location) if (-e $transcript_location);
-  unlink($loci) if (-e $loci);
-  unlink($config_file) if (-e $config_file);
+  my $transcript_file = catdir($opts->{OUT_DIR}, $transcript_location);
+  unlink($transcript_file) if (-e $transcript_file);
+  my $loci_file = catdir($opts->{OUT_DIR}, $loci);
+  unlink($loci_file) if (-e $loci_file);
+  my $config = catdir($opts->{OUT_DIR}, $config_file);
+  unlink($config) if (-e $config);
   my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
   unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
 

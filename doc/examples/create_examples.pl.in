@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!@WHICHPERL@
 
 use strict;
 use warnings;
@@ -124,7 +124,8 @@ sub create_examples {
 	"-histone-names", "H3k27ac,H3k4me3",
 	"-max-link-distances", "500000,1000",
 	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
-	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21"
+	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21",
+	"-remove-map"
       ],
       "cismapper_example_output_files",
       [ "example-datasets/P300.bed",
@@ -137,7 +138,7 @@ sub create_examples {
         \&test_exists, "gene_elements.tsv",
         \&test_exists, "tss_targets.tsv",
         \&test_exists, "tss_elements.tsv",
-        \&test_exists, "links.tsv",
+        \&test_exists, "links.tsv"
         #\&test_exists, "tracks.bed"
       ]
     );

@@ -35,10 +35,12 @@
       <script>print_cismapper_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+<!--
     <div class="pop_content" id="pop_tracks">
       <script>print_cismapper_doc("pop_tracks", "tracks-bed");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+-->
     <div class="pop_content" id="pop_gene_id">
       <p><script>print_cismapper_doc_para("pop_gene_id", 'gene-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -152,7 +154,7 @@
 	<div id="tss_elements_tsv_file">
 	  <a id="tss_elements_tsv_file" class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span></div></td>
       <td> <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span></td>
-      <td> <a class="jump" href="tracks.bed">Browser Tracks in BED Format</a>&nbsp;<span id="tracks_help"></span></td>
+      <!--<td> <a class="jump" href="tracks.bed">Browser Tracks in BED Format</a>&nbsp;<span id="tracks_help"></span></td>-->
     </table>
     <script>
       make_help_button($("gene_targets_help"), "pop_gene_targets");
@@ -160,7 +162,7 @@
       make_help_button($("tss_targets_help"), "pop_tss_targets");
       make_help_button($("tss_elements_help"), "pop_tss_elements");
       make_help_button($("links_help"), "pop_links");
-      make_help_button($("tracks_help"), "pop_tracks");
+      // make_help_button($("tracks_help"), "pop_tracks");
     </script>
 
     <!-- alert the user when their browser is not up to the task -->
