@@ -22,6 +22,7 @@ create_examples [options] [list of examples to generate]
   Possible examples to generate are:
     ame
     centrimo
+    cismapper
     dreme
     fimo
     glam2
@@ -46,6 +47,7 @@ create_examples [options] [list of examples to generate]
 my @example_dirs = (
   'ame_example_output_files',
   'centrimo_example_output_files',
+  'cismapper_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
@@ -107,6 +109,37 @@ sub create_examples {
         "example-datasets/some_vertebrates.meme"],
       [\&test_html, "centrimo.html", \&test_exists, "centrimo.tsv",
         \&test_exists, "site_counts.txt"]);
+  }
+  # cismapper
+  if ($negate_list xor $listed_examples->{"cismapper"}) {
+    print "Creating CisMapper example\n";
+    create_example(
+      ["cismapper", 
+        "P300.bed", "Cage",
+        "-oc", "cismapper_example_output_files",
+        "-histone-root", "Histone",
+        "-expression-root", "Expression",
+        "-annotation-file-name", "gencode.v7.transcripts.gtf",
+	"-min-feature-count", "6",
+	"-histone-names", "H3k27ac,H3k4me3",
+	"-max-link-distances", "500000,1000",
+	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf"
+      ],
+      "cismapper_example_output_files",
+      [ "example-datasets/P300.bed",
+        "../../tests/cismapper/Histone",
+        "../../tests/cismapper/Expression",
+        "../../tests/cismapper/gencode.v7.transcripts.gtf"
+      ],
+      [\&test_html, "cismapper.html", 
+        \&test_exists, "gene_targets.tsv",
+        \&test_exists, "gene_elements.tsv",
+        \&test_exists, "tss_targets.tsv",
+        \&test_exists, "tss_elements.tsv",
+        \&test_exists, "links.tsv",
+        \&test_exists, "tracks.bed"
+      ]
+    );
   }
   # dreme
   if ($negate_list xor $listed_examples->{"dreme"}) {

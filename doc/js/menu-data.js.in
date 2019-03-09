@@ -48,7 +48,7 @@ MemeMenu.blurbs = {
 
   "fimo": "<dfn>FIMO</dfn> scans a set of sequences for <em>individual matches</em> to each of the motifs you provide<span class=\"sample_output\"> (<a href=\"../doc/examples/fimo_example_output_files/fimo.html\">sample output</a> for <a href='@SOURCE_URL@/meme-software/example-datasets/some_vertebrates.meme'>motifs</a> and <a href='@SOURCE_URL@/meme-software/example-datasets/mm9_tss_500bp_sampled_1000.fna'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/fimo.html?man_type=web\">Manual</a> or this <a href=\"../doc/fimo-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>The name FIMO stands for 'Find Individual Motif Occurrences'.  The program searches a set of sequences for occurrences of known motifs, treating each motif independently.  Motifs must be in <a href=meme-format.html>MEME Motif Format</a>.  The web version of FIMO also allows you to type in motifs in additional formats. <br><br><b>Note:</b> FIMO does not score sequence positions that contain ambiguous characters.</footer>", 
 
-  "cismapper": "<dfn>CisMapper</dfn> predicts <em>regulatory links</em> between each of the <em>loci</em> (genomic locations, typically TF ChIP-seq peaks) that you provide and each of the organism's <em>genes</em> <span class=\"sample_output\"> (<a href=\"../doc/examples/cismapper_example_output_files/cismapper.html\">sample output</a> for these <a href='@SOURCE_URL@/meme-software/example-datasets/Rxra.bed'>loci</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/cismapper.html?man_type=web\">Manual</a> or this <a href=\"../doc/cismapper-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>CisMapper computes the correlation of the level of different histone modifications at each of your loci with the expression of each gene in the genome using a histone and expression data from a panel of 'tissues'. High correlation between a locus and a gene is evidence of that the locus may be involved in the regulation of the gene. The web version of CisMapper provides you with a number of such panels.</footer>",
+  "cismapper": "<dfn>CisMapper</dfn> predicts <em>regulatory links</em> between each of the <em>loci</em> (genomic locations, typically TF ChIP-seq peaks) that you provide and each of the organism's <em>genes</em> <span class=\"sample_output\"> (<a href=\"../doc/examples/cismapper_example_output_files/cismapper.html\">sample output</a> for these <a href='@SOURCE_URL@/meme-software/example-datasets/P300.bed'>loci on Chr21</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/cismapper.html?man_type=web\">Manual</a> or this <a href=\"../doc/cismapper-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>CisMapper computes the correlation of the level of different histone modifications at each of your loci with the expression of each gene in the genome using a histone and expression data from a panel of 'tissues'. High correlation between a locus and a gene is evidence of that the locus may be involved in the regulation of the gene. The web version of CisMapper provides you with a number of such panels.</footer>",
 
   "ptm": "<dfn>PTM Portal</dfn> discovers motifs from inputs of peptide-spectrum matches.",
 
@@ -272,6 +272,13 @@ MemeMenu.data = {
           "title": "Tomtom",
           "info": "Read documentation on using Tomtom.",
           "url": "doc/tomtom.html"
+        }, {
+          "divider": true,
+          "title": "Gene Regulation"
+        }, {
+          "title": "CisMapper",
+          "info": "Read documentation on using CisMapper.",
+          "url": "doc/cismapper.html"
         }
       ]
     }, {
@@ -387,6 +394,13 @@ MemeMenu.data = {
           "title": "Tomtom Sample",
           "info": "See sample output files from Tomtom.  ",
           "url": "doc/examples/tomtom_example_output_files/tomtom.html"
+        }, {
+          "divider": true,
+          "title": "Gene Regulation"
+        }, {
+          "title": "CisMapper Sample",
+          "info": "See sample output files from CisMapper.  ",
+          "url": "doc/examples/cismapper_example_output_files/cismapper.html"
         }
       ]
     }, {

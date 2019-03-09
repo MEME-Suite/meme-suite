@@ -153,7 +153,7 @@ sub initialise {
     require Log::Log4perl;
     Log::Log4perl->import();
     Log::Log4perl::init('@APPCONFIGDIR@/logging.conf');
-    $logger = Log::Log4perl->get_logger('meme.service.memechip');
+    $logger = Log::Log4perl->get_logger('meme.service.cismapper');
     $SIG{__DIE__} = sub {
       return if ($^S);
       $logger->fatal(@_);
@@ -351,6 +351,7 @@ sub arguments {
   }
 
   # -histone-root
+  $options->{HISTONE_ROOT} =~ s/\/$//;   # remove trailing slash
   unless (-d $options->{HISTONE_ROOT}) {
     push(@errors, "Histone root directory '$options->{HISTONE_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
@@ -362,6 +363,7 @@ sub arguments {
   }
 
   # -expression-root 
+  $options->{EXPRESSION_ROOT} =~ s/\/$//;   # remove trailing slash
   unless (-d $options->{EXPRESSION_ROOT}) {
     push(@errors, "Expression root directory '$options->{EXPRESSION_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid expression root directory with -expression-root <erd>.");
