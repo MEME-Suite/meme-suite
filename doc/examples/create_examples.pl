@@ -3,7 +3,7 @@
 use strict;
 use warnings;
 
-use Cwd 'abs_path';
+use Cwd qw(abs_path getcwd);
 use File::Basename qw(dirname fileparse);
 use File::Copy::Recursive qw(rmove);
 use File::Path qw(remove_tree);
@@ -119,7 +119,7 @@ sub create_examples {
         "-oc", "cismapper_example_output_files",
         "-histone-root", "Histone",
         "-expression-root", "Expression",
-        "-annotation-file-name", "gencode.v7.transcripts.gtf",
+        "-annotation-file-name", "gencode.v7.transcripts.chr21.gtf",
 	"-min-feature-count", "6",
 	"-histone-names", "H3k27ac,H3k4me3",
 	"-max-link-distances", "500000,1000",
@@ -129,7 +129,7 @@ sub create_examples {
       [ "example-datasets/P300.bed",
         "../../tests/cismapper/Histone",
         "../../tests/cismapper/Expression",
-        "../../tests/cismapper/gencode.v7.transcripts.gtf"
+        "../../tests/cismapper/gencode.v7.transcripts.chr21.gtf"
       ],
       [\&test_html, "cismapper.html", 
         \&test_exists, "gene_targets.tsv",
@@ -137,7 +137,7 @@ sub create_examples {
         \&test_exists, "tss_targets.tsv",
         \&test_exists, "tss_elements.tsv",
         \&test_exists, "links.tsv",
-        \&test_exists, "tracks.bed"
+        #\&test_exists, "tracks.bed"
       ]
     );
   }
@@ -306,6 +306,8 @@ sub create_examples {
 sub create_example {
   my ($cmd, $output_directory, $inputs, $validation_tests) = @_;
 
+  my $cwd = getcwd;
+
   my $example_area = abs_path(dirname(__FILE__));
   print "Using example area $example_area\n";
   chdir($example_area);
@@ -329,7 +331,9 @@ sub create_example {
     } elsif (ref $input eq "") {
       # assume this is a file name relative to the current directory
       my ($input_name, $input_path) = fileparse($input);
-      link $input, catfile($work_area, $input_name);
+      #link $input, catfile($work_area, $input_name);	# DANGER-- if this is a directory, cleanup will wipe it out!
+      my $symlink_exists = eval {symlink "$cwd/$input", catfile($work_area, $input_name); 1 };
+      #print("symlink $input exists? $symlink_exists\n");
     } else {
       die("Unknown input file type!\n");
     }
@@ -371,7 +375,7 @@ sub create_example {
 
   cleanup:
   unless ($debug) {
-    print "Deleting work area\n";
+    print "Deleting work area $work_area\n";
     remove_tree($work_area);
   }
 }
