@@ -21,7 +21,7 @@ test_driver: test_driver.pl.in
 	       -e 's%@TESTDIR@%$(top_srcdir)%' $< > $@
 	chmod +x $@
 
-TEST_FILES = motif-in.test ama.test ame.test centrimo.test \
+TEST_FILES = motif-in.test ama.test ame.test centrimo.test cismapper.test \
   create_priors.test dreme.test fasta-center.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \
