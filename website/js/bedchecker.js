@@ -1,7 +1,7 @@
 var BedCheckerUtil = {};
 
 //******************************************************************************
-// Fasta Checker
+// BED format Checker
 //******************************************************************************
 var BedChecker = function (handler) {
   "use strict";
@@ -21,7 +21,6 @@ BedChecker.prototype._process_start = function (code, type) {
 
 // When we're done, call the approprate functions on the handler
 BedChecker.prototype._signal_stop = function() {
-  if (typeof this.handler.progress == "function") this.handler.progress(1.0);
   if (typeof this.handler.end == "function") this.handler.end();
 };
 
@@ -31,10 +30,13 @@ BedChecker.prototype._signal_stop = function() {
 
 BedChecker.prototype.process_file = function (file) {
   "use strict";
-  var err, reader, num_comments;
+  var err, me, reader;
+  me = this;
   err = false;
-  num_comments = 0;
   if (this.give_up) return;
+  if (typeof this.handler.begin == "function") {
+    this.handler.begin(100);
+  }
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
@@ -49,8 +51,8 @@ BedChecker.prototype.process_file = function (file) {
           var start = Number(tabs[1]);
           var stop = Number(tabs[2]);
             // The 2nd and 3rd fields thould be positive integers
-          if ( isNaN(start) || !start.isInteger() || start < 0 || 
-               isNaN(stop) || !stop.isInteger() || stop < 0) {
+          if ( isNaN(start) || (Math.floor(start) != start) || start < 0 || 
+               isNaN(stop) || (Math.floor(stop)  != stop) || stop < 0) {
             err = true;
             break;
           }
@@ -59,7 +61,11 @@ BedChecker.prototype.process_file = function (file) {
     if (err) {
       alert("The file " + file.name +" doesn't seem to be a valid BED file.\n" +
        "Invalid format found on line " + (line + 1) + ".");
+        me.handler.error_format("Not a valid BED file", "Invalid format found on line " + (line + 1) + ".");
+        me._signal_stop();
+        return;
     }
+    me._signal_stop();
   };
   reader.readAsText(file);
 };
@@ -71,7 +77,7 @@ BedChecker.prototype.cancel = function () {
 };
 
 //******************************************************************************
-// Fasta Handler
+// Bed Handler
 //******************************************************************************
 var BedHandler = function () {
   this.reset();
@@ -86,7 +92,7 @@ BedHandler.prototype.reset = function () {
   this.file_size = 0;
   this.file_symbols = "";
   // keep track of problems found
-  this.missing_name = new FileFaults();
+  //this.missing_name = new FileFaults();
 };
 
 BedHandler.prototype.summary = function () {
@@ -114,12 +120,6 @@ BedHandler.prototype.summary = function () {
   return {"error": error, "warning": warning, "messages": messages};
 };
 
-// tracks the progress of reading the file
-BedHandler.prototype.progress = function (fraction) {
-  "use strict";
-  this.fraction = fraction;
-};
-
 // Reading of the file has begun
 BedHandler.prototype.begin = function (file_size) {
   "use strict";
@@ -142,9 +142,3 @@ BedHandler.prototype.error_format = function (type, name) {
   this.updated = true;
 };
 
-// Parsing has stopped due to an error in the file encoding
-BedHandler.prototype.error_encoding = function (type, reason) {
-  "use strict";
-  this.encoding_error = reason;
-  this.updated = true;
-};

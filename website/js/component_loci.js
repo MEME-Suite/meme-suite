@@ -134,6 +134,9 @@ var LociInput = function(container) {
   this.file_indicator = this.file_surround.querySelector("span.indicator");
   this.file_input = this.file_surround.querySelector("input");
   this.file_popup = this.file_surround.querySelector("div.popup");
+  this.file_dbh = new BIH(this.file_surround, this.file_indicator, this.file_popup, function() {
+    me._fire_loci_checked_event();
+  });
   // create a list of submittable fields so we can disable the ones we are not using
   this.submittables = [this.file_input];
   // other things
@@ -187,6 +190,21 @@ LociInput.prototype.reset = function() {
   if (this.db_version != null) this._clear_select(this.db_version);
 };
 
+
+LociInput.prototype._fire_loci_checked_event = function() {
+  "use strict";
+  var me;
+  me = this;
+  try {
+    // IE sometimes has problems with this line.
+    // I think they are related to the page not being fully loaded.
+    this.container.dispatchEvent(new CustomEvent("fire_checked", {detail: {controler: me}}));
+  } catch (e) {
+    if (e.message && e.name && window.console) {
+      console.log("Suppressed exception " + e.name + ": " + e.message);
+    }
+  }
+};
 
 /******************************************************************************
  *
