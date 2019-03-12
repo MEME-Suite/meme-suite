@@ -138,6 +138,10 @@
       </p>
       <p>If you use CisMapper in your research, please cite the following paper:<br />
         <span class="citation">
+          Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
+          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
       </p>
     </div>
@@ -197,7 +201,10 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le; <span id="ins_score"></span>)</h4>
+          <script>
+            $("ins_score").innerHTML = data['options']['max_html_score'];
+          </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">

@@ -161,7 +161,7 @@ LociInput.prototype.check = function() {
   handler = this.file_dbh;
   summary = handler.summary();
   if (summary.error) {
-    alert("Please correct errors in the .");
+    alert("Please correct errors in the BED file.");
     return false;
   }
   if (summary.warning) {

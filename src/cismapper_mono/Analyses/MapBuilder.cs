@@ -23,7 +23,7 @@ namespace Analyses
 		{
 			public string Tss { get; set; }
 			public string Locus { get; set; }
-            public double Score { get; set; }
+            		public double Score { get; set; }
 		}
 
 		/// <summary>
@@ -46,7 +46,7 @@ namespace Analyses
         /// Gets or sets the cell line.
         /// </summary>
         /// <value>The cell line.</value>
-		string Tissue { get; set; }
+	string Tissue { get; set; }
 
         /// <summary>
         /// Gets or sets the cell line sources used for mapping expression data and TSS positions.
@@ -82,7 +82,7 @@ namespace Analyses
         /// Gets or sets the rna source.
         /// </summary>
         /// <value>The rna source.</value>
-		string RnaSource { get; set; }
+	string RnaSource { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating the distance to remove loci withing a minimum distance of an annotated transcript
@@ -99,7 +99,7 @@ namespace Analyses
         /// <summary>
         /// Preprocesses the expression.
         /// </summary>
-		void PreprocessExpression();
+	void PreprocessExpression();
 
         /// <summary>
         /// Builds the map.
@@ -113,7 +113,7 @@ namespace Analyses
     /// </summary>
 	abstract public class MapBuilder<TLinkData, TLinkScore> : BaseData where TLinkData : MapBuilderData.BaseLinkScore where TLinkScore : MapBuilderData.BaseLinkScore
     {
-		// Private Members ===============================================================================================//
+	// Private Members ===============================================================================================//
 
         /// <summary>
         /// The cell line expression files.
@@ -123,7 +123,7 @@ namespace Analyses
         /// <summary>
         /// The histone filenames.
         /// </summary>
-		private Dictionary<string, string> histoneFilenames;
+	private Dictionary<string, string> histoneFilenames;
 
         /// <summary>
         /// The cell line sources.
@@ -133,17 +133,17 @@ namespace Analyses
         /// <summary>
         /// The minimum expression test.
         /// </summary>
-		private Func<double, bool> minExpressionTest;
+	private Func<double, bool> minExpressionTest;
 
         /// <summary>
         /// The annotation set.
         /// </summary>
-		private IAnnotation annotationSet;
+	private IAnnotation annotationSet;
 
         /// <summary>
         /// The transcript set.
         /// </summary>
-		private HashSet<string> transcriptSet;
+	private HashSet<string> transcriptSet;
 
         /// <summary>
         /// The bad locus set.
@@ -153,17 +153,17 @@ namespace Analyses
         /// <summary>
         /// The expression files.
         /// </summary>
-		private Dictionary<string, IExpressionData> expressionFiles;
+	private Dictionary<string, IExpressionData> expressionFiles;
 
         /// <summary>
         /// The tss locations.
         /// </summary>
-		private Dictionary<string, Genomics.Location> transcriptLocations;
+	private Dictionary<string, Genomics.Location> transcriptLocations;
 
         /// <summary>
         /// The tss expression.
         /// </summary>
-		private Dictionary<string, Dictionary<string, double>> transcriptTissueExpression;
+	private Dictionary<string, Dictionary<string, double>> transcriptTissueExpression;
 
         /// <summary>
         /// The transcript chromosomes.
@@ -185,161 +185,161 @@ namespace Analyses
         /// </summary>
         private Dictionary<string, Dictionary<string, double>> locusData;
 
-		/// <summary>
-		/// The processed locus filename.
-		/// </summary>
+	/// <summary>
+	/// The processed locus filename.
+	/// </summary>
         private string processedLociFilename;
 
-		/// <summary>
-		/// The processed transcript location filename.
-		/// </summary>
-		private string processedTranscriptLocationFilename;
+	/// <summary>
+	/// The processed transcript location filename.
+	/// </summary>
+	private string processedTranscriptLocationFilename;
 
-		/// <summary>
-		/// The processed expression filename.
-		/// </summary>
-		private string processedExpressionFilename;
+	/// <summary>
+	/// The processed expression filename.
+	/// </summary>
+	private string processedExpressionFilename;
 
-		/// <summary>
-		/// The processed histone filename.
-		/// </summary>
-		private string processedHistoneFilename;
+	/// <summary>
+	/// The processed histone filename.
+	/// </summary>
+	private string processedHistoneFilename;
 
         /// <summary>
         /// The transcript types.
         /// </summary>
         private string[] transcriptTypes;
 
-		/// <summary>
-		/// The omitted cell lines.
-		/// </summary>
-		private string[] omittedTissues;
+	/// <summary>
+	/// The omitted cell lines.
+	/// </summary>
+	private string[] omittedTissues;
 
-		/// <summary>
-		/// The current stage.
-		/// </summary>
-		private Stage currentStage;
+	/// <summary>
+	/// The current stage.
+	/// </summary>
+	private Stage currentStage;
 
-		// Enumerations ===============================================================================================//
+	// Enumerations ===============================================================================================//
 
-		private enum Stage
-		{
-			Preprocess,
-			BuildMap
-		}
+	private enum Stage
+	{
+		Preprocess,
+		BuildMap
+	}
 
-		// Constructors ===============================================================================================//
+	// Constructors ===============================================================================================//
 
         const string OutputRoot = "../temp/results/MapGeneration/";
 
-		/// <summary>
-		/// Initializes a new instance of the <see cref="Genomics.MapBuilder`2"/> class.
-		/// </summary>
-		/// <param name="xmlFile">Xml file.</param>
-		protected MapBuilder(string xmlFile, string[] omittedTissues)
+	/// <summary>
+	/// Initializes a new instance of the <see cref="Genomics.MapBuilder`2"/> class.
+	/// </summary>
+	/// <param name="xmlFile">Xml file.</param>
+	protected MapBuilder(string xmlFile, string[] omittedTissues)
             : base(OutputRoot, OutputRoot, OutputRoot, xmlFile)
         {
 			this.omittedTissues = omittedTissues;
-		}
+	}
 
-		/// <summary>
-		/// Initializes a new instance of the <see cref="Genomics.MapBuilder`2"/> class.
-		/// </summary>
-		/// <param name="xmlFile">Xml file.</param>
-		protected MapBuilder(string xmlFile)
-            : base(OutputRoot, OutputRoot, OutputRoot, xmlFile)
-		{
-			this.omittedTissues = new string[0];
-		}
+	/// <summary>
+	/// Initializes a new instance of the <see cref="Genomics.MapBuilder`2"/> class.
+	/// </summary>
+	/// <param name="xmlFile">Xml file.</param>
+	protected MapBuilder(string xmlFile)
+    : base(OutputRoot, OutputRoot, OutputRoot, xmlFile)
+	{
+		this.omittedTissues = new string[0];
+	}
 
-		// Abstract Members ===============================================================================================//
+	// Abstract Members ===============================================================================================//
 
-		/// <summary>
-		/// Gets the name of the mapping method name
-		/// </summary>
-		/// <value>The name of the method.</value>
-		abstract public string MethodName { get; }
+	/// <summary>
+	/// Gets the name of the mapping method name
+	/// </summary>
+	/// <value>The name of the method.</value>
+	abstract public string MethodName { get; }
 
-		/// <summary>
-		/// Construct the data used to establish a confidence score for the link
-		/// </summary>
-		/// <returns>The link data.</returns>
-		/// <param name="tss">Tss.</param>
-		/// <param name="locus">Locus name.</param>
-		/// <param name="expressionByTissue">Expression by cell line.</param>
-		/// <param name="histoneByTissue">Histone by cell line.</param>
-		abstract protected TLinkData BuildLinkData(
-			string tss, 
-			string locus, 
-			Dictionary<string, double> expressionByTissue,
-			Dictionary<string, double> histoneByTissue);
+	/// <summary>
+	/// Construct the data used to establish a confidence score for the link
+	/// </summary>
+	/// <returns>The link data.</returns>
+	/// <param name="tss">Tss.</param>
+	/// <param name="locus">Locus name.</param>
+	/// <param name="expressionByTissue">Expression by cell line.</param>
+	/// <param name="histoneByTissue">Histone by cell line.</param>
+	abstract protected TLinkData BuildLinkData(
+		string tss, 
+		string locus, 
+		Dictionary<string, double> expressionByTissue,
+		Dictionary<string, double> histoneByTissue);
 
-		/// <summary>
-		/// Determines whether specified link data is valid
-		/// </summary>
-		/// <returns><c>true</c> if specified link data is valid; otherwise, <c>false</c>.</returns>
-		/// <param name="data">Data.</param>
-		abstract protected bool IsValidLinkData(TLinkData data);
+	/// <summary>
+	/// Determines whether specified link data is valid
+	/// </summary>
+	/// <returns><c>true</c> if specified link data is valid; otherwise, <c>false</c>.</returns>
+	/// <param name="data">Data.</param>
+	abstract protected bool IsValidLinkData(TLinkData data);
 
-		/// <summary>
-		/// Determines whether the specified expressionData is valid
-		/// </summary>
-		/// <returns><c>true</c> if the specified expressionData is valid; otherwise, <c>false</c>.</returns>
-		/// <param name="expressionData">Expression data.</param>
-		abstract protected bool IsValidExpressionData(MapBuilderData.TissueExpressionData expressionData);
+	/// <summary>
+	/// Determines whether the specified expressionData is valid
+	/// </summary>
+	/// <returns><c>true</c> if the specified expressionData is valid; otherwise, <c>false</c>.</returns>
+	/// <param name="expressionData">Expression data.</param>
+	abstract protected bool IsValidExpressionData(MapBuilderData.TissueExpressionData expressionData);
 
-		/// <summary>
-		/// Gets the link score from the given data.
-		/// </summary>
-		/// <returns>The link scores.</returns>
-		/// <param name="corrVectors">Link data.</param>
-		/// <param name="count">Total number of links.</param>
-		abstract protected TLinkScore[] GetCorrelations(IEnumerable<TLinkData> corrVectors, int count);
+	/// <summary>
+	/// Gets the link score from the given data.
+	/// </summary>
+	/// <returns>The link scores.</returns>
+	/// <param name="corrVectors">Link data.</param>
+	/// <param name="count">Total number of links.</param>
+	abstract protected TLinkScore[] GetCorrelations(IEnumerable<TLinkData> corrVectors, int count);
 
-		/// <summary>
-		/// Formats the score into a bed file line.
-		/// </summary>
-		/// <returns>The score bed file line.</returns>
-		/// <param name="scoreData">Score data.</param>
-		/// <param name="location">Location.</param>
-		/// <param name="distance">Distance.</param>
-		abstract protected string FormatScoreTsvLine(TLinkScore scoreData, Genomics.Location location, int distance);
+	/// <summary>
+	/// Formats the score into a bed file line.
+	/// </summary>
+	/// <returns>The score bed file line.</returns>
+	/// <param name="scoreData">Score data.</param>
+	/// <param name="location">Location.</param>
+	/// <param name="distance">Distance.</param>
+	abstract protected string FormatScoreTsvLine(TLinkScore scoreData, Genomics.Location location, int distance);
 
-		// Public Methods ===============================================================================================//
+	// Public Methods ===============================================================================================//
 
         /// <summary>
         /// Preprocesses the expression.
         /// </summary>
-		public void PreprocessExpression()
+	public void PreprocessExpression()
+	{
+		this.currentStage = Stage.Preprocess;
+
+		BedFile.ToFileBed6(this.LocusFile.Locations.Values.Where(x => !this.BadLocusSet.Contains(x.Name)).ToList(), this.ProcessedLociFilename);
+
+		BedFile.ToFileBed6(this.TranscriptLocations.Values.ToList(), this.ProcessedTranscriptLocationFilename);
+
+		using (TextWriter tw = Helpers.CreateStreamWriter(this.ProcessedExpressionFilename))
 		{
-			this.currentStage = Stage.Preprocess;
-
-			BedFile.ToFileBed6(this.LocusFile.Locations.Values.Where(x => !this.BadLocusSet.Contains(x.Name)).ToList(), this.ProcessedLociFilename);
-
-			BedFile.ToFileBed6(this.TranscriptLocations.Values.ToList(), this.ProcessedTranscriptLocationFilename);
-
-			using (TextWriter tw = Helpers.CreateStreamWriter(this.ProcessedExpressionFilename))
-			{
-				tw.WriteLine("TSS_ID\t" + string.Join("\t", this.TissueSources));
-				tw.WriteLine(string.Join(
-					"\n", 
-					this.TranscriptExpression
-						.Select(x => x.Key + "\t" + string.Join(
-							"\t", 
-						this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
-			}
-			using (TextWriter tw2 = Helpers.CreateStreamWriter(this.ProcessedHistoneFilename))
-			{
-				tw2.WriteLine("RE_Locus\t" + string.Join("\t", this.TissueSources));
-				tw2.WriteLine(string.Join(
-					"\n", 
-					this.LocusData
-						.Select(x => x.Key + "\t" + string.Join(
-							"\t", 
-						this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
-			
-			}
+			tw.WriteLine("TSS_ID\t" + string.Join("\t", this.TissueSources));
+			tw.WriteLine(string.Join(
+				"\n", 
+				this.TranscriptExpression
+					.Select(x => x.Key + "\t" + string.Join(
+						"\t", 
+					this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
 		}
+		using (TextWriter tw2 = Helpers.CreateStreamWriter(this.ProcessedHistoneFilename))
+		{
+			tw2.WriteLine("RE_Locus\t" + string.Join("\t", this.TissueSources));
+			tw2.WriteLine(string.Join(
+				"\n", 
+				this.LocusData
+					.Select(x => x.Key + "\t" + string.Join(
+						"\t", 
+					this.TissueSources.Select(c => x.Value.ContainsKey(c) ? x.Value[c].ToString() : "NaN")))));
+		
+		}
+	}
             
         private string mapFileName;
         public string MapFileName
@@ -380,24 +380,27 @@ namespace Analyses
         }
 	
 
-		/// <summary>
-		/// Builds a map for a given cell line's loci. 
-		/// Optionally omits source line from data.
-		/// </summary>
+	/// <summary>
+	/// Builds a map for a given cell line's loci. 
+	/// Optionally omits source line from data.
+	/// </summary>
         public void BuildMap()
-		{
-			this.currentStage = Stage.BuildMap;
-			this.LocusFileName = this.ProcessedLociFilename;
+	{
+	    this.currentStage = Stage.BuildMap;
+	    this.LocusFileName = this.ProcessedLociFilename;
 
-			Console.WriteLine("Building drm-tss pairs using histone " + this.HistoneName + ", expression type " + this.RnaSource + ", and Tissues:");
+	    Console.WriteLine("Building drm-tss pairs using histone " + this.HistoneName + ", expression type " + this.RnaSource + ", and Tissues:");
             Console.WriteLine("\t" + string.Join("\n\t", this.TissueSources));
+	    Console.WriteLine("HOWDY\n");
 
             using (TextWriter tw = Helpers.CreateStreamWriter(this.MapFileName, true)) // append to map file
             {
+		    Console.WriteLine("HOWDY 2\n");
 
                 foreach (var chr in this.ChromosomeTranscripts)
                 {
                     //GC.Collect();
+		    Console.WriteLine("Chromosome {0}\n", chr.Key);
 
                     var corrVectors = BuildLinkData(chr.Key);
 
@@ -441,7 +444,7 @@ namespace Analyses
         /// <value><c>true</c> if filter proximal loci; otherwise, <c>false</c>.</value>
         public int LocusFilterRange { get; set; }
 
-		// Protected Properties ===============================================================================================//
+	// Protected Properties ===============================================================================================//
 
         /// <summary>
         /// Gets a value indicating whether to omit expression from the mapped cell line in mapping
@@ -560,25 +563,25 @@ namespace Analyses
         /// Gets the minimum expression test.
         /// </summary>
         /// <value>The minimum expression test.</value>
-		protected Func<double, bool> MinExpressionTest
+	protected Func<double, bool> MinExpressionTest
+	{
+	    get
 		{
-			get
-			{
-				if (this.minExpressionTest == null)
-				{
-			       if (this.ConfigData.StringValues.ContainsKey("MinExpression"))
-                    {
-                        double minExpression = double.Parse(this.ConfigData.StringValues ["MinExpression"]);
-						this.minExpressionTest = x => x > minExpression;
-                    } else
-                    {
-						this.minExpressionTest = x => true;
-					}
-                }
-
-				return this.minExpressionTest;
+		    if (this.minExpressionTest == null)
+		    {
+		       if (this.ConfigData.StringValues.ContainsKey("MinExpression"))
+	    	       {
+			   double minExpression = double.Parse(this.ConfigData.StringValues ["MinExpression"]);
+			   this.minExpressionTest = x => x > minExpression;
+	    	       } else
+	               {
+			   this.minExpressionTest = x => true;
 			}
-		}
+		    }
+
+		    return this.minExpressionTest;
+	        }
+	}
 
         /// <summary>
         /// Gets the annotation set.
@@ -932,39 +935,39 @@ namespace Analyses
             }
         }
 
-		/// <summary>
+	/// <summary>
         /// Gets the tss locations.
         /// </summary>
         /// <value>The tss locations.</value>
-		protected Dictionary<string, Genomics.Location> TranscriptLocations
+	protected Dictionary<string, Genomics.Location> TranscriptLocations
+	{
+		get
 		{
-			get
+			if (this.transcriptLocations == null)
 			{
-				if (this.transcriptLocations == null)
-				{
-					this.InitExpression();
-				}
-
-				return this.transcriptLocations;
+				this.InitExpression();
 			}
+
+			return this.transcriptLocations;
 		}
+	}
 
         /// <summary>
         /// Gets the tss expression.
         /// </summary>
         /// <value>The tss expression.</value>
-		protected Dictionary<string, Dictionary<string, double>> TranscriptExpression
+	protected Dictionary<string, Dictionary<string, double>> TranscriptExpression
+	{
+		get
 		{
-			get
+			if (this.transcriptTissueExpression == null)
 			{
-				if (this.transcriptTissueExpression == null)
-				{
-					this.InitExpression();
-				}
-
-				return this.transcriptTissueExpression;
+				this.InitExpression();
 			}
+
+			return this.transcriptTissueExpression;
 		}
+	}
 
         /// <summary>
         /// Gets the transcript chromosomes.
@@ -1000,82 +1003,80 @@ namespace Analyses
             }
         }
 
-		// Private Methods ===============================================================================================//
+	// Private Methods ===============================================================================================//
 
-		/// <summary>
+	/// <summary>
         /// Initializes the expression data backing properties TssLocations and TssExpression
         /// </summary>
-		private void InitExpression()
-		{
-			if (this.currentStage == Stage.Preprocess)
+	private void InitExpression()
+	{
+            Console.WriteLine("HOWDY from InitExpression\n");
+
+	    if (this.currentStage == Stage.Preprocess)
+	    {
+	        var data = this.ExpressionFiles
+	            .Select(x => x.Value.Transcripts
+		    .Where(loc => this.TranscriptSet.Contains(loc.Value.Name) && this.MinExpressionTest(loc.Value.Score))
+		    .Select(loc => new 
+		    {
+			Tissue = x.Key,
+			Location = loc.Value
+		    }))
+		    .SelectMany(x => x)
+		    .ToLookup(x => x.Location.Name, x => x).Where(x => x.Any())
+		    .Select(x =>
+		    {
+			var chromosomes = x.Select(y => y.Location.Chromosome).ToArray();
+			var starts = x.Select(y => y.Location.DirectionalStart).ToArray();
+
+			if ((chromosomes.Count(y => y == chromosomes[0]) != chromosomes.Length) || (starts.Count(y => y == starts[0]) != starts.Length))
 			{
-				var data = this.ExpressionFiles
-                        .Select(x => x.Value.Transcripts
-                            .Where(loc => this.TranscriptSet.Contains(loc.Value.Name) && this.MinExpressionTest(loc.Value.Score))
-                            .Select(loc => new 
-                            {
-    							Tissue = x.Key,
-    							Location = loc.Value
-    						}))
-						.SelectMany(x => x)
-						.ToLookup(x => x.Location.Name, x => x).Where(x => x.Any())
-						.Select(x =>
-				{
-					var chromosomes = x.Select(y => y.Location.Chromosome).ToArray();
-					var starts = x.Select(y => y.Location.DirectionalStart).ToArray();
-
-					if ((chromosomes.Count(y => y == chromosomes[0]) != chromosomes.Length) || (starts.Count(y => y == starts[0]) != starts.Length))
-					{
-						Console.Error.WriteLine("Error: inconsistent transcript data:\t" + x.Key + "\t" + chromosomes[0] + "\t" + string.Join(",", chromosomes) + "\t" + starts.First() + "\t" + string.Join(",", starts));
-					}
-
-					return new MapBuilderData.TissueExpressionData
-					{
-						Tss = x.Key,
-						Location = x.First().Location,
-						Expression = x.ToLookup(y => y.Tissue, y => y.Location)
-						.ToDictionary(y => y.Key, y => y.Max(z => z.Score))
-					};
-				})
-				.Where(IsValidExpressionData)
-				.ToArray();
-
-				this.transcriptLocations = data.ToDictionary(x => x.Tss, x => x.Location);
-                this.transcriptChromosomes = data.ToDictionary(x => x.Tss, x => x.Location.Chromosome);
-                this.chromosomeTranscripts = this.transcriptChromosomes.ToLookup(x => x.Value, x => x.Key);
-
-				this.transcriptTissueExpression = data.ToDictionary(x => x.Tss, x => x.Expression);
+			    Console.Error.WriteLine("Error: inconsistent transcript data:\t" + x.Key + "\t" + chromosomes[0] + "\t" + string.Join(",", chromosomes) + "\t" + starts.First() + "\t" + string.Join(",", starts));
 			}
-			else
+			return new MapBuilderData.TissueExpressionData
 			{
-				this.transcriptLocations = new BedFile(this.ProcessedTranscriptLocationFilename, BedFile.Bed3Layout).Locations;
+			    Tss = x.Key,
+			    Location = x.First().Location,
+			    Expression = x.ToLookup(y => y.Tissue, y => y.Location)
+			    .ToDictionary(y => y.Key, y => y.Max(z => z.Score))
+			};
+		    })
+		    .Where(IsValidExpressionData)
+		    .ToArray();
+
+		    this.transcriptLocations = data.ToDictionary(x => x.Tss, x => x.Location);
+		    this.transcriptChromosomes = data.ToDictionary(x => x.Tss, x => x.Location.Chromosome);
+		    this.chromosomeTranscripts = this.transcriptChromosomes.ToLookup(x => x.Value, x => x.Key);
+		    this.transcriptTissueExpression = data.ToDictionary(x => x.Tss, x => x.Expression);
+	    }
+	    else
+	    {
+	        this.transcriptLocations = new BedFile(this.ProcessedTranscriptLocationFilename, BedFile.Bed3Layout).Locations;
                 this.transcriptChromosomes = this.transcriptLocations.ToDictionary(x => x.Key, x => x.Value.Chromosome);
                 this.chromosomeTranscripts = this.transcriptChromosomes.ToLookup(x => x.Value, x => x.Key);
 
-				using (TextReader tr = new StreamReader(this.ProcessedExpressionFilename))
-				{
-					var Tissues = tr.ReadLine().Split('\t').ToArray();
-					this.transcriptTissueExpression = tr.ReadToEnd().Split('\n').Where(line => !string.IsNullOrEmpty(line))
-						.Select(line =>
-						{
-							var fields = line.Split('\t');
-
-							return new
-								{
-									Transcript = fields[0],
-									Expression = Tissues.Select((x, i) => new 
-										{
-											Tissue = x,
-											ExpressionString = fields[i + 1]
-										})
-										.Where(x => x.ExpressionString != "NaN")
-										.ToDictionary(x => x.Tissue, x => double.Parse(x.ExpressionString))
-								};
-						})
-						.ToDictionary(x => x.Transcript, x => x.Expression);
-				}
-			}
-		}
+		using (TextReader tr = new StreamReader(this.ProcessedExpressionFilename))
+		{
+		   var Tissues = tr.ReadLine().Split('\t').ToArray();
+		   this.transcriptTissueExpression = tr.ReadToEnd().Split('\n').Where(line => !string.IsNullOrEmpty(line))
+		       .Select(line =>
+		       {
+		           var fields = line.Split('\t');
+			   return new {
+			      Transcript = fields[0],
+			      Expression = Tissues.Select((x, i) => new 
+			      {
+				      Tissue = x,
+				      ExpressionString = fields[i + 1]
+			      })
+			      .Where(x => x.ExpressionString != "NaN")
+			      .ToDictionary(x => x.Tissue, x => double.Parse(x.ExpressionString))
+		            };
+			})
+			.ToDictionary(x => x.Transcript, x => x.Expression);
+		  }
+	    }
+	}
 
         /// <summary>
         /// Builds the correlation vectors.

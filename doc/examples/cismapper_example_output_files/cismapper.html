@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.0.4",
-        "revision": "7cc423f8852fb3a610bf33fb6c81340ef45d4f74",
-        "release": "Sun Feb 10 18:45:56 2019 -0800",
+        "revision": "ff4c6ccc02fdfd59d3edc8c3e4b0154c11c073d6",
+        "release": "Wed Mar 06 17:18:11 2019 -0800",
         "cmd": [
           "cismapper", "P300.bed", "Cage", "-oc",
           "cismapper_example_output_files", "-histone-root", "Histone",
@@ -44,7 +44,7 @@
             "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k27ac -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.051744,
+            "time": 1.19163,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
@@ -52,7 +52,7 @@
             "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k4me3 -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.007603,
+            "time": 1.158909,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
@@ -60,7 +60,7 @@
             "cmd": " cismapper -make-tsv-files -oc cismapper_example_output_files -map-file cismapper_example_output_files/map.tsv -annot-file gencode.v7.transcripts.chr21.gtf",
             "status": 0,
             "oot": false,
-            "time": 0.250557,
+            "time": 0.244903,
             "outputs": []
           }
         ],
@@ -2125,7 +2125,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.0.4";
 </script>
     <script>
 /*
@@ -5379,6 +5379,10 @@ table.navigation * td
       </p>
       <p>If you use CisMapper in your research, please cite the following paper:<br />
         <span class="citation">
+          Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
+          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
       </p>
     </div>
@@ -5438,7 +5442,10 @@ table.navigation * td
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le <span id="ins_score"></span></h4>
+          <script>
+            $("ins_score").innerHTML = data['options']['max_html_score'];
+          </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">

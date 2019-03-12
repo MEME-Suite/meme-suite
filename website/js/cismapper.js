@@ -10,7 +10,7 @@ function register_component(id, element, controler) {
 
 function check() {
   if (loci != null && !loci.check()) return false;
-  if (!check_job_details()) return false;
+  //if (!check_job_details()) return false;
   //if (!check_num_value("significance threshold", "threshold", 0, 0.5, 0.05)) return false;
   //if (!check_int_value("score shuffling rounds", "shuffle_rounds", 1, null, 1000)) return false;
   return true;

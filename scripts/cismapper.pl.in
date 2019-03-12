@@ -30,13 +30,9 @@ my $no_map = 0;
 my $remove_map = 0;
 
 # ProcessedFileFormat (Constants)
-#my $transcript_location = 'TrLoc.{0}.{1}.{2}.bed';
 my $transcript_location = 'TrLoc.bed';
-#my $loci = 'CRM.{0}.{1}.{2}.bed';
 my $loci = 'CRM.bed';
-#my $histone_level = 'HistLev.{0}.{1}.{2}.tsv';
 my $histone_level = 'HistLev.{2}.tsv';
-#my $transcript_expression = 'TrEx.{0}.{1}.{2}.tsv';
 my $transcript_expression = 'TrEx.tsv';
 
 # Other stuff
@@ -651,13 +647,16 @@ sub output_html {
   # slurp the links file
   my $links_file = catdir($opts->{OUT_DIR}, 'links.tsv');
   my @lines;
-  open my $fh, '<', $links_file or die("Can't open links file $links_file: $!"); 
-  my $hdr = <$fh>;		# read the header line
-  while (<$fh>) {
-    next if (/^#/ || /^\s*$/);  # skip comment, blank lines
-    push(@lines, $_);
+  #open my $fh, '<', $links_file or die("Can't open links file $links_file: $!"); 
+  my $fh;
+  if (open($fh, '<', $links_file)) { 
+    my $hdr = <$fh>;		# read the header line
+    while (<$fh>) {
+      next if (/^#/ || /^\s*$/);  # skip comment, blank lines
+      push(@lines, $_);
+    }
+    close $fh;
   }
-  close $fh;
 
   # determine if we have TSS info
   my $have_tss_info = 0;
@@ -982,9 +981,11 @@ sub make_tsv_files_helper {
   close $fh;
 
   # slurp the map file
-  open $fh, '<', $map_file or die("Can't open map file $map_file: $!"); 
-  @lines = <$fh>;
-  close $fh;
+  #open $fh, '<', $map_file or die("Can't open map file $map_file: $!"); 
+  if (open($fh, '<', $map_file)) {
+    @lines = <$fh>;
+    close $fh;
+  }
   
   # Get the TSS and gene score: minimum score over all its links
   # and save the other value in arrays.
@@ -1229,6 +1230,9 @@ sub main {
   mkpath($opts->{OUT_DIR}) unless (-e $opts->{OUT_DIR});
   &init_progress_log($opts->{OUT_DIR});
   my $registry = {};
+  my $transcript_file = catdir($opts->{OUT_DIR}, $transcript_location);
+  my $loci_file = catdir($opts->{OUT_DIR}, $loci);
+  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
 
   &build_map($opts, $registry) unless ($opts->{NO_MAP});
   &make_tsv_files($opts, $registry);
@@ -1236,14 +1240,11 @@ sub main {
   &output_html($opts, $registry);
 
   # remove some unnecessary files
-  my $transcript_file = catdir($opts->{OUT_DIR}, $transcript_location);
-  unlink($transcript_file) if (-e $transcript_file);
-  my $loci_file = catdir($opts->{OUT_DIR}, $loci);
-  unlink($loci_file) if (-e $loci_file);
+  #unlink($transcript_file) if (-e $transcript_file);
+  #unlink($loci_file) if (-e $loci_file);
   my $config = catdir($opts->{OUT_DIR}, $config_file);
-  unlink($config) if (-e $config);
-  my $map_file = catdir($opts->{OUT_DIR}, 'map.tsv');
-  unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
+  #unlink($config) if (-e $config);
+  #unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
 
   print $progress_log "Done\n";
   close($progress_log);

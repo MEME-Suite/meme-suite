@@ -1410,6 +1410,6 @@ ENSG00000183486	MX2	ENST00000418103	+	chr21:43135734-43136274	393293	H3k27ac	-	9
 ENSG00000160200	CBS	ENST00000465732	-	chr21:44752164-44752704	-256191	H3k27ac	-	9.975e-01	1.000e+00
 ENSG00000160200	CBS	ENST00000398168	-	chr21:44752164-44752704	-256201	H3k27ac	-	9.979e-01	1.000e+00
 
-# CisMapper (Prediction of Regulatory Links): Version 5.0.4 compiled on Sun Feb 10 18:45:56 2019 -0800
+# CisMapper (Prediction of Regulatory Links): Version 5.0.4 compiled on Wed Mar 06 17:18:11 2019 -0800
 # The format of this file is described in http://meme-suite.org/cismapper-output-format.html.
 # cismapper -make-tsv-files -oc cismapper_example_output_files -map-file cismapper_example_output_files/map.tsv -annot-file gencode.v7.transcripts.chr21.gtf

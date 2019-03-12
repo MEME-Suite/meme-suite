@@ -376,7 +376,7 @@ sub create_example {
 
   cleanup:
   unless ($debug) {
-    print "Deleting work area\n";
+    print "Deleting work area: $work_area\n";
     remove_tree($work_area);
   }
 }
