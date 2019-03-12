@@ -220,7 +220,7 @@ LociInput.prototype._file_update = function() {
 LociInput.prototype._file_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
-  file = this.file_input.files[0];
+  // file = this.file_input.files[0];
   this.parser = new BedChecker(this.file_dbh);
-  this.parser.process_file(file);
+  this.parser.process_file(this.file_input);
 };
