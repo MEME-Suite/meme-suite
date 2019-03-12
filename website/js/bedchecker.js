@@ -28,15 +28,11 @@ BedChecker.prototype._signal_stop = function() {
 // Public functions
 //******************************************************************************
 
-BedChecker.prototype.process_file = function (file) {
+BedChecker.prototype.process_file = function (file_input) {
   "use strict";
-  var err, me, reader;
-  me = this;
+  var err, message, reader;
   err = false;
   if (this.give_up) return;
-  if (typeof this.handler.begin == "function") {
-    this.handler.begin(100);
-  }
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
@@ -46,28 +42,37 @@ BedChecker.prototype.process_file = function (file) {
           var tabs = lines[line].split('\t');
           if (tabs.length < 3 || tabs.length > 12) {
             err = true;
+            message = "It has " + tabs.length + " tab delimited fields.\n"
+            message += "It should have between 3 and 9."
             break;
           }
-          var start = Number(tabs[1]);
-          var stop = Number(tabs[2]);
+          var start = Number(tabs[1].trim());
+          var stop = Number(tabs[2].trim());
             // The 2nd and 3rd fields thould be positive integers
-          if ( isNaN(start) || (Math.floor(start) != start) || start < 0 || 
-               isNaN(stop) || (Math.floor(stop)  != stop) || stop < 0) {
+          if ( isNaN(start) || (Math.floor(start) != start) || start <= 0 || 
+               isNaN(stop) || (Math.floor(stop)  != stop) || stop <= 0) {
             err = true;
+            message = "Fields 2 and 3 should be positive integers."
+            break;
+          }
+          if (start > stop) {
+            err = true;
+            message = "Fields 2 and 3 should be positive integers and\n"
+            message += "field 3 should be greater then field 2."
             break;
           }
       }
     }
     if (err) {
-      alert("The file " + file.name +" doesn't seem to be a valid BED file.\n" +
-       "Invalid format found on line " + (line + 1) + ".");
-        me.handler.error_format("Not a valid BED file", "Invalid format found on line " + (line + 1) + ".");
-        me._signal_stop();
-        return;
+      alert("The file " + file_input.files[0].name +" doesn't seem to be a valid BED file.\n" +
+       "Invalid format found on line " + (line + 1) + ".\n" + message);
+      file_input.value = "";
+      return;
     }
-    me._signal_stop();
   };
-  reader.readAsText(file);
+  if (file_input.files[0]) {
+    reader.readAsText(file_input.files[0]);
+  }
 };
 
 BedChecker.prototype.cancel = function () {
