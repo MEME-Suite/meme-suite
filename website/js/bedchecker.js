@@ -30,8 +30,9 @@ BedChecker.prototype._signal_stop = function() {
 
 BedChecker.prototype.process_file = function (file_input) {
   "use strict";
-  var err, message, reader;
+  var err, message, num_comments, reader;
   err = false;
+  num_comments = 0;
   if (this.give_up) return;
   reader = new FileReader();
   reader.onload = function(evt) {
@@ -61,7 +62,13 @@ BedChecker.prototype.process_file = function (file_input) {
             message += "field 3 should be greater then field 2."
             break;
           }
+      } else {
+        num_comments += 1;
       }
+    }
+    if (lines.length === 0 || num_comments === lines.length) {
+            err = true;
+            message = "The file doesn't contain any BED data.\n"
     }
     if (err) {
       alert("The file " + file_input.files[0].name +" doesn't seem to be a valid BED file.\n" +

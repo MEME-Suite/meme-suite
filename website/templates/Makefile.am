@@ -76,9 +76,7 @@ SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e
 	$(SED) $(SED_URLS) $< > $@
 
 if WEBSERVICE
-deploydir=$(OPAL_DEPLOY)
-
-deploy_DATA = $(BUILT_TMPL_FILES)
+noinst_SCRIPTS = $(BUILT_TMPL_FILES) $(NORMAL_TMPL_FILES)
 endif
 
 CLEANFILES = $(BUILT_TMPL_FILES)

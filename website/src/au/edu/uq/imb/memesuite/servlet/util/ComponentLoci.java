@@ -68,18 +68,6 @@ public class ComponentLoci extends PageComponent {
     loci.set("prefix", prefix);
     if (title != null) loci.set("title", title);
     if (subtitle != null) loci.set("subtitle", subtitle);
-    //if (!enableNoLoci) loci.empty("noloci_option");
-    //switch (defaultOption) {
-    //  case NOLOCI:
-    //    loci.getSub("noloci_option").set("selected", "selected");
-    //    break;
-    //  case TEXT:
-    //    loci.getSub("text_option").set("selected", "selected");
-    //    break;
-    //  case FILE:
-        loci.getSub("file_option").set("selected", "selected");
-    //    break;
-    //}
 
     StringWriter buf = new StringWriter();
     JsonWr jsonWr = new JsonWr(buf, 18);
@@ -91,7 +79,6 @@ public class ComponentLoci extends PageComponent {
       // no IO exceptions should occur as this uses a StringBuffer
       throw new Error(e);
     }
-    loci.set("options", buf.toString());
     loci.set("register_component", registerFn);
     return loci;
   }
@@ -136,11 +123,7 @@ public class ComponentLoci extends PageComponent {
    */
   public LociInfo getLoci(FileCoord.Name name,
       HttpServletRequest request, FeedbackHandler feedback) throws ServletException, IOException {
-    String source = paramRequire(request, prefix + "_source");
-    if (source.equals("noloci")) return null;
-    //if (source.equals("file")) {
-      // get the reader from the part and use the file name if possible
-      Part part = request.getPart(prefix + "_" + source);
+      Part part = request.getPart(prefix + "_file");
       if (part == null || part.getSize() == 0) {
         feedback.whine("No " + fieldName + " provided.");
         return null; // no loci submitted
