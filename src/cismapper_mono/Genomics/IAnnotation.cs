@@ -18,13 +18,13 @@ namespace Genomics
         /// Gets or sets the valid gene types.
         /// </summary>
         /// <value>The valid gene types.</value>
-		abstract public string[] ValidTranscriptTypes { get; set; }
+	abstract public string[] ValidTranscriptTypes { get; set; }
 
-		/// <summary>
-		/// Gets the valid transcripts.
-		/// </summary>
-		/// <value>The valid transcripts.</value>
-		abstract public HashSet<string> ValidTranscripts { get; }
+	/// <summary>
+	/// Gets the valid transcripts.
+	/// </summary>
+	/// <value>The valid transcripts.</value>
+	abstract public HashSet<string> ValidTranscripts { get; }
 
         /// <summary>
         /// Gets the valid genes.
@@ -37,25 +37,24 @@ namespace Genomics
         /// </summary>
         /// <returns>The ordered gene locations.</returns>
         /// <param name="types">Types.</param>
-		abstract public Dictionary<string, List<Genomics.Location>> OrderedTranscriptLocations { get; }
+	abstract public Dictionary<string, List<Genomics.Location>> OrderedTranscriptLocations { get; }
 
         /// <summary>
         /// Gets the indexed transcript locations.
         /// </summary>
         /// <value>The indexed transcript locations.</value>
-		abstract public Dictionary<string, Dictionary<int, List<Genomics.Location>>> IndexedTranscriptLocations { get; }
+	abstract public Dictionary<string, Dictionary<int, List<Genomics.Location>>> IndexedTranscriptLocations { get; }
 
         /// <summary>
         /// Gets maximum feature size
         /// </summary>
         /// <value>The size of the max feature.</value>
-		abstract public int MaxFeatureSize { get; }
+	abstract public int MaxFeatureSize { get; }
 
         /// <summary>
         /// Gets the bin size used for indexing
         /// </summary>
         /// <value>The size of the index.</value>
-		abstract public int IndexSize { get; }
+	abstract public int IndexSize { get; }
     }
 }
-

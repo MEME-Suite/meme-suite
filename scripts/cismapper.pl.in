@@ -1240,11 +1240,11 @@ sub main {
   &output_html($opts, $registry);
 
   # remove some unnecessary files
-  #unlink($transcript_file) if (-e $transcript_file);
-  #unlink($loci_file) if (-e $loci_file);
+  unlink($transcript_file) if (-e $transcript_file);
+  unlink($loci_file) if (-e $loci_file);
   my $config = catdir($opts->{OUT_DIR}, $config_file);
-  #unlink($config) if (-e $config);
-  #unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
+  unlink($config) if (-e $config);
+  unlink($map_file) if (-e $map_file && $opts->{REMOVE_MAP});
 
   print $progress_log "Done\n";
   close($progress_log);

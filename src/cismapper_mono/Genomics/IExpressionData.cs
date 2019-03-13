@@ -18,7 +18,7 @@ namespace Genomics
     /// <summary>
     /// Expression data set representation
     /// </summary>
-	abstract public class IExpressionData
+    abstract public class IExpressionData
     {
         /// <summary>
         /// Factory method for implementations of this interface

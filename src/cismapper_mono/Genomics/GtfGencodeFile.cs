@@ -60,7 +60,7 @@ namespace Genomics
 	private static readonly Dictionary<string, GtfGencodeFile> GencodeFiles = new Dictionary<string, GtfGencodeFile>();
 
         /// <summary>
-        /// Cache of valid transcript sets. Key is filename.TranscriptType.TrascriptType...
+        /// Cache of valid transcript sets. Key is filename.TranscriptType.TranscriptType...
         /// </summary>
         private static readonly Dictionary<string, HashSet<string>> staticValidTranscripts = new Dictionary<string, HashSet<string>>();
 

@@ -391,11 +391,9 @@ namespace Analyses
 
 	    Console.WriteLine("Building drm-tss pairs using histone " + this.HistoneName + ", expression type " + this.RnaSource + ", and Tissues:");
             Console.WriteLine("\t" + string.Join("\n\t", this.TissueSources));
-	    Console.WriteLine("HOWDY\n");
 
             using (TextWriter tw = Helpers.CreateStreamWriter(this.MapFileName, true)) // append to map file
             {
-		    Console.WriteLine("HOWDY 2\n");
 
                 foreach (var chr in this.ChromosomeTranscripts)
                 {
@@ -629,14 +627,14 @@ namespace Analyses
         /// </summary>
         /// <value>The transcript set.</value>
         protected HashSet<string> TranscriptSet
+	{
+		get
 		{
-			get
-			{
-                return this.transcriptSet ?? (this.transcriptSet = this.UseGenes ? 
-                    this.AnnotationSet.ValidGenes : 
-                    this.AnnotationSet.ValidTranscripts);
-			}
+			return this.transcriptSet ?? (this.transcriptSet = this.UseGenes ? 
+			this.AnnotationSet.ValidGenes : 
+			this.AnnotationSet.ValidTranscripts);
 		}
+	}
 
         /// <summary>
         /// Gets the transcript types.
@@ -761,28 +759,28 @@ namespace Analyses
         /// Gets the expression files.
         /// </summary>
         /// <value>The expression files.</value>
-		protected Dictionary<string, IExpressionData> ExpressionFiles
+	protected Dictionary<string, IExpressionData> ExpressionFiles
+	{
+		get
 		{
-			get
-			{
-				return Helpers.CheckInit(
-					ref this.expressionFiles,
-					() => this.ExpressionFilenames.ToDictionary(x => x.Key, x =>
-					  {
-					    IExpressionData data = IExpressionData.LoadExpressionData(
-					      Path.Combine(this.ConfigData.StringValues["ExpressionRoot"], x.Key, this.RnaSource + "." + this.ConfigData.StringValues ["ExpressionFileType"]), 
-					      this.RnaSource, 
-					      this.ConfigData.StringValues ["ExpressionFileType"], 
-					      this.AnnotationSet
-                                            );
-					    
-					    Console.WriteLine("\ttranscript count: " + data.Transcripts.Count);
+			return Helpers.CheckInit(
+				ref this.expressionFiles,
+				() => this.ExpressionFilenames.ToDictionary(x => x.Key, x =>
+				  {
+				    IExpressionData data = IExpressionData.LoadExpressionData(
+				      Path.Combine(this.ConfigData.StringValues["ExpressionRoot"], x.Key, this.RnaSource + "." + this.ConfigData.StringValues ["ExpressionFileType"]), 
+				      this.RnaSource, 
+				      this.ConfigData.StringValues ["ExpressionFileType"], 
+				      this.AnnotationSet
+				    );
+				    
+				    Console.WriteLine("\ttranscript count: " + data.Transcripts.Count);
 
-					    return data;
-					  }
-                                         ));
-			}
+				    return data;
+				  }
+				 ));
 		}
+	}
  
         /// <summary>
         /// Gets the histone filenames.
@@ -1010,7 +1008,6 @@ namespace Analyses
         /// </summary>
 	private void InitExpression()
 	{
-            Console.WriteLine("HOWDY from InitExpression\n");
 
 	    if (this.currentStage == Stage.Preprocess)
 	    {

@@ -196,7 +196,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     main.set("loci", loci.getComponent());
     main.set("cismapper_panel", cismapperPanel.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    main.set("advanced_options", advBtn.getComponent());
+    // main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
