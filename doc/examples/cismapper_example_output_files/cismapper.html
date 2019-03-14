@@ -44,7 +44,7 @@
             "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k27ac -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.19163,
+            "time": 1.224071,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
@@ -52,7 +52,7 @@
             "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k4me3 -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.158909,
+            "time": 1.16975,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
@@ -60,7 +60,7 @@
             "cmd": " cismapper -make-tsv-files -oc cismapper_example_output_files -map-file cismapper_example_output_files/map.tsv -annot-file gencode.v7.transcripts.chr21.gtf",
             "status": 0,
             "oot": false,
-            "time": 0.244903,
+            "time": 0.240484,
             "outputs": []
           }
         ],
@@ -5373,7 +5373,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org/doc/cismapper-output-format.html">http://meme-suite.org/doc/cismapper-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.0.4/doc/cismapper-output-format.html">http://localhost:8080/meme_5.0.4/doc/cismapper-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
@@ -5442,7 +5442,7 @@ table.navigation * td
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le <span id="ins_score"></span></h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le; <span id="ins_score"></span>)</h4>
           <script>
             $("ins_score").innerHTML = data['options']['max_html_score'];
           </script>

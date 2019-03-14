@@ -74,6 +74,8 @@ Building drm-tss pairs using histone H3k4me3, expression type Cage, and Tissues:
 	Huvec
 	Mcf7
 	Nhlf
+Chromosome chr21
+
 Building correlation vectors chr21
 
 ########
