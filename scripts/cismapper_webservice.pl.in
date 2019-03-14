@@ -23,7 +23,6 @@ cismapper_webservice - Run cismapper in a restricted mode and create an index we
     -min-max-expression <mme>       maximum expression of a target must be at least <mme> for
 				    the target to be included in the map; default: 2
     -max-html-score <mhs>           only include links with this score or better in the HTML
-    -desc <text>		    plain text description of the job
     
     Files present in the server cismapper databases can be specified by appending 'db/'
     to the file name.
@@ -53,7 +52,7 @@ my $rna_source;
 # options
 my ($tissues, $histone_root, $histone_names, $max_link_distances, $expression_root, 
   $expression_file_type, $expression_file_name, $annotation_file_name, $annotation_type,
-  $transcript_types, $min_feature_count, $min_max_expression, $max_html_score, $desc, $nostatus, $noecho);
+  $transcript_types, $min_feature_count, $min_max_expression, $max_html_score, $nostatus, $noecho);
 
 #status page
 my $status = new StatusPage('CISMAPPER', \@ARGV);
@@ -81,7 +80,6 @@ my $opts_ok = do {
     'min-feature-count=i' => opt_integer(\$min_feature_count),
     'min-max-expression=i' => opt_integer(\$min_max_expression),
     'max-html-score=f' => opt_evalue(\$max_html_score),
-    'desc=s' => \$desc,
     'nostatus' => \$nostatus,
     'noecho' => \$noecho
   );
@@ -142,7 +140,7 @@ push(@cismapper_args, '-transcript-types', $transcript_types) if (defined($trans
 push(@cismapper_args, '-min-feature-count', $min_feature_count) if (defined($min_feature_count));
 push(@cismapper_args, '-min-max-expression', $min_max_expression) if (defined($min_max_expression));
 push(@cismapper_args, '-max-html-score', $max_html_score) if (defined($max_html_score));
-push(@cismapper_args, '-desc', $desc) if (defined($desc));
+push(@cismapper_args, '-fdesc', 'description') if (-e 'description');
 push(@cismapper_args, '-nostatus') if (defined($nostatus));
 push(@cismapper_args, '-noecho') if (defined($noecho));
 push(@cismapper_args, '-remove-map');

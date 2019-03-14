@@ -217,7 +217,6 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     data.description = jobDetails.getDescription(request);
     // get the loci
     data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
-//FIXME System.out.println("data.loci: " + data.loci.toString());
     // get the panel 
     data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
 

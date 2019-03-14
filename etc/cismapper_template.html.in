@@ -180,14 +180,14 @@
       <span id="ins_desc"></span>
       <!-- write out the job description -->
       <script>
-        if (data['job_description']) {
+        if (data['description']) {
           var node = $("ins_desc");
           while (node.firstChild) node.removeChild(node.firstChild);
           var header = document.createElement("h4");
           header.id = "description";
           header.appendChild(document.createTextNode("Description"));
           node.appendChild(header);
-          var paragraphs = data['job_description'].split("\n\n");
+          var paragraphs = data['description'].split("\n\n");
           for (var i = 0; i < paragraphs.length; i++) {
             var p = document.createElement("p");
             var lines = paragraphs[i].split("\n");
@@ -586,10 +586,6 @@
 	<tr>
 	  <th>Maximum HTML Score</th>
 	  <td id="opt_max_html_score"></td>
-	</tr>
-	<tr>
-	  <th>Job Description</th>
-	  <td id="opt_description"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>
