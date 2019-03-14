@@ -12,7 +12,6 @@ EXAMPLE_OUTPUT_FILES = \
   cismapper_example_output_files/HistLev.H3k27ac.tsv \
   cismapper_example_output_files/HistLev.H3k4me3.tsv \
   cismapper_example_output_files/links.tsv \
-  cismapper_example_output_files/make_tsv_files_msgs.txt \
   cismapper_example_output_files/progress_log.txt \
   cismapper_example_output_files/TrEx.tsv \
   cismapper_example_output_files/tss_elements.tsv \
