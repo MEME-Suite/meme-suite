@@ -21,7 +21,11 @@ test_driver: test_driver.pl.in
 	       -e 's%@TESTDIR@%$(top_srcdir)%' $< > $@
 	chmod +x $@
 
-TEST_FILES = motif-in.test ama.test ame.test centrimo.test cismapper.test \
+if CISMAPPER_AVAILABLE
+CISMAPPER_TEST=cismapper.test
+endif
+
+TEST_FILES = motif-in.test ama.test ame.test centrimo.test $(CISMAPPER_TEST) \
   create_priors.test dreme.test fasta-center.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \

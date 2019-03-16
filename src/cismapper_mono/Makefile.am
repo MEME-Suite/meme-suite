@@ -1,6 +1,6 @@
 cismapperlibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 cismapperlibexec_SCRIPTS = Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll
 endif
 
@@ -18,7 +18,7 @@ Shared_lib_source = \
 	Shared/IUnknown.cs \
 	Shared/RegressionConfig.cs
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 Shared.dll: $(Shared_lib_source)
 	$(MCS) $(Shared_lib_references) -target:library -out:$@ $^ 
 endif
@@ -31,7 +31,7 @@ Tools_lib_source = \
 	Tools/Utilities.cs
 Tools_extra = Tools/RegressionHelpers.R
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 Tools.dll: $(Tools_lib_source)
 	$(MCS) $(Tools_lib_references) -target:library -out:$@ $^ 
 endif
@@ -54,7 +54,7 @@ Data_lib_source = \
 	Data/Stats.cs \
 	Data/Tables.cs
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 Data.dll: Shared.dll Tools.dll $(Data_lib_source)
 	$(MCS) $(Data_lib_references) -target:library -out:$@ $(Data_lib_source)
 endif
@@ -89,7 +89,7 @@ Genomics_lib_source = \
   Genomics/TRFScorer.cs \
   Genomics/TssRegulatoryMap.cs
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 Genomics.dll: Data.dll Shared.dll Tools.dll $(Genomics_lib_source)
 	$(MCS) $(Genomics_lib_references) -target:library -out:$@ $(Genomics_lib_source)
 endif
@@ -125,7 +125,7 @@ Analyses_lib_source = \
 	Analyses/PredictTargets.cs \
 	Analyses/PredictionBase.cs
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 Analyses.dll: Data.dll Genomics.dll Shared.dll Tools.dll $(Analyses_lib_source)
 	$(MCS) $(Analyses_lib_references) -target:library -out:$@ $(Analyses_lib_source)
 endif
@@ -146,7 +146,7 @@ cismapper_references = \
 	-r:System.Xml.Linq \
 	-r:Tools.dll
 
-if MONO_AVAILABLE
+if CISMAPPER_AVAILABLE
 bin_SCRIPTS = cismapper.exe$(EXEEXT)
 cismapper.exe$(EXEEXT): Analyses.dll Data.dll Genomics.dll Shared.dll Tools.dll $(cismapper_source)
 	$(MCS) $(cismapper_references) -out:$@ $(cismapper_source)

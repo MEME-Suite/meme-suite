@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[5.0.4])
+AC_INIT([meme],[5.1.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -39,6 +39,8 @@ AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname | head -n 1`", [Build host name])
 AC_PATH_PROG(CSC, csc, no)
 AC_PATH_PROG(MCS, mcs, no)
 AC_PATH_PROG(MONO, mono, no)
+# R command line scripting
+AC_PATH_PROG(RSCRIPT, R, no)
 
 CS="C#"
 if test "x$CSC" = "xno" -a "x$MCS" = "xno"  ; then
@@ -54,7 +56,11 @@ if test "x$MONO" = "xno"; then
 	AC_MSG_WARN([No mono runtime found. CisMapper will not be installed. ])
 fi
 
-AM_CONDITIONAL(MONO_AVAILABLE, test -f "$MONO" -a -f "$MCS" )
+if test "x$RSCRIPT" = "xno"; then
+	AC_MSG_WARN([No R executable found. CisMapper will not be installed. ])
+fi
+
+AM_CONDITIONAL(CISMAPPER_AVAILABLE, test -f "$MONO" -a -f "$MCS" -a -f "$RSCRIPT")
 
 
 
@@ -715,6 +721,7 @@ echo \
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
   MONO:                       ${MONO}
+  R:                          ${RSCRIPT}
   XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}

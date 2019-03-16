@@ -203,7 +203,8 @@
         <li><a href="#prereq_mpi">MacPorts</a> - (Apple computers only) for easily installing prerequisite software.</li>
         <li><a href="#prereq_mpi">MPI</a> - for creating the high-speed, parallel version of MEME.</li>
         <li><a href="#prereq_libxml">libxml2, libxslt &amp; libexslt</a></li>
-        <li><a href="#prereq_mono">Mono</a> - for <a href="cismapper.html">CisMapper</a>.</li>
+        <li><a href="#prereq_cismapper">Mono</a> - for <a href="cismapper.html">CisMapper</a>.</li>
+        <li><a href="#prereq_cismapper">R</a> - for <a href="cismapper.html">CisMapper</a>.</li>
       </ul>
       <p>Additionally if you want to install MEME Suite <b>web server</b> you will also need:</p>
       <ul>
@@ -410,11 +411,14 @@
          "--enable-build-libxslt".</p>
       </div>
 
-      <h3 id="prereq_mono">Mono [optional]</h3>
+      <h3 id="prereq_cismapper">Mono and R [optional]</h3>
       <div class="indent">
         <p>If you wish to install <a href="cismapper.html">CisMapper</a>, 
-        you will need to install <a href="https://www.mono-project.com">Mono</a>.
-        <a href="https://www.mono-project.com">Mono</a>
+        you will need to install <a href="https://www.mono-project.com">Mono</a>
+        and  
+        <a href="https://www.r-project.org">R</a>.
+        <p/>
+        <a href="https://www.mono-project.com"></a>
         is an open-source C# development environment.
         You can download it from the 
         <a href="https://www.mono-project.com">Mono</a>
@@ -433,6 +437,26 @@
         On Fedora Linux, run the command
         <pre>
         sudo dnf install monodevelop
+        </pre>
+        <a href="https://www.r-project.org">R</a>
+        is a package of tools for statistical analysis.
+        You can download it from the 
+        <a href="https://www.r-project.org">R</a>
+        website, and it is also available from the most popular package managers.
+        To install 
+        <a href="https://www.r-project.org">R</a>
+        on OS X using
+        <a href="https://www.macports.org">Macports</a>, run the command
+        <pre>
+        sudo port install R
+        </pre>
+        On Ubuntu Linux, run the command
+        <pre>
+        sudo apt-get install r-base 
+        </pre>
+        On Fedora Linux, run the command
+        <pre>
+        sudo dnf install R
         </pre>
       </div>
       <h3 id="prereq_java">Java Development Kit Standard Edition (version 6 or higher) [for web server or developer only]</h3>
