@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{568C472A-81B9-4342-90F8-6CA13FDFAE17}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Analyses</RootNamespace>
+    <AssemblyName>Analyses</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug</OutputPath>
+    <DefineConstants>DEBUG;</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <ConsolePause>false</ConsolePause>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>full</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <ConsolePause>false</ConsolePause>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="MapBuilder.cs" />
+    <Compile Include="NullMapBuilder.cs" />
+    <Compile Include="CorrelationMapBuilder.cs" />
+    <Compile Include="IAnalysisExecutor.cs" />
+    <Compile Include="BrowserTrackFromMap.cs" />
+    <Compile Include="ChIPSeqPeakBias.cs" />
+    <Compile Include="ConvertMapToGenes.cs" />
+    <Compile Include="BaseAnalysis.cs" />
+    <Compile Include="BaseData.cs" />
+    <Compile Include="BaseMapData.cs" />
+    <Compile Include="MapFilter.cs" />
+    <Compile Include="ConvertContactsToMap.cs" />
+    <Compile Include="CorrelationMapEligibleGenes.cs" />
+    <Compile Include="ConvertMapToScoredRegionPairs.cs" />
+    <Compile Include="MergeCorrelationAndNullMaps.cs" />
+    <Compile Include="Elements\AnalysisElement.cs" />
+    <Compile Include="MapStats.cs" />
+    <Compile Include="Elements\MapFileElement.cs" />
+    <Compile Include="Elements\LocusFileElement.cs" />
+    <Compile Include="PredictLinks.cs" />
+    <Compile Include="PredictionBase.cs" />
+    <Compile Include="PredictTargets.cs" />
+    <Compile Include="PredictElements.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <ProjectReference Include="..\Genomics\Genomics.csproj">
+      <Project>{F2E876D9-94CF-47BF-974D-26E276DF709F}</Project>
+      <Name>Genomics</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Shared\Shared.csproj">
+      <Project>{93E07E02-436D-47BE-89E3-1E3E1BDD474B}</Project>
+      <Name>Shared</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Tools\Tools.csproj">
+      <Project>{705DE517-2DEB-4119-9980-19967A225470}</Project>
+      <Name>Tools</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Data\Data.csproj">
+      <Project>{58B64A6A-A5E7-498F-B20E-D83908F171F7}</Project>
+      <Name>Data</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Elements\" />
+  </ItemGroup>
+</Project>

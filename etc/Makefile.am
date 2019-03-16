@@ -13,6 +13,7 @@ DATABASE_FILES = \
 SOURCE_CONFIG_FILES = \
   AME_config.xml.in \
   CENTRIMO_config.xml.in \
+  CISMAPPER_config.xml.in \
   DREME_config.xml.in \
   FIMO_config.xml.in \
   GLAM2_config.xml.in \
@@ -29,6 +30,7 @@ SOURCE_CONFIG_FILES = \
 BUILT_CONFIG_FILES = \
   AME_$(VERSION).xml \
   CENTRIMO_$(VERSION).xml \
+  CISMAPPER_$(VERSION).xml \
   DREME_$(VERSION).xml \
   FIMO_$(VERSION).xml \
   GLAM2_$(VERSION).xml \
@@ -45,6 +47,7 @@ BUILT_CONFIG_FILES = \
 SOURCE_ETC_FILES = \
   ame_template.html.in \
   centrimo_template.html.in \
+  cismapper_template.html.in \
   dreme_template.html.in \
   mast_template.html.in \
   mcast_template.html.in \
@@ -72,6 +75,10 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
+  cismapper_doc.js \
+  cismapper_icon.png \
+  cismapper_template.css \
+  cismapper_template.js \
   cisml.css \
   cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
@@ -121,6 +128,7 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
+  cismapper_template.html \
   constants.js \
   constants.xsl \
   constants.js.xsl \

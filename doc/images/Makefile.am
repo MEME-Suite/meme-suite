@@ -7,6 +7,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 PROGRAM_ICONS = \
   ame_icon.png \
   centrimo_icon.png \
+  cismapper_icon.png \
   dreme_icon.png \
   fimo_icon.png \
   glam2_icon.png \
@@ -33,6 +34,8 @@ OTHER_IMAGES = \
   improved_icon.png \
   memesuite_icon.ico \
   memesuite_icon.png \
+  new_icon.png \
+  unr_logo.png \
   uq_logo.png \
   ucsd_logo.png \
   UWlogo150p.gif \

@@ -16,11 +16,16 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
+if CISMAPPER_AVAILABLE
+CISMAPPER_SCRIPT=cismapper
+endif
+
 SEDSPEC = \
   -e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
   -e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
   -e 's%@ARCHIVE_VERSION@%$(VERSION)%' \
   -e 's%@TMP_DIR@%$(MEME_TEMP)%' \
+  -e 's%@WHICHMONO@%$(MONO)%' \
   -e 's%@WHICHPERL@%$(PERL)%' \
   -e 's%@WHICHPYTHON@%$(PYTHON)%' \
   -e 's%@WHICHPYTHON3@%$(PYTHON3)%' \
@@ -111,9 +116,14 @@ pythonlib_SCRIPTS = \
 
 INPUT_FILES = $(wildcard *.in)
 
+if CISMAPPER_AVAILABLE
+CISMAPPER_SCRIPT=cismapper
+endif
+
 BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
+  $(CISMAPPER_SCRIPT) \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
@@ -170,7 +180,7 @@ BUILT_UTILS += \
 endif
 
 UTILS = \
-	fasta-grep \
+  fasta-grep \
   plotgen \
   sd \
   $(BUILT_UTILS)
@@ -186,6 +196,7 @@ BUILT_DUALUSE_SERVICES = \
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
   centrimo_webservice \
+  cismapper_webservice \
   dreme_webservice \
   fimo_webservice \
   glam2_webservice \
@@ -316,7 +327,7 @@ EXTRA_DIST = \
   $(NORMAL_PYTHON_LIB_SRC) \
   $(NORMAL_PYTHON3_LIB_SRC) \
   dependencies.pl \
-	fasta-grep \
+  fasta-grep \
   obo2dag.jar \
   plotgen \
   plot-usage \

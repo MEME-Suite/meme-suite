@@ -22,7 +22,7 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat $(top_builddir)/ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat $(top_builddir)/ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt . parallel
+SUBDIRS = filters libxml2 libxslt libexslt . parallel cismapper_mono
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -53,6 +53,10 @@ USELESS_PROGS = \
   fasta-io \
   mhmm-io \
   xlate-in
+
+# files linked from the scripts directory
+SYMLINK_FILES = \
+  cismapper
 
 PROGS = \
   ame \

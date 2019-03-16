@@ -20,8 +20,37 @@
     <hr>
       <b>MEME version 5.0.5</b>
       <ul>
-	<li>
-	  Bug fixes:
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	    <li>CisMapper: Now part of the MEME Suite.  CisMapper is useful
+		for predicting regulatory links between regulatory regions (chromosome
+		locations) and genes.  Typical uses include predicting regulatory links
+		from transcription factor ChIP-seq peaks, provided as a BED file.
+		CisMapper can be run from its new webserver page, or from the
+		command line.  
+		CisMapper uses gene expression and histone modification
+		data from a panel of tissues in a given organisms.
+		The CisMapper webserver currently provides Expression & Histone panels
+		only for hg19 (human) and mm9 (mouse).
+	    </li>
+	    <li>MoMo: Upgraded HTML output to use JSON like other MEME Suite 
+		programs, and added help bubbles,
+		improving its layout and readability.  
+	    </li>
+	    <li>MoMo: Added PERL-style regular expressions for each 
+		discovered motif in the HTML, TSV and text (MEME) outputs.
+	    </li>
+	    <li>MoMo: Simplified and improved documentation of MoMo's
+		output format.
+	    </li>
+          </ul>
+	</li>
+        <li><b>Documentation:</b>
+	  <ul>
+	    <li>Added the CisMapper documentation: the manual page and the tutorial page.
+	  </ul>
+        </li>
+	<li><b>Bug fixes:</b>
 	  <ul>
 	    <li>Fixed MoMo bug: motif logo files contained square brackets, which didn't work over
 		the web; now they are replace by 'b' for '[' and 'd' for ']'.</li>
@@ -32,8 +61,8 @@
 	    <li>Fixed FIMO bug: could crash if FASTA sequence header line contained non-ASCII character;
 		now replaces them with underscores.</li>
 	  </ul>
-        <li>
-	  Improvements:
+    <li>
+	  <b>Improvements:</b>
 	  <ul>
 	    <li>MoMo Web Server: Added a gzipped tar file of the results
 		because the HTML file is not stand-alone--it requires the 
@@ -46,11 +75,7 @@
 	    <li>MoMo: Simplified and improved documentation of MoMo's
 		output format.</li>
 	  </ul>
-        <li>
-	  Documentation:
-	  <ul>
-	  </ul>
-      </ul>
+    </ul>
     </p>
   
     <p>

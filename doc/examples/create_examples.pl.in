@@ -1,9 +1,9 @@
-#!/usr/bin/perl
+#!@WHICHPERL@
 
 use strict;
 use warnings;
 
-use Cwd 'abs_path';
+use Cwd qw(abs_path getcwd);
 use File::Basename qw(dirname fileparse);
 use File::Copy::Recursive qw(rmove);
 use File::Path qw(remove_tree);
@@ -22,6 +22,7 @@ create_examples [options] [list of examples to generate]
   Possible examples to generate are:
     ame
     centrimo
+    cismapper
     dreme
     fimo
     glam2
@@ -46,6 +47,7 @@ create_examples [options] [list of examples to generate]
 my @example_dirs = (
   'ame_example_output_files',
   'centrimo_example_output_files',
+  'cismapper_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
@@ -107,6 +109,39 @@ sub create_examples {
         "example-datasets/some_vertebrates.meme"],
       [\&test_html, "centrimo.html", \&test_exists, "centrimo.tsv",
         \&test_exists, "site_counts.txt"]);
+  }
+  # cismapper
+  if ($negate_list xor $listed_examples->{"cismapper"}) {
+    print "Creating CisMapper example\n";
+    create_example(
+      ["cismapper", 
+        "P300.bed", "Cage",
+        "-oc", "cismapper_example_output_files",
+        "-histone-root", "Histone",
+        "-expression-root", "Expression",
+        "-annotation-file-name", "gencode.v7.transcripts.chr21.gtf",
+	"-min-feature-count", "6",
+	"-histone-names", "H3k27ac,H3k4me3",
+	"-max-link-distances", "500000,1000",
+	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
+	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21",
+	"-remove-map"
+      ],
+      "cismapper_example_output_files",
+      [ "example-datasets/P300.bed",
+        "../../tests/cismapper/Histone",
+        "../../tests/cismapper/Expression",
+        "../../tests/cismapper/gencode.v7.transcripts.chr21.gtf"
+      ],
+      [\&test_html, "cismapper.html", 
+        \&test_exists, "gene_targets.tsv",
+        \&test_exists, "gene_elements.tsv",
+        \&test_exists, "tss_targets.tsv",
+        \&test_exists, "tss_elements.tsv",
+        \&test_exists, "links.tsv"
+        #\&test_exists, "tracks.bed"
+      ]
+    );
   }
   # dreme
   if ($negate_list xor $listed_examples->{"dreme"}) {
@@ -273,6 +308,8 @@ sub create_examples {
 sub create_example {
   my ($cmd, $output_directory, $inputs, $validation_tests) = @_;
 
+  my $cwd = getcwd;
+
   my $example_area = abs_path(dirname(__FILE__));
   print "Using example area $example_area\n";
   chdir($example_area);
@@ -296,7 +333,8 @@ sub create_example {
     } elsif (ref $input eq "") {
       # assume this is a file name relative to the current directory
       my ($input_name, $input_path) = fileparse($input);
-      link $input, catfile($work_area, $input_name);
+      #link $input, catfile($work_area, $input_name);	# DANGER-- if this is a directory, cleanup will wipe it out!
+      symlink "$cwd/$input", catfile($work_area, $input_name);
     } else {
       die("Unknown input file type!\n");
     }
@@ -338,7 +376,7 @@ sub create_example {
 
   cleanup:
   unless ($debug) {
-    print "Deleting work area\n";
+    print "Deleting work area: $work_area\n";
     remove_tree($work_area);
   }
 }

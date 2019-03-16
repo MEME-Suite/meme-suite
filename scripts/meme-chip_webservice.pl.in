@@ -59,7 +59,8 @@ use lib qw(@PERLLIBDIR@);
 
 use Alphabet qw(rna dna protein);
 use ExecUtils qw(stringify_args invoke);
-use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log find_in_dir);
+use MemeWebUtils qw(is_safe_name add_status_msg update_status loggable_date write_invocation_log 
+  find_in_dir dir_listing_set dir_listing added_files create_tar report_start report_status);
 use Globals;
 
 # Setup logging
@@ -330,7 +331,7 @@ push(@tar_files, $sequences);
 push(@tar_files, $bfile) if (defined($bfile));
 push(@tar_files, $upmotif) if (defined($upmotif));
 # create tar with all new files plus the input files
-my $tar = &create_tar(@tar_files);
+my $tar = &create_tar(1, $msg_list, $page, $program, $refresh, $file_list, @tar_files);
 # add the tar file to the output listing
 splice(@{$file_list}, 1, 0,  {file => $tar, desc => 'Gzipped Tar of all output'});
 # update the status
@@ -343,7 +344,7 @@ exit(0);
 sub run_memechip {
   my @args = @_;
   my ($status, $t0, $t1, $time, $child_pid);
-  &report_start('MEME-ChIP', 'meme-chip', @args);
+  &report_start($program, 'meme-chip', $msg_list, $page, $program, $refresh, $file_list, @args);
   $t0 = [&gettimeofday()];
   $child_pid = open READER, '-|';
   die("pipe/fork: $!\n") unless defined $child_pid;
@@ -393,104 +394,5 @@ sub run_memechip {
   $time = &tv_interval($t0, $t1);
   # remove the simlink
   unlink('db') if (-e 'db');
-  &report_status('MEME-ChIP', $status, $time);
-}
-
-sub create_tar {
-  my @tar_files = @_;
-  my ($folder, $folder_dir, $tarname, $t0, $t1, $time, $status);
-  # we want to tar including the containing directory
-  # find the real name of the containing directory
-  $folder = (splitdir(abs_path()))[-1];
-  $folder_dir = abs_path('..');
-  # append the folder to the tar_files
-  for (my $i = 0; $i < scalar(@tar_files); $i++) {
-    $tar_files[$i] = abs2rel(abs_path($tar_files[$i]), $folder_dir);
-  }
-  $tarname = $folder . ".tar.gz";
-  my @args = ('-czf', $tarname, '-C', $folder_dir, @tar_files);
-  &report_start('Tar', 'tar', @args);
-  $t0 = [&gettimeofday()];
-  # run tar
-  $status = system('tar', @args);
-  $t1 = [&gettimeofday()];
-  $time = &tv_interval($t0, $t1);
-  &report_status('Tar', $status, $time);
-  return $tarname;
-}
-
-sub report_start {
-  my ($name, $prog, @args) = @_;
-
-  add_status_msg('Starting <b>'.$name.'</b><br><code>' . stringify_args($prog, @args) . '</code>', $msg_list);
-  update_status($page, $program, $refresh, $file_list, $msg_list, "Running");
-}
-
-sub report_status {
-  my ($name, $status_code, $time) = @_;
-
-  my $status_msg;
-  if ($status_code != 0) {
-    if ($status_code == -1) {
-      $status_msg = $name . " failed to run";
-    } elsif ($status_code & 127) {
-      $status_msg = '<b>' . $name . "</b> process exited with signal " . ($status_code & 127);
-    } else {
-      $status_msg = '<b>' . $name . "</b> exited with error code " . ($status_code >> 8);
-    }
-    $status_msg = '<span style="color: #800000">'.$status_msg.'</span>';
-  } else {
-    $status_msg = '<span style="color: #008000"><b>'. $name . '</b> ran successfully in <b>' . 
-        (int($time * 100 + 0.5) / 100) . '</b> seconds</span>';
-  }
-  add_status_msg($status_msg, $msg_list);
-
-  update_status($page, $program, 0, $file_list, $msg_list, 
-      ($status_code ? "Error" : ""));
-
-  if ($status_code) {
-    write_invocation_log($log_file, $log_date, $log_args);
-    exit(1);
-  }
-}
-
-sub added_files {
-  my ($before, $after) = @_;
-  my @list = ();
-  foreach my $file (keys %{$after}) {
-    push(@list, $file) unless ($before->{$file});
-  }
-  return @list;
-}
-
-sub dir_listing_set {
-  my ($dir) = @_;
-  my @list = &dir_listing($dir);
-  my %set = ();
-  foreach my $file (@list) {
-    $set{$file} = 1;
-  }
-  return \%set;
-}
-
-sub dir_listing {
-  my ($dir) = @_;
-  my @list = ();
-  my $dirh;
-  opendir($dirh, $dir);
-  while (1) {
-    my $fname = readdir($dirh);
-    last unless defined($fname);
-    next if ($fname eq '.' || $fname eq '..');
-    my $file = catfile($dir, $fname);
-    if (-d $file) {
-      unless (-l $file) { # skip symlinks
-        push(@list, &dir_listing($file));
-      }
-    } else {
-      push(@list, $file);
-    }
-  }
-  closedir($dirh);
-  return @list;
-}
+  &report_status('MEME-ChIP', $status, $time, $msg_list, $page, $program, $file_list, $log_file, $log_date, $log_args);
+} # run_memechip

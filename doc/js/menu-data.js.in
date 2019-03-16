@@ -1,6 +1,6 @@
 
 MemeMenu.blurbs = {
-  "memesuite": "The MEME Suite allows you to discover novel motifs in collections of unaligned nucleotide or protein sequences, and to perform a wide variety of other motif-based analyses.  </br></br> It provides <em>motif discovery algorithms</em> using both probabilistic (MEME) and discrete models (DREME), which have complementary strengths.  It also allows discovery of motifs with <em>arbitrary insertions and deletions</em> (GLAM2).  MEME-ChIP performs a <em>comprehensive motif-based analysis of ChIP-seq</em> and other large sequence datasets.  </br></br>In addition to motif discovery, you can also perform several kinds of motif enrichment analysis using compendia of known motifs:  measuring the <em>positional enrichment</em> of sequences for known motifs (CentriMo), measuring the <em>relative enrichment</em> between two sets of sequences (AME), detecting <em>preferred spacings</em> between pairs of motifs (SpaMo) and identifying the <em>biological roles</em> of motifs (GOMo).  </br></br>The MEME Suite also provides tools for <em>scanning sequences</em> for matches to motifs (FIMO, MAST and GLAM2Scan), and for scanning for clusters of motifs (MCAST).  </br></br>Finally, you can <em>compare motifs</em> to known motifs using Tomtom.</br></br>Position the cursor on the flow chart below and/or click for more information on the tools in the MEME suite and information on their inputs and outputs.  Clicking on any of the tool icons also takes you to their input forms.  </br></br><b>Click</b> here for more information on the MEME Suite.",
+  "memesuite": "The MEME Suite allows you to discover novel motifs in collections of unaligned nucleotide or protein sequences, and to perform a wide variety of other motif-based analyses.  </br></br> It provides <em>motif discovery algorithms</em> using both probabilistic (MEME) and discrete models (DREME), which have complementary strengths.  It also allows discovery of motifs with <em>arbitrary insertions and deletions</em> (GLAM2).  MEME-ChIP performs a <em>comprehensive motif-based analysis of ChIP-seq</em> and other large sequence datasets.  </br></br>In addition to motif discovery, you can also perform several kinds of motif enrichment analysis using compendia of known motifs:  measuring the <em>positional enrichment</em> of sequences for known motifs (CentriMo), measuring the <em>relative enrichment</em> between two sets of sequences (AME), detecting <em>preferred spacings</em> between pairs of motifs (SpaMo) and identifying the <em>biological roles</em> of motifs (GOMo).  </br></br>The MEME Suite also provides tools for <em>scanning sequences</em> for matches to motifs (FIMO, MAST and GLAM2Scan), and for scanning for clusters of motifs (MCAST).  </br></br>Finally, you can <em>compare motifs</em> to known motifs using Tomtom.  </br></br>You can also predict <em>regulatory links</em> between ChIP-seq peaks (or similar genomic regions) and genes (CisMapper).  </br></br>Position the cursor on the flow chart below and/or click for more information on the tools in the MEME suite and information on their inputs and outputs.  Clicking on any of the tool icons also takes you to their input forms.  </br></br><b>Click</b> here for more information on the MEME Suite.",
 
   "input_sequences": "You can use the MEME Suite tools to discover novel (<em>Motif Discovery</em>) or known (<em>Motif Enrichment</em>) sequence motifs in sets of related DNA, RNA or protein sequences.  </br></br>You can also input sets of sequences and scan them for occurrences of motifs (<em>Motif Scanning</em>).  </br></br>Details on the format of your sequences are given under <em>FASTA Sequence</em> in the <em>File Format Reference</em> menu on the left, or just by <b>clicking</b> here.",
 
@@ -26,6 +26,8 @@ MemeMenu.blurbs = {
 
   "motif_comparison": "Compare query motif(s) to known motifs.",
 
+  "gene_regulation": "Predict regulatory links.",
+
   "momo": "<dfn>MoMo</dfn> discovers sequence motifs associated with different types of protein post-translational modifications (PTMs)<span class=\"sample_output\"> (<a href=\"../doc/examples/momo_example_output_files/momo.html\">sample output</a>)</span>. The program takes as input a collection of PTMs identified using protein mass spectrometry.  For each distinct type of PTM, MoMo uses one of three algorithms to discover motifs representing amino acid preferences flanking the modification site. <footer><br><br><b>Note:</b> MoMo treats all ambiguous characters in sequences as wildcards that match every letter equally well.</footer>",
   
   "meme": "<dfn>MEME</dfn> discovers novel, <em>ungapped</em> motifs (recurring, fixed-length patterns) in your sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/meme_example_output_files/meme.html\">sample output</a> from <a href='@SOURCE_URL@/meme-software/example-datasets/crp0.fna'>sequences</a>)</span>. MEME splits variable-length patterns into two or more separate motifs. <span class=\"manual_link\">See this <a href=\"../doc/meme.html?man_type=web\">Manual</a> for more information.</span> <footer><br><br>A motif is an approximate sequence pattern that occurs repeatedly in a group of related sequences. MEME represents motifs as position-dependent letter-probability matrices that describe the probability of each possible letter at each position in the pattern.  Individual MEME motifs do not contain gaps. Patterns with variable-length gaps are split by MEME into two or more separate motifs. <br><br>MEME takes as input a group of sequences and outputs as many motifs as requested. MEME uses statistical modeling techniques to automatically choose the best width, number of occurrences, and description for each motif. <br><br>MEME on the web can take a second (control) set of input sequences and then discovers motifs that are enriched in the primary set relative to the control set.  This is called discriminative motif discovery.<br><br><b>Note:</b> MEME treats all ambiguous characters in sequences as wildcards that match every letter equally well.</footer>",
@@ -45,6 +47,8 @@ MemeMenu.blurbs = {
   "gomo": "<dfn>GOMo</dfn> scans all <em>promoters</em> using <em>nucleotide motifs</em> you provide to determine if any motif is significantly associated with genes linked to one or more Genome Ontology (GO) terms<span class=\"sample_output\"> (<a href=\"../doc/examples/gomo_example_output_files/gomo.html\">sample output</a> from <a href='@SOURCE_URL@/meme-software/example-datasets/dpinteract_subset.meme'>motifs</a> and E.coli K12 database)</span>. The significant GO terms can suggest the <em>biological roles</em> of the motifs.  <span class=\"manual_link\">See this <a href=\"../doc/gomo.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>The name GOMo stands for 'Gene Ontology for Motifs'.  The program searches in a set of ranked genes for enriched GO terms associated with high-ranking genes. The genes can be ranked, for example, by applying a motif scoring algorithms on their upstream sequence.  <br><br>GOMo computes a score for each GO term by estimating the Mann-Whitney rank-sum <i>p</i>-value of the GO term's genes, and can combine the <i>p</i>-values for multiple species. It then estimates final <i>p</i>-values for each GO-term empirically by shuffling the gene identifiers in the ranking (ensuring consistency across species) to generate scores from the null hypothesis. Then <i>q</i>-values are derived from these <i>p</i>-values following the method of Benjamini and Hochberg (where '<i>q</i>-value' is defined as the minimal false discovery rate at which a given GO-term is deemed significant).<br><br>The program reports all GO terms that receive <i>q</i>-values smaller than a specified threshold, outputting a GOMo score with empirically calculated <i>p</i>-values and <i>q</i>-values for each.</footer>",
 
   "fimo": "<dfn>FIMO</dfn> scans a set of sequences for <em>individual matches</em> to each of the motifs you provide<span class=\"sample_output\"> (<a href=\"../doc/examples/fimo_example_output_files/fimo.html\">sample output</a> for <a href='@SOURCE_URL@/meme-software/example-datasets/some_vertebrates.meme'>motifs</a> and <a href='@SOURCE_URL@/meme-software/example-datasets/mm9_tss_500bp_sampled_1000.fna'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/fimo.html?man_type=web\">Manual</a> or this <a href=\"../doc/fimo-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>The name FIMO stands for 'Find Individual Motif Occurrences'.  The program searches a set of sequences for occurrences of known motifs, treating each motif independently.  Motifs must be in <a href=meme-format.html>MEME Motif Format</a>.  The web version of FIMO also allows you to type in motifs in additional formats. <br><br><b>Note:</b> FIMO does not score sequence positions that contain ambiguous characters.</footer>", 
+
+  "cismapper": "<dfn>CisMapper</dfn> predicts <em>regulatory links</em> between each of the <em>loci</em> (genomic locations, typically TF ChIP-seq peaks) that you provide and each of the organism's <em>genes</em> <span class=\"sample_output\"> (<a href=\"../doc/examples/cismapper_example_output_files/cismapper.html\">sample output</a> for these <a href='@SOURCE_URL@/meme-software/example-datasets/P300.bed'>loci on Chr21</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/cismapper.html?man_type=web\">Manual</a> or this <a href=\"../doc/cismapper-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>CisMapper computes the correlation of the level of different histone modifications at each of your loci with the expression of each gene in the genome using a histone and expression data from a panel of 'tissues'. High correlation between a locus and a gene is evidence of that the locus may be involved in the regulation of the gene. The web version of CisMapper provides you with a number of such panels.</footer>",
 
   "ptm": "<dfn>PTM Portal</dfn> discovers motifs from inputs of peptide-spectrum matches.",
 
@@ -181,6 +185,18 @@ MemeMenu.data = {
         }
       ]
     }, {
+      "title": "Gene Regulation",
+      "info": MemeMenu.blurbs["gene_regulation"],
+      "server": true,
+      "topics": [
+        {
+          "title": "CisMapper",
+          "info": MemeMenu.blurbs["cismapper"],
+          "url": "tools/cismapper",
+          "server": true
+        }
+      ]
+    }, {
       "title": "Manual",
       "info": "Read help pages for all the tools in the MEME Suite. This documentation can help you understand how the tools work and how to best use them.  Each help page describes the tool when run via the web, and also describes the inputs and outputs of the tool when you run it from the command line after installing MEME Suite on your computer.",
       "topics": [ 
@@ -256,6 +272,13 @@ MemeMenu.data = {
           "title": "Tomtom",
           "info": "Read documentation on using Tomtom.",
           "url": "doc/tomtom.html"
+        }, {
+          "divider": true,
+          "title": "Gene Regulation"
+        }, {
+          "title": "CisMapper",
+          "info": "Read documentation on using CisMapper.",
+          "url": "doc/cismapper.html"
         }
       ]
     }, {
@@ -270,6 +293,10 @@ MemeMenu.data = {
           "title": "CentriMo",
           "info": "Learn how to use CentriMo to perform positional motif enrichment analysis on a set of sequences.",
           "url": "doc/centrimo-tutorial.html"
+        }, {
+          "title": "CisMapper",
+          "info": "Learn how to use CisMapper to predict regulatory links between regulatory elements and genes.",
+          "url": "doc/cismapper-tutorial.html"
         }, {
           "title": "DREME",
           "info": "Learn how to use DREME to find short nucleotide motifs.",
@@ -371,6 +398,13 @@ MemeMenu.data = {
           "title": "Tomtom Sample",
           "info": "See sample output files from Tomtom.  ",
           "url": "doc/examples/tomtom_example_output_files/tomtom.html"
+        }, {
+          "divider": true,
+          "title": "Gene Regulation"
+        }, {
+          "title": "CisMapper Sample",
+          "info": "See sample output files from CisMapper.  ",
+          "url": "doc/examples/cismapper_example_output_files/cismapper.html"
         }
       ]
     }, {
@@ -467,6 +501,11 @@ MemeMenu.data = {
             "info": "View information on the GOMo sequence databases installed on this server.",
             "server": true,
             "url": "db/gomo"
+          }, {
+            "title": "CisMapper Histone + Expression Panels",
+            "info": "View information on the CisMapper Histone + Expression panels installed on this server.",
+            "server": true,
+            "url": "db/cismapper"
           }
         ]
     }, {

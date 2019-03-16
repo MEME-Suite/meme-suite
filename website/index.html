@@ -30,7 +30,7 @@
         margin-right: auto;
       }
       table.logos td {
-        padding: 0 30px;
+        padding: 0 5px;
       }
       .blurb nav, .blurb .sample_output, .blurb .manual_link {
         display: none;
@@ -113,7 +113,7 @@
     <div id="mast_blurb" class="pop_content blurb" data-id="mast"></div>
     <div id="mcast_blurb" class="pop_content blurb" data-id="mcast"></div>
     <div id="glam2scan_blurb" class="pop_content blurb" data-id="glam2scan"></div>
-
+    <div id="cismapper_blurb" class="pop_content blurb" data-id="cismapper"></div>
     <div id="motif_comparison_blurb" class="pop_content blurb" data-id="motif_comparison"></div>
     <div id="tomtom_blurb" class="pop_content blurb" data-id="tomtom"></div>
 
@@ -312,6 +312,17 @@
         </tr>
         <tr>
           <td>
+            <a href="tools/momo" data-blurb="momo_blurb">
+              <div class="prog_logo">
+                <img src="doc/images/momo_icon.png" alt="MOMO Logo">
+                <h1>MoMo</h1>
+                <h2>Modification Motifs</h2>
+                <img src="doc/images/improved_icon.png" alt="improved" class="imtip">
+              </div>
+            </a>
+          </td>
+          </td>
+          <td>
             <a href="tools/tomtom" data-blurb="tomtom_blurb">
               <div class="prog_logo">
                 <img src="doc/images/tomtom_icon.png" alt="Tomtom Logo">
@@ -329,15 +340,22 @@
               </div>
             </a>
           </td>
+        </tr>
+        <tr>
           <td>
-            <a href="tools/momo" data-blurb="momo_blurb">
+            <a href="tools/cismapper" data-blurb="cismapper_blurb">
               <div class="prog_logo">
-                <img src="doc/images/momo_icon.png" alt="MOMO Logo">
-                <h1>MoMo</h1>
-                <h2>Modification Motifs</h2>
-		<img src="doc/images/improved_icon.png" alt="improved" class="imtip">
+                <img src="doc/images/cismapper_icon.png" alt="CisMapper Logo">
+                <h1>CisMapper</h1>
+                <h2>Predicting Regulatory Links</h2>
+		<img src="doc/images/new_icon.png" alt="new" class="imtip">
               </div>
             </a>
+          <td>
+          </td>
+          <td>
+          </td>
+          <td>
           </td>
         </tr>
       </table>
@@ -354,12 +372,17 @@
       <p class="funding">Maintenance and development of the MEME Suite is 
       funded by grant R01&nbsp;GM103544 from the 
       <a href="http://www.nih.gov">National Institutes of Health</a>.</p>
-      <p class="funding">The MEME Suite web portal also receives support from
-      Amazon and Google.</p>
+      <!--<p class="funding">The MEME Suite web portal also receives support from
+      Amazon and Google.</p> -->
       <hr/>
-      <b>Developed and maintained by:</b>
       <table class="logos">
+        <tr><th colspan=4>Developed and maintained by</th></tr>
         <tr>
+          <td>
+            <a href="http://www.unr.edu">
+              <img src="doc/images/unr_logo.png" alt="UNR logo">
+            </a>
+          </td>
           <td>
             <a href="http://www.uq.edu.au">
               <img src="doc/images/uq_logo.png" alt="UQ logo">
@@ -377,6 +400,7 @@
           </td>
         </tr>
       </table>
+      <hr/>
     </div>
   </body>
 </html>

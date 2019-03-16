@@ -19,12 +19,17 @@ NORMAL_TMPL_FILES = \
 ame.tmpl \
 ame_verify.tmpl \
 centrimo_verify.tmpl \
+cismapper.tmpl \
+cismapper_verify.tmpl \
 component_adv_btn.tmpl \
 component_bfile.tmpl \
+component_cismapper.tmpl \
 component_glam2motifs.tmpl \
 component_gomo.tmpl \
 component_header.tmpl \
 component_job_details.tmpl \
+component_loci.tmpl \
+component_glam2motifs.tmpl \
 component_motifs.tmpl \
 component_sequences.tmpl \
 component_submit_reset.tmpl \
@@ -71,9 +76,7 @@ SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e
 	$(SED) $(SED_URLS) $< > $@
 
 if WEBSERVICE
-deploydir=$(OPAL_DEPLOY)
-
-deploy_DATA = $(BUILT_TMPL_FILES)
+noinst_SCRIPTS = $(BUILT_TMPL_FILES) $(NORMAL_TMPL_FILES)
 endif
 
 CLEANFILES = $(BUILT_TMPL_FILES)

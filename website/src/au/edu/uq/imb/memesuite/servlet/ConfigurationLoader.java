@@ -2,6 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.db.DBList;
+import au.edu.uq.imb.memesuite.db.CismapperDBList;
 import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
@@ -30,6 +31,7 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String CACHE_KEY = "au.edu.uq.imb.memesuite.cache";
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
+  public static final String CISMAPPER_DB_KEY = "au.edu.uq.imb.memesuite.cismapperdb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
   public static final String JOB_TABLE_KEY = "au.edu.uq.imb.memesuite.jobs";
 
@@ -121,9 +123,11 @@ public void contextDestroyed(ServletContextEvent sce) {
       } catch (InterruptedException e) { /* ignore */ }
       // attempt to delete the generated databases
       MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
-      motifDBList.cleanup();
+      if (motifDBList != null) {motifDBList.cleanup();}
+      CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+      if (cismapperDBList != null) {cismapperDBList.cleanup();}
       GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
-      gomoDBList.cleanup();
+      if (gomoDBList != null) {gomoDBList.cleanup();}
       DBList db;
       while ((db = delayedCleanup.poll()) != null) {
         db.cleanup();
@@ -161,6 +165,26 @@ public void contextDestroyed(ServletContextEvent sce) {
       }
     }
 
+    private void updateCismapperDb() {
+      CismapperDBList db = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+      File currentTsv = (db == null ? null : db.getTSV());
+      File foundTsv = findCsv(config, "cismapper_databases", "cismapper_db.tsv");
+      if (foundTsv == null) return;
+      if (currentTsv == null || !foundTsv.equals(currentTsv) ||
+          db.lastModified() != foundTsv.lastModified()) {
+        if (currentTsv != null) logger.log(Level.INFO, "Found a changed CisMapper database TSV at " + foundTsv);
+        CismapperDBList db2;
+        try {
+           db2 = new CismapperDBList(foundTsv);
+        } catch (Exception e) {
+          logger.log(Level.SEVERE, "Error loading CisMapper database", e);
+          return;
+        }
+        context.setAttribute(CISMAPPER_DB_KEY, db2);
+        if (db != null) delayedCleanup.offer(db);
+      }
+    }
+
     private void updateGomoDb() {
       GomoDBList db = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
       File currentCsv = (db == null ? null : db.getCSV());
@@ -168,12 +192,12 @@ public void contextDestroyed(ServletContextEvent sce) {
       if (foundCsv == null) return;
       if (currentCsv == null || !foundCsv.equals(currentCsv) ||
           db.lastModified() != foundCsv.lastModified()) {
-        if (currentCsv != null) logger.log(Level.INFO, "Found a changed gomo database csv at " + foundCsv);
+        if (currentCsv != null) logger.log(Level.INFO, "Found a changed GoMo database csv at " + foundCsv);
         GomoDBList db2;
         try {
            db2 = new GomoDBList(foundCsv);
         } catch (Exception e) {
-          logger.log(Level.SEVERE, "Error loading gomo database", e);
+          logger.log(Level.SEVERE, "Error loading GoMo database", e);
           return;
         }
         context.setAttribute(GOMO_DB_KEY, db2);
@@ -195,6 +219,7 @@ public void contextDestroyed(ServletContextEvent sce) {
         db.cleanup();
       }
       updateMotifDb();
+      updateCismapperDb();
       updateGomoDb();
     }
   }

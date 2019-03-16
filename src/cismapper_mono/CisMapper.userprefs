@@ -1,0 +1,84 @@
+﻿<Properties StartupItem="CisMapper/CisMapper.csproj" RefactoringSettings.EnableRefactorings="True">
+  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
+  <MonoDevelop.Ide.Workbench ActiveDocument="Analyses/PredictLinks.cs">
+    <Files>
+      <File FileName="Analyses/MapStats.cs" Line="1" Column="1" />
+      <File FileName="Analyses/IAnalysisExecutor.cs" Line="1" Column="1" />
+      <File FileName="Genomics/FastqParser.cs" Line="1" Column="1" />
+      <File FileName="Genomics/Alphabets.cs" Line="1" Column="1" />
+      <File FileName="Genomics/FastqEntry.cs" Line="1" Column="1" />
+      <File FileName="CisMapper/MainClass.cs" Line="1" Column="1" />
+      <File FileName="Genomics/Trie/Trie.cs" Line="1" Column="1" />
+      <File FileName="Genomics/Trie/TrieNode.cs" Line="1" Column="1" />
+      <File FileName="Genomics/KmerCollection.cs" Line="1" Column="1" />
+      <File FileName="Data/Plots.cs" Line="1" Column="1" />
+      <File FileName="Analyses/MapFilter.cs" Line="1" Column="1" />
+      <File FileName="Analyses/CorrelationMapBuilder.cs" Line="1" Column="1" />
+      <File FileName="Analyses/MapBuilder.cs" Line="390" Column="100" />
+      <File FileName="Analyses/NullMapBuilder.cs" Line="1" Column="1" />
+      <File FileName="Genomics/RegulatoryMap.cs" Line="146" Column="1" />
+      <File FileName="Genomics/MapLink.cs" Line="83" Column="25" />
+      <File FileName="Analyses/BaseData.cs" Line="162" Column="71" />
+      <File FileName="Genomics/BedFile.cs" Line="303" Column="35" />
+      <File FileName="Shared/RegressionConfig.cs" Line="1" Column="1" />
+      <File FileName="Genomics/LocusRegulatoryMap.cs" Line="1" Column="1" />
+      <File FileName="Genomics/TssRegulatoryMap.cs" Line="1" Column="1" />
+      <File FileName="Analyses/BaseMapData.cs" Line="1" Column="1" />
+      <File FileName="Analyses/ConvertMapToScoredRegionPairs.cs" Line="114" Column="71" />
+      <File FileName="Analyses/BrowserTrackFromMap.cs" Line="122" Column="41" />
+      <File FileName="Analyses/ChIPSeqPeakBias.cs" Line="57" Column="75" />
+      <File FileName="Analyses/ConvertContactsToMap.cs" Line="105" Column="73" />
+      <File FileName="Analyses/Elements/LocusFileElement.cs" Line="51" Column="20" />
+      <File FileName="Shared/ConfigBase.cs" Line="1" Column="1" />
+      <File FileName="Shared/Base.cs" Line="1" Column="1" />
+      <File FileName="Genomics/GtfGencodeFile.cs" Line="1" Column="1" />
+      <File FileName="Genomics/GtfExpressionFile.cs" Line="1" Column="1" />
+      <File FileName="Genomics/MapLinkFilter.cs" Line="1" Column="1" />
+      <File FileName="Analyses/Elements/AnalysisElement.cs" Line="1" Column="1" />
+      <File FileName="Analyses/PredictLinks.cs" Line="30" Column="45" />
+      <File FileName="Analyses/PredictionBase.cs" Line="290" Column="2" />
+      <File FileName="Genomics/Genomics.cs" Line="149" Column="1" />
+      <File FileName="Genomics/CuffDiffFile.cs" Line="1" Column="1" />
+      <File FileName="Data/AxisDescription.cs" Line="1" Column="1" />
+      <File FileName="Data/OutputFiles.cs" Line="1" Column="1" />
+      <File FileName="Data/PlotDescription.cs" Line="1" Column="1" />
+      <File FileName="Data/Functions.cs" Line="1" Column="1" />
+      <File FileName="Data/Regression.cs" Line="1" Column="1" />
+      <File FileName="Genomics/TRFScorer.cs" Line="1" Column="1" />
+      <File FileName="Shared/Args.cs" Line="1" Column="1" />
+      <File FileName="Analyses/PredictElements.cs" Line="42" Column="21" />
+      <File FileName="Analyses/PredictTargets.cs" Line="1" Column="1" />
+      <File FileName="Data/Tables.cs" Line="96" Column="1" />
+    </Files>
+    <Pads>
+      <Pad Id="ProjectPad">
+        <State name="__root__">
+          <Node name="CisMapper" expanded="True">
+            <Node name="Analyses" expanded="True">
+              <Node name="Elements" expanded="True" />
+            </Node>
+            <Node name="CisMapper" expanded="True" selected="True" />
+            <Node name="Data" expanded="True" />
+            <Node name="Genomics" expanded="True">
+              <Node name="Trie" expanded="True" />
+            </Node>
+            <Node name="Shared" expanded="True" />
+          </Node>
+        </State>
+      </Pad>
+      <Pad Id="MonoDevelop.Debugger.WatchPad">
+        <State />
+      </Pad>
+    </Pads>
+  </MonoDevelop.Ide.Workbench>
+  <MonoDevelop.Ide.DebuggingService.Breakpoints>
+    <BreakpointStore>
+      <Breakpoint file="/Users/timoc/bioinf/tim/source/CisMapper1.0/Analyses/PredictionBase.cs" line="147" column="1" />
+      <Breakpoint file="/Users/timoc/bioinf/tim/source/CisMapper1.0/Analyses/BrowserTrackFromMap.cs" line="110" column="1" />
+    </BreakpointStore>
+  </MonoDevelop.Ide.DebuggingService.Breakpoints>
+  <MonoDevelop.Ide.DebuggingService.PinnedWatches>
+    <Watch file="CisMapper/ContactValidation.cs" line="612" offsetX="1351" offsetY="9165" expression="confidenceLinks" liveUpdate="False" />
+    <Watch file="Analyses/DistanceExpressionCorrelation.cs" line="468" offsetX="426" offsetY="7005" expression="covered.Count" liveUpdate="False" />
+  </MonoDevelop.Ide.DebuggingService.PinnedWatches>
+</Properties>

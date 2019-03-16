@@ -5,6 +5,17 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
   centrimo_example_output_files/site_counts.txt \
+  cismapper_example_output_files/build_map_msgs.txt \
+  cismapper_example_output_files/cismapper.html \
+  cismapper_example_output_files/gene_elements.tsv \
+  cismapper_example_output_files/gene_targets.tsv \
+  cismapper_example_output_files/HistLev.H3k27ac.tsv \
+  cismapper_example_output_files/HistLev.H3k4me3.tsv \
+  cismapper_example_output_files/links.tsv \
+  cismapper_example_output_files/progress_log.txt \
+  cismapper_example_output_files/TrEx.tsv \
+  cismapper_example_output_files/tss_elements.tsv \
+  cismapper_example_output_files/tss_targets.tsv \
   dreme_example_output_files/dreme.html \
   dreme_example_output_files/dreme.txt \
   dreme_example_output_files/dreme.xml \
