@@ -162,6 +162,7 @@ EXTRA_DIST = \
 	Tools/RegressionHelpers.R
 
 CLEANFILES = \
+	cismapper.exe \
 	Analyses.dll \
 	Data.dll \
 	Genomics.dll \

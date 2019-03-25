@@ -157,13 +157,13 @@ public class ShowCismapperDBs extends HttpServlet {
       HTMLSub out = listingTemplate.toSub();
       out.set("name", listing.getName());
       out.set("description", listing.getDescription());
-      out.set("genome_release", listing.getGenomeRelease());
-      out.set("tissues", listing.getTissues().replace(",", " "));
-      out.set("histone_names", listing.getHistoneNames().replace(",", " "));
-      out.set("max_link_distances", listing.getMaxLinkDistances().replace(",", " "));
-      out.set("rna_source", listing.getRnaSource());
       try {
         CismapperDB cismapperDB = cismapperDBList.getCismapperListing(listing.getID());
+        out.set("genome_release", cismapperDB.getGenomeRelease());
+        out.set("tissues", cismapperDB.getTissues().replace(",", " "));
+        out.set("histone_names", cismapperDB.getHistoneNames().replace(",", " "));
+        out.set("max_link_distances", cismapperDB.getMaxLinkDistances().replace(",", " "));
+        out.set("rna_source", cismapperDB.getRnaSource());
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error querying CISMAPPER listing",  e);
       }

@@ -116,7 +116,6 @@ public final class SQL {
     "  PRIMARY KEY (listingId)\n" +
     ")";
 
-  /** Create a table to store information about a CisMapper database */
   public static final String CREATE_TBL_GOMO_SECONDARY =
     "CREATE TABLE tblGomoSecondary (\n" +
     "  listingId INTEGER REFERENCES tblListing (id),\n" +

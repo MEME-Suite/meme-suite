@@ -200,12 +200,21 @@ void momo_print_motifs(
       motif_png[0] = '\0';
       strncat(motif_png, motif_name, strlen(motif_name));
       strncat(motif_png, ".png", 4);
+      // Replace [] wight bd because square brackets are significant in URI.
+      int n; 
+      for (n=0; n<strlen(motif_name); n++) {
+        if (motif_png[n] == '[') { 
+          motif_png[n] = 'b';
+        } else if (motif_png[n] == ']') {
+          motif_png[n] = 'd';
+        }
+      }
       
       char* logo_file = mm_malloc(strlen(options.output_dirname) + strlen(motif_name) + 2);
       logo_file[0] = '\0';
       strncat(logo_file, options.output_dirname, strlen(options.output_dirname));
       strncat(logo_file, "/", 1);
-      strncat(logo_file, motif_name, strlen(motif_name));
+      strncat(logo_file, motif_png, strlen(motif_name));
       CL_create1(currmotif, false, false, "MoMo", logo_file, false, true);
       
       double score = currmotifinfo->score;
@@ -230,7 +239,7 @@ void momo_print_motifs(
 	  bg_matches = currmotifinfo->abg_matches;
 	  bg_size = currmotifinfo->abg_size;
         }
-        fold = (double) fg_matches*bg_size / (bg_matches*fg_size);
+        fold = (bg_matches*fg_size != 0) ? (double) fg_matches*bg_size / (bg_matches*fg_size) : 0;
 
         // Get p-value, adjusted p-value and E-value.
 
