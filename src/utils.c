@@ -1043,10 +1043,41 @@ bool file_executable(char* file_path) {
       );
     }
   }
-  //stat worked, now check if it's a regular executable
+  // stat worked, now check if it's a regular executable
   if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return false;
   return true;
-}
+} // file_executable
+
+/************************************************************************
+ *  Is a file a directory?
+ ************************************************************************/
+bool file_directory(char* file_path) {
+
+  struct stat file_status;
+
+  // Is there a path at all?
+  if (file_path == NULL) {
+    return false;
+  }
+  
+  // Does the file exist?
+  if (stat(file_path, &file_status)) {
+    if (errno == ENOENT) {
+      // stat failed because the path doesn't exist.
+      return false;
+    } else {
+      // stat failed for some other reason
+      die(
+        "Unable to check for status of file '%s'.\n"
+        "Error: %s.\n",
+        file_path,
+        strerror(errno)
+      );
+    }
+  }
+  // stat worked, now check if it's a directory
+  return (S_ISDIR(file_status.st_mode));
+} // file_directory
 
 /******************************************************************
  * This function copies the contents of the file named by the first
@@ -1263,7 +1294,7 @@ char *get_command_line(int argc, char* argv[]) {
   for (i = 0; i < argc; i++) {
     char *nextword = (i == 0) ? basename(argv[0]) : argv[i];
     int arg_length = strlen(nextword) + 2; // +1 for leading space,
-                                          // +1 for trailing null
+                                           // +1 for trailing null
     // Put argument in quotes if it contains white space.
     bool has_whitespace = strchr(nextword, ' ') || strchr(nextword, '\t');
     if (has_whitespace) arg_length += 2;

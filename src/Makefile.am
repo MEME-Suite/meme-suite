@@ -61,6 +61,7 @@ SYMLINK_FILES = \
 PROGS = \
   ame \
   centrimo \
+  new_cismapper \
   fimo \
   glam2 \
   glam2scan \
@@ -259,6 +260,10 @@ beadstring_SOURCES = beadstring.c
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
+
+new_cismapper_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+new_cismapper_LDADD = libcommon.la $(LIBXML2_LIBS)
+new_cismapper_SOURCES = new_cismapper.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS)

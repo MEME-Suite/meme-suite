@@ -1,0 +1,475 @@
+/********************************************************************
+ * FILE: cismapper.c
+ * AUTHOR: Timothy Bailey
+ * CREATE DATE: 26/03/2011
+ * PROJECT: MEME suite
+ * COPYRIGHT: 2019, UNR
+ ********************************************************************/
+
+#define DEFINE_GLOBALS
+#include <assert.h>
+#include <getopt.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+#include <math.h>
+#include <stdlib.h>
+#include <libgen.h> // for basename
+#include <regex.h>
+#include "matrix.h"
+#include "binomial.h"
+#include "config.h"
+#include "dir.h"
+#include "html-monolith.h"
+#include "io.h"
+#include "projrel.h"
+#include "string-list.h"
+#include "utils.h"
+#include "regex-utils.h"
+
+#include <sys/resource.h>
+#include <stdarg.h>
+#include <unistd.h>
+
+#define START_WORD "[[:<:]]"
+#define END_WORD "[[:>:]]"
+
+#define remove_trailing_slash(x) { \
+  int len = strlen(x); \
+  if ((x)[len-1] == '/') {(x)[len-1] = '\0';} \
+}
+
+const bool mouse = false;
+char *out_dir = "cismapper_out";
+char *tissue = "None";
+char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562";
+char *hrd = mouse ? "cismapper_databases/Mouse/Encode/Histone" : "cismapper_databases/Human/Encode/Histone";
+char *hnames = mouse ? "H3k27ac" : "H3k27ac,H3k4me3";
+char *mlds = mouse ? "500000" : "500000,1000";
+char *erd = mouse ? "cismapper_databases/Mouse/Encode/Expression" : "cismapper_databases/Human/Encode/Expression";
+char *eft = mouse ? "bed" : "gtf";
+char *rtype_list = "LongPap LongPapMouse LongPam Short Cage";	// legal RNA expression types
+char *afile = mouse ? "cismapper_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf";
+char *atype = "Gencode";
+char *atype_list = "Gencode RefSeq";				// not an input argument
+char *ttypes = "protein_coding,processed_transcript";
+const int mfc = 7;
+const double mme = 2;
+const double mhs = 0.05;
+const bool nostatus = false;
+const bool nomap = false;
+const bool remove_map = false;
+
+
+const char* TEMPLATE_FILENAME = "cismapper_template.html";
+const char* TSV_FILENAME = "cismapper.tsv"; // Name of TSV cismapper output
+const char* HTML_FILENAME = "cismapper.html"; // Name of HTML cismapper output
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+// Structure for tracking cismapper command line parameters.
+typedef struct options {
+  char *locus_file; 		// name of file containing loci
+  char *rna_source;		// type of RNA expression data
+  char *output_dirname; 	// name of the output directory
+  bool allow_clobber; 		// allow overwriting of files in output directory
+  char *tissues;		// comma-separated list of tissues
+  char *histone_root;		// root directory for histone files
+  char *histone_names;		// comma-separated list of histone mods
+  char *max_link_distances;	// comma-separated list of max distance between RE and target
+  char *expression_root;	// root directory for expression files
+  char *expression_file_type;	// file extension of RNA expression files
+  char *annotation_file_name;	// name of the file with gene and start site annotation
+  char *annotation_type;	// type of anotation (GenCode|RefSeq)
+  char *transcript_types;	// allowed types of transcripts 
+  int min_feature_count; 	// links must have this many tissues
+  int min_max_expression; 	// max expression of target must be at least this
+  double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
+  char *desc; 			// description of job
+  char *fdesc;			// file containing description
+  bool nostatus;		// print progress reports to terminal
+  bool nomap; 			// don't create new map
+  bool remove_map; 		// delete existing map
+} CISMAPPER_OPTIONS_T;
+
+bool test_word_in_list(
+  char *name,			// name to print if error
+  char *word,			// exact word to match
+  char *word_list		// words separated by white space
+);
+
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(bool msg, char *format, ...) {
+  va_list argp;
+  char *usage = 
+    "\n"
+    "Usage: cismapper [options] <locus_file> <rna_source>\n"
+    "\n"
+    "   Options:\n"
+    "    --o <dir>                      output to the specified directory; default: %s\n"
+    "    --oc <dir>                     output to the specified directory; default: %s\n"
+    "    --tissues <tissues>            comma-separated list (no spaces) of tissue names that are the\n"
+    "                                   sources of the histone and expression data;\n"
+    "                                          default: %s\n"
+    "    --histone-root <hrd>           histone root directory; default: %s\n"
+    "                                          histone files should be in subfolders '<hrd>/<t>'\n"
+    "                                          where <t> is one of the tissue names in <tissues>\n"
+    "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: %s\n"
+    "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*broadPeak'\n"
+    "                                          where <t> is one of the tissue names in <tissues>\n"
+    "                                          and <hname> is one of the histone names listed in <hnames>\n"
+    "    --max-link-distances <mlds>    comma-separated list (no spaces) of maximum distances\n"
+    "                                          between an RE and its target;\n"
+    "                                          default: %s\n"
+    "                                          Note: there must be one distance for each histone name in <hnames>\n"
+    "    --expression-root <erd>        expression root directory;\n"
+    "                                          default: %s\n"
+    "                                          Note: expression files should be in subfolders '<erd>/<t>'\n"
+    "                                          where <t> is one of the tissue names in <tissues>\n"
+    "    --expression-file-type <eft>   file type of expression files; default: %s\n"
+    "                                          expression file names must match '<erd>/<t>/<rna_source>.<eft>'\n"
+    "                                          where <t> is one of the tissue names in <tissues>\n"
+    "    --annotation-file-name <afile> annotation file name;\n"
+    "                                          default: %s\n"
+    "    --annotation-type <atype>      type of annotation [Gencode|RefSeq]; default: %s\n"
+    "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
+    "                                          default: %s\n"
+    "    --min-feature-count <mfc>      only consider links where there is both histone and\n"
+    "                                   expression data for at least this many tissues: default: %d\n"
+    "    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
+    "                                   the target to be included in the map; default: %f\n"
+    "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
+    "                                          output; default: %f\n"
+    "    --desc <text>                  plain text description of the job\n"
+    "    --fdesc <file>                 file containing plain text description of the job\n"
+    "    --nomap                        use existing map file in output directory; default: build map\n"
+    "    --remove-map                   delete the map file when done\n"
+    "    --nostatus                     don't print progress reports to the terminal\n"
+    "    --verbosity 1|2|3|4|5		level of information messages output to terminal\n"
+    "    --help				display the usage message and exit\n"
+    "    --version                      show version and exit\n"
+    ;
+  if (format) {
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+  }
+  if (msg) {
+    fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, hnames, mlds, erd, eft, afile, atype, ttypes, mfc, mme, mhs);
+  } else {
+    fprintf(stderr, "Type 'cismapper --help' for more information.\n");
+  }
+  fflush(stderr);
+  exit(EXIT_FAILURE);
+}
+
+// An easy way of assigning a number to each option.
+// Be careful that there are not more than 62 options as otherwise the value
+// of '?' will be used.
+enum Opts {
+  OPT_LOCUS_FILE, OPT_RNA_SOURCE,
+  OPT_O, OPT_OC,
+  OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
+  OPT_EXPRESSION_ROOT, OPT_EXPRESSION_FILE_TYPE, 
+  OPT_ANNOTATION_FILE_NAME, OPT_ANNOTATION_TYPE, OPT_TRANSCRIPT_TYPES, 
+  OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_MAX_HTML_SCORE, 
+  OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
+  OPT_VERBOSITY, OPT_HELP, OPT_VERSION
+};
+
+/***********************************************************************
+ Process command line options and return the command line string.
+ ***********************************************************************/
+static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *options) {
+  struct option cismapper_options[] = {
+    {"o", required_argument, NULL, OPT_O},
+    {"oc", required_argument, NULL, OPT_OC},
+    {"tissues", required_argument, NULL, OPT_TISSUES},
+    {"histone-root", required_argument, NULL, OPT_HISTONE_ROOT},
+    {"histone-names", required_argument, NULL, OPT_HISTONE_NAMES},
+    {"max-link-distances", required_argument, NULL, OPT_MAX_LINK_DISTANCES},
+    {"expression-root", required_argument, NULL, OPT_EXPRESSION_ROOT},
+    {"expression-file-type", required_argument, NULL, OPT_EXPRESSION_FILE_TYPE},
+    {"annotation-file-name", required_argument, NULL, OPT_ANNOTATION_FILE_NAME},
+    {"annotation-type", required_argument, NULL, OPT_ANNOTATION_TYPE},
+    {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
+    {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
+    {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
+    {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
+    {"desc", required_argument, NULL, OPT_DESC},
+    {"fdesc", required_argument, NULL, OPT_FDESC},
+    {"nomap", no_argument, NULL, OPT_NOMAP},
+    {"remove-map", no_argument, NULL, OPT_REMOVE_MAP},
+    {"verbosity", required_argument, NULL, OPT_VERBOSITY},
+    {"help", no_argument, NULL, OPT_HELP},
+    {"version", no_argument, NULL, OPT_VERSION},
+    {NULL, 0, NULL, 0} //boundary indicator
+  };
+  // Make sure options are set to defaults.
+  memset(options, 0, sizeof(CISMAPPER_OPTIONS_T));
+  options->output_dirname = out_dir;
+  options->allow_clobber = true;
+  options->locus_file = NULL;
+  options->rna_source = NULL;
+  options->tissues = tissues;
+  options->histone_root = hrd;
+  options->histone_names = hnames;
+  options->max_link_distances = mlds;
+  options->expression_root = erd;
+  options->expression_file_type = eft;
+  options->annotation_file_name = afile;
+  options->annotation_type = atype;
+  options->transcript_types = ttypes;
+  options->min_feature_count = mfc;
+  options->min_max_expression = mme;
+  options->max_html_score = mhs;
+  options->desc = NULL;
+  options->fdesc = NULL;
+  options->nomap = nomap;
+  verbosity = NORMAL_VERBOSE;
+
+  // process arguments
+  while (1) {
+    int opt = getopt_long_only(argc, argv, "", cismapper_options, NULL);
+    if (opt == -1) break;
+    switch (opt) {
+      case OPT_O: // Set output directory with no clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = false;
+        break;
+      case OPT_OC: // Set output directory with clobber
+        options->output_dirname = optarg;
+        options->allow_clobber = true;
+        break;
+      case OPT_TISSUES:
+        options->tissues = optarg;
+        break;
+      case OPT_HISTONE_ROOT:
+        options->histone_root = optarg;
+        break;
+      case OPT_HISTONE_NAMES:
+        options->histone_names = optarg;
+        break;
+      case OPT_MAX_LINK_DISTANCES:
+        options->max_link_distances = optarg;
+        break;
+      case OPT_EXPRESSION_ROOT:
+        options->expression_root = optarg;
+        break;
+      case OPT_EXPRESSION_FILE_TYPE:
+        options->expression_file_type = optarg;
+        break;
+      case OPT_ANNOTATION_FILE_NAME:
+        options->annotation_file_name = optarg;
+        break;
+      case OPT_ANNOTATION_TYPE:
+        options->annotation_type = optarg;
+        break;
+      case OPT_TRANSCRIPT_TYPES:
+        options->transcript_types = optarg;
+        break;
+      case OPT_MIN_FEATURE_COUNT:
+	options->min_feature_count = atoi(optarg);
+        break;
+      case OPT_MIN_MAX_EXPRESSION:
+	options->min_max_expression = atof(optarg);
+        break;
+      case OPT_MAX_HTML_SCORE:
+	options->max_html_score = atof(optarg);
+        break;
+      case OPT_DESC:
+        options->desc = optarg;
+        break;
+      case OPT_FDESC:
+        options->fdesc = optarg;
+        break;
+      case OPT_NOMAP:
+	options->nomap = true;
+        break;
+      case OPT_REMOVE_MAP:
+	options->remove_map = true;
+        break;
+      case OPT_VERBOSITY:
+        verbosity = atoi(optarg);
+        break;
+      case OPT_HELP:
+        usage(true, NULL);
+        break;
+      case OPT_VERSION:
+        fprintf(stdout, VERSION "\n");
+        exit(EXIT_SUCCESS);
+        break;
+      case '?':
+        usage(true, NULL);
+        break;
+      default: // just in case we forget to handle an option
+        die("Unhandled option %d", opt);
+    }
+  }
+
+  // Get the locus_file and rna_source.
+  if (optind < argc) options->locus_file = argv[optind++];
+  if (optind < argc) options->rna_source = argv[optind++];
+
+  // locus_file
+  if (! options->locus_file) {
+    usage(false, "You must specify a BED file with chromosomal loci on the command line with <locus_file>."); 
+  }
+
+  // rna_source
+  if (! options->rna_source ||
+    test_word_in_list("rna_source", options->rna_source, rtype_list) == false) {
+    usage(false, "You must specify a valid RNA source type on the command line.\n"
+      "Valid RNA source types are: %s", rtype_list); 
+  }
+
+  // --tissues
+  if (! strcmp(options->tissues, "")) {
+    usage(false, "You must specify a (comma-separated) list of tissues with --tissues <tissues>\n"
+      "(e.g., '%s').", tissues);
+  }
+
+  // --histone-root
+  remove_trailing_slash(options->histone_root);
+  if (!file_directory(options->histone_root)) {
+    usage(false, "Histone root directory '%s' does not exist or is not a directory.\n"
+      "You must specify a valid histone root directory with --histone-root <hrd>.", options->histone_root);
+  }
+
+  // --histone-names
+  if (strcmp(options->histone_names, "") == 0) {
+    usage(false, "You must specify a valid list of histone names with --histone-names <hnames>\n"
+      "(e.g., '%s').", hnames);
+  }
+
+  // --expression-root
+  remove_trailing_slash(options->expression_root);
+  if (!file_directory(options->expression_root)) {
+    usage(false, "Expression root directory '%s' does not exist or is not a directory.\n"
+      "You must specify a valid expression root directory with --expression-root <erd>.", options->expression_root);
+  }
+
+  // --expression-file-type
+  if (strcmp(options->expression_file_type, "") == 0) {
+    usage(false, "You must specify an expression file type with -expression-file-type <eft>\n"
+      "(e.g., '%s').", eft);
+  }
+
+
+  // return the command line in a string
+  return(get_command_line(argc, argv));
+
+} // process_command_line
+
+/*************************************************************************
+ * Setup the JSON writer and output a lot of pre-calculation data
+ *************************************************************************/
+static void start_json(CISMAPPER_OPTIONS_T* options, int argc, char** argv, 
+  HTMLWR_T** html_out, JSONWR_T** json_out) {
+  int i;
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  // setup html monolith writer
+  json = NULL;
+  if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
+    htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
+    htmlwr_replace(html, "cismapper_data.js", "data");
+    json = htmlwr_output(html);
+    if (json == NULL) die("Template does not contain data section.\n");
+  } else {
+    DEBUG_MSG(QUIET_VERBOSE, "Failed to open html template file\n");
+    *html_out = NULL;
+    *json_out = NULL;
+    return;
+  }
+  // now output some json
+  // output some top level variables
+  jsonwr_str_prop(json, "version", VERSION);
+  jsonwr_str_prop(json, "revision", REVISION);
+  jsonwr_str_prop(json, "release", ARCHIVE_DATE);
+  jsonwr_str_prop(json, "program", "CisMapper");
+  // output cmd, have
+  jsonwr_args_prop(json, "cmd", argc, argv);
+  jsonwr_property(json, "options");
+  jsonwr_start_object_value(json);
+  jsonwr_end_object_value(json);
+  // output description
+  jsonwr_desc_prop(json, "job_description", options->fdesc, options->desc);
+  // return the html and json writers
+  *html_out = html;
+  *json_out = json;
+} // start_json
+
+/*************************************************************************
+ * Finish up JSON output and HTML output
+ *************************************************************************/
+static void end_json(HTMLWR_T* html, JSONWR_T* json) {
+  // finish writing motifs
+  if (json) jsonwr_end_array_value(json);
+  // finish writing html file
+  if (html) {
+    if (htmlwr_output(html) != NULL) {
+      die("Found another JSON replacement!\n");
+    }
+    htmlwr_destroy(html);
+  }
+} // end_json
+
+
+/*************************************************************************
+ * Test for exact presence of a word in list of words separated by whitespace.
+ *************************************************************************/
+bool test_word_in_list(
+  char *name,			// name to print if error
+  char *word,			// exact word to match
+  char *word_list		// words separated by white space
+) {
+  regex_t preg;
+  regmatch_t pmatch[1];
+  char *regex = mm_malloc(sizeof(char)*(strlen(START_WORD)+strlen(word)+strlen(END_WORD)+1));
+  strcpy(regex, START_WORD);
+  strcat(regex, word); 
+  strcat(regex, END_WORD); 
+  regcomp_or_die(name, &preg, regex, REG_EXTENDED);
+  bool found = regexec_or_die(name, &preg, word_list, 1, pmatch, 0);
+  regfree(&preg);
+  free(regex); 
+
+  return found;
+} // test_word_in_list
+
+/*************************************************************************
+ * Entry point for cismapper
+ *************************************************************************/
+int main(int argc, char *argv[]) {
+
+  CISMAPPER_OPTIONS_T options;
+  HTMLWR_T *html;
+  JSONWR_T *json;
+  
+  // command line processing
+  char *commandline = process_command_line(argc, argv, &options);
+
+  // Create output directory
+  if (create_output_directory(options.output_dirname, options.allow_clobber,
+    (verbosity >= NORMAL_VERBOSE))) {
+    die("Couldn't create output directory %s.\n", options.output_dirname);
+  }
+
+  //text_out = start_cismapper_text(&options);
+  //start_json(&options, argc, argv, &html, &json);
+
+  // finish writing files
+  //end_json(html, json);
+
+  // Clean up.
+
+  // Free the commandline.
+  free(commandline);
+
+  DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
+  return EXIT_SUCCESS;
+} // main

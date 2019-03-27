@@ -58,7 +58,7 @@
         <div class="indent">
 	  The type of RNA expression data that you are providing. This
 	  must be one of "LongPap", "LongPapMouse", "LongPam", "Short" or "Cage".
-	  See below under option <span class='popt'>-expression-file-type</span> for
+	  See below under option <span class='popt'>--expression-file-type</span> for
 	  more information.
         </div>
       </div>
@@ -68,7 +68,7 @@
         <p>
           CisMapper writes its output to files in a directory named
           <code>cismapper_out</code>, which it creates if necessary. You can change the
-          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          output directory using the <span class='popt'>--o</span> or <span class='popt'>--oc</span> options.
           The directory will contain:
         </p>
         <ul>
@@ -125,18 +125,18 @@
               <th colspan="4">General Options</th>
             </tr>
             <script>
-              wropt("all-o", {"dir": "cismapper_out"});
-              wropt("all-oc", {"dir": "cismapper_out"});
+              wropt("all-o", {"ddash": true, "dir": "cismapper_out"});
+              wropt("all-oc", {"ddash": true, "dir": "cismapper_out"});
             </script>
             <tr>
-              <td class="popt">-tissues</td>
+              <td class="popt">--tissues</td>
               <td><span class="pdat">tissues</span></td>
               <td>A comma-separated list (no spaces) of tissue names that are the
 		sources of the histone and expression data. These names are
 		assumed to also be the names of the subfolders where the
 		histone and expression data files are to be found by CisMapper.
-		See below under options <span class='popt'>-histone-root</span> and
-		<span class='popt'>-expression-root</span> for more information.
+		See below under options <span class='popt'>--histone-root</span> and
+		<span class='popt'>--expression-root</span> for more information.
 	      </td>
               <td>
 		The value of <span class="pdat">tissues</span> is set equal to
@@ -144,7 +144,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-histone-root</td>
+              <td class="popt">--histone-root</td>
               <td><span class="pdat">hrd</span></td>
               <td>
 		The root directory containing the histone modification files.
@@ -152,7 +152,7 @@
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak format</a>.
 		The histone modification files should be subdirectories under 
 		the histone root directory, where each subfolder is named according
-		to the tissue from which the data is taken.  (See option <span class='popt'>-tissues</span>,
+		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
 		above.)  The subdirectories should be named 
 		'<code>&lt;hrd&gt;/&lt;t&gt;</code>', 
 		where <code>&lt;t&gt;</code>
@@ -160,11 +160,11 @@
 		<span class="pdat">tissues</span> list.
 	      </td>
               <td>
-		The value of <span class="pdat">hrd</span> is set to '<code>MappingData/Human/Histone</code>'.
+		The value of <span class="pdat">hrd</span> is set to '<code>cismapper_databases/Human/Encode/Histone</code>'.
               </td>
             </tr>
             <tr>
-              <td class="popt">-histone-names</td>
+              <td class="popt">--histone-names</td>
               <td><span class="pdat">hnames</span></td>
               <td>
 		A comma-separated list (no spaces) of histone modification names.
@@ -180,7 +180,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-max-link-distances</td>
+              <td class="popt">--max-link-distances</td>
               <td><span class="pdat">mlds</span></td>
               <td>
 		A comma-separated list (no spaces) of maximum distances between a potential regulatory
@@ -193,14 +193,14 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-expression-root</td>
+              <td class="popt">--expression-root</td>
               <td><span class="pdat">erd</span></td>
               <td>
 		The root directory containing the RNA expression files.
 		The files are assumed to be in 
 		The RNA expression files should be subdirectories under 
 		the expression root directory, where each subfolder is named according
-		to the tissue from which the data is taken.  (See option <span class='popt'>-tissues</span>,
+		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
 		above.)  The subdirectories should be named 
 		'<code>&lt;erd&gt;/&lt;t&gt;</code>', 
 		where <code>&lt;t&gt;</code>
@@ -208,16 +208,17 @@
 		<span class="pdat">tissues</span> list.
 	      </td>
               <td>
-		The value of <span class="pdat">erd</span> is set to '<code>MappingData/Human/Expression</code>'.
+		The value of <span class="pdat">erd</span> is set to '<code>cismapper_databases/Human/Encode/Expression</code>'.
               </td>
             </tr>
             <tr>
-              <td class="popt">-expression-file-type</td>
+              <td class="popt">--expression-file-type</td>
               <td><span class="pdat">eft</span></td>
               <td>
-		The file extension of the RNA expression files.
-		The files should be in 
-		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>.
+		The file extension of the RNA expression files, which must be in 
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>.
+		The sort of GTF format must match that determined 
+		by the value of <code>&lt;rna_source&gt;</code>.
 		The RNA expression file names must match
 		'<code>&lt;erd&gt;/&lt;t&gt;/&lt;rna_source&gt;.&lt;eft&gt;</code>', 
 		where &lt;t&gt;</code> is one of the tissue names in the 
@@ -230,22 +231,22 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-annotation-file-name</td>
+              <td class="popt">--annotation-file-name</td>
               <td><span class="pdat">afile</span></td>
               <td>
 		The name of an annotation file containing information on each of the
 		genes and transcription start sites referenced in your RNA expression
 		files. The annotation file should be in the variety of
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>
-		determined by option <span class="popt">-annotation-type</span>, below.
+		determined by option <span class="popt">--annotation-type</span>, below.
 	      </td>
               <td>
 		The value of <span class="pdat">afile</span> is set to <br>
-		'<code>MappingData/Human/gencode.v7.transcripts.gtf</code>'.
+		'<code>cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf</code>'.
               </td>
             </tr>
             <tr>
-              <td class="popt">-annotation-type</td>
+              <td class="popt">--annotation-type</td>
               <td><span class="popt">GenCode</span>|&#8203;<span class="popt">RefSeq</span></td>
               <td>
 		The type of annotation file that you are providing.
@@ -255,7 +256,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-transcript-types</td>
+              <td class="popt">--transcript-types</td>
               <td><span class="pdat">ttypes</span></td>
               <td>
 		A comma-separated list (no spaces) of RNA transcript types.
@@ -268,7 +269,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-min-feature-count</td>
+              <td class="popt">--min-feature-count</td>
               <td><span class="pdat">mfc</span></td>
               <td>
 		CisMapper will only consider links where there is both histone and
@@ -279,7 +280,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-min-max-expression</td>
+              <td class="popt">--min-max-expression</td>
               <td><span class="pdat">mme</span></td>
               <td>
 		CisMapper will only consider targets (genes or transcription start sites)
@@ -292,7 +293,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-max-html-score</td>
+              <td class="popt">--max-html-score</td>
               <td><span class="pdat">mhs</span></td>
               <td>
 		Only links whose (unadjusted) score is less than or equal to 
@@ -305,7 +306,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-desc</td>
+              <td class="popt">--desc</td>
               <td><span class="pdat">text</span></td>
               <td>
 		Plain text description of this run of CisMapper, which is
@@ -316,7 +317,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-fdesc</td>
+              <td class="popt">--fdesc</td>
               <td><span class="pdat">file</span></td>
               <td>
 		A plain text file containing a description of this run of CisMapper.
@@ -327,7 +328,7 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">-noecho</td>
+              <td class="popt">--noecho</td>
               <td></td>
               <td>
 		Do not echo commands as the are run.
@@ -336,19 +337,10 @@
 		Echo commands as they are run.
               </td>
             </tr>
-            <tr>
-              <td class="popt">-nostatus</td>
-              <td></td>
-              <td>
-		Do not print progress reports to the terminal.
-	      </td>
-              <td>
-		Print progress reports to the terminal.
-              </td>
-            </tr>
             <script>
-              wropt("all-help", {"short": true});
-              wropt("all-version");
+	      wropt("all-verbosity", {"ddash": true});
+	      wropt("all-help", {"ddash": true});
+	      wropt("all-version", {"ddash": true});
             </script>
           </tbody>
         </table>
