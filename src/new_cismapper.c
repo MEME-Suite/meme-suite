@@ -55,7 +55,7 @@ char *atype = "Gencode";
 char *atype_list = "Gencode RefSeq";				// not an input argument
 char *ttypes = "protein_coding,processed_transcript";
 const int mfc = 7;
-const double mme = 2;
+const double mme = 2.0;
 const double mhs = 0.05;
 const bool nostatus = false;
 const bool nomap = false;
@@ -84,7 +84,7 @@ typedef struct options {
   char *annotation_type;	// type of anotation (GenCode|RefSeq)
   char *transcript_types;	// allowed types of transcripts 
   int min_feature_count; 	// links must have this many tissues
-  int min_max_expression; 	// max expression of target must be at least this
+  double min_max_expression; 	// max expression of target must be at least this
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   char *desc; 			// description of job
   char *fdesc;			// file containing description
@@ -337,6 +337,8 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     usage(false, "You must specify a (comma-separated) list of tissues with --tissues <tissues>\n"
       "(e.g., '%s').", tissues);
   }
+  STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
+  int num_tissues = get_num_strings(tissue_names);
 
   // --histone-root
   remove_trailing_slash(options->histone_root);
@@ -350,6 +352,8 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     usage(false, "You must specify a valid list of histone names with --histone-names <hnames>\n"
       "(e.g., '%s').", hnames);
   }
+  STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
+  int num_histones = get_num_strings(histones);
 
   // --expression-root
   remove_trailing_slash(options->expression_root);
@@ -360,15 +364,60 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
 
   // --expression-file-type
   if (strcmp(options->expression_file_type, "") == 0) {
-    usage(false, "You must specify an expression file type with -expression-file-type <eft>\n"
+    usage(false, "You must specify an expression file type with --expression-file-type <eft>\n"
       "(e.g., '%s').", eft);
   }
 
+  // --max-link-distance
+  STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
+  int num_distances = get_num_strings(distances);
+  for (i=0; i<num_distances; i++) {
+    int distance = atoi(get_nth_string(i, distances));
+    if (distance <= 1) usage(false, "Illegal value for value-%d in --max-link-distances <mlds>: %s\n"
+        "Must be > 0.", i+1, get_nth_string(i, distances));
+  } 
+  free_string_list(distances);
+  if (num_distances != num_histones) {
+    usage(false, "There must be the same number of (comma-separated) values in -max-link-distances as -histone-names:\n"
+     "  '%s' (%d) vs '%s' (%d)\n.", options->max_link_distances, num_distances,
+     options->histone_names, num_histones);
+  }
+
+  // --annotation-file-name
+  if (! file_exists(options->annotation_file_name)) {
+    usage(false, "Annotation file '%s' not found.\n"
+      "You must specify a valid annotation file with --annotation-file-name <afile>.", 
+      options->annotation_file_name);
+  }
+
+  // --annotation-type
+  if (test_word_in_list("annotation_type", options->annotation_type, atype_list) == false) {
+    usage(false, "Invalid annotation type: '%s'.\n"
+      "Valid types are: %s\n", options->annotation_type, atype_list);
+  }
+
+  // min-feature-count
+  if (options->min_feature_count <= 2) {
+    usage(false, "Illegal value for --min-feature-count <mfc>: %d.  Must be > 2.", 
+      options->min_feature_count);
+  }
+
+  // min-max-expression
+  if (options->min_max_expression < 1) {
+    usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 1.", 
+      options->min_max_expression);
+  }
+
+  // max-html-score
+  if (options->max_html_score <= 0 || options->max_html_score > 1) {
+    usage(false, "Illegal value for --max-html-score <mhs>: %f.  Must be >0 and <=1.",
+      options->max_html_score);
+  }
+
+  //fprintf(stderr, "d: %d\n", distance);
+  //write_string_list("\n", distances, stderr);
+
   // check that there are enough histone and expression files for the given tissues
-  STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
-  int num_histones = get_num_strings(histones);
-  STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
-  int num_tissues = get_num_strings(tissue_names);
   int histone_root_len = strlen(options->histone_root);
   for (i=0; i<num_histones; i++) {
     char *histone = get_nth_string(i, histones);
@@ -381,25 +430,12 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       strcpy(histone_dir, options->histone_root);
       strcat(histone_dir, "/"); 
       strcat(histone_dir, tissue); 
-fprintf(stderr, "histone_dir %s\n", histone_dir);
       STRING_LIST_T *histone_listing = list_directory(histone_dir);
-      write_string_list("\n", histone_listing, stderr);
+fprintf(stderr, "histone_dir %s\n", histone_dir);
+write_string_list("\n", histone_listing, stderr);
       free_string_list(histone_listing);
     } // tissue
   } // histone
-
-  // --max-link-distance
-  STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
-  int num_distances = get_num_strings(distances);
-  for (i=0; i<num_distances; i++) {
-    int distance = atoi(get_nth_string(i, distances));
-    if (distance <= 1) usage(false, "Illegal value for value-%d in -max-link-distances <mlds>: %s\n"
-        "Must be > 0.", i+1, get_nth_string(i, distances));
-  } 
-  free_string_list(distances);
-
-  //fprintf(stderr, "d: %d\n", distance);
-  //write_string_list("\n", distances, stderr);
 
 
   // return the command line in a string
