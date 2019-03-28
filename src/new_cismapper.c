@@ -26,6 +26,7 @@
 #include "string-list.h"
 #include "utils.h"
 #include "regex-utils.h"
+#include "string-builder.h"
 
 #include <sys/resource.h>
 #include <stdarg.h>
@@ -41,7 +42,7 @@
 }
 
 const bool mouse = false;
-char *out_dir = "cismapper_out";
+char *out_dir = "new_cismapper_out";
 char *tissue = "None";
 char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562";
 char *hrd = mouse ? "cismapper_databases/Mouse/Encode/Histone" : "cismapper_databases/Human/Encode/Histone";
@@ -57,10 +58,8 @@ char *ttypes = "protein_coding,processed_transcript";
 const int mfc = 7;
 const double mme = 2.0;
 const double mhs = 0.05;
-const bool nostatus = false;
 const bool nomap = false;
 const bool remove_map = false;
-
 
 const char* TEMPLATE_FILENAME = "cismapper_template.html";
 const char* TSV_FILENAME = "cismapper.tsv"; // Name of TSV cismapper output
@@ -88,7 +87,6 @@ typedef struct options {
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   char *desc; 			// description of job
   char *fdesc;			// file containing description
-  bool nostatus;		// print progress reports to terminal
   bool nomap; 			// don't create new map
   bool remove_map; 		// delete existing map
 } CISMAPPER_OPTIONS_T;
@@ -151,7 +149,6 @@ static void usage(bool msg, char *format, ...) {
     "    --fdesc <file>                 file containing plain text description of the job\n"
     "    --nomap                        use existing map file in output directory; default: build map\n"
     "    --remove-map                   delete the map file when done\n"
-    "    --nostatus                     don't print progress reports to the terminal\n"
     "    --verbosity 1|2|3|4|5		level of information messages output to terminal\n"
     "    --help				display the usage message and exit\n"
     "    --version                      show version and exit\n"
@@ -163,13 +160,14 @@ static void usage(bool msg, char *format, ...) {
     fprintf(stderr, "\n");
   }
   if (msg) {
-    fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, hnames, mlds, erd, eft, afile, atype, ttypes, mfc, mme, mhs);
+    fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, 
+      hnames, mlds, erd, eft, afile, atype, ttypes, mfc, mme, mhs);
   } else {
     fprintf(stderr, "Type 'cismapper --help' for more information.\n");
   }
   fflush(stderr);
   exit(EXIT_FAILURE);
-}
+} // usage
 
 // An easy way of assigning a number to each option.
 // Be careful that there are not more than 62 options as otherwise the value
@@ -326,8 +324,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
 
   // rna_source
-  if (! options->rna_source ||
-    test_word_in_list("rna_source", options->rna_source, rtype_list) == false) {
+  if (! options->rna_source || !test_word_in_list("rna_source", options->rna_source, rtype_list)) {
     usage(false, "You must specify a valid RNA source type on the command line.\n"
       "Valid RNA source types are: %s", rtype_list); 
   }
@@ -391,7 +388,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
 
   // --annotation-type
-  if (test_word_in_list("annotation_type", options->annotation_type, atype_list) == false) {
+  if (!test_word_in_list("annotation_type", options->annotation_type, atype_list)) {
     usage(false, "Invalid annotation type: '%s'.\n"
       "Valid types are: %s\n", options->annotation_type, atype_list);
   }
@@ -419,24 +416,63 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
 
   // check that there are enough histone and expression files for the given tissues
   int histone_root_len = strlen(options->histone_root);
+  STR_T *dir = str_create(1000);
+  STR_T *regex = str_create(100);
+  char *eq = "====================";
   for (i=0; i<num_histones; i++) {
     char *histone = get_nth_string(i, histones);
-    if (verbosity >= NORMAL_VERBOSE)
+    int n_both = 0;
+    if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Checking for histone (%s) and expression data for the given tissues...\n\n", histone);
+      fprintf(stderr, "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
+      fprintf(stderr, "%-20.20s %10.10s %10.10s %10.10s %10.10s\n", eq, eq, eq, eq, eq);
+    }
     for (j=0; j<num_tissues; j++) {
       char *tissue = get_nth_string(j, tissue_names);
-      int tissue_len = strlen(tissue);
-      char *histone_dir = mm_malloc(sizeof(char)*(histone_root_len + 1 + tissue_len + 1));
-      strcpy(histone_dir, options->histone_root);
-      strcat(histone_dir, "/"); 
-      strcat(histone_dir, tissue); 
-      STRING_LIST_T *histone_listing = list_directory(histone_dir);
-fprintf(stderr, "histone_dir %s\n", histone_dir);
-write_string_list("\n", histone_listing, stderr);
+      // get listing of histone directory for current tissue
+      // and test if a broadPeak file is in the listing
+      str_setf(dir, "%s/%s", options->histone_root, tissue);
+      STRING_LIST_T *histone_listing = list_directory(str_internal(dir));
+      str_setf(regex, ".*%s.*broadPeak", histone);
+      bool found_histone = have_regex(str_internal(regex), histone_listing);
       free_string_list(histone_listing);
-    } // tissue
-  } // histone
 
+      // get listing of expression directory for current tissue
+      // and test if it contains a file with the correct name: <expression_root>/<tissue>/<rna_source>.<eft>
+      str_setf(dir, "%s/%s", options->expression_root, tissue);
+      STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
+      str_setf(regex, "%s[.]%s", options->rna_source, options->expression_file_type);
+      bool found_expression = have_regex(str_internal(regex), expression_listing);
+      free_string_list(expression_listing);
+
+      bool found_both = (found_histone && found_expression);
+      if (found_both) n_both++;
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(stderr, "%-20s %10s %10s %10s %10d\n", 
+          tissue, found_histone ? "yes" : "no", 
+          found_expression ? "yes" : "no", found_both ? "yes" : "no", 
+          n_both);
+      }
+    } // tissue
+    if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "\n");
+    // check that there are enough tissues with both expression and histone data
+    if (n_both < options->min_feature_count) {
+      usage(false, "The number of tissues with both histone and expression data is too small (%d < %d).\n"
+	"Check that your files are in the correct locations or lower --min-feature-count.\n\n"
+	"Based on your command line, histone files should be in the path\n\t'%s/<t>/*%s*broadPeak'\n"
+	"and expression files should be in the path\n\t'%s/<t>/%s.%s',\n"
+	"where <t> is one of the tissues in the list\n\t'%s'.\n",
+	n_both, options->min_feature_count, options->histone_root, histone,
+	options->expression_root, options->rna_source, options->expression_file_type,
+	options->tissues
+      );
+    }
+  } // histone
+  (void) str_destroy(dir, false);
+  (void) str_destroy(regex, false);
+
+  free_string_list(tissue_names);
+  free_string_list(histones);
 
   // return the command line in a string
   return(get_command_line(argc, argv));
@@ -508,14 +544,13 @@ bool test_word_in_list(
 ) {
   regex_t preg;
   regmatch_t pmatch[1];
-  char *regex = mm_malloc(sizeof(char)*(strlen(START_WORD)+strlen(word)+strlen(END_WORD)+1));
-  strcpy(regex, START_WORD);
-  strcat(regex, word); 
-  strcat(regex, END_WORD); 
-  regcomp_or_die(name, &preg, regex, REG_EXTENDED);
+  STR_T *regex = str_create(100);
+
+  str_setf(regex, "%s%s%s", START_WORD, word, END_WORD);
+  regcomp_or_die(name, &preg, str_internal(regex), REG_EXTENDED);
   bool found = regexec_or_die(name, &preg, word_list, 1, pmatch, 0);
+  (void) str_destroy(regex, false); 
   regfree(&preg);
-  free(regex); 
 
   return found;
 } // test_word_in_list

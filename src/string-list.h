@@ -25,14 +25,6 @@ STRING_LIST_T* new_string_list
   ();
 
 /*************************************************************************
- * Create a new string list by splitting a string on a separator character.
- *************************************************************************/
-STRING_LIST_T* new_string_list_char_split(
-  char separator,		// split on this single character
-  char *string			// string to split
-);
-
-/*************************************************************************
  * Get the length of the longest string in a list.
  *************************************************************************/
 int max_string_length
@@ -144,6 +136,13 @@ bool have_substring
    STRING_LIST_T*  a_list);
 
 /*************************************************************************
+ * Does a given POSIX regular expression appear in a given list?
+ *************************************************************************/
+bool have_regex
+  (char *a_regex,               // POSIX regular expression
+   STRING_LIST_T* a_list);
+
+/*************************************************************************
  * Return index of a string in the given list.
  * Returns -1 if string is not in list.
  *************************************************************************/
@@ -191,7 +190,7 @@ char* combine_string_list
    char*          separator);
 
 /*****************************************************************************
- * Read a list of strings from a given file.
+ * Read a list of strings from an open file.
  *****************************************************************************/
 STRING_LIST_T* read_string_list
   (FILE* infile);
@@ -201,6 +200,11 @@ STRING_LIST_T* read_string_list
  *****************************************************************************/
 STRING_LIST_T* read_string_list_from_file
   (char* filename);
+
+/*************************************************************************
+ * Create a new string list by splitting a string on a separator character.
+ *************************************************************************/
+STRING_LIST_T* new_string_list_char_split(char separator, char *string);
 
 /*************************************************************************
  * Write out a list of strings.

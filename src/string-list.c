@@ -8,8 +8,8 @@
  * DESCRIPTION: Data structure for manipulating a list of strings. 
  **************************************************************************/
 #include "string-list.h"
-#include "utils.h"
 #include <string.h>
+#include <regex-utils.h>
 #include <assert.h>
 
 /*************************************************************************
@@ -46,28 +46,6 @@ STRING_LIST_T* new_string_list
   new_list->scores = (double*)mm_calloc(DEFAULT_MAX_STRINGS, sizeof(double));
   return(new_list);
 }
-
-/*************************************************************************
- * Create a new string list by splitting a string on a separator character.
- *************************************************************************/
-STRING_LIST_T* new_string_list_char_split(
-  char separator,		// split on this single character
-  char *string			// string to split
-) {
-  STRING_LIST_T* string_list = new_string_list();
-  int len = strlen(string);
-  char *str = strndup(string, len);	// because string may be a const
-  int i, i_start=0;
-  for (i=0; i<len; i++) {
-    if (i==len-1 || str[i] == separator) {
-      if (i != len-1) str[i] = '\0';
-      add_string(&(str[i_start]), string_list); 
-      i_start = i+1;
-    }
-  }
-  free(str);
-  return(string_list);
-} // new_string_list_char_split
 
 /*************************************************************************
  * Is the given list a null list?
@@ -394,6 +372,32 @@ bool have_substring
   }
   return(false);
 }
+
+/*************************************************************************
+ * Does a given POSIX regular expression appear in a given list?
+ *************************************************************************/
+bool have_regex
+  (char *a_regex,		// POSIX regular expression
+   STRING_LIST_T* a_list)
+{
+  char* this_string; /* The current string in the list. */
+  int    i_string;    /* Index of the current string. */
+  
+  check_null_list(a_list);
+
+  // Compile the regular expression.
+  regex_t preg;
+  regmatch_t pmatch[1];
+  regcomp_or_die(a_regex, &preg, a_regex, REG_EXTENDED);
+
+  // Test each string until a match is found or fail.
+  for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
+    this_string = get_nth_string(i_string, a_list);
+    if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) return true;
+  }
+  return(false);
+}
+
 /*************************************************************************
  * Return a index of a string in the given list.
  * Returns -1 if string is not in list.
@@ -648,7 +652,7 @@ char* combine_string_list
 
 
 /*****************************************************************************
- * Read a list of strings from a given file.
+ * Read a list of strings from an open file.
  *****************************************************************************/
 STRING_LIST_T* read_string_list
   (FILE* infile)
@@ -720,6 +724,28 @@ STRING_LIST_T* read_string_list_from_file
 
     return string_list;
 }
+
+/*************************************************************************
+ * Create a new string list by splitting a string on a separator character.
+ *************************************************************************/
+STRING_LIST_T* new_string_list_char_split(
+  char separator,		// split on this single character
+  char *string			// string to split
+) {
+  STRING_LIST_T* string_list = new_string_list();
+  int len = strlen(string);
+  char *str = strndup(string, len);	// because string may be a const
+  int i, i_start=0;
+  for (i=0; i<len; i++) {
+    if (i==len-1 || str[i] == separator) {
+      if (i != len-1) str[i] = '\0';
+      add_string(&(str[i_start]), string_list); 
+      i_start = i+1;
+    }
+  }
+  free(str);
+  return(string_list);
+} // new_string_list_char_split
 
 /*************************************************************************
  * Write out a list of strings.
