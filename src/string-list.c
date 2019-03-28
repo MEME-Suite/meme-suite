@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 12-22-98
  * PROJECT: shared
- * COPYRIGHT: 1999-2008, WSN 
+ * COPYRIGHT: 1999-2019, WSN, TLB
  * VERSION: $Revision: 1.5 $
  * DESCRIPTION: Data structure for manipulating a list of strings. 
  **************************************************************************/
@@ -46,6 +46,28 @@ STRING_LIST_T* new_string_list
   new_list->scores = (double*)mm_calloc(DEFAULT_MAX_STRINGS, sizeof(double));
   return(new_list);
 }
+
+/*************************************************************************
+ * Create a new string list by splitting a string on a separator character.
+ *************************************************************************/
+STRING_LIST_T* new_string_list_char_split(
+  char separator,		// split on this single character
+  char *string			// string to split
+) {
+  STRING_LIST_T* string_list = new_string_list();
+  int len = strlen(string);
+  char *str = strndup(string, len);	// because string may be a const
+  int i, i_start=0;
+  for (i=0; i<len; i++) {
+    if (i==len-1 || str[i] == separator) {
+      if (i != len-1) str[i] = '\0';
+      add_string(&(str[i_start]), string_list); 
+      i_start = i+1;
+    }
+  }
+  free(str);
+  return(string_list);
+} // new_string_list_char_split
 
 /*************************************************************************
  * Is the given list a null list?
@@ -826,22 +848,3 @@ bool has_duplicates
 
   return(return_value);
 }
-
-
-/*
- * Local Variables:
- * mode: c
- * c-basic-offset: 2
- * End:
- */
-
-
-
-
-
-
-
-
-
-
-

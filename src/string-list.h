@@ -25,6 +25,14 @@ STRING_LIST_T* new_string_list
   ();
 
 /*************************************************************************
+ * Create a new string list by splitting a string on a separator character.
+ *************************************************************************/
+STRING_LIST_T* new_string_list_char_split(
+  char separator,		// split on this single character
+  char *string			// string to split
+);
+
+/*************************************************************************
  * Get the length of the longest string in a list.
  *************************************************************************/
 int max_string_length
@@ -225,6 +233,3 @@ bool has_duplicates
    STRING_LIST_T* my_list);
 
 #endif
-
-
-

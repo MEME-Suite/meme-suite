@@ -30,6 +30,7 @@
 #include <sys/resource.h>
 #include <stdarg.h>
 #include <unistd.h>
+#include <dirent.h>
 
 #define START_WORD "[[:<:]]"
 #define END_WORD "[[:>:]]"
@@ -96,6 +97,10 @@ bool test_word_in_list(
   char *name,			// name to print if error
   char *word,			// exact word to match
   char *word_list		// words separated by white space
+);
+
+STRING_LIST_T *list_directory(
+  char *dir 			// path to directory
 );
 
 /*****************************************************************************
@@ -232,6 +237,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   verbosity = NORMAL_VERBOSE;
 
   // process arguments
+  int i, j;
   while (1) {
     int opt = getopt_long_only(argc, argv, "", cismapper_options, NULL);
     if (opt == -1) break;
@@ -358,6 +364,43 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       "(e.g., '%s').", eft);
   }
 
+  // check that there are enough histone and expression files for the given tissues
+  STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
+  int num_histones = get_num_strings(histones);
+  STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
+  int num_tissues = get_num_strings(tissue_names);
+  int histone_root_len = strlen(options->histone_root);
+  for (i=0; i<num_histones; i++) {
+    char *histone = get_nth_string(i, histones);
+    if (verbosity >= NORMAL_VERBOSE)
+      fprintf(stderr, "Checking for histone (%s) and expression data for the given tissues...\n\n", histone);
+    for (j=0; j<num_tissues; j++) {
+      char *tissue = get_nth_string(j, tissue_names);
+      int tissue_len = strlen(tissue);
+      char *histone_dir = mm_malloc(sizeof(char)*(histone_root_len + 1 + tissue_len + 1));
+      strcpy(histone_dir, options->histone_root);
+      strcat(histone_dir, "/"); 
+      strcat(histone_dir, tissue); 
+fprintf(stderr, "histone_dir %s\n", histone_dir);
+      STRING_LIST_T *histone_listing = list_directory(histone_dir);
+      write_string_list("\n", histone_listing, stderr);
+      free_string_list(histone_listing);
+    } // tissue
+  } // histone
+
+  // --max-link-distance
+  STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
+  int num_distances = get_num_strings(distances);
+  for (i=0; i<num_distances; i++) {
+    int distance = atoi(get_nth_string(i, distances));
+    if (distance <= 1) usage(false, "Illegal value for value-%d in -max-link-distances <mlds>: %s\n"
+        "Must be > 0.", i+1, get_nth_string(i, distances));
+  } 
+  free_string_list(distances);
+
+  //fprintf(stderr, "d: %d\n", distance);
+  //write_string_list("\n", distances, stderr);
+
 
   // return the command line in a string
   return(get_command_line(argc, argv));
@@ -440,6 +483,23 @@ bool test_word_in_list(
 
   return found;
 } // test_word_in_list
+
+/*************************************************************************
+ * Get listing of files in directory.
+ *************************************************************************/
+STRING_LIST_T *list_directory(
+  char *dir 			// path to directory
+) {
+  STRING_LIST_T *listing = new_string_list();
+  struct dirent *de;
+
+  DIR *dr = opendir(dir);
+  if (dr == NULL) die("Could not open directory %s.\n", dir);
+  while ((de = readdir(dr)) != NULL) add_string(de->d_name, listing);
+  closedir(dr);
+
+  return(listing);
+} // list directory
 
 /*************************************************************************
  * Entry point for cismapper
