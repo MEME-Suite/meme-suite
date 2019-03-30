@@ -133,6 +133,7 @@ libcommon_la_SOURCES = \
   array.c \
   array-list.c \
   bates.c \
+  bed-io.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -541,6 +542,8 @@ EXTRA_DIST = \
   bates.h \
   beadstring.h \
   beadstring-xml.h \
+  bed.h \
+  bed-io.h \
   binary-search.h \
   binomial.h \
   buffer.h \

@@ -16,12 +16,11 @@
 #include <stdlib.h>
 #include <libgen.h> // for basename
 #include <regex.h>
-#include "matrix.h"
-#include "binomial.h"
 #include "config.h"
 #include "dir.h"
 #include "html-monolith.h"
 #include "io.h"
+#include "bed-io.h"
 #include "projrel.h"
 #include "string-list.h"
 #include "utils.h"
@@ -589,6 +588,23 @@ int main(int argc, char *argv[]) {
     (verbosity >= NORMAL_VERBOSE))) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
+
+  // Read the locus file.
+  FILE *locus_file;
+  if ((locus_file = fopen(options.locus_file, "r")) == NULL) {
+    die("Unable to open locus file \"%s\" for reading.\n", options.locus_file);
+  }
+  BED_ENTRY_T **bed_entries = NULL;		// array of bed entry pointers
+  int n_entries = read_bed_file(locus_file, BED3, &bed_entries);
+  for (int i=0; i<n_entries; i++) {
+    fprintf(stderr, "i %d: chrom %s start %ld end %ld\n", 
+      i,
+      bed_entries[i]->chrom,
+      bed_entries[i]->chrom_start,
+      bed_entries[i]->chrom_end);
+  }
+  //int n_entries = read_bed_file(locus_file, BROADPEAK, NULL);
+  //int n_entries = read_bed_file(locus_file, NARROWPEAK, NULL);
 
   //text_out = start_cismapper_text(&options);
   //start_json(&options, argc, argv, &html, &json);
