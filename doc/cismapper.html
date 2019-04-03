@@ -169,7 +169,7 @@
               <td>
 		A comma-separated list (no spaces) of histone modification names.
 		The histone modification file names must match
-		'<code>&lt;hrd&gt;/&lt;t&gt;/*&lt;hname&gt;*broadPeak</code>', 
+		'<code>&lt;hrd&gt;/&lt;t&gt;/*&lt;hname&gt;*broadPeak*</code>', 
 		where &lt;t&gt;</code> is one of the tissue names in the 
 		comma-separated <span class="pdat">tissues</span> list, and
 		<code>&lt;hname&gt;</code> is one of the histone names in the
@@ -220,7 +220,7 @@
 		The sort of GTF format must match that determined 
 		by the value of <code>&lt;rna_source&gt;</code>.
 		The RNA expression file names must match
-		'<code>&lt;erd&gt;/&lt;t&gt;/&lt;rna_source&gt;.&lt;eft&gt;</code>', 
+		'<code>&lt;erd&gt;/&lt;t&gt;/*&lt;rna_source&gt;*.&lt;eft&gt;</code>', 
 		where &lt;t&gt;</code> is one of the tissue names in the 
 		comma-separated <span class="pdat">tissues</span> list, and
 		<code>&lt;rna_source&gt;</code> was specified by you on the command line.
@@ -236,15 +236,20 @@
               <td>
 		The name of an annotation file containing information on each of the
 		genes and transcription start sites referenced in your RNA expression
+		files. The annotation file should be in GenCode or RefSeq
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>.
+<!--
 		files. The annotation file should be in the variety of
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>
 		determined by option <span class="popt">--annotation-type</span>, below.
+-->
 	      </td>
               <td>
 		The value of <span class="pdat">afile</span> is set to <br>
 		'<code>cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf</code>'.
               </td>
             </tr>
+<!--
             <tr>
               <td class="popt">--annotation-type</td>
               <td><span class="popt">GenCode</span>|&#8203;<span class="popt">RefSeq</span></td>
@@ -255,6 +260,7 @@
 		<span class="popt">GenCode</span>
               </td>
             </tr>
+-->
             <tr>
               <td class="popt">--transcript-types</td>
               <td><span class="pdat">ttypes</span></td>

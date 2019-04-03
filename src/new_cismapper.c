@@ -21,6 +21,7 @@
 #include "html-monolith.h"
 #include "io.h"
 #include "bed-io.h"
+#include "gtf-io.h"
 #include "projrel.h"
 #include "string-list.h"
 #include "utils.h"
@@ -135,7 +136,7 @@ static void usage(bool msg, char *format, ...) {
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "    --annotation-file-name <afile> annotation file name;\n"
     "                                          default: %s\n"
-    "    --annotation-type <atype>      type of annotation [Gencode|RefSeq]; default: %s\n"
+    //"    --annotation-type <atype>      type of annotation [Gencode|RefSeq]; default: %s\n"
     "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
     "                                          default: %s\n"
     "    --min-feature-count <mfc>      only consider links where there is both histone and\n"
@@ -196,7 +197,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     {"expression-root", required_argument, NULL, OPT_EXPRESSION_ROOT},
     {"expression-file-type", required_argument, NULL, OPT_EXPRESSION_FILE_TYPE},
     {"annotation-file-name", required_argument, NULL, OPT_ANNOTATION_FILE_NAME},
-    {"annotation-type", required_argument, NULL, OPT_ANNOTATION_TYPE},
+    //{"annotation-type", required_argument, NULL, OPT_ANNOTATION_TYPE},
     {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
     {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
@@ -387,10 +388,10 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
 
   // --annotation-type
-  if (!test_word_in_list("annotation_type", options->annotation_type, atype_list)) {
-    usage(false, "Invalid annotation type: '%s'.\n"
-      "Valid types are: %s\n", options->annotation_type, atype_list);
-  }
+  //if (!test_word_in_list("annotation_type", options->annotation_type, atype_list)) {
+  //  usage(false, "Invalid annotation type: '%s'.\n"
+  //    "Valid types are: %s\n", options->annotation_type, atype_list);
+  //}
 
   // min-feature-count
   if (options->min_feature_count <= 2) {
@@ -412,7 +413,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
 
   //fprintf(stderr, "d: %d\n", distance);
   //write_string_list("\n", distances, stderr);
-
   // check that there are enough histone and expression files for the given tissues
   int histone_root_len = strlen(options->histone_root);
   STR_T *dir = str_create(1000);
@@ -421,6 +421,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   for (i=0; i<num_histones; i++) {
     char *histone = get_nth_string(i, histones);
     int n_both = 0;
+    int n_expression = 0;
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Checking for histone (%s) and expression data for the given tissues...\n\n", histone);
       fprintf(stderr, "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
@@ -432,7 +433,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       // and test if a broadPeak file is in the listing
       str_setf(dir, "%s/%s", options->histone_root, tissue);
       STRING_LIST_T *histone_listing = list_directory(str_internal(dir));
-      str_setf(regex, ".*%s.*broadPeak", histone);
+      str_setf(regex, "^.*%s.*broadPeak.*$", histone);
       bool found_histone = have_regex(str_internal(regex), histone_listing);
       free_string_list(histone_listing);
 
@@ -440,12 +441,13 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       // and test if it contains a file with the correct name: <expression_root>/<tissue>/<rna_source>.<eft>
       str_setf(dir, "%s/%s", options->expression_root, tissue);
       STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
-      str_setf(regex, "%s[.]%s", options->rna_source, options->expression_file_type);
+      str_setf(regex, "^.*%s.*[.]%s$", options->rna_source, options->expression_file_type);
       bool found_expression = have_regex(str_internal(regex), expression_listing);
       free_string_list(expression_listing);
 
       bool found_both = (found_histone && found_expression);
       if (found_both) n_both++;
+      if (found_expression) n_expression++;
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "%-20s %10s %10s %10s %10d\n", 
           tissue, found_histone ? "yes" : "no", 
@@ -456,15 +458,29 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "\n");
     // check that there are enough tissues with both expression and histone data
     if (n_both < options->min_feature_count) {
-      usage(false, "The number of tissues with both histone and expression data is too small (%d < %d).\n"
-	"Check that your files are in the correct locations or lower --min-feature-count.\n\n"
-	"Based on your command line, histone files should be in the path\n\t'%s/<t>/*%s*broadPeak'\n"
-	"and expression files should be in the path\n\t'%s/<t>/%s.%s',\n"
-	"where <t> is one of the tissues in the list\n\t'%s'.\n",
-	n_both, options->min_feature_count, options->histone_root, histone,
-	options->expression_root, options->rna_source, options->expression_file_type,
-	options->tissues
-      );
+      if (num_histones == 0) {
+        fprintf(stderr,  
+  	  "No histone files found.\n"
+	  "Based on your command line, histone files should be in the path\n\t'%s/<t>/*%s*broadPeak*'\n."
+	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
+	  options->histone_root, histone, options->tissues
+        );
+      } else if (n_expression == 0) {
+        fprintf(stderr,  
+  	  "No expression files found.\n"
+	  "Based on your command line, expression files should be in the path\n\t'%s/<t>/*%s*.%s',\n"
+	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
+	  options->expression_root, options->rna_source, options->expression_file_type,
+	  options->tissues
+        );
+      } else {
+	fprintf(stderr,  
+	  "The number of tissues with both histone and expression data is too small (%d < %d).\n"
+	  "Check that your files are in the correct locations or lower --min-feature-count.\n",
+	  n_both, options->min_feature_count);
+      }
+      fprintf(stderr, "\n"); 
+      usage(false, NULL);
     }
   } // histone
   (void) str_destroy(dir, false);
@@ -596,15 +612,34 @@ int main(int argc, char *argv[]) {
   }
   BED_ENTRY_T **bed_entries = NULL;		// array of bed entry pointers
   int n_entries = read_bed_file(locus_file, BED3, &bed_entries);
-  for (int i=0; i<n_entries; i++) {
-    fprintf(stderr, "i %d: chrom %s start %ld end %ld\n", 
-      i,
-      bed_entries[i]->chrom,
-      bed_entries[i]->chrom_start,
-      bed_entries[i]->chrom_end);
-  }
   //int n_entries = read_bed_file(locus_file, BROADPEAK, NULL);
   //int n_entries = read_bed_file(locus_file, NARROWPEAK, NULL);
+
+  // Read the annotation file.
+  FILE *annotation_file;
+  if ((annotation_file = fopen(options.annotation_file_name, "r")) == NULL) {
+    die("Unable to open annotation file \"%s\" for reading.\n", options.annotation_file_name);
+  }
+  GTF_ENTRY_T **gtf_entries = NULL;		// array of gtf entry pointers
+  n_entries = read_gtf_file(annotation_file, GENCODE, &gtf_entries);
+  //n_entries = read_gtf_file(annotation_file, CAGE, &gtf_entries);
+  //n_entries = read_gtf_file(annotation_file, LONGPAP_BED, &gtf_entries);
+//FIXME
+if (1) {
+  for (int i=0; i<n_entries; i++) {
+    fprintf(stderr, "i %d: chrom %s start %ld end %ld gene_id %s gene_name %s transcript_id %s transcript_type %s expr %g\n", 
+      i,
+      gtf_entries[i]->seqname,
+      gtf_entries[i]->start,
+      gtf_entries[i]->end,
+      gtf_entries[i]->gene_id,
+      gtf_entries[i]->gene_name,
+      gtf_entries[i]->transcript_id,
+      gtf_entries[i]->transcript_type,
+      gtf_entries[i]->expr
+    );
+  }
+}
 
   //text_out = start_cismapper_text(&options);
   //start_json(&options, argc, argv, &html, &json);

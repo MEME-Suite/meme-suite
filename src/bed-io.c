@@ -19,23 +19,23 @@
 #define TAB "[ ]*\t[ ]*"		// allow spaces on either side of tab
 #define TAB_OR_END "($|[ ]*\t[ ]*)"	// enforce end of entry or an new field
 #define WORD "([^ \t]+)"		// names are pretty free: just no spaces or tabs
-#define INT "([0-9]*)"			// positive integer
-#define M1_OR_INT "(-1|[0-9]*)"		// -1 or positive integer
+#define INT "([0-9]+)"			// positive integer
+#define M1_OR_INT "(-1|[0-9]+)"		// -1 or positive integer
 #define NUM "([+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)"	// floating point number
 #define STRAND "([+-.])"		// +/- or "."
 
 // REGULAR EXPRESSIONS
-// Match broadPeak BED entries
+// Match BED3/broadPeak/NarrowPeak BED entries
 // match[1] = chrom
 // match[2] = chromStart
 // match[3] = chromEnd
 // match[4] = name
 // match[5] = score
 // match[6] = strand
-// match[7] = signalValue
-// match[8] = pValue
-// match[9] = qValue
-// match[10] = peak
+// match[7,8] = signalValue
+// match[9,10] = pValue
+// match[10,11] = qValue
+// match[12] = peak
 static const char* BED3_RE = "^" SPACES WORD TAB INT TAB INT TAB_OR_END;
 static const char* BROADPEAK_RE = "^" SPACES WORD TAB INT TAB INT TAB WORD TAB INT TAB STRAND TAB NUM TAB NUM TAB NUM SPACES "$";
 static const char* NARROWPEAK_RE = "^" SPACES WORD TAB INT TAB INT TAB WORD TAB INT TAB STRAND TAB NUM TAB NUM TAB NUM TAB M1_OR_INT SPACES "$";
@@ -53,8 +53,8 @@ int read_bed_file(
 
   // Create the regex for parsing lines for this type of BED file.
   regex_t preg;
-  regmatch_t matches[11];
-  int expected_matches;
+  int expected_matches = 12;
+  regmatch_t matches[expected_matches+1];
   switch (type) {
     case BED3:
       regcomp_or_die("BED3", &preg, BED3_RE, REG_EXTENDED);
@@ -62,11 +62,11 @@ int read_bed_file(
       break;
     case BROADPEAK:
       regcomp_or_die("broadPeak", &preg, BROADPEAK_RE, REG_EXTENDED);
-      expected_matches = 9;
+      expected_matches = 10;
       break;
     case NARROWPEAK:
       regcomp_or_die("narrowPeak", &preg, NARROWPEAK_RE, REG_EXTENDED);
-      expected_matches = 10;
+      expected_matches = 12;
       break;
     default:
       die("Unknown BED file type."); 
@@ -82,7 +82,7 @@ int read_bed_file(
   while ((line = getline2(bed_file)) != NULL) {
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()
-    memset(matches, 0, sizeof(regmatch_t)*(expected_matches)+1);
+    memset(matches, 0, sizeof(regmatch_t)*(expected_matches+1));
     if (! regexec_or_die("BED file line", &preg, line, 10, matches, 0)) {
       error = true;
       fprintf(stderr, "BED file entry %d did not match the expected format.\n", n_entries+1);
@@ -98,7 +98,7 @@ int read_bed_file(
     if (type != BED3) {
       bed_entry->signal_value = regex_dbl(matches+7, line);
     }
-    free(line);
+    myfree(line);
 
     // Save the BED entry, allocating more space if necessary.
     if (n_entries == num_allocated) {
@@ -110,10 +110,10 @@ int read_bed_file(
 
   // Return.
   if (error) { 
-    free(line);
+    myfree(line);
     // Free space used by BED entries since there was an error;
-    for (int i=0; i<n_entries; i++) free((*bed_entries)[i]);
-    if (*bed_entries) free(*bed_entries);
+    for (int i=0; i<n_entries; i++) free_bed_entry((*bed_entries)[i]);
+    if (*bed_entries) myfree(*bed_entries);
     *bed_entries = NULL; 
     return -1;			// error occurred
   } else {

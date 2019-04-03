@@ -1,7 +1,6 @@
 #ifndef BED_H
 #define BED_H
-
-#define MAX_CHROM 20            // Longest chromosome name
+#include "macros.h"
 
 typedef enum {BED3, BROADPEAK, NARROWPEAK} BED_TYPE;
 
@@ -11,5 +10,9 @@ typedef struct Bed_entry_t {
   long chrom_end;
   double signal_value;
 } BED_ENTRY_T;
+
+void free_bed_entry(
+  BED_ENTRY_T *entry
+);
 
 #endif

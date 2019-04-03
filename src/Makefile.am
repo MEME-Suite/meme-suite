@@ -133,6 +133,7 @@ libcommon_la_SOURCES = \
   array.c \
   array-list.c \
   bates.c \
+  bed.c \
   bed-io.c \
   binary-search.c \
   binomial.c \
@@ -151,6 +152,8 @@ libcommon_la_SOURCES = \
   fasta-get-markov.c \
   fitevd.c \
   gendb.c \
+  gtf.c \
+  gtf-io.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -597,6 +600,8 @@ EXTRA_DIST = \
   glam2_util.h \
   glam2_version.h \
   gomo_highlight.h \
+  gtf.h \
+  gtf-io.h \
   hash.h \
   hash_table.h \
   hash_table_string.h \
