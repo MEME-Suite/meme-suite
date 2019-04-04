@@ -136,6 +136,7 @@ int read_gtf_file(
     gtf_entry->seqname = regex_str(matches+1, line);
     gtf_entry->start = regex_int(matches+4, line, 0);
     gtf_entry->end = regex_int(matches+5, line, 0);
+    gtf_entry->strand = regex_str(matches+8, line)[0];
     gtf_entry->gene_id = NULL;
     gtf_entry->gene_name = NULL;
     gtf_entry->transcript_id = NULL;

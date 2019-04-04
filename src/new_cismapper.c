@@ -55,7 +55,6 @@ char *rtype_list = "Cage LongPap";	// legal RNA expression types
 char *erd = mouse ? "cismapper_databases/Mouse/Encode/Expression" : "cismapper_databases/Human/Encode/Expression";
 char *afile = mouse ? "cismapper_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf";
 char *atype = "Gencode";
-char *atype_list = "Gencode RefSeq";				// not an input argument
 char *ttypes = "protein_coding,processed_transcript";
 const int mfc = 7;
 const double mme = 2.0;
@@ -93,20 +92,112 @@ typedef struct options {
   STRING_LIST_T *histones;	// not an option
 } CISMAPPER_OPTIONS_T;
 
-// Structure for holding expression data for one transcript.
-typedef struct expression_array {
-  double *expr;
-} EXPRESSION_ARRAY_T;
+// Structure for holding one transcript.
+typedef struct transcript {
+  GTF_ENTRY_T *annotation;		// GTF entry from annotation file
+  double *expr;				// expression values per tissue
+  bool valid_type;			// transcript type is allowed
+} TRANSCRIPT_T;
 
-bool test_word_in_list(
+// Structure for table of transcripts.
+typedef struct transcript_table {
+  int n_transcripts;			// number of transcripts
+  int n_tissues;			// number of tissues
+  GTF_ENTRY_T **annotations;		// array of GTF entry pointers
+  TRANSCRIPT_T *transcripts;		// array of transcripts
+  HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
+} TRANSCRIPT_TABLE_T;
+
+#define tt_seqname(ttp, i) (ttp)->annotations[(i)]->seqname
+#define tt_start(ttp, i) (ttp)->annotations[(i)]->start
+#define tt_end(ttp, i) (ttp)->annotations[(i)]->end
+#define tt_strand(ttp, i) (ttp)->annotations[(i)]->strand
+#define tt_gene_id(ttp, i) (ttp)->annotations[(i)]->gene_id
+#define tt_gene_name(ttp, i) (ttp)->annotations[(i)]->gene_name
+#define tt_transcript_id(ttp, i) (ttp)->annotations[(i)]->transcript_id
+#define tt_transcript_type(ttp, i) (ttp)->annotations[(i)]->transcript_type
+#define tt_expr(ttp, i) (ttp)->annotations[(i)]->expr
+
+// Structure for holding links.
+struct link {
+  char *tss_id;
+  char *tss_chrom;
+  long tss_start;
+  long tss_end;
+  char strand;
+  char *re_chrom;
+  long re_start;
+  long re_end;
+  double correlation;
+  double score;
+  //double re_score;
+  //char best_re;
+  //double tss_score;
+  //char best_tss;
+  //double gene_score;
+  long distance;
+  char *histone;
+  //char best_histone;
+  char *gene_id;
+  char *gene_name;
+  //int  loci_per_tss;
+  //int num_tsses;
+  //int tsses_per_gene;
+  //int num_genes;
+} LINK_T;
+
+/*************************************************************************
+ * Find index of word in list of words separated by whitespace, or return -1.
+ *************************************************************************/
+//* Test for exact presence of a word in list of words separated by whitespace.
+//bool test_word_in_list(
+int find_index_of_word_in_list(
   char *name,			// name to print if error
   char *word,			// exact word to match
   char *word_list		// words separated by white space
-);
+) {
+  STRING_LIST_T *strings = new_string_list_char_split(' ', word_list);
+  int n = get_num_strings(strings);
+  for (int i=0; i<n; i++) {
+    char *string = get_nth_string(i, strings);
+    if (strcmp(string, word) == 0) break;
+  }
+  free_string_list(strings);
+  return(i==n ? -1 : i);
 
+if (0) {
+  regex_t preg;
+  regmatch_t pmatch[1];
+  STR_T *regex = str_create(100);
+
+  str_setf(regex, "%s%s%s", START_WORD, word, END_WORD);
+  regcomp_or_die(name, &preg, str_internal(regex), REG_EXTENDED);
+  bool found = regexec_or_die(name, &preg, word_list, 1, pmatch, 0);
+  (void) str_destroy(regex, false); 
+  regfree(&preg);
+
+  //return found;
+}
+
+//} // test_word_in_list
+} // find_index_of_word_in_list
+
+/*************************************************************************
+ * Get listing of files in directory.
+ *************************************************************************/
 STRING_LIST_T *list_directory(
   char *dir 			// path to directory
-);
+) {
+  STRING_LIST_T *listing = new_string_list();
+  struct dirent *de;
+
+  DIR *dr = opendir(dir);
+  if (dr == NULL) die("Could not open directory %s.\n", dir);
+  while ((de = readdir(dr)) != NULL) add_string(de->d_name, listing);
+  closedir(dr);
+
+  return(listing);
+} // list directory
 
 /*****************************************************************************
  * Print a usage message with an optional reason for failure.
@@ -174,24 +265,21 @@ static void usage(bool msg, char *format, ...) {
   exit(EXIT_FAILURE);
 } // usage
 
-// An easy way of assigning a number to each option.
-// Be careful that there are not more than 62 options as otherwise the value
-// of '?' will be used.
-enum Opts {
-  OPT_LOCUS_FILE, OPT_RNA_SOURCE,
-  OPT_O, OPT_OC,
-  OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
-  OPT_EXPRESSION_ROOT, OPT_EXPRESSION_FILE_TYPE, 
-  OPT_ANNOTATION_FILE_NAME, OPT_ANNOTATION_TYPE, OPT_TRANSCRIPT_TYPES, 
-  OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_MAX_HTML_SCORE, 
-  OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
-  OPT_VERBOSITY, OPT_HELP, OPT_VERSION
-};
-
 /***********************************************************************
  Process command line options and return the command line string.
  ***********************************************************************/
 static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *options) {
+  // An easy way of assigning a number to each option.
+  // Be careful that there are not more than 62 options as otherwise the value
+  // of '?' will be used.
+  enum Opts {
+    OPT_RNA_SOURCE, OPT_O, OPT_OC,
+    OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
+    OPT_EXPRESSION_ROOT, OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
+    OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_MAX_HTML_SCORE, 
+    OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
+    OPT_VERBOSITY, OPT_HELP, OPT_VERSION
+  };
   struct option cismapper_options[] = {
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
@@ -346,7 +434,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   options->histones = histones;
 
   // rna_source
-  if (! options->rna_source || !test_word_in_list("rna_source", options->rna_source, rtype_list)) {
+  if (! options->rna_source || (find_index_of_word_in_list("rna_source", options->rna_source, rtype_list)==-1)) {
     usage(false, "You must specify a valid RNA source type on the command line.\n"
       "Valid RNA source types are: %s", rtype_list); 
   }
@@ -357,12 +445,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     usage(false, "Expression root directory '%s' does not exist or is not a directory.\n"
       "You must specify a valid expression root directory with --expression-root <erd>.", options->expression_root);
   }
-
-  // --expression-file-type
-  //if (strcmp(options->expression_file_type, "") == 0) {
-  //  usage(false, "You must specify an expression file type with --expression-file-type <eft>\n"
-  //    "(e.g., '%s').", eft);
-  //}
 
   // --max-link-distance
   STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
@@ -385,12 +467,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       "You must specify a valid annotation file with --annotation-file-name <afile>.", 
       options->annotation_file_name);
   }
-
-  // --annotation-type
-  //if (!test_word_in_list("annotation_type", options->annotation_type, atype_list)) {
-  //  usage(false, "Invalid annotation type: '%s'.\n"
-  //    "Valid types are: %s\n", options->annotation_type, atype_list);
-  //}
 
   // min-feature-count
   if (options->min_feature_count <= 2) {
@@ -440,7 +516,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       // and test if it contains a file with the correct name: <expression_root>/<tissue>/<rna_source>.<eft>
       str_setf(dir, "%s/%s", options->expression_root, tissue);
       STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
-      str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source); //, options->expression_file_type);
+      str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source);
       bool found_expression = have_regex(str_internal(regex), expression_listing);
       free_string_list(expression_listing);
 
@@ -469,7 +545,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   	  "No expression files found.\n"
 	  "Based on your command line, expression files must be in the path\n\t'%s/<t>/*%s*.gtf',\n"
 	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
-	  options->expression_root, options->rna_source, //options->expression_file_type,
+	  options->expression_root, options->rna_source,
 	  options->tissues
         );
       } else {
@@ -544,44 +620,73 @@ static void end_json(HTMLWR_T* html, JSONWR_T* json) {
   }
 } // end_json
 
-
 /*************************************************************************
- * Test for exact presence of a word in list of words separated by whitespace.
+ * Create table of transcripts
  *************************************************************************/
-bool test_word_in_list(
-  char *name,			// name to print if error
-  char *word,			// exact word to match
-  char *word_list		// words separated by white space
+TRANSCRIPT_TABLE_T *create_transcript_table(
+  CISMAPPER_OPTIONS_T *options
 ) {
-  regex_t preg;
-  regmatch_t pmatch[1];
+  int i;
+  int num_tissues = get_num_strings(options->tissue_names);
+  char *file_name = options->annotation_file_name;
+
+  // Create transcript table object.
+  TRANSCRIPT_TABLE_T *transcript_table = mm_malloc(sizeof(TRANSCRIPT_TABLE_T));
+
+  // Read the annotation file.
+  FILE *annotation_file;
+  if ((annotation_file = fopen(file_name, "r")) == NULL) {
+    die("Unable to open annotation file \"%s\" for reading.\n", options->annotation_file_name);
+  }
+  GTF_ENTRY_T **annotations = NULL;		// array of gtf entry pointers
+  int n_entries = read_gtf_file(annotation_file, GENCODE, &annotations);
+  
+  // Create an array of transcript objects
+  // and create a hash table to index it by transcript_id.
+  TRANSCRIPT_T *transcripts = mm_malloc(sizeof(TRANSCRIPT_T) * n_entries);
+  HASH_TABLE ht = hash_create(n_entries, free);
+  for (i=0; i<n_entries; i++) {
+    transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
+    transcripts[i].expr = NULL;			// will hold the expression per tissue
+    char *key = annotations[i]->transcript_id;
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht);
+    if (hte) {
+      die("Annotation file entry %d contains the non-unique transcript_id \"%\".\n", i, key);
+    } else {
+      TRANSCRIPT_T *value = transcripts+i;
+      hash_insert_str_value(key, value, ht);
+    }
+  }
+
+  // Read in the expression files for each tissue.
+  STR_T *dir = str_create(1000);
   STR_T *regex = str_create(100);
+  for (i=0; i<num_tissues; i++) {
+    // get listing of expression directory for current tissue
+    char *tissue = get_nth_string(i, options->tissue_names);
+    str_setf(dir, "%s/%s", options->expression_root, tissue);
+    STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
+    str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source);
+    STRING_LIST_T *file_names = get_matches_in_string_list(str_internal(regex), expression_listing);
+    free_string_list(expression_listing);
+    // Only one expression file should be found in this tissue's directory.
+    if (get_num_strings(file_names) != 1) {
+      die("Found %d expression files matching '*%s*.gtf' in directory\n"
+        "%s\n"
+        "but there should only be 1 such file.\n", 
+        get_num_strings(file_names), options->rna_source, dir);
+    }
+    char *file_name = get_nth_string(1, file_names);
+    // Read in the expression file.
+  }
 
-  str_setf(regex, "%s%s%s", START_WORD, word, END_WORD);
-  regcomp_or_die(name, &preg, str_internal(regex), REG_EXTENDED);
-  bool found = regexec_or_die(name, &preg, word_list, 1, pmatch, 0);
-  (void) str_destroy(regex, false); 
-  regfree(&preg);
-
-  return found;
-} // test_word_in_list
-
-/*************************************************************************
- * Get listing of files in directory.
- *************************************************************************/
-STRING_LIST_T *list_directory(
-  char *dir 			// path to directory
-) {
-  STRING_LIST_T *listing = new_string_list();
-  struct dirent *de;
-
-  DIR *dr = opendir(dir);
-  if (dr == NULL) die("Could not open directory %s.\n", dir);
-  while ((de = readdir(dr)) != NULL) add_string(de->d_name, listing);
-  closedir(dr);
-
-  return(listing);
-} // list directory
+  // Fill in the transcript table object and return it.
+  transcript_table->n_transcripts = n_entries;
+  transcript_table->annotations = annotations;
+  transcript_table->transcripts = transcripts;
+  transcript_table->ht = ht;
+  return(transcript_table);
+} // create_transcript_table
 
 /*************************************************************************
  * Entry point for cismapper
@@ -612,54 +717,30 @@ int main(int argc, char *argv[]) {
   //int n_entries = read_bed_file(locus_file, BROADPEAK, NULL);
   //int n_entries = read_bed_file(locus_file, NARROWPEAK, NULL);
 
-  // Read the annotation file.
-  FILE *annotation_file;
-  if ((annotation_file = fopen(options.annotation_file_name, "r")) == NULL) {
-    die("Unable to open annotation file \"%s\" for reading.\n", options.annotation_file_name);
-  }
-  GTF_ENTRY_T **gtf_entries = NULL;		// array of gtf entry pointers
-  n_entries = read_gtf_file(annotation_file, GENCODE, &gtf_entries);
+  // Read in the annotation file and expression files to create
+  // the transcript table.
+  TRANSCRIPT_TABLE_T *transcript_table = create_transcript_table(&options);
 
-#define HTSIZE 100000
-  // Create an array to hold the expression table (transcript X tissue),
-  // and create a hash table to indexed it by transcript_id.
-  EXPRESSION_ARRAY_T *expression_table = mm_malloc(sizeof(EXPRESSION_ARRAY_T) * n_entries);
-  int num_tissues = get_num_strings(options.tissue_names);
-  double *expression_data =  mm_malloc(sizeof(double) * n_entries * num_tissues);
-  HASH_TABLE expression_ht = hash_create(HTSIZE, free);
-  for (int i=0, offset=0; i<n_entries; i++, offset+=num_tissues) {
-    expression_table[i].expr = expression_data + offset;
-    char *key = gtf_entries[i]->transcript_id;
-    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, expression_ht);
-    if (hte) {
-      die("Annotation file entry 1 contains the non-unique transcript_id \"%\".\n", key);
-    } else {
-      EXPRESSION_ARRAY_T *value = expression_table+i;
-      hash_insert_str_value(key, value, expression_ht);
-//FIXME
-fprintf(stderr, "inserting %s\n", key);
-    }
-  }
-exit(0);
-
-  //n_entries = read_gtf_file(annotation_file, CAGE, &gtf_entries);
-  //n_entries = read_gtf_file(annotation_file, LONGPAP, &gtf_entries);
 //FIXME
 if (1) {
-  for (int i=0; i<n_entries; i++) {
-    fprintf(stderr, "i %d: chrom %s start %ld end %ld gene_id %s gene_name %s transcript_id %s transcript_type %s expr %g\n", 
+  for (int i=0; i<transcript_table->n_transcripts; i++) {
+    fprintf(stderr, "i %d: chrom %s start %ld end %ld strand %c gene_id %s gene_name %s transcript_id %s transcript_type %s expr %g\n", 
       i,
-      gtf_entries[i]->seqname,
-      gtf_entries[i]->start,
-      gtf_entries[i]->end,
-      gtf_entries[i]->gene_id,
-      gtf_entries[i]->gene_name,
-      gtf_entries[i]->transcript_id,
-      gtf_entries[i]->transcript_type,
-      gtf_entries[i]->expr
+      tt_seqname(transcript_table, i),
+      tt_start(transcript_table, i),
+      tt_end(transcript_table, i),
+      tt_strand(transcript_table, i),
+      tt_gene_id(transcript_table, i),
+      tt_gene_name(transcript_table, i),
+      tt_transcript_id(transcript_table, i),
+      tt_transcript_type(transcript_table, i),
+      tt_expr(transcript_table, i)
     );
   }
 }
+  //n_entries = read_gtf_file(annotation_file, CAGE, &annotations);
+  //n_entries = read_gtf_file(annotation_file, LONGPAP, &annotations);
+
 
   //text_out = start_cismapper_text(&options);
   //start_json(&options, argc, argv, &html, &json);
@@ -673,8 +754,7 @@ if (1) {
   myfree(commandline);
   free_string_list(options.tissue_names);
   free_string_list(options.histones);
-  myfree(expression_data);
-  myfree(expression_table);
+  //free_transcript_table(transcript_table);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;

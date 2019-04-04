@@ -143,6 +143,14 @@ bool have_regex
    STRING_LIST_T* a_list);
 
 /*************************************************************************
+ * Return list of strings matching a given POSIX regular expression
+ * in a given list.
+ *************************************************************************/
+STRING_LIST_T *get_matches_in_string_list
+  (char *a_regex,               // POSIX regular expression
+   STRING_LIST_T *a_list);
+
+/*************************************************************************
  * Return index of a string in the given list.
  * Returns -1 if string is not in list.
  *************************************************************************/

@@ -378,7 +378,7 @@ bool have_substring
  *************************************************************************/
 bool have_regex
   (char *a_regex,		// POSIX regular expression
-   STRING_LIST_T* a_list)
+   STRING_LIST_T *a_list)
 {
   char* this_string; /* The current string in the list. */
   int    i_string;    /* Index of the current string. */
@@ -396,7 +396,37 @@ bool have_regex
     if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) return true;
   }
   return(false);
-}
+} // have_regex
+
+/*************************************************************************
+ * Return list of strings matching a given POSIX regular expression 
+ * in a given list.
+ *************************************************************************/
+STRING_LIST_T *get_matches_in_string_list
+  (char *a_regex,		// POSIX regular expression
+   STRING_LIST_T *a_list)
+{
+  char* this_string; /* The current string in the list. */
+  
+  check_null_list(a_list);
+
+  // Compile the regular expression.
+  regex_t preg;
+  regmatch_t pmatch[1];
+  regcomp_or_die(a_regex, &preg, a_regex, REG_EXTENDED);
+
+  STRING_LIST_T *new_list = NULL;
+
+  // Add each matching string to new list.
+  for (int i_string = 0; i_string < get_num_strings(a_list); i_string++) {
+    this_string = get_nth_string(i_string, a_list);
+    if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) {
+      if (new_list == NULL) new_list = new_string_list;
+      add_string(this_string, new_list);
+    }
+  }
+  return(new_list);
+} // get_matches_in_string_list
 
 /*************************************************************************
  * Return a index of a string in the given list.

@@ -8,6 +8,7 @@ typedef struct Gtf_entry_t {
   char *seqname;
   long start;
   long end;
+  char strand;
   char *gene_id;
   char *gene_name;
   char *transcript_id;
