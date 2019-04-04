@@ -23,11 +23,11 @@
 #define SCORE "([.]|[+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)"	// floating point number or "."
 #define STRAND "([+-.])"		// +/- or "."
 #define FRAME "([012.])"		// 0-2 or "."
-// QUOTED RE FRAGMENTS
-#define ID "\"([^\".]+)([.][0-9]+)?\"[;]?"	// quoted ID
-#define FIRST_ID "\"([^\".,]+)([.][0-9]+)?,"	// first ID in a quoted list
-#define GENE "\"([^\"]+)\"[;]?"			// quoted gene name is anything but a quote
-#define NUM "\"([+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)\"[;]?" // quoted floating point number
+// (POSSIBLY) QUOTED RE FRAGMENTS
+#define ID "[\"]?([^\".;]+)([.][0-9]+)?"		// (possibly) quoted ID (ends at semi)
+#define FIRST_ID "[\"]?([^\".,]+)([.][0-9]+)?"		// first ID in a (possibly) quoted list (ends at comma) 
+#define GENE "[\"]?([^\";]+)"				// (possibly) quoted gene name is anything but a quote or semi
+#define NUM "[\"]?([+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)" // (possibly) quoted floating point number
 
 // GTF REGULAR EXPRESSION
 // Match GTF entries
@@ -39,11 +39,8 @@
 // match[6,7] = score (or ".")
 // match[8] = strand ([+-.])
 // match[9] = frame ([012.])
-// match[9] = gene_id (BED format)
 // match[10] = attributes (list each entry ending in ";" and separated by one space)
-// match[10] = expression (BED format)
 static const char* GTF_RE = "^" SPACES WORD TAB WORD TAB WORD TAB INT TAB INT TAB SCORE TAB STRAND TAB FRAME TAB NON_TAB "$"; 
-static const char* BED_RE = "^" SPACES WORD TAB WORD TAB WORD TAB INT TAB INT TAB SCORE TAB STRAND TAB WORD TAB SCORE SPACES "$"; 
 
 //
 // Read a GTF file into memory.  
@@ -55,75 +52,48 @@ int read_gtf_file(
   GTF_ENTRY_T*** gtf_entries
 ) {
   bool error = false;
-  bool is_bed = false;
   regmatch_t matches[100];
-
-  switch (type) {
-    case LONGPAP_BED:
-      is_bed = true;
-      break;
-    default:
-      is_bed = false;
-  }
-//FIXME
-//fprintf(stderr, "is_bed %d\n", is_bed);
 
   // Create the regex for parsing lines for this type of GTF file.
   regex_t gtf_reg;
   int expected_gtf_matches = 10;
-  if (is_bed) {
-    regcomp_or_die("BED", &gtf_reg, BED_RE, REG_EXTENDED);
-  } else {
-    regcomp_or_die("GTF", &gtf_reg, GTF_RE, REG_EXTENDED);
-  }
+  regcomp_or_die("GTF", &gtf_reg, GTF_RE, REG_EXTENDED);
 
-  // Create regular expression for gene_id attribute.
+  // Create regular expression for gene_id attribute; must be present.
   regex_t gid_reg;
   int expected_gid_matches = 1;
-  if (is_bed) {
-    expected_gid_matches = 0;
-  } else {
-    regcomp_or_die("gene id", &gid_reg, "gene_id " ID, REG_EXTENDED);
-  }
+  regcomp_or_die("gene id", &gid_reg, "gene_id " ID, REG_EXTENDED);
 
-  // Create regular expression for transcript_id attribute.
+  // Create regular expression for transcript_id or trlist attribute; must be present.
   regex_t tid_reg;
   int expected_tid_matches = 1;
   switch (type) {
-    case LONGPAP:
-    case LONGPAPMOUSE:
-    case LONGPAM:
-    case SHORT:
-    case GENCODE:
-    case REFSEQ:
-      regcomp_or_die("transcript id", &tid_reg, "transcript_id " ID, REG_EXTENDED);
-      break;
     case CAGE:
       // just get first transcript_id in list
       regcomp_or_die("transcript id", &tid_reg, "trlist " FIRST_ID, REG_EXTENDED);
       break;
-    case LONGPAP_BED:
-      expected_tid_matches = 0;
+    case LONGPAP:
+    case GENCODE:
+      regcomp_or_die("transcript id", &tid_reg, "transcript_id " ID, REG_EXTENDED);
       break;
     default:
       die("Unknown GTF file type."); 
   }
- 
-  // Create regular expression for gene_name attribute.
-  // Create regular expression for transcript_type.
+
+  // Create regular expressions for gene_name and transcript_type attributes.
   regex_t gnm_reg;
-  int expected_gnm_matches = 1;
   regex_t tty_reg;
+  int expected_gnm_matches = 1;
   int expected_tty_matches = 1;
   switch (type) {
+    case CAGE:
+    case LONGPAP:
+      expected_gnm_matches = 0;
+      expected_tty_matches = 0;
     case GENCODE:
-    case REFSEQ:
       regcomp_or_die("gene name", &gnm_reg, "gene_name " GENE, REG_EXTENDED);
       regcomp_or_die("transcript type", &tty_reg, "transcript_type " ID, REG_EXTENDED);
       break;
-    default:
-      expected_gnm_matches = 0;
-      expected_tty_matches = 0;
   }
 
   // Create regular expression for expression attribute(s).
@@ -131,17 +101,12 @@ int read_gtf_file(
   int expected_expr_matches = 1;
   switch (type) {
     case LONGPAP:
-    case LONGPAPMOUSE:
-    case LONGPAM:
       regcomp_or_die("expression", &expr_reg, "[RF]PKM[12]? " NUM, REG_EXTENDED);
       break;
-    case SHORT:
     case CAGE:
       regcomp_or_die("expression", &expr_reg, "rpm[12] " NUM, REG_EXTENDED);
       break;
-    case LONGPAP_BED:
     case GENCODE:
-    case REFSEQ:
       expected_expr_matches = 0;
       break;
   }
@@ -171,12 +136,12 @@ int read_gtf_file(
     gtf_entry->seqname = regex_str(matches+1, line);
     gtf_entry->start = regex_int(matches+4, line, 0);
     gtf_entry->end = regex_int(matches+5, line, 0);
-    gtf_entry->gene_id = is_bed ? regex_str(matches+9, line) : NULL;
+    gtf_entry->gene_id = NULL;
     gtf_entry->gene_name = NULL;
     gtf_entry->transcript_id = NULL;
     gtf_entry->transcript_type = NULL;
-    gtf_entry->expr = is_bed ? regex_dbl(matches+10, line) : -1;
-    char *attributes = is_bed ? NULL : regex_str(matches+10, line); 
+    gtf_entry->expr = -1;
+    char *attributes = regex_str(matches+10, line); 
 
     // Parse the attributes and add values to the GTF entry.
     // gene_id
@@ -190,8 +155,6 @@ int read_gtf_file(
       }
       gtf_entry->gene_id = regex_str(matches+1, attributes);
     }
-//FIXME
-//fprintf(stderr, "gid: %s\n", gtf_entry->gene_id);
 
     // gene_name (optional)
     if (expected_gnm_matches > 0) {
@@ -206,8 +169,6 @@ int read_gtf_file(
         gtf_entry->gene_name = regex_str(matches+1, attributes);
       }
     } 
-//FIXME
-//fprintf(stderr, "gnm: %s\n", gtf_entry->gene_name);
 
     // transcript_id
     if (expected_tid_matches > 0) {
@@ -220,8 +181,6 @@ int read_gtf_file(
       }
       gtf_entry->transcript_id = regex_str(matches+1, attributes);
     }
-//FIXME
-//fprintf(stderr, "tid: %s\n", gtf_entry->transcript_id);
 
     // transcript_type
     if (expected_tty_matches > 0) {
@@ -234,8 +193,6 @@ int read_gtf_file(
       }
       gtf_entry->transcript_type = regex_str(matches+1, attributes);
     }
-//FIXME
-//fprintf(stderr, "tty: %s\n", gtf_entry->transcript_type);
 
     // expression
     if (expected_expr_matches > 0) {
@@ -258,8 +215,6 @@ int read_gtf_file(
       // Average the (up to two) expression values.
       gtf_entry->expr = (expr1 + expr2) / 2.0;
     }
-//FIXME
-//fprintf(stderr, "expr: %g\n", gtf_entry->expr);
  
     // Save the GTF entry, allocating more space if necessary.
     if (n_entries == num_allocated) {

@@ -2,7 +2,7 @@
 #define GTF_H
 #include "macros.h"
 
-typedef enum {LONGPAP, LONGPAP_BED, LONGPAPMOUSE, LONGPAM, SHORT, CAGE, GENCODE, REFSEQ} GTF_TYPE;
+typedef enum {CAGE, LONGPAP, GENCODE} GTF_TYPE;
 
 typedef struct Gtf_entry_t {
   char *seqname;

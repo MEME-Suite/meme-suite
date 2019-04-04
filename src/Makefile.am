@@ -602,7 +602,6 @@ EXTRA_DIST = \
   gomo_highlight.h \
   gtf.h \
   gtf-io.h \
-  hash.h \
   hash_table.h \
   hash_table_string.h \
   heap.h \

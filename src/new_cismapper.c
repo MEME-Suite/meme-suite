@@ -22,6 +22,8 @@
 #include "io.h"
 #include "bed-io.h"
 #include "gtf-io.h"
+#include "hash_table.h"
+#include "macros.h"
 #include "projrel.h"
 #include "string-list.h"
 #include "utils.h"
@@ -48,9 +50,9 @@ char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,B
 char *hrd = mouse ? "cismapper_databases/Mouse/Encode/Histone" : "cismapper_databases/Human/Encode/Histone";
 char *hnames = mouse ? "H3k27ac" : "H3k27ac,H3k4me3";
 char *mlds = mouse ? "500000" : "500000,1000";
+char *rna = mouse ? "LongPap" : "Cage";
+char *rtype_list = "Cage LongPap";	// legal RNA expression types
 char *erd = mouse ? "cismapper_databases/Mouse/Encode/Expression" : "cismapper_databases/Human/Encode/Expression";
-char *eft = mouse ? "bed" : "gtf";
-char *rtype_list = "LongPap LongPapMouse LongPam Short Cage";	// legal RNA expression types
 char *afile = mouse ? "cismapper_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf";
 char *atype = "Gencode";
 char *atype_list = "Gencode RefSeq";				// not an input argument
@@ -70,17 +72,15 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 // Structure for tracking cismapper command line parameters.
 typedef struct options {
   char *locus_file; 		// name of file containing loci
-  char *rna_source;		// type of RNA expression data
   char *output_dirname; 	// name of the output directory
   bool allow_clobber; 		// allow overwriting of files in output directory
   char *tissues;		// comma-separated list of tissues
   char *histone_root;		// root directory for histone files
   char *histone_names;		// comma-separated list of histone mods
   char *max_link_distances;	// comma-separated list of max distance between RE and target
+  char *rna_source;		// type of RNA expression data
   char *expression_root;	// root directory for expression files
-  char *expression_file_type;	// file extension of RNA expression files
   char *annotation_file_name;	// name of the file with gene and start site annotation
-  char *annotation_type;	// type of anotation (GenCode|RefSeq)
   char *transcript_types;	// allowed types of transcripts 
   int min_feature_count; 	// links must have this many tissues
   double min_max_expression; 	// max expression of target must be at least this
@@ -89,7 +89,14 @@ typedef struct options {
   char *fdesc;			// file containing description
   bool nomap; 			// don't create new map
   bool remove_map; 		// delete existing map
+  STRING_LIST_T *tissue_names;	// not an option
+  STRING_LIST_T *histones;	// not an option
 } CISMAPPER_OPTIONS_T;
+
+// Structure for holding expression data for one transcript.
+typedef struct expression_array {
+  double *expr;
+} EXPRESSION_ARRAY_T;
 
 bool test_word_in_list(
   char *name,			// name to print if error
@@ -108,7 +115,7 @@ static void usage(bool msg, char *format, ...) {
   va_list argp;
   char *usage = 
     "\n"
-    "Usage: cismapper [options] <locus_file> <rna_source>\n"
+    "Usage: cismapper [options] <locus_file>\n"
     "\n"
     "   Options:\n"
     "    --o <dir>                      output to the specified directory; default: %s\n"
@@ -117,7 +124,7 @@ static void usage(bool msg, char *format, ...) {
     "                                   sources of the histone and expression data;\n"
     "                                          default: %s\n"
     "    --histone-root <hrd>           histone root directory; default: %s\n"
-    "                                          histone files should be in subfolders '<hrd>/<t>'\n"
+    "                                          histone files must be in subfolders '<hrd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: %s\n"
     "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*broadPeak'\n"
@@ -127,16 +134,14 @@ static void usage(bool msg, char *format, ...) {
     "                                          between an RE and its target;\n"
     "                                          default: %s\n"
     "                                          Note: there must be one distance for each histone name in <hnames>\n"
+    "    --rna-source [Cage|LongPap]    type of expression data in expression files; default: %s\n"
     "    --expression-root <erd>        expression root directory;\n"
     "                                          default: %s\n"
-    "                                          Note: expression files should be in subfolders '<erd>/<t>'\n"
-    "                                          where <t> is one of the tissue names in <tissues>\n"
-    "    --expression-file-type <eft>   file type of expression files; default: %s\n"
-    "                                          expression file names must match '<erd>/<t>/<rna_source>.<eft>'\n"
-    "                                          where <t> is one of the tissue names in <tissues>\n"
+    "                                          Note: expression files must be in subfolders '<erd>/<t>'\n"
+    "                                          where <t> is one of the tissue names in <tissues>, and have\n"
+    "                                          extension '.gtf'\n"
     "    --annotation-file-name <afile> annotation file name;\n"
     "                                          default: %s\n"
-    //"    --annotation-type <atype>      type of annotation [Gencode|RefSeq]; default: %s\n"
     "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
     "                                          default: %s\n"
     "    --min-feature-count <mfc>      only consider links where there is both histone and\n"
@@ -161,7 +166,7 @@ static void usage(bool msg, char *format, ...) {
   }
   if (msg) {
     fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, 
-      hnames, mlds, erd, eft, afile, atype, ttypes, mfc, mme, mhs);
+      hnames, mlds, rna, erd, afile, ttypes, mfc, mme, mhs);
   } else {
     fprintf(stderr, "Type 'cismapper --help' for more information.\n");
   }
@@ -195,9 +200,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     {"histone-names", required_argument, NULL, OPT_HISTONE_NAMES},
     {"max-link-distances", required_argument, NULL, OPT_MAX_LINK_DISTANCES},
     {"expression-root", required_argument, NULL, OPT_EXPRESSION_ROOT},
-    {"expression-file-type", required_argument, NULL, OPT_EXPRESSION_FILE_TYPE},
     {"annotation-file-name", required_argument, NULL, OPT_ANNOTATION_FILE_NAME},
-    //{"annotation-type", required_argument, NULL, OPT_ANNOTATION_TYPE},
     {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
     {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
@@ -216,15 +219,13 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   options->output_dirname = out_dir;
   options->allow_clobber = true;
   options->locus_file = NULL;
-  options->rna_source = NULL;
   options->tissues = tissues;
   options->histone_root = hrd;
   options->histone_names = hnames;
   options->max_link_distances = mlds;
+  options->rna_source = rna;
   options->expression_root = erd;
-  options->expression_file_type = eft;
   options->annotation_file_name = afile;
-  options->annotation_type = atype;
   options->transcript_types = ttypes;
   options->min_feature_count = mfc;
   options->min_max_expression = mme;
@@ -260,17 +261,14 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       case OPT_MAX_LINK_DISTANCES:
         options->max_link_distances = optarg;
         break;
+      case OPT_RNA_SOURCE:
+        options->rna_source = optarg;
+        break;
       case OPT_EXPRESSION_ROOT:
         options->expression_root = optarg;
         break;
-      case OPT_EXPRESSION_FILE_TYPE:
-        options->expression_file_type = optarg;
-        break;
       case OPT_ANNOTATION_FILE_NAME:
         options->annotation_file_name = optarg;
-        break;
-      case OPT_ANNOTATION_TYPE:
-        options->annotation_type = optarg;
         break;
       case OPT_TRANSCRIPT_TYPES:
         options->transcript_types = optarg;
@@ -316,17 +314,10 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
 
   // Get the locus_file and rna_source.
   if (optind < argc) options->locus_file = argv[optind++];
-  if (optind < argc) options->rna_source = argv[optind++];
 
   // locus_file
   if (! options->locus_file) {
     usage(false, "You must specify a BED file with chromosomal loci on the command line with <locus_file>."); 
-  }
-
-  // rna_source
-  if (! options->rna_source || !test_word_in_list("rna_source", options->rna_source, rtype_list)) {
-    usage(false, "You must specify a valid RNA source type on the command line.\n"
-      "Valid RNA source types are: %s", rtype_list); 
   }
 
   // --tissues
@@ -336,6 +327,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
   STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
   int num_tissues = get_num_strings(tissue_names);
+  options->tissue_names = tissue_names;
 
   // --histone-root
   remove_trailing_slash(options->histone_root);
@@ -351,6 +343,13 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
   STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
   int num_histones = get_num_strings(histones);
+  options->histones = histones;
+
+  // rna_source
+  if (! options->rna_source || !test_word_in_list("rna_source", options->rna_source, rtype_list)) {
+    usage(false, "You must specify a valid RNA source type on the command line.\n"
+      "Valid RNA source types are: %s", rtype_list); 
+  }
 
   // --expression-root
   remove_trailing_slash(options->expression_root);
@@ -360,10 +359,10 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
 
   // --expression-file-type
-  if (strcmp(options->expression_file_type, "") == 0) {
-    usage(false, "You must specify an expression file type with --expression-file-type <eft>\n"
-      "(e.g., '%s').", eft);
-  }
+  //if (strcmp(options->expression_file_type, "") == 0) {
+  //  usage(false, "You must specify an expression file type with --expression-file-type <eft>\n"
+  //    "(e.g., '%s').", eft);
+  //}
 
   // --max-link-distance
   STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
@@ -441,7 +440,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       // and test if it contains a file with the correct name: <expression_root>/<tissue>/<rna_source>.<eft>
       str_setf(dir, "%s/%s", options->expression_root, tissue);
       STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
-      str_setf(regex, "^.*%s.*[.]%s$", options->rna_source, options->expression_file_type);
+      str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source); //, options->expression_file_type);
       bool found_expression = have_regex(str_internal(regex), expression_listing);
       free_string_list(expression_listing);
 
@@ -461,16 +460,16 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       if (num_histones == 0) {
         fprintf(stderr,  
   	  "No histone files found.\n"
-	  "Based on your command line, histone files should be in the path\n\t'%s/<t>/*%s*broadPeak*'\n."
+	  "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*broadPeak*'\n."
 	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
 	  options->histone_root, histone, options->tissues
         );
       } else if (n_expression == 0) {
         fprintf(stderr,  
   	  "No expression files found.\n"
-	  "Based on your command line, expression files should be in the path\n\t'%s/<t>/*%s*.%s',\n"
+	  "Based on your command line, expression files must be in the path\n\t'%s/<t>/*%s*.gtf',\n"
 	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
-	  options->expression_root, options->rna_source, options->expression_file_type,
+	  options->expression_root, options->rna_source, //options->expression_file_type,
 	  options->tissues
         );
       } else {
@@ -485,9 +484,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   } // histone
   (void) str_destroy(dir, false);
   (void) str_destroy(regex, false);
-
-  free_string_list(tissue_names);
-  free_string_list(histones);
 
   // return the command line in a string
   return(get_command_line(argc, argv));
@@ -612,6 +608,7 @@ int main(int argc, char *argv[]) {
   }
   BED_ENTRY_T **bed_entries = NULL;		// array of bed entry pointers
   int n_entries = read_bed_file(locus_file, BED3, &bed_entries);
+
   //int n_entries = read_bed_file(locus_file, BROADPEAK, NULL);
   //int n_entries = read_bed_file(locus_file, NARROWPEAK, NULL);
 
@@ -622,8 +619,31 @@ int main(int argc, char *argv[]) {
   }
   GTF_ENTRY_T **gtf_entries = NULL;		// array of gtf entry pointers
   n_entries = read_gtf_file(annotation_file, GENCODE, &gtf_entries);
+
+#define HTSIZE 100000
+  // Create an array to hold the expression table (transcript X tissue),
+  // and create a hash table to indexed it by transcript_id.
+  EXPRESSION_ARRAY_T *expression_table = mm_malloc(sizeof(EXPRESSION_ARRAY_T) * n_entries);
+  int num_tissues = get_num_strings(options.tissue_names);
+  double *expression_data =  mm_malloc(sizeof(double) * n_entries * num_tissues);
+  HASH_TABLE expression_ht = hash_create(HTSIZE, free);
+  for (int i=0, offset=0; i<n_entries; i++, offset+=num_tissues) {
+    expression_table[i].expr = expression_data + offset;
+    char *key = gtf_entries[i]->transcript_id;
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, expression_ht);
+    if (hte) {
+      die("Annotation file entry 1 contains the non-unique transcript_id \"%\".\n", key);
+    } else {
+      EXPRESSION_ARRAY_T *value = expression_table+i;
+      hash_insert_str_value(key, value, expression_ht);
+//FIXME
+fprintf(stderr, "inserting %s\n", key);
+    }
+  }
+exit(0);
+
   //n_entries = read_gtf_file(annotation_file, CAGE, &gtf_entries);
-  //n_entries = read_gtf_file(annotation_file, LONGPAP_BED, &gtf_entries);
+  //n_entries = read_gtf_file(annotation_file, LONGPAP, &gtf_entries);
 //FIXME
 if (1) {
   for (int i=0; i<n_entries; i++) {
@@ -649,8 +669,12 @@ if (1) {
 
   // Clean up.
 
-  // Free the commandline.
-  free(commandline);
+  // Free stuff
+  myfree(commandline);
+  free_string_list(options.tissue_names);
+  free_string_list(options.histones);
+  myfree(expression_data);
+  myfree(expression_table);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;

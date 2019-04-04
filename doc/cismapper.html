@@ -32,7 +32,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>cismapper [options] &lt;locus_file&gt; &lt;rna_source&gt;</code>
+        <code>cismapper [options] &lt;locus_file&gt;</code>
       </div>
     </div>
 
@@ -51,15 +51,6 @@
 	  <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a>.
 	  Typically, these would be transcription factor (TF) peaks from a TF ChIP-seq experiment,
 	  output by a peak-caller such as MACS.
-        </div>
-      </div>
-      <div class="indent">
-        <h4><span class='popt'>&lt;rna_source&gt;</span></h4>
-        <div class="indent">
-	  The type of RNA expression data that you are providing. This
-	  must be one of "LongPap", "LongPapMouse", "LongPam", "Short" or "Cage".
-	  See below under option <span class='popt'>--expression-file-type</span> for
-	  more information.
         </div>
       </div>
 
@@ -133,7 +124,7 @@
               <td><span class="pdat">tissues</span></td>
               <td>A comma-separated list (no spaces) of tissue names that are the
 		sources of the histone and expression data. These names are
-		assumed to also be the names of the subfolders where the
+		must also be the names of the subfolders where the
 		histone and expression data files are to be found by CisMapper.
 		See below under options <span class='popt'>--histone-root</span> and
 		<span class='popt'>--expression-root</span> for more information.
@@ -148,7 +139,7 @@
               <td><span class="pdat">hrd</span></td>
               <td>
 		The root directory containing the histone modification files.
-		The files are assumed to be in 
+		The files are must be in 
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak format</a>.
 		The histone modification files should be subdirectories under 
 		the histone root directory, where each subfolder is named according
@@ -193,12 +184,37 @@
               </td>
             </tr>
             <tr>
+              <td class="popt">--rna-source</td>
+              <td><span class="popt">Cage|LongPap</span></td>
+              <td>
+		The type of RNA expression data that you are providing.
+		This determines the precise format expected in the expression files in
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>
+		that you specify.  
+                For <span class='popt'>Cage</span> GTF files,
+		the attributes field (column 9) should contain the key-value pairs for the 
+		following keys: gene_id and trlist (which is a comma-separated list of transcript IDs),
+		and one or two keys matching the regular expression "rpm[12]?" whose value is
+		the RNA expression of the transcript.
+		(Note that this is not standard GTF format due to the required 
+		transcript_id key-value pair being replaced by the trlist key-value pair.)
+                For <span class='popt'>LongPap</span> GTF files,
+		the attributes field (column 9) should contain the key-value pairs for the 
+		following keys: gene_id, transcript_id and one or two keys matching the
+		regular expression "RPKM[12]?" whose value is the RNA expression
+		of the transcript.
+	      </td>
+              <td><span class="popt">Cage</span></td>
+            </tr>
+            <tr>
               <td class="popt">--expression-root</td>
               <td><span class="pdat">erd</span></td>
               <td>
 		The root directory containing the RNA expression files.
-		The files are assumed to be in 
-		The RNA expression files should be subdirectories under 
+		The files must be in a flavor of
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>,
+		as described above under option <span class='popt'>--source</span>.
+		The RNA expression files must be subdirectories under 
 		the expression root directory, where each subfolder is named according
 		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
 		above.)  The subdirectories should be named 
@@ -206,28 +222,11 @@
 		where <code>&lt;t&gt;</code>
 		is one of the tissue names in the comma-separated 
 		<span class="pdat">tissues</span> list.
+		The RNA expression file names must match
+		'<code>&lt;erd&gt;/&lt;t&gt;/*&lt;rna_source&gt;*.gtf</code>'.
 	      </td>
               <td>
 		The value of <span class="pdat">erd</span> is set to '<code>cismapper_databases/Human/Encode/Expression</code>'.
-              </td>
-            </tr>
-            <tr>
-              <td class="popt">--expression-file-type</td>
-              <td><span class="pdat">eft</span></td>
-              <td>
-		The file extension of the RNA expression files, which must be in 
-		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>.
-		The sort of GTF format must match that determined 
-		by the value of <code>&lt;rna_source&gt;</code>.
-		The RNA expression file names must match
-		'<code>&lt;erd&gt;/&lt;t&gt;/*&lt;rna_source&gt;*.&lt;eft&gt;</code>', 
-		where &lt;t&gt;</code> is one of the tissue names in the 
-		comma-separated <span class="pdat">tissues</span> list, and
-		<code>&lt;rna_source&gt;</code> was specified by you on the command line.
-	      </td>
-	      </td>
-              <td>
-		The value of <span class="pdat">eft</span> is set to '<code>gtf</code>'.
               </td>
             </tr>
             <tr>
@@ -236,31 +235,18 @@
               <td>
 		The name of an annotation file containing information on each of the
 		genes and transcription start sites referenced in your RNA expression
-		files. The annotation file should be in GenCode or RefSeq
-		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>.
-<!--
-		files. The annotation file should be in the variety of
-		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4"> GTF format</a>
-		determined by option <span class="popt">--annotation-type</span>, below.
--->
+		files. The annotation file should be in 
+		<a href="https://www.gencodegenes.org/pages/data_format.html">GenCode GTF format</a>,
+		and is used to supply gene names and to check that your expression
+		files only contain known transcripts.  
+		The attributes field (column 9) should contain the key-value pairs for the 
+		following keys: gene_id, transcript_id, gene_name and transcript_type.
 	      </td>
               <td>
 		The value of <span class="pdat">afile</span> is set to <br>
 		'<code>cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf</code>'.
               </td>
             </tr>
-<!--
-            <tr>
-              <td class="popt">--annotation-type</td>
-              <td><span class="popt">GenCode</span>|&#8203;<span class="popt">RefSeq</span></td>
-              <td>
-		The type of annotation file that you are providing.
-	      </td>
-              <td>
-		<span class="popt">GenCode</span>
-              </td>
-            </tr>
--->
             <tr>
               <td class="popt">--transcript-types</td>
               <td><span class="pdat">ttypes</span></td>

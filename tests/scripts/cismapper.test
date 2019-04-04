@@ -1,6 +1,6 @@
 &test('cismapper1', 'cismapper P300 chr21',
   'cismapper', '',
-  ['-oc', 'results/cismapper1', 'cismapper/P300.2x.bed', 'Cage',
+  ['-oc', 'results/cismapper1', 'cismapper/P300.2x.bed',
     '-histone-root', 'cismapper/Histone',
     '-expression-root', 'cismapper/Expression',
     '-annotation-file-name', 'cismapper/gencode.v7.transcripts.chr21.gtf',
@@ -46,7 +46,8 @@
 
 &test('cismapper2', 'cismapper Rxra Chr21, no H3k4me3',
   'cismapper', '',
-  ['-oc', 'results/cismapper2', 'cismapper/Rxra.bed', 'Cage',
+  ['-oc', 'results/cismapper2', 'cismapper/Rxra.bed', 
+    '-rna-source', 'Cage',
     '-histone-root', 'cismapper/Histone',
     '-expression-root', 'cismapper/Expression',
     '-annotation-file-name', 'cismapper/gencode.v7.transcripts.chr21.gtf',
