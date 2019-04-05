@@ -7,6 +7,10 @@
 #ifndef GTF_IO_H
 #define GTF_IO_H
 #include "gtf.h"
+
+typedef enum {CAGE, LONGPAP, GENCODE} GTF_TYPE;
+#define GTF_TYPE_STRINGS "Cage LongPap GenCode"
+
 //
 // Read a GTF file into memory.
 // Returns the number of entries or -1 if there was a problem.

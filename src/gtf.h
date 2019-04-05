@@ -2,8 +2,6 @@
 #define GTF_H
 #include "macros.h"
 
-typedef enum {CAGE, LONGPAP, GENCODE} GTF_TYPE;
-
 typedef struct Gtf_entry_t {
   char *seqname;
   long start;

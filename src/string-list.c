@@ -421,7 +421,7 @@ STRING_LIST_T *get_matches_in_string_list
   for (int i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     this_string = get_nth_string(i_string, a_list);
     if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) {
-      if (new_list == NULL) new_list = new_string_list;
+      if (new_list == NULL) new_list = new_string_list();	// create the new list
       add_string(this_string, new_list);
     }
   }
