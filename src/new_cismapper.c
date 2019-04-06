@@ -97,12 +97,14 @@ typedef struct transcript {
   GTF_ENTRY_T *annotation;		// GTF entry from annotation file
   double *expr;				// expression values per tissue
   bool valid_type;			// transcript type is allowed
+  bool valid_expr;			// maximum expression is at least minimum required
 } TRANSCRIPT_T;
 
 // Structure for table of transcripts.
 typedef struct transcript_table {
   int n_transcripts;			// number of transcripts
   int n_tissues;			// number of tissues
+  int n_valid;				// number of valid transcripts
   GTF_ENTRY_T **annotations;		// array of GTF entry pointers
   TRANSCRIPT_T *transcripts;		// array of transcripts
   HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
@@ -118,8 +120,32 @@ typedef struct transcript_table {
 #define tt_transcript_type(ttp, i) (ttp)->annotations[(i)]->transcript_type
 #define tt_expr(ttp, i) (ttp)->annotations[(i)]->expr
 
+// Structure for holding one locus.
+typedef struct locus {
+  BED_ENTRY_T *reg_el;			// BED entry from locus file
+  double *histone_level;		// histone levels per tissue
+  bool valid_distance;			// within max-distance of valid transcript
+} LOCUS_T;
+
+// Structure for table of loci.
+typedef struct locus_table {
+  int n_loci;				// number of loci
+  int n_tissues;			// number of tissues
+  BED_ENTRY_T **reg_els;		// array of BED entry pointers
+  LOCUS_T *loci;			// array loci
+} LOCUS_TABLE_T;
+
+// Structure for holding either a transcript or a locus (for sorting together).
+typedef struct trans_or_locus {
+  bool is_locus;
+  union {
+    GTF_ENTRY_T *transcript;
+    BED_ENTRY_T *locus;
+  } value;
+} TRANS_OR_LOCUS_T;
+
 // Structure for holding links.
-struct link {
+typedef struct link {
   char *tss_id;
   char *tss_chrom;
   long tss_start;
@@ -145,6 +171,12 @@ struct link {
   //int tsses_per_gene;
   //int num_genes;
 } LINK_T;
+
+// Structure for table of links.
+typedef struct link_table {
+  int n_links;			// number of links
+  LINK_T **links;		// array of link pointers
+} LINK_TABLE_T;
 
 /*************************************************************************
  * Find index of word in list of words separated by whitespace, or return -1.
@@ -611,6 +643,62 @@ static void end_json(HTMLWR_T* html, JSONWR_T* json) {
 } // end_json
 
 /*************************************************************************
+ * Read the locus file and create the table containing the loci.
+ * Mark loci that are within the maximum distance of a transcript.
+ *************************************************************************/
+LOCUS_TABLE_T *create_locus_table(
+  CISMAPPER_OPTIONS_T *options,
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  int i, j;
+
+  FILE *locus_file;
+  if ((locus_file = fopen(options->locus_file, "r")) == NULL) {
+    die("Unable to open locus file \"%s\" for reading.\n", options->locus_file);
+  }
+
+  // Read in the BED file of regulatory elements.
+  BED_ENTRY_T **reg_els = NULL;
+  int n_loci = read_bed_file(locus_file, BED3, &reg_els);
+  fclose(locus_file);
+
+  // Create array of loci objects (element and its histone state).
+  LOCUS_T *loci = mm_malloc(sizeof(LOCUS_T) * n_loci);
+  for (i=0; i<n_loci; i++) {
+    loci[i].reg_el = reg_els[i];		// pointer to the BED entry for this locus
+    loci[i].histone_level = NULL;		// will hold the histone level per tissue
+    loci[i].valid_distance = false;		// set to true if within distance of one valid transcript
+  }
+
+fprintf(stderr, "n_valid transcripts %d\n", transcript_table->n_valid);
+  // Create an array of loci and valid transcripts and sort it by genomic position.
+  int n_transcripts = transcript_table->n_transcripts;
+  int n_valid_trans = transcript_table->n_valid;
+  TRANS_OR_LOCUS_T *transcripts_and_loci = mm_malloc(sizeof(TRANS_OR_LOCUS_T) * (n_valid_trans + n_loci)); 
+  TRANSCRIPT_T *transcripts = transcript_table->transcripts;
+  for (i=j=0; i<n_transcripts; i++) {
+    if (transcripts[i].expr != NULL) {
+      transcripts_and_loci[j].is_locus = false;
+      transcripts_and_loci[j++].value.transcript = transcripts[i].annotation;
+    }
+  }
+  for (i=0; i<n_loci; i++) {
+    transcripts_and_loci[j].is_locus = true;
+    transcripts_and_loci[j++].value.locus = reg_els[i];
+  }
+
+  // Sort the array by genomic position.
+
+  // Fill in the locus table and return it.
+  LOCUS_TABLE_T *locus_table = mm_malloc(sizeof(LOCUS_TABLE_T));
+  locus_table->n_loci = n_loci;
+  locus_table->n_tissues = get_num_strings(options->tissue_names);
+  locus_table->reg_els = reg_els;
+  locus_table->loci = loci;
+  return(locus_table);
+} // create_locus_table
+
+/*************************************************************************
  * Create table of transcripts
  *************************************************************************/
 TRANSCRIPT_TABLE_T *create_transcript_table(
@@ -619,9 +707,7 @@ TRANSCRIPT_TABLE_T *create_transcript_table(
   int i, j;
   int num_tissues = get_num_strings(options->tissue_names);
   char *file_name = options->annotation_file_name;
-
-  // Create transcript table object.
-  TRANSCRIPT_TABLE_T *transcript_table = mm_malloc(sizeof(TRANSCRIPT_TABLE_T));
+  double min_max_expression = options->min_max_expression;
 
   // Read the annotation file.
   FILE *annotation_file;
@@ -650,6 +736,7 @@ TRANSCRIPT_TABLE_T *create_transcript_table(
     transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
     transcripts[i].expr = NULL;			// will hold the expression per tissue
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
+    transcripts[i].valid_expr = false;		// set to true if min-max-expression satisfied
     char *id = annotations[i]->transcript_id;
     HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
     if (hte) {
@@ -705,15 +792,28 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
         if (transcript->valid_type) {
           if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(num_tissues, sizeof(double));
           transcript->expr[i] = entry->expr;
+          // Flag if this transcript's expression satisfies requirement.
+          if (! transcript->valid_expr && entry->expr >= min_max_expression) transcript->valid_expr = true;
 //FIXME
 //fprintf(stderr, "tissue %d GTF entry %d expr %f\n", i, j, entry->expr);
         } // valid type
       } // known transcript
       // Free the expression entry.
       free_gtf_entry(entry);
-    } // j
-  } // i
+    } // j (expression file entry)
+  } // i (tissue)
 
+  // Get the number of valid transcripts and set expression to NULL if invalid.
+  int n_valid = 0;
+  for (i=0; i<n_entries; i++) {
+    if (transcripts[i].valid_type && transcripts[i].valid_expr) {
+      n_valid++;
+    } else {
+      myfree(transcripts[i].expr);
+      transcripts[i].expr = NULL;
+    }
+  }
+  
   // free stuff
   (void) str_destroy(dir, false);
   (void) str_destroy(regex, false);
@@ -721,13 +821,69 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
   hash_destroy(ht_allowed_types);
 
   // Fill in the transcript table (n_transcripts X n_tissues) object and return it.
+  TRANSCRIPT_TABLE_T *transcript_table = mm_malloc(sizeof(TRANSCRIPT_TABLE_T));
   transcript_table->n_transcripts = n_entries;
   transcript_table->n_tissues = num_tissues;
+  transcript_table->n_valid = n_valid;
   transcript_table->annotations = annotations;
   transcript_table->transcripts = transcripts;
   transcript_table->ht = ht_transcripts;
   return(transcript_table);
 } // create_transcript_table
+
+/*************************************************************************
+ * Output TSV file of expression for each transcript.
+ *************************************************************************/
+void output_transcript_tsv_file(
+  CISMAPPER_OPTIONS_T *options,
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  int i;
+
+  STR_T *file_name = str_create(1000);
+  str_setf(file_name, "%s/%s", out_dir, "TrEx.tsv");
+  FILE *tt_file;
+  if ((tt_file = fopen(str_internal(file_name), "w")) == NULL) {
+    die("Unable to open transcript table file \"%s\" for writing.\n", file_name);
+  }
+  (void) str_destroy(file_name, false);
+
+  fprintf(tt_file, "TSS_ID");
+  for (i=0; i<transcript_table->n_tissues; i++) fprintf(tt_file, "\t%s", get_nth_string(i, options->tissue_names));
+  fprintf(tt_file, "\n");
+  for (i=0; i<transcript_table->n_transcripts; i++) {
+    if (transcript_table->transcripts[i].expr == NULL) continue;
+    fprintf(tt_file, "%s", tt_transcript_id(transcript_table, i));
+    for (int j=0; j<transcript_table->n_tissues; j++) {
+      fprintf(tt_file, "\t%0.4f", transcript_table->transcripts[i].expr[j]);
+    }
+    fprintf(tt_file, "\n");
+  }
+  fclose(tt_file);
+} //output_transcript_tsv_file
+
+/*************************************************************************
+ * Create a table of possible links based on valid transcripts and
+ * distance constraints.
+ *************************************************************************/
+LINK_TABLE_T *create_possible_link_table(
+  CISMAPPER_OPTIONS_T *options, 
+  LOCUS_TABLE_T *locus_table, 
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  int i;
+
+  LINK_TABLE_T *plt = mm_malloc(sizeof(LINK_TABLE_T));
+  plt->n_links = 0;
+  plt->links = NULL;
+
+  // Create a possible link between each (valid) transcript and locus
+  // within the distance limit.
+  for (i=0; i<transcript_table->n_transcripts; i++) {
+  } // transcript  
+
+  return(plt);
+} // create_possible_link_table
 
 /*************************************************************************
  * Entry point for cismapper
@@ -747,34 +903,20 @@ int main(int argc, char *argv[]) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
-  // Read the locus file.
-  FILE *locus_file;
-  if ((locus_file = fopen(options.locus_file, "r")) == NULL) {
-    die("Unable to open locus file \"%s\" for reading.\n", options.locus_file);
-  }
-  BED_ENTRY_T **bed_entries = NULL;		// array of bed entry pointers
-  int n_entries = read_bed_file(locus_file, BED3, &bed_entries);
-  fclose(locus_file);
-
   //int n_entries = read_bed_file(locus_file, BROADPEAK, NULL);
   //int n_entries = read_bed_file(locus_file, NARROWPEAK, NULL);
 
   // Read in the annotation file and expression files to create
   // the transcript table.
   TRANSCRIPT_TABLE_T *transcript_table = create_transcript_table(&options);
+  // Print the transcript X expression TSV file.
+  output_transcript_tsv_file(&options, transcript_table);
 
-//FIXME
-if (1) {
-  for (int i=0; i<transcript_table->n_transcripts; i++) {
-    if (transcript_table->transcripts[i].valid_type == false) continue;
-    if (transcript_table->transcripts[i].expr == NULL) continue;
-    fprintf(stdout, "%s", tt_transcript_id(transcript_table, i));
-    for (int j=0; j<transcript_table->n_tissues; j++) {
-      fprintf(stdout, "\t%f", transcript_table->transcripts[i].expr[j]);
-    }
-    fprintf(stdout, "\n");
-  }
-}
+  // Read in the locus file and create the locus table.
+  LOCUS_TABLE_T *locus_table = create_locus_table(&options, transcript_table);
+
+  // Create table of posible links based on loci and transcript table.
+  LINK_TABLE_T *possible_link_table = create_possible_link_table(&options, locus_table, transcript_table);
 if (0) {
   int ivalid = 0;
   for (int i=0; i<transcript_table->n_transcripts; i++) {
