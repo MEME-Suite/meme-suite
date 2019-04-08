@@ -252,7 +252,7 @@ sub create_tar {
   $status = system('tar', @args);
   $t1 = [&gettimeofday()];
   $time = &tv_interval($t0, $t1);
-  &report_status('Tar', $status, $time) if ($report);
+  &report_start('Tar', 'tar', $msg_list, $page, $program, $refresh, $file_list, @args) if ($report);
   return $tarname;
 }
 
