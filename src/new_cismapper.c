@@ -90,9 +90,13 @@ typedef struct options {
   STRING_LIST_T *tissue_names;	// not an option
   STRING_LIST_T *histones;	// not an option
   GTF_TYPE rna_source_type;	// not an option
+  long *max_distances;          // not an option
 } CISMAPPER_OPTIONS_T;
 
 // Structure for holding one transcript.
+# define get_transcript_chrom(ptr) ((ptr)->annotation->seqname)
+# define get_transcript_start(ptr) ((ptr)->annotation->start)
+# define get_transcript_end(ptr) ((ptr)->annotation->end)
 typedef struct transcript {
   GTF_ENTRY_T *annotation;		// GTF entry from annotation file
   double *expr;				// expression values per tissue
@@ -104,10 +108,10 @@ typedef struct transcript {
 typedef struct transcript_table {
   int n_transcripts;			// number of transcripts
   int n_tissues;			// number of tissues
-  int n_valid;				// number of valid transcripts
+  //int n_valid;				// number of valid transcripts
   GTF_ENTRY_T **annotations;		// array of GTF entry pointers
-  TRANSCRIPT_T *transcripts;		// array of transcripts
-  HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
+  TRANSCRIPT_T *transcripts;		// array of transcripts, sorted by coords
+  //HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
 } TRANSCRIPT_TABLE_T;
 
 #define tt_seqname(ttp, i) (ttp)->annotations[(i)]->seqname
@@ -121,6 +125,9 @@ typedef struct transcript_table {
 #define tt_expr(ttp, i) (ttp)->annotations[(i)]->expr
 
 // Structure for holding one locus.
+# define get_locus_chrom(ptr) ((ptr)->reg_el->chrom)
+# define get_locus_start(ptr) ((ptr)->reg_el->chrom_start)
+# define get_locus_end(ptr) ((ptr)->reg_el->chrom_end)
 typedef struct locus {
   BED_ENTRY_T *reg_el;			// BED entry from locus file
   double *histone_level;		// histone levels per tissue
@@ -136,6 +143,9 @@ typedef struct locus_table {
 } LOCUS_TABLE_T;
 
 // Structure for holding either a transcript or a locus (for sorting together).
+# define get_tnl_chrom(ptr) ((ptr)->is_locus ? (ptr)->value.locus->chrom : (ptr)->value.transcript->seqname)
+# define get_tnl_start(ptr) ((ptr)->is_locus ? (ptr)->value.locus->chrom_start : (ptr)->value.transcript->start)
+# define get_tnl_end(ptr) ((ptr)->is_locus ? (ptr)->value.locus->chrom_end : (ptr)->value.transcript->end)
 typedef struct trans_or_locus {
   bool is_locus;
   union {
@@ -470,8 +480,10 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   // --max-link-distance
   STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
   int num_distances = get_num_strings(distances);
+  options->max_distances = (long *) mm_malloc(sizeof(long) * num_distances);
   for (i=0; i<num_distances; i++) {
     int distance = atoi(get_nth_string(i, distances));
+    options->max_distances[i] = distance;
     if (distance <= 1) usage(false, "Illegal value for value-%d in --max-link-distances <mlds>: %s\n"
         "Must be > 0.", i+1, get_nth_string(i, distances));
   } 
@@ -643,14 +655,109 @@ static void end_json(HTMLWR_T* html, JSONWR_T* json) {
 } // end_json
 
 /*************************************************************************
- * Read the locus file and create the table containing the loci.
- * Mark loci that are within the maximum distance of a transcript.
+ * Compare two LOCUS_T objects by genomic coordinate.
  *************************************************************************/
-LOCUS_TABLE_T *create_locus_table(
-  CISMAPPER_OPTIONS_T *options,
-  TRANSCRIPT_TABLE_T *transcript_table
+static int compare_locus_coords(
+ const void *p1,
+ const void *p2
 ) {
-  int i, j;
+  const LOCUS_T *item1 = (LOCUS_T *) p1;
+  const LOCUS_T *item2 = (LOCUS_T *) p2;
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_locus_chrom(item1), get_locus_chrom(item2));
+  if (cmp != 0) return(cmp);
+
+  // Compare locus starts.
+  cmp = get_locus_start(item1) - get_locus_start(item2);
+  if (cmp != 0) return(cmp);
+
+  // Compare locus ends.
+  cmp = get_locus_end(item1) - get_locus_end(item2);
+  return(cmp);
+
+} // compare_locus_coords
+
+/*************************************************************************
+ * Compare two TRANSCRIPT_T objects by genomic coordinate.
+ *************************************************************************/
+static int compare_transcript_coords(
+ const void *p1,
+ const void *p2
+) {
+  const TRANSCRIPT_T *item1 = (TRANSCRIPT_T *) p1;
+  const TRANSCRIPT_T *item2 = (TRANSCRIPT_T *) p2;
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_transcript_chrom(item1), get_transcript_chrom(item2));
+  if (cmp != 0) return(cmp);
+
+  // Compare starts.
+  cmp = get_transcript_start(item1) - get_transcript_start(item2);
+  if (cmp != 0) return(cmp);
+
+  // Compare ends.
+  cmp = get_transcript_end(item1) - get_transcript_end(item2);
+  return(cmp);
+
+} // compare_transcript_coords
+
+/*************************************************************************
+ * Compare a LOCUS_T object to a TRANSCRIPT_T object by genomic coordinate.
+ *************************************************************************/
+static int compare_locus_and_transcript_coords(
+ const void *p1,
+ const void *p2
+) {
+  const LOCUS_T *item1 = (LOCUS_T *) p1;
+  const TRANSCRIPT_T *item2 = (TRANSCRIPT_T *) p2;
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_locus_chrom(item1), get_transcript_chrom(item2));
+  if (cmp != 0) return(cmp);
+
+  // Compare starts.
+  cmp = get_locus_start(item1) - get_transcript_start(item2);
+  if (cmp != 0) return(cmp);
+
+  // Compare ends.
+  cmp = get_locus_end(item1) - get_transcript_end(item2);
+  return(cmp);
+
+} // compare_locus_andtranscript_coords
+
+/*************************************************************************
+ * Compare two TRANS_OR_LOCUS objects by genomic coordinate.
+ *************************************************************************/
+static int compare_genomic_coords
+  (const void *p1,
+   const void *p2)
+{
+  const TRANS_OR_LOCUS_T *item1 = (TRANS_OR_LOCUS_T *) p1;
+  const TRANS_OR_LOCUS_T *item2 = (TRANS_OR_LOCUS_T *) p2;
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_tnl_chrom(item1), get_tnl_chrom(item2));
+  if (cmp != 0) return(cmp);
+
+  // Compare locus starts.
+  cmp = get_tnl_start(item1) - get_tnl_start(item2);
+  if (cmp != 0) return(cmp);
+
+  // Compare locus ends.
+  cmp = get_tnl_end(item1) - get_tnl_end(item2);
+  return(cmp);
+
+} // compare_genomic_coords
+
+/*************************************************************************
+ * Read the locus file and initialize the table containing the loci.
+ * Does not fill in the table with histone level.
+ *************************************************************************/
+LOCUS_TABLE_T *initialize_locus_table(
+  CISMAPPER_OPTIONS_T *options
+) {
+  int i;
 
   FILE *locus_file;
   if ((locus_file = fopen(options->locus_file, "r")) == NULL) {
@@ -670,12 +777,48 @@ LOCUS_TABLE_T *create_locus_table(
     loci[i].valid_distance = false;		// set to true if within distance of one valid transcript
   }
 
-fprintf(stderr, "n_valid transcripts %d\n", transcript_table->n_valid);
-  // Create an array of loci and valid transcripts and sort it by genomic position.
+  // Sort the loci by genomic coordinate.
+  qsort(loci, n_loci, sizeof(LOCUS_T), compare_locus_coords);
+
+  // Fill in the locus table and return it.
+  LOCUS_TABLE_T *locus_table = mm_malloc(sizeof(LOCUS_TABLE_T));
+  locus_table->n_loci = n_loci;
+  locus_table->n_tissues = get_num_strings(options->tissue_names);
+  locus_table->reg_els = reg_els;
+  locus_table->loci = loci;		// sorted by coord
+
+  return(locus_table);
+
+} // intialize_locus_table
+
+/*************************************************************************
+ *
+ *
+ *************************************************************************/
+LINK_TABLE_T *create_link_table(
+  CISMAPPER_OPTIONS_T *options,
+  int i_hist,				// index of histone in input list
+  LOCUS_TABLE_T *locus_table,
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  int i, j;
+  long distance = options->max_distances[i_hist];
+  int n_loci = locus_table->n_loci;
+  LOCUS_T *loci = locus_table->loci;
   int n_transcripts = transcript_table->n_transcripts;
-  int n_valid_trans = transcript_table->n_valid;
-  TRANS_OR_LOCUS_T *transcripts_and_loci = mm_malloc(sizeof(TRANS_OR_LOCUS_T) * (n_valid_trans + n_loci)); 
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
+
+fprintf(stderr, "Histone: %s Distance: %ld\n", get_nth_string(i_hist, options->histones), distance);
+fprintf(stderr, "loci %d transcripts %d\n", n_loci, n_transcripts);
+
+if (0) {
+  // Create an array of loci and valid transcripts and sort it by genomic position.
+  int n_loci = locus_table->n_loci;
+  LOCUS_T *loci = locus_table->loci;
+  
+  int n_transcripts = transcript_table->n_transcripts;
+  TRANSCRIPT_T *transcripts = transcript_table->transcripts;
+  TRANS_OR_LOCUS_T *transcripts_and_loci = mm_malloc(sizeof(TRANS_OR_LOCUS_T) * (n_transcripts + n_loci)); 
   for (i=j=0; i<n_transcripts; i++) {
     if (transcripts[i].expr != NULL) {
       transcripts_and_loci[j].is_locus = false;
@@ -684,22 +827,63 @@ fprintf(stderr, "n_valid transcripts %d\n", transcript_table->n_valid);
   }
   for (i=0; i<n_loci; i++) {
     transcripts_and_loci[j].is_locus = true;
-    transcripts_and_loci[j++].value.locus = reg_els[i];
+    transcripts_and_loci[j++].value.locus = loci[i].reg_el;
   }
+  int n_trans_and_loci = j;
 
   // Sort the array by genomic position.
+  qsort(transcripts_and_loci, n_trans_and_loci, sizeof(TRANS_OR_LOCUS_T), compare_genomic_coords);
+}
 
-  // Fill in the locus table and return it.
-  LOCUS_TABLE_T *locus_table = mm_malloc(sizeof(LOCUS_TABLE_T));
-  locus_table->n_loci = n_loci;
-  locus_table->n_tissues = get_num_strings(options->tissue_names);
-  locus_table->reg_els = reg_els;
-  locus_table->loci = loci;
-  return(locus_table);
-} // create_locus_table
+  // Create link objects for each (transcript, locus) pair within the given distance. 
+  // METHOD: Search the sorted list above and below each transcript until
+  // the next loci is too far away.  
+  // Note: This assumes that loci are non-overlapping!!!
+  // Keep track of the closest loci to the current position in the 
+  // list to reduce the need for linear searching.
+  int locus_index = 0;
+  // Loop over list of transcripts.
+  for (i=0; i<n_transcripts; i++) {
+    bool found_first_locus = false;
+    // Advance locus index until we find the first locus that
+    // preceeds the transcript within the given distance.
+    while (compare_locus_and_transcript_coords(loci+locus_index, transcripts+i) < 0) {
+      if (
+        (strcmp(get_locus_chrom(loci+locus_index), get_transcript_chrom(transcripts+i)) == 0) && // same chrom
+        (get_locus_start(loci+locus_index) - get_transcript_end(transcripts+i) <= distance)	// <= distance
+      ) break;
+      locus_index++;
+    }
+  } // transcript list
+
+  // Check that adjacent loci do no overlap each other (weak
+  // check on actual requirement--no loci overlap).
+  //TRANS_OR_LOCUS_T *last_locus = NULL;
+  //for (i=0; i<n_trans_and_loci; i++) {
+   // fprintf(stderr, "i %d %s : %s %ld %ld\n", i, 
+    //   transcripts_and_loci[i].is_locus ? "locus" : "transcript",
+     //  get_tnl_chrom(transcripts_and_loci+i),
+      // get_tnl_start(transcripts_and_loci+i),
+       //get_tnl_end(transcripts_and_loci+i)
+    //);
+    //if (transcripts_and_loci[i].is_locus && last_locus != NULL) {
+    //  TRANS_OR_LOCUS_T *locus = &(transcripts_and_loci[i]);
+    //  if (strcmp(get_tnl_chrom(locus), get_tnl_chrom(last_locus))
+      //  && get_tnl_start(locus) < get_tnl_end(last_locus)) {
+     //     die("Loci overlap: %s:%ld-%ld and %s:%ld-%ld\n", 
+      //      get_tnl_chrom(last_locus), get_tnl_start(last_locus), get_tnl_end(last_locus),
+      //      get_tnl_chrom(locus), get_tnl_start(locus), get_tnl_end(locus)
+      //    );
+     // }
+      //last_locus = locus;
+   // }
+  //}
+
+  return(NULL);
+} // create_link_table
 
 /*************************************************************************
- * Create table of transcripts
+ * Create table of transcripts sorted by genomic coordinates.
  *************************************************************************/
 TRANSCRIPT_TABLE_T *create_transcript_table(
   CISMAPPER_OPTIONS_T *options
@@ -804,6 +988,7 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
   } // i (tissue)
 
   // Get the number of valid transcripts and set expression to NULL if invalid.
+if (0) {
   int n_valid = 0;
   for (i=0; i<n_entries; i++) {
     if (transcripts[i].valid_type && transcripts[i].valid_expr) {
@@ -813,21 +998,35 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
       transcripts[i].expr = NULL;
     }
   }
+}
+
+  // Remove invalid transcripts from array.
+  int n_valid = 0;
+  for (i=0; i<n_entries; i++) {
+    if (transcripts[i].valid_type && transcripts[i].valid_expr) {
+      if (n_valid < i) transcripts[n_valid++] = transcripts[i]; 
+    }
+  }
   
+  // Sort the transcripts by genomic coordinate.
+  qsort(transcripts, n_entries, sizeof(TRANSCRIPT_T), compare_transcript_coords);
+
   // free stuff
   (void) str_destroy(dir, false);
   (void) str_destroy(regex, false);
   (void) str_destroy(tmp, false);
   hash_destroy(ht_allowed_types);
+  //hash_destroy(ht_transcripts);
 
   // Fill in the transcript table (n_transcripts X n_tissues) object and return it.
   TRANSCRIPT_TABLE_T *transcript_table = mm_malloc(sizeof(TRANSCRIPT_TABLE_T));
-  transcript_table->n_transcripts = n_entries;
+  //transcript_table->n_transcripts = n_entries;
+  transcript_table->n_transcripts = n_valid;
   transcript_table->n_tissues = num_tissues;
-  transcript_table->n_valid = n_valid;
+  //transcript_table->n_valid = n_valid;
   transcript_table->annotations = annotations;
   transcript_table->transcripts = transcripts;
-  transcript_table->ht = ht_transcripts;
+  //transcript_table->ht = ht_transcripts;
   return(transcript_table);
 } // create_transcript_table
 
@@ -912,11 +1111,17 @@ int main(int argc, char *argv[]) {
   // Print the transcript X expression TSV file.
   output_transcript_tsv_file(&options, transcript_table);
 
-  // Read in the locus file and create the locus table.
-  LOCUS_TABLE_T *locus_table = create_locus_table(&options, transcript_table);
+  // Read in the locus file and initialize the locus table (without histone levels).
+  LOCUS_TABLE_T *locus_table = initialize_locus_table(&options);
+
+  int num_histones = get_num_strings(options.histones);
+  for (int i_hist=0; i_hist<num_histones; i_hist++) {
+    // Create links for this histone
+    LINK_TABLE_T *fred = create_link_table(&options, i_hist, locus_table, transcript_table);
+  } // histone
 
   // Create table of posible links based on loci and transcript table.
-  LINK_TABLE_T *possible_link_table = create_possible_link_table(&options, locus_table, transcript_table);
+  //LINK_TABLE_T *possible_link_table = create_possible_link_table(&options, locus_table, transcript_table);
 if (0) {
   int ivalid = 0;
   for (int i=0; i<transcript_table->n_transcripts; i++) {
