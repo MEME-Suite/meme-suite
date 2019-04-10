@@ -430,7 +430,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     }
   }
 
-  // Get the locus_file and rna_source.
+  // Get the locus_file.
   if (optind < argc) options->locus_file = argv[optind++];
 
   // locus_file
@@ -751,6 +751,39 @@ static int compare_genomic_coords
 } // compare_genomic_coords
 
 /*************************************************************************
+ * Compute the distance between a LOCUS_T object and a TRANSCRIPT_T object.
+ * Returns:
+ *	-(m+1) 	if locus chromosome < transcript chromosome
+ *	+(m+1) 	if locus chromosome > transcript chromosome
+ *	-d	if same chromosome and locus starts upstream of transcript
+ *	+d 	if same chromosome and locus starts at or downstream of transcript
+ *************************************************************************/
+static int locus_to_trans_distance(
+ const LOCUS_T *locus,
+ const TRANSCRIPT_T *trans,
+ const int m			// maximum distance
+) {
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_locus_chrom(locus), get_transcript_chrom(trans));
+  if (cmp < 0) {
+    return -(m+1);
+  } else if (cmp > 0) {
+    return +(m+1);
+  }
+
+  // Compute distance.
+  long l_start = get_locus_start(locus);
+  long t_start = get_transcript_start(trans);
+  if (l_start < t_start) {			// locus is upstream of transcript
+    return -MAX(0, t_start - get_locus_end(locus));
+  } else {
+    return MAX(0, l_start - get_transcript_end(trans));
+  }
+
+} // locus_to_trans_distance
+
+/*************************************************************************
  * Read the locus file and initialize the table containing the loci.
  * Does not fill in the table with histone level.
  *************************************************************************/
@@ -808,52 +841,46 @@ LINK_TABLE_T *create_link_table(
   int n_transcripts = transcript_table->n_transcripts;
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
 
+  // METHOD: 
+  // Note: This assumes that loci are non-overlapping!!!
+//FIXME
 fprintf(stderr, "Histone: %s Distance: %ld\n", get_nth_string(i_hist, options->histones), distance);
 fprintf(stderr, "loci %d transcripts %d\n", n_loci, n_transcripts);
-
-if (0) {
-  // Create an array of loci and valid transcripts and sort it by genomic position.
-  int n_loci = locus_table->n_loci;
-  LOCUS_T *loci = locus_table->loci;
-  
-  int n_transcripts = transcript_table->n_transcripts;
-  TRANSCRIPT_T *transcripts = transcript_table->transcripts;
-  TRANS_OR_LOCUS_T *transcripts_and_loci = mm_malloc(sizeof(TRANS_OR_LOCUS_T) * (n_transcripts + n_loci)); 
-  for (i=j=0; i<n_transcripts; i++) {
-    if (transcripts[i].expr != NULL) {
-      transcripts_and_loci[j].is_locus = false;
-      transcripts_and_loci[j++].value.transcript = transcripts[i].annotation;
-    }
-  }
-  for (i=0; i<n_loci; i++) {
-    transcripts_and_loci[j].is_locus = true;
-    transcripts_and_loci[j++].value.locus = loci[i].reg_el;
-  }
-  int n_trans_and_loci = j;
-
-  // Sort the array by genomic position.
-  qsort(transcripts_and_loci, n_trans_and_loci, sizeof(TRANS_OR_LOCUS_T), compare_genomic_coords);
-}
-
-  // Create link objects for each (transcript, locus) pair within the given distance. 
-  // METHOD: Search the sorted list above and below each transcript until
-  // the next loci is too far away.  
-  // Note: This assumes that loci are non-overlapping!!!
-  // Keep track of the closest loci to the current position in the 
-  // list to reduce the need for linear searching.
-  int locus_index = 0;
-  // Loop over list of transcripts.
-  for (i=0; i<n_transcripts; i++) {
+  int locus_i = 0;
+  int trans_i = 0;
+  for (trans_i=0; trans_i<n_transcripts; trans_i++) {
     bool found_first_locus = false;
     // Advance locus index until we find the first locus that
-    // preceeds the transcript within the given distance.
-    while (compare_locus_and_transcript_coords(loci+locus_index, transcripts+i) < 0) {
-      if (
-        (strcmp(get_locus_chrom(loci+locus_index), get_transcript_chrom(transcripts+i)) == 0) && // same chrom
-        (get_locus_start(loci+locus_index) - get_transcript_end(transcripts+i) <= distance)	// <= distance
-      ) break;
-      locus_index++;
+    // is within distance or whose start is not upstream of the transcript start.
+    int d;
+    for ( ; locus_i < n_loci; locus_i++) {
+      d = locus_to_trans_distance(loci+locus_i, transcripts+trans_i, distance);
+      if (d >= -distance) break;
     }
+    if (locus_i == n_loci) locus_i--;
+
+    // Do a linear search for loci within the specified distance,
+    // stopping at the first locus that is too far downstream of the transcript.
+    int i = locus_i;
+    while (d <= distance) {
+      if (d >= -distance) {
+        // Found a link.
+	//FIXME
+	fprintf(stderr, 
+	"link: locus_i %d trans_i %d dist %d locus %s:%ld-%ld trans %s:%ld-%ld\n", 
+	i, trans_i, d, 
+	get_locus_chrom(loci+i), get_locus_start(loci+i), get_locus_end(loci+i),
+	get_transcript_chrom(transcripts+trans_i), get_transcript_start(transcripts+trans_i), get_transcript_end(transcripts+trans_i)
+	);
+      }
+      i++;
+      if (i == n_loci) {
+        break;
+      } else {
+        d = locus_to_trans_distance(loci+i, transcripts+trans_i, distance);
+      }
+    }
+
   } // transcript list
 
   // Check that adjacent loci do no overlap each other (weak
@@ -917,6 +944,14 @@ TRANSCRIPT_TABLE_T *create_transcript_table(
   TRANSCRIPT_T *transcripts = mm_malloc(sizeof(TRANSCRIPT_T) * n_entries);
   HASH_TABLE ht_transcripts = hash_create(n_entries, free);
   for (i=0; i<n_entries; i++) {
+    // Reduce transcript to just the TSS if Cage.
+    if (options->rna_source_type == CAGE) {
+      if (annotations[i]->strand == '+') {
+        annotations[i]->end = annotations[i]->start;
+      } else {
+        annotations[i]->start = annotations[i]->end - 1;
+      }
+    }
     transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
     transcripts[i].expr = NULL;			// will hold the expression per tissue
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
@@ -987,19 +1022,6 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
     } // j (expression file entry)
   } // i (tissue)
 
-  // Get the number of valid transcripts and set expression to NULL if invalid.
-if (0) {
-  int n_valid = 0;
-  for (i=0; i<n_entries; i++) {
-    if (transcripts[i].valid_type && transcripts[i].valid_expr) {
-      n_valid++;
-    } else {
-      myfree(transcripts[i].expr);
-      transcripts[i].expr = NULL;
-    }
-  }
-}
-
   // Remove invalid transcripts from array.
   int n_valid = 0;
   for (i=0; i<n_entries; i++) {
@@ -1008,8 +1030,14 @@ if (0) {
     }
   }
   
-  // Sort the transcripts by genomic coordinate.
-  qsort(transcripts, n_entries, sizeof(TRANSCRIPT_T), compare_transcript_coords);
+  // Sort the transcripts by genomic coordinate.  Break ties by putting
+  // longest transcript first.
+  qsort(transcripts, n_valid, sizeof(TRANSCRIPT_T), compare_transcript_coords);
+
+//FIXME
+//for (i=0; i<n_valid; i++){
+//  fprintf(stderr, "valid %d %s %ld %ld\n", i, get_transcript_chrom(transcripts+i), get_transcript_start(transcripts+i), get_transcript_end(transcripts+i));
+//}
 
   // free stuff
   (void) str_destroy(dir, false);
