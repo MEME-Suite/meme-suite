@@ -75,6 +75,13 @@ void append_to_nth_string
    STRING_LIST_T* a_list);
 
 /*************************************************************************
+ * Prepend a string to all strings.
+ *************************************************************************/
+void prepend_to_strings
+  (char*          new_string,
+   STRING_LIST_T* a_list);
+
+/*************************************************************************
  * Does the given string list have any space left in it?
  *************************************************************************/
 bool have_space

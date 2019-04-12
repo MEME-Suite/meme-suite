@@ -15,3 +15,24 @@ void free_bed_entry(
     myfree(entry);
   }
 } // free_bed_entry
+
+// Compare the content of two BED entry pointers by genomic coordinates.
+int compare_bed_coords(
+ const void *p1,
+ const void *p2
+) {
+  const BED_ENTRY_T *item1 = *(BED_ENTRY_T **) p1;
+  const BED_ENTRY_T *item2 = *(BED_ENTRY_T **) p2;
+
+  // Compare chromosome names.
+  int cmp = strcmp(item1->chrom, item2->chrom);
+  if (cmp != 0) return(cmp);
+
+  // Compare starts.
+  cmp = item1->chrom_start - item2->chrom_start;
+  if (cmp != 0) return(cmp);
+
+  // Compare ends.
+  cmp = item1->chrom_end - item2->chrom_end;
+  return(cmp);
+} // compare_bed_coords

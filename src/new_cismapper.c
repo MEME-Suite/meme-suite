@@ -20,6 +20,7 @@
 #include "dir.h"
 #include "html-monolith.h"
 #include "io.h"
+#include "bed.h"
 #include "bed-io.h"
 #include "gtf-io.h"
 #include "hash_table.h"
@@ -36,6 +37,8 @@
 #include <dirent.h>
 
 #define RCHUNK 1000
+#define HISTONE_FILE_NAME_FMT "^.*%s.*broadPeak.*$"
+#define EXPRESSION_FILE_NAME_FMT "^.*%s.*[.]gtf$"
 
 #define remove_trailing_slash(x) { \
   int len = strlen(x); \
@@ -119,7 +122,8 @@ typedef struct transcript_table {
 # define get_locus_end(ptr) ((ptr)->reg_el->chrom_end)
 typedef struct locus {
   BED_ENTRY_T *reg_el;			// BED entry from locus file
-  double *histone_level;		// histone levels per tissue
+  double *histone_level;		// levels per tissue for current histone
+  bool used_in_link;			// used in link for current histone
 } LOCUS_T;
 
 // Structure for table of loci.
@@ -205,6 +209,36 @@ STRING_LIST_T *list_directory(
 
   return(listing);
 } // list directory
+
+/*************************************************************************
+ * Get paths of files of a given type for a given tissue.
+*************************************************************************/
+STRING_LIST_T *get_file_names(
+  char *root_dir,	// root directory
+  char *tissue,		// name of folder
+  char *format,		// format string for file name
+  char *type 		// used by format string
+) {
+  // create space
+  STR_T *dir = str_create(1000);
+  STR_T *regex = str_create(100);
+
+  // get directory listing for tissue
+  str_setf(dir, "%s/%s/", root_dir, tissue);
+  STRING_LIST_T *dir_listing = list_directory(str_internal(dir));
+  str_setf(regex, format, type);
+  STRING_LIST_T *file_names = get_matches_in_string_list(str_internal(regex), dir_listing);
+
+  // prepend directory to all file names
+  if (file_names != NULL) prepend_to_strings(str_internal(dir), file_names);
+
+  // space
+  free_string_list(dir_listing);
+  str_destroy(dir, false);
+  str_destroy(regex, false);
+
+  return(file_names);
+} // get_file_names
 
 /*****************************************************************************
  * Print a usage message with an optional reason for failure.
@@ -422,7 +456,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       "(e.g., '%s').", tissues);
   }
   STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
-  int num_tissues = get_num_strings(tissue_names);
+  int n_tissues = get_num_strings(tissue_names);
   options->tissue_names = tissue_names;
 
   // --histone-root
@@ -438,7 +472,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       "(e.g., '%s').", hnames);
   }
   STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
-  int num_histones = get_num_strings(histones);
+  int n_histones = get_num_strings(histones);
   options->histones = histones;
 
   // rna_source
@@ -466,10 +500,10 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
         "Must be > 0.", i+1, get_nth_string(i, distances));
   } 
   free_string_list(distances);
-  if (num_distances != num_histones) {
+  if (num_distances != n_histones) {
     usage(false, "There must be the same number of (comma-separated) values in -max-link-distances as -histone-names:\n"
      "  '%s' (%d) vs '%s' (%d)\n.", options->max_link_distances, num_distances,
-     options->histone_names, num_histones);
+     options->histone_names, n_histones);
   }
 
   // --annotation-file-name
@@ -502,10 +536,8 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
 
   // check that there are enough histone and expression files for the given tissues
   int histone_root_len = strlen(options->histone_root);
-  STR_T *dir = str_create(1000);
-  STR_T *regex = str_create(100);
   char *eq = "====================";
-  for (i=0; i<num_histones; i++) {
+  for (i=0; i<n_histones; i++) {
     char *histone = get_nth_string(i, histones);
     int n_both = 0;
     int n_expression = 0;
@@ -514,23 +546,18 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       fprintf(stderr, "%-20s %10s %10s %10s %10s\n", "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH");
       fprintf(stderr, "%-20.20s %10.10s %10.10s %10.10s %10.10s\n", eq, eq, eq, eq, eq);
     }
-    for (j=0; j<num_tissues; j++) {
+    for (j=0; j<n_tissues; j++) {
       char *tissue = get_nth_string(j, tissue_names);
-      // get listing of histone directory for current tissue
-      // and test if a broadPeak file is in the listing
-      str_setf(dir, "%s/%s", options->histone_root, tissue);
-      STRING_LIST_T *histone_listing = list_directory(str_internal(dir));
-      str_setf(regex, "^.*%s.*broadPeak.*$", histone);
-      bool found_histone = have_regex(str_internal(regex), histone_listing);
-      free_string_list(histone_listing);
 
-      // get listing of expression directory for current tissue
-      // and test if it contains a file with the correct name: <expression_root>/<tissue>/<rna_source>.<eft>
-      str_setf(dir, "%s/%s", options->expression_root, tissue);
-      STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
-      str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source);
-      bool found_expression = have_regex(str_internal(regex), expression_listing);
-      free_string_list(expression_listing);
+      // see if there is a histone file for the current tissue
+      STRING_LIST_T *file_names = get_file_names(options->histone_root, tissue, HISTONE_FILE_NAME_FMT, histone);
+      bool found_histone = (file_names && get_num_strings(file_names));
+      free_string_list(file_names);
+
+      // see if there is an expression file for the current tissue
+      file_names = get_file_names(options->expression_root, tissue, EXPRESSION_FILE_NAME_FMT, options->rna_source);
+      bool found_expression = (file_names && get_num_strings(file_names));
+      free_string_list(file_names);
 
       bool found_both = (found_histone && found_expression);
       if (found_both) n_both++;
@@ -545,7 +572,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "\n");
     // check that there are enough tissues with both expression and histone data
     if (n_both < options->min_feature_count) {
-      if (num_histones == 0) {
+      if (n_histones == 0) {
         fprintf(stderr,  
   	  "No histone files found.\n"
 	  "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*broadPeak*'\n."
@@ -570,8 +597,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       usage(false, NULL);
     }
   } // histone
-  (void) str_destroy(dir, false);
-  (void) str_destroy(regex, false);
 
   // return the command line in a string
   return(get_command_line(argc, argv));
@@ -681,30 +706,6 @@ static int compare_transcript_coords(
 } // compare_transcript_coords
 
 /*************************************************************************
- * Compare a LOCUS_T object to a TRANSCRIPT_T object by genomic coordinate.
- *************************************************************************/
-static int compare_locus_and_transcript_coords(
- const void *p1,
- const void *p2
-) {
-  const LOCUS_T *item1 = (LOCUS_T *) p1;
-  const TRANSCRIPT_T *item2 = (TRANSCRIPT_T *) p2;
-
-  // Compare chromosome names.
-  int cmp = strcmp(get_locus_chrom(item1), get_transcript_chrom(item2));
-  if (cmp != 0) return(cmp);
-
-  // Compare starts.
-  cmp = get_locus_start(item1) - get_transcript_start(item2);
-  if (cmp != 0) return(cmp);
-
-  // Compare ends.
-  cmp = get_locus_end(item1) - get_transcript_end(item2);
-  return(cmp);
-
-} // compare_locus_andtranscript_coords
-
-/*************************************************************************
  * Compute the distance between a LOCUS_T object and a TRANSCRIPT_T object.
  * Returns:
  *	-(m+1) 	if locus chromosome < transcript chromosome
@@ -738,6 +739,39 @@ static int locus_to_trans_distance(
 } // locus_to_trans_distance
 
 /*************************************************************************
+ * Determine if a LOCUS_T object and overlaps a BED_ENTRY object.
+ * Returns:
+ *	-2 	if locus chromosome < bed_entry chromosome
+ *	+2 	if locus chromosome > bed_entry chromosome
+ *	-1	if same chromosome and locus is upstream of bed_entry
+ *	0	if same chromosome and locus overlaps bed_entry
+ *	+1 	if same chromosome and locus is downstream of bed_entry
+ *************************************************************************/
+static int locus_to_bed_overlap(
+ const LOCUS_T *locus,
+ const BED_ENTRY_T *bed_entry
+) {
+
+  // Compare chromosome names.
+  int cmp = strcmp(get_locus_chrom(locus), get_bed_chrom(bed_entry));
+  if (cmp < 0) {
+    return -2;
+  } else if (cmp > 0) {
+    return +2;
+  }
+
+  // Check overlap.
+  long l_start = get_locus_start(locus);
+  long b_start = get_bed_start(bed_entry);
+  if (l_start < b_start) {			// locus starts upstream of bed_entry
+    return get_locus_end(locus) < b_start ? -1 : 0;
+  } else {
+    return get_bed_end(bed_entry) < l_start ? +1 : 0;
+  }
+
+} // locus_to_bed_overlap
+
+/*************************************************************************
  * Read the locus file and initialize the table containing the loci.
  * Does not fill in the table with histone level.
  *************************************************************************/
@@ -757,10 +791,11 @@ LOCUS_TABLE_T *initialize_locus_table(
   fclose(locus_file);
 
   // Create array of loci objects (element and its histone state).
+  int n_tissues = get_num_strings(options->tissue_names);
   LOCUS_T *loci = mm_malloc(sizeof(LOCUS_T) * n_loci);
   for (i=0; i<n_loci; i++) {
     loci[i].reg_el = reg_els[i];		// pointer to the BED entry for this locus
-    loci[i].histone_level = NULL;		// will hold the histone level per tissue
+    loci[i].histone_level = mm_malloc(sizeof(double) * n_tissues);	// will hold the histone level per tissue
   }
 
   // Sort the loci by genomic coordinate.
@@ -769,7 +804,7 @@ LOCUS_TABLE_T *initialize_locus_table(
   // Fill in the locus table and return it.
   LOCUS_TABLE_T *locus_table = mm_malloc(sizeof(LOCUS_TABLE_T));
   locus_table->n_loci = n_loci;
-  locus_table->n_tissues = get_num_strings(options->tissue_names);
+  locus_table->n_tissues = n_tissues;
   locus_table->reg_els = reg_els;
   locus_table->loci = loci;		// sorted by coord
 
@@ -899,7 +934,6 @@ fprintf(stderr, "loci %d transcripts %d links %d\n", n_loci, n_transcripts, firs
   //   2) linear search from locus index forward until locus too far downstream is reached
   int locus_i = 0, trans_i = 0;
   for (trans_i=0; trans_i<n_transcripts; trans_i++) {
-    bool found_first_locus = false;
     // Advance locus index until we find the first locus that
     // is within distance or whose start is not upstream of the transcript start.
     int distance;
@@ -927,13 +961,110 @@ fprintf(stderr, "loci %d transcripts %d links %d\n", n_loci, n_transcripts, firs
 } // update_link_table
 
 /*************************************************************************
+ * Get histone levels at loci used in links for the current histone modification.
+ *************************************************************************/
+void get_histone_levels(
+  CISMAPPER_OPTIONS_T *options,
+  int i_hist,			// current histone index
+  LOCUS_TABLE_T *locus_table,
+  LINK_TABLE_T *link_table,
+  int first_link_index		// update from this link to last link
+) {
+  int i, j;
+  char *histone_name = get_nth_string(i_hist, options->histones);
+  int n_loci = locus_table->n_loci;
+  int n_tissues = locus_table->n_tissues;
+  LOCUS_T *loci = locus_table->loci;
+  int n_links = link_table->n_links;
+  LINK_T **links = link_table->links;
+
+fprintf(stderr, "loci %d n_links %d first_link %d\n", n_loci, n_links, first_link_index);
+
+  // Mark which loci are used in links for this histone.
+  for (i=0; i<n_loci; i++) loci[i].used_in_link = false;
+  for (i=first_link_index; i<n_links; i++) links[i]->locus->used_in_link = true;
+
+  // Set the histone levels to 0 for all loci used in links.
+  for (i=0; i<n_loci; i++) {
+    if (loci[i].used_in_link) for (j=0; j<n_tissues; j++) loci[i].histone_level[j] = 0;
+  }
+
+  // Read in the BED files for different tissues for the current histone.
+  // Update the histone levels.
+  int tissue_i;
+  for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {		// tissue
+    char *tissue = get_nth_string(tissue_i, options->tissue_names);
+    // get listing of histone directory for current tissue
+    STRING_LIST_T *file_names = get_file_names(options->histone_root, tissue, HISTONE_FILE_NAME_FMT, histone_name);
+    if (file_names == NULL) continue;
+    int n_file_names = get_num_strings(file_names);
+    for (j=0; j<n_file_names; j++) {				// histone file
+      char *file_name = get_nth_string(j, file_names);
+      // Read the histone file into an array of BED entries.
+      FILE *histone_file;
+      if ((histone_file = fopen(file_name, "r")) == NULL) {
+	die("Unable to open histone file \"%s\" for reading.\n", file_name);
+      }
+      BED_ENTRY_T **bed = NULL;
+      int n_bed = read_bed_file(histone_file, BROADPEAK, &bed);
+      fclose(histone_file);
+//FIXME
+fprintf(stderr, "tissue %s histone file %s n %d\n", tissue, file_name, n_bed);
+      // Sort the histone bed entries by genomic start.
+      qsort(bed, n_bed, sizeof(BED_ENTRY_T *), compare_bed_coords);
+
+      // Update the used loci with this histone from the BED entries.
+      // METHOD: 
+      // Note: This assumes that loci are sorted by genomic start and non-overlapping!!!
+      // Note: This assumes that bed entries are sorted by genomic start.
+      //   1) advance locus index to first locus that overlaps the current histone bed entry
+      //   2) linear search from locus index forward until locus too far downstream is reached
+      int locus_i = 0, bed_i = 0;
+      for (bed_i=0; bed_i<n_bed; bed_i++) {
+        BED_ENTRY_T *bed_entry = bed[bed_i];
+	// Advance locus index until we find the first locus that
+	// is overlaps or whose start is not upstream of the transcript start.
+	int overlap;
+	for ( ; locus_i < n_loci; locus_i++) {
+          if (loci[locus_i].used_in_link) {
+	    overlap = locus_to_bed_overlap(&loci[locus_i], bed_entry);
+	    if (overlap >= 0) break;
+          }
+	}
+	if (locus_i == n_loci) locus_i--;
+
+	// Do a linear search for loci within the specified distance,
+	// stopping at the first locus that is too far downstream of the bed entry.
+	int current_locus_i = locus_i;
+	while (overlap <= 0) {
+	  if (overlap == 0) {			// Found an overlap.
+            loci[current_locus_i].histone_level[tissue_i] += get_bed_signal(bed_entry);
+	  }
+	  if (++current_locus_i == n_loci) {
+	    break;
+	  } else { 				// update overlap
+            if (loci[current_locus_i].used_in_link) {
+	      overlap = locus_to_bed_overlap(&loci[current_locus_i], bed_entry);
+            } else {
+              overlap = -1;
+            }
+	  }
+	} // overlap
+        free_bed_entry(bed_entry);
+      } // bed_entry
+    } // histone file
+    free_string_list(file_names);
+  } // tissue
+} // get_histone_levels
+
+/*************************************************************************
  * Create table of transcripts sorted by genomic coordinates.
  *************************************************************************/
 TRANSCRIPT_TABLE_T *create_transcript_table(
   CISMAPPER_OPTIONS_T *options
 ) {
   int i, j;
-  int num_tissues = get_num_strings(options->tissue_names);
+  int n_tissues = get_num_strings(options->tissue_names);
   char *file_name = options->annotation_file_name;
   double min_max_expression = options->min_max_expression;
 
@@ -983,26 +1114,19 @@ TRANSCRIPT_TABLE_T *create_transcript_table(
   }
 
   // Read in the expression files for each tissue.
-  STR_T *dir = str_create(1000);
-  STR_T *regex = str_create(100);
-  STR_T *tmp = str_create(1000);
-  for (i=0; i<num_tissues; i++) {
+  for (i=0; i<n_tissues; i++) {
     // get listing of expression directory for current tissue
     char *tissue = get_nth_string(i, options->tissue_names);
-    str_setf(dir, "%s/%s", options->expression_root, tissue);
-    STRING_LIST_T *expression_listing = list_directory(str_internal(dir));
-    str_setf(regex, "^.*%s.*[.]gtf$", options->rna_source);
-    STRING_LIST_T *file_names = get_matches_in_string_list(str_internal(regex), expression_listing);
-    free_string_list(expression_listing);
+    STRING_LIST_T *file_names = 
+      get_file_names(options->expression_root, tissue, EXPRESSION_FILE_NAME_FMT, options->rna_source);
+    if (file_names == NULL) continue;
     // Only one expression file should be found in this tissue's directory.
     if (get_num_strings(file_names) != 1) {
-      die("Found %d expression files matching '*%s*.gtf' in directory\n"
-        "%s\n"
+      die("Found %d expression files matching '" EXPRESSION_FILE_NAME_FMT "' for tissue %s\n"
         "but there should only be 1 such file.\n", 
-        get_num_strings(file_names), options->rna_source, dir);
+        get_num_strings(file_names), options->rna_source, tissue);
     }
-    str_setf(tmp, "%s/%s/%s", options->expression_root, tissue, get_nth_string(0, file_names));
-    char *file_name = str_internal(tmp);
+    char *file_name = get_nth_string(0, file_names);
 
     // Read the expression file into an array of GTF entries.
     FILE *expression_file;
@@ -1025,12 +1149,10 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
       } else {
         TRANSCRIPT_T *transcript = (TRANSCRIPT_T *) hash_get_entry_value(hte);
         if (transcript->valid_type) {
-          if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(num_tissues, sizeof(double));
+          if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
           transcript->expr[i] = entry->expr;
           // Flag if this transcript's expression satisfies requirement.
           if (! transcript->valid_expr && entry->expr >= min_max_expression) transcript->valid_expr = true;
-//FIXME
-//fprintf(stderr, "tissue %d GTF entry %d expr %f\n", i, j, entry->expr);
         } // valid type
       } // known transcript
       // Free the expression entry.
@@ -1058,21 +1180,13 @@ fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr
     hash_insert_str_value(id, &transcripts[i], ht_transcripts);
   }
   
-//FIXME
-//for (i=0; i<n_valid; i++){
-//  fprintf(stderr, "valid %d %s %ld %ld\n", i, get_transcript_chrom(transcripts+i), get_transcript_start(transcripts+i), get_transcript_end(transcripts+i));
-//}
-
   // free stuff
-  (void) str_destroy(dir, false);
-  (void) str_destroy(regex, false);
-  (void) str_destroy(tmp, false);
   hash_destroy(ht_allowed_types);
 
   // Fill in the transcript table (n_transcripts X n_tissues) object and return it.
   TRANSCRIPT_TABLE_T *transcript_table = mm_malloc(sizeof(TRANSCRIPT_TABLE_T));
   transcript_table->n_transcripts = n_valid;
-  transcript_table->n_tissues = num_tissues;
+  transcript_table->n_tissues = n_tissues;
   transcript_table->annotations = annotations;
   transcript_table->transcripts = transcripts;
   transcript_table->ht = ht_transcripts;
@@ -1094,7 +1208,7 @@ void output_transcript_tsv_file(
   if ((tt_file = fopen(str_internal(file_name), "w")) == NULL) {
     die("Unable to open transcript table file \"%s\" for writing.\n", file_name);
   }
-  (void) str_destroy(file_name, false);
+  str_destroy(file_name, false);
 
   fprintf(tt_file, "TSS_ID");
   for (i=0; i<transcript_table->n_tissues; i++) fprintf(tt_file, "\t%s", get_nth_string(i, options->tissue_names));
@@ -1109,6 +1223,40 @@ void output_transcript_tsv_file(
   }
   fclose(tt_file);
 } //output_transcript_tsv_file
+
+/*************************************************************************
+ * Output TSV file of histone levels for each locus.
+ *************************************************************************/
+void output_histone_tsv_file(
+  CISMAPPER_OPTIONS_T *options,
+  int i_hist,				// index of histone
+  LOCUS_TABLE_T *locus_table
+) {
+  int i;
+  char *histone_name = get_nth_string(i_hist, options->histones);
+
+  STR_T *file_name = str_create(1000);
+  str_setf(file_name, "%s/HistLev.%s.tsv", out_dir, histone_name);
+  FILE *lt_file;
+  if ((lt_file = fopen(str_internal(file_name), "w")) == NULL) {
+    die("Unable to open histone level file \"%s\" for writing.\n", file_name);
+  }
+  str_destroy(file_name, false);
+
+  fprintf(lt_file, "RE_Locus");
+  for (i=0; i<locus_table->n_tissues; i++) fprintf(lt_file, "\t%s", get_nth_string(i, options->tissue_names));
+  fprintf(lt_file, "\n");
+  for (i=0; i<locus_table->n_loci; i++) {
+    LOCUS_T *locus = &locus_table->loci[i];
+    if (locus->used_in_link == false) continue;
+    fprintf(lt_file, "%s:%ld-%ld", locus->reg_el->chrom, locus->reg_el->chrom_start, locus->reg_el->chrom_end);
+    for (int j=0; j<locus_table->n_tissues; j++) {
+      fprintf(lt_file, "\t%0.4f", locus->histone_level[j]);
+    }
+    fprintf(lt_file, "\n");
+  }
+  fclose(lt_file);
+} //output_histone_tsv_file
 
 /*************************************************************************
  * Create a table of possible links based on valid transcripts and
@@ -1169,13 +1317,16 @@ int main(int argc, char *argv[]) {
   link_table.links = NULL;
 
   // Add links to link table for each histone; (needed because max distance can vary)
-  int num_histones = get_num_strings(options.histones);
-  for (int i_hist=0; i_hist<num_histones; i_hist++) {
+  int n_histones = get_num_strings(options.histones);
+  for (int i_hist=0; i_hist<n_histones; i_hist++) {
     // Initialize links for this histone.
     int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
     // Compute histone levels for loci used in this histone's links.
-    get_histone_levels(&options, i_hist, locus_table, link_table, first_link_index);
+    get_histone_levels(&options, i_hist, locus_table, &link_table, first_link_index);
+    // Print histone TSV file.
+    output_histone_tsv_file(&options, i_hist, locus_table);
     // Compute correlations and scores for this histone's links.
+
   } // histone
 
   // Print links.

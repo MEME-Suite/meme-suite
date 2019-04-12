@@ -197,6 +197,27 @@ void append_to_nth_string
   strcat(a_list->strings[n], new_string);
 }
 
+/*************************************************************************
+ * Prepend a string to all strings.
+ *************************************************************************/
+void prepend_to_strings
+  (char*          new_string,            
+   STRING_LIST_T* a_list)
+{
+  int i, j;
+  int len = strlen(new_string);
+  int n = get_num_strings(a_list);
+
+  /* Make all the strings longer */
+  resize_string_list(a_list->longest_string + len, a_list);
+
+  /* Copy the string into the list. */
+  for (i=0; i<n; i++) {
+    char *s = a_list->strings[i];
+    memmove(s+len, s, strlen(s)+1);
+    for (j=0; j<len; j++) s[j] = new_string[j];
+  }
+} // prepend_to_strings
 
 /*************************************************************************
  * Add a string to the end of a given list.
