@@ -1285,7 +1285,7 @@ void get_correlations(
   int link_i;
   int n_links = link_table->n_links;
   LINK_T **links = link_table->links;
-  int n_tissues = get_num_strings(options->histones);
+  int n_tissues = get_num_strings(options->tissue_names);
 
   for (link_i=first_link_index; link_i<n_links; link_i++) {
     LINK_T *link = links[link_i];
@@ -1294,8 +1294,6 @@ void get_correlations(
     double log_pv;
     double rho = pearson_correlation(n_tissues, transcript->expr, locus->histone_level,
         NULL, NULL, NULL, &log_pv);
-//FIXME
-fprintf(stderr, "n_tissues= %d correlation= %.4f log_pv= %.3e\n", n_tissues, rho, log_pv);
     link->correlation = rho;
     link->score = log_pv;
   } // link 
