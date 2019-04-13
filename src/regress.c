@@ -166,7 +166,7 @@ double pearson_correlation(
   }
 
   return r;
-}
+} // pearson_correlation
 
 #ifdef PEARSON_MAIN
 /************************************************************************/

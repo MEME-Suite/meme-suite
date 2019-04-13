@@ -322,7 +322,7 @@ void print_fimo_gff_file(
         char *motif_id2 = get_pattern_name(patterns[i]);
         char qvalue_field[100];
         if (options.compute_qvalues) {
-          sprintf(qvalue_field, "qvalue= %.3g;", qvalue);
+          sprintf(qvalue_field, "qvalue=%.3g;", qvalue);
         } else {
           qvalue_field[0] = '\0';
         }
