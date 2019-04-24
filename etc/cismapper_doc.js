@@ -218,7 +218,7 @@ function get_cismapper_doc_text(doc_type, extra) {
       `);
     case 'best-re':
       return(`
-	Equal to 'T' if the link between this RE and TSS has the best RE_Score
+	Equal to 'T' if the link between this RE and TSS has the best Score
 	for the TSS.
       `);
     case 'tss-score':

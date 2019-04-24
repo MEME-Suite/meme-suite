@@ -15,23 +15,23 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
-    <div class="pop_content" id="pop_gene_targets">
+    <div class="pop_content_wide" id="pop_gene_targets">
       <script>print_cismapper_doc("pop_gene_targets", "gene-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_gene_elements">
+    <div class="pop_content_wide" id="pop_gene_elements">
       <script>print_cismapper_doc("pop_gene_elements", "gene-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_targets">
+    <div class="pop_content_wide" id="pop_tss_targets">
       <script>print_cismapper_doc("pop_tss_targets", "tss-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_elements">
+    <div class="pop_content_wide" id="pop_tss_elements">
       <script>print_cismapper_doc("pop_tss_elements", "tss-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_links">
+    <div class="pop_content_wide" id="pop_links">
       <script>print_cismapper_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>

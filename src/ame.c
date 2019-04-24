@@ -1509,15 +1509,15 @@ AME_RESULT_T *ame_do_pearson_test(
     double mse = 0;
     if (options.linreg_switchxy) {
       if (use_ranks) {
-        rho = pearson_correlation(i, y, x, NULL, NULL, NULL, &log_pv);
+        rho = pearson_correlation(i, y, x, NULL, NULL, NULL, &log_pv, false);
       } else {
-        rho = pearson_correlation(i, y, x, &m, &b, &mse, &log_pv);
+        rho = pearson_correlation(i, y, x, &m, &b, &mse, &log_pv, false);
       }
     } else {
       if (use_ranks) {
-	rho = pearson_correlation(i, x, y, NULL, NULL, NULL, &log_pv);
+	rho = pearson_correlation(i, x, y, NULL, NULL, NULL, &log_pv, false);
       } else {
-	rho = pearson_correlation(i, x, y, &m, &b, &mse, &log_pv);
+	rho = pearson_correlation(i, x, y, &m, &b, &mse, &log_pv, false);
       }
     }
 

@@ -42,7 +42,8 @@ double pearson_correlation(
   double *m,                    /* slope */
   double *b,                    /* intercept */
   double *mse,                  /* mean-squared error */
-  double *log_pv                /* log of Fisher transform p-value */
+  double *log_pv,               /* log of Fisher transform p-value */
+  bool two_tailed               // p-value is for two-tailed test; 1-tailed otherwise
 );
 
 #endif

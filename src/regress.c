@@ -112,7 +112,8 @@ double pearson_correlation(
   double *m,			/* slope */
   double *b,			/* intercept */
   double *mse,			/* mean-squared error */
-  double *log_pv 		/* log of Fisher transform p-value */
+  double *log_pv, 		/* log of Fisher transform p-value */
+  bool two_tailed		// p-value is for two-tailed test; 1-tailed otherwise
 )
 {
   int i;
@@ -155,12 +156,16 @@ double pearson_correlation(
   double denom = (n*sxx - sx*sx) * (n*syy - sy*sy);
   r = denom == 0 ? 0 : (n*sxy - sx*sy) / sqrt(denom);
 
-  // Estimate the signficance.
+  // Estimate the significance.
   if (n < 3) {
     *log_pv = 0;		// Can't estimate on fewer than 3 points.
   } else if (r < 1) {
     z = 0.5*sqrt(n-3)*log((1+r)/(1-r));
-    *log_pv = log(0.5) + log_erfc(z/sqrt(2));	// Right tail of normal.
+    if (two_tailed) {
+      *log_pv = log_erfc(fabs(z)/sqrt(2));	// Two-tails of normal.
+    } else {
+      *log_pv = log(0.5) + log_erfc(z/sqrt(2));	// Right tail of normal.
+    }
   } else {
     *log_pv = -BIG;		// p-value is 0
   }
