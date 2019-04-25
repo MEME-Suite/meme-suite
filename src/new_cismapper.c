@@ -160,7 +160,7 @@ typedef struct link {
   char best_histone;
   int  loci_per_tss;
   int num_tsses;
-  int tsses_per_gene;
+  double tsses_per_gene;
   int num_genes;
 } LINK_T;
 
@@ -666,9 +666,10 @@ static int compare_locus_coords(
 ) {
   const LOCUS_T *item1 = (LOCUS_T *) p1;
   const LOCUS_T *item2 = (LOCUS_T *) p2;
+  int cmp;
 
   // Compare chromosome names.
-  int cmp = strcmp(get_locus_chrom(item1), get_locus_chrom(item2));
+  cmp = strcmp(get_locus_chrom(item1), get_locus_chrom(item2));
   if (cmp != 0) return(cmp);
 
   // Compare locus starts.
@@ -690,9 +691,10 @@ static int compare_transcript_coords(
 ) {
   const TRANSCRIPT_T *item1 = (TRANSCRIPT_T *) p1;
   const TRANSCRIPT_T *item2 = (TRANSCRIPT_T *) p2;
+  int cmp;
 
   // Compare chromosome names.
-  int cmp = strcmp(get_transcript_chrom(item1), get_transcript_chrom(item2));
+  cmp = strcmp(get_transcript_chrom(item1), get_transcript_chrom(item2));
   if (cmp != 0) return(cmp);
 
   // Compare starts.
@@ -714,10 +716,16 @@ static int compare_scores(
 ) {
   const LINK_T *item1 = *(LINK_T **) p1;
   const LINK_T *item2 = *(LINK_T **) p2;
+  int cmp;
 
   // Compare the Scores of two links.
-  int cmp = item1->log_score - item2->log_score;
-  if (cmp != 0) return(cmp);
+  //double dcmp = item1->log_score - item2->log_score;
+  //if (dcmp != 0) return(dcmp > 0 ? 1 : -1);
+  if (item1->log_score < item2->log_score) {
+    return(-1);
+  } else if (item1->log_score > item2->log_score) {
+    return(+1);
+  }
 
   // Compare the TSS IDs of two links.
   cmp = strcmp(link_tss_id(item1), link_tss_id(item2));
@@ -750,10 +758,14 @@ static int compare_tss_scores(
 ) {
   const LINK_T *item1 = *(LINK_T **) p1;
   const LINK_T *item2 = *(LINK_T **) p2;
+  int cmp;
 
   // Compare the TSS_Scores of two links.
-  int cmp = item1->log_tss_score - item2->log_tss_score;
-  if (cmp != 0) return(cmp);
+  if (item1->log_tss_score < item2->log_tss_score) {
+    return(-1);
+  } else if (item1->log_tss_score > item2->log_tss_score) {
+    return(+1);
+  }
 
   // Compare the TSS IDs of two links.
   cmp = strcmp(link_tss_id(item1), link_tss_id(item2));
@@ -786,10 +798,16 @@ static int compare_gene_scores(
 ) {
   const LINK_T *item1 = *(LINK_T **) p1;
   const LINK_T *item2 = *(LINK_T **) p2;
+  int cmp;
 
   // Compare the Gene_Scores of two links.
-  int cmp = item1->log_gene_score - item2->log_gene_score;
-  if (cmp != 0) return(cmp);
+  //double dcmp = item1->log_gene_score - item2->log_gene_score;
+  //if (dcmp != 0) return(dcmp > 0 ? 1 : -1);
+  if (item1->log_gene_score < item2->log_gene_score) {
+    return(-1);
+  } else if (item1->log_gene_score > item2->log_gene_score) {
+    return(+1);
+  }
 
   // Compare the TSS IDs of two links.
   cmp = strcmp(link_tss_id(item1), link_tss_id(item2));
@@ -1000,7 +1018,7 @@ fprintf(stdout, "Howdy: %s link %X loci_per_tss %d\n", tss_id, (int)link, link->
     }
   }
 
-  // Compute the re_score of the reference link and copy to the other links to the TSS.
+  // Compute the re_score and tss_score of the reference link and copy to the other links to the TSS.
   STRING_LIST_T *tsses = hash_get_keys(ht_tss_to_link);
   int n_tsses = get_num_strings(tsses);
   for (i=0; i<n_links; i++) {
@@ -1011,10 +1029,13 @@ fprintf(stdout, "Howdy: %s link %X loci_per_tss %d\n", tss_id, (int)link, link->
     if (link == tss_link) {		// reference link
       // RE_Score: Adjust the minimum Score for the number of RE loci linked to the TSS.
       tss_link->log_re_score = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
+      // TSS_Score: Adjust the RE_Score for the number of TSS that have links.
+      tss_link->log_tss_score = LOGEV(log(n_tsses), tss_link->log_re_score);
     } else {
       link->loci_per_tss = tss_link->loci_per_tss;
       link->best_re = 'F';
       link->log_re_score = tss_link->log_re_score;
+      link->log_tss_score = tss_link->log_tss_score;
     }
 fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id, link_tss_id(link), (int)hte, (int)tss_link, link->loci_per_tss);
     link->num_tsses = n_tsses;
@@ -1028,15 +1049,23 @@ fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id,
   HASH_TABLE ht_gene_to_link = hash_create(n_links, NULL);
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    char *gene_name = link_gene_name(link);
+    // Get the number of loci for this TSS.
+    char *tss_id = link_tss_id(link);
+    hte = hash_lookup_str(tss_id, ht_tss_to_link);
+    LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
+    int loci_per_tss = tss_link->loci_per_tss;
     // See if this Gene seen in a previous link.
+    char *gene_name = link_gene_name(link);
     hte = hash_lookup_str(gene_name, ht_gene_to_link);
     if (hte) {
       LINK_T *link = (LINK_T *)hash_get_entry_value(hte);
-      link->tsses_per_gene++;
+      link->tsses_per_gene += 1.0/loci_per_tss;
     } else {
+//FIXME
+if (!strcmp(gene_name, "PVALB")) fprintf(stderr, "reference for gene %s is TSS_ID %s log_score %e log_re_score %e log_tss_score %e\n", gene_name, tss_id, link->log_score, link->log_re_score, link->log_tss_score);
+if (!strcmp(gene_name, "AP000221.2")) fprintf(stderr, "reference for gene %s is TSS_ID %s log_score %e log_re_score %e log_tss_score %e\n", gene_name, tss_id, link->log_score, link->log_re_score, link->log_tss_score);
       hash_insert_str_value(gene_name, link, ht_gene_to_link);	// value for this Gene_Name is first link
-      link->tsses_per_gene = 1;
+      link->tsses_per_gene = 1.0/loci_per_tss;
       link->best_tss = 'T';		// best TSS for Gene (since links are sorted by TSS_Score).
     }
   }
@@ -1054,6 +1083,9 @@ fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id,
       gene_link->log_tss_score = LOGEV(log(n_tsses), gene_link->log_re_score);
       // Gene_Score: Adjust the RE_Score for the number of RE loci linked to the TSS,
       // then for the total number of Genes with links.
+//FIXME
+if (!strcmp(gene_name, "PVALB")) fprintf(stderr, "gene %s tss_id %s log_score %e log_re_score %e log_tss_score %e tsses_per_gene %f n_genes %d\n", gene_name, link_tss_id(gene_link), gene_link->log_score, gene_link->log_re_score, gene_link->log_tss_score, gene_link->tsses_per_gene, n_genes);
+if (!strcmp(gene_name, "AP000221.2")) fprintf(stderr, "gene %s tss_id %s log_score %e log_re_score %e log_tss_score %e tsses_per_gene %f n_genes %d\n", gene_name, link_tss_id(gene_link), gene_link->log_score, gene_link->log_re_score, gene_link->log_tss_score, gene_link->tsses_per_gene, n_genes);
       gene_link->log_gene_score = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_score);
       gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
     } else {
@@ -1080,7 +1112,8 @@ void output_links_tsv_file(
   LINK_T **links = link_table->links;
 
   // Sort the links by gene score.
-  qsort(links, n_links, sizeof(LINK_T *), compare_gene_scores);
+  //qsort(links, n_links, sizeof(LINK_T *), compare_gene_scores);
+  qsort(links, n_links, sizeof(LINK_T *), compare_scores);
 
   // Open the file.
   STR_T *file_name = str_create(1000);
@@ -1124,13 +1157,14 @@ void output_links_tsv_file(
       "\n",
       link_tss_id(link), link_tss_chrom(link), link_tss_start(link), link_tss_end(link), link_strand(link),
       link_re_chrom(link), link_re_start(link), link_re_end(link),
+      //link->correlation, exp(link->log_score), 
       link->correlation, exp(link->log_score), 
       exp(link->log_re_score), link->best_re,
       exp(link->log_tss_score), link->best_tss,
       exp(link->log_gene_score),
       link->distance, link->histone, link->best_histone,
       link_gene_id(link), link_gene_name(link),
-      link->loci_per_tss, link->num_tsses, link->tsses_per_gene, link->num_genes
+      link->loci_per_tss, link->num_tsses, (int)(link->tsses_per_gene+0.5), link->num_genes
     );
   } // link
 } // output_links_tsv_file

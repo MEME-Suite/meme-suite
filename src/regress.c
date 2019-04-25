@@ -1,3 +1,4 @@
+#include <float.h>
 #include "macros.h"
 #include "log_erfc.h"
 #include "io.h"
@@ -167,7 +168,7 @@ double pearson_correlation(
       *log_pv = log(0.5) + log_erfc(z/sqrt(2));	// Right tail of normal.
     }
   } else {
-    *log_pv = -BIG;		// p-value is 0
+    *log_pv = -DBL_MAX;		// p-value is 0
   }
 
   return r;
