@@ -198,6 +198,12 @@ sub init_progress_log {
   my $old_fh = select($progress_log); $| = 1; select($old_fh);
 }
 
+sub is_dir {
+  my ($dir) = @_;
+  my $abs_path = abs_path($dir);
+  return (defined($abs_path) && -d $abs_path);
+}
+
 #
 # Parse the arguments
 #
@@ -348,7 +354,7 @@ sub arguments {
 
   # -histone-root
   $options->{HISTONE_ROOT} =~ s/\/$//;   # remove trailing slash
-  unless (-d abs_path($options->{HISTONE_ROOT})) {
+  unless (&is_dir($options->{HISTONE_ROOT})) {
     push(@errors, "Histone root directory '$options->{HISTONE_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid histone root directory with -histone-root <hrd>.");
   }
@@ -360,7 +366,7 @@ sub arguments {
 
   # -expression-root 
   $options->{EXPRESSION_ROOT} =~ s/\/$//;   # remove trailing slash
-  unless (-d abs_path($options->{EXPRESSION_ROOT})) {
+  unless (&is_dir($options->{EXPRESSION_ROOT})) {
     push(@errors, "Expression root directory '$options->{EXPRESSION_ROOT}' does not exist or is not a directory.");
     push(@errors, "You must specify a valid expression root directory with -expression-root <erd>.");
   }
@@ -376,7 +382,7 @@ sub arguments {
     foreach my $histone (@histones) {
       my $n_both = 0;
       unless($options->{NOSTATUS}) {printf(STDOUT "Checking for histone ($histone) and expression data for the given tissues...\n\n")};
-      if (-d abs_path($options->{HISTONE_ROOT}) && -d abs_path($options->{EXPRESSION_ROOT})) {
+      if (&is_dir($options->{HISTONE_ROOT}) && &is_dir($options->{EXPRESSION_ROOT})) {
 	my $histone_glob_path = $options->{HISTONE_ROOT} . "/*/*" . $histone . "*broadPeak";
 	my $expression_glob_path = $options->{EXPRESSION_ROOT} . "/<t>/" . $options->{RNA_SOURCE} . "." . $options->{EXPRESSION_FILE_TYPE};
 	my @tissues = split ',', $options->{TISSUES};
@@ -436,7 +442,8 @@ sub arguments {
   }
 
   # min-feature-count
-  unless ($options->{MIN_FEATURE_COUNT} > 2) {
+  #unless ($options->{MIN_FEATURE_COUNT} > 2) {
+  unless ($options->{MIN_FEATURE_COUNT} > 0) {
     push(@errors, "Illegal value for -min-feature-count <mfc>: $options->{MIN_FEATURE_COUNT}.  Must be > 2.");
   }
 

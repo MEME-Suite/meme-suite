@@ -790,7 +790,8 @@ static int compare_tss_scores(
 } // compare_tss_scores
 
 /*************************************************************************
- * Compare two LINK_T objects by Gene_Score, then TSS_ID then RE_locus then histone.
+ * Compare two LINK_T objects by Gene_Score, then Score,
+ * then TSS_ID, then RE_locus, then histone.
  *************************************************************************/
 static int compare_gene_scores(
  const void *p1,
@@ -801,8 +802,6 @@ static int compare_gene_scores(
   int cmp;
 
   // Compare the Gene_Scores of two links.
-  //double dcmp = item1->log_gene_score - item2->log_gene_score;
-  //if (dcmp != 0) return(dcmp > 0 ? 1 : -1);
   if (item1->log_gene_score < item2->log_gene_score) {
     return(-1);
   } else if (item1->log_gene_score > item2->log_gene_score) {
@@ -812,6 +811,13 @@ static int compare_gene_scores(
   // Compare the TSS IDs of two links.
   cmp = strcmp(link_tss_id(item1), link_tss_id(item2));
   if (cmp != 0) return(cmp);
+
+  // Compare the Scores of two links.
+  if (item1->log_score < item2->log_score) {
+    return(-1);
+  } else if (item1->log_score > item2->log_score) {
+    return(+1);
+  }
 
   // Compare the locus chromosome names
   cmp = strcmp(link_re_chrom(item1), link_re_chrom(item2));
@@ -1007,14 +1013,12 @@ void finish_link_table(
       LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
       // Update the count of the number of Loci for this TSS.
       tss_link->loci_per_tss++;
-fprintf(stdout, "Doody: %s tss_link %X loci_per_tss %d\n", tss_id, (int)tss_link, tss_link->loci_per_tss);
     } else {
       // First link seen for this TSS is the "TSS reference link".
       hash_insert_str_value(tss_id, link, ht_tss_to_link);	// value for this TSS_ID is first link
       link->loci_per_tss = 1;			// first locus for this TSS
       link->best_re = 'T';			// best RE for TSS (since links are sorted by Score).
       link->log_re_score = link->log_score;	// best score for TSS (since links are sorted by Score).
-fprintf(stdout, "Howdy: %s link %X loci_per_tss %d\n", tss_id, (int)link, link->loci_per_tss);
     }
   }
 
@@ -1037,7 +1041,8 @@ fprintf(stdout, "Howdy: %s link %X loci_per_tss %d\n", tss_id, (int)link, link->
       link->log_re_score = tss_link->log_re_score;
       link->log_tss_score = tss_link->log_tss_score;
     }
-fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id, link_tss_id(link), (int)hte, (int)tss_link, link->loci_per_tss);
+//FIXME
+//fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id, link_tss_id(link), (int)hte, (int)tss_link, link->loci_per_tss);
     link->num_tsses = n_tsses;
   }
 
@@ -1061,9 +1066,6 @@ fprintf(stdout, "tss %s tss_id %s hte %X tss_link %X loci_per_tss %d\n", tss_id,
       LINK_T *link = (LINK_T *)hash_get_entry_value(hte);
       link->tsses_per_gene += 1.0/loci_per_tss;
     } else {
-//FIXME
-if (!strcmp(gene_name, "PVALB")) fprintf(stderr, "reference for gene %s is TSS_ID %s log_score %e log_re_score %e log_tss_score %e\n", gene_name, tss_id, link->log_score, link->log_re_score, link->log_tss_score);
-if (!strcmp(gene_name, "AP000221.2")) fprintf(stderr, "reference for gene %s is TSS_ID %s log_score %e log_re_score %e log_tss_score %e\n", gene_name, tss_id, link->log_score, link->log_re_score, link->log_tss_score);
       hash_insert_str_value(gene_name, link, ht_gene_to_link);	// value for this Gene_Name is first link
       link->tsses_per_gene = 1.0/loci_per_tss;
       link->best_tss = 'T';		// best TSS for Gene (since links are sorted by TSS_Score).
@@ -1083,9 +1085,6 @@ if (!strcmp(gene_name, "AP000221.2")) fprintf(stderr, "reference for gene %s is 
       gene_link->log_tss_score = LOGEV(log(n_tsses), gene_link->log_re_score);
       // Gene_Score: Adjust the RE_Score for the number of RE loci linked to the TSS,
       // then for the total number of Genes with links.
-//FIXME
-if (!strcmp(gene_name, "PVALB")) fprintf(stderr, "gene %s tss_id %s log_score %e log_re_score %e log_tss_score %e tsses_per_gene %f n_genes %d\n", gene_name, link_tss_id(gene_link), gene_link->log_score, gene_link->log_re_score, gene_link->log_tss_score, gene_link->tsses_per_gene, n_genes);
-if (!strcmp(gene_name, "AP000221.2")) fprintf(stderr, "gene %s tss_id %s log_score %e log_re_score %e log_tss_score %e tsses_per_gene %f n_genes %d\n", gene_name, link_tss_id(gene_link), gene_link->log_score, gene_link->log_re_score, gene_link->log_tss_score, gene_link->tsses_per_gene, n_genes);
       gene_link->log_gene_score = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_score);
       gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
     } else {
@@ -1112,8 +1111,8 @@ void output_links_tsv_file(
   LINK_T **links = link_table->links;
 
   // Sort the links by gene score.
-  //qsort(links, n_links, sizeof(LINK_T *), compare_gene_scores);
-  qsort(links, n_links, sizeof(LINK_T *), compare_scores);
+  qsort(links, n_links, sizeof(LINK_T *), compare_gene_scores);
+  //qsort(links, n_links, sizeof(LINK_T *), compare_scores);
 
   // Open the file.
   STR_T *file_name = str_create(1000);
@@ -1201,7 +1200,7 @@ fprintf(stderr, "loci %d transcripts %d links %d\n", n_loci, n_transcripts, firs
     // is within distance or whose start is not upstream of the transcript start.
     int distance;
     for ( ; locus_i < n_loci; locus_i++) {
-      distance = locus_to_trans_distance(loci+locus_i, transcripts+trans_i, max_distance);
+      distance = locus_to_trans_distance(&loci[locus_i], &transcripts[trans_i], max_distance);
       if (distance >= -max_distance) break;
     }
     if (locus_i == n_loci) locus_i--;
@@ -1211,6 +1210,11 @@ fprintf(stderr, "loci %d transcripts %d links %d\n", n_loci, n_transcripts, firs
     int current_locus_i = locus_i;
     while (distance <= max_distance) {
       if (distance >= -max_distance) {		// Found a link.
+//FIXME
+if (!strcmp("ENST00000250244", transcripts[trans_i].annotation->transcript_id)) {
+  BED_ENTRY_T *bed=loci[current_locus_i].reg_el;
+  printf("transcript %s locus %s:%ld-%ld\n", transcripts[trans_i].annotation->transcript_id, bed->chrom, bed->chrom_start, bed->chrom_end);
+}
         (void) create_link(link_table, &transcripts[trans_i], &loci[current_locus_i], histone_name, distance);
       }
       if (++current_locus_i == n_loci) {
@@ -1286,7 +1290,7 @@ fprintf(stderr, "tissue %s histone file %s n %d\n", tissue, file_name, n_bed);
       for (bed_i=0; bed_i<n_bed; bed_i++) {
         BED_ENTRY_T *bed_entry = bed[bed_i];
 	// Advance locus index until we find the first locus that
-	// is overlaps or whose start is not upstream of the transcript start.
+	// overlaps or whose start is not upstream of the transcript start.
 	int overlap;
 	for ( ; locus_i < n_loci; locus_i++) {
           if (loci[locus_i].used_in_link) {
@@ -1301,6 +1305,9 @@ fprintf(stderr, "tissue %s histone file %s n %d\n", tissue, file_name, n_bed);
 	int current_locus_i = locus_i;
 	while (overlap <= 0) {
 	  if (overlap == 0) {			// Found an overlap.
+//FIXME
+LOCUS_T *locus = &loci[current_locus_i];
+if (!strcmp(get_locus_chrom(locus), "chr2") && get_locus_start(locus) == 68430835 && get_locus_end(locus)==68431011) printf("locus %s:%ld-%ld histone_level %s:%ld-%ld %f\n", get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus), bed_entry->chrom, bed_entry->chrom_start, bed_entry->chrom_end, get_bed_signal(bed_entry));
             loci[current_locus_i].histone_level[tissue_i] += get_bed_signal(bed_entry);
 	  }
 	  if (++current_locus_i == n_loci) {
@@ -1403,7 +1410,6 @@ TRANSCRIPT_TABLE_T *create_transcript_table(
 
 //FIXME
 fprintf(stderr, "tissue %s expression file %s n %d\n", tissue, file_name, n_expr);
-
     // Add the expression data for this tissue to each valid transcript.
     for (j=0; j<n_expr; j++) {
       GTF_ENTRY_T *entry = expression[j];
