@@ -1080,7 +1080,7 @@ sub make_tsv_files_helper {
     my $score = $fields[8];
     push @re_scores, $re_scores{$tss};
     push @tss_scores, $tss_scores{$tss};
-    push @gene_scores, $gene_scores{$tss};
+    push @gene_scores, $gene_scores{%tss_to_gene{$tss}};
   }
 
   # Links List
@@ -1089,11 +1089,21 @@ sub make_tsv_files_helper {
   # then by TSS ID,
   # then by correlation direction,
   # then by locus.
+  #@new = @lines[ 
+  #    sort {
+  #      $tss_scores[$a] <=> $tss_scores[$b] ||
+  #      $tsses[$a] cmp $tsses[$b] ||
+  #      $corrs[$a] <=> $corrs[$b] ||
+  #      $loci[$a] cmp $loci[$b]
+  #    }0..$#lines
+  #  ];
+  # Sort links by Gene score, TSS ID, correlation direction, RE_Score, locus
   @new = @lines[ 
       sort {
-        $tss_scores[$a] <=> $tss_scores[$b] ||
+        $gene_scores[$a] <=> $gene_scores[$b] ||
         $tsses[$a] cmp $tsses[$b] ||
         $corrs[$a] <=> $corrs[$b] ||
+        $re_scores[$a] <=> $re_scores[$b] ||
         $loci[$a] cmp $loci[$b]
       }0..$#lines
     ];
