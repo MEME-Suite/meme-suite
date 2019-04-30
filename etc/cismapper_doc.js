@@ -177,11 +177,6 @@ function get_cismapper_doc_text(doc_type, extra) {
 	The correlation is measured after log-transforming both
 	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
-    case 'best-histone':
-      return(`
-	Equal to 'T' if the link between this RE and TSS based on this histone 
-	has the best Score.
-      `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
@@ -309,7 +304,6 @@ function get_cismapper_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_Histone</td> <td>` + get_cismapper_doc_text('best-histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
