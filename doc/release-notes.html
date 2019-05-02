@@ -24,7 +24,13 @@
           <ul>
 	    <li>CisMapper is rewritten in C, removing dependencies on Mono and "R".</li>
             <li>CisMapper: removed the "best_histone" column from the links.tsv output
-		since it was superfluous--it was always equal to "best_tss".
+		since it was superfluous--it was always equal to "best_tss".</li>
+	    <li>CisMapper: the command line has been changed slightly: &lt;rna-source&gt; was removed
+		and made an option "--rna-source".</li>
+	    <li>CisMapper: all options now are preceeded by a double dash: "--".
+	    <li>CisMapper: options were removed: -expression-file-type, -annotation-type,
+		-no-echo, -no-status and -h.
+	    <li>CisMapper: options were added: --verbosity and --help.
           </ul>
         <li><b>Documentation:</b>
 	  <ul>

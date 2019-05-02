@@ -28,7 +28,7 @@ function print_cismapper_doc(id, doc_type) {
       html = `
 	CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
 	that contains one line for each gene for which a potential regulatory link was found.
-	The lines are sorted in order of increasing Gene_Score.
+	The lines are sorted in order of increasing Gene_Score, then by Gene_ID.
       `;
       break;
     case 'gene-targets-tsv':
@@ -43,7 +43,10 @@ function print_cismapper_doc(id, doc_type) {
       html = `
 	CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
 	that contains one line for each potential regulatory link that was found.
-	The lines are grouped by Gene, and the groups are sorted in order of increasing Gene_Score.
+	The lines are grouped by Gene_ID, and the groups are sorted in order of increasing Gene_Score,
+	then by Gene_ID.
+	Within the groups, the lines are sorted by increasing TSS_score (adjusted minimum score for TSS), 
+	then by TSS_ID, then by increasing Score, then by RE_Locus, then by Histone.
       `;
       break;
     case 'gene-elements-tsv':
@@ -59,7 +62,8 @@ function print_cismapper_doc(id, doc_type) {
 	If your annotation file provides TSS information,
 	CisMapper outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
 	that contains one line for each TSS for which a potential regulatory link was found.
-	The lines are sorted in order of increasing TSS_Score.
+	The lines are sorted in order of increasing TSS_Score, then by increasing Score, 
+	then by TSS_ID, then by RE_Locus, then by Histone.
       `;
       break;
     case 'tss-targets-tsv':
@@ -75,8 +79,9 @@ function print_cismapper_doc(id, doc_type) {
           If your annotation file provides TSS information,
 	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
 	  that contains one line for each potential regulatory link that was found.
-	  The lines are grouped by TSS, and the groups are sorted in order of increasing TSS_Score.
-	  Within groups, the lines are sorted first by Score, then by TSS, and then by RE_Locus.
+	  The lines are grouped by TSS_ID, and the groups are sorted in order of increasing TSS_Score,
+	  then by increasing Score, then by TSS_ID.
+	  Within groups, the lines are sorted first by increasing Score, then by RE_Locus, then by Histone.
       `;
       break;
     case 'tss-elements-tsv':

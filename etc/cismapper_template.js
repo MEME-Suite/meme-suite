@@ -241,27 +241,27 @@ function sort_gene_name(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_gene_name
 
-// Sort by increasing TSS ID, then RE.
+// Sort by increasing TSS ID, then Score, then RE_locus then Histone.
 function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
-  if (diff == 0) { 
-    diff = link1['re_locus'].localeCompare(link2['re_locus']);
-  }
-  return diff;
+  if (diff != 0) return diff;
+  diff = link1['score'] - link2['score'];
+  if (diff != 0) return diff;
+  diff = link1['re_locus'].localeCompare(link2['re_locus']);
+  if (diff != 0) return diff;
+  return link1['histone'].localeCompare(link2['histone']);
 } // sort_tss_id
 
-// Sort by increasing RE, then by TSS ID.
+// Sort by increasing RE, then by TSS ID (etc).
 function sort_re_locus(link1, link2) {
   var diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
-  if (diff == 0) { 
-    diff = link1['tss_id'].localeCompare(link2['tss_id']);
-  }
-  return diff;
+  if (diff != 0) return diff;
+  return sort_tss_id(link1, link2);
 } // 
 
-// Sort by increasing distance, then TSS, then RE.
+// Sort by increasing distance, then TSS_ID (etc).
 function sort_distance(link1, link2) {
   var diff;
   diff = link1['distance'] - link2['distance'];
@@ -269,7 +269,7 @@ function sort_distance(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_distance
 
-// Sort by increasing absolute distance, then TSS, then RE.
+// Sort by increasing absolute distance, then TSS_ID (etc).
 function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
@@ -277,7 +277,7 @@ function sort_absolute_distance(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_absolute_distance
 
-// Sort by correlation sign ("+" comes first), then TSS, then RE.
+// Sort by correlation sign ("+" comes first), then TSS_ID (etc)
 function sort_correlation_sign(link1, link2) {
   var diff, sign1, sign2;
   sign1 = link1['correlation'] > 0 ? '+' : '-';
@@ -287,17 +287,20 @@ function sort_correlation_sign(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_correlation_sign
 
-// Sort by increasing gene_score, then score, then TSS, then RE.
+// Sort by increasing Gene_Score, then Gene_ID, then TSS_Score,
+// then TSS_ID (etc).
 function sort_gene_score(link1, link2) {
   var diff;
   diff = link1['gene_score'] - link2['gene_score'];
   if (diff != 0) return diff;
-  diff = link1['score'] - link2['score'];
+  diff = link1['gene_id'].localeCompare(link2['gene_id']);
+  if (diff != 0) return diff;
+  diff = link1['tss_score'] - link2['tss_score'];
   if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
 } // sort_gene_score
 
-// Sort by increasing score, then TSS, then RE.
+// Sort by increasing score, then TSS ID (etc)
 function sort_score(link1, link2) {
   var diff;
   diff = link1['score'] - link2['score'];

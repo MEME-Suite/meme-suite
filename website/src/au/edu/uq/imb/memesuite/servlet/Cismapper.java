@@ -40,15 +40,13 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     public String description;
     public LociDataSource loci;
     public CismapperDB cismapperPanel;
-    String rna_source;
     String tissues;
     String histone_root;
     String histone_names;
     String max_link_distances;
+    String rna_source;
     String expression_root;
-    String expression_file_type;
     String annotation_file_name ;
-    String annotation_type;
     String transcript_types;
 
     @Override
@@ -56,15 +54,13 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
       out.startObject();
       out.property("loci", loci);
       out.property("cismapperPanel", cismapperPanel);
-      out.property("rna_source", rna_source);
       out.property("tissues", tissues);
       out.property("histone_root", histone_root);
       out.property("histone_names", histone_names);
       out.property("max_link_distances", max_link_distances);
+      out.property("rna_source", rna_source);
       out.property("expression_root", expression_root);
-      out.property("expression_file_type", expression_file_type);
       out.property("annotation_file_name", annotation_file_name);
-      out.property("annotation_type", annotation_type);
       out.property("transcript_types", transcript_types);
       out.endObject();
     }
@@ -86,45 +82,20 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
 
     @Override
     public String cmd() {
-  //    cismapper_webservice [options] <locus_file> <rna_source> 
-  //
-  //      Options:
-  //
-  //	-tissues <tissues>		comma-separated list (no spaces) of tissue names 
-  //	-histone-root <hrd>		histone root directory 
-  //	-histone-names <hnames>		comma-separated list (no spaces) of histone names
-  //	-max-link-distances <mlds>	comma-separated list of maximum distances between an RE and its target
-  //	-expression-root <erd>		expression root directory
-  //	-expression-file-type <eft>	file type of expression files
-  //	-annotation-file-name <afile>	annotation file name
-  //	-annotation-type <atype>	type of annotation [Gencode|RefSeq]
-  //	-transcript-types <ttypes>	types of transcript to use from annotation file
-  //	-min-feature-count <mfc>	only consider links where there is both histone and
-  //					expression data for at least this many tissues: default: 7
-  //	-min-max-expression <mme>	maximum expression of a target must be at least <mme> for
-  //					the target to be included in the map; default: 2
-  //	-max-html-score <mhs>		only include links with this score or better in the HTML
-  //					default: 0.05
-  //
-  //      Files present in the server cismapper databases can be specified by appending 'db/'
-  //      to the file name.
+  // Refer to scripts/cismapper_webservice.pl.in
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
-      addArgs(args, cismapperPanel.getRnaSource());
       addArgs(args, "-tissues", cismapperPanel.getTissues());
       addArgs(args, "-histone-root", "db/"+cismapperPanel.getHistoneRoot());
       addArgs(args, "-histone-names", cismapperPanel.getHistoneNames());
       addArgs(args, "-max-link-distances", cismapperPanel.getMaxLinkDistances());
+      addArgs(args, "-rna-source", cismapperPanel.getRnaSource());
       addArgs(args, "-expression-root", "db/"+cismapperPanel.getExpressionRoot());
-      addArgs(args, "-expression-file-type", cismapperPanel.getExpressionFileType());
       addArgs(args, "-annotation-file-name", "db/"+cismapperPanel.getAnnotationFileName());
-      addArgs(args, "-annotation-type", cismapperPanel.getAnnotationType());
       addArgs(args, "-transcript-types", cismapperPanel.getTranscriptTypes());
       addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-min-max-expression", "2");
       addArgs(args, "-max-html-score", "0.05");
-      addArgs(args, "-nostatus");
-      addArgs(args, "-noecho");
       return args.toString();
     }
   

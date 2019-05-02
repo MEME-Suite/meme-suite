@@ -9,7 +9,7 @@
     '-max-link-distances', '500000,1000',
     '-tissues', 'A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf',
     '-desc', 'Predicted links from P300 binding sites to genes on human chromosome 21',
-    '-remove-map', '-noecho', '-nostatus'
+    '-verbosity', 1
   ],
   [
     {
@@ -55,8 +55,8 @@
     '-histone-names', 'H3k27ac',
     '-max-link-distances', '500000',
     '-tissues', 'A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf',
-    '-desc', 'Predicted links from Rxra binding sites to genes on human chromosome 21 usin H3k27ac only',
-    '-remove-map', '-noecho', '-nostatus'
+    '-desc', 'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only',
+    '-verbosity', 1 
   ],
   [
     {

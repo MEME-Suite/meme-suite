@@ -22,7 +22,7 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat $(top_builddir)/ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat $(top_builddir)/ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt . parallel cismapper_mono
+SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -54,14 +54,10 @@ USELESS_PROGS = \
   mhmm-io \
   xlate-in
 
-# files linked from the scripts directory
-SYMLINK_FILES = \
-  cismapper
-
 PROGS = \
   ame \
   centrimo \
-  new_cismapper \
+  cismapper \
   fimo \
   glam2 \
   glam2scan \
@@ -265,9 +261,9 @@ centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
 
-new_cismapper_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-new_cismapper_LDADD = libcommon.la $(LIBXML2_LIBS)
-new_cismapper_SOURCES = new_cismapper.c
+cismapper_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+cismapper_LDADD = libcommon.la $(LIBXML2_LIBS)
+cismapper_SOURCES = cismapper.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS)
