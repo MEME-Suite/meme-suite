@@ -517,7 +517,6 @@ function make_other_settings() {
   $("opt_histone_names").textContent = data.options.histone_names;
   $("opt_max_link_distances").textContent = data.options.max_link_distances;
   $("opt_expression_root").textContent = data.options.expression_root;
-  $("opt_expression_file_type").textContent = data.options.expression_file_type;
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;

@@ -520,13 +520,11 @@
       <table class="inputs">
         <tr> 
           <th>File Name</th>
-          <th>File Type</th>
           <th>Number of TSSes with Links</th>
           <th>Number of Genes with Links</th> 
         </tr>
         <tr> 
           <td id="ins_annotation_file_name"></td> 
-          <td id=ins_annotation_type></td> 
           <td id="ins_num_tsses"></td>
           <td id="ins_num_genes"></td>
         </tr>
@@ -535,7 +533,6 @@
       {
         $("ins_locus_file").innerHTML = data['options']['locus_file'];
         $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
-        $("ins_annotation_type").innerHTML = data['options']['annotation_type'];
         $("ins_num_tsses").innerHTML = data['num_tsses'];
         $("ins_num_genes").innerHTML = data['num_genes'];
       }
@@ -566,10 +563,6 @@
 	<tr>
 	  <th>Expression Root</th>
 	  <td id="opt_expression_root"></td>
-	</tr>
-	<tr>
-	  <th>Expression File Type</th>
-	  <td id="opt_expression_file_type"></td>
 	</tr>
 	<tr>
 	  <th>Transcript Types</th>

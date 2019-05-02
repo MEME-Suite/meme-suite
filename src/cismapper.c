@@ -61,8 +61,6 @@ char *ttypes = "protein_coding,processed_transcript";
 const int mfc = 7;
 const double mme = 2.0;
 const double mhs = 0.05;
-//const bool nomap = false;
-//const bool remove_map = false;
 
 const char* TEMPLATE_FILENAME = "cismapper_template.html";
 const char* TSV_FILENAME = "cismapper.tsv"; // Name of TSV cismapper output
@@ -88,12 +86,11 @@ typedef struct options {
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   char *desc; 			// description of job
   char *fdesc;			// file containing description
-  //bool nomap; 			// don't create new map
-  //bool remove_map; 		// delete existing map
   STRING_LIST_T *tissue_names;	// not an option
   STRING_LIST_T *histones;	// not an option
   GTF_TYPE rna_source_type;	// not an option
   int *max_distances;           // not an option
+  bool **valid_tissues;		// not an option; skip tissue j for histone i if valid_tissues[i][j] false
 } CISMAPPER_OPTIONS_T;
 
 // Structure for holding one transcript.
@@ -111,6 +108,7 @@ typedef struct transcript {
 typedef struct transcript_table {
   int n_transcripts;			// number of transcripts
   int n_tissues;			// number of tissues
+  int n_valid;				// number of valid transcripts for current histone
   GTF_ENTRY_T **annotations;		// array of GTF entry pointers
   TRANSCRIPT_T *transcripts;		// array of transcripts, sorted by coords
   HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
@@ -291,8 +289,6 @@ static void usage(bool msg, char *format, ...) {
     "                                          output; default: %f\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
-//    "    --nomap                        use existing map file in output directory; default: build map\n"
-//    "    --remove-map                   delete the map file when done\n"
     "    --verbosity 1|2|3|4|5		level of information messages output to terminal\n"
     "    --help				display the usage message and exit\n"
     "    --version                      show version and exit\n"
@@ -344,8 +340,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
-//    {"nomap", no_argument, NULL, OPT_NOMAP},
-//    {"remove-map", no_argument, NULL, OPT_REMOVE_MAP},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"help", no_argument, NULL, OPT_HELP},
     {"version", no_argument, NULL, OPT_VERSION},
@@ -369,7 +363,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   options->max_html_score = mhs;
   options->desc = NULL;
   options->fdesc = NULL;
-//  options->nomap = nomap;
   verbosity = NORMAL_VERBOSE;
 
   // process arguments
@@ -425,12 +418,6 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       case OPT_FDESC:
         options->fdesc = optarg;
         break;
-//      case OPT_NOMAP:
-//	options->nomap = true;
-//        break;
-//	case OPT_REMOVE_MAP:
-//	options->remove_map = true;
-//       break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
         break;
@@ -538,13 +525,16 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       options->max_html_score);
   }
 
-  // check that there are enough histone and expression files for the given tissues
+  // Determine which tissues to skip for each histone; do so if expression or modification
+  // data is missing for that tissue.
+  options->valid_tissues = (bool **) mm_malloc(sizeof(bool *) * n_histones);
   int histone_root_len = strlen(options->histone_root);
   char *eq = "====================";
   for (i=0; i<n_histones; i++) {
     char *histone = get_nth_string(i, histones);
     int n_both = 0;
     int n_expression = 0;
+    options->valid_tissues[i] = (bool *) mm_malloc(sizeof(bool) * n_tissues);
     DEBUG_FMT(NORMAL_VERBOSE,
       "Checking for histone (%s) and expression data for the given tissues...\n\n"
       "%-20s %10s %10s %10s %10s\n" 
@@ -564,7 +554,12 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       free_string_list(file_names);
 
       bool found_both = (found_histone && found_expression);
-      if (found_both) n_both++;
+      if (found_both) {
+        n_both++;
+        options->valid_tissues[i][j] = true;
+      } else {
+        options->valid_tissues[i][j] = false;
+      }
       if (found_expression) n_expression++;
       DEBUG_FMT(NORMAL_VERBOSE, "%-20s %10s %10s %10s %10d\n",
 	tissue, found_histone ? "yes" : "no", 
@@ -644,7 +639,7 @@ static void output_html_file(
   HTMLWR_T *html;
   JSONWR_T *json;
 
-  // Setup html monolith writer.
+  // Setup HTML monolith writer.
   json = NULL;
   if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
@@ -1467,6 +1462,7 @@ static int update_link_table(
     // Advance locus index until we find the first locus that
     // is within distance or whose start is not upstream of the transcript start.
     int distance;
+    if (! transcripts[trans_i].valid_expr) continue;		// Skip: invalid max expression
     for ( ; locus_i < n_loci; locus_i++) {
       distance = locus_to_trans_distance(&loci[locus_i], &transcripts[trans_i], max_distance);
       if (distance >= -max_distance) break;
@@ -1693,8 +1689,8 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
         if (transcript->valid_type) {
           if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
           transcript->expr[tissue_i] = entry->expr;
-          // Flag if this transcript's expression satisfies requirement.
-          if (! transcript->valid_expr && entry->expr >= min_max_expression) transcript->valid_expr = true;
+          // Flag if this transcript's expression satisfies requirement considering all tissues.
+          if (entry->expr >= min_max_expression) transcript->valid_expr = true;
         } // valid type
       } // known transcript
       // Free the expression entry.
@@ -1706,13 +1702,12 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   // Remove invalid transcripts from array.
   int n_valid = 0;
   for (i=0; i<n_entries; i++) {
-    if (transcripts[i].valid_type && transcripts[i].valid_expr) {
+    if (transcripts[i].valid_type && transcripts[i].valid_expr && transcripts[i].expr) {
       if (n_valid < i) transcripts[n_valid++] = transcripts[i]; 
     }
   }
 
-  // Sort the transcripts by genomic coordinate.  Break ties by putting
-  // longest transcript first.
+  // Sort the transcripts by genomic coordinate.  Break ties by putting longest transcript first.
   if (n_valid > 0) qsort(transcripts, n_valid, sizeof(TRANSCRIPT_T), compare_transcript_coords);
 
   // Create a new hash table from transcript_id to (sorted) transcript.
@@ -1758,7 +1753,7 @@ static void output_transcript_tsv_file(
   for (i=0; i<transcript_table->n_tissues; i++) fprintf(tt_file, "\t%s", get_nth_string(i, options->tissue_names));
   fprintf(tt_file, "\n");
   for (i=0; i<transcript_table->n_transcripts; i++) {
-    if (transcript_table->transcripts[i].expr == NULL) continue;
+    //if (transcript_table->transcripts[i].expr == NULL) continue;
     fprintf(tt_file, "%s", transcript_table->transcripts[i].annotation->transcript_id);
     for (int j=0; j<transcript_table->n_tissues; j++) {
       fprintf(tt_file, "\t%0.4f", transcript_table->transcripts[i].expr[j]);
@@ -1776,13 +1771,43 @@ static void log_convert_transcript_table(
   TRANSCRIPT_TABLE_T *transcript_table
 ) {
   for (int i=0; i<transcript_table->n_transcripts; i++) {
-    if (transcript_table->transcripts[i].expr == NULL) continue;
+    //if (transcript_table->transcripts[i].expr == NULL) continue;
     double *expr = transcript_table->transcripts[i].expr; 
     for (int j=0; j<transcript_table->n_tissues; j++) {
       expr[j] = log(1+expr[j]);    
     }
   }
 } // log_convert_transcript_table
+
+/*************************************************************************
+ * Mark transcripts that are invalid for the current histone.
+ *************************************************************************/
+static void prepare_transcript_table(
+  CISMAPPER_OPTIONS_T *options,
+  int i_hist,
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  double min_max_expression = options->min_max_expression;
+  bool *valid_tissues = options->valid_tissues[i_hist];
+
+  // Mark each transcript as valid or invalid.
+  transcript_table->n_valid = 0;
+  for (int i=0; i<transcript_table->n_transcripts; i++) {
+    TRANSCRIPT_T *transcript = &transcript_table->transcripts[i];
+    transcript->valid_expr = false;
+    //if (transcript->expr == NULL) continue;
+    double *expr = transcript->expr; 
+    for (int j=0; j<transcript_table->n_tissues; j++) {
+      if (! valid_tissues[j]) continue;			// not valid for this histone type
+      // Flag if this transcript's expression satisfies requirement.
+      if (expr[j] >= min_max_expression) {
+        transcript->valid_expr = true;
+        transcript_table->n_valid++;
+        break;
+      }
+    } // tissue
+  } // transcript
+} // prepare_transcript_table
 
 /*************************************************************************
  * Convert histone level to log(1+histone_level).
@@ -1840,6 +1865,7 @@ static void output_histone_tsv_file(
  *************************************************************************/
 static void get_correlations(
   CISMAPPER_OPTIONS_T *options,
+  int i_hist,			// index of current histone
   int first_link_index,		// current histone's links start here
   LINK_TABLE_T *link_table
 ) {
@@ -1854,7 +1880,7 @@ static void get_correlations(
     LOCUS_T *locus = link->locus;
     double log_pv;
     double rho = pearson_correlation(n_tissues, transcript->expr, locus->histone_level,
-        NULL, NULL, NULL, &log_pv, true);
+        NULL, NULL, NULL, &log_pv, true, options->valid_tissues[i_hist]);
     link->correlation = rho;
     link->log_score = log_pv;		// (log of) two-tailed p-value
   } // link 
@@ -1878,16 +1904,15 @@ int main(int argc, char *argv[]) {
     die("Couldn't create output directory %s.\n", options.output_dirname);
   }
 
-  // Read in the annotation file and expression files to create
-  // the transcript table.
+  // Read in the locus file and initialize the locus table (without histone levels).
+  LOCUS_TABLE_T *locus_table = initialize_locus_table(&options);
+
+  // Read in the annotation file and expression files to create the transcript table.
   TRANSCRIPT_TABLE_T *transcript_table = create_transcript_table(&options);
-  // Print the transcript X expression TSV file.
+  // Print the transcript vs. tissue expression TSV file.
   output_transcript_tsv_file(&options, transcript_table);
   // Convert the expression levels to log(1+expr).
   log_convert_transcript_table(&options, transcript_table);
-
-  // Read in the locus file and initialize the locus table (without histone levels).
-  LOCUS_TABLE_T *locus_table = initialize_locus_table(&options);
 
   // Initialize the link table.
   LINK_TABLE_T link_table;
@@ -1897,6 +1922,9 @@ int main(int argc, char *argv[]) {
   // Add links to link table for each histone; (needed because max distance can vary)
   int n_histones = get_num_strings(options.histones);
   for (int i_hist=0; i_hist<n_histones; i_hist++) {
+    // Mark the transcripts that don't meet the expression requirement
+    // over this histones valid tissues.
+    prepare_transcript_table(&options, i_hist, transcript_table);
     // Initialize links for this histone.
     int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
     // Compute histone levels for loci used in this histone's links.
@@ -1906,26 +1934,21 @@ int main(int argc, char *argv[]) {
     // Convert the histone levels to log(1+histone_level).
     log_convert_locus_table(&options, locus_table);
     // Compute correlations and scores for this histone's links.
-    get_correlations(&options, first_link_index, &link_table);
+    get_correlations(&options, i_hist, first_link_index, &link_table);
   } // histone
 
   // Finish the link table.
   finish_link_table(&link_table);
 
-  // Output the HTML file.
-
-  // Print the TSV and HTML files.
+  // Output the TSV and HTML files.
   output_links_tsv_file(&options, commandline, &link_table);		// sorts on gene score
   output_html_file(&options, argc, argv, &link_table);			// assumes sorted on gene score
   output_other_tsv_files(&options, commandline, &link_table);
-
-  // Clean up.
 
   // Free stuff
   myfree(commandline);
   free_string_list(options.tissue_names);
   free_string_list(options.histones);
-  //free_transcript_table(transcript_table);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
   return EXIT_SUCCESS;

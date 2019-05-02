@@ -43,7 +43,8 @@ double pearson_correlation(
   double *b,                    /* intercept */
   double *mse,                  /* mean-squared error */
   double *log_pv,               /* log of Fisher transform p-value */
-  bool two_tailed               // p-value is for two-tailed test; 1-tailed otherwise
+  bool two_tailed,              // p-value is for two-tailed test; 1-tailed otherwise
+  bool *valid_list              // true if point i is valid; ignore point i otherwise; or NULL
 );
 
 #endif

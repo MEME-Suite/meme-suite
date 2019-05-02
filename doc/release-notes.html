@@ -39,7 +39,12 @@
 	<li><b>Bug fixes:</b>
 	  <ul>
 	    <li>Fixed CisMapper bug: was computing histone score incorrectly if
-		a histone peak completely covered a regulatory element locus.
+		a histone peak completely covered a regulatory element locus.</li>
+	    <li>Fixed CisMapper bug: was using points where there was no data
+		provided for one of expression or histone.  This made the
+		correlation values incorrect. Now CisMapper dynamically selects the input
+		tissues that have both expression and modification data for each
+		given histone type.</li>
           </ul>
       </ul>
     </p>
