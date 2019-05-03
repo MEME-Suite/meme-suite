@@ -691,6 +691,8 @@ static void output_html_file(
   int n_links = link_table->n_links;
   for (i=0; i<n_links; i++) {
     LINK_T *link = link_table->links[i];
+    if (exp(link->log_score) > options->max_html_score) continue;
+
     char *tss_locus = create_locus_string(link_tss_chrom(link), link_tss_start(link), link_tss_end(link));
     char *re_locus = create_locus_string(link_re_chrom(link), link_re_start(link), link_re_end(link));
 

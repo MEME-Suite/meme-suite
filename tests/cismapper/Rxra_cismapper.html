@@ -3,23 +3,24 @@
   <head>
     <meta charset="UTF-8">
     <title>CisMapper</title>
-    <script>
-      // @JSON_VAR data
+    <script type="text/javascript">
+      //@JSON_VAR data
       var data = {
-        "version": "5.0.4",
-        "revision": "adb8c32cbf7c64562ee061cc3b64e4b427a2b487",
-        "release": "Sat Mar 09 10:08:29 2019 -0800",
+        "version": "5.0.5",
+        "revision": "01a43ebdf875761c01e9bb2c03a223d5b3fcbc52",
+        "release": "Mon Apr 29 18:38:06 2019 -0700",
+        "program": "CisMapper",
         "cmd": [
-          "cismapper", "-oc", "results/cismapper2", "cismapper/Rxra.bed",
-          "Cage", "-histone-root", "cismapper/Histone", "-expression-root",
+          "cismapper", "-oc", "results/cismapper2", "-rna-source", "Cage",
+          "-histone-root", "cismapper/Histone", "-expression-root",
           "cismapper/Expression", "-annotation-file-name",
           "cismapper/gencode.v7.transcripts.chr21.gtf", "-min-feature-count",
           "6", "-histone-names", "H3k27ac", "-max-link-distances", "500000",
           "-tissues",
           "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
           "-desc",
-          "Predicted links from Rxra binding sites to genes on human chromosome 21 usin H3k27ac only",
-          "-remove-map", "-noecho", "-nostatus"
+          "'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only'",
+          "-verbosity", "1", "cismapper/Rxra.bed"
         ],
         "options": {
           "locus_file": "cismapper/Rxra.bed",
@@ -29,39 +30,72 @@
           "histone_names": "H3k27ac",
           "max_link_distances": "500000",
           "expression_root": "cismapper/Expression",
-          "expression_file_type": "gtf",
           "annotation_file_name": "cismapper/gencode.v7.transcripts.chr21.gtf",
-          "annotation_type": "Gencode",
           "transcript_types": "protein_coding processed_transcript",
-          "min_feature_count": "6",
-          "min_max_expression": "2",
-          "max_html_score": "0.05",
-          "description": "Predicted links from Rxra binding sites to genes on human chromosome 21 usin H3k27ac only"
+          "min_feature_count": 6,
+          "min_max_expression": 2,
+          "max_html_score": 0.05
         },
-        "programs": [
-          {
-            "name": "build_map",
-            "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config results/cismapper2/BuildMap.xml -HistoneName H3k27ac -RnaSource Cage -Tissue None -LocusFileName cismapper/Rxra.bed -MapFileName results/cismapper2/map.tsv",
-            "status": 0,
-            "oot": false,
-            "time": 0.933052,
-            "messages_file": "build_map_msgs.txt",
-            "outputs": []
-          }, {
-            "name": "make_tsv_files",
-            "cmd": " cismapper -make-tsv-files -oc results/cismapper2 -map-file results/cismapper2/map.tsv -annot-file cismapper/gencode.v7.transcripts.chr21.gtf",
-            "status": 0,
-            "oot": false,
-            "time": 0.109399,
-            "messages_file": "make_tsv_files_msgs.txt",
-            "outputs": []
-          }
-        ],
+        "job_description": "Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only",
         "have_tss_info": true,
-        "num_tsses": 84,
-        "num_genes": 32,
+        "num_tsses": 131,
+        "num_genes": 40,
         "regulatory_links": [
           {
+            "gene_id": "ENSG00000243740",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000465390",
+            "tss_locus": "chr21:26839041-26839041",
+            "strand": "-",
+            "re_locus": "chr21:26859705-26859881",
+            "distance": -20664,
+            "histone": "H3k27ac",
+            "correlation": 1,
+            "score": 0,
+            "re_score": 0,
+            "best_re": "T",
+            "tss_score": 0,
+            "best_tss": "T",
+            "gene_score": 0,
+            "loci_per_tss": 6,
+            "tsses_per_gene": 1
+          }, {
+            "gene_id": "ENSG00000243740",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000465390",
+            "tss_locus": "chr21:26839041-26839041",
+            "strand": "-",
+            "re_locus": "chr21:26949844-26950020",
+            "distance": -110803,
+            "histone": "H3k27ac",
+            "correlation": 1,
+            "score": 0,
+            "re_score": 0,
+            "best_re": "F",
+            "tss_score": 0,
+            "best_tss": "F",
+            "gene_score": 0,
+            "loci_per_tss": 6,
+            "tsses_per_gene": 1
+          }, {
+            "gene_id": "ENSG00000243740",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000465390",
+            "tss_locus": "chr21:26839041-26839041",
+            "strand": "-",
+            "re_locus": "chr21:26950910-26951086",
+            "distance": -111869,
+            "histone": "H3k27ac",
+            "correlation": 1,
+            "score": 0,
+            "re_score": 0,
+            "best_re": "F",
+            "tss_score": 0,
+            "best_tss": "F",
+            "gene_score": 0,
+            "loci_per_tss": 6,
+            "tsses_per_gene": 1
+          }, {
             "gene_id": "ENSG00000243740",
             "gene_name": "AP000221.2",
             "tss_id": "ENST00000465390",
@@ -70,15 +104,14 @@
             "re_locus": "chr21:26794202-26794378",
             "distance": 44663,
             "histone": "H3k27ac",
-            "best_histone": "T",
-            "correlation": 1.00000,
-            "score": 1.273e-306,
-            "re_score": 3.819e-306,
-            "best_re": "T",
-            "tss_score": 3.208e-304,
-            "best_tss": "T",
-            "gene_score": 1.222e-304,
-            "loci_per_tss": 3,
+            "correlation": 1,
+            "score": 1.27325e-306,
+            "re_score": 0,
+            "best_re": "F",
+            "tss_score": 0,
+            "best_tss": "F",
+            "gene_score": 0,
+            "loci_per_tss": 6,
             "tsses_per_gene": 1
           }, {
             "gene_id": "ENSG00000243740",
@@ -89,53 +122,14 @@
             "re_locus": "chr21:26829801-26829977",
             "distance": 9064,
             "histone": "H3k27ac",
-            "best_histone": "T",
-            "correlation": 0.80629,
-            "score": 2.557e-02,
-            "re_score": 3.819e-306,
+            "correlation": 0.806286,
+            "score": 0.0255724,
+            "re_score": 0,
             "best_re": "F",
-            "tss_score": 3.208e-304,
+            "tss_score": 0,
             "best_tss": "F",
-            "gene_score": 1.222e-304,
-            "loci_per_tss": 3,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000232698",
-            "gene_name": "AP001058.3",
-            "tss_id": "ENST00000423967",
-            "tss_locus": "chr21:45627281-45627281",
-            "strand": "-",
-            "re_locus": "chr21:45225482-45225658",
-            "distance": 401623,
-            "histone": "H3k27ac",
-            "best_histone": "T",
-            "correlation": 0.83437,
-            "score": 1.619e-02,
-            "re_score": 3.212e-02,
-            "best_re": "T",
-            "tss_score": 9.356e-01,
-            "best_tss": "T",
-            "gene_score": 6.482e-01,
-            "loci_per_tss": 2,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000232698",
-            "gene_name": "AP001058.3",
-            "tss_id": "ENST00000423967",
-            "tss_locus": "chr21:45627281-45627281",
-            "strand": "-",
-            "re_locus": "chr21:45616199-45616375",
-            "distance": 10906,
-            "histone": "H3k27ac",
-            "best_histone": "T",
-            "correlation": 0.76901,
-            "score": 4.177e-02,
-            "re_score": 3.212e-02,
-            "best_re": "F",
-            "tss_score": 9.356e-01,
-            "best_tss": "F",
-            "gene_score": 6.482e-01,
-            "loci_per_tss": 2,
+            "gene_score": 0,
+            "loci_per_tss": 6,
             "tsses_per_gene": 1
           }, {
             "gene_id": "ENSG00000154721",
@@ -146,14 +140,13 @@
             "re_locus": "chr21:26794202-26794378",
             "distance": -217211,
             "histone": "H3k27ac",
-            "best_histone": "T",
             "correlation": 0.83934,
-            "score": 1.477e-02,
-            "re_score": 8.541e-02,
+            "score": 0.0147739,
+            "re_score": 0.0854331,
             "best_re": "T",
-            "tss_score": 9.994e-01,
+            "tss_score": 0.999986,
             "best_tss": "T",
-            "gene_score": 9.967e-01,
+            "gene_score": 0.999211,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
           }, {
@@ -165,14 +158,13 @@
             "re_locus": "chr21:26859705-26859881",
             "distance": -151708,
             "histone": "H3k27ac",
-            "best_histone": "T",
             "correlation": 0.83934,
-            "score": 1.477e-02,
-            "re_score": 8.541e-02,
+            "score": 0.0147739,
+            "re_score": 0.0854331,
             "best_re": "F",
-            "tss_score": 9.994e-01,
+            "tss_score": 0.999986,
             "best_tss": "F",
-            "gene_score": 9.967e-01,
+            "gene_score": 0.999211,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
           }, {
@@ -184,14 +176,13 @@
             "re_locus": "chr21:26949844-26950020",
             "distance": -61569,
             "histone": "H3k27ac",
-            "best_histone": "T",
             "correlation": 0.83934,
-            "score": 1.477e-02,
-            "re_score": 8.541e-02,
+            "score": 0.0147739,
+            "re_score": 0.0854331,
             "best_re": "F",
-            "tss_score": 9.994e-01,
+            "tss_score": 0.999986,
             "best_tss": "F",
-            "gene_score": 9.967e-01,
+            "gene_score": 0.999211,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
           }, {
@@ -203,24 +194,222 @@
             "re_locus": "chr21:26950910-26951086",
             "distance": -60503,
             "histone": "H3k27ac",
-            "best_histone": "T",
             "correlation": 0.83934,
-            "score": 1.477e-02,
-            "re_score": 8.541e-02,
+            "score": 0.0147739,
+            "re_score": 0.0854331,
             "best_re": "F",
-            "tss_score": 9.994e-01,
+            "tss_score": 0.999986,
             "best_tss": "F",
-            "gene_score": 9.967e-01,
+            "gene_score": 0.999211,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
+          }, {
+            "gene_id": "ENSG00000160194",
+            "gene_name": "NDUFV3",
+            "tss_id": "ENST00000460740",
+            "tss_locus": "chr21:44313431-44313431",
+            "strand": "+",
+            "re_locus": "chr21:44596806-44596982",
+            "distance": 283375,
+            "histone": "H3k27ac",
+            "correlation": -0.806989,
+            "score": 0.0253079,
+            "re_score": 0.0740184,
+            "best_re": "T",
+            "tss_score": 0.999938,
+            "best_tss": "T",
+            "gene_score": 0.999902,
+            "loci_per_tss": 3,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160194",
+            "gene_name": "NDUFV3",
+            "tss_id": "ENST00000340344",
+            "tss_locus": "chr21:44313378-44313378",
+            "strand": "+",
+            "re_locus": "chr21:44596806-44596982",
+            "distance": 283428,
+            "histone": "H3k27ac",
+            "correlation": -0.78814,
+            "score": 0.0329242,
+            "re_score": 0.0955563,
+            "best_re": "T",
+            "tss_score": 0.999996,
+            "best_tss": "F",
+            "gene_score": 0.999902,
+            "loci_per_tss": 3,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160194",
+            "gene_name": "NDUFV3",
+            "tss_id": "ENST00000354250",
+            "tss_locus": "chr21:44313375-44313375",
+            "strand": "+",
+            "re_locus": "chr21:44596806-44596982",
+            "distance": 283431,
+            "histone": "H3k27ac",
+            "correlation": -0.781593,
+            "score": 0.0358257,
+            "re_score": 0.103673,
+            "best_re": "T",
+            "tss_score": 0.999999,
+            "best_tss": "F",
+            "gene_score": 0.999902,
+            "loci_per_tss": 3,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160201",
+            "gene_name": "U2AF1",
+            "tss_id": "ENST00000291552",
+            "tss_locus": "chr21:44527696-44527696",
+            "strand": "-",
+            "re_locus": "chr21:44344072-44344248",
+            "distance": 183448,
+            "histone": "H3k27ac",
+            "correlation": 0.819025,
+            "score": 0.0210159,
+            "re_score": 0.0814507,
+            "best_re": "T",
+            "tss_score": 0.999977,
+            "best_tss": "T",
+            "gene_score": 0.999999,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 4
+          }, {
+            "gene_id": "ENSG00000160201",
+            "gene_name": "U2AF1",
+            "tss_id": "ENST00000380276",
+            "tss_locus": "chr21:44527674-44527674",
+            "strand": "-",
+            "re_locus": "chr21:44344072-44344248",
+            "distance": 183426,
+            "histone": "H3k27ac",
+            "correlation": 0.81367,
+            "score": 0.0228705,
+            "re_score": 0.0883913,
+            "best_re": "T",
+            "tss_score": 0.999991,
+            "best_tss": "F",
+            "gene_score": 0.999999,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 4
+          }, {
+            "gene_id": "ENSG00000160201",
+            "gene_name": "U2AF1",
+            "tss_id": "ENST00000486519",
+            "tss_locus": "chr21:44527679-44527679",
+            "strand": "-",
+            "re_locus": "chr21:44344072-44344248",
+            "distance": 183431,
+            "histone": "H3k27ac",
+            "correlation": 0.813021,
+            "score": 0.0231015,
+            "re_score": 0.089253,
+            "best_re": "T",
+            "tss_score": 0.999992,
+            "best_tss": "F",
+            "gene_score": 0.999999,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 4
+          }, {
+            "gene_id": "ENSG00000160201",
+            "gene_name": "U2AF1",
+            "tss_id": "ENST00000398137",
+            "tss_locus": "chr21:44527687-44527687",
+            "strand": "-",
+            "re_locus": "chr21:44344072-44344248",
+            "distance": 183439,
+            "histone": "H3k27ac",
+            "correlation": 0.812167,
+            "score": 0.0234072,
+            "re_score": 0.0903924,
+            "best_re": "T",
+            "tss_score": 0.999993,
+            "best_tss": "F",
+            "gene_score": 0.999999,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 4
+          }, {
+            "gene_id": "ENSG00000160214",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000400387",
+            "tss_locus": "chr21:45209457-45209457",
+            "strand": "+",
+            "re_locus": "chr21:45225482-45225658",
+            "distance": 16025,
+            "histone": "H3k27ac",
+            "correlation": 0.771418,
+            "score": 0.0405953,
+            "re_score": 0.152758,
+            "best_re": "T",
+            "tss_score": 1,
+            "best_tss": "T",
+            "gene_score": 1,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160214",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000400387",
+            "tss_locus": "chr21:45209457-45209457",
+            "strand": "+",
+            "re_locus": "chr21:45616199-45616375",
+            "distance": 406742,
+            "histone": "H3k27ac",
+            "correlation": 0.762087,
+            "score": 0.0452471,
+            "re_score": 0.152758,
+            "best_re": "F",
+            "tss_score": 1,
+            "best_tss": "F",
+            "gene_score": 1,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160214",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000291569",
+            "tss_locus": "chr21:45209446-45209446",
+            "strand": "+",
+            "re_locus": "chr21:45225482-45225658",
+            "distance": 16036,
+            "histone": "H3k27ac",
+            "correlation": 0.768052,
+            "score": 0.0422428,
+            "re_score": 0.158563,
+            "best_re": "T",
+            "tss_score": 1,
+            "best_tss": "F",
+            "gene_score": 1,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 3
+          }, {
+            "gene_id": "ENSG00000160214",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000291569",
+            "tss_locus": "chr21:45209446-45209446",
+            "strand": "+",
+            "re_locus": "chr21:45616199-45616375",
+            "distance": 406753,
+            "histone": "H3k27ac",
+            "correlation": 0.759032,
+            "score": 0.0468275,
+            "re_score": 0.158563,
+            "best_re": "F",
+            "tss_score": 1,
+            "best_tss": "F",
+            "gene_score": 1,
+            "loci_per_tss": 4,
+            "tsses_per_gene": 3
           }
         ]
       };
     </script>
-    <script>
-var site_url = "http://meme-suite.org";
-</script>
-    <script>
+    <script type="text/javascript">
+var site_url = "http://localhost:8080/meme_5.0.5";
+
+    </script>
+    <script type="text/javascript">
 /*
  * $
  *
@@ -895,8 +1084,9 @@ function change_display(id) {
   var element=document.getElementById(id);
   element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
-</script>
-    <script>
+
+    </script>
+    <script type="text/javascript">
 //
 // cismapper-doc.js
 //
@@ -927,7 +1117,7 @@ function print_cismapper_doc(id, doc_type) {
       html = `
 	CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
 	that contains one line for each gene for which a potential regulatory link was found.
-	The lines are sorted in order of increasing Gene_Score.
+	The lines are sorted in order of increasing Gene_Score, then by Gene_ID.
       `;
       break;
     case 'gene-targets-tsv':
@@ -942,7 +1132,10 @@ function print_cismapper_doc(id, doc_type) {
       html = `
 	CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
 	that contains one line for each potential regulatory link that was found.
-	The lines are grouped by Gene, and the groups are sorted in order of increasing Gene_Score.
+	The lines are grouped by Gene_ID, and the groups are sorted in order of increasing Gene_Score,
+	then by Gene_ID.
+	Within the groups, the lines are sorted by increasing TSS_score (adjusted minimum score for TSS), 
+	then by TSS_ID, then by increasing Score, then by RE_Locus, then by Histone.
       `;
       break;
     case 'gene-elements-tsv':
@@ -958,7 +1151,8 @@ function print_cismapper_doc(id, doc_type) {
 	If your annotation file provides TSS information,
 	CisMapper outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
 	that contains one line for each TSS for which a potential regulatory link was found.
-	The lines are sorted in order of increasing TSS_Score.
+	The lines are sorted in order of increasing TSS_Score, then by increasing Score, 
+	then by TSS_ID, then by RE_Locus, then by Histone.
       `;
       break;
     case 'tss-targets-tsv':
@@ -974,8 +1168,9 @@ function print_cismapper_doc(id, doc_type) {
           If your annotation file provides TSS information,
 	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
 	  that contains one line for each potential regulatory link that was found.
-	  The lines are grouped by TSS, and the groups are sorted in order of increasing TSS_Score.
-	  Within groups, the lines are sorted first by Score, then by TSS, and then by RE_Locus.
+	  The lines are grouped by TSS_ID, and the groups are sorted in order of increasing TSS_Score,
+	  then by increasing Score, then by TSS_ID.
+	  Within groups, the lines are sorted first by increasing Score, then by RE_Locus, then by Histone.
       `;
       break;
     case 'tss-elements-tsv':
@@ -1076,11 +1271,6 @@ function get_cismapper_doc_text(doc_type, extra) {
 	The correlation is measured after log-transforming both
 	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
       `);
-    case 'best-histone':
-      return(`
-	Equal to 'T' if the link between this RE and TSS based on this histone 
-	has the best Score.
-      `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
@@ -1117,7 +1307,7 @@ function get_cismapper_doc_text(doc_type, extra) {
       `);
     case 'best-re':
       return(`
-	Equal to 'T' if the link between this RE and TSS has the best RE_Score
+	Equal to 'T' if the link between this RE and TSS has the best Score
 	for the TSS.
       `);
     case 'tss-score':
@@ -1208,7 +1398,6 @@ function get_cismapper_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_Histone</td> <td>` + get_cismapper_doc_text('best-histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
@@ -1228,8 +1417,9 @@ function print_cismapper_doc_para(id, doc_type, extra) {
   html = `<p>` + get_cismapper_doc_text(doc_type, extra) + `</p>`;
   document.getElementById(id).insertAdjacentHTML('beforeend', html);
 } // print_cismapper_doc_para
-</script>
-    <script>
+
+    </script>
+    <script type="text/javascript">
 //
 // simple-shared-doc.js
 //
@@ -2345,8 +2535,9 @@ function print_doc_para(id, doc_type, extra) {
   html = `<p>` + get_doc_text(doc_type, extra) + `</p>`; 
   document.getElementById(id).insertAdjacentHTML('beforeend', html);
 } // print_doc_para
-</script>
-    <script>
+
+    </script>
+    <script type="text/javascript">
 var sort_table = {
   "regulatory_link": [
     {"name": "Gene Score", "fn": sort_gene_score, "priority": 2},
@@ -2590,27 +2781,27 @@ function sort_gene_name(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_gene_name
 
-// Sort by increasing TSS ID, then RE.
+// Sort by increasing TSS ID, then Score, then RE_locus then Histone.
 function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
-  if (diff == 0) { 
-    diff = link1['re_locus'].localeCompare(link2['re_locus']);
-  }
-  return diff;
+  if (diff != 0) return diff;
+  diff = link1['score'] - link2['score'];
+  if (diff != 0) return diff;
+  diff = link1['re_locus'].localeCompare(link2['re_locus']);
+  if (diff != 0) return diff;
+  return link1['histone'].localeCompare(link2['histone']);
 } // sort_tss_id
 
-// Sort by increasing RE, then by TSS ID.
+// Sort by increasing RE, then by TSS ID (etc).
 function sort_re_locus(link1, link2) {
   var diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
-  if (diff == 0) { 
-    diff = link1['tss_id'].localeCompare(link2['tss_id']);
-  }
-  return diff;
+  if (diff != 0) return diff;
+  return sort_tss_id(link1, link2);
 } // 
 
-// Sort by increasing distance, then TSS, then RE.
+// Sort by increasing distance, then TSS_ID (etc).
 function sort_distance(link1, link2) {
   var diff;
   diff = link1['distance'] - link2['distance'];
@@ -2618,7 +2809,7 @@ function sort_distance(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_distance
 
-// Sort by increasing absolute distance, then TSS, then RE.
+// Sort by increasing absolute distance, then TSS_ID (etc).
 function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
@@ -2626,7 +2817,7 @@ function sort_absolute_distance(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_absolute_distance
 
-// Sort by correlation sign ("+" comes first), then TSS, then RE.
+// Sort by correlation sign ("+" comes first), then TSS_ID (etc)
 function sort_correlation_sign(link1, link2) {
   var diff, sign1, sign2;
   sign1 = link1['correlation'] > 0 ? '+' : '-';
@@ -2636,17 +2827,20 @@ function sort_correlation_sign(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_correlation_sign
 
-// Sort by increasing gene_score, then score, then TSS, then RE.
+// Sort by increasing Gene_Score, then Gene_ID, then TSS_Score,
+// then TSS_ID (etc).
 function sort_gene_score(link1, link2) {
   var diff;
   diff = link1['gene_score'] - link2['gene_score'];
   if (diff != 0) return diff;
-  diff = link1['score'] - link2['score'];
+  diff = link1['gene_id'].localeCompare(link2['gene_id']);
+  if (diff != 0) return diff;
+  diff = link1['tss_score'] - link2['tss_score'];
   if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
 } // sort_gene_score
 
-// Sort by increasing score, then TSS, then RE.
+// Sort by increasing score, then TSS ID (etc)
 function sort_score(link1, link2) {
   var diff;
   diff = link1['score'] - link2['score'];
@@ -2863,12 +3057,10 @@ function make_other_settings() {
   $("opt_histone_names").textContent = data.options.histone_names;
   $("opt_max_link_distances").textContent = data.options.max_link_distances;
   $("opt_expression_root").textContent = data.options.expression_root;
-  $("opt_expression_file_type").textContent = data.options.expression_file_type;
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
   $("opt_max_html_score").textContent = data.options.max_html_score;
-  $("opt_description").textContent = data.options.description;
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {
@@ -2955,8 +3147,9 @@ function make_regulatory_links_table() {
     tbl.appendChild(tbody);
   }
 } // make_regulatory_links_table
-</script>
-    <style>
+
+    </script>
+    <style type="text/css">
 table.regulatory_links {
   margin-top: 20px;
   border-collapse:collapse;
@@ -3095,8 +3288,9 @@ span.arrow {
 input.error:enabled {
   background: #FF5555;
 }
-</style>
-    <style>
+
+    </style>
+    <style type="text/css">
 /* The following is the content of meme.css */
 body { background-color:white; font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
 
@@ -3344,28 +3538,29 @@ table.navigation * td
   padding-top: 0px;
   padding-bottom: 0px;
 }
-</style>
+
+    </style>
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
-    <div class="pop_content" id="pop_gene_targets">
+    <div class="pop_content_wide" id="pop_gene_targets">
       <script>print_cismapper_doc("pop_gene_targets", "gene-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_gene_elements">
+    <div class="pop_content_wide" id="pop_gene_elements">
       <script>print_cismapper_doc("pop_gene_elements", "gene-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_targets">
+    <div class="pop_content_wide" id="pop_tss_targets">
       <script>print_cismapper_doc("pop_tss_targets", "tss-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_elements">
+    <div class="pop_content_wide" id="pop_tss_elements">
       <script>print_cismapper_doc("pop_tss_elements", "tss-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_links">
+    <div class="pop_content_wide" id="pop_links">
       <script>print_cismapper_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -3466,12 +3661,16 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org/doc/cismapper-output-format.html">http://meme-suite.org/doc/cismapper-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.0.5/doc/cismapper-output-format.html">http://localhost:8080/meme_5.0.5/doc/cismapper-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
       <p>If you use CisMapper in your research, please cite the following paper:<br />
         <span class="citation">
+          Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
+          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
       </p>
     </div>
@@ -3510,14 +3709,14 @@ table.navigation * td
       <span id="ins_desc"></span>
       <!-- write out the job description -->
       <script>
-        if (data['job_description']) {
+        if (data['description']) {
           var node = $("ins_desc");
           while (node.firstChild) node.removeChild(node.firstChild);
           var header = document.createElement("h4");
           header.id = "description";
           header.appendChild(document.createTextNode("Description"));
           node.appendChild(header);
-          var paragraphs = data['job_description'].split("\n\n");
+          var paragraphs = data['description'].split("\n\n");
           for (var i = 0; i < paragraphs.length; i++) {
             var p = document.createElement("p");
             var lines = paragraphs[i].split("\n");
@@ -3531,7 +3730,10 @@ table.navigation * td
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le; <span id="ins_score"></span>)</h4>
+          <script>
+            $("ins_score").innerHTML = data['options']['max_html_score'];
+          </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
@@ -3847,13 +4049,11 @@ table.navigation * td
       <table class="inputs">
         <tr> 
           <th>File Name</th>
-          <th>File Type</th>
           <th>Number of TSSes with Links</th>
           <th>Number of Genes with Links</th> 
         </tr>
         <tr> 
           <td id="ins_annotation_file_name"></td> 
-          <td id=ins_annotation_type></td> 
           <td id="ins_num_tsses"></td>
           <td id="ins_num_genes"></td>
         </tr>
@@ -3862,7 +4062,6 @@ table.navigation * td
       {
         $("ins_locus_file").innerHTML = data['options']['locus_file'];
         $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
-        $("ins_annotation_type").innerHTML = data['options']['annotation_type'];
         $("ins_num_tsses").innerHTML = data['num_tsses'];
         $("ins_num_genes").innerHTML = data['num_genes'];
       }
@@ -3895,10 +4094,6 @@ table.navigation * td
 	  <td id="opt_expression_root"></td>
 	</tr>
 	<tr>
-	  <th>Expression File Type</th>
-	  <td id="opt_expression_file_type"></td>
-	</tr>
-	<tr>
 	  <th>Transcript Types</th>
 	  <td id="opt_transcript_types"></td>
 	</tr>
@@ -3913,10 +4108,6 @@ table.navigation * td
 	<tr>
 	  <th>Maximum HTML Score</th>
 	  <td id="opt_max_html_score"></td>
-	</tr>
-	<tr>
-	  <th>Job Description</th>
-	  <td id="opt_description"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>
