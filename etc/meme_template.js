@@ -667,9 +667,9 @@ var makeTheSVG = function(){
             seqObj["pn"] = "-";
           }
           var compStyles = far[x].style;
-          seqObj["width"].push(parseInt(compStyles.width.slice(0, -1)));
-          seqObj["left"].push(parseInt(compStyles.left.slice(0, -1)));
-          seqObj["height"].push(parseInt(compStyles.height.slice(0, -2)));
+          seqObj["width"].push(parseFloat(compStyles.width.slice(0, -1)));
+          seqObj["left"].push(parseFloat(compStyles.left.slice(0, -1)));
+          seqObj["height"].push(parseFloat(compStyles.height.slice(0, -2)));
           seqObj["color"].push(compStyles.backgroundColor);
 
         }
@@ -683,6 +683,7 @@ var makeTheSVG = function(){
                 .attr("width", "1000px")
                 .attr("height", height.toString())
                 .attr("background-color", "lightgrey")
+                .attr("id", "memeSVG")
                 .attr("xmlns", "http://www.w3.org/2000/svg");
   var x = 0;
 
@@ -693,10 +694,10 @@ var makeTheSVG = function(){
     console.log(x);
 
     body.append("text")
-      .attr("x", 5)
+      .attr("x", 0)
       .attr("y", liney)
       .attr("dy", ".35em")
-      .text(motif);
+      .text(x + ". " + motif);
 
     body.append("text")
       .attr("x", 80)
@@ -711,7 +712,7 @@ var makeTheSVG = function(){
       .text("+");
 
     body.append("text")
-      .attr("x", 140)
+      .attr("x", 141)
       .attr("y", liney + 7)
       .attr("dy", ".35em")
       .text("-");
@@ -751,9 +752,12 @@ var makeTheSVG = function(){
   console.log(svgUrl);
   var downloadLink = document.createElement("a");
   downloadLink.href = svgUrl;
-  downloadLink.download = "default.svg";
-  downloadLink.innerHTML = "<h3>Right Click => Save As</h3>";
-  document.getElementById("blocks_scroll").appendChild(downloadLink);
+  downloadLink.download = "meme-motif-locations.svg";
+  downloadLink.innerHTML = " Right Click => Save As";
+  document.getElementById("sites_sec").appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  document.getElementById("memeSVG").remove();
   
 };
 
@@ -779,7 +783,7 @@ function make_blocks() {
     }
   }
   function add_svg_button(container, id, buttonText){
-    if(d3 != undefined){
+    if(d3 != undefined && navigator.onLine){
       var button, label;
       button = document.createElement("button");
       label = document.createTextNode(buttonText);

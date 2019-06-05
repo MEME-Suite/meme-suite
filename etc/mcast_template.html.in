@@ -10,7 +10,8 @@
     <script src="alphabet_utilities.js"></script>
     <script src="constants.js"></script>
     <script src="simple-shared-doc.js"></script>
-    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script src="d3.js"></script>
+    <script src="filesaver.js"></script>
     <script src="mcast_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
