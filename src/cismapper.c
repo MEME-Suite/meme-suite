@@ -49,7 +49,7 @@
 const bool mouse = false;
 char *out_dir = "cismapper_out";
 char *tissue = "None";
-char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562";
+char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562,Nhek";
 char *hrd = mouse ? "cismapper_databases/Mouse/Encode/Histone" : "cismapper_databases/Human/Encode/Histone";
 char *hnames = mouse ? "H3k27ac" : "H3k27ac,H3k4me3";
 char *mlds = mouse ? "500000" : "500000,1000";
@@ -514,7 +514,8 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   }
 
   // min-max-expression
-  if (options->min_max_expression < 1) {
+  //if (options->min_max_expression < 1) {
+  if (options->min_max_expression < 0) {
     usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 1.", 
       options->min_max_expression);
   }

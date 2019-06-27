@@ -95,7 +95,7 @@ function print_cismapper_doc(id, doc_type) {
     case 'links-tsv-short':
       html = `
 	CisMapper outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
-	that contains one line for each gene for which a potential regulatory link was found.
+	that contains one line for each potential regulatory link that was found.
 	The lines are sorted in order of increasing Gene_Score.
       `;
       break;
