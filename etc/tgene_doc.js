@@ -1,20 +1,20 @@
 //
-// cismapper-doc.js
+// tgene-doc.js
 //
 // Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
 // If "id" is the empty string, the HTML text is just returned.
 //
-function print_cismapper_doc(id, doc_type) {
+function print_tgene_doc(id, doc_type) {
   var html;
   switch (doc_type) {
     case 'html-file-short':
       html = `
-	CisMapper outputs an HTML file that provides the results in a human-readable format; 
+	T-Gene outputs an HTML file that provides the results in a human-readable format; 
 	this file allows interactive selection, filtering and sorting of the potential regulatory links. 
       `;
       break;
     case 'html-file':
-      html = `<p>` + print_cismapper_doc("", 'html-file-short') + `</p>`;
+      html = `<p>` + print_tgene_doc("", 'html-file-short') + `</p>`;
       break;
     case 'tsv-general':
       html = `
@@ -26,7 +26,7 @@ function print_cismapper_doc(id, doc_type) {
       break;
     case 'gene-targets-tsv-short':
       html = `
-	CisMapper outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
+	T-Gene outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
 	that contains one line for each gene for which a potential regulatory link was found.
 	The lines are sorted in order of increasing Gene_Score, then by Gene_ID.
       `;
@@ -34,14 +34,14 @@ function print_cismapper_doc(id, doc_type) {
     case 'gene-targets-tsv':
       html = `
 	<p>` +
-          print_cismapper_doc("", 'gene-targets-tsv-short') + 
-	  print_cismapper_doc("", 'tsv-general') + 
-          get_cismapper_doc_text('gene-table') + `
+          print_tgene_doc("", 'gene-targets-tsv-short') + 
+	  print_tgene_doc("", 'tsv-general') + 
+          get_tgene_doc_text('gene-table') + `
 	</p>`;
       break;
     case 'gene-elements-tsv-short':
       html = `
-	CisMapper outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
+	T-Gene outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
 	that contains one line for each potential regulatory link that was found.
 	The lines are grouped by Gene_ID, and the groups are sorted in order of increasing Gene_Score,
 	then by Gene_ID.
@@ -52,15 +52,15 @@ function print_cismapper_doc(id, doc_type) {
     case 'gene-elements-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'gene-elements-tsv-short') + 
-	  print_cismapper_doc("", 'tsv-general') + 
-          get_cismapper_doc_text('gene-table') + `
+          print_tgene_doc("", 'gene-elements-tsv-short') + 
+	  print_tgene_doc("", 'tsv-general') + 
+          get_tgene_doc_text('gene-table') + `
 	</p>`;
       break;
     case 'tss-targets-tsv-short':
       html = `
 	If your annotation file provides TSS information,
-	CisMapper outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
+	T-Gene outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
 	that contains one line for each TSS for which a potential regulatory link was found.
 	The lines are sorted in order of increasing TSS_Score, then by increasing Score, 
 	then by TSS_ID, then by RE_Locus, then by Histone.
@@ -69,15 +69,15 @@ function print_cismapper_doc(id, doc_type) {
     case 'tss-targets-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'tss-targets-tsv-short') + 
-	  print_cismapper_doc("", 'tsv-general') + 
-          get_cismapper_doc_text('tss-table') + `
+          print_tgene_doc("", 'tss-targets-tsv-short') + 
+	  print_tgene_doc("", 'tsv-general') + 
+          get_tgene_doc_text('tss-table') + `
 	</p>`;
       break;
     case 'tss-elements-tsv-short':
       html = `
           If your annotation file provides TSS information,
-	  CisMapper outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
+	  T-Gene outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
 	  that contains one line for each potential regulatory link that was found.
 	  The lines are grouped by TSS_ID, and the groups are sorted in order of increasing TSS_Score,
 	  then by increasing Score, then by TSS_ID.
@@ -87,14 +87,14 @@ function print_cismapper_doc(id, doc_type) {
     case 'tss-elements-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'tss-elements-tsv-short') + 
-	  print_cismapper_doc("", 'tsv-general') + 
-          get_cismapper_doc_text('tss-table') + `
+          print_tgene_doc("", 'tss-elements-tsv-short') + 
+	  print_tgene_doc("", 'tsv-general') + 
+          get_tgene_doc_text('tss-table') + `
 	</p>`;
       break;
     case 'links-tsv-short':
       html = `
-	CisMapper outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
+	T-Gene outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
 	that contains one line for each potential regulatory link that was found.
 	The lines are sorted in order of increasing Gene_Score.
       `;
@@ -102,21 +102,21 @@ function print_cismapper_doc(id, doc_type) {
     case 'links-tsv':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'links-tsv-short') + 
-	  print_cismapper_doc("", 'tsv-general') + 
-	  get_cismapper_doc_text('links-table') + `
+          print_tgene_doc("", 'links-tsv-short') + 
+	  print_tgene_doc("", 'tsv-general') + 
+	  get_tgene_doc_text('links-table') + `
 	</p>`;
       break;
     case 'tracks-bed-short':
       html = `
-	CisMapper outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
+	T-Gene outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
 	browser for visualizing the potential regulatory links.
       `;
       break;
     case 'tracks-bed':
       html = `
 	<p>` + 
-          print_cismapper_doc("", 'tracks-bed-short') + `
+          print_tgene_doc("", 'tracks-bed-short') + `
 	</p>
 	`;
       break;
@@ -128,7 +128,7 @@ function print_cismapper_doc(id, doc_type) {
   } else {
     document.getElementById(id).insertAdjacentHTML('beforeend', html);
   }
-} // print_cismapper_doc
+} // print_tgene_doc
 
 //
 // Function to return the HTML text of a given type.
@@ -136,7 +136,7 @@ function print_cismapper_doc(id, doc_type) {
 // and indirectly via print_doc_para for help pop-ups in the actual output HTML,
 // to prevent duplication of documentation.
 //
-function get_cismapper_doc_text(doc_type, extra) {
+function get_tgene_doc_text(doc_type, extra) {
   var html;
   if (extra == undefined) {extra = ""};
 
@@ -262,16 +262,16 @@ function get_cismapper_doc_text(doc_type, extra) {
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
 	</table>
       `);
     case 'tss-table':
@@ -279,16 +279,16 @@ function get_cismapper_doc_text(doc_type, extra) {
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_cismapper_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
 	</table>
       `);
     case 'links-table':
@@ -296,35 +296,35 @@ function get_cismapper_doc_text(doc_type, extra) {
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_cismapper_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_cismapper_doc_text('tss-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_cismapper_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_cismapper_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_cismapper_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_cismapper_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_cismapper_doc_text('re-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_RE</td> <td>` + get_cismapper_doc_text('best-re') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_cismapper_doc_text('tss-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_TSS</td> <td>` + get_cismapper_doc_text('best-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_cismapper_doc_text('gene-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_cismapper_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_cismapper_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_cismapper_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_cismapper_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_cismapper_doc_text('loci-per-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_TSSes</td> <td>` + get_cismapper_doc_text('num-tsses') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSSes_per_Gene</td> <td>` + get_cismapper_doc_text('tsses-per-gene') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_Genes</td> <td>` + get_cismapper_doc_text('num-genes') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_tgene_doc_text('tss-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_tgene_doc_text('re-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Best_RE</td> <td>` + get_tgene_doc_text('best-re') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Best_TSS</td> <td>` + get_tgene_doc_text('best-tss') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_tgene_doc_text('loci-per-tss') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Num_TSSes</td> <td>` + get_tgene_doc_text('num-tsses') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSSes_per_Gene</td> <td>` + get_tgene_doc_text('tsses-per-gene') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Num_Genes</td> <td>` + get_tgene_doc_text('num-genes') + `</td> </tr>
       `);
   } // switch
-} // get_cismapper_doc_text
+} // get_tgene_doc_text
 
 //
 // Function to replace the innerHTML of element "id" with an HTML paragraph
-// containing the text for 'doc_type', which is known to function get_cismapper_doc_text.
+// containing the text for 'doc_type', which is known to function get_tgene_doc_text.
 // This function can be used in help pop-ups.
 //
-function print_cismapper_doc_para(id, doc_type, extra) {
-  html = `<p>` + get_cismapper_doc_text(doc_type, extra) + `</p>`;
+function print_tgene_doc_para(id, doc_type, extra) {
+  html = `<p>` + get_tgene_doc_text(doc_type, extra) + `</p>`;
   document.getElementById(id).insertAdjacentHTML('beforeend', html);
-} // print_cismapper_doc_para
+} // print_tgene_doc_para

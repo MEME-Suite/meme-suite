@@ -1,5 +1,5 @@
 /********************************************************************
- * FILE: cismapper.c
+ * FILE: tgene.c
  * AUTHOR: Timothy Bailey
  * CREATE DATE: 26/03/2011
  * PROJECT: MEME suite
@@ -38,7 +38,7 @@
 #include <dirent.h>
 
 #define RCHUNK 1000
-#define HISTONE_FILE_NAME_FMT "^.*%s.*broadPeak$"
+#define HISTONE_FILE_NAME_FMT "^.*%s.*(broad|narrow)Peak$"
 #define EXPRESSION_FILE_NAME_FMT "^.*%s.*[.]gtf$"
 
 #define remove_trailing_slash(x) { \
@@ -47,28 +47,28 @@
 }
 
 const bool mouse = false;
-char *out_dir = "cismapper_out";
+char *out_dir = "tgene_out";
 char *tissue = "None";
 char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562,Nhek";
-char *hrd = mouse ? "cismapper_databases/Mouse/Encode/Histone" : "cismapper_databases/Human/Encode/Histone";
+char *hrd = mouse ? "tgene_databases/Mouse/Encode/Histone" : "tgene_databases/Human/Encode/Histone";
 char *hnames = mouse ? "H3k27ac" : "H3k27ac,H3k4me3";
 char *mlds = mouse ? "500000" : "500000,1000";
 char *rna = mouse ? "LongPap" : "Cage";
-char *erd = mouse ? "cismapper_databases/Mouse/Encode/Expression" : "cismapper_databases/Human/Encode/Expression";
-char *afile = mouse ? "cismapper_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf";
+char *erd = mouse ? "tgene_databases/Mouse/Encode/Expression" : "tgene_databases/Human/Encode/Expression";
+char *afile = mouse ? "tgene_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "tgene_databases/Human/Annotation/gencode.v7.transcripts.gtf";
 char *atype = "Gencode";
 char *ttypes = "protein_coding,processed_transcript";
-const int mfc = 7;
+const int mfc = 8;
 const double mme = 2.0;
 const double mhs = 0.05;
 
-const char* TEMPLATE_FILENAME = "cismapper_template.html";
-const char* TSV_FILENAME = "cismapper.tsv"; // Name of TSV cismapper output
-const char* HTML_FILENAME = "cismapper.html"; // Name of HTML cismapper output
+const char* TEMPLATE_FILENAME = "tgene_template.html";
+const char* TSV_FILENAME = "tgene.tsv"; // Name of TSV tgene output
+const char* HTML_FILENAME = "tgene.html"; // Name of HTML tgene output
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Structure for tracking cismapper command line parameters.
+// Structure for tracking tgene command line parameters.
 typedef struct options {
   char *locus_file; 		// name of file containing loci
   char *output_dirname; 	// name of the output directory
@@ -252,7 +252,7 @@ static void usage(bool msg, char *format, ...) {
   va_list argp;
   char *usage = 
     "\n"
-    "Usage: cismapper [options] <locus_file>\n"
+    "Usage: tgene [options] <locus_file>\n"
     "\n"
     "   Options:\n"
     "    --o <dir>                      output to the specified directory; default: %s\n"
@@ -264,7 +264,7 @@ static void usage(bool msg, char *format, ...) {
     "                                          histone files must be in subfolders '<hrd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: %s\n"
-    "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*broadPeak'\n"
+    "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*[broad|narrow]Peak'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "                                          and <hname> is one of the histone names listed in <hnames>\n"
     "    --max-link-distances <mlds>    comma-separated list (no spaces) of maximum distances\n"
@@ -303,7 +303,7 @@ static void usage(bool msg, char *format, ...) {
     fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, 
       hnames, mlds, rna, erd, afile, ttypes, mfc, mme, mhs);
   } else {
-    fprintf(stderr, "Type 'cismapper --help' for more information.\n");
+    fprintf(stderr, "Type 'tgene --help' for more information.\n");
   }
   fflush(stderr);
   exit(EXIT_FAILURE);
@@ -324,7 +324,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
   };
-  struct option cismapper_options[] = {
+  struct option tgene_options[] = {
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
     {"tissues", required_argument, NULL, OPT_TISSUES},
@@ -368,7 +368,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   // process arguments
   int i, j;
   while (1) {
-    int opt = getopt_long_only(argc, argv, "", cismapper_options, NULL);
+    int opt = getopt_long_only(argc, argv, "", tgene_options, NULL);
     if (opt == -1) break;
     switch (opt) {
       case OPT_O: // Set output directory with no clobber
@@ -573,7 +573,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       if (n_histones == 0) {
         fprintf(stderr,  
   	  "No histone files found.\n"
-	  "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*broadPeak*'\n."
+	  "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*[broad|narrow]Peak*'\n."
 	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
 	  options->histone_root, histone, options->tissues
         );
@@ -644,7 +644,7 @@ static void output_html_file(
   json = NULL;
   if ((html = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html, options->output_dirname, HTML_FILENAME);
-    htmlwr_replace(html, "cismapper_data.js", "data");
+    htmlwr_replace(html, "tgene_data.js", "data");
     json = htmlwr_output(html);
     if (json == NULL) die("Template does not contain data section.\n");
   } else {
@@ -657,7 +657,7 @@ static void output_html_file(
   jsonwr_str_prop(json, "version", VERSION);
   jsonwr_str_prop(json, "revision", REVISION);
   jsonwr_str_prop(json, "release", ARCHIVE_DATE);
-  jsonwr_str_prop(json, "program", "CisMapper");
+  jsonwr_str_prop(json, "program", "T-Gene");
   // Output options and command.
   jsonwr_args_prop(json, "cmd", argc, argv);
   jsonwr_property(json, "options");
@@ -1030,7 +1030,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
   BED_ENTRY_T **reg_els = NULL;
   int n_loci = read_bed_file(locus_file, BED3, &reg_els);
   if (n_loci <= 0) {
-    fprintf(stderr, "No valid entries found in BED locus file '%s'.\n", options->locus_file);
+    fprintf(stderr, "\nNo valid entries found in BED locus file '%s'.\n", options->locus_file);
     exit(1);
   }
   fclose(locus_file);
@@ -1108,13 +1108,23 @@ static void finish_link_table(
   LINK_T **links = link_table->links;
   HASH_TABLE_ENTRY *hte;
 
-  // Remove links with zero correlation ((due to lack of variance in X or Y).
+  // Check if any links were found.
+  if (n_links == 0) {
+    fprintf(stderr, "\nNo links were possible.\n");
+    exit(1);
+  }
+
+  // Remove links with zero correlation (due to lack of variance in X or Y).
   int curr_i = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     if (link->correlation != 0) links[curr_i++] = links[i];
   }
   n_links = link_table->n_links = curr_i;  
+  if (n_links == 0) {
+    fprintf(stderr, "\nAll links were removed due to zero correlation.\n");
+    exit(1);
+  }
 
   // Sort the link table by Score then TSS_ID then RE_Locus then Histone
   // so first link will be the best Score for each TSS_ID.
@@ -1236,8 +1246,8 @@ static void print_command_line(
   char *commandline
 ) {
   fprintf(outfile, 
-    "\n# CisMapper (Prediction of Regulatory Links): Version " VERSION " compiled on " __DATE__ " at " __TIME__ " \n"
-    "# The format of this file is described in " SITE_URL "doc/cismapper-output-format.html.\n"
+    "\n# T-Gene (Prediction of Target Genes): Version " VERSION " compiled on " __DATE__ " at " __TIME__ " \n"
+    "# The format of this file is described in " SITE_URL "doc/tgene-output-format.html.\n"
     "# %s\n", commandline);
 } // print_command_line
 
@@ -1454,7 +1464,7 @@ static int update_link_table(
   int max_distance = options->max_distances[i_hist];
   int first_link_index = link_table->n_links;	// save index of first added link
 
-  DEBUG_FMT(NORMAL_VERBOSE, "Histone: %s Distance: %d\n", histone_name, max_distance);
+  DEBUG_FMT(NORMAL_VERBOSE, "\nHistone: %s Distance: %d\n", histone_name, max_distance);
 
   // METHOD: 
   // Note: This assumes that loci are non-overlapping!!!
@@ -1533,9 +1543,14 @@ static void get_histone_levels(
 	die("Unable to open histone file \"%s\" for reading.\n", file_name);
       }
       BED_ENTRY_T **bed = NULL;
-      int n_bed = read_bed_file(histone_file, BROADPEAK, &bed);
+      int n_bed = 0;
+      BED_TYPE bed_type = BROADPEAK;
+      if (strcmp("narrowPeak", file_name+strlen(file_name)-10) == 0) {
+        bed_type = NARROWPEAK;
+      }
+      n_bed = read_bed_file(histone_file, bed_type, &bed);
       if (n_bed <= 0) {
-        fprintf(stderr, "No valid entries found in histone BED file '%s'.\n", file_name);
+        fprintf(stderr, "\nNo valid entries found in histone BED file '%s'.\n", file_name);
         exit(1);
       }
       fclose(histone_file);
@@ -1608,7 +1623,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   GTF_ENTRY_T **annotations = NULL;		// array of gtf entry pointers
   int n_entries = read_gtf_file(annotation_file, GENCODE, &annotations);
   if (n_entries <= 0) {
-    fprintf(stderr, "No valid entries found in GTF annotation file '%s'.\n", options->annotation_file_name);
+    fprintf(stderr, "\nNo valid entries found in GTF annotation file '%s'.\n", options->annotation_file_name);
     exit(1);
   }
   fclose(annotation_file);
@@ -1673,7 +1688,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     GTF_ENTRY_T **expression = NULL;
     int n_expr = read_gtf_file(expression_file, options->rna_source_type, &expression);
     if (n_expr <= 0) {
-      fprintf(stderr, "No valid entries found in GTF expression file '%s'.\n", file_name);
+      fprintf(stderr, "\nNo valid entries found in GTF expression file '%s'.\n", file_name);
       exit(1);
     }
     fclose(expression_file);
@@ -1693,7 +1708,9 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
           if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
           transcript->expr[tissue_i] = entry->expr;
           // Flag if this transcript's expression satisfies requirement considering all tissues.
-          if (entry->expr >= min_max_expression) transcript->valid_expr = true;
+          if (entry->expr >= min_max_expression) {
+             transcript->valid_expr = true;
+	   }
         } // valid type
       } // known transcript
       // Free the expression entry.
@@ -1790,7 +1807,7 @@ static void prepare_transcript_table(
   int i_hist,
   TRANSCRIPT_TABLE_T *transcript_table
 ) {
-  double min_max_expression = options->min_max_expression;
+  double min_max_expression = log(1+options->min_max_expression);
   bool *valid_tissues = options->valid_tissues[i_hist];
 
   // Mark each transcript as valid or invalid.
@@ -1798,7 +1815,6 @@ static void prepare_transcript_table(
   for (int i=0; i<transcript_table->n_transcripts; i++) {
     TRANSCRIPT_T *transcript = &transcript_table->transcripts[i];
     transcript->valid_expr = false;
-    //if (transcript->expr == NULL) continue;
     double *expr = transcript->expr; 
     for (int j=0; j<transcript_table->n_tissues; j++) {
       if (! valid_tissues[j]) continue;			// not valid for this histone type
@@ -1890,7 +1906,7 @@ static void get_correlations(
 } // get_correlations
 
 /*************************************************************************
- * Entry point for cismapper
+ * Entry point for tgene
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -1926,7 +1942,7 @@ int main(int argc, char *argv[]) {
   int n_histones = get_num_strings(options.histones);
   for (int i_hist=0; i_hist<n_histones; i_hist++) {
     // Mark the transcripts that don't meet the expression requirement
-    // over this histones valid tissues.
+    // over this histone's valid tissues.
     prepare_transcript_table(&options, i_hist, transcript_table);
     // Initialize links for this histone.
     int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);

@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>CisMapper - MEME Suite</title>
+    <title>T-Gene - MEME Suite</title>
     <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
-    <script src="js/cismapper_doc.js"></script>
+    <script src="js/tgene_doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -16,9 +16,9 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
     <div class="prog_logo">
-      <img src="images/cismapper_icon.png" alt="CisMapper Logo">
-      <h1>CisMapper</h1>
-      <h2>Prediction of Regulatory Links</h2>
+      <img src="images/tgene_icon.png" alt="T-Gene Logo">
+      <h1>T-Gene</h1>
+      <h2>Prediction of Target Genes</h2>
     </div>
 
     <div style='display:inline' id='man_web_button'>
@@ -32,13 +32,13 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>cismapper [options] &lt;locus_file&gt;</code>
+        <code>tgene [options] &lt;locus_file&gt;</code>
       </div>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-       <span class="man blurb" data-id="cismapper"></span>
+       <span class="man blurb" data-id="tgene"></span>
     </div>
 
     <!-- Command Line Version Doc -->
@@ -57,46 +57,46 @@
       <h3>Output</h3>
       <div class="indent">
         <p>
-          CisMapper writes its output to files in a directory named
-          <code>cismapper_out</code>, which it creates if necessary. You can change the
+          T-Gene writes its output to files in a directory named
+          <code>tgene_out</code>, which it creates if necessary. You can change the
           output directory using the <span class='popt'>--o</span> or <span class='popt'>--oc</span> options.
           The directory will contain:
         </p>
         <ul>
-          <li id="html_file"><a href=examples/cismapper_example_output_files/cismapper.html><code>cismapper.html</code></a> -
-	    <script>print_cismapper_doc("html_file", "html-file-short");</script>
+          <li id="html_file"><a href=examples/tgene_example_output_files/tgene.html><code>tgene.html</code></a> -
+	    <script>print_tgene_doc("html_file", "html-file-short");</script>
           </li>
           <li id="gene_targets_tsv">
-            <a href=examples/cismapper_example_output_files/gene_targets.tsv><code>gene_targets.tsv</code></a> - 
-	    <script>print_cismapper_doc("gene_targets_tsv", "gene-targets-tsv-short");</script>
+            <a href=examples/tgene_example_output_files/gene_targets.tsv><code>gene_targets.tsv</code></a> - 
+	    <script>print_tgene_doc("gene_targets_tsv", "gene-targets-tsv-short");</script>
           </li>
           <li id="gene_elements_tsv">
-            <a href=examples/cismapper_example_output_files/gene_elements.tsv><code>gene_elements.tsv</code></a> - 
-	    <script>print_cismapper_doc("gene_elements_tsv", "gene-elements-tsv-short");</script>
+            <a href=examples/tgene_example_output_files/gene_elements.tsv><code>gene_elements.tsv</code></a> - 
+	    <script>print_tgene_doc("gene_elements_tsv", "gene-elements-tsv-short");</script>
           </li>
           <li id="tss_targets_tsv">
-            <a href=examples/cismapper_example_output_files/tss_targets.tsv><code>tss_targets.tsv</code></a> - 
-	    <script>print_cismapper_doc("tss_targets_tsv", "tss-targets-tsv-short");</script>
+            <a href=examples/tgene_example_output_files/tss_targets.tsv><code>tss_targets.tsv</code></a> - 
+	    <script>print_tgene_doc("tss_targets_tsv", "tss-targets-tsv-short");</script>
           </li>
           <li id="tss_elements_tsv">
-            <a href=examples/cismapper_example_output_files/tss_elements.tsv><code>tss_elements.tsv</code></a> - 
-	    <script>print_cismapper_doc("tss_elements_tsv", "tss-elements-tsv-short");</script>
+            <a href=examples/tgene_example_output_files/tss_elements.tsv><code>tss_elements.tsv</code></a> - 
+	    <script>print_tgene_doc("tss_elements_tsv", "tss-elements-tsv-short");</script>
           </li>
           <li id="links_tsv">
-            <a href=examples/cismapper_example_output_files/links.tsv><code>links.tsv</code></a> - 
-	    <script>print_cismapper_doc("links_tsv", "links-tsv-short");</script>
+            <a href=examples/tgene_example_output_files/links.tsv><code>links.tsv</code></a> - 
+	    <script>print_tgene_doc("links_tsv", "links-tsv-short");</script>
           </li>
 <!--
           <li id="tracks_bed">
-            <a href=examples/cismapper_example_output_files/tracks.bed><code>tracks.bed</code></a> - 
-	    <script>print_cismapper_doc("tracks_bed", "tracks-bed-short");</script>
+            <a href=examples/tgene_example_output_files/tracks.bed><code>tracks.bed</code></a> - 
+	    <script>print_tgene_doc("tracks_bed", "tracks-bed-short");</script>
           </li>
 -->
          
         </ul>
         <p>
 	  <b>Note:</b> See this detailed description of the 
-	    <a href=cismapper-output-format.html>CisMapper output formats</a> for more information.
+	    <a href=tgene-output-format.html>T-Gene output formats</a> for more information.
         </p>
         
       </div>
@@ -116,8 +116,8 @@
               <th colspan="4">General Options</th>
             </tr>
             <script>
-              wropt("all-o", {"ddash": true, "dir": "cismapper_out"});
-              wropt("all-oc", {"ddash": true, "dir": "cismapper_out"});
+              wropt("all-o", {"ddash": true, "dir": "tgene_out"});
+              wropt("all-oc", {"ddash": true, "dir": "tgene_out"});
             </script>
             <tr>
               <td class="popt">--tissues</td>
@@ -125,7 +125,7 @@
               <td>A comma-separated list (no spaces) of tissue names that are the
 		sources of the histone and expression data. These names are
 		must also be the names of the subfolders where the
-		histone and expression data files are to be found by CisMapper.
+		histone and expression data files are to be found by T-Gene.
 		See below under options <span class='popt'>--histone-root</span> and
 		<span class='popt'>--expression-root</span> for more information.
 	      </td>
@@ -140,7 +140,8 @@
               <td>
 		The root directory containing the histone modification files.
 		The files are must be in 
-		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak format</a>.
+		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak</a>
+		or <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format12">ENCODE narrowPeak format</a> format</a>.
 		The histone modification files should be subdirectories under 
 		the histone root directory, where each subfolder is named according
 		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
@@ -151,7 +152,7 @@
 		<span class="pdat">tissues</span> list.
 	      </td>
               <td>
-		The value of <span class="pdat">hrd</span> is set to '<code>cismapper_databases/Human/Encode/Histone</code>'.
+		The value of <span class="pdat">hrd</span> is set to '<code>tgene_databases/Human/Encode/Histone</code>'.
               </td>
             </tr>
             <tr>
@@ -160,7 +161,7 @@
               <td>
 		A comma-separated list (no spaces) of histone modification names.
 		The histone modification file names must match
-		'<code>&lt;hrd&gt;/&lt;t&gt;/*&lt;hname&gt;*broadPeak</code>', 
+		'<code>&lt;hrd&gt;/&lt;t&gt;/*&lt;hname&gt;*[broad|narrow]Peak</code>', 
 		where &lt;t&gt;</code> is one of the tissue names in the 
 		comma-separated <span class="pdat">tissues</span> list, and
 		<code>&lt;hname&gt;</code> is one of the histone names in the
@@ -226,7 +227,7 @@
 		'<code>&lt;erd&gt;/&lt;t&gt;/*&lt;rna_source&gt;*.gtf</code>'.
 	      </td>
               <td>
-		The value of <span class="pdat">erd</span> is set to '<code>cismapper_databases/Human/Encode/Expression</code>'.
+		The value of <span class="pdat">erd</span> is set to '<code>tgene_databases/Human/Encode/Expression</code>'.
               </td>
             </tr>
             <tr>
@@ -244,7 +245,7 @@
 	      </td>
               <td>
 		The value of <span class="pdat">afile</span> is set to <br>
-		'<code>cismapper_databases/Human/Annotation/gencode.v7.transcripts.gtf</code>'.
+		'<code>tgene_databases/Human/Annotation/gencode.v7.transcripts.gtf</code>'.
               </td>
             </tr>
             <tr>
@@ -253,7 +254,7 @@
               <td>
 		A comma-separated list (no spaces) of RNA transcript types.
 		Only RNA expression data for these types of transcript will be used
-		by CisMapper.
+		by T-Gene.
 	      </td>
               <td>
 		The value of <span class="pdat">ttypes</span> is set to <br>
@@ -264,18 +265,18 @@
               <td class="popt">--min-feature-count</td>
               <td><span class="pdat">mfc</span></td>
               <td>
-		CisMapper will only consider links where there is both histone and
+		T-Gene will only consider links where there is both histone and
                 expression data for at least this many tissues.
 	      </td>
               <td>
-		7
+		8
               </td>
             </tr>
             <tr>
               <td class="popt">--min-max-expression</td>
               <td><span class="pdat">mme</span></td>
               <td>
-		CisMapper will only consider targets (genes or transcription start sites)
+		T-Gene will only consider targets (genes or transcription start sites)
 		that have whose maximum expression across all tissues is at least 
 		<span class="pdat">mme</span>.  
 <!---
@@ -293,8 +294,8 @@
               <td>
 		Only links whose (unadjusted) score is less than or equal to 
 		<span class="pdat">mhs</span> will be included in the HTML output 
-		of CisMapper.  This threshold does not affect the other outputs
-		of CisMapper (e.g., the TSV files).
+		of T-Gene.  This threshold does not affect the other outputs
+		of T-Gene (e.g., the TSV files).
 	      </td>
               <td>
 		0.05
@@ -304,7 +305,7 @@
               <td class="popt">--desc</td>
               <td><span class="pdat">text</span></td>
               <td>
-		Plain text description of this run of CisMapper, which is
+		Plain text description of this run of T-Gene, which is
 		included in the HTML output file.
 	      </td>
               <td>
@@ -315,7 +316,7 @@
               <td class="popt">--fdesc</td>
               <td><span class="pdat">file</span></td>
               <td>
-		A plain text file containing a description of this run of CisMapper.
+		A plain text file containing a description of this run of T-Gene.
 		This text will be included in the HTML output file.
 	      </td>
               <td>
@@ -335,12 +336,12 @@
 
     <h3>Citing</h3>
     <div class="indent">
-      <p>If you use CisMapper in your research, please cite the following paper:<br />
+      <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
-          Timothy L. Bailey and Philip Machanick, 
-          &quot;Inferring direct DNA binding from ChIP-seq&quot;, 
-          <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
-          <a href="http://nar.oxfordjournals.org/content/40/17/e128">[full text]</a>
+	Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
+        &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
+          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Full Text]</a>
         </span>
       </p>
     </div>

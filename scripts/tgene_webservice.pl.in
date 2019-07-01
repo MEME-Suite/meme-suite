@@ -1,11 +1,11 @@
 #!@WHICHPERL@
 =head1 NAME
 
-cismapper_webservice - Run cismapper in a restricted mode and create an index webpage.
+tgene_webservice - Run tgene in a restricted mode and create an index webpage.
 
 =head1 SYNOPSIS
 
-  cismapper_webservice [options] <locus_file>
+  tgene_webservice [options] <locus_file>
   
   Options:
   
@@ -23,7 +23,7 @@ cismapper_webservice - Run cismapper in a restricted mode and create an index we
 				    the target to be included in the map; default: 2
     -max-html-score <mhs>           only include links with this score or better in the HTML
     
-    Files present in the server cismapper databases can be specified by appending 'db/'
+    Files present in the server tgene databases can be specified by appending 'db/'
     to the file name.
 =cut
 
@@ -41,7 +41,7 @@ use MemeWebUtils qw(dir_listing_set dir_listing added_files create_tar);
 # constants
 my $bin_dir = '@BINDIR@';
 my $libexec_dir = '@LIBEXECDIR@';
-my $cismapper_db_dir = '@MEMEDB@/cismapper_databases';
+my $tgene_db_dir = '@MEMEDB@/tgene_databases';
 my $workdir = &getcwd();
 
 # required parameters
@@ -89,7 +89,7 @@ foreach my $arg_error (@arg_errors) {
 }
 
 # setup status page
-$status->add_file('html', 'cismapper.html', 'CisMapper HTML output');
+$status->add_file('html', 'tgene.html', 'CisMapper HTML output');
 $status->add_file('gene_targets', 'gene_targets.tsv', 'Gene Targets in TSV format');
 $status->add_file('gene_elements', 'gene_elements.tsv', 'Gene Elements in TSV format');
 $status->add_file('tss_targets', 'tss_targets.tsv', 'TSS Targets in TSV format');
@@ -111,30 +111,30 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 # create the symlink to the databases
-symlink($cismapper_db_dir, 'db');
+symlink($tgene_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
 $status->set_cleanup( sub { unlink('db'); } );
 
 # take a listing of all the files in the current directory
 my $before = &dir_listing_set($workdir);
 
-# Run cismapper
-my @cismapper_args = ('--oc', '.', '--verbosity', 1);
-push(@cismapper_args, '--tissues', $tissues) if (defined($tissues));
-push(@cismapper_args, '--histone-root', $histone_root) if (defined($histone_root));
-push(@cismapper_args, '--histone-names', $histone_names) if (defined($histone_names));
-push(@cismapper_args, '--max-link-distances', $max_link_distances) if (defined($max_link_distances));
-push(@cismapper_args, '--rna-source', $rna_source) if (defined($rna_source));
-push(@cismapper_args, '--expression-root', $expression_root) if (defined($expression_root));
-push(@cismapper_args, '--annotation-file-name', $annotation_file_name) if (defined($annotation_file_name));
-push(@cismapper_args, '--transcript-types', $transcript_types) if (defined($transcript_types));
-push(@cismapper_args, '--min-feature-count', $min_feature_count) if (defined($min_feature_count));
-push(@cismapper_args, '--min-max-expression', $min_max_expression) if (defined($min_max_expression));
-push(@cismapper_args, '--max-html-score', $max_html_score) if (defined($max_html_score));
-push(@cismapper_args, '--fdesc', 'description') if (-e 'description');
-push(@cismapper_args, $locus_file);
+# Run tgene
+my @tgene_args = ('--oc', '.', '--verbosity', 1);
+push(@tgene_args, '--tissues', $tissues) if (defined($tissues));
+push(@tgene_args, '--histone-root', $histone_root) if (defined($histone_root));
+push(@tgene_args, '--histone-names', $histone_names) if (defined($histone_names));
+push(@tgene_args, '--max-link-distances', $max_link_distances) if (defined($max_link_distances));
+push(@tgene_args, '--rna-source', $rna_source) if (defined($rna_source));
+push(@tgene_args, '--expression-root', $expression_root) if (defined($expression_root));
+push(@tgene_args, '--annotation-file-name', $annotation_file_name) if (defined($annotation_file_name));
+push(@tgene_args, '--transcript-types', $transcript_types) if (defined($transcript_types));
+push(@tgene_args, '--min-feature-count', $min_feature_count) if (defined($min_feature_count));
+push(@tgene_args, '--min-max-expression', $min_max_expression) if (defined($min_max_expression));
+push(@tgene_args, '--max-html-score', $max_html_score) if (defined($max_html_score));
+push(@tgene_args, '--fdesc', 'description') if (-e 'description');
+push(@tgene_args, $locus_file);
 
-$status->run(PROG => 'cismapper', BIN => $bin_dir, ARGS => \@cismapper_args);
+$status->run(PROG => 'tgene', BIN => $bin_dir, ARGS => \@tgene_args);
 
 # determine all files added
 my @tar_files = &added_files($before, &dir_listing_set($workdir));

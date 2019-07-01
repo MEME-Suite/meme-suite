@@ -19,7 +19,7 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 SYMLINK_FILES = \
  constants.js.in \
  centrimo_graph.js \
- cismapper_doc.js \
+ tgene_doc.js \
  delay_draw.js \
  eps_context.js \
  motif_logo.js \

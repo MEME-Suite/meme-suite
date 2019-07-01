@@ -57,7 +57,6 @@ USELESS_PROGS = \
 PROGS = \
   ame \
   centrimo \
-  cismapper \
   fimo \
   glam2 \
   glam2scan \
@@ -66,6 +65,7 @@ PROGS = \
   mcast \
   momo \
   spamo \
+  tgene \
   tomtom
 
 UTILITIES = \
@@ -261,9 +261,9 @@ centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
 
-cismapper_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-cismapper_LDADD = libcommon.la $(LIBXML2_LIBS)
-cismapper_SOURCES = cismapper.c
+tgene_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+tgene_LDADD = libcommon.la $(LIBXML2_LIBS)
+tgene_SOURCES = tgene.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS)
