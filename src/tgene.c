@@ -1040,7 +1040,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
   LOCUS_T *loci = mm_malloc(sizeof(LOCUS_T) * n_loci);
   for (i=0; i<n_loci; i++) {
     loci[i].reg_el = reg_els[i];		// pointer to the BED entry for this locus
-    loci[i].histone_level = mm_malloc(sizeof(double) * n_tissues);	// will hold the histone level per tissue
+    loci[i].histone_level = mm_calloc(n_tissues, sizeof(double));	// will hold the histone level per tissue
   }
 
   // Sort the loci by genomic coordinate.
@@ -1900,8 +1900,11 @@ static void get_correlations(
     double log_pv;
     double rho = pearson_correlation(n_tissues, transcript->expr, locus->histone_level,
         NULL, NULL, NULL, &log_pv, true, options->valid_tissues[i_hist]);
-    link->correlation = rho;
-    link->log_score = log_pv;		// (log of) two-tailed p-value
+    //link->correlation = rho;
+    //link->log_score = log_pv;		// (log of) two-tailed p-value
+    // round results so order of tissues doesn't matter
+    RND(rho, 8, link->correlation);
+    RND(log_pv, 8, link->log_score);
   } // link 
 } // get_correlations
 

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>CisMapper - Submission form</title>
+    <title>T-Gene - Submission form</title>
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
@@ -11,7 +11,7 @@
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/bedchecker.js"></script>
     <script src="../js/component_loci.js"></script>
-    <script src="../js/cismapper.js"></script>
+    <script src="../js/tgene.js"></script>
   </head>
   <body>
     <div class="pop_content" id="pop_loci">
@@ -22,16 +22,16 @@
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_cismapper_panel">
+    <div class="pop_content" id="pop_tgene_panel">
       <p>Select the panel of tissues from the same genome and release
 	as your chromosome locations (loci).
-        CisMapper will correlate histone modifications at your loci
+        T-Gene will correlate histone modifications at your loci
 	and gene expression across the panel of tissues to assign
 	a score to each potential regulatory link between a loci,
 	viewed as a potential regulatory element (RE), and the TSS of
 	a gene.
-	See the CisMapper 
-	<a style="color:red" href="../db/cismapper">tissue panel documentation</a>
+	See the T-Gene 
+	<a style="color:red" href="../db/tgene">tissue panel documentation</a>
 	for more information on the available promoter databases.
        </p>
        <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -40,13 +40,13 @@
     <div class="content_box">
       <!--{header}-->
       <p>
-      <!--{title}-->CisMapper<!--{/title}--> - <!--{subtitle}-->Prediction of Regulatory Links<!--{/subtitle}--><br>
-      <!--{logo}-->../doc/images/cismapper_icon.png<!--{/logo}-->: <!--{alt}-->CisMapper Logo<!--{/alt}--><br>
-      <!--{blurb}--><span class="blurb" data-id="cismapper"></span><!--{/blurb}-->
+      <!--{title}-->T-Gene<!--{/title}--> - <!--{subtitle}-->Prediction of Target Genes<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/tgene_icon.png<!--{/logo}-->: <!--{alt}-->T-Gene Logo<!--{/alt}--><br>
+      <!--{blurb}--><span class="blurb" data-id="tgene"></span><!--{/blurb}-->
       </p>
       <!--{/header}-->
       <form enctype="multipart/form-data" accept-charset="utf-8"
-      method="POST" action="cismapper" id="cismapper_form">
+      method="POST" action="tgene" id="tgene_form">
         <fieldset>
           <legend>Data Submission Form</legend>
           <p class="meme">Predict regulatory links between genomic loci and genes.</p> 
@@ -58,11 +58,11 @@
           <!--{register}-->register_component<!--{/register}-->
           <!--{/loci}-->
 
-          <!--{cismapper_panel}-->
-          <!--{prefix}-->cismapper_panel<!--{/prefix}-->
+          <!--{tgene_panel}-->
+          <!--{prefix}-->tgene_panel<!--{/prefix}-->
           <!--{title}-->Select the panel<!--{/title}-->
           <!--{subtitle}-->Choose the panel of histone modifications and gene expression.<!--{/subtitle}-->
-          <!--{/cismapper_panel}-->
+          <!--{/tgene_panel}-->
 
           <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">

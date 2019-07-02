@@ -2,107 +2,107 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>CisMapper</title>
-    <script src="cismapper_data.js"></script>
+    <title>T-Gene</title>
+    <script src="tgene_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
-    <script src="cismapper_doc.js"></script>
+    <script src="tgene_doc.js"></script>
     <script src="simple-shared-doc.js"></script>
-    <script src="cismapper_template.js"></script>
-    <link rel="stylesheet" type="text/css" href="cismapper_template.css">
+    <script src="tgene_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="tgene_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
     <div class="pop_content_wide" id="pop_gene_targets">
-      <script>print_cismapper_doc("pop_gene_targets", "gene-targets-tsv");</script>
+      <script>print_tgene_doc("pop_gene_targets", "gene-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_gene_elements">
-      <script>print_cismapper_doc("pop_gene_elements", "gene-elements-tsv");</script>
+      <script>print_tgene_doc("pop_gene_elements", "gene-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_tss_targets">
-      <script>print_cismapper_doc("pop_tss_targets", "tss-targets-tsv");</script>
+      <script>print_tgene_doc("pop_tss_targets", "tss-targets-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_tss_elements">
-      <script>print_cismapper_doc("pop_tss_elements", "tss-elements-tsv");</script>
+      <script>print_tgene_doc("pop_tss_elements", "tss-elements-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_links">
-      <script>print_cismapper_doc("pop_links", "links-tsv");</script> 
+      <script>print_tgene_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 <!--
     <div class="pop_content" id="pop_tracks">
-      <script>print_cismapper_doc("pop_tracks", "tracks-bed");</script>
+      <script>print_tgene_doc("pop_tracks", "tracks-bed");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 -->
     <div class="pop_content" id="pop_gene_id">
-      <p><script>print_cismapper_doc_para("pop_gene_id", 'gene-id')</script></p>
+      <p><script>print_tgene_doc_para("pop_gene_id", 'gene-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gene_name">
-      <p><script>print_cismapper_doc_para("pop_gene_name", 'gene-name')</script></p>
+      <p><script>print_tgene_doc_para("pop_gene_name", 'gene-name')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tss_id">
-      <p><script>print_cismapper_doc_para("pop_tss_id", 'tss-id')</script></p>
+      <p><script>print_tgene_doc_para("pop_tss_id", 'tss-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tss_locus">
-      <p><script>print_cismapper_doc_para("pop_tss_locus", 'tss-locus')</script></p>
+      <p><script>print_tgene_doc_para("pop_tss_locus", 'tss-locus')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_strand">
-      <p><script>print_cismapper_doc_para("pop_strand", 'strand')</script></p>
+      <p><script>print_tgene_doc_para("pop_strand", 'strand')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_re_locus">
-      <p><script>print_cismapper_doc_para("pop_re_locus", 're-locus')</script></p>
+      <p><script>print_tgene_doc_para("pop_re_locus", 're-locus')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_distance">
-      <p><script>print_cismapper_doc_para("pop_distance", 'distance')</script></p>
+      <p><script>print_tgene_doc_para("pop_distance", 'distance')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_histone">
-      <p><script>print_cismapper_doc_para("pop_histone", 'histone')</script></p>
+      <p><script>print_tgene_doc_para("pop_histone", 'histone')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_correlation">
-      <p><script>print_cismapper_doc_para("pop_correlation", 'correlation')</script></p>
+      <p><script>print_tgene_doc_para("pop_correlation", 'correlation')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_correlation_sign">
-      <p><script>print_cismapper_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
+      <p><script>print_tgene_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <p><script>print_cismapper_doc_para("pop_score", 'score')</script></p>
+      <p><script>print_tgene_doc_para("pop_score", 'score')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_re_score">
-      <p><script>print_cismapper_doc_para("pop_re_score", 're-score')</script></p>
+      <p><script>print_tgene_doc_para("pop_re_score", 're-score')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tss_score">
-      <p><script>print_cismapper_doc_para("pop_tss_score", 'tss-score')</script></p>
+      <p><script>print_tgene_doc_para("pop_tss_score", 'tss-score')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gene_score">
-      <p><script>print_cismapper_doc_para("pop_gene_score", 'gene-score')</script></p>
+      <p><script>print_tgene_doc_para("pop_gene_score", 'gene-score')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_loci_per_tss">
-      <p><script>print_cismapper_doc_para("pop_loci_per_tss", 'loci-per-tss')</script></p>
+      <p><script>print_tgene_doc_para("pop_loci_per_tss", 'loci-per-tss')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tsses_per_gene">
-      <p><script>print_cismapper_doc_para("pop_tsses_per_gene", 'tsses-per-gene')</script></p>
+      <p><script>print_tgene_doc_para("pop_tsses_per_gene", 'tsses-per-gene')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -126,17 +126,17 @@
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
-        <img src="cismapper_icon.png" alt="CisMapper Logo">
-        <h1>CisMapper</h1>
-        <h3>Prediction of Regulatory Links</h3>
+        <img src="tgene_icon.png" alt="T-Gene Logo">
+        <h1>T-Gene</h1>
+        <h3>Prediction of Target Genes</h3>
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="@SITE_URL@/doc/cismapper-output-format.html">@SITE_URL@/doc/cismapper-output-format.html</a>.</br>
+        <a href="@SITE_URL@/doc/tgene-output-format.html">@SITE_URL@/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use CisMapper in your research, please cite the following paper:<br />
+      <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
           Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
           &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
@@ -148,7 +148,7 @@
     <!-- navigation -->
     <table class="navigation" class="pad2">
      <tr>
-      <td> <a class="jump" href="#regulatory_links_sec">Potential Regulatory Links</a></td>
+      <td> <a class="jump" href="#regulatory_links_sec">Potential Target Genes</a></td>
       <td> <a class="jump" href="#info_sec">Program information</a></td>
       <td> <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help"></span></td>
       <td> <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help"></span></td>
@@ -588,7 +588,7 @@
     <div id="info_sec" class="bar">
       <div class="subsection">
         <a name="version"/>
-        <h5>CisMapper version</h5>
+        <h5>T-Gene version</h5>
         <span id="ins_version"></span>
         (Release date: <span id="ins_release"></span>)
         <script>

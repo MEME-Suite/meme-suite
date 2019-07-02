@@ -86,9 +86,9 @@ public final class SQL {
     "  description TEXT NOT NULL\n" +
     ")";
 
-  /** Create a table to store information about a CisMapper database */
-  public static final String CREATE_TBL_CISMAPPER =
-    "CREATE TABLE tblCismapper (\n" +
+  /** Create a table to store information about a T-Gene database */
+  public static final String CREATE_TBL_TGENE =
+    "CREATE TABLE tblTgene (\n" +
     "  listingId INTEGER REFERENCES tblListing (id),\n" +
     "  genome_release TEXT NOT NULL,\n" +
     "  rna_source TEXT NOT NULL,\n" +
@@ -157,9 +157,9 @@ public final class SQL {
     "  (sequenceId, filePrior, fileDist, biosample, assay, source, url, description)\n" +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-  /** Insert a row describing cismapper input files */
-  public static final String INSERT_CISMAPPER_DB =
-    "INSERT INTO tblCismapper\n" +
+  /** Insert a row describing T-Gene input files */
+  public static final String INSERT_TGENE_DB =
+    "INSERT INTO tblTgene\n" +
     "  (listingId, genome_release, rna_source, tissues,\n" +
     "      histone_root, histone_names, max_link_distances,\n" +
     "      expression_root, expression_file_type, annotation_file_name,\n" +
@@ -242,12 +242,12 @@ public final class SQL {
   public static final String SELECT_LISTINGS_OF_CATEGORY =
       "SELECT id, name, description, 7 AS alphabets, 0 AS has_priors FROM tblListing WHERE categoryId = ?";
 
-  public static final String SELECT_CISMAPPER_LISTINGS_OF_CATEGORY =
+  public static final String SELECT_TGENE_LISTINGS_OF_CATEGORY =
     "SELECT id, name, description, 0, 0, genome_release, rna_source, tissues, histone_root, \n" +
     "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
     "    annotation_file_name, annotation_type, transcript_types\n" +
     "FROM tblListing as l\n" +
-    "  INNER JOIN tblCismapper AS g ON l.id = g.listingId\n" +
+    "  INNER JOIN tblTgene AS g ON l.id = g.listingId\n" +
     "WHERE l.categoryId = ?";
 
   /** Select listings of a motif category */
@@ -344,12 +344,12 @@ public final class SQL {
     "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
 
-  public static final String SELECT_CISMAPPER_LISTING =
+  public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
     "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
     "    annotation_file_name, annotation_type, transcript_types\n" +
     "FROM tblListing as l\n" +
-    "  INNER JOIN tblCismapper AS g ON l.id = g.listingId\n" +
+    "  INNER JOIN tblTgene AS g ON l.id = g.listingId\n" +
     "WHERE l.id = ?";
 
   public static final String SELECT_GOMO_PRIMARY_OF_LISTING =

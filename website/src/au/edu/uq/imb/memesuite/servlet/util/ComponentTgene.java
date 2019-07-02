@@ -19,14 +19,14 @@ import java.util.regex.Pattern;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.paramRequire;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
-import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CISMAPPER_DB_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.TGENE_DB_KEY;
 
 /**
- * Data entry component for Cismapper databases
+ * Data entry component for Tgene databases
  */
-public class ComponentCismapper extends PageComponent {
+public class ComponentTgene extends PageComponent {
   private ServletContext context;
-  private HTMLTemplate tmplCismapper;
+  private HTMLTemplate tmplTgene;
   private HTMLTemplate tmplCategory;
   private HTMLTemplate tmplListing;
   private String prefix;
@@ -35,46 +35,46 @@ public class ComponentCismapper extends PageComponent {
 
 
   private static final Pattern DB_ID_PATTERN = Pattern.compile("^\\d+$");
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.cismapper");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.tgene");
 
-  public ComponentCismapper(ServletContext context, HTMLTemplate info) throws ServletException {
+  public ComponentTgene(ServletContext context, HTMLTemplate info) throws ServletException {
     this.context = context;
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
-    tmplCismapper = cache.loadAndCache("/WEB-INF/templates/component_cismapper.tmpl");
+    tmplTgene = cache.loadAndCache("/WEB-INF/templates/component_tgene.tmpl");
     prefix = getText(info, "prefix", "motifs");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
-    tmplCategory = tmplCismapper.getSubtemplate("component").getSubtemplate("category");
+    tmplCategory = tmplTgene.getSubtemplate("component").getSubtemplate("category");
     tmplListing = tmplCategory.getSubtemplate("listing");
   }
 
   @Override
   public HTMLSub getComponent() {
-    HTMLSub cismapper = tmplCismapper.getSubtemplate("component").toSub();
-    cismapper.set("prefix", prefix);
-    if (title != null) cismapper.set("title", title);
-    if (subtitle != null) cismapper.set("subtitle", subtitle);
-    CismapperDBList db = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+    HTMLSub tgene = tmplTgene.getSubtemplate("component").toSub();
+    tgene.set("prefix", prefix);
+    if (title != null) tgene.set("title", title);
+    if (subtitle != null) tgene.set("subtitle", subtitle);
+    TgeneDBList db = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
     if (db == null) {
-      logger.log(Level.SEVERE, "No Cismapper database is intalled");
-      cismapper.empty("category");
-      return cismapper;
+      logger.log(Level.SEVERE, "No Tgene database is intalled");
+      tgene.empty("category");
+      return tgene;
     }
     try {
-      cismapper.set("category", new AllCategories(db));
+      tgene.set("category", new AllCategories(db));
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Error querying Cismapper categories", e);
-      cismapper.empty("category");
+      logger.log(Level.SEVERE, "Error querying Tgene categories", e);
+      tgene.empty("category");
     }
-    return cismapper;
+    return tgene;
   }
 
   @Override
   public HTMLSub getHelp() {
-    return this.tmplCismapper.getSubtemplate("help").toSub();
+    return this.tmplTgene.getSubtemplate("help").toSub();
   }
 
-  public CismapperDB getCismapperPanel(HttpServletRequest request) throws ServletException {
+  public TgeneDB getTgenePanel(HttpServletRequest request) throws ServletException {
     // determine the source
     String source = paramRequire(request, prefix + "_source");
     Matcher m = DB_ID_PATTERN.matcher(source);
@@ -88,20 +88,20 @@ public class ComponentCismapper extends PageComponent {
     } catch (NumberFormatException e) {
       throw new ServletException(e);
     }
-    CismapperDBList db = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+    TgeneDBList db = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
     if (db == null) {
-      throw new ServletException("Unable to access the Cismapper database.");
+      throw new ServletException("Unable to access the Tgene database.");
     }
     try {
-      return db.getCismapperListing(dbId);
+      return db.getTgeneListing(dbId);
     } catch (SQLException e) {
       throw new ServletException(e);
     }
-  } // getCismapperPanel
+  } // getTgenePanel
 
   private class AllCategories extends HTMLSubGenerator<Category> {
-    private CismapperDBList db;
-    private AllCategories(CismapperDBList db) throws SQLException {
+    private TgeneDBList db;
+    private AllCategories(TgeneDBList db) throws SQLException {
       super(db.getCategories(false, EnumSet.allOf(AlphStd.class)));
       this.db = db;
     }
@@ -112,7 +112,7 @@ public class ComponentCismapper extends PageComponent {
       try {
         out.set("listing", new AllListingsOfCategory(db, item.getID()));
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error querying Cismapper listings", e);
+        logger.log(Level.SEVERE, "Error querying Tgene listings", e);
         out.empty("listing");
       }
       return out;
@@ -120,7 +120,7 @@ public class ComponentCismapper extends PageComponent {
   }
 
   private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
-    private AllListingsOfCategory(CismapperDBList db, long id) throws SQLException {
+    private AllListingsOfCategory(TgeneDBList db, long id) throws SQLException {
       super(db.getListings(id));
     }
 
@@ -132,4 +132,4 @@ public class ComponentCismapper extends PageComponent {
       return out;
     }
   }
-} //class ComponentCismapper
+} //class ComponentTgene

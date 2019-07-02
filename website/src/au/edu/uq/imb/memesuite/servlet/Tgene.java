@@ -1,7 +1,7 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.LociDataSource;
-import au.edu.uq.imb.memesuite.db.CismapperDB;
+import au.edu.uq.imb.memesuite.db.TgeneDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -22,24 +22,24 @@ import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 
 
-public class Cismapper extends SubmitJob<Cismapper.Data> {
+public class Tgene extends SubmitJob<Tgene.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
   private ComponentLoci loci;
-  private ComponentCismapper cismapperPanel;
+  private ComponentTgene tgenePanel;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.cismapper");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.tgene");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
     public LociDataSource loci;
-    public CismapperDB cismapperPanel;
+    public TgeneDB tgenePanel;
     String tissues;
     String histone_root;
     String histone_names;
@@ -53,7 +53,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("loci", loci);
-      out.property("cismapperPanel", cismapperPanel);
+      out.property("tgenePanel", tgenePanel);
       out.property("tissues", tissues);
       out.property("histone_root", histone_root);
       out.property("histone_names", histone_names);
@@ -82,17 +82,17 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
 
     @Override
     public String cmd() {
-  // Refer to scripts/cismapper_webservice.pl.in
+  // Refer to scripts/tgene_webservice.pl.in
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
-      addArgs(args, "-tissues", cismapperPanel.getTissues());
-      addArgs(args, "-histone-root", "db/"+cismapperPanel.getHistoneRoot());
-      addArgs(args, "-histone-names", cismapperPanel.getHistoneNames());
-      addArgs(args, "-max-link-distances", cismapperPanel.getMaxLinkDistances());
-      addArgs(args, "-rna-source", cismapperPanel.getRnaSource());
-      addArgs(args, "-expression-root", "db/"+cismapperPanel.getExpressionRoot());
-      addArgs(args, "-annotation-file-name", "db/"+cismapperPanel.getAnnotationFileName());
-      addArgs(args, "-transcript-types", cismapperPanel.getTranscriptTypes());
+      addArgs(args, "-tissues", tgenePanel.getTissues());
+      addArgs(args, "-histone-root", "db/"+tgenePanel.getHistoneRoot());
+      addArgs(args, "-histone-names", tgenePanel.getHistoneNames());
+      addArgs(args, "-max-link-distances", tgenePanel.getMaxLinkDistances());
+      addArgs(args, "-rna-source", tgenePanel.getRnaSource());
+      addArgs(args, "-expression-root", "db/"+tgenePanel.getExpressionRoot());
+      addArgs(args, "-annotation-file-name", "db/"+tgenePanel.getAnnotationFileName());
+      addArgs(args, "-transcript-types", tgenePanel.getTranscriptTypes());
       addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-min-max-expression", "2");
       addArgs(args, "-max-html-score", "0.05");
@@ -117,8 +117,8 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     }
   }
 
-  public Cismapper() {
-    super("CISMAPPER", "CisMapper");
+  public Tgene() {
+    super("TGENE", "T-Gene");
   }
 
   @Override
@@ -126,11 +126,11 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     super.init();
     // load the templates
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
-    tmplMain = cache.loadAndCache("/WEB-INF/templates/cismapper.tmpl");
-    tmplVerify = cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl");
+    tmplMain = cache.loadAndCache("/WEB-INF/templates/tgene.tmpl");
+    tmplVerify = cache.loadAndCache("/WEB-INF/templates/tgene_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     loci = new ComponentLoci(context, tmplMain.getSubtemplate("loci"));
-    cismapperPanel = new ComponentCismapper(context, tmplMain.getSubtemplate("cismapper_panel"));
+    tgenePanel = new ComponentTgene(context, tmplMain.getSubtemplate("tgene_panel"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
@@ -161,11 +161,11 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), loci.getHelp(),
-        cismapperPanel.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+        tgenePanel.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("loci", loci.getComponent());
-    main.set("cismapper_panel", cismapperPanel.getComponent());
+    main.set("tgene_panel", tgenePanel.getComponent());
     main.set("job_details", jobDetails.getComponent());
     // main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
@@ -189,7 +189,7 @@ public class Cismapper extends SubmitJob<Cismapper.Data> {
     // get the loci
     data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
     // get the panel 
-    data.cismapperPanel = cismapperPanel.getCismapperPanel(request);
+    data.tgenePanel = tgenePanel.getTgenePanel(request);
 
     return data;
   } // checkParameters

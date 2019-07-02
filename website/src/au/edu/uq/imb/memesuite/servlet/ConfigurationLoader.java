@@ -2,7 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.db.DBList;
-import au.edu.uq.imb.memesuite.db.CismapperDBList;
+import au.edu.uq.imb.memesuite.db.TgeneDBList;
 import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
@@ -31,7 +31,7 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String CACHE_KEY = "au.edu.uq.imb.memesuite.cache";
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
-  public static final String CISMAPPER_DB_KEY = "au.edu.uq.imb.memesuite.cismapperdb";
+  public static final String TGENE_DB_KEY = "au.edu.uq.imb.memesuite.tgenedb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
   public static final String JOB_TABLE_KEY = "au.edu.uq.imb.memesuite.jobs";
 
@@ -124,8 +124,8 @@ public void contextDestroyed(ServletContextEvent sce) {
       // attempt to delete the generated databases
       MotifDBList motifDBList = (MotifDBList)context.getAttribute(MOTIF_DB_KEY);
       if (motifDBList != null) {motifDBList.cleanup();}
-      CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
-      if (cismapperDBList != null) {cismapperDBList.cleanup();}
+      TgeneDBList tgeneDBList = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
+      if (tgeneDBList != null) {tgeneDBList.cleanup();}
       GomoDBList gomoDBList = (GomoDBList)context.getAttribute(GOMO_DB_KEY);
       if (gomoDBList != null) {gomoDBList.cleanup();}
       DBList db;
@@ -165,22 +165,22 @@ public void contextDestroyed(ServletContextEvent sce) {
       }
     }
 
-    private void updateCismapperDb() {
-      CismapperDBList db = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+    private void updateTgeneDb() {
+      TgeneDBList db = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
       File currentTsv = (db == null ? null : db.getTSV());
-      File foundTsv = findCsv(config, "cismapper_databases", "cismapper_db.tsv");
+      File foundTsv = findCsv(config, "tgene_databases", "tgene_db.tsv");
       if (foundTsv == null) return;
       if (currentTsv == null || !foundTsv.equals(currentTsv) ||
           db.lastModified() != foundTsv.lastModified()) {
-        if (currentTsv != null) logger.log(Level.INFO, "Found a changed CisMapper database TSV at " + foundTsv);
-        CismapperDBList db2;
+        if (currentTsv != null) logger.log(Level.INFO, "Found a changed T-Gene database TSV at " + foundTsv);
+        TgeneDBList db2;
         try {
-           db2 = new CismapperDBList(foundTsv);
+           db2 = new TgeneDBList(foundTsv);
         } catch (Exception e) {
-          logger.log(Level.SEVERE, "Error loading CisMapper database", e);
+          logger.log(Level.SEVERE, "Error loading T-Gene database", e);
           return;
         }
-        context.setAttribute(CISMAPPER_DB_KEY, db2);
+        context.setAttribute(TGENE_DB_KEY, db2);
         if (db != null) delayedCleanup.offer(db);
       }
     }
@@ -219,7 +219,7 @@ public void contextDestroyed(ServletContextEvent sce) {
         db.cleanup();
       }
       updateMotifDb();
-      updateCismapperDb();
+      updateTgeneDb();
       updateGomoDb();
     }
   }

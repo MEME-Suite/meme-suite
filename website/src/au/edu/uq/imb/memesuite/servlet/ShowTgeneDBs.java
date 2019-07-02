@@ -29,12 +29,12 @@ import java.util.logging.Logger;
 //import org.apache.commons.lang.builder.ToStringBuilder;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
-import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CISMAPPER_DB_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.TGENE_DB_KEY;
 
 /**
- * Show the databases available to the CISMAPPER program.
+ * Show the databases available to the TGENE program.
  */
-public class ShowCismapperDBs extends HttpServlet {
+public class ShowTgeneDBs extends HttpServlet {
   private ServletContext context;
   private HTMLTemplate template;
   private HTMLTemplate categoryTemplate;
@@ -42,13 +42,13 @@ public class ShowCismapperDBs extends HttpServlet {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web");
 
-  public ShowCismapperDBs() { }
+  public ShowTgeneDBs() { }
 
   @Override
   public void init() throws ServletException {
     context = this.getServletContext();
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
-    template = cache.loadAndCache("/WEB-INF/templates/show_cismapper_dbs.tmpl");
+    template = cache.loadAndCache("/WEB-INF/templates/show_tgene_dbs.tmpl");
     categoryTemplate = template.getSubtemplate("content").getSubtemplate("category");
     listingTemplate = categoryTemplate.getSubtemplate("listing");
   }
@@ -71,12 +71,12 @@ public class ShowCismapperDBs extends HttpServlet {
 
   private void display(HttpServletResponse response)
       throws IOException, ServletException {
-    CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+    TgeneDBList tgeneDBList = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
     response.setContentType("text/html; charset=UTF-8");
     HTMLSub out = template.toSub();
-    if (cismapperDBList != null) {
+    if (tgeneDBList != null) {
       try {
-        out.getSub("content").set("category", new AllCategories(cismapperDBList));
+        out.getSub("content").set("category", new AllCategories(tgeneDBList));
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading categories", e);
         out.empty("content");
@@ -103,11 +103,11 @@ public class ShowCismapperDBs extends HttpServlet {
 
   private void outputXmlListingsOfCategory(HttpServletResponse response, long categoryId)
       throws IOException, ServletException {
-    CismapperDBList cismapperDBList = (CismapperDBList)context.getAttribute(CISMAPPER_DB_KEY);
+    TgeneDBList tgeneDBList = (TgeneDBList)context.getAttribute(TGENE_DB_KEY);
     response.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = null;
     try {
-      Iterator<Listing> listingView = cismapperDBList.getListings(categoryId).iterator();
+      Iterator<Listing> listingView = tgeneDBList.getListings(categoryId).iterator();
       out = response.getWriter();
       out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
       out.println("<listings category=\"" + categoryId + "\">");
@@ -117,17 +117,17 @@ public class ShowCismapperDBs extends HttpServlet {
       }
       out.println("</listings>");
     } catch (SQLException e) {
-      throw new ServletException("Error getting CISMAPPER listings", e);
+      throw new ServletException("Error getting TGENE listings", e);
     } finally {
       if (out != null) out.close();
     }
   }
 
   private class AllCategories extends HTMLSubGenerator<Category> {
-    private CismapperDBList cismapperDBList;
-    private AllCategories(CismapperDBList cismapperDBList) throws SQLException {
-      super(cismapperDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
-      this.cismapperDBList = cismapperDBList;
+    private TgeneDBList tgeneDBList;
+    private AllCategories(TgeneDBList tgeneDBList) throws SQLException {
+      super(tgeneDBList.getCategories(false, EnumSet.allOf(AlphStd.class)));
+      this.tgeneDBList = tgeneDBList;
     }
 
     @Override
@@ -136,9 +136,9 @@ public class ShowCismapperDBs extends HttpServlet {
       out.set("id", item.getID());
       out.set("name", item.getName());
       try {
-        out.set("listing", new AllListingsOfCategory(cismapperDBList, item.getID()));
+        out.set("listing", new AllListingsOfCategory(tgeneDBList, item.getID()));
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error loading CISMAPPER listings", e);
+        logger.log(Level.SEVERE, "Error loading TGENE listings", e);
         out.empty("listing");
       }
       return out;
@@ -146,10 +146,10 @@ public class ShowCismapperDBs extends HttpServlet {
   }
 
   private class AllListingsOfCategory extends HTMLSubGenerator<Listing> {
-    private CismapperDBList cismapperDBList;
-    private AllListingsOfCategory(CismapperDBList cismapperDBList, long id) throws SQLException{
-      super(cismapperDBList.getListings(id));
-      this.cismapperDBList = cismapperDBList;
+    private TgeneDBList tgeneDBList;
+    private AllListingsOfCategory(TgeneDBList tgeneDBList, long id) throws SQLException{
+      super(tgeneDBList.getListings(id));
+      this.tgeneDBList = tgeneDBList;
     }
 
     @Override
@@ -158,14 +158,14 @@ public class ShowCismapperDBs extends HttpServlet {
       out.set("name", listing.getName());
       out.set("description", listing.getDescription());
       try {
-        CismapperDB cismapperDB = cismapperDBList.getCismapperListing(listing.getID());
-        out.set("genome_release", cismapperDB.getGenomeRelease());
-        out.set("tissues", cismapperDB.getTissues().replace(",", " "));
-        out.set("histone_names", cismapperDB.getHistoneNames().replace(",", " "));
-        out.set("max_link_distances", cismapperDB.getMaxLinkDistances().replace(",", " "));
-        out.set("rna_source", cismapperDB.getRnaSource());
+        TgeneDB tgeneDB = tgeneDBList.getTgeneListing(listing.getID());
+        out.set("genome_release", tgeneDB.getGenomeRelease());
+        out.set("tissues", tgeneDB.getTissues().replace(",", " "));
+        out.set("histone_names", tgeneDB.getHistoneNames().replace(",", " "));
+        out.set("max_link_distances", tgeneDB.getMaxLinkDistances().replace(",", " "));
+        out.set("rna_source", tgeneDB.getRnaSource());
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error querying CISMAPPER listing",  e);
+        logger.log(Level.SEVERE, "Error querying TGENE listing",  e);
       }
       return out;
     }

@@ -7,9 +7,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A cismapper database entry.
+ * A tgene database entry.
  */
-public class CismapperDB implements JsonWr.JsonValue {
+public class TgeneDB implements JsonWr.JsonValue {
   private long listingId;
   private String name;
   private String description;
@@ -25,7 +25,7 @@ public class CismapperDB implements JsonWr.JsonValue {
   private String annotation_type;
   private String transcript_types;
 
-  public CismapperDB(
+  public TgeneDB(
     long listingId,
     String name,
     String description,

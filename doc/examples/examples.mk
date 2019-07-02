@@ -5,6 +5,15 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
   centrimo_example_output_files/site_counts.txt \
+  tgene_example_output_files/gene_elements.tsv \
+  tgene_example_output_files/gene_targets.tsv \
+  tgene_example_output_files/HistLev.H3k27ac.tsv \
+  tgene_example_output_files/HistLev.H3k4me3.tsv \
+  tgene_example_output_files/links.tsv \
+  tgene_example_output_files/tgene.html \
+  tgene_example_output_files/TrEx.tsv \
+  tgene_example_output_files/tss_elements.tsv \
+  tgene_example_output_files/tss_targets.tsv \
   dreme_example_output_files/dreme.html \
   dreme_example_output_files/dreme.txt \
   dreme_example_output_files/dreme.xml \

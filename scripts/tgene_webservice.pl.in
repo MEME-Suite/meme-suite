@@ -56,7 +56,7 @@ my ($tissues, $histone_root, $histone_names, $max_link_distances, $rna_source, $
 my $status = new StatusPage('CISMAPPER', \@ARGV);
 $status->add_message('Parsing arguments');
 my @arg_errors = ();
-my $program = 'CisMapper';
+my $program = 'T-Gene';
 my $page = 'index.html';
 my $refresh = 10;
 
@@ -89,7 +89,7 @@ foreach my $arg_error (@arg_errors) {
 }
 
 # setup status page
-$status->add_file('html', 'tgene.html', 'CisMapper HTML output');
+$status->add_file('html', 'tgene.html', 'T-Gene HTML output');
 $status->add_file('gene_targets', 'gene_targets.tsv', 'Gene Targets in TSV format');
 $status->add_file('gene_elements', 'gene_elements.tsv', 'Gene Elements in TSV format');
 $status->add_file('tss_targets', 'tss_targets.tsv', 'TSS Targets in TSV format');

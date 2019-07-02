@@ -53,8 +53,8 @@ function on_pageshow() {
 
 function on_load() {
   // add listener to the form to check the fields before submit
-  $("cismapper_form").addEventListener("submit", on_form_submit, false);
-  $("cismapper_form").addEventListener("reset", on_form_reset, false);
+  $("tgene_form").addEventListener("submit", on_form_submit, false);
+  $("tgene_form").addEventListener("reset", on_form_reset, false);
   window.addEventListener('pageshow', on_pageshow, false);
 }
 
