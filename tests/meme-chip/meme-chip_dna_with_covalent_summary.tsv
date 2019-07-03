@@ -32,6 +32,6 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 31	DREME	CTCACCTR	DREME-22	CTCACCTR	8	61	2.0e-002	DREME	common/Jaspar-subset.meme	MA0270.1 (AFT2)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE
 32	DREME	CCCAAKCC	DREME-23	CCCAAKCC	8	44	2.7e-002	DREME	common/Jaspar-subset.meme	MA0039.2 (Klf4)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE
 
-# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.0.1 released on Wed Aug 22 15:26:53 2018 -0700
-# The format of this file is described at http://localhost:8080/meme_5.0.1/doc/meme-chip-output-format.html
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.0.5 released on Mon Jul 01 13:55:00 2019 -0700
+# The format of this file is described at http://meme-suite.org/doc/meme-chip-output-format.html
 # meme-chip -oc results/meme-chip2 -meme-nmotifs 1 -meme-p 6 -xalph common/dna_with_covalent.alph -bfile common/dna_with_covalent.bg -db common/Jaspar-subset.meme -db common/dna_with_covalent.meme common/dna_with_covalent.fa
