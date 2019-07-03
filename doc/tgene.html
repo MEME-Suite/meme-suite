@@ -249,6 +249,27 @@
               </td>
             </tr>
             <tr>
+              <td class="popt">--use-gene-ids</td>
+              <td></td>
+              <td>
+		If your expression data files only contain gene ID information
+		(e.g., if the 'transcript_id' fields are not unique or not
+		specified), T-Gene can use the 'gene_id' fields instead
+		for associating entries in the expression files with an entry
+		in the annotation file.  T-Gene will use the start and end 
+		positions given for each 'gene_id' in the expression files, and,
+		for each 'gene_id' all expression files must agree or the
+		results will be unpredictable.
+	      </td>
+              <td>
+		T-Gene uses the 'transcript_id' fields in the annotation
+		and expression files to identify transcripts, and they must
+		be unique within the annotation file.  T-Gene uses the 
+		start and end positions for each transcript as specified in
+		the annotation file.
+              </td>
+            </tr>
+            <tr>
               <td class="popt">--transcript-types</td>
               <td><span class="pdat">ttypes</span></td>
               <td>

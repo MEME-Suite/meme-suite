@@ -10,6 +10,6 @@ JASPAR2018_CORE_non-redundant	MA0607.1	Bhlha15	SCATATGT	JASPAR2018_CORE_non-redu
 JASPAR2018_CORE_non-redundant	MA0607.1	Bhlha15	SCATATGT	JASPAR2018_CORE_non-redundant	MA0955.1	POPTR_0002s00440g	NGTACGG	1	0	.	.	.	4.28e+00	53	6	4	27	2.59e-07	2.33e-06
 JASPAR2018_CORE_non-redundant	MA0607.1	Bhlha15	SCATATGT	JASPAR2018_CORE_non-redundant	MA0955.1	POPTR_0002s00440g	NGTACGG	1	0	.	.	.	4.28e+00	53	8	4	27	3.89e-06	3.50e-05
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.2 compiled on Nov 15 2018 at 14:38:10
-# The format of this file is described at http://localhost:8080/meme_5.0.1/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.5 compiled on Jul  2 2019 at 19:48:59
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_6 -bgfile memechip_example_output_files/background -keepprimary -primary MA0607.1 memechip_example_output_files/Klf1.fna JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/dreme_out/dreme.xml JASPAR2018_CORE_non-redundant.meme

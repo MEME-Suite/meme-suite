@@ -71,12 +71,10 @@ function post_load_setup() {
     toggle_class($("tss_elements_tsv_file"), "hide", 1);
 
     toggle_class($("div_filter_on_best_tss"), "hide", 1);
-    toggle_class($("div_filter_on_best_re"), "hide", 1);
     toggle_class($("div_filter_on_tss_id"), "hide", 1);
 
     toggle_class($("div_show_tss_id"), "hide", 1);
     toggle_class($("div_show_tss_score"), "hide", 1);
-    //toggle_class($("div_show_num_tsses"), "hide", 1);
     toggle_class($("div_show_tsses_per_gene"), "hide", 1);
   }
 

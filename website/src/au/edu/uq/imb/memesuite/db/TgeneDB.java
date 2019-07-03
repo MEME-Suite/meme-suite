@@ -24,6 +24,7 @@ public class TgeneDB implements JsonWr.JsonValue {
   private String annotation_file_name;
   private String annotation_type;
   private String transcript_types;
+  private String use_gene_ids;
 
   public TgeneDB(
     long listingId,
@@ -39,7 +40,8 @@ public class TgeneDB implements JsonWr.JsonValue {
     String expression_file_type,
     String annotation_file_name,
     String annotation_type,
-    String transcript_types
+    String transcript_types,
+    String use_gene_ids
   ) {
     this.listingId = listingId;
     this.name = name;
@@ -55,6 +57,7 @@ public class TgeneDB implements JsonWr.JsonValue {
     this.annotation_file_name = annotation_file_name;
     this.annotation_type = annotation_type;
     this.transcript_types = transcript_types;
+    this.use_gene_ids = use_gene_ids;
   }
 
   public long getListingId() {
@@ -98,6 +101,9 @@ public class TgeneDB implements JsonWr.JsonValue {
   }
   public String getTranscriptTypes() {
     return transcript_types;
+  }
+  public String getUseGeneIds() {
+    return use_gene_ids;
   }
 
   @Override

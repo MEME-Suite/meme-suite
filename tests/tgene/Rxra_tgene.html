@@ -30,6 +30,7 @@
           "expression_root": "tgene/Expression",
           "annotation_file_name": "tgene/gencode.v7.transcripts.chr21.gtf",
           "transcript_types": "protein_coding processed_transcript",
+          "use_gene_ids": "false",
           "min_feature_count": 6,
           "min_max_expression": 2,
           "max_html_score": 0.05
@@ -71,7 +72,7 @@
             "re_score": 0,
             "best_re": "F",
             "tss_score": 0,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0,
             "loci_per_tss": 6,
             "tsses_per_gene": 1
@@ -89,7 +90,7 @@
             "re_score": 0,
             "best_re": "F",
             "tss_score": 0,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0,
             "loci_per_tss": 6,
             "tsses_per_gene": 1
@@ -107,7 +108,7 @@
             "re_score": 0,
             "best_re": "F",
             "tss_score": 0,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0,
             "loci_per_tss": 6,
             "tsses_per_gene": 1
@@ -125,7 +126,7 @@
             "re_score": 0,
             "best_re": "F",
             "tss_score": 0,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0,
             "loci_per_tss": 6,
             "tsses_per_gene": 1
@@ -161,7 +162,7 @@
             "re_score": 0.077653,
             "best_re": "F",
             "tss_score": 0.999991,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0.982432,
             "loci_per_tss": 2,
             "tsses_per_gene": 1
@@ -197,7 +198,7 @@
             "re_score": 0.0854331,
             "best_re": "F",
             "tss_score": 0.999997,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0.999868,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
@@ -215,7 +216,7 @@
             "re_score": 0.0854331,
             "best_re": "F",
             "tss_score": 0.999997,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0.999868,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
@@ -233,7 +234,7 @@
             "re_score": 0.0854331,
             "best_re": "F",
             "tss_score": 0.999997,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 0.999868,
             "loci_per_tss": 6,
             "tsses_per_gene": 2
@@ -395,7 +396,7 @@
             "re_score": 0.152758,
             "best_re": "F",
             "tss_score": 1,
-            "best_tss": "F",
+            "best_tss": "T",
             "gene_score": 1,
             "loci_per_tss": 4,
             "tsses_per_gene": 3
@@ -440,7 +441,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.0.5";
+var site_url = "http://meme-suite.org";
 
     </script>
     <script type="text/javascript">
@@ -2645,12 +2646,10 @@ function post_load_setup() {
     toggle_class($("tss_elements_tsv_file"), "hide", 1);
 
     toggle_class($("div_filter_on_best_tss"), "hide", 1);
-    toggle_class($("div_filter_on_best_re"), "hide", 1);
     toggle_class($("div_filter_on_tss_id"), "hide", 1);
 
     toggle_class($("div_show_tss_id"), "hide", 1);
     toggle_class($("div_show_tss_score"), "hide", 1);
-    //toggle_class($("div_show_num_tsses"), "hide", 1);
     toggle_class($("div_show_tsses_per_gene"), "hide", 1);
   }
 
@@ -3695,7 +3694,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html</a>.</br>
+        <a href="http://meme-suite.org/doc/tgene-output-format.html">http://meme-suite.org/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>

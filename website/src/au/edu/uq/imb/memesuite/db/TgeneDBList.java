@@ -63,13 +63,14 @@ public class TgeneDBList extends DBList {
       String annotation_file_name = rset.getString(11);
       String annotation_type = rset.getString(12);
       String transcript_types = rset.getString(13);
+      String use_gene_ids = rset.getString(14);
       rset.close(); rset = null;
       stmt.close(); stmt = null;
       conn.close(); conn = null;
       tgeneDB = new TgeneDB( listingId, name, description, genome_release, 
 	rna_source, tissues, histone_root, histone_names, max_link_distances, 
 	expression_root, expression_file_type, annotation_file_name, 
-	annotation_type, transcript_types
+	annotation_type, transcript_types, use_gene_ids
       );
     } finally {
       if (rset != null) {
@@ -153,9 +154,9 @@ public class TgeneDBList extends DBList {
         line = line.trim();
         // check we have enough items on the line to do something
         String[] values = line.split("\\s*\t\\s*");	// split on tab
-        if (values.length < 13) {
+        if (values.length < 14) {
           logger.log(Level.WARNING, "TSV line has " + values.length +
-              " values but expected 13.");
+              " values but expected 14.");
           continue;
         }
         // check that a name was supplied
@@ -165,9 +166,9 @@ public class TgeneDBList extends DBList {
         }
         // test to see if we have a category or a selectable listing
 	// listing
-	if (values.length < 13) {
+	if (values.length < 14) {
 	  logger.log(Level.WARNING, "TSV line has " + values.length +
-	      " values but expected 13 for a TGENE listing.");
+	      " values but expected 14 for a TGENE listing.");
 	  continue;
 	}
 	int i = 0;
@@ -184,6 +185,7 @@ public class TgeneDBList extends DBList {
 	String annotation_file_name = values[i++];
 	String annotation_type = values[i++];
 	String transcript_types = values[i++];
+	String use_gene_ids = values[i++];
 	// check we have a category to store the listing under
 	if (categoryId == null) {
 	  // create a dummy category with an empty name
@@ -218,6 +220,7 @@ public class TgeneDBList extends DBList {
 	pstmtTgeneDB.setString(i++, annotation_file_name);
 	pstmtTgeneDB.setString(i++, annotation_type);
 	pstmtTgeneDB.setString(i++, transcript_types);
+	pstmtTgeneDB.setString(i++, use_gene_ids);
 	pstmtTgeneDB.executeUpdate();
 	logger.log(Level.FINE, "Loaded Tgene Listing: " + name);
       }

@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.2" release="Wed Aug 22 15:26:53 2018 -0700">
+<MEME version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="1890" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="18" control_positions="1890">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -220,7 +220,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme -minsites 3 -maxsites 17 common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
+<command_line>meme -minsites 3 -maxsites 17 common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus -mpi </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -260,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TGKRMGGWAWTG" alt="MEME-1" width="12" sites="10" ic="14.0" re="13.5" llr="93" p_value="1.1e-001" e_value="1.1e-001" bayes_threshold="7.95317" elapsed_time="0.008988">
+<motif id="motif_1" name="TGKRMGGWAWTG" alt="MEME-1" width="12" sites="10" ic="14.0" re="13.5" llr="93" p_value="1.1e-001" e_value="1.1e-001" bayes_threshold="7.95317" elapsed_time="0.010463">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -599,7 +599,7 @@ T[GT][TG][AG][CAT]GG[AT]A[TA]T[GT]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AKKYGKAAGKAG" alt="MEME-2" width="12" sites="7" ic="13.2" re="13.4" llr="65" p_value="6.8e-001" e_value="6.8e-001" bayes_threshold="8.28694" elapsed_time="0.013477">
+<motif id="motif_2" name="AKKYGKAAGKAG" alt="MEME-2" width="12" sites="7" ic="13.2" re="13.4" llr="65" p_value="6.8e-001" e_value="6.8e-001" bayes_threshold="8.28694" elapsed_time="0.014937">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

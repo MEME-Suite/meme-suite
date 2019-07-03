@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.2 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.0.1.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -55,7 +55,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme44 -mod oops -protein -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus 
+command: meme common/adh.s -oc results/meme44 -mod oops -protein -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus -mpi 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Noise-injected mHG
@@ -293,7 +293,7 @@ V[AV][LI][VI]TG[AG][AGS]SG[IL]G
 
 
 
-Time  0.12 secs.
+Time  0.13 secs.
 
 ********************************************************************************
 
@@ -510,7 +510,7 @@ G[GR][LV]DVL[VI]NNAGI
 
 
 
-Time  0.21 secs.
+Time  0.24 secs.
 
 ********************************************************************************
 

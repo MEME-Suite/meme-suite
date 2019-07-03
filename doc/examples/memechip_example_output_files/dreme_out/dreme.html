@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "dreme",
-        "version": "5.0.1",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.5",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "cmd": [
           "dreme", "-verbosity", "1", "-oc",
           "memechip_example_output_files/dreme_out", "-png", "-dna", "-p",
@@ -104,14 +104,14 @@
         "sequence_db": {
           "name": "seqs-centered",
           "file": "memechip_example_output_files/seqs-centered",
-          "lmod": "Tue Nov 20 17:11:00 PST 2018",
+          "lmod": "Tue Jul 02 19:52:13 PDT 2019",
           "count": 812
         },
         "control_db": {
           "name": "seqs-shuffled",
           "from": "file",
           "file": "memechip_example_output_files/seqs-shuffled",
-          "lmod": "Tue Nov 20 17:11:00 PST 2018",
+          "lmod": "Tue Jul 02 19:52:13 PDT 2019",
           "count": 812,
           "freqs": [0.246, 0.254, 0.250, 0.251]
         },
@@ -225,15 +225,15 @@
         ],
         "runtime": {
           "host": "Timothys-iMac.rd.unr.edu",
-          "when": "Tue Nov 20 17:17:03 PST 2018",
-          "cpu": 16.08,
-          "real": 16.71,
+          "when": "Tue Jul 02 19:57:36 PDT 2019",
+          "cpu": 12.00,
+          "real": 12.60,
           "stop": "evalue"
         }
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.1";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -903,6 +903,12 @@ function make_background_source(title, source, text) {
 // Function to create a help button
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
+}
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
 </script>
     <script>
@@ -5227,6 +5233,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -5342,11 +5361,38 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
 </style>
     <style>
 /* dreme output specific css */
@@ -6028,7 +6074,7 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.1">http://localhost:8080/meme_5.0.1</a>. <br />
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>.
       </p>

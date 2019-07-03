@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.3" release="Thu Dec 20 14:47:00 2018 -0800">
+<mcast version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
 <command-line>mcast -oc results/mcast2 -parse-genomic-coord fimo/GCN4.meme.txt fimo/GCN4_YPD-genomic.fasta</command-line>
 <sequence-data num-sequences="58" num-residues="32765" />
 <alphabet>nucleotide</alphabet>

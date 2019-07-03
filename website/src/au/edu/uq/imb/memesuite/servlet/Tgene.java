@@ -48,6 +48,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     String expression_root;
     String annotation_file_name ;
     String transcript_types;
+    boolean use_gene_ids;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -62,6 +63,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       out.property("expression_root", expression_root);
       out.property("annotation_file_name", annotation_file_name);
       out.property("transcript_types", transcript_types);
+      out.property("use_gene_ids", use_gene_ids);
       out.endObject();
     }
 
@@ -93,6 +95,9 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       addArgs(args, "-expression-root", "db/"+tgenePanel.getExpressionRoot());
       addArgs(args, "-annotation-file-name", "db/"+tgenePanel.getAnnotationFileName());
       addArgs(args, "-transcript-types", tgenePanel.getTranscriptTypes());
+      if (tgenePanel.getUseGeneIds().equals("true")) { 
+        addArgs(args, "-use-gene-ids");
+      };
       addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-min-max-expression", "2");
       addArgs(args, "-max-html-score", "0.05");

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
 For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
@@ -55,7 +55,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -nsites 27 common/adh.s -oc results/meme6 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
+command: meme -nsites 27 common/adh.s -oc results/meme6 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -331,7 +331,7 @@ letter-probability matrix: alength= 20 w= 40 nsites= 27 E= 7.1e-198
 
 
 
-Time  1.30 secs.
+Time  0.97 secs.
 
 ********************************************************************************
 
@@ -563,7 +563,7 @@ GKV[VA][LI][IV]TG[AG][GSA]SG[IL]GK[AE][TI]AKX[LF]AKAGAKVV
 
 
 
-Time  2.39 secs.
+Time  1.79 secs.
 
 ********************************************************************************
 

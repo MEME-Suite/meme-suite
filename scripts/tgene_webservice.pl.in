@@ -16,6 +16,8 @@ tgene_webservice - Run tgene in a restricted mode and create an index webpage.
     -rna-source			    type of RNA expression data you are providing
     -expression-root <erd>          expression root directory
     -annotation-file-name <afile>   annotation file name
+    -use-gene-ids                   use the 'gene_id' field rather than 'transcript_id' field
+                                    to associate expression file and annotation file entries;
     -transcript-types <ttypes>      types of transcript to use from annotation file
     -min-feature-count <mfc>        only consider links where there is both histone and
 				    expression data for at least this many tissues: default: 7
@@ -49,11 +51,11 @@ my $locus_file;
 
 # options
 my ($tissues, $histone_root, $histone_names, $max_link_distances, $rna_source, $expression_root, 
-  $annotation_file_name, $transcript_types, $min_feature_count, $min_max_expression, $max_html_score, 
+  $annotation_file_name, $transcript_types, $use_gene_ids, $min_feature_count, $min_max_expression, $max_html_score, 
   );
 
 #status page
-my $status = new StatusPage('CISMAPPER', \@ARGV);
+my $status = new StatusPage('TGENE', \@ARGV);
 $status->add_message('Parsing arguments');
 my @arg_errors = ();
 my $program = 'T-Gene';
@@ -73,6 +75,7 @@ my $opts_ok = do {
     'expression-root=s' => \$expression_root,
     'annotation-file-name=s' => \$annotation_file_name,
     'transcript-types=s' => \$transcript_types,
+    'use-gene-ids' => \$use_gene_ids,
     'min-feature-count=i' => opt_integer(\$min_feature_count),
     'min-max-expression=i' => opt_integer(\$min_max_expression),
     'max-html-score=f' => opt_evalue(\$max_html_score)
@@ -128,6 +131,7 @@ push(@tgene_args, '--rna-source', $rna_source) if (defined($rna_source));
 push(@tgene_args, '--expression-root', $expression_root) if (defined($expression_root));
 push(@tgene_args, '--annotation-file-name', $annotation_file_name) if (defined($annotation_file_name));
 push(@tgene_args, '--transcript-types', $transcript_types) if (defined($transcript_types));
+push(@tgene_args, '--use-gene-ids') if (defined($use_gene_ids));
 push(@tgene_args, '--min-feature-count', $min_feature_count) if (defined($min_feature_count));
 push(@tgene_args, '--min-max-expression', $min_max_expression) if (defined($min_max_expression));
 push(@tgene_args, '--max-html-score', $max_html_score) if (defined($max_html_score));

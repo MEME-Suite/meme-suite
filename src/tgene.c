@@ -81,6 +81,7 @@ typedef struct options {
   char *expression_root;	// root directory for expression files
   char *annotation_file_name;	// name of the file with gene and start site annotation
   char *transcript_types;	// allowed types of transcripts 
+  bool use_gene_ids;		// use gene_ids instead of transcript_ids
   int min_feature_count; 	// links must have this many tissues
   double min_max_expression; 	// max expression of target must be at least this
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
@@ -91,7 +92,7 @@ typedef struct options {
   GTF_TYPE rna_source_type;	// not an option
   int *max_distances;           // not an option
   bool **valid_tissues;		// not an option; skip tissue j for histone i if valid_tissues[i][j] false
-} CISMAPPER_OPTIONS_T;
+} TGENE_OPTIONS_T;
 
 // Structure for holding one transcript.
 # define get_transcript_chrom(ptr) ((ptr)->annotation->seqname)
@@ -261,24 +262,25 @@ static void usage(bool msg, char *format, ...) {
     "                                   sources of the histone and expression data;\n"
     "                                          default: %s\n"
     "    --histone-root <hrd>           histone root directory; default: %s\n"
-    "                                          histone files must be in subfolders '<hrd>/<t>'\n"
+    "                                          Note: histone files must be in subfolders '<hrd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: %s\n"
     "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*[broad|narrow]Peak'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "                                          and <hname> is one of the histone names listed in <hnames>\n"
     "    --max-link-distances <mlds>    comma-separated list (no spaces) of maximum distances\n"
-    "                                          between an RE and its target;\n"
-    "                                          default: %s\n"
+    "                                   between an RE and its target; default: %s\n"
     "                                          Note: there must be one distance for each histone name in <hnames>\n"
     "    --rna-source [Cage|LongPap]    type of expression data in expression files; default: %s\n"
-    "    --expression-root <erd>        expression root directory;\n"
-    "                                          default: %s\n"
+    "    --expression-root <erd>        expression root directory; default: %s\n"
     "                                          Note: expression files must be in subfolders '<erd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>, and have\n"
     "                                          extension '.gtf'\n"
     "    --annotation-file-name <afile> annotation file name;\n"
     "                                          default: %s\n"
+    "    --use-gene-ids                 use the 'gene_id' field rather than 'transcript_id' field\n"
+    "                                   to associate expression file and annotation file entries;\n"
+    "                                          default: use 'transcript_id' field\n"
     "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
     "                                          default: %s\n"
     "    --min-feature-count <mfc>      only consider links where there is both histone and\n"
@@ -286,11 +288,11 @@ static void usage(bool msg, char *format, ...) {
     "    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
     "                                   the target to be included in the map; default: %f\n"
     "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
-    "                                          output; default: %f\n"
+    "                                   output; default: %f\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
-    "    --verbosity 1|2|3|4|5		level of information messages output to terminal\n"
-    "    --help				display the usage message and exit\n"
+    "    --verbosity 1|2|3|4|5          level of information messages output to terminal\n"
+    "    --help                         display the usage message and exit\n"
     "    --version                      show version and exit\n"
     ;
   if (format) {
@@ -312,14 +314,15 @@ static void usage(bool msg, char *format, ...) {
 /***********************************************************************
  Process command line options and return the command line string.
  ***********************************************************************/
-static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *options) {
+static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *options) {
   // An easy way of assigning a number to each option.
   // Be careful that there are not more than 62 options as otherwise the value
   // of '?' will be used.
   enum Opts {
     OPT_O, OPT_OC,
     OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
-    OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
+    OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
+    OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, OPT_USE_GENE_IDS,
     OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_MAX_HTML_SCORE, 
     OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
@@ -335,6 +338,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     {"expression-root", required_argument, NULL, OPT_EXPRESSION_ROOT},
     {"annotation-file-name", required_argument, NULL, OPT_ANNOTATION_FILE_NAME},
     {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
+    {"use-gene-ids", no_argument, NULL, OPT_USE_GENE_IDS},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
     {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
@@ -346,7 +350,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
     {NULL, 0, NULL, 0} //boundary indicator
   };
   // Make sure options are set to defaults.
-  memset(options, 0, sizeof(CISMAPPER_OPTIONS_T));
+  memset(options, 0, sizeof(TGENE_OPTIONS_T));
   options->output_dirname = out_dir;
   options->allow_clobber = true;
   options->locus_file = NULL;
@@ -358,6 +362,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
   options->expression_root = erd;
   options->annotation_file_name = afile;
   options->transcript_types = ttypes;
+  options->use_gene_ids = false;
   options->min_feature_count = mfc;
   options->min_max_expression = mme;
   options->max_html_score = mhs;
@@ -402,6 +407,9 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
         break;
       case OPT_TRANSCRIPT_TYPES:
         options->transcript_types = optarg;
+        break;
+      case OPT_USE_GENE_IDS:
+        options->use_gene_ids = true;
         break;
       case OPT_MIN_FEATURE_COUNT:
 	options->min_feature_count = atoi(optarg);
@@ -483,7 +491,7 @@ static char *process_command_line(int argc, char* argv[], CISMAPPER_OPTIONS_T *o
       "You must specify a valid expression root directory with --expression-root <erd>.", options->expression_root);
   }
 
-  // --max-link-distance
+  // --max-link-distances
   STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
   int num_distances = get_num_strings(distances);
   options->max_distances = (int *) mm_malloc(sizeof(int) * num_distances);
@@ -631,7 +639,7 @@ static char *create_locus_string(
  * Output the HTML file.
  *************************************************************************/
 static void output_html_file(
-  CISMAPPER_OPTIONS_T* options, 
+  TGENE_OPTIONS_T* options, 
   int argc, 
   char** argv, 
   LINK_TABLE_T *link_table
@@ -669,10 +677,9 @@ static void output_html_file(
   jsonwr_str_prop(json, "histone_names", remove_commas(options->histone_names));
   jsonwr_str_prop(json, "max_link_distances", remove_commas(options->max_link_distances));
   jsonwr_str_prop(json, "expression_root", options->expression_root);
-  //jsonwr_str_prop(json, "expression_file_type", options->expression_file_type);
   jsonwr_str_prop(json, "annotation_file_name", options->annotation_file_name);
-  //jsonwr_str_prop(json, "annotation_type", options->annotation_type);
   jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
+  jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
   jsonwr_dbl_prop(json, "min_feature_count", options->min_feature_count);
   jsonwr_dbl_prop(json, "min_max_expression", options->min_max_expression);
   jsonwr_dbl_prop(json, "max_html_score", options->max_html_score);
@@ -1017,7 +1024,7 @@ static int locus_to_bed_overlap(
  * Does not fill in the table with histone level.
  *************************************************************************/
 static LOCUS_TABLE_T *initialize_locus_table(
-  CISMAPPER_OPTIONS_T *options
+  TGENE_OPTIONS_T *options
 ) {
   int i;
 
@@ -1101,6 +1108,7 @@ static LINK_T *create_link(
  * Finish the link table.
 *************************************************************************/
 static void finish_link_table(
+  TGENE_OPTIONS_T* options, 
   LINK_TABLE_T *link_table
 ) {
   int i;
@@ -1222,7 +1230,7 @@ static void finish_link_table(
       gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
     } else {
       link->tsses_per_gene = gene_link->tsses_per_gene;
-      link->best_tss = 'F';
+      link->best_tss = (link->transcript == gene_link->transcript) ? 'T' : 'F';
       link->log_gene_score = gene_link->log_gene_score;
     }
     link->num_genes = n_genes;
@@ -1255,7 +1263,7 @@ static void print_command_line(
  * Print link table.
 *************************************************************************/
 static void output_links_tsv_file(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   char *commandline,
   LINK_TABLE_T *link_table
 ) {
@@ -1325,7 +1333,7 @@ static void output_links_tsv_file(
  * Print target and element TSV files for genes and TSSes.
 *************************************************************************/
 static void output_other_tsv_files(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   char *commandline,
   LINK_TABLE_T *link_table
 ) {
@@ -1379,9 +1387,9 @@ static void output_other_tsv_files(
       LINK_T *link = links[k];
       // Print link in targets and elements files.
       for (j=0; j<2; j++) {	// targets or elements
-        if (i==0) {
-	  // Print the link to the targets file only if it is the best TSS for the gene.
-	  if (j==0 && link->best_tss != 'T') continue;
+        if (i==0) {		// Gene
+	  // Print the link to the Gene targets file only if it is the best link for the gene.
+	  if (j==0 && (link->best_tss != 'T' || link->best_re != 'T')) continue;
 	  fprintf(outfiles[j],
 	    "%s\t"	// gene_id
 	    "%s\t"	// gene_name
@@ -1405,8 +1413,8 @@ static void output_other_tsv_files(
 	    exp(link->log_score), 
 	    exp(link->log_gene_score)
 	  );
-        } else {
-          // Print the link to the targets file only if it is the best RE for the TSS.
+        } else {	// TSS
+          // Print the link to the TSS targets file only if it is the best RE for the TSS.
 	  if (j==0 && link->best_re != 'T') continue;
 	  fprintf(outfiles[j],
 	    "%s\t"	// tss_id
@@ -1450,7 +1458,7 @@ static void output_other_tsv_files(
  * Add links for the current histone modification to the link table.
  *************************************************************************/
 static int update_link_table(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   int i_hist,			// current histone index
   LOCUS_TABLE_T *locus_table,
   TRANSCRIPT_TABLE_T *transcript_table,
@@ -1503,7 +1511,7 @@ static int update_link_table(
  * Get histone levels at loci used in links for the current histone modification.
  *************************************************************************/
 static void get_histone_levels(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   int i_hist,			// current histone index
   LOCUS_TABLE_T *locus_table,
   LINK_TABLE_T *link_table,
@@ -1608,7 +1616,7 @@ static void get_histone_levels(
  * Create table of transcripts sorted by genomic coordinates.
  *************************************************************************/
 static TRANSCRIPT_TABLE_T *create_transcript_table(
-  CISMAPPER_OPTIONS_T *options
+  TGENE_OPTIONS_T *options
 ) {
   int i, j, tissue_i;
   int n_tissues = get_num_strings(options->tissue_names);
@@ -1651,6 +1659,10 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
         annotations[i]->start = --annotations[i]->end;		// note adjustment of TSS by -1
       }
     }
+    // Set the transcript_id to the gene_id if using gene_ids.
+    if (options->use_gene_ids) {
+      annotations[i]->transcript_id = annotations[i]->gene_id;
+    }
     transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
     transcripts[i].expr = NULL;			// will hold the expression per tissue
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
@@ -1658,7 +1670,12 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     char *id = annotations[i]->transcript_id;
     HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
     if (hte) {
-      die("Annotation file entry %d contains the non-unique transcript_id \"%\".\n", i, id);
+      // non-unique allowed if using gene_ids but mark this as invalid
+      if (options->use_gene_ids) {	
+        transcripts[i].valid_type = false;
+      } else {
+	die("Annotation file entry %d contains the non-unique transcript_id \"%s\".\n", i, id);
+      }
     } else {
       hash_insert_str_value(id, &transcripts[i], ht_transcripts);
     }
@@ -1711,6 +1728,11 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
           if (entry->expr >= min_max_expression) {
              transcript->valid_expr = true;
 	   }
+           // Overwrite the start and end positions of the annotation object if using gene_ids.
+           if (options->use_gene_ids) {
+	     get_transcript_start(transcript) = entry->start;
+	     get_transcript_end(transcript) = entry->end;
+           }
         } // valid type
       } // known transcript
       // Free the expression entry.
@@ -1755,7 +1777,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
  * Output TSV file of expression for each transcript.
  *************************************************************************/
 static void output_transcript_tsv_file(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   TRANSCRIPT_TABLE_T *transcript_table
 ) {
   int i;
@@ -1787,7 +1809,7 @@ static void output_transcript_tsv_file(
  * Convert expression to log(1+expr).
  *************************************************************************/
 static void log_convert_transcript_table(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   TRANSCRIPT_TABLE_T *transcript_table
 ) {
   for (int i=0; i<transcript_table->n_transcripts; i++) {
@@ -1803,7 +1825,7 @@ static void log_convert_transcript_table(
  * Mark transcripts that are invalid for the current histone.
  *************************************************************************/
 static void prepare_transcript_table(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   int i_hist,
   TRANSCRIPT_TABLE_T *transcript_table
 ) {
@@ -1832,7 +1854,7 @@ static void prepare_transcript_table(
  * Convert histone level to log(1+histone_level).
  *************************************************************************/
 static void log_convert_locus_table(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   LOCUS_TABLE_T *locus_table
 ) {
   for (int i=0; i<locus_table->n_loci; i++) {
@@ -1848,7 +1870,7 @@ static void log_convert_locus_table(
  * Output TSV file of histone levels for each locus.
  *************************************************************************/
 static void output_histone_tsv_file(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   int i_hist,				// index of histone
   LOCUS_TABLE_T *locus_table
 ) {
@@ -1883,7 +1905,7 @@ static void output_histone_tsv_file(
  * Add links for the current histone modification to the link table.
  *************************************************************************/
 static void get_correlations(
-  CISMAPPER_OPTIONS_T *options,
+  TGENE_OPTIONS_T *options,
   int i_hist,			// index of current histone
   int first_link_index,		// current histone's links start here
   LINK_TABLE_T *link_table
@@ -1912,8 +1934,7 @@ static void get_correlations(
  * Entry point for tgene
  *************************************************************************/
 int main(int argc, char *argv[]) {
-
-  CISMAPPER_OPTIONS_T options;
+  TGENE_OPTIONS_T options;
   HTMLWR_T *html;
   JSONWR_T *json;
   
@@ -1960,7 +1981,7 @@ int main(int argc, char *argv[]) {
   } // histone
 
   // Finish the link table.
-  finish_link_table(&link_table);
+  finish_link_table(&options, &link_table);
 
   // Output the TSV and HTML files.
   output_links_tsv_file(&options, commandline, &link_table);		// sorts on gene score
