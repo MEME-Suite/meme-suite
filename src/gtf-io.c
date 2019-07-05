@@ -11,6 +11,7 @@
 #include "io.h"
 #include "utils.h"
 #include "regex-utils.h"
+#include "string-list.h"
 
 #define NUM_ALLOC 1000 /* Allocate how many GTF lines at once? */
 
@@ -43,6 +44,68 @@
 static const char* GTF_RE = "^" SPACES WORD TAB WORD TAB WORD TAB INT TAB INT TAB SCORE TAB STRAND TAB FRAME TAB NON_TAB "$"; 
 
 //
+// Parse an ID attribute field.
+// Strips off any quotation marks and any extension.
+// Sets the value if successful.
+// Returns true if successful, false otherwise.
+// 
+//	Field format:
+// 	<name> ["]<ID>[.<extension>]["]
+//
+static inline bool parse_id_attribute(
+  char *field, 
+  char *name, 
+  int name_len,
+  char **value
+) {
+  char *start=NULL, *end=NULL;
+
+  if ((start=strstr(field, name)) == NULL) return false;
+
+//FIXME
+fprintf(stderr, "%s= '%s'\n", name, start); 
+  start += name_len;
+  for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
+  if (*start == '\0') return false;
+  for (end=start; *end != '\0' && *end != '.' && *end != '"'; end++);
+  int len = (int) (end - start);
+
+  *value = strndup(start, len);
+  return(true);
+} // parse_id_attribute
+
+//
+// Parse a NAME attribute field.
+// Strips off any quotation marks.
+// Sets the value if successful.
+// Returns true if successful, false otherwise.
+// 
+//	Field format:
+// 	<name> ["]<NAME>]["]
+//
+static inline bool parse_name_attribute(
+  char *field, 
+  char *name, 
+  int name_len,
+  char **value
+) {
+  char *start=NULL, *end=NULL;
+
+  if ((start=strstr(field, name)) == NULL) return false;
+
+//FIXME
+fprintf(stderr, "%s= '%s'\n", name, start); 
+  start += name_len;
+  for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
+  if (*start == '\0') return false;
+  for (end=start; *end != '\0' && *end != '"'; end++);
+  int len = (int) (end - start);
+
+  *value = strndup(start, len);
+  return(true);
+} // parse_name_attribute
+
+//
 // Read a GTF file into memory.  
 // Returns the number of entries or -1 if there was a problem.
 //
@@ -51,8 +114,38 @@ int read_gtf_file(
   GTF_TYPE type,		// type of GTF file
   GTF_ENTRY_T*** gtf_entries
 ) {
+  int i;
   bool error = false;
+
+  // Set the number of matches expected for different attributes;
+  int expected_gtf_fields = 9;		// GTF records have 9 fields
+  int expected_gid_matches = 1;		// gene_id must be present
+  int expected_gnm_matches = 1;		// optional
+  int expected_tty_matches = 1;		// optional
+  switch (type) {
+    case CAGE:
+    case LONGPAP:
+      expected_gnm_matches = 0;
+      expected_tty_matches = 0;
+      break;
+    case GENCODE:
+      break;
+    default:
+      die("Unknown GTF file type."); 
+  }
+
+  // Not used
   regmatch_t matches[100];
+  int expected_gtf_matches = 10;
+  int expected_expr_matches = 1;
+  int expected_tid_matches = 1;
+  regex_t gid_reg;
+  regex_t tid_reg;
+  regex_t expr_reg;
+  regex_t gnm_reg;
+  regex_t tty_reg;
+  int len;
+if (0) {
 
   // Create the regex for parsing lines for this type of GTF file.
   regex_t gtf_reg;
@@ -110,6 +203,7 @@ int read_gtf_file(
       expected_expr_matches = 0;
       break;
   }
+}
     
   // Allocate space for the GTF entries.
   int num_allocated = NUM_ALLOC;
@@ -121,51 +215,86 @@ int read_gtf_file(
   while ((line = getline2(gtf_file)) != NULL) {
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()
-    memset(matches, 0, sizeof(regmatch_t)*(expected_gtf_matches+1));
 
-    // Parse the GTF line fields.
-    if (! regexec_or_die("GTF file line", &gtf_reg, line, expected_gtf_matches+1, matches, 0)) {
+    // Split the GTF line fields on tab.
+    STRING_LIST_T *fields = new_string_list_char_split('\t', line);
+    int nfields = get_num_strings(fields);
+
+//FIXME
+//fprintf(stderr, "nfields %d expected %d\n", nfields, expected_gtf_fields);
+//fprintf(stderr, "(1) %s (last) %s\n", get_nth_string(0, fields), get_nth_string(nfields-1, fields));
+    if (nfields != expected_gtf_fields) {
       error = true;
-      fprintf(stderr, "GTF file entry %d did not match the expected format.\n", n_entries+1);
+      fprintf(stderr, "GTF file entry %d has %d fields rather than the required %d.\n", 
+        n_entries+1, nfields, expected_gtf_fields);
       fprintf(stderr, "Entry: '%s'\n", line);
       break;
     }
-
     // Create the GTF entry and fill in from the non-attribute fields.
     GTF_ENTRY_T *gtf_entry = mm_malloc(sizeof(GTF_ENTRY_T));
-    gtf_entry->seqname = regex_str(matches+1, line);
-    gtf_entry->start = regex_int(matches+4, line, 0);
-    gtf_entry->end = regex_int(matches+5, line, 0);
-    gtf_entry->strand = regex_str(matches+8, line)[0];
+    gtf_entry->seqname = strdup(get_nth_string(0, fields));
+    gtf_entry->start = atol(get_nth_string(3, fields));
+    gtf_entry->end = atol(get_nth_string(4, fields));
+    gtf_entry->strand = get_nth_string(6, fields)[0];
     gtf_entry->gene_id = NULL;
     gtf_entry->gene_name = NULL;
     gtf_entry->transcript_id = NULL;
     gtf_entry->transcript_type = NULL;
     gtf_entry->expr = -1;
-    char *attributes = regex_str(matches+10, line); 
 
-    // Parse the attributes and add values to the GTF entry.
-    // gene_id
-    if (expected_gid_matches > 0) {
-      memset(matches, 0, sizeof(regmatch_t)*(expected_gid_matches+1));
-      if (! regexec_or_die("GTF attr gene id", &gid_reg, attributes, expected_gid_matches+1, matches, 0)) {
-	error = true;
-	fprintf(stderr, "GTF gene_id attribute in line %d did not match the expected format.\n", n_entries+1);
-	fprintf(stderr, "Attributes: '%s'\n", attributes);
-	break;
+//FIXME
+fprintf(stderr, "%s:%ld-%ld %c\n", gtf_entry->seqname, gtf_entry->start, gtf_entry->end, gtf_entry->strand);
+
+    // Split the attributes on semicolon
+    char *attributes = get_nth_string(8, fields);
+    STRING_LIST_T *attribute_fields = new_string_list_char_split(';', attributes);
+    int nattr = get_num_strings(attribute_fields);
+
+    // Parse the attributes.
+    for (i=0; i<nattr; i++) {
+      char *field = get_nth_string(i, attribute_fields);
+      // Get the gene ID.
+      if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
+	if (parse_id_attribute(field, "gene_id", 7, &(gtf_entry->gene_id))) {
+	  fprintf(stderr, "gtf->gene_id= '%s'\n", gtf_entry->gene_id);
+	  continue;
+     	}
       }
-      gtf_entry->gene_id = regex_str(matches+1, attributes);
+      // Get the gene name.
+      if (expected_gnm_matches > 0 && gtf_entry->gene_name == NULL) {
+	if (parse_name_attribute(field, "gene_name", 9, &(gtf_entry->gene_name))) {
+	  fprintf(stderr, "gtf->gene_name= '%s'\n", gtf_entry->gene_name);
+	  continue;
+        }
+      }
+    } // attributes
+
+    if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
+      error = true;
+      fprintf(stderr, "Valid GTF gene_id attribute was not found in line %d.\n", n_entries+1);
+      fprintf(stderr, "Attributes: '%s'\n", attributes);
+      break;
     }
+
+    if (expected_gnm_matches > 0 && gtf_entry->gene_name == NULL) {
+      error = true;
+      fprintf(stderr, "Valid GTF gene_name attribute was not found in line %d.\n", n_entries+1);
+      fprintf(stderr, "Attributes: '%s'\n", attributes);
+      break;
+    }
+//FIXME
+fprintf(stderr, "nattr %d\n", nattr);
+for (i=0;i<nattr;i++) fprintf(stderr, "%d: %s\n", i, get_nth_string(i, attribute_fields));
+exit(1);
+free_string_list(fields);
+free_string_list(attribute_fields);
+if (0) {
+    char *attributes = regex_str(matches+10, line); 
+    // Parse the attributes and add values to the GTF entry.
 
     // gene_name (optional)
     if (expected_gnm_matches > 0) {
       memset(matches, 0, sizeof(regmatch_t)*(expected_gnm_matches+1));
-      //if (! regexec_or_die("GTF attr gene name", &gnm_reg, attributes, expected_gnm_matches+1, matches, 0)) {
-	//error = true;
-	////fprintf(stderr, "GTF gene_name attribute in line %d did not match the expected format.\n", n_entries+1);
-	//fprintf(stderr, "Attributes: '%s'\n", attributes);
-	//break;
-      //}
       if (regexec_or_die("GTF attr gene name", &gnm_reg, attributes, expected_gnm_matches+1, matches, 0)) {
         gtf_entry->gene_name = regex_str(matches+1, attributes);
       }
@@ -229,6 +358,7 @@ int read_gtf_file(
     myfree(attributes);
 
   } // read GTF file
+} //
 
   // Return.
   if (error) { 

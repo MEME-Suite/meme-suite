@@ -1556,14 +1556,14 @@ static void get_histone_levels(
       if (strcmp("narrowPeak", file_name+strlen(file_name)-10) == 0) {
         bed_type = NARROWPEAK;
       }
+      DEBUG_FMT(NORMAL_VERBOSE, "Tissue: %s Histone file: %s ", tissue, file_name);
       n_bed = read_bed_file(histone_file, bed_type, &bed);
       if (n_bed <= 0) {
         fprintf(stderr, "\nNo valid entries found in histone BED file '%s'.\n", file_name);
         exit(1);
       }
       fclose(histone_file);
-
-      DEBUG_FMT(NORMAL_VERBOSE, "\rTissue: %s Histone file: %s Entries: %d\n", tissue, file_name, n_bed);
+      DEBUG_FMT(NORMAL_VERBOSE, "Entries: %d\n", n_bed);
 
       // Sort the histone bed entries by genomic start.
       if (n_bed > 0) qsort(bed, n_bed, sizeof(BED_ENTRY_T *), compare_bed_coords);
@@ -1629,7 +1629,9 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     die("Unable to open annotation file \"%s\" for reading.\n", options->annotation_file_name);
   }
   GTF_ENTRY_T **annotations = NULL;		// array of gtf entry pointers
+  DEBUG_FMT(NORMAL_VERBOSE, "Reading the annotation file '%s' ...\n", file_name); 
   int n_entries = read_gtf_file(annotation_file, GENCODE, &annotations);
+  DEBUG_MSG(NORMAL_VERBOSE, "\n");
   if (n_entries <= 0) {
     fprintf(stderr, "\nNo valid entries found in GTF annotation file '%s'.\n", options->annotation_file_name);
     exit(1);
@@ -1703,14 +1705,14 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
       die("Unable to open expression file \"%s\" for reading.\n", file_name);
     }
     GTF_ENTRY_T **expression = NULL;
+    DEBUG_FMT(NORMAL_VERBOSE, "Tissue: %s Expression file: %s ", tissue, file_name);
     int n_expr = read_gtf_file(expression_file, options->rna_source_type, &expression);
     if (n_expr <= 0) {
       fprintf(stderr, "\nNo valid entries found in GTF expression file '%s'.\n", file_name);
       exit(1);
     }
     fclose(expression_file);
-
-    DEBUG_FMT(NORMAL_VERBOSE, "Tissue: %s Expression file: %s Entries: %d\n", tissue, file_name, n_expr);
+    DEBUG_FMT(NORMAL_VERBOSE, "Entries: %d\n", n_expr);
 
     // Add the expression data for this tissue to each valid transcript.
     for (j=0; j<n_expr; j++) {
