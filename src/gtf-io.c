@@ -44,9 +44,9 @@
 static const char* GTF_RE = "^" SPACES WORD TAB WORD TAB WORD TAB INT TAB INT TAB SCORE TAB STRAND TAB FRAME TAB NON_TAB "$"; 
 
 //
-// Parse an ID attribute field.
+// Parse an ID or ID list attribute field.
 // Strips off any quotation marks and any extension.
-// Sets the value if successful.
+// Sets the value if successful to the (first) ID.
 // Returns true if successful, false otherwise.
 // 
 //	Field format:
@@ -63,11 +63,11 @@ static inline bool parse_id_attribute(
   if ((start=strstr(field, name)) == NULL) return false;
 
 //FIXME
-fprintf(stderr, "%s= '%s'\n", name, start); 
+//fprintf(stderr, "%s= '%s'\n", name, start); 
   start += name_len;
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
   if (*start == '\0') return false;
-  for (end=start; *end != '\0' && *end != '.' && *end != '"'; end++);
+  for (end=start; *end != '\0' && *end != '.' && *end != '"' && *end != ','; end++);
   int len = (int) (end - start);
 
   *value = strndup(start, len);
@@ -94,7 +94,7 @@ static inline bool parse_name_attribute(
   if ((start=strstr(field, name)) == NULL) return false;
 
 //FIXME
-fprintf(stderr, "%s= '%s'\n", name, start); 
+//fprintf(stderr, "%s= '%s'\n", name, start); 
   start += name_len;
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
   if (*start == '\0') return false;
@@ -104,6 +104,37 @@ fprintf(stderr, "%s= '%s'\n", name, start);
   *value = strndup(start, len);
   return(true);
 } // parse_name_attribute
+
+//
+// Parse an expression attribute field.
+// Strips off any quotation marks.
+// Sets the value if successful.
+// Returns true if successful, false otherwise.
+// 
+//	Field format:
+// 	<name>[12] ["]<value>["]
+//
+static inline bool parse_expr_attribute(
+  char *field, 
+  char *name, 
+  int name_len,
+  double *value
+) {
+  char *start=NULL, *end=NULL;
+
+  if ((start=strstr(field, name)) == NULL) return false;
+
+//FIXME
+//fprintf(stderr, "%s= '%s'\n", name, start); 
+  start += name_len;
+  if (*start == '1' || *start == '2') start++;		// <name>[12]
+  for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
+  if (*start == '\0') return false;
+
+  *value = strtod(start, NULL);
+  return(true);
+} // parse_expr_attribute
+
 
 //
 // Read a GTF file into memory.  
@@ -120,15 +151,18 @@ int read_gtf_file(
   // Set the number of matches expected for different attributes;
   int expected_gtf_fields = 9;		// GTF records have 9 fields
   int expected_gid_matches = 1;		// gene_id must be present
+  int expected_tid_matches = 1;
   int expected_gnm_matches = 1;		// optional
   int expected_tty_matches = 1;		// optional
+  int expected_expr_matches = 2;	// maximum number
   switch (type) {
+    case GENCODE:
+      expected_expr_matches = 0;
+      break;
     case CAGE:
     case LONGPAP:
       expected_gnm_matches = 0;
       expected_tty_matches = 0;
-      break;
-    case GENCODE:
       break;
     default:
       die("Unknown GTF file type."); 
@@ -137,73 +171,12 @@ int read_gtf_file(
   // Not used
   regmatch_t matches[100];
   int expected_gtf_matches = 10;
-  int expected_expr_matches = 1;
-  int expected_tid_matches = 1;
   regex_t gid_reg;
   regex_t tid_reg;
   regex_t expr_reg;
   regex_t gnm_reg;
   regex_t tty_reg;
   int len;
-if (0) {
-
-  // Create the regex for parsing lines for this type of GTF file.
-  regex_t gtf_reg;
-  int expected_gtf_matches = 10;
-  regcomp_or_die("GTF", &gtf_reg, GTF_RE, REG_EXTENDED);
-
-  // Create regular expression for gene_id attribute; must be present.
-  regex_t gid_reg;
-  int expected_gid_matches = 1;
-  regcomp_or_die("gene id", &gid_reg, "gene_id " ID, REG_EXTENDED);
-
-  // Create regular expression for transcript_id or trlist attribute; must be present.
-  regex_t tid_reg;
-  int expected_tid_matches = 1;
-  switch (type) {
-    case CAGE:
-      // just get first transcript_id in list
-      regcomp_or_die("transcript id", &tid_reg, "trlist " FIRST_ID, REG_EXTENDED);
-      break;
-    case LONGPAP:
-    case GENCODE:
-      regcomp_or_die("transcript id", &tid_reg, "transcript_id " ID, REG_EXTENDED);
-      break;
-    default:
-      die("Unknown GTF file type."); 
-  }
-
-  // Create regular expressions for gene_name and transcript_type attributes.
-  regex_t gnm_reg;
-  regex_t tty_reg;
-  int expected_gnm_matches = 1;
-  int expected_tty_matches = 1;
-  switch (type) {
-    case CAGE:
-    case LONGPAP:
-      expected_gnm_matches = 0;
-      expected_tty_matches = 0;
-    case GENCODE:
-      regcomp_or_die("gene name", &gnm_reg, "gene_name " GENE, REG_EXTENDED);
-      regcomp_or_die("transcript type", &tty_reg, "transcript_type " ID, REG_EXTENDED);
-      break;
-  }
-
-  // Create regular expression for expression attribute(s).
-  regex_t expr_reg;
-  int expected_expr_matches = 1;
-  switch (type) {
-    case LONGPAP:
-      regcomp_or_die("expression", &expr_reg, "[RF]PKM[12]? " NUM, REG_EXTENDED);
-      break;
-    case CAGE:
-      regcomp_or_die("expression", &expr_reg, "rpm[12] " NUM, REG_EXTENDED);
-      break;
-    case GENCODE:
-      expected_expr_matches = 0;
-      break;
-  }
-}
     
   // Allocate space for the GTF entries.
   int num_allocated = NUM_ALLOC;
@@ -243,109 +216,116 @@ if (0) {
     gtf_entry->expr = -1;
 
 //FIXME
-fprintf(stderr, "%s:%ld-%ld %c\n", gtf_entry->seqname, gtf_entry->start, gtf_entry->end, gtf_entry->strand);
+//fprintf(stderr, "%s:%ld-%ld %c\n", gtf_entry->seqname, gtf_entry->start, gtf_entry->end, gtf_entry->strand);
 
     // Split the attributes on semicolon
     char *attributes = get_nth_string(8, fields);
     STRING_LIST_T *attribute_fields = new_string_list_char_split(';', attributes);
     int nattr = get_num_strings(attribute_fields);
 
+    char *gene_id_tok = "gene_id";
+    int gene_id_len = strlen(gene_id_tok);
+    char *transcript_id_tok = type==CAGE ? "trlist" :"transcript_id";
+    int transcript_id_len = strlen(transcript_id_tok);
+    char *gene_name_tok = "gene_name";
+    int gene_name_len = strlen(gene_name_tok);
+    char *transcript_type_tok = "transcript_type";
+    int transcript_type_len = strlen(transcript_type_tok);
+    char *expression_tok = type==LONGPAP ? "RPKM" : "rpm";
+    int expression_len = strlen(expression_tok);
+
     // Parse the attributes.
-    for (i=0; i<nattr; i++) {
+    bool attr_error = false;
+    int n_required = expected_gid_matches + expected_tid_matches + expected_gnm_matches + expected_tty_matches + expected_expr_matches; 
+    int n_found = 0;
+    int n_expr_found = 0;
+    double expression[2];
+    for (i=0; (n_found < n_required) && i<nattr; i++) {
       char *field = get_nth_string(i, attribute_fields);
       // Get the gene ID.
       if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
-	if (parse_id_attribute(field, "gene_id", 7, &(gtf_entry->gene_id))) {
-	  fprintf(stderr, "gtf->gene_id= '%s'\n", gtf_entry->gene_id);
+	if (parse_id_attribute(field, gene_id_tok, gene_id_len, &(gtf_entry->gene_id))) {
+          n_found++;
+	  //fprintf(stderr, "%d gtf->gene_id= '%s'\n", n_found, gtf_entry->gene_id);
+	  continue;
+     	}
+      }
+      // Get the transcript ID.
+      if (expected_tid_matches > 0 && gtf_entry->transcript_id == NULL) {
+	if (parse_id_attribute(field, transcript_id_tok, transcript_id_len, &(gtf_entry->transcript_id))) {
+          n_found++;
+	  //fprintf(stderr, "%d gtf->transcript_id= '%s'\n", n_found, gtf_entry->transcript_id);
 	  continue;
      	}
       }
       // Get the gene name.
       if (expected_gnm_matches > 0 && gtf_entry->gene_name == NULL) {
-	if (parse_name_attribute(field, "gene_name", 9, &(gtf_entry->gene_name))) {
-	  fprintf(stderr, "gtf->gene_name= '%s'\n", gtf_entry->gene_name);
+	if (parse_name_attribute(field, gene_name_tok, gene_name_len, &(gtf_entry->gene_name))) {
+          n_found++;
+	  //fprintf(stderr, "%d gtf->gene_name= '%s'\n", n_found, gtf_entry->gene_name);
 	  continue;
         }
       }
+      // Get the transcript type.
+      if (expected_tty_matches > 0 && gtf_entry->transcript_type == NULL) {
+	if (parse_name_attribute(field, transcript_type_tok, transcript_type_len, &(gtf_entry->transcript_type))) {
+          n_found++;
+	  //fprintf(stderr, "%d gtf->transcript_type= '%s'\n", n_found, gtf_entry->transcript_type);
+	  continue;
+     	}
+      }
+      // Get the expression.
+      if (n_expr_found < expected_expr_matches) {
+	if (parse_expr_attribute(field, expression_tok, expression_len, &expression[n_expr_found])) {
+          n_found++;
+	  //fprintf(stderr, "%d expression[%d]= '%f'\n", n_found, n_expr_found, expression[n_expr_found]);
+          n_expr_found++;
+	  continue;
+     	}
+      }
     } // attributes
+//FIXME
+//fprintf(stderr, "short-circuit at i=%d nattr=%d\n", i, nattr);
 
-    if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
-      error = true;
-      fprintf(stderr, "Valid GTF gene_id attribute was not found in line %d.\n", n_entries+1);
-      fprintf(stderr, "Attributes: '%s'\n", attributes);
-      break;
+    // Average the (up to two) expression values.
+    if (n_expr_found == 1) {
+      gtf_entry->expr = expression[0];
+    } else if (n_expr_found == 2) {
+      gtf_entry->expr = (expression[0] + expression[1]) / 2.0;
     }
 
+    //
+    // Check that required attributes were set.
+    //
+    if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
+      attr_error = error = true;
+      fprintf(stderr, "Valid GTF gene ID attribute ('%s') was not found in line %d.\n", gene_id_tok, n_entries+1);
+    }
+    if (expected_tid_matches > 0 && gtf_entry->transcript_id == NULL) {
+      attr_error = error = true;
+      fprintf(stderr, "Valid GTF transcript ID attribute ('%s') was not found in line %d.\n", transcript_id_tok, n_entries+1);
+    }
     if (expected_gnm_matches > 0 && gtf_entry->gene_name == NULL) {
-      error = true;
-      fprintf(stderr, "Valid GTF gene_name attribute was not found in line %d.\n", n_entries+1);
+      attr_error = error = true;
+      fprintf(stderr, "Valid GTF gene name attribute ('%s') was not found in line %d.\n", gene_name_tok, n_entries+1);
+    }
+    if (expected_tty_matches > 0 && gtf_entry->transcript_type == NULL) {
+      attr_error = error = true;
+      fprintf(stderr, "Valid GTF transcript type attribute ('%s') was not found in line %d.\n", transcript_type_tok, n_entries+1);
+    }
+    if (expected_expr_matches > 0 && gtf_entry->expr == -1) {
+      attr_error = error = true;
+      fprintf(stderr, "Valid GTF expression attribute ('%s') was not found in line %d.\n", expression_tok, n_entries+1);
+    }
+    // Quit if there was a problem.
+    if (attr_error) {
       fprintf(stderr, "Attributes: '%s'\n", attributes);
       break;
     }
 //FIXME
-fprintf(stderr, "nattr %d\n", nattr);
-for (i=0;i<nattr;i++) fprintf(stderr, "%d: %s\n", i, get_nth_string(i, attribute_fields));
-exit(1);
-free_string_list(fields);
-free_string_list(attribute_fields);
-if (0) {
-    char *attributes = regex_str(matches+10, line); 
-    // Parse the attributes and add values to the GTF entry.
+//for (i=0;i<nattr;i++) fprintf(stderr, "%d: %s\n", i, get_nth_string(i, attribute_fields));
+//exit(1);
 
-    // gene_name (optional)
-    if (expected_gnm_matches > 0) {
-      memset(matches, 0, sizeof(regmatch_t)*(expected_gnm_matches+1));
-      if (regexec_or_die("GTF attr gene name", &gnm_reg, attributes, expected_gnm_matches+1, matches, 0)) {
-        gtf_entry->gene_name = regex_str(matches+1, attributes);
-      }
-    } 
-
-    // transcript_id
-    if (expected_tid_matches > 0) {
-      memset(matches, 0, sizeof(regmatch_t)*(expected_tid_matches+1));
-      if (! regexec_or_die("GTF attr transcript id", &tid_reg, attributes, expected_tid_matches+1, matches, 0)) {
-	error = true;
-	fprintf(stderr, "GTF transcript_id attribute in line %d did not match the expected format.\n", n_entries+1);
-	fprintf(stderr, "Attributes: '%s'\n", attributes);
-	break;
-      }
-      gtf_entry->transcript_id = regex_str(matches+1, attributes);
-    }
-
-    // transcript_type
-    if (expected_tty_matches > 0) {
-      memset(matches, 0, sizeof(regmatch_t)*(expected_tty_matches+1));
-      if (! regexec_or_die("GTF attr transcript id", &tty_reg, attributes, expected_tty_matches+1, matches, 0)) {
-	error = true;
-	fprintf(stderr, "GTF transcript_type attribute in line %d did not match the expected format.\n", n_entries+1);
-	fprintf(stderr, "Attributes: '%s'\n", attributes);
-	break;
-      }
-      gtf_entry->transcript_type = regex_str(matches+1, attributes);
-    }
-
-    // expression
-    if (expected_expr_matches > 0) {
-      double expr1 = 0;
-      double expr2 = 0;
-      memset(matches, 0, sizeof(regmatch_t)*(expected_expr_matches+1));
-      if (! regexec_or_die("GTF attr expression1", &expr_reg, attributes, expected_expr_matches+1, matches, 0)) {
-	error = true;
-	fprintf(stderr, "GTF expression attribute in line %d did not match the expected format.\n", n_entries+1);
-	fprintf(stderr, "Attributes: '%s'\n", attributes);
-	break;
-      }
-      expr1 = regex_dbl(matches+1, attributes);
-      // Look for possible second expression value in remainder of attribute.
-      int offset = matches[0].rm_eo;
-      memset(matches, 0, sizeof(regmatch_t)*(expected_expr_matches+1));
-      if (regexec_or_die("GTF attr expression2", &expr_reg, attributes+offset, expected_expr_matches+1, matches, 0)) {
-        expr2 = regex_dbl(matches+1, attributes+offset);
-      } 
-      // Average the (up to two) expression values.
-      gtf_entry->expr = (expr1 + expr2) / 2.0;
-    }
- 
     // Save the GTF entry, allocating more space if necessary.
     if (n_entries == num_allocated) {
       num_allocated += NUM_ALLOC;
@@ -355,10 +335,10 @@ if (0) {
 
     // free storage
     myfree(line);
-    myfree(attributes);
+    free_string_list(fields);
+    free_string_list(attribute_fields);
 
   } // read GTF file
-} //
 
   // Return.
   if (error) { 
