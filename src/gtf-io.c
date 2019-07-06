@@ -15,34 +15,6 @@
 
 #define NUM_ALLOC 1000 /* Allocate how many GTF lines at once? */
 
-// REGULAR EXPRESSION FRAGMENTS
-#define SPACES "[ ]*"			// allow leading spaces
-#define TAB "[ ]*\t[ ]*"		// allow spaces on either side of tab
-#define NON_TAB "([^\t]*)"		// non-tab field
-#define WORD "([^ \t]+)"		// WORDs are pretty free: just no spaces or tabs
-#define INT "([0-9]+)"			// positive integer
-#define SCORE "([.]|[+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)"	// floating point number or "."
-#define STRAND "([+-.])"		// +/- or "."
-#define FRAME "([012.])"		// 0-2 or "."
-// (POSSIBLY) QUOTED RE FRAGMENTS
-#define ID "[\"]?([^\".;]+)([.][0-9]+)?"		// (possibly) quoted ID (ends at semi)
-#define FIRST_ID "[\"]?([^\".,]+)([.][0-9]+)?"		// first ID in a (possibly) quoted list (ends at comma) 
-#define GENE "[\"]?([^\";]+)"				// (possibly) quoted gene name is anything but a quote or semi
-#define NUM "[\"]?([+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)" // (possibly) quoted floating point number
-
-// GTF REGULAR EXPRESSION
-// Match GTF entries
-// match[1] = seqname
-// match[2] = source 
-// match[3] = feature
-// match[4] = start
-// match[5] = end
-// match[6,7] = score (or ".")
-// match[8] = strand ([+-.])
-// match[9] = frame ([012.])
-// match[10] = attributes (list each entry ending in ";" and separated by one space)
-static const char* GTF_RE = "^" SPACES WORD TAB WORD TAB WORD TAB INT TAB INT TAB SCORE TAB STRAND TAB FRAME TAB NON_TAB "$"; 
-
 //
 // Parse an ID or ID list attribute field.
 // Strips off any quotation marks and any extension.
@@ -62,8 +34,6 @@ static inline bool parse_id_attribute(
 
   if ((start=strstr(field, name)) == NULL) return false;
 
-//FIXME
-//fprintf(stderr, "%s= '%s'\n", name, start); 
   start += name_len;
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
   if (*start == '\0') return false;
@@ -93,8 +63,6 @@ static inline bool parse_name_attribute(
 
   if ((start=strstr(field, name)) == NULL) return false;
 
-//FIXME
-//fprintf(stderr, "%s= '%s'\n", name, start); 
   start += name_len;
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
   if (*start == '\0') return false;
@@ -124,8 +92,6 @@ static inline bool parse_expr_attribute(
 
   if ((start=strstr(field, name)) == NULL) return false;
 
-//FIXME
-//fprintf(stderr, "%s= '%s'\n", name, start); 
   start += name_len;
   if (*start == '1' || *start == '2') start++;		// <name>[12]
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
@@ -135,14 +101,13 @@ static inline bool parse_expr_attribute(
   return(true);
 } // parse_expr_attribute
 
-
 //
 // Read a GTF file into memory.  
 // Returns the number of entries or -1 if there was a problem.
 //
 int read_gtf_file(
   FILE *gtf_file,
-  GTF_TYPE type,		// type of GTF file
+  GTF_TYPE type,			// type of GTF file
   GTF_ENTRY_T*** gtf_entries
 ) {
   int i;
@@ -155,29 +120,34 @@ int read_gtf_file(
   int expected_gnm_matches = 1;		// optional
   int expected_tty_matches = 1;		// optional
   int expected_expr_matches = 2;	// maximum number
+  char *gene_id_tok = "gene_id";
+  char *gene_name_tok = "gene_name";
+  char *transcript_id_tok = "transcript_id";
+  char *transcript_type_tok = "transcript_type";
+  char *expression_tok = "rpm";
   switch (type) {
     case GENCODE:
       expected_expr_matches = 0;
       break;
     case CAGE:
+      expected_gnm_matches = 0;
+      expected_tty_matches = 0;
+      transcript_id_tok = "trlist";
+      break;
     case LONGPAP:
       expected_gnm_matches = 0;
       expected_tty_matches = 0;
+      expression_tok = "PKM";
       break;
     default:
       die("Unknown GTF file type."); 
   }
+  int gene_id_len = strlen(gene_id_tok);
+  int transcript_id_len = strlen(transcript_id_tok);
+  int gene_name_len = strlen(gene_name_tok);
+  int transcript_type_len = strlen(transcript_type_tok);
+  int expression_len = strlen(expression_tok);
 
-  // Not used
-  regmatch_t matches[100];
-  int expected_gtf_matches = 10;
-  regex_t gid_reg;
-  regex_t tid_reg;
-  regex_t expr_reg;
-  regex_t gnm_reg;
-  regex_t tty_reg;
-  int len;
-    
   // Allocate space for the GTF entries.
   int num_allocated = NUM_ALLOC;
   *gtf_entries = (GTF_ENTRY_T**)mm_malloc(sizeof(GTF_ENTRY_T*) * num_allocated);
@@ -193,9 +163,7 @@ int read_gtf_file(
     STRING_LIST_T *fields = new_string_list_char_split('\t', line);
     int nfields = get_num_strings(fields);
 
-//FIXME
-//fprintf(stderr, "nfields %d expected %d\n", nfields, expected_gtf_fields);
-//fprintf(stderr, "(1) %s (last) %s\n", get_nth_string(0, fields), get_nth_string(nfields-1, fields));
+    // Check that it had the right number of fields.
     if (nfields != expected_gtf_fields) {
       error = true;
       fprintf(stderr, "GTF file entry %d has %d fields rather than the required %d.\n", 
@@ -203,6 +171,7 @@ int read_gtf_file(
       fprintf(stderr, "Entry: '%s'\n", line);
       break;
     }
+
     // Create the GTF entry and fill in from the non-attribute fields.
     GTF_ENTRY_T *gtf_entry = mm_malloc(sizeof(GTF_ENTRY_T));
     gtf_entry->seqname = strdup(get_nth_string(0, fields));
@@ -215,24 +184,10 @@ int read_gtf_file(
     gtf_entry->transcript_type = NULL;
     gtf_entry->expr = -1;
 
-//FIXME
-//fprintf(stderr, "%s:%ld-%ld %c\n", gtf_entry->seqname, gtf_entry->start, gtf_entry->end, gtf_entry->strand);
-
     // Split the attributes on semicolon
     char *attributes = get_nth_string(8, fields);
     STRING_LIST_T *attribute_fields = new_string_list_char_split(';', attributes);
     int nattr = get_num_strings(attribute_fields);
-
-    char *gene_id_tok = "gene_id";
-    int gene_id_len = strlen(gene_id_tok);
-    char *transcript_id_tok = type==CAGE ? "trlist" :"transcript_id";
-    int transcript_id_len = strlen(transcript_id_tok);
-    char *gene_name_tok = "gene_name";
-    int gene_name_len = strlen(gene_name_tok);
-    char *transcript_type_tok = "transcript_type";
-    int transcript_type_len = strlen(transcript_type_tok);
-    char *expression_tok = type==LONGPAP ? "RPKM" : "rpm";
-    int expression_len = strlen(expression_tok);
 
     // Parse the attributes.
     bool attr_error = false;
@@ -284,8 +239,6 @@ int read_gtf_file(
      	}
       }
     } // attributes
-//FIXME
-//fprintf(stderr, "short-circuit at i=%d nattr=%d\n", i, nattr);
 
     // Average the (up to two) expression values.
     if (n_expr_found == 1) {
@@ -322,9 +275,6 @@ int read_gtf_file(
       fprintf(stderr, "Attributes: '%s'\n", attributes);
       break;
     }
-//FIXME
-//for (i=0;i<nattr;i++) fprintf(stderr, "%d: %s\n", i, get_nth_string(i, attribute_fields));
-//exit(1);
 
     // Save the GTF entry, allocating more space if necessary.
     if (n_entries == num_allocated) {
