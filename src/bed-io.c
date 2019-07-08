@@ -10,35 +10,9 @@
 #include "bed-io.h"
 #include "io.h"
 #include "utils.h"
-#include "regex-utils.h"
+#include "string-list.h"
 
 #define NUM_ALLOC 1000 /* Allocate how many BED lines at once? */
-
-// REGULAR EXPRESSION FRAGMENTS
-#define SPACES "[ ]*"			// allow leading spaces
-#define TAB "[ ]*\t[ ]*"		// allow spaces on either side of tab
-#define TAB_OR_END "($|[ ]*\t[ ]*)"	// enforce end of entry or an new field
-#define WORD "([^ \t]+)"		// names are pretty free: just no spaces or tabs
-#define INT "([0-9]+)"			// positive integer
-#define M1_OR_INT "(-1|[0-9]+)"		// -1 or positive integer
-#define NUM "([+-]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)"	// floating point number
-#define STRAND "([+-.])"		// +/- or "."
-
-// REGULAR EXPRESSIONS
-// Match BED3/broadPeak/NarrowPeak BED entries
-// match[1] = chrom
-// match[2] = chromStart
-// match[3] = chromEnd
-// match[4] = name
-// match[5] = score
-// match[6] = strand
-// match[7,8] = signalValue
-// match[9,10] = pValue
-// match[10,11] = qValue
-// match[12] = peak
-static const char* BED3_RE = "^" SPACES WORD TAB INT TAB INT TAB_OR_END;
-static const char* BROADPEAK_RE = "^" SPACES WORD TAB INT TAB INT TAB WORD TAB INT TAB STRAND TAB NUM TAB NUM TAB NUM SPACES "$";
-static const char* NARROWPEAK_RE = "^" SPACES WORD TAB INT TAB INT TAB WORD TAB INT TAB STRAND TAB NUM TAB NUM TAB NUM TAB M1_OR_INT SPACES "$";
 
 //
 // Read a BED file into memory.  
@@ -51,22 +25,16 @@ int read_bed_file(
 ) {
   bool error = false;
 
-  // Create the regex for parsing lines for this type of BED file.
-  regex_t preg;
-  int expected_matches = 12;
-  regmatch_t matches[expected_matches+1];
+  int required_fields = 7;
   switch (type) {
     case BED3:
-      regcomp_or_die("BED3", &preg, BED3_RE, REG_EXTENDED);
-      expected_matches = 3;
+      required_fields = 3;
       break;
     case BROADPEAK:
-      regcomp_or_die("broadPeak", &preg, BROADPEAK_RE, REG_EXTENDED);
-      expected_matches = 10;
+      required_fields = 7;
       break;
     case NARROWPEAK:
-      regcomp_or_die("narrowPeak", &preg, NARROWPEAK_RE, REG_EXTENDED);
-      expected_matches = 12;
+      required_fields = 7;
       break;
     default:
       die("Unknown BED file type."); 
@@ -79,26 +47,35 @@ int read_bed_file(
   // Read in the BED file.
   char *line = NULL;
   int n_entries = 0;
+  STRING_LIST_T *fields;
   while ((line = getline2(bed_file)) != NULL) {
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()
-    memset(matches, 0, sizeof(regmatch_t)*(expected_matches+1));
-    if (! regexec_or_die("BED file line", &preg, line, 10, matches, 0)) {
+
+    // Split the BED line fields on tab.
+    fields = new_string_list_char_split('\t', line);
+    int nfields = get_num_strings(fields);
+
+    // Check that it had the right number of fields.
+    if (nfields < required_fields) {
       error = true;
-      fprintf(stderr, "BED file entry %d did not match the expected format.\n", n_entries+1);
+      fprintf(stderr, "BED file entry %d has only %d fields rather than the required %d.\n",
+        n_entries+1, nfields, required_fields);
       fprintf(stderr, "Entry: '%s'\n", line);
       break;
     }
 
     // Create the BED entry.
     BED_ENTRY_T *bed_entry = mm_malloc(sizeof(BED_ENTRY_T));
-    bed_entry->chrom = regex_str(matches+1, line);
-    bed_entry->chrom_start = regex_int(matches+2, line, 0);
-    bed_entry->chrom_end = regex_int(matches+3, line, 0);
+    bed_entry->chrom = strdup(get_nth_string(0, fields));
+    bed_entry->chrom_start = atol(get_nth_string(1, fields));
+    bed_entry->chrom_end = atol(get_nth_string(2, fields));
     if (type != BED3) {
-      bed_entry->signal_value = regex_dbl(matches+7, line);
+      bed_entry->signal_value = strtod(get_nth_string(6, fields), NULL);
     }
+    // free storage
     myfree(line);
+    free_string_list(fields);
 
     // Save the BED entry, allocating more space if necessary.
     if (n_entries == num_allocated) {
@@ -111,6 +88,7 @@ int read_bed_file(
   // Return.
   if (error) { 
     myfree(line);
+    free_string_list(fields);
     // Free space used by BED entries since there was an error;
     for (int i=0; i<n_entries; i++) free_bed_entry((*bed_entries)[i]);
     if (*bed_entries) myfree(*bed_entries);

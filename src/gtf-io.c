@@ -10,7 +10,6 @@
 #include "gtf-io.h"
 #include "io.h"
 #include "utils.h"
-#include "regex-utils.h"
 #include "string-list.h"
 
 #define NUM_ALLOC 1000 /* Allocate how many GTF lines at once? */
@@ -155,12 +154,13 @@ int read_gtf_file(
   // Read in the GTF file.
   char *line = NULL;
   int n_entries = 0;
+  STRING_LIST_T *fields, *attribute_fields;
   while ((line = getline2(gtf_file)) != NULL) {
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()
 
     // Split the GTF line fields on tab.
-    STRING_LIST_T *fields = new_string_list_char_split('\t', line);
+    fields = new_string_list_char_split('\t', line);
     int nfields = get_num_strings(fields);
 
     // Check that it had the right number of fields.
@@ -186,7 +186,7 @@ int read_gtf_file(
 
     // Split the attributes on semicolon
     char *attributes = get_nth_string(8, fields);
-    STRING_LIST_T *attribute_fields = new_string_list_char_split(';', attributes);
+    attribute_fields = new_string_list_char_split(';', attributes);
     int nattr = get_num_strings(attribute_fields);
 
     // Parse the attributes.
@@ -270,7 +270,8 @@ int read_gtf_file(
       attr_error = error = true;
       fprintf(stderr, "Valid GTF expression attribute ('%s') was not found in line %d.\n", expression_tok, n_entries+1);
     }
-    // Quit if there was a problem.
+
+    // Quit if there was a problem with the attributes.
     if (attr_error) {
       fprintf(stderr, "Attributes: '%s'\n", attributes);
       break;
@@ -293,6 +294,8 @@ int read_gtf_file(
   // Return.
   if (error) { 
     myfree(line);
+    free_string_list(fields);
+    free_string_list(attribute_fields);
     // Free space used by GTF entries since there was an error;
     for (int i=0; i<n_entries; i++) free_gtf_entry((*gtf_entries)[i]);
     if (*gtf_entries) myfree(*gtf_entries);
@@ -301,4 +304,5 @@ int read_gtf_file(
   } else {
     return n_entries;		// success
   }
+
 } // read_gtf_file
