@@ -40,6 +40,7 @@
 #define RCHUNK 1000
 #define HISTONE_FILE_NAME_FMT "^.*%s.*(broad|narrow)Peak$"
 #define EXPRESSION_FILE_NAME_FMT "^.*%s.*[.]gtf$"
+#define MAX_CHRM_LENGTH 1e9
 
 #define remove_trailing_slash(x) { \
   int len = strlen(x); \
@@ -84,6 +85,7 @@ typedef struct options {
   bool use_gene_ids;		// use gene_ids instead of transcript_ids
   int min_feature_count; 	// links must have this many tissues
   double min_max_expression; 	// max expression of target must be at least this
+  bool inc_closest_locus;	// include closest locus even for targets without valid expression
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   char *desc; 			// description of job
   char *fdesc;			// file containing description
@@ -98,6 +100,7 @@ typedef struct options {
 # define get_transcript_chrom(ptr) ((ptr)->annotation->seqname)
 # define get_transcript_start(ptr) ((ptr)->annotation->start)
 # define get_transcript_end(ptr) ((ptr)->annotation->end)
+# define get_transcript_id(ptr) ((ptr)->annotation->transcript_id)
 typedef struct transcript {
   GTF_ENTRY_T *annotation;		// GTF entry from annotation file
   double *expr;				// expression values per tissue
@@ -155,6 +158,7 @@ typedef struct link {
   char best_tss;
   double log_gene_score;
   int distance;
+  char closest_locus;
   char *histone;
   int  loci_per_tss;
   int num_tsses;
@@ -283,10 +287,11 @@ static void usage(bool msg, char *format, ...) {
     "                                          default: use 'transcript_id' field\n"
     "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
     "                                          default: %s\n"
-    "    --min-feature-count <mfc>      only consider links where there is both histone and\n"
+    "    --min-feature-count <mfc>      check that there is both histone and\n"
     "                                   expression data for at least this many tissues: default: %d\n"
     "    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
     "                                   the target to be included in the map; default: %f\n"
+    "    --inc-closest-locus            include closest locus even for targets without valid expression\n"
     "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
     "                                   output; default: %f\n"
     "    --desc <text>                  plain text description of the job\n"
@@ -323,8 +328,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
     OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
     OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, OPT_USE_GENE_IDS,
-    OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_MAX_HTML_SCORE, 
-    OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
+    OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, OPT_INC_CLOSEST_LOCUS,
+    OPT_MAX_HTML_SCORE, OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
   };
   struct option tgene_options[] = {
@@ -341,6 +346,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     {"use-gene-ids", no_argument, NULL, OPT_USE_GENE_IDS},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
     {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
+    {"inc-closest-locus", no_argument, NULL, OPT_INC_CLOSEST_LOCUS},
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
@@ -365,6 +371,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   options->use_gene_ids = false;
   options->min_feature_count = mfc;
   options->min_max_expression = mme;
+  options->inc_closest_locus = false;
   options->max_html_score = mhs;
   options->desc = NULL;
   options->fdesc = NULL;
@@ -416,6 +423,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
         break;
       case OPT_MIN_MAX_EXPRESSION:
 	options->min_max_expression = atof(optarg);
+        break;
+      case OPT_INC_CLOSEST_LOCUS:
+	options->inc_closest_locus = true;
         break;
       case OPT_MAX_HTML_SCORE:
 	options->max_html_score = atof(optarg);
@@ -522,9 +532,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   }
 
   // min-max-expression
-  //if (options->min_max_expression < 1) {
   if (options->min_max_expression < 0) {
-    usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 1.", 
+    usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 0.",
       options->min_max_expression);
   }
 
@@ -963,10 +972,10 @@ static int compare_gene_scores(
  *	-d	if same chromosome and locus starts upstream of transcript
  *	+d 	if same chromosome and locus starts at or downstream of transcript
  *************************************************************************/
-static int locus_to_trans_distance(
+static long locus_to_trans_distance(
  const LOCUS_T *locus,
  const TRANSCRIPT_T *trans,
- const int m			// maximum distance
+ const long m			// maximum distance
 ) {
 
   // Compare chromosome names.
@@ -1096,6 +1105,7 @@ static LINK_T *create_link(
   link->best_tss = 'F';
   link->log_gene_score = 0;
   link->distance = link_strand(link) == '+' ? distance : -distance;
+  link->closest_locus = 'F';
   link->histone = histone_name;
   link->loci_per_tss = 0;
   link->num_tsses = 0;
@@ -1122,11 +1132,12 @@ static void finish_link_table(
     exit(1);
   }
 
-  // Remove links with zero correlation (due to lack of variance in X or Y).
+  // Remove links with zero correlation (due to lack of variance in X or Y)
+  // unless the link is to the closest locus and we're including those.
   int curr_i = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    if (link->correlation != 0) links[curr_i++] = links[i];
+    if (link->correlation != 0 || (options->inc_closest_locus && link->closest_locus == 'T')) links[curr_i++] = links[i];
   }
   n_links = link_table->n_links = curr_i;  
   if (n_links == 0) {
@@ -1286,8 +1297,10 @@ static void output_links_tsv_file(
 
   // Print header.
   fprintf(outfile, 
-    "TSS_ID\tTSS_Locus\tStrand\tRE_Locus\tCorrelation\tScore\tRE_Score\t"
-    "Best_RE\tTSS_Score\tBest_TSS\tGene_Score\tDistance\tHistone\t"
+    "TSS_ID\tTSS_Locus\tStrand\tRE_Locus\t"
+    "Distance\tClosest_Locus\t"
+    "Correlation\tScore\tRE_Score\t"
+    "Best_RE\tTSS_Score\tBest_TSS\tGene_Score\tHistone\t"
     "Gene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_Gene\tNum_Genes\n");
 
   // Print lines.
@@ -1298,6 +1311,8 @@ static void output_links_tsv_file(
       "%s:%ld-%ld\t"	// tss_chrom:tss_start-tss_end
       "%c\t"	// strand
       "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
+      "%d\t"	// distance
+      "%c\t"	// closest_locus
       "%0.5f\t"	// correlation
       "%0.3e\t"	// score
       "%0.3e\t"	// re_score
@@ -1305,7 +1320,6 @@ static void output_links_tsv_file(
       "%0.3e\t"	// tss_score
       "%c\t"	// best_tss
       "%0.3e\t"	// gene_score
-      "%d\t"	// distance
       "%s\t"	// histone
       "%s\t"	// gene_id
       "%s\t"	// gene_name
@@ -1316,11 +1330,12 @@ static void output_links_tsv_file(
       "\n",
       link_tss_id(link), link_tss_chrom(link), link_tss_start(link), link_tss_end(link), link_strand(link),
       link_re_chrom(link), link_re_start(link), link_re_end(link),
+      link->distance, link->closest_locus,
       link->correlation, exp(link->log_score), 
       exp(link->log_re_score), link->best_re,
       exp(link->log_tss_score), link->best_tss,
       exp(link->log_gene_score),
-      link->distance, link->histone,
+      link->histone, 
       link_gene_id(link), link_gene_name(link),
       link->loci_per_tss, link->num_tsses, (int)(link->tsses_per_gene+0.5), link->num_genes
     );
@@ -1340,12 +1355,6 @@ static void output_other_tsv_files(
   int i, j, k;
   int n_links = link_table->n_links;
   LINK_T **links = link_table->links;
-  static char *headers[2] = 
-    {"Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\t"
-    "Score\tGene_Score\n", 
-    "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\t"
-    "Score\tTSS_Score\n"
-    };
   FILE *outfiles[2];
 
   // Create scratch space for file names.
@@ -1371,12 +1380,12 @@ static void output_other_tsv_files(
       }
       if (i==0) {	// gene file
         fprintf(outfiles[j], 
-          "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\t"
+          "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tClosest_Locus\tHistone\tCorrelation_Sign\t"
           "Score\tGene_Score\n" 
         );
       } else {		// TSS file
         fprintf(outfiles[j], 
-	  "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tHistone\tCorrelation_Sign\t"
+	  "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tClosest_Locus\tHistone\tCorrelation_Sign\t"
 	  "Score\tTSS_Score\n"
         );
       }
@@ -1397,6 +1406,7 @@ static void output_other_tsv_files(
 	    "%c\t"	// strand
 	    "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
 	    "%d\t"	// distance
+	    "%c\t"	// closest_locus
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
@@ -1408,6 +1418,7 @@ static void output_other_tsv_files(
 	    link_strand(link),
 	    link_re_chrom(link), link_re_start(link), link_re_end(link),
 	    link->distance, 
+	    link->closest_locus, 
 	    link->histone,
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
@@ -1423,6 +1434,7 @@ static void output_other_tsv_files(
 	    "%c\t"	// strand
 	    "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
 	    "%d\t"	// distance
+	    "%c\t"	// closest_locus
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
@@ -1434,6 +1446,7 @@ static void output_other_tsv_files(
 	    link_strand(link),
 	    link_re_chrom(link), link_re_start(link), link_re_end(link),
 	    link->distance, 
+	    link->closest_locus, 
 	    link->histone,
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
@@ -1476,16 +1489,31 @@ static int update_link_table(
 
   // METHOD: 
   // Note: This assumes that loci are non-overlapping!!!
-  //   1) advance locus index to first locus within distance or not upstream of current transcript.
-  //   2) linear search from locus index forward until locus too far downstream is reached
-  int locus_i = 0, trans_i = 0;
-  for (trans_i=0; trans_i<n_transcripts; trans_i++) {
+  //   For each transcript:
+  //     1) advance locus index to first locus within distance or not upstream of current transcript.
+  //     2) linear search from locus index forward until locus too far downstream is reached
+  //
+  int trans_i, locus_i;
+  for (trans_i=locus_i=0; trans_i<n_transcripts; trans_i++) {
+    TRANSCRIPT_T *transcript = &transcripts[trans_i];
+    // Skip transcripts with invalid max expression unless --inc-closest-locus given.
+    if (! options->inc_closest_locus && ! transcript->valid_expr) continue;		
+    // Initialize.
+    long distance;
+    long closest_locus_distance = MAX_CHRM_LENGTH;
+    int closest_locus_i = -1;
+    LINK_T *closest_locus_link = NULL;
+    // Back up one locus.
+    if (locus_i > 0) locus_i--;
     // Advance locus index until we find the first locus that
     // is within distance or whose start is not upstream of the transcript start.
-    int distance;
-    if (! transcripts[trans_i].valid_expr) continue;		// Skip: invalid max expression
     for ( ; locus_i < n_loci; locus_i++) {
-      distance = locus_to_trans_distance(&loci[locus_i], &transcripts[trans_i], max_distance);
+      distance = locus_to_trans_distance(&loci[locus_i], transcript, MAX_CHRM_LENGTH);
+      // Update the index of the closest locus.
+      if (labs(distance) < labs(closest_locus_distance)) {
+	closest_locus_i = locus_i;
+	closest_locus_distance = distance;
+      }
       if (distance >= -max_distance) break;
     }
     if (locus_i == n_loci) locus_i--;
@@ -1494,15 +1522,39 @@ static int update_link_table(
     // stopping at the first locus that is too far downstream of the transcript.
     int current_locus_i = locus_i;
     while (distance <= max_distance) {
-      if (distance >= -max_distance) {		// Found a link.
-        (void) create_link(link_table, &transcripts[trans_i], &loci[current_locus_i], histone_name, distance);
+      LINK_T *link = NULL;
+      if (distance >= -max_distance && transcript->valid_expr) {	// Found a valid distance+expression locus.
+        link = create_link(link_table, transcript, &loci[current_locus_i], histone_name, distance);
+      }
+      // Label the link (or future link) if this is the closest locus so far.
+      if (labs(distance) < labs(closest_locus_distance)) {
+	closest_locus_link = link;
+	closest_locus_i = current_locus_i;
+	closest_locus_distance = distance;
       }
       if (++current_locus_i == n_loci) {
         break;
       } else { 					// update distance
-        distance = locus_to_trans_distance(&loci[current_locus_i], &transcripts[trans_i], max_distance);
+        distance = locus_to_trans_distance(&loci[current_locus_i], transcript, max_distance);
       }
     } // link length
+
+    // Mark the link representing the closest locus if there is one.
+    if (closest_locus_link) {
+      closest_locus_link->closest_locus = 'T';
+    } else if (options->inc_closest_locus && current_locus_i < n_loci) {
+      // Search for a locus farther downstream.  Must be the current locus or none.
+      distance = locus_to_trans_distance(&loci[current_locus_i], transcript, MAX_CHRM_LENGTH);
+      if (labs(distance) < labs(closest_locus_distance)) {
+	closest_locus_i = current_locus_i;
+	closest_locus_distance = distance;
+      }
+    }
+    // Add the link for the closest locus if it doesn't exist yet if we're doing those.
+    if (options->inc_closest_locus && !closest_locus_link && closest_locus_i != -1) {
+      closest_locus_link = create_link(link_table, transcript, &loci[closest_locus_i], histone_name, closest_locus_distance);
+      closest_locus_link->closest_locus = 'T';
+    }
   } // transcript
   return(first_link_index);
 } // update_link_table
@@ -1666,8 +1718,11 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
       annotations[i]->transcript_id = annotations[i]->gene_id;
     }
     transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
-    transcripts[i].expr = NULL;			// will hold the expression per tissue
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
+    // will hold the expression per tissue
+    transcripts[i].expr = (options->inc_closest_locus && transcripts[i].valid_type) ? 
+      (double *) mm_calloc(n_tissues, sizeof(double)) : 
+      NULL;
     transcripts[i].valid_expr = false;		// set to true if min-max-expression satisfied
     char *id = annotations[i]->transcript_id;
     HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
@@ -1744,10 +1799,12 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   } // tissue_i (tissue)
 
   // Remove invalid transcripts from array.
+  // valid_expr is set here based on all tissues, and may be different later (a histone may use a subset).
   int n_valid = 0;
   for (i=0; i<n_entries; i++) {
-    if (transcripts[i].valid_type && transcripts[i].valid_expr && transcripts[i].expr) {
-      if (n_valid < i) transcripts[n_valid++] = transcripts[i]; 
+    if (transcripts[i].valid_type && (transcripts[i].valid_expr || options->inc_closest_locus)) {
+      if (n_valid < i) transcripts[n_valid] = transcripts[i]; 
+      n_valid++;
     }
   }
 
@@ -1797,7 +1854,6 @@ static void output_transcript_tsv_file(
   for (i=0; i<transcript_table->n_tissues; i++) fprintf(tt_file, "\t%s", get_nth_string(i, options->tissue_names));
   fprintf(tt_file, "\n");
   for (i=0; i<transcript_table->n_transcripts; i++) {
-    //if (transcript_table->transcripts[i].expr == NULL) continue;
     fprintf(tt_file, "%s", transcript_table->transcripts[i].annotation->transcript_id);
     for (int j=0; j<transcript_table->n_tissues; j++) {
       fprintf(tt_file, "\t%0.4f", transcript_table->transcripts[i].expr[j]);

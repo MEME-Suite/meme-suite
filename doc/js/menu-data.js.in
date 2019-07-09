@@ -452,6 +452,10 @@ MemeMenu.data = {
           "info": "SpaMo produces an HTML results file and a TSV results file.",
           "url": "doc/spamo-output-format.html"
         }, {
+          "title": "T-Gene output formats",
+          "info": "Tomtom produces an HTML results file, a Gene Targets TSV file, a Gene Elements TSV file, a TSS Targets TSV file, a TSS Elements TSV file and a Links TSV file.",
+          "url": "doc/tgene-output-format.html"
+        }, {
           "title": "Tomtom output formats",
           "info": "Tomtom produces an HTML results file, a TSV results file and a XML file containing all the significant matches for each motif.",
           "url": "doc/tomtom-output-format.html"

@@ -91,7 +91,7 @@
   'results/tgene2'
 );
 
-&test('tgene3', 'tgene Rxra Chr21, no H3k4me3',
+&test('tgene3', 'tgene Rxra Chr21, no H3k4me3, -inc-closest-locus',
   'tgene', '',
   ['-oc', 'results/tgene3', 'tgene/Rxra.bed', 
     '-rna-source', 'Cage',
@@ -101,6 +101,7 @@
     '-min-feature-count', 6,
     '-histone-names', 'H3k27ac',
     '-max-link-distances', '500000',
+    '-inc-closest-locus',
     '-desc', 'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only',
     '-verbosity', 1
   ],

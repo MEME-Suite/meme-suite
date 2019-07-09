@@ -286,8 +286,9 @@
               <td class="popt">--min-feature-count</td>
               <td><span class="pdat">mfc</span></td>
               <td>
-		T-Gene will only consider links where there is both histone and
-                expression data for at least this many tissues.
+		T-Gene will check that there is both histone and
+                expression data for at least this many tissues and
+		will exit with an error message if there is not.
 	      </td>
               <td>
 		8
@@ -309,6 +310,21 @@
 		2
               </td>
             </tr>
+            <tr>
+              <td class="popt">--inc-closest-locus</td>
+              <td></span></td>
+              <td>
+		T-Gene will include a link to the closest locus for each
+		valid transcript, even if the transcript does not satisfy
+		the expression requirement 
+                (see option <span class="popt">--min-max-expression</span>, above), 
+		and even if the locus does not meet the maximum link distance requirement 
+                (see option <span class="popt">--max-link-distances</span>, above).
+	      </td>
+              <td>
+		T-Gene only includes links that satisfy both the expression and
+		distance requirements.
+              </td>
             <tr>
               <td class="popt">--max-html-score</td>
               <td><span class="pdat">mhs</span></td>
