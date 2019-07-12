@@ -89,6 +89,8 @@ function post_load_setup() {
   $("filter_absolute_distance_le").disabled = !($("filter_on_absolute_distance").checked);
   $("filter_distance_ge").disabled = !($("filter_on_distance").checked);
   $("filter_distance_le").disabled = !($("filter_on_distance").checked);
+  $("filter_closest_locus").disabled = !($("filter_on_closest_locus").checked);
+  $("filter_closest_tss").disabled = !($("filter_on_closest_tss").checked);
   $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
   $("filter_score").disabled = !($("filter_on_score").checked);
   $("filter_gene_score").disabled = !($("filter_on_gene_score").checked);
@@ -101,6 +103,8 @@ function post_load_setup() {
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
+  toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
+  toggle_class(tbl, "hide_closest_tss", !$("show_closest_tss").checked);
   toggle_class(tbl, "hide_histone", !$("show_histone").checked);
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
   toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
@@ -441,6 +445,28 @@ function get_filter() {
     filter["distance_le"] = value2;
   }
 
+  // get the closest locus filter
+  filter["on_closest_locus"] = $("filter_on_closest_locus").checked;
+  pat = $("filter_closest_locus").value;
+  try {
+    filter["closest_locus"] = new RegExp(pat);
+    $("filter_closest_locus").className = "";
+  } catch (err) {
+    $("filter_closest_locus").className = "error";
+    filter["on_closest_locus"] = false;
+  }
+
+  // get the closest TSS filter
+  filter["on_closest_tss"] = $("filter_on_closest_tss").checked;
+  pat = $("filter_closest_tss").value;
+  try {
+    filter["closest_tss"] = new RegExp(pat);
+    $("filter_closest_tss").className = "";
+  } catch (err) {
+    $("filter_closest_tss").className = "error";
+    filter["on_closest_tss"] = false;
+  }
+
   // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
@@ -490,6 +516,8 @@ function filter_regulatory_link(filter, regulatory_link) {
     (regulatory_link["distance"] < filter["distance_ge"]) ||
     (regulatory_link["distance"] > filter["distance_le"]))
   ) return true;
+  if (filter["on_closest_locus"] && !filter["closest_locus"].test(regulatory_link["closest_locus"])) return true;
+  if (filter["on_closest_tss"] && !filter["closest_tss"].test(regulatory_link["closest_tss"])) return true;
   if (filter["on_correlation_sign"] && (regulatory_link["correlation_sign"] != filter["correlation_sign"])) return true;
   if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
   if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
@@ -518,6 +546,8 @@ function make_other_settings() {
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
+  $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
+  $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
   $("opt_max_html_score").textContent = data.options.max_html_score;
 } // make_other_settings
 
@@ -531,6 +561,8 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['strand'], 'col_strand');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
   add_text_cell(row, link['distance'], 'col_distance');
+  add_text_cell(row, link['closest_locus'], 'col_closest_locus');
+  add_text_cell(row, link['closest_tss'], 'col_closest_tss');
   add_text_cell(row, link['histone'], 'col_histone');
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');

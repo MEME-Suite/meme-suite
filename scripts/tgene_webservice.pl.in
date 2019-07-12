@@ -23,6 +23,8 @@ tgene_webservice - Run tgene in a restricted mode and create an index webpage.
 				    expression data for at least this many tissues: default: 7
     -min-max-expression <mme>       maximum expression of a target must be at least <mme> for
 				    the target to be included in the map; default: 2
+    -inc-closest-locus              include closest locus for all targets
+    -inc-closest-tss                include closest TSS (target) for all loci
     -max-html-score <mhs>           only include links with this score or better in the HTML
     
     Files present in the server tgene databases can be specified by appending 'db/'
@@ -51,7 +53,8 @@ my $locus_file;
 
 # options
 my ($tissues, $histone_root, $histone_names, $max_link_distances, $rna_source, $expression_root, 
-  $annotation_file_name, $transcript_types, $use_gene_ids, $min_feature_count, $min_max_expression, $max_html_score, 
+  $annotation_file_name, $transcript_types, $use_gene_ids, $min_feature_count, $min_max_expression, 
+  $inc_closest_locus, $inc_closest_tss, $max_html_score, 
   );
 
 #status page
@@ -78,6 +81,8 @@ my $opts_ok = do {
     'use-gene-ids' => \$use_gene_ids,
     'min-feature-count=i' => opt_integer(\$min_feature_count),
     'min-max-expression=i' => opt_integer(\$min_max_expression),
+    'inc-closest-locus' => \$inc_closest_locus,
+    'inc-closest-tss' => \$inc_closest_tss,
     'max-html-score=f' => opt_evalue(\$max_html_score)
   );
 };
@@ -134,6 +139,8 @@ push(@tgene_args, '--transcript-types', $transcript_types) if (defined($transcri
 push(@tgene_args, '--use-gene-ids') if (defined($use_gene_ids));
 push(@tgene_args, '--min-feature-count', $min_feature_count) if (defined($min_feature_count));
 push(@tgene_args, '--min-max-expression', $min_max_expression) if (defined($min_max_expression));
+push(@tgene_args, '--inc-closest-locus') if (defined($inc_closest_locus));
+push(@tgene_args, '--inc-closest-tss') if (defined($inc_closest_tss));
 push(@tgene_args, '--max-html-score', $max_html_score) if (defined($max_html_score));
 push(@tgene_args, '--fdesc', 'description') if (-e 'description');
 push(@tgene_args, $locus_file);

@@ -688,13 +688,13 @@ char* combine_string_list
   /* Allocate memory for the string. */
   combined_string = (char*)mm_calloc(string_length, sizeof(char));
 
-  /* Accumulate all the strings, with spaces between. */
+  /* Accumulate all the strings, with separators between. */
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     strcat(combined_string, get_nth_string(i_string, a_list));
     strcat(combined_string, separator);
   }
 
-  /* Remove the final space. */
+  /* Remove the final separator. */
   combined_string[strlen(combined_string) - strlen(separator)] = '\0';
 
   /* Return the string. */

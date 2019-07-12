@@ -28,7 +28,9 @@ table.regulatory_links * td.col_num_genes
 table.regulatory_links * td.col_correlation_sign,
 table.regulatory_links * td.col_strand,
 table.regulatory_links * td.col_best_re,
-table.regulatory_links * td.col_best_tss
+table.regulatory_links * td.col_best_tss,
+table.regulatory_links * td.col_closest_locus,
+table.regulatory_links * td.col_closest_tss
 {
   text-align: center;
   padding-right: 40px;
@@ -62,13 +64,19 @@ table.hide_strand .col_strand {
 }
 table.hide_re_locus .col_re_locus{
   display: none;
- }
+}
 table.hide_distance .col_distance{
   display: none;
- }
+}
+table.hide_closest_locus .col_closest_locus{
+  display: none;
+}
+table.hide_closest_tss .col_closest_tss{
+  display: none;
+}
 table.hide_histone .col_histone{
   display: none;
- }
+}
 table.hide_correlation .col_correlation {
   display: none;
 }

@@ -171,13 +171,22 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'distance':
       return(`
-	The distance between the TSS and the RE_locus, taking Strand into account, 
+	The distance between the TSS and the RE_Locus, taking Strand into account, 
 	so that negative distances mean the RE is upstream of the TSS.
       `);
     case 'closest-locus':
       return(`
-	Equal to 'T' if RE_locus is the closest locus to the TSS among
-	all the loci in your (RE) locus file.
+	Equal to 'T' or 't' if RE_Locus is the closest locus to the TSS among
+	all the loci in your (RE) locus file.  Lowercase 't' indicates
+	that the link was added even though it does not satisfy the
+	expression or distance constraints specified to T-Gene.
+      `);
+    case 'closest-tss':
+      return(`
+	Equal to 'T' or 't' if TSS_Locus is the closest TSS to RE_Locus among
+	all the (valid) TSS loci in your annotation file.  Lowercase 't' indicates
+	that the link was added even though it does not satisfy the
+	expression or distance constraints specified to T-Gene.
       `);
     case 'histone':
       return(`
@@ -274,6 +283,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
@@ -292,6 +302,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
@@ -309,6 +320,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_tgene_doc_text('re-score') + `</td> </tr>

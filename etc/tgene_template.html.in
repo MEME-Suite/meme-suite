@@ -69,6 +69,14 @@
       <p><script>print_tgene_doc_para("pop_distance", 'distance')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_closest_locus">
+      <p><script>print_tgene_doc_para("pop_closest_locus", 'closest-locus')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_closest_tss">
+      <p><script>print_tgene_doc_para("pop_closest_tss", 'closest-tss')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_histone">
       <p><script>print_tgene_doc_para("pop_histone", 'histone')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -222,6 +230,10 @@
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
               <th class="col_distance">Distance&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
+              <th class="col_closest_locus">Closest<br>Locus&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_closest_locus')"></div></th>
+              <th class="col_closest_tss">Closest<br>TSS&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_closest_TSS')"></div></th>
               <th class="col_histone">Histone&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
               <th class="col_correlation">Correlation&nbsp;<div class="help"
@@ -355,6 +367,24 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
+              <input type="checkbox" id="filter_on_closest_locus" value="1" 
+              onclick="toggle_filter(this, 'filter_closest_locus')">
+              <label for="filter_closest_locus" 
+                onclick="enable_filter('filter_on_closest_locus', 'filter_closest_locus')"
+                >Closest Locus matches</label>
+              <input type="text" id="filter_closest_locus" value=".*" size="8" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_closest_tss" value="1" 
+              onclick="toggle_filter(this, 'filter_closest_tss')">
+              <label for="filter_closest_tss" 
+                onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
+                >Closest TSS matches</label>
+              <input type="text" id="filter_closest_tss" value=".*" size="8" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
               <input type="checkbox" id="filter_on_correlation_sign" value="1" 
               onclick="toggle_filter(this, 'filter_correlation_sign')">
               <label for="filter_on_correlation_sign"
@@ -430,6 +460,16 @@
             <input type="checkbox" id="show_distance" value="1" 
             onclick="toggle_column('hide_distance')" checked>
             <label for="show_distance">Show Distance</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_closest_locus" value="1" 
+            onclick="toggle_column('hide_closest_locus')" checked>
+            <label for="show_closest_locus">Show Closest Locus</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_closest_tss" value="1" 
+            onclick="toggle_column('hide_closest_tss')" checked>
+            <label for="show_closest_tss">Show Closest TSS</label>
           </div>
           <div >
             <input type="checkbox" id="show_histone" value="1" 
@@ -575,6 +615,14 @@
 	<tr>
 	  <th>Minimum Maximum Expression</th>
 	  <td id="opt_min_max_expression"></td>
+	</tr>
+	<tr>
+	  <th>Include Closest Locus</th>
+	  <td id="opt_inc_closest_locus"></td>
+	</tr>
+	<tr>
+	  <th>Include Closest TSS</th>
+	  <td id="opt_inc_closest_tss"></td>
 	</tr>
 	<tr>
 	  <th>Maximum HTML Score</th>

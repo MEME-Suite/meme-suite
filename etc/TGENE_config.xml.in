@@ -16,10 +16,15 @@
         -annotation-file-name <afile>   annotation file name
         -annotation-type <atype>        type of annotation [Gencode|RefSeq]
         -transcript-types <ttypes>      types of transcript to use from annotation file
+        -use-gene-ids                   use the 'gene_id' field rather than 'transcript_id' field
+                                              to associate expression file and annotation file entries;
+                                              default: use 'transcript_id' field
         -min-feature-count <mfc>        only consider links where there is both histone and
                                               expression data for at least this many tissues: default: 7
         -min-max-expression <mme>       maximum expression of a target must be at least <mme> for
                                               the target to be included in the map; default: 2
+        -inc-closest-locus              include closest locus even for all targets
+        -inc-closest-tss                include closest TSS for all loci
         -max-html-score <mhs>           only include links with this score or better in the HTML
 
         Files present in the server tgene databases can be specified by appending 'db/'
@@ -78,6 +83,12 @@
           <default></default>
           <textDesc>annotation file name</textDesc>
         </param>
+        <flag>
+          <id>use-gene-ids</id>
+          <tag>-use-gene-ids</tag>
+          <textDesc>use the 'gene_id' field rather than 'transcript_id' field to associate expression file and annotation file entries</textDesc>
+          <default>false</default>
+        </flag>
         <param>
           <id>annotation-type</id>
           <tag>-annotation-type</tag>
@@ -106,6 +117,18 @@
           <default></default>
           <textDesc>maximum expression of a target must be at least this large for the target to be included in the map</textDesc>
         </param>
+        <flag>
+          <id>inc-closest-locus</id>
+          <tag>-inc-closet-locus</tag>
+          <textDesc>include closest locus for all targets</textDesc>
+          <default>false</default>
+        </flag>
+        <flag>
+          <id>inc-closest-tss</id>
+          <tag>-inc-closet-tss</tag>
+          <textDesc>include closest TSS (target) for all loci</textDesc>
+          <default>false</default>
+        </flag>
         <param>
           <id>max-html-score</id>
           <tag>-max-html-score</tag>
