@@ -1086,14 +1086,30 @@ static LOCUS_TABLE_T *initialize_locus_table(
   fclose(locus_file);
   DEBUG_FMT(NORMAL_VERBOSE, "Locus file contains %d entries.\n", n_loci);
 
+  // Sort the regulatory elements by genomic start.
+  qsort(reg_els, n_loci, sizeof(BED_ENTRY_T *), compare_bed_coords);
+
   //
-  // Create a hash table of the loci and remove duplicates.
+  // Create a hash table of the loci and remove duplicates and overlapping elements.
   //
   char *key;
-  HASH_TABLE ht_loci = hash_create(n_loci, NULL);
+  HASH_TABLE ht_loci = n_loci > 0 ? hash_create(n_loci, NULL) : NULL;
   int n_valid;
   for (i=n_valid=0; i<n_loci; i++) {
     BED_ENTRY_T *reg_el = reg_els[i];
+    BED_ENTRY_T *prev_reg_el = (i==0) ? NULL : reg_els[i-1];
+    // Check that this element does not overlap the previous one.
+    if (prev_reg_el && 
+      strcmp(get_bed_chrom(reg_el), get_bed_chrom(prev_reg_el)) == 0 &&
+      get_bed_start(reg_el) <= get_bed_end(prev_reg_el)
+    ) {				// overlap
+      fprintf(stderr, 
+        "Removing regulatory element locus %s:%ld-%ld because it overlaps with %s%ld-%ld\n", 
+        get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el),
+	get_bed_chrom(prev_reg_el), get_bed_start(prev_reg_el), get_bed_end(prev_reg_el)
+      );
+      continue;
+    }
     asprintf(&key, "%s:%ld-%ld", get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el));
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_loci);
     if (hte) {			// key already in hash table
@@ -1104,10 +1120,11 @@ static LOCUS_TABLE_T *initialize_locus_table(
       n_valid++;
     }
     free(key);
-  }
+  } // reg_el
+
   hash_destroy(ht_loci);
   n_loci = n_valid;
-  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_valid-n_loci);
+  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates and overlappers removed).\n", n_valid, n_valid-n_loci);
 
   // Create array of loci objects (element and its histone state).
   int n_tissues = get_num_strings(options->tissue_names);
@@ -1116,9 +1133,6 @@ static LOCUS_TABLE_T *initialize_locus_table(
     loci[i].reg_el = reg_els[i];		// pointer to the BED entry for this locus
     loci[i].histone_level = mm_calloc(n_tissues, sizeof(double));	// will hold the histone level per tissue
   }
-
-  // Sort the loci by genomic coordinate.
-  if (n_loci > 0) qsort(loci, n_loci, sizeof(LOCUS_T), compare_locus_coords);
 
   // Fill in the locus table and return it.
   LOCUS_TABLE_T *locus_table = mm_malloc(sizeof(LOCUS_TABLE_T));
@@ -1206,7 +1220,7 @@ static void finish_link_table(
       n_removed++;
     }
   }
-  if (n_removed > 0) DEBUG_FMT(NORMAL_VERBOSE, "Removing %d links due to zero correlation.\n", n_removed);
+  if (n_removed > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Removing %d links due to zero correlation.\n", n_removed);
   n_links = link_table->n_links = curr_i;  
   if (n_links == 0) {
     fprintf(stderr, "\nAll links were removed due to zero correlation.\n");
@@ -1218,7 +1232,7 @@ static void finish_link_table(
   if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_scores);
 
   // Get the number of REs per TSS and the best Score per TSS.
-  HASH_TABLE ht_tss_to_link = hash_create(n_links, NULL);
+  HASH_TABLE ht_tss_to_link = n_links > 0 ? hash_create(n_links, NULL) : NULL;
   bool have_tss_info = false;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
@@ -1269,7 +1283,7 @@ static void finish_link_table(
   if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_tss_scores);
 
   // Get the number of TSSes per Gene and the best TSS_Score per Gene.
-  HASH_TABLE ht_gene_to_link = hash_create(n_links, NULL);
+  HASH_TABLE ht_gene_to_link = n_links > 0 ? hash_create(n_links, NULL) : NULL;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     // Get the number of loci for this TSS.
@@ -1569,155 +1583,89 @@ static int update_link_table(
   // Add links to table if they satisfy the expression and distance criteria.
   // Add links to all closest loci if --inc-closest-loci given.
   //
-  DEBUG_MSG(NORMAL_VERBOSE, "Finding the closest loci to each TSS and creating links.\n");
-
-  HASH_TABLE ht_closest_locus = hash_create(n_transcripts, NULL);
+  DEBUG_MSG(NORMAL_VERBOSE, "  Finding the closest loci to each TSS and creating links.\n");
+  HASH_TABLE ht_closest_locus = hash_create(MAX(n_transcripts,1000), NULL);
   long *distance_to_locus = mm_malloc(n_transcripts * sizeof(long));
   long distance;
   long closest_locus_distance;
   int closest_locus_i = -1;
+  int first_valid_i = -1;
   int trans_i, locus_i;
+  bool closest_locus_found;
   for (trans_i=locus_i=0; trans_i<n_transcripts; trans_i++) {
     TRANSCRIPT_T *transcript = &transcripts[trans_i];	// current transcript;
 
-    // Back up locus to previous best.
+    // Loci for this TSS must come at or after the sooner of closest_locus_i or first_valid_i.
     if (closest_locus_i != -1) locus_i = closest_locus_i;
+    if (first_valid_i != -1) locus_i = MIN(locus_i, first_valid_i);
 
-    // Initialize new closest locus.
+    // Initialize the closest locus variables.
+    closest_locus_found = false;
     closest_locus_distance = -(MAX_CHRM_LENGTH+1);
     closest_locus_i = -1;
 
-    // Advance locus index until on next chromosome
-    // or until the absolute value of the distance increases.
+    // Advance locus index and save all valid links
+    // and closest locus links if --inc-closest-locus was given.
     for ( ; locus_i < n_loci; locus_i++) {
+      // Get distance.
       locus = &loci[locus_i];
       distance = locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
+
+      // If locus is on prior chromosome, we can't have a candidate closest_locus_i yet,
+      // so there is nothing to do for this locus.
       if (distance < -MAX_CHRM_LENGTH) continue;	// on prior chromosome
-      if (distance > MAX_CHRM_LENGTH) break;		// on next chromosome
-      // Valid link?
+
+      // Link meets distance and expression constraints?
+      // Create it and record its index if it is the first valid locus.
       if (labs(distance) <= max_distance && transcript->valid_expr) {
-        create_link(link_table, transcript, locus, histone_name, distance);
-      }
-      if (labs(distance) > labs(closest_locus_distance)) break;	// distance increased 
-      // Record if this is the closest locus so far for this TSS.
-      if (labs(distance) < labs(closest_locus_distance)) {
-        closest_locus_distance = distance;
-        closest_locus_i = locus_i;
-      }
-    }
-
-    // Done with all TSSes if remaining loci are on prior chromosomes.
-    if (closest_locus_i == -1 && distance < MAX_CHRM_LENGTH) closest_locus_i = n_loci+1;
-
-    // Create links for the the closest loci if // --inc-closest-locus was given.  
-    // Create distance entries in the closest locus hash table.
-    if (options->inc_closest_locus && closest_locus_i != -1) {
-      int tied_i;
-      for (tied_i=closest_locus_i; tied_i<n_loci; tied_i++) {
-	locus = &loci[tied_i];
-        distance = locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
-        if (labs(distance) > labs(closest_locus_distance)) break;
-        if (labs(distance) <= max_distance && transcript->valid_expr) {
-          // Valid link; created above already.
-        } else {
-  	  LINK_T *link = create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
-        }
+	create_link(link_table, transcript, locus, histone_name, distance);
+	if (first_valid_i == -1) first_valid_i = locus_i;
       }
 
-      // Create an entry in the closest locus hash table; key is <transcript_id>.
-      key = get_transcript_id(transcript);
-      distance_to_locus[trans_i] = closest_locus_distance;
-      hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
-    }
-  } // transcript
-
-//FIXME
-if (0) {
-  //
-  // Find the links satisfying the expression and distance constraints,
-  // while also finding the closest loci to each transcript regardless
-  // of those constraints.
-  // METHOD: 
-  // Note: This assumes that loci and transcripts are sorted in order of increasing
-  // start coordinate.
-  //   For each transcript:
-  //     1) advance locus index to first locus whose END is upstream of the downstream limit (>= -max_distance)
-  //     2) linear search from locus index forward until the locus START is too far downstream (> +max_distance)
-  //
-  HASH_TABLE ht_closest_locus = hash_create(n_transcripts, NULL);
-  long *distance_to_locus = mm_malloc(n_loci * sizeof(long));
-  for (trans_i=locus_i=0; trans_i<n_transcripts; trans_i++) {
-    TRANSCRIPT_T *transcript = &transcripts[trans_i];		// current transcript
-    // Skip transcripts with invalid max expression unless --inc-closest-locus given.
-    if (! options->inc_closest_locus && ! transcript->valid_expr) continue;		
-    // Initialize.
-    long distance;
-    long closest_locus_distance = MAX_CHRM_LENGTH;
-    int closest_locus_i = -1;
-    LINK_T *closest_locus_link = NULL;
-    // Back up one locus.
-    if (locus_i > 0) locus_i--;
-    // Advance locus index to the first locus whose END is less than max_distance upstream of the TSS.
-    for ( ; locus_i < n_loci; locus_i++) {
-      distance = locus_to_trans_distance(&loci[locus_i], transcript, MAX_CHRM_LENGTH);
-      if (distance >= -max_distance) {
-        break;
-      } else {
-	// Record this as the (possible) closest locus to the transcript.
+      // Have we already output the closest locus link(s)?
+      if (!closest_locus_found) {
+	// Record if this is the closest locus so far for this TSS.
 	if (labs(distance) < labs(closest_locus_distance)) {
-	  closest_locus_link = NULL;
-	  closest_locus_i = locus_i;
 	  closest_locus_distance = distance;
+	  closest_locus_i = locus_i;
 	}
-      }
-    }
+        // If this locus is farther from the TSS than the previous candidate
+        // for closest locus, or if this is the last locus, 
+        // we now know where the closest locus is.
+        // We record the closest locus in the hash table.
+        // If --inc-closest-locus was specified,
+	// we add the links for the closest_locus and possibly the one just after it
+        // We don't add anything if the closest link(s) were valid because the were already added.
+        if (labs(distance) > labs(closest_locus_distance) || locus_i == n_loci-1) {
+	  closest_locus_found = true;
+	  // Create an entry in the closest locus hash table; key is <transcript_id>.
+	  key = get_transcript_id(transcript);
+	  distance_to_locus[trans_i] = closest_locus_distance;
+	  hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
+	  // Create links for the the closest loci if --inc-closest-locus was given.  
+	  if (options->inc_closest_locus) {
+            int i, tied_i;
+            for (i=0,tied_i=closest_locus_i; i<2 && tied_i<n_loci; i++, tied_i++) {
+	      locus = &loci[tied_i];
+	      long distance = locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
+              if (distance == closest_locus_distance) {
+		if (labs(distance) <= max_distance && transcript->valid_expr) {
+		  // Do nothing; valid locus was already added.
+		} else {
+		  LINK_T *link = create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
+		}
+              }
+	    } // adding links starting at first closest locus
+	  } // adding closest locus links due to --inc-closest-locus
+        } // just found closest locus
+      } // closest_locus_found?
 
-//FIXME
-    if (locus_i == n_loci) break;
+      // Done with current transcript if locus is on next chromosome.
+      if (distance > MAX_CHRM_LENGTH) break;		// on next chromosome
 
-    // Do a linear search for loci within the specified distance,
-    // stopping at the first locus whose START is too far downstream of the transcript.
-    int current_locus_i = locus_i;
-    while (distance <= max_distance) {
-      LINK_T *link = NULL;
-      if (distance >= -max_distance && transcript->valid_expr) {	// Found a valid distance+expression locus.
-        link = create_link(link_table, transcript, &loci[current_locus_i], histone_name, distance);
-      }
-      // Label the link (or future link) if this is the closest locus so far.
-      if (labs(distance) < labs(closest_locus_distance)) {
-	closest_locus_link = link;
-	closest_locus_i = current_locus_i;
-	closest_locus_distance = distance;
-      }
-      if (++current_locus_i >= n_loci) break;
-      distance = locus_to_trans_distance(&loci[current_locus_i], transcript, MAX_CHRM_LENGTH);
-    } // link length
+    } // locus
 
-    // Mark the link representing the closest locus if there is one.
-    if (closest_locus_link != NULL) {
-      closest_locus_link->closest_locus = 'T';
-    } else if (options->inc_closest_locus && current_locus_i < n_loci) {
-      // Search for a locus farther downstream.  Must be the current locus or none.
-      distance = locus_to_trans_distance(&loci[current_locus_i], transcript, MAX_CHRM_LENGTH);
-      if (labs(distance) < labs(closest_locus_distance)) {
-	closest_locus_i = current_locus_i;
-	closest_locus_distance = distance;
-      }
-    }
-    // Add the link for the closest locus if it doesn't exist yet if we're including those.
-    if (options->inc_closest_locus && closest_locus_link==NULL && closest_locus_i != -1) {
-      closest_locus_link = create_link(link_table, transcript, &loci[closest_locus_i], histone_name, closest_locus_distance);
-      closest_locus_link->closest_locus = 't';
-    }
-
-    // Create an entry in the closest locus hash table; key is <locus>.
-    //asprintf(&key, "%s:%ld-%ld", get_transcript_id(transcript));
-    key = get_transcript_id(transcript);
-    distance_to_locus[trans_i] = closest_locus_distance;
-    hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
   } // transcript
-
-} //FIXME
 
   //
   // Create a hash table of the new links with the TSS and Locus values as the key.
@@ -1725,7 +1673,7 @@ if (0) {
   //
   int n_links = link_table->n_links;
   LINK_T **links = link_table->links;
-  HASH_TABLE ht_links = hash_create(n_links, NULL);
+  HASH_TABLE ht_links = hash_create(MAX(n_links,1000), NULL);
   for (i=first_link_index; i<n_links; i++) {
     LINK_T *link = links[i];
     asprintf(&key, "%s_%s:%ld-%ld", link_tss_id(link), link_re_chrom(link), link_re_start(link), link_re_end(link));
@@ -1743,9 +1691,8 @@ if (0) {
   //
   // Find the closest TSS(es) for each locus.  Save distances in a hash table.
   //
-  DEBUG_MSG(NORMAL_VERBOSE, "Finding the closest TSS(es) to each locus.\n");
-
-  HASH_TABLE ht_closest_tss = hash_create(n_loci, NULL);
+  DEBUG_MSG(NORMAL_VERBOSE, "  Finding the closest TSS(es) to each locus.\n");
+  HASH_TABLE ht_closest_tss = n_loci > 0 ? hash_create(n_loci, NULL) : NULL;
   long *distance_to_tss = mm_malloc(n_loci * sizeof(long));
   long closest_trans_distance;
   int closest_trans_i = -1;
@@ -1809,12 +1756,30 @@ if (0) {
   // Mark all the links with closest_locus and closest_tss.
   //
   n_links = link_table->n_links;
+  links = link_table->links;
   int link_i;
+  HASH_TABLE_ENTRY *hte;
+
   for (link_i=0; link_i<n_links; link_i++) {
     LINK_T *link = links[link_i];
-    // Get closest distance for this link's locus.
+
+    // Get closest distance to closest locus for this link's TSS.
+    key = link_tss_id(link);
+    hte = hash_lookup_str(key, ht_closest_locus);
+    if (hte) {
+      long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
+      // This link is to a closest Locus; label it.
+      if (labs(link->distance) == labs(*shortest_distance_ptr)) {
+        link->closest_locus = link_valid_expr(link) ? 'T' : 't';
+      }
+    } else {
+      fprintf(stderr, "Couldn't find TSS %s in the closest locus hash table.\n", key);
+      exit(1);
+    }
+
+    // Get closest distance to closest TSS for this link's locus.
     asprintf(&key, "%s:%ld-%ld", link_re_chrom(link), link_re_start(link), link_re_end(link));
-    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_closest_tss);
+    hte = hash_lookup_str(key, ht_closest_tss);
     if (hte) {
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
       // This link is to a closest TSS; label it.
@@ -1885,7 +1850,7 @@ static void get_histone_levels(
       if (strcmp("narrowPeak", file_name+strlen(file_name)-10) == 0) {
         bed_type = NARROWPEAK;
       }
-      DEBUG_FMT(NORMAL_VERBOSE, "Tissue: %s Histone file: %s ", tissue, file_name);
+      DEBUG_FMT(NORMAL_VERBOSE, "  Tissue: %s Histone file: %s ", tissue, file_name);
       n_bed = read_bed_file(histone_file, bed_type, &bed);
       if (n_bed <= 0) {
         fprintf(stderr, "\nNo valid entries found in histone BED file '%s'.\n", file_name);
@@ -1970,7 +1935,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   // Create a hash table of allowed transcript types to speed up checking this.
   STRING_LIST_T *allowed_types_list = new_string_list_char_split(',', options->transcript_types);
   int num_allowed_types = get_num_strings(allowed_types_list);
-  HASH_TABLE ht_allowed_types = hash_create(num_allowed_types, NULL);
+  HASH_TABLE ht_allowed_types = num_allowed_types > 0 ? hash_create(num_allowed_types, NULL) : NULL;
   for (i=0; i<num_allowed_types; i++) {
     hash_insert_str(get_nth_string(i, allowed_types_list), ht_allowed_types);
   }
@@ -1980,7 +1945,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   // and create a hash table to index it by transcript_id.
   // Mark transcripts that are not for allowed transcript type(s).
   TRANSCRIPT_T *transcripts = mm_malloc(sizeof(TRANSCRIPT_T) * n_entries);
-  HASH_TABLE ht_transcripts = hash_create(n_entries, NULL);
+  HASH_TABLE ht_transcripts = n_entries > 0 ? hash_create(n_entries, NULL) : NULL;
   DEBUG_FMT(NORMAL_VERBOSE, "Creating the transcript table with %d entries.\n", n_entries); 
   for (i=0; i<n_entries; i++) {
     // Reduce transcript to just the TSS if Cage.
@@ -2091,7 +2056,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
 
   // Create a new hash table from transcript_id to (sorted) transcript.
   hash_destroy(ht_transcripts);
-  ht_transcripts = hash_create(n_valid, NULL);
+  ht_transcripts = n_valid > 0 ? hash_create(n_valid, NULL) : NULL;
   for (i=0; i<n_valid; i++) {
     char *id = transcripts[i].annotation->transcript_id;
     hash_insert_str_value(id, &transcripts[i], ht_transcripts);
