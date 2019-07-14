@@ -1002,6 +1002,7 @@ static int compare_gene_scores(
  * Returns:
  *	-(m+1) 	if locus chromosome < transcript chromosome
  *	+(m+1) 	if locus chromosome > transcript chromosome
+ *	0	if they overlap
  *	-d	if same chromosome and locus starts upstream of transcript
  *	+d 	if same chromosome and locus starts at or downstream of transcript
  *************************************************************************/
@@ -1090,7 +1091,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
   qsort(reg_els, n_loci, sizeof(BED_ENTRY_T *), compare_bed_coords);
 
   //
-  // Create a hash table of the loci and remove duplicates and overlapping elements.
+  // Create a hash table of the loci and remove duplicates.
   //
   char *key;
   HASH_TABLE ht_loci = n_loci > 0 ? hash_create(n_loci, NULL) : NULL;
@@ -1098,22 +1099,10 @@ static LOCUS_TABLE_T *initialize_locus_table(
   for (i=n_valid=0; i<n_loci; i++) {
     BED_ENTRY_T *reg_el = reg_els[i];
     BED_ENTRY_T *prev_reg_el = (i==0) ? NULL : reg_els[i-1];
-    // Check that this element does not overlap the previous one.
-    if (prev_reg_el && 
-      strcmp(get_bed_chrom(reg_el), get_bed_chrom(prev_reg_el)) == 0 &&
-      get_bed_start(reg_el) <= get_bed_end(prev_reg_el)
-    ) {				// overlap
-      fprintf(stderr, 
-        "Removing regulatory element locus %s:%ld-%ld because it overlaps with %s%ld-%ld\n", 
-        get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el),
-	get_bed_chrom(prev_reg_el), get_bed_start(prev_reg_el), get_bed_end(prev_reg_el)
-      );
-      continue;
-    }
     asprintf(&key, "%s:%ld-%ld", get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el));
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_loci);
     if (hte) {			// key already in hash table
-      fprintf(stderr, "Removing duplicate regulatory element locus: %s\n", key);
+      DEBUG_FMT(NORMAL_VERBOSE, "Removing duplicate regulatory element locus: %s\n", key);
     } else {
       hash_insert_str_value(key, reg_el, ht_loci);	// value for this key is the reg_el
       if (n_valid < i) reg_els[n_valid] = reg_els[i];
@@ -1124,7 +1113,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
 
   hash_destroy(ht_loci);
   n_loci = n_valid;
-  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates and overlappers removed).\n", n_valid, n_valid-n_loci);
+  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_valid-n_loci);
 
   // Create array of loci objects (element and its histone state).
   int n_tissues = get_num_strings(options->tissue_names);
@@ -1630,13 +1619,13 @@ static int update_link_table(
 	  closest_locus_i = locus_i;
 	}
         // If this locus is farther from the TSS than the previous candidate
-        // for closest locus, or if this is the last locus, 
+        // for closest locus and is downstream, or if this is the last locus, 
         // we now know where the closest locus is.
         // We record the closest locus in the hash table.
         // If --inc-closest-locus was specified,
 	// we add the links for the closest_locus and possibly the one just after it
         // We don't add anything if the closest link(s) were valid because the were already added.
-        if (labs(distance) > labs(closest_locus_distance) || locus_i == n_loci-1) {
+        if (distance > labs(closest_locus_distance) || locus_i == n_loci-1) {
 	  closest_locus_found = true;
 	  // Create an entry in the closest locus hash table; key is <transcript_id>.
 	  key = get_transcript_id(transcript);
@@ -1644,16 +1633,20 @@ static int update_link_table(
 	  hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
 	  // Create links for the the closest loci if --inc-closest-locus was given.  
 	  if (options->inc_closest_locus) {
-            int i, tied_i;
-            for (i=0,tied_i=closest_locus_i; i<2 && tied_i<n_loci; i++, tied_i++) {
+            int tied_i;
+            for (tied_i=closest_locus_i; tied_i<n_loci; tied_i++) {
 	      locus = &loci[tied_i];
 	      long distance = locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
-              if (distance == closest_locus_distance) {
+              //if (distance == closest_locus_distance) {
+              if (labs(distance) == labs(closest_locus_distance)) {
 		if (labs(distance) <= max_distance && transcript->valid_expr) {
 		  // Do nothing; valid locus was already added.
 		} else {
 		  LINK_T *link = create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
 		}
+              } else if (distance > labs(closest_locus_distance)) {
+                // locus is too far downstream of TSS
+                break;
               }
 	    } // adding links starting at first closest locus
 	  } // adding closest locus links due to --inc-closest-locus
@@ -1796,6 +1789,7 @@ static int update_link_table(
   // Free space.
   hash_destroy(ht_links);
   hash_destroy(ht_closest_tss);
+  hash_destroy(ht_closest_locus);
   free(distance_to_tss);
 
   return(first_link_index);
@@ -1864,7 +1858,7 @@ static void get_histone_levels(
 
       // Update the used loci with this histone from the BED entries.
       // METHOD: 
-      // Note: This assumes that loci are sorted by genomic start and non-overlapping!!!
+      // Note: This assumes that loci are sorted by genomic start.
       // Note: This assumes that bed entries are sorted by genomic start.
       //   1) advance locus index to first locus that overlaps the current histone bed entry
       //   2) linear search from locus index forward until locus too far downstream is reached
@@ -1872,7 +1866,7 @@ static void get_histone_levels(
       for (bed_i=0; bed_i<n_bed; bed_i++) {
         BED_ENTRY_T *bed_entry = bed[bed_i];
 	// Advance locus index until we find the first locus that
-	// overlaps or whose start overlaps or is downstream of the bed entry.
+	// overlaps or is downstream of the bed entry.
 	int overlap;
 	for ( ; locus_i < n_loci; locus_i++) {
           if (loci[locus_i].used_in_link) {
@@ -1882,8 +1876,8 @@ static void get_histone_levels(
 	}
 	if (locus_i == n_loci) locus_i--;
 
-	// Do a linear search for loci within the specified distance,
-	// stopping at the first locus that is too far downstream of the bed entry.
+	// Do a linear search for loci stopping at the first locus 
+        // that is downstream of the bed entry.
 	int current_locus_i = locus_i;
 	while (overlap <= 0) {
 	  if (overlap == 0) {			// Found an overlap.
@@ -2040,16 +2034,19 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     free_string_list(file_names);
   } // tissue_i (tissue)
 
-  // Remove invalid transcripts from array.
+  // Remove transcripts with invalid transcript types from array.
+  // Count the number of transcripts with valid expression.
   DEBUG_MSG(NORMAL_VERBOSE, "  Removing transcripts for invalid transcript types from the table.\n");
   int n_valid = 0;
+  int n_valid_expr = 0;
   for (i=0; i<n_entries; i++) {
     if (transcripts[i].valid_type) {
       if (n_valid < i) transcripts[n_valid] = transcripts[i]; 
       n_valid++;
+      if (transcripts[i].valid_expr) n_valid_expr++;
     }
   }
-  DEBUG_FMT(NORMAL_VERBOSE, "  Transcript table now contains %d (valid) transcripts (%d removed).\n", n_valid, n_entries-n_valid); 
+  DEBUG_FMT(NORMAL_VERBOSE, "  Transcript table now contains %d transcripts (%d removed)\n  and %d meet expression constraint.\n", n_valid, n_entries-n_valid, n_valid_expr); 
 
   // Sort the transcripts by genomic coordinate.  Break ties by putting longest transcript first.
   if (n_valid > 0) qsort(transcripts, n_valid, sizeof(TRANSCRIPT_T), compare_transcript_coords);

@@ -7,8 +7,8 @@
       //@JSON_VAR data
       var data = {
         "version": "5.0.5",
-        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
-        "release": "Mon Jul 01 13:55:00 2019 -0700",
+        "revision": "adb8c32cbf7c64562ee061cc3b64e4b427a2b487",
+        "release": "Sat Mar 09 10:08:29 2019 -0800",
         "program": "T-Gene",
         "cmd": [
           "tgene", "-oc", "results/tgene3", "-rna-source", "Cage",
@@ -16,7 +16,7 @@
           "tgene/Expression", "-annotation-file-name",
           "tgene/gencode.v7.transcripts.chr21.gtf", "-min-feature-count", "6",
           "-histone-names", "H3k27ac", "-max-link-distances", "500000",
-          "-inc-closest-locus", "-desc",
+          "-inc-closest-locus", "-inc-closest-tss", "-desc",
           "'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only'",
           "-verbosity", "1", "tgene/Rxra.bed"
         ],
@@ -33,6 +33,8 @@
           "use_gene_ids": "false",
           "min_feature_count": 6,
           "min_max_expression": 2,
+          "inc_closest_locus": 1,
+          "inc_closest_tss": 1,
           "max_html_score": 0.05
         },
         "job_description": "Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only",
@@ -48,6 +50,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -1.14414e+07,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -66,6 +70,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -6.66208e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -84,6 +90,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -4.61882e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -102,6 +110,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -4.6188e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -120,6 +130,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -4.61878e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -138,6 +150,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -4.61879e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -156,6 +170,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -4.61882e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -174,6 +190,8 @@
             "strand": "+",
             "re_locus": "chr21:26794202-26794378",
             "distance": 6.29136e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -192,6 +210,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -5.16307e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -210,6 +230,8 @@
             "strand": "-",
             "re_locus": "chr21:26859705-26859881",
             "distance": -20664,
+            "closest_locus": "F",
+            "closest_tss": "T",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -228,6 +250,8 @@
             "strand": "-",
             "re_locus": "chr21:26949844-26950020",
             "distance": -110803,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -246,6 +270,8 @@
             "strand": "-",
             "re_locus": "chr21:26950910-26951086",
             "distance": -111869,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 0,
@@ -264,6 +290,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": 44663,
+            "closest_locus": "F",
+            "closest_tss": "T",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 1.27324e-306,
@@ -282,6 +310,8 @@
             "strand": "-",
             "re_locus": "chr21:26829801-26829977",
             "distance": 9064,
+            "closest_locus": "T",
+            "closest_tss": "T",
             "histone": "H3k27ac",
             "correlation": 0.806286,
             "score": 0.0255724,
@@ -300,6 +330,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -1.1211e+07,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 1,
             "score": 1.27324e-306,
@@ -318,6 +350,8 @@
             "strand": "+",
             "re_locus": "chr21:26794202-26794378",
             "distance": 3.95814e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.998538,
             "score": 5.17488e-13,
@@ -336,6 +370,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -653641,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.936379,
             "score": 0.000636342,
@@ -354,6 +390,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -653617,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.936379,
             "score": 0.000636342,
@@ -372,6 +410,8 @@
             "strand": "+",
             "re_locus": "chr21:44344072-44344248",
             "distance": 1.18454e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.915621,
             "score": 0.00179335,
@@ -390,6 +430,8 @@
             "strand": "-",
             "re_locus": "chr21:27107191-27107367",
             "distance": 4.20462e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.952571,
             "score": 0.000201069,
@@ -408,6 +450,8 @@
             "strand": "-",
             "re_locus": "chr21:27107191-27107367",
             "distance": 4.20497e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.853046,
             "score": 0.0112618,
@@ -426,6 +470,8 @@
             "strand": "-",
             "re_locus": "chr21:27107191-27107367",
             "distance": 4.20498e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.847664,
             "score": 0.0125749,
@@ -444,6 +490,8 @@
             "strand": "-",
             "re_locus": "chr21:44772800-44772976",
             "distance": 9252,
+            "closest_locus": "t",
+            "closest_tss": "t",
             "histone": "H3k27ac",
             "correlation": 0.895897,
             "score": 0.0037071,
@@ -462,6 +510,8 @@
             "strand": "-",
             "re_locus": "chr21:46359775-46359951",
             "distance": 1.38079e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.932358,
             "score": 0.00080152,
@@ -480,6 +530,8 @@
             "strand": "-",
             "re_locus": "chr21:27107191-27107367",
             "distance": 1.23146e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.837525,
             "score": 0.015281,
@@ -498,6 +550,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -1.86058e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.903865,
             "score": 0.00282758,
@@ -516,6 +570,8 @@
             "strand": "-",
             "re_locus": "chr21:44344072-44344248",
             "distance": -1.15681e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.876247,
             "score": 0.006553,
@@ -534,6 +590,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -294316,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.786903,
             "score": 0.0334622,
@@ -552,6 +610,8 @@
             "strand": "+",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.12522e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.894604,
             "score": 0.0038642,
@@ -570,6 +630,8 @@
             "strand": "+",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.12520e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.869407,
             "score": 0.0077842,
@@ -588,6 +650,8 @@
             "strand": "+",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.1791e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.794009,
             "score": 0.0304357,
@@ -606,6 +670,8 @@
             "strand": "+",
             "re_locus": "chr21:45616199-45616375",
             "distance": 20827,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.769014,
             "score": 0.0417686,
@@ -624,6 +690,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 3.0258e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.880854,
             "score": 0.00579555,
@@ -642,6 +710,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 3.02814e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.839241,
             "score": 0.0148013,
@@ -660,6 +730,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 3.02761e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.83417,
             "score": 0.0162441,
@@ -678,6 +750,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 2.99292e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.863061,
             "score": 0.0090425,
@@ -696,6 +770,8 @@
             "strand": "-",
             "re_locus": "chr21:45225482-45225658",
             "distance": 401623,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.773463,
             "score": 0.039611,
@@ -714,6 +790,8 @@
             "strand": "-",
             "re_locus": "chr21:45616199-45616375",
             "distance": 10906,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.769014,
             "score": 0.0417686,
@@ -732,6 +810,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -1.0417e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.799369,
             "score": 0.0282554,
@@ -750,6 +830,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -1.04173e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.798881,
             "score": 0.02845,
@@ -768,6 +850,8 @@
             "strand": "+",
             "re_locus": "chr21:46359775-46359951",
             "distance": -1.04173e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.798881,
             "score": 0.02845,
@@ -786,6 +870,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -7.80904e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.76607,
             "score": 0.0432291,
@@ -804,6 +890,8 @@
             "strand": "+",
             "re_locus": "chr21:26794202-26794378",
             "distance": -217211,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.83934,
             "score": 0.0147739,
@@ -822,6 +910,8 @@
             "strand": "+",
             "re_locus": "chr21:26859705-26859881",
             "distance": -151708,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.83934,
             "score": 0.0147739,
@@ -840,6 +930,8 @@
             "strand": "+",
             "re_locus": "chr21:26949844-26950020",
             "distance": -61569,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.83934,
             "score": 0.0147739,
@@ -858,6 +950,8 @@
             "strand": "+",
             "re_locus": "chr21:26950910-26951086",
             "distance": -60503,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.83934,
             "score": 0.0147739,
@@ -876,6 +970,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 3.12348e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -894,6 +990,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -4.0411e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.76446,
             "score": 0.0440389,
@@ -912,6 +1010,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.70758e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.768422,
             "score": 0.0420602,
@@ -930,6 +1030,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.70761e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.762298,
             "score": 0.0451389,
@@ -948,6 +1050,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -2.78549e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.875802,
             "score": 0.00662929,
@@ -966,6 +1070,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -2.78549e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.875802,
             "score": 0.00662929,
@@ -984,6 +1090,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -1.7986e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.77342,
             "score": 0.0396316,
@@ -1002,6 +1110,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -1.70573e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -1020,6 +1130,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -1.27102e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -1038,15 +1150,17 @@
             "strand": "+",
             "re_locus": "chr21:44596806-44596982",
             "distance": 283428,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.78814,
             "score": 0.0329242,
-            "re_score": 0.125334,
+            "re_score": 0.0955563,
             "best_re": "T",
             "tss_score": 1,
             "best_tss": "F",
             "gene_score": 1,
-            "loci_per_tss": 4,
+            "loci_per_tss": 3,
             "tsses_per_gene": 5
           }, {
             "gene_id": "ENSG00000160194",
@@ -1056,15 +1170,17 @@
             "strand": "+",
             "re_locus": "chr21:44596806-44596982",
             "distance": 283431,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.781593,
             "score": 0.0358257,
-            "re_score": 0.135784,
+            "re_score": 0.103673,
             "best_re": "T",
             "tss_score": 1,
             "best_tss": "F",
             "gene_score": 1,
-            "loci_per_tss": 4,
+            "loci_per_tss": 3,
             "tsses_per_gene": 5
           }, {
             "gene_id": "ENSG00000160194",
@@ -1074,15 +1190,17 @@
             "strand": "+",
             "re_locus": "chr21:44596806-44596982",
             "distance": 283375,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.806989,
             "score": 0.0253079,
-            "re_score": 0.0974531,
+            "re_score": 0.0740184,
             "best_re": "T",
             "tss_score": 1,
             "best_tss": "T",
             "gene_score": 1,
-            "loci_per_tss": 4,
+            "loci_per_tss": 3,
             "tsses_per_gene": 5
           }, {
             "gene_id": "ENSG00000160201",
@@ -1092,6 +1210,8 @@
             "strand": "-",
             "re_locus": "chr21:44344072-44344248",
             "distance": 183448,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.819025,
             "score": 0.0210159,
@@ -1110,6 +1230,8 @@
             "strand": "-",
             "re_locus": "chr21:44344072-44344248",
             "distance": 183426,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.81367,
             "score": 0.0228705,
@@ -1128,6 +1250,8 @@
             "strand": "-",
             "re_locus": "chr21:44344072-44344248",
             "distance": 183439,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.812167,
             "score": 0.0234072,
@@ -1146,6 +1270,8 @@
             "strand": "-",
             "re_locus": "chr21:44344072-44344248",
             "distance": 183431,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.813021,
             "score": 0.0231015,
@@ -1164,6 +1290,8 @@
             "strand": "+",
             "re_locus": "chr21:45225482-45225658",
             "distance": 16036,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.768052,
             "score": 0.0422428,
@@ -1182,6 +1310,8 @@
             "strand": "+",
             "re_locus": "chr21:45616199-45616375",
             "distance": 406753,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.759032,
             "score": 0.0468275,
@@ -1200,6 +1330,8 @@
             "strand": "+",
             "re_locus": "chr21:45225482-45225658",
             "distance": 16025,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.771418,
             "score": 0.0405953,
@@ -1218,6 +1350,8 @@
             "strand": "+",
             "re_locus": "chr21:45616199-45616375",
             "distance": 406742,
+            "closest_locus": "F",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.762087,
             "score": 0.0452471,
@@ -1236,6 +1370,8 @@
             "strand": "+",
             "re_locus": "chr21:45225482-45225658",
             "distance": -119231,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.773463,
             "score": 0.039611,
@@ -1254,6 +1390,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 1.8008e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.755092,
             "score": 0.0489077,
@@ -1272,6 +1410,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": 1.80078e+06,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.755124,
             "score": 0.0488909,
@@ -1290,6 +1430,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -240790,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.809868,
             "score": 0.0242408,
@@ -1308,6 +1450,8 @@
             "strand": "+",
             "re_locus": "chr21:37692476-37692652",
             "distance": 2.56599e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -1326,6 +1470,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.50648e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -1344,6 +1490,8 @@
             "strand": "-",
             "re_locus": "chr21:37692476-37692652",
             "distance": -3.50642e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": -0.77595,
             "score": 0.0384317,
@@ -1362,6 +1510,8 @@
             "strand": "+",
             "re_locus": "chr21:26794202-26794378",
             "distance": 1.13945e+07,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.764277,
             "score": 0.0441317,
@@ -1380,6 +1530,8 @@
             "strand": "+",
             "re_locus": "chr21:26794202-26794378",
             "distance": 1.13944e+07,
+            "closest_locus": "T",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.764277,
             "score": 0.0441317,
@@ -1398,6 +1550,8 @@
             "strand": "-",
             "re_locus": "chr21:45616199-45616375",
             "distance": -36245,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.769014,
             "score": 0.0417686,
@@ -1416,6 +1570,8 @@
             "strand": "-",
             "re_locus": "chr21:45616199-45616375",
             "distance": -36241,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.769014,
             "score": 0.0417686,
@@ -1434,6 +1590,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -7.62936e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.789504,
             "score": 0.0323365,
@@ -1452,6 +1610,8 @@
             "strand": "-",
             "re_locus": "chr21:26794202-26794378",
             "distance": -7.62938e+06,
+            "closest_locus": "t",
+            "closest_tss": "F",
             "histone": "H3k27ac",
             "correlation": 0.797103,
             "score": 0.0291663,
@@ -1467,7 +1627,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.0.5";
+var site_url = "http://localhost:8080/meme_5.0.4";
 
     </script>
     <script type="text/javascript">
@@ -2321,13 +2481,22 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'distance':
       return(`
-	The distance between the TSS and the RE_locus, taking Strand into account, 
+	The distance between the TSS and the RE_Locus, taking Strand into account, 
 	so that negative distances mean the RE is upstream of the TSS.
       `);
     case 'closest-locus':
       return(`
-	Equal to 'T' if RE_locus is the closest locus to the TSS among
-	all the loci in your (RE) locus file.
+	Equal to 'T' or 't' if RE_Locus is the closest locus to the TSS among
+	all the loci in your (RE) locus file.  Lowercase 't' indicates
+	that the link was added even though it does not satisfy the
+	expression constraint specified to T-Gene.
+      `);
+    case 'closest-tss':
+      return(`
+	Equal to 'T' or 't' if TSS_Locus is the closest TSS to RE_Locus among
+	all the (valid) TSS loci in your annotation file.  Lowercase 't' indicates
+	that the link was added even though it does not satisfy the
+	expression constraint specified to T-Gene.
       `);
     case 'histone':
       return(`
@@ -2424,6 +2593,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
@@ -2442,6 +2612,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
@@ -2459,6 +2630,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_tgene_doc_text('re-score') + `</td> </tr>
@@ -3698,6 +3870,8 @@ function post_load_setup() {
   $("filter_absolute_distance_le").disabled = !($("filter_on_absolute_distance").checked);
   $("filter_distance_ge").disabled = !($("filter_on_distance").checked);
   $("filter_distance_le").disabled = !($("filter_on_distance").checked);
+  $("filter_closest_locus").disabled = !($("filter_on_closest_locus").checked);
+  $("filter_closest_tss").disabled = !($("filter_on_closest_tss").checked);
   $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
   $("filter_score").disabled = !($("filter_on_score").checked);
   $("filter_gene_score").disabled = !($("filter_on_gene_score").checked);
@@ -3710,6 +3884,8 @@ function post_load_setup() {
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
+  toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
+  toggle_class(tbl, "hide_closest_tss", !$("show_closest_tss").checked);
   toggle_class(tbl, "hide_histone", !$("show_histone").checked);
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
   toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
@@ -4050,6 +4226,28 @@ function get_filter() {
     filter["distance_le"] = value2;
   }
 
+  // get the closest locus filter
+  filter["on_closest_locus"] = $("filter_on_closest_locus").checked;
+  pat = $("filter_closest_locus").value;
+  try {
+    filter["closest_locus"] = new RegExp(pat);
+    $("filter_closest_locus").className = "";
+  } catch (err) {
+    $("filter_closest_locus").className = "error";
+    filter["on_closest_locus"] = false;
+  }
+
+  // get the closest TSS filter
+  filter["on_closest_tss"] = $("filter_on_closest_tss").checked;
+  pat = $("filter_closest_tss").value;
+  try {
+    filter["closest_tss"] = new RegExp(pat);
+    $("filter_closest_tss").className = "";
+  } catch (err) {
+    $("filter_closest_tss").className = "error";
+    filter["on_closest_tss"] = false;
+  }
+
   // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
@@ -4099,6 +4297,8 @@ function filter_regulatory_link(filter, regulatory_link) {
     (regulatory_link["distance"] < filter["distance_ge"]) ||
     (regulatory_link["distance"] > filter["distance_le"]))
   ) return true;
+  if (filter["on_closest_locus"] && !filter["closest_locus"].test(regulatory_link["closest_locus"])) return true;
+  if (filter["on_closest_tss"] && !filter["closest_tss"].test(regulatory_link["closest_tss"])) return true;
   if (filter["on_correlation_sign"] && (regulatory_link["correlation_sign"] != filter["correlation_sign"])) return true;
   if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
   if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
@@ -4127,6 +4327,8 @@ function make_other_settings() {
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
+  $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
+  $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
   $("opt_max_html_score").textContent = data.options.max_html_score;
 } // make_other_settings
 
@@ -4140,6 +4342,8 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['strand'], 'col_strand');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
   add_text_cell(row, link['distance'], 'col_distance');
+  add_text_cell(row, link['closest_locus'], 'col_closest_locus');
+  add_text_cell(row, link['closest_tss'], 'col_closest_tss');
   add_text_cell(row, link['histone'], 'col_histone');
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
@@ -4247,7 +4451,9 @@ table.regulatory_links * td.col_num_genes
 table.regulatory_links * td.col_correlation_sign,
 table.regulatory_links * td.col_strand,
 table.regulatory_links * td.col_best_re,
-table.regulatory_links * td.col_best_tss
+table.regulatory_links * td.col_best_tss,
+table.regulatory_links * td.col_closest_locus,
+table.regulatory_links * td.col_closest_tss
 {
   text-align: center;
   padding-right: 40px;
@@ -4281,13 +4487,19 @@ table.hide_strand .col_strand {
 }
 table.hide_re_locus .col_re_locus{
   display: none;
- }
+}
 table.hide_distance .col_distance{
   display: none;
- }
+}
+table.hide_closest_locus .col_closest_locus{
+  display: none;
+}
+table.hide_closest_tss .col_closest_tss{
+  display: none;
+}
 table.hide_histone .col_histone{
   display: none;
- }
+}
 table.hide_correlation .col_correlation {
   display: none;
 }
@@ -4665,6 +4877,14 @@ table.navigation * td
       <p><script>print_tgene_doc_para("pop_distance", 'distance')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_closest_locus">
+      <p><script>print_tgene_doc_para("pop_closest_locus", 'closest-locus')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_closest_tss">
+      <p><script>print_tgene_doc_para("pop_closest_tss", 'closest-tss')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_histone">
       <p><script>print_tgene_doc_para("pop_histone", 'histone')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -4728,7 +4948,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.0.4/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.4/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
@@ -4818,6 +5038,10 @@ table.navigation * td
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
               <th class="col_distance">Distance&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
+              <th class="col_closest_locus">Closest<br>Locus&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_closest_locus')"></div></th>
+              <th class="col_closest_tss">Closest<br>TSS&nbsp;<div class="help"
+                  onclick="help_popup(this, 'pop_closest_TSS')"></div></th>
               <th class="col_histone">Histone&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
               <th class="col_correlation">Correlation&nbsp;<div class="help"
@@ -4951,6 +5175,24 @@ table.navigation * td
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
+              <input type="checkbox" id="filter_on_closest_locus" value="1" 
+              onclick="toggle_filter(this, 'filter_closest_locus')">
+              <label for="filter_closest_locus" 
+                onclick="enable_filter('filter_on_closest_locus', 'filter_closest_locus')"
+                >Closest Locus matches</label>
+              <input type="text" id="filter_closest_locus" value=".*" size="8" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_closest_tss" value="1" 
+              onclick="toggle_filter(this, 'filter_closest_tss')">
+              <label for="filter_closest_tss" 
+                onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
+                >Closest TSS matches</label>
+              <input type="text" id="filter_closest_tss" value=".*" size="8" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
               <input type="checkbox" id="filter_on_correlation_sign" value="1" 
               onclick="toggle_filter(this, 'filter_correlation_sign')">
               <label for="filter_on_correlation_sign"
@@ -5026,6 +5268,16 @@ table.navigation * td
             <input type="checkbox" id="show_distance" value="1" 
             onclick="toggle_column('hide_distance')" checked>
             <label for="show_distance">Show Distance</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_closest_locus" value="1" 
+            onclick="toggle_column('hide_closest_locus')" checked>
+            <label for="show_closest_locus">Show Closest Locus</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_closest_tss" value="1" 
+            onclick="toggle_column('hide_closest_tss')" checked>
+            <label for="show_closest_tss">Show Closest TSS</label>
           </div>
           <div >
             <input type="checkbox" id="show_histone" value="1" 
@@ -5171,6 +5423,14 @@ table.navigation * td
 	<tr>
 	  <th>Minimum Maximum Expression</th>
 	  <td id="opt_min_max_expression"></td>
+	</tr>
+	<tr>
+	  <th>Include Closest Locus</th>
+	  <td id="opt_inc_closest_locus"></td>
+	</tr>
+	<tr>
+	  <th>Include Closest TSS</th>
+	  <td id="opt_inc_closest_tss"></td>
 	</tr>
 	<tr>
 	  <th>Maximum HTML Score</th>
