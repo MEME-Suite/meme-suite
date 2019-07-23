@@ -230,9 +230,15 @@
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
               <th class="col_distance">Distance<br><div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
+<!--
               <th class="col_closest_locus">Closest<br>Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_closest_locus')"></div></th>
               <th class="col_closest_tss">Closest<br>TSS<br><div class="help"
+                  onclick="help_popup(this, 'pop_closest_tss')"></div></th>
+-->
+              <th class="col_closest_locus">CL<br><div class="help"
+                  onclick="help_popup(this, 'pop_closest_locus')"></div></th>
+              <th class="col_closest_tss">CT<br><div class="help"
                   onclick="help_popup(this, 'pop_closest_tss')"></div></th>
               <th class="col_histone">Histone<br><div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
