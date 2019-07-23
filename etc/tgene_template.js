@@ -1,14 +1,15 @@
 var sort_table = {
   "regulatory_link": [
-    {"name": "Gene Score", "fn": sort_gene_score, "priority": 2},
-    {"name": "Score", "fn": sort_score, "priority": 1},
+    {"name": "Score", "fn": sort_score, "priority": 2},
+    {"name": "Gene Score", "fn": sort_gene_score, "priority": 1},
     {"name": "Gene ID", "fn": sort_gene_id},
     {"name": "Gene Name", "fn": sort_gene_name},
     {"name": "TSS ID", "fn": sort_tss_id},
     {"name": "RE Locus", "fn": sort_re_locus},
     {"name": "Distance", "fn": sort_distance},
     {"name": "Absolute Distance", "fn": sort_absolute_distance},
-    {"name": "Correlation Sign", "fn": sort_correlation_sign},
+    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr},
+    {"name": "Correlation (increasing)", "fn": sort_correlation_incr},
   ],
 };
 
@@ -46,7 +47,8 @@ function first_load_setup() {
     $('show_tss_locus').checked = false;
     $('show_strand').checked = false;
     $('show_histone').checked = false;
-    $('show_correlation').checked = false;
+    //$('show_correlation').checked = false;
+    $('show_correlation_sign').checked = false;
     $('show_re_score').checked = false;
     $('show_best_re').checked = false;
     $('show_tss_score').checked = false;
@@ -279,15 +281,21 @@ function sort_absolute_distance(link1, link2) {
   return sort_tss_id(link1, link2);
 } // sort_absolute_distance
 
-// Sort by correlation sign ("+" comes first), then TSS_ID (etc)
-function sort_correlation_sign(link1, link2) {
+// Sort by correlation decreasing, then TSS_ID (etc).
+function sort_correlation_decr(link1, link2) {
   var diff, sign1, sign2;
-  sign1 = link1['correlation'] > 0 ? '+' : '-';
-  sign2 = link2['correlation'] > 0 ? '+' : '-';
-  diff = sign1.localeCompare(sign2);
-  if (diff != 0) return -diff;
+  diff = link2['correlation'] - link1['correlation'];
+  if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
-} // sort_correlation_sign
+} // sort_correlation_decr
+
+// Sort by correlation inreasing, then TSS_ID (etc).
+function sort_correlation_incr(link1, link2) {
+  var diff, sign1, sign2;
+  diff = link1['correlation'] - link2['correlation'];
+  if (diff != 0) return diff;
+  return sort_tss_id(link1, link2);
+} // sort_correlation_incr
 
 // Sort by increasing Gene_Score, then Gene_ID, then TSS_Score,
 // then TSS_ID (etc).
@@ -321,7 +329,7 @@ function regulatory_link_sort_cmp(index) {
   if (index > 0 && index < sort_table["regulatory_link"].length) {
     return sort_table["regulatory_link"][index]["fn"];
   }
-  return sort_gene_score;	// default sorting function
+  return sort_score;		// default sorting function
 }
 
 function get_filter() {
@@ -470,12 +478,12 @@ function get_filter() {
   // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
-  if (value == "") {
+  if (value != "+" && value != "-") {
     $("filter_correlation_sign").className = "error";
     filter["on_correlation_sign"] = false;
   } else {
-    filter["correlation_sign"] = value[0];
     $("filter_correlation_sign").className = "";
+    filter["correlation_sign"] = value[0];
   }
 
   // get the score filter
@@ -518,7 +526,10 @@ function filter_regulatory_link(filter, regulatory_link) {
   ) return true;
   if (filter["on_closest_locus"] && !filter["closest_locus"].test(regulatory_link["closest_locus"])) return true;
   if (filter["on_closest_tss"] && !filter["closest_tss"].test(regulatory_link["closest_tss"])) return true;
-  if (filter["on_correlation_sign"] && (regulatory_link["correlation_sign"] != filter["correlation_sign"])) return true;
+  if (filter["on_correlation_sign"] && 
+    ((regulatory_link["correlation"] > 0 && filter["correlation_sign"] != "+") ||
+     (regulatory_link["correlation"] <= 0 && filter["correlation_sign"] != "-") )
+  ) return true;
   if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
   if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
   return false;
@@ -566,12 +577,12 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['histone'], 'col_histone');
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
-  add_text_cell(row, link['score'].toExponential(3), 'col_score');
-  add_text_cell(row, link['re_score'].toExponential(3), 'col_re_score');
+  add_text_cell(row, link['score'].toExponential(2), 'col_score');
+  add_text_cell(row, link['re_score'].toExponential(2), 'col_re_score');
   add_text_cell(row, link['best_re'], 'col_best_re');
-  add_text_cell(row, link['tss_score'].toExponential(3), 'col_tss_score');
+  add_text_cell(row, link['tss_score'].toExponential(2), 'col_tss_score');
   add_text_cell(row, link['best_tss'], 'col_best_tss');
-  add_text_cell(row, link['gene_score'].toExponential(3), 'col_gene_score');
+  add_text_cell(row, link['gene_score'].toExponential(2), 'col_gene_score');
   add_text_cell(row, link['loci_per_tss'], 'col_loci_per_tss');
   //add_text_cell(row, link['num_tsses'], 'col_num_tsses');
   add_text_cell(row, link['tsses_per_gene'], 'col_tsses_per_gene');

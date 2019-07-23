@@ -699,10 +699,10 @@ static void output_html_file(
   jsonwr_str_prop(json, "annotation_file_name", options->annotation_file_name);
   jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
   jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
-  jsonwr_dbl_prop(json, "min_feature_count", options->min_feature_count);
+  jsonwr_lng_prop(json, "min_feature_count", options->min_feature_count);
   jsonwr_dbl_prop(json, "min_max_expression", options->min_max_expression);
-  jsonwr_dbl_prop(json, "inc_closest_locus", options->inc_closest_locus);
-  jsonwr_dbl_prop(json, "inc_closest_tss", options->inc_closest_tss);
+  jsonwr_bool_prop(json, "inc_closest_locus", options->inc_closest_locus);
+  jsonwr_bool_prop(json, "inc_closest_tss", options->inc_closest_tss);
   jsonwr_dbl_prop(json, "max_html_score", options->max_html_score);
   jsonwr_end_object_value(json);
 
@@ -711,8 +711,8 @@ static void output_html_file(
 
   // Output general information.
   jsonwr_bool_prop(json, "have_tss_info", link_table->have_tss_info);
-  jsonwr_dbl_prop(json, "num_tsses", link_table->num_tsses);
-  jsonwr_dbl_prop(json, "num_genes", link_table->num_genes);
+  jsonwr_lng_prop(json, "num_tsses", link_table->num_tsses);
+  jsonwr_lng_prop(json, "num_genes", link_table->num_genes);
 
   // Output Links.
   jsonwr_property(json, "regulatory_links");
@@ -733,7 +733,7 @@ static void output_html_file(
     jsonwr_str_prop(json, "tss_locus", tss_locus);
     jsonwr_strn_prop(json, "strand", &link_strand(link), 1);
     jsonwr_str_prop(json, "re_locus", re_locus);
-    jsonwr_dbl_prop(json, "distance", link->distance);
+    jsonwr_lng_prop(json, "distance", link->distance);
     jsonwr_strn_prop(json, "closest_locus", &link->closest_locus, 1);
     jsonwr_strn_prop(json, "closest_tss", &link->closest_tss, 1);
     jsonwr_str_prop(json, "histone", link->histone);
@@ -744,8 +744,8 @@ static void output_html_file(
     jsonwr_dbl_prop(json, "tss_score", exp(link->log_tss_score));
     jsonwr_strn_prop(json, "best_tss", &link->best_tss, 1);
     jsonwr_dbl_prop(json, "gene_score", exp(link->log_gene_score));
-    jsonwr_dbl_prop(json, "loci_per_tss", link->loci_per_tss);
-    jsonwr_dbl_prop(json, "tsses_per_gene", link->tsses_per_gene);
+    jsonwr_lng_prop(json, "loci_per_tss", link->loci_per_tss);
+    jsonwr_lng_prop(json, "tsses_per_gene", link->tsses_per_gene);
 
     jsonwr_end_object_value(json);
     
@@ -1609,9 +1609,9 @@ static int update_link_table(
     // Done with all TSSes if remaining loci are on prior chromosomes.
     if (closest_locus_i == -1 && distance < MAX_CHRM_LENGTH) closest_locus_i = n_loci+1;
 
-    // Create links for the the closest loci if // --inc-closest-locus was given.  
+    // Create links for the the closest loci if --inc-closest-locus was given.  
     // Create distance entries in the closest locus hash table.
-    if (options->inc_closest_locus && closest_locus_i != -1) {
+    if (closest_locus_i != -1) {
       int tied_i;
       for (tied_i=closest_locus_i; tied_i<n_loci; tied_i++) {
 	locus = &loci[tied_i];
@@ -1620,7 +1620,10 @@ static int update_link_table(
         if (labs(distance) <= max_distance && transcript->valid_expr) {
           // Valid link; created above already.
         } else {
-  	  LINK_T *link = create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
+          // Add link if --inc-closest-locus was given.
+          if (options->inc_closest_locus) {
+	    create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
+          }
         }
       }
 
@@ -1630,94 +1633,6 @@ static int update_link_table(
       hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
     }
   } // transcript
-
-//FIXME
-if (0) {
-  //
-  // Find the links satisfying the expression and distance constraints,
-  // while also finding the closest loci to each transcript regardless
-  // of those constraints.
-  // METHOD: 
-  // Note: This assumes that loci and transcripts are sorted in order of increasing
-  // start coordinate.
-  //   For each transcript:
-  //     1) advance locus index to first locus whose END is upstream of the downstream limit (>= -max_distance)
-  //     2) linear search from locus index forward until the locus START is too far downstream (> +max_distance)
-  //
-  HASH_TABLE ht_closest_locus = hash_create(n_transcripts, NULL);
-  long *distance_to_locus = mm_malloc(n_loci * sizeof(long));
-  for (trans_i=locus_i=0; trans_i<n_transcripts; trans_i++) {
-    TRANSCRIPT_T *transcript = &transcripts[trans_i];		// current transcript
-    // Skip transcripts with invalid max expression unless --inc-closest-locus given.
-    if (! options->inc_closest_locus && ! transcript->valid_expr) continue;		
-    // Initialize.
-    long distance;
-    long closest_locus_distance = MAX_CHRM_LENGTH;
-    int closest_locus_i = -1;
-    LINK_T *closest_locus_link = NULL;
-    // Back up one locus.
-    if (locus_i > 0) locus_i--;
-    // Advance locus index to the first locus whose END is less than max_distance upstream of the TSS.
-    for ( ; locus_i < n_loci; locus_i++) {
-      distance = locus_to_trans_distance(&loci[locus_i], transcript, MAX_CHRM_LENGTH);
-      if (distance >= -max_distance) {
-        break;
-      } else {
-	// Record this as the (possible) closest locus to the transcript.
-	if (labs(distance) < labs(closest_locus_distance)) {
-	  closest_locus_link = NULL;
-	  closest_locus_i = locus_i;
-	  closest_locus_distance = distance;
-	}
-      }
-    }
-
-//FIXME
-    if (locus_i == n_loci) break;
-
-    // Do a linear search for loci within the specified distance,
-    // stopping at the first locus whose START is too far downstream of the transcript.
-    int current_locus_i = locus_i;
-    while (distance <= max_distance) {
-      LINK_T *link = NULL;
-      if (distance >= -max_distance && transcript->valid_expr) {	// Found a valid distance+expression locus.
-        link = create_link(link_table, transcript, &loci[current_locus_i], histone_name, distance);
-      }
-      // Label the link (or future link) if this is the closest locus so far.
-      if (labs(distance) < labs(closest_locus_distance)) {
-	closest_locus_link = link;
-	closest_locus_i = current_locus_i;
-	closest_locus_distance = distance;
-      }
-      if (++current_locus_i >= n_loci) break;
-      distance = locus_to_trans_distance(&loci[current_locus_i], transcript, MAX_CHRM_LENGTH);
-    } // link length
-
-    // Mark the link representing the closest locus if there is one.
-    if (closest_locus_link != NULL) {
-      closest_locus_link->closest_locus = 'T';
-    } else if (options->inc_closest_locus && current_locus_i < n_loci) {
-      // Search for a locus farther downstream.  Must be the current locus or none.
-      distance = locus_to_trans_distance(&loci[current_locus_i], transcript, MAX_CHRM_LENGTH);
-      if (labs(distance) < labs(closest_locus_distance)) {
-	closest_locus_i = current_locus_i;
-	closest_locus_distance = distance;
-      }
-    }
-    // Add the link for the closest locus if it doesn't exist yet if we're including those.
-    if (options->inc_closest_locus && closest_locus_link==NULL && closest_locus_i != -1) {
-      closest_locus_link = create_link(link_table, transcript, &loci[closest_locus_i], histone_name, closest_locus_distance);
-      closest_locus_link->closest_locus = 't';
-    }
-
-    // Create an entry in the closest locus hash table; key is <locus>.
-    //asprintf(&key, "%s:%ld-%ld", get_transcript_id(transcript));
-    key = get_transcript_id(transcript);
-    distance_to_locus[trans_i] = closest_locus_distance;
-    hash_insert_str_value(key, &distance_to_locus[trans_i], ht_closest_locus);
-  } // transcript
-
-} //FIXME
 
   //
   // Create a hash table of the new links with the TSS and Locus values as the key.
@@ -1809,12 +1724,26 @@ if (0) {
   // Mark all the links with closest_locus and closest_tss.
   //
   n_links = link_table->n_links;
+  links = link_table->links;			// table pointer may have changed due to create_link above
   int link_i;
+  HASH_TABLE_ENTRY *hte;
   for (link_i=0; link_i<n_links; link_i++) {
     LINK_T *link = links[link_i];
+    // See if this is closest locus for TSS.
+    key = link_tss_id(link);
+    hte = hash_lookup_str(key, ht_closest_locus);
+    if (hte) {
+      long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
+      if (labs(link->distance) == labs(*shortest_distance_ptr)) {
+        link->closest_locus = link_valid_expr(link) ? 'T' : 't';
+      }
+    } else {
+      fprintf(stderr, "Error: Couldn't find TSS %s in the closest locus hash table.\n", key);
+      exit(1);
+    }
     // Get closest distance for this link's locus.
     asprintf(&key, "%s:%ld-%ld", link_re_chrom(link), link_re_start(link), link_re_end(link));
-    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_closest_tss);
+    hte = hash_lookup_str(key, ht_closest_tss);
     if (hte) {
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
       // This link is to a closest TSS; label it.
@@ -1822,11 +1751,13 @@ if (0) {
         link->closest_tss = link_valid_expr(link) ? 'T' : 't';
       }
     } else {
-      fprintf(stderr, "Couldn't find locus %s in the closest TSS hash table.\n", key);
+      fprintf(stderr, "Error: Couldn't find locus %s in the closest TSS hash table.\n", key);
       exit(1);
     }
     free(key);
   }
+
+  DEBUG_FMT(NORMAL_VERBOSE, "Created %d links.\n", n_links);
 
   // Free space.
   hash_destroy(ht_links);
@@ -1866,6 +1797,8 @@ static void get_histone_levels(
   // Read in the BED files for different tissues for the current histone.
   // Update the histone levels.
   int tissue_i;
+  DEBUG_FMT(NORMAL_VERBOSE, "Creating the histone table with %d loci.\n", n_loci); 
+  DEBUG_FMT(NORMAL_VERBOSE, "  Reading in the histone files for %d tissues.\n", n_tissues); 
   for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {		// tissue
     char *tissue = get_nth_string(tissue_i, options->tissue_names);
     // get listing of histone directory for current tissue
@@ -1885,7 +1818,7 @@ static void get_histone_levels(
       if (strcmp("narrowPeak", file_name+strlen(file_name)-10) == 0) {
         bed_type = NARROWPEAK;
       }
-      DEBUG_FMT(NORMAL_VERBOSE, "Tissue: %s Histone file: %s ", tissue, file_name);
+      DEBUG_FMT(NORMAL_VERBOSE, "    Tissue: %s Histone file: %s ", tissue, file_name);
       n_bed = read_bed_file(histone_file, bed_type, &bed);
       if (n_bed <= 0) {
         fprintf(stderr, "\nNo valid entries found in histone BED file '%s'.\n", file_name);
@@ -2251,6 +2184,8 @@ static void get_correlations(
   LINK_T **links = link_table->links;
   int n_tissues = get_num_strings(options->tissue_names);
 
+  DEBUG_FMT(NORMAL_VERBOSE,
+    "Getting the correlations for %d links for histone %s.\n", n_links, get_nth_string(i_hist, options->histones));
   for (link_i=first_link_index; link_i<n_links; link_i++) {
     LINK_T *link = links[link_i];
     TRANSCRIPT_T *transcript = link->transcript;

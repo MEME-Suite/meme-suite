@@ -184,7 +184,7 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'closest-tss':
       return(`
 	Equal to 'T' or 't' if TSS_Locus is the closest TSS to RE_Locus among
-	all the (valid) TSS loci in your annotation file.  Lowercase 't' indicates
+	all the TSS loci in your annotation file.  Lowercase 't' indicates
 	that the link was added even though it does not satisfy the
 	expression constraint specified to T-Gene.
       `);

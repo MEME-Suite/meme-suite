@@ -216,49 +216,49 @@
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
-              <th class="col_gene_id">Gene ID&nbsp;<div class="help"
+              <th class="col_gene_id">Gene ID<br><div class="help"
                   onclick="help_popup(this, 'pop_gene_id')"></div></th>
-              <th class="col_gene_name">Gene Name&nbsp;<div class="help"
+              <th class="col_gene_name">Gene Name<br><div class="help"
                   onclick="help_popup(this, 'pop_gene_name')"></div></th>
-              <th class='col_tss_id'>TSS ID&nbsp;<div class="help"
+              <th class='col_tss_id'>TSS ID<br><div class="help"
                   onclick="help_popup(this, 'pop_tss_id')"></div></th>
-              <th class='col_tss_locus'>TSS Locus&nbsp;<div class="help"
+              <th class='col_tss_locus'>TSS Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_tss_locus')"></div></th>
-              <th class='col_strand'>Strand&nbsp;<div class="help"
+              <th class='col_strand'>Strand<br><div class="help"
                   onclick="help_popup(this, 'pop_strand')"></div></th>
-              <th class='col_re_locus'>RE Locus&nbsp;<div class="help"
+              <th class='col_re_locus'>RE Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
-              <th class="col_distance">Distance&nbsp;<div class="help"
+              <th class="col_distance">Distance<br><div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
-              <th class="col_closest_locus">Closest<br>Locus&nbsp;<div class="help"
+              <th class="col_closest_locus">Closest<br>Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_closest_locus')"></div></th>
-              <th class="col_closest_tss">Closest<br>TSS&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_closest_TSS')"></div></th>
-              <th class="col_histone">Histone&nbsp;<div class="help"
+              <th class="col_closest_tss">Closest<br>TSS<br><div class="help"
+                  onclick="help_popup(this, 'pop_closest_tss')"></div></th>
+              <th class="col_histone">Histone<br><div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
-              <th class="col_correlation">Correlation&nbsp;<div class="help"
+              <th class="col_correlation">Corre-<br>lation<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
-              <th class="col_correlation_sign">Corr.<br>Sign&nbsp;<div class="help"
+              <th class="col_correlation_sign">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_score">Score&nbsp;<div class="help"
+              <th class="col_score">Score<br><div class="help"
                   onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_re_score">RE Score&nbsp;<div class="help"
+              <th class="col_re_score">RE<br>Score<br><div class="help"
                   onclick="help_popup(this, 'pop_re_score')"></div></th>
-              <th class="col_best_re">Best RE?&nbsp;<div class="help"
+              <th class="col_best_re">Best<br>RE?<br><div class="help"
                   onclick="help_popup(this, 'pop_best_re')"></div></th>
-              <th class="col_tss_score">TSS Score&nbsp;<div class="help"
+              <th class="col_tss_score">TSS<br>Score<br><div class="help"
                   onclick="help_popup(this, 'pop_tss_score')"></div></th>
-              <th class="col_best_tss">Best TSS?&nbsp;<div class="help"
+              <th class="col_best_tss">Best<br>TSS?<br><div class="help"
                   onclick="help_popup(this, 'pop_best_tss')"></div></th>
-              <th class="col_gene_score">Gene Score&nbsp;<div class="help"
+              <th class="col_gene_score">Gene<br>Score<br><div class="help"
                   onclick="help_popup(this, 'pop_gene_score')"></div></th>
-              <th class="col_loci_per_tss">RE Loci per TSS&nbsp;<div class="help"
+              <th class="col_loci_per_tss">RE Loci<br>per TSS<br><div class="help"
                   onclick="help_popup(this, 'pop_loci_per_tss')"></div></th>
 <!--
               <th class="col_num_tsses">Num TSSes&nbsp;<div class="help"
                   onclick="help_popup(this, 'pop_num_tsses')"></div></th>
 -->
-              <th class="col_tsses_per_gene">TSSes per Gene&nbsp;<div class="help"
+              <th class="col_tsses_per_gene">TSSes per<br>Gene<br><div class="help"
                   onclick="help_popup(this, 'pop_tsses_per_gene')"></div></th>
 <!--
               <th class="col_num_genes">Num Genes&nbsp;<div class="help"
