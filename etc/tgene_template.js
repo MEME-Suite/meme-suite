@@ -93,6 +93,7 @@ function post_load_setup() {
   $("filter_distance_le").disabled = !($("filter_on_distance").checked);
   $("filter_closest_locus").disabled = !($("filter_on_closest_locus").checked);
   $("filter_closest_tss").disabled = !($("filter_on_closest_tss").checked);
+  $("filter_histone").disabled = !($("filter_on_histone").checked);
   $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
   $("filter_score").disabled = !($("filter_on_score").checked);
   $("filter_gene_score").disabled = !($("filter_on_gene_score").checked);
@@ -475,6 +476,17 @@ function get_filter() {
     filter["on_closest_tss"] = false;
   }
 
+  // get the histone filter
+  filter["on_histone"] = $("filter_on_histone").checked;
+  pat = $("filter_histone").value;
+  try {
+    filter["histone"] = new RegExp(pat, "i");
+    $("filter_histone").className = "";
+  } catch (err) {
+    $("filter_histone").className = "error";
+    filter["on_histone"] = false;
+  }
+
   // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
@@ -526,6 +538,7 @@ function filter_regulatory_link(filter, regulatory_link) {
   ) return true;
   if (filter["on_closest_locus"] && !filter["closest_locus"].test(regulatory_link["closest_locus"])) return true;
   if (filter["on_closest_tss"] && !filter["closest_tss"].test(regulatory_link["closest_tss"])) return true;
+  if (filter["on_histone"] && !filter["histone"].test(regulatory_link["histone"])) return true;
   if (filter["on_correlation_sign"] && 
     ((regulatory_link["correlation"] > 0 && filter["correlation_sign"] != "+") ||
      (regulatory_link["correlation"] <= 0 && filter["correlation_sign"] != "-") )

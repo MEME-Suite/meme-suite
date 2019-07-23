@@ -377,7 +377,7 @@
               onclick="toggle_filter(this, 'filter_closest_locus')">
               <label for="filter_closest_locus" 
                 onclick="enable_filter('filter_on_closest_locus', 'filter_closest_locus')"
-                >Closest Locus matches</label>
+                >CL (Closest Locus) matches</label>
               <input type="text" id="filter_closest_locus" value=".*" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -386,8 +386,17 @@
               onclick="toggle_filter(this, 'filter_closest_tss')">
               <label for="filter_closest_tss" 
                 onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
-                >Closest TSS matches</label>
+                >CT (Closest TSS) matches</label>
               <input type="text" id="filter_closest_tss" value=".*" size="8" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_histone" value="1" 
+              onclick="toggle_filter(this, 'filter_histone')">
+              <label for="filter_histone" 
+                onclick="enable_filter('filter_on_histone', 'filter_histone')"
+                >Histone matches</label>
+              <input type="text" id="filter_histone" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -470,12 +479,12 @@
           <div >
             <input type="checkbox" id="show_closest_locus" value="1" 
             onclick="toggle_column('hide_closest_locus')" checked>
-            <label for="show_closest_locus">Show Closest Locus</label>
+            <label for="show_closest_locus">Show CL (Closest Locus)</label>
           </div>
           <div >
             <input type="checkbox" id="show_closest_tss" value="1" 
             onclick="toggle_column('hide_closest_tss')" checked>
-            <label for="show_closest_tss">Show Closest TSS</label>
+            <label for="show_closest_tss">Show CT (Closest TSS)</label>
           </div>
           <div >
             <input type="checkbox" id="show_histone" value="1" 
@@ -623,11 +632,11 @@
 	  <td id="opt_min_max_expression"></td>
 	</tr>
 	<tr>
-	  <th>Include Closest Locus</th>
+	  <th>Include CL (Closest Locus)</th>
 	  <td id="opt_inc_closest_locus"></td>
 	</tr>
 	<tr>
-	  <th>Include Closest TSS</th>
+	  <th>Include CT (Closest TSS)</th>
 	  <td id="opt_inc_closest_tss"></td>
 	</tr>
 	<tr>

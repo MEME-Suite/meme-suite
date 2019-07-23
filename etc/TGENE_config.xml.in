@@ -32,6 +32,26 @@
     ]]>
     </info>
     <types>
+      <flags>
+        <flag>
+          <id>use-gene-ids</id>
+          <tag>-use-gene-ids</tag>
+          <textDesc>use the 'gene_id' field rather than 'transcript_id' field to associate expression file and annotation file entries</textDesc>
+          <default>false</default>
+        </flag>
+        <flag>
+          <id>inc-closest-locus</id>
+          <tag>-inc-closet-locus</tag>
+          <textDesc>include closest locus for all targets</textDesc>
+          <default>false</default>
+        </flag>
+        <flag>
+          <id>inc-closest-tss</id>
+          <tag>-inc-closet-tss</tag>
+          <textDesc>include closest TSS (target) for all loci</textDesc>
+          <default>false</default>
+        </flag>
+      </flags>
       <taggedParams>
         <separator> </separator>
         <param>
@@ -83,12 +103,6 @@
           <default></default>
           <textDesc>annotation file name</textDesc>
         </param>
-        <flag>
-          <id>use-gene-ids</id>
-          <tag>-use-gene-ids</tag>
-          <textDesc>use the 'gene_id' field rather than 'transcript_id' field to associate expression file and annotation file entries</textDesc>
-          <default>false</default>
-        </flag>
         <param>
           <id>annotation-type</id>
           <tag>-annotation-type</tag>
@@ -117,18 +131,6 @@
           <default></default>
           <textDesc>maximum expression of a target must be at least this large for the target to be included in the map</textDesc>
         </param>
-        <flag>
-          <id>inc-closest-locus</id>
-          <tag>-inc-closet-locus</tag>
-          <textDesc>include closest locus for all targets</textDesc>
-          <default>false</default>
-        </flag>
-        <flag>
-          <id>inc-closest-tss</id>
-          <tag>-inc-closet-tss</tag>
-          <textDesc>include closest TSS (target) for all loci</textDesc>
-          <default>false</default>
-        </flag>
         <param>
           <id>max-html-score</id>
           <tag>-max-html-score</tag>
