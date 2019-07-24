@@ -9,6 +9,7 @@
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
+    <script src="../js/site.js"></script>
     <script src="../js/bedchecker.js"></script>
     <script src="../js/component_loci.js"></script>
     <script src="../js/tgene.js"></script>
@@ -33,8 +34,26 @@
 	See the T-Gene 
 	<a style="color:red" href="../db/tgene">tissue panel documentation</a>
 	for more information on the available histone+expression panels.
-       </p>
-       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_inc_closest_locus">
+      <p>Disable this option if you don't want T-Gene to include a link to 
+        the closest locus for each transcript, even if the transcript does 
+	not satisfy the expression requirement, and even if the locus does 
+	not meet the maximum link distance requirement.
+      </p>
+      <p>Disabling this option will make the T-Gene output significantly smaller.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_inc_closest_tss">
+      <p>Disable this option if you don't want T-Gene to include a link to 
+        the closest TSS for each locus, even if the transcript does 
+	not satisfy the expression requirement, and even if the locus does 
+	not meet the maximum link distance requirement.
+      </p>
+      <p>Disabling this option will make the T-Gene output smaller.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help/}-->
     <div class="content_box">
@@ -65,10 +84,22 @@
           <!--{/tgene_panel}-->
 
           <!--{job_details/}-->
+
+          <!-- Advanced Options -->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{advanced_options/}-->
-          </div>
+            <div>
+              <h3 class="meme">Include/supress closest locus links</h3>
+              <input class="meme" type="checkbox" name="inc_closest_locus" id="inc_closest_locus" value="1" checked>
+              <label for="inc_closest_locus">Always include a link to the closest RE locus for each TSS</label>
+              <div class="help" data-topic="pop_inc_closest_locus"></div>
 
+              <h3 class="meme">Include/supress closest TSS links</h3>
+              <input class="meme" type="checkbox" name="inc_closest_tss" id="inc_closest_tss" value="1" checked>
+              <label for="inc_closest_tss">Always include a link to the closest TSS for each RE locus</label>
+              <div class="help" data-topic="pop_inc_closest_tss"></div>
+            </div>
+          </div>
           <!--{submit_reset/}-->
         </fieldset>
       </form>

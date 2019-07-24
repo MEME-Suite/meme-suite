@@ -10,25 +10,20 @@ function register_component(id, element, controler) {
 
 function check() {
   if (loci != null && !loci.check()) return false;
-  //if (!check_job_details()) return false;
-  //if (!check_num_value("significance threshold", "threshold", 0, 0.5, 0.05)) return false;
-  //if (!check_int_value("score shuffling rounds", "shuffle_rounds", 1, null, 1000)) return false;
   return true;
 }
 
 function options_changed() {
   "use strict";
-  //if (!/^\s*0\.05\s*$/.test($("threshold").value)) return true;
-  //if (!/^\s*1000\s*$/.test($("shuffle_rounds").value)) return true;
-  //if (!$("multi_genome").checked) return true;
+  if (!$("inc_closest_locus").checked) return true;
+  if (!$("inc_closest_tss").checked) return true;
   return false;
 }
 
 function options_reset() {
   "use strict";
-  $("threshold").value = 0.05;
-  $("shuffle_rounds").value = 1000;
-  $("multi_genome").checked = true;
+  $("inc_closest_locus").checked = true;
+  $("inc_closest_tss").checked = true;
 }
 
 function fix_reset() {

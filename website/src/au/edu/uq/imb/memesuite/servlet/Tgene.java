@@ -49,6 +49,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     String annotation_file_name ;
     String transcript_types;
     boolean use_gene_ids;
+    public boolean inc_closest_locus;
+    public boolean inc_closest_tss;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -64,6 +66,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       out.property("annotation_file_name", annotation_file_name);
       out.property("transcript_types", transcript_types);
       out.property("use_gene_ids", use_gene_ids);
+      out.property("inc_closest_locus", inc_closest_locus);
+      out.property("inc_closest_tss", inc_closest_tss);
       out.endObject();
     }
 
@@ -84,7 +88,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
 
     @Override
     public String cmd() {
-  // Refer to scripts/tgene_webservice.pl.in
+    // Refer to scripts/tgene_webservice.pl.in
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
       addArgs(args, "-tissues", tgenePanel.getTissues());
@@ -101,6 +105,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-min-max-expression", "2");
       addArgs(args, "-max-html-score", "0.05");
+      if (inc_closest_locus) addArgs(args, "-inc-closest-locus");
+      if (inc_closest_tss) addArgs(args, "-inc-closest-tss");
       return args.toString();
     }
   
@@ -172,7 +178,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     main.set("loci", loci.getComponent());
     main.set("tgene_panel", tgenePanel.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    // main.set("advanced_options", advBtn.getComponent());
+    main.set("advanced_options", advBtn.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
@@ -195,6 +201,9 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
     // get the panel 
     data.tgenePanel = tgenePanel.getTgenePanel(request);
+    // get advanced options
+    data.inc_closest_locus = paramBool(request, "inc_closest_locus");
+    data.inc_closest_tss = paramBool(request, "inc_closest_tss");
 
     return data;
   } // checkParameters
