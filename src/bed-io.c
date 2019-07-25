@@ -16,10 +16,12 @@
 
 //
 // Read a BED file into memory.  
+// Coordinates are assumed to be 0-based, half-open.
 // Returns the number of entries or -1 if there was a problem.
 //
 int read_bed_file(
   FILE *bed_file,
+  bool convert_coords,		// convert to 1-based, closed
   BED_TYPE type,		// type of BED file
   BED_ENTRY_T*** bed_entries
 ) {
@@ -73,6 +75,25 @@ int read_bed_file(
     if (type != BED3) {
       bed_entry->signal_value = strtod(get_nth_string(6, fields), NULL);
     }
+
+    // Check format.
+    if (bed_entry->chrom_start < 0) {
+      error = true;
+      fprintf(stderr, "BED file entry %d is not in 0-based format: start %ld < 0\n",
+        n_entries+1, bed_entry->chrom_start);
+      fprintf(stderr, "Entry: '%s'\n", line);
+      break;
+    } else if (bed_entry->chrom_start >= bed_entry->chrom_end) {
+      error = true;
+      fprintf(stderr, "BED file entry %d is not in half-open format: start %ld >= end %ld\n",
+        n_entries+1, bed_entry->chrom_start, bed_entry->chrom_end);
+      fprintf(stderr, "Entry: '%s'\n", line);
+      break;
+    }
+
+    // Convert to 1-based, closed format?
+    if (convert_coords) bed_entry->chrom_start++;
+
     // free storage
     myfree(line);
     free_string_list(fields);

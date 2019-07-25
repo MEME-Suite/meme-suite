@@ -113,6 +113,7 @@ public class TgeneDB implements JsonWr.JsonValue {
     out.property("description", getDescription());
     out.property("genome_release", getGenomeRelease());
     out.property("tissues", getTissues());
+    out.property("rna_source", getRnaSource());
     out.property("histone_names", getHistoneNames());
     out.property("max_link_distances", getMaxLinkDistances());
     out.property("expression_file_type", getExpressionFileType());

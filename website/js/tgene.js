@@ -15,15 +15,15 @@ function check() {
 
 function options_changed() {
   "use strict";
-  if (!$("inc_closest_locus").checked) return true;
-  if (!$("inc_closest_tss").checked) return true;
+  if ($("no_closest_locus").checked) return true;
+  if ($("no_closest_tss").checked) return true;
   return false;
 }
 
 function options_reset() {
   "use strict";
-  $("inc_closest_locus").checked = true;
-  $("inc_closest_tss").checked = true;
+  $("no_closest_locus").checked = false;
+  $("no_closest_tss").checked = false;
 }
 
 function fix_reset() {

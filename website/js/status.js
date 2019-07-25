@@ -261,6 +261,34 @@ function create_job_detail_gomo(item, inputs, even) {
   return create_row(even, item["name"], value);
 }
 
+function create_job_detail_tgene(item, inputs, even) {
+  "use strict";
+  var input, table, tbody, description;
+  if (typeof inputs[item["key"]] === "undefined" || inputs[item["key"]] == null) {
+    return null;
+  }
+  input = inputs[item["key"]];
+  table = document.createElement("table");
+  tbody = document.createElement("tbody");
+  tbody.appendChild(create_row(true, document.createTextNode("Name: "),
+        document.createTextNode(input["name"])));
+  description = document.createElement("span");
+  description.innerHTML = input["description"];
+  tbody.appendChild(create_row(true, document.createTextNode("Description: "), description));
+  tbody.appendChild(create_row(true, document.createTextNode("Genome Release: "),
+        document.createTextNode(input["genome_release"])));
+  tbody.appendChild(create_row(true, document.createTextNode("Tissues: "),
+        document.createTextNode(input["tissues"].replace(/,/g, ", "))));
+  tbody.appendChild(create_row(true, document.createTextNode("Expression Data Type: "),
+        document.createTextNode(input["rna_source"])));
+  tbody.appendChild(create_row(true, document.createTextNode("Histone Modifications: "),
+        document.createTextNode(input["histone_names"].replace(/,/g, ", "))));
+  tbody.appendChild(create_row(true, document.createTextNode("Maximum Link Distances: "),
+        document.createTextNode(input["max_link_distances"].replace(/,/g, ", "))));
+  table.appendChild(tbody);
+  return create_row(even, item["name"], table);
+}
+
 function create_job_detail_loci(item, inputs, even) {
   "use strict";
   var input, fileOrig, fileSafe, text, value;
@@ -502,6 +530,8 @@ function create_job_row(item, inputs, even) {
   type = item["type"];
   if (type == "sequences") {
     return create_job_detail_sequence(item, inputs, even);
+  } else if (type == "tgene") {
+    return create_job_detail_tgene(item, inputs, even);
   } else if (type == "loci") {
     return create_job_detail_loci(item, inputs, even);
   } else if (type == "motifs") {

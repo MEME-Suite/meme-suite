@@ -606,7 +606,7 @@ sub run {
   my $self = shift;
   my (%invk_opts) = @_;
 
-  $self->add_file('tidings', $self->{output}, 'Warning Messages') unless $self->{file_keys}->{tidings};
+  $self->add_file('tidings', $self->{output}, 'Warning/Status Messages') unless $self->{file_keys}->{tidings};
 
   my $prog = $invk_opts{PROG};
   my @args = @{$invk_opts{ARGS}};

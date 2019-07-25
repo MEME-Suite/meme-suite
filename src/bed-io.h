@@ -9,10 +9,12 @@
 #include "bed.h"
 //
 // Read a BED file into memory.
+// Coordinates are assumed to be 0-based, half-open.
 // Returns the number of entries or -1 if there was a problem.
 //
 int read_bed_file(
   FILE *bed_file,
+  bool convert_coords,		// convert to 1-based, closed
   BED_TYPE type,                // type of BED file
   BED_ENTRY_T*** bed_entries
 );

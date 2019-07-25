@@ -49,6 +49,7 @@
         <div class="indent">
 	  The name of a file containing chromosome locations (loci) of potential regulatory elements in
 	  <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a>.
+	  The genomic coordinates are assumed to be 0-based, half-open as defined in the BED standard.
 	  Typically, these would be transcription factor (TF) peaks from a TF ChIP-seq experiment,
 	  output by a peak-caller such as MACS.
         </div>
@@ -142,6 +143,7 @@
 		The files are must be in 
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format13">ENCODE broadPeak</a>
 		or <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format12">ENCODE narrowPeak format</a> format</a>.
+	        The genomic coordinates are assumed to be 0-based, half-open as defined in the above standards.
 		The histone modification files should be subdirectories under 
 		the histone root directory, where each subfolder is named according
 		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
@@ -215,6 +217,7 @@
 		The files must be in a flavor of
 		<a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format4">GTF format</a>,
 		as described above under option <span class='popt'>--source</span>.
+		The genomic coordinates are assumed to be 1-based, closed as defined in the GTF standard.
 		The RNA expression files must be subdirectories under 
 		the expression root directory, where each subfolder is named according
 		to the tissue from which the data is taken.  (See option <span class='popt'>--tissues</span>,
@@ -242,6 +245,7 @@
 		files only contain known transcripts.  
 		The attributes field (column 9) should contain the key-value pairs for the 
 		following keys: gene_id, transcript_id, gene_name and transcript_type.
+		The genomic coordinates are assumed to be 1-based, closed as defined in the GTF standard.
 	      </td>
               <td>
 		The value of <span class="pdat">afile</span> is set to <br>
@@ -311,35 +315,35 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">--inc-closest-locus</td>
+              <td class="popt">--no-closest-locus</td>
               <td></span></td>
               <td>
-		T-Gene will include a link to the closest locus (or loci in case of ties) 
+		T-Gene will only output links that satisfy both the expression and
+		distance requirements.
+	      </td>
+              <td>
+		T-Gene includes a link to the closest locus (or loci in case of ties) 
 		for each transcript, even if the transcript does not satisfy
 		the expression requirement 
                 (see option <span class="popt">--min-max-expression</span>, above), 
 		and even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
-	      </td>
-              <td>
-		T-Gene only includes links that satisfy both the expression and
-		distance requirements.
               </td>
             </tr>
             <tr>
-              <td class="popt">--inc-closest-tss</td>
+              <td class="popt">--no-closest-tss</td>
               <td></span></td>
               <td>
-		T-Gene will include a link to the closest transcript (or transcripts
+		T-Gene will only output links that satisfy both the expression and
+		distance requirements.
+	      </td>
+              <td>
+		T-Gene includes a link to the closest transcript (or transcripts
 		in case of ties) for each locus, even if the transcript does not satisfy
 		the expression requirement 
                 (see option <span class="popt">--min-max-expression</span>, above), 
 		and even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
-	      </td>
-              <td>
-		T-Gene only includes links that satisfy both the expression and
-		distance requirements.
               </td>
             </tr>
             <tr>

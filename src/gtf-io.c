@@ -102,11 +102,13 @@ static inline bool parse_expr_attribute(
 
 //
 // Read a GTF file into memory.  
+// Coordinates are assumed to be 1-based, closed.
 // Returns the number of entries or -1 if there was a problem.
 //
 int read_gtf_file(
   FILE *gtf_file,
-  GTF_TYPE type,			// type of GTF file
+  bool convert_coords,		// convert to 0-based, half-open format
+  GTF_TYPE type,		// type of GTF file
   GTF_ENTRY_T*** gtf_entries
 ) {
   int i;
@@ -115,9 +117,9 @@ int read_gtf_file(
   // Set the number of matches expected for different attributes;
   int expected_gtf_fields = 9;		// GTF records have 9 fields
   int expected_gid_matches = 1;		// gene_id must be present
-  int expected_tid_matches = 1;
-  int expected_gnm_matches = 1;		// optional
-  int expected_tty_matches = 1;		// optional
+  int expected_tid_matches = 1;		// transcript_id must be present
+  int expected_gnm_matches = 1;
+  int expected_tty_matches = 1;
   int expected_expr_matches = 2;	// maximum number
   char *gene_id_tok = "gene_id";
   char *gene_name_tok = "gene_name";
@@ -126,6 +128,7 @@ int read_gtf_file(
   char *expression_tok = "rpm";
   switch (type) {
     case GENCODE:
+      expected_gnm_matches = -1;	// optional
       expected_expr_matches = 0;
       break;
     case CAGE:
@@ -184,6 +187,24 @@ int read_gtf_file(
     gtf_entry->transcript_type = NULL;
     gtf_entry->expr = -1;
 
+    // Check format.
+    if (gtf_entry->start < 1) {
+      error = true;
+      fprintf(stderr, "GTF file entry %d is not in 1-based format: start %ld < 1\n",
+	n_entries+1, gtf_entry->start);
+      fprintf(stderr, "Entry: '%s'\n", line);
+      break;
+    } else if (gtf_entry->start > gtf_entry->end) {
+      error = true;
+      fprintf(stderr, "GTF file entry %d is not in closed format: start %ld > end %ld\n",
+	n_entries+1, gtf_entry->start, gtf_entry->end);
+      fprintf(stderr, "Entry: '%s'\n", line);
+      break;
+    }
+
+    // Convert to 0-based, half-open format/
+    if (convert_coords) gtf_entry->start--;
+
     // Split the attributes on semicolon
     char *attributes = get_nth_string(8, fields);
     attribute_fields = new_string_list_char_split(';', attributes);
@@ -191,49 +212,37 @@ int read_gtf_file(
 
     // Parse the attributes.
     bool attr_error = false;
-    int n_required = expected_gid_matches + expected_tid_matches + expected_gnm_matches + expected_tty_matches + expected_expr_matches; 
-    int n_found = 0;
     int n_expr_found = 0;
     double expression[2];
-    for (i=0; (n_found < n_required) && i<nattr; i++) {
+    for (i=0; i<nattr; i++) {
       char *field = get_nth_string(i, attribute_fields);
       // Get the gene ID.
-      if (expected_gid_matches > 0 && gtf_entry->gene_id == NULL) {
+      if (expected_gid_matches != 0 && gtf_entry->gene_id == NULL) {
 	if (parse_id_attribute(field, gene_id_tok, gene_id_len, &(gtf_entry->gene_id))) {
-          n_found++;
-	  //fprintf(stderr, "%d gtf->gene_id= '%s'\n", n_found, gtf_entry->gene_id);
 	  continue;
      	}
       }
       // Get the transcript ID.
-      if (expected_tid_matches > 0 && gtf_entry->transcript_id == NULL) {
+      if (expected_tid_matches != 0 && gtf_entry->transcript_id == NULL) {
 	if (parse_id_attribute(field, transcript_id_tok, transcript_id_len, &(gtf_entry->transcript_id))) {
-          n_found++;
-	  //fprintf(stderr, "%d gtf->transcript_id= '%s'\n", n_found, gtf_entry->transcript_id);
 	  continue;
      	}
       }
       // Get the gene name.
-      if (expected_gnm_matches > 0 && gtf_entry->gene_name == NULL) {
+      if (expected_gnm_matches != 0 && gtf_entry->gene_name == NULL) {
 	if (parse_name_attribute(field, gene_name_tok, gene_name_len, &(gtf_entry->gene_name))) {
-          n_found++;
-	  //fprintf(stderr, "%d gtf->gene_name= '%s'\n", n_found, gtf_entry->gene_name);
 	  continue;
         }
       }
       // Get the transcript type.
-      if (expected_tty_matches > 0 && gtf_entry->transcript_type == NULL) {
+      if (expected_tty_matches != 0 && gtf_entry->transcript_type == NULL) {
 	if (parse_name_attribute(field, transcript_type_tok, transcript_type_len, &(gtf_entry->transcript_type))) {
-          n_found++;
-	  //fprintf(stderr, "%d gtf->transcript_type= '%s'\n", n_found, gtf_entry->transcript_type);
 	  continue;
      	}
       }
       // Get the expression.
       if (n_expr_found < expected_expr_matches) {
 	if (parse_expr_attribute(field, expression_tok, expression_len, &expression[n_expr_found])) {
-          n_found++;
-	  //fprintf(stderr, "%d expression[%d]= '%f'\n", n_found, n_expr_found, expression[n_expr_found]);
           n_expr_found++;
 	  continue;
      	}

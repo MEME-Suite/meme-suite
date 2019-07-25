@@ -85,8 +85,8 @@ typedef struct options {
   bool use_gene_ids;		// use gene_ids instead of transcript_ids
   int min_feature_count; 	// links must have this many tissues
   double min_max_expression; 	// max expression of target must be at least this
-  bool inc_closest_locus;	// include closest locus even if distance/expression constraints violated
-  bool inc_closest_tss;		// include closest TSS even if distance/expression constraints violated
+  bool no_closest_locus;	// include closest locus only if distance/expression constraints satisfied
+  bool no_closest_tss;		// include closest TSS only if distance/expression constraints satisfied
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   char *desc; 			// description of job
   char *fdesc;			// file containing description
@@ -294,8 +294,10 @@ static void usage(bool msg, char *format, ...) {
     "                                   expression data for at least this many tissues: default: %d\n"
     "    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
     "                                   the target to be included in the map; default: %f\n"
-    "    --inc-closest-locus            include closest locus for all targets\n"
-    "    --inc-closest-tss              include closest TSS (target transcript) for all loci\n"
+    "    --no-closest-locus             don't include closest locus for all targets\n"
+    "                                   unless constraints are satisfied\n"
+    "    --no-closest-tss               don't include closest TSS (target transcript) for all loci\n"
+    "                                   unless constraints are satisfied\n"
     "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
     "                                   output; default: %f\n"
     "    --desc <text>                  plain text description of the job\n"
@@ -333,7 +335,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
     OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, OPT_USE_GENE_IDS,
     OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, 
-    OPT_INC_CLOSEST_LOCUS, OPT_INC_CLOSEST_TSS,
+    OPT_NO_CLOSEST_LOCUS, OPT_NO_CLOSEST_TSS,
     OPT_MAX_HTML_SCORE, OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
   };
@@ -351,8 +353,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     {"use-gene-ids", no_argument, NULL, OPT_USE_GENE_IDS},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
     {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
-    {"inc-closest-locus", no_argument, NULL, OPT_INC_CLOSEST_LOCUS},
-    {"inc-closest-tss", no_argument, NULL, OPT_INC_CLOSEST_TSS},
+    {"no-closest-locus", no_argument, NULL, OPT_NO_CLOSEST_LOCUS},
+    {"no-closest-tss", no_argument, NULL, OPT_NO_CLOSEST_TSS},
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
@@ -377,8 +379,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   options->use_gene_ids = false;
   options->min_feature_count = mfc;
   options->min_max_expression = mme;
-  options->inc_closest_locus = false;
-  options->inc_closest_tss = false;
+  options->no_closest_locus = false;
+  options->no_closest_tss = false;
   options->max_html_score = mhs;
   options->desc = NULL;
   options->fdesc = NULL;
@@ -431,11 +433,11 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
       case OPT_MIN_MAX_EXPRESSION:
 	options->min_max_expression = atof(optarg);
         break;
-      case OPT_INC_CLOSEST_LOCUS:
-	options->inc_closest_locus = true;
+      case OPT_NO_CLOSEST_LOCUS:
+	options->no_closest_locus = true;
         break;
-      case OPT_INC_CLOSEST_TSS:
-	options->inc_closest_tss = true;
+      case OPT_NO_CLOSEST_TSS:
+	options->no_closest_tss = true;
         break;
       case OPT_MAX_HTML_SCORE:
 	options->max_html_score = atof(optarg);
@@ -701,8 +703,8 @@ static void output_html_file(
   jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
   jsonwr_lng_prop(json, "min_feature_count", options->min_feature_count);
   jsonwr_dbl_prop(json, "min_max_expression", options->min_max_expression);
-  jsonwr_bool_prop(json, "inc_closest_locus", options->inc_closest_locus);
-  jsonwr_bool_prop(json, "inc_closest_tss", options->inc_closest_tss);
+  jsonwr_bool_prop(json, "no_closest_locus", options->no_closest_locus);
+  jsonwr_bool_prop(json, "no_closest_tss", options->no_closest_tss);
   jsonwr_dbl_prop(json, "max_html_score", options->max_html_score);
   jsonwr_end_object_value(json);
 
@@ -757,9 +759,9 @@ static void output_html_file(
     free(re_locus);
   }
 
-  DEBUG_FMT(NORMAL_VERBOSE, "Found %d significant links (Score <= %f) out of %d links (%.2f%%).\n",
+  DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (Score <= %f) out of %d links (%.2f%%).\n",
     n_sig_links, options->max_html_score, n_links, 100*(n_sig_links/(double)n_links));
-  DEBUG_FMT(NORMAL_VERBOSE, "Found %d significant links (Gene_Score <= %f) out of %d links (%.2f%%).\n",
+  DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (Gene_Score <= %f) out of %d links (%.2f%%).\n",
     n_sig_links_gene_score, options->max_html_score, n_links, 100*(n_sig_links_gene_score/(double)n_links));
 
   // Finish writing the links.
@@ -1065,9 +1067,9 @@ static int locus_to_bed_overlap(
   long l_start = get_locus_start(locus);
   long b_start = get_bed_start(bed_entry);
   if (l_start < b_start) {				// locus starts upstream of bed_entry
-    return get_locus_end(locus) <= b_start ? -1 : 0;	// <=, last position not in locus
+    return get_locus_end(locus) < b_start ? -1 : 0;
   } else {
-    return get_bed_end(bed_entry) <= l_start ? +1 : 0;	// <=, last position not in bed_entry
+    return get_bed_end(bed_entry) < l_start ? +1 : 0;
   }
 } // locus_to_bed_overlap
 
@@ -1088,7 +1090,8 @@ static LOCUS_TABLE_T *initialize_locus_table(
   // Read in the BED file of regulatory elements.
   DEBUG_FMT(NORMAL_VERBOSE, "Reading locus file %s of putative regulatory elements.\n", options->locus_file);
   BED_ENTRY_T **reg_els = NULL;
-  int n_loci = read_bed_file(locus_file, BED3, &reg_els);
+  // Convert coordinates to 1-based, closed.
+  int n_loci = read_bed_file(locus_file, true, BED3, &reg_els);
   if (n_loci <= 0) {
     fprintf(stderr, "\nNo valid entries found in BED locus file '%s'.\n", options->locus_file);
     fprintf(stderr, "\nNo output was generated.\n");
@@ -1213,8 +1216,8 @@ static void finish_link_table(
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     if (link->correlation != 0 || 
-      (options->inc_closest_locus && link->closest_locus != 'F') ||
-      (options->inc_closest_tss && link->closest_tss != 'F')
+      (!options->no_closest_locus && link->closest_locus != 'F') ||
+      (!options->no_closest_tss && link->closest_tss != 'F')
     ) { 
       links[curr_i++] = links[i];
       if (link->correlation == 0) n_zero_kept++;
@@ -1585,7 +1588,7 @@ static int update_link_table(
   //
   // Find the closest loci for each TSS.  Save distances in a hash table.
   // Add links to table if they satisfy the expression and distance criteria.
-  // Add links to all closest loci if --inc-closest-loci given.
+  // Add links to all closest loci unless --no-closest-loci given.
   //
   DEBUG_MSG(NORMAL_VERBOSE, "  Finding the closest loci to each TSS and creating links.\n");
   HASH_TABLE ht_closest_locus = hash_create(MAX(n_transcripts,1000), NULL);
@@ -1667,8 +1670,8 @@ static int update_link_table(
         if (labs(distance) <= max_distance && transcript->valid_expr) {
           // Valid link; created above already.
         } else {
-          // Add link if --inc-closest-locus was given.
-          if (options->inc_closest_locus) {
+          // Add link unless --no-closest-locus was given.
+          if (!options->no_closest_locus) {
 	    create_link(link_table, transcript, locus, histone_name, closest_locus_distance);
           }
         }
@@ -1737,14 +1740,14 @@ static int update_link_table(
     if (closest_trans_i == -1 && distance < MAX_CHRM_LENGTH) closest_trans_i = n_transcripts+1;
 
     // Create links for the closest TSSes if they aren't already there and
-    // --inc-closest-tss was given.  Create distance entries in the closest TSS hash table.
+    // --no-closest-tss was not given.  Create distance entries in the closest TSS hash table.
     if (closest_trans_i != -1) {
       int tied_i;
       for (tied_i=closest_trans_i; tied_i<n_transcripts; tied_i++) {
 	transcript = &transcripts[tied_i];
         distance = -locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
         if (labs(distance) > labs(closest_trans_distance)) break;
-        if (options->inc_closest_tss) {			// Include closest TSSes.
+        if (!options->no_closest_tss) {			// Include closest TSSes.
 	  // Key is <transcript_id>_<locus>.
 	  asprintf(&key, "%s_%s:%ld-%ld", get_transcript_id(transcript), get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus));
 	  HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_links);
@@ -1791,6 +1794,8 @@ static int update_link_table(
     hte = hash_lookup_str(key, ht_closest_tss);
     if (hte) {
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
+//FIXME
+//fprintf(stderr, "TSS %s RE %s shortest distance %ld distance %ld\n", link_gene_id(link), key, labs(*shortest_distance_ptr), labs(link->distance));
       // This link is to a closest TSS; label it.
       if (labs(link->distance) == labs(*shortest_distance_ptr)) {
         link->closest_tss = link_valid_expr(link) ? 'T' : 't';
@@ -1800,7 +1805,7 @@ static int update_link_table(
       exit(1);
     }
     free(key);
-  }
+  } // link
 
   DEBUG_FMT(NORMAL_VERBOSE, "Created %d links.\n", n_links);
 
@@ -1866,7 +1871,8 @@ static void get_histone_levels(
         bed_type = NARROWPEAK;
       }
       DEBUG_FMT(NORMAL_VERBOSE, "    Tissue: %s Histone file: %s ", tissue, file_name);
-      n_bed = read_bed_file(histone_file, bed_type, &bed);
+      // Convert coordinates to 1-based, closed.
+      n_bed = read_bed_file(histone_file, true, bed_type, &bed);
       if (n_bed <= 0) {
         fprintf(stderr, "\nNo valid entries found in histone BED file '%s'.\n", file_name);
         fprintf(stderr, "\nNo output was generated.\n");
@@ -1940,7 +1946,9 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   }
   GTF_ENTRY_T **annotations = NULL;		// array of gtf entry pointers
   DEBUG_FMT(NORMAL_VERBOSE, "Reading the annotation file '%s'.\n", file_name); 
-  int n_entries = read_gtf_file(annotation_file, GENCODE, &annotations);
+  // GENCODE GTF is in closed format.
+  // RefSeq GTF is in closed format.
+  int n_entries = read_gtf_file(annotation_file, false, GENCODE, &annotations);
   if (n_entries <= 0) {
     fprintf(stderr, "\nNo valid entries found in GTF annotation file '%s'.\n", options->annotation_file_name);
     fprintf(stderr, "\nNo output was generated.\n");
@@ -1964,15 +1972,17 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   TRANSCRIPT_T *transcripts = mm_malloc(sizeof(TRANSCRIPT_T) * n_entries);
   HASH_TABLE ht_transcripts = n_entries > 0 ? hash_create(n_entries, NULL) : NULL;
   DEBUG_FMT(NORMAL_VERBOSE, "Creating the transcript table with %d entries.\n", n_entries); 
+  bool non_unique_ids = false;
   for (i=0; i<n_entries; i++) {
-    // Reduce transcript to just the TSS if Cage.
-    if (options->rna_source_type == CAGE) {
-      if (annotations[i]->strand == '+') {
-        annotations[i]->end = annotations[i]->start;
-      } else {
-        annotations[i]->start = --annotations[i]->end;		// note adjustment of TSS by -1
-      }
+    // Convert transcript to just the TSS.  
+    if (annotations[i]->strand == '+') {
+      annotations[i]->end = annotations[i]->start;
+    } else {
+      annotations[i]->start = annotations[i]->end;
     }
+    // Create empty gene_name if necessary.
+    if (annotations[i]->gene_name == NULL) annotations[i]->gene_name = mm_calloc(1, sizeof(char));
+
     // Set the transcript_id to the gene_id if using gene_ids.
     if (options->use_gene_ids) {
       annotations[i]->transcript_id = annotations[i]->gene_id;
@@ -1989,12 +1999,14 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
       if (options->use_gene_ids) {	
         transcripts[i].valid_type = false;
       } else {
-	die("Annotation file entry %d contains the non-unique transcript_id \"%s\".\n", i, id);
+        non_unique_ids = true;
+	fprintf(stderr, "Error: Annotation file entry %d contains the non-unique transcript_id \"%s\".\n", i, id);
       }
     } else {
       hash_insert_str_value(id, &transcripts[i], ht_transcripts);
     }
   }
+  if (non_unique_ids) exit(1);
 
   // Read in the expression files for each tissue.
   DEBUG_FMT(NORMAL_VERBOSE, "  Reading in the expression files for %d tissues.\n", n_tissues); 
@@ -2020,7 +2032,8 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     }
     GTF_ENTRY_T **expression = NULL;
     DEBUG_FMT(NORMAL_VERBOSE, "    Tissue: %s Expression file: %s ", tissue, file_name);
-    int n_expr = read_gtf_file(expression_file, options->rna_source_type, &expression);
+    // CAGE GTF is in closed format.  LongPap GTF is in closed format.
+    int n_expr = read_gtf_file(expression_file, false, options->rna_source_type, &expression);
     if (n_expr <= 0) {
       fprintf(stderr, "\nNo valid entries found in GTF expression file '%s'.\n", file_name);
       fprintf(stderr, "\nNo output was generated.\n");
@@ -2035,7 +2048,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
       char *id = entry->transcript_id;
       HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
       if (! hte) {
-	die("Unknown transcript_id '%s' at line %d in expression file %s", id, j, file_name);
+	fprintf(stderr, "Error: Unknown transcript_id '%s' at line %d in expression file %s\n", id, j+1, file_name);
       } else {
         TRANSCRIPT_T *transcript = (TRANSCRIPT_T *) hash_get_entry_value(hte);
         if (transcript->valid_type) {
@@ -2047,8 +2060,14 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
 	   }
            // Overwrite the start and end positions of the annotation object if using gene_ids.
            if (options->use_gene_ids) {
-	     get_transcript_start(transcript) = entry->start;
-	     get_transcript_end(transcript) = entry->end;
+             // Convert transcript to TSS only.
+	     if (entry->strand == '+') {
+	       get_transcript_start(transcript) = entry->start;
+	       get_transcript_end(transcript) = entry->start;
+	     } else {
+	       get_transcript_start(transcript) = entry->end;
+	       get_transcript_end(transcript) = entry->end;
+             }
            }
         } // valid type
       } // known transcript
@@ -2317,6 +2336,6 @@ int main(int argc, char *argv[]) {
   free_string_list(options.tissue_names);
   free_string_list(options.histones);
 
-  DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly\n");
+  DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly.\n");
   return EXIT_SUCCESS;
 } // main

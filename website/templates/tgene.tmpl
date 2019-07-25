@@ -9,7 +9,8 @@
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
-    <script src="../js/site.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>  <!-- needed by site.js -->
+    <script src="../js/site.js"></script> <!-- needed by Advanced options -->
     <script src="../js/bedchecker.js"></script>
     <script src="../js/component_loci.js"></script>
     <script src="../js/tgene.js"></script>
@@ -37,22 +38,22 @@
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_inc_closest_locus">
-      <p>Disable this option if you don't want T-Gene to include a link to 
-        the closest locus for each transcript, even if the transcript does 
-	not satisfy the expression requirement, and even if the locus does 
-	not meet the maximum link distance requirement.
+    <div class="pop_content" id="pop_no_closest_locus">
+      <p>Enable this option if you don't want T-Gene to include a link to 
+        the closest locus for each transcript if the link does not satisfy 
+	the expression and/or distance requirements.  By default, T-Gene
+	always includes a link to the closest locus for each TSS.
       </p>
-      <p>Disabling this option will make the T-Gene output significantly smaller.</p>
+      <p>Enabling this option will make the T-Gene output significantly smaller.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_inc_closest_tss">
-      <p>Disable this option if you don't want T-Gene to include a link to 
-        the closest TSS for each locus, even if the transcript does 
-	not satisfy the expression requirement, and even if the locus does 
-	not meet the maximum link distance requirement.
+    <div class="pop_content" id="pop_no_closest_tss">
+      <p>Enable this option if you don't want T-Gene to include a link to 
+        the closest TSS for each locus if the link does not satisfy
+        the expression and/or distance requirements.  By default, T-Gene
+	always includes a link to the closest TSS for each locus.
       </p>
-      <p>Disabling this option will make the T-Gene output smaller.</p>
+      <p>Enabling this option will make the T-Gene output smaller.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help/}-->
@@ -90,14 +91,14 @@
             <!--{advanced_options/}-->
             <div>
               <h3 class="meme">Include/supress closest locus links</h3>
-              <input class="meme" type="checkbox" name="inc_closest_locus" id="inc_closest_locus" value="1" checked>
-              <label for="inc_closest_locus">Always include a link to the closest RE locus for each TSS</label>
-              <div class="help" data-topic="pop_inc_closest_locus"></div>
+              <input class="meme" type="checkbox" name="no_closest_locus" id="no_closest_locus" value="1">
+              <label for="no_closest_locus">Suppress closest locus links</label>
+              <div class="help" data-topic="pop_no_closest_locus"></div>
 
               <h3 class="meme">Include/supress closest TSS links</h3>
-              <input class="meme" type="checkbox" name="inc_closest_tss" id="inc_closest_tss" value="1" checked>
-              <label for="inc_closest_tss">Always include a link to the closest TSS for each RE locus</label>
-              <div class="help" data-topic="pop_inc_closest_tss"></div>
+              <input class="meme" type="checkbox" name="no_closest_tss" id="no_closest_tss" value="1">
+              <label for="no_closest_tss">Suppress closest TSS links</label>
+              <div class="help" data-topic="pop_no_closest_tss"></div>
             </div>
           </div>
           <!--{submit_reset/}-->
