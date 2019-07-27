@@ -316,6 +316,12 @@ function sort_score(link1, link2) {
   var diff;
   diff = link1['score'] - link2['score'];
   if (diff != 0) return diff;
+  var corr1 = link1['correlation']; 
+  var corr2 = link2['correlation']; 
+  if (corr1 < 0) corr1 = -corr1;
+  if (corr2 < 0) corr2 = -corr2;
+  diff = corr2 - corr1;
+  if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
 } // sort_score
 

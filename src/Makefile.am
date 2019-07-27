@@ -203,6 +203,7 @@ libcommon_la_SOURCES = \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
+  random-variate.c \
   ranksum_test.c \
   ranksum_test.h \
   rdb-matrix.c \
@@ -673,6 +674,7 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
+  random-variate.h \
   ramen_scan.h \
   ranksum_test.h \
   reservoir.h \
