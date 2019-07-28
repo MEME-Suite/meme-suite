@@ -1278,6 +1278,17 @@ static void finish_link_table(
 //FIXME
 //for (i=0; i<n_scores; i++) fprintf(stderr, "i %d score %.2g null_score %.2g\n", i, get_array_item(i, scores), get_array_item(i, null_scores));
     convert_scores_to_pvalues(true, scores, null_scores);
+//FIXME
+    // Replace the log_scores with the p-values.
+    int i_score = 0;
+    for (i=0; i<n_links; i++) {
+      LINK_T *link = links[i];
+      if (link->i_hist == i_hist) {
+        double pvalue = get_array_item(i_score, scores);
+        link->log_score = log(pvalue);
+        i_score++;
+      }
+    }
     // Convert the p-values to q-values.
     DEBUG_MSG(NORMAL_VERBOSE, "Converting p-values to q-values.\n");
     compute_qvalues(
@@ -1293,13 +1304,13 @@ static void finish_link_table(
       NULL			// No sampled p-values provided
     );
 //FIXME
-    // Replace the log_scores with the q-values.
-    int i_score = 0;
+    // Replace the re_scores with the q-values.
+    i_score = 0;
     for (i=0; i<n_links; i++) {
       LINK_T *link = links[i];
       if (link->i_hist == i_hist) {
         double qvalue = get_array_item(i_score, scores);
-        link->log_score = log(qvalue);
+        link->log_re_score = log(qvalue);
         i_score++;
       }
     }
@@ -1325,7 +1336,8 @@ static void finish_link_table(
       hash_insert_str_value(tss_id, link, ht_tss_to_link);	// value for this TSS_ID is first link
       link->loci_per_tss = 1;			// first locus for this TSS
       link->best_re = 'T';			// best RE for TSS (since links are sorted by Score).
-      link->log_re_score = link->log_score;	// best score for TSS (since links are sorted by Score).
+//FIXME
+      //link->log_re_score = link->log_score;	// best score for TSS (since links are sorted by Score).
     }
   }
 
@@ -1340,7 +1352,10 @@ static void finish_link_table(
     LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
     if (link == tss_link) {		// reference link
       // RE_Score: Adjust the minimum Score for the number of RE loci linked to the TSS.
-      tss_link->log_re_score = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
+
+//FIXME
+      //tss_link->log_re_score = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
+
       // TSS_Score: Adjust the RE_Score for the number of TSS that have links.
       tss_link->log_tss_score = LOGEV(log(n_tsses), tss_link->log_re_score);
     } else {

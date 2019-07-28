@@ -655,9 +655,9 @@ function make_regulatory_links_table() {
     row = tbody.insertRow(tbody.rows.length);
 
     if (skipped === 1) {
-      desc = "1 regulatory link hidden due to filters";
+      desc = "1 potential regulatory link hidden due to filters";
     } else {
-      desc = skipped + " regulatory links hidden due to filters";
+      desc = skipped + " potential regulatory links hidden due to filters";
     }
     cell = row.insertCell(row.cells.length);
     cell.colSpan = 19;
