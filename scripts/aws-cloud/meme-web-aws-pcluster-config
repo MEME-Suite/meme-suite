@@ -22,7 +22,7 @@ aws_region_name = us-west-2
 [cluster test-meme-cluster]
 key_name = meme-suite-uswest-2 
 initial_queue_size = 1 
-max_queue_size = 14
+max_queue_size = 4
 maintain_initial_size = true
 scheduler = torque
 cluster_type = spot
