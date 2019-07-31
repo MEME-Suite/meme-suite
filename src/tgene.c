@@ -45,6 +45,8 @@
 #define MAX_CHRM_LENGTH 1e9
 // Number or random permutations for estimating null distribution
 #define N_PERMS 10
+// Mean of Gaussian noise is minimum/NOISE_FRACTION
+#define NOISE_FRACTION 10
 
 #define remove_trailing_slash(x) { \
   int len = strlen(x); \
@@ -92,6 +94,9 @@ typedef struct options {
   bool no_closest_locus;	// include closest locus only if distance/expression constraints satisfied
   bool no_closest_tss;		// include closest TSS only if distance/expression constraints satisfied
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
+  bool no_noise;		// do not add noise to expression and histone zeros
+  bool keep_zero;		// keep links with zero correlation
+  int seed;			// random number seed
   char *desc; 			// description of job
   char *fdesc;			// file containing description
   STRING_LIST_T *tissue_names;	// not an option
@@ -111,6 +116,7 @@ typedef struct transcript {
   double *expr;				// expression values per tissue
   bool valid_type;			// transcript type is allowed
   bool valid_expr;			// maximum expression is at least minimum required
+  double max_expr;			// maximum expression 
 } TRANSCRIPT_T;
 
 // Structure for table of transcripts.
@@ -131,6 +137,7 @@ typedef struct locus {
   BED_ENTRY_T *reg_el;			// BED entry from locus file
   double *histone_level;		// levels per tissue for current histone
   bool used_in_link;			// used in link for current histone
+  double max_hist;			// maximum current histone level of locus across tissues
 } LOCUS_T;
 
 // Structure for table of loci.
@@ -153,6 +160,8 @@ typedef struct locus_table {
 #define link_re_chrom(ptr) (ptr)->locus->reg_el->chrom
 #define link_re_start(ptr) (ptr)->locus->reg_el->chrom_start
 #define link_re_end(ptr) (ptr)->locus->reg_el->chrom_end
+#define link_max_expr(ptr) (ptr)->transcript->max_expr
+#define link_max_hist(ptr) (ptr)->locus->max_hist
 typedef struct link {
   TRANSCRIPT_T *transcript;
   LOCUS_T *locus;
@@ -306,6 +315,9 @@ static void usage(bool msg, char *format, ...) {
     "                                   unless constraints are satisfied\n"
     "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
     "                                   output; default: %f\n"
+    "    --no-noise                     do not add noise to expression and histone zeros\n"
+    "    --keep-zero                    do not remove links with zero correlation\n"
+    "    --seed <seed>                  seed for random number generator for noise and null\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
     "    --verbosity 1|2|3|4|5          level of information messages output to terminal\n"
@@ -339,10 +351,11 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     OPT_O, OPT_OC,
     OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
     OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
-    OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, OPT_USE_GENE_IDS,
-    OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, 
+    OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
+    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, 
     OPT_NO_CLOSEST_LOCUS, OPT_NO_CLOSEST_TSS,
-    OPT_MAX_HTML_SCORE, OPT_DESC, OPT_FDESC, OPT_NOMAP, OPT_REMOVE_MAP,
+    OPT_MAX_HTML_SCORE, OPT_NO_NOISE, OPT_KEEP_ZERO, OPT_SEED, 
+    OPT_DESC, OPT_FDESC,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
   };
   struct option tgene_options[] = {
@@ -362,6 +375,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     {"no-closest-locus", no_argument, NULL, OPT_NO_CLOSEST_LOCUS},
     {"no-closest-tss", no_argument, NULL, OPT_NO_CLOSEST_TSS},
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
+    {"keep-zero", no_argument, NULL, OPT_KEEP_ZERO},
+    {"no-noise", no_argument, NULL, OPT_NO_NOISE},
+    {"seed", required_argument, NULL, OPT_SEED},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
@@ -388,6 +404,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   options->no_closest_locus = false;
   options->no_closest_tss = false;
   options->max_html_score = mhs;
+  options->no_noise = false;
+  options->keep_zero = false;
+  options->seed = 0;
   options->desc = NULL;
   options->fdesc = NULL;
   verbosity = NORMAL_VERBOSE;
@@ -447,6 +466,15 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
         break;
       case OPT_MAX_HTML_SCORE:
 	options->max_html_score = atof(optarg);
+        break;
+      case OPT_NO_NOISE:
+        options->no_noise = true;
+        break;
+      case OPT_KEEP_ZERO:
+        options->keep_zero = true;
+        break;
+      case OPT_SEED:
+        options->seed = atoi(optarg);
         break;
       case OPT_DESC:
         options->desc = optarg;
@@ -712,6 +740,9 @@ static void output_html_file(
   jsonwr_bool_prop(json, "no_closest_locus", options->no_closest_locus);
   jsonwr_bool_prop(json, "no_closest_tss", options->no_closest_tss);
   jsonwr_dbl_prop(json, "max_html_score", options->max_html_score);
+  jsonwr_lng_prop(json, "no_noise", options->no_noise);
+  jsonwr_lng_prop(json, "keep_zero", options->keep_zero);
+  jsonwr_lng_prop(json, "seed", options->seed);
   jsonwr_end_object_value(json);
 
   // Output description
@@ -1224,7 +1255,8 @@ static void finish_link_table(
   int n_zero_kept = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    if (link->correlation != 0 || 
+    if (options->keep_zero ||
+      link->correlation != 0 || 
       (!options->no_closest_locus && link->closest_locus != 'F') ||
       (!options->no_closest_tss && link->closest_tss != 'F')
     ) { 
@@ -1240,8 +1272,9 @@ static void finish_link_table(
     fprintf(stderr, "\nNo output was generated.\n");
     exit(1);
   }
+  if (n_zero_kept > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Kept %d %slinks with zero correlation.\n", 
+    n_zero_kept, options->keep_zero ? "" : "(shortest) ");
   if (n_removed > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Removed %d links due to zero correlation (%d remain).\n", n_removed, n_links);
-  if (n_zero_kept > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Kept %d (shortest) links with zero correlation.\n", n_zero_kept);
 
   // Sort the link table by Score then TSS_ID then RE_Locus then Histone
   // so first link will be the best Score for each TSS_ID.
@@ -1285,6 +1318,8 @@ static void finish_link_table(
       LINK_T *link = links[i];
       if (link->i_hist == i_hist) {
         double pvalue = get_array_item(i_score, scores);
+//FIXME : save log_score
+        link->log_gene_score = link->log_score;
         link->log_score = log(pvalue);
         i_score++;
       }
@@ -1408,8 +1443,9 @@ static void finish_link_table(
     if (link == gene_link) {		// reference link
       // Gene_Score: Adjust the RE_Score for the number of RE loci linked to the TSS,
       // then for the total number of Genes with links.
-      gene_link->log_gene_score = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_score);
-      gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
+//FIXME
+      //gene_link->log_gene_score = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_score);
+      //gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
     } else {
       link->tsses_per_gene = gene_link->tsses_per_gene;
       link->best_tss = (link->transcript == gene_link->transcript) ? 'T' : 'F';
@@ -1472,7 +1508,7 @@ static void output_links_tsv_file(
     "Distance\tClosest_Locus\tClosest_TSS\t"
     "Correlation\tScore\tRE_Score\t"
     "Best_RE\tTSS_Score\tBest_TSS\tGene_Score\tHistone\t"
-    "Gene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_Gene\tNum_Genes\n");
+    "Gene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_Gene\tNum_Genes\tMax_Expr\tMax_Hist\n");
 
   // Print lines.
   for (i=0; i<n_links; i++) {
@@ -1498,7 +1534,9 @@ static void output_links_tsv_file(
       "%d\t"	// loci_per_tss
       "%d\t"	// num_tsses
       "%d\t"	// tsses_per_gene
-      "%d"	// num_genes
+      "%d\t"	// num_genes
+      "%0.5f\t"	// max_expr
+      "%0.5f"	// max_hist
       "\n",
       link_tss_id(link), link_tss_chrom(link), link_tss_start(link), link_tss_end(link), link_strand(link),
       link_re_chrom(link), link_re_start(link), link_re_end(link),
@@ -1509,7 +1547,8 @@ static void output_links_tsv_file(
       exp(link->log_gene_score),
       get_nth_string(link->i_hist, options->histones),
       link_gene_id(link), link_gene_name(link),
-      link->loci_per_tss, link->num_tsses, (int)(link->tsses_per_gene+0.5), link->num_genes
+      link->loci_per_tss, link->num_tsses, (int)(link->tsses_per_gene+0.5), link->num_genes,
+      link_max_expr(link), link_max_hist(link)
     );
   } // link
   print_command_line(outfile, commandline);
@@ -1923,6 +1962,7 @@ static void get_histone_levels(
   // Set the histone levels to 0 for all loci used in links.
   for (i=0; i<n_loci; i++) {
     if (loci[i].used_in_link) for (j=0; j<n_tissues; j++) loci[i].histone_level[j] = 0;
+    loci[i].max_hist = 0;	// will hold maximum level for this histone
   }
 
   // Read in the BED files for different tissues for the current histone.
@@ -2005,6 +2045,14 @@ static void get_histone_levels(
       } // bed_entry
     } // histone file
     free_string_list(file_names);
+    // Update the maximum histone level for each locus.
+    int locus_i;
+    for (locus_i=0; locus_i<n_loci; locus_i++) {
+      LOCUS_T *locus = &loci[locus_i];
+      if (locus->used_in_link) {
+        if (locus->histone_level[tissue_i] > locus->max_hist) locus->max_hist = locus->histone_level[tissue_i];
+      }
+    }
   } // tissue
 } // get_histone_levels
 
@@ -2072,6 +2120,8 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     // will hold the expression per tissue
     transcripts[i].expr = (double *) mm_calloc(n_tissues, sizeof(double));
     transcripts[i].valid_expr = false;		// set to true if min-max-expression satisfied
+    transcripts[i].max_expr = 0;		// records the max expression of transcript across tissues
+    
     char *id = annotations[i]->transcript_id;
     HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
     if (hte) {
@@ -2134,6 +2184,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
         if (transcript->valid_type) {
           if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
           transcript->expr[tissue_i] = entry->expr;
+          if (entry->expr > transcript->max_expr) transcript->max_expr = entry->expr;
           // Flag if this transcript's expression satisfies requirement considering all tissues.
           if (entry->expr >= min_max_expression) {
              transcript->valid_expr = true;
@@ -2208,6 +2259,7 @@ void add_transcript_noise(
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
   int n_transcripts = transcript_table->n_transcripts;
   int n_tissues = transcript_table->n_tissues;
+  srand_mt(options->seed);	// Make sure the noise is not affected by other things.
 
   DEBUG_FMT(NORMAL_VERBOSE, "Adding noise to the transcript table with %d entries.\n", n_transcripts); 
   // Get statistics on each tissue.
@@ -2223,13 +2275,13 @@ void add_transcript_noise(
     }
   }
 
-  // Set the noise mean to mu = minimum expression / 2, sigma = mu / 4.
+  // Set the noise mean to mu = minimum expression / NOISE_FRACTION, sigma = mu / 4.
   DEBUG_MSG(NORMAL_VERBOSE, "  Minimum (non-zero) expression values for tissues: ");
   double *noise_mu = mm_malloc(n_tissues * sizeof(double));
   double *noise_sigma = mm_malloc(n_tissues * sizeof(double));
   for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
     DEBUG_FMT(NORMAL_VERBOSE, " %.3g", min_expr[tissue_i]);
-    noise_mu[tissue_i] = min_expr[tissue_i] / 2.0;
+    noise_mu[tissue_i] = min_expr[tissue_i] / NOISE_FRACTION;
     noise_sigma[tissue_i] = noise_mu[tissue_i] / 4.0;
   }
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
@@ -2335,6 +2387,7 @@ void add_histone_noise(
   LOCUS_T *loci = locus_table->loci;
   int n_loci = locus_table->n_loci;
   int n_tissues = locus_table->n_tissues;
+  srand_mt(options->seed);	// Make sure the noise is not affected by other things.
 
   DEBUG_FMT(NORMAL_VERBOSE, "  Adding noise to the locus table with %d entries.\n", n_loci); 
   // Get statistics on each tissue.
@@ -2350,13 +2403,13 @@ void add_histone_noise(
     }
   }
 
-  // Set the noise mean to mu = minimum level / 2, sigma = mu / 4.
+  // Set the noise mean to mu = minimum level / NOISE_FRACTION, sigma = mu / 4.
   DEBUG_MSG(NORMAL_VERBOSE, "    Minimum (non-zero) histone levels for tissues: ");
   double *noise_mu = mm_malloc(n_tissues * sizeof(double));
   double *noise_sigma = mm_malloc(n_tissues * sizeof(double));
   for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
     DEBUG_FMT(NORMAL_VERBOSE, " %.3g", min_level[tissue_i]);
-    noise_mu[tissue_i] = min_level[tissue_i] / 2.0;
+    noise_mu[tissue_i] = min_level[tissue_i] / NOISE_FRACTION;
     noise_sigma[tissue_i] = noise_mu[tissue_i] / 4.0;
   }
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
@@ -2449,6 +2502,7 @@ static void get_correlations(
   // computing null distribution.
   double *perm_expr = (double *)mm_malloc(sizeof(double) * n_tissues);
   int **perm = (int **) mm_malloc(sizeof(int *) * n_perms);
+  srand_mt(options->seed);	// Make sure the permutation is not affected by other things.
   for (i=0; i<n_perms; i++) {
     perm[i] = (int *)mm_malloc(sizeof(int) * n_tissues);
     for (j=0; j<n_tissues; j++) (perm[i])[j] = j;
@@ -2496,8 +2550,7 @@ int main(int argc, char *argv[]) {
   char *commandline = process_command_line(argc, argv, &options);
 
   // Set random number generators.
-  int seed = 1;
-  srand_mt(seed);
+  srand_mt(options.seed);
 
   // Create output directory
   if (create_output_directory(options.output_dirname, options.allow_clobber,
@@ -2513,7 +2566,7 @@ int main(int argc, char *argv[]) {
   // Print the transcript vs. tissue expression TSV file.
   output_transcript_tsv_file(&options, "TrExp", transcript_table);
   // Add noise to transcripts.
-  add_transcript_noise(&options, transcript_table);
+  if (! options.no_noise) add_transcript_noise(&options, transcript_table);
   // Print the transcript vs. tissue expression+noise TSV file.
   output_transcript_tsv_file(&options, "TrExp+noise", transcript_table);
   // Convert the expression levels to log(1+expr).
@@ -2539,7 +2592,7 @@ int main(int argc, char *argv[]) {
     // Print histone TSV file.
     output_histone_tsv_file(&options, "HistLev", i_hist, locus_table);
     // Add noise to histone levels.
-    add_histone_noise(&options, locus_table);
+    if (! options.no_noise) add_histone_noise(&options, locus_table);
     // Print histone+noice TSV file.
     output_histone_tsv_file(&options, "HistLev+noise", i_hist, locus_table);
     // Convert the histone levels to log(1+histone_level).
