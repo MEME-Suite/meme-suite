@@ -16,7 +16,7 @@ case "${cfn_node_type}" in
     MasterServer)
     ;;
     ComputeFleet)
-    echo '$usecp *:/home/meme /home/meme' > /var/spool/torque/mom_priv/config
+    echo '$usecp *:/home/meme /home/meme' >> /var/spool/torque/mom_priv/config
     /etc/init.d/pbs_mom restart
     ;;
     *)

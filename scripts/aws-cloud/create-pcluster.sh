@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# NOTE THIS SCRIPT CURRENTLY ONLY WORKS IF NO CLUSTERS ARE CURRENTLY RUNNING
 usage="Usage: $0 test|primary|alternate"
 # Handle command line arguments
 if [ "$#" -ne 1 ]
@@ -12,8 +13,7 @@ else
        server_name=$1
        ;;
     "primary")
-      echo "Primary not implemented yet."
-      exit 1
+      server_name=$1
       ;;
     "alternate")
       echo "Alternate not implemented yet."
@@ -26,7 +26,7 @@ else
 fi 
 
 # Create cluster
-pcluster create -c meme-web-aws-pcluster-config $server_name-meme-cluster
+pcluster create -c meme-web-aws-pcluster-config -t $server_name-meme-cluster $server_name-meme-cluster
 if [ $? -ne 0  ]
 then
   echo "Cluster creation failed!"
@@ -34,6 +34,7 @@ then
 fi
 
 # Retreive instance id of Master for cluster
+# FIXME THIS ONLY WORKS IF THE CLUSTER WE JUST CREATED IS OUR ONLY RUNNING CLUSTER
 instance_id=$(aws ec2 describe-instances --filter 'Name=tag:Name,Values=Master' \
                                                   'Name=instance-state-name,Values=running' \
                                          --query 'Reservations[*].Instances[*].[InstanceId]' \
