@@ -298,6 +298,7 @@
 		8
               </td>
             </tr>
+<!---
             <tr>
               <td class="popt">--min-max-expression</td>
               <td><span class="pdat">mme</span></td>
@@ -305,14 +306,13 @@
 		T-Gene will only consider targets (genes or transcription start sites)
 		that have whose maximum expression across all tissues is at least 
 		<span class="pdat">mme</span>.  
-<!---
                 Furthermore, there must also be
 		at least a two-fold variation around the average expression of the target.
---->
 	      </td>
               <td>
 		2
               </td>
+--->
             </tr>
             <tr>
               <td class="popt">--no-closest-locus</td>
@@ -323,10 +323,12 @@
 	      </td>
               <td>
 		T-Gene includes a link to the closest locus (or loci in case of ties) 
-		for each transcript, even if the transcript does not satisfy
-		the expression requirement 
-                (see option <span class="popt">--min-max-expression</span>, above), 
-		and even if the locus does not meet the maximum link distance requirement 
+		for each transcript 
+<!---
+                even if the transcript does not satisfy the expression requirement 
+                (see option <span class="popt">--min-max-expression</span>, above), and
+--->
+		even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
             </tr>
@@ -339,10 +341,13 @@
 	      </td>
               <td>
 		T-Gene includes a link to the closest transcript (or transcripts
-		in case of ties) for each locus, even if the transcript does not satisfy
+		in case of ties) for each locus
+<!---
+                even if the transcript does not satisfy
 		the expression requirement 
-                (see option <span class="popt">--min-max-expression</span>, above), 
-		and even if the locus does not meet the maximum link distance requirement 
+                (see option <span class="popt">--min-max-expression</span>, above), and
+--->
+		even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
             </tr>

@@ -90,12 +90,12 @@ typedef struct options {
   char *transcript_types;	// allowed types of transcripts 
   bool use_gene_ids;		// use gene_ids instead of transcript_ids
   int min_feature_count; 	// links must have this many tissues
-  double min_max_expression; 	// max expression of target must be at least this
+  //double min_max_expression; 	// max expression of target must be at least this
   bool no_closest_locus;	// include closest locus only if distance/expression constraints satisfied
   bool no_closest_tss;		// include closest TSS only if distance/expression constraints satisfied
   double max_html_score; 	// only links with (unadjusted score) <= this in HTML output
   bool no_noise;		// do not add noise to expression and histone zeros
-  bool keep_zero;		// keep links with zero correlation
+  //bool keep_zero;		// keep links with zero correlation
   int seed;			// random number seed
   char *desc; 			// description of job
   char *fdesc;			// file containing description
@@ -115,7 +115,7 @@ typedef struct transcript {
   GTF_ENTRY_T *annotation;		// GTF entry from annotation file
   double *expr;				// expression values per tissue
   bool valid_type;			// transcript type is allowed
-  bool valid_expr;			// maximum expression is at least minimum required
+//  bool valid_expr;			// 
   double max_expr;			// maximum expression 
 } TRANSCRIPT_T;
 
@@ -156,7 +156,7 @@ typedef struct locus_table {
 #define link_strand(ptr) (ptr)->transcript->annotation->strand
 #define link_gene_id(ptr) (ptr)->transcript->annotation->gene_id
 #define link_gene_name(ptr) (ptr)->transcript->annotation->gene_name
-#define link_valid_expr(ptr) (ptr)->transcript->valid_expr
+//#define link_valid_expr(ptr) (ptr)->transcript->valid_expr
 #define link_re_chrom(ptr) (ptr)->locus->reg_el->chrom
 #define link_re_start(ptr) (ptr)->locus->reg_el->chrom_start
 #define link_re_end(ptr) (ptr)->locus->reg_el->chrom_end
@@ -167,19 +167,20 @@ typedef struct link {
   LOCUS_T *locus;
   double correlation;
   double log_score;
-  double log_re_score;
+  double log_qvalue;
+  //double log_re_qvalue;
+  double log_tss_qvalue;
   char best_re;
-  double log_tss_score;
   char best_tss;
-  double log_gene_score;
+  double log_gene_qvalue;
   int distance;
   char closest_locus;
   char closest_tss;
   int i_hist;			// histone name index
-  int  loci_per_tss;
-  int num_tsses;
-  double tsses_per_gene;
-  int num_genes;
+  //int  loci_per_tss;
+  //int num_tsses;
+  //double tsses_per_gene;
+  //int num_genes;
   double *perm_log_score;
 } LINK_T;
 
@@ -188,8 +189,8 @@ typedef struct link_table {
   int n_links;			// number of links
   LINK_T **links;		// array of link pointers
   bool have_tss_info;		// true if not just gene info
-  int num_tsses;
-  int num_genes;
+  //int num_tsses;
+  //int num_genes;
   int n_perms;			// number of null scores / link
 } LINK_TABLE_T;
 
@@ -307,8 +308,8 @@ static void usage(bool msg, char *format, ...) {
     "                                          default: %s\n"
     "    --min-feature-count <mfc>      check that there is both histone and\n"
     "                                   expression data for at least this many tissues: default: %d\n"
-    "    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
-    "                                   the target to be included in the map; default: %f\n"
+    //"    --min-max-expression <mme>     maximum expression of a target must be at least <mme> for\n"
+    //"                                   the target to be included in the map; default: %f\n"
     "    --no-closest-locus             don't include closest locus for all targets\n"
     "                                   unless constraints are satisfied\n"
     "    --no-closest-tss               don't include closest TSS (target transcript) for all loci\n"
@@ -316,7 +317,7 @@ static void usage(bool msg, char *format, ...) {
     "    --max-html-score <mhs>         only include links with this score or better in the HTML\n"
     "                                   output; default: %f\n"
     "    --no-noise                     do not add noise to expression and histone zeros\n"
-    "    --keep-zero                    do not remove links with zero correlation\n"
+    //"    --keep-zero                    do not remove links with zero correlation\n"
     "    --seed <seed>                  seed for random number generator for noise and null\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
@@ -352,10 +353,10 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
     OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
     OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
-    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT, OPT_MIN_MAX_EXPRESSION, 
+    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT, //OPT_MIN_MAX_EXPRESSION, 
     OPT_NO_CLOSEST_LOCUS, OPT_NO_CLOSEST_TSS,
-    OPT_MAX_HTML_SCORE, OPT_NO_NOISE, OPT_KEEP_ZERO, OPT_SEED, 
-    OPT_DESC, OPT_FDESC,
+    OPT_MAX_HTML_SCORE, OPT_NO_NOISE, // OPT_KEEP_ZERO, 
+    OPT_SEED, OPT_DESC, OPT_FDESC,
     OPT_VERBOSITY, OPT_HELP, OPT_VERSION
   };
   struct option tgene_options[] = {
@@ -371,11 +372,11 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
     {"use-gene-ids", no_argument, NULL, OPT_USE_GENE_IDS},
     {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
-    {"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
+    //{"min-max-expression", required_argument, NULL, OPT_MIN_MAX_EXPRESSION},
     {"no-closest-locus", no_argument, NULL, OPT_NO_CLOSEST_LOCUS},
     {"no-closest-tss", no_argument, NULL, OPT_NO_CLOSEST_TSS},
     {"max-html-score", required_argument, NULL, OPT_MAX_HTML_SCORE},
-    {"keep-zero", no_argument, NULL, OPT_KEEP_ZERO},
+    //{"keep-zero", no_argument, NULL, OPT_KEEP_ZERO},
     {"no-noise", no_argument, NULL, OPT_NO_NOISE},
     {"seed", required_argument, NULL, OPT_SEED},
     {"desc", required_argument, NULL, OPT_DESC},
@@ -400,12 +401,12 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   options->transcript_types = ttypes;
   options->use_gene_ids = false;
   options->min_feature_count = mfc;
-  options->min_max_expression = mme;
+  //options->min_max_expression = mme;
   options->no_closest_locus = false;
   options->no_closest_tss = false;
   options->max_html_score = mhs;
   options->no_noise = false;
-  options->keep_zero = false;
+  //options->keep_zero = false;
   options->seed = 0;
   options->desc = NULL;
   options->fdesc = NULL;
@@ -455,9 +456,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
       case OPT_MIN_FEATURE_COUNT:
 	options->min_feature_count = atoi(optarg);
         break;
-      case OPT_MIN_MAX_EXPRESSION:
-	options->min_max_expression = atof(optarg);
-        break;
+      //case OPT_MIN_MAX_EXPRESSION:
+      //  options->min_max_expression = atof(optarg);
+      //  break;
       case OPT_NO_CLOSEST_LOCUS:
 	options->no_closest_locus = true;
         break;
@@ -470,9 +471,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
       case OPT_NO_NOISE:
         options->no_noise = true;
         break;
-      case OPT_KEEP_ZERO:
-        options->keep_zero = true;
-        break;
+      //case OPT_KEEP_ZERO:
+      //  options->keep_zero = true;
+      //  break;
       case OPT_SEED:
         options->seed = atoi(optarg);
         break;
@@ -578,10 +579,10 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   }
 
   // min-max-expression
-  if (options->min_max_expression < 0) {
-    usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 0.",
-      options->min_max_expression);
-  }
+  //if (options->min_max_expression < 0) {
+  //  usage(false, "Illegal value for --min-max-expression <mme>: %f.  Must be >= 0.",
+  //    options->min_max_expression);
+  //}
 
   // max-html-score
   if (options->max_html_score <= 0 || options->max_html_score > 1) {
@@ -736,12 +737,12 @@ static void output_html_file(
   jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
   jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
   jsonwr_lng_prop(json, "min_feature_count", options->min_feature_count);
-  jsonwr_dbl_prop(json, "min_max_expression", options->min_max_expression);
+  //jsonwr_dbl_prop(json, "min_max_expression", options->min_max_expression);
   jsonwr_bool_prop(json, "no_closest_locus", options->no_closest_locus);
   jsonwr_bool_prop(json, "no_closest_tss", options->no_closest_tss);
   jsonwr_dbl_prop(json, "max_html_score", options->max_html_score);
   jsonwr_lng_prop(json, "no_noise", options->no_noise);
-  jsonwr_lng_prop(json, "keep_zero", options->keep_zero);
+  //jsonwr_lng_prop(json, "keep_zero", options->keep_zero);
   jsonwr_lng_prop(json, "seed", options->seed);
   jsonwr_end_object_value(json);
 
@@ -750,18 +751,18 @@ static void output_html_file(
 
   // Output general information.
   jsonwr_bool_prop(json, "have_tss_info", link_table->have_tss_info);
-  jsonwr_lng_prop(json, "num_tsses", link_table->num_tsses);
-  jsonwr_lng_prop(json, "num_genes", link_table->num_genes);
+  //jsonwr_lng_prop(json, "num_tsses", link_table->num_tsses);
+  //jsonwr_lng_prop(json, "num_genes", link_table->num_genes);
 
   // Output Links.
   jsonwr_property(json, "regulatory_links");
   jsonwr_start_array_value(json);
   int n_links = link_table->n_links;
   int n_sig_links = 0;
-  int n_sig_links_gene_score = 0;
+  //int n_sig_links_gene_score = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = link_table->links[i];
-    if (exp(link->log_gene_score) <= options->max_html_score) n_sig_links_gene_score++;
+    //if (exp(link->log_gene_qvalue) <= options->max_html_score) n_sig_links_gene_score++;
     if (exp(link->log_score) > options->max_html_score) continue;
     n_sig_links++;
 
@@ -775,20 +776,23 @@ static void output_html_file(
     jsonwr_str_prop(json, "tss_id", link_tss_id(link));
     jsonwr_str_prop(json, "tss_locus", tss_locus);
     jsonwr_strn_prop(json, "strand", &link_strand(link), 1);
+    jsonwr_dbl_prop(json, "max_expr", link_max_expr(link));
     jsonwr_str_prop(json, "re_locus", re_locus);
+    jsonwr_dbl_prop(json, "max_hist", link_max_hist(link));
     jsonwr_lng_prop(json, "distance", link->distance);
     jsonwr_strn_prop(json, "closest_locus", &link->closest_locus, 1);
     jsonwr_strn_prop(json, "closest_tss", &link->closest_tss, 1);
     jsonwr_str_prop(json, "histone", get_nth_string(link->i_hist, options->histones));
     jsonwr_dbl_prop(json, "correlation", link->correlation);
     jsonwr_dbl_prop(json, "score", exp(link->log_score));
-    jsonwr_dbl_prop(json, "re_score", exp(link->log_re_score));
+    jsonwr_dbl_prop(json, "qvalue", exp(link->log_qvalue));
+    //jsonwr_dbl_prop(json, "re_qvalue", exp(link->log_re_qvalue));
+    jsonwr_dbl_prop(json, "tss_qvalue", exp(link->log_tss_qvalue));
     jsonwr_strn_prop(json, "best_re", &link->best_re, 1);
-    jsonwr_dbl_prop(json, "tss_score", exp(link->log_tss_score));
     jsonwr_strn_prop(json, "best_tss", &link->best_tss, 1);
-    jsonwr_dbl_prop(json, "gene_score", exp(link->log_gene_score));
-    jsonwr_lng_prop(json, "loci_per_tss", link->loci_per_tss);
-    jsonwr_lng_prop(json, "tsses_per_gene", link->tsses_per_gene);
+    jsonwr_dbl_prop(json, "gene_qvalue", exp(link->log_gene_qvalue));
+    //jsonwr_lng_prop(json, "loci_per_tss", link->loci_per_tss);
+    //jsonwr_lng_prop(json, "tsses_per_gene", link->tsses_per_gene);
 
     jsonwr_end_object_value(json);
     
@@ -798,8 +802,8 @@ static void output_html_file(
 
   DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (Score <= %f) out of %d links (%.2f%%).\n",
     n_sig_links, options->max_html_score, n_links, 100*(n_sig_links/(double)n_links));
-  DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (Gene_Score <= %f) out of %d links (%.2f%%).\n",
-    n_sig_links_gene_score, options->max_html_score, n_links, 100*(n_sig_links_gene_score/(double)n_links));
+  //DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (Gene_Score <= %f) out of %d links (%.2f%%).\n",
+  //  n_sig_links_gene_score, options->max_html_score, n_links, 100*(n_sig_links_gene_score/(double)n_links));
 
   // Finish writing the links.
   jsonwr_end_array_value(json);
@@ -945,9 +949,9 @@ static int compare_tss_scores(
   int cmp;
 
   // Compare the TSS_Scores of two links.
-  if (item1->log_tss_score < item2->log_tss_score) {
+  if (item1->log_tss_qvalue < item2->log_tss_qvalue) {
     return(-1);
-  } else if (item1->log_tss_score > item2->log_tss_score) {
+  } else if (item1->log_tss_qvalue > item2->log_tss_qvalue) {
     return(+1);
   }
 
@@ -996,9 +1000,9 @@ static int compare_gene_scores(
   int cmp;
 
   // Compare the Gene_Scores of two links.
-  if (item1->log_gene_score < item2->log_gene_score) {
+  if (item1->log_gene_qvalue < item2->log_gene_qvalue) {
     return(-1);
-  } else if (item1->log_gene_score > item2->log_gene_score) {
+  } else if (item1->log_gene_qvalue > item2->log_gene_qvalue) {
     return(+1);
   }
 
@@ -1007,9 +1011,9 @@ static int compare_gene_scores(
   if (cmp != 0) return(cmp);
 
   // Compare the TSS_Scores of two links.
-  if (item1->log_tss_score < item2->log_tss_score) {
+  if (item1->log_tss_qvalue < item2->log_tss_qvalue) {
     return(-1);
-  } else if (item1->log_tss_score > item2->log_tss_score) {
+  } else if (item1->log_tss_qvalue > item2->log_tss_qvalue) {
     return(+1);
   }
 
@@ -1210,19 +1214,20 @@ static LINK_T *create_link(
   link->locus = locus;
   link->correlation = 0;
   link->log_score = 0;
-  link->log_re_score = 0;
+  link->log_qvalue = 0;
+  //link->log_re_qvalue = 0;
   link->best_re = 'F';
-  link->log_tss_score = 0;
+  link->log_tss_qvalue = 0;
   link->best_tss = 'F';
-  link->log_gene_score = 0;
+  link->log_gene_qvalue = 0;
   link->distance = link_strand(link) == '+' ? distance : -distance;
   link->closest_locus = 'F';
   link->closest_tss = 'F';
   link->i_hist = i_hist;
-  link->loci_per_tss = 0;
-  link->num_tsses = 0;
-  link->tsses_per_gene = 0;
-  link->num_genes = 0;
+  //link->loci_per_tss = 0;
+  //link->num_tsses = 0;
+  //link->tsses_per_gene = 0;
+  //link->num_genes = 0;
   link->perm_log_score = (double *) mm_malloc(sizeof(double) * link_table->n_perms);
   return(link);
 } // create_link
@@ -1250,31 +1255,31 @@ static void finish_link_table(
 
   // Remove links with zero correlation (due to lack of variance in X or Y)
   // unless the link is to the closest locus/tss and we're including those.
-  int curr_i = 0;
-  int n_removed = 0;
-  int n_zero_kept = 0;
-  for (i=0; i<n_links; i++) {
-    LINK_T *link = links[i];
-    if (options->keep_zero ||
-      link->correlation != 0 || 
-      (!options->no_closest_locus && link->closest_locus != 'F') ||
-      (!options->no_closest_tss && link->closest_tss != 'F')
-    ) { 
-      links[curr_i++] = links[i];
-      if (link->correlation == 0) n_zero_kept++;
-    } else {
-      n_removed++;
-    }
-  }
-  n_links = link_table->n_links = curr_i;  
-  if (n_links == 0) {
-    fprintf(stderr, "\nAll links were removed due to zero correlation.\n");
-    fprintf(stderr, "\nNo output was generated.\n");
-    exit(1);
-  }
-  if (n_zero_kept > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Kept %d %slinks with zero correlation.\n", 
-    n_zero_kept, options->keep_zero ? "" : "(shortest) ");
-  if (n_removed > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Removed %d links due to zero correlation (%d remain).\n", n_removed, n_links);
+  //int curr_i = 0;
+  //int n_removed = 0;
+  //int n_zero_kept = 0;
+  //for (i=0; i<n_links; i++) {
+  //  LINK_T *link = links[i];
+  //  if (options->keep_zero ||
+  //    link->correlation != 0 || 
+  //    (!options->no_closest_locus && link->closest_locus != 'F') ||
+  //    (!options->no_closest_tss && link->closest_tss != 'F')
+  //  ) { 
+  //    links[curr_i++] = links[i];
+  //    if (link->correlation == 0) n_zero_kept++;
+  //  } else {
+  //    n_removed++;
+  //  }
+  //}
+  //n_links = link_table->n_links = curr_i;  
+  //if (n_links == 0) {
+  //  fprintf(stderr, "\nAll links were removed due to zero correlation.\n");
+  //  fprintf(stderr, "\nNo output was generated.\n");
+  //  exit(1);
+  //}
+  //if (n_zero_kept > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Kept %d %slinks with zero correlation.\n", 
+  //  n_zero_kept, options->keep_zero ? "" : "(shortest) ");
+  //if (n_removed > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Removed %d links due to zero correlation (%d remain).\n", n_removed, n_links);
 
   // Sort the link table by Score then TSS_ID then RE_Locus then Histone
   // so first link will be the best Score for each TSS_ID.
@@ -1311,15 +1316,13 @@ static void finish_link_table(
 //FIXME
 //for (i=0; i<n_scores; i++) fprintf(stderr, "i %d score %.2g null_score %.2g\n", i, get_array_item(i, scores), get_array_item(i, null_scores));
     convert_scores_to_pvalues(true, scores, null_scores);
-//FIXME
-    // Replace the log_scores with the p-values.
+    // Save the p-values as the "scores".
     int i_score = 0;
     for (i=0; i<n_links; i++) {
       LINK_T *link = links[i];
       if (link->i_hist == i_hist) {
         double pvalue = get_array_item(i_score, scores);
 //FIXME : save log_score
-        link->log_gene_score = link->log_score;
         link->log_score = log(pvalue);
         i_score++;
       }
@@ -1338,20 +1341,20 @@ static void finish_link_table(
       scores,			// p-values
       NULL			// No sampled p-values provided
     );
-//FIXME
-    // Replace the re_scores with the q-values.
+    // Save the qvalues.
     i_score = 0;
     for (i=0; i<n_links; i++) {
       LINK_T *link = links[i];
       if (link->i_hist == i_hist) {
         double qvalue = get_array_item(i_score, scores);
-        link->log_re_score = log(qvalue);
+        link->log_qvalue = log(qvalue);
         i_score++;
       }
     }
   }
 
-  // Get the number of REs per TSS and the best Score per TSS.
+  // // Get the number of REs per TSS and the best Score per TSS.
+  // Get the best Qvalue per TSS.
   HASH_TABLE ht_tss_to_link = n_links > 0 ? hash_create(n_links, NULL) : NULL;
   bool have_tss_info = false;
   for (i=0; i<n_links; i++) {
@@ -1363,20 +1366,21 @@ static void finish_link_table(
     // See if this TSS seen in a previous link.
     hte = hash_lookup_str(tss_id, ht_tss_to_link);
     if (hte) {			// TSS_ID already in hash table
-      LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
+      //LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
       // Update the count of the number of Loci for this TSS.
-      tss_link->loci_per_tss++;
+      //tss_link->loci_per_tss++;
     } else {
       // First link seen for this TSS is the "TSS reference link".
       hash_insert_str_value(tss_id, link, ht_tss_to_link);	// value for this TSS_ID is first link
-      link->loci_per_tss = 1;			// first locus for this TSS
+      //link->loci_per_tss = 1;			// first locus for this TSS
       link->best_re = 'T';			// best RE for TSS (since links are sorted by Score).
-//FIXME
-      //link->log_re_score = link->log_score;	// best score for TSS (since links are sorted by Score).
+      //link->log_re_qvalue = link->log_qvalue;	// best qvalue for TSS (since links are sorted by Score).
+      link->log_tss_qvalue = link->log_qvalue;	// best qvalue for TSS (since links are sorted by Score ~ Qvalue).
     }
   }
 
-  // Compute the re_score and tss_score of the reference link and copy to the other links to the TSS.
+  //// Compute the re_score and tss_score of the reference link and copy to the other links to the TSS.
+  // Compute the tss_score of the reference link and copy to the other links to the TSS.
   STRING_LIST_T *tsses = hash_get_keys(ht_tss_to_link);
   int n_tsses = get_num_strings(tsses);
   free_string_list(tsses);
@@ -1388,42 +1392,44 @@ static void finish_link_table(
     if (link == tss_link) {		// reference link
       // RE_Score: Adjust the minimum Score for the number of RE loci linked to the TSS.
 
-//FIXME
-      //tss_link->log_re_score = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
+      //tss_link->log_re_qvalue = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
 
       // TSS_Score: Adjust the RE_Score for the number of TSS that have links.
-      tss_link->log_tss_score = LOGEV(log(n_tsses), tss_link->log_re_score);
+      //tss_link->log_tss_qvalue = LOGEV(log(n_tsses), tss_link->log_re_qvalue);
+      //tss_link->log_tss_qvalue = tss_link->log_re_qvalue;
+
     } else {
-      link->loci_per_tss = tss_link->loci_per_tss;
-      link->best_re = 'F';
-      link->log_re_score = tss_link->log_re_score;
-      link->log_tss_score = tss_link->log_tss_score;
+      //link->loci_per_tss = tss_link->loci_per_tss;
+      link->best_re = 'F';		// not best RE for TSS since not reference link
+      //link->log_re_qvalue = tss_link->log_re_qvalue;
+      //link->log_tss_qvalue = tss_link->log_tss_qvalue;
     }
-    link->num_tsses = n_tsses;
+    //link->num_tsses = n_tsses;
   }
 
-  // Sort the link table by TSS_Score, then Score, then TSS_ID, then RE_Locus, then Histone
+  // Sort the link table by TSS_Qvalue, then Score, then TSS_ID, then RE_Locus, then Histone
   // so first link will be the link responsable for the best Score for each Gene.
   if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_tss_scores);
 
-  // Get the number of TSSes per Gene and the best TSS_Score per Gene.
+  // // Get the number of TSSes per Gene and the best TSS_Qvalue per Gene.
+  // Mark the first link to each Gene as its "best TSS".
   HASH_TABLE ht_gene_to_link = n_links > 0 ? hash_create(n_links, NULL) : NULL;
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     // Get the number of loci for this TSS.
-    char *tss_id = link_tss_id(link);
-    hte = hash_lookup_str(tss_id, ht_tss_to_link);
-    LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
-    int loci_per_tss = tss_link->loci_per_tss;
+    //char *tss_id = link_tss_id(link);
+    //hte = hash_lookup_str(tss_id, ht_tss_to_link);
+    //LINK_T *tss_link = (LINK_T *)hash_get_entry_value(hte);
+    //int loci_per_tss = tss_link->loci_per_tss;
     // See if this Gene seen in a previous link.
     char *gene_id = link_gene_id(link);
     hte = hash_lookup_str(gene_id, ht_gene_to_link);
     if (hte) {
-      LINK_T *link = (LINK_T *)hash_get_entry_value(hte);
-      link->tsses_per_gene += 1.0/loci_per_tss;
+      //LINK_T *link = (LINK_T *)hash_get_entry_value(hte);
+      //link->tsses_per_gene += 1.0/loci_per_tss;
     } else {
       hash_insert_str_value(gene_id, link, ht_gene_to_link);	// value for this Gene_ID is first link
-      link->tsses_per_gene = 1.0/loci_per_tss;
+      //link->tsses_per_gene = 1.0/loci_per_tss;
       link->best_tss = 'T';		// best TSS for Gene (since links are sorted by TSS_Score).
     }
   }
@@ -1431,7 +1437,8 @@ static void finish_link_table(
   // Free the tss_to_link hash table.
   hash_destroy(ht_tss_to_link);
 
-  // Compute the gene_score of the reference link and copy to the other links to the gene.
+  // // Compute the gene_score of the reference link and copy to the other links to the gene.
+  // Compute the gene_qvalue of the reference link and copy to the other links to the gene.
   STRING_LIST_T *genes = hash_get_keys(ht_gene_to_link);
   int n_genes = get_num_strings(genes);
   free_string_list(genes);
@@ -1444,20 +1451,21 @@ static void finish_link_table(
       // Gene_Score: Adjust the RE_Score for the number of RE loci linked to the TSS,
       // then for the total number of Genes with links.
 //FIXME
-      //gene_link->log_gene_score = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_score);
-      //gene_link->log_gene_score = LOGEV(log(n_genes), gene_link->log_gene_score);
+      //gene_link->log_gene_qvalue = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_qvalue);
+      //gene_link->log_gene_qvalue = LOGEV(log(n_genes), gene_link->log_gene_qvalue);
+      gene_link->log_gene_qvalue = gene_link->log_tss_qvalue;
     } else {
-      link->tsses_per_gene = gene_link->tsses_per_gene;
+      //link->tsses_per_gene = gene_link->tsses_per_gene;
       link->best_tss = (link->transcript == gene_link->transcript) ? 'T' : 'F';
-      link->log_gene_score = gene_link->log_gene_score;
+      link->log_gene_qvalue = gene_link->log_gene_qvalue;
     }
-    link->num_genes = n_genes;
+    //link->num_genes = n_genes;
   }
 
   // Fill in the numbers.
   link_table->have_tss_info = have_tss_info;
-  link_table->num_tsses = n_tsses;
-  link_table->num_genes = n_genes;
+  //link_table->num_tsses = n_tsses;
+  //link_table->num_genes = n_genes;
 
   // Free the gene_to_link hash table.
   hash_destroy(ht_gene_to_link);
@@ -1504,51 +1512,77 @@ static void output_links_tsv_file(
 
   // Print header.
   fprintf(outfile, 
-    "TSS_ID\tTSS_Locus\tStrand\tRE_Locus\t"
-    "Distance\tClosest_Locus\tClosest_TSS\t"
-    "Correlation\tScore\tRE_Score\t"
-    "Best_RE\tTSS_Score\tBest_TSS\tGene_Score\tHistone\t"
-    "Gene_ID\tGene_Name\tLoci_per_TSS\tNum_TSSes\tTSSes_per_Gene\tNum_Genes\tMax_Expr\tMax_Hist\n");
+    "Gene_ID\tGene_Name\t"
+    "TSS_ID\tTSS_Locus\tStrand\t"
+    "Max_Expr\t"
+    "RE_Locus\t"
+    "Max_Hist\t"
+    "Distance\t"
+    "Closest_Locus\t"
+    "Closest_TSS\t"
+    "Histone\t"
+    "Correlation\t"
+    "Score\t"
+    "QValue\t"
+    "TSS_QValue\t"
+    "Best_RE\t"
+    "Gene_QValue\t"
+    "Best_TSS\t"
+    "\n");
 
   // Print lines.
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     fprintf(outfile,
+      "%s\t"	// gene_id
+      "%s\t"	// gene_name
       "%s\t"	// tss_id
       "%s:%ld-%ld\t"	// tss_chrom:tss_start-tss_end
       "%c\t"	// strand
+      "%0.2f\t"	// max_expr
       "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
+      "%0.2f\t"	// max_hist
       "%d\t"	// distance
       "%c\t"	// closest_locus
       "%c\t"	// closest_tss
-      "%0.5f\t"	// correlation
-      "%0.3e\t"	// score
-      "%0.3e\t"	// re_score
-      "%c\t"	// best_re
-      "%0.3e\t"	// tss_score
-      "%c\t"	// best_tss
-      "%0.3e\t"	// gene_score
       "%s\t"	// histone
-      "%s\t"	// gene_id
-      "%s\t"	// gene_name
-      "%d\t"	// loci_per_tss
-      "%d\t"	// num_tsses
-      "%d\t"	// tsses_per_gene
-      "%d\t"	// num_genes
-      "%0.5f\t"	// max_expr
-      "%0.5f"	// max_hist
+      "%0.5f\t"	// correlation
+      "%0.3e\t" // score (pvalue)
+      "%0.3e\t"	// qvalue
+      //"%0.3e\t"	// re_qvalue
+      "%0.3e\t"	// tss_qvalue
+      "%c\t"	// best_re
+      "%0.3e\t"	// gene_qvalue
+      "%c\t"	// best_tss
+      //"%d\t"	// loci_per_tss
+      //"%d\t"	// num_tsses
+      //"%d\t"	// tsses_per_gene
+      //"%d\t"	// num_genes
       "\n",
-      link_tss_id(link), link_tss_chrom(link), link_tss_start(link), link_tss_end(link), link_strand(link),
-      link_re_chrom(link), link_re_start(link), link_re_end(link),
-      link->distance, link->closest_locus, link->closest_tss,
-      link->correlation, exp(link->log_score), 
-      exp(link->log_re_score), link->best_re,
-      exp(link->log_tss_score), link->best_tss,
-      exp(link->log_gene_score),
-      get_nth_string(link->i_hist, options->histones),
-      link_gene_id(link), link_gene_name(link),
-      link->loci_per_tss, link->num_tsses, (int)(link->tsses_per_gene+0.5), link->num_genes,
-      link_max_expr(link), link_max_hist(link)
+      link_gene_id(link), 
+      link_gene_name(link),
+      link_tss_id(link), 
+      link_tss_chrom(link), link_tss_start(link), link_tss_end(link),  // tss_locus
+      link_strand(link),
+      link_max_expr(link),
+      link_re_chrom(link), link_re_start(link), link_re_end(link),	// re_locus
+      link_max_hist(link),
+      link->distance,
+      link->closest_locus, 
+      link->closest_tss,
+      get_nth_string(link->i_hist, options->histones), 			// histone
+      link->correlation, 
+      exp(link->log_score), 
+      exp(link->log_qvalue), 
+      //exp(link->log_re_qvalue), 
+      exp(link->log_tss_qvalue), 
+      link->best_re,
+      exp(link->log_gene_qvalue),
+      link->best_tss
+      //link->loci_per_tss, 
+      //link->num_tsses, 
+      //(int)(link->tsses_per_gene+0.5), 
+      //link->num_genes,
     );
   } // link
   print_command_line(outfile, commandline);
@@ -1622,6 +1656,7 @@ static void output_other_tsv_files(
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
+	    "%0.3e\t"	// qvalue
 	    "%0.3e\t"	// gene_score
 	    "\n",
 	    link_gene_id(link), 
@@ -1635,7 +1670,8 @@ static void output_other_tsv_files(
             get_nth_string(link->i_hist, options->histones),
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
-	    exp(link->log_gene_score)
+	    exp(link->log_qvalue), 
+	    exp(link->log_gene_qvalue)
 	  );
         } else {	// TSS
           // Print the link to the TSS targets file only if it is the best RE for the TSS.
@@ -1652,6 +1688,7 @@ static void output_other_tsv_files(
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
+	    "%0.3e\t"	// qvalue
 	    "%0.3e\t"	// tss_score
 	    "\n",
 	    link_tss_id(link), 
@@ -1665,7 +1702,8 @@ static void output_other_tsv_files(
             get_nth_string(link->i_hist, options->histones),
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
-	    exp(link->log_tss_score)
+	    exp(link->log_qvalue), 
+	    exp(link->log_tss_qvalue)
 	  );
         } // gene or TSS
       } // j: targets or elements
@@ -1764,8 +1802,10 @@ static int update_link_table(
         closest_locus_i = locus_i;
       }
 
-      // Create link if it meets distance and expression constraints.
-      if (labs(distance) <= max_distance && transcript->valid_expr) {
+      // Create link if it meets distance constraint.
+      //and expression constraints.
+      //if (labs(distance) <= max_distance && transcript->valid_expr) {
+      if (labs(distance) <= max_distance) {
         create_link(link_table, transcript, locus, i_hist, distance);
       }
     } // locus
@@ -1788,7 +1828,8 @@ static int update_link_table(
         distance = locus_to_trans_distance(locus, transcript, MAX_CHRM_LENGTH);
         // Stop if gone past tied loci.
         if (labs(distance) > labs(closest_locus_distance)) break;
-        if (labs(distance) <= max_distance && transcript->valid_expr) {
+        //if (labs(distance) <= max_distance && transcript->valid_expr) {
+        if (labs(distance) <= max_distance) {
           // Valid link; created above already.
         } else {
           // Add link unless --no-closest-locus was given.
@@ -1904,7 +1945,8 @@ static int update_link_table(
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
       // This link is to a closest Locus; label it.
       if (labs(link->distance) == labs(*shortest_distance_ptr)) {
-        link->closest_locus = link_valid_expr(link) ? 'T' : 't';
+        //link->closest_locus = link_valid_expr(link) ? 'T' : 't';
+        link->closest_locus = 'T';
       }
     } else {
       fprintf(stderr, "Error: Couldn't find TSS %s in the closest locus hash table.\n", key);
@@ -1917,7 +1959,8 @@ static int update_link_table(
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
       // This link is to a closest TSS; label it.
       if (labs(link->distance) == labs(*shortest_distance_ptr)) {
-        link->closest_tss = link_valid_expr(link) ? 'T' : 't';
+        //link->closest_tss = link_valid_expr(link) ? 'T' : 't';
+        link->closest_tss = 'T';
       }
     } else {
       fprintf(stderr, "Error: Couldn't find locus %s in the closest TSS hash table.\n", key);
@@ -2065,7 +2108,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   int i, j, tissue_i;
   int n_tissues = get_num_strings(options->tissue_names);
   char *file_name = options->annotation_file_name;
-  double min_max_expression = options->min_max_expression;
+  //double min_max_expression = options->min_max_expression;
 
   // Read the annotation file.
   FILE *annotation_file;
@@ -2119,7 +2162,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
     // will hold the expression per tissue
     transcripts[i].expr = (double *) mm_calloc(n_tissues, sizeof(double));
-    transcripts[i].valid_expr = false;		// set to true if min-max-expression satisfied
+    //transcripts[i].valid_expr = false;		// set to true if has data in all tissues for current histone
     transcripts[i].max_expr = 0;		// records the max expression of transcript across tissues
     
     char *id = annotations[i]->transcript_id;
@@ -2186,9 +2229,9 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
           transcript->expr[tissue_i] = entry->expr;
           if (entry->expr > transcript->max_expr) transcript->max_expr = entry->expr;
           // Flag if this transcript's expression satisfies requirement considering all tissues.
-          if (entry->expr >= min_max_expression) {
-             transcript->valid_expr = true;
-	   }
+          //if (entry->expr >= min_max_expression) {
+          //   transcript->valid_expr = true;
+	  // }
            // Overwrite the start and end positions of the annotation object if using gene_ids.
            if (options->use_gene_ids) {
              // Convert transcript to TSS only.
@@ -2212,16 +2255,16 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   // Count the number of transcripts with valid expression.
   DEBUG_MSG(NORMAL_VERBOSE, "  Removing transcripts for invalid transcript types from the table.\n");
   int n_valid = 0;
-  int n_valid_expr = 0;
+  //int n_valid_expr = 0;
   for (i=0; i<n_entries; i++) {
     if (transcripts[i].valid_type) {
       if (n_valid < i) transcripts[n_valid] = transcripts[i]; 
       n_valid++;
-      if (transcripts[i].valid_expr) n_valid_expr++;
+      //if (transcripts[i].valid_expr) n_valid_expr++;
     }
   }
-  DEBUG_FMT(NORMAL_VERBOSE, "  Transcript table now contains %d transcripts (%d removed) and %d meet expression constraint.\n", 
-    n_valid, n_entries-n_valid, n_valid_expr); 
+  //DEBUG_FMT(NORMAL_VERBOSE, "  Transcript table now contains %d transcripts (%d removed) and %d meet expression constraint.\n", n_valid, n_entries-n_valid, n_valid_expr); 
+  DEBUG_FMT(NORMAL_VERBOSE, "  Transcript table now contains %d transcripts (%d removed).\n", n_valid, n_entries-n_valid); 
 
   // Sort the transcripts by genomic coordinate.  Break ties by putting longest transcript first.
   if (n_valid > 0) qsort(transcripts, n_valid, sizeof(TRANSCRIPT_T), compare_transcript_coords);
@@ -2350,31 +2393,31 @@ static void log_convert_transcript_table(
 /*************************************************************************
  * Mark transcripts that are invalid for the current histone.
  *************************************************************************/
-static void prepare_transcript_table(
-  TGENE_OPTIONS_T *options,
-  int i_hist,
-  TRANSCRIPT_TABLE_T *transcript_table
-) {
-  double min_max_expression = log(1+options->min_max_expression);
-  bool *valid_tissues = options->valid_tissues[i_hist];
+//static void prepare_transcript_table(
+//  TGENE_OPTIONS_T *options,
+//  int i_hist,
+//  TRANSCRIPT_TABLE_T *transcript_table
+//) {
+//  double min_max_expression = log(1+options->min_max_expression);
+//  bool *valid_tissues = options->valid_tissues[i_hist];
 
   // Mark each transcript as valid or invalid.
-  transcript_table->n_valid = 0;
-  for (int i=0; i<transcript_table->n_transcripts; i++) {
-    TRANSCRIPT_T *transcript = &transcript_table->transcripts[i];
-    transcript->valid_expr = false;
-    double *expr = transcript->expr; 
-    for (int j=0; j<transcript_table->n_tissues; j++) {
-      if (! valid_tissues[j]) continue;			// not valid for this histone type
+//  transcript_table->n_valid = 0;
+//  for (int i=0; i<transcript_table->n_transcripts; i++) {
+//    TRANSCRIPT_T *transcript = &transcript_table->transcripts[i];
+//    transcript->valid_expr = false;
+//    double *expr = transcript->expr; 
+//    for (int j=0; j<transcript_table->n_tissues; j++) {
+//      if (! valid_tissues[j]) continue;			// not valid for this histone type
       // Flag if this transcript's expression satisfies requirement.
-      if (expr[j] >= min_max_expression) {
-        transcript->valid_expr = true;
-        transcript_table->n_valid++;
-        break;
-      }
-    } // tissue
-  } // transcript
-} // prepare_transcript_table
+//      if (expr[j] >= min_max_expression) {
+//        transcript->valid_expr = true;
+//        transcript_table->n_valid++;
+//        break;
+      //}
+//    } // tissue
+//  } // transcript
+//} // prepare_transcript_table
 
 /*************************************************************************
  * Add random noise to histone levels.
@@ -2584,7 +2627,7 @@ int main(int argc, char *argv[]) {
   for (int i_hist=0; i_hist<n_histones; i_hist++) {
     // Mark the transcripts that don't meet the expression requirement
     // over this histone's valid tissues.
-    prepare_transcript_table(&options, i_hist, transcript_table);
+    //prepare_transcript_table(&options, i_hist, transcript_table);
     // Initialize links for this histone.
     int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
     // Compute histone levels for loci used in this histone's links.
