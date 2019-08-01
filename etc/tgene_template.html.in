@@ -101,17 +101,24 @@
       <p><script>print_tgene_doc_para("pop_score", 'score')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_score">
-      <p><script>print_tgene_doc_para("pop_tss_score", 'tss-score')</script></p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_gene_score">
-      <p><script>print_tgene_doc_para("pop_gene_score", 'gene-score')</script></p>
+    <div class="pop_content" id="pop_qvalue">
+      <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_filtering">
       <p>List only potential regulatory links that meet the selected filter criteria below.</p>
+      <p>The first two filters ("Links/Genes/TSSes/RE Loci" and "Top" are applied <b>after</b>
+	sorting the links.  All other filters are applied <b>before</b> sorting.</p>
+      <p>The first filter affects the overall content of the report:
+        <table border=1>
+          <tr><th>Value</th><th>Resulting Report</th></tr>
+          <tr><td>Links</td><td>Show all links (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>Genes</td><td>Show the top TSS for each Gene (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>TSSes</td><td>Show the top RE Locus for each TSS (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>Loci</td><td>Show the top TSS for each RE Locus (subject to the other Filters and the Sort).</td></tr>
+        </table>
+      </p>
       <p>To filter on "Gene_ID", "Gene_Name", "TSS_ID", "TSS_Locus" or "RE_Locus", 
       you can enter any Javascript regular
       expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
@@ -120,10 +127,9 @@
     </div>
     <div class="pop_content" id="pop_sorting">
       <p>Sort the potential regulatory links according to the criterion
-	selected in the menu below.
-	Sorting is applied after filtering where possible (the exception being
-        the "Top" filter) so the filters applied will affect the sort.
-      </p>
+	selected in the menu below.</p>
+      <p>Sorting is applied after filtering except for the first two filters 
+	help bubble for Filters.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -236,16 +242,14 @@
                   onclick="help_popup(this, 'pop_closest_tss')"></div></th>
               <th class="col_histone">Histone<br><div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
-              <th class="col_correlation">Corre-<br>lation<br><div class="help"
+              <th class="col_correlation">Correlation<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
               <th class="col_correlation_sign">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_score">Score<br><div class="help"
+              <th class="col_score"><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_tss_score">TSS<br>Score<br><div class="help"
-                  onclick="help_popup(this, 'pop_tss_score')"></div></th>
-              <th class="col_gene_score">Gene<br>Score<br><div class="help"
-                  onclick="help_popup(this, 'pop_gene_score')"></div></th>
+              <th class="col_qvalue">q-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_qvalue')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -257,6 +261,20 @@
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
           <div id="filters">
+	    <div >
+	      <input type="radio" name="filter_on_type" id="filter_on_links" value="1"
+		onclick="toggle_filter(this, 'filter_on_links')" >
+		<label for="links">Links</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_genes" value="1" 
+		onclick="toggle_filter(this, 'filter_on_genes')" checked>
+		<label for="genes">Genes</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_tsses" value="1"
+		onclick="toggle_filter(this, 'filter_on_tsses')" >
+		<label for="tsses">TSSes</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_loci" value="1"
+		onclick="toggle_filter(this, 'filter_on_loci')" >
+		<label for="loci">RE Loci</label>
+	    </div>
             <div >
               <input type="checkbox" id="filter_on_top" value="1" 
               onclick="toggle_filter(this, 'filter_top')" checked>
@@ -264,22 +282,6 @@
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
               <input type="number" id="filter_top" value="1000" size="5" min="1" step="1"
               onkeypress="num_keys(event); update_filter(event)">
-            </div>
-            <div id="div_filter_on_best_tss">
-              <input type="checkbox" id="filter_on_best_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_best_tss')" checked>
-              <label for="filter_best_tss" 
-                onclick="enable_filter('filter_on_best_tss', 'filter_best_tss')"
-                >Show only top TSS for each gene</label>
-              <input type="hidden" id="filter_best_tss" value="T">
-            </div>
-            <div id="div_filter_on_best_re">
-              <input type="checkbox" id="filter_on_best_re" value="1" 
-              onclick="toggle_filter(this, 'filter_best_re')" checked>
-              <label for="filter_best_re" 
-                onclick="enable_filter('filter_on_best_re', 'filter_best_re')"
-                >Show only top RE locus for each TSS</label>
-              <input type="hidden" id="filter_best_re" value="T">
             </div>
             <div >
               <input type="checkbox" id="filter_on_gene_id" value="1" 
@@ -410,12 +412,12 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_gene_score" value="1" 
-              onclick="toggle_filter(this, 'filter_gene_score')">
-              <label for="filter_gene_score"
-                onclick="enable_filter('filter_on_gene_score', 'filter_gene_score')"
-                >Gene Score &le;</label>
-              <input type="text" id="filter_gene_score" value="1" size="7" 
+              <input type="checkbox" id="filter_on_qvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_qvalue')">
+              <label for="filter_qvalue"
+                onclick="enable_filter('filter_on_qvalue', 'filter_qvalue')"
+                >q-value &le;</label>
+              <input type="text" id="filter_qvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
@@ -506,17 +508,12 @@
           <div >
             <input type="checkbox" id="show_score" value="1" 
             onclick="toggle_column('hide_score')" checked>
-            <label for="show_score">Show Score</label>
-          </div>
-          <div id="div_show_tss_score">
-            <input type="checkbox" id="show_tss_score" value="1" 
-            onclick="toggle_column('hide_tss_score')" checked>
-            <label for="show_tss_score">Show TSS Score</label>
+            <label for="show_score">Show <i>p</i>-value</label>
           </div>
           <div >
-            <input type="checkbox" id="show_gene_score" value="1" 
-            onclick="toggle_column('hide_gene_score')" checked>
-            <label for="show_gene_score">Show Gene Score</label>
+            <input type="checkbox" id="show_qvalue" value="1" 
+            onclick="toggle_column('hide_qvalue')" checked>
+            <label for="show_qvalue">Show q-value</label>
           </div>
         </div>
         <div style="clear:both"></div>

@@ -204,76 +204,40 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The Pearson correlation between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	The correlation is computed after log-transforming both
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation-sign':
       return(`
 	The sign of the Pearson correlation of the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	The correlation is computed after log-transforming both
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'score':
       return(`
-	The unadjusted, two-tailed <i>p</i>-value of the Pearson correlation of the
-	potential regulatory link between this TSS and RE_Locus.
-	The Pearson correlation is between the expression of the 
-	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)<br>
-	The two-tailed <i>p</i>-value is computed assuming the Fisher Z-Transform of
-	the correlation coefficient (r) is normally distributed:
-	<br>&nbsp;&nbsp;&nbsp;&nbsp; Z = (sqrt(N-3)/2) * (log(1+r) - log(1-r))<br>
-	where N is the number of tissues with TSS expression and RE_Locus
-	histone levels used in calculating r.
+	The <b>unadjusted</b> <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	Specifically, this is the empirically estimated,
+	two-tailed <i>p</i>-value of the Pearson correlation 
+	between the expression of the TSS and the level of the 
+	histone modification at the RE_Locus.<br><br>
+        T-Gene estimates <i>p</i>-values by generating a null distribution for
+	the Pearson correlation based on multiple permutations
+	of the order of the expression values for the TSS.
+	Each permutation breaks the relationship between the expression
+	values of this TSS and the histone values of this RE_Locus, 
+	resulting in a 'random' value for the correlation.
       `);
-    case 're-score':
+    case 'qvalue':
       return(`
-	The minimum Score of all potential regulatory links to the TSS,
-	adjusted for the number of RE_Locus linked to the TSS.
-        The adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
-      `);
-    case 'best-re':
-      return(`
-	Equal to 'T' if the link between this RE and TSS has the best Score
-	for the TSS.
-      `);
-    case 'tss-score':
-      return(`
-	The minimum Score of all potential regulatory links to the TSS,
-	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score),
-        then for the total number of TSSes (among all Genes) that have links.
-        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
-      `);
-    case 'best-tss':
-      return(`
-	Equal to 'T' if the link between this RE and TSS has the best TSS_Score
-	for the Gene.
-      `);
-    case 'gene-score':
-      return(`
-	The minimum Score of all potential regulatory links to the Gene,
-	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score), 
-	then for the number of TSSes of the Gene, then for the total 
-	number of genes that have links.
-        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
-      `);
-    case 'loci-per-tss':
-      return(`
-	The number of RE_Locus linked to this TSS.
-      `);
-    case 'num-tsses':
-      return(`
-	The number of TSSes (of all Genes) that have links.
-      `);
-    case 'tsses-per-gene':
-      return(`
-	The number of TSSes of this gene that have links.
-      `);
-    case 'num-genes':
-      return(`
-	The number of Genes that have links.
+	The q-value of the potential regulatory link between this TSS and RE_Locus.
+	The q-value is defined as the minimum false discovery rate (FDR) required
+	to consider this link statistically significant.<br><br>
+        T-Gene estimates q-values from all the link <i>p</i>-values using the 
+        method proposed by Benjamini & Hochberg 
+        (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+        See also Storey JD, Tibshirani R. Statistical significance for
+        genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
       `);
     case 'gene-table':
       var i = 1;

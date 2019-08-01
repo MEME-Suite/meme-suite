@@ -15,13 +15,7 @@ table.regulatory_links * td.col_max_hist,
 table.regulatory_links * td.col_distance, 
 table.regulatory_links * td.col_correlation, 
 table.regulatory_links * td.col_score, 
-table.regulatory_links * td.col_re_score, 
-table.regulatory_links * td.col_tss_score, 
-table.regulatory_links * td.col_gene_score,
-table.regulatory_links * td.col_loci_per_tss,
-table.regulatory_links * td.col_num_tsses,
-table.regulatory_links * td.col_tsses_per_gene,
-table.regulatory_links * td.col_num_genes
+table.regulatory_links * td.col_qvalue
 {
   text-align: right;
   padding-right: 40px;
@@ -92,10 +86,7 @@ table.hide_correlation_sign .col_correlation_sign {
 table.hide_score .col_score {
   display: none;
 }
-table.hide_tss_score .col_tss_score {
-  display: none;
-}
-table.hide_gene_score .col_gene_score {
+table.hide_qvalue .col_qvalue {
   display: none;
 }
 
