@@ -10,6 +10,8 @@ table.regulatory_links * th {
   padding-bottom: 1px;
 }
 
+table.regulatory_links * td.col_max_expr,
+table.regulatory_links * td.col_max_hist,
 table.regulatory_links * td.col_distance, 
 table.regulatory_links * td.col_correlation, 
 table.regulatory_links * td.col_score, 
@@ -27,8 +29,6 @@ table.regulatory_links * td.col_num_genes
 
 table.regulatory_links * td.col_correlation_sign,
 table.regulatory_links * td.col_strand,
-table.regulatory_links * td.col_best_re,
-table.regulatory_links * td.col_best_tss,
 table.regulatory_links * td.col_closest_locus,
 table.regulatory_links * td.col_closest_tss
 {
@@ -62,7 +62,13 @@ table.hide_tss_locus .col_tss_locus {
 table.hide_strand .col_strand {
   display: none;
 }
+table.hide_max_expr .col_max_expr {
+  display: none;
+}
 table.hide_re_locus .col_re_locus{
+  display: none;
+}
+table.hide_max_hist .col_max_hist {
   display: none;
 }
 table.hide_distance .col_distance{
@@ -86,31 +92,10 @@ table.hide_correlation_sign .col_correlation_sign {
 table.hide_score .col_score {
   display: none;
 }
-table.hide_re_score .col_re_score {
-  display: none;
-}
-table.hide_best_re .col_best_re {
-  display: none;
-}
 table.hide_tss_score .col_tss_score {
   display: none;
 }
-table.hide_best_tss .col_best_tss {
-  display: none;
-}
 table.hide_gene_score .col_gene_score {
-  display: none;
-}
-table.hide_loci_per_tss .col_loci_per_tss {
-  display: none;
-}
-table.hide_num_tsses .col_num_tsses {
-  display: none;
-}
-table.hide_tsses_per_gene .col_tsses_per_gene {
-  display: none;
-}
-table.hide_num_genes .col_num_genes {
   display: none;
 }
 

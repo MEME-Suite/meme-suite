@@ -168,11 +168,10 @@ typedef struct link {
   double correlation;
   double log_score;
   double log_qvalue;
-  //double log_re_qvalue;
-  double log_tss_qvalue;
+  double log_tss_score;
   char best_re;
   char best_tss;
-  double log_gene_qvalue;
+  double log_gene_score;
   int distance;
   char closest_locus;
   char closest_tss;
@@ -762,7 +761,6 @@ static void output_html_file(
   //int n_sig_links_gene_score = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = link_table->links[i];
-    //if (exp(link->log_gene_qvalue) <= options->max_html_score) n_sig_links_gene_score++;
     if (exp(link->log_score) > options->max_html_score) continue;
     n_sig_links++;
 
@@ -785,14 +783,11 @@ static void output_html_file(
     jsonwr_str_prop(json, "histone", get_nth_string(link->i_hist, options->histones));
     jsonwr_dbl_prop(json, "correlation", link->correlation);
     jsonwr_dbl_prop(json, "score", exp(link->log_score));
-    jsonwr_dbl_prop(json, "qvalue", exp(link->log_qvalue));
-    //jsonwr_dbl_prop(json, "re_qvalue", exp(link->log_re_qvalue));
-    jsonwr_dbl_prop(json, "tss_qvalue", exp(link->log_tss_qvalue));
+    jsonwr_dbl_prop(json, "tss_score", exp(link->log_tss_score));
+    jsonwr_dbl_prop(json, "gene_score", exp(link->log_gene_score));
     jsonwr_strn_prop(json, "best_re", &link->best_re, 1);
     jsonwr_strn_prop(json, "best_tss", &link->best_tss, 1);
-    jsonwr_dbl_prop(json, "gene_qvalue", exp(link->log_gene_qvalue));
-    //jsonwr_lng_prop(json, "loci_per_tss", link->loci_per_tss);
-    //jsonwr_lng_prop(json, "tsses_per_gene", link->tsses_per_gene);
+    jsonwr_dbl_prop(json, "qvalue", exp(link->log_qvalue));
 
     jsonwr_end_object_value(json);
     
@@ -949,9 +944,9 @@ static int compare_tss_scores(
   int cmp;
 
   // Compare the TSS_Scores of two links.
-  if (item1->log_tss_qvalue < item2->log_tss_qvalue) {
+  if (item1->log_tss_score < item2->log_tss_score) {
     return(-1);
-  } else if (item1->log_tss_qvalue > item2->log_tss_qvalue) {
+  } else if (item1->log_tss_score > item2->log_tss_score) {
     return(+1);
   }
 
@@ -1000,9 +995,9 @@ static int compare_gene_scores(
   int cmp;
 
   // Compare the Gene_Scores of two links.
-  if (item1->log_gene_qvalue < item2->log_gene_qvalue) {
+  if (item1->log_gene_score < item2->log_gene_score) {
     return(-1);
-  } else if (item1->log_gene_qvalue > item2->log_gene_qvalue) {
+  } else if (item1->log_gene_score > item2->log_gene_score) {
     return(+1);
   }
 
@@ -1011,9 +1006,9 @@ static int compare_gene_scores(
   if (cmp != 0) return(cmp);
 
   // Compare the TSS_Scores of two links.
-  if (item1->log_tss_qvalue < item2->log_tss_qvalue) {
+  if (item1->log_tss_score < item2->log_tss_score) {
     return(-1);
-  } else if (item1->log_tss_qvalue > item2->log_tss_qvalue) {
+  } else if (item1->log_tss_score > item2->log_tss_score) {
     return(+1);
   }
 
@@ -1215,11 +1210,10 @@ static LINK_T *create_link(
   link->correlation = 0;
   link->log_score = 0;
   link->log_qvalue = 0;
-  //link->log_re_qvalue = 0;
   link->best_re = 'F';
-  link->log_tss_qvalue = 0;
+  link->log_tss_score = 0;
   link->best_tss = 'F';
-  link->log_gene_qvalue = 0;
+  link->log_gene_score = 0;
   link->distance = link_strand(link) == '+' ? distance : -distance;
   link->closest_locus = 'F';
   link->closest_tss = 'F';
@@ -1374,8 +1368,7 @@ static void finish_link_table(
       hash_insert_str_value(tss_id, link, ht_tss_to_link);	// value for this TSS_ID is first link
       //link->loci_per_tss = 1;			// first locus for this TSS
       link->best_re = 'T';			// best RE for TSS (since links are sorted by Score).
-      //link->log_re_qvalue = link->log_qvalue;	// best qvalue for TSS (since links are sorted by Score).
-      link->log_tss_qvalue = link->log_qvalue;	// best qvalue for TSS (since links are sorted by Score ~ Qvalue).
+      link->log_tss_score = link->log_score;	// best qvalue for TSS (since links are sorted by Score).
     }
   }
 
@@ -1392,17 +1385,12 @@ static void finish_link_table(
     if (link == tss_link) {		// reference link
       // RE_Score: Adjust the minimum Score for the number of RE loci linked to the TSS.
 
-      //tss_link->log_re_qvalue = LOGEV(log(tss_link->loci_per_tss), tss_link->log_score);
 
       // TSS_Score: Adjust the RE_Score for the number of TSS that have links.
-      //tss_link->log_tss_qvalue = LOGEV(log(n_tsses), tss_link->log_re_qvalue);
-      //tss_link->log_tss_qvalue = tss_link->log_re_qvalue;
 
     } else {
       //link->loci_per_tss = tss_link->loci_per_tss;
       link->best_re = 'F';		// not best RE for TSS since not reference link
-      //link->log_re_qvalue = tss_link->log_re_qvalue;
-      //link->log_tss_qvalue = tss_link->log_tss_qvalue;
     }
     //link->num_tsses = n_tsses;
   }
@@ -1448,24 +1436,15 @@ static void finish_link_table(
     hte = hash_lookup_str(gene_id, ht_gene_to_link);
     LINK_T *gene_link = (LINK_T *)hash_get_entry_value(hte);
     if (link == gene_link) {		// reference link
-      // Gene_Score: Adjust the RE_Score for the number of RE loci linked to the TSS,
-      // then for the total number of Genes with links.
-//FIXME
-      //gene_link->log_gene_qvalue = LOGEV(log(gene_link->tsses_per_gene), gene_link->log_re_qvalue);
-      //gene_link->log_gene_qvalue = LOGEV(log(n_genes), gene_link->log_gene_qvalue);
-      gene_link->log_gene_qvalue = gene_link->log_tss_qvalue;
+      gene_link->log_gene_score = gene_link->log_tss_score;
     } else {
-      //link->tsses_per_gene = gene_link->tsses_per_gene;
       link->best_tss = (link->transcript == gene_link->transcript) ? 'T' : 'F';
-      link->log_gene_qvalue = gene_link->log_gene_qvalue;
+      link->log_gene_score = gene_link->log_gene_score;
     }
-    //link->num_genes = n_genes;
   }
 
   // Fill in the numbers.
   link_table->have_tss_info = have_tss_info;
-  //link_table->num_tsses = n_tsses;
-  //link_table->num_genes = n_genes;
 
   // Free the gene_to_link hash table.
   hash_destroy(ht_gene_to_link);
@@ -1523,11 +1502,11 @@ static void output_links_tsv_file(
     "Histone\t"
     "Correlation\t"
     "Score\t"
-    "QValue\t"
-    "TSS_QValue\t"
+    "TSS_Score\t"
+    "Gene_Score\t"
     "Best_RE\t"
-    "Gene_QValue\t"
     "Best_TSS\t"
+    "QValue\t"
     "\n");
 
   // Print lines.
@@ -1547,17 +1526,12 @@ static void output_links_tsv_file(
       "%c\t"	// closest_tss
       "%s\t"	// histone
       "%0.5f\t"	// correlation
-      "%0.3e\t" // score (pvalue)
-      "%0.3e\t"	// qvalue
-      //"%0.3e\t"	// re_qvalue
-      "%0.3e\t"	// tss_qvalue
+      "%0.3e\t" // score
+      "%0.3e\t" // tss_score
+      "%0.3e\t" // gene_score
       "%c\t"	// best_re
-      "%0.3e\t"	// gene_qvalue
       "%c\t"	// best_tss
-      //"%d\t"	// loci_per_tss
-      //"%d\t"	// num_tsses
-      //"%d\t"	// tsses_per_gene
-      //"%d\t"	// num_genes
+      "%0.3e\t"	// qvalue
       "\n",
       link_gene_id(link), 
       link_gene_name(link),
@@ -1573,16 +1547,11 @@ static void output_links_tsv_file(
       get_nth_string(link->i_hist, options->histones), 			// histone
       link->correlation, 
       exp(link->log_score), 
-      exp(link->log_qvalue), 
-      //exp(link->log_re_qvalue), 
-      exp(link->log_tss_qvalue), 
+      exp(link->log_tss_score), 
+      exp(link->log_gene_score), 
       link->best_re,
-      exp(link->log_gene_qvalue),
-      link->best_tss
-      //link->loci_per_tss, 
-      //link->num_tsses, 
-      //(int)(link->tsses_per_gene+0.5), 
-      //link->num_genes,
+      link->best_tss,
+      exp(link->log_qvalue)
     );
   } // link
   print_command_line(outfile, commandline);
@@ -1626,12 +1595,12 @@ static void output_other_tsv_files(
       if (i==0) {	// gene file
         fprintf(outfiles[j], 
           "Gene_ID\tGene_Name\tTSS_ID\tStrand\tRE_Locus\tDistance\tClosest_Locus\tClosest_TSS\tHistone\tCorrelation_Sign\t"
-          "Score\tGene_Score\n" 
+          "Score\tGene_Score\tQValue\n" 
         );
       } else {		// TSS file
         fprintf(outfiles[j], 
 	  "TSS_ID\tGene_ID\tGene_Name\tStrand\tRE_Locus\tDistance\tClosest_Locus\tClosest_TSS\tHistone\tCorrelation_Sign\t"
-	  "Score\tTSS_Score\n"
+	  "Score\tTSS_Score\tQValue\n"
         );
       }
     }
@@ -1656,8 +1625,8 @@ static void output_other_tsv_files(
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
-	    "%0.3e\t"	// qvalue
 	    "%0.3e\t"	// gene_score
+	    "%0.3e\t"	// qvalue
 	    "\n",
 	    link_gene_id(link), 
 	    link_gene_name(link),
@@ -1670,8 +1639,8 @@ static void output_other_tsv_files(
             get_nth_string(link->i_hist, options->histones),
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
-	    exp(link->log_qvalue), 
-	    exp(link->log_gene_qvalue)
+	    exp(link->log_gene_score), 
+	    exp(link->log_qvalue)
 	  );
         } else {	// TSS
           // Print the link to the TSS targets file only if it is the best RE for the TSS.
@@ -1688,8 +1657,8 @@ static void output_other_tsv_files(
 	    "%s\t"	// histone
 	    "%c\t"	// correlation_sign
 	    "%0.3e\t"	// score
-	    "%0.3e\t"	// qvalue
 	    "%0.3e\t"	// tss_score
+	    "%0.3e\t"	// qvalue
 	    "\n",
 	    link_tss_id(link), 
 	    link_gene_id(link), 
@@ -1702,8 +1671,8 @@ static void output_other_tsv_files(
             get_nth_string(link->i_hist, options->histones),
 	    link->correlation < 0 ? '-' : '+', 
 	    exp(link->log_score), 
-	    exp(link->log_qvalue), 
-	    exp(link->log_tss_qvalue)
+	    exp(link->log_tss_score), 
+	    exp(link->log_qvalue)
 	  );
         } // gene or TSS
       } // j: targets or elements

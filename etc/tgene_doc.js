@@ -164,6 +164,10 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The chromosomal strand on which the gene is located.
       `);
+    case 'max-expr':
+      return(`
+	The maximum expression level of the TSS across the panel of tissues.
+      `);
     case 're-locus':
       return(`
 	The genomic coordinates of a (potential) regulatory element (RE) you 

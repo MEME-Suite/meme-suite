@@ -44,19 +44,14 @@ function page_shown(e) {
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
+    // Turn off these columns by default.
     $('show_tss_locus').checked = false;
     $('show_strand').checked = false;
+    //$('show_max_expr').checked = false;
+    $('show_max_hist').checked = false;
     $('show_histone').checked = false;
-    //$('show_correlation').checked = false;
     $('show_correlation_sign').checked = false;
-    $('show_re_score').checked = false;
-    $('show_best_re').checked = false;
     $('show_tss_score').checked = false;
-    $('show_best_tss').checked = false;
-    $('show_loci_per_tss').checked = false;
-    //$('show_num_tsses').checked = false;
-    $('show_tsses_per_gene').checked = false;
-    //$('show_num_genes').checked = false;
 } // first_load_setup
 
 /*
@@ -104,7 +99,9 @@ function post_load_setup() {
   toggle_class(tbl, "hide_tss_id", !$("show_tss_id").checked || !data["have_tss_info"]);
   toggle_class(tbl, "hide_tss_locus", !$("show_tss_locus").checked);
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
+  toggle_class(tbl, "hide_max_expr", !$("show_max_expr").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
+  toggle_class(tbl, "hide_max_hist", !$("show_max_hist").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
   toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
   toggle_class(tbl, "hide_closest_tss", !$("show_closest_tss").checked);
@@ -112,15 +109,8 @@ function post_load_setup() {
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
   toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
   toggle_class(tbl, "hide_score", !$("show_score").checked);
-  toggle_class(tbl, "hide_re_score", !$("show_re_score").checked);
-  toggle_class(tbl, "hide_best_re", !$("show_best_re").checked);
   toggle_class(tbl, "hide_tss_score", !$("show_tss_score").checked || !data["have_tss_info"]);
-  toggle_class(tbl, "hide_best_tss", !$("show_best_tss").checked);
   toggle_class(tbl, "hide_gene_score", !$("show_gene_score").checked);
-  toggle_class(tbl, "hide_loci_per_tss", !$("show_loci_per_tss").checked);
-  //toggle_class(tbl, "hide_num_tsses", !$("show_num_tsses").checked || !data["have_tss_info"]);
-  toggle_class(tbl, "hide_tsses_per_gene", !$("show_tsses_per_gene").checked || !data["have_tss_info"]);
-  //toggle_class(tbl, "hide_num_genes", !$("show_num_genes").checked);
 
   make_regulatory_links_table();
 } // post_load_setup
@@ -344,6 +334,26 @@ function get_filter() {
 
   filter = {};
 
+  // get the maximum expression filter
+  filter["on_max_expr"] = $("filter_on_max_expr").checked;
+  if ((value = parseFloat($("filter_max_expr").value)) != null) {
+    filter["max_expr"] = value;
+    $("filter_max_expr").className = "";
+  } else {
+    filter["max_expr"] = false;
+    $("filter_max_expr").className = "error";
+  }
+
+  // get the maximum histone level filter
+  filter["on_max_hist"] = $("filter_on_max_hist").checked;
+  if ((value = parseFloat($("filter_max_hist").value)) != null) {
+    filter["max_hist"] = value;
+    $("filter_max_hist").className = "";
+  } else {
+    filter["max_hist"] = false;
+    $("filter_max_hist").className = "error";
+  }
+
   // get the regulatory link count limit
   filter["on_count"] = $("filter_on_top").checked;
   count = parseFloat($("filter_top").value);
@@ -528,8 +538,6 @@ function get_filter() {
 } //get_filter
 
 function filter_regulatory_link(filter, regulatory_link) {
-  if (filter["on_best_tss"] && (regulatory_link["best_tss"]) != "T") return true;
-  if (filter["on_best_re"] && (regulatory_link["best_re"]) != "T") return true;
   if (filter["on_gene_id"] && !filter["gene_id"].test(regulatory_link["gene_id"])) return true;
   if (filter["on_gene_name"] && !filter["gene_name"].test(regulatory_link["gene_name"])) return true;
   if (filter["on_tss_id"] && !filter["tss_id"].test(regulatory_link["tss_id"])) return true;
@@ -549,6 +557,8 @@ function filter_regulatory_link(filter, regulatory_link) {
     ((regulatory_link["correlation"] > 0 && filter["correlation_sign"] != "+") ||
      (regulatory_link["correlation"] <= 0 && filter["correlation_sign"] != "-") )
   ) return true;
+  if (filter["on_max_expr"] && regulatory_link["max_expr"] < filter["max_expr"]) return true;
+  if (filter["on_max_hist"] && regulatory_link["max_hist"] < filter["max_hist"]) return true;
   if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
   if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
   return false;
@@ -575,7 +585,6 @@ function make_other_settings() {
   $("opt_expression_root").textContent = data.options.expression_root;
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
-  $("opt_min_max_expression").textContent = data.options.min_max_expression;
   $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
   $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
   $("opt_max_html_score").textContent = data.options.max_html_score;
@@ -589,7 +598,9 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['tss_id'], 'col_tss_id');
   add_text_cell(row, link['tss_locus'], 'col_tss_locus');
   add_text_cell(row, link['strand'], 'col_strand');
+  add_text_cell(row, link['max_expr'].toFixed(2), 'col_max_expr');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
+  add_text_cell(row, link['max_hist'].toFixed(2), 'col_max_hist');
   add_text_cell(row, link['distance'], 'col_distance');
   add_text_cell(row, link['closest_locus'], 'col_closest_locus');
   add_text_cell(row, link['closest_tss'], 'col_closest_tss');
@@ -597,15 +608,8 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
   add_text_cell(row, link['score'].toExponential(2), 'col_score');
-  add_text_cell(row, link['re_score'].toExponential(2), 'col_re_score');
-  add_text_cell(row, link['best_re'], 'col_best_re');
   add_text_cell(row, link['tss_score'].toExponential(2), 'col_tss_score');
-  add_text_cell(row, link['best_tss'], 'col_best_tss');
   add_text_cell(row, link['gene_score'].toExponential(2), 'col_gene_score');
-  add_text_cell(row, link['loci_per_tss'], 'col_loci_per_tss');
-  //add_text_cell(row, link['num_tsses'], 'col_num_tsses');
-  add_text_cell(row, link['tsses_per_gene'], 'col_tsses_per_gene');
-  //add_text_cell(row, link['num_genes'], 'col_num_genes');
 } // make_regulatory_links_row
 
 function make_regulatory_links_table() {
@@ -620,13 +624,28 @@ function make_regulatory_links_table() {
   // filter the regulatory links
   regulatory_links = data['regulatory_links']; 
   filtered = [];
+  best_tss_for_gene = {};
+  best_re_for_tss = {};
+  
   for (i = 0; i < regulatory_links.length; i++) {
     if (filter_regulatory_link(filter, regulatory_links[i])) continue;
     if (regulatory_links[i]['filtered']) continue;
+    // limit to top TSS for each gene and/or top RE for each TSS
+    gene_id = regulatory_links[i]['gene_id'];
+    if (filter['on_best_tss']) {
+      if (best_tss_for_gene[gene_id]) continue;
+    }
+    tss_id = regulatory_links[i]['tss_id'];
+    if (filter['on_best_re']) {
+      if (best_re_for_tss[tss_id]) continue;
+    }
+    best_tss_for_gene[gene_id] = true;
+    best_re_for_tss[tss_id] = true;
     filtered.push(regulatory_links[i]);
   }
   filtered.sort(regulatory_link_sort);
-  // limit
+
+  // limit to top N regulatory links
   if (filter['on_count']) {
     if (filtered.length > filter['count']) filtered.length = filter['count'];
   }
