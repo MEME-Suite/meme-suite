@@ -24,79 +24,11 @@ function print_tgene_doc(id, doc_type) {
 	The names and meanings of each of the fields are described in the table below.
       `;
       break;
-    case 'gene-targets-tsv-short':
-      html = `
-	T-Gene outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
-	that contains one line for each gene for which a potential regulatory link was found.
-	The lines are sorted in order of increasing Gene_Score, then by Gene_ID.
-      `;
-      break;
-    case 'gene-targets-tsv':
-      html = `
-	<p>` +
-          print_tgene_doc("", 'gene-targets-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('gene-table') + `
-	</p>`;
-      break;
-    case 'gene-elements-tsv-short':
-      html = `
-	T-Gene outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
-	that contains one line for each potential regulatory link that was found.
-	The lines are grouped by Gene_ID, and the groups are sorted in order of increasing Gene_Score,
-	then by Gene_ID.
-	Within the groups, the lines are sorted by increasing TSS_score (adjusted minimum score for TSS), 
-	then by TSS_ID, then by increasing Score, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'gene-elements-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'gene-elements-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('gene-table') + `
-	</p>`;
-      break;
-    case 'tss-targets-tsv-short':
-      html = `
-	If your annotation file provides TSS information,
-	T-Gene outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
-	that contains one line for each TSS for which a potential regulatory link was found.
-	The lines are sorted in order of increasing TSS_Score, then by increasing Score, 
-	then by TSS_ID, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'tss-targets-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tss-targets-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('tss-table') + `
-	</p>`;
-      break;
-    case 'tss-elements-tsv-short':
-      html = `
-          If your annotation file provides TSS information,
-	  T-Gene outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
-	  that contains one line for each potential regulatory link that was found.
-	  The lines are grouped by TSS_ID, and the groups are sorted in order of increasing TSS_Score,
-	  then by increasing Score, then by TSS_ID.
-	  Within groups, the lines are sorted first by increasing Score, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'tss-elements-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tss-elements-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('tss-table') + `
-	</p>`;
-      break;
     case 'links-tsv-short':
       html = `
 	T-Gene outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
 	that contains one line for each potential regulatory link that was found.
-	The lines are sorted in order of increasing Gene_Score.
+	The lines are sorted in order of increasing (unadjusted) <i>p</i>-value.
       `;
       break;
     case 'links-tsv':
@@ -106,19 +38,6 @@ function print_tgene_doc(id, doc_type) {
 	  print_tgene_doc("", 'tsv-general') + 
 	  get_tgene_doc_text('links-table') + `
 	</p>`;
-      break;
-    case 'tracks-bed-short':
-      html = `
-	T-Gene outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
-	browser for visualizing the potential regulatory links.
-      `;
-      break;
-    case 'tracks-bed':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tracks-bed-short') + `
-	</p>
-	`;
       break;
   } // switch
 
@@ -153,8 +72,9 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'tss-id':
       return(`
 	The ID of the TSS (transcription start site) of the gene.
-        This will be the same as the gene ID if no TSS information was provided in
-        your regulatory element (RE) locus file.
+        This will be the same as the gene ID if you used the "--use-gene-ids"
+        switch with T-Gene because your expression files do not contain
+	transcript IDs, or if your annotation file does not contain TSS IDs.
       `);
     case 'tss-locus':
       return(`
@@ -173,6 +93,10 @@ function get_tgene_doc_text(doc_type, extra) {
 	The genomic coordinates of a (potential) regulatory element (RE) you 
 	provided in your (RE) locus file.
       `);
+    case 'max-hist':
+      return(`
+	The maximum histone level of the RE Locus across the panel of tissues.
+      `);
     case 'distance':
       return(`
 	The distance between the TSS and the RE_Locus, taking Strand into account, 
@@ -180,17 +104,13 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'closest-locus':
       return(`
-	Equal to 'T' or 't' if RE_Locus is the <b>closest locus</b> to the TSS among
-	all the loci in your (RE) locus file.  Lowercase 't' indicates
-	that the link was added even though it does not satisfy the
-	expression constraint specified to T-Gene.
+	Equal to 'T' if RE_Locus is the <b>closest locus</b> to the TSS among
+	all the loci in your (RE) locus file, equal to 'F' otherwise.
       `);
     case 'closest-tss':
       return(`
-	Equal to 'T' or 't' if TSS_Locus is the <b>closest TSS</b> to RE_Locus among
-	all the TSS loci in your annotation file.  Lowercase 't' indicates
-	that the link was added even though it does not satisfy the
-	expression constraint specified to T-Gene.
+	Equal to 'T' if TSS_Locus is the <b>closest TSS</b> to RE_Locus among
+	all the TSS loci in your annotation file, equal to 'F' otherwise.  
       `);
     case 'histone':
       return(`
@@ -198,7 +118,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	Pearson correlation between expression of the TSS and
 	the level of the histone modification at the RE_Locus.
 	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation':
       return(`
@@ -214,7 +134,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	The correlation is computed after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
-    case 'score':
+    case 'pvalue':
       return(`
 	The <b>unadjusted</b> <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
 	Specifically, this is the empirically estimated,
@@ -239,70 +159,26 @@ function get_tgene_doc_text(doc_type, extra) {
         See also Storey JD, Tibshirani R. Statistical significance for
         genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
       `);
-    case 'gene-table':
-      var i = 1;
-      return(`
-	<table class="dark" style="width:100%" border=1>
-	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
-	</table>
-      `);
-    case 'tss-table':
-      var i = 1;
-      return(`
-	<table class="dark" style="width:100%" border=1>
-	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
-	</table>
-      `);
     case 'links-table':
       var i = 1;
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_tgene_doc_text('tss-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Expr</td> <td>` + get_tgene_doc_text('max-expr') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Hist</td> <td>` + get_tgene_doc_text('max-hist') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_tgene_doc_text('re-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_RE</td> <td>` + get_tgene_doc_text('best-re') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_TSS</td> <td>` + get_tgene_doc_text('best-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_tgene_doc_text('loci-per-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_TSSes</td> <td>` + get_tgene_doc_text('num-tsses') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSSes_per_Gene</td> <td>` + get_tgene_doc_text('tsses-per-gene') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_Genes</td> <td>` + get_tgene_doc_text('num-genes') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>P_Value</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_tgene_doc_text('qvalue') + `</td> </tr>
       `);
   } // switch
 } // get_tgene_doc_text

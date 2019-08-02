@@ -38,6 +38,15 @@
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_max_html_pvalue">
+      <p>Set this to a value less than 1 to limit the size of the HTML output file.  
+        Set it to 1 if you want the HTML file to contain all possible links, regardless
+	of their statistical significance.
+        This value does not affect the TSV output file, which will always contain
+	all possible links (subject to the maximum link distance constraint).
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_no_closest_locus">
       <p>Enable this option if you don't want T-Gene to include a link to 
         the closest locus for each transcript if the link does not satisfy 
@@ -90,6 +99,13 @@
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
             <!--{advanced_options/}-->
             <div>
+
+              <h3 class="meme">Set the maximum <i>p</i>-value for links in T-Gene's HTML output file</h3>
+              <label for="max_html_pvalue">&nbsp;Link <i>p</i>-value &le;</label>
+              <input class="meme numonly sz3" type="text" id="max_html_pvalue"
+                  name="max_html_pvalue" size="3" value="0.05" min="0" max="1" step="any">
+              <div class="help" data-topic="pop_max_html_pvalue"></div>
+
               <h3 class="meme">Include/supress closest locus links</h3>
               <input class="meme" type="checkbox" name="no_closest_locus" id="no_closest_locus" value="1">
               <label for="no_closest_locus">Suppress closest locus links</label>

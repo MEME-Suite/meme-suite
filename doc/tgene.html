@@ -67,33 +67,10 @@
           <li id="html_file"><a href=examples/tgene_example_output_files/tgene.html><code>tgene.html</code></a> -
 	    <script>print_tgene_doc("html_file", "html-file-short");</script>
           </li>
-          <li id="gene_targets_tsv">
-            <a href=examples/tgene_example_output_files/gene_targets.tsv><code>gene_targets.tsv</code></a> - 
-	    <script>print_tgene_doc("gene_targets_tsv", "gene-targets-tsv-short");</script>
-          </li>
-          <li id="gene_elements_tsv">
-            <a href=examples/tgene_example_output_files/gene_elements.tsv><code>gene_elements.tsv</code></a> - 
-	    <script>print_tgene_doc("gene_elements_tsv", "gene-elements-tsv-short");</script>
-          </li>
-          <li id="tss_targets_tsv">
-            <a href=examples/tgene_example_output_files/tss_targets.tsv><code>tss_targets.tsv</code></a> - 
-	    <script>print_tgene_doc("tss_targets_tsv", "tss-targets-tsv-short");</script>
-          </li>
-          <li id="tss_elements_tsv">
-            <a href=examples/tgene_example_output_files/tss_elements.tsv><code>tss_elements.tsv</code></a> - 
-	    <script>print_tgene_doc("tss_elements_tsv", "tss-elements-tsv-short");</script>
-          </li>
           <li id="links_tsv">
             <a href=examples/tgene_example_output_files/links.tsv><code>links.tsv</code></a> - 
 	    <script>print_tgene_doc("links_tsv", "links-tsv-short");</script>
           </li>
-<!--
-          <li id="tracks_bed">
-            <a href=examples/tgene_example_output_files/tracks.bed><code>tracks.bed</code></a> - 
-	    <script>print_tgene_doc("tracks_bed", "tracks-bed-short");</script>
-          </li>
--->
-         
         </ul>
         <p>
 	  <b>Note:</b> See this detailed description of the 
@@ -298,22 +275,6 @@
 		8
               </td>
             </tr>
-<!---
-            <tr>
-              <td class="popt">--min-max-expression</td>
-              <td><span class="pdat">mme</span></td>
-              <td>
-		T-Gene will only consider targets (genes or transcription start sites)
-		that have whose maximum expression across all tissues is at least 
-		<span class="pdat">mme</span>.  
-                Furthermore, there must also be
-		at least a two-fold variation around the average expression of the target.
-	      </td>
-              <td>
-		2
-              </td>
---->
-            </tr>
             <tr>
               <td class="popt">--no-closest-locus</td>
               <td></span></td>
@@ -324,10 +285,6 @@
               <td>
 		T-Gene includes a link to the closest locus (or loci in case of ties) 
 		for each transcript 
-<!---
-                even if the transcript does not satisfy the expression requirement 
-                (see option <span class="popt">--min-max-expression</span>, above), and
---->
 		even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
@@ -342,23 +299,17 @@
               <td>
 		T-Gene includes a link to the closest transcript (or transcripts
 		in case of ties) for each locus
-<!---
-                even if the transcript does not satisfy
-		the expression requirement 
-                (see option <span class="popt">--min-max-expression</span>, above), and
---->
 		even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
             </tr>
             <tr>
-              <td class="popt">--max-html-score</td>
-              <td><span class="pdat">mhs</span></td>
+              <td class="popt">--max-html-pvalue</td>
+              <td><span class="pdat">mhp</span></td>
               <td>
-		Only links whose (unadjusted) score is less than or equal to 
-		<span class="pdat">mhs</span> will be included in the HTML output 
-		of T-Gene.  This threshold does not affect the other outputs
-		of T-Gene (e.g., the TSV files).
+		Only links whose (unadjusted) pvalue is less than or equal to 
+		<span class="pdat">mhp</span> will be included in the HTML output 
+		of T-Gene. 
 	      </td>
               <td>
 		0.05

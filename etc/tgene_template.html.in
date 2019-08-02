@@ -15,32 +15,10 @@
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
-    <div class="pop_content_wide" id="pop_gene_targets">
-      <script>print_tgene_doc("pop_gene_targets", "gene-targets-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_gene_elements">
-      <script>print_tgene_doc("pop_gene_elements", "gene-elements-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_tss_targets">
-      <script>print_tgene_doc("pop_tss_targets", "tss-targets-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_tss_elements">
-      <script>print_tgene_doc("pop_tss_elements", "tss-elements-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content_wide" id="pop_links">
       <script>print_tgene_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-<!--
-    <div class="pop_content" id="pop_tracks">
-      <script>print_tgene_doc("pop_tracks", "tracks-bed");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
--->
     <div class="pop_content" id="pop_gene_id">
       <p><script>print_tgene_doc_para("pop_gene_id", 'gene-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -97,8 +75,8 @@
       <p><script>print_tgene_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_score">
-      <p><script>print_tgene_doc_para("pop_score", 'score')</script></p>
+    <div class="pop_content" id="pop_pvalue">
+      <p><script>print_tgene_doc_para("pop_pvalue", 'pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_qvalue">
@@ -110,15 +88,16 @@
       <p>List only potential regulatory links that meet the selected filter criteria below.</p>
       <p>The first two filters ("Links/Genes/TSSes/RE Loci" and "Top" are applied <b>after</b>
 	sorting the links.  All other filters are applied <b>before</b> sorting.</p>
-      <p>The first filter affects the overall content of the report:
+      <p>The first filter affects the overall content of the report as follows:
         <table border=1>
           <tr><th>Value</th><th>Resulting Report</th></tr>
           <tr><td>Links</td><td>Show all links (subject to the other Filters and the Sort).</td></tr>
           <tr><td>Genes</td><td>Show the top TSS for each Gene (subject to the other Filters and the Sort).</td></tr>
           <tr><td>TSSes</td><td>Show the top RE Locus for each TSS (subject to the other Filters and the Sort).</td></tr>
-          <tr><td>Loci</td><td>Show the top TSS for each RE Locus (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>RE Loci</td><td>Show the top TSS for each RE Locus (subject to the other Filters and the Sort).</td></tr>
         </table>
       </p>
+      <p>The second filter ("Top") limits the output to at most 2000 top links.</p>
       <p>To filter on "Gene_ID", "Gene_Name", "TSS_ID", "TSS_Locus" or "RE_Locus", 
       you can enter any Javascript regular
       expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
@@ -160,23 +139,11 @@
      <tr>
       <td> <a class="jump" href="#regulatory_links_sec">Potential Target Genes</a></td>
       <td> <a class="jump" href="#info_sec">Program information</a></td>
-      <td> <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help"></span></td>
-      <td> <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help"></span></td>
-      <td> <div id="tss_targets_tsv_file">
-	  <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help"></span></div></td>
       <td>
-	<div id="tss_elements_tsv_file">
-	  <a id="tss_elements_tsv_file" class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span></div></td>
       <td> <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span></td>
-      <!--<td> <a class="jump" href="tracks.bed">Browser Tracks in BED Format</a>&nbsp;<span id="tracks_help"></span></td>-->
     </table>
     <script>
-      make_help_button($("gene_targets_help"), "pop_gene_targets");
-      make_help_button($("gene_elements_help"), "pop_gene_elements");
-      make_help_button($("tss_targets_help"), "pop_tss_targets");
-      make_help_button($("tss_elements_help"), "pop_tss_elements");
       make_help_button($("links_help"), "pop_links");
-      // make_help_button($("tracks_help"), "pop_tracks");
     </script>
 
     <!-- alert the user when their browser is not up to the task -->
@@ -211,9 +178,9 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le; <span id="ins_score"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (<i>p</i>-value &le; <span id="ins_pvalue"></span>)</h4>
           <script>
-            $("ins_score").innerHTML = data['options']['max_html_score'];
+            $("ins_pvalue").innerHTML = data['options']['max_html_pvalue'];
           </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
@@ -246,8 +213,8 @@
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
               <th class="col_correlation_sign">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_score"><i>p</i>-value<br>(unadjusted)<br><div class="help"
-                  onclick="help_popup(this, 'pop_score')"></div></th>
+              <th class="col_pvalue"><i>p</i>-value<br>(unadjusted)<br><div class="help"
+                  onclick="help_popup(this, 'pop_pvalue')"></div></th>
               <th class="col_qvalue">q-value<br><div class="help"
                   onclick="help_popup(this, 'pop_qvalue')"></div></th>
             </tr>
@@ -280,7 +247,7 @@
               onclick="toggle_filter(this, 'filter_top')" checked>
               <label for="filter_top" 
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
-              <input type="number" id="filter_top" value="1000" size="5" min="1" step="1"
+              <input type="number" id="filter_top" value="1000" size="5" min="1" max="2000" step="1"
               onkeypress="num_keys(event); update_filter(event)">
             </div>
             <div >
@@ -403,12 +370,12 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_score" value="1" 
-              onclick="toggle_filter(this, 'filter_score')">
-              <label for="filter_score"
-                onclick="enable_filter('filter_on_score', 'filter_score')"
-                >Score &le;</label>
-              <input type="text" id="filter_score" value="1" size="7" 
+              <input type="checkbox" id="filter_on_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_pvalue')">
+              <label for="filter_pvalue"
+                onclick="enable_filter('filter_on_pvalue', 'filter_pvalue')"
+                ><i>p</i>-value&le;</label>
+              <input type="text" id="filter_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -506,9 +473,9 @@
             <label for="show_correlation_sign">Show Correlation Sign</label>
           </div>
           <div >
-            <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')" checked>
-            <label for="show_score">Show <i>p</i>-value</label>
+            <input type="checkbox" id="show_pvalue" value="1" 
+            onclick="toggle_column('hide_pvalue')" checked>
+            <label for="show_pvalue">Show <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_qvalue" value="1" 
@@ -535,21 +502,15 @@
       <table class="inputs">
         <tr> 
           <th>File Name</th>
-          <th>Number of TSSes with Links</th>
-          <th>Number of Genes with Links</th> 
         </tr>
         <tr> 
           <td id="ins_annotation_file_name"></td> 
-          <td id="ins_num_tsses"></td>
-          <td id="ins_num_genes"></td>
         </tr>
       </table>
       <script>
       {
         $("ins_locus_file").innerHTML = data['options']['locus_file'];
         $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
-        $("ins_num_tsses").innerHTML = data['num_tsses'];
-        $("ins_num_genes").innerHTML = data['num_genes'];
       }
       </script>
 
@@ -596,8 +557,16 @@
 	  <td id="opt_inc_closest_tss"></td>
 	</tr>
 	<tr>
-	  <th>Maximum HTML Score</th>
-	  <td id="opt_max_html_score"></td>
+	  <th>Maximum HTML <i>p</i>-value</th>
+	  <td id="opt_max_html_pvalue"></td>
+	</tr>
+	<tr>
+	  <th>Number of Permutations</th>
+	  <td id="opt_n_perms"></td>
+	</tr>
+	<tr>
+	  <th>Noise Fraction</th>
+	  <td id="opt_noise_fraction"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>
