@@ -14,8 +14,10 @@ table.regulatory_links * td.col_max_expr,
 table.regulatory_links * td.col_max_hist,
 table.regulatory_links * td.col_distance, 
 table.regulatory_links * td.col_correlation, 
-table.regulatory_links * td.col_score, 
-table.regulatory_links * td.col_qvalue
+table.regulatory_links * td.col_corr_pvalue, 
+table.regulatory_links * td.col_corr_qvalue,
+table.regulatory_links * td.col_cnd_pvalue, 
+table.regulatory_links * td.col_cnd_qvalue
 {
   text-align: right;
   padding-right: 40px;
@@ -83,10 +85,16 @@ table.hide_correlation .col_correlation {
 table.hide_correlation_sign .col_correlation_sign {
   display: none;
 }
-table.hide_score .col_score {
+table.hide_corr_pvalue .col_corr_pvalue {
   display: none;
 }
-table.hide_qvalue .col_qvalue {
+table.hide_corr_qvalue .col_corr_qvalue {
+  display: none;
+}
+table.hide_cnd_pvalue .col_cnd_pvalue {
+  display: none;
+}
+table.hide_cnd_qvalue .col_cnd_qvalue {
   display: none;
 }
 

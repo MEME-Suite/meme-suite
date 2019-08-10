@@ -75,12 +75,20 @@
       <p><script>print_tgene_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_pvalue">
-      <p><script>print_tgene_doc_para("pop_pvalue", 'pvalue')</script></p>
+    <div class="pop_content" id="pop_corr_pvalue">
+      <p><script>print_tgene_doc_para("pop_corr_pvalue", 'corr-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_qvalue">
-      <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
+    <div class="pop_content" id="pop_corr_qvalue">
+      <p><script>print_tgene_doc_para("pop_corr_qvalue", 'corr-qvalue')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_cnd_pvalue">
+      <p><script>print_tgene_doc_para("pop_cnd_pvalue", 'cnd-pvalue')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_cnd_qvalue">
+      <p><script>print_tgene_doc_para("pop_cnd_qvalue", 'cnd-qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -178,9 +186,9 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (<i>p</i>-value &le; <span id="ins_pvalue"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (CND <i>p</i>-value &le; <span id="ins_cnd_pvalue"></span>)</h4>
           <script>
-            $("ins_pvalue").innerHTML = data['options']['max_html_pvalue'];
+            $("ins_cnd_pvalue").innerHTML = data['options']['max_html_pvalue'];
           </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
@@ -213,10 +221,14 @@
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
               <th class="col_correlation_sign">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_pvalue"><i>p</i>-value<br>(unadjusted)<br><div class="help"
-                  onclick="help_popup(this, 'pop_pvalue')"></div></th>
-              <th class="col_qvalue">q-value<br><div class="help"
-                  onclick="help_popup(this, 'pop_qvalue')"></div></th>
+              <th class="col_corr_pvalue">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+                  onclick="help_popup(this, 'pop_corr_pvalue')"></div></th>
+              <th class="col_corr_qvalue">Corr.<br>q-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_corr_qvalue')"></div></th>
+              <th class="col_cnd_pvalue">CND<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+                  onclick="help_popup(this, 'pop_cnd_pvalue')"></div></th>
+              <th class="col_cnd_qvalue">CND<br>q-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_cnd_qvalue')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -370,21 +382,39 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_pvalue" value="1" 
-              onclick="toggle_filter(this, 'filter_pvalue')">
-              <label for="filter_pvalue"
-                onclick="enable_filter('filter_on_pvalue', 'filter_pvalue')"
-                ><i>p</i>-value&le;</label>
-              <input type="text" id="filter_pvalue" value="1" size="7" 
+              <input type="checkbox" id="filter_on_corr_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_corr_pvalue')">
+              <label for="filter_corr_pvalue"
+                onclick="enable_filter('filter_on_corr_pvalue', 'filter_corr_pvalue')"
+                >Correlation <i>p</i>-value &le;</label>
+              <input type="text" id="filter_corr_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_qvalue" value="1" 
-              onclick="toggle_filter(this, 'filter_qvalue')">
-              <label for="filter_qvalue"
-                onclick="enable_filter('filter_on_qvalue', 'filter_qvalue')"
-                >q-value &le;</label>
-              <input type="text" id="filter_qvalue" value="1" size="7" 
+              <input type="checkbox" id="filter_on_corr_qvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_corr_qvalue')">
+              <label for="filter_corr_qvalue"
+                onclick="enable_filter('filter_on_corr_qvalue', 'filter_corr_qvalue')"
+                >Correlation q-value &le;</label>
+              <input type="text" id="filter_corr_qvalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_cnd_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_cnd_pvalue')">
+              <label for="filter_cnd_pvalue"
+                onclick="enable_filter('filter_on_cnd_pvalue', 'filter_cnd_pvalue')"
+                >CND <i>p</i>-value &le;</label>
+              <input type="text" id="filter_cnd_pvalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_cnd_qvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_cnd_qvalue')">
+              <label for="filter_cnd_qvalue"
+                onclick="enable_filter('filter_on_cnd_qvalue', 'filter_cnd_qvalue')"
+                >CND q-value &le;</label>
+              <input type="text" id="filter_cnd_qvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
@@ -473,14 +503,24 @@
             <label for="show_correlation_sign">Show Correlation Sign</label>
           </div>
           <div >
-            <input type="checkbox" id="show_pvalue" value="1" 
-            onclick="toggle_column('hide_pvalue')" checked>
-            <label for="show_pvalue">Show <i>p</i>-value</label>
+            <input type="checkbox" id="show_corr_pvalue" value="1" 
+            onclick="toggle_column('hide_corr_pvalue')" checked>
+            <label for="show_corr_pvalue">Show Correlation <i>p</i>-value</label>
           </div>
           <div >
-            <input type="checkbox" id="show_qvalue" value="1" 
-            onclick="toggle_column('hide_qvalue')" checked>
-            <label for="show_qvalue">Show q-value</label>
+            <input type="checkbox" id="show_corr_qvalue" value="1" 
+            onclick="toggle_column('hide_corr_qvalue')" checked>
+            <label for="show_corr_qvalue">Show Correlation q-value</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_cnd_pvalue" value="1" 
+            onclick="toggle_column('hide_cnd_pvalue')" checked>
+            <label for="show_cnd_pvalue">Show CND <i>p</i>-value</label>
+          </div>
+          <div >
+            <input type="checkbox" id="show_cnd_qvalue" value="1" 
+            onclick="toggle_column('hide_cnd_qvalue')" checked>
+            <label for="show_cnd_qvalue">Show CND q-value</label>
           </div>
         </div>
         <div style="clear:both"></div>

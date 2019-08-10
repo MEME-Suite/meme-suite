@@ -33,6 +33,7 @@
 #include "string-builder.h"
 #include "qvalue.h"
 #include "random-variate.h"
+#include "mast.h"
 
 #include <sys/resource.h>
 #include <stdarg.h>
@@ -112,8 +113,8 @@ typedef struct transcript {
   GTF_ENTRY_T *annotation;		// GTF entry from annotation file
   double *expr;				// expression values per tissue
   bool valid_type;			// transcript type is allowed
-//  bool valid_expr;			// 
-  double max_expr;			// maximum expression 
+  double max_expr;			// maximum expression across tissues
+  double sd_expr;			// standard deviation of expression across tissues
 } TRANSCRIPT_T;
 
 // Structure for table of transcripts.
@@ -136,6 +137,7 @@ typedef struct locus {
   double *histone_level;		// levels per tissue for current histone
   bool used_in_link;			// used in link for current histone
   double max_hist;			// maximum current histone level of locus across tissues
+  double sd_hist;			// standard deviation of current histone level of locus across tissues
 } LOCUS_T;
 
 // Structure for table of loci.
@@ -158,14 +160,19 @@ typedef struct locus_table {
 #define link_re_start(ptr) (ptr)->locus->reg_el->chrom_start
 #define link_re_end(ptr) (ptr)->locus->reg_el->chrom_end
 #define link_max_expr(ptr) (ptr)->transcript->max_expr
+#define link_sd_expr(ptr) (ptr)->transcript->sd_expr
 #define link_max_hist(ptr) (ptr)->locus->max_hist
+#define link_sd_hist(ptr) (ptr)->locus->sd_hist
 typedef struct link {
   TRANSCRIPT_T *transcript;
   LOCUS_T *locus;
   double correlation;
-  double pvalue;
-  double qvalue;
+  double corr_pvalue;		// correlation p-value
+  double corr_qvalue;		// correlation q-value
   int distance;
+  double distance_pvalue;	// MIN(1, (abs(link->distance) + 1.0) / max_distance);
+  double cnd_pvalue;		// p-value of product of correlation and distance p-values
+  double cnd_qvalue;		// q-value of CND p-value
   char closest_locus;
   char closest_tss;
   int i_hist;			// histone name index
@@ -298,7 +305,7 @@ static void usage(bool msg, char *format, ...) {
     "                                   unless constraints are satisfied\n"
     "    --no-closest-tss               don't include closest TSS (target transcript) for all loci\n"
     "                                   unless constraints are satisfied\n"
-    "    --max-html-pvalue <mhp>        only include links with this p-value or better in the HTML\n"
+    "    --max-html-pvalue <mhp>        only include links with this correlation p-value or better in the HTML\n"
     "                                   output; default: %f\n"
     "    --no-noise                     do not add noise to expression and histone zeros\n"
     "    --seed <seed>                  seed for random number generator for noise and null\n"
@@ -726,7 +733,7 @@ static void output_html_file(
   int n_sig_links = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = link_table->links[i];
-    if (link->pvalue > options->max_html_pvalue) continue;
+    if (link->corr_pvalue > options->max_html_pvalue) continue;
     n_sig_links++;
 
     char *tss_locus = create_locus_string(link_tss_chrom(link), link_tss_start(link), link_tss_end(link));
@@ -740,15 +747,20 @@ static void output_html_file(
     jsonwr_str_prop(json, "tss_locus", tss_locus);
     jsonwr_strn_prop(json, "strand", &link_strand(link), 1);
     jsonwr_dbl_prop(json, "max_expr", link_max_expr(link));
+    jsonwr_dbl_prop(json, "sd_expr", link_sd_expr(link));
     jsonwr_str_prop(json, "re_locus", re_locus);
     jsonwr_dbl_prop(json, "max_hist", link_max_hist(link));
+    jsonwr_dbl_prop(json, "sd_hist", link_sd_hist(link));
     jsonwr_lng_prop(json, "distance", link->distance);
     jsonwr_strn_prop(json, "closest_locus", &link->closest_locus, 1);
     jsonwr_strn_prop(json, "closest_tss", &link->closest_tss, 1);
     jsonwr_str_prop(json, "histone", get_nth_string(link->i_hist, options->histones));
     jsonwr_dbl_prop(json, "correlation", link->correlation);
-    jsonwr_dbl_prop(json, "pvalue", link->pvalue);
-    jsonwr_dbl_prop(json, "qvalue", link->qvalue);
+    jsonwr_dbl_prop(json, "corr_pvalue", link->corr_pvalue);
+    jsonwr_dbl_prop(json, "corr_qvalue", link->corr_qvalue);
+    jsonwr_dbl_prop(json, "distance_pvalue", link->distance_pvalue);
+    jsonwr_dbl_prop(json, "cnd_pvalue", link->cnd_pvalue);
+    jsonwr_dbl_prop(json, "cnd_qvalue", link->cnd_qvalue);
 
     jsonwr_end_object_value(json);
     
@@ -891,22 +903,16 @@ static int compare_abs_correlation(
 } // compare_abs_correlation
 
 /*************************************************************************
- * Compare two LINK_T objects by p-value, then TSS_ID then RE_locus then histone.
+ * Compare two LINK_T objects by TSS_ID
+ * then RE_locus then histone.
  *************************************************************************/
-static int compare_pvalues(
+inline static int compare_tss_ids(
  const void *p1,
  const void *p2
 ) {
   const LINK_T *item1 = *(LINK_T **) p1;
   const LINK_T *item2 = *(LINK_T **) p2;
   int cmp;
-
-  // Compare the p-values of two links.
-  if (item1->pvalue < item2->pvalue) {
-    return(-1);
-  } else if (item1->pvalue > item2->pvalue) {
-    return(+1);
-  }
 
   // Compare the TSS IDs of two links.
   cmp = strcmp(link_tss_id(item1), link_tss_id(item2));
@@ -926,12 +932,65 @@ static int compare_pvalues(
 
   // Compare histone indices.
   cmp = item1->i_hist - item2->i_hist;
-  if (cmp != 0) return(cmp);
-
-  die("Result of compare_pvalues() was ambiguous.\n");
 
   return(cmp);
-} // compare_pvalues
+} // compare_tss_ids
+
+/*************************************************************************
+ * Compare two LINK_T objects by correlation p-value, 
+ * then TSS_ID then RE_locus then histone.
+ *************************************************************************/
+static int compare_corr_pvalues(
+ const void *p1,
+ const void *p2
+) {
+  const LINK_T *item1 = *(LINK_T **) p1;
+  const LINK_T *item2 = *(LINK_T **) p2;
+  int cmp;
+
+  // Compare the correlation p-values of two links.
+  if (item1->corr_pvalue < item2->corr_pvalue) {
+    return(-1);
+  } else if (item1->corr_pvalue > item2->corr_pvalue) {
+    return(+1);
+  }
+
+  // Compare the TSS IDs etc...
+  cmp = compare_tss_ids(p1, p2);
+  if (cmp != 0) return(cmp);
+
+  die("Result of compare_corr_pvalues() was ambiguous.\n");
+
+  return(cmp);
+} // compare_corr_pvalues
+
+/*************************************************************************
+ * Compare two LINK_T objects by CND p-value, 
+ * then TSS_ID then RE_locus then histone.
+ *************************************************************************/
+static int compare_cnd_pvalues(
+ const void *p1,
+ const void *p2
+) {
+  const LINK_T *item1 = *(LINK_T **) p1;
+  const LINK_T *item2 = *(LINK_T **) p2;
+  int cmp;
+
+  // Compare the CND p-values of two links.
+  if (item1->cnd_pvalue < item2->cnd_pvalue) {
+    return(-1);
+  } else if (item1->cnd_pvalue > item2->cnd_pvalue) {
+    return(+1);
+  }
+
+  // Compare the TSS IDs etc...
+  cmp = compare_tss_ids(p1, p2);
+  if (cmp != 0) return(cmp);
+
+  die("Result of compare_cnd_pvalues() was ambiguous.\n");
+
+  return(cmp);
+} // compare_cnd_pvalues
 
 /*************************************************************************
  * Compute the distance between a LOCUS_T object and a TRANSCRIPT_T object.
@@ -1097,8 +1156,11 @@ static LINK_T *create_link(
   link->transcript = transcript;
   link->locus = locus;
   link->correlation = 0;
-  link->pvalue = 1;
-  link->qvalue = 1;
+  link->corr_pvalue = 1;
+  link->corr_qvalue = 1;
+  link->distance_pvalue = 1;
+  link->cnd_pvalue = 1;
+  link->cnd_qvalue = 1;
   link->distance = link_strand(link) == '+' ? distance : -distance;
   link->closest_locus = 'F';
   link->closest_tss = 'F';
@@ -1164,28 +1226,31 @@ static void finish_link_table(
     // This will sort the score array, but it is already sorted so that is OK.
     convert_scores_to_pvalues(false, scores, null_scores);
     DEBUG_MSG(NORMAL_VERBOSE, "(Scores are the absolute values of the link correlations.)\n");
-    // Save the p-values.
+    // Save the p-value, distance_pvalue and cnd_pvalue for each link.
+    int max_distance = options->max_distances[i_hist];
     int i_score = 0;
     for (i=0; i<n_links; i++) {
       LINK_T *link = links[i];
       if (link->i_hist == i_hist) {
-        double pvalue = get_array_item(i_score, scores);
-        link->pvalue = pvalue;
+        link->corr_pvalue = get_array_item(i_score, scores);
+	// Compute distance "p-value" and the p-value of the product of p-values.
+        link->distance_pvalue = MIN(1, (abs(link->distance) + 1.0) / max_distance);
+        link->cnd_pvalue = qfast(2, link->corr_pvalue * link->distance_pvalue);
         i_score++;
       }
     }
     DEBUG_FMT(NORMAL_VERBOSE, "Estimated %d p-values for histone %s.\n", i_score, histone);
   } // histone
 
-  // Convert the p-values to q-values.
-  DEBUG_MSG(NORMAL_VERBOSE, "Converting p-values to q-values.\n");
-  // Sort the link table by p-value.
-  if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_pvalues);
-  // Copy the p-values into the scores array.
+  // Convert the correlation p-values to q-values.
+  DEBUG_MSG(NORMAL_VERBOSE, "Converting correlation p-values to q-values.\n");
+  // Sort the link table by correlation p-value.
+  if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_corr_pvalues);
+  // Copy the correlation p-values into the scores array.
   scores = resize_array(scores, n_links);
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    set_array_item(i, link->pvalue, scores);
+    set_array_item(i, link->corr_pvalue, scores);
   }
   compute_qvalues(
     false, 			// Don't stop with FDR.
@@ -1199,11 +1264,40 @@ static void finish_link_table(
     scores,			// p-values
     NULL			// No sampled p-values provided
   );
-  // Save the qvalues.
+  // Save the correlation qvalues.
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
     double qvalue = get_array_item(i, scores);
-    link->qvalue = qvalue;
+    link->corr_qvalue = qvalue;
+  }
+
+  // Convert the CND p-values to q-values.
+  DEBUG_MSG(NORMAL_VERBOSE, "Converting CND p-values to q-values.\n");
+  // Sort the link table by p-value.
+  if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_cnd_pvalues);
+  // Copy the CND p-values into the scores array.
+  scores = resize_array(scores, n_links);
+  for (i=0; i<n_links; i++) {
+    LINK_T *link = links[i];
+    set_array_item(i, link->cnd_pvalue, scores);
+  }
+  compute_qvalues(
+    false, 			// Don't stop with FDR.
+    true, 			// Estimate pi_zero.
+    NULL, 			// Don't store pi_zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    n_links,
+    scores,			// p-values
+    NULL			// No sampled p-values provided
+  );
+  // Save the CND qvalues.
+  for (i=0; i<n_links; i++) {
+    LINK_T *link = links[i];
+    double qvalue = get_array_item(i, scores);
+    link->cnd_qvalue = qvalue;
   }
 
 } // finish_link_table
@@ -1234,7 +1328,7 @@ static void output_links_tsv_file(
   LINK_T **links = link_table->links;
 
   // Sort the links by score.
-  if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_pvalues);
+  if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_corr_pvalues);
 
   // Open the file.
   int dir_len = strlen(options->output_dirname);
@@ -1251,15 +1345,19 @@ static void output_links_tsv_file(
     "Gene_ID\tGene_Name\t"
     "TSS_ID\tTSS_Locus\tStrand\t"
     "Max_Expr\t"
+    "SD_Expr\t"
     "RE_Locus\t"
     "Max_Hist\t"
+    "SD_Hist\t"
     "Distance\t"
     "Closest_Locus\t"
     "Closest_TSS\t"
     "Histone\t"
     "Correlation\t"
-    "P_Value\t"
-    "Q_Value\t"
+    "Corr_P_Value\t"
+    "Corr_Q_Value\t"
+    "Dist_P_Value\t"
+    "CND_P_Value\t"
     "\n");
 
   // Print lines.
@@ -1272,15 +1370,20 @@ static void output_links_tsv_file(
       "%s:%ld-%ld\t"	// tss_chrom:tss_start-tss_end
       "%c\t"	// strand
       "%0.2f\t"	// max_expr
+      "%0.2g\t"	// sd_expr
       "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
       "%0.2f\t"	// max_hist
+      "%0.2g\t"	// sd_hist
       "%d\t"	// distance
       "%c\t"	// closest_locus
       "%c\t"	// closest_tss
       "%s\t"	// histone
-      "%0.5f\t"	// correlation
-      "%0.3e\t" // pvalue
-      "%0.3e\t"	// qvalue
+      "%0.8f\t"	// correlation
+      "%0.3e\t" // corr_pvalue
+      "%0.3e\t"	// corr_qvalue
+      "%0.3e\t"	// distance_pvalue
+      "%0.3e\t"	// cnd_pvalue
+      "%0.3e\t"	// cnd_qvalue
       "\n",
       link_gene_id(link), 
       link_gene_name(link),
@@ -1288,15 +1391,20 @@ static void output_links_tsv_file(
       link_tss_chrom(link), link_tss_start(link), link_tss_end(link),  // tss_locus
       link_strand(link),
       link_max_expr(link),
+      link_sd_expr(link),
       link_re_chrom(link), link_re_start(link), link_re_end(link),	// re_locus
       link_max_hist(link),
+      link_sd_hist(link),
       link->distance,
       link->closest_locus, 
       link->closest_tss,
       get_nth_string(link->i_hist, options->histones), 			// histone
       link->correlation, 
-      link->pvalue,
-      link->qvalue
+      link->corr_pvalue,
+      link->corr_qvalue,
+      link->distance_pvalue,
+      link->cnd_pvalue,
+      link->cnd_qvalue
     );
   } // link
   print_command_line(outfile, commandline);
@@ -1878,7 +1986,6 @@ void add_transcript_noise(
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
   int n_transcripts = transcript_table->n_transcripts;
   int n_tissues = transcript_table->n_tissues;
-  srand_mt(options->seed);	// Make sure the noise is not affected by other things.
 
   DEBUG_FMT(NORMAL_VERBOSE, "  Adding noise to the transcript table with %d entries.\n", n_transcripts); 
   // Get statistics on each tissue.
@@ -1906,6 +2013,7 @@ void add_transcript_noise(
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
 
   // Add noise to zero expression only.
+  srand_mt(options->seed);	// Make sure the noise is not affected by other things.
   for (trans_i=0; trans_i<n_transcripts; trans_i++) {
     TRANSCRIPT_T *transcript = &transcripts[trans_i];	// current transcript;
     double *expr = transcript->expr;
@@ -1917,6 +2025,42 @@ void add_transcript_noise(
   } // transcript
 
 } // add_transcript_noise
+
+/*************************************************************************
+ * Compute the standard deviation of the expression across tissus 
+ * for each transcript, normalized to [0,1].
+ *************************************************************************/
+void get_expression_sd(
+  TGENE_OPTIONS_T *options,
+  TRANSCRIPT_TABLE_T *transcript_table
+) {
+  int tissue_i, trans_i;
+  TRANSCRIPT_T *transcripts = transcript_table->transcripts;
+  int n_transcripts = transcript_table->n_transcripts;
+  int n_tissues = transcript_table->n_tissues;
+
+  DEBUG_FMT(NORMAL_VERBOSE, "  Computing the standard deviation of experssion for %d transcripts.\n", n_transcripts); 
+  // Compute the standard deviation for each transcript.
+  double max_sd = 0;
+  for (trans_i=0; trans_i<n_transcripts; trans_i++) {
+    TRANSCRIPT_T *transcript = &transcripts[trans_i];	// current transcript;
+    double *expr = transcript->expr;
+    double mean = 0;
+    for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
+      mean += expr[tissue_i];
+    } // tissue
+    if (n_tissues > 0) mean /= n_tissues;
+    double var = 0;
+    for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
+      double error = expr[tissue_i] - mean;
+      var += error * error;
+    } // tissue
+    if (n_tissues > 1) var /= n_tissues - 1;
+    double sd = sqrt(var);
+    transcript->sd_expr = sd;
+    if (sd > max_sd) max_sd = sd;
+  } // transcript
+} // get_expression_sd
 
 /*************************************************************************
  * Output TSV file of expression for each transcript.
@@ -2017,6 +2161,42 @@ void add_histone_noise(
 } // add_histone_noise
 
 /*************************************************************************
+ * Compute the standard deviation of the histone level across tissus 
+ * for each locus.
+ *************************************************************************/
+void get_histone_sd(
+  TGENE_OPTIONS_T *options,
+  LOCUS_TABLE_T *locus_table
+) {
+  int tissue_i, locus_i;
+  LOCUS_T *loci = locus_table->loci;
+  int n_loci = locus_table->n_loci;
+  int n_tissues = locus_table->n_tissues;
+
+  DEBUG_FMT(NORMAL_VERBOSE, "    Computing the standard deviation of histone level for %d loci.\n", n_loci); 
+  // Compute the standard deviation for each locus.
+  double max_sd = 0;
+  for (locus_i=0; locus_i<n_loci; locus_i++) {
+    LOCUS_T *locus = &loci[locus_i];		// current locus
+    double *level = locus->histone_level;
+    double mean = 0;
+    for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
+      mean += level[tissue_i];
+    } // tissue
+    if (n_tissues > 0) mean /= n_tissues;
+    double var = 0;
+    for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
+      double error = level[tissue_i] - mean;
+      var += error * error;
+    } // tissue
+    if (n_tissues > 1) var /= n_tissues - 1;
+    double sd = sqrt(var);
+    locus->sd_hist = sd;
+    if (sd > max_sd) max_sd = sd;
+  } // locus
+} // get_histone_sd
+
+/*************************************************************************
  * Convert histone level to log(1+histone_level).
  *************************************************************************/
 static void log_convert_locus_table(
@@ -2087,8 +2267,7 @@ static void get_correlations(
   DEBUG_FMT(NORMAL_VERBOSE,
     "Getting the correlations for %d links for histone %s.\n", n_links, get_nth_string(i_hist, options->histones));
 
-  // Create a random ordering of the tissue indices to use for
-  // computing null distribution.
+  // Create a random ordering of the tissue indices to use for computing null distribution.
   double *perm_expr = (double *)mm_malloc(sizeof(double) * n_tissues);
   int **perm = (int **) mm_malloc(sizeof(int *) * n_perms);
   srand_mt(options->seed);	// Make sure the permutation is not affected by other things.
@@ -2104,18 +2283,16 @@ static void get_correlations(
     LINK_T *link = links[link_i];
     TRANSCRIPT_T *transcript = link->transcript;
     LOCUS_T *locus = link->locus;
-    double log_pv;
     double rho = pearson_correlation(n_tissues, transcript->expr, locus->histone_level,
-        NULL, NULL, NULL, &log_pv, true, options->valid_tissues[i_hist]);
+        NULL, NULL, NULL, NULL, true, options->valid_tissues[i_hist]);
     // Round results so order of tissues doesn't matter.
     RND(rho, 8, link->correlation);
-    RND(log_pv, 8, link->pvalue);
 
     // Compute correlation with permuted order of expression tissues.
     for (i=0; i<n_perms; i++) {
       for (j=0; j<n_tissues; j++) perm_expr[j] = transcript->expr[(perm[i])[j]];
       rho = pearson_correlation(n_tissues, perm_expr, locus->histone_level,
-        NULL, NULL, NULL, &log_pv, true, options->valid_tissues[i_hist]);
+        NULL, NULL, NULL, NULL, true, options->valid_tissues[i_hist]);
       RND(rho, 8, link->perm_correlation[i]);
     }
   } // link 
@@ -2155,6 +2332,8 @@ int main(int argc, char *argv[]) {
   output_transcript_tsv_file(&options, "TrExp", transcript_table);
   // Add noise to transcripts.
   if (! options.no_noise) add_transcript_noise(&options, transcript_table);
+  // Compute the expression standard deviation for each transcript.
+  get_expression_sd(&options, transcript_table);
   // Print the transcript vs. tissue expression+noise TSV file.
   output_transcript_tsv_file(&options, "TrExp+noise", transcript_table);
   // Convert the expression levels to log(1+expr).
@@ -2179,6 +2358,8 @@ int main(int argc, char *argv[]) {
     output_histone_tsv_file(&options, "HistLev", i_hist, locus_table);
     // Add noise to histone levels.
     if (! options.no_noise) add_histone_noise(&options, locus_table);
+    // Compute the histone level standard deviation for each locus.
+    get_histone_sd(&options, locus_table);
     // Print histone+noice TSV file.
     output_histone_tsv_file(&options, "HistLev+noise", i_hist, locus_table);
     // Convert the histone levels to log(1+histone_level).
