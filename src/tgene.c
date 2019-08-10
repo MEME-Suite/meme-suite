@@ -67,6 +67,7 @@ char *afile = mouse ? "tgene_databases/Mouse/Encode/mm9RefSeq.transcripts.named.
 char *atype = "Gencode";
 char *ttypes = "protein_coding,processed_transcript";
 const int mfc = 8;
+const double ent = 0;
 const double mhp = 0.05;
 
 const char* TEMPLATE_FILENAME = "tgene_template.html";
@@ -94,6 +95,7 @@ typedef struct options {
   bool no_closest_tss;		// include closest TSS only if distance/expression constraints satisfied
   double max_html_pvalue; 	// only links with (unadjusted p-value) <= this in HTML output
   bool no_noise;		// do not add noise to expression and histone zeros
+  double ent;			// add noise to expression zeros if maximum expression of transcript < ent 
   int seed;			// random number seed
   char *desc; 			// description of job
   char *fdesc;			// file containing description
@@ -301,6 +303,7 @@ static void usage(bool msg, char *format, ...) {
     "                                          default: %s\n"
     "    --min-feature-count <mfc>      check that there is both histone and\n"
     "                                   expression data for at least this many tissues: default: %d\n"
+    "                                   expression data for at least this many tissues: default: %d\n"
     "    --no-closest-locus             don't include closest locus for all targets\n"
     "                                   unless constraints are satisfied\n"
     "    --no-closest-tss               don't include closest TSS (target transcript) for all loci\n"
@@ -308,6 +311,8 @@ static void usage(bool msg, char *format, ...) {
     "    --max-html-pvalue <mhp>        only include links with this correlation p-value or better in the HTML\n"
     "                                   output; default: %f\n"
     "    --no-noise                     do not add noise to expression and histone zeros\n"
+    "    --ent <ent>                    add noise to expression if the maximum expression of a transcript is\n"
+    "                                   less than this (if zero, always add noise); default: %f\n" 
     "    --seed <seed>                  seed for random number generator for noise and null\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
@@ -343,7 +348,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
     OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
     OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
-    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT,
+    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT, OPT_ENT,
     OPT_NO_CLOSEST_LOCUS, OPT_NO_CLOSEST_TSS,
     OPT_MAX_HTML_PVALUE, OPT_NO_NOISE,
     OPT_SEED, OPT_DESC, OPT_FDESC,
@@ -366,6 +371,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     {"no-closest-tss", no_argument, NULL, OPT_NO_CLOSEST_TSS},
     {"max-html-pvalue", required_argument, NULL, OPT_MAX_HTML_PVALUE},
     {"no-noise", no_argument, NULL, OPT_NO_NOISE},
+    {"ent", required_argument, NULL, OPT_ENT},
     {"seed", required_argument, NULL, OPT_SEED},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
@@ -393,6 +399,7 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   options->no_closest_tss = false;
   options->max_html_pvalue = mhp;
   options->no_noise = false;
+  options->ent = ent;
   options->seed = 0;
   options->desc = NULL;
   options->fdesc = NULL;
@@ -453,6 +460,9 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
         break;
       case OPT_NO_NOISE:
         options->no_noise = true;
+        break;
+      case OPT_ENT:
+        options->ent = atof(optarg);
         break;
       case OPT_SEED:
         options->seed = atoi(optarg);
@@ -715,6 +725,7 @@ static void output_html_file(
   jsonwr_bool_prop(json, "no_closest_tss", options->no_closest_tss);
   jsonwr_dbl_prop(json, "max_html_pvalue", options->max_html_pvalue);
   jsonwr_lng_prop(json, "no_noise", options->no_noise);
+  jsonwr_lng_prop(json, "ent", options->ent);
   jsonwr_lng_prop(json, "seed", options->seed);
   jsonwr_end_object_value(json);
 
@@ -1986,6 +1997,7 @@ void add_transcript_noise(
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
   int n_transcripts = transcript_table->n_transcripts;
   int n_tissues = transcript_table->n_tissues;
+  double ent = options->ent;	// Add noise if max expression < ent 
 
   DEBUG_FMT(NORMAL_VERBOSE, "  Adding noise to the transcript table with %d entries.\n", n_transcripts); 
   // Get statistics on each tissue.
@@ -2007,7 +2019,13 @@ void add_transcript_noise(
   double *noise_sigma = mm_malloc(n_tissues * sizeof(double));
   for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
     DEBUG_FMT(NORMAL_VERBOSE, " %.3g", min_expr[tissue_i]);
-    noise_mu[tissue_i] = min_expr[tissue_i] / NOISE_FRACTION;
+    if (ent > 0) {
+      // Add noise to zeros based on value of ENT.
+      noise_mu[tissue_i] = ent / NOISE_FRACTION;
+    } else {
+      // Add noise to zeros based on value of minimum expression of transcript.
+      noise_mu[tissue_i] = min_expr[tissue_i] / NOISE_FRACTION;
+    }
     noise_sigma[tissue_i] = noise_mu[tissue_i] / 4.0;
   }
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
@@ -2016,6 +2034,7 @@ void add_transcript_noise(
   srand_mt(options->seed);	// Make sure the noise is not affected by other things.
   for (trans_i=0; trans_i<n_transcripts; trans_i++) {
     TRANSCRIPT_T *transcript = &transcripts[trans_i];	// current transcript;
+    if (ent != 0 && transcript->max_expr >= ent) continue;// don't add noise if max expr OK
     double *expr = transcript->expr;
     for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
       if (expr[tissue_i] != 0) continue;
