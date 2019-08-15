@@ -97,11 +97,10 @@ public final class SQL {
     "  histone_names TEXT NOT NULL,\n" +
     "  max_link_distances TEXT NOT NULL,\n" +
     "  expression_root TEXT NOT NULL,\n" +
-    "  expression_file_type TEXT NOT NULL,\n" +
     "  annotation_file_name TEXT NOT NULL,\n" +
-    "  annotation_type TEXT NOT NULL,\n" +
     "  transcript_types TEXT NOT NULL,\n" +
     "  use_gene_ids TEXT NOT NULL,\n" +
+    "  lecat REAL NOT NULL,\n" +
     "  PRIMARY KEY (listingId)\n" +
     ")";
 
@@ -163,9 +162,10 @@ public final class SQL {
     "INSERT INTO tblTgene\n" +
     "  (listingId, genome_release, rna_source, tissues,\n" +
     "      histone_root, histone_names, max_link_distances,\n" +
-    "      expression_root, expression_file_type, annotation_file_name,\n" +
-    "      annotation_type, transcript_types, use_gene_ids)\n" +
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    "      expression_root,\n" +
+    "      annotation_file_name,\n" +
+    "      transcript_types, use_gene_ids, lecat)\n" +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
   /** Insert a row describing gomo input files */
   public static final String INSERT_GOMO_PRIMARY =
@@ -245,8 +245,9 @@ public final class SQL {
 
   public static final String SELECT_TGENE_LISTINGS_OF_CATEGORY =
     "SELECT id, name, description, 0, 0, genome_release, rna_source, tissues, histone_root, \n" +
-    "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
-    "    annotation_file_name, annotation_type, transcript_types, use_gene_ids\n" +
+    "    histone_names, max_link_distances, expression_root, \n" +
+    "    annotation_file_name, \n" +
+    "    transcript_types, use_gene_ids, lecat\n" +
     "FROM tblListing as l\n" +
     "  INNER JOIN tblTgene AS g ON l.id = g.listingId\n" +
     "WHERE l.categoryId = ?";
@@ -347,8 +348,9 @@ public final class SQL {
 
   public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
-    "    histone_names, max_link_distances, expression_root, expression_file_type, \n" +
-    "    annotation_file_name, annotation_type, transcript_types, use_gene_ids\n" +
+    "    histone_names, max_link_distances, expression_root, \n" + 
+    "    annotation_file_name, \n" +
+    "    transcript_types, use_gene_ids, lecat\n" +
     "FROM tblListing as l\n" +
     "  INNER JOIN tblTgene AS g ON l.id = g.listingId\n" +
     "WHERE l.id = ?";

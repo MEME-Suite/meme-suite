@@ -22,31 +22,32 @@
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-	    <li>CisMapper is rewritten in C, removing dependencies on Mono and "R".</li>
-            <li>CisMapper: removed the "best_histone" column from the links.tsv output
-		since it was superfluous--it was always equal to "best_tss".</li>
-	    <li>CisMapper: the command line has been changed slightly: &lt;rna-source&gt; was removed
-		and made an option "--rna-source".</li>
-	    <li>CisMapper: all options now are preceeded by a double dash: "--".
-	    <li>CisMapper: options were removed: -expression-file-type, -annotation-type,
-		-no-echo, -no-status and -h.
-	    <li>CisMapper: options were added: --verbosity and --help.
-	    <li>CisMapper: removed requirement for two-fold variation around the average
-		expression of a target.
+	    <li>T-Gene: New command line program for improved prediction of the gene targets of transcription factors
+                from ChIP-seq data.  T-Gene achieves <b>increased accuracy</b> compared with CisMapper
+		by computing a score that combines expression/histone correlation with 
+		the <b>distance</b> between the regulatory element (ChIP-seq peak region)
+		and the TSS.  T-Gene also includes a link to the <b>closest</b> regulatory element for each TSS,
+		as well as a link to the closest TSS for each regulatory element (RE), even if the
+		distance exceeds the maximum distance threshold for links.  T-Gene computes
+		<i>p</i>-values for the observed expression/histone correlation by
+		generating a null model based on shuffling the order of the expression tissues
+		relative to the histone tissues.  T-Gene computes the <i>p</i> value for the
+		distance between an RE and a TSS assuming a uniform distribution on the distance:<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;<tt><i>p</i>-value = (distance + RE width) / (maximum distance + RE width)</tt>.<br>
+		T-Gene computes a score that combines Correlation and Distance (<b>CnD <i>p</i>-value</b>)
+		by computing the <i>p</i>-value of the product of the correlation and distance <i>p</i>-values.
+		Finally, T-Gene computes the Q-value of the CND <i>p</i>-value, which is defined as the
+		minimum false discovery rate (FDR) required to consider this link statistically significant.
+		</li>
+	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse.</li>
+	    <li>CisMapper: removed from the MEME-Suite; has been replaced by T-Gene.</li>
           </ul>
         <li><b>Documentation:</b>
 	  <ul>
-	    <li>
+	    <li> T-Gene tutorial.
 	  </ul>
 	<li><b>Bug fixes:</b>
 	  <ul>
-	    <li>Fixed CisMapper bug: was computing histone score incorrectly if
-		a histone peak completely covered a regulatory element locus.</li>
-	    <li>Fixed CisMapper bug: was using points where there was no data
-		provided for one of either expression or histone.  This made the
-		correlation values incorrect. Now CisMapper dynamically selects the input
-		tissues that have both expression and modification data for each
-		given histone type.</li>
           </ul>
       </ul>
     </p>

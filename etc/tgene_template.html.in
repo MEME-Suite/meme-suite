@@ -79,8 +79,8 @@
       <p><script>print_tgene_doc_para("pop_corr_pvalue", 'corr-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_corr_qvalue">
-      <p><script>print_tgene_doc_para("pop_corr_qvalue", 'corr-qvalue')</script></p>
+    <div class="pop_content" id="pop_dist_pvalue">
+      <p><script>print_tgene_doc_para("pop_dist_pvalue", 'dist-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_cnd_pvalue">
@@ -135,9 +135,9 @@
       </p>
       <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
-          Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
-          &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
-          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+        Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+        &quot;T-Gene: Improved target gene prediction from ChIP-seq data&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2019.
           <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
       </p>
@@ -186,7 +186,7 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (CND <i>p</i>-value &le; <span id="ins_cnd_pvalue"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (CnD <i>p</i>-value &le; <span id="ins_cnd_pvalue"></span>)</h4>
           <script>
             $("ins_cnd_pvalue").innerHTML = data['options']['max_html_pvalue'];
           </script>
@@ -223,11 +223,11 @@
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
               <th class="col_corr_pvalue">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_corr_pvalue')"></div></th>
-              <th class="col_corr_qvalue">Corr.<br>q-value<br><div class="help"
-                  onclick="help_popup(this, 'pop_corr_qvalue')"></div></th>
-              <th class="col_cnd_pvalue">CND<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+              <th class="col_dist_pvalue">Dist.<br>p-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_dist_pvalue')"></div></th>
+              <th class="col_cnd_pvalue">CnD<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_cnd_pvalue')"></div></th>
-              <th class="col_cnd_qvalue">CND<br>q-value<br><div class="help"
+              <th class="col_cnd_qvalue">CnD<br>q-value<br><div class="help"
                   onclick="help_popup(this, 'pop_cnd_qvalue')"></div></th>
             </tr>
             </thead>
@@ -309,10 +309,10 @@
             </div>
             <div >
               <input type="checkbox" id="filter_on_max_expr" value="1" 
-              onclick="toggle_filter(this, 'filter_max_expr')" checked>
+              onclick="toggle_filter(this, 'filter_max_expr')" >
               <label for="filter_max_expr" 
                 onclick="enable_filter('filter_on_max_expr', 'filter_max_expr')">Maximum Expression &ge; </label>
-              <input type="number" id="filter_max_expr" value="2" size="5" min="0" step="1"
+              <input type="number" id="filter_max_expr" value="0" size="5" min="0" step="1"
               onkeypress="num_keys(event); update_filter(event)">
             </div>
             <div >
@@ -391,12 +391,12 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_corr_qvalue" value="1" 
-              onclick="toggle_filter(this, 'filter_corr_qvalue')">
-              <label for="filter_corr_qvalue"
-                onclick="enable_filter('filter_on_corr_qvalue', 'filter_corr_qvalue')"
-                >Correlation q-value &le;</label>
-              <input type="text" id="filter_corr_qvalue" value="1" size="7" 
+              <input type="checkbox" id="filter_on_dist_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_dist_pvalue')">
+              <label for="filter_dist_pvalue"
+                onclick="enable_filter('filter_on_dist_pvalue', 'filter_dist_pvalue')"
+                >Distance <i>p</i>-value &le;</label>
+              <input type="text" id="filter_dist_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
@@ -404,7 +404,7 @@
               onclick="toggle_filter(this, 'filter_cnd_pvalue')">
               <label for="filter_cnd_pvalue"
                 onclick="enable_filter('filter_on_cnd_pvalue', 'filter_cnd_pvalue')"
-                >CND <i>p</i>-value &le;</label>
+                >CnD <i>p</i>-value &le;</label>
               <input type="text" id="filter_cnd_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -413,7 +413,7 @@
               onclick="toggle_filter(this, 'filter_cnd_qvalue')">
               <label for="filter_cnd_qvalue"
                 onclick="enable_filter('filter_on_cnd_qvalue', 'filter_cnd_qvalue')"
-                >CND q-value &le;</label>
+                >CnD q-value &le;</label>
               <input type="text" id="filter_cnd_qvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
@@ -508,19 +508,19 @@
             <label for="show_corr_pvalue">Show Correlation <i>p</i>-value</label>
           </div>
           <div >
-            <input type="checkbox" id="show_corr_qvalue" value="1" 
-            onclick="toggle_column('hide_corr_qvalue')" checked>
-            <label for="show_corr_qvalue">Show Correlation q-value</label>
+            <input type="checkbox" id="show_dist_pvalue" value="1" 
+            onclick="toggle_column('hide_dist_pvalue')" checked>
+            <label for="show_dist_pvalue">Show Distance <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_cnd_pvalue" value="1" 
             onclick="toggle_column('hide_cnd_pvalue')" checked>
-            <label for="show_cnd_pvalue">Show CND <i>p</i>-value</label>
+            <label for="show_cnd_pvalue">Show CnD <i>p</i>-value</label>
           </div>
           <div >
             <input type="checkbox" id="show_cnd_qvalue" value="1" 
             onclick="toggle_column('hide_cnd_qvalue')" checked>
-            <label for="show_cnd_qvalue">Show CND q-value</label>
+            <label for="show_cnd_qvalue">Show CnD q-value</label>
           </div>
         </div>
         <div style="clear:both"></div>
@@ -589,6 +589,14 @@
 	  <td id="opt_min_feature_count"></td>
 	</tr>
 	<tr>
+	  <th>Maximum HTML CnD <i>p</i>-value</th>
+	  <td id="opt_max_html_pvalue"></td>
+	</tr>
+	<tr>
+	  <th>Low Expression Correlation Adjustment Threshold</th>
+	  <td id="opt_lecat"></td>
+	</tr>
+	<tr>
 	  <th>Include CL (Closest Locus)</th>
 	  <td id="opt_inc_closest_locus"></td>
 	</tr>
@@ -597,8 +605,12 @@
 	  <td id="opt_inc_closest_tss"></td>
 	</tr>
 	<tr>
-	  <th>Maximum HTML <i>p</i>-value</th>
-	  <td id="opt_max_html_pvalue"></td>
+	  <th>Add noise to zero expression and histone values</th>
+	  <td id="opt_noise"></td>
+	</tr>
+	<tr>
+	  <th>Random number seed</th>
+	  <td id="opt_seed"></td>
 	</tr>
 	<tr>
 	  <th>Number of Permutations</th>

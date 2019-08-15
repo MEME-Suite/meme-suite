@@ -1,7 +1,8 @@
 var sort_table = {
   "regulatory_link": [
-    {"name": "CND p-value", "fn": sort_cnd_pvalue, "priority": 2},
-    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 1},
+    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 2},
+    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
+    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
     {"name": "Gene ID", "fn": sort_gene_id},
     {"name": "Gene Name", "fn": sort_gene_name},
     {"name": "TSS ID", "fn": sort_tss_id},
@@ -47,12 +48,14 @@ function first_load_setup() {
     // Turn off these columns by default.
     $('show_tss_locus').checked = false;
     $('show_strand').checked = false;
-    //$('show_max_expr').checked = false;
+    $('show_max_expr').checked = false;
     $('show_max_hist').checked = false;
+    $('show_closest_locus').checked = false;
+    $('show_closest_tss').checked = false;
     $('show_histone').checked = false;
     $('show_correlation_sign').checked = false;
     $('show_corr_pvalue').checked = false;
-    $('show_corr_qvalue').checked = false;
+    $('show_dist_pvalue').checked = false;
 } // first_load_setup
 
 /*
@@ -82,7 +85,7 @@ function post_load_setup() {
   $("filter_histone").disabled = !($("filter_on_histone").checked);
   $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
   $("filter_corr_pvalue").disabled = !($("filter_on_corr_pvalue").checked);
-  $("filter_corr_qvalue").disabled = !($("filter_on_corr_qvalue").checked);
+  $("filter_dist_pvalue").disabled = !($("filter_on_dist_pvalue").checked);
   $("filter_cnd_pvalue").disabled = !($("filter_on_cnd_pvalue").checked);
   $("filter_cnd_qvalue").disabled = !($("filter_on_cnd_qvalue").checked);
 
@@ -102,7 +105,7 @@ function post_load_setup() {
   toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
   toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
   toggle_class(tbl, "hide_corr_pvalue", !$("show_corr_pvalue").checked);
-  toggle_class(tbl, "hide_corr_qvalue", !$("show_corr_qvalue").checked);
+  toggle_class(tbl, "hide_dist_pvalue", !$("show_dist_pvalue").checked);
   toggle_class(tbl, "hide_cnd_pvalue", !$("show_cnd_pvalue").checked);
   toggle_class(tbl, "hide_cnd_qvalue", !$("show_cnd_qvalue").checked);
 
@@ -210,7 +213,7 @@ function populate_sort_lists() {
   populate_sort_list(regulatory_link_sort, regulatory_link_sort_list);
 } // populate sort lists
 
-// Sort by increasing Gene ID, then by CND pvalue etc.
+// Sort by increasing Gene ID, then by CnD pvalue etc.
 function sort_gene_id(link1, link2) {
   var diff;
   diff = link1['gene_id'].localeCompare(link2['gene_id']);
@@ -218,7 +221,7 @@ function sort_gene_id(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_gene_id
 
-// Sort by increasing Gene Name, then by CND pvalue etc.
+// Sort by increasing Gene Name, then by CnD pvalue etc.
 function sort_gene_name(link1, link2) {
   var diff;
   diff = link1['gene_name'].localeCompare(link2['gene_name']);
@@ -226,7 +229,7 @@ function sort_gene_name(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_gene_name
 
-// Sort by increasing TSS ID, then CND p-value, then RE_locus then Histone.
+// Sort by increasing TSS ID, then CnD p-value, then RE_locus then Histone.
 function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
@@ -238,7 +241,7 @@ function sort_tss_id(link1, link2) {
   return link1['histone'].localeCompare(link2['histone']);
 } // sort_tss_id
 
-// Sort by increasing RE_Locus, then by CND pvalue etc.
+// Sort by increasing RE_Locus, then by CnD pvalue etc.
 function sort_re_locus(link1, link2) {
   var diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
@@ -246,7 +249,7 @@ function sort_re_locus(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // 
 
-// Sort by increasing distance, then CND pvalue etc.
+// Sort by increasing distance, then CnD pvalue etc.
 function sort_distance(link1, link2) {
   var diff;
   diff = link1['distance'] - link2['distance'];
@@ -254,7 +257,7 @@ function sort_distance(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_distance
 
-// Sort by increasing absolute distance, then CND pvalue etc.
+// Sort by increasing absolute distance, then CnD pvalue etc.
 function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
@@ -262,7 +265,7 @@ function sort_absolute_distance(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_absolute_distance
 
-// Sort by correlation decreasing, then CND pvalue etc.
+// Sort by correlation decreasing, then CnD pvalue etc.
 function sort_correlation_decr(link1, link2) {
   var diff, sign1, sign2;
   diff = link2['correlation'] - link1['correlation'];
@@ -270,7 +273,7 @@ function sort_correlation_decr(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_correlation_decr
 
-// Sort by correlation inreasing, then CND pvalue etc.
+// Sort by correlation inreasing, then CnD pvalue etc.
 function sort_correlation_incr(link1, link2) {
   var diff, sign1, sign2;
   diff = link1['correlation'] - link2['correlation'];
@@ -278,7 +281,7 @@ function sort_correlation_incr(link1, link2) {
   return sort_cnd_pvalue(link1, link2);
 } // sort_correlation_incr
 
-// Sort by increasing CND pvalue, then correlation pvalue
+// Sort by increasing CnD pvalue, then correlation pvalue
 function sort_cnd_pvalue(link1, link2) {
   var diff;
   diff = link1['cnd_pvalue'] - link2['cnd_pvalue'];
@@ -299,6 +302,14 @@ function sort_corr_pvalue(link1, link2) {
   if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
 } // sort_corr_pvalue
+
+// Sort by increasing distance pvalue, then TSS ID (etc)
+function sort_dist_pvalue(link1, link2) {
+  var diff;
+  diff = link1['dist_pvalue'] - link2['dist_pvalue'];
+  if (diff != 0) return diff;
+  return sort_tss_id(link1, link2);
+} // sort_dist_pvalue
 
 /*
  * regulatory_link_sort_cmp
@@ -515,17 +526,17 @@ function get_filter() {
     $("filter_corr_pvalue").className = "error";
   }
 
-  // get the correlation q-value filter
-  filter["on_corr_qvalue"] = $("filter_on_corr_qvalue").checked;
-  if ((value = parseFloat($("filter_corr_qvalue").value)) != null) {
-    filter["corr_qvalue"] = value;
-    $("filter_corr_qvalue").className = "";
+  // get the distance p-value filter
+  filter["on_dist_pvalue"] = $("filter_on_dist_pvalue").checked;
+  if ((value = parseFloat($("filter_dist_pvalue").value)) != null) {
+    filter["dist_pvalue"] = value;
+    $("filter_dist_pvalue").className = "";
   } else {
-    filter["corr_qvalue"] = false;
-    $("filter_corr_qvalue").className = "error";
+    filter["dist_pvalue"] = false;
+    $("filter_dist_pvalue").className = "error";
   }
 
-  // get the CND pvalue filter
+  // get the CnD pvalue filter
   filter["on_cnd_pvalue"] = $("filter_on_cnd_pvalue").checked;
   if ((value = parseFloat($("filter_cnd_pvalue").value)) != null) {
     filter["cnd_pvalue"] = value;
@@ -535,7 +546,7 @@ function get_filter() {
     $("filter_cnd_pvalue").className = "error";
   }
 
-  // get the CND q-value filter
+  // get the CnD q-value filter
   filter["on_cnd_qvalue"] = $("filter_on_cnd_qvalue").checked;
   if ((value = parseFloat($("filter_cnd_qvalue").value)) != null) {
     filter["cnd_qvalue"] = value;
@@ -571,7 +582,7 @@ function filter_regulatory_link(filter, regulatory_link) {
   if (filter["on_max_expr"] && regulatory_link["max_expr"] < filter["max_expr"]) return true;
   if (filter["on_max_hist"] && regulatory_link["max_hist"] < filter["max_hist"]) return true;
   if (filter["on_corr_pvalue"] && regulatory_link["corr_pvalue"] > filter["corr_pvalue"]) return true;
-  if (filter["on_corr_qvalue"] && regulatory_link["corr_qvalue"] > filter["corr_qvalue"]) return true;
+  if (filter["on_dist_pvalue"] && regulatory_link["dist_pvalue"] > filter["dist_pvalue"]) return true;
   if (filter["on_cnd_pvalue"] && regulatory_link["cnd_pvalue"] > filter["cnd_pvalue"]) return true;
   if (filter["on_cnd_qvalue"] && regulatory_link["cnd_qvalue"] > filter["cnd_qvalue"]) return true;
   return false;
@@ -598,9 +609,12 @@ function make_other_settings() {
   $("opt_expression_root").textContent = data.options.expression_root;
   $("opt_transcript_types").textContent = data.options.transcript_types;
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
-  $("opt_inc_closest_locus").textContent = data.options.no_closest_locus;
-  $("opt_inc_closest_tss").textContent = data.options.no_closest_tss;
+  $("opt_lecat").textContent = data.options.lecat;
   $("opt_max_html_pvalue").textContent = data.options.max_html_pvalue;
+  $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
+  $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
+  $("opt_noise").textContent = data.options.noise;
+  $("opt_seed").textContent = data.options.seed;
   $("opt_n_perms").textContent = data.n_perms;
   $("opt_noise_fraction").textContent = data.noise_fraction;
 } // make_other_settings
@@ -623,7 +637,7 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
   add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
   add_text_cell(row, link['corr_pvalue'].toExponential(2), 'col_corr_pvalue');
-  add_text_cell(row, link['corr_qvalue'].toExponential(2), 'col_corr_qvalue');
+  add_text_cell(row, link['dist_pvalue'].toExponential(2), 'col_dist_pvalue');
   add_text_cell(row, link['cnd_pvalue'].toExponential(2), 'col_cnd_pvalue');
   add_text_cell(row, link['cnd_qvalue'].toExponential(2), 'col_cnd_qvalue');
 } // make_regulatory_links_row

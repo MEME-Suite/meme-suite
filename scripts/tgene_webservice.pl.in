@@ -21,6 +21,7 @@ tgene_webservice - Run tgene in a restricted mode and create an index webpage.
     -transcript-types <ttypes>      types of transcript to use from annotation file
     -min-feature-count <mfc>        only consider links where there is both histone and
 				    expression data for at least this many tissues: default: 7
+    -lecat			    low expression correlation adjustment threshold; default: 0
     -no-closest-locus               don't include closest locus for all targets
                                     unless constraints are satisfied
     -no-closest-tss                 don't include closest TSS (target transcript) for all loci
@@ -39,7 +40,7 @@ use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-use StatusPage qw(arg_checks opt_uploaded opt_safe opt_integer opt_evalue);
+use StatusPage qw(arg_checks opt_uploaded opt_safe opt_integer opt_number opt_evalue);
 use MemeWebUtils qw(dir_listing_set dir_listing added_files create_tar);
 
 # constants
@@ -54,7 +55,7 @@ my $locus_file;
 # options
 my ($tissues, $histone_root, $histone_names, $max_link_distances, $rna_source, $expression_root, 
   $annotation_file_name, $transcript_types, $use_gene_ids, $min_feature_count,
-  $max_html_pvalue, $no_closest_locus, $no_closest_tss 
+  $max_html_pvalue, $lecat, $no_closest_locus, $no_closest_tss 
   );
 
 #status page
@@ -81,6 +82,7 @@ my $opts_ok = do {
     'use-gene-ids' => \$use_gene_ids,
     'min-feature-count=i' => opt_integer(\$min_feature_count),
     'max-html-pvalue=f' => opt_evalue(\$max_html_pvalue),
+    'lecat=f' => opt_number(\$lecat),
     'no-closest-locus' => \$no_closest_locus,
     'no-closest-tss' => \$no_closest_tss
   );
@@ -97,17 +99,14 @@ foreach my $arg_error (@arg_errors) {
 
 # setup status page
 $status->add_file('html', 'tgene.html', 'T-Gene HTML output');
-$status->add_file('gene_targets', 'gene_targets.tsv', 'Gene Targets in TSV format');
-$status->add_file('gene_elements', 'gene_elements.tsv', 'Gene Elements in TSV format');
-$status->add_file('tss_targets', 'tss_targets.tsv', 'TSS Targets in TSV format');
-$status->add_file('tss_elements', 'tss_elements.tsv', 'TSS Elements in TSV format');
 $status->add_file('links', 'links.tsv', 'Links in TSV format');
-#$status->add_file('tracks', 'tracks.bed', 'Browser Tracks in BED format');
 $status->add_file('loci', $locus_file, 'Uploaded Loci');
 # Add the histone and expression files
-$status->add_file('expression', 'TrEx.tsv', 'Expression level across panel in TSV format');
+$status->add_file('expression', 'TrExp.tsv', 'Expression level across panel in TSV format');
+$status->add_file('expression_noise', 'TrExp+noise.tsv', 'Expression level across tissue panel (with noise added) in TSV format');
 foreach my $histone (split(/,/, $histone_names)) {
   $status->add_file("histone_$histone", "HistLev.$histone.tsv", "Histone $histone level across panel in TSV format");
+  $status->add_file("histone_noise_$histone", "HistLev+noise.$histone.tsv", "Histone $histone level across tissue panel (with noise added) in TSV format");
 }
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
@@ -139,6 +138,7 @@ push(@tgene_args, '--transcript-types', $transcript_types) if (defined($transcri
 push(@tgene_args, '--use-gene-ids') if (defined($use_gene_ids));
 push(@tgene_args, '--min-feature-count', $min_feature_count) if (defined($min_feature_count));
 push(@tgene_args, '--max-html-pvalue', $max_html_pvalue) if (defined($max_html_pvalue));
+push(@tgene_args, '--lecat', $lecat) if (defined($lecat));
 push(@tgene_args, '--no-closest-locus') if (defined($no_closest_locus));
 push(@tgene_args, '--no-closest-tss') if (defined($no_closest_tss));
 push(@tgene_args, '--fdesc', 'description') if (-e 'description');

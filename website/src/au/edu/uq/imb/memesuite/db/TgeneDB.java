@@ -20,11 +20,10 @@ public class TgeneDB implements JsonWr.JsonValue {
   private String histone_names;
   private String max_link_distances;
   private String expression_root;
-  private String expression_file_type;
   private String annotation_file_name;
-  private String annotation_type;
   private String transcript_types;
   private String use_gene_ids;
+  private double lecat;
 
   public TgeneDB(
     long listingId,
@@ -37,11 +36,10 @@ public class TgeneDB implements JsonWr.JsonValue {
     String histone_names,
     String max_link_distances,
     String expression_root,
-    String expression_file_type,
     String annotation_file_name,
-    String annotation_type,
     String transcript_types,
-    String use_gene_ids
+    String use_gene_ids,
+    double lecat 
   ) {
     this.listingId = listingId;
     this.name = name;
@@ -53,11 +51,10 @@ public class TgeneDB implements JsonWr.JsonValue {
     this.histone_names = histone_names;
     this.max_link_distances = max_link_distances;
     this.expression_root = expression_root;
-    this.expression_file_type = expression_file_type;
     this.annotation_file_name = annotation_file_name;
-    this.annotation_type = annotation_type;
     this.transcript_types = transcript_types;
     this.use_gene_ids = use_gene_ids;
+    this.lecat = lecat;
   }
 
   public long getListingId() {
@@ -90,20 +87,17 @@ public class TgeneDB implements JsonWr.JsonValue {
   public String getExpressionRoot() {
     return expression_root;
   }
-  public String getExpressionFileType() {
-    return expression_file_type;
-  }
   public String getAnnotationFileName() {
     return annotation_file_name;
-  }
-  public String getAnnotationType() {
-    return annotation_type;
   }
   public String getTranscriptTypes() {
     return transcript_types;
   }
   public String getUseGeneIds() {
     return use_gene_ids;
+  }
+  public double getLecat() {
+    return lecat;
   }
 
   @Override
@@ -116,7 +110,8 @@ public class TgeneDB implements JsonWr.JsonValue {
     out.property("rna_source", getRnaSource());
     out.property("histone_names", getHistoneNames());
     out.property("max_link_distances", getMaxLinkDistances());
-    out.property("expression_file_type", getExpressionFileType());
+    out.property("lecat", getLecat());
+    out.property("use_gene_ids", getUseGeneIds());
     out.endObject();
   }
 }

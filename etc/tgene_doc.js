@@ -148,31 +148,28 @@ function get_tgene_doc_text(doc_type, extra) {
 	values of this TSS and the histone values of this RE_Locus, 
 	resulting in a 'random' value for the correlation.
       `);
-    case 'corr-qvalue':
+    case 'dist-pvalue':
       return(`
-	The correlation q-value of the potential regulatory link between this TSS and RE_Locus.
-	The correlation q-value is defined as the minimum false discovery rate (FDR) required
-	to consider this link statistically significant.<br><br>
-        T-Gene estimates q-values from all the link correlation <i>p</i>-values using the 
-        method proposed by Benjamini & Hochberg 
-        (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
-        See also Storey JD, Tibshirani R. Statistical significance for
-        genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
+	The <b>unadjusted</b> distance <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	The distance <i>p</i>-value is based on assuming a uniform distribution of 
+	(absolute) distances in the range <br>
+        &nbsp;&nbsp;<tt>[0, maximum_link_distance]</tt>.<br>
+	It is defined as <br>
+	&nbsp;&nbsp;<tt>(distance + RE_width) / (maximum_link_distance + RE_width)</tt>.
       `);
     case 'cnd-pvalue':
       return(`
-	The <b>unadjusted</b> CND <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
-        (CND stands for "Correlation aNd Distance".)
+	The <b>unadjusted</b> CnD <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+        (CnD stands for "Correlation aNd Distance".)
 	Specifically, this is the <i>p</i>-value of the product of the correlation <i>p</i>-value
-	and the distance <i>p</i>-value, where the distance <i>p</i>-value is defined as:<br>
-	&nbsp;&nbsp;<tt>(distance + 1) / maximum_link_distance</tt>
+	and the distance <i>p</i>-value.
       `);
     case 'cnd-qvalue':
       return(`
-	The CND q-value of the potential regulatory link between this TSS and RE_Locus.
-	The CND q-value is defined as the minimum false discovery rate (FDR) required
+	The CnD q-value of the potential regulatory link between this TSS and RE_Locus.
+	The CnD q-value is defined as the minimum false discovery rate (FDR) required
 	to consider this link statistically significant.<br><br>
-        T-Gene estimates CND q-values from all the link CND <i>p</i>-values using the 
+        T-Gene estimates CnD q-values from all the link CnD <i>p</i>-values using the 
         method proposed by Benjamini & Hochberg 
         (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
         See also Storey JD, Tibshirani R. Statistical significance for

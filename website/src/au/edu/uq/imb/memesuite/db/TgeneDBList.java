@@ -45,32 +45,33 @@ public class TgeneDBList extends DBList {
     ResultSet rset = null;
     try {
       // create a database connection
+      int i = 1;
       conn = ds.getConnection();
       stmt = conn.prepareStatement(SQL.SELECT_TGENE_LISTING);
       stmt.setLong(1, listingId);
       rset = stmt.executeQuery();
       if (!rset.next()) throw new SQLException("No listing by that ID");
-      String name = rset.getString(1);
-      String description = rset.getString(2);
-      String genome_release = rset.getString(3);
-      String rna_source = rset.getString(4);
-      String tissues = rset.getString(5);
-      String histone_root = rset.getString(6);
-      String histone_names = rset.getString(7);
-      String max_link_distances = rset.getString(8);
-      String expression_root = rset.getString(9);
-      String expression_file_type = rset.getString(10);
-      String annotation_file_name = rset.getString(11);
-      String annotation_type = rset.getString(12);
-      String transcript_types = rset.getString(13);
-      String use_gene_ids = rset.getString(14);
+      String name = rset.getString(i++);
+      String description = rset.getString(i++);
+      String genome_release = rset.getString(i++);
+      String rna_source = rset.getString(i++);
+      String tissues = rset.getString(i++);
+      String histone_root = rset.getString(i++);
+      String histone_names = rset.getString(i++);
+      String max_link_distances = rset.getString(i++);
+      String expression_root = rset.getString(i++);
+      String annotation_file_name = rset.getString(i++);
+      String transcript_types = rset.getString(i++);
+      String use_gene_ids = rset.getString(i++);
+      double lecat = rset.getDouble(i++);
       rset.close(); rset = null;
       stmt.close(); stmt = null;
       conn.close(); conn = null;
       tgeneDB = new TgeneDB( listingId, name, description, genome_release, 
 	rna_source, tissues, histone_root, histone_names, max_link_distances, 
-	expression_root, expression_file_type, annotation_file_name, 
-	annotation_type, transcript_types, use_gene_ids
+	expression_root, 
+        annotation_file_name, 
+        transcript_types, use_gene_ids, lecat
       );
     } finally {
       if (rset != null) {
@@ -154,9 +155,9 @@ public class TgeneDBList extends DBList {
         line = line.trim();
         // check we have enough items on the line to do something
         String[] values = line.split("\\s*\t\\s*");	// split on tab
-        if (values.length < 14) {
+        if (values.length < 13) {
           logger.log(Level.WARNING, "TSV line has " + values.length +
-              " values but expected 14.");
+              " values but expected 13.");
           continue;
         }
         // check that a name was supplied
@@ -166,9 +167,9 @@ public class TgeneDBList extends DBList {
         }
         // test to see if we have a category or a selectable listing
 	// listing
-	if (values.length < 14) {
+	if (values.length < 13) {
 	  logger.log(Level.WARNING, "TSV line has " + values.length +
-	      " values but expected 14 for a TGENE listing.");
+	      " values but expected 13 for a TGENE listing.");
 	  continue;
 	}
 	int i = 0;
@@ -181,11 +182,10 @@ public class TgeneDBList extends DBList {
 	String histone_names = values[i++];
 	String max_link_distances = values[i++];
 	String expression_root = values[i++];
-	String expression_file_type = values[i++];
 	String annotation_file_name = values[i++];
-	String annotation_type = values[i++];
 	String transcript_types = values[i++];
 	String use_gene_ids = values[i++];
+	double lecat = Double.parseDouble(values[i++]);
 	// check we have a category to store the listing under
 	if (categoryId == null) {
 	  // create a dummy category with an empty name
@@ -216,11 +216,10 @@ public class TgeneDBList extends DBList {
 	pstmtTgeneDB.setString(i++, histone_names);
 	pstmtTgeneDB.setString(i++, max_link_distances);
 	pstmtTgeneDB.setString(i++, expression_root);
-	pstmtTgeneDB.setString(i++, expression_file_type);
 	pstmtTgeneDB.setString(i++, annotation_file_name);
-	pstmtTgeneDB.setString(i++, annotation_type);
 	pstmtTgeneDB.setString(i++, transcript_types);
 	pstmtTgeneDB.setString(i++, use_gene_ids);
+	pstmtTgeneDB.setDouble(i++, lecat);
 	pstmtTgeneDB.executeUpdate();
 	logger.log(Level.FINE, "Loaded Tgene Listing: " + name);
       }

@@ -164,6 +164,7 @@ public class ShowTgeneDBs extends HttpServlet {
         out.set("histone_names", tgeneDB.getHistoneNames().replace(",", " "));
         out.set("max_link_distances", tgeneDB.getMaxLinkDistances().replace(",", " "));
         out.set("rna_source", tgeneDB.getRnaSource());
+        out.set("lecat", tgeneDB.getLecat());
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error querying TGENE listing",  e);
       }

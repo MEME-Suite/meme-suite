@@ -276,15 +276,42 @@
               </td>
             </tr>
             <tr>
+              <td class="popt">--max-html-pvalue</td>
+              <td><span class="pdat">mhp</span></td>
+              <td>
+		Only links whose CnD (Correlation and Distance) <i>p</i>-value is less than or equal to 
+		<span class="pdat">mhp</span> will be included in the HTML output 
+		of T-Gene. 
+	      </td>
+              <td>
+		0.05
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">--lecat</td>
+              <td><span class="pdat">lecat</span></td>
+              <td>
+		(Low Expression Adjustment Threshold)
+		If the maximum expression of a TSS is &lt; <span class="pdat">lecat</span>,
+		T-Gene reduces the computed correlation values for all its links.
+		It multiplies the computed correlations are each link
+		by the scale factor <tt>max_expr/<span class="pdat">lecat</span></tt>,
+		where <tt>max_expr</tt> is the maximum expression of the TSS across the
+		panel of tissues.
+	      </td>
+              <td>
+		0 (no correlations are reduced)
+              </td>
+            </tr>
+            <tr>
               <td class="popt">--no-closest-locus</td>
               <td></span></td>
               <td>
-		T-Gene will only output links that satisfy both the expression and
-		distance requirements.
+		T-Gene will only output links that satisfy the distance requirements.
 	      </td>
               <td>
 		T-Gene includes a link to the closest locus (or loci in case of ties) 
-		for each transcript 
+		for each transcript (or gene if option <span class="popt">--use-gene-ids</span> is given)
 		even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
@@ -293,26 +320,38 @@
               <td class="popt">--no-closest-tss</td>
               <td></span></td>
               <td>
-		T-Gene will only output links that satisfy both the expression and
-		distance requirements.
+		T-Gene will only output links that satisfy the distance requirements.
 	      </td>
               <td>
 		T-Gene includes a link to the closest transcript (or transcripts
-		in case of ties) for each locus
-		even if the locus does not meet the maximum link distance requirement 
+		in case of ties, or gene if option <span class="popt">--use-gene-ids</span> is given) 
+                for each locus even if the locus does not meet the maximum link distance requirement 
                 (see option <span class="popt">--max-link-distances</span>, above).
               </td>
             </tr>
             <tr>
-              <td class="popt">--max-html-pvalue</td>
-              <td><span class="pdat">mhp</span></td>
+              <td class="popt">--no-noise</td>
+              <td></span></td>
               <td>
-		Only links whose (unadjusted) pvalue is less than or equal to 
-		<span class="pdat">mhp</span> will be included in the HTML output 
-		of T-Gene. 
+		T-Gene will not add random Gaussian noise to expression or histone
+		values that are zero.  <b>Note:</b> Using this option will make the <i>p</i>-value
+		calculations less accurate.
 	      </td>
               <td>
-		0.05
+		T-Gene adds random Gaussian noise to all zero expression and histone
+		values.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">--seed</td>
+              <td><span class="pdat">seed</span></td>
+              <td>
+		Seed for random number generator for generating the 
+		null model for correlation <i>p</i>-values and for
+		adding random noise to zero expression and histone values.
+	      </td>
+              <td>
+		0
               </td>
             </tr>
             <tr>
@@ -352,10 +391,10 @@
     <div class="indent">
       <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
-	Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
-        &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
-          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
-          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Full Text]</a>
+	Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+        &quot;T-Gene: Improved target gene prediction from ChIP-seq data&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2019.
+          <a href="">[Full Text]</a>
         </span>
       </p>
     </div>

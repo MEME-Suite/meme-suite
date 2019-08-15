@@ -49,6 +49,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     String annotation_file_name ;
     String transcript_types;
     boolean use_gene_ids;
+    double lecat;
     public double max_html_pvalue;
     public boolean no_closest_locus;
     public boolean no_closest_tss;
@@ -67,6 +68,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       out.property("annotation_file_name", annotation_file_name);
       out.property("transcript_types", transcript_types);
       out.property("use_gene_ids", use_gene_ids);
+      out.property("lecat", lecat);
       out.property("max_html_pvalue", max_html_pvalue);
       out.property("no_closest_locus", no_closest_locus);
       out.property("no_closest_tss", no_closest_tss);
@@ -104,6 +106,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       if (tgenePanel.getUseGeneIds().equals("true")) { 
         addArgs(args, "-use-gene-ids");
       };
+      addArgs(args, "-lecat", tgenePanel.getLecat());
       addArgs(args, "-min-feature-count", "3");
       addArgs(args, "-max-html-pvalue", max_html_pvalue);
       if (no_closest_locus) addArgs(args, "-no-closest-locus");
