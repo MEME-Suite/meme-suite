@@ -140,8 +140,8 @@ function get_tgene_doc_text(doc_type, extra) {
 	Specifically, this is the empirically estimated,
 	two-tailed <i>p</i>-value of the Pearson correlation 
 	between the expression of the TSS and the level of the 
-	histone modification at the RE_Locus.<br><br>
-        T-Gene estimates <i>p</i>-values by generating a null distribution for
+	histone modification at the RE_Locus.<br>
+        T-Gene estimates correlation <i>p</i>-values by generating a null distribution for
 	the Pearson correlation based on multiple permutations
 	of the order of the expression values for the TSS.
 	Each permutation breaks the relationship between the expression
@@ -168,7 +168,7 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The CnD q-value of the potential regulatory link between this TSS and RE_Locus.
 	The CnD q-value is defined as the minimum false discovery rate (FDR) required
-	to consider this link statistically significant.<br><br>
+	to consider this link statistically significant.<br>
         T-Gene estimates CnD q-values from all the link CnD <i>p</i>-values using the 
         method proposed by Benjamini & Hochberg 
         (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
@@ -193,8 +193,10 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>P_Value</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_tgene_doc_text('qvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Corr_P_Value</td> <td>` + get_tgene_doc_text('corr-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Dist_P_Value</td> <td>` + get_tgene_doc_text('dist-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>CnD_P_Value</td> <td>` + get_tgene_doc_text('cnd-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>CnD_Q_Value</td> <td>` + get_tgene_doc_text('cnd-qvalue') + `</td> </tr>
       `);
   } // switch
 } // get_tgene_doc_text

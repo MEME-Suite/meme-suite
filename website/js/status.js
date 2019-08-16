@@ -287,8 +287,8 @@ function create_job_detail_tgene(item, inputs, even) {
         document.createTextNode(input["max_link_distances"].replace(/,/g, ", "))));
   tbody.appendChild(create_row(true, document.createTextNode("Low Expression Correlation Adjustment Threshold: "),
         document.createTextNode(input["lecat"])));
-  tbody.appendChild(create_row(true, document.createTextNode("Use gene IDs instead of transcript IDs? "),
-        document.createTextNode(input["use_gene_ids"])));
+  tbody.appendChild(create_row(true, document.createTextNode("Number of TSSes per Gene:"),
+        document.createTextNode(input["use_gene_ids"] == "true" ? "One" : "One or more")));
   table.appendChild(tbody);
   return create_row(even, item["name"], table);
 }
