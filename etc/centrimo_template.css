@@ -34,6 +34,7 @@ table.motifs * td, table.motifs * th {
 }
 table.motifs * td.col_blocation, table.motifs * td.col_bwidth, 
 table.motifs * td.col_bsites, table.motifs * td.col_tsites,
+table.motifs * td.col_negbsites, table.motifs * td.col_negtsites,
 table.motifs * td.col_maxprob, table.motifs * td.col_concentration,
 table.motifs * td.col_problocation,
 table.motifs * td.col_nbinstested, table.motifs * td.col_score {

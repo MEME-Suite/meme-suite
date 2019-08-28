@@ -1269,7 +1269,7 @@ function make_CEM_main_row(tbody, motif) {
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
   add_text_cell(row, motif['consensus'], "col_consensus");
-  add_text_cell(row, motif["central_prob"].toFixed(4), "col_centralprob");
+  add_text_cell(row, motif["central_prob"].toFixed(4), "col_concentration");
   add_text_cell(row, evstr(peak, 'log_adj_pvalue'), 'col_evalue');
   if (data['options']['neg_sequences']) {
     add_text_cell(row, evstr(peak, 'fisher_log_adj_pvalue'), "col_fisherpv");

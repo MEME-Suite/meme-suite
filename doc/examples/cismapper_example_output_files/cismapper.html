@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.0.4",
-        "revision": "ff4c6ccc02fdfd59d3edc8c3e4b0154c11c073d6",
-        "release": "Wed Mar 06 17:18:11 2019 -0800",
+        "version": "5.1.0",
+        "revision": "9324369604fb66021cc56dbbc36f5a014737f0f1",
+        "release": "Thu Mar 14 12:52:40 2019 -0700",
         "cmd": [
           "cismapper", "P300.bed", "Cage", "-oc",
           "cismapper_example_output_files", "-histone-root", "Histone",
@@ -41,18 +41,18 @@
         "programs": [
           {
             "name": "build_map",
-            "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k27ac -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
+            "cmd": "/Library/Frameworks/Mono.framework/Versions/Current/Commands/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k27ac -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.224071,
+            "time": 1.851699,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
             "name": "build_map",
-            "cmd": "/Library/Frameworks/Mono.framework/Home/bin/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k4me3 -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
+            "cmd": "/Library/Frameworks/Mono.framework/Versions/Current/Commands/mono cismapper.exe -Mode CorrelationMapBuilder -Stage RunPipeline -Config cismapper_example_output_files/BuildMap.xml -HistoneName H3k4me3 -RnaSource Cage -Tissue None -LocusFileName P300.bed -MapFileName cismapper_example_output_files/map.tsv",
             "status": 0,
             "oot": false,
-            "time": 1.16975,
+            "time": 1.665655,
             "messages_file": "build_map_msgs.txt",
             "outputs": []
           }, {
@@ -60,7 +60,8 @@
             "cmd": " cismapper -make-tsv-files -oc cismapper_example_output_files -map-file cismapper_example_output_files/map.tsv -annot-file gencode.v7.transcripts.chr21.gtf",
             "status": 0,
             "oot": false,
-            "time": 0.240484,
+            "time": 0.479596,
+            "messages_file": "make_tsv_files_msgs.txt",
             "outputs": []
           }
         ],
@@ -2125,7 +2126,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.4";
+var site_url = "http://localhost:8080/meme_5.1.0";
 </script>
     <script>
 /*
@@ -4775,7 +4776,6 @@ function make_other_settings() {
   $("opt_min_feature_count").textContent = data.options.min_feature_count;
   $("opt_min_max_expression").textContent = data.options.min_max_expression;
   $("opt_max_html_score").textContent = data.options.max_html_score;
-  $("opt_description").textContent = data.options.description;
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {
@@ -5373,7 +5373,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.4/doc/cismapper-output-format.html">http://localhost:8080/meme_5.0.4/doc/cismapper-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.1.0/doc/cismapper-output-format.html">http://localhost:8080/meme_5.1.0/doc/cismapper-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
@@ -5421,14 +5421,14 @@ table.navigation * td
       <span id="ins_desc"></span>
       <!-- write out the job description -->
       <script>
-        if (data['job_description']) {
+        if (data['description']) {
           var node = $("ins_desc");
           while (node.firstChild) node.removeChild(node.firstChild);
           var header = document.createElement("h4");
           header.id = "description";
           header.appendChild(document.createTextNode("Description"));
           node.appendChild(header);
-          var paragraphs = data['job_description'].split("\n\n");
+          var paragraphs = data['description'].split("\n\n");
           for (var i = 0; i < paragraphs.length; i++) {
             var p = document.createElement("p");
             var lines = paragraphs[i].split("\n");
@@ -5827,10 +5827,6 @@ table.navigation * td
 	<tr>
 	  <th>Maximum HTML Score</th>
 	  <td id="opt_max_html_score"></td>
-	</tr>
-	<tr>
-	  <th>Job Description</th>
-	  <td id="opt_description"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>

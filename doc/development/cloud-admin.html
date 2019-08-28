@@ -6,24 +6,24 @@
 <h1>Administering MEME Suite in the Cloud</h1>
 <h2>Overview </h2>
 <p/>
-This document describes general procedures and supporting information to
-assisting in administering MEME Suite in the cloud.
+This document provides general procedures and supporting information to
+assist in administering MEME Suite in the cloud.
 For troubleshooting help see <a
 href="cloud-troubleshooting.html">Troubleshooting MEME Suite in the Cloud</a>.
 <p/>
-We provide two public web sites for the MEME Suite.
+We maintain two public web sites for the MEME Suite.
 The primary site is
-<code>meme-suite.org</code>
+<code><a  href="http://meme-suite.org">http://meme-suite.org</a></code>
 hosted in the Amazon Web Services (AWS) cloud.
 The secondary site is
-<code>alternate.meme-suite.org</code>
+<code><a href="http://alternate.meme-suite.org">http://alternate.meme-suite.org</a></code>
 hosted in the Google Compute Engine (GCE) cloud.
 Both sites use Tomcat 9.0.14 as the web application server,
 hosted on servers running Ubuntu Linux.
 The AWS server is running Ubuntu 16.04.06,
 the GCE server is running Ubuntu 14.04.06.
-Torque is the cluster managment software in the Amazon cloud
-and SGE is the cluster management software in the Google cloud.
+<a href="http://docs.adaptivecomputing.com/torque/6-1-0/adminGuide/help.htm">Torque</a> is the cluster managment software in the Amazon cloud
+and <a href="http://gridscheduler.sourceforge.net/documentation.html">SGE</a> is the cluster management software in the Google cloud.
 <p/>
 The AWS root account ID and email address for the primary MEME Suite site are
 <pre>
@@ -36,6 +36,7 @@ The mailing list is managed through the <a href="https://mailman12.u.washington.
 Tim and Charles are currently the only subscribers.
 <p/>
 Day to day management of MEME Suite in the AWS cloud is done using 
+the <a href="https://us-west-2.console.aws.amazon.com/console/home">AWS Management Console</a> and
 <a href="https://aws.amazon.com/iam/">IAM</a> user accounts.
 <code>cegrant</code>, <code>t.bailey</code>, and <code>wnoble</code>
 are the IAM administrators of the MEME Suite site in the AWS cloud. 
@@ -50,8 +51,9 @@ The GCE project id and number are
 Project ID: proven-now-838
 Project Number: 457989597605
 </pre>
-Day to day management of MEME Suite in the GCE cloud is done using 
-the Google accounts
+Day to day management of MEME Suite in the GCE cloud is done using the
+<a href="https://console.cloud.google.com/compute/instances?authuser=0&project=proven-now-838">Google Compute Engine Console</a>
+and the Google accounts
 <code>cegrant@uw.edu</code>, <code>wnoble@uw.edu</code>, and 
 <code>t.bailey@imb.uq.edu.au</code>
 <p/>
@@ -101,7 +103,9 @@ and the MEME Suite data volume, mounted at /home/meme-data.
 The user volume contains the Tomcat instance, and source code for the MEME Suite and Opal.
 The data volument contains the sequence and motif databases used by the web site,
 and downloadable tarballs for the released MEME Suite versions.
-<h3>Connecting to <code>meme-suite.org via ssh</code></h3>
+<h3>Accounts</h3>
+<h4>Connecting to <code>meme-suite.org via ssh</code></h4>
+The user account for overall managment of this server is <code>ubuntu</code>.
 You can ssh into the <code>meme-suite.org</code> server via two user accounts:
 <code>meme</code>, and <code>ubuntu</code>.
 The <code>meme</code> account can be used to start and stop <code>tomcat</code>,
@@ -114,7 +118,20 @@ The <code>ubuntu</code> account can <code>su</code> to <code>root</code> and can
 to perform all system administration tasks requiring elevated privleges.
 To use the ubuntu account you must have the private key <code>meme-suite-uswest-2.pem</code>
 and the passphrase for that key.
-
+On <code>meme-suite.org</code> you must <code>su</code> to the
+<code>root </code> account to manage the Torque server.
+<p/>
+The Tomcat server and MEME Suite web applications run under the 
+<code>meme</code> user account. 
+For security reasons this account doesn't have permission to <code>su</code> or
+<code>sudo</code>.
+However, it can stop and start the Tomcat server and install patches and
+updates to the MEME Suite software and databases.
+The commands to log in to the AWS MEME Suite server are:
+<pre>
+ssh -i ~/.ssh/meme-suite-uswest-2.pem ubuntu@meme-suite.org
+ssh meme@meme-suite.org
+</pre>
 <h2>Managment of the GCE cluster</h2>
 For GCE we used a modified version of
 <a
@@ -127,18 +144,15 @@ The existing systems are available as bootable machine images in both
 the GCE and AWS clouds.
 Regular snapshots of the systems and data are also taken and can be used to
 regenerate the system.
-
 <h3>Accounts</h3>
-<p/>
-The user account for overall managment of these sites is <code>ubuntu</code>.
+<h4>Connecting to <code>alternate.meme-suite.org via ssh</code></h4>
+The user account for overall managment of this server is <code>ubuntu</code>.
 That account can <code>sudo</code> or <code>su</code> to <code>root</code>
 and take complete control of the system.
 The <code>ubuntu</code> user can also manage SGE on 
-<code>alternate.meme-suite.org</code>,
-but on <code>meme-suite.org</code> you must <code>su </code>to the
-<code>root </code> account to manage the Torque server.
+<code>alternate.meme-suite.org</code>.
 The Tomcat server and MEME Suite web applications run under the 
-<code>meme </code> user account. 
+<code>meme</code> user account. 
 For security reasons this account doesn't have permission to <code>su</code> or
 <code>sudo</code>.
 However, it can stop and start the Tomcat server and install patches and
@@ -150,12 +164,10 @@ Currently Tim and Charles have access to the <code>ubuntu</code> and
 <code>meme</code> accounts. If you
 need access, ask one of them to add your key.
 <p/>
-The commands to log in to our MEME Suite servers are:
+The commands to log in to the GCE MEME Suite server are:
 <pre>
 ssh ubuntu@meme-suite.org
 ssh ubuntu@alternate.meme-suite.org
-ssh meme@meme-suite.org
-ssh meme@alternate.meme-suite.org
 </pre>
 
 <h2>
@@ -237,6 +249,12 @@ this file to create the <code>meme_5.0.5</code>directory</td>
 </table>
 
 <h2>Managing Tomcat</h2>
+The MEME Suite web sites are implemented using Java servlets hosted on a 
+<a href="http://tomcat.apache.org">Tomcat Web Application Server</a>.
+Aside from the MEME Suite specific servlet code,
+the MEME Suite also requires that the 
+<a href="https://sourceforge.net/projects/opaltoolkit/">Opal</a>
+servlet be installed on the Tomcat server.
 <p/>
 The Tomcat server runs using its default port: 8080. The firewall on each server has been
 configured to redirect HTTP traffic from port 80 to port 8080.

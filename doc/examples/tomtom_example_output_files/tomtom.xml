@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
+<tomtom version="5.0.5" release="Tue Feb 19 19:26:13 2019 -0800">
   <model>
     <command_line>tomtom -oc tomtom_example_output_files -min-overlap 5 -dist pearson -evalue -thresh 10 -no-ssc STRGGTCAN.meme JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -23,14 +23,14 @@
     </alphabet>
     <strands>both</strands>
     <background from="--query--" A="0.25" C="0.25" G="0.25" T="0.25"/>
-    <host>Timothys-iMac.rd.unr.edu</host>
-    <when>Fri Aug 24 17:02:54 2018</when>
+    <host>D-10-19-29-230.dhcp4.washington.edu</host>
+    <when>Tue Aug 27 15:58:00 2019</when>
   </model>
   <query_dbs>
-    <db source="STRGGTCAN.meme" name="STRGGTCAN" loaded="1" excluded="0" last_mod_date="Fri Dec  1 15:18:43 2017"/>
+    <db source="STRGGTCAN.meme" name="STRGGTCAN" loaded="1" excluded="0" last_mod_date="Fri Mar 15 18:02:37 2019"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Thu Feb 15 15:14:34 2018"/>
+    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Fri Mar 15 18:02:37 2019"/>
   </target_dbs>
   <queries>
     <motif db="0" id="STRGGTCAN" alt="MEME-1" length="9" nsites="28">
@@ -516,5 +516,5 @@
       <target idx="25" rc="y" off="2" pv="6.17e-03" ev="8.66e+00" qv="5.94e-01"/>
     </query>
   </matches>
-  <runtime cycles="650296" seconds="0.650"/>
+  <runtime cycles="2073487" seconds="2.073"/>
 </tomtom>
