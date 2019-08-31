@@ -17,7 +17,7 @@ table.regulatory_links * td.col_correlation,
 table.regulatory_links * td.col_corr_pvalue, 
 table.regulatory_links * td.col_dist_pvalue,
 table.regulatory_links * td.col_cnd_pvalue, 
-table.regulatory_links * td.col_cnd_qvalue
+table.regulatory_links * td.col_qvalue
 {
   text-align: right;
   padding-right: 40px;
@@ -43,6 +43,15 @@ table.inputs * td, table.inputs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
+
+div.hide_tissue_panel .tissue_panel {
+  display: none;
+}
+
+table.hide_tissue_panel .tissue_panel {
+  display: none;
+}
+
 table.hide_gene_id .col_gene_id {
   display: none;
 }
@@ -94,7 +103,7 @@ table.hide_dist_pvalue .col_dist_pvalue {
 table.hide_cnd_pvalue .col_cnd_pvalue {
   display: none;
 }
-table.hide_cnd_qvalue .col_cnd_qvalue {
+table.hide_qvalue .col_qvalue {
   display: none;
 }
 

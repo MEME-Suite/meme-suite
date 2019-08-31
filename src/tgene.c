@@ -34,6 +34,7 @@
 #include "qvalue.h"
 #include "random-variate.h"
 #include "mast.h"
+#include "linked-list.h"
 
 #include <sys/resource.h>
 #include <stdarg.h>
@@ -54,22 +55,20 @@
   if ((x)[len-1] == '/') {(x)[len-1] = '\0';} \
 }
 
-const bool mouse = false;
 char *out_dir = "tgene_out";
+char *lfile = "";
+char *afile = "";
 char *tissue = "None";
-char *tissues = mouse ? "Bat_MAdult24wks,Bcellcd43n_MAdlt8w,Bmarrow_MAdult8wks,Bmdm_FAdult8wks,Cbellum_MAdult8wks,Ch12_FImmortal,Cortex_MAdult8wks,Esb4_ME0,Ese14_ME0,Heart_MAdult8wks,Heart_UE14half,Kidney_MAdult8wks,Limb_UE14half,Liver_MAdult8wks,Liver_UE14half,Lung_MAdult8wks,Mef_MAdult8wks,Mel_MImmortal,Olfact_MAdult8wks,Plac_FAdult8wks,Smint_MAdult8wks,Spleen_MAdult8wks,Testis_MAdult8wks,Thymus_MAdult8wks,Wbrain_UE14half" : "Ag04450,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562,Nhek";
-char *hrd = mouse ? "tgene_databases/Mouse/Encode/Histone" : "tgene_databases/Human/Encode/Histone";
-char *hnames = mouse ? "H3k27ac" : "H3k27ac,H3k4me3";
-char *mlds = mouse ? "500000" : "500000,1000";
-char *rna = mouse ? "LongPap" : "Cage";
-char *erd = mouse ? "tgene_databases/Mouse/Encode/Expression" : "tgene_databases/Human/Encode/Expression";
-char *afile = mouse ? "tgene_databases/Mouse/Encode/mm9RefSeq.transcripts.named.gtf" : "tgene_databases/Human/Annotation/gencode.v7.transcripts.gtf";
-char *atype = "Gencode";
+char *tissues = "";
+char *hrd = "";
+char *hnames = "";
+char *mlds = "500000";
+char *rna = "";
+char *erd = "";
 char *ttypes = "protein_coding,processed_transcript";
-const int mfc = 8;
 const double lecat = 0; 	// low expression correlation adjustment threshold
 const int seed = 0; 
-const double mhp = 0.05;
+const double mpv = 0.05;
 
 const char* TEMPLATE_FILENAME = "tgene_template.html";
 const char* TSV_FILENAME = "tgene.tsv";		// Name of TSV tgene output
@@ -82,25 +81,26 @@ typedef struct options {
   char *locus_file; 		// name of file containing loci
   char *output_dirname; 	// name of the output directory
   bool allow_clobber; 		// allow overwriting of files in output directory
+  char *annotation_file;	// name of the file with gene and start site annotation
+  char *transcript_types;	// allowed types of transcripts 
+  char *max_link_distances;	// comma-separated list of max distance between RE and target
+  double max_pvalue; 		// maximum CnD p-value for including non-CT, non-CL links
   char *tissues;		// comma-separated list of tissues
   char *histone_root;		// root directory for histone files
   char *histone_names;		// comma-separated list of histone mods
-  char *max_link_distances;	// comma-separated list of max distance between RE and target
   char *rna_source;		// type of RNA expression data
   char *expression_root;	// root directory for expression files
-  char *annotation_file_name;	// name of the file with gene and start site annotation
-  char *transcript_types;	// allowed types of transcripts 
   bool use_gene_ids;		// use gene_ids instead of transcript_ids
-  int min_feature_count; 	// links must have this many tissues
   bool no_closest_locus;	// include closest locus only if expression constraints satisfied
   bool no_closest_tss;		// include closest TSS only if expression constraints satisfied
-  double max_html_pvalue; 	// only links with (unadjusted p-value) <= this in HTML output
   bool no_noise;		// do not add noise to expression and histone zeros
   double lecat;			// scale correlation if maximum expression of transcript < lecat
   int seed;			// random number seed
   char *desc; 			// description of job
   char *fdesc;			// file containing description
+  int n_tissues;		// not an option
   STRING_LIST_T *tissue_names;	// not an option
+  int n_histones;		// not an option
   STRING_LIST_T *histones;	// not an option
   GTF_TYPE rna_source_type;	// not an option
   int *max_distances;           // not an option
@@ -126,7 +126,6 @@ typedef struct transcript_table {
   int n_valid;				// number of valid transcripts for current histone
   GTF_ENTRY_T **annotations;		// array of GTF entry pointers
   TRANSCRIPT_T *transcripts;		// array of transcripts, sorted by coords
-  HASH_TABLE ht;			// hash table into transcripts array; key=transcript_id
   bool have_tss_info;			// true if TSS IDs are present
 } TRANSCRIPT_TABLE_T;
 
@@ -137,7 +136,8 @@ typedef struct transcript_table {
 typedef struct locus {
   BED_ENTRY_T *reg_el;			// BED entry from locus file
   double *histone_level;		// levels per tissue for current histone
-  bool used_in_link;			// used in link for current histone
+  int used_in_link;			// number of links for current histone
+  int num_closest_tss_links;		// number of closet TSS links for current histone
   double max_hist;			// maximum current histone level of locus across tissues
   double sd_hist;			// standard deviation of current histone level of locus across tissues
 } LOCUS_T;
@@ -173,7 +173,7 @@ typedef struct link {
   int distance;
   double distance_pvalue;	// Pr(d<=observed); assumes d ~ U[0, max_link_distance]
   double cnd_pvalue;		// p-value of product of correlation and distance p-values
-  double cnd_qvalue;		// q-value of CnD p-value
+  double qvalue;		// q-value of p-value (Distance or CnD)
   char closest_locus;
   char closest_tss;
   int i_hist;			// histone name index
@@ -270,42 +270,38 @@ static void usage(bool msg, char *format, ...) {
   va_list argp;
   char *usage = 
     "\n"
-    "Usage: tgene [options] <locus_file>\n"
+    "Usage: tgene [options] <locus_file> <annotation_file>\n"
     "\n"
     "   Options:\n"
     "    --o <dir>                      output to the specified directory; default: %s\n"
     "    --oc <dir>                     output to the specified directory; default: %s\n"
-    "    --tissues <tissues>            comma-separated list (no spaces) of tissue names that are the\n"
-    "                                   sources of the histone and expression data;\n"
+    "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
     "                                          default: %s\n"
-    "    --histone-root <hrd>           histone root directory; default: %s\n"
+    "    --max-link-distances <mlds>    comma-separated list (no spaces) of maximum distances\n"
+    "                                   between an RE and its target; default: %s\n"
+    "                                          Note: only one allowed if no histone/expression data given\n"
+    "                                          Note: there must be one distance for each histone name in <hnames>\n"
+    "    --max-pvalue <mp>              maximum CnD p-value for including non-CT, non-CL links in output;\n"
+    "                                          default: %.2f\n"
+    "    --tissues <tissues>            comma-separated list (no spaces) of tissue names that are the\n"
+    "                                   sources of the histone and expression data; default: None\n"
+    "    --histone-root <hrd>           histone root directory; default: None\n"
     "                                          Note: histone files must be in subfolders '<hrd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
-    "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: %s\n"
+    "    --histone-names <hnames>       comma-separated list (no spaces) of histone names; default: None\n"
     "                                          Note: histone file names must match '<hrd>/<t>/*<hname>*[broad|narrow]Peak'\n"
     "                                          where <t> is one of the tissue names in <tissues>\n"
     "                                          and <hname> is one of the histone names listed in <hnames>\n"
-    "    --max-link-distances <mlds>    comma-separated list (no spaces) of maximum distances\n"
-    "                                   between an RE and its target; default: %s\n"
-    "                                          Note: there must be one distance for each histone name in <hnames>\n"
-    "    --rna-source [Cage|LongPap]    type of expression data in expression files; default: %s\n"
-    "    --expression-root <erd>        expression root directory; default: %s\n"
+    "    --rna-source [Cage|LongPap]    type of expression data in expression files; default: None\n"
+    "    --expression-root <erd>        expression root directory; default: None\n"
     "                                          Note: expression files must be in subfolders '<erd>/<t>'\n"
     "                                          where <t> is one of the tissue names in <tissues>, and have\n"
     "                                          extension '.gtf'\n"
-    "    --annotation-file-name <afile> annotation file name;\n"
-    "                                          default: %s\n"
     "    --use-gene-ids                 use the 'gene_id' field rather than 'transcript_id' field\n"
     "                                   to associate expression file and annotation file entries;\n"
     "                                          default: use 'transcript_id' field\n"
-    "    --transcript-types <ttypes>    comma-separated list of types of transcript to use from annotation file;\n"
-    "                                          default: %s\n"
-    "    --min-feature-count <mfc>      check that there is both histone and\n"
-    "                                   expression data for at least this many tissues: default: %d\n"
-    "    --max-html-pvalue <mhp>        only include links with this CnD p-value or better in the HTML output;\n"
-    "                                          default: %f\n"
     "    --lecat <lecat>                scale correlation if maximum expression of transcript < <lecat>;\n"
-    "                                          default: %f\n"
+    "                                          default: %.0f\n"
     "    --no-closest-locus             don't include closest locus for all targets\n"
     "                                   unless constraints are satisfied\n"
     "    --no-closest-tss               don't include closest TSS (target transcript) for all loci\n"
@@ -315,20 +311,19 @@ static void usage(bool msg, char *format, ...) {
     "                                          default: %d\n"
     "    --desc <text>                  plain text description of the job\n"
     "    --fdesc <file>                 file containing plain text description of the job\n"
-    "    --chr-length <cl>		use <cl> as the length of all chromosomes for distance p-values\n"
     "    --verbosity 1|2|3|4|5          level of information messages output to terminal\n"
     "    --help                         display the usage message and exit\n"
     "    --version                      show version and exit\n"
     ;
   if (format) {
+    fprintf(stderr, "\n");
     va_start(argp, format);
     vfprintf(stderr, format, argp);
     va_end(argp);
     fprintf(stderr, "\n");
   }
   if (msg) {
-    fprintf(stderr, usage, out_dir, out_dir, tissues, hrd, 
-      hnames, mlds, rna, erd, afile, ttypes, mfc, mhp, lecat, seed);
+    fprintf(stderr, usage, out_dir, out_dir, ttypes, mlds, mpv, lecat, seed);
   } else {
     fprintf(stderr, "Type 'tgene --help' for more information.\n");
   }
@@ -340,38 +335,51 @@ static void usage(bool msg, char *format, ...) {
  Process command line options and return the command line string.
  ***********************************************************************/
 static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *options) {
+  bool found_error = false;
+  bool have_histone_root = false;
+  bool have_expression_root = false;
+  bool have_rna_source = false;
   // An easy way of assigning a number to each option.
   // Be careful that there are not more than 62 options as otherwise the value
   // of '?' will be used.
   enum Opts {
     OPT_O, OPT_OC,
-    OPT_TISSUES, OPT_HISTONE_ROOT, OPT_HISTONE_NAMES, OPT_MAX_LINK_DISTANCES, 
-    OPT_RNA_SOURCE, OPT_EXPRESSION_ROOT, 
-    OPT_ANNOTATION_FILE_NAME, OPT_TRANSCRIPT_TYPES, 
-    OPT_USE_GENE_IDS, OPT_MIN_FEATURE_COUNT, OPT_LECAT,
-    OPT_NO_CLOSEST_LOCUS, OPT_NO_CLOSEST_TSS,
-    OPT_MAX_HTML_PVALUE, OPT_NO_NOISE,
-    OPT_SEED, OPT_DESC, OPT_FDESC,
-    OPT_VERBOSITY, OPT_HELP, OPT_VERSION
+    OPT_TRANSCRIPT_TYPES, 
+    OPT_MAX_LINK_DISTANCES,
+    OPT_MAX_PVALUE, 
+    OPT_TISSUES, 
+    OPT_HISTONE_ROOT, 
+    OPT_HISTONE_NAMES, 
+    OPT_RNA_SOURCE, 
+    OPT_EXPRESSION_ROOT, 
+    OPT_USE_GENE_IDS, 
+    OPT_LECAT,
+    OPT_NO_CLOSEST_LOCUS, 
+    OPT_NO_CLOSEST_TSS,
+    OPT_NO_NOISE,
+    OPT_SEED, 
+    OPT_DESC, 
+    OPT_FDESC,
+    OPT_VERBOSITY, 
+    OPT_HELP, 
+    OPT_VERSION
   };
   struct option tgene_options[] = {
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
+    {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
+    {"max-link-distances", required_argument, NULL, OPT_MAX_LINK_DISTANCES},
+    {"max-pvalue", required_argument, NULL, OPT_MAX_PVALUE},
     {"tissues", required_argument, NULL, OPT_TISSUES},
     {"histone-root", required_argument, NULL, OPT_HISTONE_ROOT},
     {"histone-names", required_argument, NULL, OPT_HISTONE_NAMES},
-    {"max-link-distances", required_argument, NULL, OPT_MAX_LINK_DISTANCES},
     {"rna-source", required_argument, NULL, OPT_RNA_SOURCE},
     {"expression-root", required_argument, NULL, OPT_EXPRESSION_ROOT},
-    {"annotation-file-name", required_argument, NULL, OPT_ANNOTATION_FILE_NAME},
-    {"transcript-types", required_argument, NULL, OPT_TRANSCRIPT_TYPES},
     {"use-gene-ids", no_argument, NULL, OPT_USE_GENE_IDS},
-    {"min-feature-count", required_argument, NULL, OPT_MIN_FEATURE_COUNT},
-    {"max-html-pvalue", required_argument, NULL, OPT_MAX_HTML_PVALUE},
+    {"lecat", required_argument, NULL, OPT_LECAT},
     {"no-closest-locus", no_argument, NULL, OPT_NO_CLOSEST_LOCUS},
     {"no-closest-tss", no_argument, NULL, OPT_NO_CLOSEST_TSS},
     {"no-noise", no_argument, NULL, OPT_NO_NOISE},
-    {"lecat", required_argument, NULL, OPT_LECAT},
     {"seed", required_argument, NULL, OPT_SEED},
     {"desc", required_argument, NULL, OPT_DESC},
     {"fdesc", required_argument, NULL, OPT_FDESC},
@@ -384,22 +392,21 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   memset(options, 0, sizeof(TGENE_OPTIONS_T));
   options->output_dirname = out_dir;
   options->allow_clobber = true;
-  options->locus_file = NULL;
+  options->locus_file = lfile;
+  options->annotation_file = afile;
+  options->transcript_types = ttypes;
+  options->max_link_distances = mlds;
+  options->max_pvalue = mpv;
   options->tissues = tissues;
   options->histone_root = hrd;
   options->histone_names = hnames;
-  options->max_link_distances = mlds;
   options->rna_source = rna;
   options->expression_root = erd;
-  options->annotation_file_name = afile;
-  options->transcript_types = ttypes;
   options->use_gene_ids = false;
-  options->min_feature_count = mfc;
+  options->lecat = lecat;
   options->no_closest_locus = false;
   options->no_closest_tss = false;
-  options->max_html_pvalue = mhp;
   options->no_noise = false;
-  options->lecat = lecat;
   options->seed = seed;
   options->desc = NULL;
   options->fdesc = NULL;
@@ -419,6 +426,15 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
         options->output_dirname = optarg;
         options->allow_clobber = true;
         break;
+      case OPT_TRANSCRIPT_TYPES:
+        options->transcript_types = optarg;
+        break;
+      case OPT_MAX_LINK_DISTANCES:
+        options->max_link_distances = optarg;
+        break;
+      case OPT_MAX_PVALUE:
+	options->max_pvalue = atof(optarg);
+        break;
       case OPT_TISSUES:
         options->tissues = optarg;
         break;
@@ -428,35 +444,20 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
       case OPT_HISTONE_NAMES:
         options->histone_names = optarg;
         break;
-      case OPT_MAX_LINK_DISTANCES:
-        options->max_link_distances = optarg;
-        break;
       case OPT_RNA_SOURCE:
         options->rna_source = optarg;
         break;
       case OPT_EXPRESSION_ROOT:
         options->expression_root = optarg;
         break;
-      case OPT_ANNOTATION_FILE_NAME:
-        options->annotation_file_name = optarg;
-        break;
-      case OPT_TRANSCRIPT_TYPES:
-        options->transcript_types = optarg;
-        break;
       case OPT_USE_GENE_IDS:
         options->use_gene_ids = true;
-        break;
-      case OPT_MIN_FEATURE_COUNT:
-	options->min_feature_count = atoi(optarg);
         break;
       case OPT_NO_CLOSEST_LOCUS:
 	options->no_closest_locus = true;
         break;
       case OPT_NO_CLOSEST_TSS:
 	options->no_closest_tss = true;
-        break;
-      case OPT_MAX_HTML_PVALUE:
-	options->max_html_pvalue = atof(optarg);
         break;
       case OPT_NO_NOISE:
         options->no_noise = true;
@@ -491,52 +492,34 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     }
   }
 
-  // Get the locus_file.
+  // Get the locus_file and annotation_file.
   if (optind < argc) options->locus_file = argv[optind++];
+  if (optind < argc) options->annotation_file = argv[optind++];
 
   // locus_file
-  if (! options->locus_file) {
-    usage(false, "You must specify a BED file with chromosomal loci on the command line with <locus_file>."); 
+  if (strcmp(options->locus_file, "") == 0) {
+    usage(false, "You must specify a BED file with chromosomal loci on the command line with <locus_file>.\n"); 
+  } else {
+    if (! options->locus_file) {
+      usage(false, "Locus file '%s' not found.\n"
+        "You must specify a BED file with chromosomal loci on the command line with <locus_file>.\n",
+	options->locus_file);
+    }
   }
 
-  // --tissues
-  if (! strcmp(options->tissues, "")) {
-    usage(false, "You must specify a (comma-separated) list of tissues with --tissues <tissues>\n"
-      "(e.g., '%s').", tissues);
-  }
-  STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
-  int n_tissues = get_num_strings(tissue_names);
-  options->tissue_names = tissue_names;
-
-  // --histone-root
-  remove_trailing_slash(options->histone_root);
-  if (!file_directory(options->histone_root)) {
-    usage(false, "Histone root directory '%s' does not exist or is not a directory.\n"
-      "You must specify a valid histone root directory with --histone-root <hrd>.", options->histone_root);
+  // annotation_file
+  if (strcmp(options->annotation_file, "") == 0) {
+    usage(false, "You must specify a valid annotation file in GTF format with <annotation_file>.\n");
+  } else {
+    if (! file_exists(options->annotation_file)) {
+      usage(false, "Annotation file '%s' not found.\n"
+        "You must specify a valid annotation file in GTF format with <annotation_file>.\n",
+	options->annotation_file);
+    }
   }
 
-  // --histone-names
-  if (strcmp(options->histone_names, "") == 0) {
-    usage(false, "You must specify a valid list of histone names with --histone-names <hnames>\n"
-      "(e.g., '%s').", hnames);
-  }
-  STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
-  int n_histones = get_num_strings(histones);
-  options->histones = histones;
-
-  // rna_source
-  int index = find_index_of_word_in_list("rna_source", options->rna_source, GTF_TYPE_STRINGS, ' ');
-  if (index == -1 || index > 1) {		// only first two types allowed; see gtf-io.h
-    usage(false, "You must specify a valid RNA source type on the command line.\n");
-  }
-  options->rna_source_type = (GTF_TYPE) index;		// strings and types must align!
-
-  // --expression-root
-  remove_trailing_slash(options->expression_root);
-  if (!file_directory(options->expression_root)) {
-    usage(false, "Expression root directory '%s' does not exist or is not a directory.\n"
-      "You must specify a valid expression root directory with --expression-root <erd>.", options->expression_root);
-  }
+  // --transcript-types
+  //	use defaults
 
   // --max-link-distances
   STRING_LIST_T *distances = new_string_list_char_split(',', options->max_link_distances);
@@ -547,102 +530,172 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
     options->max_distances[i] = distance;
     if (distance <= 1) usage(false, "Illegal value for value-%d in --max-link-distances <mlds>: %s\n"
         "Must be > 0.", i+1, get_nth_string(i, distances));
-  } 
+  }
   free_string_list(distances);
-  if (num_distances != n_histones) {
-    usage(false, "There must be the same number of (comma-separated) values in -max-link-distances as -histone-names:\n"
-     "  '%s' (%d) vs '%s' (%d)\n.", options->max_link_distances, num_distances,
-     options->histone_names, n_histones);
+
+  // --max-pvalue
+  if (options->max_pvalue <= 0 || options->max_pvalue > 1) {
+    usage(false, "Illegal value for --max-pvalue <mpv>: %f.  Must be >0 and <=1.\n",
+      options->max_pvalue);
   }
 
-  // --annotation-file-name
-  if (! file_exists(options->annotation_file_name)) {
-    usage(false, "Annotation file '%s' not found.\n"
-      "You must specify a valid annotation file with --annotation-file-name <afile>.", 
-      options->annotation_file_name);
+  // --tissues
+  options->n_tissues = 0;
+  if (strcmp(options->tissues, "") != 0) {
+    STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
+    options->n_tissues = get_num_strings(tissue_names);
+    options->tissue_names = tissue_names;
   }
 
-  // min-feature-count
-  if (options->min_feature_count <= 2) {
-    usage(false, "Illegal value for --min-feature-count <mfc>: %d.  Must be > 2.", 
-      options->min_feature_count);
+  // --histone-root
+  if (strcmp(options->histone_root, "") != 0) {
+    remove_trailing_slash(options->histone_root);
+    if (!file_directory(options->histone_root)) {
+      usage(false, "Histone root directory '%s' does not exist or is not a directory.\n", 
+        options->histone_root);
+    }
+    have_histone_root = true;
   }
 
-  // max-html-pvalue
-  if (options->max_html_pvalue <= 0 || options->max_html_pvalue > 1) {
-    usage(false, "Illegal value for --max-html-pvalue <mhp>: %f.  Must be >0 and <=1.",
-      options->max_html_pvalue);
+  // --histone-names
+  options->n_histones = 0;
+  if (strcmp(options->histone_names, "") != 0) {
+    STRING_LIST_T *histones = new_string_list_char_split(',', options->histone_names);
+    options->n_histones = get_num_strings(histones);
+    options->histones = histones;
   }
 
-  // Determine which tissues to skip for each histone; do so if expression or modification
-  // data is missing for that tissue.
-  options->valid_tissues = (bool **) mm_malloc(sizeof(bool *) * n_histones);
-  int histone_root_len = strlen(options->histone_root);
-  char *eq = "====================";
-  for (i=0; i<n_histones; i++) {
-    char *histone = get_nth_string(i, histones);
-    int n_both = 0;
-    int n_expression = 0;
-    options->valid_tissues[i] = (bool *) mm_malloc(sizeof(bool) * n_tissues);
-    DEBUG_FMT(NORMAL_VERBOSE,
-      "Checking for histone (%s) and expression data for the given tissues...\n\n"
-      "%-20s %10s %10s %10s %10s\n" 
-      "%-20.20s %10.10s %10.10s %10.10s %10.10s\n",
-      histone, "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH", eq, eq, eq, eq, eq);
-    for (j=0; j<n_tissues; j++) {
-      char *tissue = get_nth_string(j, tissue_names);
+  // rna_source
+  if (strcmp(options->rna_source, "") != 0) {
+    int index = find_index_of_word_in_list("rna_source", options->rna_source, GTF_TYPE_STRINGS, ' ');
+    if (index == -1 || index > 1) {		// only first two types allowed; see gtf-io.h
+      usage(false, "You specified an invalid RNA source type on the command line (%s).\n", options->rna_source);
+    }
+    options->rna_source_type = (GTF_TYPE) index;		// strings and types must align!
+    have_rna_source = true;
+  }
 
-      // see if there is a histone file for the current tissue
-      STRING_LIST_T *file_names = get_file_names(options->histone_root, tissue, HISTONE_FILE_NAME_FMT, histone);
-      bool found_histone = (file_names && get_num_strings(file_names));
-      free_string_list(file_names);
+  // --expression-root
+  if (strcmp(options->expression_root, "") != 0) {
+    remove_trailing_slash(options->expression_root);
+    if (!file_directory(options->expression_root)) {
+      usage(false, "Expression root directory '%s' does not exist or is not a directory.\n", options->expression_root);
+    }
+    have_expression_root = true;
+  }
 
-      // see if there is an expression file for the current tissue
-      file_names = get_file_names(options->expression_root, tissue, EXPRESSION_FILE_NAME_FMT, options->rna_source);
-      bool found_expression = (file_names && get_num_strings(file_names));
-      free_string_list(file_names);
+  // See if a tissue panel was specified correctly.
+  if (! (options->n_tissues>0 || have_histone_root || options->n_histones>0 || have_expression_root || have_rna_source) ) {
+    //
+    // No tissue panel.  Check things.
+    //
+    // --max-link-distances
+    if (num_distances > 1) {
+      usage(false, "You may only specify one maximum link distance with --max-link-distances if there is no tissue panel.\n");
+    }
+  } else {
+    //
+    // Have a tissue panel. Check things.
+    //
+    // --max-link-distances
+    if (num_distances != options->n_histones) {
+      usage(false, "There must be the same number of (comma-separated) values in --max-link-distances as --histone-names:\n"
+       "  '%s' (%d) vs '%s' (%d)\n.", options->max_link_distances, num_distances,
+       options->histone_names, options->n_histones);
+    }
+    // --tissues
+    if (options->n_tissues == 0) {
+      usage(false, "You must specify a (comma-separated) list of tissues with --tissues <tissues>.\n");
+    }
+    // --histone-root
+    if (! have_histone_root) {
+      usage(false, "You must specify the root directory containing the histone modification files with --histone-root <hrd>.\n");
+    }
+    // --histone_names
+    if (options->n_histones == 0) {
+      usage(false, "You must specify a valid list of histone names with --histone-names <hnames>.\n");
+    }
+    // --rna-source
+    if (strcmp(options->rna_source, "Cage") != 0 && strcmp(options->rna_source, "LongPap") != 0) {
+      usage(false, "You must specify a valid type or RNA expression data ('Cage' or 'LongPap') with --rna-source <type>.\n");
+    }
+    // --expression-root
+    if (! have_expression_root) {
+      usage(false, "You must specify the root directory containing the RNA expression files with --expression-root <erd>.\n");
+    }
 
-      bool found_both = (found_histone && found_expression);
-      if (found_both) {
-        n_both++;
-        options->valid_tissues[i][j] = true;
-      } else {
-        options->valid_tissues[i][j] = false;
+    //
+    // Determine which tissues to skip for each histone; do so if expression or modification
+    // data is missing for that tissue.
+    //
+    options->valid_tissues = options->n_histones==0 ? NULL : (bool **) mm_malloc(sizeof(bool *) * options->n_histones);
+    int histone_root_len = strlen(options->histone_root);
+    char *eq = "====================";
+    for (i=0; i<options->n_histones; i++) {
+      char *histone = get_nth_string(i, options->histones);
+      int n_both = 0;
+      int n_histone_found = 0;
+      int n_expression_found = 0;
+      options->valid_tissues[i] = (bool *) mm_malloc(sizeof(bool) * options->n_tissues);
+      DEBUG_FMT(NORMAL_VERBOSE,
+	"Checking for histone (%s) and expression data for the given tissues...\n\n"
+	"%-20s %10s %10s %10s %10s\n" 
+	"%-20.20s %10.10s %10.10s %10.10s %10.10s\n",
+	histone, "TISSUE", "HISTONE", "EXPRESSION", "BOTH", "N_BOTH", eq, eq, eq, eq, eq);
+      for (j=0; j<options->n_tissues; j++) {
+	char *tissue = get_nth_string(j, options->tissue_names);
+
+	// see if there is a histone file for the current tissue
+	STRING_LIST_T *file_names = get_file_names(options->histone_root, tissue, HISTONE_FILE_NAME_FMT, histone);
+	bool found_histone = (file_names && get_num_strings(file_names));
+	free_string_list(file_names);
+
+	// see if there is an expression file for the current tissue
+	file_names = get_file_names(options->expression_root, tissue, EXPRESSION_FILE_NAME_FMT, options->rna_source);
+	bool found_expression = (file_names && get_num_strings(file_names));
+	free_string_list(file_names);
+
+	bool found_both = (found_histone && found_expression);
+	if (found_both) {
+	  n_both++;
+	  options->valid_tissues[i][j] = true;
+	} else {
+	  options->valid_tissues[i][j] = false;
+	}
+	if (found_histone) n_histone_found++;
+	if (found_expression) n_expression_found++;
+	DEBUG_FMT(NORMAL_VERBOSE, "%-20s %10s %10s %10s %10d\n",
+	  tissue, found_histone ? "yes" : "no", 
+	  found_expression ? "yes" : "no", found_both ? "yes" : "no", 
+	  n_both);
+      } // tissue
+      DEBUG_MSG(NORMAL_VERBOSE, "\n");
+      // check that there are enough tissues with both expression and histone data
+      if (n_histone_found == 0) {
+	fprintf(stderr,  
+	    "No histone files found.\n"
+	    "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*[broad|narrow]Peak*'\n"
+	    "where <t> is one of the tissues in the list\n\t'%s'.\n",
+	    options->histone_root, histone, options->tissues
+	  );
+	found_error = true;
       }
-      if (found_expression) n_expression++;
-      DEBUG_FMT(NORMAL_VERBOSE, "%-20s %10s %10s %10s %10d\n",
-	tissue, found_histone ? "yes" : "no", 
-	found_expression ? "yes" : "no", found_both ? "yes" : "no", 
-	n_both);
-    } // tissue
-    DEBUG_MSG(NORMAL_VERBOSE, "\n");
-    // check that there are enough tissues with both expression and histone data
-    if (n_both < options->min_feature_count) {
-      if (n_histones == 0) {
-        fprintf(stderr,  
-  	  "No histone files found.\n"
-	  "Based on your command line, histone files must be in the path\n\t'%s/<t>/*%s*[broad|narrow]Peak*'\n."
-	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
-	  options->histone_root, histone, options->tissues
-        );
-      } else if (n_expression == 0) {
-        fprintf(stderr,  
-  	  "No expression files found.\n"
+      if (n_expression_found == 0) {
+	fprintf(stderr,  
+	  "No expression files found.\n"
 	  "Based on your command line, expression files must be in the path\n\t'%s/<t>/*%s*.gtf',\n"
 	  "where <t> is one of the tissues in the list\n\t'%s'.\n",
 	  options->expression_root, options->rna_source,
 	  options->tissues
-        );
-      } else {
-	fprintf(stderr,  
-	  "The number of tissues with both histone and expression data is too small (%d < %d).\n"
-	  "Check that your files are in the correct locations or lower --min-feature-count.\n",
-	  n_both, options->min_feature_count);
+	);
+	found_error = true;
+      } 
+      if (found_error) {
+	fprintf(stderr, "\n"); 
+	usage(false, NULL);
       }
-      fprintf(stderr, "\n"); 
-      usage(false, NULL);
-    }
-  } // histone
+    } // histone
+  } // Tissue panel specified.
 
   // return the command line in a string
   return(get_command_line(argc, argv));
@@ -711,17 +764,16 @@ static void output_html_file(
   jsonwr_property(json, "options");
   jsonwr_start_object_value(json);
   jsonwr_str_prop(json, "locus_file", options->locus_file);
-  jsonwr_str_prop(json, "rna_source", options->rna_source);
+  jsonwr_str_prop(json, "annotation_file", options->annotation_file);
+  jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
+  jsonwr_str_prop(json, "max_link_distances", remove_commas(options->max_link_distances));
+  jsonwr_dbl_prop(json, "max_pvalue", options->max_pvalue);
   jsonwr_str_prop(json, "tissues", remove_commas(options->tissues));
   jsonwr_str_prop(json, "histone_root", options->histone_root);
   jsonwr_str_prop(json, "histone_names", remove_commas(options->histone_names));
-  jsonwr_str_prop(json, "max_link_distances", remove_commas(options->max_link_distances));
+  jsonwr_str_prop(json, "rna_source", options->rna_source);
   jsonwr_str_prop(json, "expression_root", options->expression_root);
-  jsonwr_str_prop(json, "annotation_file_name", options->annotation_file_name);
-  jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
   jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
-  jsonwr_lng_prop(json, "min_feature_count", options->min_feature_count);
-  jsonwr_dbl_prop(json, "max_html_pvalue", options->max_html_pvalue);
   jsonwr_lng_prop(json, "lecat", options->lecat);
   jsonwr_bool_prop(json, "inc_closest_locus", ! options->no_closest_locus);
   jsonwr_bool_prop(json, "inc_closest_tss", ! options->no_closest_tss);
@@ -744,41 +796,47 @@ static void output_html_file(
   int n_sig_links = 0;
   for (i=0; i<n_links; i++) {
     LINK_T *link = link_table->links[i];
-    if (link->corr_pvalue > options->max_html_pvalue) continue;
-    n_sig_links++;
+    // Check if link passes p-value test unless we are outputing CT or CL links
+    if (
+       (link->cnd_pvalue <= options->max_pvalue) ||			// passes p-value test
+       (!options->no_closest_locus && link->closest_locus == 'T') || 	// output a closest locus
+       (!options->no_closest_tss && link->closest_tss == 'T') 		// output a closest TSS 
+    ) {
+      if (link->cnd_pvalue > options->max_pvalue) n_sig_links++;
 
-    char *tss_locus = create_locus_string(link_tss_chrom(link), link_tss_start(link), link_tss_end(link));
-    char *re_locus = create_locus_string(link_re_chrom(link), link_re_start(link), link_re_end(link));
+      char *tss_locus = create_locus_string(link_tss_chrom(link), link_tss_start(link), link_tss_end(link));
+      char *re_locus = create_locus_string(link_re_chrom(link), link_re_start(link), link_re_end(link));
 
-    jsonwr_start_object_value(json);
+      jsonwr_start_object_value(json);
 
-    jsonwr_str_prop(json, "gene_id", link_gene_id(link));
-    jsonwr_str_prop(json, "gene_name", link_gene_name(link));
-    jsonwr_str_prop(json, "tss_id", link_tss_id(link));
-    jsonwr_str_prop(json, "tss_locus", tss_locus);
-    jsonwr_strn_prop(json, "strand", &link_strand(link), 1);
-    jsonwr_dbl_prop(json, "max_expr", link_max_expr(link));
-    jsonwr_str_prop(json, "re_locus", re_locus);
-    jsonwr_dbl_prop(json, "max_hist", link_max_hist(link));
-    jsonwr_dbl_prop(json, "sd_hist", link_sd_hist(link));
-    jsonwr_lng_prop(json, "distance", link->distance);
-    jsonwr_strn_prop(json, "closest_locus", &link->closest_locus, 1);
-    jsonwr_strn_prop(json, "closest_tss", &link->closest_tss, 1);
-    jsonwr_str_prop(json, "histone", get_nth_string(link->i_hist, options->histones));
-    jsonwr_dbl_prop(json, "correlation", link->correlation);
-    jsonwr_dbl_prop(json, "corr_pvalue", link->corr_pvalue);
-    jsonwr_dbl_prop(json, "dist_pvalue", link->distance_pvalue);
-    jsonwr_dbl_prop(json, "cnd_pvalue", link->cnd_pvalue);
-    jsonwr_dbl_prop(json, "cnd_qvalue", link->cnd_qvalue);
+      jsonwr_str_prop(json, "gene_id", link_gene_id(link));
+      jsonwr_str_prop(json, "gene_name", link_gene_name(link));
+      jsonwr_str_prop(json, "tss_id", link_tss_id(link));
+      jsonwr_str_prop(json, "tss_locus", tss_locus);
+      jsonwr_strn_prop(json, "strand", &link_strand(link), 1);
+      jsonwr_dbl_prop(json, "max_expr", link_max_expr(link));
+      jsonwr_str_prop(json, "re_locus", re_locus);
+      jsonwr_dbl_prop(json, "max_hist", link_max_hist(link));
+      jsonwr_dbl_prop(json, "sd_hist", link_sd_hist(link));
+      jsonwr_lng_prop(json, "distance", link->distance);
+      jsonwr_strn_prop(json, "closest_locus", &link->closest_locus, 1);
+      jsonwr_strn_prop(json, "closest_tss", &link->closest_tss, 1);
+      jsonwr_str_prop(json, "histone", options->n_histones == 0 ? "" : get_nth_string(link->i_hist, options->histones));
+      jsonwr_dbl_prop(json, "correlation", link->correlation);
+      jsonwr_dbl_prop(json, "corr_pvalue", link->corr_pvalue);
+      jsonwr_dbl_prop(json, "dist_pvalue", link->distance_pvalue);
+      jsonwr_dbl_prop(json, "cnd_pvalue", link->cnd_pvalue);
+      jsonwr_dbl_prop(json, "qvalue", link->qvalue);
 
-    jsonwr_end_object_value(json);
-    
-    free(tss_locus);
-    free(re_locus);
+      jsonwr_end_object_value(json);
+      
+      free(tss_locus);
+      free(re_locus);
+    }
   }
 
-  DEBUG_FMT(NORMAL_VERBOSE, "Found %d high confidence links (p-value <= %.2f) out of %d links (%.2f%%).\n",
-    n_sig_links, options->max_html_pvalue, n_links, 100*(n_sig_links/(double)n_links));
+  DEBUG_FMT(NORMAL_VERBOSE, "Found %d links passing the p-value threshold (p-value <= %.2f) out of %d links (%.2f%%).\n",
+    n_sig_links, options->max_pvalue, n_links, 100*(n_sig_links/(double)n_links));
 
   // Finish writing the links.
   jsonwr_end_array_value(json);
@@ -1122,7 +1180,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
   DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_valid-n_loci);
 
   // Create array of loci objects (element and its histone state).
-  int n_tissues = get_num_strings(options->tissue_names);
+  int n_tissues = options->n_tissues;
   LOCUS_T *loci = mm_malloc(sizeof(LOCUS_T) * n_loci);
   for (i=0; i<n_loci; i++) {
     loci[i].reg_el = reg_els[i];		// pointer to the BED entry for this locus
@@ -1168,7 +1226,7 @@ static LINK_T *create_link(
   link->corr_pvalue = 1;
   link->distance_pvalue = 1;
   link->cnd_pvalue = 1;
-  link->cnd_qvalue = 1;
+  link->qvalue = 1;
   link->distance = link_strand(link) == '+' ? distance : -distance;
   link->closest_locus = 'F';
   link->closest_tss = 'F';
@@ -1188,7 +1246,7 @@ static void finish_link_table(
   int n_links = link_table->n_links;
   int n_perms = link_table->n_perms;
   LINK_T **links = link_table->links;
-  int n_histones = get_num_strings(options->histones);
+  int n_histones = options->n_histones;
   HASH_TABLE_ENTRY *hte;
 
   // Check if any links were found.
@@ -1203,60 +1261,77 @@ static void finish_link_table(
   if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_abs_correlation);
 
   //
-  // Get the q-value of the link score.
+  // Get the p-values and the q-value of the link score.
   //
-  DEBUG_FMT(NORMAL_VERBOSE, "  Computing q-values for %d link scores\n", n_links);
   ARRAY_T *scores = NULL;
-  ARRAY_T *null_scores = NULL;
-  for (i_hist=0; i_hist<n_histones; i_hist++) {
-    scores = resize_array(scores, n_links);
-    null_scores = resize_array(null_scores, n_links*n_perms);
-    int n_scores = 0;
-    int n_null = 0;
-    char *histone = get_nth_string(i_hist, options->histones);
-    // Copy the scores and null scores into the arrays for the current histone
-    // where "score" is the absolute value of the correlation.
+  DEBUG_FMT(NORMAL_VERBOSE, "  Computing p-values and q-values for %d links\n", n_links);
+  if (n_histones == 0) {
+    // No tissue panel.
     for (i=0; i<n_links; i++) {
       LINK_T *link = links[i];
-      if (link->i_hist == i_hist) {
-        set_array_item(n_scores++, fabs(link->correlation), scores);
-        for (j=0; j<n_perms; j++) {
-          set_array_item(n_null++, fabs(link->perm_correlation[j]), null_scores);
-        }
+      // Compute distance "p-value" and use it for CnD p-value as well.
+      int max_distance = options->max_distances[0];
+      int d = abs(link->distance);		// absolute value of distance from edge of RE to TSS
+      int w = link_re_width(link);		// width or RE
+      link->correlation = 0;
+      link->corr_pvalue = 1;
+      link->distance_pvalue = MIN(1, (2.0*d + w) / (2.0*max_distance + w));
+      link->cnd_pvalue = link->distance_pvalue;
+    } // link
+    DEBUG_FMT(NORMAL_VERBOSE, "Estimated %d Distance p-values.\n", n_links);
+  } else {
+    // Have a tissue panel.
+    ARRAY_T *null_scores = NULL;
+    for (i_hist=0; i_hist<n_histones; i_hist++) {
+      scores = resize_array(scores, n_links);
+      null_scores = resize_array(null_scores, n_links*n_perms);
+      int n_scores = 0;
+      int n_null = 0;
+      char *histone = get_nth_string(i_hist, options->histones);
+      // Copy the scores and null scores into the arrays for the current histone
+      // where "score" is the absolute value of the correlation.
+      for (i=0; i<n_links; i++) {
+	LINK_T *link = links[i];
+	if (link->i_hist == i_hist) {
+	  set_array_item(n_scores++, fabs(link->correlation), scores);
+	  for (j=0; j<n_perms; j++) {
+	    set_array_item(n_null++, fabs(link->perm_correlation[j]), null_scores);
+	  }
+	}
       }
-    }
-    DEBUG_FMT(NORMAL_VERBOSE, "    Computed %d link correlations for histone %s.\n", n_scores, histone);
-    DEBUG_FMT(NORMAL_VERBOSE, "    Computed %d null link correlations for histone %s.\n", n_null, histone);
+      DEBUG_FMT(NORMAL_VERBOSE, "    Computed %d link correlations for histone %s.\n", n_scores, histone);
+      DEBUG_FMT(NORMAL_VERBOSE, "    Computed %d null link correlations for histone %s.\n", n_null, histone);
 
-    scores = resize_array(scores, n_scores);
-    null_scores = resize_array(null_scores, n_null);
-    // Convert the scores to p-values using the null scores.
-    // This will sort the score array, but it is already sorted so that is OK.
-    convert_scores_to_pvalues(false, scores, null_scores);
-    DEBUG_MSG(NORMAL_VERBOSE, "(Scores are the absolute values of the link correlations.)\n");
-    // Save the p-value, distance_pvalue and cnd_pvalue for each link.
-    int max_distance = options->max_distances[i_hist];
-    int i_score = 0;
-    for (i=0; i<n_links; i++) {
-      LINK_T *link = links[i];
-      if (link->i_hist == i_hist) {
-        link->corr_pvalue = get_array_item(i_score, scores);
-	// Compute distance "p-value" and the p-value of the product of p-values.
-        int d = abs(link->distance);		// absolute value of distance from edge of RE to TSS
-        int w = link_re_width(link);		// width or RE
-        link->distance_pvalue = MIN(1, (2.0*d + w) / (2.0*max_distance + w));
-        link->cnd_pvalue = qfast(2, link->corr_pvalue * link->distance_pvalue);
-        i_score++;
+      scores = resize_array(scores, n_scores);
+      null_scores = resize_array(null_scores, n_null);
+      // Convert the scores to p-values using the null scores.
+      // This will sort the score array, but it is already sorted so that is OK.
+      convert_scores_to_pvalues(false, scores, null_scores);
+      DEBUG_MSG(NORMAL_VERBOSE, "(Scores are the absolute values of the link correlations.)\n");
+      // Save the p-value, distance_pvalue and cnd_pvalue for each link.
+      int max_distance = options->max_distances[i_hist];
+      int i_score = 0;
+      for (i=0; i<n_links; i++) {
+	LINK_T *link = links[i];
+	if (link->i_hist == i_hist) {
+	  link->corr_pvalue = get_array_item(i_score, scores);
+	  // Compute distance "p-value" and the p-value of the product of p-values.
+	  int d = abs(link->distance);		// absolute value of distance from edge of RE to TSS
+	  int w = link_re_width(link);		// width or RE
+	  link->distance_pvalue = MIN(1, (2.0*d + w) / (2.0*max_distance + w));
+	  link->cnd_pvalue = qfast(2, link->corr_pvalue * link->distance_pvalue);
+	  i_score++;
+	}
       }
-    }
-    DEBUG_FMT(NORMAL_VERBOSE, "Estimated %d p-values for histone %s.\n", i_score, histone);
-  } // histone
+      DEBUG_FMT(NORMAL_VERBOSE, "Estimated %d p-values for histone %s.\n", i_score, histone);
+    } // histone
+  } // tissue panel
 
   // Convert the CnD p-values to q-values.
-  DEBUG_MSG(NORMAL_VERBOSE, "Converting CnD p-values to q-values.\n");
-  // Sort the link table by p-value.
+  DEBUG_FMT(NORMAL_VERBOSE, "Converting %s p-values to q-values.\n", n_histones==0 ? "Distance" : "CnD");
+  // Sort the link table by CnD p-value (will be = Distance p-values if no tissue panel).
   if (n_links > 0) qsort(links, n_links, sizeof(LINK_T *), compare_cnd_pvalues);
-  // Copy the CnD p-values into the scores array.
+  // Copy the CnD p-values into the scores array (will be = Distance p-values if no tissue panel).
   scores = resize_array(scores, n_links);
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
@@ -1274,11 +1349,10 @@ static void finish_link_table(
     scores,			// p-values
     NULL			// No sampled p-values provided
   );
-  // Save the CnD qvalues.
+  // Save the qvalues.
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    double qvalue = get_array_item(i, scores);
-    link->cnd_qvalue = qvalue;
+    link->qvalue = get_array_item(i, scores);
   }
 
 } // finish_link_table
@@ -1333,52 +1407,59 @@ static void output_links_tsv_file(
     "Closest_TSS\t"
     "Histone\t"
     "Correlation\t"
-    "Corr_P_Value\t"
-    "Dist_P_Value\t"
+    "Correlation_P_Value\t"
+    "Distance_P_Value\t"
     "CnD_P_Value\t"
-    "CnD_Q_Value\t"
+    "CnD_Q_Value"
     "\n");
 
   // Print lines.
   for (i=0; i<n_links; i++) {
     LINK_T *link = links[i];
-    fprintf(outfile,
-      "%s\t"	// gene_id
-      "%s\t"	// gene_name
-      "%s\t"	// tss_id
-      "%s:%ld-%ld\t"	// tss_chrom:tss_start-tss_end
-      "%c\t"	// strand
-      "%0.2f\t"	// max_expr
-      "%s:%ld-%ld\t"	// re_chrom:re_start-re_end
-      "%0.2f\t"	// max_hist
-      "%d\t"	// distance
-      "%c\t"	// closest_locus
-      "%c\t"	// closest_tss
-      "%s\t"	// histone
-      "%0.8f\t"	// correlation
-      "%0.3e\t" // corr_pvalue
-      "%0.3e\t"	// distance_pvalue
-      "%0.3e\t"	// cnd_pvalue
-      "%0.3e\t"	// cnd_qvalue
-      "\n",
-      link_gene_id(link), 
-      link_gene_name(link),
-      link_tss_id(link), 
-      link_tss_chrom(link), link_tss_start(link), link_tss_end(link),  // tss_locus
-      link_strand(link),
-      link_max_expr(link),
-      link_re_chrom(link), link_re_start(link), link_re_end(link),	// re_locus
-      link_max_hist(link),
-      link->distance,
-      link->closest_locus, 
-      link->closest_tss,
-      get_nth_string(link->i_hist, options->histones), 			// histone
-      link->correlation, 
-      link->corr_pvalue,
-      link->distance_pvalue,
-      link->cnd_pvalue,
-      link->cnd_qvalue
+    // Check if link passes p-value test unless we are outputing CT or CL links
+    if (
+       (link->cnd_pvalue <= options->max_pvalue) ||			// passes p-value test
+       (!options->no_closest_locus && link->closest_locus == 'T') || 	// output a closest locus
+       (!options->no_closest_tss && link->closest_tss == 'T') 		// output a closest TSS 
+    ) {
+      fprintf(outfile,
+	"%s\t"		// gene_id
+	"%s\t"		// gene_name
+	"%s\t"		// tss_id
+	"%s:%ld-%ld\t"	// tss_chrom:tss_start-tss_end
+	"%c\t"		// strand
+	"%0.2f\t"	// max_expr
+	"%s:%ld-%ld\t"	// re_chrom:re_start-re_end
+	"%0.2f\t"	// max_hist
+	"%d\t"		// distance
+	"%c\t"		// closest_locus
+	"%c\t"		// closest_tss
+	"%s\t"		// histone
+	"%0.8f\t"	// correlation
+	"%0.3e\t" 	// corr_pvalue
+	"%0.3e\t"	// distance_pvalue
+	"%0.3e\t"	// cnd_pvalue
+	"%0.3e"		// qvalue
+	"\n",
+	link_gene_id(link), 
+	link_gene_name(link),
+	link_tss_id(link), 
+	link_tss_chrom(link), link_tss_start(link), link_tss_end(link),  // tss_locus
+	link_strand(link),
+	link_max_expr(link),
+	link_re_chrom(link), link_re_start(link), link_re_end(link),	// re_locus
+	link_max_hist(link),
+	link->distance,
+	link->closest_locus, 
+	link->closest_tss,
+	options->n_histones == 0 ? "" :get_nth_string(link->i_hist, options->histones),	// histone
+	link->correlation, 
+	link->corr_pvalue,
+	link->distance_pvalue,
+	link->cnd_pvalue,
+	link->qvalue
     );
+  }
   } // link
   print_command_line(outfile, commandline);
   fclose(outfile);
@@ -1389,7 +1470,7 @@ static void output_links_tsv_file(
  *************************************************************************/
 static int update_link_table(
   TGENE_OPTIONS_T *options,
-  int i_hist,			// current histone index
+  int i_hist,			// current histone index; -1 = distance only
   LOCUS_TABLE_T *locus_table,
   TRANSCRIPT_TABLE_T *transcript_table,
   LINK_TABLE_T *link_table
@@ -1400,17 +1481,21 @@ static int update_link_table(
   LOCUS_T *loci = locus_table->loci;
   int n_transcripts = transcript_table->n_transcripts;
   TRANSCRIPT_T *transcripts = transcript_table->transcripts;
-  char *histone_name = get_nth_string(i_hist, options->histones);
-  int max_distance = options->max_distances[i_hist];
+  char *histone_name = (i_hist == -1) ? "" : get_nth_string(i_hist, options->histones);
+  int max_distance = options->max_distances[(i_hist == -1) ? 0 : i_hist];
   int first_link_index = link_table->n_links;	// save index of first added link
   TRANSCRIPT_T *transcript;
   LOCUS_T *locus;
 
-  DEBUG_FMT(NORMAL_VERBOSE, "  Histone: %s Distance: %d\n", histone_name, max_distance);
+  if (i_hist == -1) {
+    DEBUG_FMT(NORMAL_VERBOSE, "  Distance: %d\n", max_distance);
+  } else {
+    DEBUG_FMT(NORMAL_VERBOSE, "  Histone: %s Distance: %d\n", histone_name, max_distance);
+  }
 
   //
   // Find the closest loci for each TSS.  Save distances in a hash table.
-  // Add links to table if they satisfy the expression and distance criteria.
+  // Add links to table if they satisfy the distance criteria.
   // Add links to all closest loci unless --no-closest-loci given.
   //
   DEBUG_MSG(NORMAL_VERBOSE, "  Finding the closest loci to each TSS and creating links.\n");
@@ -1537,6 +1622,7 @@ static int update_link_table(
   int closest_trans_i = -1;
   for (locus_i=trans_i=0; locus_i<n_loci; locus_i++) {
     LOCUS_T *locus = &loci[locus_i];		// current locus
+    locus->num_closest_tss_links = 0;		// number of closest TSS links to this locus
 
     // Back up TSS to previous best.
     if (closest_trans_i != -1) trans_i = closest_trans_i;
@@ -1621,6 +1707,7 @@ static int update_link_table(
       // This link is to a closest TSS; label it.
       if (labs(link->distance) == labs(*shortest_distance_ptr)) {
         link->closest_tss = 'T';
+        link->locus->num_closest_tss_links++;			// Number of links to closest TSSes to this locus
       }
     } else {
       fprintf(stderr, "Error: Couldn't find locus %s in the closest TSS hash table.\n", key);
@@ -1659,12 +1746,14 @@ static void get_histone_levels(
   LINK_T **links = link_table->links;
 
   // Mark which loci are used in links for this histone.
-  for (i=0; i<n_loci; i++) loci[i].used_in_link = false;
-  for (i=first_link_index; i<n_links; i++) links[i]->locus->used_in_link = true;
+  for (i=0; i<n_loci; i++) {
+    loci[i].used_in_link = 0;
+  }
+  for (i=first_link_index; i<n_links; i++) links[i]->locus->used_in_link++;
 
   // Set the histone levels to 0 for all loci used in links.
   for (i=0; i<n_loci; i++) {
-    if (loci[i].used_in_link) for (j=0; j<n_tissues; j++) loci[i].histone_level[j] = 0;
+    if (loci[i].used_in_link > 0) for (j=0; j<n_tissues; j++) loci[i].histone_level[j] = 0;
     loci[i].max_hist = 0;	// will hold maximum level for this histone
   }
 
@@ -1721,7 +1810,7 @@ static void get_histone_levels(
 	// overlaps or is downstream of the bed entry.
 	int overlap;
 	for ( ; locus_i < n_loci; locus_i++) {
-          if (loci[locus_i].used_in_link) {
+          if (loci[locus_i].used_in_link > 0) {
 	    overlap = locus_to_bed_overlap(&loci[locus_i], bed_entry);
 	    if (overlap >= 0) break;
           }
@@ -1738,7 +1827,7 @@ static void get_histone_levels(
 	  if (++current_locus_i == n_loci) {
 	    break;
 	  } else { 				// update overlap
-            if (loci[current_locus_i].used_in_link) {
+            if (loci[current_locus_i].used_in_link > 0) {
 	      overlap = locus_to_bed_overlap(&loci[current_locus_i], bed_entry);
             } else {
               overlap = -1;
@@ -1753,7 +1842,7 @@ static void get_histone_levels(
     int locus_i;
     for (locus_i=0; locus_i<n_loci; locus_i++) {
       LOCUS_T *locus = &loci[locus_i];
-      if (locus->used_in_link) {
+      if (locus->used_in_link > 0) {
         if (locus->histone_level[tissue_i] > locus->max_hist) locus->max_hist = locus->histone_level[tissue_i];
       }
     }
@@ -1767,14 +1856,14 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   TGENE_OPTIONS_T *options
 ) {
   int i, j, tissue_i;
-  int n_tissues = get_num_strings(options->tissue_names);
-  char *file_name = options->annotation_file_name;
+  int n_tissues = options->n_tissues;
+  char *file_name = options->annotation_file;
   bool have_tss_info = false;
 
   // Read the annotation file.
   FILE *annotation_file;
   if ((annotation_file = fopen(file_name, "r")) == NULL) {
-    die("Unable to open annotation file \"%s\" for reading.\n", options->annotation_file_name);
+    die("Unable to open annotation file \"%s\" for reading.\n", options->annotation_file);
   }
   GTF_ENTRY_T **annotations = NULL;		// array of gtf entry pointers
   DEBUG_FMT(NORMAL_VERBOSE, "Reading the annotation file '%s'.\n", file_name); 
@@ -1782,7 +1871,7 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   // RefSeq GTF is in closed format.
   int n_entries = read_gtf_file(annotation_file, false, GENCODE, &annotations);
   if (n_entries <= 0) {
-    fprintf(stderr, "\nNo valid entries found in GTF annotation file '%s'.\n", options->annotation_file_name);
+    fprintf(stderr, "\nNo valid entries found in GTF annotation file '%s'.\n", options->annotation_file);
     fprintf(stderr, "\nNo output was generated.\n");
     exit(1);
   }
@@ -1800,8 +1889,10 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   
   // Create an array of transcript objects
   // and create a hash table to index it by transcript_id.
+  // (Each entry in the hash table is a linked list of transcript ID pointers.)
   // Mark transcripts that are not for allowed transcript type(s).
   TRANSCRIPT_T *transcripts = mm_malloc(sizeof(TRANSCRIPT_T) * n_entries);
+//FIXME destroy lists?
   HASH_TABLE ht_transcripts = n_entries > 0 ? hash_create(n_entries, NULL) : NULL;
   DEBUG_FMT(NORMAL_VERBOSE, "Creating the transcript table with %d entries.\n", n_entries); 
   bool non_unique_ids = false;
@@ -1815,10 +1906,9 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     // Create empty gene_name if necessary.
     if (annotations[i]->gene_name == NULL) annotations[i]->gene_name = mm_calloc(1, sizeof(char));
 
-    // Set the transcript_id to the gene_id if using gene_ids.
-    if (options->use_gene_ids) {
-      annotations[i]->transcript_id = annotations[i]->gene_id;
-    } else if (!have_tss_info) {
+    // Find out if the GTF file contains different values for TSS and Gene ID.
+    // This is useful to determine if the TSS column should be displayed.
+    if (!have_tss_info) {
       char *tss_id = annotations[i]->transcript_id;
       char *gene_id = annotations[i]->gene_id;
       if (strcmp(tss_id, gene_id)) have_tss_info = true;
@@ -1826,27 +1916,35 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
     transcripts[i].annotation = annotations[i];	// pointer to the annotation entry for this transcript 
     transcripts[i].valid_type = hash_lookup_str(annotations[i]->transcript_type, ht_allowed_types);
     // will hold the expression per tissue
-    transcripts[i].expr = (double *) mm_calloc(n_tissues, sizeof(double));
+    transcripts[i].expr = n_tissues==0 ? NULL : (double *) mm_calloc(n_tissues, sizeof(double));
     transcripts[i].max_expr = 0;		// records the max expression of transcript across tissues
     
-    char *id = annotations[i]->transcript_id;
+    // Make sure the transcript IDs are unique (unless -use-gene-ids given).
+    // Store a list of transcript IDs associated with the gene_id if -use-gene-ids given.
+    // Otherwise the list should just have one entry.
+    char *id = (options->use_gene_ids) ? annotations[i]->gene_id : annotations[i]->transcript_id;
     HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
     if (hte) {
-      // non-unique allowed if using gene_ids but mark this as invalid
+      // non-unique allowed if using gene_ids
       if (options->use_gene_ids) {	
-        transcripts[i].valid_type = false;
+        // Add this transcript_id to the list for the gene_id.
+        LINKLST_T *tr_list = (LINKLST_T *) hash_get_entry_value(hte);
+        linklst_push(&transcripts[i], tr_list);
       } else {
         non_unique_ids = true;
 	fprintf(stderr, "Error: Annotation file entry %d contains the non-unique transcript_id \"%s\".\n", i, id);
       }
     } else {
-      hash_insert_str_value(id, &transcripts[i], ht_transcripts);
+      // Create a list of transcript IDs (just one ID unless --use-gene-ids given).
+      LINKLST_T *tr_list = linklst_create();
+      linklst_push(&transcripts[i], tr_list);
+      hash_insert_str_value(id, tr_list, ht_transcripts);
     }
   } // entry
   if (non_unique_ids) exit(1);
 
   // Read in the expression files for each tissue.
-  DEBUG_FMT(NORMAL_VERBOSE, "  Reading in the expression files for %d tissues.\n", n_tissues); 
+  if (n_tissues > 0) DEBUG_FMT(NORMAL_VERBOSE, "  Reading in the expression files for %d tissues.\n", n_tissues); 
   for (tissue_i=0; tissue_i<n_tissues; tissue_i++) {
     char *tissue = get_nth_string(tissue_i, options->tissue_names);
 
@@ -1881,29 +1979,26 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
 
     // Add the expression data for this tissue to each valid transcript.
     for (j=0; j<n_expr; j++) {
+
       GTF_ENTRY_T *entry = expression[j];
       char *id = entry->transcript_id;
       HASH_TABLE_ENTRY *hte = hash_lookup_str(id, ht_transcripts);
       if (! hte) {
 	fprintf(stderr, "Error: Unknown transcript_id '%s' at line %d in expression file %s\n", id, j+1, file_name);
       } else {
-        TRANSCRIPT_T *transcript = (TRANSCRIPT_T *) hash_get_entry_value(hte);
-        if (transcript->valid_type) {
-          if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
-          transcript->expr[tissue_i] = entry->expr;
-          if (entry->expr > transcript->max_expr) transcript->max_expr = entry->expr;
-           // Overwrite the start and end positions of the annotation object if using gene_ids.
-           if (options->use_gene_ids) {
-             // Convert transcript to TSS only.
-	     if (entry->strand == '+') {
-	       get_transcript_start(transcript) = entry->start;
-	       get_transcript_end(transcript) = entry->start;
-	     } else {
-	       get_transcript_start(transcript) = entry->end;
-	       get_transcript_end(transcript) = entry->end;
-             }
-           }
-        } // valid type
+        // Get the list of transcript_ids associated with this expression's ID (which
+	// could be the same as the gene_id, in which case --use-gene-ids must be given).
+        LINKLST_T *tr_list = (LINKLST_T *) hash_get_entry_value(hte);
+        LL_LINK_T *ll_link = linklst_first(tr_list);
+        // Update the expression for each transcript in the ID's list.
+        for ( ; ll_link; ll_link = linklst_next(ll_link)) { 
+          TRANSCRIPT_T *transcript = (TRANSCRIPT_T *) linklst_get(ll_link);
+	  if (transcript->valid_type) {
+	    if (transcript->expr == NULL) transcript->expr = (double *) mm_calloc(n_tissues, sizeof(double));
+	    transcript->expr[tissue_i] = entry->expr;
+	    if (entry->expr > transcript->max_expr) transcript->max_expr = entry->expr;
+	  } // valid type
+        } // transcripts associated with this ID (could be transcript_id or gene_id)
       } // known transcript
       // Free the expression entry.
       free_gtf_entry(entry);
@@ -1927,11 +2022,6 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
 
   // Create a new hash table from transcript_id to (sorted) transcript.
   hash_destroy(ht_transcripts);
-  ht_transcripts = n_valid > 0 ? hash_create(n_valid, NULL) : NULL;
-  for (i=0; i<n_valid; i++) {
-    char *id = transcripts[i].annotation->transcript_id;
-    hash_insert_str_value(id, &transcripts[i], ht_transcripts);
-  }
   
   // free stuff
   hash_destroy(ht_allowed_types);
@@ -1942,7 +2032,6 @@ static TRANSCRIPT_TABLE_T *create_transcript_table(
   transcript_table->n_tissues = n_tissues;
   transcript_table->annotations = annotations;
   transcript_table->transcripts = transcripts;
-  transcript_table->ht = ht_transcripts;
   transcript_table->have_tss_info = have_tss_info;
   return(transcript_table);
 } // create_transcript_table
@@ -2140,7 +2229,7 @@ static void output_histone_tsv_file(
   fprintf(lt_file, "\n");
   for (i=0; i<locus_table->n_loci; i++) {
     LOCUS_T *locus = &locus_table->loci[i];
-    if (locus->used_in_link == false) continue;
+    if (locus->used_in_link == 0) continue;
     fprintf(lt_file, "%s:%ld-%ld", locus->reg_el->chrom, locus->reg_el->chrom_start, locus->reg_el->chrom_end);
     for (int j=0; j<locus_table->n_tissues; j++) {
       fprintf(lt_file, "\t%0.4f", locus->histone_level[j]);
@@ -2238,41 +2327,49 @@ int main(int argc, char *argv[]) {
 
   // Read in the annotation file and expression files to create the transcript table.
   TRANSCRIPT_TABLE_T *transcript_table = create_transcript_table(&options);
-  // Print the transcript vs. tissue expression TSV file.
-  output_transcript_tsv_file(&options, "TrExp", transcript_table);
-  // Add noise to transcripts.
-  if (! options.no_noise) add_transcript_noise(&options, transcript_table);
-  // Print the transcript vs. tissue expression+noise TSV file.
-  output_transcript_tsv_file(&options, "TrExp+noise", transcript_table);
-  // Convert the expression levels to log(1+expr).
-  log_convert_transcript_table(&options, transcript_table);
+  if (options.n_tissues > 0) {	// Tissue panel provided.
+    // Print the transcript vs. tissue expression TSV file.
+    output_transcript_tsv_file(&options, "TrExp", transcript_table);
+    // Add noise to transcripts.
+    if (! options.no_noise) add_transcript_noise(&options, transcript_table);
+    // Print the transcript vs. tissue expression+noise TSV file.
+    output_transcript_tsv_file(&options, "TrExp+noise", transcript_table);
+    // Convert the expression levels to log(1+expr).
+    log_convert_transcript_table(&options, transcript_table);
+  }
 
   // Initialize the link table.
   LINK_TABLE_T link_table;
   link_table.n_links = 0;
   link_table.links = NULL;
   link_table.n_perms = N_PERMS;
-  link_table.have_tss_info = transcript_table->have_tss_info && !options.use_gene_ids;
+  link_table.have_tss_info = transcript_table->have_tss_info;
 
   // Add links to link table for each histone; (needed because max distance can vary)
-  int n_histones = get_num_strings(options.histones);
-  DEBUG_FMT(NORMAL_VERBOSE, "Creating the link table for %d histone type(s).\n", n_histones);
-  for (int i_hist=0; i_hist<n_histones; i_hist++) {
-    // Initialize links for this histone.
-    int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
-    // Compute histone levels for loci used in this histone's links.
-    get_histone_levels(&options, i_hist, locus_table, &link_table, first_link_index);
-    // Print histone TSV file.
-    output_histone_tsv_file(&options, "HistLev", i_hist, locus_table);
-    // Add noise to histone levels.
-    if (! options.no_noise) add_histone_noise(&options, locus_table);
-    // Print histone+noice TSV file.
-    output_histone_tsv_file(&options, "HistLev+noise", i_hist, locus_table);
-    // Convert the histone levels to log(1+histone_level).
-    log_convert_locus_table(&options, locus_table);
-    // Compute correlations and scores for this histone's links.
-    get_correlations(&options, i_hist, first_link_index, &link_table);
-  } // histone
+  int n_histones = options.n_histones;
+  if (n_histones == 0) {
+    DEBUG_MSG(NORMAL_VERBOSE, "Creating the link table based on distance alone.\n");
+    // Initialize links.
+    int first_link_index = update_link_table(&options, -1, locus_table, transcript_table, &link_table);
+  } else {
+    DEBUG_FMT(NORMAL_VERBOSE, "Creating the link table for %d histone type(s).\n", n_histones);
+    for (int i_hist=0; i_hist<n_histones; i_hist++) {
+      // Initialize links for this histone.
+      int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
+      // Compute histone levels for loci used in this histone's links.
+      get_histone_levels(&options, i_hist, locus_table, &link_table, first_link_index);
+      // Print histone TSV file.
+      output_histone_tsv_file(&options, "HistLev", i_hist, locus_table);
+      // Add noise to histone levels.
+      if (! options.no_noise) add_histone_noise(&options, locus_table);
+      // Print histone+noice TSV file.
+      output_histone_tsv_file(&options, "HistLev+noise", i_hist, locus_table);
+      // Convert the histone levels to log(1+histone_level).
+      log_convert_locus_table(&options, locus_table);
+      // Compute correlations and scores for this histone's links.
+      get_correlations(&options, i_hist, first_link_index, &link_table);
+    } // histone
+  }
 
   // Finish the link table.
   finish_link_table(&options, &link_table);
@@ -2283,8 +2380,8 @@ int main(int argc, char *argv[]) {
 
   // Free stuff
   myfree(commandline);
-  free_string_list(options.tissue_names);
-  free_string_list(options.histones);
+  if (options.n_tissues > 0) free_string_list(options.tissue_names);
+  if (options.n_histones > 0) free_string_list(options.histones);
 
   DEBUG_MSG(NORMAL_VERBOSE, "Program ends correctly.\n");
   return EXIT_SUCCESS;

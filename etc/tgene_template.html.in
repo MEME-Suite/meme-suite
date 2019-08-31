@@ -87,8 +87,8 @@
       <p><script>print_tgene_doc_para("pop_cnd_pvalue", 'cnd-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_cnd_qvalue">
-      <p><script>print_tgene_doc_para("pop_cnd_qvalue", 'cnd-qvalue')</script></p>
+    <div class="pop_content" id="pop_qvalue">
+      <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -186,9 +186,12 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (CnD <i>p</i>-value &le; <span id="ins_cnd_pvalue"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)</h4>
           <script>
-            $("ins_cnd_pvalue").innerHTML = data['options']['max_html_pvalue'];
+            $("ins_pvalue_type").innerHTML = data['options']['tissues'] == "" ? "Distance" : "CnD";
+            $("ins_max_pvalue").innerHTML = data['options']['max_pvalue'];
+            $("ins_inc_ct").innerHTML = data['options']['inc_closest_tss'] ? ", or CT is 'T'" : "";
+            $("ins_inc_cl").innerHTML = data['options']['inc_closest_locus'] ? ", or CL is 'T'" : "";
           </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
@@ -203,11 +206,11 @@
                   onclick="help_popup(this, 'pop_tss_locus')"></div></th>
               <th class='col_strand'>Strand<br><div class="help"
                   onclick="help_popup(this, 'pop_strand')"></div></th>
-              <th class='col_max_expr'>Maximum<br>Expression<br><div class="help"
+              <th class='col_max_expr tissue_panel'>Maximum<br>Expression<br><div class="help"
                   onclick="help_popup(this, 'pop_max_expr')"></div></th>
               <th class='col_re_locus'>RE Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
-              <th class='col_max_hist'>Maximum<br>Histone<br>Level<br><div class="help"
+              <th class='col_max_hist tissue_panel'>Maximum<br>Histone<br>Level<br><div class="help"
                   onclick="help_popup(this, 'pop_max_hist')"></div></th>
               <th class="col_distance">Distance<br><div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
@@ -215,20 +218,20 @@
                   onclick="help_popup(this, 'pop_closest_locus')"></div></th>
               <th class="col_closest_tss">CT<br><div class="help"
                   onclick="help_popup(this, 'pop_closest_tss')"></div></th>
-              <th class="col_histone">Histone<br><div class="help"
+              <th class="col_histone tissue_panel">Histone<br><div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
-              <th class="col_correlation">Correlation<br><div class="help"
+              <th class="col_correlation tissue_panel">Correlation<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
-              <th class="col_correlation_sign">Corr.<br>Sign<br><div class="help"
+              <th class="col_correlation_sign tissue_panel">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_corr_pvalue">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+              <th class="col_corr_pvalue tissue_panel">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_corr_pvalue')"></div></th>
-              <th class="col_dist_pvalue">Dist.<br>p-value<br><div class="help"
+              <th class="col_dist_pvalue">Distance<br>p-value<br><div class="help"
                   onclick="help_popup(this, 'pop_dist_pvalue')"></div></th>
-              <th class="col_cnd_pvalue">CnD<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+              <th class="col_cnd_pvalue tissue_panel">CnD<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_cnd_pvalue')"></div></th>
-              <th class="col_cnd_qvalue">CnD<br>q-value<br><div class="help"
-                  onclick="help_popup(this, 'pop_cnd_qvalue')"></div></th>
+              <th class="col_qvalue">q-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_qvalue')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -307,7 +310,7 @@
               <input type="text" id="filter_re_locus" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_max_expr" value="1" 
               onclick="toggle_filter(this, 'filter_max_expr')" >
               <label for="filter_max_expr" 
@@ -315,7 +318,7 @@
               <input type="number" id="filter_max_expr" value="0" size="5" min="0" step="1"
               onkeypress="num_keys(event); update_filter(event)">
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_max_hist" value="1" 
               onclick="toggle_filter(this, 'filter_max_hist')" >
               <label for="filter_max_hist" 
@@ -356,14 +359,14 @@
             </div>
             <div >
               <input type="checkbox" id="filter_on_closest_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_closest_tss')">
+              onclick="toggle_filter(this, 'filter_closest_tss')" checked>
               <label for="filter_closest_tss" 
                 onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
                 >CT (Closest TSS) matches</label>
-              <input type="text" id="filter_closest_tss" value=".*" size="8" 
+              <input type="text" id="filter_closest_tss" value="T" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_histone" value="1" 
               onclick="toggle_filter(this, 'filter_histone')">
               <label for="filter_histone" 
@@ -372,7 +375,7 @@
               <input type="text" id="filter_histone" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_correlation_sign" value="1" 
               onclick="toggle_filter(this, 'filter_correlation_sign')">
               <label for="filter_on_correlation_sign"
@@ -381,7 +384,7 @@
               <input type="text" id="filter_correlation_sign" value="+" size="1" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_corr_pvalue" value="1" 
               onclick="toggle_filter(this, 'filter_corr_pvalue')">
               <label for="filter_corr_pvalue"
@@ -399,7 +402,7 @@
               <input type="text" id="filter_dist_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_cnd_pvalue" value="1" 
               onclick="toggle_filter(this, 'filter_cnd_pvalue')">
               <label for="filter_cnd_pvalue"
@@ -409,12 +412,12 @@
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_cnd_qvalue" value="1" 
-              onclick="toggle_filter(this, 'filter_cnd_qvalue')">
-              <label for="filter_cnd_qvalue"
-                onclick="enable_filter('filter_on_cnd_qvalue', 'filter_cnd_qvalue')"
-                >CnD q-value &le;</label>
-              <input type="text" id="filter_cnd_qvalue" value="1" size="7" 
+              <input type="checkbox" id="filter_on_qvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_qvalue')">
+              <label for="filter_qvalue"
+                onclick="enable_filter('filter_on_qvalue', 'filter_qvalue')"
+                >q-value &le;</label>
+              <input type="text" id="filter_qvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
@@ -432,95 +435,97 @@
             <input type="button" value="Update" onclick="make_regulatory_links_table()">
           </div>
           <h4>Columns to display</h4>
-          <div >
-            <input type="checkbox" id="show_gene_id" value="1" 
-            onclick="toggle_column('hide_gene_id')" checked>
-            <label for="show_gene_id">Show Gene ID</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_gene_name" value="1" 
-            onclick="toggle_column('hide_gene_name')" checked>
-            <label for="show_gene_name">Show Gene Name</label>
-          </div>
-          <div id="div_show_tss_id">
-            <input type="checkbox" id="show_tss_id" value="1" 
-            onclick="toggle_column('hide_tss_id')" checked>
-            <label for="show_tss_id">Show TSS ID</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_tss_locus" value="1" 
-            onclick="toggle_column('hide_tss_locus')" checked>
-            <label for="show_tss_locus">Show TSS Locus</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_strand" value="1" 
-            onclick="toggle_column('hide_strand')" checked>
-            <label for="show_strand">Show Strand</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_max_expr" value="1" 
-            onclick="toggle_column('hide_max_expr')" checked>
-            <label for="show_max_expr">Show Maximum Expression</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_max_hist" value="1" 
-            onclick="toggle_column('hide_max_hist')" checked>
-            <label for="show_max_hist">Show Maximum Histone Level</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_re_locus" value="1" 
-            onclick="toggle_column('hide_re_locus')" checked>
-            <label for="show_re_locus">Show RE Locus</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_distance" value="1" 
-            onclick="toggle_column('hide_distance')" checked>
-            <label for="show_distance">Show Distance</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_closest_locus" value="1" 
-            onclick="toggle_column('hide_closest_locus')" checked>
-            <label for="show_closest_locus">Show CL (Closest Locus)</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_closest_tss" value="1" 
-            onclick="toggle_column('hide_closest_tss')" checked>
-            <label for="show_closest_tss">Show CT (Closest TSS)</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_histone" value="1" 
-            onclick="toggle_column('hide_histone')" checked>
-            <label for="show_histone">Show Histone</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_correlation" value="1" 
-            onclick="toggle_column('hide_correlation')" checked>
-            <label for="show_correlation">Show Correlation </label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_correlation_sign" value="1" 
-            onclick="toggle_column('hide_correlation_sign')" checked>
-            <label for="show_correlation_sign">Show Correlation Sign</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_corr_pvalue" value="1" 
-            onclick="toggle_column('hide_corr_pvalue')" checked>
-            <label for="show_corr_pvalue">Show Correlation <i>p</i>-value</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_dist_pvalue" value="1" 
-            onclick="toggle_column('hide_dist_pvalue')" checked>
-            <label for="show_dist_pvalue">Show Distance <i>p</i>-value</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_cnd_pvalue" value="1" 
-            onclick="toggle_column('hide_cnd_pvalue')" checked>
-            <label for="show_cnd_pvalue">Show CnD <i>p</i>-value</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_cnd_qvalue" value="1" 
-            onclick="toggle_column('hide_cnd_qvalue')" checked>
-            <label for="show_cnd_qvalue">Show CnD q-value</label>
+          <div id="display_columns">
+	    <div >
+	      <input type="checkbox" id="show_gene_id" value="1" 
+	      onclick="toggle_column('hide_gene_id')" checked>
+	      <label for="show_gene_id">Show Gene ID</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_gene_name" value="1" 
+	      onclick="toggle_column('hide_gene_name')" checked>
+	      <label for="show_gene_name">Show Gene Name</label>
+	    </div>
+	    <div id="div_show_tss_id">
+	      <input type="checkbox" id="show_tss_id" value="1" 
+	      onclick="toggle_column('hide_tss_id')" checked>
+	      <label for="show_tss_id">Show TSS ID</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_tss_locus" value="1" 
+	      onclick="toggle_column('hide_tss_locus')" checked>
+	      <label for="show_tss_locus">Show TSS Locus</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_strand" value="1" 
+	      onclick="toggle_column('hide_strand')" checked>
+	      <label for="show_strand">Show Strand</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_max_expr" value="1" 
+	      onclick="toggle_column('hide_max_expr')" checked>
+	      <label for="show_max_expr">Show Maximum Expression</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_max_hist" value="1" 
+	      onclick="toggle_column('hide_max_hist')" checked>
+	      <label for="show_max_hist">Show Maximum Histone Level</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_re_locus" value="1" 
+	      onclick="toggle_column('hide_re_locus')" checked>
+	      <label for="show_re_locus">Show RE Locus</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_distance" value="1" 
+	      onclick="toggle_column('hide_distance')" checked>
+	      <label for="show_distance">Show Distance</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_closest_locus" value="1" 
+	      onclick="toggle_column('hide_closest_locus')" checked>
+	      <label for="show_closest_locus">Show CL (Closest Locus)</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_closest_tss" value="1" 
+	      onclick="toggle_column('hide_closest_tss')" checked>
+	      <label for="show_closest_tss">Show CT (Closest TSS)</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_histone" value="1" 
+	      onclick="toggle_column('hide_histone')" checked>
+	      <label for="show_histone">Show Histone</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_correlation" value="1" 
+	      onclick="toggle_column('hide_correlation')" checked>
+	      <label for="show_correlation">Show Correlation </label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_correlation_sign" value="1" 
+	      onclick="toggle_column('hide_correlation_sign')" checked>
+	      <label for="show_correlation_sign">Show Correlation Sign</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_corr_pvalue" value="1" 
+	      onclick="toggle_column('hide_corr_pvalue')" checked>
+	      <label for="show_corr_pvalue">Show Correlation <i>p</i>-value</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_dist_pvalue" value="1" 
+	      onclick="toggle_column('hide_dist_pvalue')" checked>
+	      <label for="show_dist_pvalue">Show Distance <i>p</i>-value</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_cnd_pvalue" value="1" 
+	      onclick="toggle_column('hide_cnd_pvalue')" checked>
+	      <label for="show_cnd_pvalue">Show CnD <i>p</i>-value</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_qvalue" value="1" 
+	      onclick="toggle_column('hide_qvalue')" checked>
+	      <label for="show_qvalue">Show q-value</label>
+	    </div>
           </div>
         </div>
         <div style="clear:both"></div>
@@ -529,70 +534,55 @@
     <h2 id="inputs" class="mainh pad2">Input Files</h2>
     <div class="box">
       <h4>Locus File</h4>
-      <table class="inputs">
-      <table>
-        <tr> 
-          <th>File Name</th>
-        </tr>
-        <tr> 
-          <td id="ins_locus_file"></td> 
-        </tr>
-      </table>
+      <p> <span id="ins_locus_file"></span> </p>
       <h4>Annotation File</h4>
-      <table class="inputs">
-        <tr> 
-          <th>File Name</th>
-        </tr>
-        <tr> 
-          <td id="ins_annotation_file_name"></td> 
-        </tr>
-      </table>
+      <p> <span id="ins_annotation_file"></span> </p>
       <script>
       {
         $("ins_locus_file").innerHTML = data['options']['locus_file'];
-        $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
+        $("ins_annotation_file").innerHTML = data['options']['annotation_file'];
       }
       </script>
 
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
 	<tr>
-	  <th>RNA Source</th>
-	  <td id="opt_rna_source"></td>
-	</tr>
-	<tr>
-	  <th>Tissues </th>
-	  <td id="opt_tissues"></td>
-	</tr>
-	<tr>
-	  <th>Histone Root</th>
-	  <td id="opt_histone_root"></td>
-	</tr>
-	<tr>
-	  <th>Histone Names</th>
-	  <td id="opt_histone_names"></td>
+	  <th>Transcript Types</th>
+	  <td id="opt_transcript_types"></td>
 	</tr>
 	<tr>
 	  <th>Maximum Link Distances</th>
 	  <td id="opt_max_link_distances"></td>
 	</tr>
 	<tr>
+	  <th>Maximum <i>p</i>-value</th>
+	  <td id="opt_max_pvalue"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Tissues </th>
+	  <td id="opt_tissues"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Histone Root</th>
+	  <td id="opt_histone_root"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Histone Names</th>
+	  <td id="opt_histone_names"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>RNA Source</th>
+	  <td id="opt_rna_source"></td>
+	</tr>
+	<tr class="tissue_panel">
 	  <th>Expression Root</th>
 	  <td id="opt_expression_root"></td>
 	</tr>
-	<tr>
-	  <th>Transcript Types</th>
-	  <td id="opt_transcript_types"></td>
+	<tr class="tissue_panel">
+	  <th>Use Gene IDs</th>
+	  <td id="opt_use_gene_ids"></td>
 	</tr>
-	<tr>
-	  <th>Minimum Feature Count</th>
-	  <td id="opt_min_feature_count"></td>
-	</tr>
-	<tr>
-	  <th>Maximum HTML CnD <i>p</i>-value</th>
-	  <td id="opt_max_html_pvalue"></td>
-	</tr>
-	<tr>
+	<tr class="tissue_panel">
 	  <th>Low Expression Correlation Adjustment Threshold</th>
 	  <td id="opt_lecat"></td>
 	</tr>
@@ -604,19 +594,19 @@
 	  <th>Include CT (Closest TSS)</th>
 	  <td id="opt_inc_closest_tss"></td>
 	</tr>
-	<tr>
+	<tr class="tissue_panel">
 	  <th>Add noise to zero expression and histone values</th>
 	  <td id="opt_noise"></td>
 	</tr>
-	<tr>
+	<tr class="tissue_panel">
 	  <th>Random number seed</th>
 	  <td id="opt_seed"></td>
 	</tr>
-	<tr>
+	<tr class="tissue_panel">
 	  <th>Number of Permutations</th>
 	  <td id="opt_n_perms"></td>
 	</tr>
-	<tr>
+	<tr class="tissue_panel">
 	  <th>Noise Fraction</th>
 	  <td id="opt_noise_fraction"></td>
 	</tr>

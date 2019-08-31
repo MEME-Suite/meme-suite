@@ -50,7 +50,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     String transcript_types;
     boolean use_gene_ids;
     double lecat;
-    public double max_html_pvalue;
+    public double max_pvalue;
     public boolean no_closest_locus;
     public boolean no_closest_tss;
 
@@ -69,7 +69,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       out.property("transcript_types", transcript_types);
       out.property("use_gene_ids", use_gene_ids);
       out.property("lecat", lecat);
-      out.property("max_html_pvalue", max_html_pvalue);
+      out.property("max_pvalue", max_pvalue);
       out.property("no_closest_locus", no_closest_locus);
       out.property("no_closest_tss", no_closest_tss);
       out.endObject();
@@ -108,7 +108,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       };
       addArgs(args, "-lecat", tgenePanel.getLecat());
       addArgs(args, "-min-feature-count", "3");
-      addArgs(args, "-max-html-pvalue", max_html_pvalue);
+      addArgs(args, "-max-pvalue", max_pvalue);
       if (no_closest_locus) addArgs(args, "-no-closest-locus");
       if (no_closest_tss) addArgs(args, "-no-closest-tss");
       return args.toString();
@@ -206,7 +206,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     // get the panel 
     data.tgenePanel = tgenePanel.getTgenePanel(request);
     // get advanced options
-    data.max_html_pvalue = paramNumber(feedback, "maximum HTML p-value", request, "max_html_pvalue", 0.0, 1.0, 0.05);
+    data.max_pvalue = paramNumber(feedback, "maximum p-value", request, "max_pvalue", 0.0, 1.0, 0.05);
     data.no_closest_locus = paramBool(request, "no_closest_locus");
     data.no_closest_tss = paramBool(request, "no_closest_tss");
 

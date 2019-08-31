@@ -72,9 +72,6 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'tss-id':
       return(`
 	The ID of the TSS (transcription start site) of the gene.
-        This will be the same as the gene ID if you used the "--use-gene-ids"
-        switch with T-Gene because your expression files do not contain
-	transcript IDs, or if your annotation file does not contain TSS IDs.
       `);
     case 'tss-locus':
       return(`
@@ -155,7 +152,7 @@ function get_tgene_doc_text(doc_type, extra) {
 	(absolute) distances in the range <br>
         &nbsp;&nbsp;<tt>[0, maximum_link_distance]</tt>.<br>
 	It is defined as <br>
-	&nbsp;&nbsp;<tt>(distance + RE_width) / (maximum_link_distance + RE_width)</tt>.
+	&nbsp;&nbsp;<tt>(2*distance + RE_width) / (2*maximum_link_distance + RE_width)</tt>.
       `);
     case 'cnd-pvalue':
       return(`
@@ -164,12 +161,15 @@ function get_tgene_doc_text(doc_type, extra) {
 	Specifically, this is the <i>p</i>-value of the product of the correlation <i>p</i>-value
 	and the distance <i>p</i>-value.
       `);
-    case 'cnd-qvalue':
+    case 'qvalue':
       return(`
-	The CnD q-value of the potential regulatory link between this TSS and RE_Locus.
-	The CnD q-value is defined as the minimum false discovery rate (FDR) required
-	to consider this link statistically significant.<br><br>
-        T-Gene estimates CnD q-values from all the link CnD <i>p</i>-values using the 
+	The q-value of the potential regulatory link between this TSS and RE_Locus.
+	The q-value is defined as the minimum false discovery rate (FDR) required
+	to consider this link statistically significant.
+	If you provided a tissue panel, T-Gene computes the q-value 
+        based on the CnD <i>p</i>-value, otherwise it bases it on the 
+	Distance <i>p</i>-value.<br><br>
+        T-Gene estimates q-values from all the link <i>p</i>-values using the 
         method proposed by Benjamini & Hochberg 
         (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
         See also Storey JD, Tibshirani R. Statistical significance for

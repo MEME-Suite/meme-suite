@@ -1,4 +1,6 @@
-var sort_table = {
+var have_tissue_panel = (data.options["tissues"] != "");
+
+var sort_table = have_tissue_panel ? {
   "regulatory_link": [
     {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 2},
     {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
@@ -11,8 +13,18 @@ var sort_table = {
     {"name": "Absolute Distance", "fn": sort_absolute_distance},
     {"name": "Correlation (decreasing)", "fn": sort_correlation_decr},
     {"name": "Correlation (increasing)", "fn": sort_correlation_incr},
-  ],
-};
+  ]
+} : {
+  "regulatory_link": [
+    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
+    {"name": "Gene ID", "fn": sort_gene_id},
+    {"name": "Gene Name", "fn": sort_gene_name},
+    {"name": "TSS ID", "fn": sort_tss_id},
+    {"name": "RE Locus", "fn": sort_re_locus},
+    {"name": "Distance", "fn": sort_distance},
+    {"name": "Absolute Distance", "fn": sort_absolute_distance}
+  ]
+} ;
 
 pre_load_setup();
 
@@ -51,7 +63,7 @@ function first_load_setup() {
     $('show_max_expr').checked = false;
     $('show_max_hist').checked = false;
     $('show_closest_locus').checked = false;
-    $('show_closest_tss').checked = false;
+    //$('show_closest_tss').checked = false;
     $('show_histone').checked = false;
     $('show_correlation_sign').checked = false;
     $('show_corr_pvalue').checked = false;
@@ -82,12 +94,14 @@ function post_load_setup() {
   $("filter_distance_le").disabled = !($("filter_on_distance").checked);
   $("filter_closest_locus").disabled = !($("filter_on_closest_locus").checked);
   $("filter_closest_tss").disabled = !($("filter_on_closest_tss").checked);
-  $("filter_histone").disabled = !($("filter_on_histone").checked);
-  $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
-  $("filter_corr_pvalue").disabled = !($("filter_on_corr_pvalue").checked);
-  $("filter_dist_pvalue").disabled = !($("filter_on_dist_pvalue").checked);
-  $("filter_cnd_pvalue").disabled = !($("filter_on_cnd_pvalue").checked);
-  $("filter_cnd_qvalue").disabled = !($("filter_on_cnd_qvalue").checked);
+  if (have_tissue_panel) {
+    $("filter_histone").disabled = !($("filter_on_histone").checked);
+    $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
+    $("filter_corr_pvalue").disabled = !($("filter_on_corr_pvalue").checked);
+    $("filter_dist_pvalue").disabled = !($("filter_on_dist_pvalue").checked);
+    $("filter_cnd_pvalue").disabled = !($("filter_on_cnd_pvalue").checked);
+    $("filter_qvalue").disabled = !($("filter_on_qvalue").checked);
+  }
 
   tbl = $("regulatory_links");
   toggle_class(tbl, "hide_gene_id", !$("show_gene_id").checked);
@@ -95,19 +109,29 @@ function post_load_setup() {
   toggle_class(tbl, "hide_tss_id", !$("show_tss_id").checked || !data["have_tss_info"]);
   toggle_class(tbl, "hide_tss_locus", !$("show_tss_locus").checked);
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
-  toggle_class(tbl, "hide_max_expr", !$("show_max_expr").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
-  toggle_class(tbl, "hide_max_hist", !$("show_max_hist").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
   toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
   toggle_class(tbl, "hide_closest_tss", !$("show_closest_tss").checked);
-  toggle_class(tbl, "hide_histone", !$("show_histone").checked);
-  toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
-  toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
-  toggle_class(tbl, "hide_corr_pvalue", !$("show_corr_pvalue").checked);
-  toggle_class(tbl, "hide_dist_pvalue", !$("show_dist_pvalue").checked);
-  toggle_class(tbl, "hide_cnd_pvalue", !$("show_cnd_pvalue").checked);
-  toggle_class(tbl, "hide_cnd_qvalue", !$("show_cnd_qvalue").checked);
+  if (have_tissue_panel) {
+    toggle_class(tbl, "hide_max_expr", !$("show_max_expr").checked);
+    toggle_class(tbl, "hide_max_hist", !$("show_max_hist").checked);
+    toggle_class(tbl, "hide_histone", !$("show_histone").checked);
+    toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
+    toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
+    toggle_class(tbl, "hide_corr_pvalue", !$("show_corr_pvalue").checked);
+    toggle_class(tbl, "hide_dist_pvalue", !$("show_dist_pvalue").checked);
+    toggle_class(tbl, "hide_cnd_pvalue", !$("show_cnd_pvalue").checked);
+    toggle_class(tbl, "hide_qvalue", !$("show_qvalue").checked);
+  }
+
+  // Hide the tissue panel-related items if no tissue panel used.
+  if (! have_tissue_panel) {
+    toggle_class($("regulatory_links"), "hide_tissue_panel", 1);
+    toggle_class($("filters"), "hide_tissue_panel", 1);
+    toggle_class($("display_columns"), "hide_tissue_panel", 1);
+    toggle_class($("tbl_settings"), "hide_tissue_panel", 1);
+  }
 
   make_regulatory_links_table();
 } // post_load_setup
@@ -546,14 +570,14 @@ function get_filter() {
     $("filter_cnd_pvalue").className = "error";
   }
 
-  // get the CnD q-value filter
-  filter["on_cnd_qvalue"] = $("filter_on_cnd_qvalue").checked;
-  if ((value = parseFloat($("filter_cnd_qvalue").value)) != null) {
-    filter["cnd_qvalue"] = value;
-    $("filter_cnd_qvalue").className = "";
+  // get the q-value filter
+  filter["on_qvalue"] = $("filter_on_qvalue").checked;
+  if ((value = parseFloat($("filter_qvalue").value)) != null) {
+    filter["qvalue"] = value;
+    $("filter_qvalue").className = "";
   } else {
-    filter["cnd_qvalue"] = false;
-    $("filter_cnd_qvalue").className = "error";
+    filter["qvalue"] = false;
+    $("filter_qvalue").className = "error";
   }
 
   return filter;
@@ -584,7 +608,7 @@ function filter_regulatory_link(filter, regulatory_link) {
   if (filter["on_corr_pvalue"] && regulatory_link["corr_pvalue"] > filter["corr_pvalue"]) return true;
   if (filter["on_dist_pvalue"] && regulatory_link["dist_pvalue"] > filter["dist_pvalue"]) return true;
   if (filter["on_cnd_pvalue"] && regulatory_link["cnd_pvalue"] > filter["cnd_pvalue"]) return true;
-  if (filter["on_cnd_qvalue"] && regulatory_link["cnd_qvalue"] > filter["cnd_qvalue"]) return true;
+  if (filter["on_qvalue"] && regulatory_link["qvalue"] > filter["qvalue"]) return true;
   return false;
 }
 
@@ -601,16 +625,16 @@ function filter_regulatory_links_table() {
 }
 
 function make_other_settings() {
-  $("opt_rna_source").textContent = data.options.rna_source;
-  $("opt_tissues").textContent = data.options.tissues;
+  $("opt_transcript_types").textContent = data.options.transcript_types;
+  $("opt_max_link_distances").textContent = data.options.max_link_distances;
+  $("opt_max_pvalue").textContent = data.options.max_pvalue;
   $("opt_histone_root").textContent = data.options.histone_root;
   $("opt_histone_names").textContent = data.options.histone_names;
-  $("opt_max_link_distances").textContent = data.options.max_link_distances;
+  $("opt_tissues").textContent = data.options.tissues;
+  $("opt_rna_source").textContent = data.options.rna_source;
   $("opt_expression_root").textContent = data.options.expression_root;
-  $("opt_transcript_types").textContent = data.options.transcript_types;
-  $("opt_min_feature_count").textContent = data.options.min_feature_count;
+  $("opt_use_gene_ids").textContent = data.options.use_gene_ids;
   $("opt_lecat").textContent = data.options.lecat;
-  $("opt_max_html_pvalue").textContent = data.options.max_html_pvalue;
   $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
   $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
   $("opt_noise").textContent = data.options.noise;
@@ -627,19 +651,19 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['tss_id'], 'col_tss_id');
   add_text_cell(row, link['tss_locus'], 'col_tss_locus');
   add_text_cell(row, link['strand'], 'col_strand');
-  add_text_cell(row, link['max_expr'].toFixed(2), 'col_max_expr');
+  add_text_cell(row, link['max_expr'].toFixed(2), 'col_max_expr tissue_panel');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
-  add_text_cell(row, link['max_hist'].toFixed(2), 'col_max_hist');
+  add_text_cell(row, link['max_hist'].toFixed(2), 'col_max_hist tissue_panel');
   add_text_cell(row, link['distance'], 'col_distance');
   add_text_cell(row, link['closest_locus'], 'col_closest_locus');
   add_text_cell(row, link['closest_tss'], 'col_closest_tss');
-  add_text_cell(row, link['histone'], 'col_histone');
-  add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
-  add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
-  add_text_cell(row, link['corr_pvalue'].toExponential(2), 'col_corr_pvalue');
+  add_text_cell(row, link['histone'], 'col_histone tissue_panel');
+  add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation tissue_panel');
+  add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign tissue_panel');
+  add_text_cell(row, link['corr_pvalue'].toExponential(2), 'col_corr_pvalue tissue_panel');
   add_text_cell(row, link['dist_pvalue'].toExponential(2), 'col_dist_pvalue');
-  add_text_cell(row, link['cnd_pvalue'].toExponential(2), 'col_cnd_pvalue');
-  add_text_cell(row, link['cnd_qvalue'].toExponential(2), 'col_cnd_qvalue');
+  add_text_cell(row, link['cnd_pvalue'].toExponential(2), 'col_cnd_pvalue tissue_panel');
+  add_text_cell(row, link['qvalue'].toExponential(2), 'col_qvalue');
 } // make_regulatory_links_row
 
 function make_regulatory_links_table() {
