@@ -95,20 +95,21 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     // Refer to scripts/tgene_webservice.pl.in
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
-      addArgs(args, "-tissues", tgenePanel.getTissues());
-      addArgs(args, "-histone-root", "db/"+tgenePanel.getHistoneRoot());
-      addArgs(args, "-histone-names", tgenePanel.getHistoneNames());
-      addArgs(args, "-max-link-distances", tgenePanel.getMaxLinkDistances());
-      addArgs(args, "-rna-source", tgenePanel.getRnaSource());
-      addArgs(args, "-expression-root", "db/"+tgenePanel.getExpressionRoot());
       addArgs(args, "-annotation-file-name", "db/"+tgenePanel.getAnnotationFileName());
       addArgs(args, "-transcript-types", tgenePanel.getTranscriptTypes());
-      if (tgenePanel.getUseGeneIds().equals("true")) { 
-        addArgs(args, "-use-gene-ids");
-      };
-      addArgs(args, "-lecat", tgenePanel.getLecat());
-      addArgs(args, "-min-feature-count", "3");
+      addArgs(args, "-max-link-distances", tgenePanel.getMaxLinkDistances());
       addArgs(args, "-max-pvalue", max_pvalue);
+      if (tgenePanel.getTissues() != ".") {
+	addArgs(args, "-tissues", tgenePanel.getTissues());
+	addArgs(args, "-histone-root", "db/"+tgenePanel.getHistoneRoot());
+	addArgs(args, "-histone-names", tgenePanel.getHistoneNames());
+	addArgs(args, "-rna-source", tgenePanel.getRnaSource());
+	addArgs(args, "-expression-root", "db/"+tgenePanel.getExpressionRoot());
+	if (tgenePanel.getUseGeneIds().equals("true")) { 
+	  addArgs(args, "-use-gene-ids");
+	};
+	addArgs(args, "-lecat", tgenePanel.getLecat());
+      }
       if (no_closest_locus) addArgs(args, "-no-closest-locus");
       if (no_closest_tss) addArgs(args, "-no-closest-tss");
       return args.toString();
