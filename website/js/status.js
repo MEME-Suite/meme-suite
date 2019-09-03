@@ -261,38 +261,6 @@ function create_job_detail_gomo(item, inputs, even) {
   return create_row(even, item["name"], value);
 }
 
-function create_job_detail_tgene(item, inputs, even) {
-  "use strict";
-  var input, table, tbody, description;
-  if (typeof inputs[item["key"]] === "undefined" || inputs[item["key"]] == null) {
-    return null;
-  }
-  input = inputs[item["key"]];
-  table = document.createElement("table");
-  tbody = document.createElement("tbody");
-  tbody.appendChild(create_row(true, document.createTextNode("Name: "),
-        document.createTextNode(input["name"])));
-  description = document.createElement("span");
-  description.innerHTML = input["description"];
-  tbody.appendChild(create_row(true, document.createTextNode("Description: "), description));
-  tbody.appendChild(create_row(true, document.createTextNode("Genome Release: "),
-        document.createTextNode(input["genome_release"])));
-  tbody.appendChild(create_row(true, document.createTextNode("Tissues: "),
-        document.createTextNode(input["tissues"].replace(/,/g, ", "))));
-  tbody.appendChild(create_row(true, document.createTextNode("Expression Data Type: "),
-        document.createTextNode(input["rna_source"])));
-  tbody.appendChild(create_row(true, document.createTextNode("Histone Modifications: "),
-        document.createTextNode(input["histone_names"].replace(/,/g, ", "))));
-  tbody.appendChild(create_row(true, document.createTextNode("Maximum Link Distances: "),
-        document.createTextNode(input["max_link_distances"].replace(/,/g, ", "))));
-  tbody.appendChild(create_row(true, document.createTextNode("Low Expression Correlation Adjustment Threshold: "),
-        document.createTextNode(input["lecat"])));
-  tbody.appendChild(create_row(true, document.createTextNode("Number of TSSes per Gene:"),
-        document.createTextNode(input["use_gene_ids"] == "true" ? "One" : "One or more")));
-  table.appendChild(tbody);
-  return create_row(even, item["name"], table);
-}
-
 function create_job_detail_loci(item, inputs, even) {
   "use strict";
   var input, fileOrig, fileSafe, text, value;
@@ -415,6 +383,23 @@ function create_job_detail_cname(item, inputs, even) {
   return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", document.createTextNode(cname)));
 }
 
+//
+// Use this for text with embedded URLs
+//
+function create_job_detail_span(item, inputs, even) {
+  var cname, text;
+  if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
+    return null;
+  }
+  cname = inputs[item["key"]];
+  
+  if (typeof cname !== "string") throw new Error("Expected string for property value");
+  
+  text = document.createElement("span");
+  text.innerHTML = cname;
+  return create_row(even, item["name"], text);
+}
+
 function create_job_detail_choice(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
@@ -534,8 +519,6 @@ function create_job_row(item, inputs, even) {
   type = item["type"];
   if (type == "sequences") {
     return create_job_detail_sequence(item, inputs, even);
-  } else if (type == "tgene") {
-    return create_job_detail_tgene(item, inputs, even);
   } else if (type == "loci") {
     return create_job_detail_loci(item, inputs, even);
   } else if (type == "motifs") {
@@ -557,7 +540,9 @@ function create_job_row(item, inputs, even) {
   } else if (type == "flag") {
     return create_job_detail_flag(item, inputs, even);
   } else if (type == "cname") {
-    return create_job_detail_cname(item, inputs,even);
+    return create_job_detail_cname(item, inputs, even);
+  } else if (type == "span") {
+    return create_job_detail_span(item, inputs, even);
   } else if (type == "filter") {
     return create_job_detail_filter(item, inputs, even);
   }

@@ -25,16 +25,21 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tgene_panel">
-      <p>Select the panel of tissues from the same genome and release
-	as your chromosome locations (loci).
-        T-Gene will correlate histone modifications at your loci
-	and gene expression across the panel of tissues to assign
-	a score to each potential regulatory link between a loci,
-	viewed as a potential regulatory element (RE), and the TSS of
-	a gene.
+      <p>Select genome release corresponding to your genomic locations (loci)
+	along with a tissue panel of histone modification and gene expression
+	data, if one is available for your genome release.
+        T-Gene will score each potential regulatory link between a locus and a TSS,
+	that are withing 500,000bp of each other.  (It will always score the closest-TSS
+	and closest-locus links, regardless of distance.)
+	If you choose a genome with a tissue panel, T-Gene will score each link by
+	by comgining the correlation between the histone modification
+	at the locus and the gene expression of the TSS, across the panel of tissues, 
+	with the distance between the locus and TSS.
+	If no tissue panel is available (or chosen), T-Gene will score each link based
+	solely on the distance between the locus and the TSS.
 	See the T-Gene 
 	<a style="color:red" href="../db/tgene">tissue panel documentation</a>
-	for more information on the available histone+expression panels.
+	for more information on the available genomes and histone+expression panels.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -46,16 +51,16 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_no_closest_locus">
-      <p>Enable this option if you don't want T-Gene to include a link to 
+      <p>Enable this option if you do not want T-Gene to include a link to 
         the closest locus for each transcript if the link does not satisfy 
 	the expression and/or distance requirements.  By default, T-Gene
 	always includes a link to the closest locus for each TSS.
       </p>
-      <p>Enabling this option will make the T-Gene output significantly smaller.</p>
+      <p>Enabling this option will make the T-Gene output smaller.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_no_closest_tss">
-      <p>Enable this option if you don't want T-Gene to include a link to 
+      <p>Enable this option if you do not want T-Gene to include a link to 
         the closest TSS for each locus if the link does not satisfy
         the expression and/or distance requirements.  By default, T-Gene
 	always includes a link to the closest TSS for each locus.
@@ -87,8 +92,8 @@
 
           <!--{tgene_panel}-->
           <!--{prefix}-->tgene_panel<!--{/prefix}-->
-          <!--{title}-->Select the panel<!--{/title}-->
-          <!--{subtitle}-->Choose the panel of histone modifications and gene expression.<!--{/subtitle}-->
+          <!--{title}-->Select the genome and tissue panel<!--{/title}-->
+          <!--{subtitle}-->Choose the genome and histone/expression panel (if available).<!--{/subtitle}-->
           <!--{/tgene_panel}-->
 
           <!--{job_details/}-->
@@ -98,8 +103,8 @@
             <!--{advanced_options/}-->
             <div>
 
-              <h3 class="meme">Set the maximum CnD <i>p</i>-value for links in T-Gene's output files</h3>
-              <label for="max_pvalue">&nbsp;Link CnD <i>p</i>-value &le;</label>
+              <h3 class="meme">Set the maximum <i>p</i>-value for links in T-Gene's output files</h3>
+              <label for="max_pvalue">&nbsp;Link <i>p</i>-value &le;</label>
               <input class="meme numonly sz3" type="text" id="max_pvalue"
                   name="max_pvalue" size="3" value="0.05" min="0" max="1" step="any">
               <div class="help" data-topic="pop_max_pvalue"></div>

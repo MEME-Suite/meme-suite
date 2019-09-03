@@ -15,7 +15,7 @@ function check() {
 
 function options_changed() {
   "use strict";
-  if (!/^\s*0.05\s*$/.test($("max_html_pvalue").value)) return true;
+  if (!/^\s*0.05\s*$/.test($("max_pvalue").value)) return true;
   if ($("no_closest_locus").checked) return true;
   if ($("no_closest_tss").checked) return true;
   return false;

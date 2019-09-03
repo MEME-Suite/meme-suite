@@ -32,7 +32,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.TGENE_DB_KEY;
 
 /**
- * Show the databases available to the TGENE program.
+ * Show the databases available to the T-Gene program.
  */
 public class ShowTgeneDBs extends HttpServlet {
   private ServletContext context;
@@ -117,7 +117,7 @@ public class ShowTgeneDBs extends HttpServlet {
       }
       out.println("</listings>");
     } catch (SQLException e) {
-      throw new ServletException("Error getting TGENE listings", e);
+      throw new ServletException("Error getting T-Gene listings", e);
     } finally {
       if (out != null) out.close();
     }
@@ -138,7 +138,7 @@ public class ShowTgeneDBs extends HttpServlet {
       try {
         out.set("listing", new AllListingsOfCategory(tgeneDBList, item.getID()));
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error loading TGENE listings", e);
+        logger.log(Level.SEVERE, "Error loading T-Gene listings", e);
         out.empty("listing");
       }
       return out;
@@ -159,14 +159,15 @@ public class ShowTgeneDBs extends HttpServlet {
       out.set("description", listing.getDescription());
       try {
         TgeneDB tgeneDB = tgeneDBList.getTgeneListing(listing.getID());
+        boolean genome_only = tgeneDB.getTissues().equals("none");
         out.set("genome_release", tgeneDB.getGenomeRelease());
-        out.set("tissues", tgeneDB.getTissues().replace(",", " "));
+        out.set("tissues", genome_only ? null : tgeneDB.getTissues().replace(",", " "));
         out.set("histone_names", tgeneDB.getHistoneNames().replace(",", " "));
         out.set("max_link_distances", tgeneDB.getMaxLinkDistances().replace(",", " "));
         out.set("rna_source", tgeneDB.getRnaSource());
         out.set("lecat", tgeneDB.getLecat());
       } catch (SQLException e) {
-        logger.log(Level.SEVERE, "Error querying TGENE listing",  e);
+        logger.log(Level.SEVERE, "Error querying T-Gene listing",  e);
       }
       return out;
     }

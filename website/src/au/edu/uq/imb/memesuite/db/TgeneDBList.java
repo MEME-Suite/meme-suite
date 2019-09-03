@@ -34,7 +34,6 @@ public class TgeneDBList extends DBList {
   protected PreparedStatement prepareListingsQuery(Connection conn, long categoryId, boolean shortOnly, EnumSet<AlphStd> allowedAlphabets) throws SQLException {
     PreparedStatement ps = conn.prepareStatement(SQL.SELECT_TGENE_LISTINGS_OF_CATEGORY);
     ps.setLong(1, categoryId);
-    //ps.setInt(2, SQL.enumsToInt(allowedAlphabets));
     return ps;
   }
 
@@ -136,8 +135,10 @@ public class TgeneDBList extends DBList {
     Long categoryId = null;
     Pattern emptyLine = Pattern.compile("^\\s*$");
     Pattern commentLine = Pattern.compile("^#");
+    Pattern dashedName = Pattern.compile("^-*([^-](?:.*[^-])?)-*$");
     BufferedReader in = null;
     try {
+      ResultSet rs;
       // open the tsv file for reading
       in = new BufferedReader(new InputStreamReader(new FileInputStream(tsv), "UTF-8"));
       // create the prepared statements
@@ -152,76 +153,88 @@ public class TgeneDBList extends DBList {
         // skip any empty lines or comments
         if (emptyLine.matcher(line).find()) continue;
         if (commentLine.matcher(line).find()) continue;
-        line = line.trim();
-        // check we have enough items on the line to do something
-        String[] values = line.split("\\s*\t\\s*");	// split on tab
-        if (values.length < 13) {
-          logger.log(Level.WARNING, "TSV line has " + values.length +
-              " values but expected 13.");
-          continue;
-        }
+        String[] values = line.split("\\t");	// split on tab
         // check that a name was supplied
         if (emptyLine.matcher(values[0]).find()) {
           logger.log(Level.WARNING, "TSV line has no entry for name column.");
           continue;
         }
         // test to see if we have a category or a selectable listing
-	// listing
-	if (values.length < 13) {
-	  logger.log(Level.WARNING, "TSV line has " + values.length +
-	      " values but expected 13 for a TGENE listing.");
-	  continue;
-	}
-	int i = 0;
-	String name = values[i++];
-	String description = values[i++];
-	String genome_release = values[i++];
-	String rna_source = values[i++];
-	String tissues = values[i++];
-	String histone_root = values[i++];
-	String histone_names = values[i++];
-	String max_link_distances = values[i++];
-	String expression_root = values[i++];
-	String annotation_file_name = values[i++];
-	String transcript_types = values[i++];
-	String use_gene_ids = values[i++];
-	double lecat = Double.parseDouble(values[i++]);
-	// check we have a category to store the listing under
-	if (categoryId == null) {
-	  // create a dummy category with an empty name
-	  pstmtCategory.setString(1, "");
-	  pstmtCategory.executeUpdate();
-	  // now get the category Id
-	  ResultSet rs = pstmtCategory.getGeneratedKeys();
-	  if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
-	  categoryId = rs.getLong(1);
+        if (values.length == 1) {
+          // category
+          String name = values[0].trim();
+          // remove dashes from around name
+          Matcher matcher = dashedName.matcher(name);
+          if (matcher.matches()) {
+            name = matcher.group(1);
+          }
+          pstmtCategory.setString(1, name);
+          pstmtCategory.executeUpdate();
+          // now get the category Id
+          rs = pstmtCategory.getGeneratedKeys();
+          if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
+          categoryId = rs.getLong(1);
+          rs.close();
+          logger.log(Level.FINE, "Loaded T-Gene Panel Category: " + name);
+        } else {
+	  // listing
+	  if (values.length < 13) {
+	    logger.log(Level.WARNING, "TSV line has " + values.length +
+		" values but expected 13 for a TGENE listing.");
+            logger.log(Level.WARNING, "Line is: '" + line + "'");
+	    continue;
+          }
+	  if (categoryId == null) {
+	    // create a dummy category with an empty name
+	    pstmtCategory.setString(1, "");
+	    pstmtCategory.executeUpdate();
+	    // now get the category Id
+	    rs = pstmtCategory.getGeneratedKeys();
+	    if (!rs.next()) throw new SQLException("Failed to get Category Id.\n");
+	    categoryId = rs.getLong(1);
+	    rs.close();
+	  }
+	  int i = 0;
+	  String name = values[i++];
+	  String description = values[i++];
+	  String genome_release = values[i++];
+	  String rna_source = values[i++];
+	  String tissues = values[i++];
+	  String histone_root = values[i++];
+	  String histone_names = values[i++];
+	  String max_link_distances = values[i++];
+	  String expression_root = values[i++];
+	  String annotation_file_name = values[i++];
+	  String transcript_types = values[i++];
+	  String use_gene_ids = values[i++];
+	  double lecat = Double.parseDouble(values[i++]);
+	  // check we have a category to store the listing under
+	  // now create the listing
+	  pstmtListing.setLong(1, categoryId);
+	  pstmtListing.setString(2, name);
+	  pstmtListing.setString(3, description);
+	  pstmtListing.executeUpdate();
+	  rs = pstmtListing.getGeneratedKeys();
+	  if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
+	  long listingId = rs.getLong(1);
 	  rs.close();
-	}
-	// now create the listing
-	pstmtListing.setLong(1, categoryId);
-	pstmtListing.setString(2, name);
-	pstmtListing.setString(3, description);
-	pstmtListing.executeUpdate();
-	ResultSet rs = pstmtListing.getGeneratedKeys();
-	if (!rs.next()) throw new SQLException("Failed to get Listing Id.\n");
-	long listingId = rs.getLong(1);
-	rs.close();
-	// create the TGENE primary listing
-	i = 1; 
-	pstmtTgeneDB.setLong(i++, listingId);
-	pstmtTgeneDB.setString(i++, genome_release);
-	pstmtTgeneDB.setString(i++, rna_source);
-	pstmtTgeneDB.setString(i++, tissues);
-	pstmtTgeneDB.setString(i++, histone_root);
-	pstmtTgeneDB.setString(i++, histone_names);
-	pstmtTgeneDB.setString(i++, max_link_distances);
-	pstmtTgeneDB.setString(i++, expression_root);
-	pstmtTgeneDB.setString(i++, annotation_file_name);
-	pstmtTgeneDB.setString(i++, transcript_types);
-	pstmtTgeneDB.setString(i++, use_gene_ids);
-	pstmtTgeneDB.setDouble(i++, lecat);
-	pstmtTgeneDB.executeUpdate();
-	logger.log(Level.FINE, "Loaded Tgene Listing: " + name);
+	  // create the TGENE primary listing
+	  i = 1; 
+	  pstmtTgeneDB.setLong(i++, listingId);
+	  pstmtTgeneDB.setString(i++, genome_release);
+	  pstmtTgeneDB.setString(i++, rna_source);
+	  pstmtTgeneDB.setString(i++, tissues);
+	  pstmtTgeneDB.setString(i++, histone_root);
+	  pstmtTgeneDB.setString(i++, histone_names);
+	  pstmtTgeneDB.setString(i++, max_link_distances);
+	  pstmtTgeneDB.setString(i++, expression_root);
+	  pstmtTgeneDB.setString(i++, annotation_file_name);
+	  pstmtTgeneDB.setString(i++, transcript_types);
+	  pstmtTgeneDB.setString(i++, use_gene_ids);
+	  pstmtTgeneDB.setDouble(i++, lecat);
+	  pstmtTgeneDB.executeUpdate();
+	  logger.log(Level.FINE, "Loaded Tgene Listing: " + name);
+        }
       }
       // close the prepared statements
       pstmtCategory.close();

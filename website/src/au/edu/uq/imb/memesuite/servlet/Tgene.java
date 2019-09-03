@@ -40,36 +40,34 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     public String description;
     public LociDataSource loci;
     public TgeneDB tgenePanel;
-    String tissues;
-    String histone_root;
-    String histone_names;
-    String max_link_distances;
-    String rna_source;
-    String expression_root;
-    String annotation_file_name ;
-    String transcript_types;
-    boolean use_gene_ids;
-    double lecat;
     public double max_pvalue;
     public boolean no_closest_locus;
     public boolean no_closest_tss;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
+      boolean have_panel = ! tgenePanel.getTissues().equals("none");
       out.startObject();
       out.property("loci", loci);
-      out.property("tgenePanel", tgenePanel);
-      out.property("tissues", tissues);
-      out.property("histone_root", histone_root);
-      out.property("histone_names", histone_names);
-      out.property("max_link_distances", max_link_distances);
-      out.property("rna_source", rna_source);
-      out.property("expression_root", expression_root);
-      out.property("annotation_file_name", annotation_file_name);
-      out.property("transcript_types", transcript_types);
-      out.property("use_gene_ids", use_gene_ids);
-      out.property("lecat", lecat);
+      out.property("annotation_file_name", tgenePanel.getAnnotationFileName());
+      out.property("transcript_types", tgenePanel.getTranscriptTypes().replaceAll(",", ", "));
+      out.property("max_link_distances", tgenePanel.getMaxLinkDistances().replaceAll(",", ", "));
       out.property("max_pvalue", max_pvalue);
+      if (have_panel) {
+        out.property("panel_name", tgenePanel.getName());
+        out.property("panel_description", tgenePanel.getDescription());
+        out.property("genome_release", tgenePanel.getGenomeRelease());
+	out.property("tissues", tgenePanel.getTissues().replaceAll(",", ", "));
+	out.property("histone_names", tgenePanel.getHistoneNames().replaceAll(",", ", "));
+	out.property("rna_source", tgenePanel.getRnaSource());
+	out.property("expression_root", tgenePanel.getExpressionRoot());
+	out.property("use_gene_ids", tgenePanel.getUseGeneIds().equals("true"));
+	out.property("lecat", tgenePanel.getLecat());
+      } else {
+        out.property("genome_name", tgenePanel.getName());
+        out.property("genome_description", tgenePanel.getDescription());
+        out.property("genome_release", tgenePanel.getGenomeRelease());
+      }
       out.property("no_closest_locus", no_closest_locus);
       out.property("no_closest_tss", no_closest_tss);
       out.endObject();
