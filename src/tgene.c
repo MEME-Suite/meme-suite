@@ -545,8 +545,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   if (strcmp(options->tissues, "") != 0) {
     STRING_LIST_T *tissue_names = new_string_list_char_split(',', options->tissues);
     // Sort the tissue names so that input order won't matter.
-    sort_string_list(tissue_names);
     options->n_tissues = get_num_strings(tissue_names);
+    sort_string_list(tissue_names);
     options->tissue_names = tissue_names;
   }
 
@@ -565,8 +565,8 @@ static char *process_command_line(int argc, char* argv[], TGENE_OPTIONS_T *optio
   if (strcmp(options->histones, "") != 0) {
     STRING_LIST_T *histone_names = new_string_list_char_split(',', options->histones);
     // Sort the histone names so that input order won't matter.
-    sort_string_list(histone_names);
     options->n_histones = get_num_strings(histone_names);
+    sort_string_list(histone_names);
     options->histone_names = histone_names;
   }
 
@@ -774,12 +774,9 @@ static void output_html_file(
   jsonwr_str_prop(json, "transcript_types", remove_commas(options->transcript_types));
   jsonwr_str_prop(json, "max_link_distances", remove_commas(options->max_link_distances));
   jsonwr_dbl_prop(json, "max_pvalue", options->max_pvalue);
-//FIXME
-  //jsonwr_str_prop(json, "tissues", remove_commas(options->tissues));
-  jsonwr_str_prop(json, "tissues", combine_string_list(options->tissue_names, " "));
+  jsonwr_str_prop(json, "tissues", options->n_tissues ? combine_string_list(options->tissue_names, " ") : "");
   jsonwr_str_prop(json, "histone_root", options->histone_root);
-  //jsonwr_str_prop(json, "histones", remove_commas(options->histones));
-  jsonwr_str_prop(json, "histones", combine_string_list(options->histone_names, " "));
+  jsonwr_str_prop(json, "histones", options->n_histones ? combine_string_list(options->histone_names, " ") : "");
   jsonwr_str_prop(json, "rna_source", options->rna_source);
   jsonwr_str_prop(json, "expression_root", options->expression_root);
   jsonwr_str_prop(json, "use_gene_ids", (options->use_gene_ids ? "true" : "false"));
@@ -1470,8 +1467,8 @@ static void output_links_tsv_file(
 	link->distance_pvalue,
 	link->cnd_pvalue,
 	link->qvalue
-    );
-  }
+      );
+    }
   } // link
   print_command_line(outfile, commandline);
   fclose(outfile);
