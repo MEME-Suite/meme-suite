@@ -94,7 +94,7 @@ public final class SQL {
     "  rna_source TEXT NOT NULL,\n" +
     "  tissues TEXT NOT NULL,\n" +
     "  histone_root TEXT NOT NULL,\n" +
-    "  histone_names TEXT NOT NULL,\n" +
+    "  histones TEXT NOT NULL,\n" +
     "  max_link_distances TEXT NOT NULL,\n" +
     "  expression_root TEXT NOT NULL,\n" +
     "  annotation_file_name TEXT NOT NULL,\n" +
@@ -161,7 +161,7 @@ public final class SQL {
   public static final String INSERT_TGENE_DB =
     "INSERT INTO tblTgene\n" +
     "  (listingId, genome_release, rna_source, tissues,\n" +
-    "      histone_root, histone_names, max_link_distances,\n" +
+    "      histone_root, histones, max_link_distances,\n" +
     "      expression_root,\n" +
     "      annotation_file_name,\n" +
     "      transcript_types, use_gene_ids, lecat)\n" +
@@ -245,7 +245,7 @@ public final class SQL {
 
   public static final String SELECT_TGENE_LISTINGS_OF_CATEGORY =
     "SELECT id, name, description, 0, 0, genome_release, rna_source, tissues, histone_root, \n" +
-    "    histone_names, max_link_distances, expression_root, \n" +
+    "    histones, max_link_distances, expression_root, \n" +
     "    annotation_file_name, \n" +
     "    transcript_types, use_gene_ids, lecat\n" +
     "FROM tblListing as l\n" +
@@ -348,7 +348,7 @@ public final class SQL {
 
   public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
-    "    histone_names, max_link_distances, expression_root, \n" + 
+    "    histones, max_link_distances, expression_root, \n" + 
     "    annotation_file_name, \n" +
     "    transcript_types, use_gene_ids, lecat\n" +
     "FROM tblListing as l\n" +

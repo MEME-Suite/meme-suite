@@ -16,12 +16,13 @@
 
 //
 // Parse an ID or ID list attribute field.
-// Strips off any quotation marks and any extension.
+// Strips off any quotation marks (and any extension).
 // Sets the value if successful to the (first) ID.
 // Returns true if successful, false otherwise.
 // 
 //	Field format:
 // 	<name> ["]<ID>[.<extension>]["]
+// 	<name> ["]<ID>.<extension>["]
 //
 static inline bool parse_id_attribute(
   char *field, 
@@ -36,7 +37,8 @@ static inline bool parse_id_attribute(
   start += name_len;
   for ( ;*start != '\0' && (*start == ' ' || *start == '"'); start++);
   if (*start == '\0') return false;
-  for (end=start; *end != '\0' && *end != '.' && *end != '"' && *end != ','; end++);
+  //for (end=start; *end != '\0' && *end != '.' && *end != '"' && *end != ','; end++);
+  for (end=start; *end != '\0' && *end != '"' && *end != ','; end++);
   int len = (int) (end - start);
 
   *value = strndup(start, len);
@@ -125,6 +127,7 @@ int read_gtf_file(
   char *gene_name_tok = "gene_name";
   char *transcript_id_tok = "transcript_id";
   char *transcript_type_tok = "transcript_type";
+  char *transcript_biotype_tok = "transcript_biotype";	// alternate for transcript_type
   char *expression_tok = "rpm";
   switch (type) {
     case GENCODE:
@@ -148,6 +151,7 @@ int read_gtf_file(
   int transcript_id_len = strlen(transcript_id_tok);
   int gene_name_len = strlen(gene_name_tok);
   int transcript_type_len = strlen(transcript_type_tok);
+  int transcript_biotype_len = strlen(transcript_biotype_tok);
   int expression_len = strlen(expression_tok);
 
   // Allocate space for the GTF entries.
@@ -234,11 +238,13 @@ int read_gtf_file(
 	  continue;
         }
       }
-      // Get the transcript type.
+      // Get the transcript type.  Allow alternate "transcript_biotype" for Ensembl format GTFs.
       if (expected_tty_matches != 0 && gtf_entry->transcript_type == NULL) {
 	if (parse_name_attribute(field, transcript_type_tok, transcript_type_len, &(gtf_entry->transcript_type))) {
 	  continue;
-     	}
+     	} else if (parse_name_attribute(field, transcript_biotype_tok, transcript_biotype_len, &(gtf_entry->transcript_type))) {
+	  continue;
+     	} 
       }
       // Get the expression.
       if (n_expr_found < expected_expr_matches) {

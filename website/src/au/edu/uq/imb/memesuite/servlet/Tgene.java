@@ -41,8 +41,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     public LociDataSource loci;
     public TgeneDB tgenePanel;
     public double max_pvalue;
-    public boolean no_closest_locus;
-    public boolean no_closest_tss;
+    public boolean closest_locus;
+    public boolean closest_tss;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -58,7 +58,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
         out.property("panel_description", tgenePanel.getDescription());
         out.property("genome_release", tgenePanel.getGenomeRelease());
 	out.property("tissues", tgenePanel.getTissues().replaceAll(",", ", "));
-	out.property("histone_names", tgenePanel.getHistoneNames().replaceAll(",", ", "));
+	out.property("histones", tgenePanel.getHistones().replaceAll(",", ", "));
 	out.property("rna_source", tgenePanel.getRnaSource());
 	out.property("expression_root", tgenePanel.getExpressionRoot());
 	out.property("use_gene_ids", tgenePanel.getUseGeneIds().equals("true"));
@@ -68,8 +68,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
         out.property("genome_description", tgenePanel.getDescription());
         out.property("genome_release", tgenePanel.getGenomeRelease());
       }
-      out.property("no_closest_locus", no_closest_locus);
-      out.property("no_closest_tss", no_closest_tss);
+      out.property("closest_locus", closest_locus);
+      out.property("closest_tss", closest_tss);
       out.endObject();
     }
 
@@ -100,7 +100,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
       if (tgenePanel.getTissues() != ".") {
 	addArgs(args, "-tissues", tgenePanel.getTissues());
 	addArgs(args, "-histone-root", "db/"+tgenePanel.getHistoneRoot());
-	addArgs(args, "-histone-names", tgenePanel.getHistoneNames());
+	addArgs(args, "-histones", tgenePanel.getHistones());
 	addArgs(args, "-rna-source", tgenePanel.getRnaSource());
 	addArgs(args, "-expression-root", "db/"+tgenePanel.getExpressionRoot());
 	if (tgenePanel.getUseGeneIds().equals("true")) { 
@@ -108,8 +108,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
 	};
 	addArgs(args, "-lecat", tgenePanel.getLecat());
       }
-      if (no_closest_locus) addArgs(args, "-no-closest-locus");
-      if (no_closest_tss) addArgs(args, "-no-closest-tss");
+      if (! closest_locus) addArgs(args, "-no-closest-locus");
+      if (! closest_tss) addArgs(args, "-no-closest-tss");
       return args.toString();
     }
   
@@ -206,8 +206,8 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     data.tgenePanel = tgenePanel.getTgenePanel(request);
     // get advanced options
     data.max_pvalue = paramNumber(feedback, "maximum p-value", request, "max_pvalue", 0.0, 1.0, 0.05);
-    data.no_closest_locus = paramBool(request, "no_closest_locus");
-    data.no_closest_tss = paramBool(request, "no_closest_tss");
+    data.closest_locus = paramBool(request, "closest_locus");
+    data.closest_tss = paramBool(request, "closest_tss");
 
     return data;
   } // checkParameters

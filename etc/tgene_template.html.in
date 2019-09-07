@@ -226,7 +226,7 @@
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
               <th class="col_corr_pvalue tissue_panel">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_corr_pvalue')"></div></th>
-              <th class="col_dist_pvalue">Distance<br>p-value<br><div class="help"
+              <th class="col_dist_pvalue">Distance<br>p-value<br>(unadjusted)<div class="help"
                   onclick="help_popup(this, 'pop_dist_pvalue')"></div></th>
               <th class="col_cnd_pvalue tissue_panel">CnD<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
                   onclick="help_popup(this, 'pop_cnd_pvalue')"></div></th>
@@ -567,8 +567,8 @@
 	  <td id="opt_histone_root"></td>
 	</tr>
 	<tr class="tissue_panel">
-	  <th>Histone Names</th>
-	  <td id="opt_histone_names"></td>
+	  <th>Histone</th>
+	  <td id="opt_histones"></td>
 	</tr>
 	<tr class="tissue_panel">
 	  <th>RNA Source</th>

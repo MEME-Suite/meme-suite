@@ -52,7 +52,7 @@ var verify =
       "any":  "!!VALUE!!"
     },
     {
-      "type": "cname",
+      "type": "span",
       "name": "Genome Description",
       "key": "genome_description",
       "any":  "!!VALUE!!"
@@ -77,7 +77,7 @@ var verify =
     {
       "type": "cname",
       "name": "Histone Modifications",
-      "key": "histone_names",
+      "key": "histones",
       "any":  "!!VALUE!!"
     },
     {
@@ -102,16 +102,16 @@ var verify =
     {
       "type": "flag",
       "name": "Closest locus",
-      "key": "no_closest_locus",
-      "on": "Output link to closest locus only if it satisfies the distance constraint.",
-      "off": "Output link to closest locus (or loci, if ties) for each TSS."
+      "key": "closest_locus",
+      "on": "Output link to closest locus (or loci, if ties) for each TSS.",
+      "off": "Output link to closest locus only if it satisfies the maximum link distance constraint."
     },
     {
       "type": "flag",
       "name": "Closest TSS",
-      "key": "no_closest_tss",
-      "on": "Output link to closest TSS only if it satisfies the distance constraint.",
-      "off": "Output link to closest TSS (or TSSes, if ties) for each locus."
+      "key": "closest_tss",
+      "on": "Output link to closest TSS (or TSSes, if ties) for each locus.",
+      "off": "Output link to closest TSS only if it satisfies the maximum link distance constraint."
     }
   ]
 }<!--{/message}-->;

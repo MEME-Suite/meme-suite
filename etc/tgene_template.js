@@ -2,7 +2,7 @@ var have_tissue_panel = (data.options["tissues"] != "");
 
 var sort_table = have_tissue_panel ? {
   "regulatory_link": [
-    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 2},
+    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 3},
     {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
     {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
     {"name": "Gene ID", "fn": sort_gene_id},
@@ -67,7 +67,7 @@ function first_load_setup() {
     $('show_histone').checked = false;
     $('show_correlation_sign').checked = false;
     $('show_corr_pvalue').checked = false;
-    $('show_dist_pvalue').checked = false;
+    if (have_tissue_panel) $('show_dist_pvalue').checked = false;
 } // first_load_setup
 
 /*
@@ -242,7 +242,7 @@ function sort_gene_id(link1, link2) {
   var diff;
   diff = link1['gene_id'].localeCompare(link2['gene_id']);
   if (diff != 0) return diff;
-  return sort_cnd_pvalue(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_gene_id
 
 // Sort by increasing Gene Name, then by CnD pvalue etc.
@@ -250,7 +250,7 @@ function sort_gene_name(link1, link2) {
   var diff;
   diff = link1['gene_name'].localeCompare(link2['gene_name']);
   if (diff != 0) return diff;
-  return sort_cnd_pvalue(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_gene_name
 
 // Sort by increasing TSS ID, then CnD p-value, then RE_locus then Histone.
@@ -258,7 +258,7 @@ function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
   if (diff != 0) return diff;
-  diff = link1['cnd_pvalue'] - link2['cnd_pvalue'];
+  diff = have_tissue_panel ? link1['cnd_pvalue'] - link2['cnd_pvalue'] : link1['dist_pvalue'] - link2['dist_pvalue'];
   if (diff != 0) return diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
   if (diff != 0) return diff;
@@ -270,7 +270,7 @@ function sort_re_locus(link1, link2) {
   var diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
   if (diff != 0) return diff;
-  return sort_cnd_pvalue(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // 
 
 // Sort by increasing distance, then CnD pvalue etc.
@@ -278,7 +278,7 @@ function sort_distance(link1, link2) {
   var diff;
   diff = link1['distance'] - link2['distance'];
   if (diff != 0) return diff;
-  return sort_cnd_pvalue(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_distance
 
 // Sort by increasing absolute distance, then CnD pvalue etc.
@@ -286,7 +286,7 @@ function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
   if (diff != 0) return diff;
-  return sort_cnd_pvalue(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_absolute_distance
 
 // Sort by correlation decreasing, then CnD pvalue etc.
@@ -346,7 +346,7 @@ function regulatory_link_sort_cmp(index) {
   if (index > 0 && index < sort_table["regulatory_link"].length) {
     return sort_table["regulatory_link"][index]["fn"];
   }
-  return sort_cnd_pvalue;		// default sorting function
+  return have_tissue_panel ? sort_cnd_pvalue : sort_dist_pvalue;	// default sorting function
 }
 
 function get_filter() {
@@ -629,7 +629,7 @@ function make_other_settings() {
   $("opt_max_link_distances").textContent = data.options.max_link_distances;
   $("opt_max_pvalue").textContent = data.options.max_pvalue;
   $("opt_histone_root").textContent = data.options.histone_root;
-  $("opt_histone_names").textContent = data.options.histone_names;
+  $("opt_histones").textContent = data.options.histones;
   $("opt_tissues").textContent = data.options.tissues;
   $("opt_rna_source").textContent = data.options.rna_source;
   $("opt_expression_root").textContent = data.options.expression_root;
@@ -644,6 +644,13 @@ function make_other_settings() {
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {
+  var max_expr = have_tissue_panel ? link['max_expr'].toFixed(2) : '';
+  var max_hist = have_tissue_panel ? link['max_hist'].toFixed(2) : '';
+  var histone = have_tissue_panel ? link['histone'] : '';
+  var correlation = have_tissue_panel ? link['correlation'].toFixed(5) : '';
+  var corr_sign = have_tissue_panel ? (link['correlation'] > 0 ? '+' : '-') : '';
+  var corr_pvalue = have_tissue_panel ? link['corr_pvalue'].toExponential(2) : '';
+  var cnd_pvalue = have_tissue_panel ? link['cnd_pvalue'].toExponential(2) : '';
   var row;
   row = tbody.insertRow(tbody.rows.length);
   add_text_cell(row, link['gene_id'], 'col_gene_id');
@@ -651,18 +658,18 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['tss_id'], 'col_tss_id');
   add_text_cell(row, link['tss_locus'], 'col_tss_locus');
   add_text_cell(row, link['strand'], 'col_strand');
-  add_text_cell(row, link['max_expr'].toFixed(2), 'col_max_expr tissue_panel');
+  add_text_cell(row, max_expr, 'col_max_expr tissue_panel');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
-  add_text_cell(row, link['max_hist'].toFixed(2), 'col_max_hist tissue_panel');
+  add_text_cell(row, max_hist, 'col_max_hist tissue_panel');
   add_text_cell(row, link['distance'], 'col_distance');
   add_text_cell(row, link['closest_locus'], 'col_closest_locus');
   add_text_cell(row, link['closest_tss'], 'col_closest_tss');
-  add_text_cell(row, link['histone'], 'col_histone tissue_panel');
-  add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation tissue_panel');
-  add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign tissue_panel');
-  add_text_cell(row, link['corr_pvalue'].toExponential(2), 'col_corr_pvalue tissue_panel');
+  add_text_cell(row, histone, 'col_histone tissue_panel');
+  add_text_cell(row, correlation, 'col_correlation tissue_panel');
+  add_text_cell(row, corr_sign, 'col_correlation_sign tissue_panel');
+  add_text_cell(row, corr_pvalue, 'col_corr_pvalue tissue_panel');
   add_text_cell(row, link['dist_pvalue'].toExponential(2), 'col_dist_pvalue');
-  add_text_cell(row, link['cnd_pvalue'].toExponential(2), 'col_cnd_pvalue tissue_panel');
+  add_text_cell(row, cnd_pvalue, 'col_cnd_pvalue tissue_panel');
   add_text_cell(row, link['qvalue'].toExponential(2), 'col_qvalue');
 } // make_regulatory_links_row
 

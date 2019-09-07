@@ -17,7 +17,7 @@ public class TgeneDB implements JsonWr.JsonValue {
   private String rna_source;
   private String tissues;
   private String histone_root;
-  private String histone_names;
+  private String histones;
   private String max_link_distances;
   private String expression_root;
   private String annotation_file_name;
@@ -33,7 +33,7 @@ public class TgeneDB implements JsonWr.JsonValue {
     String rna_source,
     String tissues,
     String histone_root,
-    String histone_names,
+    String histones,
     String max_link_distances,
     String expression_root,
     String annotation_file_name,
@@ -48,7 +48,7 @@ public class TgeneDB implements JsonWr.JsonValue {
     this.rna_source = rna_source;
     this.tissues = tissues;
     this.histone_root = histone_root;
-    this.histone_names = histone_names;
+    this.histones = histones;
     this.max_link_distances = max_link_distances;
     this.expression_root = expression_root;
     this.annotation_file_name = annotation_file_name;
@@ -78,8 +78,8 @@ public class TgeneDB implements JsonWr.JsonValue {
   public String getHistoneRoot() {
     return histone_root;
   }
-  public String getHistoneNames() {
-    return histone_names;
+  public String getHistones() {
+    return histones;
   }
   public String getMaxLinkDistances() {
     return max_link_distances;
@@ -108,7 +108,7 @@ public class TgeneDB implements JsonWr.JsonValue {
     out.property("genome_release", getGenomeRelease());
     out.property("tissues", getTissues());
     out.property("rna_source", getRnaSource());
-    out.property("histone_names", getHistoneNames());
+    out.property("histones", getHistones());
     out.property("max_link_distances", getMaxLinkDistances());
     out.property("lecat", getLecat());
     out.property("use_gene_ids", getUseGeneIds());

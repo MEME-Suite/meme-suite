@@ -34,5 +34,12 @@ int compare_bed_coords(
 
   // Compare ends.
   cmp = item1->chrom_end - item2->chrom_end;
+  if (cmp != 0) return(cmp);
+
+  // Compare input pointers.
+  cmp = p1 - p2;
+  if (cmp != 0) return(cmp);
+
+  die("Result of compare_bed_coords() was ambiguous.\n");
   return(cmp);
 } // compare_bed_coords

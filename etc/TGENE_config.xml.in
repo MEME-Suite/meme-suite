@@ -7,25 +7,22 @@
 
       Options:
 
-        -tissues <tissues>              comma-separated list (no spaces) of tissue names
-        -histone-root <hrd>             histone root directory
-        -histone-names <hnames>         comma-separated list (no spaces) of histone names
-        -max-link-distances <mlds>      comma-separated list of maximum distances between an RE and its target
-        -expression-root <erd>          expression root directory
-        -expression-file-type <eft>     file type of expression files
-        -annotation-file-name <afile>   annotation file name
-        -annotation-type <atype>        type of annotation [Gencode|RefSeq]
-        -transcript-types <ttypes>      types of transcript to use from annotation file
-        -use-gene-ids                   use the 'gene_id' field rather than 'transcript_id' field
-                                              to associate expression file and annotation file entries;
-                                              default: use 'transcript_id' field
-        -min-feature-count <mfc>        only consider links where there is both histone and
-                                              expression data for at least this many tissues: default: 7
-        -min-max-expression <mme>       maximum expression of a target must be at least <mme> for
-                                              the target to be included in the map; default: 2
-        -inc-closest-locus              include closest locus even for all targets
-        -inc-closest-tss                include closest TSS for all loci
-        -max-html-score <mhs>           only include links with this score or better in the HTML
+	-annotation-file-name <afile>   annotation file name
+	-transcript-types <ttypes>      types of transcript to use from annotation file
+	-max-link-distances <mlds>      comma-separated list of maximum distances between an RE and its target
+	-max-pvalue <mpv>               maximum p-value for including non-CT, non-CL links in output
+	-tissues <tissues>              comma-separated list (no spaces) of tissue names
+	-histone-root <hrd>             histone root directory
+	-histones <histones>            comma-separated list (no spaces) of histone names
+	-rna-source                     type of RNA expression data you are providing
+	-expression-root <erd>          expression root directory
+	-use-gene-ids                   use the 'gene_id' field rather than 'transcript_id' field
+					to associate expression file and annotation file entries;
+	-lecat                          low expression correlation adjustment threshold; default: 0
+	-no-closest-locus               don't include closest locus for all targets
+					unless constraints are satisfied
+	-no-closest-tss                 don't include closest TSS (target transcript) for all loci
+					unless constraints are satisfied
 
         Files present in the server tgene databases can be specified by appending 'db/'
         to the file name.
@@ -69,8 +66,8 @@
           <textDesc>histone root directory</textDesc>
         </param>
         <param>
-          <id>histone-names</id>
-          <tag>-histone-names</tag>
+          <id>histones</id>
+          <tag>-histones</tag>
           <paramType>STRING</paramType>
           <default></default>
           <textDesc>comma-separated list (no spaces) of histone names</textDesc>

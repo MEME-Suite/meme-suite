@@ -161,8 +161,9 @@ public class ShowTgeneDBs extends HttpServlet {
         TgeneDB tgeneDB = tgeneDBList.getTgeneListing(listing.getID());
         boolean genome_only = tgeneDB.getTissues().equals("none");
         out.set("genome_release", tgeneDB.getGenomeRelease());
+        out.set("annotation_file", tgeneDB.getAnnotationFileName());
         out.set("tissues", genome_only ? null : tgeneDB.getTissues().replace(",", " "));
-        out.set("histone_names", tgeneDB.getHistoneNames().replace(",", " "));
+        out.set("histones", tgeneDB.getHistones().replace(",", " "));
         out.set("max_link_distances", tgeneDB.getMaxLinkDistances().replace(",", " "));
         out.set("rna_source", tgeneDB.getRnaSource());
         out.set("lecat", tgeneDB.getLecat());

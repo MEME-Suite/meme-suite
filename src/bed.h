@@ -1,6 +1,7 @@
 #ifndef BED_H
 #define BED_H
 #include "macros.h"
+#include "utils.h"
 
 typedef enum {BED3, BROADPEAK, NARROWPEAK} BED_TYPE;
 

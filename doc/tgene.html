@@ -57,8 +57,9 @@
         <div class="indent">
 	  The name of an annotation file containing information on each of the
 	  transcription start sites of the genome referenced by the locus file.
-	  The annotation file should be in 
-	  <a href="https://www.gencodegenes.org/pages/data_format.html">GenCode GTF format</a>,
+	  The annotation file should be in either
+	  <a href="https://www.gencodegenes.org/pages/data_format.html">GenCode GTF format</a> or
+	  in Ensembl GTF Format (where the key "transcript_type" is replaced by "transcript_biotype"),
 	  and is used to supply transcription start site coordinates as well as other gene and transcript
 	  information.  The attributes field (column 9) should contain (at least) the key-value pairs for the 
 	  following keys: gene_id, transcript_id, gene_name and transcript_type.
@@ -130,8 +131,8 @@
 		(see options <span class="popt">--no-closest-locus</span>
 		and <span class="popt">--no-closest-tss</span>, below).
 		<b>Note: </b>If you provide a tissue panel (see Tissue Panel Options, below), 
-		there must be one distance for each histone name in <span class="pdat">hnames</span>
-		(see option <span class=popt>--histone-names</span>, below),
+		there must be one distance for each histone name in <span class="pdat">histones</span>
+		(see option <span class=popt>--histones</span>, below),
 		and each distance is used with the corresponding histone name.  
 		If you do not provide a tissue panel, you may only specify one distance.
 	      </td>
@@ -200,8 +201,8 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">--histone-names</td>
-              <td><span class="pdat">hnames</span></td>
+              <td class="popt">--histones</td>
+              <td><span class="pdat">histones</span></td>
               <td>
 		A comma-separated list (no spaces) of histone modification names.
 		The histone modification file names must match
@@ -209,7 +210,7 @@
 		where &lt;t&gt;</code> is one of the tissue names in the 
 		comma-separated <span class="pdat">tissues</span> list, and
 		<code>&lt;hname&gt;</code> is one of the histone names in the
-		comma-separated <span class="pdat">hnames</span> list.
+		comma-separated <span class="pdat">histones</span> list.
 	      </td>
               <td>
 		None.

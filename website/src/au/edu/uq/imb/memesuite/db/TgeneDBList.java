@@ -56,7 +56,7 @@ public class TgeneDBList extends DBList {
       String rna_source = rset.getString(i++);
       String tissues = rset.getString(i++);
       String histone_root = rset.getString(i++);
-      String histone_names = rset.getString(i++);
+      String histones = rset.getString(i++);
       String max_link_distances = rset.getString(i++);
       String expression_root = rset.getString(i++);
       String annotation_file_name = rset.getString(i++);
@@ -67,7 +67,7 @@ public class TgeneDBList extends DBList {
       stmt.close(); stmt = null;
       conn.close(); conn = null;
       tgeneDB = new TgeneDB( listingId, name, description, genome_release, 
-	rna_source, tissues, histone_root, histone_names, max_link_distances, 
+	rna_source, tissues, histone_root, histones, max_link_distances, 
 	expression_root, 
         annotation_file_name, 
         transcript_types, use_gene_ids, lecat
@@ -201,7 +201,7 @@ public class TgeneDBList extends DBList {
 	  String rna_source = values[i++];
 	  String tissues = values[i++];
 	  String histone_root = values[i++];
-	  String histone_names = values[i++];
+	  String histones = values[i++];
 	  String max_link_distances = values[i++];
 	  String expression_root = values[i++];
 	  String annotation_file_name = values[i++];
@@ -225,7 +225,7 @@ public class TgeneDBList extends DBList {
 	  pstmtTgeneDB.setString(i++, rna_source);
 	  pstmtTgeneDB.setString(i++, tissues);
 	  pstmtTgeneDB.setString(i++, histone_root);
-	  pstmtTgeneDB.setString(i++, histone_names);
+	  pstmtTgeneDB.setString(i++, histones);
 	  pstmtTgeneDB.setString(i++, max_link_distances);
 	  pstmtTgeneDB.setString(i++, expression_root);
 	  pstmtTgeneDB.setString(i++, annotation_file_name);

@@ -15,7 +15,7 @@ tgene_webservice - Run tgene in a restricted mode and create an index webpage.
     -max-pvalue <mpv> 		    maximum p-value for including non-CT, non-CL links in output
     -tissues <tissues>              comma-separated list (no spaces) of tissue names
     -histone-root <hrd>             histone root directory
-    -histone-names <hnames>         comma-separated list (no spaces) of histone names
+    -histones <histones>            comma-separated list (no spaces) of histone names
     -rna-source			    type of RNA expression data you are providing
     -expression-root <erd>          expression root directory
     -use-gene-ids                   use the 'gene_id' field rather than 'transcript_id' field
@@ -57,7 +57,7 @@ my ($annotation_file_name,
   $max_pvalue, 
   $tissues, 
   $histone_root, 
-  $histone_names, 
+  $histones, 
   $rna_source, 
   $expression_root, 
   $use_gene_ids,
@@ -85,7 +85,7 @@ my $opts_ok = do {
     'max-pvalue=f' => opt_evalue(\$max_pvalue),
     'tissues=s' => \$tissues,
     'histone-root=s' => \$histone_root,
-    'histone-names=s' => \$histone_names,
+    'histones=s' => \$histones,
     'rna-source=s' => opt_safe(\$rna_source),
     'expression-root=s' => \$expression_root,
     'use-gene-ids' => \$use_gene_ids,
@@ -111,7 +111,7 @@ $status->add_file('loci', $locus_file, 'Uploaded Loci');
 # Add the histone and expression files
 $status->add_file('expression', 'TrExp.tsv', 'Expression level across panel in TSV format');
 $status->add_file('expression_noise', 'TrExp+noise.tsv', 'Expression level across tissue panel (with noise added) in TSV format');
-foreach my $histone (split(/,/, $histone_names)) {
+foreach my $histone (split(/,/, $histones)) {
   $status->add_file("histone_$histone", "HistLev.$histone.tsv", "Histone $histone level across panel in TSV format");
   $status->add_file("histone_noise_$histone", "HistLev+noise.$histone.tsv", "Histone $histone level across tissue panel (with noise added) in TSV format");
 }
@@ -139,7 +139,7 @@ push(@tgene_args, '--max-pvalue', $max_pvalue) if (defined($max_pvalue));
 if ($tissues ne "none") {
   push(@tgene_args, '--tissues', $tissues) if (defined($tissues));
   push(@tgene_args, '--histone-root', $histone_root) if (defined($histone_root));
-  push(@tgene_args, '--histone-names', $histone_names) if (defined($histone_names));
+  push(@tgene_args, '--histones', $histones) if (defined($histones));
   push(@tgene_args, '--rna-source', $rna_source) if (defined($rna_source));
   push(@tgene_args, '--expression-root', $expression_root) if (defined($expression_root));
   push(@tgene_args, '--use-gene-ids') if (defined($use_gene_ids));

@@ -29,7 +29,7 @@
 	along with a tissue panel of histone modification and gene expression
 	data, if one is available for your genome release.
         T-Gene will score each potential regulatory link between a locus and a TSS,
-	that are withing 500,000bp of each other.  (It will always score the closest-TSS
+	that are within 500,000bp of each other.  (It will always score the closest-TSS
 	and closest-locus links, regardless of distance.)
 	If you choose a genome with a tissue panel, T-Gene will score each link by
 	by comgining the correlation between the histone modification
@@ -38,8 +38,8 @@
 	If no tissue panel is available (or chosen), T-Gene will score each link based
 	solely on the distance between the locus and the TSS.
 	See the T-Gene 
-	<a style="color:red" href="../db/tgene">tissue panel documentation</a>
-	for more information on the available genomes and histone+expression panels.
+	<a style="color:red" href="../db/tgene">Genomes and Tissue Panels documentation</a>
+	for more information on the available genomes and histone/expression panels.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -50,22 +50,20 @@
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_no_closest_locus">
-      <p>Enable this option if you do not want T-Gene to include a link to 
-        the closest locus for each transcript if the link does not satisfy 
-	the expression and/or distance requirements.  By default, T-Gene
-	always includes a link to the closest locus for each TSS.
+    <div class="pop_content" id="pop_closest_locus">
+      <p>Enable this option if you want T-Gene to include a link to 
+        the closest locus for each transcript even if the link does not satisfy 
+	the maximum link distance requirement.
       </p>
-      <p>Enabling this option will make the T-Gene output smaller.</p>
+      <p>Enabling this option will make the T-Gene output substantially larger.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_no_closest_tss">
-      <p>Enable this option if you do not want T-Gene to include a link to 
-        the closest TSS for each locus if the link does not satisfy
-        the expression and/or distance requirements.  By default, T-Gene
-	always includes a link to the closest TSS for each locus.
+    <div class="pop_content" id="pop_closest_tss">
+      <p>Enable this option if you want T-Gene to include a link to 
+        the closest TSS for each locus even if the link does not satisfy
+        the maximum link distance requirement.
       </p>
-      <p>Enabling this option will make the T-Gene output smaller.</p>
+      <p>Enabling this option will make the T-Gene output substantially larger.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <!--{help/}-->
@@ -109,15 +107,15 @@
                   name="max_pvalue" size="3" value="0.05" min="0" max="1" step="any">
               <div class="help" data-topic="pop_max_pvalue"></div>
 
-              <h3 class="meme">Include/supress closest locus links</h3>
-              <input class="meme" type="checkbox" name="no_closest_locus" id="no_closest_locus" value="1">
-              <label for="no_closest_locus">Suppress closest locus links</label>
-              <div class="help" data-topic="pop_no_closest_locus"></div>
+              <h3 class="meme">Include closest locus links</h3>
+              <input class="meme" type="checkbox" name="closest_locus" id="closest_locus" value="1">
+              <label for="closest_locus">Include closest locus links</label>
+              <div class="help" data-topic="pop_closest_locus"></div>
 
-              <h3 class="meme">Include/supress closest TSS links</h3>
-              <input class="meme" type="checkbox" name="no_closest_tss" id="no_closest_tss" value="1">
-              <label for="no_closest_tss">Suppress closest TSS links</label>
-              <div class="help" data-topic="pop_no_closest_tss"></div>
+              <h3 class="meme">Include closest TSS links</h3>
+              <input class="meme" type="checkbox" name="closest_tss" id="closest_tss" value="1" checked>
+              <label for="closest_tss">Include closest TSS links</label>
+              <div class="help" data-topic="pop_closest_tss"></div>
             </div>
           </div>
           <!--{submit_reset/}-->

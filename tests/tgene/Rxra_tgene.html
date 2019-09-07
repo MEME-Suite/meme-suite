@@ -7,1627 +7,1237 @@
       //@JSON_VAR data
       var data = {
         "version": "5.0.5",
-        "revision": "adb8c32cbf7c64562ee061cc3b64e4b427a2b487",
-        "release": "Sat Mar 09 10:08:29 2019 -0800",
+        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "program": "T-Gene",
         "cmd": [
-          "tgene", "-oc", "results/tgene3", "-rna-source", "Cage",
-          "-histone-root", "tgene/Histone", "-expression-root",
-          "tgene/Expression", "-annotation-file-name",
-          "tgene/gencode.v7.transcripts.chr21.gtf", "-min-feature-count", "6",
-          "-histone-names", "H3k27ac", "-max-link-distances", "500000",
-          "-inc-closest-locus", "-inc-closest-tss", "-desc",
+          "tgene", "-oc", "results/tgene3", "-max-link-distances", "500000",
+          "-tissues",
+          "A549,Ag04450,Bj,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562,Mcf7,Nhek,Sknshra",
+          "-rna-source", "Cage", "-histone-root", "tgene/Histone",
+          "-histones", "H3k27ac", "-rna-source", "Cage", "-expression-root",
+          "tgene/Expression", "-no-closest-locus", "-no-closest-tss", "-desc",
           "'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only'",
-          "-verbosity", "1", "tgene/Rxra.bed"
+          "-verbosity", "1", "tgene/Rxra.bed",
+          "tgene/gencode.v7.transcripts.chr21.gtf"
         ],
         "options": {
           "locus_file": "tgene/Rxra.bed",
-          "rna_source": "Cage",
-          "tissues": "Ag04450 Gm12878 H1hesc Helas3 Hepg2 Huvec K562 Nhek",
-          "histone_root": "tgene/Histone",
-          "histone_names": "H3k27ac",
-          "max_link_distances": "500000",
-          "expression_root": "tgene/Expression",
-          "annotation_file_name": "tgene/gencode.v7.transcripts.chr21.gtf",
+          "annotation_file": "tgene/gencode.v7.transcripts.chr21.gtf",
           "transcript_types": "protein_coding processed_transcript",
+          "max_link_distances": "500000",
+          "max_pvalue": 0.05,
+          "tissues": "A549 Ag04450 Bj Gm12878 H1hesc Helas3 Hepg2 Huvec K562 Mcf7 Nhek Sknshra",
+          "histone_root": "tgene/Histone",
+          "histones": "H3k27ac",
+          "rna_source": "Cage",
+          "expression_root": "tgene/Expression",
           "use_gene_ids": "false",
-          "min_feature_count": 6,
-          "min_max_expression": 2,
-          "inc_closest_locus": 1,
-          "inc_closest_tss": 1,
-          "max_html_score": 0.05
+          "lecat": 0,
+          "inc_closest_locus": false,
+          "inc_closest_tss": false,
+          "noise": true,
+          "seed": 0
         },
         "job_description": "Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only",
         "have_tss_info": true,
-        "num_tsses": 1600,
-        "num_genes": 465,
+        "n_perms": 10,
+        "noise_fraction": 10,
         "regulatory_links": [
           {
-            "gene_id": "ENSG00000215559",
-            "gene_name": "AP001466.6",
-            "tss_id": "ENST00000344693",
-            "tss_locus": "chr21:15352757-15352757",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -1.14414e+07,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224141",
-            "gene_name": "AL109763.2",
-            "tss_id": "ENST00000355189",
-            "tss_locus": "chr21:20132121-20132121",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -6.66208e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 3
-          }, {
-            "gene_id": "ENSG00000224924",
-            "gene_name": "C21orf131",
-            "tss_id": "ENST00000416768",
-            "tss_locus": "chr21:22175380-22175380",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -4.61882e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224924",
-            "gene_name": "C21orf131",
-            "tss_id": "ENST00000419299",
-            "tss_locus": "chr21:22175403-22175403",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -4.6188e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "F",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224924",
-            "gene_name": "C21orf131",
-            "tss_id": "ENST00000435279",
-            "tss_locus": "chr21:22175425-22175425",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -4.61878e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "F",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224924",
-            "gene_name": "C21orf131",
-            "tss_id": "ENST00000437238",
-            "tss_locus": "chr21:22175415-22175415",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -4.61879e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "F",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224924",
-            "gene_name": "C21orf131",
-            "tss_id": "ENST00000452561",
-            "tss_locus": "chr21:22175387-22175387",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -4.61882e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "F",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000229289",
-            "gene_name": "AP000431.2",
-            "tss_id": "ENST00000424219",
-            "tss_locus": "chr21:20502841-20502841",
-            "strand": "+",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": 6.29136e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000233236",
-            "gene_name": "AP001171.1",
-            "tss_id": "ENST00000436373",
-            "tss_locus": "chr21:21631132-21631132",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -5.16307e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000243740",
+            "gene_id": "ENSG00000243740.1",
             "gene_name": "AP000221.2",
-            "tss_id": "ENST00000465390",
-            "tss_locus": "chr21:26839041-26839041",
+            "tss_id": "ENST00000465390.1",
+            "tss_locus": "chr21:26839042-26839042",
             "strand": "-",
-            "re_locus": "chr21:26859705-26859881",
-            "distance": -20664,
-            "closest_locus": "F",
-            "closest_tss": "T",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "T",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 4
-          }, {
-            "gene_id": "ENSG00000243740",
-            "gene_name": "AP000221.2",
-            "tss_id": "ENST00000465390",
-            "tss_locus": "chr21:26839041-26839041",
-            "strand": "-",
-            "re_locus": "chr21:26949844-26950020",
-            "distance": -110803,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "F",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 4
-          }, {
-            "gene_id": "ENSG00000243740",
-            "gene_name": "AP000221.2",
-            "tss_id": "ENST00000465390",
-            "tss_locus": "chr21:26839041-26839041",
-            "strand": "-",
-            "re_locus": "chr21:26950910-26951086",
+            "max_expr": 7.72786,
+            "re_locus": "chr21:26950911-26951086",
+            "max_hist": 47.1913,
             "distance": -111869,
             "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 0,
-            "re_score": 0,
-            "best_re": "F",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 4
+            "correlation": 0.994228,
+            "corr_pvalue": 0.000199581,
+            "dist_pvalue": 0.223874,
+            "cnd_pvalue": 0.000492204,
+            "qvalue": 0.104056
           }, {
-            "gene_id": "ENSG00000243740",
+            "gene_id": "ENSG00000243740.1",
             "gene_name": "AP000221.2",
-            "tss_id": "ENST00000465390",
-            "tss_locus": "chr21:26839041-26839041",
+            "tss_id": "ENST00000465390.1",
+            "tss_locus": "chr21:26839042-26839042",
             "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": 44663,
+            "max_expr": 7.72786,
+            "re_locus": "chr21:26794203-26794378",
+            "max_hist": 48.4981,
+            "distance": 44664,
             "closest_locus": "F",
             "closest_tss": "T",
             "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 1.27324e-306,
-            "re_score": 0,
-            "best_re": "F",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 4
+            "correlation": 0.987005,
+            "corr_pvalue": 0.000698533,
+            "dist_pvalue": 0.0894873,
+            "cnd_pvalue": 0.000667617,
+            "qvalue": 0.104056
           }, {
-            "gene_id": "ENSG00000243740",
+            "gene_id": "ENSG00000154721.9",
+            "gene_name": "JAM2",
+            "tss_id": "ENST00000477351.1",
+            "tss_locus": "chr21:27083700-27083700",
+            "strand": "+",
+            "max_expr": 0.0625205,
+            "re_locus": "chr21:26950911-26951086",
+            "max_hist": 47.1913,
+            "distance": -132614,
+            "closest_locus": "F",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.992009,
+            "corr_pvalue": 0.000698533,
+            "dist_pvalue": 0.265357,
+            "cnd_pvalue": 0.0017782,
+            "qvalue": 0.115603
+          }, {
+            "gene_id": "ENSG00000154721.9",
+            "gene_name": "JAM2",
+            "tss_id": "ENST00000477351.1",
+            "tss_locus": "chr21:27083700-27083700",
+            "strand": "+",
+            "max_expr": 0.0625205,
+            "re_locus": "chr21:26794203-26794378",
+            "max_hist": 48.4981,
+            "distance": -289322,
+            "closest_locus": "F",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.983543,
+            "corr_pvalue": 0.00129728,
+            "dist_pvalue": 0.578718,
+            "cnd_pvalue": 0.00615202,
+            "qvalue": 0.217882
+          }, {
+            "gene_id": "ENSG00000243740.1",
             "gene_name": "AP000221.2",
-            "tss_id": "ENST00000465390",
-            "tss_locus": "chr21:26839041-26839041",
+            "tss_id": "ENST00000465390.1",
+            "tss_locus": "chr21:26839042-26839042",
             "strand": "-",
-            "re_locus": "chr21:26829801-26829977",
-            "distance": 9064,
-            "closest_locus": "T",
+            "max_expr": 7.72786,
+            "re_locus": "chr21:26949845-26950020",
+            "max_hist": 47.1913,
+            "distance": -110803,
+            "closest_locus": "F",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.983523,
+            "corr_pvalue": 0.00139707,
+            "dist_pvalue": 0.221742,
+            "cnd_pvalue": 0.00281276,
+            "qvalue": 0.145034
+          }, {
+            "gene_id": "ENSG00000154721.9",
+            "gene_name": "JAM2",
+            "tss_id": "ENST00000477351.1",
+            "tss_locus": "chr21:27083700-27083700",
+            "strand": "+",
+            "max_expr": 0.0625205,
+            "re_locus": "chr21:26949845-26950020",
+            "max_hist": 47.1913,
+            "distance": -133680,
+            "closest_locus": "F",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.979775,
+            "corr_pvalue": 0.0020956,
+            "dist_pvalue": 0.267488,
+            "cnd_pvalue": 0.00475714,
+            "qvalue": 0.19419
+          }, {
+            "gene_id": "ENSG00000243740.1",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000465390.1",
+            "tss_locus": "chr21:26839042-26839042",
+            "strand": "-",
+            "max_expr": 7.72786,
+            "re_locus": "chr21:26859706-26859881",
+            "max_hist": 20.4142,
+            "distance": -20664,
+            "closest_locus": "F",
             "closest_tss": "T",
             "histone": "H3k27ac",
-            "correlation": 0.806286,
-            "score": 0.0255724,
-            "re_score": 0,
-            "best_re": "F",
-            "tss_score": 0,
-            "best_tss": "T",
-            "gene_score": 0,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 4
+            "correlation": 0.947257,
+            "corr_pvalue": 0.0051891,
+            "dist_pvalue": 0.0414957,
+            "cnd_pvalue": 0.0020334,
+            "qvalue": 0.117183
           }, {
-            "gene_id": "ENSG00000188992",
-            "gene_name": "LIPI",
-            "tss_id": "ENST00000536861",
-            "tss_locus": "chr21:15583165-15583165",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -1.1211e+07,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 1,
-            "score": 1.27324e-306,
-            "re_score": 1.27324e-306,
-            "best_re": "T",
-            "tss_score": 2.03719e-303,
-            "best_tss": "T",
-            "gene_score": 2.36823e-303,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 4
-          }, {
-            "gene_id": "ENSG00000154654",
-            "gene_name": "NCAM2",
-            "tss_id": "ENST00000484983",
-            "tss_locus": "chr21:22836061-22836061",
+            "gene_id": "ENSG00000154721.9",
+            "gene_name": "JAM2",
+            "tss_id": "ENST00000477351.1",
+            "tss_locus": "chr21:27083700-27083700",
             "strand": "+",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": 3.95814e+06,
-            "closest_locus": "t",
+            "max_expr": 0.0625205,
+            "re_locus": "chr21:26859706-26859881",
+            "max_hist": 20.4142,
+            "distance": -223819,
+            "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.998538,
-            "score": 5.17488e-13,
-            "re_score": 5.17488e-13,
-            "best_re": "T",
-            "tss_score": 8.27981e-10,
-            "best_tss": "T",
-            "gene_score": 1.68442e-09,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 7
+            "correlation": 0.940661,
+            "corr_pvalue": 0.0062868,
+            "dist_pvalue": 0.447735,
+            "cnd_pvalue": 0.0193458,
+            "qvalue": 0.488231
           }, {
-            "gene_id": "ENSG00000233922",
-            "gene_name": "AL133493.2",
-            "tss_id": "ENST00000424569",
-            "tss_locus": "chr21:47013592-47013592",
-            "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -653641,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.936379,
-            "score": 0.000636342,
-            "re_score": 0.000636342,
-            "best_re": "T",
-            "tss_score": 0.638737,
-            "best_tss": "T",
-            "gene_score": 0.446565,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
-          }, {
-            "gene_id": "ENSG00000233922",
-            "gene_name": "AL133493.2",
-            "tss_id": "ENST00000441095",
-            "tss_locus": "chr21:47013568-47013568",
-            "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -653617,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.936379,
-            "score": 0.000636342,
-            "re_score": 0.000636342,
-            "best_re": "T",
-            "tss_score": 0.638737,
-            "best_tss": "F",
-            "gene_score": 0.446565,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
-          }, {
-            "gene_id": "ENSG00000236883",
-            "gene_name": "AP001615.9",
-            "tss_id": "ENST00000423276",
-            "tss_locus": "chr21:43159533-43159533",
-            "strand": "+",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": 1.18454e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.915621,
-            "score": 0.00179335,
-            "re_score": 0.00179335,
-            "best_re": "T",
-            "tss_score": 0.943265,
-            "best_tss": "T",
-            "gene_score": 0.565652,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000171189",
-            "gene_name": "GRIK1",
-            "tss_id": "ENST00000399913",
-            "tss_locus": "chr21:31311991-31311991",
+            "gene_id": "ENSG00000160193.7",
+            "gene_name": "WDR4",
+            "tss_id": "ENST00000492742.1",
+            "tss_locus": "chr21:44299385-44299385",
             "strand": "-",
-            "re_locus": "chr21:27107191-27107367",
-            "distance": 4.20462e+06,
-            "closest_locus": "t",
+            "max_expr": 0.707542,
+            "re_locus": "chr21:44772801-44772976",
+            "max_hist": 73.9431,
+            "distance": -473416,
+            "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": -0.952571,
-            "score": 0.000201069,
-            "re_score": 0.000201069,
-            "best_re": "T",
-            "tss_score": 0.275092,
-            "best_tss": "T",
-            "gene_score": 0.642077,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
+            "correlation": 0.935548,
+            "corr_pvalue": 0.00688554,
+            "dist_pvalue": 0.946841,
+            "cnd_pvalue": 0.0393319,
+            "qvalue": 0.71358
           }, {
-            "gene_id": "ENSG00000171189",
-            "gene_name": "GRIK1",
-            "tss_id": "ENST00000399914",
-            "tss_locus": "chr21:31312339-31312339",
-            "strand": "-",
-            "re_locus": "chr21:27107191-27107367",
-            "distance": 4.20497e+06,
-            "closest_locus": "t",
+            "gene_id": "ENSG00000160191.13",
+            "gene_name": "PDE9A",
+            "tss_id": "ENST00000291539.6",
+            "tss_locus": "chr21:44073865-44073865",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:44344073-44344248",
+            "max_hist": 21.6962,
+            "distance": 270208,
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": -0.853046,
-            "score": 0.0112618,
-            "re_score": 0.0112618,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 0.642077,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
+            "correlation": 0.913783,
+            "corr_pvalue": 0.00918072,
+            "dist_pvalue": 0.540496,
+            "cnd_pvalue": 0.0312909,
+            "qvalue": 0.625623
           }, {
-            "gene_id": "ENSG00000171189",
-            "gene_name": "GRIK1",
-            "tss_id": "ENST00000472429",
-            "tss_locus": "chr21:31312350-31312350",
-            "strand": "-",
-            "re_locus": "chr21:27107191-27107367",
-            "distance": 4.20498e+06,
-            "closest_locus": "t",
+            "gene_id": "ENSG00000231867.1",
+            "gene_name": "AP001625.5",
+            "tss_id": "ENST00000455116.1",
+            "tss_locus": "chr21:43928744-43928744",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:44344073-44344248",
+            "max_hist": 21.6962,
+            "distance": 415329,
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": -0.847664,
-            "score": 0.0125749,
-            "re_score": 0.0125749,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 0.642077,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
+            "correlation": 0.909119,
+            "corr_pvalue": 0.0093803,
+            "dist_pvalue": 0.830688,
+            "cnd_pvalue": 0.04562,
+            "qvalue": 0.720866
           }, {
-            "gene_id": "ENSG00000237989",
+            "gene_id": "ENSG00000237989.1",
             "gene_name": "AP001046.5",
-            "tss_id": "ENST00000442815",
-            "tss_locus": "chr21:44782228-44782228",
+            "tss_id": "ENST00000442815.1",
+            "tss_locus": "chr21:44782229-44782229",
             "strand": "-",
-            "re_locus": "chr21:44772800-44772976",
-            "distance": 9252,
-            "closest_locus": "t",
-            "closest_tss": "t",
+            "max_expr": 1.10168,
+            "re_locus": "chr21:44772801-44772976",
+            "max_hist": 73.9431,
+            "distance": 9253,
+            "closest_locus": "T",
+            "closest_tss": "T",
             "histone": "H3k27ac",
-            "correlation": 0.895897,
-            "score": 0.0037071,
-            "re_score": 0.0037071,
-            "best_re": "T",
-            "tss_score": 0.997345,
-            "best_tss": "T",
-            "gene_score": 0.821613,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
+            "correlation": 0.883181,
+            "corr_pvalue": 0.0127732,
+            "dist_pvalue": 0.0186777,
+            "cnd_pvalue": 0.00222848,
+            "qvalue": 0.121291
           }, {
-            "gene_id": "ENSG00000160298",
-            "gene_name": "C21orf58",
-            "tss_id": "ENST00000397683",
-            "tss_locus": "chr21:47740738-47740738",
-            "strand": "-",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": 1.38079e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.932358,
-            "score": 0.00080152,
-            "re_score": 0.00080152,
-            "best_re": "T",
-            "tss_score": 0.722638,
-            "best_tss": "T",
-            "gene_score": 0.964691,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 9
-          }, {
-            "gene_id": "ENSG00000154736",
-            "gene_name": "ADAMTS5",
-            "tss_id": "ENST00000284987",
-            "tss_locus": "chr21:28338831-28338831",
-            "strand": "-",
-            "re_locus": "chr21:27107191-27107367",
-            "distance": 1.23146e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.837525,
-            "score": 0.015281,
-            "re_score": 0.015281,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 0.99918,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000180509",
-            "gene_name": "KCNE1",
-            "tss_id": "ENST00000432085",
-            "tss_locus": "chr21:35831901-35831901",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -1.86058e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.903865,
-            "score": 0.00282758,
-            "re_score": 0.00282758,
-            "best_re": "T",
-            "tss_score": 0.989156,
-            "best_tss": "T",
-            "gene_score": 0.999891,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000183421",
-            "gene_name": "RIPK4",
-            "tss_id": "ENST00000352483",
-            "tss_locus": "chr21:43187265-43187265",
-            "strand": "-",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": -1.15681e+06,
+            "gene_id": "ENSG00000160216.11",
+            "gene_name": "AGPAT3",
+            "tss_id": "ENST00000398058.1",
+            "tss_locus": "chr21:45366811-45366811",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": -141153,
             "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": -0.876247,
-            "score": 0.006553,
-            "re_score": 0.006553,
-            "best_re": "T",
-            "tss_score": 0.999972,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
+            "correlation": -0.872968,
+            "corr_pvalue": 0.0157669,
+            "dist_pvalue": 0.282432,
+            "cnd_pvalue": 0.0285627,
+            "qvalue": 0.603678
           }, {
-            "gene_id": "ENSG00000182586",
-            "gene_name": "C21orf89",
-            "tss_id": "ENST00000328344",
-            "tss_locus": "chr21:46654267-46654267",
+            "gene_id": "ENSG00000197381.9",
+            "gene_name": "ADARB1",
+            "tss_id": "ENST00000389863.4",
+            "tss_locus": "chr21:46494515-46494515",
             "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -294316,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.786903,
-            "score": 0.0334622,
-            "re_score": 0.0334622,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000185437",
-            "gene_name": "SH3BGR",
-            "tss_id": "ENST00000380631",
-            "tss_locus": "chr21:40817868-40817868",
-            "strand": "+",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.12522e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.894604,
-            "score": 0.0038642,
-            "re_score": 0.0038642,
-            "best_re": "T",
-            "tss_score": 0.997935,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 9
-          }, {
-            "gene_id": "ENSG00000185437",
-            "gene_name": "SH3BGR",
-            "tss_id": "ENST00000440288",
-            "tss_locus": "chr21:40817857-40817857",
-            "strand": "+",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.12520e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.869407,
-            "score": 0.0077842,
-            "re_score": 0.0077842,
-            "best_re": "T",
-            "tss_score": 0.999996,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 9
-          }, {
-            "gene_id": "ENSG00000185437",
-            "gene_name": "SH3BGR",
-            "tss_id": "ENST00000447939",
-            "tss_locus": "chr21:40871749-40871749",
-            "strand": "+",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.1791e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.794009,
-            "score": 0.0304357,
-            "re_score": 0.0304357,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 9
-          }, {
-            "gene_id": "ENSG00000237604",
-            "gene_name": "AP001056.1",
-            "tss_id": "ENST00000411956",
-            "tss_locus": "chr21:45595372-45595372",
-            "strand": "+",
-            "re_locus": "chr21:45616199-45616375",
-            "distance": 20827,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.769014,
-            "score": 0.0417686,
-            "re_score": 0.0417686,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 1
-          }, {
-            "gene_id": "ENSG00000205581",
-            "gene_name": "HMGN1",
-            "tss_id": "ENST00000361263",
-            "tss_locus": "chr21:40718453-40718453",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 3.0258e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.880854,
-            "score": 0.00579555,
-            "re_score": 0.00579555,
-            "best_re": "T",
-            "tss_score": 0.999906,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
-          }, {
-            "gene_id": "ENSG00000205581",
-            "gene_name": "HMGN1",
-            "tss_id": "ENST00000489072",
-            "tss_locus": "chr21:40720787-40720787",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 3.02814e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.839241,
-            "score": 0.0148013,
-            "re_score": 0.0148013,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
-          }, {
-            "gene_id": "ENSG00000205581",
-            "gene_name": "HMGN1",
-            "tss_id": "ENST00000490032",
-            "tss_locus": "chr21:40720264-40720264",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 3.02761e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.83417,
-            "score": 0.0162441,
-            "re_score": 0.0162441,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
-          }, {
-            "gene_id": "ENSG00000185658",
-            "gene_name": "BRWD1",
-            "tss_id": "ENST00000341322",
-            "tss_locus": "chr21:40685567-40685567",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 2.99292e+06,
+            "max_expr": 0,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -134564,
             "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": -0.863061,
-            "score": 0.0090425,
-            "re_score": 0.0090425,
-            "best_re": "T",
-            "tss_score": 0.999999,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 8
+            "correlation": -0.86978,
+            "corr_pvalue": 0.0169644,
+            "dist_pvalue": 0.269256,
+            "cnd_pvalue": 0.0291822,
+            "qvalue": 0.603678
           }, {
-            "gene_id": "ENSG00000232698",
-            "gene_name": "AP001058.3",
-            "tss_id": "ENST00000423967",
-            "tss_locus": "chr21:45627281-45627281",
+            "gene_id": "ENSG00000230212.2",
+            "gene_name": "AP000688.14",
+            "tss_id": "ENST00000415147.1",
+            "tss_locus": "chr21:37447900-37447900",
             "strand": "-",
-            "re_locus": "chr21:45225482-45225658",
-            "distance": 401623,
+            "max_expr": 0,
+            "re_locus": "chr21:37692477-37692652",
+            "max_hist": 27.8485,
+            "distance": -244577,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.868561,
+            "corr_pvalue": 0.0174633,
+            "dist_pvalue": 0.489243,
+            "cnd_pvalue": 0.0492342,
+            "qvalue": 0.721198
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400094.1",
+            "tss_locus": "chr21:27107215-27107215",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:26950911-26951086",
+            "max_hist": 47.1913,
+            "distance": 156129,
             "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.773463,
-            "score": 0.039611,
-            "re_score": 0.077653,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 2,
-            "tsses_per_gene": 1
+            "correlation": 0.859632,
+            "corr_pvalue": 0.0195589,
+            "dist_pvalue": 0.312378,
+            "cnd_pvalue": 0.0372566,
+            "qvalue": 0.71358
           }, {
-            "gene_id": "ENSG00000232698",
-            "gene_name": "AP001058.3",
-            "tss_id": "ENST00000423967",
-            "tss_locus": "chr21:45627281-45627281",
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400094.1",
+            "tss_locus": "chr21:27107215-27107215",
             "strand": "-",
-            "re_locus": "chr21:45616199-45616375",
-            "distance": 10906,
-            "closest_locus": "T",
+            "max_expr": 0,
+            "re_locus": "chr21:26949845-26950020",
+            "max_hist": 47.1913,
+            "distance": 157195,
+            "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.769014,
-            "score": 0.0417686,
-            "re_score": 0.077653,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 2,
-            "tsses_per_gene": 1
+            "correlation": 0.851131,
+            "corr_pvalue": 0.0219539,
+            "dist_pvalue": 0.31451,
+            "cnd_pvalue": 0.0412595,
+            "qvalue": 0.716331
           }, {
-            "gene_id": "ENSG00000142156",
-            "gene_name": "COL6A1",
-            "tss_id": "ENST00000361866",
-            "tss_locus": "chr21:47401651-47401651",
-            "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -1.0417e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.799369,
-            "score": 0.0282554,
-            "re_score": 0.0282554,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000142156",
-            "gene_name": "COL6A1",
-            "tss_id": "ENST00000538397",
-            "tss_locus": "chr21:47401682-47401682",
-            "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -1.04173e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.798881,
-            "score": 0.02845,
-            "re_score": 0.02845,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000142156",
-            "gene_name": "COL6A1",
-            "tss_id": "ENST00000546256",
-            "tss_locus": "chr21:47401684-47401684",
-            "strand": "+",
-            "re_locus": "chr21:46359775-46359951",
-            "distance": -1.04173e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.798881,
-            "score": 0.02845,
-            "re_score": 0.02845,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000154640",
-            "gene_name": "BTG3",
-            "tss_id": "ENST00000339775",
-            "tss_locus": "chr21:18985161-18985161",
+            "gene_id": "ENSG00000243740.1",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000465390.1",
+            "tss_locus": "chr21:26839042-26839042",
             "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -7.80904e+06,
+            "max_expr": 7.72786,
+            "re_locus": "chr21:26829802-26829977",
+            "max_hist": 48.9536,
+            "distance": 9065,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.83734,
+            "corr_pvalue": 0.0258457,
+            "dist_pvalue": 0.0183018,
+            "cnd_pvalue": 0.00409466,
+            "qvalue": 0.183222
+          }, {
+            "gene_id": "ENSG00000160216.11",
+            "gene_name": "AGPAT3",
+            "tss_id": "ENST00000398063.2",
+            "tss_locus": "chr21:45344889-45344889",
+            "strand": "+",
+            "max_expr": 0.0312603,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": -119231,
             "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.76607,
-            "score": 0.0432291,
-            "re_score": 0.0432291,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
+            "correlation": 0.82366,
+            "corr_pvalue": 0.0299371,
+            "dist_pvalue": 0.238595,
+            "cnd_pvalue": 0.0424403,
+            "qvalue": 0.716331
           }, {
-            "gene_id": "ENSG00000154721",
-            "gene_name": "JAM2",
-            "tss_id": "ENST00000312957",
-            "tss_locus": "chr21:27011589-27011589",
-            "strand": "+",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -217211,
-            "closest_locus": "F",
+            "gene_id": "ENSG00000185186.4",
+            "gene_name": "C21orf84",
+            "tss_id": "ENST00000427188.1",
+            "tss_locus": "chr21:44891472-44891472",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:44847154-44847329",
+            "max_hist": 30.9035,
+            "distance": 44143,
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.83934,
-            "score": 0.0147739,
-            "re_score": 0.0854331,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 7
+            "correlation": -0.810026,
+            "corr_pvalue": 0.0339287,
+            "dist_pvalue": 0.0884455,
+            "cnd_pvalue": 0.0204323,
+            "qvalue": 0.488231
           }, {
-            "gene_id": "ENSG00000154721",
+            "gene_id": "ENSG00000154721.9",
             "gene_name": "JAM2",
-            "tss_id": "ENST00000312957",
+            "tss_id": "ENST00000312957.5",
             "tss_locus": "chr21:27011589-27011589",
             "strand": "+",
-            "re_locus": "chr21:26859705-26859881",
-            "distance": -151708,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.83934,
-            "score": 0.0147739,
-            "re_score": 0.0854331,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000154721",
-            "gene_name": "JAM2",
-            "tss_id": "ENST00000312957",
-            "tss_locus": "chr21:27011589-27011589",
-            "strand": "+",
-            "re_locus": "chr21:26949844-26950020",
-            "distance": -61569,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.83934,
-            "score": 0.0147739,
-            "re_score": 0.0854331,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 7
-          }, {
-            "gene_id": "ENSG00000154721",
-            "gene_name": "JAM2",
-            "tss_id": "ENST00000312957",
-            "tss_locus": "chr21:27011589-27011589",
-            "strand": "+",
-            "re_locus": "chr21:26950910-26951086",
+            "max_expr": 15.9535,
+            "re_locus": "chr21:26950911-26951086",
+            "max_hist": 47.1913,
             "distance": -60503,
             "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.83934,
-            "score": 0.0147739,
-            "re_score": 0.0854331,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 6,
-            "tsses_per_gene": 7
+            "correlation": 0.805648,
+            "corr_pvalue": 0.0354256,
+            "dist_pvalue": 0.12116,
+            "cnd_pvalue": 0.0276886,
+            "qvalue": 0.603678
           }, {
-            "gene_id": "ENSG00000157578",
-            "gene_name": "LCA5L",
-            "tss_id": "ENST00000380671",
-            "tss_locus": "chr21:40816127-40816127",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 3.12348e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 18
-          }, {
-            "gene_id": "ENSG00000159055",
-            "gene_name": "MIS18A",
-            "tss_id": "ENST00000290130",
-            "tss_locus": "chr21:33651379-33651379",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -4.0411e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.76446,
-            "score": 0.0440389,
-            "re_score": 0.0440389,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
-          }, {
-            "gene_id": "ENSG00000159079",
-            "gene_name": "C21orf59",
-            "tss_id": "ENST00000382549",
-            "tss_locus": "chr21:33984895-33984895",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.70758e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.768422,
-            "score": 0.0420602,
-            "re_score": 0.0420602,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 10
-          }, {
-            "gene_id": "ENSG00000159079",
-            "gene_name": "C21orf59",
-            "tss_id": "ENST00000458138",
-            "tss_locus": "chr21:33984864-33984864",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.70761e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.762298,
-            "score": 0.0451389,
-            "re_score": 0.0451389,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 10
-          }, {
-            "gene_id": "ENSG00000159131",
-            "gene_name": "GART",
-            "tss_id": "ENST00000492008",
-            "tss_locus": "chr21:34906982-34906982",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -2.78549e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.875802,
-            "score": 0.00662929,
-            "re_score": 0.00662929,
-            "best_re": "T",
-            "tss_score": 0.999975,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 13
-          }, {
-            "gene_id": "ENSG00000159131",
-            "gene_name": "GART",
-            "tss_id": "ENST00000497313",
-            "tss_locus": "chr21:34906984-34906984",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -2.78549e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.875802,
-            "score": 0.00662929,
-            "re_score": 0.00662929,
-            "best_re": "T",
-            "tss_score": 0.999975,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 13
-          }, {
-            "gene_id": "ENSG00000159200",
-            "gene_name": "RCAN1",
-            "tss_id": "ENST00000487434",
-            "tss_locus": "chr21:35893880-35893880",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -1.7986e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.77342,
-            "score": 0.0396316,
-            "re_score": 0.0396316,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
-          }, {
-            "gene_id": "ENSG00000159200",
-            "gene_name": "RCAN1",
-            "tss_id": "ENST00000489903",
-            "tss_locus": "chr21:35986744-35986744",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -1.70573e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 11
-          }, {
-            "gene_id": "ENSG00000159216",
-            "gene_name": "RUNX1",
-            "tss_id": "ENST00000431176",
-            "tss_locus": "chr21:36421461-36421461",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -1.27102e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 20
-          }, {
-            "gene_id": "ENSG00000160194",
-            "gene_name": "NDUFV3",
-            "tss_id": "ENST00000340344",
-            "tss_locus": "chr21:44313378-44313378",
-            "strand": "+",
-            "re_locus": "chr21:44596806-44596982",
-            "distance": 283428,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.78814,
-            "score": 0.0329242,
-            "re_score": 0.0955563,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 3,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160194",
-            "gene_name": "NDUFV3",
-            "tss_id": "ENST00000354250",
-            "tss_locus": "chr21:44313375-44313375",
-            "strand": "+",
-            "re_locus": "chr21:44596806-44596982",
-            "distance": 283431,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.781593,
-            "score": 0.0358257,
-            "re_score": 0.103673,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 3,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160194",
-            "gene_name": "NDUFV3",
-            "tss_id": "ENST00000460740",
-            "tss_locus": "chr21:44313431-44313431",
-            "strand": "+",
-            "re_locus": "chr21:44596806-44596982",
-            "distance": 283375,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.806989,
-            "score": 0.0253079,
-            "re_score": 0.0740184,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 3,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160201",
-            "gene_name": "U2AF1",
-            "tss_id": "ENST00000291552",
-            "tss_locus": "chr21:44527696-44527696",
-            "strand": "-",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": 183448,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.819025,
-            "score": 0.0210159,
-            "re_score": 0.0814507,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160201",
-            "gene_name": "U2AF1",
-            "tss_id": "ENST00000380276",
-            "tss_locus": "chr21:44527674-44527674",
-            "strand": "-",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": 183426,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.81367,
-            "score": 0.0228705,
-            "re_score": 0.0883913,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160201",
-            "gene_name": "U2AF1",
-            "tss_id": "ENST00000398137",
-            "tss_locus": "chr21:44527687-44527687",
-            "strand": "-",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": 183439,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.812167,
-            "score": 0.0234072,
-            "re_score": 0.0903924,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160201",
-            "gene_name": "U2AF1",
-            "tss_id": "ENST00000486519",
-            "tss_locus": "chr21:44527679-44527679",
-            "strand": "-",
-            "re_locus": "chr21:44344072-44344248",
-            "distance": 183431,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.813021,
-            "score": 0.0231015,
-            "re_score": 0.089253,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160214",
-            "gene_name": "RRP1",
-            "tss_id": "ENST00000291569",
-            "tss_locus": "chr21:45209446-45209446",
-            "strand": "+",
-            "re_locus": "chr21:45225482-45225658",
-            "distance": 16036,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.768052,
-            "score": 0.0422428,
-            "re_score": 0.158563,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160214",
-            "gene_name": "RRP1",
-            "tss_id": "ENST00000291569",
-            "tss_locus": "chr21:45209446-45209446",
-            "strand": "+",
-            "re_locus": "chr21:45616199-45616375",
-            "distance": 406753,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.759032,
-            "score": 0.0468275,
-            "re_score": 0.158563,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160214",
-            "gene_name": "RRP1",
-            "tss_id": "ENST00000400387",
-            "tss_locus": "chr21:45209457-45209457",
-            "strand": "+",
-            "re_locus": "chr21:45225482-45225658",
-            "distance": 16025,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.771418,
-            "score": 0.0405953,
-            "re_score": 0.152758,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160214",
-            "gene_name": "RRP1",
-            "tss_id": "ENST00000400387",
-            "tss_locus": "chr21:45209457-45209457",
-            "strand": "+",
-            "re_locus": "chr21:45616199-45616375",
-            "distance": 406742,
-            "closest_locus": "F",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.762087,
-            "score": 0.0452471,
-            "re_score": 0.152758,
-            "best_re": "F",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 4,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000160216",
-            "gene_name": "AGPAT3",
-            "tss_id": "ENST00000398063",
-            "tss_locus": "chr21:45344889-45344889",
-            "strand": "+",
-            "re_locus": "chr21:45225482-45225658",
-            "distance": -119231,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.773463,
-            "score": 0.039611,
-            "re_score": 0.039611,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 17
-          }, {
-            "gene_id": "ENSG00000184029",
-            "gene_name": "DSCR4",
-            "tss_id": "ENST00000328264",
-            "tss_locus": "chr21:39493453-39493453",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 1.8008e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.755092,
-            "score": 0.0489077,
-            "re_score": 0.0489077,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
-          }, {
-            "gene_id": "ENSG00000184029",
-            "gene_name": "DSCR4",
-            "tss_id": "ENST00000398948",
-            "tss_locus": "chr21:39493432-39493432",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 1.80078e+06,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.755124,
-            "score": 0.0488909,
-            "re_score": 0.0488909,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
-          }, {
-            "gene_id": "ENSG00000185917",
-            "gene_name": "SETD4",
-            "tss_id": "ENST00000399201",
-            "tss_locus": "chr21:37451686-37451686",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -240790,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.809868,
-            "score": 0.0242408,
-            "re_score": 0.0242408,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 14
-          }, {
-            "gene_id": "ENSG00000205726",
-            "gene_name": "ITSN1",
-            "tss_id": "ENST00000488166",
-            "tss_locus": "chr21:35126488-35126488",
-            "strand": "+",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": 2.56599e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 26
-          }, {
-            "gene_id": "ENSG00000205929",
-            "gene_name": "C21orf62",
-            "tss_id": "ENST00000382373",
-            "tss_locus": "chr21:34185998-34185998",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.50648e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000205929",
-            "gene_name": "C21orf62",
-            "tss_id": "ENST00000490358",
-            "tss_locus": "chr21:34186052-34186052",
-            "strand": "-",
-            "re_locus": "chr21:37692476-37692652",
-            "distance": -3.50642e+06,
-            "closest_locus": "t",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": -0.77595,
-            "score": 0.0384317,
-            "re_score": 0.0384317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 5
-          }, {
-            "gene_id": "ENSG00000224905",
-            "gene_name": "AP001347.6",
-            "tss_id": "ENST00000428809",
-            "tss_locus": "chr21:15399742-15399742",
-            "strand": "+",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": 1.13945e+07,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.764277,
-            "score": 0.0441317,
-            "re_score": 0.0441317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 3
-          }, {
-            "gene_id": "ENSG00000224905",
-            "gene_name": "AP001347.6",
-            "tss_id": "ENST00000448463",
-            "tss_locus": "chr21:15399772-15399772",
-            "strand": "+",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": 1.13944e+07,
-            "closest_locus": "T",
-            "closest_tss": "F",
-            "histone": "H3k27ac",
-            "correlation": 0.764277,
-            "score": 0.0441317,
-            "re_score": 0.0441317,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 3
-          }, {
-            "gene_id": "ENSG00000225331",
+            "gene_id": "ENSG00000225331.1",
             "gene_name": "AP001055.6",
-            "tss_id": "ENST00000411694",
-            "tss_locus": "chr21:45579954-45579954",
+            "tss_id": "ENST00000411694.1",
+            "tss_locus": "chr21:45579955-45579955",
             "strand": "-",
-            "re_locus": "chr21:45616199-45616375",
+            "max_expr": 0.165807,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
             "distance": -36245,
-            "closest_locus": "t",
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.769014,
-            "score": 0.0417686,
-            "re_score": 0.0417686,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
+            "correlation": 0.797314,
+            "corr_pvalue": 0.0404151,
+            "dist_pvalue": 0.0726523,
+            "cnd_pvalue": 0.0200564,
+            "qvalue": 0.488231
           }, {
-            "gene_id": "ENSG00000225331",
+            "gene_id": "ENSG00000160224.10",
+            "gene_name": "AIRE",
+            "tss_id": "ENST00000291582.5",
+            "tss_locus": "chr21:45705763-45705763",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
+            "distance": -89388,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.796955,
+            "corr_pvalue": 0.0407145,
+            "dist_pvalue": 0.17892,
+            "cnd_pvalue": 0.0431395,
+            "qvalue": 0.716331
+          }, {
+            "gene_id": "ENSG00000237604.1",
+            "gene_name": "AP001056.1",
+            "tss_id": "ENST00000411956.1",
+            "tss_locus": "chr21:45595372-45595372",
+            "strand": "+",
+            "max_expr": 0.393331,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
+            "distance": 20828,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.796588,
+            "corr_pvalue": 0.041413,
+            "dist_pvalue": 0.0418237,
+            "cnd_pvalue": 0.0127452,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000232698.1",
+            "gene_name": "AP001058.3",
+            "tss_id": "ENST00000423967.1",
+            "tss_locus": "chr21:45627282-45627282",
+            "strand": "-",
+            "max_expr": 2.92234,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
+            "distance": 10907,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.795801,
+            "corr_pvalue": 0.0421116,
+            "dist_pvalue": 0.0219852,
+            "cnd_pvalue": 0.00739258,
+            "qvalue": 0.249741
+          }, {
+            "gene_id": "ENSG00000225331.1",
             "gene_name": "AP001055.6",
-            "tss_id": "ENST00000424921",
-            "tss_locus": "chr21:45579958-45579958",
+            "tss_id": "ENST00000424921.1",
+            "tss_locus": "chr21:45579959-45579959",
             "strand": "-",
-            "re_locus": "chr21:45616199-45616375",
+            "max_expr": 0.165807,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
             "distance": -36241,
-            "closest_locus": "t",
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.769014,
-            "score": 0.0417686,
-            "re_score": 0.0417686,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 2
+            "correlation": 0.794483,
+            "corr_pvalue": 0.0430097,
+            "dist_pvalue": 0.0726443,
+            "cnd_pvalue": 0.0211476,
+            "qvalue": 0.49329
           }, {
-            "gene_id": "ENSG00000240770",
-            "gene_name": "NCRNA00285",
-            "tss_id": "ENST00000430815",
-            "tss_locus": "chr21:19164839-19164839",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -7.62936e+06,
-            "closest_locus": "t",
+            "gene_id": "ENSG00000154721.9",
+            "gene_name": "JAM2",
+            "tss_id": "ENST00000312957.5",
+            "tss_locus": "chr21:27011589-27011589",
+            "strand": "+",
+            "max_expr": 15.9535,
+            "re_locus": "chr21:26949845-26950020",
+            "max_hist": 47.1913,
+            "distance": -61569,
+            "closest_locus": "F",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.789504,
-            "score": 0.0323365,
-            "re_score": 0.0323365,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "F",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 3
+            "correlation": 0.779185,
+            "corr_pvalue": 0.0517912,
+            "dist_pvalue": 0.123291,
+            "cnd_pvalue": 0.0386556,
+            "qvalue": 0.71358
           }, {
-            "gene_id": "ENSG00000240770",
-            "gene_name": "NCRNA00285",
-            "tss_id": "ENST00000439392",
-            "tss_locus": "chr21:19164825-19164825",
-            "strand": "-",
-            "re_locus": "chr21:26794202-26794378",
-            "distance": -7.62938e+06,
-            "closest_locus": "t",
+            "gene_id": "ENSG00000160214.6",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000400387.3",
+            "tss_locus": "chr21:45209457-45209457",
+            "strand": "+",
+            "max_expr": 150.997,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 16026,
+            "closest_locus": "T",
             "closest_tss": "F",
             "histone": "H3k27ac",
-            "correlation": 0.797103,
-            "score": 0.0291663,
-            "re_score": 0.0291663,
-            "best_re": "T",
-            "tss_score": 1,
-            "best_tss": "T",
-            "gene_score": 1,
-            "loci_per_tss": 1,
-            "tsses_per_gene": 3
+            "correlation": 0.773968,
+            "corr_pvalue": 0.0552839,
+            "dist_pvalue": 0.0322214,
+            "cnd_pvalue": 0.0130578,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000243740.1",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000489205.1",
+            "tss_locus": "chr21:26839042-26839042",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:26829802-26829977",
+            "max_hist": 48.9536,
+            "distance": 9065,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.773643,
+            "corr_pvalue": 0.0553837,
+            "dist_pvalue": 0.0183018,
+            "cnd_pvalue": 0.00800175,
+            "qvalue": 0.261309
+          }, {
+            "gene_id": "ENSG00000160214.6",
+            "gene_name": "RRP1",
+            "tss_id": "ENST00000291569.5",
+            "tss_locus": "chr21:45209446-45209446",
+            "strand": "+",
+            "max_expr": 150.089,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 16037,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.771368,
+            "corr_pvalue": 0.0564814,
+            "dist_pvalue": 0.0322434,
+            "cnd_pvalue": 0.0133095,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000243740.1",
+            "gene_name": "AP000221.2",
+            "tss_id": "ENST00000467945.1",
+            "tss_locus": "chr21:26839042-26839042",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:26829802-26829977",
+            "max_hist": 48.9536,
+            "distance": 9065,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.753096,
+            "corr_pvalue": 0.0633669,
+            "dist_pvalue": 0.0183018,
+            "cnd_pvalue": 0.008999,
+            "qvalue": 0.284396
+          }, {
+            "gene_id": "ENSG00000160223.12",
+            "gene_name": "ICOSLG",
+            "tss_id": "ENST00000344330.4",
+            "tss_locus": "chr21:45660723-45660723",
+            "strand": "-",
+            "max_expr": 0.0894299,
+            "re_locus": "chr21:45616200-45616375",
+            "max_hist": 25.0442,
+            "distance": 44348,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.741881,
+            "corr_pvalue": 0.0698533,
+            "dist_pvalue": 0.0888555,
+            "cnd_pvalue": 0.0377507,
+            "qvalue": 0.71358
+          }, {
+            "gene_id": "ENSG00000142178.7",
+            "gene_name": "SIK1",
+            "tss_id": "ENST00000270162.6",
+            "tss_locus": "chr21:44847008-44847008",
+            "strand": "-",
+            "max_expr": 123.182,
+            "re_locus": "chr21:44847154-44847329",
+            "max_hist": 30.9035,
+            "distance": -146,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.628582,
+            "corr_pvalue": 0.136314,
+            "dist_pvalue": 0.000466918,
+            "cnd_pvalue": 0.000678618,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000215458.4",
+            "gene_name": "AP001053.11",
+            "tss_id": "ENST00000400385.2",
+            "tss_locus": "chr21:45232448-45232448",
+            "strand": "-",
+            "max_expr": 0.0980625,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 6790,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.618801,
+            "corr_pvalue": 0.141902,
+            "dist_pvalue": 0.0137526,
+            "cnd_pvalue": 0.0141273,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000188660.3",
+            "gene_name": "C21orf125",
+            "tss_id": "ENST00000448049.1",
+            "tss_locus": "chr21:44866481-44866481",
+            "strand": "+",
+            "max_expr": 5.38379,
+            "re_locus": "chr21:44847154-44847329",
+            "max_hist": 30.9035,
+            "distance": -19152,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.580659,
+            "corr_pvalue": 0.168247,
+            "dist_pvalue": 0.0384723,
+            "cnd_pvalue": 0.0390968,
+            "qvalue": 0.71358
+          }, {
+            "gene_id": "ENSG00000160255.11",
+            "gene_name": "ITGB2",
+            "tss_id": "ENST00000522688.1",
+            "tss_locus": "chr21:46340857-46340857",
+            "strand": "-",
+            "max_expr": 347.506,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -18919,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.542239,
+            "corr_pvalue": 0.201577,
+            "dist_pvalue": 0.0380063,
+            "cnd_pvalue": 0.0449834,
+            "qvalue": 0.720866
+          }, {
+            "gene_id": "ENSG00000215458.4",
+            "gene_name": "AP001053.11",
+            "tss_id": "ENST00000543603.1",
+            "tss_locus": "chr21:45230242-45230242",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 4584,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.541789,
+            "corr_pvalue": 0.202275,
+            "dist_pvalue": 0.00934137,
+            "cnd_pvalue": 0.0137396,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000160255.11",
+            "gene_name": "ITGB2",
+            "tss_id": "ENST00000521987.1",
+            "tss_locus": "chr21:46340847-46340847",
+            "strand": "-",
+            "max_expr": 359.161,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -18929,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.540099,
+            "corr_pvalue": 0.204071,
+            "dist_pvalue": 0.0380263,
+            "cnd_pvalue": 0.0454645,
+            "qvalue": 0.720866
+          }, {
+            "gene_id": "ENSG00000215458.4",
+            "gene_name": "AP001053.11",
+            "tss_id": "ENST00000448247.1",
+            "tss_locus": "chr21:45230242-45230242",
+            "strand": "-",
+            "max_expr": 0.0261539,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 4584,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.537524,
+            "corr_pvalue": 0.206866,
+            "dist_pvalue": 0.00934137,
+            "cnd_pvalue": 0.014008,
+            "qvalue": 0.374067
+          }, {
+            "gene_id": "ENSG00000160255.11",
+            "gene_name": "ITGB2",
+            "tss_id": "ENST00000524251.1",
+            "tss_locus": "chr21:46340814-46340814",
+            "strand": "-",
+            "max_expr": 376.288,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -18962,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.529817,
+            "corr_pvalue": 0.215248,
+            "dist_pvalue": 0.0380923,
+            "cnd_pvalue": 0.0475863,
+            "qvalue": 0.721198
+          }, {
+            "gene_id": "ENSG00000160255.11",
+            "gene_name": "ITGB2",
+            "tss_id": "ENST00000397846.3",
+            "tss_locus": "chr21:46340811-46340811",
+            "strand": "-",
+            "max_expr": 372.846,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -18965,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.52866,
+            "corr_pvalue": 0.216146,
+            "dist_pvalue": 0.0380983,
+            "cnd_pvalue": 0.0477568,
+            "qvalue": 0.721198
+          }, {
+            "gene_id": "ENSG00000160202.3",
+            "gene_name": "CRYAA",
+            "tss_id": "ENST00000398133.1",
+            "tss_locus": "chr21:44589711-44589711",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:44596807-44596982",
+            "max_hist": 41.6962,
+            "distance": 7096,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.436321,
+            "corr_pvalue": 0.322223,
+            "dist_pvalue": 0.0143645,
+            "cnd_pvalue": 0.0295095,
+            "qvalue": 0.603678
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400090.3",
+            "tss_locus": "chr21:27107950-27107950",
+            "strand": "-",
+            "max_expr": 13.6958,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 583,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.427419,
+            "corr_pvalue": 0.333799,
+            "dist_pvalue": 0.00134077,
+            "cnd_pvalue": 0.0038989,
+            "qvalue": 0.183222
+          }, {
+            "gene_id": "ENSG00000160202.3",
+            "gene_name": "CRYAA",
+            "tss_id": "ENST00000398132.1",
+            "tss_locus": "chr21:44590266-44590266",
+            "strand": "+",
+            "max_expr": 4.10243,
+            "re_locus": "chr21:44596807-44596982",
+            "max_hist": 41.6962,
+            "distance": 6541,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.418856,
+            "corr_pvalue": 0.346373,
+            "dist_pvalue": 0.0132547,
+            "cnd_pvalue": 0.0293077,
+            "qvalue": 0.603678
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400087.3",
+            "tss_locus": "chr21:27107957-27107957",
+            "strand": "-",
+            "max_expr": 13.914,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 590,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.416034,
+            "corr_pvalue": 0.351063,
+            "dist_pvalue": 0.00135476,
+            "cnd_pvalue": 0.00411444,
+            "qvalue": 0.183222
+          }, {
+            "gene_id": "ENSG00000183250.7",
+            "gene_name": "C21orf67",
+            "tss_id": "ENST00000397841.1",
+            "tss_locus": "chr21:46359828-46359828",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.409348,
+            "corr_pvalue": 0.361641,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.000675029,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400093.3",
+            "tss_locus": "chr21:27107984-27107984",
+            "strand": "-",
+            "max_expr": 12.1147,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 617,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.401892,
+            "corr_pvalue": 0.373116,
+            "dist_pvalue": 0.00140875,
+            "cnd_pvalue": 0.00449461,
+            "qvalue": 0.19145
+          }, {
+            "gene_id": "ENSG00000160255.11",
+            "gene_name": "ITGB2",
+            "tss_id": "ENST00000521995.1",
+            "tss_locus": "chr21:46351904-46351904",
+            "strand": "-",
+            "max_expr": 1.83526,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -7872,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.35082,
+            "corr_pvalue": 0.447959,
+            "dist_pvalue": 0.0159162,
+            "cnd_pvalue": 0.0423758,
+            "qvalue": 0.716331
+          }, {
+            "gene_id": "ENSG00000160202.3",
+            "gene_name": "CRYAA",
+            "tss_id": "ENST00000291554.2",
+            "tss_locus": "chr21:44589118-44589118",
+            "strand": "+",
+            "max_expr": 0.0252246,
+            "re_locus": "chr21:44596807-44596982",
+            "max_hist": 41.6962,
+            "distance": 7689,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.34261,
+            "corr_pvalue": 0.460333,
+            "dist_pvalue": 0.0155503,
+            "cnd_pvalue": 0.0425167,
+            "qvalue": 0.716331
+          }, {
+            "gene_id": "ENSG00000215458.4",
+            "gene_name": "AP001053.11",
+            "tss_id": "ENST00000437258.1",
+            "tss_locus": "chr21:45230212-45230212",
+            "strand": "-",
+            "max_expr": 0.0261539,
+            "re_locus": "chr21:45225483-45225658",
+            "max_hist": 41.3837,
+            "distance": 4554,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.317796,
+            "corr_pvalue": 0.50005,
+            "dist_pvalue": 0.00928138,
+            "cnd_pvalue": 0.0295771,
+            "qvalue": 0.603678
+          }, {
+            "gene_id": "ENSG00000183250.7",
+            "gene_name": "C21orf67",
+            "tss_id": "ENST00000380070.4",
+            "tss_locus": "chr21:46359828-46359828",
+            "strand": "-",
+            "max_expr": 6.75929,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.278692,
+            "corr_pvalue": 0.561022,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00100409,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000160202.3",
+            "gene_name": "CRYAA",
+            "tss_id": "ENST00000482775.1",
+            "tss_locus": "chr21:44589197-44589197",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:44596807-44596982",
+            "max_hist": 41.6962,
+            "distance": 7610,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.276216,
+            "corr_pvalue": 0.565013,
+            "dist_pvalue": 0.0153923,
+            "cnd_pvalue": 0.0499617,
+            "qvalue": 0.721198
+          }, {
+            "gene_id": "ENSG00000160256.8",
+            "gene_name": "C21orf70",
+            "tss_id": "ENST00000291634.6",
+            "tss_locus": "chr21:46359925-46359925",
+            "strand": "+",
+            "max_expr": 132.75,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.266039,
+            "corr_pvalue": 0.582377,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.0010385,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000160256.8",
+            "gene_name": "C21orf70",
+            "tss_id": "ENST00000397826.3",
+            "tss_locus": "chr21:46359927-46359927",
+            "strand": "+",
+            "max_expr": 132.988,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.262255,
+            "corr_pvalue": 0.588364,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00104812,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000160256.8",
+            "gene_name": "C21orf70",
+            "tss_id": "ENST00000458015.1",
+            "tss_locus": "chr21:46359940-46359940",
+            "strand": "+",
+            "max_expr": 133.104,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.2593,
+            "corr_pvalue": 0.592955,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00105549,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000159256.7",
+            "gene_name": "MORC3",
+            "tss_id": "ENST00000400485.1",
+            "tss_locus": "chr21:37692487-37692487",
+            "strand": "+",
+            "max_expr": 26.1059,
+            "re_locus": "chr21:37692477-37692652",
+            "max_hist": 27.8485,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.215338,
+            "corr_pvalue": 0.667099,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00117372,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000159256.7",
+            "gene_name": "MORC3",
+            "tss_id": "ENST00000487909.1",
+            "tss_locus": "chr21:37692529-37692529",
+            "strand": "+",
+            "max_expr": 34.2856,
+            "re_locus": "chr21:37692477-37692652",
+            "max_hist": 27.8485,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.203436,
+            "corr_pvalue": 0.686159,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00120388,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000284971.3",
+            "tss_locus": "chr21:27107283-27107283",
+            "strand": "-",
+            "max_expr": 30.5016,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.176074,
+            "corr_pvalue": 0.726275,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00126704,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400099.1",
+            "tss_locus": "chr21:27107338-27107338",
+            "strand": "-",
+            "max_expr": 33.5952,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.128379,
+            "corr_pvalue": 0.798024,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00137906,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000457143.2",
+            "tss_locus": "chr21:27107344-27107344",
+            "strand": "-",
+            "max_expr": 33.6403,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.127802,
+            "corr_pvalue": 0.799122,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00138076,
+            "qvalue": 0.104056
+          }, {
+            "gene_id": "ENSG00000154727.6",
+            "gene_name": "GABPA",
+            "tss_id": "ENST00000487266.1",
+            "tss_locus": "chr21:27107700-27107700",
+            "strand": "+",
+            "max_expr": 20.614,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": -333,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.066857,
+            "corr_pvalue": 0.9049,
+            "dist_pvalue": 0.000840853,
+            "cnd_pvalue": 0.00622484,
+            "qvalue": 0.217882
+          }, {
+            "gene_id": "ENSG00000154727.6",
+            "gene_name": "GABPA",
+            "tss_id": "ENST00000400075.3",
+            "tss_locus": "chr21:27107695-27107695",
+            "strand": "+",
+            "max_expr": 20.2067,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": -328,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.0587695,
+            "corr_pvalue": 0.916176,
+            "dist_pvalue": 0.000830855,
+            "cnd_pvalue": 0.00622715,
+            "qvalue": 0.217882
+          }, {
+            "gene_id": "ENSG00000233056.1",
+            "gene_name": "C21orf105",
+            "tss_id": "ENST00000447535.1",
+            "tss_locus": "chr21:44345756-44345756",
+            "strand": "-",
+            "max_expr": 2.4489,
+            "re_locus": "chr21:44344073-44344248",
+            "max_hist": 21.6962,
+            "distance": 1508,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": -0.0478816,
+            "corr_pvalue": 0.930346,
+            "dist_pvalue": 0.00319044,
+            "cnd_pvalue": 0.0202426,
+            "qvalue": 0.488231
+          }, {
+            "gene_id": "ENSG00000154723.8",
+            "gene_name": "ATP5J",
+            "tss_id": "ENST00000400094.1",
+            "tss_locus": "chr21:27107215-27107215",
+            "strand": "-",
+            "max_expr": 0,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 0,
+            "closest_locus": "T",
+            "closest_tss": "T",
+            "histone": "H3k27ac",
+            "correlation": 0.0367793,
+            "corr_pvalue": 0.949606,
+            "dist_pvalue": 0.000174969,
+            "cnd_pvalue": 0.00161211,
+            "qvalue": 0.112812
+          }, {
+            "gene_id": "ENSG00000154727.6",
+            "gene_name": "GABPA",
+            "tss_id": "ENST00000354828.3",
+            "tss_locus": "chr21:27106881-27106881",
+            "strand": "+",
+            "max_expr": 0,
+            "re_locus": "chr21:27107192-27107367",
+            "max_hist": 83.5774,
+            "distance": 311,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": 0.0352339,
+            "corr_pvalue": 0.951701,
+            "dist_pvalue": 0.000796861,
+            "cnd_pvalue": 0.00620678,
+            "qvalue": 0.217882
+          }, {
+            "gene_id": "ENSG00000183250.7",
+            "gene_name": "C21orf67",
+            "tss_id": "ENST00000330551.3",
+            "tss_locus": "chr21:46359760-46359760",
+            "strand": "-",
+            "max_expr": 2.99986,
+            "re_locus": "chr21:46359776-46359951",
+            "max_hist": 49.5864,
+            "distance": -16,
+            "closest_locus": "T",
+            "closest_tss": "F",
+            "histone": "H3k27ac",
+            "correlation": -0.0302841,
+            "corr_pvalue": 0.957589,
+            "dist_pvalue": 0.000206964,
+            "cnd_pvalue": 0.00188798,
+            "qvalue": 0.115603
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.0.4";
+var site_url = "http://localhost:8080/meme_5.0.5";
 
     </script>
     <script type="text/javascript">
@@ -2334,79 +1944,11 @@ function print_tgene_doc(id, doc_type) {
 	The names and meanings of each of the fields are described in the table below.
       `;
       break;
-    case 'gene-targets-tsv-short':
-      html = `
-	T-Gene outputs a gene-centric tab-separated values (TSV) file ('gene_targets.tsv') 
-	that contains one line for each gene for which a potential regulatory link was found.
-	The lines are sorted in order of increasing Gene_Score, then by Gene_ID.
-      `;
-      break;
-    case 'gene-targets-tsv':
-      html = `
-	<p>` +
-          print_tgene_doc("", 'gene-targets-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('gene-table') + `
-	</p>`;
-      break;
-    case 'gene-elements-tsv-short':
-      html = `
-	T-Gene outputs an RE-centric tab-separated values (TSV) file ('gene_elements.tsv') 
-	that contains one line for each potential regulatory link that was found.
-	The lines are grouped by Gene_ID, and the groups are sorted in order of increasing Gene_Score,
-	then by Gene_ID.
-	Within the groups, the lines are sorted by increasing TSS_score (adjusted minimum score for TSS), 
-	then by TSS_ID, then by increasing Score, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'gene-elements-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'gene-elements-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('gene-table') + `
-	</p>`;
-      break;
-    case 'tss-targets-tsv-short':
-      html = `
-	If your annotation file provides TSS information,
-	T-Gene outputs a TSS-centric tab-separated values (TSV) file ('tss_targets.tsv') 
-	that contains one line for each TSS for which a potential regulatory link was found.
-	The lines are sorted in order of increasing TSS_Score, then by increasing Score, 
-	then by TSS_ID, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'tss-targets-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tss-targets-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('tss-table') + `
-	</p>`;
-      break;
-    case 'tss-elements-tsv-short':
-      html = `
-          If your annotation file provides TSS information,
-	  T-Gene outputs an RE-centric tab-separated values (TSV) file ('tss_elements.tsv') 
-	  that contains one line for each potential regulatory link that was found.
-	  The lines are grouped by TSS_ID, and the groups are sorted in order of increasing TSS_Score,
-	  then by increasing Score, then by TSS_ID.
-	  Within groups, the lines are sorted first by increasing Score, then by RE_Locus, then by Histone.
-      `;
-      break;
-    case 'tss-elements-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tss-elements-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-          get_tgene_doc_text('tss-table') + `
-	</p>`;
-      break;
     case 'links-tsv-short':
       html = `
 	T-Gene outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
 	that contains one line for each potential regulatory link that was found.
-	The lines are sorted in order of increasing Gene_Score.
+	The lines are sorted in order of increasing (unadjusted) <i>p</i>-value.
       `;
       break;
     case 'links-tsv':
@@ -2416,19 +1958,6 @@ function print_tgene_doc(id, doc_type) {
 	  print_tgene_doc("", 'tsv-general') + 
 	  get_tgene_doc_text('links-table') + `
 	</p>`;
-      break;
-    case 'tracks-bed-short':
-      html = `
-	T-Gene outputs a BED file ('tracks.bed') suitable for uploading to the UCSC Genome
-	browser for visualizing the potential regulatory links.
-      `;
-      break;
-    case 'tracks-bed':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'tracks-bed-short') + `
-	</p>
-	`;
       break;
   } // switch
 
@@ -2463,8 +1992,6 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'tss-id':
       return(`
 	The ID of the TSS (transcription start site) of the gene.
-        This will be the same as the gene ID if no TSS information was provided in
-        your regulatory element (RE) locus file.
       `);
     case 'tss-locus':
       return(`
@@ -2474,10 +2001,18 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The chromosomal strand on which the gene is located.
       `);
+    case 'max-expr':
+      return(`
+	The maximum expression level of the TSS across the panel of tissues.
+      `);
     case 're-locus':
       return(`
 	The genomic coordinates of a (potential) regulatory element (RE) you 
 	provided in your (RE) locus file.
+      `);
+    case 'max-hist':
+      return(`
+	The maximum histone level of the RE Locus across the panel of tissues.
       `);
     case 'distance':
       return(`
@@ -2486,17 +2021,13 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'closest-locus':
       return(`
-	Equal to 'T' or 't' if RE_Locus is the closest locus to the TSS among
-	all the loci in your (RE) locus file.  Lowercase 't' indicates
-	that the link was added even though it does not satisfy the
-	expression constraint specified to T-Gene.
+	Equal to 'T' if RE_Locus is the <b>closest locus</b> to the TSS among
+	all the loci in your (RE) locus file, equal to 'F' otherwise.
       `);
     case 'closest-tss':
       return(`
-	Equal to 'T' or 't' if TSS_Locus is the closest TSS to RE_Locus among
-	all the (valid) TSS loci in your annotation file.  Lowercase 't' indicates
-	that the link was added even though it does not satisfy the
-	expression constraint specified to T-Gene.
+	Equal to 'T' if TSS_Locus is the <b>closest TSS</b> to RE_Locus among
+	all the TSS loci in your annotation file, equal to 'F' otherwise.  
       `);
     case 'histone':
       return(`
@@ -2504,147 +2035,88 @@ function get_tgene_doc_text(doc_type, extra) {
 	Pearson correlation between expression of the TSS and
 	the level of the histone modification at the RE_Locus.
 	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	The correlation is computed after log-transforming both
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation-sign':
       return(`
 	The sign of the Pearson correlation of the expression of the 
 	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)
+	The correlation is computed after log-transforming both
+	variables: <tt>x_new = log(x+1)</tt>.
       `);
-    case 'score':
+    case 'corr-pvalue':
       return(`
-	The unadjusted, two-tailed <i>p</i>-value of the Pearson correlation of the
-	potential regulatory link between this TSS and RE_Locus.
-	The Pearson correlation is between the expression of the 
-	TSS and the level of the histone modification at the RE_Locus.
-	The correlation is measured after log-transforming both
-	variables: <br>&nbsp;&nbsp;&nbsp;&nbsp; x_new = log(x+1)<br>
-	The two-tailed <i>p</i>-value is computed assuming the Fisher Z-Transform of
-	the correlation coefficient (r) is normally distributed:
-	<br>&nbsp;&nbsp;&nbsp;&nbsp; Z = (sqrt(N-3)/2) * (log(1+r) - log(1-r))<br>
-	where N is the number of tissues with TSS expression and RE_Locus
-	histone levels used in calculating r.
+	The <b>unadjusted</b> correlation <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	Specifically, this is the empirically estimated,
+	two-tailed <i>p</i>-value of the Pearson correlation 
+	between the expression of the TSS and the level of the 
+	histone modification at the RE_Locus.<br>
+        T-Gene estimates correlation <i>p</i>-values by generating a null distribution for
+	the Pearson correlation based on multiple permutations
+	of the order of the expression values for the TSS.
+	Each permutation breaks the relationship between the expression
+	values of this TSS and the histone values of this RE_Locus, 
+	resulting in a 'random' value for the correlation.
       `);
-    case 're-score':
+    case 'dist-pvalue':
       return(`
-	The minimum Score of all potential regulatory links to the TSS,
-	adjusted for the number of RE_Locus linked to the TSS.
-        The adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
+	The <b>unadjusted</b> distance <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	The distance <i>p</i>-value is based on assuming a uniform distribution of 
+	(absolute) distances in the range <br>
+        &nbsp;&nbsp;<tt>[0, maximum_link_distance]</tt>.<br>
+	It is defined as <br>
+	&nbsp;&nbsp;<tt>(2*distance + RE_width) / (2*maximum_link_distance + RE_width)</tt>.
       `);
-    case 'best-re':
+    case 'cnd-pvalue':
       return(`
-	Equal to 'T' if the link between this RE and TSS has the best Score
-	for the TSS.
+	The <b>unadjusted</b> CnD <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+        (CnD stands for "Correlation aNd Distance".)
+	Specifically, this is the <i>p</i>-value of the product of the correlation <i>p</i>-value
+	and the distance <i>p</i>-value.
       `);
-    case 'tss-score':
+    case 'qvalue':
       return(`
-	The minimum Score of all potential regulatory links to the TSS,
-	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score),
-        then for the total number of TSSes (among all Genes) that have links.
-        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
-      `);
-    case 'best-tss':
-      return(`
-	Equal to 'T' if the link between this RE and TSS has the best TSS_Score
-	for the Gene.
-      `);
-    case 'gene-score':
-      return(`
-	The minimum Score of all potential regulatory links to the Gene,
-	adjusted first for the number of RE_Locus linked to the TSS (see RE_Score), 
-	then for the number of TSSes of the Gene, then for the total 
-	number of genes that have links.
-        Each adjustment is <br>&nbsp;&nbsp;&nbsp;&nbsp; new_score = 1 - (1 - score)<sup>n</sup>.
-      `);
-    case 'loci-per-tss':
-      return(`
-	The number of RE_Locus linked to this TSS.
-      `);
-    case 'num-tsses':
-      return(`
-	The number of TSSes (of all Genes) that have links.
-      `);
-    case 'tsses-per-gene':
-      return(`
-	The number of TSSes of this gene that have links.
-      `);
-    case 'num-genes':
-      return(`
-	The number of Genes that have links.
-      `);
-    case 'gene-table':
-      var i = 1;
-      return(`
-	<table class="dark" style="width:100%" border=1>
-	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
-	</table>
-      `);
-    case 'tss-table':
-      var i = 1;
-      return(`
-	<table class="dark" style="width:100%" border=1>
-	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_Sign</td> <td>` + get_tgene_doc_text('correlation-sign') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
-	</table>
+	The q-value of the potential regulatory link between this TSS and RE_Locus.
+	The q-value is defined as the minimum false discovery rate (FDR) required
+	to consider this link statistically significant.
+	If you provided a tissue panel, T-Gene computes the q-value 
+        based on the CnD <i>p</i>-value, otherwise it bases it on the 
+	Distance <i>p</i>-value.<br><br>
+        T-Gene estimates q-values from all the link <i>p</i>-values using the 
+        method proposed by Benjamini & Hochberg 
+        (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+        See also Storey JD, Tibshirani R. Statistical significance for
+        genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
       `);
     case 'links-table':
       var i = 1;
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_tgene_doc_text('tss-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Expr</td> <td>` + get_tgene_doc_text('max-expr') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Hist</td> <td>` + get_tgene_doc_text('max-hist') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Score</td> <td>` + get_tgene_doc_text('score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Score</td> <td>` + get_tgene_doc_text('re-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_RE</td> <td>` + get_tgene_doc_text('best-re') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Score</td> <td>` + get_tgene_doc_text('tss-score') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Best_TSS</td> <td>` + get_tgene_doc_text('best-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Score</td> <td>` + get_tgene_doc_text('gene-score') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Loci_per_TSS</td> <td>` + get_tgene_doc_text('loci-per-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_TSSes</td> <td>` + get_tgene_doc_text('num-tsses') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSSes_per_Gene</td> <td>` + get_tgene_doc_text('tsses-per-gene') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Num_Genes</td> <td>` + get_tgene_doc_text('num-genes') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_P_Value</td> <td>` + get_tgene_doc_text('corr-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance_P_Value</td> <td>` + get_tgene_doc_text('dist-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>CnD_P_Value</td> <td>` + get_tgene_doc_text('cnd-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_tgene_doc_text('qvalue') + `</td> </tr>
       `);
   } // switch
 } // get_tgene_doc_text
@@ -3779,19 +3251,33 @@ function print_doc_para(id, doc_type, extra) {
 
     </script>
     <script type="text/javascript">
-var sort_table = {
+var have_tissue_panel = (data.options["tissues"] != "");
+
+var sort_table = have_tissue_panel ? {
   "regulatory_link": [
-    {"name": "Gene Score", "fn": sort_gene_score, "priority": 2},
-    {"name": "Score", "fn": sort_score, "priority": 1},
+    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 3},
+    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
+    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
     {"name": "Gene ID", "fn": sort_gene_id},
     {"name": "Gene Name", "fn": sort_gene_name},
     {"name": "TSS ID", "fn": sort_tss_id},
     {"name": "RE Locus", "fn": sort_re_locus},
     {"name": "Distance", "fn": sort_distance},
     {"name": "Absolute Distance", "fn": sort_absolute_distance},
-    {"name": "Correlation Sign", "fn": sort_correlation_sign},
-  ],
-};
+    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr},
+    {"name": "Correlation (increasing)", "fn": sort_correlation_incr},
+  ]
+} : {
+  "regulatory_link": [
+    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
+    {"name": "Gene ID", "fn": sort_gene_id},
+    {"name": "Gene Name", "fn": sort_gene_name},
+    {"name": "TSS ID", "fn": sort_tss_id},
+    {"name": "RE Locus", "fn": sort_re_locus},
+    {"name": "Distance", "fn": sort_distance},
+    {"name": "Absolute Distance", "fn": sort_absolute_distance}
+  ]
+} ;
 
 pre_load_setup();
 
@@ -3824,18 +3310,17 @@ function page_shown(e) {
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
+    // Turn off these columns by default.
     $('show_tss_locus').checked = false;
     $('show_strand').checked = false;
+    $('show_max_expr').checked = false;
+    $('show_max_hist').checked = false;
+    $('show_closest_locus').checked = false;
+    //$('show_closest_tss').checked = false;
     $('show_histone').checked = false;
-    $('show_correlation').checked = false;
-    $('show_re_score').checked = false;
-    $('show_best_re').checked = false;
-    $('show_tss_score').checked = false;
-    $('show_best_tss').checked = false;
-    $('show_loci_per_tss').checked = false;
-    //$('show_num_tsses').checked = false;
-    $('show_tsses_per_gene').checked = false;
-    //$('show_num_genes').checked = false;
+    $('show_correlation_sign').checked = false;
+    $('show_corr_pvalue').checked = false;
+    if (have_tissue_panel) $('show_dist_pvalue').checked = false;
 } // first_load_setup
 
 /*
@@ -3848,20 +3333,10 @@ function post_load_setup() {
   var tbl, i;
 
   if (! data['have_tss_info']) {
-    toggle_class($("tss_targets_tsv_file"), "hide", 1);
-    toggle_class($("tss_elements_tsv_file"), "hide", 1);
-
-    toggle_class($("div_filter_on_best_tss"), "hide", 1);
-    toggle_class($("div_filter_on_tss_id"), "hide", 1);
-
     toggle_class($("div_show_tss_id"), "hide", 1);
-    toggle_class($("div_show_tss_score"), "hide", 1);
-    toggle_class($("div_show_tsses_per_gene"), "hide", 1);
   }
 
   $("filter_top").disabled = !($("filter_on_top").checked);
-  $("filter_best_tss").disabled = !($("filter_on_best_tss").checked);
-  $("filter_best_re").disabled = !($("filter_on_best_re").checked);
   $("filter_gene_id").disabled = !($("filter_on_gene_id").checked);
   $("filter_gene_name").disabled = !($("filter_on_gene_name").checked);
   $("filter_tss_id").disabled = !($("filter_on_tss_id").checked);
@@ -3872,9 +3347,14 @@ function post_load_setup() {
   $("filter_distance_le").disabled = !($("filter_on_distance").checked);
   $("filter_closest_locus").disabled = !($("filter_on_closest_locus").checked);
   $("filter_closest_tss").disabled = !($("filter_on_closest_tss").checked);
-  $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
-  $("filter_score").disabled = !($("filter_on_score").checked);
-  $("filter_gene_score").disabled = !($("filter_on_gene_score").checked);
+  if (have_tissue_panel) {
+    $("filter_histone").disabled = !($("filter_on_histone").checked);
+    $("filter_correlation_sign").disabled = !($("filter_on_correlation_sign").checked);
+    $("filter_corr_pvalue").disabled = !($("filter_on_corr_pvalue").checked);
+    $("filter_dist_pvalue").disabled = !($("filter_on_dist_pvalue").checked);
+    $("filter_cnd_pvalue").disabled = !($("filter_on_cnd_pvalue").checked);
+    $("filter_qvalue").disabled = !($("filter_on_qvalue").checked);
+  }
 
   tbl = $("regulatory_links");
   toggle_class(tbl, "hide_gene_id", !$("show_gene_id").checked);
@@ -3886,19 +3366,25 @@ function post_load_setup() {
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
   toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
   toggle_class(tbl, "hide_closest_tss", !$("show_closest_tss").checked);
-  toggle_class(tbl, "hide_histone", !$("show_histone").checked);
-  toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
-  toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
-  toggle_class(tbl, "hide_score", !$("show_score").checked);
-  toggle_class(tbl, "hide_re_score", !$("show_re_score").checked);
-  toggle_class(tbl, "hide_best_re", !$("show_best_re").checked);
-  toggle_class(tbl, "hide_tss_score", !$("show_tss_score").checked || !data["have_tss_info"]);
-  toggle_class(tbl, "hide_best_tss", !$("show_best_tss").checked);
-  toggle_class(tbl, "hide_gene_score", !$("show_gene_score").checked);
-  toggle_class(tbl, "hide_loci_per_tss", !$("show_loci_per_tss").checked);
-  //toggle_class(tbl, "hide_num_tsses", !$("show_num_tsses").checked || !data["have_tss_info"]);
-  toggle_class(tbl, "hide_tsses_per_gene", !$("show_tsses_per_gene").checked || !data["have_tss_info"]);
-  //toggle_class(tbl, "hide_num_genes", !$("show_num_genes").checked);
+  if (have_tissue_panel) {
+    toggle_class(tbl, "hide_max_expr", !$("show_max_expr").checked);
+    toggle_class(tbl, "hide_max_hist", !$("show_max_hist").checked);
+    toggle_class(tbl, "hide_histone", !$("show_histone").checked);
+    toggle_class(tbl, "hide_correlation", !$("show_correlation").checked);
+    toggle_class(tbl, "hide_correlation_sign", !$("show_correlation_sign").checked);
+    toggle_class(tbl, "hide_corr_pvalue", !$("show_corr_pvalue").checked);
+    toggle_class(tbl, "hide_dist_pvalue", !$("show_dist_pvalue").checked);
+    toggle_class(tbl, "hide_cnd_pvalue", !$("show_cnd_pvalue").checked);
+    toggle_class(tbl, "hide_qvalue", !$("show_qvalue").checked);
+  }
+
+  // Hide the tissue panel-related items if no tissue panel used.
+  if (! have_tissue_panel) {
+    toggle_class($("regulatory_links"), "hide_tissue_panel", 1);
+    toggle_class($("filters"), "hide_tissue_panel", 1);
+    toggle_class($("display_columns"), "hide_tissue_panel", 1);
+    toggle_class($("tbl_settings"), "hide_tissue_panel", 1);
+  }
 
   make_regulatory_links_table();
 } // post_load_setup
@@ -3999,97 +3485,108 @@ function populate_sort_lists() {
   "use strict";
   var i, motif_sort, regulatory_link_sort_list;
   regulatory_link_sort = $("regulatory_link_sort");
-  //try {regulatory_link_sort.removeEventListener("click", sync_sort_selection, false);} catch (e) {}
   for (i = regulatory_link_sort.options.length-1; i >= 0; i--) regulatory_link_sort.remove(i);
   regulatory_link_sort_list = sort_table["regulatory_link"];
   populate_sort_list(regulatory_link_sort, regulatory_link_sort_list);
-  //sync_sort_selection();
-  //regulatory_link_sort.addEventListener("click", sync_sort_selection, false);
-  //regulatory_link_sort.addEventListener("change", sync_sort_selection, false);
 } // populate sort lists
 
-// Sort by increasing Gene ID, then by TSS ID, then RE.
+// Sort by increasing Gene ID, then by CnD pvalue etc.
 function sort_gene_id(link1, link2) {
   var diff;
   diff = link1['gene_id'].localeCompare(link2['gene_id']);
   if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_gene_id
 
-// Sort by increasing Gene Name, then by TSS ID, then RE.
+// Sort by increasing Gene Name, then by CnD pvalue etc.
 function sort_gene_name(link1, link2) {
   var diff;
   diff = link1['gene_name'].localeCompare(link2['gene_name']);
   if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_gene_name
 
-// Sort by increasing TSS ID, then Score, then RE_locus then Histone.
+// Sort by increasing TSS ID, then CnD p-value, then RE_locus then Histone.
 function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
   if (diff != 0) return diff;
-  diff = link1['score'] - link2['score'];
+  diff = have_tissue_panel ? link1['cnd_pvalue'] - link2['cnd_pvalue'] : link1['dist_pvalue'] - link2['dist_pvalue'];
   if (diff != 0) return diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
   if (diff != 0) return diff;
   return link1['histone'].localeCompare(link2['histone']);
 } // sort_tss_id
 
-// Sort by increasing RE, then by TSS ID (etc).
+// Sort by increasing RE_Locus, then by CnD pvalue etc.
 function sort_re_locus(link1, link2) {
   var diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
   if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // 
 
-// Sort by increasing distance, then TSS_ID (etc).
+// Sort by increasing distance, then CnD pvalue etc.
 function sort_distance(link1, link2) {
   var diff;
   diff = link1['distance'] - link2['distance'];
   if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_distance
 
-// Sort by increasing absolute distance, then TSS_ID (etc).
+// Sort by increasing absolute distance, then CnD pvalue etc.
 function sort_absolute_distance(link1, link2) {
   var diff;
   diff = Math.abs(link1['distance']) - Math.abs(link2['distance']);
   if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_absolute_distance
 
-// Sort by correlation sign ("+" comes first), then TSS_ID (etc)
-function sort_correlation_sign(link1, link2) {
+// Sort by correlation decreasing, then CnD pvalue etc.
+function sort_correlation_decr(link1, link2) {
   var diff, sign1, sign2;
-  sign1 = link1['correlation'] > 0 ? '+' : '-';
-  sign2 = link2['correlation'] > 0 ? '+' : '-';
-  diff = sign1.localeCompare(sign2);
-  if (diff != 0) return -diff;
-  return sort_tss_id(link1, link2);
-} // sort_correlation_sign
+  diff = link2['correlation'] - link1['correlation'];
+  if (diff != 0) return diff;
+  return sort_cnd_pvalue(link1, link2);
+} // sort_correlation_decr
 
-// Sort by increasing Gene_Score, then Gene_ID, then TSS_Score,
-// then TSS_ID (etc).
-function sort_gene_score(link1, link2) {
-  var diff;
-  diff = link1['gene_score'] - link2['gene_score'];
+// Sort by correlation inreasing, then CnD pvalue etc.
+function sort_correlation_incr(link1, link2) {
+  var diff, sign1, sign2;
+  diff = link1['correlation'] - link2['correlation'];
   if (diff != 0) return diff;
-  diff = link1['gene_id'].localeCompare(link2['gene_id']);
-  if (diff != 0) return diff;
-  diff = link1['tss_score'] - link2['tss_score'];
-  if (diff != 0) return diff;
-  return sort_tss_id(link1, link2);
-} // sort_gene_score
+  return sort_cnd_pvalue(link1, link2);
+} // sort_correlation_incr
 
-// Sort by increasing score, then TSS ID (etc)
-function sort_score(link1, link2) {
+// Sort by increasing CnD pvalue, then correlation pvalue
+function sort_cnd_pvalue(link1, link2) {
   var diff;
-  diff = link1['score'] - link2['score'];
+  diff = link1['cnd_pvalue'] - link2['cnd_pvalue'];
+  if (diff != 0) return diff;
+  return sort_corr_pvalue(link1, link2);
+} // sort_cnd_pvalue
+
+// Sort by increasing correlation pvalue, then TSS ID (etc)
+function sort_corr_pvalue(link1, link2) {
+  var diff;
+  diff = link1['corr_pvalue'] - link2['corr_pvalue'];
+  if (diff != 0) return diff;
+  var corr1 = link1['correlation']; 
+  var corr2 = link2['correlation']; 
+  if (corr1 < 0) corr1 = -corr1;
+  if (corr2 < 0) corr2 = -corr2;
+  diff = corr2 - corr1;
   if (diff != 0) return diff;
   return sort_tss_id(link1, link2);
-} // sort_score
+} // sort_corr_pvalue
+
+// Sort by increasing distance pvalue, then TSS ID (etc)
+function sort_dist_pvalue(link1, link2) {
+  var diff;
+  diff = link1['dist_pvalue'] - link2['dist_pvalue'];
+  if (diff != 0) return diff;
+  return sort_tss_id(link1, link2);
+} // sort_dist_pvalue
 
 /*
  * regulatory_link_sort_cmp
@@ -4102,13 +3599,33 @@ function regulatory_link_sort_cmp(index) {
   if (index > 0 && index < sort_table["regulatory_link"].length) {
     return sort_table["regulatory_link"][index]["fn"];
   }
-  return sort_gene_score;	// default sorting function
+  return have_tissue_panel ? sort_cnd_pvalue : sort_dist_pvalue;	// default sorting function
 }
 
 function get_filter() {
   var filter, pat, value, value1, value2, count;
 
   filter = {};
+
+  // get the maximum expression filter
+  filter["on_max_expr"] = $("filter_on_max_expr").checked;
+  if ((value = parseFloat($("filter_max_expr").value)) != null) {
+    filter["max_expr"] = value;
+    $("filter_max_expr").className = "";
+  } else {
+    filter["max_expr"] = false;
+    $("filter_max_expr").className = "error";
+  }
+
+  // get the maximum histone level filter
+  filter["on_max_hist"] = $("filter_on_max_hist").checked;
+  if ((value = parseFloat($("filter_max_hist").value)) != null) {
+    filter["max_hist"] = value;
+    $("filter_max_hist").className = "";
+  } else {
+    filter["max_hist"] = false;
+    $("filter_max_hist").className = "error";
+  }
 
   // get the regulatory link count limit
   filter["on_count"] = $("filter_on_top").checked;
@@ -4121,11 +3638,17 @@ function get_filter() {
     $("filter_top").className = "";
   }
 
-  // get the best TSS filter
-  filter["on_best_tss"] = $("filter_on_best_tss").checked;
+  // get the filter_on_links filter
+  filter["on_links"] = $("filter_on_links").checked;
 
-  // get the best RE filter
-  filter["on_best_re"] = $("filter_on_best_re").checked;
+  // get the filter_on_genes filter
+  filter["on_genes"] = $("filter_on_genes").checked;
+
+  // get the filter_on_tsses filter
+  filter["on_tsses"] = $("filter_on_tsses").checked;
+
+  // get the filter_on_loci filter
+  filter["on_loci"] = $("filter_on_loci").checked;
 
   // get the gene id filter
   filter["on_gene_id"] = $("filter_on_gene_id").checked;
@@ -4248,43 +3771,72 @@ function get_filter() {
     filter["on_closest_tss"] = false;
   }
 
+  // get the histone filter
+  filter["on_histone"] = $("filter_on_histone").checked;
+  pat = $("filter_histone").value;
+  try {
+    filter["histone"] = new RegExp(pat, "i");
+    $("filter_histone").className = "";
+  } catch (err) {
+    $("filter_histone").className = "error";
+    filter["on_histone"] = false;
+  }
+
   // get the correlation sign filter
   filter["on_correlation_sign"] = $("filter_on_correlation_sign").checked;
   value = $("filter_correlation_sign").value;
-  if (value == "") {
+  if (value != "+" && value != "-") {
     $("filter_correlation_sign").className = "error";
     filter["on_correlation_sign"] = false;
   } else {
-    filter["correlation_sign"] = value[0];
     $("filter_correlation_sign").className = "";
+    filter["correlation_sign"] = value[0];
   }
 
-  // get the score filter
-  filter["on_score"] = $("filter_on_score").checked;
-  if ((value = parseFloat($("filter_score").value)) != null) {
-    filter["score"] = value;
-    $("filter_score").className = "";
+  // get the correlation pvalue filter
+  filter["on_corr_pvalue"] = $("filter_on_corr_pvalue").checked;
+  if ((value = parseFloat($("filter_corr_pvalue").value)) != null) {
+    filter["corr_pvalue"] = value;
+    $("filter_corr_pvalue").className = "";
   } else {
-    filter["score"] = false;
-    $("filter_score").className = "error";
+    filter["corr_pvalue"] = false;
+    $("filter_corr_pvalue").className = "error";
   }
 
-  // get the gene score filter
-  filter["on_gene_score"] = $("filter_on_gene_score").checked;
-  if ((value = parseFloat($("filter_gene_score").value)) != null) {
-    filter["gene_score"] = value;
-    $("filter_gene_score").className = "";
+  // get the distance p-value filter
+  filter["on_dist_pvalue"] = $("filter_on_dist_pvalue").checked;
+  if ((value = parseFloat($("filter_dist_pvalue").value)) != null) {
+    filter["dist_pvalue"] = value;
+    $("filter_dist_pvalue").className = "";
   } else {
-    filter["gene_score"] = false;
-    $("filter_gene_score").className = "error";
+    filter["dist_pvalue"] = false;
+    $("filter_dist_pvalue").className = "error";
+  }
+
+  // get the CnD pvalue filter
+  filter["on_cnd_pvalue"] = $("filter_on_cnd_pvalue").checked;
+  if ((value = parseFloat($("filter_cnd_pvalue").value)) != null) {
+    filter["cnd_pvalue"] = value;
+    $("filter_cnd_pvalue").className = "";
+  } else {
+    filter["cnd_pvalue"] = false;
+    $("filter_cnd_pvalue").className = "error";
+  }
+
+  // get the q-value filter
+  filter["on_qvalue"] = $("filter_on_qvalue").checked;
+  if ((value = parseFloat($("filter_qvalue").value)) != null) {
+    filter["qvalue"] = value;
+    $("filter_qvalue").className = "";
+  } else {
+    filter["qvalue"] = false;
+    $("filter_qvalue").className = "error";
   }
 
   return filter;
 } //get_filter
 
 function filter_regulatory_link(filter, regulatory_link) {
-  if (filter["on_best_tss"] && (regulatory_link["best_tss"]) != "T") return true;
-  if (filter["on_best_re"] && (regulatory_link["best_re"]) != "T") return true;
   if (filter["on_gene_id"] && !filter["gene_id"].test(regulatory_link["gene_id"])) return true;
   if (filter["on_gene_name"] && !filter["gene_name"].test(regulatory_link["gene_name"])) return true;
   if (filter["on_tss_id"] && !filter["tss_id"].test(regulatory_link["tss_id"])) return true;
@@ -4299,9 +3851,17 @@ function filter_regulatory_link(filter, regulatory_link) {
   ) return true;
   if (filter["on_closest_locus"] && !filter["closest_locus"].test(regulatory_link["closest_locus"])) return true;
   if (filter["on_closest_tss"] && !filter["closest_tss"].test(regulatory_link["closest_tss"])) return true;
-  if (filter["on_correlation_sign"] && (regulatory_link["correlation_sign"] != filter["correlation_sign"])) return true;
-  if (filter["on_score"] && regulatory_link["score"] > filter["score"]) return true;
-  if (filter["on_gene_score"] && regulatory_link["gene_score"] > filter["gene_score"]) return true;
+  if (filter["on_histone"] && !filter["histone"].test(regulatory_link["histone"])) return true;
+  if (filter["on_correlation_sign"] && 
+    ((regulatory_link["correlation"] > 0 && filter["correlation_sign"] != "+") ||
+     (regulatory_link["correlation"] <= 0 && filter["correlation_sign"] != "-") )
+  ) return true;
+  if (filter["on_max_expr"] && regulatory_link["max_expr"] < filter["max_expr"]) return true;
+  if (filter["on_max_hist"] && regulatory_link["max_hist"] < filter["max_hist"]) return true;
+  if (filter["on_corr_pvalue"] && regulatory_link["corr_pvalue"] > filter["corr_pvalue"]) return true;
+  if (filter["on_dist_pvalue"] && regulatory_link["dist_pvalue"] > filter["dist_pvalue"]) return true;
+  if (filter["on_cnd_pvalue"] && regulatory_link["cnd_pvalue"] > filter["cnd_pvalue"]) return true;
+  if (filter["on_qvalue"] && regulatory_link["qvalue"] > filter["qvalue"]) return true;
   return false;
 }
 
@@ -4318,21 +3878,32 @@ function filter_regulatory_links_table() {
 }
 
 function make_other_settings() {
-  $("opt_rna_source").textContent = data.options.rna_source;
-  $("opt_tissues").textContent = data.options.tissues;
-  $("opt_histone_root").textContent = data.options.histone_root;
-  $("opt_histone_names").textContent = data.options.histone_names;
-  $("opt_max_link_distances").textContent = data.options.max_link_distances;
-  $("opt_expression_root").textContent = data.options.expression_root;
   $("opt_transcript_types").textContent = data.options.transcript_types;
-  $("opt_min_feature_count").textContent = data.options.min_feature_count;
-  $("opt_min_max_expression").textContent = data.options.min_max_expression;
+  $("opt_max_link_distances").textContent = data.options.max_link_distances;
+  $("opt_max_pvalue").textContent = data.options.max_pvalue;
+  $("opt_histone_root").textContent = data.options.histone_root;
+  $("opt_histones").textContent = data.options.histones;
+  $("opt_tissues").textContent = data.options.tissues;
+  $("opt_rna_source").textContent = data.options.rna_source;
+  $("opt_expression_root").textContent = data.options.expression_root;
+  $("opt_use_gene_ids").textContent = data.options.use_gene_ids;
+  $("opt_lecat").textContent = data.options.lecat;
   $("opt_inc_closest_locus").textContent = data.options.inc_closest_locus;
   $("opt_inc_closest_tss").textContent = data.options.inc_closest_tss;
-  $("opt_max_html_score").textContent = data.options.max_html_score;
+  $("opt_noise").textContent = data.options.noise;
+  $("opt_seed").textContent = data.options.seed;
+  $("opt_n_perms").textContent = data.n_perms;
+  $("opt_noise_fraction").textContent = data.noise_fraction;
 } // make_other_settings
 
 function make_regulatory_links_row(tbody, link) {
+  var max_expr = have_tissue_panel ? link['max_expr'].toFixed(2) : '';
+  var max_hist = have_tissue_panel ? link['max_hist'].toFixed(2) : '';
+  var histone = have_tissue_panel ? link['histone'] : '';
+  var correlation = have_tissue_panel ? link['correlation'].toFixed(5) : '';
+  var corr_sign = have_tissue_panel ? (link['correlation'] > 0 ? '+' : '-') : '';
+  var corr_pvalue = have_tissue_panel ? link['corr_pvalue'].toExponential(2) : '';
+  var cnd_pvalue = have_tissue_panel ? link['cnd_pvalue'].toExponential(2) : '';
   var row;
   row = tbody.insertRow(tbody.rows.length);
   add_text_cell(row, link['gene_id'], 'col_gene_id');
@@ -4340,23 +3911,19 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['tss_id'], 'col_tss_id');
   add_text_cell(row, link['tss_locus'], 'col_tss_locus');
   add_text_cell(row, link['strand'], 'col_strand');
+  add_text_cell(row, max_expr, 'col_max_expr tissue_panel');
   add_text_cell(row, link['re_locus'], 'col_re_locus');
+  add_text_cell(row, max_hist, 'col_max_hist tissue_panel');
   add_text_cell(row, link['distance'], 'col_distance');
   add_text_cell(row, link['closest_locus'], 'col_closest_locus');
   add_text_cell(row, link['closest_tss'], 'col_closest_tss');
-  add_text_cell(row, link['histone'], 'col_histone');
-  add_text_cell(row, link['correlation'].toFixed(5), 'col_correlation');
-  add_text_cell(row, link['correlation'] > 0 ? '+' : '-', 'col_correlation_sign');
-  add_text_cell(row, link['score'].toExponential(3), 'col_score');
-  add_text_cell(row, link['re_score'].toExponential(3), 'col_re_score');
-  add_text_cell(row, link['best_re'], 'col_best_re');
-  add_text_cell(row, link['tss_score'].toExponential(3), 'col_tss_score');
-  add_text_cell(row, link['best_tss'], 'col_best_tss');
-  add_text_cell(row, link['gene_score'].toExponential(3), 'col_gene_score');
-  add_text_cell(row, link['loci_per_tss'], 'col_loci_per_tss');
-  //add_text_cell(row, link['num_tsses'], 'col_num_tsses');
-  add_text_cell(row, link['tsses_per_gene'], 'col_tsses_per_gene');
-  //add_text_cell(row, link['num_genes'], 'col_num_genes');
+  add_text_cell(row, histone, 'col_histone tissue_panel');
+  add_text_cell(row, correlation, 'col_correlation tissue_panel');
+  add_text_cell(row, corr_sign, 'col_correlation_sign tissue_panel');
+  add_text_cell(row, corr_pvalue, 'col_corr_pvalue tissue_panel');
+  add_text_cell(row, link['dist_pvalue'].toExponential(2), 'col_dist_pvalue');
+  add_text_cell(row, cnd_pvalue, 'col_cnd_pvalue tissue_panel');
+  add_text_cell(row, link['qvalue'].toExponential(2), 'col_qvalue');
 } // make_regulatory_links_row
 
 function make_regulatory_links_table() {
@@ -4368,16 +3935,47 @@ function make_regulatory_links_table() {
   filter = get_filter();
   regulatory_link_sort = regulatory_link_sort_cmp(parseInt($('regulatory_link_sort').value));
  
-  // filter the regulatory links
+  // Apply the pre-sort filters.
   regulatory_links = data['regulatory_links']; 
-  filtered = [];
+  pre_sort_filtered = [];
   for (i = 0; i < regulatory_links.length; i++) {
     if (filter_regulatory_link(filter, regulatory_links[i])) continue;
     if (regulatory_links[i]['filtered']) continue;
-    filtered.push(regulatory_links[i]);
+    pre_sort_filtered.push(regulatory_links[i]);
   }
-  filtered.sort(regulatory_link_sort);
-  // limit
+
+  // Sort the filtered links.
+  pre_sort_filtered.sort(regulatory_link_sort);
+
+  // Apply the post-sort filters.
+  filtered = [];
+  best_tss_for_gene = {};
+  best_re_for_tss = {};
+  best_tss_for_re = {};
+  for (i = 0; i < pre_sort_filtered.length; i++) {
+    link = pre_sort_filtered[i];
+    gene_id = link['gene_id'];
+    tss_id = link['tss_id'];
+    re_locus = link['re_locus'];
+    // Show only best TSS for each Gene (TSS may have multiple RE loci).
+    if (filter['on_genes']) {
+      if (best_tss_for_gene[gene_id] && best_tss_for_gene[gene_id] != tss_id) continue;
+    }
+    // Show only best RE locus for each TSS.
+    if (filter['on_tsses'] || filter['on_genes']) {
+      if (best_re_for_tss[tss_id]) continue;
+    }
+    // Show only best TSS for each RE locus.
+    if (filter['on_loci']) {
+      if (best_tss_for_re[re_locus]) continue;
+    }
+    best_tss_for_gene[gene_id] = tss_id;
+    best_re_for_tss[tss_id] = true;
+    best_tss_for_re[re_locus] = true;
+    filtered.push(link);
+  }
+
+  // limit to top N regulatory links
   if (filter['on_count']) {
     if (filtered.length > filter['count']) filtered.length = filter['count'];
   }
@@ -4406,9 +4004,9 @@ function make_regulatory_links_table() {
     row = tbody.insertRow(tbody.rows.length);
 
     if (skipped === 1) {
-      desc = "1 regulatory link hidden due to filters";
+      desc = "1 potential regulatory link hidden due to filters";
     } else {
-      desc = skipped + " regulatory links hidden due to filters";
+      desc = skipped + " potential regulatory links hidden due to filters";
     }
     cell = row.insertCell(row.cells.length);
     cell.colSpan = 19;
@@ -4433,16 +4031,14 @@ table.regulatory_links * th {
   padding-bottom: 1px;
 }
 
+table.regulatory_links * td.col_max_expr,
+table.regulatory_links * td.col_max_hist,
 table.regulatory_links * td.col_distance, 
 table.regulatory_links * td.col_correlation, 
-table.regulatory_links * td.col_score, 
-table.regulatory_links * td.col_re_score, 
-table.regulatory_links * td.col_tss_score, 
-table.regulatory_links * td.col_gene_score,
-table.regulatory_links * td.col_loci_per_tss,
-table.regulatory_links * td.col_num_tsses,
-table.regulatory_links * td.col_tsses_per_gene,
-table.regulatory_links * td.col_num_genes
+table.regulatory_links * td.col_corr_pvalue, 
+table.regulatory_links * td.col_dist_pvalue,
+table.regulatory_links * td.col_cnd_pvalue, 
+table.regulatory_links * td.col_qvalue
 {
   text-align: right;
   padding-right: 40px;
@@ -4450,8 +4046,6 @@ table.regulatory_links * td.col_num_genes
 
 table.regulatory_links * td.col_correlation_sign,
 table.regulatory_links * td.col_strand,
-table.regulatory_links * td.col_best_re,
-table.regulatory_links * td.col_best_tss,
 table.regulatory_links * td.col_closest_locus,
 table.regulatory_links * td.col_closest_tss
 {
@@ -4470,6 +4064,15 @@ table.inputs * td, table.inputs * th {
   padding-top: 1px;
   padding-bottom: 1px;
 }
+
+div.hide_tissue_panel .tissue_panel {
+  display: none;
+}
+
+table.hide_tissue_panel .tissue_panel {
+  display: none;
+}
+
 table.hide_gene_id .col_gene_id {
   display: none;
 }
@@ -4485,7 +4088,13 @@ table.hide_tss_locus .col_tss_locus {
 table.hide_strand .col_strand {
   display: none;
 }
+table.hide_max_expr .col_max_expr {
+  display: none;
+}
 table.hide_re_locus .col_re_locus{
+  display: none;
+}
+table.hide_max_hist .col_max_hist {
   display: none;
 }
 table.hide_distance .col_distance{
@@ -4506,34 +4115,16 @@ table.hide_correlation .col_correlation {
 table.hide_correlation_sign .col_correlation_sign {
   display: none;
 }
-table.hide_score .col_score {
+table.hide_corr_pvalue .col_corr_pvalue {
   display: none;
 }
-table.hide_re_score .col_re_score {
+table.hide_dist_pvalue .col_dist_pvalue {
   display: none;
 }
-table.hide_best_re .col_best_re {
+table.hide_cnd_pvalue .col_cnd_pvalue {
   display: none;
 }
-table.hide_tss_score .col_tss_score {
-  display: none;
-}
-table.hide_best_tss .col_best_tss {
-  display: none;
-}
-table.hide_gene_score .col_gene_score {
-  display: none;
-}
-table.hide_loci_per_tss .col_loci_per_tss {
-  display: none;
-}
-table.hide_num_tsses .col_num_tsses {
-  display: none;
-}
-table.hide_tsses_per_gene .col_tsses_per_gene {
-  display: none;
-}
-table.hide_num_genes .col_num_genes {
+table.hide_qvalue .col_qvalue {
   display: none;
 }
 
@@ -4823,32 +4414,10 @@ table.navigation * td
   <body onload="page_loaded()" onpageshow="page_shown(event)">
     <!-- Popups -->
     <!-- Help popups -->
-    <div class="pop_content_wide" id="pop_gene_targets">
-      <script>print_tgene_doc("pop_gene_targets", "gene-targets-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_gene_elements">
-      <script>print_tgene_doc("pop_gene_elements", "gene-elements-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_tss_targets">
-      <script>print_tgene_doc("pop_tss_targets", "tss-targets-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content_wide" id="pop_tss_elements">
-      <script>print_tgene_doc("pop_tss_elements", "tss-elements-tsv");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
     <div class="pop_content_wide" id="pop_links">
       <script>print_tgene_doc("pop_links", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-<!--
-    <div class="pop_content" id="pop_tracks">
-      <script>print_tgene_doc("pop_tracks", "tracks-bed");</script>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
--->
     <div class="pop_content" id="pop_gene_id">
       <p><script>print_tgene_doc_para("pop_gene_id", 'gene-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -4869,8 +4438,16 @@ table.navigation * td
       <p><script>print_tgene_doc_para("pop_strand", 'strand')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_max_expr">
+      <p><script>print_tgene_doc_para("pop_max_expr", 'max-expr')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_re_locus">
       <p><script>print_tgene_doc_para("pop_re_locus", 're-locus')</script></p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_max_hist">
+      <p><script>print_tgene_doc_para("pop_max_hist", 'max-hist')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_distance">
@@ -4897,33 +4474,37 @@ table.navigation * td
       <p><script>print_tgene_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_score">
-      <p><script>print_tgene_doc_para("pop_score", 'score')</script></p>
+    <div class="pop_content" id="pop_corr_pvalue">
+      <p><script>print_tgene_doc_para("pop_corr_pvalue", 'corr-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_re_score">
-      <p><script>print_tgene_doc_para("pop_re_score", 're-score')</script></p>
+    <div class="pop_content" id="pop_dist_pvalue">
+      <p><script>print_tgene_doc_para("pop_dist_pvalue", 'dist-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tss_score">
-      <p><script>print_tgene_doc_para("pop_tss_score", 'tss-score')</script></p>
+    <div class="pop_content" id="pop_cnd_pvalue">
+      <p><script>print_tgene_doc_para("pop_cnd_pvalue", 'cnd-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_gene_score">
-      <p><script>print_tgene_doc_para("pop_gene_score", 'gene-score')</script></p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_loci_per_tss">
-      <p><script>print_tgene_doc_para("pop_loci_per_tss", 'loci-per-tss')</script></p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_tsses_per_gene">
-      <p><script>print_tgene_doc_para("pop_tsses_per_gene", 'tsses-per-gene')</script></p>
+    <div class="pop_content" id="pop_qvalue">
+      <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_filtering">
       <p>List only potential regulatory links that meet the selected filter criteria below.</p>
+      <p>The first two filters ("Links/Genes/TSSes/RE Loci" and "Top" are applied <b>after</b>
+	sorting the links.  All other filters are applied <b>before</b> sorting.</p>
+      <p>The first filter affects the overall content of the report as follows:
+        <table border=1>
+          <tr><th>Value</th><th>Resulting Report</th></tr>
+          <tr><td>Links</td><td>Show all links (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>Genes</td><td>Show the top TSS for each Gene (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>TSSes</td><td>Show the top RE Locus for each TSS (subject to the other Filters and the Sort).</td></tr>
+          <tr><td>RE Loci</td><td>Show the top TSS for each RE Locus (subject to the other Filters and the Sort).</td></tr>
+        </table>
+      </p>
+      <p>The second filter ("Top") limits the output to at most 2000 top links.</p>
       <p>To filter on "Gene_ID", "Gene_Name", "TSS_ID", "TSS_Locus" or "RE_Locus", 
       you can enter any Javascript regular
       expression pattern.  See <a href="http://www.w3schools.com/jsref/jsref_obj_regexp.asp">here</a>
@@ -4932,10 +4513,9 @@ table.navigation * td
     </div>
     <div class="pop_content" id="pop_sorting">
       <p>Sort the potential regulatory links according to the criterion
-	selected in the menu below.
-	Sorting is applied after filtering where possible (the exception being
-        the "Top" filter) so the filters applied will affect the sort.
-      </p>
+	selected in the menu below.</p>
+      <p>Sorting is applied after filtering except for the first two filters 
+	help bubble for Filters.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -4948,15 +4528,15 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.4/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.4/doc/tgene-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
       <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
-          Timothy O'Connor, Mikael Bod&eacute;n, Timothy L. Bailey,
-          &quot;CisMapper: Predicting regulatory interactions from transcription factor ChIP-seq data&quot;,
-          <i>Nucleic Acids Research</i>, <b>45</b>:e19, 2017.
+        Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+        &quot;T-Gene: Improved target gene prediction from ChIP-seq data&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2019.
           <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
       </p>
@@ -4966,23 +4546,11 @@ table.navigation * td
      <tr>
       <td> <a class="jump" href="#regulatory_links_sec">Potential Target Genes</a></td>
       <td> <a class="jump" href="#info_sec">Program information</a></td>
-      <td> <a class="jump" href="gene_targets.tsv">Gene Targets in TSV Format</a>&nbsp;<span id="gene_targets_help"></span></td>
-      <td> <a class="jump" href="gene_elements.tsv">Gene Elements in TSV Format</a>&nbsp;<span id="gene_elements_help"></span></td>
-      <td> <div id="tss_targets_tsv_file">
-	  <a class="jump" href="tss_targets.tsv">TSS Targets in TSV Format</a>&nbsp;<span id="tss_targets_help"></span></div></td>
       <td>
-	<div id="tss_elements_tsv_file">
-	  <a id="tss_elements_tsv_file" class="jump" href="tss_elements.tsv">TSS Elements in TSV Format</a>&nbsp;<span id="tss_elements_help"></span></div></td>
       <td> <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span></td>
-      <!--<td> <a class="jump" href="tracks.bed">Browser Tracks in BED Format</a>&nbsp;<span id="tracks_help"></span></td>-->
     </table>
     <script>
-      make_help_button($("gene_targets_help"), "pop_gene_targets");
-      make_help_button($("gene_elements_help"), "pop_gene_elements");
-      make_help_button($("tss_targets_help"), "pop_tss_targets");
-      make_help_button($("tss_elements_help"), "pop_tss_elements");
       make_help_button($("links_help"), "pop_links");
-      // make_help_button($("tracks_help"), "pop_tracks");
     </script>
 
     <!-- alert the user when their browser is not up to the task -->
@@ -5017,61 +4585,52 @@ table.navigation * td
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (score &le; <span id="ins_score"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)</h4>
           <script>
-            $("ins_score").innerHTML = data['options']['max_html_score'];
+            $("ins_pvalue_type").innerHTML = data['options']['tissues'] == "" ? "Distance" : "CnD";
+            $("ins_max_pvalue").innerHTML = data['options']['max_pvalue'];
+            $("ins_inc_ct").innerHTML = data['options']['inc_closest_tss'] ? ", or CT is 'T'" : "";
+            $("ins_inc_cl").innerHTML = data['options']['inc_closest_locus'] ? ", or CL is 'T'" : "";
           </script>
           <table class="regulatory_links hide_re_locus" id="regulatory_links">
             <thead>
             <tr align="center">
-              <th class="col_gene_id">Gene ID&nbsp;<div class="help"
+              <th class="col_gene_id">Gene ID<br><div class="help"
                   onclick="help_popup(this, 'pop_gene_id')"></div></th>
-              <th class="col_gene_name">Gene Name&nbsp;<div class="help"
+              <th class="col_gene_name">Gene Name<br><div class="help"
                   onclick="help_popup(this, 'pop_gene_name')"></div></th>
-              <th class='col_tss_id'>TSS ID&nbsp;<div class="help"
+              <th class='col_tss_id'>TSS ID<br><div class="help"
                   onclick="help_popup(this, 'pop_tss_id')"></div></th>
-              <th class='col_tss_locus'>TSS Locus&nbsp;<div class="help"
+              <th class='col_tss_locus'>TSS Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_tss_locus')"></div></th>
-              <th class='col_strand'>Strand&nbsp;<div class="help"
+              <th class='col_strand'>Strand<br><div class="help"
                   onclick="help_popup(this, 'pop_strand')"></div></th>
-              <th class='col_re_locus'>RE Locus&nbsp;<div class="help"
+              <th class='col_max_expr tissue_panel'>Maximum<br>Expression<br><div class="help"
+                  onclick="help_popup(this, 'pop_max_expr')"></div></th>
+              <th class='col_re_locus'>RE Locus<br><div class="help"
                   onclick="help_popup(this, 'pop_re_locus')"></div></th>
-              <th class="col_distance">Distance&nbsp;<div class="help"
+              <th class='col_max_hist tissue_panel'>Maximum<br>Histone<br>Level<br><div class="help"
+                  onclick="help_popup(this, 'pop_max_hist')"></div></th>
+              <th class="col_distance">Distance<br><div class="help"
                   onclick="help_popup(this, 'pop_distance')"></div></th>
-              <th class="col_closest_locus">Closest<br>Locus&nbsp;<div class="help"
+              <th class="col_closest_locus">CL<br><div class="help"
                   onclick="help_popup(this, 'pop_closest_locus')"></div></th>
-              <th class="col_closest_tss">Closest<br>TSS&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_closest_TSS')"></div></th>
-              <th class="col_histone">Histone&nbsp;<div class="help"
+              <th class="col_closest_tss">CT<br><div class="help"
+                  onclick="help_popup(this, 'pop_closest_tss')"></div></th>
+              <th class="col_histone tissue_panel">Histone<br><div class="help"
                   onclick="help_popup(this, 'pop_histone')"></div></th>
-              <th class="col_correlation">Correlation&nbsp;<div class="help"
+              <th class="col_correlation tissue_panel">Correlation<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation')"></div></th>
-              <th class="col_correlation_sign">Corr.<br>Sign&nbsp;<div class="help"
+              <th class="col_correlation_sign tissue_panel">Corr.<br>Sign<br><div class="help"
                   onclick="help_popup(this, 'pop_correlation_sign')"></div></th>
-              <th class="col_score">Score&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_score')"></div></th>
-              <th class="col_re_score">RE Score&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_re_score')"></div></th>
-              <th class="col_best_re">Best RE?&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_best_re')"></div></th>
-              <th class="col_tss_score">TSS Score&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_tss_score')"></div></th>
-              <th class="col_best_tss">Best TSS?&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_best_tss')"></div></th>
-              <th class="col_gene_score">Gene Score&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_gene_score')"></div></th>
-              <th class="col_loci_per_tss">RE Loci per TSS&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_loci_per_tss')"></div></th>
-<!--
-              <th class="col_num_tsses">Num TSSes&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_num_tsses')"></div></th>
--->
-              <th class="col_tsses_per_gene">TSSes per Gene&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_tsses_per_gene')"></div></th>
-<!--
-              <th class="col_num_genes">Num Genes&nbsp;<div class="help"
-                  onclick="help_popup(this, 'pop_num_genes')"></div></th>
--->
+              <th class="col_corr_pvalue tissue_panel">Corr.<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+                  onclick="help_popup(this, 'pop_corr_pvalue')"></div></th>
+              <th class="col_dist_pvalue">Distance<br>p-value<br>(unadjusted)<div class="help"
+                  onclick="help_popup(this, 'pop_dist_pvalue')"></div></th>
+              <th class="col_cnd_pvalue tissue_panel">CnD<br><i>p</i>-value<br>(unadjusted)<br><div class="help"
+                  onclick="help_popup(this, 'pop_cnd_pvalue')"></div></th>
+              <th class="col_qvalue">q-value<br><div class="help"
+                  onclick="help_popup(this, 'pop_qvalue')"></div></th>
             </tr>
             </thead>
             <tbody>
@@ -5083,29 +4642,27 @@ table.navigation * td
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
           <div id="filters">
+	    <div >
+	      <input type="radio" name="filter_on_type" id="filter_on_links" value="1"
+		onclick="toggle_filter(this, 'filter_on_links')" >
+		<label for="links">Links</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_genes" value="1" 
+		onclick="toggle_filter(this, 'filter_on_genes')" checked>
+		<label for="genes">Genes</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_tsses" value="1"
+		onclick="toggle_filter(this, 'filter_on_tsses')" >
+		<label for="tsses">TSSes</label>
+	      <input type="radio" name="filter_on_type" id="filter_on_loci" value="1"
+		onclick="toggle_filter(this, 'filter_on_loci')" >
+		<label for="loci">RE Loci</label>
+	    </div>
             <div >
               <input type="checkbox" id="filter_on_top" value="1" 
               onclick="toggle_filter(this, 'filter_top')" checked>
               <label for="filter_top" 
                 onclick="enable_filter('filter_on_top', 'filter_top')">Top</label>
-              <input type="number" id="filter_top" value="1000" size="5" min="1" step="1"
-              onkeypress="num_keys(event); update_filter(event)" disabled>
-            </div>
-            <div id="div_filter_on_best_tss">
-              <input type="checkbox" id="filter_on_best_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_best_tss')" checked>
-              <label for="filter_best_tss" 
-                onclick="enable_filter('filter_on_best_tss', 'filter_best_tss')"
-                >Show only best TSS for each gene</label>
-              <input type="hidden" id="filter_best_tss" value="T">
-            </div>
-            <div id="div_filter_on_best_re">
-              <input type="checkbox" id="filter_on_best_re" value="1" 
-              onclick="toggle_filter(this, 'filter_best_re')" checked>
-              <label for="filter_best_re" 
-                onclick="enable_filter('filter_on_best_re', 'filter_best_re')"
-                >Show only best RE locus for each TSS</label>
-              <input type="hidden" id="filter_best_re" value="T">
+              <input type="number" id="filter_top" value="1000" size="5" min="1" max="2000" step="1"
+              onkeypress="num_keys(event); update_filter(event)">
             </div>
             <div >
               <input type="checkbox" id="filter_on_gene_id" value="1" 
@@ -5152,6 +4709,22 @@ table.navigation * td
               <input type="text" id="filter_re_locus" value=".*" size="12" 
               onkeypress="update_filter(event)" disabled>
             </div>
+            <div class="tissue_panel">
+              <input type="checkbox" id="filter_on_max_expr" value="1" 
+              onclick="toggle_filter(this, 'filter_max_expr')" >
+              <label for="filter_max_expr" 
+                onclick="enable_filter('filter_on_max_expr', 'filter_max_expr')">Maximum Expression &ge; </label>
+              <input type="number" id="filter_max_expr" value="0" size="5" min="0" step="1"
+              onkeypress="num_keys(event); update_filter(event)">
+            </div>
+            <div class="tissue_panel">
+              <input type="checkbox" id="filter_on_max_hist" value="1" 
+              onclick="toggle_filter(this, 'filter_max_hist')" >
+              <label for="filter_max_hist" 
+                onclick="enable_filter('filter_on_max_hist', 'filter_max_hist')">Maximum Histone Level &ge; </label>
+              <input type="number" id="filter_max_hist" value="0" size="5" min="0" step="1"
+              onkeypress="num_keys(event); update_filter(event)">
+            </div>
             <div >
               <input type="checkbox" id="filter_on_absolute_distance" value="1" 
               onclick="toggle_filter(this, 'filter_absolute_distance_le'); toggle_filter(this, 'filter_absolute_distance_ge')">
@@ -5179,20 +4752,29 @@ table.navigation * td
               onclick="toggle_filter(this, 'filter_closest_locus')">
               <label for="filter_closest_locus" 
                 onclick="enable_filter('filter_on_closest_locus', 'filter_closest_locus')"
-                >Closest Locus matches</label>
+                >CL (Closest Locus) matches</label>
               <input type="text" id="filter_closest_locus" value=".*" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
               <input type="checkbox" id="filter_on_closest_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_closest_tss')">
+              onclick="toggle_filter(this, 'filter_closest_tss')" checked>
               <label for="filter_closest_tss" 
                 onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
-                >Closest TSS matches</label>
-              <input type="text" id="filter_closest_tss" value=".*" size="8" 
+                >CT (Closest TSS) matches</label>
+              <input type="text" id="filter_closest_tss" value="T" size="8" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
+            <div class="tissue_panel">
+              <input type="checkbox" id="filter_on_histone" value="1" 
+              onclick="toggle_filter(this, 'filter_histone')">
+              <label for="filter_histone" 
+                onclick="enable_filter('filter_on_histone', 'filter_histone')"
+                >Histone matches</label>
+              <input type="text" id="filter_histone" value=".*" size="12" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div class="tissue_panel">
               <input type="checkbox" id="filter_on_correlation_sign" value="1" 
               onclick="toggle_filter(this, 'filter_correlation_sign')">
               <label for="filter_on_correlation_sign"
@@ -5201,22 +4783,40 @@ table.navigation * td
               <input type="text" id="filter_correlation_sign" value="+" size="1" 
               onkeypress="update_filter(event)" disabled>
             </div>
-            <div >
-              <input type="checkbox" id="filter_on_score" value="1" 
-              onclick="toggle_filter(this, 'filter_score')">
-              <label for="filter_score"
-                onclick="enable_filter('filter_on_score', 'filter_score')"
-                >Score &le;</label>
-              <input type="text" id="filter_score" value="1" size="7" 
+            <div class="tissue_panel">
+              <input type="checkbox" id="filter_on_corr_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_corr_pvalue')">
+              <label for="filter_corr_pvalue"
+                onclick="enable_filter('filter_on_corr_pvalue', 'filter_corr_pvalue')"
+                >Correlation <i>p</i>-value &le;</label>
+              <input type="text" id="filter_corr_pvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
             <div >
-              <input type="checkbox" id="filter_on_gene_score" value="1" 
-              onclick="toggle_filter(this, 'filter_gene_score')">
-              <label for="filter_gene_score"
-                onclick="enable_filter('filter_on_gene_score', 'filter_gene_score')"
-                >Gene Score &le;</label>
-              <input type="text" id="filter_gene_score" value="1" size="7" 
+              <input type="checkbox" id="filter_on_dist_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_dist_pvalue')">
+              <label for="filter_dist_pvalue"
+                onclick="enable_filter('filter_on_dist_pvalue', 'filter_dist_pvalue')"
+                >Distance <i>p</i>-value &le;</label>
+              <input type="text" id="filter_dist_pvalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div class="tissue_panel">
+              <input type="checkbox" id="filter_on_cnd_pvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_cnd_pvalue')">
+              <label for="filter_cnd_pvalue"
+                onclick="enable_filter('filter_on_cnd_pvalue', 'filter_cnd_pvalue')"
+                >CnD <i>p</i>-value &le;</label>
+              <input type="text" id="filter_cnd_pvalue" value="1" size="7" 
+              onkeypress="update_filter(event)" disabled>
+            </div>
+            <div >
+              <input type="checkbox" id="filter_on_qvalue" value="1" 
+              onclick="toggle_filter(this, 'filter_qvalue')">
+              <label for="filter_qvalue"
+                onclick="enable_filter('filter_on_qvalue', 'filter_qvalue')"
+                >q-value &le;</label>
+              <input type="text" id="filter_qvalue" value="1" size="7" 
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
@@ -5234,120 +4834,98 @@ table.navigation * td
             <input type="button" value="Update" onclick="make_regulatory_links_table()">
           </div>
           <h4>Columns to display</h4>
-          <div >
-            <input type="checkbox" id="show_gene_id" value="1" 
-            onclick="toggle_column('hide_gene_id')" checked>
-            <label for="show_gene_id">Show Gene ID</label>
+          <div id="display_columns">
+	    <div >
+	      <input type="checkbox" id="show_gene_id" value="1" 
+	      onclick="toggle_column('hide_gene_id')" checked>
+	      <label for="show_gene_id">Show Gene ID</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_gene_name" value="1" 
+	      onclick="toggle_column('hide_gene_name')" checked>
+	      <label for="show_gene_name">Show Gene Name</label>
+	    </div>
+	    <div id="div_show_tss_id">
+	      <input type="checkbox" id="show_tss_id" value="1" 
+	      onclick="toggle_column('hide_tss_id')" checked>
+	      <label for="show_tss_id">Show TSS ID</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_tss_locus" value="1" 
+	      onclick="toggle_column('hide_tss_locus')" checked>
+	      <label for="show_tss_locus">Show TSS Locus</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_strand" value="1" 
+	      onclick="toggle_column('hide_strand')" checked>
+	      <label for="show_strand">Show Strand</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_max_expr" value="1" 
+	      onclick="toggle_column('hide_max_expr')" checked>
+	      <label for="show_max_expr">Show Maximum Expression</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_max_hist" value="1" 
+	      onclick="toggle_column('hide_max_hist')" checked>
+	      <label for="show_max_hist">Show Maximum Histone Level</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_re_locus" value="1" 
+	      onclick="toggle_column('hide_re_locus')" checked>
+	      <label for="show_re_locus">Show RE Locus</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_distance" value="1" 
+	      onclick="toggle_column('hide_distance')" checked>
+	      <label for="show_distance">Show Distance</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_closest_locus" value="1" 
+	      onclick="toggle_column('hide_closest_locus')" checked>
+	      <label for="show_closest_locus">Show CL (Closest Locus)</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_closest_tss" value="1" 
+	      onclick="toggle_column('hide_closest_tss')" checked>
+	      <label for="show_closest_tss">Show CT (Closest TSS)</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_histone" value="1" 
+	      onclick="toggle_column('hide_histone')" checked>
+	      <label for="show_histone">Show Histone</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_correlation" value="1" 
+	      onclick="toggle_column('hide_correlation')" checked>
+	      <label for="show_correlation">Show Correlation </label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_correlation_sign" value="1" 
+	      onclick="toggle_column('hide_correlation_sign')" checked>
+	      <label for="show_correlation_sign">Show Correlation Sign</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_corr_pvalue" value="1" 
+	      onclick="toggle_column('hide_corr_pvalue')" checked>
+	      <label for="show_corr_pvalue">Show Correlation <i>p</i>-value</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_dist_pvalue" value="1" 
+	      onclick="toggle_column('hide_dist_pvalue')" checked>
+	      <label for="show_dist_pvalue">Show Distance <i>p</i>-value</label>
+	    </div>
+	    <div class="tissue_panel">
+	      <input type="checkbox" id="show_cnd_pvalue" value="1" 
+	      onclick="toggle_column('hide_cnd_pvalue')" checked>
+	      <label for="show_cnd_pvalue">Show CnD <i>p</i>-value</label>
+	    </div>
+	    <div >
+	      <input type="checkbox" id="show_qvalue" value="1" 
+	      onclick="toggle_column('hide_qvalue')" checked>
+	      <label for="show_qvalue">Show q-value</label>
+	    </div>
           </div>
-          <div >
-            <input type="checkbox" id="show_gene_name" value="1" 
-            onclick="toggle_column('hide_gene_name')" checked>
-            <label for="show_gene_name">Show Gene Name</label>
-          </div>
-          <div id="div_show_tss_id">
-            <input type="checkbox" id="show_tss_id" value="1" 
-            onclick="toggle_column('hide_tss_id')" checked>
-            <label for="show_tss_id">Show TSS ID</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_tss_locus" value="1" 
-            onclick="toggle_column('hide_tss_locus')" checked>
-            <label for="show_tss_locus">Show TSS Locus</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_strand" value="1" 
-            onclick="toggle_column('hide_strand')" checked>
-            <label for="show_strand">Show Strand</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_re_locus" value="1" 
-            onclick="toggle_column('hide_re_locus')" checked>
-            <label for="show_re_locus">Show RE Locus</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_distance" value="1" 
-            onclick="toggle_column('hide_distance')" checked>
-            <label for="show_distance">Show Distance</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_closest_locus" value="1" 
-            onclick="toggle_column('hide_closest_locus')" checked>
-            <label for="show_closest_locus">Show Closest Locus</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_closest_tss" value="1" 
-            onclick="toggle_column('hide_closest_tss')" checked>
-            <label for="show_closest_tss">Show Closest TSS</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_histone" value="1" 
-            onclick="toggle_column('hide_histone')" checked>
-            <label for="show_histone">Show Histone</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_correlation" value="1" 
-            onclick="toggle_column('hide_correlation')" checked>
-            <label for="show_correlation">Show Correlation </label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_correlation_sign" value="1" 
-            onclick="toggle_column('hide_correlation_sign')" checked>
-            <label for="show_correlation_sign">Show Correlation Sign</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_score" value="1" 
-            onclick="toggle_column('hide_score')" checked>
-            <label for="show_score">Show Score</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_re_score" value="1" 
-            onclick="toggle_column('hide_re_score')" checked>
-            <label for="show_re_score">Show RE Score</label>
-          </div>
-          <div style="display:none;">
-            <input type="checkbox" id="show_best_re" value="1" 
-            onclick="toggle_column('hide_best_re')" checked>
-            <label for="show_best_re">Show best RE</label>
-          </div>
-          <div id="div_show_tss_score">
-            <input type="checkbox" id="show_tss_score" value="1" 
-            onclick="toggle_column('hide_tss_score')" checked>
-            <label for="show_tss_score">Show TSS Score</label>
-          </div>
-          <div style="display:none;">
-            <input type="checkbox" id="show_best_tss" value="1" 
-            onclick="toggle_column('hide_best_tss')" checked>
-            <label for="show_best_tss">Show best TSS</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_gene_score" value="1" 
-            onclick="toggle_column('hide_gene_score')" checked>
-            <label for="show_gene_score">Show Gene Score</label>
-          </div>
-          <div >
-            <input type="checkbox" id="show_loci_per_tss" value="1" 
-            onclick="toggle_column('hide_loci_per_tss')" checked>
-            <label for="show_loci_per_tss">Show RE Loci per TSS</label>
-          </div>
-<!--
-          <div id="div_show_num_tsses">
-            <input type="checkbox" id="show_num_tsses" value="1" 
-            onclick="toggle_column('hide_num_tsses')" checked>
-            <label for="show_num_tsses">Show Num TSSes</label>
-          </div>
--->
-          <div id="div_show_tsses_per_gene">
-            <input type="checkbox" id="show_tsses_per_gene" value="1" 
-            onclick="toggle_column('hide_tsses_per_gene')" checked>
-            <label for="show_tsses_per_gene">Show TSSes per Gene</label>
-          </div>
-<!--
-          <div >
-            <input type="checkbox" id="show_num_genes" value="1" 
-            onclick="toggle_column('hide_num_genes')" checked>
-            <label for="show_num_genes">Show Num Genes</label>
-          </div>
--->
         </div>
         <div style="clear:both"></div>
       </div>
@@ -5355,86 +4933,81 @@ table.navigation * td
     <h2 id="inputs" class="mainh pad2">Input Files</h2>
     <div class="box">
       <h4>Locus File</h4>
-      <table class="inputs">
-      <table>
-        <tr> 
-          <th>File Name</th>
-        </tr>
-        <tr> 
-          <td id="ins_locus_file"></td> 
-        </tr>
-      </table>
+      <p> <span id="ins_locus_file"></span> </p>
       <h4>Annotation File</h4>
-      <table class="inputs">
-        <tr> 
-          <th>File Name</th>
-          <th>Number of TSSes with Links</th>
-          <th>Number of Genes with Links</th> 
-        </tr>
-        <tr> 
-          <td id="ins_annotation_file_name"></td> 
-          <td id="ins_num_tsses"></td>
-          <td id="ins_num_genes"></td>
-        </tr>
-      </table>
+      <p> <span id="ins_annotation_file"></span> </p>
       <script>
       {
         $("ins_locus_file").innerHTML = data['options']['locus_file'];
-        $("ins_annotation_file_name").innerHTML = data['options']['annotation_file_name'];
-        $("ins_num_tsses").innerHTML = data['num_tsses'];
-        $("ins_num_genes").innerHTML = data['num_genes'];
+        $("ins_annotation_file").innerHTML = data['options']['annotation_file'];
       }
       </script>
 
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
 	<tr>
-	  <th>RNA Source</th>
-	  <td id="opt_rna_source"></td>
-	</tr>
-	<tr>
-	  <th>Tissues </th>
-	  <td id="opt_tissues"></td>
-	</tr>
-	<tr>
-	  <th>Histone Root</th>
-	  <td id="opt_histone_root"></td>
-	</tr>
-	<tr>
-	  <th>Histone Names</th>
-	  <td id="opt_histone_names"></td>
+	  <th>Transcript Types</th>
+	  <td id="opt_transcript_types"></td>
 	</tr>
 	<tr>
 	  <th>Maximum Link Distances</th>
 	  <td id="opt_max_link_distances"></td>
 	</tr>
 	<tr>
+	  <th>Maximum <i>p</i>-value</th>
+	  <td id="opt_max_pvalue"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Tissues </th>
+	  <td id="opt_tissues"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Histone Root</th>
+	  <td id="opt_histone_root"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Histone</th>
+	  <td id="opt_histones"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>RNA Source</th>
+	  <td id="opt_rna_source"></td>
+	</tr>
+	<tr class="tissue_panel">
 	  <th>Expression Root</th>
 	  <td id="opt_expression_root"></td>
 	</tr>
-	<tr>
-	  <th>Transcript Types</th>
-	  <td id="opt_transcript_types"></td>
+	<tr class="tissue_panel">
+	  <th>Use Gene IDs</th>
+	  <td id="opt_use_gene_ids"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Low Expression Correlation Adjustment Threshold</th>
+	  <td id="opt_lecat"></td>
 	</tr>
 	<tr>
-	  <th>Minimum Feature Count</th>
-	  <td id="opt_min_feature_count"></td>
-	</tr>
-	<tr>
-	  <th>Minimum Maximum Expression</th>
-	  <td id="opt_min_max_expression"></td>
-	</tr>
-	<tr>
-	  <th>Include Closest Locus</th>
+	  <th>Include CL (Closest Locus)</th>
 	  <td id="opt_inc_closest_locus"></td>
 	</tr>
 	<tr>
-	  <th>Include Closest TSS</th>
+	  <th>Include CT (Closest TSS)</th>
 	  <td id="opt_inc_closest_tss"></td>
 	</tr>
-	<tr>
-	  <th>Maximum HTML Score</th>
-	  <td id="opt_max_html_score"></td>
+	<tr class="tissue_panel">
+	  <th>Add noise to zero expression and histone values</th>
+	  <td id="opt_noise"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Random number seed</th>
+	  <td id="opt_seed"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Number of Permutations</th>
+	  <td id="opt_n_perms"></td>
+	</tr>
+	<tr class="tissue_panel">
+	  <th>Noise Fraction</th>
+	  <td id="opt_noise_fraction"></td>
 	</tr>
       </table>
       <script> make_other_settings(); </script>

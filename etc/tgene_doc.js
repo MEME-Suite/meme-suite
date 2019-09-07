@@ -193,10 +193,10 @@ function get_tgene_doc_text(doc_type, extra) {
 	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Corr_P_Value</td> <td>` + get_tgene_doc_text('corr-pvalue') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Dist_P_Value</td> <td>` + get_tgene_doc_text('dist-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_P_Value</td> <td>` + get_tgene_doc_text('corr-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance_P_Value</td> <td>` + get_tgene_doc_text('dist-pvalue') + `</td> </tr>
 	  <tr> <td>` + i++ + `</td> <td>CnD_P_Value</td> <td>` + get_tgene_doc_text('cnd-pvalue') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>CnD_Q_Value</td> <td>` + get_tgene_doc_text('cnd-qvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_tgene_doc_text('qvalue') + `</td> </tr>
       `);
   } // switch
 } // get_tgene_doc_text
