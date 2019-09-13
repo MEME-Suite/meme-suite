@@ -6,7 +6,7 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.0.5",
+        "version": "5.1.0",
         "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
         "release": "Mon Jul 01 13:55:00 2019 -0700",
         "program": "T-Gene",
@@ -13999,7 +13999,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.0.5";
+var site_url = "http://meme-suite.org";
 
     </script>
     <script type="text/javascript">
@@ -14765,7 +14765,8 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'max-expr':
       return(`
-	The maximum expression level of the TSS across the panel of tissues.
+	The maximum expression level of the TSS across the panel of tissues
+	(or 0 if you did not provide a panel).
       `);
     case 're-locus':
       return(`
@@ -14774,7 +14775,8 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'max-hist':
       return(`
-	The maximum histone level of the RE Locus across the panel of tissues.
+	The maximum histone level of the RE Locus across the panel of tissues
+	(or 0 if you did not provide a panel).
       `);
     case 'distance':
       return(`
@@ -14796,14 +14798,17 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The name of the histone modification used in calculating the
 	Pearson correlation between expression of the TSS and
-	the level of the histone modification at the RE_Locus.
+	the level of the histone modification at the RE_Locus
+	(or blank if you did not provide a panel of tissues).
 	The correlation is measured after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
-	TSS and the level of the histone modification at the RE_Locus.
+	TSS and the level of the histone modification at the RE_Locus
+	(or 0 if you did not provide a panel of tissues).
+	The correlation is measured after log-transforming both
 	The correlation is computed after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
@@ -14816,7 +14821,8 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'corr-pvalue':
       return(`
-	The <b>unadjusted</b> correlation <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	The <b>unadjusted</b> correlation <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus
+	(or 1.0 if you did not provide a panel of tissues).
 	Specifically, this is the empirically estimated,
 	two-tailed <i>p</i>-value of the Pearson correlation 
 	between the expression of the TSS and the level of the 
@@ -14842,14 +14848,15 @@ function get_tgene_doc_text(doc_type, extra) {
 	The <b>unadjusted</b> CnD <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
         (CnD stands for "Correlation aNd Distance".)
 	Specifically, this is the <i>p</i>-value of the product of the correlation <i>p</i>-value
-	and the distance <i>p</i>-value.
+	and the distance <i>p</i>-value.  If you did not provide a panel of tissues, the CnD <i>p</i>-value
+	is equal to the Distance <i>p</i>-value.
       `);
     case 'qvalue':
       return(`
 	The q-value of the potential regulatory link between this TSS and RE_Locus.
 	The q-value is defined as the minimum false discovery rate (FDR) required
 	to consider this link statistically significant.
-	If you provided a tissue panel, T-Gene computes the q-value 
+	If you provided a panel of tissues, T-Gene computes the q-value 
         based on the CnD <i>p</i>-value, otherwise it bases it on the 
 	Distance <i>p</i>-value.<br><br>
         T-Gene estimates q-values from all the link <i>p</i>-values using the 
@@ -17306,7 +17313,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html">http://localhost:8080/meme_5.0.5/doc/tgene-output-format.html</a>.</br>
+        <a href="http://meme-suite.org/doc/tgene-output-format.html">http://meme-suite.org/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>

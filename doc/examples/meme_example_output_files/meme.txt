@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.5 (Release date: Tue Feb 19 19:26:13 2019 -0800)
+MEME version 5.1.0 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.1.0.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -234,7 +234,7 @@ T[GT][TC][GA]A[AT][CA][GACT][AG][CGT][ACG]TCACA[ACT][TA][TA]
 
 
 
-Time  1.20 secs.
+Time  0.38 secs.
 
 ********************************************************************************
 
@@ -333,7 +333,7 @@ CGG[CT]GGGG
 
 
 
-Time  1.96 secs.
+Time  0.62 secs.
 
 ********************************************************************************
 
@@ -445,7 +445,7 @@ GCATC[GA]G[AG][CGT][GC]AGA
 
 
 
-Time  2.72 secs.
+Time  0.86 secs.
 
 ********************************************************************************
 
@@ -491,6 +491,6 @@ tdc                              2.06e-02  80_[+1(3.31e-06)]_6
 Stopped because requested number of motifs (3) found.
 ********************************************************************************
 
-CPU: D-10-19-29-230.dhcp4.washington.edu
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************

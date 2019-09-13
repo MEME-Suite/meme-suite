@@ -70,6 +70,6 @@ ENSG00000154727.6	GABPA	ENST00000400075.3	chr21:27107695-27107695	+	20.21	chr21:
 ENSG00000233056.1	C21orf105	ENST00000447535.1	chr21:44345756-44345756	-	2.45	chr21:44344073-44344248	21.70	1508	T	T	H3k27ac	-0.04837398	9.334e-01	3.190e-03	2.030e-02	4.405e-01
 ENSG00000183250.7	C21orf67	ENST00000330551.3	chr21:46359760-46359760	-	3.00	chr21:46359776-46359951	49.59	-16	T	F	H3k27ac	-0.03028413	9.602e-01	2.070e-04	1.893e-03	1.087e-01
 
-# T-Gene (Prediction of Target Genes): Version 5.0.5 compiled on Sep 12 2019 at 14:03:25 
-# The format of this file is described in http://localhost:8080/meme_5.0.5doc/tgene-output-format.html.
+# T-Gene (Prediction of Target Genes): Version 5.1.0 compiled on Sep 12 2019 at 19:08:33 
+# The format of this file is described in http://meme-suite.orgdoc/tgene-output-format.html.
 # tgene -oc results/tgene3 -max-link-distances 500000 -tissues A549,Ag04450,Bj,Gm12878,H1hesc,Helas3,Hepg2,Huvec,K562,Mcf7,Nhek,Sknshra -rna-source Cage -histone-root tgene/Histone -histones H3k27ac -rna-source Cage -expression-root tgene/Expression -no-closest-locus -no-closest-tss -desc 'Predicted links from Rxra binding sites to genes on human chromosome 21 using H3k27ac only' -verbosity 1 tgene/Rxra.bed tgene/gencode.v7.transcripts.chr21.gtf
