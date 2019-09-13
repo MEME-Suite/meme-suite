@@ -87,6 +87,7 @@ function post_load_setup() {
   $("filter_gene_id").disabled = !($("filter_on_gene_id").checked);
   $("filter_gene_name").disabled = !($("filter_on_gene_name").checked);
   $("filter_tss_id").disabled = !($("filter_on_tss_id").checked);
+  $("filter_tss_locus").disabled = !($("filter_on_tss_locus").checked);
   $("filter_re_locus").disabled = !($("filter_on_re_locus").checked);
   $("filter_absolute_distance_ge").disabled = !($("filter_on_absolute_distance").checked);
   $("filter_absolute_distance_le").disabled = !($("filter_on_absolute_distance").checked);
@@ -107,8 +108,8 @@ function post_load_setup() {
   toggle_class(tbl, "hide_gene_id", !$("show_gene_id").checked);
   toggle_class(tbl, "hide_gene_name", !$("show_gene_name").checked);
   toggle_class(tbl, "hide_tss_id", !$("show_tss_id").checked || !data["have_tss_info"]);
-  toggle_class(tbl, "hide_tss_locus", !$("show_tss_locus").checked);
   toggle_class(tbl, "hide_strand", !$("show_strand").checked);
+  toggle_class(tbl, "hide_tss_locus", !$("show_tss_locus").checked);
   toggle_class(tbl, "hide_re_locus", !$("show_re_locus").checked);
   toggle_class(tbl, "hide_distance", !$("show_distance").checked);
   toggle_class(tbl, "hide_closest_locus", !$("show_closest_locus").checked);
@@ -430,6 +431,17 @@ function get_filter() {
     filter["on_tss_id"] = false;
   }
 
+  // get the TSS locus filter
+  filter["on_tss_locus"] = $("filter_on_tss_locus").checked;
+  pat = $("filter_tss_locus").value;
+  try {
+    filter["tss_locus"] = new RegExp(pat, "i");
+    $("filter_tss_locus").className = "";
+  } catch (err) {
+    $("filter_tss_locus").className = "error";
+    filter["on_tss_locus"] = false;
+  }
+
   // get the RE locus filter
   filter["on_re_locus"] = $("filter_on_re_locus").checked;
   pat = $("filter_re_locus").value;
@@ -587,6 +599,7 @@ function filter_regulatory_link(filter, regulatory_link) {
   if (filter["on_gene_id"] && !filter["gene_id"].test(regulatory_link["gene_id"])) return true;
   if (filter["on_gene_name"] && !filter["gene_name"].test(regulatory_link["gene_name"])) return true;
   if (filter["on_tss_id"] && !filter["tss_id"].test(regulatory_link["tss_id"])) return true;
+  if (filter["on_tss_locus"] && !filter["tss_locus"].test(regulatory_link["tss_locus"])) return true;
   if (filter["on_re_locus"] && !filter["re_locus"].test(regulatory_link["re_locus"])) return true;
   if (filter["on_absolute_distance"] && (
     (Math.abs(regulatory_link["distance"]) < filter["absolute_distance_ge"]) ||

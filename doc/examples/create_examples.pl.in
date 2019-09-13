@@ -115,30 +115,30 @@ sub create_examples {
     print "Creating T-Gene example\n";
     create_example(
       ["tgene", 
-        "P300.bed", "--rna-source", "Cage",
         "-oc", "tgene_example_output_files",
-        "-histone-root", "Histone",
-        "-expression-root", "Expression",
-        "-annotation-file-name", "gencode.v7.transcripts.chr21.gtf",
-	"-min-feature-count", "6",
-	"-histone-names", "H3k27ac,H3k4me3",
 	"-max-link-distances", "500000,1000",
 	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
-	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21"
+        "-histone-root", "Histone",
+	"-histones", "H3k27ac,H3k4me3",
+	"--rna-source", "Cage",
+        "-expression-root", "Expression",
+	"--lecat", "6",
+	"--no-closest-locus",
+	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21",
+        "P300.2x.bed", "gencode.v7.transcripts.chr21.gtf"
       ],
       "tgene_example_output_files",
-      [ "example-datasets/P300.bed",
+      [ "../../tests/tgene/P300.2x.bed",
         "../../tests/tgene/Histone",
         "../../tests/tgene/Expression",
         "../../tests/tgene/gencode.v7.transcripts.chr21.gtf"
       ],
       [\&test_html, "tgene.html", 
-        \&test_exists, "gene_targets.tsv",
-        \&test_exists, "gene_elements.tsv",
-        \&test_exists, "tss_targets.tsv",
-        \&test_exists, "tss_elements.tsv",
-        \&test_exists, "links.tsv"
-        #\&test_exists, "tracks.bed"
+        \&test_exists, "links.tsv",
+	\&test_exists, "HistLev+noise.H3k27ac.tsv",
+	\&test_exists, "HistLev+noise.H3k4me3.tsv",
+	\&test_exists, "TrExp+noise.tsv",
+	\&test_exists, "TrExp.tsv"
       ]
     );
   }

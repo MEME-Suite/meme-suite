@@ -83,7 +83,8 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'max-expr':
       return(`
-	The maximum expression level of the TSS across the panel of tissues.
+	The maximum expression level of the TSS across the panel of tissues
+	(or 0 if you did not provide a panel).
       `);
     case 're-locus':
       return(`
@@ -92,35 +93,40 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'max-hist':
       return(`
-	The maximum histone level of the RE Locus across the panel of tissues.
+	The maximum histone level of the RE Locus across the panel of tissues
+	(or 0 if you did not provide a panel).
       `);
     case 'distance':
       return(`
 	The distance between the TSS and the RE_Locus, taking Strand into account, 
-	so that negative distances mean the RE is upstream of the TSS.
+	so that negative distances mean the RE is upstream of the TSS.  The distance
+	is measured from the TSS to the closest <i>edge</i> of the RE_Locus.
       `);
     case 'closest-locus':
       return(`
 	Equal to 'T' if RE_Locus is the <b>closest locus</b> to the TSS among
-	all the loci in your (RE) locus file, equal to 'F' otherwise.
+	all the loci in your (RE) locus file; equal to 'F' otherwise.
       `);
     case 'closest-tss':
       return(`
 	Equal to 'T' if TSS_Locus is the <b>closest TSS</b> to RE_Locus among
-	all the TSS loci in your annotation file, equal to 'F' otherwise.  
+	all the TSS loci in your annotation file; equal to 'F' otherwise.  
       `);
     case 'histone':
       return(`
 	The name of the histone modification used in calculating the
 	Pearson correlation between expression of the TSS and
-	the level of the histone modification at the RE_Locus.
+	the level of the histone modification at the RE_Locus
+	(or blank if you did not provide a panel of tissues).
 	The correlation is measured after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
     case 'correlation':
       return(`
 	The Pearson correlation between the expression of the 
-	TSS and the level of the histone modification at the RE_Locus.
+	TSS and the level of the histone modification at the RE_Locus
+	(or 0 if you did not provide a panel of tissues).
+	The correlation is measured after log-transforming both
 	The correlation is computed after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
@@ -133,7 +139,8 @@ function get_tgene_doc_text(doc_type, extra) {
       `);
     case 'corr-pvalue':
       return(`
-	The <b>unadjusted</b> correlation <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
+	The <b>unadjusted</b> correlation <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus
+	(or 1.0 if you did not provide a panel of tissues).
 	Specifically, this is the empirically estimated,
 	two-tailed <i>p</i>-value of the Pearson correlation 
 	between the expression of the TSS and the level of the 
@@ -159,14 +166,15 @@ function get_tgene_doc_text(doc_type, extra) {
 	The <b>unadjusted</b> CnD <i>p</i>-value of the potential regulatory link between this TSS and RE_Locus.
         (CnD stands for "Correlation aNd Distance".)
 	Specifically, this is the <i>p</i>-value of the product of the correlation <i>p</i>-value
-	and the distance <i>p</i>-value.
+	and the distance <i>p</i>-value.  If you did not provide a panel of tissues, the CnD <i>p</i>-value
+	is equal to the Distance <i>p</i>-value.
       `);
     case 'qvalue':
       return(`
 	The q-value of the potential regulatory link between this TSS and RE_Locus.
 	The q-value is defined as the minimum false discovery rate (FDR) required
 	to consider this link statistically significant.
-	If you provided a tissue panel, T-Gene computes the q-value 
+	If you provided a panel of tissues, T-Gene computes the q-value 
         based on the CnD <i>p</i>-value, otherwise it bases it on the 
 	Distance <i>p</i>-value.<br><br>
         T-Gene estimates q-values from all the link <i>p</i>-values using the 
