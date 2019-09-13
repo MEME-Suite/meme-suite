@@ -1,0 +1,78 @@
+#############################################
+## AWS Parallel Cluster Configuration File ##
+#############################################
+
+[global]
+#cluster_template = test-meme-cluster
+sanity_check = true
+
+#############################################
+## AWS Credentials and Connection Settings ##
+#############################################
+[aws]
+# This is the AWS credentials section (required).
+# These settings apply to all clusters
+# replace these with your AWS keys
+aws_region_name = us-west-2
+
+################################
+## Defining Cluster Templates ##
+################################
+
+[cluster test-meme-cluster]
+key_name = meme-suite-uswest-2 
+initial_queue_size = 1 
+max_queue_size = 4
+maintain_initial_size = true
+scheduler = torque
+cluster_type = spot
+spot_price = 0.1
+# Modified Ubuntu 16.04
+custom_ami = ami-0572a6ec3824c764e
+compute_instance_type = m5.large 
+master_instance_type = m5.large
+ebs_settings = testuser, testdata
+vpc_settings = meme-suite
+base_os = ubuntu1604
+post_install = https://meme-suite-custom-bootstrap.s3-us-west-2.amazonaws.com/meme-suite-cluster-config.sh
+
+[cluster primary-meme-cluster]
+key_name = meme-suite-uswest-2 
+initial_queue_size = 1 
+max_queue_size = 14
+maintain_initial_size = true
+scheduler = torque
+cluster_type = spot
+spot_price = 0.1
+# Modified Ubuntu 16.04
+custom_ami = ami-0572a6ec3824c764e
+compute_instance_type = m5.large 
+master_instance_type = m5.large
+ebs_settings = primaryuser, primarydata
+vpc_settings = meme-suite
+base_os = ubuntu1604
+post_install = https://meme-suite-custom-bootstrap.s3-us-west-2.amazonaws.com/meme-suite-cluster-config.sh
+
+[vpc meme-suite]
+vpc_id = vpc-fdbca39f
+master_subnet_id = subnet-6a44612c
+
+[ebs testdata]
+ebs_volume_id = vol-0fb32e70e5d029f59
+shared_dir = /home/meme-data
+
+[ebs primarydata]
+ebs_volume_id = vol-0d21dcf853fbf4d05
+shared_dir = /home/meme-data
+
+[ebs testuser]
+ebs_volume_id = vol-0cf0dc28ead15983d
+shared_dir = /home/meme
+volume_type = standard
+volume_size = 400
+
+[ebs primaryuser]
+ebs_volume_id = vol-05812a41028831261
+shared_dir = /home/meme
+
+

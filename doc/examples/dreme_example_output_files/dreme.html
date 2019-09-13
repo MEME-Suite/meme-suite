@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "dreme",
-        "version": "5.0.1",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.5",
+        "release": "Tue Feb 19 19:26:13 2019 -0800",
         "cmd": [
           "dreme", "-oc", "dreme_example_output_files", "-png", "-p",
           "Klf1.fna"
@@ -102,7 +102,7 @@
         "sequence_db": {
           "name": "Klf1",
           "file": "Klf1.fna",
-          "lmod": "Fri Dec 01 15:18:43 PST 2017",
+          "lmod": "Fri Mar 15 18:02:37 PDT 2019",
           "count": 904
         },
         "control_db": {
@@ -740,16 +740,16 @@
           }
         ],
         "runtime": {
-          "host": "Timothys-iMac.rd.unr.edu",
-          "when": "Fri Aug 24 16:46:22 PDT 2018",
-          "cpu": 449.62,
-          "real": 500.77,
+          "host": "D-10-19-29-230.dhcp4.washington.edu",
+          "when": "Tue Aug 27 15:29:54 PDT 2019",
+          "cpu": 519.15,
+          "real": 524.73,
           "stop": "evalue"
         }
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.1.0";
 </script>
     <script>
 /*
@@ -1419,6 +1419,12 @@ function make_background_source(title, source, text) {
 // Function to create a help button
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
+}
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
 </script>
     <script>
@@ -5743,6 +5749,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -5858,11 +5877,38 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
 </style>
     <style>
 /* dreme output specific css */
@@ -6544,7 +6590,7 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        <a href="http://localhost:8080/meme_5.1.0">http://localhost:8080/meme_5.1.0</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>.
       </p>

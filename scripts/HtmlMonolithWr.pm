@@ -41,7 +41,8 @@ sub output {
   while (<$src>) {
     my $line = $_;
     my ($preceeding, $file, $following, $replace, $before, $after, $mime);
-    if ($line =~ m%^(.*)<script src="(.+)"></script>(.*)$%) {
+    if ($line =~ m%^(.*)<script src="http(.+)$%) {
+    } elsif ($line =~ m%^(.*)<script src="(.+)"></script>(.*)$%) {
       $preceeding = $1; $file = $2; $following = $3;
       $replace = $self->{scripts}->{$file};
       $before = "<script>\n"; $after = "</script>\n";
