@@ -125,10 +125,10 @@ sub create_examples {
 	"--lecat", "6",
 	"--no-closest-locus",
 	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21",
-        "P300.2x.bed", "gencode.v7.transcripts.chr21.gtf"
+        "P300.chr21.bed", "gencode.v7.transcripts.chr21.gtf"
       ],
       "tgene_example_output_files",
-      [ "../../tests/tgene/P300.2x.bed",
+      [ "example-datasets/P300.chr21.bed",
         "../../tests/tgene/Histone",
         "../../tests/tgene/Expression",
         "../../tests/tgene/gencode.v7.transcripts.chr21.gtf"
