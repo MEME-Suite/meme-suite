@@ -138,7 +138,7 @@
       <p>If you use T-Gene in your research, please cite the following paper:<br />
         <span class="citation">
         Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
-        &quot;T-Gene: Improved target gene prediction from ChIP-seq data&quot;,
+        &quot;T-Gene: Improved target gene prediction&quot;,
           <i>bioRxiv</i>, <b>preprint</b>, 2019.
           <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
         </span>
