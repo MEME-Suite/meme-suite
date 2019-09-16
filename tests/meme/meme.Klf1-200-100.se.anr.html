@@ -7,14 +7,14 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.0.2",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.5",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200-100.fa", "-oc", "results/meme36", "-mod",
           "anr", "-dna", "-revcomp", "-brief", "0", "-nmotifs", "2",
           "-objfun", "se", "-w", "12", "-hsfrac", "0.6", "-shuf", "2",
-          "-nostatus"
+          "-nostatus", "-mpi"
         ],
         "options": {
           "mod": "anr",
@@ -141,7 +141,7 @@
             "re": 13.5,
             "llr": 289,
             "bt": 9.25185,
-            "time": 0.276027,
+            "time": 0.275276,
             "psm": [
               [-1160, -1160, 194, -294], [-1160, 21, 150, -1160], 
               [-294, -1160, -1160, 196], [-1160, -296, 194, -1160], 
@@ -176,7 +176,7 @@
             "re": 13.9,
             "llr": 173,
             "bt": 8.19635,
-            "time": 0.502465,
+            "time": 0.494000,
             "psm": [
               [-1081, 191, -218, -1081], [-116, 152, -1081, -58], 
               [-1081, 63, -1081, 130], [-116, -1081, -1081, 184], 
@@ -205,7 +205,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.0.1";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -875,6 +875,12 @@ function make_background_source(title, source, text) {
 // Function to create a help button
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
+}
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
 </script>
     <script>
@@ -5742,6 +5748,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -5857,11 +5876,38 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
 </style>
     <style>
 .block_td {
@@ -6712,23 +6758,23 @@ td.on span.substring_on, td.off span.substring_off {
       <dl>
         <dt>Tomtom</dt>
         <dd>Tomtom is a tool for searching for similar known motifs. 
-          [<a href="http://localhost:8080/meme_5.0.1/doc/tomtom.html?man_type=web">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/tomtom.html?man_type=web">manual</a>]</dd>
         <dt>MAST</dt>
         <dd>MAST is a tool for searching biological sequence databases for 
           sequences that contain one or more of a group of known motifs.
-          [<a href="http://localhost:8080/meme_5.0.1/doc/mast.html?man_type=web">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/mast.html?man_type=web">manual</a>]</dd>
         <dt>FIMO</dt>
         <dd>FIMO is a tool for searching biological sequence databases for 
           sequences that contain one or more known motifs.
-          [<a href="http://localhost:8080/meme_5.0.1/doc/fimo.html?man_type=web">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/fimo.html?man_type=web">manual</a>]</dd>
         <dt>GOMo</dt>
         <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
           terms) for DNA binding motifs.
-          [<a href="http://localhost:8080/meme_5.0.1/doc/gomo.html?man_type=web">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/gomo.html?man_type=web">manual</a>]</dd>
         <dt>SpaMo</dt>
         <dd>SpaMo is a tool for inferring possible transcription factor
           complexes by finding motifs with enriched spacings.
-          [<a href="http://localhost:8080/meme_5.0.1/doc/spamo.html?man_type=web">manual</a>]</dd>
+          [<a href="http://meme-suite.org/doc/spamo.html?man_type=web">manual</a>]</dd>
       </dl>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -7175,7 +7221,7 @@ td.on span.substring_on, td.off span.substring_off {
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.0.1">http://localhost:8080/meme_5.0.1</a>. <br />
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>

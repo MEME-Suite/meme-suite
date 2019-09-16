@@ -210,7 +210,7 @@ double estimate_pi_zero
    ARRAY_T* p_values)
 {
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Estimating pi_0.\n");
+    fprintf(stderr, "  Estimating pi_0.\n");
   }
   
   int num_pvalues = get_array_length(p_values);
@@ -292,7 +292,7 @@ double estimate_pi_zero
   pi_zero = MAX(MIN(pi_zero, 1.0), 0.0);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
+    fprintf(stderr, "  Estimated pi_0=%g\n", pi_zero);
   }
 
   // If requested, store the estimated pi-zero as a function of lambda.
@@ -375,7 +375,7 @@ void compute_qvalues(
         if (verbosity >= NORMAL_VERBOSE) {
           fprintf(
             stderr, 
-            "Estimating pi_0 from all %d observed p-values.\n",
+            "  Estimating pi_0 from all %d observed p-values.\n",
             num_values
           );
         }
@@ -387,8 +387,7 @@ void compute_qvalues(
            max_lambda,
            pvalues
         );
-      } 
-      else {
+      } else {
         if (verbosity >= NORMAL_VERBOSE) {
           fprintf(
             stderr, 
@@ -399,15 +398,14 @@ void compute_qvalues(
           );
         }
       }
-    } 
-    else if (sampled_pvalues != NULL) {
+    } else if (sampled_pvalues != NULL) {
       int num_samples = get_array_length(sampled_pvalues);
       if (num_samples > MIN_SAMPLES) {
         // Estimate pi0 from uniformly sampled pvalues
         if (verbosity >= NORMAL_VERBOSE) {
           fprintf(
             stderr,
-            "Estimating pi_0 from a uniformly sampled set "
+            "  Estimating pi_0 from a uniformly sampled set "
             "of %d p-values.\n",
             num_samples
           );
@@ -431,8 +429,7 @@ void compute_qvalues(
           num_samples
         );
       }
-    }
-    else {
+    } else {
       fprintf(
         stderr, 
         "Warning: Cannot estimate pi_zero without the complete range of p-values,\n"

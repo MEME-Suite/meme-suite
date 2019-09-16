@@ -1,9 +1,9 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.0.2 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+	MAST version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
-	For further information on how to interpret these results please access http://localhost:8080/meme_5.0.1.
+	For further information on how to interpret these results please access http://meme-suite.org.
 	To get a copy of the MAST software please access http://meme-suite.org.
 ********************************************************************************
 
@@ -23,7 +23,7 @@ REFERENCE
 DATABASE AND MOTIFS
 ********************************************************************************
 	DATABASE crp0.s (nucleotide)
-	Last updated on Tue Jun 20 11:02:46 2017
+	Last updated on Mon Jul  1 13:53:32 2019
 	Database contains 18 sequences, 1890 residues
 
 	Scores for positive and reverse complement strands are combined.
@@ -317,6 +317,6 @@ cya
 
 
 CPU: Timothys-iMac.rd.unr.edu
-Time 0.007 secs.
+Time 0.009 secs.
 
 mast -oc results/mast5 -nostatus meme/meme.crp0.de.zoops.xml common/crp0.s

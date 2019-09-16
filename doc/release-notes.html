@@ -35,7 +35,43 @@
       </ul>
     <p>
     <hr>
-      <b>MEME version 5.0.5</b>
+      <b>MEME version 5.0.6 (?? 2019)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	    <li>T-Gene: New command line program for improved prediction of the gene targets of transcription factors
+                from ChIP-seq data.  T-Gene achieves <b>increased accuracy</b> compared with CisMapper
+		by computing a score that combines expression/histone correlation with 
+		the <b>distance</b> between the regulatory element (ChIP-seq peak region)
+		and the TSS.  T-Gene also includes a link to the <b>closest</b> regulatory element for each TSS,
+		as well as a link to the closest TSS for each regulatory element (RE), even if the
+		distance exceeds the maximum distance threshold for links.  T-Gene computes
+		<i>p</i>-values for the observed expression/histone correlation by
+		generating a null model based on shuffling the order of the expression tissues
+		relative to the histone tissues.  T-Gene computes the <i>p</i> value for the
+		distance between an RE and a TSS assuming a uniform distribution on the distance:<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;<tt><i>p</i>-value = (distance + RE width) / (maximum distance + RE width)</tt>.<br>
+		T-Gene computes a score that combines Correlation and Distance (<b>CnD <i>p</i>-value</b>)
+		by computing the <i>p</i>-value of the product of the correlation and distance <i>p</i>-values.
+		Finally, T-Gene computes the Q-value of the CND <i>p</i>-value, which is defined as the
+		minimum false discovery rate (FDR) required to consider this link statistically significant.
+		</li>
+	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse.</li>
+	    <li>CisMapper: removed from the MEME-Suite; has been replaced by T-Gene.</li>
+          </ul>
+        <li><b>Documentation:</b>
+	  <ul>
+	    <li> T-Gene tutorial.
+	  </ul>
+	<li><b>Bug fixes:</b>
+	  <ul>
+          </ul>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
+      <b>MEME version 5.0.5 (March 2019)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -60,6 +96,9 @@
 	    <li>MoMo: Simplified and improved documentation of MoMo's
 		output format.
 	    </li>
+	    <li>MoMo Web Server: Added a gzipped tar file of the results
+		because the HTML file is not stand-alone--it requires the 
+		log PNG files.</li>
           </ul>
 	</li>
         <li><b>Documentation:</b>
@@ -78,26 +117,12 @@
 	    <li>Fixed FIMO bug: could crash if FASTA sequence header line contained non-ASCII character;
 		now replaces them with underscores.</li>
 	  </ul>
-    <li>
-	  <b>Improvements:</b>
-	  <ul>
-	    <li>MoMo Web Server: Added a gzipped tar file of the results
-		because the HTML file is not stand-alone--it requires the 
-		log PNG files.</li>
-	    <li>MoMo: Upgraded HTML output to use JSON like other MEME Suite 
-		programs, and added help bubbles,
-		improving its layout and readability.  </li>
-	    <li>MoMo: Added PERL-style regular expressions for each 
-		discovered motif in the HTML, TSV and text (MEME) outputs.
-	    <li>MoMo: Simplified and improved documentation of MoMo's
-		output format.</li>
-	  </ul>
     </ul>
     </p>
   
     <p>
     <hr>
-      <b>MEME version 5.0.4</b>
+      <b>MEME version 5.0.4 (January 2019)</b>
       <ul>
 	<li>
 	  Bug fixes:
@@ -150,7 +175,7 @@
 
     <p>
     <hr>
-      <b>MEME version 5.0.3</b>
+      <b>MEME version 5.0.3 (December 2018)</b>
       <ul>
 	<li>
 	  Bug fixes:

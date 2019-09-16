@@ -13,7 +13,6 @@ DATABASE_FILES = \
 SOURCE_CONFIG_FILES = \
   AME_config.xml.in \
   CENTRIMO_config.xml.in \
-  CISMAPPER_config.xml.in \
   DREME_config.xml.in \
   FIMO_config.xml.in \
   GLAM2_config.xml.in \
@@ -25,12 +24,12 @@ SOURCE_CONFIG_FILES = \
   MEME_config.xml.in \
   MOMO_config.xml.in \
   SPAMO_config.xml.in \
+  TGENE_config.xml.in \
   TOMTOM_config.xml.in
 
 BUILT_CONFIG_FILES = \
   AME_$(VERSION).xml \
   CENTRIMO_$(VERSION).xml \
-  CISMAPPER_$(VERSION).xml \
   DREME_$(VERSION).xml \
   FIMO_$(VERSION).xml \
   GLAM2_$(VERSION).xml \
@@ -42,12 +41,13 @@ BUILT_CONFIG_FILES = \
   MEME_$(VERSION).xml \
   MOMO_$(VERSION).xml \
   SPAMO_$(VERSION).xml \
+  TGENE_$(VERSION).xml \
   TOMTOM_$(VERSION).xml
 
 SOURCE_ETC_FILES = \
   ame_template.html.in \
   centrimo_template.html.in \
-  cismapper_template.html.in \
+  tgene_template.html.in \
   dreme_template.html.in \
   mast_template.html.in \
   mcast_template.html.in \
@@ -75,10 +75,10 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
-  cismapper_doc.js \
-  cismapper_icon.png \
-  cismapper_template.css \
-  cismapper_template.js \
+  tgene_doc.js \
+  tgene_icon.png \
+  tgene_template.css \
+  tgene_template.js \
   cisml.css \
   cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
@@ -128,7 +128,7 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
-  cismapper_template.html \
+  tgene_template.html \
   constants.js \
   constants.xsl \
   constants.js.xsl \

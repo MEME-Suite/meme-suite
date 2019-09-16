@@ -40,4 +40,6 @@ examplesdir = ${memedocdir}/examples
 export examplesdir
 nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
 
+CLEANFILES = create_examples 
+
 EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in

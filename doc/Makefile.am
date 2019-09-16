@@ -46,11 +46,11 @@ NORMAL_FILES = \
   centrimo.html \
   centrimo-output-format.html \
   centrimo-tutorial.html \
-  cismapper.html \
-  cismapper-tutorial.html \
+  tgene.html \
+  tgene-tutorial.html \
   ceqlogo.html \
   chen2meme.html \
-  cismapper-output-format.html \
+  tgene-output-format.html \
   cite.html \
   clustalw2fasta.html \
   clustalw2phylip.html \

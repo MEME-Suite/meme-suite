@@ -150,7 +150,6 @@ public class JobStatus extends HttpServlet {
     reports = new TreeMap<String, HTMLTemplate>();
     reports.put("AME", cache.loadAndCache("/WEB-INF/templates/ame_verify.tmpl"));
     reports.put("CENTRIMO", cache.loadAndCache("/WEB-INF/templates/centrimo_verify.tmpl"));
-    reports.put("CISMAPPER", cache.loadAndCache("/WEB-INF/templates/cismapper_verify.tmpl"));
     reports.put("DREME", cache.loadAndCache("/WEB-INF/templates/dreme_verify.tmpl"));
     reports.put("FIMO", cache.loadAndCache("/WEB-INF/templates/fimo_verify.tmpl"));
     reports.put("GLAM2", cache.loadAndCache("/WEB-INF/templates/glam2_verify.tmpl"));
@@ -162,6 +161,7 @@ public class JobStatus extends HttpServlet {
     reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
     reports.put("MOMO", cache.loadAndCache("/WEB-INF/templates/momo_verify.tmpl"));
     reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
+    reports.put("TGENE", cache.loadAndCache("/WEB-INF/templates/tgene_verify.tmpl"));
     reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
     statusQueryLimiter = new RateLimit(10, 2);
   }

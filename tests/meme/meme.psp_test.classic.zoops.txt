@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
 For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
@@ -47,7 +47,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/psp_test.s -oc results/meme50 -psp common/psp_test.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -searchsize 0 
+command: meme common/psp_test.s -oc results/meme50 -psp common/psp_test.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -searchsize 0 -mpi 
 
 model:  mod=         zoops    nmotifs=         1    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  0.70 secs.
+Time  0.57 secs.
 
 ********************************************************************************
 

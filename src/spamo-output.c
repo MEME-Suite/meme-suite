@@ -17,7 +17,7 @@ void output_secondary_motif_tsv(FILE *tsv_output,
     MOTIF_DB_T *primary_db, MOTIF_T *primary_motif, 
     SECONDARY_MOTIF_T *parent, SECONDARY_MOTIF_T *smotif, 
     int n_secondary_motifs, LINKLST_T *rmotifs) {
-  LINK_T *node;
+  LL_LINK_T *node;
   SIGSPACE_T sig;
   int i, quad;
   char* orient_names[NORIENTS];

@@ -1,0 +1,1 @@
+../../etc/tgene_doc.js

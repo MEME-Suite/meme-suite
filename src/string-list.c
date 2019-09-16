@@ -3,13 +3,13 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 12-22-98
  * PROJECT: shared
- * COPYRIGHT: 1999-2008, WSN 
+ * COPYRIGHT: 1999-2019, WSN, TLB
  * VERSION: $Revision: 1.5 $
  * DESCRIPTION: Data structure for manipulating a list of strings. 
  **************************************************************************/
 #include "string-list.h"
-#include "utils.h"
 #include <string.h>
+#include <regex-utils.h>
 #include <assert.h>
 
 /*************************************************************************
@@ -197,6 +197,27 @@ void append_to_nth_string
   strcat(a_list->strings[n], new_string);
 }
 
+/*************************************************************************
+ * Prepend a string to all strings.
+ *************************************************************************/
+void prepend_to_strings
+  (char*          new_string,            
+   STRING_LIST_T* a_list)
+{
+  int i, j;
+  int len = strlen(new_string);
+  int n = get_num_strings(a_list);
+
+  /* Make all the strings longer */
+  resize_string_list(a_list->longest_string + len, a_list);
+
+  /* Copy the string into the list. */
+  for (i=0; i<n; i++) {
+    char *s = a_list->strings[i];
+    memmove(s+len, s, strlen(s)+1);
+    for (j=0; j<len; j++) s[j] = new_string[j];
+  }
+} // prepend_to_strings
 
 /*************************************************************************
  * Add a string to the end of a given list.
@@ -372,6 +393,62 @@ bool have_substring
   }
   return(false);
 }
+
+/*************************************************************************
+ * Does a given POSIX regular expression appear in a given list?
+ *************************************************************************/
+bool have_regex
+  (char *a_regex,		// POSIX regular expression
+   STRING_LIST_T *a_list)
+{
+  char* this_string; /* The current string in the list. */
+  int    i_string;    /* Index of the current string. */
+  
+  check_null_list(a_list);
+
+  // Compile the regular expression.
+  regex_t preg;
+  regmatch_t pmatch[1];
+  regcomp_or_die(a_regex, &preg, a_regex, REG_EXTENDED);
+
+  // Test each string until a match is found or fail.
+  for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
+    this_string = get_nth_string(i_string, a_list);
+    if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) return true;
+  }
+  return(false);
+} // have_regex
+
+/*************************************************************************
+ * Return list of strings matching a given POSIX regular expression 
+ * in a given list.
+ *************************************************************************/
+STRING_LIST_T *get_matches_in_string_list
+  (char *a_regex,		// POSIX regular expression
+   STRING_LIST_T *a_list)
+{
+  char* this_string; /* The current string in the list. */
+  
+  check_null_list(a_list);
+
+  // Compile the regular expression.
+  regex_t preg;
+  regmatch_t pmatch[1];
+  regcomp_or_die(a_regex, &preg, a_regex, REG_EXTENDED);
+
+  STRING_LIST_T *new_list = NULL;
+
+  // Add each matching string to new list.
+  for (int i_string = 0; i_string < get_num_strings(a_list); i_string++) {
+    this_string = get_nth_string(i_string, a_list);
+    if (regexec_or_die(a_regex, &preg, this_string, 1, pmatch, 0)) {
+      if (new_list == NULL) new_list = new_string_list();	// create the new list
+      add_string(this_string, new_list);
+    }
+  }
+  return(new_list);
+} // get_matches_in_string_list
+
 /*************************************************************************
  * Return a index of a string in the given list.
  * Returns -1 if string is not in list.
@@ -611,13 +688,13 @@ char* combine_string_list
   /* Allocate memory for the string. */
   combined_string = (char*)mm_calloc(string_length, sizeof(char));
 
-  /* Accumulate all the strings, with spaces between. */
+  /* Accumulate all the strings, with separators between. */
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
     strcat(combined_string, get_nth_string(i_string, a_list));
     strcat(combined_string, separator);
   }
 
-  /* Remove the final space. */
+  /* Remove the final separator. */
   combined_string[strlen(combined_string) - strlen(separator)] = '\0';
 
   /* Return the string. */
@@ -626,7 +703,7 @@ char* combine_string_list
 
 
 /*****************************************************************************
- * Read a list of strings from a given file.
+ * Read a list of strings from an open file.
  *****************************************************************************/
 STRING_LIST_T* read_string_list
   (FILE* infile)
@@ -698,6 +775,28 @@ STRING_LIST_T* read_string_list_from_file
 
     return string_list;
 }
+
+/*************************************************************************
+ * Create a new string list by splitting a string on a separator character.
+ *************************************************************************/
+STRING_LIST_T* new_string_list_char_split(
+  char separator,		// split on this single character
+  char *string			// string to split
+) {
+  STRING_LIST_T* string_list = new_string_list();
+  int len = strlen(string);
+  char *str = strndup(string, len);	// because string may be a const
+  int i, i_start=0;
+  for (i=0; i<len; i++) {
+    if (i==len-1 || str[i] == separator) {
+      if (i != len-1) str[i] = '\0';
+      add_string(&(str[i_start]), string_list); 
+      i_start = i+1;
+    }
+  }
+  free(str);
+  return(string_list);
+} // new_string_list_char_split
 
 /*************************************************************************
  * Write out a list of strings.
@@ -826,22 +925,3 @@ bool has_duplicates
 
   return(return_value);
 }
-
-
-/*
- * Local Variables:
- * mode: c
- * c-basic-offset: 2
- * End:
- */
-
-
-
-
-
-
-
-
-
-
-

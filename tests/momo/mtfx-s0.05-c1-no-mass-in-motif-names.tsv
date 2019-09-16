@@ -19,6 +19,6 @@ Y	xxI_Y_Rxx	..IYR..	3.01	2	48	5	944	7.9	4.1e-002
 Y	xxx_Y_Vxx	...YV..	1.42	6	48	56	944	2.1	7.2e-002
 Y	xxR_Y_xFx	..RY.F.	2.99	2	48	3	944	13.1	2.1e-002
 
-# MoMo (Modification Motifs): Version 5.0.4 compiled on Feb  6 2019 at 15:58:53
+# MoMo (Modification Motifs): Version 5.0.5 compiled on Jul  2 2019 at 18:43:29
 # The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo motifx --oc results/momo13 --db-background --protein-database momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 momo/small-tide-mod-phospho.txt

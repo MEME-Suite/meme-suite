@@ -18,6 +18,6 @@ primary	GATATATG	MEME-2	GATATATG	secondary	CAAATTTC	MEME-3	CAAATTTC	0	0	.	.	.	1.
 primary	GATATATG	MEME-2	GATATATG	secondary	CAAATTTC	MEME-3	CAAATTTC	0	0	.	.	.	1.54e-21	0	3	10	80	3.71e-07	3.34e-06
 primary	GATATATG	MEME-2	GATATATG	secondary	CAAATTTC	MEME-3	CAAATTTC	0	0	.	.	.	1.54e-21	12	3	10	80	3.71e-07	3.34e-06
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.0.0 compiled on Feb 26 2018 at 18:39:54
-# The format of this file is described at http://localhost:8080/meme_5.0.0/doc/spamo-output-format.html.
+# SpaMo (Spaced Motif Analysis Tool): Version 5.0.5 compiled on Jul  2 2019 at 19:39:19
+# The format of this file is described at http://meme-suite.org/doc/spamo-output-format.html.
 # spamo -oc results/spamo1 -verbosity 1 -margin 20 -shared 1 -bgfile --uniform-- spamo/limits.fasta spamo/primary.meme spamo/secondary.meme

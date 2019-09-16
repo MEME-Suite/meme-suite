@@ -243,7 +243,7 @@ public class MotifDBList extends DBList {
               fileListStr.append("\n");
               fileListStr.append(motifFile.toString());
             }
-            logger.log(Level.WARNING, "Less motif files found than pattern implied. " +
+            logger.log(Level.WARNING, "Fewer motif files found than pattern implied. " +
                 "Pattern:\n" + filesPattern + "\nFiles found:" + fileListStr);
           }
           // add each file to the database

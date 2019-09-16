@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.5 (Release date: Tue Feb 19 19:26:13 2019 -0800)
+MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.1.0.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -1509,7 +1509,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 316 E= 1.9e-287
 
 
 
-Time 343.83 secs.
+Time 113.56 secs.
 
 ********************************************************************************
 
@@ -2292,7 +2292,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 230 E= 2.0e-031
 
 
 
-Time 532.71 secs.
+Time 218.48 secs.
 
 ********************************************************************************
 
@@ -2486,7 +2486,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 25 E= 1.7e+000
 
 
 
-Time 726.13 secs.
+Time 311.74 secs.
 
 ********************************************************************************
 
@@ -3398,6 +3398,6 @@ chr19:60889897-60890397          6.95e-01  100
 Stopped because requested number of motifs (3) found.
 ********************************************************************************
 
-CPU: D-10-19-29-230.dhcp4.washington.edu
+CPU: Timothys-iMac.rd.unr.edu
 
 ********************************************************************************

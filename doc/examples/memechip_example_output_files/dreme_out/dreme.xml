@@ -1,8 +1,22 @@
+<<<<<<< local
+<dreme version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
+||||||| base
+<dreme version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
+=======
 <dreme version="5.0.5" release="Tue Feb 19 19:26:13 2019 -0800">
+>>>>>>> other
   <model>
     <command_line>dreme -verbosity 1 -oc memechip_example_output_files/dreme_out -png -dna -p memechip_example_output_files/seqs-centered -n memechip_example_output_files/seqs-shuffled</command_line>
+<<<<<<< local
+    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Tue Jul 02 19:52:13 PDT 2019" />
+    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Tue Jul 02 19:52:13 PDT 2019" />
+||||||| base
+    <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Tue Nov 20 17:11:00 PST 2018" />
+    <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Tue Nov 20 17:11:00 PST 2018" />
+=======
     <positives name="seqs-centered" count="812" file="memechip_example_output_files/seqs-centered" last_mod_date="Tue Aug 27 15:39:52 PDT 2019" />
     <negatives name="seqs-shuffled" count="812" from="file" file="memechip_example_output_files/seqs-shuffled" last_mod_date="Tue Aug 27 15:39:52 PDT 2019" />
+>>>>>>> other
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -26,8 +40,16 @@
     <ngen>100</ngen>
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
+<<<<<<< local
+    <host>Timothys-iMac.rd.unr.edu</host>
+    <when>Tue Jul 02 19:57:36 PDT 2019</when>
+||||||| base
+    <host>Timothys-iMac.rd.unr.edu</host>
+    <when>Tue Nov 20 17:17:03 PST 2018</when>
+=======
     <host>D-10-19-29-230.dhcp4.washington.edu</host>
     <when>Tue Aug 27 15:52:11 PDT 2019</when>
+>>>>>>> other
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="MCRCCCW" length="7" nsites="443" p="369" n="76" pvalue="1.8e-063" evalue="5.8e-059" unerased_evalue="5.8e-059">
@@ -58,5 +80,11 @@
       <match seq="TTATCA" p="114" n="17" pvalue="1.8e-020" evalue="5.6e-016"/>
     </motif>
   </motifs>
+<<<<<<< local
+  <run_time cpu="12.00" real="12.60" stop="evalue"/>
+||||||| base
+  <run_time cpu="16.08" real="16.71" stop="evalue"/>
+=======
   <run_time cpu="20.60" real="21.26" stop="evalue"/>
+>>>>>>> other
 </dreme>

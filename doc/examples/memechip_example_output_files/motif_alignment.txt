@@ -975,6 +975,6 @@ Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensu
 56	56	0	2.18539e-11	1.22382e-09	2.29171e-09	6	TGATAC	TGATAC	+
 56	32	0	0.000782881	0.0438414	0.0410484	5	TGATAC	TGATA	+
 
-# Tomtom (Motif Comparison Tool): Version 5.0.5 compiled on Mar 15 2019 at 18:16:36
-# The format of this file is described at http://localhost:8080/meme_5.1.0/doc/tomtom-output-format.html.
+# Tomtom (Motif Comparison Tool): Version 5.0.5 compiled on Jul  2 2019 at 19:49:01
+# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme

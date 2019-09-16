@@ -347,7 +347,7 @@ void mark_contributing_sequences(
 ) {
   int quad;
   LINKLST_T *list;
-  LINK_T *link;
+  LL_LINK_T *link;
   SEQUENCE_T *sequence;
 
   // Mark contributing sequences in each quadrant
@@ -390,7 +390,7 @@ void create_alignment_motifs(
 
     // Skip quadrant if it has no contributing sequences.
     LINKLST_T *contr_seq_list = smotif->spacings[quad].sequences[bin];
-    LINK_T* link = linklst_first(contr_seq_list);
+    LL_LINK_T* link = linklst_first(contr_seq_list);
     if (link == NULL || linklst_size(contr_seq_list) == 0) {
       alignment_motif[nquads++] = NULL;
       continue;
@@ -498,7 +498,7 @@ MOTIF_T *create_inferred_secondary_motif(
 
     // Skip quadrant if it has no sequences.
     contr_seq_list = smotif->spacings[quad].sequences[bin];
-    LINK_T* link = linklst_first(contr_seq_list);
+    LL_LINK_T* link = linklst_first(contr_seq_list);
     if (link == NULL) continue;
 
     // Add the contributing sequence segments.
