@@ -156,7 +156,7 @@ my @tar_files = &added_files($before, &dir_listing_set($workdir));
 # read inputs
 push(@tar_files, $locus_file);
 # create tar with all new files plus the input files
-my $tar = &create_tar(0, "", "", "", "", "", @tar_files);
+my $tar = &create_tar(0, "", "", "", "", "", "", "", "", @tar_files);
 $status->add_file('tgz', $tar, 'Gzipped Tar file of all output');
 
 # done

@@ -331,7 +331,7 @@ push(@tar_files, $sequences);
 push(@tar_files, $bfile) if (defined($bfile));
 push(@tar_files, $upmotif) if (defined($upmotif));
 # create tar with all new files plus the input files
-my $tar = &create_tar(1, $msg_list, $page, $program, $refresh, $file_list, @tar_files);
+my $tar = &create_tar(1, $msg_list, $page, $program, $refresh, $file_list, $log_file, $log_date, $log_args, @tar_files);
 # add the tar file to the output listing
 splice(@{$file_list}, 1, 0,  {file => $tar, desc => 'Gzipped Tar of all output'});
 # update the status
