@@ -45,4 +45,4 @@ nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) $(EXAMPLE_DATASE
 
 CLEANFILES = create_examples 
 
-EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_DATASETS) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in $(EXAMPLE_DATASETS)
+EXTRA_DIST = examples.mk example-datasets.mk $(EXAMPLES) $(EXAMPLE_DATASETS) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in
