@@ -36,10 +36,13 @@ noinst_SCRIPTS = $(BUILT_PERL)
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk
 
+# load the EXAMPLE_DATASETS variable
+include example-datasets.mk
+
 examplesdir = ${memedocdir}/examples
 export examplesdir
-nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
+nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) $(EXAMPLE_DATASETS)
 
 CLEANFILES = create_examples 
 
-EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in
+EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in $(EXAMPLE_DATASETS)
