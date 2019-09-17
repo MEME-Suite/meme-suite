@@ -95,7 +95,7 @@
     <div class="pop_content" id="pop_filtering">
       <p>List only potential regulatory links that meet the selected filter criteria below.
 	Select the desired filters below, then click the <b>Update Filter & Sort</b> button located
-	below the <b>Sort</b> menu.</p>
+	below.</p>
       <p>The first two filters ("Links/Genes/TSSes/RE Loci" and "Top" are applied <b>after</b>
 	sorting the links.  All other filters are applied <b>before</b> sorting.</p>
       <p>The first filter affects the overall content of the report as follows:
@@ -117,8 +117,7 @@
     <div class="pop_content" id="pop_sorting">
       <p>Sort the potential regulatory links according to the criterion
 	selected in the drop-down menu below.</p>
-      <p>Sorting is applied after filtering except for the first two filters 
-	help bubble for Filters.</p>
+      <p>Sorting is applied after filtering except for the first two filters.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -242,6 +241,20 @@
         </div>
         <div style="float:right; width:21%">
           <h4>Filter &amp; Sort</h4>
+
+          <div style="margin: 5px 0;">
+            <h5>Sort&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_sorting')"></div></h5>
+            <div>
+              <label for="regulatory_link_sort"></label>
+              <select id="regulatory_link_sort"></select>
+            </div>
+            <script>populate_sort_lists();</script>
+          </div>
+          <div>
+            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table()">
+          </div>
+
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
           <div id="filters">
@@ -423,19 +436,10 @@
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
-
-          <div style="margin: 5px 0;">
-            <h5>Sort&nbsp;<div class="help"
-                onclick="help_popup(this, 'pop_sorting')"></div></h5>
-            <div>
-              <label for="regulatory_link_sort"></label>
-              <select id="regulatory_link_sort"></select>
-            </div>
-            <script>populate_sort_lists();</script>
-          </div>
           <div>
             <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table()">
           </div>
+
           <h4>Columns to display</h4>
           <div id="display_columns">
 	    <div >
