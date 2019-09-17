@@ -17,36 +17,23 @@
     <h2>MEME Suite Release Notes</h2>
     <p>
     <hr>
-      <b>MEME version 5.0.6</b>
+      <b>MEME version 5.1.0 (September 2019)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li>
-            The MEME HTML output now supports generating a Scaleable Vector Graphics (SVG) file
-            for the motif location diagram.
-            </li>
-            <li>
-            Centrimo now lists the number of reported regions in the control sequences
-            containing the best match to a motif,
-            and the number of motif matches in the control scoring higher than the 
-            score threshold.
-            </li>
-          </ul>
-      </ul>
-    <p>
-    <hr>
-      <b>MEME version 5.0.6 (?? 2019)</b>
-      <ul>
-        <li><b>New Features and Enhancements</b>
-          <ul>
+	    <li>CisMapper: removed from the MEME-Suite; has been replaced by <b>T-Gene</b>.</li>
 	    <li>T-Gene: New command line program for improved prediction of the gene targets of transcription factors
-                from ChIP-seq data.  T-Gene achieves <b>increased accuracy</b> compared with CisMapper
-		by computing a score that combines expression/histone correlation with 
-		the <b>distance</b> between the regulatory element (ChIP-seq peak region)
-		and the TSS.  T-Gene also includes a link to the <b>closest</b> regulatory element for each TSS,
-		as well as a link to the closest TSS for each regulatory element (RE), even if the
-		distance exceeds the maximum distance threshold for links.  T-Gene computes
-		<i>p</i>-values for the observed expression/histone correlation by
+                from BED files containing the genomic locations of possible regulatory elements (typically,
+		a bed file of ChIP-seq peaks).  T-Gene's only other required input is a gene annotation file,
+		and computes a statistical, distance-based score for each potential regulatory link
+		between a locus in the BED file and a transcription start site (TSS) of a transcript in the annotation file. 
+		T-Gene can also use a Tissue Panel containing histone modification data and gene expression
+		data for a set of tissue or cell types.  It then computes a statistical score for each
+		link that combines distance with the correlation in histone state at the locus and expression
+		of the gene, achieving higher accuracy than methods based only on distance or correlation.
+		T-Gene also includes a link to the <b>closest</b> TSS to each locus (putative
+		regulatory element) element, and such links have much higher predictive accuracy in 
+		empirical studies.  T-Gene computes <i>p</i>-values for the observed expression/histone correlation by
 		generating a null model based on shuffling the order of the expression tissues
 		relative to the histone tissues.  T-Gene computes the <i>p</i> value for the
 		distance between an RE and a TSS assuming a uniform distribution on the distance:<br>
@@ -55,17 +42,32 @@
 		by computing the <i>p</i>-value of the product of the correlation and distance <i>p</i>-values.
 		Finally, T-Gene computes the Q-value of the CND <i>p</i>-value, which is defined as the
 		minimum false discovery rate (FDR) required to consider this link statistically significant.
+		All regulatory links predicted by T-Gene are labeled as to whether they are either
+		"closest-TSS" or "closest-locus" links.
 		</li>
-	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse.</li>
-	    <li>CisMapper: removed from the MEME-Suite; has been replaced by T-Gene.</li>
+	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse and Genomes
+		for 8 model organisms: Arabidopsis, Worm, Zebrafish, Fly, Human, Mouse, Rat, and Yeast.</li>
+            <li>The MEME HTML output now allows you to generate an image of the 
+            <b>motif location diagram</b> in a format (SVG) suitable for use in publications.
+            </li>
+            <li>Centrimo now lists the number of reported regions in the control sequences
+            containing the best match to a motif, and the number of motif matches in the control scoring 
+	    higher than the score threshold.
+            </li>
           </ul>
+        </li>
         <li><b>Documentation:</b>
 	  <ul>
+	    <li> T-Gene manual.
 	    <li> T-Gene tutorial.
 	  </ul>
+        </li>
+<!--
 	<li><b>Bug fixes:</b>
 	  <ul>
           </ul>
+        </li>
+-->
       </ul>
     </p>
 

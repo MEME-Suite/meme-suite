@@ -81,7 +81,7 @@
       cross-linking sites identified by CLIP-seq and related assays, 
       as well as sets of genomic regions selected using other criteria (e.g., TSSs of
       differentially expressed or bound genes).</p>
-      <p>See the <a href="@SOURCE_URL@/meme-software/example-datasets/Klf1.fna"
+      <p>See the <a href="@SITE_URL@/doc/examples/example-datasets/Klf1.fna"
       >example DNA sequences</a> which were used to create the <a 
       href="../doc/examples/memechip_example_output_files/index.html">sample output</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
