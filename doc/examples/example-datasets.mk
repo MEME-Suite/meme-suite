@@ -4,7 +4,6 @@ EXAMPLE_DATASETS = \
   example-datasets/At.faa \
   example-datasets/lex0.fna \
   example-datasets/dpinteract.meme \
-  example-datasets/mm9_tss_500bp_sampled_1000.fna \
   example-datasets/some_vertebrates.meme \
   example-datasets/Klf1.meme \
   example-datasets/dpinteract_subset.meme \

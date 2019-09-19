@@ -41,8 +41,12 @@ include example-datasets.mk
 
 examplesdir = ${memedocdir}/examples
 export examplesdir
-nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) $(EXAMPLE_DATASETS)
+nobase_dist_examples_DATA = \
+  $(EXAMPLES) \
+	$(EXAMPLE_DATASETS) \
+	$(EXAMPLE_OUTPUT_FILES) \
+	examples.mk \
+	example-datasets.mk \
+	create_examples.pl.in 
 
 CLEANFILES = create_examples 
-
-EXTRA_DIST = examples.mk example-datasets.mk $(EXAMPLES) $(EXAMPLE_DATASETS) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in
