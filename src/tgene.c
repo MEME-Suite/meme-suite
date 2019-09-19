@@ -714,7 +714,8 @@ static char *remove_commas(
   char *string
 ) {
   char *new_string = strdup(string);
-  for (char *c=new_string; *c != '\0'; c++) if (*c == ',') *c = ' ';
+  char *c;
+  for (c=new_string; *c != '\0'; c++) if (*c == ',') *c = ' ';
   return(new_string);
 } // remove_commas
 
@@ -2171,7 +2172,8 @@ static void output_transcript_tsv_file(
   fprintf(tt_file, "\n");
   for (i=0; i<transcript_table->n_transcripts; i++) {
     fprintf(tt_file, "%s", transcript_table->transcripts[i].annotation->transcript_id);
-    for (int j=0; j<transcript_table->n_tissues; j++) {
+    int j;
+    for (j=0; j<transcript_table->n_tissues; j++) {
       fprintf(tt_file, "\t%0.4f", transcript_table->transcripts[i].expr[j]);
     }
     fprintf(tt_file, "\n");
@@ -2186,9 +2188,11 @@ static void log_convert_transcript_table(
   TGENE_OPTIONS_T *options,
   TRANSCRIPT_TABLE_T *transcript_table		// the transcripts
 ) {
-  for (int i=0; i<transcript_table->n_transcripts; i++) {
+  int i;
+  for (i=0; i<transcript_table->n_transcripts; i++) {
     double *expr = transcript_table->transcripts[i].expr; 
-    for (int j=0; j<transcript_table->n_tissues; j++) {
+    int j;
+    for (j=0; j<transcript_table->n_tissues; j++) {
       expr[j] = log(1+expr[j]);    
     }
   }
@@ -2254,10 +2258,12 @@ static void log_convert_locus_table(
   TGENE_OPTIONS_T *options,
   LOCUS_TABLE_T *locus_table
 ) {
-  for (int i=0; i<locus_table->n_loci; i++) {
+  int i;
+  for (i=0; i<locus_table->n_loci; i++) {
     if (locus_table->loci[i].histone_level == NULL) continue;
     double *histone_level = locus_table->loci[i].histone_level; 
-    for (int j=0; j<locus_table->n_tissues; j++) {
+    int j;
+    for (j=0; j<locus_table->n_tissues; j++) {
       histone_level[j] = log(1+histone_level[j]);    
     }
   }
@@ -2291,7 +2297,8 @@ static void output_histone_tsv_file(
     LOCUS_T *locus = &locus_table->loci[i];
     if (locus->used_in_link == 0) continue;
     fprintf(lt_file, "%s:%ld-%ld", locus->reg_el->chrom, locus->reg_el->chrom_start, locus->reg_el->chrom_end);
-    for (int j=0; j<locus_table->n_tissues; j++) {
+    int j;
+    for (j=0; j<locus_table->n_tissues; j++) {
       fprintf(lt_file, "\t%0.4f", locus->histone_level[j]);
     }
     fprintf(lt_file, "\n");
@@ -2436,7 +2443,8 @@ int main(int argc, char *argv[]) {
     int first_link_index = update_link_table(&options, -1, locus_table, transcript_table, &link_table);
   } else {
     DEBUG_FMT(NORMAL_VERBOSE, "Creating the link table for %d histone type(s).\n", n_histones);
-    for (int i_hist=0; i_hist<n_histones; i_hist++) {
+    int i_hist;
+    for (i_hist=0; i_hist<n_histones; i_hist++) {
       // Initialize links for this histone.
       int first_link_index = update_link_table(&options, i_hist, locus_table, transcript_table, &link_table);
       // Compute histone levels for loci used in this histone's links.
