@@ -111,7 +111,8 @@ int read_bed_file(
     myfree(line);
     free_string_list(fields);
     // Free space used by BED entries since there was an error;
-    for (int i=0; i<n_entries; i++) free_bed_entry((*bed_entries)[i]);
+    int i;
+    for (i=0; i<n_entries; i++) free_bed_entry((*bed_entries)[i]);
     if (*bed_entries) myfree(*bed_entries);
     *bed_entries = NULL; 
     return -1;			// error occurred

@@ -312,7 +312,8 @@ int read_gtf_file(
     free_string_list(fields);
     free_string_list(attribute_fields);
     // Free space used by GTF entries since there was an error;
-    for (int i=0; i<n_entries; i++) free_gtf_entry((*gtf_entries)[i]);
+    int i;
+    for (i=0; i<n_entries; i++) free_gtf_entry((*gtf_entries)[i]);
     if (*gtf_entries) myfree(*gtf_entries);
     *gtf_entries = NULL; 
     return -1;			// error occurred
