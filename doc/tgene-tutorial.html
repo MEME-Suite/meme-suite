@@ -85,10 +85,18 @@
     </p>
     <h3>Interpreting T-Gene's HTML Output</h3>
     <ul>
+      <li><b>Column Selection: </b>
+	<p>
+	T-Gene allows you to select which columns to display usint the check-boxes
+	under the "Columns to display" heading on the right of the HTML output.
+	</p>
+      </li>
       <li><b>Sorting: </b>
         <p>
-	T-Gene sorts the potential regulatory links by Distance <i>p</i>-value, or by CnD <i>p</i>-value
-	if you provide a tissue panel.  You change which column the results are sorted on using the
+	By default, T-Gene sorts the potential regulatory links first on the CT (Closest-TSS) column,
+	then by Distance <i>p</i>-value, or by CnD <i>p</i>-value if you provided a tissue panel.
+	so that links that CT links will come first. This is done because CT links are more likely 
+	to be regulatory than other links.  You can change the column on which to sort the links using 
 	drop-down menu labeled "Sort", located on the right.  After choosing the new sorting column,
 	click the "Update Filter & Sort" button located below the drop-down menu.
         </p>
@@ -96,7 +104,9 @@
 	For example, if you are interested in what the gene targets are for a transcription factor (TF),
 	and your locus file is a ChIP-seq peak file for that TF, sorting by the default column, and
 	leaving the filtering of links at the default (see below), makes sense.  This will display
-	the most significant Closest-TSS link for each gene.
+	the most significant Closest-TSS link for each gene at the top of the list, sorted by
+	statistical significance, followed by the non-Closest-TSS links, also sorted by statistical
+	signficance.
         </p>
       </li>
       <li><b>Filtering: </b>
@@ -113,12 +123,15 @@
 	names and IDs you want to select with the Gene ID, Gene Name etc. filters.
         </p>
         <p>
-	Note also, that, by default, the "CT" (Closest-TSS) filter box is checked, because Closest-TSS links
-	are more likely to be regulatory than other links.
-        </p>
-        <p>
 	Click "Update Filter & Sort" button located below the filters after changing filter selections.
         </p>
+      </li>
+      <li><b>Downloading: </b>
+	<p>
+	You can download all the links that are displayed as a tab-separated values (TSV) file.
+	By selecting the columns to be displayed and the filtering and sorting that you want,
+	you can customize the downloaded file.
+	</p>
       </li>
     </ul>
     </p>

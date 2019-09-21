@@ -118,6 +118,16 @@
       <p>Sort the potential regulatory links according to the criterion
 	selected in the drop-down menu below.</p>
       <p>Sorting is applied after filtering except for the first two filters.</p>
+      <p>
+	 If a tissue panel was provided, ties in the sorting field are resolved
+	 by sorting on the following fields, in order: CnD_P_Value, Correlation_P_Value,
+	 TSS_ID, RE_Locus, Histone.
+      </p>
+      <p>
+	 If no tissue panel was provided, ties in the sorting field are resolved
+	 by sorting on the following fields, in order: Distance_P_Value,
+	 TSS_ID, RE_Locus, Histone.
+      </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -146,7 +156,7 @@
     <!-- navigation -->
     <table class="navigation" class="pad2">
      <tr>
-      <td> <a class="jump" href="#regulatory_links_sec">Potential Target Genes</a></td>
+      <td> <a class="jump" href="#regulatory_links_sec">Potential Regulatory Links</a></td>
       <td> <a class="jump" href="#info_sec">Program information</a></td>
       <td>
       <td> <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span></td>
@@ -187,7 +197,11 @@
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)
+            &nbsp; &nbsp; &nbsp; &nbsp;<input type="button" value="Download Displayed Links as TSV file" onclick="make_regulatory_links_table(true)">
+          </h4>
+          <div>
+          </div>
           <script>
             $("ins_pvalue_type").innerHTML = data['options']['tissues'] == "" ? "Distance" : "CnD";
             $("ins_max_pvalue").innerHTML = data['options']['max_pvalue'];
@@ -252,7 +266,7 @@
             <script>populate_sort_lists();</script>
           </div>
           <div>
-            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table()">
+            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table(false)">
           </div>
 
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
@@ -374,7 +388,7 @@
             </div>
             <div >
               <input type="checkbox" id="filter_on_closest_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_closest_tss')" checked>
+              onclick="toggle_filter(this, 'filter_closest_tss')">
               <label for="filter_closest_tss" 
                 onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
                 >CT (Closest TSS) matches</label>
@@ -437,7 +451,7 @@
             </div>
           </div>
           <div>
-            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table()">
+            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table(false)">
           </div>
 
           <h4>Columns to display</h4>

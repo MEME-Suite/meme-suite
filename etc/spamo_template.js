@@ -151,8 +151,8 @@ function make_alignment_eps(manager) {
   }
   var seqs_desc = "alignseqs_" + manager.primary.motif.id + "_with_" +
     manager.secondary.motif.id + "_g" + manager.spacing.bin + "_o" +
-    manager.spacing.orient;
-  prepare_download(logo.as_eps(), "application/postscript", seqs_desc,
+    manager.spacing.orient  + ".eps";
+    prepare_download(logo.as_eps(), "application/postscript", seqs_desc,
       manager.block.querySelector(".sa_align_eps"));
 }
 

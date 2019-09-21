@@ -1,28 +1,19 @@
 var have_tissue_panel = (data.options["tissues"] != "");
 
-var sort_table = have_tissue_panel ? {
+var sort_table = {
   "regulatory_link": [
-    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 3},
-    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
-    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
+    {"name": "Closest TSS (CT)", "fn": sort_closest_tss, "priority": 1},
+    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "show": have_tissue_panel},
+    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "show": have_tissue_panel},
+    {"name": "Distance p-value", "fn": sort_dist_pvalue},
     {"name": "Gene ID", "fn": sort_gene_id},
     {"name": "Gene Name", "fn": sort_gene_name},
     {"name": "TSS ID", "fn": sort_tss_id},
     {"name": "RE Locus", "fn": sort_re_locus},
     {"name": "Distance", "fn": sort_distance},
     {"name": "Absolute Distance", "fn": sort_absolute_distance},
-    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr},
-    {"name": "Correlation (increasing)", "fn": sort_correlation_incr},
-  ]
-} : {
-  "regulatory_link": [
-    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
-    {"name": "Gene ID", "fn": sort_gene_id},
-    {"name": "Gene Name", "fn": sort_gene_name},
-    {"name": "TSS ID", "fn": sort_tss_id},
-    {"name": "RE Locus", "fn": sort_re_locus},
-    {"name": "Distance", "fn": sort_distance},
-    {"name": "Absolute Distance", "fn": sort_absolute_distance}
+    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr, "show": have_tissue_panel},
+    {"name": "Correlation (increasing)", "fn": sort_correlation_incr, "show": have_tissue_panel}
   ]
 } ;
 
@@ -57,17 +48,27 @@ function page_shown(e) {
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
-    // Turn off these columns by default.
-    $('show_tss_locus').checked = false;
-    $('show_strand').checked = false;
-    $('show_max_expr').checked = false;
-    $('show_max_hist').checked = false;
-    $('show_closest_locus').checked = false;
-    //$('show_closest_tss').checked = false;
-    $('show_histone').checked = false;
-    $('show_correlation_sign').checked = false;
-    $('show_corr_pvalue').checked = false;
-    if (have_tissue_panel) $('show_dist_pvalue').checked = false;
+  // Turn off these columns by default.
+  $('show_tss_locus').checked = false;
+  $('show_strand').checked = false;
+  $('show_max_expr').checked = false;
+  $('show_max_hist').checked = false;
+  $('show_closest_locus').checked = false;
+  //$('show_closest_tss').checked = false;
+  $('show_histone').checked = false;
+  $('show_correlation_sign').checked = false;
+  $('show_corr_pvalue').checked = false;
+  if (have_tissue_panel) {
+    $('show_dist_pvalue').checked = false;
+  } else {
+    //$('show_max_expr').checked = false;
+    //$('show_max_hist').checked = false;
+    //$('show_histone').checked = false;
+    $('show_correlation').checked = false;
+    //$('show_correlation_sign').checked = false;
+    //$('show_corr_pvalue').checked = false;
+    $('show_cnd_pvalue').checked = false;
+  }
 } // first_load_setup
 
 /*
@@ -134,7 +135,7 @@ function post_load_setup() {
     toggle_class($("tbl_settings"), "hide_tissue_panel", 1);
   }
 
-  make_regulatory_links_table();
+  make_regulatory_links_table(false);
 } // post_load_setup
 
 /*
@@ -180,7 +181,7 @@ function update_filter(e) {
   var code = (e.keyCode ? e.keyCode : e.which);
   if (code == 13) {
     e.preventDefault();
-    make_regulatory_links_table();
+    make_regulatory_links_table(false);
   }
 } // update_filter
 
@@ -259,6 +260,7 @@ function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
   if (diff != 0) return diff;
+  // Cannot call sort_cnd_pvalue() or we'll loop.
   diff = have_tissue_panel ? link1['cnd_pvalue'] - link2['cnd_pvalue'] : link1['dist_pvalue'] - link2['dist_pvalue'];
   if (diff != 0) return diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
@@ -289,6 +291,14 @@ function sort_absolute_distance(link1, link2) {
   if (diff != 0) return diff;
   return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_absolute_distance
+
+// Sort by closest TSS flag (T less than F), then CnD pvalue etc.
+function sort_closest_tss(link1, link2) {
+  var diff;
+  diff = link2['closest_tss'].localeCompare(link1['closest_tss']);
+  if (diff != 0) return diff;
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
+} // sort_closest_tss
 
 // Sort by correlation decreasing, then CnD pvalue etc.
 function sort_correlation_decr(link1, link2) {
@@ -344,7 +354,7 @@ function sort_dist_pvalue(link1, link2) {
  */
 function regulatory_link_sort_cmp(index) {
   "use strict";
-  if (index > 0 && index < sort_table["regulatory_link"].length) {
+  if (index < sort_table["regulatory_link"].length) {
     return sort_table["regulatory_link"][index]["fn"];
   }
   return have_tissue_panel ? sort_cnd_pvalue : sort_dist_pvalue;	// default sorting function
@@ -686,7 +696,85 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['qvalue'].toExponential(2), 'col_qvalue');
 } // make_regulatory_links_row
 
-function make_regulatory_links_table() {
+function get_regulatory_link_line(link) {
+  var line = "";
+  var tab = "";
+  var max_expr = have_tissue_panel ? link['max_expr'].toFixed(2) : '';
+  var max_hist = have_tissue_panel ? link['max_hist'].toFixed(2) : '';
+  var histone = have_tissue_panel ? link['histone'] : '';
+  var correlation = have_tissue_panel ? link['correlation'].toFixed(5) : '';
+  var corr_sign = have_tissue_panel ? (link['correlation'] > 0 ? '+' : '-') : '';
+  var corr_pvalue = have_tissue_panel ? link['corr_pvalue'].toExponential(2) : '';
+  var cnd_pvalue = have_tissue_panel ? link['cnd_pvalue'].toExponential(2) : '';
+  if ($('show_gene_id').checked) { line = line + tab + link['gene_id']; tab = '\t'; }
+  if ($('show_gene_name').checked) { line = line + tab + link['gene_name']; tab = '\t'; }
+  if ($('show_tss_id').checked) { line = line + tab + link['tss_id']; tab = '\t'; }
+  if ($('show_tss_locus').checked) { line = line + tab + link['tss_locus']; tab = '\t'; }
+  if ($('show_strand').checked) { line = line + tab + link['strand']; tab = '\t'; }
+  if ($('show_max_expr').checked) { line = line + tab + max_expr; tab = '\t'; }
+  if ($('show_re_locus').checked) { line = line + tab + link['re_locus']; tab = '\t'; }
+  if ($('show_max_hist').checked) { line = line + tab + max_hist; tab = '\t'; }
+  if ($('show_distance').checked) { line = line + tab + link['distance']; tab = '\t'; }
+  if ($('show_closest_locus').checked) { line = line + tab + link['closest_locus']; tab = '\t'; }
+  if ($('show_closest_tss').checked) { line = line + tab + link['closest_tss']; tab = '\t'; }
+  if ($('show_histone').checked) { line = line + tab + histone; tab = '\t'; }
+  if ($('show_correlation').checked) { line = line + tab + correlation; tab = '\t'; }
+  if ($('show_correlation_sign').checked) { line = line + tab + corr_sign; tab = '\t'; }
+  if ($('show_corr_pvalue').checked) { line = line + tab + corr_pvalue; tab = '\t'; }
+  if ($('show_dist_pvalue').checked) { line = line + tab + link['dist_pvalue'].toExponential(2); tab = '\t'; }
+  if ($('show_cnd_pvalue').checked) { line = line + tab + cnd_pvalue; tab = '\t'; }
+  if ($('show_qvalue').checked) { line = line + tab + link['qvalue'].toExponential(2); tab = '\t'; }
+  line = line + '\n';
+  return(line);
+} // get_regulatory_link_line
+
+function get_regulatory_link_hdr() {
+  var line = '';
+  var tab = '';
+  var field_names = {
+    "gene_id" : "Gene_ID",
+    "gene_name" : "Gene_Name",
+    "tss_id" : "TSS_ID",
+    "tss_locus" : "TSS_Locus",
+    "strand" : "Strand",
+    "max_expr" : "Max_Expr",
+    "re_locus" : "RE_Locus",
+    "max_hist" : "Max_Hist",
+    "distance" : "Distance",
+    "closest_locus" : "Closest_Locus",
+    "closest_tss" : "Closest_TSS",
+    "histone" : "Histone",
+    "correlation" : "Correlation",
+    "correlation_sign" : "Correlation_Sign",
+    "corr_pvalue" : "Correlation_P_Value",
+    "dist_pvalue" : "Distance_P_Value",
+    "cnd_pvalue" : "CnD_P_Value",
+    "qvalue" : "Q_Value"
+  };
+  
+  if ($('show_gene_id').checked) { line = line + tab + field_names['gene_id']; tab = '\t'; }
+  if ($('show_gene_name').checked) { line = line + tab + field_names['gene_name']; tab = '\t'; }
+  if ($('show_tss_id').checked) { line = line + tab + field_names['tss_id']; tab = '\t'; }
+  if ($('show_tss_locus').checked) { line = line + tab + field_names['tss_locus']; tab = '\t'; }
+  if ($('show_strand').checked) { line = line + tab + field_names['strand']; tab = '\t'; }
+  if ($('show_max_expr').checked) { line = line + tab + field_names['max_expr']; tab = '\t'; }
+  if ($('show_re_locus').checked) { line = line + tab + field_names['re_locus']; tab = '\t'; }
+  if ($('show_max_hist').checked) { line = line + tab + field_names['max_hist']; tab = '\t'; }
+  if ($('show_distance').checked) { line = line + tab + field_names['distance']; tab = '\t'; }
+  if ($('show_closest_locus').checked) { line = line + tab + field_names['closest_locus']; tab = '\t'; }
+  if ($('show_closest_tss').checked) { line = line + tab + field_names['closest_tss']; tab = '\t'; }
+  if ($('show_histone').checked) { line = line + tab + field_names['histone']; tab = '\t'; }
+  if ($('show_correlation').checked) { line = line + tab + field_names['correlation']; tab = '\t'; }
+  if ($('show_correlation_sign').checked) { line = line + tab + field_names['correlation_sign']; tab = '\t'; }
+  if ($('show_corr_pvalue').checked) { line = line + tab + field_names['corr_pvalue']; tab = '\t'; }
+  if ($('show_dist_pvalue').checked) { line = line + tab + field_names['dist_pvalue']; tab = '\t'; }
+  if ($('show_cnd_pvalue').checked) { line = line + tab + field_names['cnd_pvalue']; tab = '\t'; }
+  if ($('show_qvalue').checked) { line = line + tab + field_names['qvalue']; tab = '\t'; }
+  line = line + "\n";
+  return(line);
+} // get_regulatory_link_hdr
+
+function make_regulatory_links_table(download) {
   var regulatory_link_sort;
   var filter, regulatory_links, filtered, regulatory_link;
   var tbl, tbody, row, cell, i, skipped;
@@ -755,6 +843,18 @@ function make_regulatory_links_table() {
     tbody['data_regulatory_link'] = regulatory_link;
     make_regulatory_links_row(tbody, regulatory_link);
     tbl.appendChild(tbody);
+  }
+
+  // download (displayed columns of) the (filtered and sorted) links
+  if (download) {
+    var links_text = get_regulatory_link_hdr();
+    for (i = 0; i < filtered.length; i++) {
+      links_text = links_text + get_regulatory_link_line(filtered[i]);
+    }
+    var links_file_name = "tgene_links.tsv";
+    var mimetype = "text/plain";
+    //console.log(links_text);
+    prepare_download(links_text, mimetype, links_file_name);
   }
 
   // note the count of filtered regulatory links
