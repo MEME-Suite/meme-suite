@@ -51,8 +51,8 @@
         <dd>
         <p>You provide <b>two</b> sets of sequences and MEME-ChIP reports motifs that
         are enriched in the first (primary) set relative to the second (control) set.
-	MEME motifs use the classic MEME objective function with a <a href="psp-format.html">position-specific prior</a> 
-	created from the primary and control sequences using using <a href="psp-gen.html">psp-gen</a>.
+	MEME motifs use the classic MEME objective function with a <a href="../doc/psp-format.html">position-specific prior</a> 
+	created from the primary and control sequences using using <a href="../doc/psp-gen.html">psp-gen</a>.
         <b>Note:</b>The sequences in the primary and control sets should all be the <b>same length</b>.</p>
         </dd>
         <dt>Differential Enrichment mode</dt>
@@ -83,7 +83,7 @@
       differentially expressed or bound genes).</p>
       <p>See the <a href="@SITE_URL@/doc/examples/example-datasets/Klf1.fna"
       >example DNA sequences</a> which were used to create the <a 
-      href="../doc/examples/memechip_example_output_files/index.html">sample output</a>.</p>
+      href="../doc/examples/memechip_example_output_files/meme-chip.html">sample output</a>.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
