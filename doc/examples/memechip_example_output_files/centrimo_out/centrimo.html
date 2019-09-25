@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.0.5",
-        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
-        "release": "Mon Jul 01 13:55:00 2019 -0700",
+        "version": "5.1.0",
+        "revision": "876b331c152b3d06c76d82c8cba18bdcef3d1f75",
+        "release": "Tue Sep 17 14:22:15 2019 -0700",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "-seqlen", "500", "-verbosity", "1", "-oc",
@@ -14857,7 +14857,7 @@ function make_CEM_main_row(tbody, motif) {
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
   add_text_cell(row, motif['consensus'], "col_consensus");
-  add_text_cell(row, motif["central_prob"].toFixed(4), "col_centralprob");
+  add_text_cell(row, motif["central_prob"].toFixed(4), "col_concentration");
   add_text_cell(row, evstr(peak, 'log_adj_pvalue'), 'col_evalue');
   if (data['options']['neg_sequences']) {
     add_text_cell(row, evstr(peak, 'fisher_log_adj_pvalue'), "col_fisherpv");
@@ -15630,6 +15630,7 @@ table.motifs * td, table.motifs * th {
 }
 table.motifs * td.col_blocation, table.motifs * td.col_bwidth, 
 table.motifs * td.col_bsites, table.motifs * td.col_tsites,
+table.motifs * td.col_negbsites, table.motifs * td.col_negtsites,
 table.motifs * td.col_maxprob, table.motifs * td.col_concentration,
 table.motifs * td.col_problocation,
 table.motifs * td.col_nbinstested, table.motifs * td.col_score {

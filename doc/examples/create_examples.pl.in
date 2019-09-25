@@ -232,10 +232,10 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme"}) {
     print "Creating MEME example\n";
     create_example(
-      ["meme", "crp0.fna", "-oc", "meme_example_output_files",
+      ["meme", "lex0.fna", "-oc", "meme_example_output_files",
         "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
       "meme_example_output_files",
-      ["example-datasets/crp0.fna"],
+      ["example-datasets/lex0.fna"],
       [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
   }
   # meme-chip

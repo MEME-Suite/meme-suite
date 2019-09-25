@@ -1,5 +1,6 @@
 var current_motif = 0;
 var meme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 
 var DelayLogoTask = function(logo, canvas) {
@@ -638,118 +639,226 @@ function make_blocks_entries() {
     ); 
 }
 
-var makeTheSVG = function(){
-  var names = document.getElementsByClassName("blockdiag_name");
+var MeasureText = function(font, text) {
+  var image = document.createElement("canvas");
+  var image_ctx = image.getContext('2d');
+  image_ctx.save();
+  image_ctx.font = font;
+  var text_length = image_ctx.measureText(text).width;
+  image.remove();
+  return text_length;
+} // MeasureText
+
+var makeTheSVG = function() {
+  var numbers = document.getElementsByClassName("blockdiag_num");
+
+  // Initialize field widths in pixels by measuring header text.
+  var font = "bold 13px Helvetica, sans-serif";
+  var max_num_length = 0;
+  var max_name_length = MeasureText(font, "Name");
+  var max_pvalue_length = MeasureText(font, "p-value");
+  var max_sequence_length = data.sequence_db.max_length;
+  var x_scale_factor = max_sequence_length/100;		// Scale factor comes from function make_block().
+  var has_complement = meme_alphabet.has_complement();
+  var revcomp = data.options["revcomp"];
+
   var bars = {};
-  for(var i = 0; i < names.length; i++){
-    var pvalue = names[i].nextSibling;
-    bars[names[i].innerHTML] = {"pvalue": pvalue.innerHTML};
-    var further = pvalue.nextSibling.children;
-    // since you only use further once, I'm on the fence about making it a variable.
-    var far = further[0].children;
-    var seqObj = bars[names[i].innerHTML]
-    // I would lift bars[names[i].innerHTML] out into a variable during each loop iteration.
-    // Slightly easier to read.
+  for (var i = 0; i < numbers.length; i++) {
+    var seq_num = numbers[i].innerHTML;			// sequence ordinal in input dataset
+    var seq_name = numbers[i].nextSibling.innerHTML;
+    var pvalue = numbers[i].nextSibling.nextSibling.innerHTML;
+    var far = numbers[i].nextSibling.nextSibling.nextSibling.children[0].children;
+    var seq_len = data.sequence_db.sequences[i].length;
+
+    // Measure text of numbers, names and p-values in pixels and save the max.
+    font = "13px Helvetica, sans-serif";
+    var seq_num_length = MeasureText(font, seq_num + ".");
+    var seq_name_length = MeasureText(font, seq_name);
+    var pvalue_length = MeasureText(font, pvalue);
+    if (seq_num_length > max_num_length) { max_num_length = seq_num_length; }
+    if (seq_name_length > max_name_length) { max_name_length = seq_name_length; }
+    if (pvalue_length > max_pvalue_length) { max_pvalue_length = pvalue_length; }
+
+    var seqObj = bars[seq_name] = [];
+    seqObj["length"] = seq_len;
+    seqObj["number"] = seq_num;
+    seqObj["pvalue"] = pvalue;
+    seqObj["pn"] = [];
     seqObj["width"] = [];
     seqObj["left"] = [];
     seqObj["height"] = [];
     seqObj["color"] = [];
+    seqObj["opacity"] = [];
     for(var x = 0; x < far.length; x++){
-      if((far[x].getAttribute("style") != null) && (far[x].getAttribute("class").includes("scanned"))){
-        if(far[x].getAttribute("style").includes("rgb")){
-          // In a case like this, where you have an if(condition1){ squid = 1; } else{ squid = 2; }
-          // I like to use the ternary operator: var squid = condition1 ? 1 : 2;
-          // Personally, I think it's easier to read and debug and harder to forget to assign,
-          // but opinions are divided because it's easy to get carried away.
-          if(far[x].getAttribute("class").includes("top")){
-            seqObj["pn"] = "+";
-          }else{
-            seqObj["pn"] = "-";
-          }
+      if ((far[x].getAttribute("style") != null)
+        && (
+          ( $("rdo_sites_only").checked && ! far[x].getAttribute("class").includes("scanned"))
+          || ( $("rdo_sites_and_scan").checked || $("rdo_all_seqs").checked )
+        )
+      ) {
+        if (far[x].getAttribute("style").includes("rgb")) {
           var compStyles = far[x].style;
-          seqObj["width"].push(parseFloat(compStyles.width.slice(0, -1)));
-          seqObj["left"].push(parseFloat(compStyles.left.slice(0, -1)));
+          seqObj["pn"].push(far[x].getAttribute("class").includes("top") ? "+" : "-");
+          seqObj["width"].push(parseFloat(compStyles.width.slice(0, -1)) * x_scale_factor); 
+          seqObj["left"].push(parseFloat(compStyles.left.slice(0, -1)) * x_scale_factor);
           seqObj["height"].push(parseFloat(compStyles.height.slice(0, -2)));
           seqObj["color"].push(compStyles.backgroundColor);
-
+          if (far[x].getAttribute("class").includes("scanned")) {
+            seqObj["opacity"].push(0.3);
+          } else {
+            seqObj["opacity"].push(1);
+          }
         }
       }
     }
   }
 
-  var height = Object.keys(bars).length * 30;
+  var height = (Object.keys(bars).length + 1) * 30;
+  var char_width = 9;
+  var num_field_width = max_num_length + 2*char_width;
+  var name_field_width = max_name_length + 1*char_width;
+  var pvalue_field_width = max_pvalue_length + 1*char_width;
+  var plus_minus_field_width = has_complement ? 2*char_width : 2*char_width;
+  var non_diagram_width = num_field_width + name_field_width + pvalue_field_width + plus_minus_field_width;
+  var diagram_width = 1000;
+  var pix_per_bp = diagram_width/max_sequence_length;
 
   var body = d3.select("#blocks").append("svg")
-                .attr("width", "1000px")
-                .attr("height", height.toString())
-                .attr("background-color", "lightgrey")
-                .attr("id", "memeSVG")
-                .attr("xmlns", "http://www.w3.org/2000/svg");
-  var x = 0;
+    .attr("width", (diagram_width + non_diagram_width) + "px")
+    .attr("height", height.toString())
+    .attr("background-color", "lightgrey")
+    .attr("id", "memeSVG")
+    .attr("xmlns", "http://www.w3.org/2000/svg");
 
-  for(var motif in bars){
+  // Create the header.
+  var x = 0;
+  var offset = 0;
+  var liney = 20;
+  // .. Name hdr ..
+  body.append("text")
+    .attr("x", offset + num_field_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("Name");
+    offset += num_field_width + name_field_width;
+  // p-value hdr
+  body.append("text")
+    .attr("x", offset + char_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .attr("font-style", "italic")
+    .text("p");
+  body.append("text")
+    .attr("x", offset + 2*char_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("-value");
+  offset += pvalue_field_width + plus_minus_field_width;
+  // Motif Location hdr
+  body.append("text")
+    .attr("x", offset)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("Motif Location");
+
+  x = 1;
+  for (var seq_name in bars) {
+    if (bars[seq_name]["width"].length == 0 && ! $("rdo_all_seqs").checked) { continue; }
+
     var keys = Object.keys(bars).length;
     var liney = 10 + (x * ((height-20)/keys))
     x += 1;
-    console.log(x);
+    offset = 0;
 
+    // Generate the text fields.
+    // Ordinal text
     body.append("text")
-      .attr("x", 0)
+      .attr("x", offset + num_field_width - 2*char_width)
       .attr("y", liney)
       .attr("dy", ".35em")
-      .text(x + ". " + motif);
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .attr("text-anchor", "end")
+      .text(bars[seq_name]["number"]);
+    offset += num_field_width;
 
+    // Sequence name text
     body.append("text")
-      .attr("x", 80)
+      .attr("x", offset)
       .attr("y", liney)
       .attr("dy", ".35em")
-      .text(bars[motif]["pvalue"]);
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .text(seq_name);
+    offset += name_field_width;
 
+    // p-value text
     body.append("text")
-      .attr("x", 140)
-      .attr("y", liney - 7)
+      .attr("x", offset + pvalue_field_width - char_width)
+      .attr("y", liney)
       .attr("dy", ".35em")
-      .text("+");
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .attr("text-anchor", "end")
+      .text(bars[seq_name]["pvalue"]);
+    offset += pvalue_field_width;
 
-    body.append("text")
-      .attr("x", 141)
-      .attr("y", liney + 7)
-      .attr("dy", ".35em")
-      .text("-");
+    // +/- text (optional)
+    if (has_complement) {
+      body.append("text")
+	.attr("x", offset+char_width)
+	.attr("y", liney - 7)
+	.attr("dy", ".35em")
+	.attr("font-family", "Helvetica, sans-serif")
+	.attr("font-size", "13px")
+	.text("+");
+      if (revcomp) {
+	body.append("text")
+	  .attr("x", offset+char_width+1)
+	  .attr("y", liney + 7)
+	  .attr("dy", ".35em")
+	  .attr("font-family", "Helvetica, sans-serif")
+	  .attr("font-size", "13px")
+	  .text("-");
+      }
+    }
+    offset += plus_minus_field_width;
 
+    // Generate the base line.
     body.append("line")
-      .attr("x1", 150)
-      .attr("x2", 1000)
+      .attr("x1", offset)
+      .attr("x2", offset + (bars[seq_name]["length"] * pix_per_bp))
       .attr("y1", liney)
       .attr("y2", liney)
-      .attr("stroke-width",1)
+      .attr("stroke-width", 0.5)
       .attr("stroke","black");
 
-    for(var i = 0; i < bars[motif]["width"].length; i++){
-      console.log(bars[motif]["width"][i]);
-      if(bars[motif]["pn"] == "+"){ 
-        body.append("rect")
-          .attr("x", ((bars[motif]["left"][i])*8.5) + 150)
-          .attr("y", liney - bars[motif]["height"][i])
-          .attr("width", (bars[motif]["width"][i]) * 8.5) 
-          .attr("height", bars[motif]["height"][i])
-          .attr("fill", bars[motif]["color"][i]);
-      }else{
-        body.append("rect")
-          .attr("x", ((bars[motif]["left"][i])*8.5) + 150)
-          .attr("y", liney)
-          .attr("width", (bars[motif]["width"][i]) * 8.5) 
-          .attr("height", bars[motif]["height"][i])
-          .attr("fill", bars[motif]["color"][i]);
-      }
+    // Generate the blocks.
+    for(var i = 0; i < bars[seq_name]["width"].length; i++) {
+      if (bars[seq_name]["pn"][i] == undefined) { continue; }
+      body.append("rect")
+        .attr("x", offset + (bars[seq_name]["left"][i] * pix_per_bp) )
+        .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney)
+        .attr("width", bars[seq_name]["width"][i] * pix_per_bp) 
+        .attr("height", bars[seq_name]["height"][i])
+        .attr("fill", bars[seq_name]["color"][i])
+        .attr("fill-opacity", bars[seq_name]["opacity"][i])
+        .attr("stroke-width", 0.5)
+        .attr("stroke","black");
     }
   }
   
   var svg = document.getElementsByTagName("svg")[0].outerHTML;
   var svgBlob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
-  console.log(svgBlob);
   var svgUrl = URL.createObjectURL(svgBlob);
-  console.log(svgUrl);
   var downloadLink = document.createElement("a");
   downloadLink.href = svgUrl;
   downloadLink.download = "meme-motif-locations.svg";
@@ -782,15 +891,25 @@ function make_blocks() {
       container.appendChild(help_button(help_topic));
     }
   }
-  function add_svg_button(container, id, buttonText){
-    if(d3 != undefined && navigator.onLine){
-      var button, label;
+  function add_svg_button(container, id, buttonText, help_topic) {
+    if(typeof d3 !== 'undefined' && navigator.onLine){
+      var button, label, new_icon;
       button = document.createElement("button");
       label = document.createTextNode(buttonText);
       button.appendChild(label);
       button.onclick = makeTheSVG;
+      container.appendChild(document.createTextNode("  "));
       container.appendChild(button);
-      console.log('button created');
+      if (help_topic) {
+        container.appendChild(document.createTextNode("\xA0"));
+        container.appendChild(help_button(help_topic));
+      }
+      new_icon = document.createElement("img");
+      new_icon.src = new_icon_src;
+      new_icon.alt = "NEW";
+      new_icon.id = "new_3";
+      container.appendChild(document.createTextNode("  "));
+      container.appendChild(new_icon);
     }
   }
   function add_blocks_header(row, title, nopad, help_topic) {
@@ -830,7 +949,7 @@ function make_blocks() {
   add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites", "pop_motif_sites");
   add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites+Scanned Sites", "pop_scanned_sites");
   add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences", "pop_all_sequences");
-  add_svg_button(container, "svgButton", "Generate Downloadable SVG");
+  add_svg_button(container, "svgButton", "Download as SVG", "pop_download_locations");
 
   outer_tbl = document.createElement("div");
   outer_tbl.className = "blocks_outer";

@@ -8,10 +8,10 @@
       var data = {
         "program": "MEME",
         "version": "5.1.0",
-        "release": "Mon Jul 01 13:55:00 2019 -0700",
+        "release": "Tue Sep 17 14:22:15 2019 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
-          "meme", "crp0.fna", "-oc", "meme_example_output_files", "-dna",
+          "meme", "lex0.fna", "-oc", "meme_example_output_files", "-dna",
           "-mod", "zoops", "-nmotifs", "3", "-revcomp"
         ],
         "options": {
@@ -23,11 +23,11 @@
           "minw": 8,
           "maxw": 50,
           "minsites": 2,
-          "maxsites": 18,
+          "maxsites": 16,
           "wnsites": 0.8,
           "spmap": "uni",
           "spfuzz": 0.5,
-          "searchsize": 1890,
+          "searchsize": 3067,
           "maxsize": 0,
           "norand": "no",
           "csites": 1000,
@@ -120,88 +120,80 @@
         "background": {
           "source": "--sequences--",
           "order": 0,
-          "freqs": [0.304, 0.196, 0.196, 0.304]
+          "freqs": [0.29, 0.21, 0.21, 0.29]
         },
         "sequence_db": {
-          "primary_source": "crp0.fna",
-          "primary_count": 18,
-          "primary_positions": 1890,
+          "primary_source": "lex0.fna",
+          "primary_count": 16,
+          "primary_positions": 3067,
           "control_source": "--none--",
           "control_count": 0,
           "control_positions": 0,
-          "freqs": [0.304, 0.196, 0.196, 0.304],
+          "freqs": [0.29, 0.21, 0.21, 0.29],
           "sequences": [
             {
-              "name": "ce1cg",
-              "length": 105,
+              "name": "cloacin-df13",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "ara",
-              "length": 105,
+              "name": "colicin-e1",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "bglr1",
-              "length": 105,
+              "name": "colicin-ia",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "crp",
-              "length": 105,
+              "name": "colicin-ib",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "cya",
-              "length": 105,
+              "name": "reca",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "deop2",
-              "length": 105,
+              "name": "recn",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "gale",
-              "length": 105,
+              "name": "sula",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "ilv",
-              "length": 105,
+              "name": "umu-operon",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "lac",
-              "length": 105,
+              "name": "uvra",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "male",
-              "length": 105,
+              "name": "uvrb",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "malk",
-              "length": 105,
+              "name": "uvrd",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "malt",
-              "length": 105,
+              "name": "colicin-a",
+              "length": 136,
               "weight": 1.000000
             }, {
-              "name": "ompa",
-              "length": 105,
+              "name": "lexA",
+              "length": 173,
               "weight": 1.000000
             }, {
-              "name": "tnaa",
-              "length": 105,
+              "name": "muc-operon",
+              "length": 158,
               "weight": 1.000000
             }, {
-              "name": "uxu1",
-              "length": 105,
+              "name": "hima",
+              "length": 200,
               "weight": 1.000000
             }, {
-              "name": "pbr322",
-              "length": 105,
-              "weight": 1.000000
-            }, {
-              "name": "trn9cat",
-              "length": 105,
-              "weight": 1.000000
-            }, {
-              "name": "tdc",
-              "length": 105,
+              "name": "uvrc",
+              "length": 200,
               "weight": 1.000000
             }
           ]
@@ -209,512 +201,628 @@
         "motifs": [
           {
             "db": 0,
-            "id": "TKTGANCNABNTCACAHWT",
+            "id": "TACTGTATATAHAHMCAG",
             "alt": "MEME-1",
-            "len": 19,
-            "nsites": 18,
-            "evalue": "4.3e-009",
-            "ic": 15.9,
-            "re": 15.3,
-            "llr": 191,
-            "bt": 7.2817,
-            "time": 0.380104,
+            "len": 18,
+            "nsites": 14,
+            "evalue": "3.7e-033",
+            "ic": 26.2,
+            "re": 24.8,
+            "llr": 241,
+            "bt": 8.86057,
+            "time": 0.603784,
             "psm": [
-              [-1081, -82, -82, 135], [-245, -82, 150, -13], 
-              [-1081, 18, -1081, 135], [-45, -1081, 177, -145], 
-              [145, -82, -1081, -245], [13, -23, -23, 13], 
-              [-45, 135, -82, -87], [-45, 18, 77, -45], 
-              [101, -1081, 18, -87], [-245, 118, 50, -45], 
-              [-13, 50, 50, -87], [-1081, -182, -82, 145], 
-              [-1081, 235, -1081, -1081], [155, -1081, -1081, -145], 
-              [-1081, 235, -1081, -1081], [145, -1081, -82, -245], 
-              [13, 50, -82, -13], [13, -182, -1081, 101], 
-              [-13, -1081, -1081, 125]
+              [-102, -1045, -1045, 156], [156, -1045, -156, -202], 
+              [-1045, 225, -1045, -1045], [-1045, -1045, -1045, 179], 
+              [-1045, -1045, 225, -1045], [-1045, -1045, -156, 168], 
+              [179, -1045, -1045, -1045], [-1045, -156, -1045, 168], 
+              [168, -1045, -156, -1045], [-44, -1045, -1045, 144], 
+              [115, -156, 3, -202], [30, 44, -1045, 30], 
+              [179, -1045, -1045, -1045], [30, 44, -1045, 30], 
+              [79, 103, -1045, -202], [-1045, 225, -1045, -1045], 
+              [179, -1045, -1045, -1045], [-1045, -1045, 190, -44]
             ],
             "pwm": [
-              [0.000000, 0.111111, 0.111111, 0.777778], 
-              [0.055556, 0.111111, 0.555556, 0.277778], 
-              [0.000000, 0.222222, 0.000000, 0.777778], 
-              [0.222222, 0.000000, 0.666667, 0.111111], 
-              [0.833333, 0.111111, 0.000000, 0.055556], 
-              [0.333333, 0.166667, 0.166667, 0.333333], 
-              [0.222222, 0.500000, 0.111111, 0.166667], 
-              [0.222222, 0.222222, 0.333333, 0.222222], 
-              [0.611111, 0.000000, 0.222222, 0.166667], 
-              [0.055556, 0.444444, 0.277778, 0.222222], 
-              [0.277778, 0.277778, 0.277778, 0.166667], 
-              [0.000000, 0.055556, 0.111111, 0.833333], 
+              [0.142857, 0.000000, 0.000000, 0.857143], 
+              [0.857143, 0.000000, 0.071429, 0.071429], 
               [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.888889, 0.000000, 0.000000, 0.111111], 
+              [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.000000, 0.000000, 1.000000, 0.000000], 
+              [0.000000, 0.000000, 0.071429, 0.928571], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.000000, 0.071429, 0.000000, 0.928571], 
+              [0.928571, 0.000000, 0.071429, 0.000000], 
+              [0.214286, 0.000000, 0.000000, 0.785714], 
+              [0.642857, 0.071429, 0.214286, 0.071429], 
+              [0.357143, 0.285714, 0.000000, 0.357143], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.357143, 0.285714, 0.000000, 0.357143], 
+              [0.500000, 0.428571, 0.000000, 0.071429], 
               [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.833333, 0.000000, 0.111111, 0.055556], 
-              [0.333333, 0.277778, 0.111111, 0.277778], 
-              [0.333333, 0.055556, 0.000000, 0.611111], 
-              [0.277778, 0.000000, 0.000000, 0.722222]
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.000000, 0.000000, 0.785714, 0.214286]
             ],
             "sites": [
               {
-                "seq": 1,
-                "pos": 57,
-                "rc": false,
-                "pvalue": 7.97e-08,
-                "lflank": "ACATTGATTA",
-                "match": "TTTGCACGGCGTCACACTT",
-                "rflank": "TGCTATGCCA"
-              }, {
                 "seq": 5,
-                "pos": 59,
+                "pos": 70,
+                "rc": false,
+                "pvalue": 5.09e-10,
+                "lflank": "ccagcctctt",
+                "match": "TACTGTATATAAAACCAG",
+                "rflank": "tttatactgt"
+              }, {
+                "seq": 0,
+                "pos": 98,
                 "rc": true,
-                "pvalue": 3.33e-07,
-                "lflank": "CGCAACACAC",
-                "match": "TTCGATACACATCACAATT",
-                "rflank": "AAGGAAATCT"
+                "pvalue": 5.09e-10,
+                "lflank": "AAAACCAAAA",
+                "match": "TACTGTATATATACACAG",
+                "rflank": "TATGATTATT"
               }, {
-                "seq": 15,
-                "pos": 55,
+                "seq": 7,
+                "pos": 90,
                 "rc": false,
-                "pvalue": 1.14e-06,
-                "lflank": "CCATATGCGG",
-                "match": "TGTGAAATACCGCACAGAT",
-                "rflank": "GCGTAAGGAG"
-              }, {
-                "seq": 3,
-                "pos": 65,
-                "rc": false,
-                "pvalue": 1.27e-06,
-                "lflank": "ACTGCATGTA",
-                "match": "TGCAAAGGACGTCACATTA",
-                "rflank": "CCGTGCAGTA"
-              }, {
-                "seq": 11,
-                "pos": 40,
-                "rc": true,
-                "pvalue": 1.77e-06,
-                "lflank": "TGTGTCTGAA",
-                "match": "TTTGCACTGTGTCACAATT",
-                "rflank": "CCAAATCTTT"
-              }, {
-                "seq": 9,
-                "pos": 16,
-                "rc": false,
-                "pvalue": 1.97e-06,
-                "lflank": "CCGCCAATTC",
-                "match": "TGTAACAGAGATCACACAA",
-                "rflank": "AGCGACGGTG"
-              }, {
-                "seq": 17,
-                "pos": 80,
-                "rc": false,
-                "pvalue": 3.31e-06,
-                "lflank": "AAAGTTAATT",
-                "match": "TGTGAGTGGTCGCACATAT",
-                "rflank": "CCTGTT"
+                "pvalue": 7.40e-10,
+                "lflank": "aagaacagac",
+                "match": "TACTGTATATAAAAACAG",
+                "rflank": "tataacttca"
               }, {
                 "seq": 13,
-                "pos": 73,
+                "pos": 48,
                 "rc": false,
-                "pvalue": 4.02e-06,
-                "lflank": "CCCGAACGAT",
-                "match": "TGTGATTCGATTCACATTT",
-                "rflank": "AAACAATTTC"
+                "pvalue": 2.05e-09,
+                "lflank": "ataacagcga",
+                "match": "TACTGTATAAATAAACAG",
+                "rflank": "ttatttggaa"
+              }, {
+                "seq": 11,
+                "pos": 33,
+                "rc": false,
+                "pvalue": 2.72e-09,
+                "lflank": "agtatcattt",
+                "match": "TACTGTATATAAACACAT",
+                "rflank": "gtgaatatat"
               }, {
                 "seq": 12,
-                "pos": 50,
+                "pos": 75,
                 "rc": false,
-                "pvalue": 4.02e-06,
-                "lflank": "TTTTCATATG",
-                "match": "CCTGACGGAGTTCACACTT",
-                "rflank": "GTAAGTTTTC"
+                "pvalue": 3.08e-09,
+                "lflank": "ctcacagcat",
+                "match": "AACTGTATATACACCCAG",
+                "rflank": "ggggcggaat"
               }, {
-                "seq": 8,
-                "pos": 11,
+                "seq": 1,
+                "pos": 96,
                 "rc": false,
-                "pvalue": 4.43e-06,
-                "lflank": "ACGCAATTAA",
-                "match": "TGTGAGTTAGCTCACTCAT",
-                "rflank": "TAGGCACCCC"
+                "pvalue": 6.71e-09,
+                "lflank": "gtagctttta",
+                "match": "TGCTGTATATAAAACCAG",
+                "rflank": "tggttatatg"
               }, {
-                "seq": 0,
-                "pos": 63,
+                "seq": 3,
+                "pos": 98,
                 "rc": false,
-                "pvalue": 4.87e-06,
-                "lflank": "AGACTGTTTT",
-                "match": "TTTGATCGTTTTCACAAAA",
-                "rflank": "ATGGAAGTCC"
+                "pvalue": 8.17e-09,
+                "lflank": "aataaattag",
+                "match": "TACTGTATATGTATCCAT",
+                "rflank": "atacgtaagc"
               }, {
                 "seq": 2,
-                "pos": 75,
-                "rc": true,
-                "pvalue": 5.35e-06,
-                "lflank": "TTGATAAAAA",
-                "match": "TATGACCATGCTCACAGTT",
-                "rflank": "ATTAACTTTG"
-              }, {
-                "seq": 6,
-                "pos": 44,
+                "pos": 98,
                 "rc": false,
-                "pvalue": 7.68e-06,
-                "lflank": "ATTCCACTAA",
-                "match": "TTTATTCCATGTCACACTT",
-                "rflank": "TTCGCATCTT"
-              }, {
-                "seq": 7,
-                "pos": 41,
-                "rc": false,
-                "pvalue": 8.39e-06,
-                "lflank": "CAGTACAAAA",
-                "match": "CGTGATCAACCCCTCAATT",
-                "rflank": "TTCCCTTTGC"
-              }, {
-                "seq": 16,
-                "pos": 83,
-                "rc": true,
-                "pvalue": 1.08e-05,
-                "lflank": "CGT",
-                "match": "GCCGATCAACGTCTCATTT",
-                "rflank": "TCGCCAAAAG"
-              }, {
-                "seq": 10,
-                "pos": 60,
-                "rc": true,
-                "pvalue": 1.18e-05,
-                "lflank": "CCACGATTTT",
-                "match": "TGCAAGCAACATCACGAAA",
-                "rflank": "TTCCTTACAT"
-              }, {
-                "seq": 14,
-                "pos": 16,
-                "rc": true,
-                "pvalue": 1.90e-05,
-                "lflank": "ATTCTAATTG",
-                "match": "GGTTAACCACATCACAACA",
-                "rflank": "ATTTCACTCT"
-              }, {
-                "seq": 4,
-                "pos": 52,
-                "rc": false,
-                "pvalue": 3.16e-05,
-                "lflank": "ATCAGCAAGG",
-                "match": "TGTTAAATTGATCACGTTT",
-                "rflank": "TAGACCATTT"
-              }
-            ]
-          }, {
-            "db": 0,
-            "id": "CGGYGGGG",
-            "alt": "MEME-2",
-            "len": 8,
-            "nsites": 2,
-            "evalue": "1.5e+004",
-            "ic": 15.0,
-            "re": 17.5,
-            "llr": 24,
-            "bt": 9.783,
-            "time": 0.616360,
-            "psm": [
-              [-765, 235, -765, -765], [-765, -765, 235, -765], 
-              [-765, -765, 235, -765], [-765, 135, -765, 71], 
-              [-765, -765, 235, -765], [-765, -765, 235, -765], 
-              [-765, -765, 235, -765], [-765, -765, 235, -765]
-            ],
-            "pwm": [
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.500000, 0.000000, 0.500000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 1.000000, 0.000000]
-            ],
-            "sites": [
-              {
-                "seq": 7,
-                "pos": 4,
-                "rc": false,
-                "pvalue": 2.18e-06,
-                "lflank": "GCTC",
-                "match": "CGGCGGGG",
-                "rflank": "TTTTTTGTTA"
+                "pvalue": 8.17e-09,
+                "lflank": "aataaattaa",
+                "match": "TACTGTATATGTATCCAT",
+                "rflank": "atgcgtaagc"
               }, {
                 "seq": 9,
-                "pos": 40,
+                "pos": 72,
+                "rc": true,
+                "pvalue": 2.22e-08,
+                "lflank": "CAACAAATTA",
+                "match": "TACTGGATAAAAAAACAG",
+                "rflank": "TTCATCACCA"
+              }, {
+                "seq": 6,
+                "pos": 84,
                 "rc": false,
-                "pvalue": 5.56e-06,
-                "lflank": "CACAAAGCGA",
-                "match": "CGGTGGGG",
-                "rflank": "CGTAGGGGCA"
+                "pvalue": 3.31e-08,
+                "lflank": "tcactggatg",
+                "match": "TACTGTACATCCATACAG",
+                "rflank": "taactcacag"
+              }, {
+                "seq": 8,
+                "pos": 59,
+                "rc": false,
+                "pvalue": 3.54e-08,
+                "lflank": "tgcattccaa",
+                "match": "TACTGTATATTCATTCAG",
+                "rflank": "gtcaatttgt"
+              }, {
+                "seq": 10,
+                "pos": 101,
+                "rc": false,
+                "pvalue": 3.74e-08,
+                "lflank": "taatcagcaa",
+                "match": "ATCTGTATATATACCCAG",
+                "rflank": "ctttttggcg"
+              }, {
+                "seq": 4,
+                "pos": 70,
+                "rc": false,
+                "pvalue": 3.74e-08,
+                "lflank": "aaacacttga",
+                "match": "TACTGTATGAGCATACAG",
+                "rflank": "tataattgct"
               }
             ]
           }, {
             "db": 0,
-            "id": "GCATCRGRBSAGA",
-            "alt": "MEME-3",
-            "len": 13,
-            "nsites": 3,
-            "evalue": "1.8e+004",
-            "ic": 21.7,
-            "re": 22.9,
-            "llr": 48,
-            "bt": 8.77981,
-            "time": 0.858440,
+            "id": "TTKCCDCAGRGKATGAARGMVWHVCCRDAWGYCTGACCCTGYACG",
+            "alt": "MEME-2",
+            "len": 45,
+            "nsites": 4,
+            "evalue": "7.1e-003",
+            "ic": 59.5,
+            "re": 60.9,
+            "llr": 169,
+            "bt": 9.9419,
+            "time": 1.138918,
             "psm": [
-              [-823, -823, 235, -823], [-823, 235, -823, -823], 
-              [171, -823, -823, -823], [-823, -823, -823, 171], 
-              [-823, 235, -823, -823], [13, -823, 176, -823], 
-              [-823, -823, 235, -823], [113, -823, 77, -823], 
-              [-823, 77, 77, 13], [-823, 77, 176, -823], 
-              [171, -823, -823, -823], [-823, -823, 235, -823], 
-              [171, -823, -823, -823]
+              [-865, -865, -865, 178], [-865, -865, -865, 178], 
+              [-865, -865, 125, 79], [-865, 225, -865, -865], 
+              [-865, 183, 25, -865], [-21, -865, 25, 79], 
+              [-21, 183, -865, -865], [137, -865, 25, -865], 
+              [-21, -865, 183, -865], [79, -865, 125, -865], 
+              [-865, -865, 225, -865], [-865, -865, 125, 79], 
+              [137, 25, -865, -865], [-865, -865, -865, 178], 
+              [-21, -865, 183, -865], [137, 25, -865, -865], 
+              [137, -865, 25, -865], [79, -865, 125, -865], 
+              [-865, -865, 225, -865], [79, 125, -865, -865], 
+              [-21, 25, 125, -865], [79, -865, -865, 79], 
+              [-21, 25, -865, 79], [79, 25, 25, -865], [-865, 183, 25, -865], 
+              [-865, 225, -865, -865], [79, -865, 125, -865], 
+              [79, -865, 25, -21], [137, -865, -865, -21], 
+              [79, -865, -865, 79], [-865, -865, 225, -865], 
+              [-865, 125, -865, 79], [-865, 225, -865, -865], 
+              [-865, -865, -865, 178], [-865, -865, 225, -865], 
+              [178, -865, -865, -865], [-865, 183, -865, -21], 
+              [-865, 183, 25, -865], [-21, 183, -865, -865], 
+              [-865, 25, -865, 137], [-865, -865, 225, -865], 
+              [-865, 125, -865, 79], [178, -865, -865, -865], 
+              [-21, 183, -865, -865], [-865, 25, 183, -865]
             ],
             "pwm": [
-              [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [1.000000, 0.000000, 0.000000, 0.000000], 
               [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.000000, 0.000000, 0.500000, 0.500000], 
               [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.333333, 0.000000, 0.666667, 0.000000], 
+              [0.000000, 0.750000, 0.250000, 0.000000], 
+              [0.250000, 0.000000, 0.250000, 0.500000], 
+              [0.250000, 0.750000, 0.000000, 0.000000], 
+              [0.750000, 0.000000, 0.250000, 0.000000], 
+              [0.250000, 0.000000, 0.750000, 0.000000], 
+              [0.500000, 0.000000, 0.500000, 0.000000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.666667, 0.000000, 0.333333, 0.000000], 
-              [0.000000, 0.333333, 0.333333, 0.333333], 
-              [0.000000, 0.333333, 0.666667, 0.000000], 
+              [0.000000, 0.000000, 0.500000, 0.500000], 
+              [0.750000, 0.250000, 0.000000, 0.000000], 
+              [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.250000, 0.000000, 0.750000, 0.000000], 
+              [0.750000, 0.250000, 0.000000, 0.000000], 
+              [0.750000, 0.000000, 0.250000, 0.000000], 
+              [0.500000, 0.000000, 0.500000, 0.000000], 
+              [0.000000, 0.000000, 1.000000, 0.000000], 
+              [0.500000, 0.500000, 0.000000, 0.000000], 
+              [0.250000, 0.250000, 0.500000, 0.000000], 
+              [0.500000, 0.000000, 0.000000, 0.500000], 
+              [0.250000, 0.250000, 0.000000, 0.500000], 
+              [0.500000, 0.250000, 0.250000, 0.000000], 
+              [0.000000, 0.750000, 0.250000, 0.000000], 
+              [0.000000, 1.000000, 0.000000, 0.000000], 
+              [0.500000, 0.000000, 0.500000, 0.000000], 
+              [0.500000, 0.000000, 0.250000, 0.250000], 
+              [0.750000, 0.000000, 0.000000, 0.250000], 
+              [0.500000, 0.000000, 0.000000, 0.500000], 
+              [0.000000, 0.000000, 1.000000, 0.000000], 
+              [0.000000, 0.500000, 0.000000, 0.500000], 
+              [0.000000, 1.000000, 0.000000, 0.000000], 
+              [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.000000, 0.000000, 1.000000, 0.000000], 
               [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.000000, 0.750000, 0.000000, 0.250000], 
+              [0.000000, 0.750000, 0.250000, 0.000000], 
+              [0.250000, 0.750000, 0.000000, 0.000000], 
+              [0.000000, 0.250000, 0.000000, 0.750000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [1.000000, 0.000000, 0.000000, 0.000000]
+              [0.000000, 0.500000, 0.000000, 0.500000], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.250000, 0.750000, 0.000000, 0.000000], 
+              [0.000000, 0.250000, 0.750000, 0.000000]
             ],
             "sites": [
               {
-                "seq": 0,
-                "pos": 23,
+                "seq": 3,
+                "pos": 141,
                 "rc": false,
-                "pvalue": 1.86e-08,
-                "lflank": "GGTTTTTGTG",
-                "match": "GCATCGGGCGAGA",
-                "rflank": "ATAGCGCGTG"
+                "pvalue": 1.19e-24,
+                "lflank": "attcatttgt",
+                "match": "TTTCCTCAGAGGATGAAGGAGATACCGAATGTCTGACCCTGTACG",
+                "rflank": "tattacaaat"
+              }, {
+                "seq": 2,
+                "pos": 141,
+                "rc": false,
+                "pvalue": 1.19e-24,
+                "lflank": "attcatttgt",
+                "match": "TTTCCTCAGAGGATGAAGGAGATACCGAATGTCTGACCCTGTACG",
+                "rflank": "tattacaaat"
               }, {
                 "seq": 14,
-                "pos": 88,
+                "pos": 35,
+                "rc": false,
+                "pvalue": 2.60e-18,
+                "lflank": "ggtaagggtg",
+                "match": "TTGCGGAGGGGTATAAGAGCCTCGCCATAAGCCTGATCCTGCAAG",
+                "rflank": "ataccagccg"
+              }, {
+                "seq": 4,
+                "pos": 4,
                 "rc": true,
-                "pvalue": 2.74e-08,
-                "lflank": "GCTT",
-                "match": "GCATCGGATGAGA",
-                "rflank": "TGGCGTATAA"
+                "pvalue": 7.37e-18,
+                "lflank": "GTAGAAATTG",
+                "match": "TTGCCACAAGGTCTGCAAGCATACGCAGTAGCCTGACGACGCACC",
+                "rflank": "GCAT"
+              }
+            ]
+          }, {
+            "db": 0,
+            "id": "YTTSNTSYTRMTGATRAKMACTAWCATYWAMTMTTGACAY",
+            "alt": "MEME-3",
+            "len": 40,
+            "nsites": 6,
+            "evalue": "7.4e+000",
+            "ic": 41.5,
+            "re": 40.0,
+            "llr": 166,
+            "bt": 8.32394,
+            "time": 1.609748,
+            "psm": [
+              [-923, 166, -923, 20], [-80, -923, -923, 152], 
+              [-80, -923, -33, 120], [-923, 125, 125, -923], 
+              [20, -33, -33, 20], [-923, -33, -33, 120], 
+              [-923, 66, 166, -923], [-923, 125, -923, 79], 
+              [-923, -923, -923, 179], [79, -923, 125, -923], 
+              [79, 66, -33, -923], [-80, -33, -33, 79], 
+              [-923, -923, 225, -923], [152, -923, -33, -923], 
+              [-923, -33, -923, 152], [20, -33, 125, -923], 
+              [179, -923, -923, -923], [-923, -923, 66, 120], 
+              [20, 125, -923, -80], [179, -923, -923, -923], 
+              [-923, 199, -33, -923], [-80, -33, -33, 79], 
+              [179, -923, -923, -923], [20, -33, -923, 79], 
+              [-80, 125, -33, -80], [120, -33, -33, -923], 
+              [-80, -923, -33, 120], [-923, 125, -33, 20], 
+              [120, -923, -923, 20], [120, -923, -33, -80], 
+              [120, 66, -923, -923], [-80, -923, -33, 120], 
+              [79, 66, -923, -80], [-80, -923, -923, 152], 
+              [-923, -923, -33, 152], [-923, -33, 166, -80], 
+              [152, -923, -33, -923], [-923, 225, -923, -923], 
+              [152, -923, -33, -923], [-923, 66, -923, 120]
+            ],
+            "pwm": [
+              [0.000000, 0.666667, 0.000000, 0.333333], 
+              [0.166667, 0.000000, 0.000000, 0.833333], 
+              [0.166667, 0.000000, 0.166667, 0.666667], 
+              [0.000000, 0.500000, 0.500000, 0.000000], 
+              [0.333333, 0.166667, 0.166667, 0.333333], 
+              [0.000000, 0.166667, 0.166667, 0.666667], 
+              [0.000000, 0.333333, 0.666667, 0.000000], 
+              [0.000000, 0.500000, 0.000000, 0.500000], 
+              [0.000000, 0.000000, 0.000000, 1.000000], 
+              [0.500000, 0.000000, 0.500000, 0.000000], 
+              [0.500000, 0.333333, 0.166667, 0.000000], 
+              [0.166667, 0.166667, 0.166667, 0.500000], 
+              [0.000000, 0.000000, 1.000000, 0.000000], 
+              [0.833333, 0.000000, 0.166667, 0.000000], 
+              [0.000000, 0.166667, 0.000000, 0.833333], 
+              [0.333333, 0.166667, 0.500000, 0.000000], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.000000, 0.000000, 0.333333, 0.666667], 
+              [0.333333, 0.500000, 0.000000, 0.166667], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.000000, 0.833333, 0.166667, 0.000000], 
+              [0.166667, 0.166667, 0.166667, 0.500000], 
+              [1.000000, 0.000000, 0.000000, 0.000000], 
+              [0.333333, 0.166667, 0.000000, 0.500000], 
+              [0.166667, 0.500000, 0.166667, 0.166667], 
+              [0.666667, 0.166667, 0.166667, 0.000000], 
+              [0.166667, 0.000000, 0.166667, 0.666667], 
+              [0.000000, 0.500000, 0.166667, 0.333333], 
+              [0.666667, 0.000000, 0.000000, 0.333333], 
+              [0.666667, 0.000000, 0.166667, 0.166667], 
+              [0.666667, 0.333333, 0.000000, 0.000000], 
+              [0.166667, 0.000000, 0.166667, 0.666667], 
+              [0.500000, 0.333333, 0.000000, 0.166667], 
+              [0.166667, 0.000000, 0.000000, 0.833333], 
+              [0.000000, 0.000000, 0.166667, 0.833333], 
+              [0.000000, 0.166667, 0.666667, 0.166667], 
+              [0.833333, 0.000000, 0.166667, 0.000000], 
+              [0.000000, 1.000000, 0.000000, 0.000000], 
+              [0.833333, 0.000000, 0.166667, 0.000000], 
+              [0.000000, 0.333333, 0.000000, 0.666667]
+            ],
+            "sites": [
+              {
+                "seq": 2,
+                "pos": 34,
+                "rc": false,
+                "pvalue": 1.64e-20,
+                "lflank": "tgtaacatca",
+                "match": "CTTCATGTTAATGATAATCACTATCATCAAATCTTGACAT",
+                "rflank": "gccattttct"
+              }, {
+                "seq": 3,
+                "pos": 34,
+                "rc": false,
+                "pvalue": 6.80e-18,
+                "lflank": "tataacacca",
+                "match": "CTTCATGTTAATGATAATTACTATCATTAAATCTTGACAT",
+                "rflank": "gccattttct"
+              }, {
+                "seq": 0,
+                "pos": 26,
+                "rc": false,
+                "pvalue": 1.22e-13,
+                "lflank": "cgggcgcttt",
+                "match": "TTTGTGCCTGAAGATGAGAACTAATCTCATATATTGACAC",
+                "rflank": "ctgaaaactg"
+              }, {
+                "seq": 8,
+                "pos": 85,
+                "rc": true,
+                "pvalue": 4.09e-12,
+                "lflank": "TGCCCGGTGG",
+                "match": "CATGGTGCTACCGGCGATCACAAACGGTTAATTATGACAC",
+                "rflank": "AAATTGACCT"
+              }, {
+                "seq": 6,
+                "pos": 142,
+                "rc": true,
+                "pvalue": 8.36e-12,
+                "lflank": "ACGCGCAATT",
+                "match": "TTACTTGCTGCGGATGAGAACGACGAAGAACGATGTGCAT",
+                "rflank": "AGCCTGAAGT"
               }, {
                 "seq": 15,
-                "pos": 16,
-                "rc": false,
-                "pvalue": 1.35e-07,
-                "lflank": "TAACTATGCG",
-                "match": "GCATCAGAGCAGA",
-                "rflank": "TTGTACTGAG"
+                "pos": 75,
+                "rc": true,
+                "pvalue": 8.73e-12,
+                "lflank": "CATTGACCTT",
+                "match": "CTGGCCCTTGGTGATCATCAGCATAATCTGCAATTCACGT",
+                "rflank": "TCAGACAAAC"
               }
             ]
           }
         ],
         "scan": [
           {
-            "pvalue": 3.74e-07,
+            "pvalue": 2.14e-15,
             "sites": [
               {
                 "motif": 2,
-                "pos": 23,
+                "pos": 26,
                 "rc": false,
-                "pvalue": 1.86e-08
+                "pvalue": 1.22e-13
               }, {
                 "motif": 0,
-                "pos": 63,
-                "rc": false,
-                "pvalue": 4.87e-06
-              }
-            ]
-          }, {
-            "pvalue": 1.77e-04,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 57,
-                "rc": false,
-                "pvalue": 7.97e-08
-              }
-            ]
-          }, {
-            "pvalue": 2.94e-02,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 75,
+                "pos": 98,
                 "rc": true,
-                "pvalue": 5.35e-06
+                "pvalue": 5.09e-10
               }
             ]
           }, {
-            "pvalue": 2.90e-03,
+            "pvalue": 1.31e-05,
             "sites": [
               {
                 "motif": 0,
-                "pos": 65,
+                "pos": 96,
                 "rc": false,
-                "pvalue": 1.27e-06
+                "pvalue": 6.71e-09
               }
             ]
           }, {
-            "pvalue": 9.02e-02,
+            "pvalue": 3.11e-41,
             "sites": [
               {
-                "motif": 0,
-                "pos": 52,
+                "motif": 2,
+                "pos": 34,
                 "rc": false,
-                "pvalue": 3.16e-05
-              }
-            ]
-          }, {
-            "pvalue": 5.46e-04,
-            "sites": [
-              {
+                "pvalue": 1.64e-20
+              }, {
                 "motif": 0,
-                "pos": 59,
-                "rc": true,
-                "pvalue": 3.33e-07
-              }
-            ]
-          }, {
-            "pvalue": 3.40e-02,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 44,
+                "pos": 98,
                 "rc": false,
-                "pvalue": 7.68e-06
+                "pvalue": 8.17e-09
+              }, {
+                "motif": 1,
+                "pos": 141,
+                "rc": false,
+                "pvalue": 1.19e-24
               }
             ]
           }, {
-            "pvalue": 3.87e-05,
+            "pvalue": 1.14e-38,
+            "sites": [
+              {
+                "motif": 2,
+                "pos": 34,
+                "rc": false,
+                "pvalue": 6.80e-18
+              }, {
+                "motif": 0,
+                "pos": 98,
+                "rc": false,
+                "pvalue": 8.17e-09
+              }, {
+                "motif": 1,
+                "pos": 141,
+                "rc": false,
+                "pvalue": 1.19e-24
+              }
+            ]
+          }, {
+            "pvalue": 1.43e-17,
             "sites": [
               {
                 "motif": 1,
                 "pos": 4,
-                "rc": false,
-                "pvalue": 2.18e-06
+                "rc": true,
+                "pvalue": 7.37e-18
               }, {
                 "motif": 0,
-                "pos": 41,
+                "pos": 70,
                 "rc": false,
-                "pvalue": 8.39e-06
+                "pvalue": 3.74e-08
               }
             ]
           }, {
-            "pvalue": 9.54e-03,
+            "pvalue": 1.28e-06,
             "sites": [
               {
                 "motif": 0,
-                "pos": 11,
+                "pos": 70,
                 "rc": false,
-                "pvalue": 4.43e-06
+                "pvalue": 5.09e-10
+              }, {
+                "motif": 0,
+                "pos": 92,
+                "rc": false,
+                "pvalue": 1.41e-05
+              }, {
+                "motif": 0,
+                "pos": 112,
+                "rc": true,
+                "pvalue": 2.23e-06
               }
             ]
           }, {
-            "pvalue": 2.21e-05,
+            "pvalue": 4.56e-12,
             "sites": [
               {
                 "motif": 0,
-                "pos": 16,
+                "pos": 84,
                 "rc": false,
-                "pvalue": 1.97e-06
+                "pvalue": 3.31e-08
               }, {
+                "motif": 2,
+                "pos": 142,
+                "rc": true,
+                "pvalue": 8.36e-12
+              }
+            ]
+          }, {
+            "pvalue": 4.95e-06,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 90,
+                "rc": false,
+                "pvalue": 7.40e-10
+              }
+            ]
+          }, {
+            "pvalue": 3.02e-12,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 59,
+                "rc": false,
+                "pvalue": 3.54e-08
+              }, {
+                "motif": 2,
+                "pos": 85,
+                "rc": true,
+                "pvalue": 4.09e-12
+              }
+            ]
+          }, {
+            "pvalue": 4.75e-05,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 72,
+                "rc": true,
+                "pvalue": 2.22e-08
+              }
+            ]
+          }, {
+            "pvalue": 3.06e-04,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 101,
+                "rc": false,
+                "pvalue": 3.74e-08
+              }
+            ]
+          }, {
+            "pvalue": 2.46e-05,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 33,
+                "rc": false,
+                "pvalue": 2.72e-09
+              }
+            ]
+          }, {
+            "pvalue": 5.19e-06,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 15,
+                "rc": true,
+                "pvalue": 5.87e-06
+              }, {
+                "motif": 0,
+                "pos": 54,
+                "rc": false,
+                "pvalue": 5.56e-07
+              }, {
+                "motif": 0,
+                "pos": 75,
+                "rc": false,
+                "pvalue": 3.08e-09
+              }
+            ]
+          }, {
+            "pvalue": 2.97e-05,
+            "sites": [
+              {
+                "motif": 0,
+                "pos": 48,
+                "rc": false,
+                "pvalue": 2.05e-09
+              }
+            ]
+          }, {
+            "pvalue": 1.95e-13,
+            "sites": [
+              {
                 "motif": 1,
-                "pos": 40,
+                "pos": 35,
                 "rc": false,
-                "pvalue": 5.56e-06
+                "pvalue": 2.60e-18
               }
             ]
           }, {
-            "pvalue": 9.33e-03,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 60,
-                "rc": true,
-                "pvalue": 1.18e-05
-              }
-            ]
-          }, {
-            "pvalue": 7.39e-03,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 40,
-                "rc": true,
-                "pvalue": 1.77e-06
-              }
-            ]
-          }, {
-            "pvalue": 1.58e-02,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 50,
-                "rc": false,
-                "pvalue": 4.02e-06
-              }
-            ]
-          }, {
-            "pvalue": 2.01e-03,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 73,
-                "rc": false,
-                "pvalue": 4.02e-06
-              }
-            ]
-          }, {
-            "pvalue": 1.81e-06,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 16,
-                "rc": true,
-                "pvalue": 1.90e-05
-              }, {
-                "motif": 2,
-                "pos": 88,
-                "rc": true,
-                "pvalue": 2.74e-08
-              }
-            ]
-          }, {
-            "pvalue": 4.03e-07,
+            "pvalue": 9.70e-08,
             "sites": [
               {
                 "motif": 2,
-                "pos": 16,
-                "rc": false,
-                "pvalue": 1.35e-07
-              }, {
-                "motif": 0,
-                "pos": 55,
-                "rc": false,
-                "pvalue": 1.14e-06
-              }
-            ]
-          }, {
-            "pvalue": 3.77e-02,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 83,
+                "pos": 75,
                 "rc": true,
-                "pvalue": 1.08e-05
-              }
-            ]
-          }, {
-            "pvalue": 2.06e-02,
-            "sites": [
-              {
-                "motif": 0,
-                "pos": 80,
-                "rc": false,
-                "pvalue": 3.31e-06
+                "pvalue": 8.73e-12
               }
             ]
           }
@@ -4756,6 +4864,7 @@ function make_alpha_bg_table(alph, freqs) {
     <script>
 var current_motif = 0;
 var meme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 
 var DelayLogoTask = function(logo, canvas) {
@@ -5394,118 +5503,226 @@ function make_blocks_entries() {
     ); 
 }
 
-var makeTheSVG = function(){
-  var names = document.getElementsByClassName("blockdiag_name");
+var MeasureText = function(font, text) {
+  var image = document.createElement("canvas");
+  var image_ctx = image.getContext('2d');
+  image_ctx.save();
+  image_ctx.font = font;
+  var text_length = image_ctx.measureText(text).width;
+  image.remove();
+  return text_length;
+} // MeasureText
+
+var makeTheSVG = function() {
+  var numbers = document.getElementsByClassName("blockdiag_num");
+
+  // Initialize field widths in pixels by measuring header text.
+  var font = "bold 13px Helvetica, sans-serif";
+  var max_num_length = 0;
+  var max_name_length = MeasureText(font, "Name");
+  var max_pvalue_length = MeasureText(font, "p-value");
+  var max_sequence_length = data.sequence_db.max_length;
+  var x_scale_factor = max_sequence_length/100;		// Scale factor comes from function make_block().
+  var has_complement = meme_alphabet.has_complement();
+  var revcomp = data.options["revcomp"];
+
   var bars = {};
-  for(var i = 0; i < names.length; i++){
-    var pvalue = names[i].nextSibling;
-    bars[names[i].innerHTML] = {"pvalue": pvalue.innerHTML};
-    var further = pvalue.nextSibling.children;
-    // since you only use further once, I'm on the fence about making it a variable.
-    var far = further[0].children;
-    var seqObj = bars[names[i].innerHTML]
-    // I would lift bars[names[i].innerHTML] out into a variable during each loop iteration.
-    // Slightly easier to read.
+  for (var i = 0; i < numbers.length; i++) {
+    var seq_num = numbers[i].innerHTML;			// sequence ordinal in input dataset
+    var seq_name = numbers[i].nextSibling.innerHTML;
+    var pvalue = numbers[i].nextSibling.nextSibling.innerHTML;
+    var far = numbers[i].nextSibling.nextSibling.nextSibling.children[0].children;
+    var seq_len = data.sequence_db.sequences[i].length;
+
+    font = "13px Helvetica, sans-serif";
+    // Measure text of numbers, names and p-values in pixels and save the max.
+    var seq_num_length = MeasureText(font, seq_num + ".");
+    var seq_name_length = MeasureText(font, seq_name);
+    var pvalue_length = MeasureText(font, pvalue);
+    if (seq_num_length > max_num_length) { max_num_length = seq_num_length; }
+    if (seq_name_length > max_name_length) { max_name_length = seq_name_length; }
+    if (pvalue_length > max_pvalue_length) { max_pvalue_length = pvalue_length; }
+
+    var seqObj = bars[seq_name] = [];
+    seqObj["length"] = seq_len;
+    seqObj["number"] = seq_num;
+    seqObj["pvalue"] = pvalue;
+    seqObj["pn"] = [];
     seqObj["width"] = [];
     seqObj["left"] = [];
     seqObj["height"] = [];
     seqObj["color"] = [];
+    seqObj["opacity"] = [];
     for(var x = 0; x < far.length; x++){
-      if((far[x].getAttribute("style") != null) && (far[x].getAttribute("class").includes("scanned"))){
-        if(far[x].getAttribute("style").includes("rgb")){
-          // In a case like this, where you have an if(condition1){ squid = 1; } else{ squid = 2; }
-          // I like to use the ternary operator: var squid = condition1 ? 1 : 2;
-          // Personally, I think it's easier to read and debug and harder to forget to assign,
-          // but opinions are divided because it's easy to get carried away.
-          if(far[x].getAttribute("class").includes("top")){
-            seqObj["pn"] = "+";
-          }else{
-            seqObj["pn"] = "-";
-          }
+      if ((far[x].getAttribute("style") != null)
+        && (
+          ( $("rdo_sites_only").checked && ! far[x].getAttribute("class").includes("scanned"))
+          || ( $("rdo_sites_and_scan").checked || $("rdo_all_seqs").checked )
+        )
+      ) {
+        if (far[x].getAttribute("style").includes("rgb")) {
           var compStyles = far[x].style;
-          seqObj["width"].push(parseFloat(compStyles.width.slice(0, -1)));
-          seqObj["left"].push(parseFloat(compStyles.left.slice(0, -1)));
+          seqObj["pn"].push(far[x].getAttribute("class").includes("top") ? "+" : "-");
+          seqObj["width"].push(parseFloat(compStyles.width.slice(0, -1)) * x_scale_factor); 
+          seqObj["left"].push(parseFloat(compStyles.left.slice(0, -1)) * x_scale_factor);
           seqObj["height"].push(parseFloat(compStyles.height.slice(0, -2)));
           seqObj["color"].push(compStyles.backgroundColor);
-
+          if (far[x].getAttribute("class").includes("scanned")) {
+            seqObj["opacity"].push(0.3);
+          } else {
+            seqObj["opacity"].push(1);
+          }
         }
       }
     }
   }
 
-  var height = Object.keys(bars).length * 30;
+  var height = (Object.keys(bars).length + 1) * 30;
+  var char_width = 9;
+  var num_field_width = max_num_length + 2*char_width;
+  var name_field_width = max_name_length + 1*char_width;
+  var pvalue_field_width = max_pvalue_length + 1*char_width;
+  var plus_minus_field_width = has_complement ? 2*char_width : 2*char_width;
+  var non_diagram_width = num_field_width + name_field_width + pvalue_field_width + plus_minus_field_width;
+  var diagram_width = 1000;
+  var pix_per_bp = diagram_width/max_sequence_length;
 
   var body = d3.select("#blocks").append("svg")
-                .attr("width", "1000px")
-                .attr("height", height.toString())
-                .attr("background-color", "lightgrey")
-                .attr("id", "memeSVG")
-                .attr("xmlns", "http://www.w3.org/2000/svg");
-  var x = 0;
+    .attr("width", (diagram_width + non_diagram_width) + "px")
+    .attr("height", height.toString())
+    .attr("background-color", "lightgrey")
+    .attr("id", "memeSVG")
+    .attr("xmlns", "http://www.w3.org/2000/svg");
 
-  for(var motif in bars){
+  // Create the header.
+  var x = 0;
+  var offset = 0;
+  var liney = 20;
+  // .. Name hdr ..
+  body.append("text")
+    .attr("x", offset + num_field_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("Name");
+    offset += num_field_width + name_field_width;
+  // p-value hdr
+  body.append("text")
+    .attr("x", offset + char_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .attr("font-style", "italic")
+    .text("p");
+  body.append("text")
+    .attr("x", offset + 2*char_width)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("-value");
+  offset += pvalue_field_width + plus_minus_field_width;
+  // Motif Location hdr
+  body.append("text")
+    .attr("x", offset)
+    .attr("y", liney)
+    .attr("font-family", "Helvetica, sans-serif")
+    .attr("font-size", "13px")
+    .attr("font-weight", "bold")
+    .text("Motif Location");
+
+  x = 1;
+  for (var seq_name in bars) {
+    if (bars[seq_name]["width"].length == 0 && ! $("rdo_all_seqs").checked) { continue; }
+
     var keys = Object.keys(bars).length;
     var liney = 10 + (x * ((height-20)/keys))
     x += 1;
-    console.log(x);
+    offset = 0;
 
+    // Generate the text fields.
+    // Ordinal text
     body.append("text")
-      .attr("x", 0)
+      .attr("x", offset + num_field_width - 2*char_width)
       .attr("y", liney)
       .attr("dy", ".35em")
-      .text(x + ". " + motif);
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .attr("text-anchor", "end")
+      .text(bars[seq_name]["number"]);
+    offset += num_field_width;
 
+    // Sequence name text
     body.append("text")
-      .attr("x", 80)
+      .attr("x", offset)
       .attr("y", liney)
       .attr("dy", ".35em")
-      .text(bars[motif]["pvalue"]);
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .text(seq_name);
+    offset += name_field_width;
 
+    // p-value text
     body.append("text")
-      .attr("x", 140)
-      .attr("y", liney - 7)
+      .attr("x", offset + pvalue_field_width - char_width)
+      .attr("y", liney)
       .attr("dy", ".35em")
-      .text("+");
+      .attr("font-family", "Helvetica, sans-serif")
+      .attr("font-size", "13px")
+      .attr("text-anchor", "end")
+      .text(bars[seq_name]["pvalue"]);
+    offset += pvalue_field_width;
 
-    body.append("text")
-      .attr("x", 141)
-      .attr("y", liney + 7)
-      .attr("dy", ".35em")
-      .text("-");
+    // +/- text (optional)
+    if (has_complement) {
+      body.append("text")
+	.attr("x", offset+char_width)
+	.attr("y", liney - 7)
+	.attr("dy", ".35em")
+	.attr("font-family", "Helvetica, sans-serif")
+	.attr("font-size", "13px")
+	.text("+");
+      if (revcomp) {
+	body.append("text")
+	  .attr("x", offset+char_width+1)
+	  .attr("y", liney + 7)
+	  .attr("dy", ".35em")
+	  .attr("font-family", "Helvetica, sans-serif")
+	  .attr("font-size", "13px")
+	  .text("-");
+      }
+    }
+    offset += plus_minus_field_width;
 
+    // Generate the base line.
     body.append("line")
-      .attr("x1", 150)
-      .attr("x2", 1000)
+      .attr("x1", offset)
+      .attr("x2", offset + (bars[seq_name]["length"] * pix_per_bp))
       .attr("y1", liney)
       .attr("y2", liney)
-      .attr("stroke-width",1)
+      .attr("stroke-width", 0.5)
       .attr("stroke","black");
 
-    for(var i = 0; i < bars[motif]["width"].length; i++){
-      console.log(bars[motif]["width"][i]);
-      if(bars[motif]["pn"] == "+"){ 
-        body.append("rect")
-          .attr("x", ((bars[motif]["left"][i])*8.5) + 150)
-          .attr("y", liney - bars[motif]["height"][i])
-          .attr("width", (bars[motif]["width"][i]) * 8.5) 
-          .attr("height", bars[motif]["height"][i])
-          .attr("fill", bars[motif]["color"][i]);
-      }else{
-        body.append("rect")
-          .attr("x", ((bars[motif]["left"][i])*8.5) + 150)
-          .attr("y", liney)
-          .attr("width", (bars[motif]["width"][i]) * 8.5) 
-          .attr("height", bars[motif]["height"][i])
-          .attr("fill", bars[motif]["color"][i]);
-      }
+    // Generate the blocks.
+    for(var i = 0; i < bars[seq_name]["width"].length; i++) {
+      if (bars[seq_name]["pn"][i] == undefined) { continue; }
+      body.append("rect")
+        .attr("x", offset + (bars[seq_name]["left"][i] * pix_per_bp) )
+        .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney)
+        .attr("width", bars[seq_name]["width"][i] * pix_per_bp) 
+        .attr("height", bars[seq_name]["height"][i])
+        .attr("fill", bars[seq_name]["color"][i])
+        .attr("fill-opacity", bars[seq_name]["opacity"][i])
+        .attr("stroke-width", 0.5)
+        .attr("stroke","black");
     }
   }
   
   var svg = document.getElementsByTagName("svg")[0].outerHTML;
   var svgBlob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
-  console.log(svgBlob);
   var svgUrl = URL.createObjectURL(svgBlob);
-  console.log(svgUrl);
   var downloadLink = document.createElement("a");
   downloadLink.href = svgUrl;
   downloadLink.download = "meme-motif-locations.svg";
@@ -5538,15 +5755,25 @@ function make_blocks() {
       container.appendChild(help_button(help_topic));
     }
   }
-  function add_svg_button(container, id, buttonText){
-    if(d3 != undefined && navigator.onLine){
-      var button, label;
+  function add_svg_button(container, id, buttonText, help_topic) {
+    if(typeof d3 !== 'undefined' && navigator.onLine){
+      var button, label, new_icon;
       button = document.createElement("button");
       label = document.createTextNode(buttonText);
       button.appendChild(label);
       button.onclick = makeTheSVG;
+      container.appendChild(document.createTextNode("  "));
       container.appendChild(button);
-      console.log('button created');
+      if (help_topic) {
+        container.appendChild(document.createTextNode("\xA0"));
+        container.appendChild(help_button(help_topic));
+      }
+      new_icon = document.createElement("img");
+      new_icon.src = new_icon_src;
+      new_icon.alt = "NEW";
+      new_icon.id = "new_3";
+      container.appendChild(document.createTextNode("  "));
+      container.appendChild(new_icon);
     }
   }
   function add_blocks_header(row, title, nopad, help_topic) {
@@ -5586,7 +5813,7 @@ function make_blocks() {
   add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites", "pop_motif_sites");
   add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites+Scanned Sites", "pop_scanned_sites");
   add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences", "pop_all_sequences");
-  add_svg_button(container, "svgButton", "Generate Downloadable SVG");
+  add_svg_button(container, "svgButton", "Download as SVG", "pop_download_locations");
 
   outer_tbl = document.createElement("div");
   outer_tbl.className = "blocks_outer";
@@ -7499,8 +7726,8 @@ td.on span.substring_on, td.off span.substring_off {
 
     <div class="pop_content" id="pop_seq_name">
       <p>The name of the sequences as given in the FASTA file.</p>
-      <p>The number to the left of the sequence name is the ordinal
-      of the sequence.</p>
+      <p>The number to the left of the sequence name is the position
+      of the sequence in the input sequence file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -7552,10 +7779,25 @@ td.on span.substring_on, td.off span.substring_off {
       <p>Hovering your mouse over a motif site in the motif location 
       block diagram will show its position <i>p</i>-value and other information
       about the site.</p>
-       
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_download_locations">
+      <p>Use this button to download the "Motif Locations" block diagram
+	as a Scalable Vector Graphics (SVG) image suitable for publication.
+      </p>
+      <p>
+        <b>Note: </b>This button will only be present if you are connected
+	to the internet when you load the MEME HTML output into your browser.  
+	An internet connection is required in order for the HTML to load javascript
+	routines used for creating the SVG image.
+      </p>
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motif_location">
       <p>This diagram shows the location of motif sites.</p>
       <p>Each block shows the position and strength of a motif
@@ -7933,7 +8175,7 @@ td.on span.substring_on, td.off span.substring_off {
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
-          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
+          <th>Total Size <div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>

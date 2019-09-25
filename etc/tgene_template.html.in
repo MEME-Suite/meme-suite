@@ -91,7 +91,18 @@
       <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-
+    <div class="pop_content" id="pop_download">
+      <p>Download contents of the "Potential Regulatory Links" table as a 
+	tab-separated values (TSV) file suitable for use with programs 
+	such as Excel or for uploading to programs for gene enrichment
+	analysis (e.g., <a href="http://cbl-gorilla.cs.technion.ac.il">GOrilla</a>)
+	First choose the columns of information you wish to download, then
+	choose how you want the links to be filtered and sorted, using the
+	check boxes and sorting menu on the right.  Then click on this
+	button and the links will be downloaded in a file named "tgene_links.tsv"
+	on your computer.
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_filtering">
       <p>List only potential regulatory links that meet the selected filter criteria below.
 	Select the desired filters below, then click the <b>Update Filter & Sort</b> button located
@@ -198,7 +209,9 @@
       <div>
         <div style="float:left; width:70%">
           <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)
-            &nbsp; &nbsp; &nbsp; &nbsp;<input type="button" value="Download Displayed Links as TSV file" onclick="make_regulatory_links_table(true)">
+            &nbsp; &nbsp; &nbsp; &nbsp;<input type="button" value="Download Displayed Links as TSV file" 
+	       onclick="make_regulatory_links_table(true)"> 
+               &nbsp;<div class="help" onclick="help_popup(this, 'pop_sorting')"></div>
           </h4>
           <div>
           </div>

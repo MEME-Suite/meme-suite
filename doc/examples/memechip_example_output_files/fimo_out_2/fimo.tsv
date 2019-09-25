@@ -1,4 +1,4 @@
 
-# FIMO (Find Individual Motif Occurrences): Version 5.0.5 compiled on Jul  2 2019 at 19:48:54
+# FIMO (Find Individual Motif Occurrences): Version 5.1.0 compiled on Sep 20 2019 at 18:53:25
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif TTATCW memechip_example_output_files/dreme_out/dreme.xml memechip_example_output_files/Klf1.fna
