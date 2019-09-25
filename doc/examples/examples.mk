@@ -128,152 +128,88 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/align_msgs.txt \
   memechip_example_output_files/background \
   memechip_example_output_files/centrimo_out/centrimo.html \
-  memechip_example_output_files/centrimo_out/centrimo.html.orig \
   memechip_example_output_files/centrimo_out/centrimo.tsv \
-  memechip_example_output_files/centrimo_out/centrimo.tsv.orig \
   memechip_example_output_files/centrimo_out/site_counts.txt \
   memechip_example_output_files/combined.meme \
   memechip_example_output_files/dreme_out/dreme.html \
-  memechip_example_output_files/dreme_out/dreme.html.orig \
   memechip_example_output_files/dreme_out/dreme.txt \
-  memechip_example_output_files/dreme_out/dreme.txt.orig \
   memechip_example_output_files/dreme_out/dreme.xml \
-  memechip_example_output_files/dreme_out/dreme.xml.orig \
   memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png \
-  memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png.orig \
   memechip_example_output_files/dreme_out/m01rc_WGGGYGK.png \
-  memechip_example_output_files/dreme_out/m01rc_WGGGYGK.png.orig \
   memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
-  memechip_example_output_files/dreme_out/m02nc_TTATCW.png.orig \
   memechip_example_output_files/dreme_out/m02rc_WGATAA.png \
-  memechip_example_output_files/dreme_out/m02rc_WGATAA.png.orig \
   memechip_example_output_files/dreme_tomtom_out/tomtom.html \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.html.orig \
   memechip_example_output_files/dreme_tomtom_out/tomtom.tsv \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.tsv.orig \
   memechip_example_output_files/dreme_tomtom_out/tomtom.xml \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.xml.orig \
   memechip_example_output_files/fimo_out_1/cisml.xml \
   memechip_example_output_files/fimo_out_1/fimo.gff \
   memechip_example_output_files/fimo_out_1/fimo.html \
-  memechip_example_output_files/fimo_out_1/fimo.html.orig \
   memechip_example_output_files/fimo_out_1/fimo.tsv \
-  memechip_example_output_files/fimo_out_1/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_1/fimo.xml \
-  memechip_example_output_files/fimo_out_1/fimo.xml.orig \
   memechip_example_output_files/fimo_out_2/cisml.xml \
   memechip_example_output_files/fimo_out_2/fimo.gff \
   memechip_example_output_files/fimo_out_2/fimo.html \
-  memechip_example_output_files/fimo_out_2/fimo.html.orig \
   memechip_example_output_files/fimo_out_2/fimo.tsv \
-  memechip_example_output_files/fimo_out_2/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_2/fimo.xml \
-  memechip_example_output_files/fimo_out_2/fimo.xml.orig \
   memechip_example_output_files/fimo_out_3/cisml.xml \
   memechip_example_output_files/fimo_out_3/fimo.gff \
   memechip_example_output_files/fimo_out_3/fimo.html \
-  memechip_example_output_files/fimo_out_3/fimo.html.orig \
   memechip_example_output_files/fimo_out_3/fimo.tsv \
-  memechip_example_output_files/fimo_out_3/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_3/fimo.xml \
-  memechip_example_output_files/fimo_out_3/fimo.xml.orig \
   memechip_example_output_files/fimo_out_4/cisml.xml \
   memechip_example_output_files/fimo_out_4/fimo.gff \
   memechip_example_output_files/fimo_out_4/fimo.html \
-  memechip_example_output_files/fimo_out_4/fimo.html.orig \
   memechip_example_output_files/fimo_out_4/fimo.tsv \
-  memechip_example_output_files/fimo_out_4/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_4/fimo.xml \
-  memechip_example_output_files/fimo_out_4/fimo.xml.orig \
   memechip_example_output_files/fimo_out_5/cisml.xml \
   memechip_example_output_files/fimo_out_5/fimo.gff \
   memechip_example_output_files/fimo_out_5/fimo.html \
-  memechip_example_output_files/fimo_out_5/fimo.html.orig \
   memechip_example_output_files/fimo_out_5/fimo.tsv \
-  memechip_example_output_files/fimo_out_5/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_5/fimo.xml \
-  memechip_example_output_files/fimo_out_5/fimo.xml.orig \
   memechip_example_output_files/fimo_out_6/cisml.xml \
   memechip_example_output_files/fimo_out_6/fimo.gff \
   memechip_example_output_files/fimo_out_6/fimo.html \
-  memechip_example_output_files/fimo_out_6/fimo.html.orig \
   memechip_example_output_files/fimo_out_6/fimo.tsv \
-  memechip_example_output_files/fimo_out_6/fimo.tsv.orig \
   memechip_example_output_files/fimo_out_6/fimo.xml \
-  memechip_example_output_files/fimo_out_6/fimo.xml.orig \
   memechip_example_output_files/Klf1.fna \
   memechip_example_output_files/meme-chip.html \
-  memechip_example_output_files/meme-chip.html.orig \
   memechip_example_output_files/meme_out/logo1.eps \
-  memechip_example_output_files/meme_out/logo1.eps.orig \
   memechip_example_output_files/meme_out/logo1.png \
-  memechip_example_output_files/meme_out/logo1.png.orig \
   memechip_example_output_files/meme_out/logo2.eps \
-  memechip_example_output_files/meme_out/logo2.eps.orig \
   memechip_example_output_files/meme_out/logo2.png \
-  memechip_example_output_files/meme_out/logo2.png.orig \
   memechip_example_output_files/meme_out/logo3.eps \
-  memechip_example_output_files/meme_out/logo3.eps.orig \
   memechip_example_output_files/meme_out/logo3.png \
-  memechip_example_output_files/meme_out/logo3.png.orig \
   memechip_example_output_files/meme_out/logo_rc1.eps \
-  memechip_example_output_files/meme_out/logo_rc1.eps.orig \
   memechip_example_output_files/meme_out/logo_rc1.png \
-  memechip_example_output_files/meme_out/logo_rc1.png.orig \
   memechip_example_output_files/meme_out/logo_rc2.eps \
-  memechip_example_output_files/meme_out/logo_rc2.eps.orig \
   memechip_example_output_files/meme_out/logo_rc2.png \
-  memechip_example_output_files/meme_out/logo_rc2.png.orig \
   memechip_example_output_files/meme_out/logo_rc3.eps \
-  memechip_example_output_files/meme_out/logo_rc3.eps.orig \
   memechip_example_output_files/meme_out/logo_rc3.png \
-  memechip_example_output_files/meme_out/logo_rc3.png.orig \
   memechip_example_output_files/meme_out/meme.html \
-  memechip_example_output_files/meme_out/meme.html.orig \
   memechip_example_output_files/meme_out/meme.txt \
-  memechip_example_output_files/meme_out/meme.txt.orig \
   memechip_example_output_files/meme_out/meme.xml \
-  memechip_example_output_files/meme_out/meme.xml.orig \
   memechip_example_output_files/meme_tomtom_out/tomtom.html \
-  memechip_example_output_files/meme_tomtom_out/tomtom.html.orig \
   memechip_example_output_files/meme_tomtom_out/tomtom.tsv \
-  memechip_example_output_files/meme_tomtom_out/tomtom.tsv.orig \
   memechip_example_output_files/meme_tomtom_out/tomtom.xml \
-  memechip_example_output_files/meme_tomtom_out/tomtom.xml.orig \
   memechip_example_output_files/motif_alignment.txt \
-  memechip_example_output_files/motif_alignment.txt.orig \
   memechip_example_output_files/progress_log.txt \
-  memechip_example_output_files/progress_log.txt.orig \
   memechip_example_output_files/seqs-centered \
   memechip_example_output_files/seqs-discarded \
   memechip_example_output_files/seqs-sampled \
   memechip_example_output_files/seqs-shuffled \
   memechip_example_output_files/spamo_out_1/spamo.html \
-  memechip_example_output_files/spamo_out_1/spamo.html.orig \
   memechip_example_output_files/spamo_out_1/spamo.tsv \
-  memechip_example_output_files/spamo_out_1/spamo.tsv.orig \
   memechip_example_output_files/spamo_out_2/spamo.html \
-  memechip_example_output_files/spamo_out_2/spamo.html.orig \
   memechip_example_output_files/spamo_out_2/spamo.tsv \
-  memechip_example_output_files/spamo_out_2/spamo.tsv.orig \
   memechip_example_output_files/spamo_out_3/spamo.html \
-  memechip_example_output_files/spamo_out_3/spamo.html.orig \
   memechip_example_output_files/spamo_out_3/spamo.tsv \
-  memechip_example_output_files/spamo_out_3/spamo.tsv.orig \
   memechip_example_output_files/spamo_out_4/spamo.html \
-  memechip_example_output_files/spamo_out_4/spamo.html.orig \
   memechip_example_output_files/spamo_out_4/spamo.tsv \
-  memechip_example_output_files/spamo_out_4/spamo.tsv.orig \
   memechip_example_output_files/spamo_out_5/spamo.html \
-  memechip_example_output_files/spamo_out_5/spamo.html.orig \
   memechip_example_output_files/spamo_out_5/spamo.tsv \
-  memechip_example_output_files/spamo_out_5/spamo.tsv.orig \
   memechip_example_output_files/spamo_out_6/spamo.html \
-  memechip_example_output_files/spamo_out_6/spamo.html.orig \
   memechip_example_output_files/spamo_out_6/spamo.tsv \
-  memechip_example_output_files/spamo_out_6/spamo.tsv.orig \
   memechip_example_output_files/summary.tsv \
-  memechip_example_output_files/summary.tsv.orig \
   momo_example_output_files/Kxxxxx_S79.9_Dxxxxx.png \
   momo_example_output_files/Kxxxxx_S79.9_Pxxxxx.png \
   momo_example_output_files/Kxxxxx_S79.9_xxxxxK.png \

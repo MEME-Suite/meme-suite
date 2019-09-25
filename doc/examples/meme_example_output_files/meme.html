@@ -210,7 +210,7 @@
             "re": 24.8,
             "llr": 241,
             "bt": 8.86057,
-            "time": 0.603784,
+            "time": 0.590065,
             "psm": [
               [-102, -1045, -1045, 156], [156, -1045, -156, -202], 
               [-1045, 225, -1045, -1045], [-1045, -1045, -1045, 179], 
@@ -368,7 +368,7 @@
             "re": 60.9,
             "llr": 169,
             "bt": 9.9419,
-            "time": 1.138918,
+            "time": 1.117102,
             "psm": [
               [-865, -865, -865, 178], [-865, -865, -865, 178], 
               [-865, -865, 125, 79], [-865, 225, -865, -865], 
@@ -486,7 +486,7 @@
             "re": 40.0,
             "llr": 166,
             "bt": 8.32394,
-            "time": 1.609748,
+            "time": 1.581217,
             "psm": [
               [-923, 166, -923, 20], [-80, -923, -923, 152], 
               [-80, -923, -33, 120], [-923, 125, 125, -923], 
@@ -5534,8 +5534,8 @@ var makeTheSVG = function() {
     var far = numbers[i].nextSibling.nextSibling.nextSibling.children[0].children;
     var seq_len = data.sequence_db.sequences[i].length;
 
-    font = "13px Helvetica, sans-serif";
     // Measure text of numbers, names and p-values in pixels and save the max.
+    font = "13px Helvetica, sans-serif";
     var seq_num_length = MeasureText(font, seq_num + ".");
     var seq_name_length = MeasureText(font, seq_name);
     var pvalue_length = MeasureText(font, pvalue);
