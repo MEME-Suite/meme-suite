@@ -91,7 +91,7 @@
     Java servlets, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
     The SOAP services are provided through
     <a href="http://tomcat.apache.org/">Tomcat</a>
-    and <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>, and you should
+    and <a href="https://sourceforge.net/projects/opaltoolkit/">Opal</a>, and you should
     consult the Tomcat and Opal documentation if you wish to install a MEME Suite webserver.
     In addition, the web server requires that a batch scheduler be installed, 
     and SGE and PBS are known to work.
@@ -744,7 +744,7 @@
 
         <p>
         If you wish to build and install your own MEME Suite SOAP services you must
-        have successfully installed and configured <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
+        have successfully installed and configured <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
         </p>
         <p>You must set the environment variable CATALINA_HOME to the path to the root directory of
         <a href="http://tomcat.apache.org/">Tomcat</a>. This can often be done by editing the file
@@ -752,7 +752,7 @@
         <div class="command_list">export CATALINA_HOME=<span class="flat">/opt/apache-tomcat</span><span class="pdat">TOMCAT path</span></div>
 
         <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
-        of the webservice deploy folder for <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>.
+        of the webservice deploy folder for <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
         The value may be relative to CATALINA_HOME or absolute. If no value is
         provided then it will point to a folder called <code>deploy</code> in CATALINA_HOME.</p>
 
@@ -1247,7 +1247,8 @@
         programs, the website, and the SOAP services. The website, and SOAP
         services will all be served by an installation of <a
           href="http://tomcat.apache.org/">Tomcat</a> with
-        <a href="http://nbcr.ucsd.edu/data/docs/opal/">Opal</a>. This assumes that Opal is
+        <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>. 
+        This assumes that Opal is
         configured to deploy services with configuration files in the default
         location (check <code>opal.deploy.path</code> in 
         <code><span class="pdat">opal distribtion</span>/etc/opal.properties</code> ).</p>
