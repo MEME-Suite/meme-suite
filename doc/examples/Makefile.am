@@ -17,6 +17,7 @@ SEDSPEC = \
 EXAMPLES = \
   glam2-aa-alph.txt \
   glam2-dna-alph.txt \
+	prior30.plib \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
