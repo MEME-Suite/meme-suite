@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.1.0 (Release date: Tue Sep 17 14:22:15 2019 -0700)
+MEME version 5.1.0 (Release date: Wed Sep 25 08:29:03 2019 -0700)
 
 For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
@@ -219,7 +219,7 @@ TACTGTATA[TA][AG][ATC]A[ATC][AC]CA[GT]
 
 
 
-Time  0.59 secs.
+Time  0.62 secs.
 
 ********************************************************************************
 
@@ -398,7 +398,7 @@ TT[GT]C[CG][TAG][CA][AG][GA][AG]G[GT][AC]T[GA][AC][AG][AG]G[AC][GAC][AT][TAC][AC
 
 
 
-Time  1.12 secs.
+Time  1.17 secs.
 
 ********************************************************************************
 
@@ -573,7 +573,7 @@ letter-probability matrix: alength= 4 w= 40 nsites= 6 E= 7.4e+000
 
 
 
-Time  1.58 secs.
+Time  1.65 secs.
 
 ********************************************************************************
 

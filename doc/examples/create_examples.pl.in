@@ -387,7 +387,7 @@ sub tar_examples {
 sub update_makefile {
   # update examples.mk which is included by Makefile.am
   system('echo "EXAMPLE_OUTPUT_FILES = \\\\" > examples.mk');
-  my $cmd = 'find ' . join(' ', @example_dirs) . q( -type f | sed -e 's/^/  /' -e '$q;s/$/ \\\\/' >> examples.mk);
+  my $cmd = 'find ' . join(' ', @example_dirs) . q( -type f ! -iname '*.orig' | sed -e 's/^/  /' -e '$q;s/$/ \\\\/' >> examples.mk);
   system($cmd);
   # must run automake in top level dir
   my $example_area = abs_path(dirname(__FILE__));
