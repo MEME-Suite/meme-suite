@@ -462,7 +462,7 @@
           cluster</b>, which requires one of following batch schedulers:</p>
           <ul>
            <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
-           <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
+           <li>Grid Engine from <a href="http://gridscheduler.sourceforge.net">http://gridscheduler.sourceforge.net</a></li>
           </ul>
       </div>
       <p>[<a href="#top"> Top </a>]</p>
