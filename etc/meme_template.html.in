@@ -10,8 +10,8 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
+    <script src="https://unpkg.com/jspdf@latest/dist/jspdf.min.js"></script>
     <script src="https://d3js.org/d3.v5.min.js"></script>
-<script src="https://unpkg.com/jspdf@latest/dist/jspdf.min.js"></script>
 <!-- FIXME 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 -->
@@ -225,9 +225,25 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_download_motif_locations">
+    <div class="pop_content" id="pop_download_pdf_motif_locations">
       <p>Use this button to download the "Motif Locations" block diagrams
 	as a PDF image suitable for publication.
+      </p>
+      <p>
+	Only the block diagrams currently visible in the inner scrolling 
+	window (below) will be included in the image, and the numbers to
+	the left of each sequence name will not be included in the image.
+	You can change the size of the inner scrolling by moving the bottom
+	of the main document window up and down.  You can display more
+	diagrams by making your browser's font size smaller.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_download_svg_motif_locations">
+      <p>Use this button to download the "Motif Locations" block diagrams
+	as a SVG image use in HTML documents.
       </p>
       <p>
 	Only the block diagrams currently visible in the inner scrolling 

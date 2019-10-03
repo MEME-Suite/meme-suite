@@ -661,20 +661,27 @@ var MeasureText = function(font, text) {
 } // MeasureText
 
 // Function to download the motif block diagram as a PDF or SVG file.
-var downloadBlockDiagram = function() {
-  var make_pdf = true;
-  var make_svg = false;
+function download_PDF_block_diagram() {
+  downloadBlockDiagram(true);
+}
+function download_SVG_block_diagram() {
+  downloadBlockDiagram(false);
+}
+var downloadBlockDiagram = function(
+  make_pdf
+) {
+  var make_svg = ! make_pdf;
 
   // Check that the required javascript was loaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (make_svg && typeof d3 === 'undefined') ) {
-    var id = $("svgButton");
+    var id = make_pdf ? $("pdfButton") : $("svgButton");
     help_popup(id, "pop_offline");
     return;
   }
 
   // jsPDG coordinates are always in points.
-  var points_per_pixel = 0.75;
+  var points_per_pixel = make_pdf ? 0.75 : 1;
   var font_size = 13;
   var legend_font_size = 0.8 * font_size;
 
@@ -783,7 +790,6 @@ var downloadBlockDiagram = function() {
 
   // Set up values for main section.
   var nbars = Object.keys(bars).length;
-  //var nbars = bars.length;
   var height = (nbars+1) * (2*font_size);
   var nmotifs = Object.keys(visible_motifs).length;
   var name_field_width = max_name_width + 1*font_size;
@@ -808,10 +814,13 @@ var downloadBlockDiagram = function() {
   doc.setFontSize(legend_font_size);
   doc.setFont("Courier", "normal");
   var courier_width = doc.getTextWidth("A");
+  if (make_svg) { courier_width *= 1.35; }
   var legend_line_height = 1.2 * legend_font_size;
   var index_field_width = 4.4 * legend_font_size;
-  var symbol_field_width = 4.0 * legend_font_size;
+  var symbol_field_width = (make_pdf ? 4.0 : 5) * legend_font_size;
   var legend_non_consensus_width = index_field_width + symbol_field_width + 3*legend_font_size;
+  var legend_hdr_font = legend_font_size + "pt Helvetica, sans-serif";
+  var consensus_hdr_width = MeasureText(legend_hdr_font, "Motif Consensus") * points_per_pixel + 0.5*legend_font_size;
   var consensus_field_width = doc_width - legend_non_consensus_width - font_size;
   // Get number of characters that will fit in legend consensus field.
   var legend_split_length = Math.floor(consensus_field_width/courier_width);
@@ -826,263 +835,246 @@ var downloadBlockDiagram = function() {
   var legend_height = n_legend_lines * legend_line_height;
   doc_height += legend_height;
 
-  // Now create the final PDF document.
-  doc = new jsPDF(
-    {
-      orientation: 'landscape',
-      unit: 'pt',
-      format: [doc_width, doc_height]
-    }
-  );
+  // Sort the motif indices.
+  var motif_indices = [];
+  var sorted_motif_indices = [];
+  for (motif_index in visible_motifs) {
+    motif_indices.push(Number(motif_index));
+  }
+  sorted_motif_indices = motif_indices.sort(function(a, b){return a-b;});
 
-  // Set the font size for the PDF.
-  doc.setFontSize(font_size);
+  if (make_pdf) {
+    // Now create the final PDF document.
+    doc = new jsPDF(
+      {
+	orientation: 'landscape',
+	unit: 'pt',
+	format: [doc_width, doc_height]
+      }
+    );
 
-  // Create the header.
-  var offset = font_size;
-  var liney = 1.5*font_size;
-  // .. Name hdr ..
-  doc.setFont("Helvetica", "bold");
-  doc.text("Name", offset, liney);
-  offset += name_field_width;
+    // Set the font size for the PDF.
+    doc.setFontSize(font_size);
 
-  // p-value hdr
-  doc.setFont("Helvetica", "bolditalic");
-  doc.text("p", offset + font_size, liney);
-  doc.setFont("Helvetica", "bold");
-  doc.text("-value", offset + 1.7*font_size, liney);
-  offset += pvalue_field_width + plus_minus_field_width;
-
-  // Motif Location hdr
-  doc.text("Motif Locations", offset, liney);
-
-  // Generate the data object for the PDF.
-  liney -= 0.5*font_size;
-  for (var seq_name in bars) {
-    liney += diagram_line_height;
-    offset = font_size;
-
-    //
-    // Generate the text fields.
-    //
-    doc.setFont("Helvetica", "normal");
-
-    var dy = font_size/3.5;
-
-    // Sequence name text
-    doc.text(seq_name, offset, liney + dy);
+    // Create the header.
+    var offset = font_size;
+    var liney = 1.5*font_size;
+    // .. Name hdr ..
+    doc.setFont("Helvetica", "bold");
+    doc.text("Name", offset, liney);
     offset += name_field_width;
 
-    // p-value text
-    doc.text(bars[seq_name]["pvalue"], offset + pvalue_field_width, liney + dy, {align: "right"});
-    offset += pvalue_field_width;
+    // p-value hdr
+    doc.setFont("Helvetica", "bolditalic");
+    doc.text("p", offset + font_size, liney);
+    doc.setFont("Helvetica", "bold");
+    doc.text("-value", offset + 1.7*font_size, liney);
+    offset += pvalue_field_width + plus_minus_field_width;
 
-    // +/- text (optional)
-    if (has_complement) {
-      doc.text("+", offset+1*font_size, liney + dy - font_size/2);
-      if (revcomp) {
-        doc.text("-", offset+1.15*font_size, liney + dy + font_size/2);
+    // Motif Location hdr
+    doc.text("Motif Locations", offset, liney);
+
+    // Generate the data object for the PDF.
+    liney -= 0.5*font_size;
+    var dy = font_size/3.5;
+    for (var seq_name in bars) {
+      liney += diagram_line_height;
+      offset = font_size;
+
+      //
+      // Generate the text fields.
+      //
+      doc.setFont("Helvetica", "normal");
+
+      // Sequence name text
+      doc.text(seq_name, offset, liney + dy);
+      offset += name_field_width;
+
+      // p-value text
+      doc.text(bars[seq_name]["pvalue"], offset + pvalue_field_width, liney + dy, {align: "right"});
+      offset += pvalue_field_width;
+
+      // +/- text (optional)
+      if (has_complement) {
+	doc.text("+", offset+1*font_size, liney + dy - font_size/2);
+	if (revcomp) {
+	  doc.text("-", offset+1.15*font_size, liney + dy + font_size/2);
+	}
+      }
+      offset += plus_minus_field_width;
+
+      // Generate the base line.
+      doc.setLineWidth(0.35);
+      doc.line(offset, liney, offset + (bars[seq_name]["length"] * pix_per_char), liney);
+
+      // Generate the blocks.
+      for (var i = 0; i < bars[seq_name]["width"].length; i++) {
+	if (bars[seq_name]["pn"][i] == undefined) { continue; }
+	rgb = bars[seq_name]["color"][i].split(",").map(Number);
+	var opacity =  bars[seq_name]["opacity"][i]; 
+	if (opacity != 1) { rgb = RGBAtoRGB(rgb, [255,255,255], opacity); }
+	var bar_x = offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char);
+	var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney;
+	doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+	doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, bars[seq_name]["height"][i], 'FD');
       }
     }
-    offset += plus_minus_field_width;
 
-    // Generate the base line.
-    doc.setLineWidth(0.35);
-    doc.line(offset, liney, offset + (bars[seq_name]["length"] * pix_per_char), liney);
+    //
+    // Generate the legend.
+    //
+    if (n_legend_lines > 0) {
+      doc.setFontSize(legend_font_size);
+      dy = 0.8 * legend_font_size;
 
-    // Generate the blocks.
-    for (var i = 0; i < bars[seq_name]["width"].length; i++) {
-      if (bars[seq_name]["pn"][i] == undefined) { continue; }
-      rgb = bars[seq_name]["color"][i].split(",").map(Number);
-      var opacity =  bars[seq_name]["opacity"][i]; 
-      if (opacity != 1) { rgb = RGBAtoRGB(rgb, [255,255,255], opacity); }
-      var bar_x = offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char);
-      var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney;
-      doc.setFillColor(rgb[0], rgb[1], rgb[2]);
-      doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, bars[seq_name]["height"][i], 'FD');
-    }
-  }
-
-  //
-  // Generate the legend.
-  //
-  if (n_legend_lines > 0) {
-    doc.setFontSize(legend_font_size);
-    dy = 0.8 * legend_font_size;
-    font = legend_font_size + "pt Helvetica, sans-serif";
-    var consensus_hdr_width = MeasureText(font, "Motif Consensus") * points_per_pixel + 0.5*legend_font_size;
-
-    // The legend header.
-    var legend_top = liney + legend_font_size;
-    liney += 2.5*legend_font_size;
-    offset = legend_font_size;
-    doc.setFont("Helvetica", "bold");
-    doc.text("Motif", offset, liney);
-    offset += index_field_width + legend_font_size;
-    doc.text("Symbol", offset, liney);
-    offset += symbol_field_width + legend_font_size;
-    doc.text("Motif Consensus", offset, liney);
-    liney -= 0.5*legend_font_size;
-    liney += legend_line_height;
-
-    // Sort the motif indices.
-    var motif_indices = [];
-    var sorted_motif_indices = [];
-    for (motif_index in visible_motifs) {
-      motif_indices.push(Number(motif_index));
-    }
-    sorted_motif_indices = motif_indices.sort(function(a, b){return a-b;});
-
-    for (var i=0; i<motif_indices.length; i++) {
-      //motif_index = sorted_motif_indices[i].toString();
-      motif_index = sorted_motif_indices[i];
+      // The legend header.
+      var legend_top = liney + legend_font_size;
+      liney += 2.5*legend_font_size;
       offset = legend_font_size;
-
-      // Motif Name
-      doc.setFont("Helvetica", "normal");
-      var motif_index_string = (motif_index+1).toString();
-      motif_index_string = motif_index_string + ".";
-      var dx = 2.5 * legend_font_size;
-      doc.text(motif_index_string, offset+dx, liney+dy, {align: "right"});
+      doc.setFont("Helvetica", "bold");
+      doc.text("Motif", offset, liney);
       offset += index_field_width + legend_font_size;
-
-      // Motif Symbol
-      motif_length = data.motifs[motif_index].len;
-      rgb = visible_motifs[motif_index].split(",").map(Number);
-      var bar_x = offset;
-      var bar_y = liney;
-      doc.setFillColor(rgb[0], rgb[1], rgb[2]);
-      doc.rect(bar_x, bar_y, symbol_field_width*(motif_length/max_motif_length), legend_font_size, 'FD');
+      doc.text("Symbol", offset, liney);
       offset += symbol_field_width + legend_font_size;
+      doc.text("Motif Consensus", offset, liney);
+      liney -= 0.5*legend_font_size;
+      liney += legend_line_height;
 
-      // Motif Consensus Sequence
-      doc.setFont("Courier", "normal");
-      var motif_consensus = data.motifs[motif_index].id;
-      doc.text(motif_consensus, offset, liney+dy, {maxWidth: legend_split_length*courier_width});
-      liney += Math.ceil(motif_length/legend_split_length) * legend_line_height;
-    }
+      for (var i=0; i<motif_indices.length; i++) {
+	motif_index = sorted_motif_indices[i];
+	offset = legend_font_size;
 
-    // Draw box around legend.
-    doc.rect(
-      0.5 * legend_font_size, 
-      legend_top + 0.5*legend_font_size, 
-      Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width),
-      legend_height - 0.5*legend_font_size
-    );
-  } // legend
+	// Motif Name
+	doc.setFont("Helvetica", "normal");
+	var motif_index_string = (motif_index+1).toString();
+	motif_index_string = motif_index_string + ".";
+	var dx = 2.5 * legend_font_size;
+	doc.text(motif_index_string, offset+dx, liney+dy, {align: "right"});
+	offset += index_field_width + legend_font_size;
 
-  doc.save('motif_locations.pdf');
+	// Motif Symbol
+	motif_length = data.motifs[motif_index].len;
+	rgb = visible_motifs[motif_index].split(",").map(Number);
+	var bar_x = offset;
+	var bar_y = liney;
+	doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+	doc.rect(bar_x, bar_y, symbol_field_width*(motif_length/max_motif_length), legend_font_size, 'FD');
+	offset += symbol_field_width + legend_font_size;
 
-  //FIXME
-  if (make_svg) {
+	// Motif Consensus Sequence
+	doc.setFont("Courier", "normal");
+	var motif_consensus = data.motifs[motif_index].id;
+	doc.text(motif_consensus, offset, liney+dy, {maxWidth: legend_split_length*courier_width});
+	liney += Math.ceil(motif_length/legend_split_length) * legend_line_height;
+      }
+
+      // Draw box around legend.
+      doc.rect(
+	0.5 * legend_font_size, 
+	legend_top + 0.5*legend_font_size, 
+	Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width),
+	legend_height - 0.5*legend_font_size
+      );
+    } // legend
+
+    doc.save('motif_locations.pdf');
+  } else {
+    // Download an SVG document.
     var char_width = font_size;
 
     var body = d3.select("#blocks").append("svg")
-      .attr("width", (diagram_width + non_diagram_width) + "px")
-      .attr("height", height.toString())
+      .attr("width", (diagram_width + non_diagram_width) + "pt")
+      .attr("height", doc_height.toString())
       .attr("background-color", "lightgrey")
       .attr("id", "memeSVG")
       .attr("xmlns", "http://www.w3.org/2000/svg");
 
     // Create the header.
-  var num_field_width;
     var x = 0;
-    var offset = 0;
-    var liney = 20;
+    var offset = font_size;
+    var liney = 1.5*font_size;
+
     // .. Name hdr ..
     body.append("text")
-      .attr("x", offset + num_field_width)
+      .attr("x", offset)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
-      .attr("font-size", "13px")
+      .attr("font-size", font_size+"pt")
       .attr("font-weight", "bold")
       .text("Name");
-      offset += num_field_width + name_field_width;
+      offset += name_field_width;
+
     // p-value hdr
     body.append("text")
-      .attr("x", offset + char_width)
+      .attr("x", offset + font_size)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
-      .attr("font-size", "13px")
+      .attr("font-size", font_size+"pt")
       .attr("font-weight", "bold")
       .attr("font-style", "italic")
       .text("p");
     body.append("text")
-      .attr("x", offset + 2*char_width)
+      .attr("x", offset + 1.7*font_size)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
-      .attr("font-size", "13px")
+      .attr("font-size", font_size+"pt")
       .attr("font-weight", "bold")
       .text("-value");
-    offset += pvalue_field_width + plus_minus_field_width;
+    offset += pvalue_field_width + plus_minus_field_width + font_size;
+
     // Motif Location hdr
     body.append("text")
       .attr("x", offset)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
-      .attr("font-size", "13px")
+      .attr("font-size", font_size+"pt")
       .attr("font-weight", "bold")
       .text("Motif Locations");
 
     // Generate the data for the SVG.
-    x = 1;
+    var dy = font_size/3.5;
+    liney -= 0.5*font_size;
     for (var seq_name in bars) {
-      var liney = 10 + (x * ((height-20)/nbars))
-      x += 1;
-      offset = 0;
+      liney += diagram_line_height;
+      offset = font_size;
 
+      //
       // Generate the text fields.
-      // Ordinal text
-  //FIXME: This is no longer being printed.
-      body.append("text")
-	//.attr("x", offset + num_field_width - 2*char_width)
-	.attr("x", offset + num_field_width - 1*char_width)
-	.attr("y", liney)
-	.attr("dy", ".35em")
-	.attr("font-family", "Helvetica, sans-serif")
-	.attr("font-size", "13px")
-	.attr("text-anchor", "end")
-	//.text(bars[seq_name]["number"]);
-	.text(bars[seq_name][" "]);
-      offset += num_field_width;
+      //
 
       // Sequence name text
       body.append("text")
 	.attr("x", offset)
-	.attr("y", liney)
-	.attr("dy", ".35em")
+	.attr("y", liney + dy)
 	.attr("font-family", "Helvetica, sans-serif")
-	.attr("font-size", "13px")
+	.attr("font-size", font_size+"pt")
 	.text(seq_name);
       offset += name_field_width;
 
       // p-value text
       body.append("text")
-	.attr("x", offset + pvalue_field_width)
-	.attr("y", liney)
-	.attr("dy", ".35em")
+	.attr("x", offset + font_size + pvalue_field_width)
+	.attr("y", liney + dy)
 	.attr("font-family", "Helvetica, sans-serif")
-	.attr("font-size", "13px")
+	.attr("font-size", font_size+"pt")
 	.attr("text-anchor", "end")
 	.text(bars[seq_name]["pvalue"]);
-      offset += pvalue_field_width;
+      offset += pvalue_field_width + font_size;
 
       // +/- text (optional)
       if (has_complement) {
 	body.append("text")
-	  .attr("x", offset+2*char_width)
-	  .attr("y", liney - 7)
-	  .attr("dy", ".35em")
+	  .attr("x", offset+font_size)
+	  .attr("y", liney + dy - font_size/2)
 	  .attr("font-family", "Helvetica, sans-serif")
-	  .attr("font-size", "13px")
+	  .attr("font-size", font_size+"pt")
 	  .text("+");
 	if (revcomp) {
 	  body.append("text")
-	    .attr("x", offset+2*char_width+1)
-	    .attr("y", liney + 7)
-	    .attr("dy", ".35em")
+	    .attr("x", offset+1.15*font_size)
+	    .attr("y", liney + dy + font_size/2)
 	    .attr("font-family", "Helvetica, sans-serif")
-	    .attr("font-size", "13px")
+	    .attr("font-size", font_size+"pt")
 	    .text("-");
 	}
       }
@@ -1101,29 +1093,122 @@ var downloadBlockDiagram = function() {
       for (var i = 0; i < bars[seq_name]["width"].length; i++) {
 	if (bars[seq_name]["pn"][i] == undefined) { continue; }
 	body.append("rect")
-	  .attr("x", offset + (bars[seq_name]["left"][i] * pix_per_char) )
+	  .attr("x", offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char) )
 	  .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney)
-	  .attr("width", bars[seq_name]["width"][i] * pix_per_char) 
+	  .attr("width", bars[seq_name]["width"][i] * x_scale_factor * pix_per_char) 
 	  .attr("height", bars[seq_name]["height"][i])
-	  .attr("fill", bars[seq_name]["color"][i])
+	  .attr("fill", "rgb("+bars[seq_name]["color"][i] + ")")
 	  .attr("fill-opacity", bars[seq_name]["opacity"][i])
 	  .attr("stroke-width", 0.5)
 	  .attr("stroke","black");
       }
     }
     
+    //
+    // Generate the legend.
+    //
+    if (n_legend_lines > 0) {
+      dy = 0.8 * legend_font_size;
+
+      // The legend header.
+      liney += legend_font_size;
+      var legend_top = liney + legend_font_size;
+      liney += 2.5*legend_font_size;
+      offset = legend_font_size;
+      body.append("text")
+	.attr("x", offset)
+	.attr("y", liney)
+	.attr("font-family", "Helvetica, sans-serif")
+	.attr("font-size", legend_font_size+"pt")
+        .attr("font-weight", "bold")
+	.text("Motif");
+      offset += index_field_width + legend_font_size;
+      body.append("text")
+	.attr("x", offset)
+	.attr("y", liney)
+	.attr("font-family", "Helvetica, sans-serif")
+	.attr("font-size", legend_font_size+"pt")
+        .attr("font-weight", "bold")
+	.text("Symbol");
+      offset += symbol_field_width + legend_font_size;
+      body.append("text")
+	.attr("x", offset)
+	.attr("y", liney)
+	.attr("font-family", "Helvetica, sans-serif")
+	.attr("font-size", legend_font_size+"pt")
+        .attr("font-weight", "bold")
+	.text("Motif Consensus");
+      liney -= 0.5*legend_font_size;
+      liney += legend_line_height;
+
+      for (var i=0; i<motif_indices.length; i++) {
+	motif_index = sorted_motif_indices[i];
+	offset = legend_font_size;
+
+	// Motif Name
+	var motif_index_string = (motif_index+1).toString();
+	motif_index_string = motif_index_string + ".";
+	var dx = 3.3 * legend_font_size;
+	body.append("text")
+	  .attr("x", offset+dx)
+	  .attr("y", liney+dy)
+	  .attr("font-family", "Helvetica, sans-serif")
+	  .attr("font-size", legend_font_size+"pt")
+	  .attr("text-anchor", "end")
+	  .text(motif_index_string);
+	offset += index_field_width + legend_font_size;
+
+	// Motif Symbol
+	motif_length = data.motifs[motif_index].len;
+	var bar_x = offset;
+	var bar_y = liney;
+	body.append("rect")
+	  .attr("x", bar_x )
+	  .attr("y", liney)
+	  .attr("width", symbol_field_width*(motif_length/max_motif_length)) 
+	  .attr("height", legend_font_size)
+	  .attr("fill", "rgb("+ visible_motifs[motif_index] + ")")
+	  .attr("stroke-width", 0.5)
+	  .attr("stroke","black");
+	offset += symbol_field_width + legend_font_size;
+
+	// Motif Consensus Sequence
+	doc.setFont("Courier", "normal");
+	var motif_consensus = data.motifs[motif_index].id;
+	body.append("text")
+	  .attr("x", offset)
+	  .attr("y", liney+dy)
+	  .attr("font-family", "Courier")
+	  .attr("font-size", legend_font_size+"pt")
+	  .text(motif_consensus);
+	liney += Math.ceil(motif_length/legend_split_length) * legend_line_height;
+      }
+
+      // Draw box around legend.
+      body.append("rect")
+	.attr("x", 0.5 * legend_font_size)
+	.attr("y", legend_top + 0.35*legend_font_size)
+	.attr("width", Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width))
+	.attr("height", legend_height - 0.5*legend_font_size)
+	.attr("fill", "none")
+	.attr("stroke-width", 1)
+	.attr("stroke", "black");
+
+    } // legend
+
     var svg = document.getElementsByTagName("svg")[0].outerHTML;
     var svgBlob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
     var svgUrl = URL.createObjectURL(svgBlob);
     var downloadLink = document.createElement("a");
     downloadLink.href = svgUrl;
     downloadLink.download = "meme-motif-locations.svg";
-    downloadLink.innerHTML = " Right Click => Save As";
+    //downloadLink.innerHTML = " Right Click => Save As";
     document.getElementById("sites_sec").appendChild(downloadLink);
-    //downloadLink.click();
-    //downloadLink.remove();
-    //document.getElementById("memeSVG").remove();
-  }
+    downloadLink.click();
+    downloadLink.remove();
+    document.getElementById("memeSVG").remove();
+
+  } // SVG
 
 };
 
@@ -1148,13 +1233,13 @@ function make_blocks() {
       container.appendChild(help_button(help_topic));
     }
   }
-  function add_svg_button(container, id, buttonText, help_topic) {
+  function add_block_diagram_button(container, id, buttonText, help_topic) {
     var button, label, new_icon;
     button = document.createElement("button");
     button.id = id;
     label = document.createTextNode(buttonText);
     button.appendChild(label);
-    button.onclick = downloadBlockDiagram;
+    button.onclick = (id === "pdfButton") ? download_PDF_block_diagram : download_SVG_block_diagram;
     container.appendChild(document.createTextNode("  "));
     container.appendChild(button);
     if (help_topic) {
@@ -1164,7 +1249,6 @@ function make_blocks() {
     new_icon = document.createElement("img");
     new_icon.src = new_icon_src;
     new_icon.alt = "NEW";
-    new_icon.id = "new_3";
     container.appendChild(document.createTextNode("  "));
     container.appendChild(new_icon);
   }
@@ -1205,7 +1289,8 @@ function make_blocks() {
   add_seqs_filter(container, "rdo_sites_only", true, "Only Motif Sites", "pop_motif_sites");
   add_seqs_filter(container, "rdo_sites_and_scan", false, "Motif Sites+Scanned Sites", "pop_scanned_sites");
   add_seqs_filter(container, "rdo_all_seqs", false, "All Sequences", "pop_all_sequences");
-  add_svg_button(container, "svgButton", "Download Motif Locations", "pop_download_motif_locations");
+  add_block_diagram_button(container, "pdfButton", "Download PDF", "pop_download_pdf_motif_locations");
+  add_block_diagram_button(container, "svgButton", "Download SVG", "pop_download_svg_motif_locations");
 
   outer_tbl = document.createElement("div");
   outer_tbl.className = "blocks_outer";
