@@ -313,7 +313,7 @@ MemeMenu.data = {
         }, {
           "title": "GT-Scan",
           "info": "Learn how to use GT-Scan to identify good targets for CRISPR/Cas and other genome targeting technologies.",
-          "url": "http://bioinformatics.csiro.au/gt-scan/docs/manual",
+          "url": "https://gt-scan.csiro.au/gt-scan/docs/manual",
           "absolute": true
         }, {
           "title": "MEME-ChIP",
