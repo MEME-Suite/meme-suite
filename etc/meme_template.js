@@ -660,28 +660,28 @@ var MeasureText = function(font, text) {
   return text_length;
 } // MeasureText
 
-// Function to download the motif block diagram as a PDF or SVG file.
+// Functions to download the motif block diagram as a PDF or SVG file.
 function download_PDF_block_diagram() {
   downloadBlockDiagram(true);
 }
 function download_SVG_block_diagram() {
   downloadBlockDiagram(false);
 }
+
+// Helper function to download the motif block diagram as a PDF or SVG file.
 var downloadBlockDiagram = function(
   make_pdf
 ) {
-  var make_svg = ! make_pdf;
 
   // Check that the required javascript was loaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
-    (make_svg && typeof d3 === 'undefined') ) {
+    (!make_pdf && typeof d3 === 'undefined') ) {
     var id = make_pdf ? $("pdfButton") : $("svgButton");
     help_popup(id, "pop_offline");
     return;
   }
 
-  // jsPDG coordinates are always in points.
-  var points_per_pixel = make_pdf ? 0.75 : 1;
+  // jsPDF coordinates are always in points.
   var font_size = 13;
   var legend_font_size = 0.8 * font_size;
 
@@ -693,8 +693,8 @@ var downloadBlockDiagram = function(
 
   // Initialize field widths in points by measuring header text.
   var font = "bold " + font_size + "pt Helvetica, sans-serif";
-  var max_name_width = MeasureText(font, "Name") * points_per_pixel;
-  var max_pvalue_width = MeasureText(font, "p-value") * points_per_pixel;
+  var max_name_width = MeasureText(font, "Name");
+  var max_pvalue_width = MeasureText(font, "p-value");
 
   var max_seq_length = 0;		// in characters
   var has_complement = meme_alphabet.has_complement();
@@ -726,8 +726,8 @@ var downloadBlockDiagram = function(
     if (seq_length > max_seq_length) { max_seq_length = seq_length; }
 
     // Measure text of numbers, names and p-values, convert to points and save the max.
-    var seq_name_width = MeasureText(font, seq_name) * points_per_pixel;
-    var pvalue_width = MeasureText(font, pvalue) * points_per_pixel;
+    var seq_name_width = MeasureText(font, seq_name);
+    var pvalue_width = MeasureText(font, pvalue);
     if (seq_name_width > max_name_width) { max_name_width = seq_name_width; }
     if (pvalue_width > max_pvalue_width) { max_pvalue_width = pvalue_width; }
 
@@ -788,53 +788,6 @@ var downloadBlockDiagram = function(
     if (motif_length > max_motif_length) { max_motif_length = motif_length; }
   }
 
-  // Set up values for main section.
-  var nbars = Object.keys(bars).length;
-  var height = (nbars+1) * (2*font_size);
-  var nmotifs = Object.keys(visible_motifs).length;
-  var name_field_width = max_name_width + 1*font_size;
-  var pvalue_field_width = max_pvalue_width + 1*font_size;
-  var plus_minus_field_width = has_complement ? 2*font_size: 1*font_size;
-  var non_diagram_width = name_field_width + pvalue_field_width + plus_minus_field_width;
-  var diagram_width = 400;		// in points
-  var pix_per_char = diagram_width/max_seq_length;
-  var x_scale_factor = data.sequence_db.max_length/100;		// Scale factor comes from function make_block().
-  var diagram_line_height = (height-2*font_size)/nbars; 
-  var doc_width = diagram_width + non_diagram_width + 2*font_size;
-  var doc_height = height + 0.5*font_size;
-
-  // Set up values for the legend.
-  var doc = new jsPDF(			// Temporary doc so we can measure things.
-    {
-      orientation: 'landscape',
-      unit: 'pt',
-      format: [10, 10]
-    }
-  );
-  doc.setFontSize(legend_font_size);
-  doc.setFont("Courier", "normal");
-  var courier_width = doc.getTextWidth("A");
-  if (make_svg) { courier_width *= 1.35; }
-  var legend_line_height = 1.2 * legend_font_size;
-  var index_field_width = 4.4 * legend_font_size;
-  var symbol_field_width = (make_pdf ? 4.0 : 5) * legend_font_size;
-  var legend_non_consensus_width = index_field_width + symbol_field_width + 3*legend_font_size;
-  var legend_hdr_font = legend_font_size + "pt Helvetica, sans-serif";
-  var consensus_hdr_width = MeasureText(legend_hdr_font, "Motif Consensus") * points_per_pixel + 0.5*legend_font_size;
-  var consensus_field_width = doc_width - legend_non_consensus_width - font_size;
-  // Get number of characters that will fit in legend consensus field.
-  var legend_split_length = Math.floor(consensus_field_width/courier_width);
-  // Get number of lines in legend.
-  var n_legend_lines = 0;
-  for (motif_index in visible_motifs) {
-    motif_length = data.motifs[motif_index].len;
-    n_legend_lines += Math.ceil(motif_length/legend_split_length);
-  }
-  if (n_legend_lines > 0) { n_legend_lines += 2; }	// header line + space
-  var legend_width = legend_non_consensus_width + Math.min(legend_split_length, max_motif_length)*courier_width;
-  var legend_height = n_legend_lines * legend_line_height;
-  doc_height += legend_height;
-
   // Sort the motif indices.
   var motif_indices = [];
   var sorted_motif_indices = [];
@@ -843,8 +796,47 @@ var downloadBlockDiagram = function(
   }
   sorted_motif_indices = motif_indices.sort(function(a, b){return a-b;});
 
+  // Set up values for main section.
+  var nbars = Object.keys(bars).length;
+  var height = (nbars+1) * (2.6*font_size);
+  var nmotifs = Object.keys(visible_motifs).length;
+  var name_field_width = max_name_width + font_size;
+  var pvalue_field_width = max_pvalue_width + font_size;
+  var plus_minus_field_width = has_complement ? 2*font_size : font_size;
+  var non_diagram_width = name_field_width + pvalue_field_width + plus_minus_field_width;
+  var diagram_width = 600;
+  var pix_per_char = diagram_width/max_seq_length;
+  var x_scale_factor = data.sequence_db.max_length/100;	// Scale factor comes from function make_block().
+  var diagram_line_height = (height-2*font_size)/nbars; 
+  var doc_width = diagram_width + non_diagram_width + 2*font_size;
+  var doc_height = height + 0.5*font_size;
+
+  // Set up values for the legend.
+  var tmp_font = legend_font_size + "pt Courier, normal";
+  var courier_width = MeasureText(tmp_font, "A");
+
+  var legend_line_height = 1.2 * legend_font_size;
+  var index_field_width = 3 * legend_font_size;
+  var symbol_field_width = 5 * legend_font_size;
+  var legend_non_consensus_width = index_field_width + symbol_field_width + 3*legend_font_size;
+  var legend_hdr_font = legend_font_size + "pt Helvetica, sans-serif";
+  var consensus_hdr_width = MeasureText(legend_hdr_font, "Motif Consensus");
+  var consensus_field_width = doc_width - legend_non_consensus_width - legend_font_size;
+  // Get number of characters that will fit in legend consensus field.
+  var legend_split_length = Math.floor(consensus_field_width/courier_width);
+  // Get number of lines in legend.
+  var n_legend_lines = 0;
+  for (motif_index in visible_motifs) {
+    motif_length = data.motifs[motif_index].len;
+    n_legend_lines += Math.ceil(motif_length/legend_split_length);
+  }
+  if (n_legend_lines > 0) { n_legend_lines += 3; }	// header line + 2*space
+  var legend_width = legend_non_consensus_width + Math.min(legend_split_length, max_motif_length)*courier_width;
+  var legend_height = n_legend_lines * legend_line_height;
+  doc_height += legend_height + 1*font_size;
+
   if (make_pdf) {
-    // Now create the final PDF document.
+    // Now create the PDF document.
     doc = new jsPDF(
       {
 	orientation: 'landscape',
@@ -854,7 +846,7 @@ var downloadBlockDiagram = function(
     );
 
     // Set the font size for the PDF.
-    doc.setFontSize(font_size);
+    doc.setFontSize(1.33*font_size);
 
     // Create the header.
     var offset = font_size;
@@ -868,7 +860,7 @@ var downloadBlockDiagram = function(
     doc.setFont("Helvetica", "bolditalic");
     doc.text("p", offset + font_size, liney);
     doc.setFont("Helvetica", "bold");
-    doc.text("-value", offset + 1.7*font_size, liney);
+    doc.text("-value", offset + 2*font_size, liney);
     offset += pvalue_field_width + plus_minus_field_width;
 
     // Motif Location hdr
@@ -896,7 +888,7 @@ var downloadBlockDiagram = function(
 
       // +/- text (optional)
       if (has_complement) {
-	doc.text("+", offset+1*font_size, liney + dy - font_size/2);
+	doc.text("+", offset+font_size, liney + dy - font_size/2);
 	if (revcomp) {
 	  doc.text("-", offset+1.15*font_size, liney + dy + font_size/2);
 	}
@@ -914,9 +906,9 @@ var downloadBlockDiagram = function(
 	var opacity =  bars[seq_name]["opacity"][i]; 
 	if (opacity != 1) { rgb = RGBAtoRGB(rgb, [255,255,255], opacity); }
 	var bar_x = offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char);
-	var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney;
+	var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - 1.33*bars[seq_name]["height"][i]) : liney;
 	doc.setFillColor(rgb[0], rgb[1], rgb[2]);
-	doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, bars[seq_name]["height"][i], 'FD');
+	doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, 1.33*bars[seq_name]["height"][i], 'FD');
       }
     }
 
@@ -924,12 +916,12 @@ var downloadBlockDiagram = function(
     // Generate the legend.
     //
     if (n_legend_lines > 0) {
-      doc.setFontSize(legend_font_size);
+      doc.setFontSize(1.33*legend_font_size);
       dy = 0.8 * legend_font_size;
 
       // The legend header.
-      var legend_top = liney + legend_font_size;
-      liney += 2.5*legend_font_size;
+      var legend_top = liney + 2*legend_font_size;
+      liney += 4.5*legend_font_size;
       offset = legend_font_size;
       doc.setFont("Helvetica", "bold");
       doc.text("Motif", offset, liney);
@@ -948,7 +940,7 @@ var downloadBlockDiagram = function(
 	doc.setFont("Helvetica", "normal");
 	var motif_index_string = (motif_index+1).toString();
 	motif_index_string = motif_index_string + ".";
-	var dx = 2.5 * legend_font_size;
+	var dx = 3 * legend_font_size;
 	doc.text(motif_index_string, offset+dx, liney+dy, {align: "right"});
 	offset += index_field_width + legend_font_size;
 
@@ -970,21 +962,20 @@ var downloadBlockDiagram = function(
 
       // Draw box around legend.
       doc.rect(
-	0.5 * legend_font_size, 
+	0.5*legend_font_size, 
 	legend_top + 0.5*legend_font_size, 
 	Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width),
-	legend_height - 0.5*legend_font_size
+	legend_height
       );
     } // legend
 
     doc.save('motif_locations.pdf');
+
   } else {
     // Download an SVG document.
-    var char_width = font_size;
-
     var body = d3.select("#blocks").append("svg")
       .attr("width", (diagram_width + non_diagram_width) + "pt")
-      .attr("height", doc_height.toString())
+      .attr("height", (doc_height+legend_font_size).toString())
       .attr("background-color", "lightgrey")
       .attr("id", "memeSVG")
       .attr("xmlns", "http://www.w3.org/2000/svg");
@@ -1006,7 +997,7 @@ var downloadBlockDiagram = function(
 
     // p-value hdr
     body.append("text")
-      .attr("x", offset + font_size)
+      .attr("x", offset + 2*font_size)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
       .attr("font-size", font_size+"pt")
@@ -1014,7 +1005,7 @@ var downloadBlockDiagram = function(
       .attr("font-style", "italic")
       .text("p");
     body.append("text")
-      .attr("x", offset + 1.7*font_size)
+      .attr("x", offset + 3*font_size)
       .attr("y", liney)
       .attr("font-family", "Helvetica, sans-serif")
       .attr("font-size", font_size+"pt")
@@ -1032,8 +1023,8 @@ var downloadBlockDiagram = function(
       .text("Motif Locations");
 
     // Generate the data for the SVG.
-    var dy = font_size/3.5;
     liney -= 0.5*font_size;
+    var dy = font_size/3.5;
     for (var seq_name in bars) {
       liney += diagram_line_height;
       offset = font_size;
@@ -1053,7 +1044,7 @@ var downloadBlockDiagram = function(
 
       // p-value text
       body.append("text")
-	.attr("x", offset + font_size + pvalue_field_width)
+	.attr("x", offset + font_size+ pvalue_field_width)
 	.attr("y", liney + dy)
 	.attr("font-family", "Helvetica, sans-serif")
 	.attr("font-size", font_size+"pt")
@@ -1094,9 +1085,9 @@ var downloadBlockDiagram = function(
 	if (bars[seq_name]["pn"][i] == undefined) { continue; }
 	body.append("rect")
 	  .attr("x", offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char) )
-	  .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - bars[seq_name]["height"][i]) : liney)
+	  .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - 1.33*bars[seq_name]["height"][i]) : liney)
 	  .attr("width", bars[seq_name]["width"][i] * x_scale_factor * pix_per_char) 
-	  .attr("height", bars[seq_name]["height"][i])
+	  .attr("height", 1.33*bars[seq_name]["height"][i])
 	  .attr("fill", "rgb("+bars[seq_name]["color"][i] + ")")
 	  .attr("fill-opacity", bars[seq_name]["opacity"][i])
 	  .attr("stroke-width", 0.5)
@@ -1111,9 +1102,8 @@ var downloadBlockDiagram = function(
       dy = 0.8 * legend_font_size;
 
       // The legend header.
-      liney += legend_font_size;
-      var legend_top = liney + legend_font_size;
-      liney += 2.5*legend_font_size;
+      var legend_top = liney + 2*legend_font_size;
+      liney += 4.5*legend_font_size;
       offset = legend_font_size;
       body.append("text")
 	.attr("x", offset)
@@ -1173,23 +1163,27 @@ var downloadBlockDiagram = function(
 	offset += symbol_field_width + legend_font_size;
 
 	// Motif Consensus Sequence
-	doc.setFont("Courier", "normal");
 	var motif_consensus = data.motifs[motif_index].id;
-	body.append("text")
-	  .attr("x", offset)
-	  .attr("y", liney+dy)
-	  .attr("font-family", "Courier")
-	  .attr("font-size", legend_font_size+"pt")
-	  .text(motif_consensus);
-	liney += Math.ceil(motif_length/legend_split_length) * legend_line_height;
+	var cons_length = motif_consensus.length;
+        var start_index = 0;
+        while (start_index < cons_length) {
+	  body.append("text")
+	    .attr("x", offset)
+	    .attr("y", liney+dy)
+	    .attr("font-family", "Courier")
+	    .attr("font-size", legend_font_size+"pt")
+	    .text(motif_consensus.slice(start_index, Math.min(cons_length, start_index+legend_split_length)))
+	  liney += legend_line_height;
+	  start_index += legend_split_length;
+        }
       }
 
       // Draw box around legend.
       body.append("rect")
-	.attr("x", 0.5 * legend_font_size)
-	.attr("y", legend_top + 0.35*legend_font_size)
+	.attr("x", 0.5*legend_font_size)
+	.attr("y", legend_top + 0.5*legend_font_size)
 	.attr("width", Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width))
-	.attr("height", legend_height - 0.5*legend_font_size)
+	.attr("height", legend_height)
 	.attr("fill", "none")
 	.attr("stroke-width", 1)
 	.attr("stroke", "black");
@@ -1202,7 +1196,6 @@ var downloadBlockDiagram = function(
     var downloadLink = document.createElement("a");
     downloadLink.href = svgUrl;
     downloadLink.download = "meme-motif-locations.svg";
-    //downloadLink.innerHTML = " Right Click => Save As";
     document.getElementById("sites_sec").appendChild(downloadLink);
     downloadLink.click();
     downloadLink.remove();
@@ -1515,7 +1508,7 @@ function action_show_more(e) {
     // first row, so remove and insert an expanded motif before
     table.deleteRow(tr.rowIndex);
     container.insertBefore(expanded_motif, table);
-  } else if (tbody.rows[tbody.rows.length -1] === tr) {
+  } else if (tbody.rows[tbody.rows.length - 1] === tr) {
     // last row, so remove and insert an expanded motif after
     table.deleteRow(tr.rowIndex);
     container.insertBefore(expanded_motif, table.nextSibling);

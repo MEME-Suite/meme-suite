@@ -17,11 +17,12 @@
     <h2>MEME Suite Release Notes</h2>
     <p>
     <hr>
-      <b>MEME version 5.1.0 (September 2019)</b>
+      <b>MEME version 5.1.0 (October 2019)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-	    <li>CisMapper: removed from the MEME-Suite; has been replaced by <b>T-Gene</b>.</li>
+	    <li>CisMapper: removed from the MEME-Suite; has been replaced by <b>T-Gene</b>.
+            </li>
 	    <li>T-Gene: New command line program for improved prediction of the gene targets of transcription factors
                 from BED files containing the genomic locations of possible regulatory elements (typically,
 		a bed file of ChIP-seq peaks).  T-Gene's only other required input is a gene annotation file,
@@ -44,15 +45,17 @@
 		minimum false discovery rate (FDR) required to consider this link statistically significant.
 		All regulatory links predicted by T-Gene are labeled as to whether they are either
 		"closest-TSS" or "closest-locus" links.
-		</li>
+	    </li>
 	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse and Genomes
-		for 8 model organisms: Arabidopsis, Worm, Zebrafish, Fly, Human, Mouse, Rat, and Yeast.</li>
-            <li>The MEME HTML output now allows you to generate an image of the 
-            <b>motif location diagram</b> in a format (PDF) suitable for use in publications.
+		for 8 model organisms: Arabidopsis, Worm, Zebrafish, Fly, Human, Mouse, Rat, and Yeast.
             </li>
-            <li>Centrimo now lists the number of reported regions in the control sequences
-            containing the best match to a motif, and the number of motif matches in the control scoring 
-	    higher than the score threshold.
+            <li>The MEME HTML output now allows you to generate an image of the 
+                <b>motif location diagram</b> as either 1) a PDF image file suitable for use in publications, 
+		or, 2) an SVG (Scalable Vector Graphics) image file suitable for inclusion in HTML documents.
+            </li>
+            <li>CentriMo now lists the number of reported regions in the control sequences
+                containing the best match to a motif, and the number of motif matches in the control scoring 
+	        higher than the score threshold.
             </li>
           </ul>
         </li>
@@ -638,7 +641,7 @@
             <ul>
               <li>
               Improved documentation on background file inputs
-              for AME, MEME, MEME-ChIP, MAST, Centrimo, and Tomtom.
+              for AME, MEME, MEME-ChIP, MAST, CentriMo, and Tomtom.
               </li>
               <li>Added the reverse complement as the alternate ID in iupac2meme.</li>
               <li>Added documentation for meme2images script.</li>

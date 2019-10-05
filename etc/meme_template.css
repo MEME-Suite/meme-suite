@@ -342,6 +342,10 @@ table.blocks_tbl {
   width: 100%;
 }
 
+table.blocks_tbl .blockdiag_name {
+  white-space: nowrap
+}
+
 div.blocks_th_inner {
   position: absolute;
   top: 0;
