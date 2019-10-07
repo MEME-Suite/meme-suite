@@ -51,6 +51,12 @@ int read_bed_file(
   int n_entries = 0;
   STRING_LIST_T *fields;
   while ((line = getline2(bed_file)) != NULL) {
+
+    // Skip lines with an initial '#'. These are comments.
+    if (line[0] == '#') {
+      continue;
+    }
+
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()
 
