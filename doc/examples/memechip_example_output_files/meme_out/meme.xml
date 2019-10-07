@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.1.0" release="Wed Sep 25 08:29:03 2019 -0700">
+<MEME version="5.1.0" release="Sun Oct 06 23:34:50 2019 +0000">
 <training_set primary_sequences="memechip_example_output_files/seqs-centered" primary_count="812" primary_positions="81200" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -1015,7 +1015,7 @@
 </training_set>
 <model>
 <command_line>meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -revcomp -nostatus -mpi </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Timothys-Mac-Mini.local</host>
 <type>zoops</type>
 <nmotifs>3</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -1058,7 +1058,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTGGYY" alt="MEME-1" width="11" sites="316" ic="13.3" re="13.4" llr="2939" p_value="2.9e-1234" e_value="1.9e-287" bayes_threshold="9.06769" elapsed_time="111.959731">
+<motif id="motif_1" name="WGGGTGTGGYY" alt="MEME-1" width="11" sites="316" ic="13.3" re="13.4" llr="2939" p_value="2.9e-1234" e_value="1.9e-287" bayes_threshold="9.06769" elapsed_time="73.338272">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -6577,7 +6577,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="230" ic="11.5" re="11.4" llr="1811" p_value="4.5e-762" e_value="2.0e-031" bayes_threshold="9.35928" elapsed_time="213.215739">
+<motif id="motif_2" name="VWGATAAR" alt="MEME-2" width="8" sites="230" ic="11.5" re="11.4" llr="1811" p_value="4.5e-762" e_value="2.0e-031" bayes_threshold="9.35928" elapsed_time="133.722967">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -9908,7 +9908,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="GNYAGGTGWGKCYTGADRRVW" alt="MEME-3" width="21" sites="25" ic="19.5" re="19.5" llr="337" p_value="5.6e-103" e_value="1.7e+000" bayes_threshold="12.1928" elapsed_time="314.252899">
+<motif id="motif_3" name="GNYAGGTGWGKCYTGADRRVW" alt="MEME-3" width="21" sites="25" ic="19.5" re="19.5" llr="337" p_value="5.6e-103" e_value="1.7e+000" bayes_threshold="12.1928" elapsed_time="192.192193">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

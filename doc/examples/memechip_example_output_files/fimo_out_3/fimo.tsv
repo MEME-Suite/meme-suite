@@ -66,6 +66,6 @@ MA0014.3	PAX5	chr9	113850659	113850670	-	10.5135	9.66e-05	0.971	TAGCATGACCAC
 MA0014.3	PAX5	chr4	119486536	119486547	+	10.4685	9.87e-05	0.972	AGGGGTGACCCC
 MA0014.3	PAX5	chr1	173211323	173211334	+	10.4505	9.96e-05	0.972	CTGCGTGACTGC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.1.0 compiled on Sep 20 2019 at 18:53:25
+# FIMO (Find Individual Motif Occurrences): Version 5.1.0 compiled on Oct  6 2019 at 18:01:01
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_3 --bgfile memechip_example_output_files/background --motif MA0014.3 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna

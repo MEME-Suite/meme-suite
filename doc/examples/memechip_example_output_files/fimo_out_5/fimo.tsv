@@ -115,6 +115,6 @@ MA1063.1	TCP19	chr7	56247931	56247940	+	10.6613	9.49e-05	0.544	AGGAGCCCAC
 MA1063.1	TCP19	chr19	55358655	55358664	-	10.629	9.66e-05	0.549	TGGGTCCCGC
 MA1063.1	TCP19	chr4	132785571	132785580	-	10.6129	9.75e-05	0.549	ACGGACCCAC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.1.0 compiled on Sep 20 2019 at 18:53:25
+# FIMO (Find Individual Motif Occurrences): Version 5.1.0 compiled on Oct  6 2019 at 18:01:01
 # The format of this file is described at http://meme-suite.org/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_5 --bgfile memechip_example_output_files/background --motif MA1063.1 JASPAR2018_CORE_non-redundant.meme memechip_example_output_files/Klf1.fna
