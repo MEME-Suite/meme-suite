@@ -39,6 +39,7 @@ DATAFILES = \
 	Expression/Bj/Cage.gtf \
 	Expression/Ag04450/Cage.gtf \
 	Expression/A549/Cage.gtf \
+	Histone/Sknshra/dummy \
 	Histone/Nhlf/wgEncodeBroadHistoneNhlfH3k27acStdPk.chr21.broadPeak \
 	Histone/Nhlf/wgEncodeBroadHistoneNhlfH3k4me3StdPk.chr21.broadPeak \
 	Histone/Nhek/wgEncodeBroadHistoneNhekH3k27acStdPk.chr21.broadPeak \
