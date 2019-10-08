@@ -34,9 +34,10 @@ if ($#argv < 0) then
 	[-m]		plot maximum runs by any user; default: number of runs
 	[-c]		plot cpu time for all runs; default: number of runs
 	[-s]            plot to screen
-        [-min_date <mon> <year>]        plot only after this
-        [-max_date <mon> <year>]       plot only before this
+        [-min_date <mon> <year>]  plot only after this
+        [-max_date <mon> <year>]  plot only before this
 	[-yearly]	plot yearly totals; default: monthly totals
+	[-png]		output PNG; default: PS
  
         Plot the statistics from a meme-formatted log file.
 
@@ -53,6 +54,7 @@ onintr cleanup
 # get input arguments
 set logfile = ""
 set name = ""
+set out_type = "ps"
 while ("$1" != "")
   switch ($1)
   case -h:
@@ -88,6 +90,9 @@ while ("$1" != "")
     breaksw
   case -yearly: 
     set freq = "YEAR" 
+    breaksw
+  case -png:
+    set out_type = "png"
     breaksw
   default:
     set logfile = $1
@@ -286,15 +291,15 @@ END {
   }
   #printf(")\n") > com;
   printf("%s )\n", xtics) > com;
-  print "set xlabel '", min_year, "-", max_year, "' offset 0,-2 font '1,40'" > com
+  print "set xlabel '", min_year, "-", max_year, "' offset 0,-1 font '0,30'" > com
   if (t == 1) {
-    printf("set ylabel 'USERS / %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'USERS / %s' offset 2,0 font '1,30'\n", freq) > com
   } else if (t == 2) {  
-    printf("set ylabel 'MAX RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'MAX RUNS / %s' offset 2,0 font '1,30'\n", freq) > com
   } else if (t == 3) {  
-    printf("set ylabel 'CPU HOURS / %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'CPU HOURS / %s' offset 2,0 font '1,30'\n", freq) > com
   } else {
-    printf("set ylabel 'RUNS / %s' offset 1,0 font '1,40'\n", freq) > com
+    printf("set ylabel 'RUNS / %s' offset 2,0 font '1,30'\n", freq) > com
   }
   print "set xrange [0:", x, "]" > com
   print "set yrange [0:", ymax, "]" > com
@@ -323,15 +328,15 @@ set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=
 
 # set up for screen or postscript
 if ($?s) then
-  set ps = "-ps _screen_" 
+  set out = "_screen_"
 else
-  set ps = "-ps $pgm$ts$name"
+  set out = "$pgm$ts$name"
 endif
 
 plotgen -f -nocat -color \
   -point $point \
   -file $com \
-  $ps
+  -$out_type $out
 
 cleanup:
 /bin/rm $pgm.$$.*.tmp
