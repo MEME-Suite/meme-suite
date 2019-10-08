@@ -202,6 +202,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 201	JASPAR2018_CORE_non-redundant.meme	MA0305.1	GCR2	GCTTCCH	4.16e-6	5.36e-3	7.53e0	1292	904	904	1808	1.44	371	41.04	583	32.25
 202	JASPAR2018_CORE_non-redundant.meme	MA0788.1	POU3F3	WWTATGCWAATTW	1.88e-5	5.38e-3	7.56e0	287	904	904	1808	1.11	116	12.83	140	7.74
 
-# AME (Analysis of Motif Enrichment): Version 5.0.5 compiled on Jul  2 2019 at 18:43:32
-# The format of this file is described at http://meme-suite.org/doc/ame-output-format.html.
+# AME (Analysis of Motif Enrichment): Version 5.1.0 compiled on Oct  7 2019 at 21:39:48
+# The format of this file is described at http://test.meme-suite.org//doc/ame-output-format.html.
 # ame -oc ame_example_output_files -control --shuffle-- -scoring avg -method fisher Klf1.fna JASPAR2018_CORE_non-redundant.meme
