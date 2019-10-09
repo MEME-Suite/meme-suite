@@ -681,32 +681,18 @@ var downloadBlockDiagram = function(
     return;
   }
 
-  // jsPDF coordinates are always in points.
-  var font_size = 13;
-  var legend_font_size = 0.8 * font_size;
-
   // Determine which lines are visible in the HTML inner scroll window.
   var inner_tbl = $("blocks_scroll");
   var pix_per_sequence = 27;		// (vertical) pixels per sequence diagram line
   var first = Math.round(inner_tbl.scrollTop / pix_per_sequence) + 1;
   var last = first + Math.round(inner_tbl.offsetHeight / pix_per_sequence) - 1;
 
-  // Initialize field widths in points by measuring header text.
-  var font = "bold " + font_size + "pt Helvetica, sans-serif";
-  var max_name_width = MeasureText(font, "Name");
-  var max_pvalue_width = MeasureText(font, "p-value");
-
-  var max_seq_length = 0;		// in characters
-  var has_complement = meme_alphabet.has_complement();
-  var revcomp = data.options["revcomp"];
-
-  // Get the contents of the table while saving the sequences to be printed.
+  // Get the contents of the HTML inner scroll window while saving the sequences to be printed.
   var numbers = document.getElementsByClassName("blockdiag_num");
   var bars = {};
   var visible_motifs = {};
   var seq_index = 0;
   var rgb;
-  font = font_size + "pt Helvetica, sans-serif";
   for (var i=0; i<numbers.length && seq_index < last; i++) {
     var row_node = numbers[i].parentNode;
     // Check if the sequence is displayed in the outer scrolling window.
@@ -723,13 +709,6 @@ var downloadBlockDiagram = function(
     var pvalue = numbers[i].nextSibling.nextSibling.innerHTML;
     var far = numbers[i].nextSibling.nextSibling.nextSibling.children[0].children;
     var seq_length = data.sequence_db.sequences[i].length;
-    if (seq_length > max_seq_length) { max_seq_length = seq_length; }
-
-    // Measure text of numbers, names and p-values, convert to points and save the max.
-    var seq_name_width = MeasureText(font, seq_name);
-    var pvalue_width = MeasureText(font, pvalue);
-    if (seq_name_width > max_name_width) { max_name_width = seq_name_width; }
-    if (pvalue_width > max_pvalue_width) { max_pvalue_width = pvalue_width; }
 
     var seqObj = [];
     seqObj["length"] = seq_length;
@@ -780,6 +759,32 @@ var downloadBlockDiagram = function(
     }
   }
 
+  // jsPDF coordinates are always in points.
+  var font_size = 13;
+  var nbars = Object.keys(bars).length;
+  var legend_font_size = 0.8 * font_size;
+
+  // Initialize field widths in points by measuring header text.
+  var font = "bold " + font_size + "pt Helvetica, sans-serif";
+  var max_name_width = MeasureText(font, "Name");
+  var max_pvalue_width = MeasureText(font, "p-value");
+
+  var max_seq_length = 0;		// in characters
+  var has_complement = meme_alphabet.has_complement();
+  var revcomp = data.options["revcomp"];
+
+  // Measure text of numbers, names and p-values, convert to points and save the max.
+  font = font_size + "pt Helvetica, sans-serif";
+  var seq_name;
+  for (seq_name in bars) {
+    var seq_name_width = MeasureText(font, seq_name);
+    var pvalue_width = MeasureText(font, pvalue);
+    var seq_length = bars[seq_name]["length"];
+    if (seq_length > max_seq_length) { max_seq_length = seq_length; }
+    if (seq_name_width > max_name_width) { max_name_width = seq_name_width; }
+    if (pvalue_width > max_pvalue_width) { max_pvalue_width = pvalue_width; }
+  }
+
   // Get the length in characters of the longest visible motif.
   var max_motif_length = 0;
   var motif_index, motif_length;
@@ -797,14 +802,13 @@ var downloadBlockDiagram = function(
   sorted_motif_indices = motif_indices.sort(function(a, b){return a-b;});
 
   // Set up values for main section.
-  var nbars = Object.keys(bars).length;
   var height = (nbars+1) * (2.6*font_size);
   var nmotifs = Object.keys(visible_motifs).length;
   var name_field_width = max_name_width + font_size;
   var pvalue_field_width = max_pvalue_width + font_size;
   var plus_minus_field_width = has_complement ? 2*font_size : font_size;
   var non_diagram_width = name_field_width + pvalue_field_width + plus_minus_field_width;
-  var diagram_width = 600;
+  var diagram_width = 47 * font_size;
   var pix_per_char = diagram_width/max_seq_length;
   var x_scale_factor = data.sequence_db.max_length/100;	// Scale factor comes from function make_block().
   var diagram_line_height = (height-2*font_size)/nbars; 
@@ -837,9 +841,11 @@ var downloadBlockDiagram = function(
 
   if (make_pdf) {
     // Now create the PDF document.
+    // This next line is necessary because jsPDF silently swaps width and height.
+    var orient = doc_width > doc_height ? 'landscape' : 'portrait';
     doc = new jsPDF(
       {
-	orientation: 'landscape',
+	orientation: orient,
 	unit: 'pt',
 	format: [doc_width, doc_height]
       }
@@ -906,9 +912,9 @@ var downloadBlockDiagram = function(
 	var opacity =  bars[seq_name]["opacity"][i]; 
 	if (opacity != 1) { rgb = RGBAtoRGB(rgb, [255,255,255], opacity); }
 	var bar_x = offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char);
-	var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - 1.33*bars[seq_name]["height"][i]) : liney;
+	var bar_y = (bars[seq_name]["pn"][i] == "+") ? (liney - 0.1*font_size*bars[seq_name]["height"][i]) : liney;
 	doc.setFillColor(rgb[0], rgb[1], rgb[2]);
-	doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, 1.33*bars[seq_name]["height"][i], 'FD');
+	doc.rect(bar_x, bar_y, bars[seq_name]["width"][i] * x_scale_factor * pix_per_char, 0.1*font_size*bars[seq_name]["height"][i], 'FD');
       }
     }
 
@@ -964,7 +970,7 @@ var downloadBlockDiagram = function(
       doc.rect(
 	0.5*legend_font_size, 
 	legend_top + 0.5*legend_font_size, 
-	Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width),
+	Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width + courier_width),
 	legend_height
       );
     } // legend
@@ -1085,9 +1091,9 @@ var downloadBlockDiagram = function(
 	if (bars[seq_name]["pn"][i] == undefined) { continue; }
 	body.append("rect")
 	  .attr("x", offset + (bars[seq_name]["left"][i] * x_scale_factor * pix_per_char) )
-	  .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - 1.33*bars[seq_name]["height"][i]) : liney)
+	  .attr("y", (bars[seq_name]["pn"][i] == "+") ? (liney - 0.1*font_size*bars[seq_name]["height"][i]) : liney)
 	  .attr("width", bars[seq_name]["width"][i] * x_scale_factor * pix_per_char) 
-	  .attr("height", 1.33*bars[seq_name]["height"][i])
+	  .attr("height", 0.1*font_size*bars[seq_name]["height"][i])
 	  .attr("fill", "rgb("+bars[seq_name]["color"][i] + ")")
 	  .attr("fill-opacity", bars[seq_name]["opacity"][i])
 	  .attr("stroke-width", 0.5)
@@ -1182,7 +1188,7 @@ var downloadBlockDiagram = function(
       body.append("rect")
 	.attr("x", 0.5*legend_font_size)
 	.attr("y", legend_top + 0.5*legend_font_size)
-	.attr("width", Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width))
+	.attr("width", Math.max(legend_width, legend_non_consensus_width + consensus_hdr_width + courier_width))
 	.attr("height", legend_height)
 	.attr("fill", "none")
 	.attr("stroke-width", 1)
