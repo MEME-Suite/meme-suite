@@ -1,9 +1,9 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.1.0 (Release date: Mon Oct 07 13:53:53 2019 -0700)
+MEME version 5.1.0 (Release date: Wed Oct 09 15:58:02 2019 -0700)
 
-For further information on how to interpret please access http://test.meme-suite.org/.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -444,7 +444,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus 
+command: meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile memechip_example_output_files/background -dna -revcomp -nostatus -mpi 
 
 model:  mod=         zoops    nmotifs=         3    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -1509,7 +1509,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 316 E= 1.9e-287
 
 
 
-Time 403.54 secs.
+Time 125.30 secs.
 
 ********************************************************************************
 
@@ -2292,7 +2292,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 230 E= 2.0e-031
 
 
 
-Time 750.98 secs.
+Time 232.85 secs.
 
 ********************************************************************************
 
@@ -2486,7 +2486,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 25 E= 1.7e+000
 
 
 
-Time 1082.20 secs.
+Time 333.97 secs.
 
 ********************************************************************************
 
@@ -3398,6 +3398,6 @@ chr19:60889897-60890397          6.95e-01  100
 Stopped because requested number of motifs (3) found.
 ********************************************************************************
 
-CPU: ip-172-31-13-23
+CPU: Newton-2.local
 
 ********************************************************************************

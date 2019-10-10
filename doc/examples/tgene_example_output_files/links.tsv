@@ -704,6 +704,6 @@ ENSG00000236471.1	AF127577.12	ENST00000449746.1	chr21:16439391-16439391	+	0.00	c
 ENSG00000198054.7	DSCR8	ENST00000472602.1	chr21:39527643-39527643	+	0.00	chr21:39511717-39512242	8.53	15401	T	T	H3k4me3	0.00000000	6.934e-01	1.000e+00	9.473e-01	9.424e-01
 ENSG00000183535.5	NCRNA00175	ENST00000485206.1	chr21:46844985-46844985	-	0.00	chr21:46847511-46848050	28.68	2526	T	T	H3k4me3	0.00000000	6.934e-01	1.000e+00	9.473e-01	9.424e-01
 
-# T-Gene (Prediction of Target Genes): Version 5.1.0 compiled on Oct  7 2019 at 21:39:52 
-# The format of this file is described in http://test.meme-suite.org/doc/tgene-output-format.html.
+# T-Gene (Prediction of Target Genes): Version 5.1.0 compiled on Oct  9 2019 at 16:32:10 
+# The format of this file is described in http://meme-suite.orgdoc/tgene-output-format.html.
 # tgene -oc tgene_example_output_files -max-link-distances 500000,1000 -tissues A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf -histone-root Histone -histones H3k27ac,H3k4me3 --rna-source Cage -expression-root Expression --lecat 6 --no-closest-locus -desc 'Predicted links from P300 binding sites to genes on human chromosome 21' P300.chr21.bed gencode.v7.transcripts.chr21.gtf

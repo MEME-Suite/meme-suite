@@ -8,7 +8,7 @@
       var data = {
         "program": "MAST",
         "version": "5.1.0",
-        "release": "Mon Oct 07 13:53:53 2019 -0700",
+        "release": "Wed Oct 09 15:58:02 2019 -0700",
         "cmd": [
           "mast", "-oc", "mast_example_output_files", "-dl",
           "http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score",
@@ -140,7 +140,7 @@
         "motif_dbs": [
           {
             "source": "adh.meme",
-            "last_mod_date": "Mon Oct  7 01:48:57 2019",
+            "last_mod_date": "Wed Oct  2 16:55:32 2019",
             "bg": [
               0.110889, 0.0119884, 0.0499501, 0.054945, 0.0359642, 0.0899097,
               0.0179823, 0.056943, 0.051948, 0.0919077, 0.0269733, 0.0409591,
@@ -352,7 +352,7 @@
         "sequence_dbs": [
           {
             "source": "adh.faa",
-            "last_mod_date": "Mon Oct  7 01:48:57 2019",
+            "last_mod_date": "Wed Oct  2 16:55:32 2019",
             "sequence_count": 33,
             "residue_count": 9996,
             "link": "http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score"
@@ -1628,9 +1628,9 @@
           }
         ],
         "runtime": {
-          "host": "ip-172-31-13-23",
-          "when": "Mon Oct  7 22:43:48 2019",
-          "cycles": 28000,
+          "host": "Newton-2.local",
+          "when": "Wed Oct  9 16:50:47 2019",
+          "cycles": 27691,
           "seconds": 0.028
         }
       };
@@ -6628,7 +6628,6 @@ function make_alpha_bg_table(alph, freqs) {
 }
 
 </script>
-    <script src="https://d3js.org/d3.v5.min.js"></script>
     <script>
 var mast_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var mast_seq_alphabet = (data.sequence_alphabet == null ? mast_alphabet : new Alphabet(data.sequence_alphabet));
@@ -8522,7 +8521,7 @@ td.motif_same {
       </div>
       <p class="spaced">
         For further information on how to interpret these results 
-        <a href="http://test.meme-suite.org/">http://test.meme-suite.org/</a>. <br />
+        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>

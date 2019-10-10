@@ -23,6 +23,6 @@ GNYAGGTGWGKCYTGADRRVW	MA1036.1	0	0.000101794	0.142919	0.100461	8	GTTAGGTGAGGCCTG
 GNYAGGTGWGKCYTGADRRVW	MA1107.1	0	0.000107367	0.150743	0.100461	13	GTTAGGTGAGGCCTGAAGAGT	GGTGGGTGTGGCC	-
 GNYAGGTGWGKCYTGADRRVW	MA1040.1	0	0.000144459	0.202821	0.101376	8	GTTAGGTGAGGCCTGAAGAGT	GTTAGGTA	+
 
-# Tomtom (Motif Comparison Tool): Version 5.1.0 compiled on Oct  7 2019 at 21:39:53
-# The format of this file is described at http://test.meme-suite.org//doc/tomtom-output-format.html.
+# Tomtom (Motif Comparison Tool): Version 5.1.0 compiled on Oct  9 2019 at 16:32:11
+# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme
