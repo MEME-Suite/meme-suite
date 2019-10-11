@@ -690,4 +690,14 @@ echo \
   Run the following commands to compile, test and install meme:
         make   
         make test
-        make install"
+        make install
+
+  Then make sure that the following two directories are added to 
+  your PATH variable:
+        ${prefix}/bin
+        ${prefix}/libexec/meme-${VERSION}
+
+  This can often be done by editing the file named .profile to add 
+  the following line:
+	export PATH=${prefix}/bin:${prefix}/libexec/meme-${VERSION}:\$PATH
+"

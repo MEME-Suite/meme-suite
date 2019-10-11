@@ -130,8 +130,8 @@
     </li>
     <li>Type the following commands
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
           ./configure --prefix=$HOME/meme --with-url=@SITE_URL@ --enable-build-libxml2 --enable-build-libxslt
           make
           make test
@@ -139,11 +139,11 @@
         </div>
     </li>
     <li>Edit your shell configuration file to add <code>$HOME/meme/bin</code>
-    and <code>$HOME/meme/libexec/meme_<script>version_string("VERSION");</script></code>
+    and <code>$HOME/meme/libexec/meme-<script>version_string("VERSION");</script></code>
     to your shell's path. This can often be done by editing the file named
     <code>.profile</code> to add the following line:
     <div class="command_list"
-     >export PATH=$HOME/meme/bin:$PATH      
+     >export PATH=$HOME/meme/bin:$HOME/meme/libexec/meme-<script>version_string("VERSION");</script></code>:$PATH
     </div>
     </li>
     </ol>
@@ -509,7 +509,7 @@
 
       <p>The most common series of commands needed to install a patch are as follows:</p>
       <div class="command_list"
-      >cd meme_<script>version_string("VERSION");</script>
+      >cd meme-<script>version_string("VERSION");</script>
       patch -p1 -i ../PATH_TO_PATCH/patch_<script>version_string("VERSION");</script>_1
       make
       make test
@@ -611,7 +611,7 @@
 
       </dl>
       <p>When installing the website the MEME Suite will put
-      the web archive <code>meme_<script>version_string("VERSION");</script>.war</code>
+      the web archive <code>meme-<script>version_string("VERSION");</script>.war</code>
       in the directory <code>$CATALINA_HOME/webapps</code> and the SQLite library
       <code>sqlite-jdbc-x.x.x.jar</code> in the directory <code>$CATALINA_HOME/lib</code>.</p>
       <p>[<a href="#top"> Top </a>]</p>
@@ -645,8 +645,8 @@
         <p>For example for release <script>version_string("VERSION");</script> you should use the
         commands:</p>
         <div class="command_list"
-        >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-        cd meme_<script>version_string("VERSION");</script>
+        >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+        cd meme-<script>version_string("VERSION");</script>
         </div>
         <p>to expand the tarball and move to the root directory of the distribution.</p>
 
@@ -793,7 +793,7 @@
         will be stored in the <code>bin</code> subdirectory of the
         installation. Supporting utilities are stored in the directory named
         <code>libexec/meme-<span class="pdat">version #</span></code>
-        (e.g., <code>$HOME/meme/libexec/meme_<script>version_string("VERSION");</script></code>)
+        (e.g., <code>$HOME/meme/libexec/meme-<script>version_string("VERSION");</script></code>)
         subdirectory.
         The steps to set your PATH will depend on the shell you use.
         </p>
@@ -801,28 +801,14 @@
         <code>.bash_profile</code> or <code>.profile</code> in your home directory.
         Add the following line to include the primary MEME Suite tools in your search PATH:
         <div class="command_list"
-          >export PATH=<span class="pdat">your install path</span>/bin:$PATH
-        </div>
-        </p>
-
-        <p>If you also want the supporting utilities added to your search PATH,
-        add the following two lines:
-        <div class="command_list"
-	  >export PATH=<span class="pdat">your install path</span>/libexec/meme-<span class="pdat">version #</span>:$PATH
-	  export PATH=<span class="pdat">your install path</span>/bin:$PATH
+          >export PATH=<span class="pdat">your install path</span>/bin:<span class="pdat">your install path</span>/libexec/meme-<span class="pdat">version #</span>:$PATH
         </div>
         </p>
 
         <p>For C shell (aka csh and the similar tcsh) you should edit the file called
         <code>.cshrc</code> (or <code>.tcshrc</code>, if you use tcsh) in your home directory to add the following line:
-        <div class="command_list">setenv PATH <span class="pdat">your install path</span>/bin:${PATH}</div>
+        <div class="command_list">setenv PATH <span class="pdat">your install path</span>/bin:<span class="pdat">your install path</span>/libexec/meme-<span class="pdat">version #</span>:${PATH}</div>
         </p>
-        <p>If you also want the supporting utilities added to your search PATH,
-        add the following two lines:</p>
-        <div class="command_list"
-          >setenv PATH <span class="pdat">your install path</span>/libexec/meme-<span class="pdat">version #</span>:${PATH}
-	  setenv PATH <span class="pdat">your install path</span>/bin:${PATH}
-        </div>
 
       </div>
 
@@ -1112,7 +1098,7 @@
         <td>Sets the URL of the notices file relative to the top directory of the
           webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">notices file name</span>
+            >http://host/meme-<script>version_string("VERSION");</script>/<span class="pdat">notices file name</span>
           </div>
           The notices file is intended to contain important information and is
           displayed to users when they visit the MEME Suite
@@ -1132,7 +1118,7 @@
         <td>The notices file is expected to be called <code>notices.txt</code>
           and is in the top directory of the webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/notices.txt
+            >http://host/meme-<script>version_string("VERSION");</script>/notices.txt
           </div>
         </td>
       </tr>
@@ -1142,7 +1128,7 @@
         <td>Sets the URL of the news file relative to the top directory of the
           webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/<span class="pdat">news file name</span>
+            >http://host/meme-<script>version_string("VERSION");</script>/<span class="pdat">news file name</span>
           </div>
           The news file is intended to contain non-essential news and is
           displayed to users when they visit the MEME Suite
@@ -1164,7 +1150,7 @@
         <td>The news file is expected to be called <code>news.txt</code>
           and is in the top directory of the webapp.
           <div class="command_list"
-            >http://host/meme_<script>version_string("VERSION");</script>/news.txt
+            >http://host/meme-<script>version_string("VERSION");</script>/news.txt
           </div>
         </td>
       </tr>
@@ -1192,9 +1178,9 @@
         <p>Installing MEME command line programs without any web components in
         <span class="popt">/opt/meme</span>. Buttons in the tool outputs will not work.</p>
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script>
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
+          ./configure --prefix=/opt/meme-<script>version_string("VERSION");</script>
           make
           make test
           sudo make install
@@ -1206,9 +1192,9 @@
         <p>Installing MEME command line programs without any web components in /opt/meme. Buttons in
         the tool outputs will submit to the URL: <code>@SITE_URL@</code>.</p>
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
-          ./configure --prefix=/opt/meme_<script>version_string("VERSION");</script> --with-url=@SITE_URL@
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
+          ./configure --prefix=/opt/meme-<script>version_string("VERSION");</script> --with-url=@SITE_URL@
           make
           make test
           sudo make install
@@ -1222,19 +1208,19 @@
         <p>Note that while the compiled tools will be installed to /opt/meme
         the website will be installed to <code>$CATALINA_HOME/webapps</code> in
         the form of a Java web archive 
-        (<code>meme_<script>version_string("VERSION");</script>.war</code>).</p>
+        (<code>meme-<script>version_string("VERSION");</script>.war</code>).</p>
         <p>The URL for the MEME web site will be <code>http://host/meme</code>
         and buttons in the program outputs will submit to that URL. This
         installation will use the MEME SOAP services on
         <a href="@SITE_URL@/opal2/services"
           >@SITE_URL@/opal2/services</a>.</p>
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--prefix=/opt/meme-<script>version_string("VERSION");</script> \
           &nbsp;&nbsp;--enable-web \
-          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
+          &nbsp;&nbsp;--with-url=http://host/meme-<script>version_string("VERSION");</script>
           make
           make test
           make install
@@ -1253,13 +1239,13 @@
         location (check <code>opal.deploy.path</code> in 
         <code><span class="pdat">opal distribtion</span>/etc/opal.properties</code> ).</p>
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--prefix=/opt/meme-<script>version_string("VERSION");</script> \
           &nbsp;&nbsp;--enable-web=http://host/opal2/services \
           &nbsp;&nbsp;--enable-webservice \
-          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script>
+          &nbsp;&nbsp;--with-url=http://host/meme-<script>version_string("VERSION");</script>
           make
           make test
           make install
@@ -1274,13 +1260,13 @@
         is set and the notices and news URLs are set to a location in the
         website root where they can be share by multiple installs.</p>
         <div class="command_list"
-         >tar zxf meme_<script>version_string("VERSION");</script>.tar.gz
-          cd meme_<script>version_string("VERSION");</script>
+         >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
+          cd meme-<script>version_string("VERSION");</script>
           ./configure \
-          &nbsp;&nbsp;--prefix=/opt/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--prefix=/opt/meme-<script>version_string("VERSION");</script> \
           &nbsp;&nbsp;--enable-web=http://host/opal2/services \
           &nbsp;&nbsp;--enable-webservice \
-          &nbsp;&nbsp;--with-url=http://host/meme_<script>version_string("VERSION");</script> \
+          &nbsp;&nbsp;--with-url=http://host/meme-<script>version_string("VERSION");</script> \
           &nbsp;&nbsp;--with-prev-url=http://host/meme_4.9.1 \
           &nbsp;&nbsp;--with-prev-ver=4.9.1 \
           &nbsp;&nbsp;--with-db=/opt/meme_db \
