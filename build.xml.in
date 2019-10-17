@@ -92,7 +92,6 @@
   <target name="build_sequencedb_updater" depends="compile">
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
-
     <jar destfile="updatedb.jar">
       <fileset file="MemeSuite.properties"/>
       <fileset dir="@MYHOME@/website/src">
@@ -147,9 +146,26 @@
         <include name="doc/images/*.ico"/>
         <include name="doc/examples/*.glam2"/>
         <include name="doc/examples/*.meme"/>
-        <include name="doc/examples/small-tide-mod.txt"/>
-        <include name="doc/examples/*/*.*"/>
-        <include name="doc/examples/*/**/*.*"/>
+        <include name="doc/examples/*.plib"/>
+        <include name="doc/examples/*.txt"/>
+        <include name="doc/examples/example-datasets/crp0.fna"/>
+        <include name="doc/examples/example-datasets/Klf1.fna"/>
+        <include name="doc/examples/example-datasets/At.faa"/>
+        <include name="doc/examples/example-datasets/lex0.fna"/>
+        <include name="doc/examples/example-datasets/dpinteract.meme"/>
+        <include name="doc/examples/example-datasets/some_vertebrates.meme"/>
+        <include name="doc/examples/example-datasets/Klf1.meme"/>
+        <include name="doc/examples/example-datasets/dpinteract_subset.meme"/>
+        <include name="doc/examples/example-datasets/mm9_tss_500bp_sampled_1000.fna"/>
+        <include name="doc/examples/example-datasets/P300.chr21.bed"/>
+        <include name="doc/examples/example-datasets/adh.meme"/>
+        <include name="doc/examples/example-datasets/adh.faa"/>
+        <include name="doc/examples/example-datasets/crp0.meme"/>
+        <include name="doc/examples/example-datasets/At.glam2"/>
+        <include name="doc/examples/example-datasets/STRGGTCAN.meme"/>
+        <include name="doc/examples/example-datasets/"/>
+        <include name="doc/examples/**_files/*"/>
+        <include name="doc/examples/**_files/**/*"/>
       </fileset>
     </copy>
     <!-- Copy the server version of the menu-path.js file -->
@@ -191,9 +207,25 @@
         <include name="doc/images/*.ico"/>
         <include name="doc/examples/*.glam2"/>
         <include name="doc/examples/*.meme"/>
-        <include name="doc/examples/small-tide-mod.txt"/>
-        <include name="doc/examples/*/*.*"/>
-        <include name="doc/examples/*/**/*.*"/>
+        <include name="doc/examples/*.plib"/>
+        <include name="doc/examples/*.txt"/>
+        <include name="doc/examples/example-datasets/crp0.fna"/>
+        <include name="doc/examples/example-datasets/Klf1.fna"/>
+        <include name="doc/examples/example-datasets/At.faa"/>
+        <include name="doc/examples/example-datasets/lex0.fna"/>
+        <include name="doc/examples/example-datasets/dpinteract.meme"/>
+        <include name="doc/examples/example-datasets/some_vertebrates.meme"/>
+        <include name="doc/examples/example-datasets/Klf1.meme"/>
+        <include name="doc/examples/example-datasets/dpinteract_subset.meme"/>
+        <include name="doc/examples/example-datasets/mm9_tss_500bp_sampled_1000.fna"/>
+        <include name="doc/examples/example-datasets/P300.chr21.bed"/>
+        <include name="doc/examples/example-datasets/adh.meme"/>
+        <include name="doc/examples/example-datasets/adh.faa"/>
+        <include name="doc/examples/example-datasets/crp0.meme"/>
+        <include name="doc/examples/example-datasets/At.glam2"/>
+        <include name="doc/examples/example-datasets/STRGGTCAN.meme"/>
+        <include name="doc/examples/**_files/*"/>
+        <include name="doc/examples/**_files/**/*"/>
       </fileset>
     </war>
     <delete dir="${temp.dir}"/>

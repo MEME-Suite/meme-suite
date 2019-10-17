@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.1" release="Wed Aug 22 15:26:53 2018 -0700">
+<MEME version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="1890" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="18" control_positions="1890">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -220,7 +220,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/crp0.s -oc results/meme28 -mod oops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus </command_line>
+<command_line>meme common/crp0.s -oc results/meme28 -mod oops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus -mpi </command_line>
 <host>Timothys-iMac.rd.unr.edu</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
@@ -260,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="AHSGYAWWWAAT" alt="MEME-1" width="12" sites="18" ic="9.0" re="8.3" llr="103" p_value="9.5e-002" e_value="9.5e-002" bayes_threshold="6.53916" elapsed_time="0.013165">
+<motif id="motif_1" name="AHSGYAWWWAAT" alt="MEME-1" width="12" sites="18" ic="9.0" re="8.3" llr="103" p_value="9.5e-002" e_value="9.5e-002" bayes_threshold="6.53916" elapsed_time="0.012372">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -743,7 +743,7 @@ A[TAC][GC][GC][CT][AC][AT][AT][TA][AC][ACG][TG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GTGADYDDDNTC" alt="MEME-2" width="12" sites="18" ic="8.5" re="8.7" llr="109" p_value="9.7e-001" e_value="9.7e-001" bayes_threshold="6.53916" elapsed_time="0.019173">
+<motif id="motif_2" name="GTGADYDDDNTC" alt="MEME-2" width="12" sites="18" ic="8.5" re="8.7" llr="109" p_value="9.7e-001" e_value="9.7e-001" bayes_threshold="6.53916" elapsed_time="0.017265">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

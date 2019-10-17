@@ -7,14 +7,14 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.0.1",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.5",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200.fa", "-oc", "results/meme37", "-mod",
           "oops", "-dna", "-revcomp", "-brief", "0", "-nmotifs", "2",
           "-objfun", "cd", "-maxw", "30", "-searchsize", "40000", "-norand",
-          "-nostatus"
+          "-nostatus", "-mpi"
         ],
         "options": {
           "mod": "oops",
@@ -141,7 +141,7 @@
             "re": 10.3,
             "llr": 1434,
             "bt": 9.40269,
-            "time": 4.597152,
+            "time": 3.109109,
             "psm": [
               [74, -94, 2, -37], [-53, -94, 100, -30], [31, 51, -54, -61], 
               [60, -383, -186, 104], [-250, -406, 186, -221], 
@@ -187,7 +187,7 @@
             "re": 8.3,
             "llr": 1155,
             "bt": 9.43658,
-            "time": 8.936220,
+            "time": 5.902192,
             "psm": [
               [-114, -14, -66, 99], [-31, -45, 16, 42], [-31, -7, 69, -62], 
               [-5, 79, -114, -22], [3, 1, -155, 68], [-158, 42, 16, 30], 
@@ -911,6 +911,12 @@ function make_background_source(title, source, text) {
 // Function to create a help button
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
+}
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
 </script>
     <script>
@@ -5778,6 +5784,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -5893,11 +5912,38 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
 </style>
     <style>
 .block_td {

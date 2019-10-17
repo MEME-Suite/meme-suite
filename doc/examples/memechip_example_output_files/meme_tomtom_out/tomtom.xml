@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.0.5" release="Tue Feb 19 19:26:13 2019 -0800">
+<tomtom version="5.1.0" release="Wed Oct 09 15:58:02 2019 -0700">
   <model>
     <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -23,14 +23,14 @@
     </alphabet>
     <strands>both</strands>
     <background from="--query--" A="0.256" C="0.244" G="0.244" T="0.256"/>
-    <host>D-10-19-29-230.dhcp4.washington.edu</host>
-    <when>Tue Aug 27 15:53:23 2019</when>
+    <host>Newton-2.local</host>
+    <when>Wed Oct  9 16:57:14 2019</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Tue Aug 27 15:52:09 2019"/>
+    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Wed Oct  9 16:56:32 2019"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Fri Mar 15 18:02:37 2019"/>
+    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Wed Oct  2 16:55:32 2019"/>
   </target_dbs>
   <queries>
     <motif db="0" id="GNYAGGTGWGKCYTGADRRVW" alt="MEME-3" length="21" nsites="25" evalue="1.7e+000">
@@ -424,5 +424,5 @@
       <target idx="19" rc="n" off="0" pv="1.44e-04" ev="2.03e-01" qv="1.01e-01"/>
     </query>
   </matches>
-  <runtime cycles="21857992" seconds="21.858"/>
+  <runtime cycles="6932986" seconds="6.933"/>
 </tomtom>

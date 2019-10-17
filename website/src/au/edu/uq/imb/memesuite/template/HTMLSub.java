@@ -5,6 +5,10 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 /**
  * This provides a mechanism for storing substitutions that need to be made
@@ -30,6 +34,8 @@ public class HTMLSub implements Cloneable {
   protected HTMLTemplate template;
   /** the replacements for subtemplates */
   protected SortedMap<String,Object> replacements;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.htmlsub");
 
   /**
    * Construct a HTMLSub based on a HTMLTemplate so the output

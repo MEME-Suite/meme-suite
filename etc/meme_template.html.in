@@ -10,7 +10,11 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
-    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script src="http://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
+    <script src="http://meme-suite.org/meme-software/js/jspdf.min.js"></script>
+<!-- This is an alternate source of jspdf
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
+-->
     <script src="meme_template.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
@@ -164,8 +168,8 @@
 
     <div class="pop_content" id="pop_seq_name">
       <p>The name of the sequences as given in the FASTA file.</p>
-      <p>The number to the left of the sequence name is the ordinal
-      of the sequence.</p>
+      <p>The number to the left of the sequence name is the position
+      of the sequence in the input sequence file.</p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -217,10 +221,57 @@
       <p>Hovering your mouse over a motif site in the motif location 
       block diagram will show its position <i>p</i>-value and other information
       about the site.</p>
-       
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_download_pdf_motif_locations">
+      <p>Use this button to download the "Motif Locations" block diagrams
+	as a PDF image suitable for publication.
+      </p>
+      <p>
+	Only the block diagrams currently visible in the inner scrolling 
+	window (below) will be included in the image, and the numbers to
+	the left of each sequence name will not be included in the image.
+	You can change the size of the inner scrolling by moving the bottom
+	of the main document window up and down.  You can display more
+	diagrams by making your browser's font size smaller.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_download_svg_motif_locations">
+      <p>Use this button to download the "Motif Locations" block diagrams
+	as a SVG image use in HTML documents.
+      </p>
+      <p>
+	Only the block diagrams currently visible in the inner scrolling 
+	window (below) will be included in the image, and the numbers to
+	the left of each sequence name will not be included in the image.
+	You can change the size of the inner scrolling by moving the bottom
+	of the main document window up and down.  You can display more
+	diagrams by making your browser's font size smaller.
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_offline">
+      <p>
+        This button will only function if your browser was
+	connected to the internet when you loaded this page.
+      </p>
+      <p>
+	To use this button, make sure your browser is connected to the internet
+	and then reload this page.  (You may need to do a "hard refresh" to clear the cache.
+	On Mac, hold down the Shift key and click the Reload button.
+	On Windows/Linux, hold down Ctrl and press F5.)
+      </p>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motif_location">
       <p>This diagram shows the location of motif sites.</p>
       <p>Each block shows the position and strength of a motif
@@ -598,7 +649,7 @@
           <th class="col_psp">PSP Source <div class="help" data-topic="pop_psp_source"></div></th>
           <th>Alphabet <div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count <div class="help" data-topic="pop_seq_count"></div></th>
-          <th>Total Size<div class="help" data-topic="pop_num_positions"></div></th>
+          <th>Total Size <div class="help" data-topic="pop_num_positions"></div></th>
         </tr>
         <tr>
           <td>Primary Sequences</td>

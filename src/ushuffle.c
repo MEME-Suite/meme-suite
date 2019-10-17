@@ -50,38 +50,38 @@ void set_randfunc(randfunc_t func) {
 // global variables for the Euler algorithm 
 
 static const char *s_ = NULL;
-static int l_ = 0;
-static int k_ = 0;
+static long l_ = 0;
+static long k_ = 0;
 
 typedef struct vertex {
-  int *indices;
-  int n_indices;
-  int i_indices;
-  int intree, next;
-  int i_sequence;
+  long *indices;
+  long n_indices;
+  long i_indices;
+  long intree, next;
+  long i_sequence;
 } vertex;
 
 static vertex *vertices = NULL;
-static int n_vertices;
-static int *indices = NULL;
-static int root;
+static long n_vertices;
+static long *indices = NULL;
+static long root;
 
 // hashtable utility 
 
 typedef struct hentry {
   struct hentry *next;
-  int i_sequence;
-  int i_vertices;
+  long i_sequence;
+  long i_vertices;
 } hentry;
 
 static hentry *entries = NULL;
 static hentry **htable = NULL;
-static int htablesize = 0;
+static long htablesize = 0;
 static double hmagic;
 
-static int hcode(int i_sequence) {
+static long hcode(long i_sequence) {
   double f = 0.0;
-  int i;
+  long i;
 
   for (i = 0; i < k_ - 1; i++) {
     f += s_[i_sequence + i];
@@ -89,10 +89,10 @@ static int hcode(int i_sequence) {
   }
   if (f < 0.0)
     f = -f;
-  return (int) (htablesize * f) % htablesize;
+  return (long) (htablesize * f) % htablesize;
 }
 
-static void hinit(int size) {
+static void hinit(long size) {
   entries = mm_calloc(size, sizeof(hentry));
   htable = mm_calloc(size, sizeof(hentry *));
   htablesize = size;
@@ -107,8 +107,8 @@ static void hcleanup() {
   htablesize = 0;
 }
 
-static void hinsert(int i_sequence) {
-  int code = hcode(i_sequence);
+static void hinsert(long i_sequence) {
+  long code = hcode(i_sequence);
   hentry *e, *e2 = &entries[i_sequence];
 
   for (e = htable[code]; e; e = e->next)
@@ -125,8 +125,8 @@ static void hinsert(int i_sequence) {
 
 // the Euler algorithm 
 
-void ushuffle1(const char *s, int l, int k) {
-  int i, j, n_lets;
+void ushuffle1(const char *s, long l, long k) {
+  long i, j, n_lets;
 
   s_ = s;
   l_ = l;
@@ -158,7 +158,7 @@ void ushuffle1(const char *s, int l, int k) {
   // distribute indices for each vertex 
   if (indices)
     free(indices);
-  indices = mm_calloc((n_lets - 1), sizeof(int));
+  indices = mm_calloc((n_lets - 1), sizeof(long));
   j = 0;
   for (i = 0; i < n_vertices; i++) { // for each vertex 
     vertex *v = &vertices[i];
@@ -178,8 +178,8 @@ void ushuffle1(const char *s, int l, int k) {
   hcleanup();
 }
 
-void permutec(char *t, int l) {
-  int i, j;
+void permutec(char *t, long l) {
+  long i, j;
   char tmp;
 
   for (i = l - 1; i > 0; i--) {
@@ -188,9 +188,9 @@ void permutec(char *t, int l) {
   }
 }
 
-static void permutei(int *t, int l) {
-  int i, j;
-  int tmp;
+static void permutei(long *t, long l) {
+  long i, j;
+  long tmp;
 
   for (i = l - 1; i > 0; i--) {
     j = (*randfunc)() % (i + 1);
@@ -200,7 +200,7 @@ static void permutei(int *t, int l) {
 
 void ushuffle2(char *t) {
   vertex *u, *v;
-  int i, j;
+  long i, j;
 
   // exact copy case 
   if (k_ >= l_) {
@@ -258,7 +258,7 @@ void ushuffle2(char *t) {
   }
 }
 
-void ushuffle(const char *s, char *t, int l, int k) {
+void ushuffle(const char *s, char *t, long l, long k) {
   ushuffle1(s, l, k);
   ushuffle2(t);
 }

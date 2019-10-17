@@ -35,35 +35,6 @@ AC_PATH_PROG(ANT, ant)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname | head -n 1`", [Build host name])
 
-# C# compiler
-AC_PATH_PROG(CSC, csc, no)
-AC_PATH_PROG(MCS, mcs, no)
-AC_PATH_PROG(MONO, mono, no)
-# R command line scripting
-AC_PATH_PROG(RSCRIPT, R, no)
-
-CS="C#"
-if test "x$CSC" = "xno" -a "x$MCS" = "xno"  ; then
-	dnl AC_MSG_ERROR([You need to install a C# compiler])
-	AC_MSG_WARN([No $CS compiler found. CisMapper will not be installed. ])
-fi
-
-if test "x$MCS" = "xno" ; then
-	MCS=$CSC
-fi
-
-if test "x$MONO" = "xno"; then
-	AC_MSG_WARN([No mono runtime found. CisMapper will not be installed. ])
-fi
-
-if test "x$RSCRIPT" = "xno"; then
-	AC_MSG_WARN([No R executable found. CisMapper will not be installed. ])
-fi
-
-AM_CONDITIONAL(CISMAPPER_AVAILABLE, test -f "$MONO" -a -f "$MCS" -a -f "$RSCRIPT")
-
-
-
 # Checks for libraries.
 AC_CHECK_LIB([m], 
              [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
@@ -253,26 +224,6 @@ AC_ARG_ENABLE(
        OPT_FLAGS="";
      fi],
     [])
-
-# get mono info
-AC_ARG_WITH(
-    monodir,
-    [  --with-monodir=MONODIR		Set mono installation path. Default is path of found mono.],
-    [monodir="$withval";
-      MONO="";
-      XBUILD="";
-      AC_PATH_PROG(MONO, mono, [$monodir/bin])
-      AC_CHECK_FILE("$MONO", , 
-        AC_MSG_ERROR(mono not found under user specified directory $monodir!)  )
-      AC_PATH_PROG(XBUILD, xbuild, [$monodir/bin])
-      AC_CHECK_FILE("$XBUILD", , 
-        AC_MSG_ERROR(xbuild not found under user specified directory $monodir!)  )
-     ],
-     [
-       AC_PATH_PROG(MONO, mono)
-       AC_PATH_PROG(XBUILD, xbuild)
-     ]
-)
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
@@ -566,7 +517,6 @@ AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MEME_DIRECTORY="\${prefix}"
 
-AC_SUBST(MCS)
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
 AC_SUBST(MEME_PORT)
@@ -574,7 +524,6 @@ AC_SUBST(MAST_PORT)
 AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
-AC_SUBST(MONO)
 AC_SUBST(XBUILD)
 AC_SUBST(MPICC)
 AC_SUBST(MPIRUN)
@@ -636,7 +585,6 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/libexslt/Makefile \
     src/parallel/Makefile \
-    src/cismapper_mono/Makefile \
     tests/Makefile \
     tests/ame/Makefile \
     tests/centrimo/Makefile \
@@ -666,6 +614,7 @@ AC_CONFIG_FILES([Makefile \
     tests/scaffold/Makefile \
     tests/spamo/Makefile \
     tests/scripts/Makefile \
+    tests/tgene/Makefile \
     tests/tomtom/Makefile \
     tests/web/Makefile \
     website/Makefile \
@@ -720,8 +669,6 @@ echo \
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
-  MONO:                       ${MONO}
-  R:                          ${RSCRIPT}
   XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
@@ -743,4 +690,14 @@ echo \
   Run the following commands to compile, test and install meme:
         make   
         make test
-        make install"
+        make install
+
+  Then make sure that the following two directories are added to 
+  your PATH variable:
+        ${prefix}/bin
+        ${prefix}/libexec/meme-${VERSION}
+
+  This can often be done by editing the file named .profile to add 
+  the following line:
+	export PATH=${prefix}/bin:${prefix}/libexec/meme-${VERSION}:\$PATH
+"

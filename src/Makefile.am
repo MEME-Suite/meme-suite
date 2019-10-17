@@ -22,7 +22,7 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat $(top_builddir)/ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat $(top_builddir)/ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt . parallel cismapper_mono
+SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -54,10 +54,6 @@ USELESS_PROGS = \
   mhmm-io \
   xlate-in
 
-# files linked from the scripts directory
-SYMLINK_FILES = \
-  cismapper
-
 PROGS = \
   ame \
   centrimo \
@@ -69,6 +65,7 @@ PROGS = \
   mcast \
   momo \
   spamo \
+  tgene \
   tomtom
 
 UTILITIES = \
@@ -132,6 +129,8 @@ libcommon_la_SOURCES = \
   array.c \
   array-list.c \
   bates.c \
+  bed.c \
+  bed-io.c \
   binary-search.c \
   binomial.c \
   build-hmm.c \
@@ -149,6 +148,8 @@ libcommon_la_SOURCES = \
   fasta-get-markov.c \
   fitevd.c \
   gendb.c \
+  gtf.c \
+  gtf-io.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -202,6 +203,7 @@ libcommon_la_SOURCES = \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
+  random-variate.c \
   ranksum_test.c \
   ranksum_test.h \
   rdb-matrix.c \
@@ -259,6 +261,10 @@ beadstring_SOURCES = beadstring.c
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
+
+tgene_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+tgene_LDADD = libcommon.la $(LIBXML2_LIBS)
+tgene_SOURCES = tgene.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS)
@@ -536,6 +542,8 @@ EXTRA_DIST = \
   bates.h \
   beadstring.h \
   beadstring-xml.h \
+  bed.h \
+  bed-io.h \
   binary-search.h \
   binomial.h \
   buffer.h \
@@ -589,7 +597,8 @@ EXTRA_DIST = \
   glam2_util.h \
   glam2_version.h \
   gomo_highlight.h \
-  hash.h \
+  gtf.h \
+  gtf-io.h \
   hash_table.h \
   hash_table_string.h \
   heap.h \
@@ -665,6 +674,7 @@ EXTRA_DIST = \
   pssm-distr.h \
   pssm.h \
   qvalue.h \
+  random-variate.h \
   ramen_scan.h \
   ranksum_test.h \
   reservoir.h \

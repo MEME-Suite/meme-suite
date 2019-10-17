@@ -383,6 +383,23 @@ function create_job_detail_cname(item, inputs, even) {
   return create_row(even, item["name"], replace_tokens(text, "!!VALUE!!", document.createTextNode(cname)));
 }
 
+//
+// Use this for text with embedded URLs
+//
+function create_job_detail_span(item, inputs, even) {
+  var cname, text;
+  if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
+    return null;
+  }
+  cname = inputs[item["key"]];
+  
+  if (typeof cname !== "string") throw new Error("Expected string for property value");
+  
+  text = document.createElement("span");
+  text.innerHTML = cname;
+  return create_row(even, item["name"], text);
+}
+
 function create_job_detail_choice(item, inputs, even) {
   var input;
   if (typeof inputs[item["key"]] == "undefined" ||  inputs[item["key"]] == null) {
@@ -523,7 +540,9 @@ function create_job_row(item, inputs, even) {
   } else if (type == "flag") {
     return create_job_detail_flag(item, inputs, even);
   } else if (type == "cname") {
-    return create_job_detail_cname(item, inputs,even);
+    return create_job_detail_cname(item, inputs, even);
+  } else if (type == "span") {
+    return create_job_detail_span(item, inputs, even);
   } else if (type == "filter") {
     return create_job_detail_filter(item, inputs, even);
   }

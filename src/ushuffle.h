@@ -33,12 +33,12 @@
  *	Mon Apr 23 14:35:21 MDT 2007
  */
 
-void ushuffle(const char *s, char *t, int l, int k);
-void ushuffle1(const char *s, int l, int k);
+void ushuffle(const char *s, char *t, long l, long k);
+void ushuffle1(const char *s, long l, long k);
 void ushuffle2(char *t);
 
 typedef long (*randfunc_t)();
 void set_randfunc(randfunc_t randfunc);
 
-void permutec(char *t, int l);	/* for use by test.c */
+void permutec(char *t, long l);	/* for use by test.c */
 #endif

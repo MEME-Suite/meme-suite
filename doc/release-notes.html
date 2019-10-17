@@ -17,25 +17,66 @@
     <h2>MEME Suite Release Notes</h2>
     <p>
     <hr>
-      <b>MEME version 5.0.6</b>
+      <b>MEME version 5.1.0 (October 2019)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li>
-            The MEME HTML output now supports generating a Scaleable Vector Graphics (SVG) file
-            for the motif location diagram.
+	    <li>CisMapper: removed from the MEME-Suite; has been replaced by <b>T-Gene</b>.
             </li>
-            <li>
-            Centrimo now lists the number of reported regions in the control sequences
-            containing the best match to a motif,
-            and the number of motif matches in the control scoring higher than the 
-            score threshold.
+	    <li>T-Gene: New command line program for improved prediction of the gene targets of transcription factors
+                from BED files containing the genomic locations of possible regulatory elements (typically,
+		a bed file of ChIP-seq peaks).  T-Gene's only other required input is a gene annotation file,
+		and computes a statistical, distance-based score for each potential regulatory link
+		between a locus in the BED file and a transcription start site (TSS) of a transcript in the annotation file. 
+		T-Gene can also use a Tissue Panel containing histone modification data and gene expression
+		data for a set of tissue or cell types.  It then computes a statistical score for each
+		link that combines distance with the correlation in histone state at the locus and expression
+		of the gene, achieving higher accuracy than methods based only on distance or correlation.
+		T-Gene also includes a link to the <b>closest</b> TSS to each locus (putative
+		regulatory element) element, and such links have much higher predictive accuracy in 
+		empirical studies.  T-Gene computes <i>p</i>-values for the observed expression/histone correlation by
+		generating a null model based on shuffling the order of the expression tissues
+		relative to the histone tissues.  T-Gene computes the <i>p</i> value for the
+		distance between an RE and a TSS assuming a uniform distribution on the distance:<br>
+		&nbsp;&nbsp;&nbsp;&nbsp;<tt><i>p</i>-value = (distance + RE width) / (maximum distance + RE width)</tt>.<br>
+		T-Gene computes a score that combines Correlation and Distance (<b>CnD <i>p</i>-value</b>)
+		by computing the <i>p</i>-value of the product of the correlation and distance <i>p</i>-values.
+		Finally, T-Gene computes the Q-value of the CND <i>p</i>-value, which is defined as the
+		minimum false discovery rate (FDR) required to consider this link statistically significant.
+		All regulatory links predicted by T-Gene are labeled as to whether they are either
+		"closest-TSS" or "closest-locus" links.
+	    </li>
+	    <li>T-Gene Web Server: added, featuring tissue panels for Human and Mouse and Genomes
+		for 8 model organisms: Arabidopsis, Worm, Zebrafish, Fly, Human, Mouse, Rat, and Yeast.
+            </li>
+            <li>The MEME HTML output now allows you to generate an image of the 
+                <b>motif location diagram</b> as either 1) a PDF image file suitable for use in publications, 
+		or, 2) an SVG (Scalable Vector Graphics) image file suitable for inclusion in HTML documents.
+            </li>
+            <li>CentriMo now lists the number of reported regions in the control sequences
+                containing the best match to a motif, and the number of motif matches in the control scoring 
+	        higher than the score threshold.
             </li>
           </ul>
+        </li>
+        <li><b>Documentation:</b>
+	  <ul>
+	    <li> T-Gene manual.
+	    <li> T-Gene tutorial.
+	  </ul>
+        </li>
+	<li><b>Bug fixes:</b>
+	  <ul>
+            <li>Fixed integer overflow on large sequences in <code>fasta-shuffle-letters</code></li>
+            <li>SpaMo HTML output file: added missing '.eps' extension to Alignment Logo download file.
+          </ul>
+        </li>
       </ul>
+    </p>
+
     <p>
     <hr>
-      <b>MEME version 5.0.5</b>
+      <b>MEME version 5.0.5 (March 2019)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -60,6 +101,9 @@
 	    <li>MoMo: Simplified and improved documentation of MoMo's
 		output format.
 	    </li>
+	    <li>MoMo Web Server: Added a gzipped tar file of the results
+		because the HTML file is not stand-alone--it requires the 
+		log PNG files.</li>
           </ul>
 	</li>
         <li><b>Documentation:</b>
@@ -78,26 +122,12 @@
 	    <li>Fixed FIMO bug: could crash if FASTA sequence header line contained non-ASCII character;
 		now replaces them with underscores.</li>
 	  </ul>
-    <li>
-	  <b>Improvements:</b>
-	  <ul>
-	    <li>MoMo Web Server: Added a gzipped tar file of the results
-		because the HTML file is not stand-alone--it requires the 
-		log PNG files.</li>
-	    <li>MoMo: Upgraded HTML output to use JSON like other MEME Suite 
-		programs, and added help bubbles,
-		improving its layout and readability.  </li>
-	    <li>MoMo: Added PERL-style regular expressions for each 
-		discovered motif in the HTML, TSV and text (MEME) outputs.
-	    <li>MoMo: Simplified and improved documentation of MoMo's
-		output format.</li>
-	  </ul>
     </ul>
     </p>
   
     <p>
     <hr>
-      <b>MEME version 5.0.4</b>
+      <b>MEME version 5.0.4 (January 2019)</b>
       <ul>
 	<li>
 	  Bug fixes:
@@ -150,7 +180,7 @@
 
     <p>
     <hr>
-      <b>MEME version 5.0.3</b>
+      <b>MEME version 5.0.3 (December 2018)</b>
       <ul>
 	<li>
 	  Bug fixes:
@@ -611,7 +641,7 @@
             <ul>
               <li>
               Improved documentation on background file inputs
-              for AME, MEME, MEME-ChIP, MAST, Centrimo, and Tomtom.
+              for AME, MEME, MEME-ChIP, MAST, CentriMo, and Tomtom.
               </li>
               <li>Added the reverse complement as the alternate ID in iupac2meme.</li>
               <li>Added documentation for meme2images script.</li>

@@ -19,11 +19,11 @@ NORMAL_TMPL_FILES = \
 ame.tmpl \
 ame_verify.tmpl \
 centrimo_verify.tmpl \
-cismapper.tmpl \
-cismapper_verify.tmpl \
+tgene.tmpl \
+tgene_verify.tmpl \
 component_adv_btn.tmpl \
 component_bfile.tmpl \
-component_cismapper.tmpl \
+component_tgene.tmpl \
 component_glam2motifs.tmpl \
 component_gomo.tmpl \
 component_header.tmpl \

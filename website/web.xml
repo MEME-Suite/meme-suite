@@ -168,8 +168,8 @@
   </servlet>
 
   <servlet>
-    <servlet-name>SubmitCismapperJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.Cismapper</servlet-class>
+    <servlet-name>SubmitTgeneJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Tgene</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>83886080</max-file-size> <!-- 80MB -->
@@ -217,8 +217,8 @@
   </servlet>
   
   <servlet>
-    <servlet-name>ShowCismapperDbs</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowCismapperDBs</servlet-class>
+    <servlet-name>ShowTgeneDbs</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowTgeneDBs</servlet-class>
   </servlet>
 
   <servlet>
@@ -376,8 +376,8 @@
   </servlet-mapping>
 
   <servlet-mapping>
-    <servlet-name>SubmitCismapperJob</servlet-name>
-    <url-pattern>/tools/cismapper</url-pattern>
+    <servlet-name>SubmitTgeneJob</servlet-name>
+    <url-pattern>/tools/tgene</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>
@@ -406,8 +406,8 @@
   </servlet-mapping>
 
   <servlet-mapping>
-    <servlet-name>ShowCismapperDbs</servlet-name>
-    <url-pattern>/db/cismapper</url-pattern>
+    <servlet-name>ShowTgeneDbs</servlet-name>
+    <url-pattern>/db/tgene</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

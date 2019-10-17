@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.0.5",
-        "revision": "cc53331a6ef5b1a9e2d2fb7391cbf099c4d2de64",
-        "release": "Tue Feb 19 19:26:13 2019 -0800",
+        "version": "5.1.0",
+        "revision": "e9b8c3d4b5293cc73857142f83ccac2f3caa2ec2",
+        "release": "Wed Oct 09 15:58:02 2019 -0700",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "-seqlen", "500", "-verbosity", "1", "-oc",
@@ -7445,7 +7445,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.1.0";
+var site_url = "http://meme-suite.org";
 
     </script>
     <script type="text/javascript">
@@ -14857,7 +14857,7 @@ function make_CEM_main_row(tbody, motif) {
   add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
   add_text_cell(row, motif['alt'], "col_name");
   add_text_cell(row, motif['consensus'], "col_consensus");
-  add_text_cell(row, motif["central_prob"].toFixed(4), "col_centralprob");
+  add_text_cell(row, motif["central_prob"].toFixed(4), "col_concentration");
   add_text_cell(row, evstr(peak, 'log_adj_pvalue'), 'col_evalue');
   if (data['options']['neg_sequences']) {
     add_text_cell(row, evstr(peak, 'fisher_log_adj_pvalue'), "col_fisherpv");
@@ -15630,6 +15630,7 @@ table.motifs * td, table.motifs * th {
 }
 table.motifs * td.col_blocation, table.motifs * td.col_bwidth, 
 table.motifs * td.col_bsites, table.motifs * td.col_tsites,
+table.motifs * td.col_negbsites, table.motifs * td.col_negtsites,
 table.motifs * td.col_maxprob, table.motifs * td.col_concentration,
 table.motifs * td.col_problocation,
 table.motifs * td.col_nbinstested, table.motifs * td.col_score {
@@ -16446,7 +16447,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.1.0/doc/centrimo-output-format.html">http://localhost:8080/meme_5.1.0/doc/centrimo-output-format.html</a>.</br>
+        <a href="http://meme-suite.org/doc/centrimo-output-format.html">http://meme-suite.org/doc/centrimo-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>

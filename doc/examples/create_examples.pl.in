@@ -22,7 +22,6 @@ create_examples [options] [list of examples to generate]
   Possible examples to generate are:
     ame
     centrimo
-    cismapper
     dreme
     fimo
     glam2
@@ -35,6 +34,7 @@ create_examples [options] [list of examples to generate]
     momo
     motiph
     spamo
+    tgene
     tomtom
 
   Options:
@@ -47,7 +47,7 @@ create_examples [options] [list of examples to generate]
 my @example_dirs = (
   'ame_example_output_files',
   'centrimo_example_output_files',
-  'cismapper_example_output_files',
+  'tgene_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
@@ -110,36 +110,35 @@ sub create_examples {
       [\&test_html, "centrimo.html", \&test_exists, "centrimo.tsv",
         \&test_exists, "site_counts.txt"]);
   }
-  # cismapper
-  if ($negate_list xor $listed_examples->{"cismapper"}) {
-    print "Creating CisMapper example\n";
+  # tgene
+  if ($negate_list xor $listed_examples->{"tgene"}) {
+    print "Creating T-Gene example\n";
     create_example(
-      ["cismapper", 
-        "P300.bed", "Cage",
-        "-oc", "cismapper_example_output_files",
-        "-histone-root", "Histone",
-        "-expression-root", "Expression",
-        "-annotation-file-name", "gencode.v7.transcripts.chr21.gtf",
-	"-min-feature-count", "6",
-	"-histone-names", "H3k27ac,H3k4me3",
+      ["tgene", 
+        "-oc", "tgene_example_output_files",
 	"-max-link-distances", "500000,1000",
 	"-tissues", "A549,Bj,H1hesc,Hepg2,Hsmm,K562,Nhek,Sknshra,Ag04450,Gm12878,Helas3,Hmec,Huvec,Mcf7,Nhlf",
+        "-histone-root", "Histone",
+	"-histones", "H3k27ac,H3k4me3",
+	"--rna-source", "Cage",
+        "-expression-root", "Expression",
+	"--lecat", "6",
+	"--no-closest-locus",
 	"-desc", "Predicted links from P300 binding sites to genes on human chromosome 21",
-	"-remove-map"
+        "P300.chr21.bed", "gencode.v7.transcripts.chr21.gtf"
       ],
-      "cismapper_example_output_files",
-      [ "example-datasets/P300.bed",
-        "../../tests/cismapper/Histone",
-        "../../tests/cismapper/Expression",
-        "../../tests/cismapper/gencode.v7.transcripts.chr21.gtf"
+      "tgene_example_output_files",
+      [ "example-datasets/P300.chr21.bed",
+        "../../tests/tgene/Histone",
+        "../../tests/tgene/Expression",
+        "../../tests/tgene/gencode.v7.transcripts.chr21.gtf"
       ],
-      [\&test_html, "cismapper.html", 
-        \&test_exists, "gene_targets.tsv",
-        \&test_exists, "gene_elements.tsv",
-        \&test_exists, "tss_targets.tsv",
-        \&test_exists, "tss_elements.tsv",
-        \&test_exists, "links.tsv"
-        #\&test_exists, "tracks.bed"
+      [\&test_html, "tgene.html", 
+        \&test_exists, "links.tsv",
+	\&test_exists, "HistLev+noise.H3k27ac.tsv",
+	\&test_exists, "HistLev+noise.H3k4me3.tsv",
+	\&test_exists, "TrExp+noise.tsv",
+	\&test_exists, "TrExp.tsv"
       ]
     );
   }
@@ -233,10 +232,10 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme"}) {
     print "Creating MEME example\n";
     create_example(
-      ["meme", "crp0.fna", "-oc", "meme_example_output_files",
+      ["meme", "lex0.fna", "-oc", "meme_example_output_files",
         "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
       "meme_example_output_files",
-      ["example-datasets/crp0.fna"],
+      ["example-datasets/lex0.fna"],
       [\&test_html, "meme.html", \&test_exists, "meme.txt", \&test_exists, "meme.xml"]);
   }
   # meme-chip
@@ -388,7 +387,7 @@ sub tar_examples {
 sub update_makefile {
   # update examples.mk which is included by Makefile.am
   system('echo "EXAMPLE_OUTPUT_FILES = \\\\" > examples.mk');
-  my $cmd = 'find ' . join(' ', @example_dirs) . q( -type f | sed -e 's/^/  /' -e '$q;s/$/ \\\\/' >> examples.mk);
+  my $cmd = 'find ' . join(' ', @example_dirs) . q( -type f ! -iname '*.orig' | sed -e 's/^/  /' -e '$q;s/$/ \\\\/' >> examples.mk);
   system($cmd);
   # must run automake in top level dir
   my $example_area = abs_path(dirname(__FILE__));

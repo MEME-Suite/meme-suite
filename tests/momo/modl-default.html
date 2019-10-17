@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.0.4",
-        "revision": "f3c316e55d8b235120ea4e70f49988bde27004c3",
-        "release": "Sun Jan 20 21:37:51 2019 -0800",
+        "version": "5.0.5",
+        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "program": "MoMo",
         "cmd": [
           "momo", "modl", "--oc", "results/momo17", "--psm-type", "tide",
@@ -344,7 +344,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "http://localhost:8080/meme_5.0.4";
+var site_url = "http://meme-suite.org";
 
     </script>
     <script type="text/javascript">
@@ -2618,6 +2618,16 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
@@ -2626,6 +2636,19 @@ div.big.prog_logo {
 /* These are for centered columns in tables */
 td.ctr {
   text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
 }
 
     </style>
@@ -2737,8 +2760,8 @@ td.ctr {
       <p>If you use MoMo in your research, please cite the following paper:<br />
         <span class="citation">
           Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
-          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, accepted for publication December 18, 2018.
-          <a href="https://academic.oup.com/bioinformatics/advance-article/doi/10.1093/bioinformatics/bty1058/5267823">[full text]</a>
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, 2018.
+          <a href=https://doi.org/10.1093/bioinformatics/bty1058>[full text]</a>
         </span>
       </p>
     <!-- navigation -->

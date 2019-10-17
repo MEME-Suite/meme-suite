@@ -34,7 +34,7 @@
 	report the peak summit.)</p>
       <p>The sequences you input should all be the same length.
         The sequences should be at least 400bp long, and 500bp is recommended.
-        See the <a href="@SOURCE_URL@/meme-software/example-datasets/Klf1.fna"
+        See the <a href="@SITE_URL@/doc/examples/example-datasets/Klf1.fna"
         >example DNA sequences</a> which were used to create the <a
         href="../doc/examples/spamo_example_output_files/spamo.html">sample output</a>
       to get an idea of input that works well for SpaMo.</p>

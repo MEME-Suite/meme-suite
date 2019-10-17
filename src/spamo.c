@@ -1120,7 +1120,7 @@ LINKLST_T* sort_secondary_motifs(RBTREE_T *secondary_motifs) {
  * Calculates the maximum value in a bin to be used in output histograms
  **************************************************************************/
 int calculate_bin_max(LINKLST_T* sorted_secondary_motifs) {
-  LINK_T *node;
+  LL_LINK_T *node;
   SECONDARY_MOTIF_T *smotif;
   int binmax; 
   //calculate the maximum histogram count
@@ -1222,7 +1222,7 @@ int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MO
  * Groups secondary motifs
  **************************************************************************/
 void group_secondary_motifs(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondary_motifs) {
-  LINK_T *best_node, *other_node, *next_node;
+  LL_LINK_T *best_node, *other_node, *next_node;
   SECONDARY_MOTIF_T *other;
   GROUPED_MOTIF_T *group;
   DEBUG_MSG(NORMAL_VERBOSE, "Grouping Redundant Secondary Motifs\n");
@@ -1259,7 +1259,7 @@ void output_tsv(
   LINKLST_T *secondary_motifs, 
   int n_secondary_motifs
 ) {
-  LINK_T *node;
+  LL_LINK_T *node;
   GROUPED_MOTIF_T *gmotif;
 
   DEBUG_MSG(NORMAL_VERBOSE, "Outputting TSV\n");
@@ -1362,7 +1362,7 @@ void output_spacings_json(JSONWR_T *json, SECONDARY_MOTIF_T* smotif) {
   SPACING_T *spacings;
   SIGSPACE_T *sigspace;
   LINKLST_T *sigseqs;
-  LINK_T *node;
+  LL_LINK_T *node;
   int quad, i, nquads;
   bool revcomp;
   if (smotif->sig_count < 1) {
@@ -1440,7 +1440,7 @@ void output_html(
   HTMLWR_T *html;
   JSONWR_T *json;
   RBNODE_T *rbnode;
-  LINK_T *node;
+  LL_LINK_T *node;
   ALPH_T *alph;
   int i;
   time_t end_time;
@@ -1564,7 +1564,7 @@ void output_html(
   jsonwr_start_array_value(json);
   for (node = linklst_first(secondary_motifs); node != NULL; node = linklst_next(node)) {
     GROUPED_MOTIF_T *gmotif;
-    LINK_T *node2;
+    LL_LINK_T *node2;
     gmotif = (GROUPED_MOTIF_T*)linklst_get(node);
     jsonwr_start_array_value(json);
     output_spacings_json(json, gmotif->best);

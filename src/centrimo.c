@@ -995,7 +995,6 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
   jsonwr_bool_prop(json, "local", options->local);
   jsonwr_dbl_prop(json, "ethresh", options->evalue_thresh);
   jsonwr_bool_prop(json, "noseq", options->noseq);
-  jsonwr_bool_prop(json, "neg_sequences", options->neg_sequences);
   jsonwr_bool_prop(json, "mcc", options->mcc);
   jsonwr_end_object_value(json);
   // output description
@@ -1045,7 +1044,7 @@ static void start_json(CENTRIMO_OPTIONS_T* options, int argc, char** argv,
     json_output_sequences(json, "sequences", sequences, seqN);
 
     if (options->neg_sequences) {
-        json_output_sequences(json, "neg_sequences", neg_sequences, neg_seqN);
+      json_output_sequences(json, "neg_sequences", neg_sequences, neg_seqN);
     }
   }
 
@@ -1868,11 +1867,11 @@ static MOTIF_STATS_T* calculate_best_windows(CENTRIMO_OPTIONS_T* options,
     win_stats = arraylst_get(0, best_windows);
 
     motif_stats->seq_ids = all_sequences_in_window(win_stats->center,
-        win_stats->spread, best_score_thresh, pve_scores);
+      win_stats->spread, best_score_thresh, pve_scores);
 
     if (options->neg_sequences) {
-        motif_stats->neg_seq_ids = all_sequences_in_window(win_stats->center,
-            win_stats->spread, best_score_thresh, neg_scores);
+      motif_stats->neg_seq_ids = all_sequences_in_window(win_stats->center,
+        win_stats->spread, best_score_thresh, neg_scores);
     }
   }
 
@@ -2030,7 +2029,7 @@ int main(int argc, char *argv[]) {
   int seqlen, seqN, seq_skipped, neg_seqN, neg_seq_skipped, motifN;
   int i, db_i, motif_i;
   double log_pvalue_thresh, log_half;
-  SEQ_T **sequences, **neg_sequences;
+  SEQ_T **sequences = NULL, **neg_sequences = NULL;
   ARRAY_T* bg_freqs;
   MOTIF_DB_T *db;
   ARRAYLST_T *dbs = NULL;

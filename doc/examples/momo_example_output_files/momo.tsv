@@ -22,6 +22,6 @@ T79.9	xxxxxx_T79.9_Pxxxxx	......TP.....	8.81	34	517	10	517	3.4	1.5e-004	105	1.5e
 T79.9	xxxxxx_T79.9_xDxxxx	......T.D....	8.62	91	517	50	517	1.8	1.3e-004	103	1.4e-002
 T79.9	xxLxxx_T79.9_xxxxxx	..L...T......	6.74	38	517	19	517	2.0	6.8e-003	78	4.1e-001
 
-# MoMo (Modification Motifs): Version 5.0.5 compiled on Mar 15 2019 at 18:16:38
-# The format of this file is described at http://localhost:8080/meme_5.1.0/doc/momo-output-format.html.
+# MoMo (Modification Motifs): Version 5.1.0 compiled on Oct  9 2019 at 16:31:24
+# The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
 # momo motifx -oc momo_example_output_files --sequence-column 'Motif Peptide' --width 13 --min-occurrences 5 --min-occurrences 20 --protein-database ensembl_Plasmodium_falciparum_38.200.fa pr8b00062_si_002.ptm

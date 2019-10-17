@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.1 (Release date: Wed Aug 22 15:26:53 2018 -0700)
+MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
 
 For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME software please access http://meme-suite.org.
@@ -37,7 +37,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus 
+command: meme common/Klf1-200.fa -oc results/meme39 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun ce -maxw 30 -searchsize 40000 -nostatus -mpi 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       Central Enrichment mBN
@@ -125,7 +125,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 1.6e+000
 
 
 
-Time  4.70 secs.
+Time  3.66 secs.
 
 ********************************************************************************
 
@@ -196,7 +196,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 200 E= 3.0e+000
 
 
 
-Time  9.07 secs.
+Time  7.03 secs.
 
 ********************************************************************************
 

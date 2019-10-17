@@ -17,6 +17,7 @@ SEDSPEC = \
 EXAMPLES = \
   glam2-aa-alph.txt \
   glam2-dna-alph.txt \
+	prior30.plib \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
@@ -36,8 +37,17 @@ noinst_SCRIPTS = $(BUILT_PERL)
 # load the EXAMPLE_OUTPUT_FILES variable
 include examples.mk
 
+# load the EXAMPLE_DATASETS variable
+include example-datasets.mk
+
 examplesdir = ${memedocdir}/examples
 export examplesdir
-nobase_dist_examples_DATA = $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES)
+nobase_dist_examples_DATA = \
+  $(EXAMPLES) \
+	$(EXAMPLE_DATASETS) \
+	$(EXAMPLE_OUTPUT_FILES) \
+	examples.mk \
+	example-datasets.mk \
+	create_examples.pl.in 
 
-EXTRA_DIST = examples.mk $(EXAMPLES) $(EXAMPLE_OUTPUT_FILES) create_examples.pl.in
+CLEANFILES = create_examples 

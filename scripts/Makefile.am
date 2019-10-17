@@ -16,10 +16,6 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
 
-if CISMAPPER_AVAILABLE
-CISMAPPER_SCRIPT=cismapper
-endif
-
 SEDSPEC = \
   -e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
   -e 's%@ARCHIVE_DATE@%$(ARCHIVE_DATE)%' \
@@ -116,14 +112,9 @@ pythonlib_SCRIPTS = \
 
 INPUT_FILES = $(wildcard *.in)
 
-if CISMAPPER_AVAILABLE
-CISMAPPER_SCRIPT=cismapper
-endif
-
 BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
-  $(CISMAPPER_SCRIPT) \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
@@ -196,7 +187,7 @@ BUILT_DUALUSE_SERVICES = \
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
   centrimo_webservice \
-  cismapper_webservice \
+  tgene_webservice \
   dreme_webservice \
   fimo_webservice \
   glam2_webservice \

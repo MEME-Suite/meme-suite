@@ -5,18 +5,14 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/site_counts.txt \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
-  cismapper_example_output_files/tss_targets.tsv \
-  cismapper_example_output_files/gene_elements.tsv \
-  cismapper_example_output_files/cismapper.html \
-  cismapper_example_output_files/TrEx.tsv \
-  cismapper_example_output_files/HistLev.H3k27ac.tsv \
-  cismapper_example_output_files/make_tsv_files_msgs.txt \
-  cismapper_example_output_files/gene_targets.tsv \
-  cismapper_example_output_files/build_map_msgs.txt \
-  cismapper_example_output_files/HistLev.H3k4me3.tsv \
-  cismapper_example_output_files/links.tsv \
-  cismapper_example_output_files/progress_log.txt \
-  cismapper_example_output_files/tss_elements.tsv \
+  tgene_example_output_files/HistLev+noise.H3k4me3.tsv \
+  tgene_example_output_files/tgene.html \
+  tgene_example_output_files/TrExp.tsv \
+  tgene_example_output_files/HistLev.H3k27ac.tsv \
+  tgene_example_output_files/TrExp+noise.tsv \
+  tgene_example_output_files/HistLev+noise.H3k27ac.tsv \
+  tgene_example_output_files/HistLev.H3k4me3.tsv \
+  tgene_example_output_files/links.tsv \
   dreme_example_output_files/m11nc_CATYTCC.png \
   dreme_example_output_files/m10rc_DTATTT.png \
   dreme_example_output_files/m04rc_TTTCYTY.png \
@@ -130,7 +126,6 @@ EXAMPLE_OUTPUT_FILES = \
   meme_example_output_files/logo_rc3.png \
   meme_example_output_files/logo2.png \
   memechip_example_output_files/background \
-  memechip_example_output_files/seqs-sampled \
   memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png \
   memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
   memechip_example_output_files/dreme_out/dreme.xml \
@@ -150,12 +145,10 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/fimo_out_6/fimo.gff \
   memechip_example_output_files/fimo_out_6/fimo.html \
   memechip_example_output_files/fimo_out_6/cisml.xml \
-  memechip_example_output_files/seqs-discarded \
   memechip_example_output_files/spamo_out_6/spamo.tsv \
   memechip_example_output_files/spamo_out_6/spamo.html \
   memechip_example_output_files/spamo_out_1/spamo.tsv \
   memechip_example_output_files/spamo_out_1/spamo.html \
-  memechip_example_output_files/align_msgs.txt \
   memechip_example_output_files/meme_tomtom_out/tomtom.html \
   memechip_example_output_files/meme_tomtom_out/tomtom.xml \
   memechip_example_output_files/meme_tomtom_out/tomtom.tsv \

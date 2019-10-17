@@ -7,13 +7,13 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.0.1",
-        "release": "Wed Aug 22 15:26:53 2018 -0700",
+        "version": "5.0.5",
+        "release": "Mon Jul 01 13:55:00 2019 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/adh.s", "-oc", "results/meme4", "-mod", "oops",
           "-protein", "-nmotifs", "2", "-objfun", "classic", "-minw", "8",
-          "-nostatus"
+          "-nostatus", "-mpi"
         ],
         "options": {
           "mod": "oops",
@@ -319,7 +319,7 @@
             "re": 38.7,
             "llr": 886,
             "bt": 8.13893,
-            "time": 0.724096,
+            "time": 0.520398,
             "psm": [
               [
                 -269, -319, 76, -138, -357, 196, 75, -9, 46, -348, -281, 107,
@@ -772,7 +772,7 @@
             "re": 44.5,
             "llr": 1019,
             "bt": 8.09739,
-            "time": 1.347296,
+            "time": 0.993724,
             "psm": [
               [
                 -151, -209, -378, -78, 121, -433, -256, 26, -65, -38, 256,
@@ -2466,6 +2466,12 @@ function make_background_source(title, source, text) {
 // Function to create a help button
 function make_help_button(container, help_topic) {
   container.appendChild(help_button(help_topic));
+}
+
+// Function to toggle display.
+function change_display(id) {
+  var element=document.getElementById(id);
+  element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
 }
 </script>
     <script>
@@ -7333,6 +7339,19 @@ div.pop_content {
   border-color: #AA2244;
   display:none;
 }
+div.pop_content_wide {
+  position:absolute;
+  z-index:1;
+  width:700px;
+  padding: 5px;
+  background: #E4ECEC;
+  font-size: 12px;
+  font-family: Arial;
+  border-style: double;
+  border-width: 3px;
+  border-color: #AA2244;
+  display:none;
+}
 
 div.pop_content > *:first-child {
   margin-top: 0px;
@@ -7448,11 +7467,38 @@ div.prog_logo h2, div.prog_logo h2:hover, div.prog_logo h2:active, div.prog_logo
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.9em;
+  line-height: 1.5em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 
 div.big.prog_logo {
   font-size: 18px;
 }
 
+/* These are for centered columns in tables */
+td.ctr {
+  text-align: center;
+}
+
+/* These are for the navigation bars at the top of outputs. */
+table.navigation {
+  margin-top: 0px;
+  border-collapse:collapse;
+}
+table.navigation * td
+{
+  padding-left: 0px;
+  padding-right: 10px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
 </style>
     <style>
 .block_td {
