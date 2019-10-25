@@ -8,10 +8,10 @@ my $ama_ignore = [
 &test(
   'ama1', 'max-odds, no p-values',
   'ama', '',
-  ['--verbosity', 1, '--scoring', 'max-odds', 'gomo/motif.meme.txt',
-    'gomo/seqs.fasta', 'gomo/seqs.bg'],
+  ['--verbosity', 1, '--scoring', 'max-odds', make_test_src_path('gomo/motif.meme.txt'),
+    make_test_src_path('gomo/seqs.fasta'), make_test_src_path('gomo/seqs.bg')],
   [
-    {output => '-', reference => 'gomo/ama.withMaxodds.xml', type => 'xml', ignore => $ama_ignore
+    {output => '-', reference => make_test_src_path('gomo/ama.withMaxodds.xml'), type => 'xml', ignore => $ama_ignore
     }
   ],
   'results/ama1'
@@ -19,11 +19,11 @@ my $ama_ignore = [
 &test(
   'ama2', 'avg-odds, combine sequences, calculate p-values',
   'ama', '',
-  ['--pvalues', '--verbosity', 1, '--cs', 'gomo/motif.meme.txt', 
-    'gomo/seqs_red.fasta', 'gomo/seqs.norc.bg'],
+  ['--pvalues', '--verbosity', 1, '--cs', make_test_src_path('gomo/motif.meme.txt'), 
+    make_test_src_path('gomo/seqs_red.fasta'), make_test_src_path('gomo/seqs.norc.bg')],
   [ 
     {
-      output => '-', reference => 'gomo/ama.redundant.xml', type => 'xml', ignore => $ama_ignore
+      output => '-', reference => make_test_src_path('gomo/ama.redundant.xml'), type => 'xml', ignore => $ama_ignore
     }
   ],
   'results/ama2'

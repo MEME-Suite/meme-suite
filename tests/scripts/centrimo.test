@@ -3,21 +3,21 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo1', '--flip',
     '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('centrimo/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo1/site_counts.txt', 
-      reference => 'centrimo/seq_bg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/seq_bg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo1/centrimo.tsv', 
-      reference => 'centrimo/seq_bg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/seq_bg_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo1/centrimo.html', 
-      reference => 'centrimo/seq_bg_centrimo.html', 
+      reference => make_test_src_path('centrimo/seq_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -31,21 +31,21 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo2', '--flip',
     '--bfile', '--motif--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('centrimo/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo2/site_counts.txt', 
-      reference => 'centrimo/motif_bg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/motif_bg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo2/centrimo.tsv', 
-      reference => 'centrimo/motif_bg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/motif_bg_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo2/centrimo.html', 
-      reference => 'centrimo/motif_bg_centrimo.html', 
+      reference => make_test_src_path('centrimo/motif_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -59,21 +59,21 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo3', '--flip',
     '--bfile', '--uniform--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('centrimo/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo3/site_counts.txt', 
-      reference => 'centrimo/uni_bg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/uni_bg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo3/centrimo.tsv', 
-      reference => 'centrimo/uni_bg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/uni_bg_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo3/centrimo.html', 
-      reference => 'centrimo/uni_bg_centrimo.html', 
+      reference => make_test_src_path('centrimo/uni_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -86,25 +86,25 @@ my $motif_pseudo = 1;
 &test('centrimo4', '--cd, --xalph, sequence bg, --inc, --exc, --noseq',
   'centrimo', '',
   ['--oc', 'results/centrimo4', '--verbosity', 1,
-    '--cd', '--xalph', 'common/dna_with_covalent.alph', '--noseq',
+    '--cd', '--xalph', make_test_src_path('common/dna_with_covalent.alph'), '--noseq',
     '--inc', 'MA00*', '--inc', 'MA04*', '--exc', 'MA007*', '--inc', 'T*',
-    'common/dna_with_covalent.fa', 'common/Jaspar-subset.meme',
-    'common/Jaspar-subset2.meme', 'common/dna_with_covalent.meme'
+    make_test_src_path('common/dna_with_covalent.fa'), make_test_src_path('common/Jaspar-subset.meme'),
+    make_test_src_path('common/Jaspar-subset2.meme'), make_test_src_path('common/dna_with_covalent.meme')
   ],
   [
     {
       output => 'results/centrimo4/site_counts.txt', 
-      reference => 'centrimo/dna_with_covalent_site_counts.txt', 
+      reference => make_test_src_path('centrimo/dna_with_covalent_site_counts.txt'),
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo4/centrimo.tsv',
-      reference => 'centrimo/dna_with_covalent_centrimo.tsv',
+      reference => make_test_src_path('centrimo/dna_with_covalent_centrimo.tsv'),
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo4/centrimo.html',
-      reference => 'centrimo/dna_with_covalent_centrimo.html',
+      reference => make_test_src_path('centrimo/dna_with_covalent_centrimo.html'),
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -117,23 +117,23 @@ my $motif_pseudo = 1;
 &test('centrimo5', 'centrimo with --neg, sequence bg (default)',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo5', 
-    '--neg', 'common/Klf1-200.fa',
+    '--neg', make_test_src_path('common/Klf1-200.fa'),
     '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('common/Jaspar-subset.meme')],
   [
     {
       output => 'results/centrimo5/site_counts.txt', 
-      reference => 'centrimo/neg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/neg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo5/centrimo.tsv', 
-      reference => 'centrimo/neg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/neg_centrimo.tsv'),
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo5/centrimo.html', 
-      reference => 'centrimo/neg_centrimo.html', 
+      reference => make_test_src_path('centrimo/neg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -147,21 +147,21 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo6', '--cd', '-flip',
     '--motif-pseudo', $motif_pseudo, '--ethresh', 1e-43,
-    'common/Klf1.fa', 'centrimo/dreme-Klf1.xml'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('centrimo/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo6/site_counts.txt', 
-      reference => 'centrimo/cd_seq_bg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/cd_seq_bg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo6/centrimo.tsv', 
-      reference => 'centrimo/cd_seq_bg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/cd_seq_bg_centrimo.tsv'),
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo6/centrimo.html', 
-      reference => 'centrimo/cd_seq_bg_centrimo.html', 
+      reference => make_test_src_path('centrimo/cd_seq_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -174,23 +174,23 @@ my $motif_pseudo = 1;
 &test('centrimo7', 'centrimo with --local, --sep, --neg, --bfile file',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo7', '--ethresh', 3e-2,
-    '--local', '--sep', '--neg', 'common/Klf1-200.fa',
-    '--motif-pseudo', $motif_pseudo, '--bfile', 'common/non-uniform.bg',
-    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+    '--local', '--sep', '--neg', make_test_src_path('common/Klf1-200.fa'),
+    '--motif-pseudo', $motif_pseudo, '--bfile', make_test_src_path('common/non-uniform.bg'),
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('common/Jaspar-subset.meme')],
   [
     {
       output => 'results/centrimo7/site_counts.txt', 
-      reference => 'centrimo/local_neg_site_counts.txt', 
+      reference => make_test_src_path('centrimo/local_neg_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo7/centrimo.tsv', 
-      reference => 'centrimo/local_neg_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/local_neg_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo7/centrimo.html', 
-      reference => 'centrimo/local_neg_centrimo.html', 
+      reference => make_test_src_path('centrimo/local_neg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -203,23 +203,23 @@ my $motif_pseudo = 1;
 &test('centrimo8', 'centrimo with --neg, sequence bg (default), --use-lo-fraction',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo8', 
-    '--neg', 'common/Klf1-200.fa', '--use-lo-fraction',
+    '--neg', make_test_src_path('common/Klf1-200.fa'), '--use-lo-fraction',
     '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('common/Jaspar-subset.meme')],
   [
     {
       output => 'results/centrimo8/site_counts.txt', 
-      reference => 'centrimo/neg_lo_site_counts.txt', 
+      reference => make_test_src_path('centrimo/neg_lo_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo8/centrimo.tsv', 
-      reference => 'centrimo/neg_lo_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/neg_lo_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo8/centrimo.html', 
-      reference => 'centrimo/neg_lo_centrimo.html', 
+      reference => make_test_src_path('centrimo/neg_lo_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'
@@ -232,23 +232,23 @@ my $motif_pseudo = 1;
 &test('centrimo9', 'centrimo with --neg, sequence bg (default), --use-pvalues',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo9', 
-    '--neg', 'common/Klf1-200.fa', '--use-pvalues', '--score', '0.1',
+    '--neg', make_test_src_path('common/Klf1-200.fa'), '--use-pvalues', '--score', '0.1',
     '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', 'common/Jaspar-subset.meme'],
+    make_test_src_path('common/Klf1.fa'), make_test_src_path('common/Jaspar-subset.meme')],
   [
     {
       output => 'results/centrimo9/site_counts.txt', 
-      reference => 'centrimo/neg_pv_site_counts.txt', 
+      reference => make_test_src_path('centrimo/neg_pv_site_counts.txt'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo9/centrimo.tsv', 
-      reference => 'centrimo/neg_pv_centrimo.tsv', 
+      reference => make_test_src_path('centrimo/neg_pv_centrimo.tsv'), 
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/centrimo9/centrimo.html', 
-      reference => 'centrimo/neg_pv_centrimo.html', 
+      reference => make_test_src_path('centrimo/neg_pv_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
         'data:sequence_db:source'

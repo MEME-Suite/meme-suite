@@ -81,24 +81,35 @@ foreach my $obj (@objfuns) {
       my @crpargs = ($dset eq 'crp0' && $mod ne 'oops') ? ('-minsites', 3, '-maxsites', 17) : ();
       &test('meme'.$counter, '',
         $meme, '',
-        [@pargs, @kargs, @adhargs, @crpargs, catfile('common', $dset . $ext), '-oc', 'results/meme'.$counter,
-          '-mod', $mod, @{$params{$dset}}, '-nmotifs', 2, @{$obj_params{$obj}}, '-nostatus'],
+        [
+          @pargs, 
+          @kargs, 
+          @adhargs, 
+          @crpargs, 
+          make_test_src_path(catfile('common', $dset . $ext)), 
+          '-oc', 'results/meme'.$counter,
+          '-mod', $mod, 
+          @{$params{$dset}}, 
+          '-nmotifs', 2, 
+          @{$obj_params{$obj}}, 
+          '-nostatus'
+        ],
         [
           {
             output => 'results/meme'.$counter.'/meme.txt', 
-            reference => $reference_root.'.txt',
+            reference => make_test_src_path($reference_root.'.txt'),
             type => 'text',
             ignore => $meme_ignore{'text'}
           },
           {
             output => 'results/meme'.$counter.'/meme.html', 
-            reference => $reference_root.'.html',
+            reference => make_test_src_path($reference_root.'.html'),
             type => 'json',
             ignore => $meme_ignore{'json'}
           },
           {
             output => 'results/meme'.$counter.'/meme.xml', 
-            reference => $reference_root.'.xml',
+            reference => make_test_src_path($reference_root.'.xml'),
             type => 'xml',
             ignore => $meme_ignore{'xml'}
           }
@@ -113,25 +124,35 @@ foreach my $obj (@objfuns) {
 # test psp
 &test('meme_psp', '',
   $meme, '',
-  [@pargs, catfile('common', 'psp_test.s'), '-oc', 'results/meme'.$counter, '-psp', catfile('common', 'psp_test.psp'),
-    '-minsites', 5, '-dna', '-revcomp', '-minw', 7, '-maxw', 12, '-nostatus', 
-    '-searchsize', '0'],
+  [
+    @pargs, 
+    make_test_src_path(catfile('common', 'psp_test.s')), 
+    '-oc', 'results/meme'.$counter, 
+    '-psp', make_test_src_path(catfile('common', 'psp_test.psp')),
+    '-minsites', 5, 
+    '-dna', 
+    '-revcomp', 
+    '-minw', 7, 
+    '-maxw', 12, 
+    '-nostatus', 
+    '-searchsize', '0'
+  ],
   [
     {
       output => 'results/meme'.$counter.'/meme.txt', 
-      reference => catfile('meme', 'meme.psp_test.classic.zoops.txt'), 
+      reference => make_test_src_path(catfile('meme', 'meme.psp_test.classic.zoops.txt')), 
       type => 'text', 
       ignore => $meme_ignore{'text'}
     },
     {
       output => 'results/meme'.$counter.'/meme.html', 
-      reference => catfile('meme', 'meme.psp_test.classic.zoops.html'), 
+      reference => make_test_src_path(catfile('meme', 'meme.psp_test.classic.zoops.html')), 
       type => 'json', 
       ignore => $meme_ignore{'json'}
     },
     {
       output => 'results/meme'.$counter.'/meme.xml', 
-      reference => catfile('meme', 'meme.psp_test.classic.zoops.xml'), 
+      reference => make_test_src_path(catfile('meme', 'meme.psp_test.classic.zoops.xml')), 
       type => 'xml', 
       ignore => $meme_ignore{'xml'}
     }

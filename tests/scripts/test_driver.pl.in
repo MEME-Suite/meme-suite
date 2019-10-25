@@ -90,6 +90,8 @@ my $log_fh = undef;
 my $trs_fh = undef;
 my $test_log_fh = undef;
 my $test_trs_fh = undef;
+my $abs_top_builddir = "@BUILDDIR@";
+my $abs_top_srcdir = "@MYDISTDIR@";
 my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
@@ -190,7 +192,7 @@ sub setup {
   my $dist_dir = abs_path(catdir($file_dir, '../..'));
   my $test_dir = catdir($dist_dir, 'tests');
   my $scripts_dir = catdir($dist_dir, 'scripts');
-  my $data_dir = catdir($dist_dir, 'etc');
+  my $data_dir = catdir($abs_top_builddir, 'etc');
   my $src_dir = catdir($dist_dir, 'src');
   # change the current directory to the test dir
   chdir($test_dir);
@@ -630,6 +632,15 @@ sub get_log_fh {
 
 sub num_cores {
   return $cores;
+}
+
+sub make_test_build_path {
+  my ($dir) = @_;
+  return $abs_top_builddir . '/tests/' . $dir;
+}
+sub make_test_src_path {
+  my ($dir) = @_;
+  return $abs_top_srcdir . '/tests/' . $dir;
 }
 
 &setup();

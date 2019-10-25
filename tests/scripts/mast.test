@@ -48,30 +48,37 @@ foreach my $dset (@datasets) {
       my $mast_file = catfile('mast', 'mast.'.$base.'.'.$meme_ext);
       my $out_dir = catdir('results', 'mast'.$counter);
       my $xml_test = {
-	output => catfile($out_dir, 'mast.xml'),
-	reference => $mast_file.'.xml',
-	type => 'xml', ignore => $mast_ignore{'xml'}
+	      output => catfile($out_dir, 'mast.xml'),
+	      reference => make_test_src_path($mast_file.'.xml'),
+	      type => 'xml', 
+        ignore => $mast_ignore{'xml'}
       };
       my $html_test = {
-	output => catfile($out_dir, 'mast.html'),
-	reference => $mast_file.'.html',
-	type => 'json', ignore => $mast_ignore{'json'}
+	      output => catfile($out_dir, 'mast.html'),
+	      reference => make_test_src_path($mast_file.'.html'),
+	      type => 'json', 
+        ignore => $mast_ignore{'json'}
       };
       my $text_test = {
-	output => catfile($out_dir, 'mast.txt'),
-	reference => $mast_file.'.txt',
-	type => 'text', ignore => $mast_ignore{'text'}
+	      output => catfile($out_dir, 'mast.txt'),
+	      reference => make_test_src_path($mast_file.'.txt'),
+	      type => 'text', 
+        ignore => $mast_ignore{'text'}
       };
       my $tests = ($objfun eq 'de' || $objfun eq 'cd') ?
-	[$xml_test, $html_test, $text_test] : 
-	[$xml_test]
+	      [$xml_test, $html_test, $text_test] : 
+	      [$xml_test]
       ;
       &test('mast'.$counter, '',
-	'mast', '',
-	[$meme_file, $database,
-	  '-oc', $out_dir, '-nostatus'],
-	$tests,
-	$out_dir
+        'mast', '',
+        [
+          make_test_src_path($meme_file), 
+          make_test_src_path($database),
+          '-oc', $out_dir, 
+          '-nostatus'
+        ],
+        $tests,
+        $out_dir
       );
       $counter++;
 
@@ -81,13 +88,22 @@ foreach my $dset (@datasets) {
 	my $out_dir = catdir('results', 'mast'.$counter);
 	my $xml_test = {
 	  output => catfile($out_dir, 'mast.xml'),
-	  reference => $mast_file.'.xml',
-	  type => 'xml', ignore => $mast_ignore{'xml'}
+	  reference => make_test_src_path($mast_file.'.xml'),
+	  type => 'xml', 
+    ignore => $mast_ignore{'xml'}
 	};
 	&test('mast'.$counter, '',
-	  'mast', catfile('common', $seq . $ext),
-	  [$meme_file, '-', '-oc', $out_dir, '-nostatus', 
-	    '-df', 'stdin', '-dna', '-seqp'],
+	  'mast', 
+    make_test_src_path(catfile('common', $seq . $ext)),
+	  [
+      make_test_src_path($meme_file), 
+      '-', 
+      '-oc', $out_dir, 
+      '-nostatus', 
+	    '-df', 'stdin', 
+      '-dna', 
+      '-seqp'
+    ],
 	  [ $xml_test ],
 	  $out_dir
 	);
@@ -110,13 +126,18 @@ foreach $meme_ext ("txt", "xml", "html") {
   my $out_dir = catdir('results', 'mast'.$counter);
   &test('mast'.$counter, '',
     'mast', '',
-    [$meme_file, $database,
-      '-oc', $out_dir, '-nostatus'],
+    [
+      make_test_src_path($meme_file), 
+      make_test_src_path($database),
+      '-oc', $out_dir, 
+      '-nostatus'
+    ],
     [
       {
-	 output => catfile($out_dir, 'mast.html'),
-	 reference => $mast_file.'.html',
-	 type => 'json', ignore => $mast_ignore{'json'}
+	      output => catfile($out_dir, 'mast.html'),
+	      reference => make_test_src_path($mast_file.'.html'),
+	      type => 'json', 
+        ignore => $mast_ignore{'json'}
       },
     ],
     $out_dir

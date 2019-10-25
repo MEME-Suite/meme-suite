@@ -22,13 +22,34 @@ $out_file = 'momo/default-no-fasta';
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test('momo1', '',
 'momo', '',
-['simple', '--oc', $out_dir, '--sequence-column', 'sequence', 'momo/small-tide-mod.txt'],
-[ 
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
-  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
-],
-$out_dir, $momo_dir
+  [
+    'simple', 
+    '--oc', $out_dir, 
+    '--sequence-column', 
+    'sequence', 
+    make_test_src_path('momo/small-tide-mod.txt')
+  ],
+  [ 
+    { 
+      output => $txt_out, 
+      reference => make_test_src_path($txt_ref), 
+      type => 'text', 
+      ignore => $momo_ignore{'text'} 
+    },
+    { 
+        output => $html_out, 
+        reference => make_test_src_path($html_ref), 
+        type => 'json', 
+        ignore => $momo_ignore{'json'} 
+    },
+    { 
+      output => $tsv_out, 
+      reference => make_test_src_path($tsv_ref), 
+      type => 'text', 
+      ignore => $momo_ignore{'text'} 
+    }
+  ],
+  $out_dir, $momo_dir
 );
 
 # Test momo default (PSM) input with protein database; width larger than default
@@ -36,15 +57,36 @@ $out_dir = 'results/momo2';
 $out_file = 'momo/default-with-fasta';
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test('momo2', '',
-'momo', '',
-['simple', '--oc', $out_dir, '--psm-type', 'tide', '--protein-database', 'momo/small-yeast.fasta', 
-'--width', '11', 'momo/small-tide-mod.txt'],
-[
-  { output => $txt_out, reference => $txt_ref, type => 'text', ignore => $momo_ignore{'text'} },
-  { output => $html_out, reference => $html_ref, type => 'json', ignore => $momo_ignore{'json'} },
-  { output => $tsv_out, reference => $tsv_ref, type => 'text', ignore => $momo_ignore{'text'} }
-],
-$out_dir, $momo_dir
+  'momo', '',
+  [
+    'simple', 
+    '--oc', $out_dir, 
+    '--psm-type', 'tide', 
+    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
+    '--width', '11', 
+    make_test_src_path('momo/small-tide-mod.txt')
+  ],
+  [
+    { 
+        output => $txt_out, 
+        reference => make_test_src_path($txt_ref), 
+        type => 'text', 
+        ignore => $momo_ignore{'text'} 
+    },
+    { 
+        output => $html_out, 
+        reference => make_test_src_path($html_ref), 
+        type => 'json', 
+        ignore => $momo_ignore{'json'} 
+    },
+    { 
+        output => $tsv_out, 
+        reference => make_test_src_path($tsv_ref), 
+        type => 'text', 
+        ignore => $momo_ignore{'text'} 
+    }
+  ],
+  $out_dir, $momo_dir
 );
 
 # Test momo single-motif-per-mass option, filetype psm

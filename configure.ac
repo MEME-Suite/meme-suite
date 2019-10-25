@@ -10,7 +10,47 @@ AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
-#AC_CONFIG_LINKS([etc/simple-shared-doc.js.in:doc/js/simple-shared-doc.js.in])
+AC_CONFIG_LINKS([ \
+ etc/alphabet_utilities.js:etc/alphabet_utilities.js \
+ etc/ame_template.js:etc/ame_template.js \
+ etc/block_diagram.js:etc/block_diagram.js \
+ etc/centrimo_graph.js:etc/centrimo_graph.js \
+ etc/centrimo_template.js:etc/centrimo_template.js \
+ etc/delay_draw.js:etc/delay_draw.js \
+ etc/dreme_template.js:etc/dreme_template.js \
+ etc/eps_context.js:etc/eps_context.js \
+ etc/mast_template.js:etc/mast_template.js \
+ etc/mcast_template.js:etc/mcast_template.js \
+ etc/meme-chip_template.js:etc/meme-chip_template.js \
+ etc/meme_template.js:etc/meme_template.js \
+ etc/momo_template.js:etc/momo_template.js \
+ etc/motif_logo.js:etc/motif_logo.js \
+ etc/simple-shared-doc.js:etc/simple-shared-doc.js \
+ etc/spamo_graph.js:etc/spamo_graph.js \
+ etc/spamo_template.js:etc/spamo_template.js \
+ etc/tgene_doc.js:etc/tgene_doc.js \
+ etc/tgene_template.js:etc/tgene_template.js \
+ etc/tomtom_template.js:etc/tomtom_template.js \
+ etc/utilities.js:etc/utilities.js \
+ etc/ame_template.css:etc/ame_template.css \
+ etc/block_diagram.css:etc/block_diagram.css \
+ etc/centrimo_template.css:etc/centrimo_template.css \
+ etc/cisml.css:etc/cisml.css \
+ etc/dreme_template.css:etc/dreme_template.css \
+ etc/mast_template.css:etc/mast_template.css \
+ etc/mcast_template.css:etc/mcast_template.css \
+ etc/meme-chip_template.css:etc/meme-chip_template.css \
+ etc/meme.css:etc/meme.css \
+ etc/meme_template.css:etc/meme_template.css \
+ etc/momo_template.css:etc/momo_template.css \
+ etc/spamo_template.css:etc/spamo_template.css \
+ etc/tgene_template.css:etc/tgene_template.css \
+ etc/ame_icon.png:etc/ame_icon.png \
+ etc/meme_icon.png:etc/meme_icon.png \
+ etc/new_icon.png:etc/new_icon.png \
+ etc/prior30.plib:etc/prior30.plib \
+ etc/template.eps:etc/template.eps \
+])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
