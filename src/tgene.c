@@ -1184,8 +1184,8 @@ static LOCUS_TABLE_T *initialize_locus_table(
   } // reg_el
 
   hash_destroy(ht_loci);
-  n_loci = n_valid;
   DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_valid-n_loci);
+  n_loci = n_valid;
 
   // Create array of loci objects (element and its histone state).
   int n_tissues = options->n_tissues;
