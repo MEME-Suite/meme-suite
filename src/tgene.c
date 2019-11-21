@@ -1374,7 +1374,7 @@ static void print_command_line(
 ) {
   fprintf(outfile, 
     "\n# T-Gene (Prediction of Target Genes): Version " VERSION " compiled on " __DATE__ " at " __TIME__ " \n"
-    "# The format of this file is described in " SITE_URL "doc/tgene-output-format.html.\n"
+    "# The format of this file is described in " SITE_URL "/doc/tgene-output-format.html.\n"
     "# %s\n", commandline);
 } // print_command_line
 
