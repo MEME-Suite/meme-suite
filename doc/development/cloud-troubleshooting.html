@@ -3,30 +3,36 @@
 <title>Troubleshooting MEME Suite in the Cloud</title>
 </head>
 <body>
-<h1>Troubleshooting MEME Suite in the Cloud</h1>
+<h1>Troubleshooting MEME Suite in the AWS Cloud</h1>
 <p/>
 For general information about administering the MEME Suite in the Amazon EC2
 cloud see <a href="cloud-admin.html">Administering MEME Suite in the Cloud</a>.
-<h2>The MEME Suite Website is Completely Unresponsive</h2>
-<h3>Symptom:</h3>
-Users report that all attempts to connect to the server fail.
-<h3>Possible Causes:</h3>
+<h2>Background</h2>
+The primary MEME Suite site is running in the AWS cloud using EC2,
+and manages jobs via the 
+<a href="http://docs.adaptivecomputing.com/torque/6-1-2/adminGuide/torque.htm">Torque/PBS</a>
+cluster managment software.
+For the MEME Suite site to be functional the following daemons have to be running:
 <ul>
-<li>An Amazon EC2 outage</li>
-<li>Tomcat has crashed</li>
+<li><a href="https://help.ubuntu.com/community/NFSv4Howto">nfsd</a></li>
+<li><a href="https://help.ubuntu.com/lts/serverguide/mysql.html">mysqld</a></li>
+<li><a href="http://docs.adaptivecomputing.com/torque/6-1-2/adminGuide/torque.htm">pbs_server</a></li>
+<li><a href="http://docs.adaptivecomputing.com/torque/6-1-2/adminGuide/torque.htm">pbs_scheduler</a></li>
+<li><a href="http://tomcat.apache.org/tomcat-9.0-doc/">tomcat</a></li>
 </ul>
-<h3>Confirmation:</h3>
-Connect to the Amazon EC2 dashboard.
-Examine the list of running instances.
-Ensure that the <code>master</code> node is running.
-If any of these steps fail, or generate warning messages,
-there may be an Amazon outage.
-Check the <a href="https://status.aws.amazon.com">Amazon EC2 status page</a>.
-We have yet to be affected by an Amazon outage,
-so this is rare.
 <p/>
-More commonly <code>tomcat</code> has crashed.
-To confirm this,
+We&apos;ve yet to see problems with the NFS or MySql server in the current AWS configuraion.
+<p/>
+<h3>Tomcat Failures</h3>
+The most common cause of the MEME Suite site being down is Tomcat crashing,
+typically because the server has run out of memory and the 
+<a href="https://lwn.net/Articles/317814/">Linux OOM Killer</a> has terminated the process.
+We have a cron job under the meme user that wakes up ever 15 minutes 
+and checks that the tomcat process is running.
+If the process is not found, email is sent out to Charles and Tim,
+notifying them that the process is not running.
+<p/>
+To manually check if Tomcat is running,
 connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
 Run
 <pre>
@@ -34,21 +40,28 @@ ps ax|grep java
 </pre>
 The <code>tomcat</code> process will look like
 <pre>
-/usr/lib/jvm/java-1.7.0-openjdk-amd64/bin/java \
-  -Djava.util.logging.config.file=/home/meme/tomcat/conf/logging.properties \
-  -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
-  -Djava.endorsed.dirs=/home/meme/tomcat/endorsed \
-  -classpath
-  /home/meme/tomcat/bin/bootstrap.jar:/home/meme/tomcat/bin/tomcat-juli.jar \
-  -Dcatalina.base=/home/meme/tomcat \
-  -Dcatalina.home=/home/meme/tomcat \
-  -Djava.io.tmpdir=/home/meme/tomcat/temp \
-  org.apache.catalina.startup.Bootstrap start
+/usr/bin/java \
+ -Djava.util.logging.config.file=/home/meme/tomcat/conf/logging.properties \
+ -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
+ -Xmx4g -Xms4g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/meme/tomcat \
+ -XX:ErrorFile=/home/meme/tomcat/fatal-error.txt -Djdk.tls.ephemeralDHKeySize=2048 \
+ -Djava.protocol.handler.pkgs=org.apache.catalina.webresources \
+ -Dorg.apache.catalina.security.SecurityListener.UMASK=0027 \
+ -Dignore.endorsed.dirs= \
+ -classpath /home/meme/tomcat/bin/bootstrap.jar:/home/meme/tomcat/bin/tomcat-juli.jar \
+ -Dcatalina.base=/home/meme/tomcat \
+ -Dcatalina.home=/home/meme/tomcat \
+ -Djava.io.tmpdir=/home/meme/tomcat/temp \
+ org.apache.catalina.startup.Bootstrap start
 </pre>
 If no such process is running, Tomcat has crashed.
-It may also be worth checking <code>tomcat/logs/catalina.out</code>
+Check <code>tomcat/logs/catalina.out</code>
 to see if the Tomcat log file contains obvious error messages.
-<h3>Solution:</h3>
+Tomcat failures may be secondary to the failures of one of the other daemons,
+so you may need to study the logs for each of the necessary services to see where
+the initial failure occurred. 
+The Tomcat log is the place to start.
+<h3>To restart Tomcat:</h3>
 Run the following commands:
 <pre>
 cd /home/meme/tomcat
@@ -56,50 +69,68 @@ bin/startup.sh
 </pre>
 Monitor <pre>/home/meme/tomcat/logs/catalina.out</pre>
 to make sure that <code>tomcat</code> startup suceeds.
+<h3>PBS daemon failures</h3>
+The pbs_scheduler has a known problem with a memory leak, 
+so we restart it on a daily basis using a cron job for the root user.
 <p/>
-If the problem is due to an Amazon outage, the only solution is to monitor the
-situation and wait for it to be resolved. 
-You may want to spin up more nodes in the Google Compute Cloud instance of MEME
-Suite.
-<h2>All Job Submissions Fail</h2>
-<h3>Symptom:</h3>
-<p/>
-Users report that all job submissions fail, but Tomcat continues to serve static pages 
-and submission forms correctly.
-If you are lucky,
-users will include the error message from Tomcat,
-which will be an exception thrown by launchJob (because it can't submit a job to the SGE queue).
+To manually check if Tomcat is running,
+connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
+Run
+<pre>
+ps ax|grep pbs
+</pre>
+The PBS processes will look like
+<pre>
+pbs_server
+/opt/torque/sbin/pbs_sched
+</pre>
+<h3>To restart PBS:</h3>
+To restart the <code>pbs_server</code> execute as the root user
+<pre>
+/usr/sbin/service pbs_server restart
+</pre>
+To restart the <code>pbs_scheduler</code> execute as the root user
+<pre>
+/usr/sbin/service pbs_sched restart
+</pre>
+The logs for the PBS services are located in <code>/var/spool/torque</code>.
 
-<h3>Possible Causes:</h3>
-<ul>
-<li>The load balancer has terminated all of the execution hosts.</li>
-<li>The SGE queue master has lost communcation with the execution hosts.</li>
-<li>The Amazon spot market price has risen above our bid.</li>
-</ul> 
+<h2>The maximum number of EC2 nodes have been launched, but no jobs are being processed</h2>
 <p/>
-Once in a while the load balancer will ask Amazon to spin up another worker node,
-and Amazon will successfully do that,
-but for unknown reasons,
-the new node will never get registered with the SGE queue manager as an execution host.
-This throws off the load balancer's count of active worker nodes.
-As usage drops,
-ALL the functioning worker node end up getting terminated,
-because the load balancer thinks it has one more worker node then it actually does.
-Once there are no registered execution hosts,
-the SGE queue manager won't accept any more jobs.
-This causes any call to the launchJob() method in our Java servlets to fail.
-This is unfortunately relatively common,
-and crops up in bursts.
-We'll go weeks with no problem, and then this will happen three days in a row.
+Occassionally the PBS/Torque daemons will fail to establish 
+a network connection with the EC2 nodes created by AWS.
+Because the PBS daemons can't pass jobs onto the nodes,
+the jobs remain in the queue, so AWS will create more nodes to handle the backlog.
+The new nodes will typically suffer from the same communication failure,
+and PBS will be unable to assign jobs to them either.
+Eventually the maximum allowed number of worker nodes (14) is created,
+none of which can be assigned queued jobs by the PBS/Torque system.
+The PBS daemons and EC2 nodes will remain locked in this state indefinitely.
 <p/>
+To detect this state,
+connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
+Run
+<pre>qstat</pre>
+This will list all the jobs being processed by the PBS queue.
+If all the jobs remain in the 'Q' (queued but not running) state for over 30 minutes,
+check the EC2 dashboard.
+If the EC2 dashboard shows that the nodes have been sucessfully launched,
+then communication probelms may be preventing PBS/Torque from communicating with the EC2 nodes.
+You may be able to confirm this by checking the PBS logs in <code>/var/spool/torque</code>
+<h3>Solution</h3>
+The only solution I've been able to find to this is to use the EC2 dashboard to delete the 
+isolated worker nodes.
+This will cause new worker nodes to be spawned.
+Eventually something in the AWS enviornment will change,
+and the communication problem with the worker nodes will disappear.
+Once all the non-communicating nodes have been deleted,
+jobs will start being assigned from the PBS queue again.
+<h1>Troubleshooting MEME Suite in the Google Cloud</h1>
+The alternate MEME Suite site is hosted in the Google Compute Cloud
+and manages jobs using SGE.
 It's also possible that the SGE queue master daemon has crashed,
 or at least loss communication withe the execution hosts.
 This is less common, but does  happen from time to time.
-<p/>
-Finally, it's also possible that a spike in the spot market has priced us out of the
-market and Amazon has terminated all of our execution hosts.
-This is rare, but happened once.
-<h3>Confirmation:</h3>
 <p/>
 To check that at least one execution host is running,
 log in to <code>meme@meme-suite.org</code> and run
@@ -116,12 +147,6 @@ and not perform further confirmation diagnostics unless the
 suggested solution fails.
 <h4>Further Confirmation Diagnostics</h4>
 <ul>
-<li>
-Check the load balancer log,
-<code>/home/meme-data/starcluster-stats/nohup.out</code>.
-You should be able to find an instance where the load balancer has tried
-to start an execution host and failed.
-</li>
 <li>
 Check that the SGE qmaster daemon is running.
 <pre>
@@ -150,35 +175,7 @@ If these volumes are mounted by an execution host it may mean that
 the NFS server on the master needs to be restarted,
 and the existing execution hosts need to be terminated and regenerated.
 </li>
-<li>
-To check that we aren't being priced out of the spot market, 
-go to the Amazon EC2 Dashboard.
-Under the "Spot Requests" menu item check that we have at least one instances 
-status of "fulfilled".
-</li>
 </ul>
-<h3>Solution:</h3>
-<ul>
-<li>
-If <code>qconf</code> reports that no execution hosts are running,
-log in to <code>meme@meme-suite.org</code>,
-and run
-<pre>
-cd /home/meme/src
-starcluster -c meme-web-starcluster-config addnode memewebcluster
-</pre>
-This will start a new execution host.
-Watch the log messages printed to the terminal until the new node is active.
-Confirm by running <code>qconf -sel</code> again.
-Once the new node shows up as an execution host, you can log out of the cluster.
-Go the the Amazon EC2 Management Console and terminate any worker nodes that EC2
-is running but that don't show up in the list of execution hosts.
-Don't terminate the master node though!
-<p/>
-If you aren't able start a new execution host,
-this may mean the underlying problem is further down the stack.
-Return to the section on "Further Confirmation Diagnostics".
-</li>
 <li>
 To start the SGE queue manager,
 log in to <code>ubuntu@meme-suite.org</code>
@@ -199,29 +196,7 @@ and run the command:
 <pre>
 sudo service nfs-kernel-server restart
 </pre>
-Use the Amazon EC2 control panel to terminate any existing execution hosts.
-The load balancer should automatically start replacement hosts.
-If not, you may need to restart the load balancer software.
-Run the command,
-<pre>
-ps ax|grep python
-</pre>
-You should see a line like
-<pre>
-/usr/bin/python /usr/local/bin/starcluster
-</pre>
-Kill that process.
-Run the commands:
-<pre>
-cd /home/meme/software
-./load-balance.sh
-</pre>
-</li>
-<li>
-If the problem is that we are priced out of the spot market the only solutions
-are to wait for the market to return to normal demand, or to completely
-regenerate our cluster with a higher spot pricing bid.
-</li>
+Use the Google Compute Cloud control panel to terminate any existing execution hosts.
 </ul>
 <h3>SGE Commands</h3>
 <h4>How to remove a dead node from the execution host list for the queue</h4>

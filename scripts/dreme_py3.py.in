@@ -1443,7 +1443,8 @@ def write_xml_bottom(fh, start_time, start_clock, stop_cause):
     in1 = "  "
     fh.write(in1 + '</motifs>\n')
     time_elapsed = time.time() - start_time
-    cpu_elapsed = time.clock() - start_clock
+    #cpu_elapsed = time.clock() - start_clock
+    cpu_elapsed = time.process_time() - start_clock
     tm_fmt = '<run_time cpu="{0:.2f}" real="{1:.2f}" stop="{2:s}"/>\n'
     fh.write(in1 + tm_fmt.format(cpu_elapsed, time_elapsed, stop_cause))
     fh.write('</dreme>\n')
@@ -1780,7 +1781,8 @@ def main():
 
     # keep track of time
     start_time = time.time()
-    start_clock = time.clock()
+    #start_clock = time.clock()
+    start_clock = time.process_time()
 
     # make the directory (recursively)
     try:
