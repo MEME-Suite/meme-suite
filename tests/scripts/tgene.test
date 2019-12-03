@@ -1,6 +1,7 @@
 &test('tgene1', 'tgene P300 chr21 -no-closest-locus',
   'tgene', '',
-  ['-oc', 'results/tgene1', 
+  [
+    '-oc', 'results/tgene1', 
     make_test_src_path('tgene/P300.2x.bed'),
     make_test_src_path('tgene/gencode.v7.transcripts.chr21.gtf'),
     '-max-link-distances', '500000,1000',
@@ -34,7 +35,8 @@
 
 &test('tgene2', 'tgene P300 chr21 with empty tissues',
   'tgene', '',
-  ['-oc', 'results/tgene2', 
+  [
+    '-oc', 'results/tgene2', 
     make_test_src_path('tgene/P300.2x.bed'),
     make_test_src_path('tgene/gencode.v7.transcripts.chr21.gtf'),
     '-max-link-distances', '500000,1000',
@@ -68,7 +70,8 @@
 
 &test('tgene3', 'tgene Rxra Chr21, no H3k4me3, -no-closest-locus -no-closest-tss',
   'tgene', '',
-  ['-oc', 'results/tgene3', 
+  [
+    '-oc', 'results/tgene3', 
     make_test_src_path('tgene/Rxra.bed'), 
     make_test_src_path('tgene/gencode.v7.transcripts.chr21.gtf'),
     '-max-link-distances', '500000',
@@ -103,7 +106,8 @@
 
 &test('tgene4', 'tgene P300 chr21 -no-closest-locus no panel',
   'tgene', '',
-  ['-oc', 'results/tgene4',
+  [
+    '-oc', 'results/tgene4',
     make_test_src_path('tgene/P300.2x.bed'),
     make_test_src_path('tgene/gencode.v7.transcripts.chr21.gtf'),
     '-max-link-distances', '500000',

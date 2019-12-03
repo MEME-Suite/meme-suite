@@ -1,9 +1,9 @@
 my $counter = 1;
 foreach my $dset ('crp0', 'lipo') {
   # Create input filenames.
-  my $train_file = catfile('common', $dset.'.fasta');
-  my $meme_file = catfile('common', $dset.'.meme.html');
-  my $test_file = catfile('common', $dset.'-test.fasta');
+  my $train_file = make_test_src_path(catfile('common', $dset.'.fasta'));
+  my $meme_file = make_test_src_path(catfile('common', $dset.'.meme.html'));
+  my $test_file = make_test_src_path(catfile('common', $dset.'-test.fasta'));
 
   # Check different topologies.
   foreach my $topology ("linear", "complete", "star") {
@@ -32,8 +32,13 @@ foreach my $dset ('crp0', 'lipo') {
       &test('mhmm_core'.$counter, '',
         'mhmm', '',
         \@mhmm_params,
-        [{output => '-', reference => catfile('mhmm', $model.'.mhmm'), 
-            type => 'text'}],
+        [
+          {
+            output => '-', 
+            reference => make_test_src_path(catfile('mhmm', $model.'.mhmm')), 
+            type => 'text'
+          }
+        ],
         catdir('results', 'core'.$counter)
       );
       $counter++;
@@ -41,8 +46,18 @@ foreach my $dset ('crp0', 'lipo') {
       # Draw the model.
       &test('mhmm_core'.$counter, '',
         'draw-mhmm', '', 
-        ['--verbosity', 1, '--consensus', catfile('mhmm', $model.'.mhmm')],
-        [{output => '-', reference => catfile('draw-mhmm', $model.'.gvz'), type => 'text'}],
+        [
+          '--verbosity', 1, 
+          '--consensus', 
+          make_test_src_path(catfile('mhmm', $model.'.mhmm'))
+        ],
+        [
+          {
+            output => '-', 
+            reference => make_test_src_path(catfile('draw-mhmm', $model.'.gvz')),
+            type => 'text'
+          }
+        ],
         catdir('results', 'core'.$counter)
       );
       $counter++;
@@ -61,8 +76,20 @@ foreach my $dset ('crp0', 'lipo') {
 
         &test('mhmm_core'.$counter, '',
           'mhmms', '',
-          ['--verbosity', 1, '--paths', $paths, @search_params, catfile('mhmm', $model.'.mhmm'), $test_file],
-          [{output => '-', reference => catfile('mhmms', $search_file.'.mhmms'), type => 'text'}],
+          [
+            '--verbosity', 1, 
+            '--paths', $paths, 
+            @search_params, 
+            make_test_src_path(catfile('mhmm', $model.'.mhmm'),
+            $test_file
+          ],
+          [
+            {
+              output => '-', 
+              reference => make_test_src_path(catfile('mhmms', $search_file.'.mhmms')),
+              type => 'text'
+            }
+          ],
           catdir('results', 'core'.$counter)
         );
         $counter++;

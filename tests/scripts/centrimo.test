@@ -20,7 +20,8 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/seq_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source'
       ]
     }
   ],
@@ -48,7 +49,8 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/motif_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source'
       ]
     }
   ],
@@ -76,7 +78,8 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/uni_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source'
       ]
     }
   ],
@@ -107,7 +110,11 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/dna_with_covalent_centrimo.html'),
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source',
+        'data:motif_dbs@2:source',
+        'data:motif_dbs@3:source',
+        'data:options:xalph'
       ]
     }
   ],
@@ -136,7 +143,10 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/neg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source',
+        'data:motif_dbs@2:source',
+        'data:negative_sequence_db:source'
       ]
     }
   ],
@@ -164,7 +174,8 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/cd_seq_bg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source'
       ]
     }
   ],
@@ -193,7 +204,10 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/local_neg_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source',
+        'data:options:bfile',
+        'data:negative_sequence_db:source'
       ]
     }
   ],
@@ -222,7 +236,9 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/neg_lo_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source',
+        'data:negative_sequence_db:source'
       ]
     }
   ],
@@ -251,7 +267,9 @@ my $motif_pseudo = 1;
       reference => make_test_src_path('centrimo/neg_pv_centrimo.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)',
-        'data:sequence_db:source'
+        'data:sequence_db:source',
+        'data:motif_dbs@1:source',
+        'data:negative_sequence_db:source'
       ]
     }
   ],

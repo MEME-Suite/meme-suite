@@ -25,14 +25,18 @@
       type => 'xml', 
       ignore => [
         '^mcast@(release|version)$',
-        '^mcast:command-line#value$'
+        '^mcast:command-line#value$',
+        '^mcast:pattern-file#value$',
       ]
     },
     {
       output => 'results/mcast1/cisml.xml', 
       reference => make_test_src_path('mcast/lex0.zoops.cisml'), 
       type => 'xml', 
-      ignore => []
+      ignore => [ 
+        '^cis-element-search:parameters:pattern-file',
+        '^cis-element-search:parameters:sequence-file'
+      ]
     },
     {
       output => 'results/mcast1/mcast.html', 
@@ -40,6 +44,8 @@
       type => 'json', 
       ignore => [
         'data:(version|revision|release|cmd|runtime)',
+        'data:motif_dbs@1:file',
+        'data:sequence_dbs@1:file'
       ]
     }
   ],
@@ -80,7 +86,10 @@
       output => 'results/mcast2/cisml.xml', 
       reference => make_test_src_path('mcast/parse_genomic.cisml'), 
       type => 'xml', 
-      ignore => []
+      ignore => [
+        '^cis-element-search:parameters:pattern-file',
+        '^cis-element-search:parameters:sequence-file'
+      ]
     },
     {
       output => 'results/mcast2/mcast.html', 
@@ -88,6 +97,8 @@
       type => 'json', 
       ignore => [
         'data:(version|revision|release|cmd|runtime)',
+        'data:motif_dbs@1:file',
+        'data:sequence_dbs@1:file'
       ]
     }
   ],

@@ -8,7 +8,7 @@ if (&is_comprehensive()) {
 my @models = ('oops', 'zoops', 'anr');
 my %params = (
   'crp0' => ['-dna', '-revcomp'], 
-  'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq')],
+  'INO_up800' => ['-dna', '-revcomp', '-bfile', make_test_src_path(catfile('common', 'yeast.nc.6.freq'))],
   'farntrans5' => ['-protein'], 
   'lipocalin' => ['-protein'], 
   'adh' => ['-protein'],

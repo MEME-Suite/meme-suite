@@ -1,37 +1,48 @@
-&test('clustalw2fasta1', '',
+&test(
+  'clustalw2fasta1', '',
   'clustalw2fasta', '',
-  ['common/test.aln'],
+  [make_test_src_path('common/test.aln')],
   [
     {
       output => '-', 
-      reference => 'clustalw2fasta/test.fasta',
+      reference => make_test_src_path('clustalw2fasta/test.fasta'),
       type => 'text'
     }
   ],
   'results/clustalw2fasta1'
 );
 
-&test('clustalw2fasta2', '',
-  'clustalw2fasta', '',
-  ['-nogap', 'common/test.aln'],
+&test(
+  'clustalw2fasta2', 
+  '',
+  'clustalw2fasta', 
+  '',
+  [
+    '-nogap', 
+    make_test_src_path('common/test.aln')
+  ],
   [
     {
       output => '-',
-      reference => 'clustalw2fasta/test.nogap.fasta',
+      reference => make_test_src_path('clustalw2fasta/test.nogap.fasta'),
       type => 'text'
     }
   ],
   'results/clustalw2fasta2'
 );
 
-&test('clustalw2fasta3', '',
+&test(
+  'clustalw2fasta3', '',
   'clustalw2fasta', '',
-  ['-consensus', 100, 'common/test.aln'],
+  [
+    '-consensus', 100, 
+    make_test_src_path('common/test.aln')
+  ],
   [
     {
       output => '-',
       type => 'text', 
-      reference => 'clustalw2fasta/test.consensus.fasta'
+      reference => make_test_src_path('clustalw2fasta/test.consensus.fasta')
     }
   ], 
   'results/clustalw2fasta3'

@@ -51,7 +51,8 @@ foreach my $method (@methods) {
 	  reference => make_test_src_path('ame/'.$out.'.html'),
 	  type => 'json', ignore => [
 	    'data:(version|revision|release|cmd)',
-	    'data:sequence_db:source'
+	    'data:sequence_db:source',
+	    'data:motif_dbs'
 	  ]
 	};
       my $check_tsv =

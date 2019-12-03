@@ -11,13 +11,15 @@ my %mast_ignore = (
   ],
   'json' => [ 
     '^data:(version|release|cmd|runtime)', ':time', 'data:motif_dbs@1:(source|last_mod_date)', 
-    'data:sequence_dbs@1:(last_mod_date)'
+    'data:sequence_dbs@1:(last_mod_date)',
+    'data:sequence_dbs@1:(source)'
   ],
   'xml' => [
     '^mast@(release|version)$',
     '^mast:command_line:',
     '^mast:runtime@(host|when|cycles|seconds)$',
     '^mast:db_source:',
+    '^mast:sequence_dbs:sequence_db@source',
     '^mast:motif_dbs:motif_db@source',
     '@last_mod_date$'
   ]
