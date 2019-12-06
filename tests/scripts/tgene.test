@@ -25,6 +25,10 @@
       reference => make_test_src_path('tgene/p300_tgene.html'), 
       type => 'json', ignore => [
         'data:(version|revision|release|cmd)', 
+        'data:options:annotation_file',
+        'data:options:expression_root',
+        'data:options:histone_root',
+        'data:options:locus_file',
         'data:options:tissues',
         'programs@.*:time'
       ]
@@ -58,8 +62,13 @@
     {
       output => 'results/tgene2/tgene.html', 
       reference => make_test_src_path('tgene/p300_tgene.html'), 
-      type => 'json', ignore => [
+      type => 'json', 
+      ignore => [
         'data:(version|revision|release|cmd)',
+        'data:options:annotation_file',
+        'data:options:expression_root',
+        'data:options:histone_root',
+        'data:options:locus_file',
         'data:options:tissues',
         'programs@.*:time'
       ]
@@ -95,8 +104,13 @@
     {
       output => 'results/tgene3/tgene.html', 
       reference => make_test_src_path('tgene/Rxra_tgene.html'), 
-      type => 'json', ignore => [
+      type => 'json', 
+      ignore => [
         'data:(version|revision|release|cmd)',
+        'data:options:annotation_file',
+        'data:options:expression_root',
+        'data:options:histone_root',
+        'data:options:locus_file',
         'programs@.*:time'
       ]
     }
@@ -124,8 +138,13 @@
     {
       output => 'results/tgene4/tgene.html', 
       reference => make_test_src_path('tgene/p300_no_panel_tgene.html'), 
-      type => 'json', ignore => [
+      type => 'json', 
+      ignore => [
         'data:(version|revision|release|cmd)', 
+        'data:options:annotation_file',
+        'data:options:expression_root',
+        'data:options:histone_root',
+        'data:options:locus_file',
         'data:options:tissues',
         'programs@.*:time'
       ]

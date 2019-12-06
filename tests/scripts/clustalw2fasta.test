@@ -1,7 +1,7 @@
 &test(
   'clustalw2fasta1', '',
   'clustalw2fasta', '',
-  [make_test_src_path('common/test.aln')],
+  ['common/test.aln'],
   [
     {
       output => '-', 
@@ -19,7 +19,7 @@
   '',
   [
     '-nogap', 
-    make_test_src_path('common/test.aln')
+    'common/test.aln'
   ],
   [
     {
@@ -36,7 +36,7 @@
   'clustalw2fasta', '',
   [
     '-consensus', 100, 
-    make_test_src_path('common/test.aln')
+    'common/test.aln'
   ],
   [
     {

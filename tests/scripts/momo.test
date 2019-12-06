@@ -95,7 +95,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
 
 # Test momo single-motif-per-mass option, filetype psm
 $out_dir = 'results/momo3';
-$out_file = 'momo/single-motif-per-mass';
+$out_file = make_test_src_path('momo/single-motif-per-mass');
 my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
 &test(
   'momo3', '',
@@ -105,7 +105,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--single-motif-per-mass', 
-    'momo/small-tide-mod.txt'
+    make_test_src_path('momo/small-tide-mod.txt')
   ],
   [
     { 

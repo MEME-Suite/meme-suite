@@ -1,14 +1,14 @@
   &test('fasta-dinucleotide-shuffle1', '',
     'fasta-dinucleotide-shuffle', '',
     [
-      '-f', make_test_src_path('common/Klf1-200-100.fa'),
+      '-f', 'common/Klf1-200-100.fa',
       '-t', 
       '-dinuc'
     ],
     [
       {
         output => '-', 
-        reference => make_test_src_path('common/Klf1-200-100-shuffled.fa'), 
+        reference => 'common/Klf1-200-100-shuffled.fa', 
         type => 'text'
       }
     ],

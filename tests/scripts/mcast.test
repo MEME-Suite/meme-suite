@@ -4,7 +4,7 @@
   [
     '-oc', 'results/mcast1', 
     make_test_src_path('meme/meme.lex0.zoops.txt'), 
-    make_test_src_path('common/lex0.s')
+    'common/lex0.s'
   ],
   [
     {

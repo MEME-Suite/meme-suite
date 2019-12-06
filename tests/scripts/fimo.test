@@ -31,7 +31,7 @@ $out_file = catfile($out_dir, 'fimo.tsv');
     '--motif', 'GCATCRGRBSAGA', 
     '--no-qvalue',
     '--thresh', 0.01, 
-    make_test_src_path('common/crp0.meme.xml'), 
+    'common/crp0.meme.xml', 
     make_test_src_path('motiph/spiked.fasta')
   ],
   [

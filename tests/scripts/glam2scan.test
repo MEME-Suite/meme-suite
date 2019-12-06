@@ -5,7 +5,7 @@
     '-O', 'results/glam2scan1', 
     'p', 
     make_test_src_path('glam2/glam2.txt'), 
-    make_test_src_path('common/At.s')
+    'common/At.s'
   ],
   [
       {

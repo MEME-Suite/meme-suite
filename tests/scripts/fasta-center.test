@@ -1,10 +1,10 @@
 &test('fasta-center1', '',
-  'fasta-center', make_test_src_path('common/Klf1-200.fa'),
+  'fasta-center', 'common/Klf1-200.fa',
   ['-len', 100, '-dna'],
   [
     {
       output => '-', 
-      reference => make_test_src_path('common/Klf1-200-100.no_fasta.fa'), 
+      reference => 'common/Klf1-200-100.no_fasta.fa', 
       type => 'text'
     }
   ],

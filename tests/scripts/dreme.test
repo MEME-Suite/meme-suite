@@ -25,9 +25,9 @@ if ($have_python) {
       '-oc', 'results/dreme1', 
       '-verbosity', 1, 
       '-p', 
-      make_test_src_path('common/Klf1-200-100.fa'), 
+      'common/Klf1-200-100.fa', 
       '-n', 
-      make_test_src_path('common/Klf1-200-100-shuffled.fa')
+      'common/Klf1-200-100-shuffled.fa'
     ],
     [
       {
@@ -46,9 +46,9 @@ if ($have_python) {
       '-oc', 'results/dreme2', 
       '-verbosity', 1, 
       '-p', 
-      make_test_src_path('common/Klf1-200-100.fa'),
+      'common/Klf1-200-100.fa',
       '-n', 
-      make_test_src_path('common/Klf1-200-100-shuffled.fa')
+      'common/Klf1-200-100-shuffled.fa'
     ],
     [
       {
@@ -70,9 +70,9 @@ if ($have_python3) {
       '-oc', 'results/dreme3', 
       '-verbosity', 1, 
       '-p', 
-      make_test_src_path('common/Klf1-200-100.fa'), 
+      'common/Klf1-200-100.fa', 
       '-n', 
-      make_test_src_path('common/Klf1-200-100-shuffled.fa')
+      'common/Klf1-200-100-shuffled.fa'
     ],
     [
       {
@@ -91,9 +91,9 @@ if ($have_python3) {
       '-oc', 'results/dreme4', 
       '-verbosity', 1, 
       '-p', 
-      make_test_src_path('common/Klf1-200-100.fa'),
+      'common/Klf1-200-100.fa',
       '-n', 
-      make_test_src_path('common/Klf1-200-100-shuffled.fa')
+      'common/Klf1-200-100-shuffled.fa'
     ],
     [
       {

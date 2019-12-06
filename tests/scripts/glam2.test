@@ -7,7 +7,7 @@
     '-n', 100, 
     '-O', 'results/glam2_1', 
     'p', 
-    make_test_src_path('common/At.s')
+    'common/At.s'
   ],
   [
     {

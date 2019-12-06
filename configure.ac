@@ -12,15 +12,23 @@ AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_LINKS([ \
  etc/alphabet_utilities.js:etc/alphabet_utilities.js \
+ etc/ame_icon.png:etc/ame_icon.png \
  etc/ame_template.js:etc/ame_template.js \
  etc/block_diagram.js:etc/block_diagram.js \
  etc/centrimo_graph.js:etc/centrimo_graph.js \
+ etc/centrimo_icon.png:etc/centrimo_icon.png \
  etc/centrimo_template.js:etc/centrimo_template.js \
+ etc/cisml-to-gff.xsl:etc/cisml-to-gff.xsl \
+ etc/cisml-to-gff3.xsl:etc/cisml-to-gff3.xsl \
+ etc/cisml-to-html.xsl:etc/cisml-to-html.xsl \
+ etc/cisml-to-text.xsl:etc/cisml-to-text.xsl \
  etc/delay_draw.js:etc/delay_draw.js \
+ etc/dreme_icon.png:etc/dreme_icon.png \
  etc/dreme_template.js:etc/dreme_template.js \
  etc/eps_context.js:etc/eps_context.js \
  etc/mast_template.js:etc/mast_template.js \
  etc/mcast_template.js:etc/mcast_template.js \
+ etc/memechip_icon.png:etc/memechip_icon.png \
  etc/meme-chip_template.js:etc/meme-chip_template.js \
  etc/meme_template.js:etc/meme_template.js \
  etc/momo_template.js:etc/momo_template.js \
@@ -30,7 +38,6 @@ AC_CONFIG_LINKS([ \
  etc/spamo_template.js:etc/spamo_template.js \
  etc/tgene_doc.js:etc/tgene_doc.js \
  etc/tgene_template.js:etc/tgene_template.js \
- etc/tomtom_template.js:etc/tomtom_template.js \
  etc/utilities.js:etc/utilities.js \
  etc/ame_template.css:etc/ame_template.css \
  etc/block_diagram.css:etc/block_diagram.css \
@@ -39,17 +46,121 @@ AC_CONFIG_LINKS([ \
  etc/dreme_template.css:etc/dreme_template.css \
  etc/mast_template.css:etc/mast_template.css \
  etc/mcast_template.css:etc/mcast_template.css \
- etc/meme-chip_template.css:etc/meme-chip_template.css \
  etc/meme.css:etc/meme.css \
- etc/meme_template.css:etc/meme_template.css \
- etc/momo_template.css:etc/momo_template.css \
- etc/spamo_template.css:etc/spamo_template.css \
- etc/tgene_template.css:etc/tgene_template.css \
- etc/ame_icon.png:etc/ame_icon.png \
+ etc/meme-chip_template.css:etc/meme-chip_template.css \
  etc/meme_icon.png:etc/meme_icon.png \
+ etc/meme_template.css:etc/meme_template.css \
+ etc/momo_icon.png:etc/momo_icon.png \
+ etc/momo_template.css:etc/momo_template.css \
  etc/new_icon.png:etc/new_icon.png \
  etc/prior30.plib:etc/prior30.plib \
+ etc/spamo_icon.png:etc/spamo_icon.png \
+ etc/spamo_template.css:etc/spamo_template.css \
  etc/template.eps:etc/template.eps \
+ etc/tgene_template.css:etc/tgene_template.css \
+ etc/tgene_icon.png:etc/tgene_icon.png \
+ etc/tomtom_template.css:etc/tomtom_template.css \
+ etc/tomtom_template.js:etc/tomtom_template.js \
+ etc/tomtom_icon.png:etc/tomtom_icon.png \
+ scripts/Alphabet.pm:scripts/Alphabet.pm \
+ scripts/CheckingSAX.pm:scripts/CheckingSAX.pm \
+ scripts/CombDynProg.pm:scripts/CombDynProg.pm \
+ scripts/DiffJSON.pm:scripts/DiffJSON.pm \
+ scripts/DremeSAX.pm:scripts/DremeSAX.pm \
+ scripts/ExecUtils.pm:scripts/ExecUtils.pm \
+ scripts/HtmlMonolithWr.pm:scripts/HtmlMonolithWr.pm \
+ scripts/HypergeometricDynProg.pm:scripts/HypergeometricDynProg.pm \
+ scripts/JsonRdr.pm:scripts/JsonRdr.pm \
+ scripts/JsonWr.pm:scripts/JsonWr.pm \
+ scripts/MastSAX.pm:scripts/MastSAX.pm \
+ scripts/MemeSAX.pm:scripts/MemeSAX.pm \
+ scripts/MotifInDremeXML.pm:scripts/MotifInDremeXML.pm \
+ scripts/MotifInMemeXML.pm:scripts/MotifInMemeXML.pm \
+ scripts/MotifUtils.pm:scripts/MotifUtils.pm \
+ scripts/PriorUtils.pm:scripts/PriorUtils.pm \
+ scripts/ReadFastaFile.pm:scripts/ReadFastaFile.pm \
+ scripts/TomtomSAX.pm:scripts/TomtomSAX.pm \
+ scripts/alphabet.py:scripts/alphabet.py \
+ scripts/alphabet_py3.py:scripts/alphabet_py3.py \
+ scripts/hypergeometric.py:scripts/hypergeometric.py \
+ scripts/hypergeometric_py3.py:scripts/hypergeometric_py3.py \
+ scripts/sequence.py:scripts/sequence.py \
+ scripts/sequence_py3.py:scripts/sequence_py3.py \
+ tests/common/At.s:tests/common/At.s \
+ tests/common/INO_up800.s:tests/common/INO_up800.s \
+ tests/common/Jaspar-subset.meme:tests/common/Jaspar-subset.meme \
+ tests/common/Jaspar-subset2.meme:tests/common/Jaspar-subset2.meme \
+ tests/common/Klf1-200-100-shuffled.fa:tests/common/Klf1-200-100-shuffled.fa \
+ tests/common/Klf1-200-100.combined.fa:tests/common/Klf1-200-100.combined.fa \
+ tests/common/Klf1-200-100.combined.nofasta.fa:tests/common/Klf1-200-100.combined.nofasta.fa \
+ tests/common/Klf1-200-100.fa:tests/common/Klf1-200-100.fa \
+ tests/common/Klf1-200-100.no_fasta.fa:tests/common/Klf1-200-100.no_fasta.fa \
+ tests/common/Klf1-200.fa:tests/common/Klf1-200.fa \
+ tests/common/Klf1.fa:tests/common/Klf1.fa \
+ tests/common/MCM1.fasta:tests/common/MCM1.fasta \
+ tests/common/Makefile.am:tests/common/Makefile.am \
+ tests/common/Makefile.in:tests/common/Makefile.in \
+ tests/common/Puf3p-20.s:tests/common/Puf3p-20.s \
+ tests/common/Puf3p-200.s:tests/common/Puf3p-200.s \
+ tests/common/Puf3p.s:tests/common/Puf3p.s \
+ tests/common/adh.s:tests/common/adh.s \
+ tests/common/alphabet_dna.txt:tests/common/alphabet_dna.txt \
+ tests/common/alphabet_rna.txt:tests/common/alphabet_rna.txt \
+ tests/common/chr22.fasta:tests/common/chr22.fasta \
+ tests/common/crp0-test.fasta:tests/common/crp0-test.fasta \
+ tests/common/crp0.fasta:tests/common/crp0.fasta \
+ tests/common/crp0.meme.html:tests/common/crp0.meme.html \
+ tests/common/crp0.meme.txt:tests/common/crp0.meme.txt \
+ tests/common/crp0.meme.xml:tests/common/crp0.meme.xml \
+ tests/common/crp0.s:tests/common/crp0.s \
+ tests/common/dna_with_covalent.alph:tests/common/dna_with_covalent.alph \
+ tests/common/dna_with_covalent.bg:tests/common/dna_with_covalent.bg \
+ tests/common/dna_with_covalent.fa:tests/common/dna_with_covalent.fa \
+ tests/common/dna_with_covalent.meme:tests/common/dna_with_covalent.meme \
+ tests/common/dros.fasta:tests/common/dros.fasta \
+ tests/common/dros.oops.html:tests/common/dros.oops.html \
+ tests/common/extended_dna.alph:tests/common/extended_dna.alph \
+ tests/common/farntrans5.s:tests/common/farntrans5.s \
+ tests/common/lex0.s:tests/common/lex0.s \
+ tests/common/lipo-test.fasta:tests/common/lipo-test.fasta \
+ tests/common/lipo.fasta:tests/common/lipo.fasta \
+ tests/common/lipo.meme.html:tests/common/lipo.meme.html \
+ tests/common/lipo.meme.old.html:tests/common/lipo.meme.old.html \
+ tests/common/lipocalin.s:tests/common/lipocalin.s \
+ tests/common/mini-drosoph.s:tests/common/mini-drosoph.s \
+ tests/common/non-uniform.bg:tests/common/non-uniform.bg \
+ tests/common/noq.s:tests/common/noq.s \
+ tests/common/nr.freq:tests/common/nr.freq \
+ tests/common/nt.freq:tests/common/nt.freq \
+ tests/common/psp_test.psp:tests/common/psp_test.psp \
+ tests/common/psp_test.s:tests/common/psp_test.s \
+ tests/common/sample.meme:tests/common/sample.meme \
+ tests/common/simple.aln:tests/common/simple.aln \
+ tests/common/simple.meme:tests/common/simple.meme \
+ tests/common/test.aln:tests/common/test.aln \
+ tests/common/test_tree.txt:tests/common/test_tree.txt \
+ tests/common/uprot.freq:tests/common/uprot.freq \
+ tests/common/yeast.nc.1.freq:tests/common/yeast.nc.1.freq \
+ tests/common/yeast.nc.3.freq:tests/common/yeast.nc.3.freq \
+ tests/common/yeast.nc.6.freq:tests/common/yeast.nc.6.freq \
+ tests/common/motif.Puf3p/dreme.html:tests/common/motif.Puf3p/dreme.html \
+ tests/common/motif.Puf3p/dreme.txt:tests/common/motif.Puf3p/dreme.txt \
+ tests/common/motif.Puf3p/dreme.xml:tests/common/motif.Puf3p/dreme.xml \
+ tests/common/motif.Puf3p/meme.html:tests/common/motif.Puf3p/meme.html \
+ tests/common/motif.Puf3p/meme.txt:tests/common/motif.Puf3p/meme.txt \
+ tests/common/motif.Puf3p/meme.xml:tests/common/motif.Puf3p/meme.xml \
+ tests/common/motif.crp0/dreme.html:tests/common/motif.crp0/dreme.html \
+ tests/common/motif.crp0/dreme.txt:tests/common/motif.crp0/dreme.txt \
+ tests/common/motif.crp0/dreme.xml:tests/common/motif.crp0/dreme.xml \
+ tests/common/motif.crp0/meme.html:tests/common/motif.crp0/meme.html \
+ tests/common/motif.crp0/meme.txt:tests/common/motif.crp0/meme.txt \
+ tests/common/motif.crp0/meme.xml:tests/common/motif.crp0/meme.xml \
+ tests/meme-chip/JASPAR_CORE_2014_vertebrates.meme:tests/meme-chip/JASPAR_CORE_2014_vertebrates.meme \
+ tests/meme-chip/Klf1.100.fa:tests/meme-chip/Klf1.100.fa \
+ tests/motiph/MCM1.meme.html:tests/motiph/MCM1.meme.html \
+ tests/motiph/spiked.aln:tests/motiph/spiked.aln \
+ tests/motiph/spiked.fasta:tests/motiph/spiked.fasta \
+ tests/motiph/yeast.tree:tests/motiph/yeast.tree \
 ])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])

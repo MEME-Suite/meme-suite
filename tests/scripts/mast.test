@@ -75,7 +75,7 @@ foreach my $dset (@datasets) {
         'mast', '',
         [
           make_test_src_path($meme_file), 
-          make_test_src_path($database),
+          $database,
           '-oc', $out_dir, 
           '-nostatus'
         ],
@@ -96,7 +96,7 @@ foreach my $dset (@datasets) {
 	};
 	&test('mast'.$counter, '',
 	  'mast', 
-    make_test_src_path(catfile('common', $seq . $ext)),
+    catfile('common', $seq . $ext),
 	  [
       make_test_src_path($meme_file), 
       '-', 
@@ -130,7 +130,7 @@ foreach $meme_ext ("txt", "xml", "html") {
     'mast', '',
     [
       make_test_src_path($meme_file), 
-      make_test_src_path($database),
+      $database,
       '-oc', $out_dir, 
       '-nostatus'
     ],

@@ -8,7 +8,7 @@ if (&is_comprehensive()) {
 my @models = ('oops', 'zoops', 'anr');
 my %params = (
   'crp0' => ['-dna', '-revcomp'], 
-  'INO_up800' => ['-dna', '-revcomp', '-bfile', make_test_src_path(catfile('common', 'yeast.nc.6.freq'))],
+  'INO_up800' => ['-dna', '-revcomp', '-bfile', catfile('common', 'yeast.nc.6.freq')],
   'farntrans5' => ['-protein'], 
   'lipocalin' => ['-protein'], 
   'adh' => ['-protein'],
@@ -41,15 +41,18 @@ my %meme_ignore = (
   'text' => [
     'Release date', 'http:', 'MOTIFS', 'Time', 'CPU:', 'DATAFILE=', 'DATABASE',
     'command: ', 'Background letter frequencies', 'Last updated', '^LAM', '^$',
-    '^mast '
+    '^mast ', 'PRIMARY SEQUENCES'
   ], 
   'json' => [
-    '^data:(version|release|cmd)', ':time'
+    '^data:(version|release|cmd)', 
+    ':time',
+    'data:sequence_db:primary_source'
   ], 
   'xml' => [
     'MEME@(version|release)', 'MEME:model:command_line#value$',
     'MEME:motifs:motif@elapsed_time',
     'MEME:model:host',
+    'MEME:training_set@primary_sequences'
   ]
 );
 
@@ -86,7 +89,7 @@ foreach my $obj (@objfuns) {
           @kargs, 
           @adhargs, 
           @crpargs, 
-          make_test_src_path(catfile('common', $dset . $ext)), 
+          catfile('common', $dset . $ext), 
           '-oc', 'results/meme'.$counter,
           '-mod', $mod, 
           @{$params{$dset}}, 
@@ -126,9 +129,9 @@ foreach my $obj (@objfuns) {
   $meme, '',
   [
     @pargs, 
-    make_test_src_path(catfile('common', 'psp_test.s')), 
+    catfile('common', 'psp_test.s'), 
     '-oc', 'results/meme'.$counter, 
-    '-psp', make_test_src_path(catfile('common', 'psp_test.psp')),
+    '-psp', catfile('common', 'psp_test.psp'),
     '-minsites', 5, 
     '-dna', 
     '-revcomp', 
