@@ -1,10 +1,14 @@
 &test('create-priors1', '',
   'create-priors', '',
-  [ '-oc', 'results/create-priors1', 'create-priors/chrX.fa', 'create-priors/DNaseHS_gm12878.wig'],
+  [ 
+    '-oc', 'results/create-priors1', 
+    make_test_src_path('create-priors/chrX.fa'), 
+    make_test_src_path('create-priors/DNaseHS_gm12878.wig')
+  ],
   [
     {
       output => 'results/create-priors1/priors.wig', 
-      reference => 'create-priors/priors.wig', 
+      reference => make_test_src_path('create-priors/priors.wig'), 
       type => 'text'
     }
   ],
@@ -13,11 +17,15 @@
 
 &test('create-priors2', '',
   'create-priors', '',
-  [ '-oc', 'results/create-priors2', 'create-priors/chrX.fa', 'create-priors/DNaseHS_gm12878.wig'],
+  [ 
+    '-oc', 'results/create-priors2', 
+    make_test_src_path('create-priors/chrX.fa'), 
+    make_test_src_path('create-priors/DNaseHS_gm12878.wig')
+  ],
   [
     {
       output => 'results/create-priors2/priors.dist', 
-      reference => 'create-priors/priors.dist', 
+      reference => make_test_src_path('create-priors/priors.dist'), 
       type => 'text'
     }
   ],

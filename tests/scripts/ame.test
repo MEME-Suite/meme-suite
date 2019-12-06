@@ -48,22 +48,23 @@ foreach my $method (@methods) {
       my $check_html =
 	{
 	  output => 'results/ame'.$counter.'/ame.html',
-	  reference => 'ame/'.$out.'.html',
+	  reference => make_test_src_path('ame/'.$out.'.html'),
 	  type => 'json', ignore => [
 	    'data:(version|revision|release|cmd)',
-	    'data:sequence_db:source'
+	    'data:sequence_db:source',
+	    'data:motif_dbs'
 	  ]
 	};
       my $check_tsv =
 	{
 	  output => 'results/ame'.$counter.'/ame.tsv', 
-	  reference => 'ame/'.$out.'.tsv',
+	  reference => make_test_src_path('ame/'.$out.'.tsv'),
 	  type => 'text', ignore => ['^#']
 	};
       my $check_seq = 
 	{
 	  output => 'results/ame'.$counter.'/sequences.tsv', 
-	  reference => 'ame/'.$out.'.sequences.tsv',
+	  reference => make_test_src_path('ame/'.$out.'.sequences.tsv'),
 	  type => 'text', ignore => ['^#']
 	};
 
@@ -97,7 +98,7 @@ $out = "dna_with_covalent";
   [
     {
       output => 'results/ame'.$counter.'/ame.html',
-      reference => 'ame/ame.'.$out.'.html',
+      reference => make_test_src_path('ame/ame.'.$out.'.html'),
       type => 'json', ignore => [
 	'data:(version|revision|release|cmd)',
 	'data:sequence_db:source'
@@ -105,12 +106,12 @@ $out = "dna_with_covalent";
     },
     {
       output => 'results/ame'.$counter.'/ame.tsv',
-      reference => 'ame/ame.'.$out.'.tsv',
+      reference => make_test_src_path('ame/ame.'.$out.'.tsv'),
       type => 'text', ignore => ['^#']
     },
     {
       output => 'results/ame'.$counter.'/sequences.tsv', 
-      reference => 'ame/ame.'.$out.'.sequences.tsv',
+      reference => make_test_src_path('ame/ame.'.$out.'.sequences.tsv'),
       type => 'text', ignore => ['^#']
     }
   ],
