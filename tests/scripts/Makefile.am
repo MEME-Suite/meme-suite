@@ -24,9 +24,6 @@ test_driver: test_driver.pl.in
 #SEDSPEC = \
 #  -e 's%@DIR@%$($abs_top_src_dir/tests/)%' 
 
-#meme.test: meme.test.in
-#	$(SED) $(SEDSPEC) $< > $@
-
 TEST_FILES = motif-in.test ama.test ame.test centrimo.test tgene.test \
   create_priors.test dreme.test fasta-center.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
@@ -46,6 +43,6 @@ check_SCRIPTS = test_driver
 TEST_LOG_DRIVER = $(PERL) -I $(abs_top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver $(TFLAGS)
 
 TESTS = $(TEST_FILES)
-EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) meme.test.in test_driver.pl.in
+EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) test_driver.pl.in
 
 CLEANFILES = test_driver

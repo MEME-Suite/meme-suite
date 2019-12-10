@@ -37,10 +37,10 @@ include website.mk
 # Set the archive revision and date to refer to the changeset tagged as
 # the original release or the current changeset if there is no such older tag.
 ARCHIVE_DATE:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" $(top_srcdir) > $(builddir)/ARCHIVE_DATE
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" $(top_srcdir) > $(top_srcdir)/ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" $(top_srcdir) > $(builddir)/ARCHIVE_REVISION
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" $(top_srcdir) > $(top_srcdir)/ARCHIVE_REVISION
 
 MemeSuite.properties: MemeSuite.properties.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -98,8 +98,8 @@ endif
 dist-hook:
 	rm -rf `find $(distdir) -name .hg`
 	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(distdir)/ARCHIVE_DATE
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(distdir)/ARCHIVE_REVISION
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(top_srcdir)/ARCHIVE_DATE
+	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(top_srcdir)/ARCHIVE_REVISION
 
 sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
 Portfile: etc/Portfile.in $(DIST_ARCHIVES)

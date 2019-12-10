@@ -19,8 +19,8 @@
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
-ARCHIVE_REVISION = $(shell cat $(top_builddir)/ARCHIVE_REVISION)
-ARCHIVE_DATE = $(shell cat $(top_builddir)/ARCHIVE_DATE)
+ARCHIVE_REVISION = $(shell cat $(top_srcdir)/ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
 SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
