@@ -52,31 +52,23 @@ dbdir:
 	mkdir -p $(DESTDIR)$(MEME_DB)
 
 all-local:
-if WEBSITE
+if WEB
 	$(ANT) compile
-else 
-if WEBSERVICE
-	$(ANT) compile
-endif
 endif
 
 install-data-local:
-if WEBSITE
+if WEB
 	mkdir -p $(DEST_DIR)$(MEME_LOGS)
 	chmod a+w $(DEST_DIR)$(MEME_LOGS)
 endif
 
 distclean-local: clean-local
 clean-local: clean-ac
-if WEBSITE
-	$(ANT) clean
-	rm build.xml
-else 
-if WEBSERVICE
-	$(ANT) clean
-	rm build.xml
+if WEB
+	if [ -f build.xml ]; then $(ANT) clean; fi
+	rm -f build.xml MemeSuite.properties
 endif
-endif
+
 clean-ac:
 	rm -rf autom4te.cache
 
@@ -84,22 +76,11 @@ test:
 	cd tests/scripts; $(MAKE) check
 
 install-data-hook: dbdir
-if WEBSITE
+if WEB
 	$(ANT) install
-else 
-if WEBSERVICE
-	$(ANT) install
-endif
 endif
 
-# Do not include .hg directories in the distribution
-# Update the archive revision and date to refer to the changeset tagged as
-# the original release. Hopefully they will already be set correctly.
-dist-hook:
-	rm -rf `find $(distdir) -name .hg`
-	chmod u+w $(distdir)/ARCHIVE_REVISION $(distdir)/ARCHIVE_DATE
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" > $(top_srcdir)/ARCHIVE_DATE
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" > $(top_srcdir)/ARCHIVE_REVISION
+#dist-hook:
 
 sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
 Portfile: etc/Portfile.in $(DIST_ARCHIVES)
@@ -111,8 +92,12 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	@portindex -f  -o ~/ports ~/ports
 
 
-BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE MemeSuite.properties build.xml
-CLEANFILES = MemeSuite.properties
+BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
+
+if WEBSITE
+BUILT_SOURCES += MemeSuite.properties build.xml
+endif
+
 EXTRA_DIST = ARCHIVE_REVISION ARCHIVE_DATE build.xml.in MemeSuite.properties.in website.mk $(WEBSITE_FILES)
 
 AM_DISTCHECK_CONFIGURE_FLAGS= --enable-build-libxml2 --enable-build-libxslt 

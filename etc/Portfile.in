@@ -3,7 +3,7 @@
 PortSystem          1.0
 
 name                memesuite
-version             5.0.0
+version             5.1.1
 categories          science biology
 platforms           darwin linux
 license             Noncommercial
@@ -32,6 +32,10 @@ depends_lib         port:ghostscript \
                     port:python27 \
                     port:py27-gnureadline \
                     port:zlib
+
+configure.args      --with-python=${prefix}/bin/python2.7 \
+                    --with-perl=${prefix}/bin/perl5.24 \
+                    --with-gs=${prefix}/bin/gs
 
 use_parallel_build  yes
 test.run            yes

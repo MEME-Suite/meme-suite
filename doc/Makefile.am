@@ -167,6 +167,6 @@ memedoc_DATA =  $(NORMAL_FILES) $(BUILT_HTML_FILES)
 # force the generation of copyright.html when making a website
 BUILT_SOURCES = copyright.html
 
-CLEANFILES = $(BUILT_HTML_FILES)
+CLEANFILES = $(BUILT_HTML_FILES) copyright.html
 
 EXTRA_DIST = copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)

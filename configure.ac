@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[5.1.0])
+AC_INIT([meme],[5.1.1])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -383,7 +383,7 @@ AC_ARG_WITH(
     [mpidir="$withval";
        MPICC="";
        MPIRUN="";
-       AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc, [], [$mpidir/bin])
+       AC_PATH_PROGS(MPICC, mpicc openmpicc mpcci mpicc-openmpi-mp, [], [$mpidir/bin])
        AC_CHECK_FILE("$MPICC", , 
          AC_MSG_ERROR(MPI compiler not found under user specified directory $mpidir!)  )
        AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
@@ -468,7 +468,7 @@ AC_ARG_ENABLE(
       fi
     ],OPAL_URL="no")
 AM_CONDITIONAL(WEBSITE, test ["x$OPAL_URL" != "xno"])
-AM_CONDITIONAL(WEBEITHER, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
+AM_CONDITIONAL(WEB, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(

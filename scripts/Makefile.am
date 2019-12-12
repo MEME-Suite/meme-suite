@@ -303,6 +303,8 @@ memelibexec_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
+  *.pyc \
+	__pycache__/* \
   $(BUILT_WEBSERVICE_SERVICES) \
   $(BUILT_PERL_MOD) \
   $(BUILT_PYTHON_LIB) \
