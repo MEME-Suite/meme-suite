@@ -24,7 +24,6 @@
 #include "alphabet.h"
 #include "ame.h"
 #include "array.h"
-#include "cisml.h"
 #include "config.h"
 #include "fasta-io.h"
 #include "fisher_exact.h"
