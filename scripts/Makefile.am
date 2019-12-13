@@ -13,8 +13,8 @@ memelibdir = ${libdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
 
-ARCHIVE_REVISION = $(shell cat ../ARCHIVE_REVISION)
-ARCHIVE_DATE = $(shell cat ../ARCHIVE_DATE)
+ARCHIVE_REVISION = $(shell cat $(top_srcdir)/ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
 SEDSPEC = \
   -e 's%@ARCHIVE_REVISION@%$(ARCHIVE_REVISION)%' \
@@ -303,6 +303,8 @@ memelibexec_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
+  *.pyc \
+	__pycache__/* \
   $(BUILT_WEBSERVICE_SERVICES) \
   $(BUILT_PERL_MOD) \
   $(BUILT_PYTHON_LIB) \

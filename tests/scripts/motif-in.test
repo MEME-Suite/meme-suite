@@ -30,31 +30,70 @@ my @inputs = (
   {
     prog => 'meme',
     dset => 'crp0',
-    args => ['-p', $np, '-dna', '-nmotifs', 3, catfile('common', 'crp0.s')]
+    args => [
+      '-p', $np, 
+      '-dna', 
+      '-nmotifs', 3, 
+      make_test_src_path(catfile('common', 'crp0.s'))
+    ]
   }, {
     prog => 'meme',
     dset => 'lipocalin',
-    args => ['-p', $np, '-protein', '-nmotifs', 3, catfile('common', 'lipocalin.s')]
+    args => [
+      '-p', $np, 
+      '-protein', 
+      '-nmotifs', 3, 
+      make_test_src_path(catfile('common', 'lipocalin.s'))
+    ]
   }, {
     prog => 'meme',
     dset => 'puf3p',
-    args => ['-p', $np, '-rna', '-nmotifs', 3, catfile('common', 'Puf3p-20.s')]
+    args => [
+      '-p', $np, 
+      '-rna', 
+      '-nmotifs', 3, 
+      make_test_src_path(catfile('common', 'Puf3p-20.s'))
+    ]
   }, {
     prog => 'meme',
     dset => 'crp0.extdna',
-    args => ['-p', $np, '-alph', catfile('common', 'extended_dna.alph'), '-nmotifs', 3, catfile('common', 'crp0.s')]
+    args => [
+      '-p', $np, 
+      '-alph', 
+      make_test_src_path(catfile('common', 'extended_dna.alph')), 
+      '-nmotifs', 3, 
+      make_test_src_path(catfile('common', 'crp0.s'))
+    ]
   }, {
     prog => 'dreme',
     dset => 'klf1',
-    args => ['-m', 2, '-p', catfile('common', 'Klf1-200-100.fa'), '-n', catfile('common', 'Klf1-200-100-shuffled.fa')]
+    args => [
+      '-m', 2, 
+      '-p', 
+      make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
+      '-n', 
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.fa'))
+    ]
   }, {
     prog => 'dreme',
     dset => 'klf1.extdna',
-    args => ['-alph', catfile('common', 'extended_dna.alph'), '-m', 2, '-p', catfile('common', 'Klf1-200-100.fa'), '-n', catfile('common', 'Klf1-200-100-shuffled.fa')]
+    args => [
+      '-alph', 
+      make_test_src_path(catfile('common', 'extended_dna.alph')), 
+      '-m', 2, '-p', 
+      make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
+      '-n', 
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.fa'))
+    ]
   }, {
     prog => 'dreme',
     dset => 'puf3p',
-    args => ['-rna', '-m', 3, '-p', catfile('common', 'Puf3p.s')]
+    args => [
+      '-rna', 
+      '-m', 3, 
+      '-p', 
+      make_test_src_path(catfile('common', 'Puf3p.s'))
+    ]
   }
 );
 # ensure results directory exists

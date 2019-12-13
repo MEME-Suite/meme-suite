@@ -19,8 +19,8 @@
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
-ARCHIVE_REVISION = $(shell cat $(top_builddir)/ARCHIVE_REVISION)
-ARCHIVE_DATE = $(shell cat $(top_builddir)/ARCHIVE_DATE)
+ARCHIVE_REVISION = $(shell cat $(top_srcdir)/ARCHIVE_REVISION)
+ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
 SUBDIRS = filters libxml2 libxslt libexslt . parallel
 
@@ -523,7 +523,11 @@ xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXS
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
-CLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
+CLEANFILES = dir.h projrel.h \
+	dreme dreme-py3 fasta-dinucleotide-shuffle fasta-hamming-enrich \
+	glam2html glam2psfm glam2scan2html meme  \
+	$(OBSOLETE_PROGS) $(USELESS_PROGS) 
+
 DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)

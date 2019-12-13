@@ -10,23 +10,35 @@ my $tomtom_dir = 'src';
 
 my $verbosity = 1;
 
-&test('tomtom1', '-m, -mi, -xalph, -bfile, -evalue, -thresh, -dist allr',
-  'tomtom', '',
-  ['-oc', 'results/tomtom1', '-verbosity', $verbosity, '-evalue', '-thresh', 10,
-    '-m', 'TGCm1C', '-mi', 3, '-xalph', '-bfile', 'common/dna_with_covalent.bg',
+&test(
+  'tomtom1', 
+  '-m, -mi, -xalph, -bfile, -evalue, -thresh, -dist allr',
+  'tomtom', 
+  '',
+  [
+    '-oc', 'results/tomtom1', 
+    '-verbosity', $verbosity, 
+    '-evalue', 
+    '-thresh', 10,
+    '-m', 'TGCm1C', 
+    '-mi', 3, 
+    '-xalph', 
+    '-bfile', 'common/dna_with_covalent.bg',
     '-dist', 'allr',
-    'common/dna_with_covalent.meme', 'common/dna_with_covalent.meme', 'common/Jaspar-subset.meme'
+    'common/dna_with_covalent.meme', 
+    'common/dna_with_covalent.meme', 
+    'common/Jaspar-subset.meme'
   ],
   [
     {
       output => 'results/tomtom1/tomtom.tsv',
-      reference => 'tomtom/tomtom.dna_with_covalent.tsv',
+      reference => make_test_src_path('tomtom/tomtom.dna_with_covalent.tsv'),
       type => 'text',
       ignore => ['^#']
     },
     {
       output => 'results/tomtom1/tomtom.html',
-      reference => 'tomtom/tomtom.dna_with_covalent.html',
+      reference => make_test_src_path('tomtom/tomtom.dna_with_covalent.html'),
       type => 'json',
       ignore => $tomtom_json_ignore
     }
@@ -48,20 +60,24 @@ for (my $complete = 0; $complete <= 1; $complete++) {
       '-dist', $score, '-oc', $out_dir, @incom, 
       'common/sample.meme', 'common/sample.meme');
     # test this combination of score and complete scoring
-    &test('tomtom_'.$score.($complete ? '_cs' : ''), '',
-      'tomtom', '', \@args, 
+    &test(
+      'tomtom_'.$score.($complete ? '_cs' : ''), 
+      '',
+      'tomtom', 
+      '', 
+      \@args, 
       [
         {
           output => catfile($out_dir, 'tomtom.tsv'),
-          reference => 'tomtom/' . $tsv, 
+          reference => make_test_src_path('tomtom/' . $tsv), 
           type => 'text',
           ignore => ['^#']
         },
         {
           output => catfile($out_dir, 'tomtom.html'),
-          reference => 'tomtom/' . $html, 
+          reference => make_test_src_path('tomtom/' . $html), 
           type => 'json',
-	  ignore => $tomtom_json_ignore
+	        ignore => $tomtom_json_ignore
         }
       ],
       #'results/' . $dir
