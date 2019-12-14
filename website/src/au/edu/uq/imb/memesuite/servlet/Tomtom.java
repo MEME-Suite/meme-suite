@@ -421,7 +421,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
 
         // sleep until the semaphore file can be locked exclusively
         try {
-          int nprocs = 2;		// Number of concurrent tomtoms
+          int nprocs = 3;		// Number of concurrent tomtoms
           int max_tries = 30;		// Number of tries before giving up.
 	  int duration = 5;		// Time to wait in seconds before trying.
           int i;
@@ -467,12 +467,14 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (exitValue == null) {
           throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
         } else if (exitValue != 0) {
-          throw new ServletException("Tomtom returned non-zero exit status.");
+          // TLB; Useful error messages will be in the "Error Messages" file 
+          // so don't throw an exception!
+          // throw new ServletException("Tomtom returned non-zero exit status.");
         }
-        // check that a tomtom.html output was created
+        // check that a index.html output was created
         File result = new File(resultDir, "index.html");
         if (!result.isFile()) {
-          throw new ServletException("Tomtom did not create an index.html file");
+          throw new ServletException("Tomtom did not create an index.html file.");
         }
 	URL siteURL = new URL(msp.getSiteURL()); 
         String outputURLString = siteURL.getProtocol() +"://" + siteURL.getHost();
