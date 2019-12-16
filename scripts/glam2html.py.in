@@ -233,9 +233,14 @@ def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '<input type="hidden" name="pspm' + str(imotif) + '" value="'
     print 'letter-probability matrix: alength= ' + str(alen),
     print ' w= ' + str(columns) + ' nsites= ' + str(sequences) + ' E= 1'
+    uniform = 1.0/alen
     for col in pspm:
+        match_count = 0
         for entry in col:
-            print str(float(entry)/sequences) + ' ',
+	    match_count += float(entry)
+        for entry in col:
+	    freq = uniform if match_count == 0 else float(entry)/match_count
+            print str(freq) + ' ',
         print 
     print '">'
     print '<input type="submit" name="action" value="View PSPM %d">' % (imotif)
