@@ -24,6 +24,11 @@ import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
+// For locking files.
+//import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
@@ -341,6 +346,45 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     }
   }
 
+  // 
+  // Try to get an exclusive lock on a file with name baseFileName_i for i=1..nfiles.
+  //
+  private static FileLock lockFile(String baseFileName, int nfiles)
+      throws ServletException {
+    RandomAccessFile fos = null;
+    FileChannel fc = null;
+    FileLock fileLock = null;
+    int i;
+    for (i=0; i<nfiles; i++) {
+      String filename = baseFileName + "_" + (i+1);
+      try {
+	File file = new File(filename);
+	fos = new RandomAccessFile(file, "rw");
+	fc = fos.getChannel();
+	fileLock = fc.tryLock();
+	if (fileLock != null) {
+	  // Documentation says that locks are to be treated as "advisory"; we
+	  // want an exclusive lock so try again later.
+	  if (fileLock.isShared() || ! fileLock.isValid()) {
+	    fileLock.release();
+	    fileLock = null;
+	  }
+	} else {
+	  // System.out.println("File is locked already: " + filename);
+	}
+      } catch (FileNotFoundException e) {
+        throw new ServletException("Tomtom semaphore file not found: " + filename + " " + e.getMessage());
+      } catch (OverlappingFileLockException e) {
+	// System.out.println("File is already locked: " + filename + " " + e.getMessage());
+      } catch (IOException e) {
+	throw new ServletException("Exception occured while trying to get a lock on File... " + e.getMessage());
+      } finally {
+      }
+      if (fileLock != null) { return fileLock; }
+    } // nfiles
+    return fileLock;
+  }
+
   @Override
   protected void submitOpalJob(UUID uuid, Data data, HttpServletResponse response)
       throws ServletException, IOException, QuotaException {
@@ -352,6 +396,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       // skip sending to opal, just run tomtom_webservice and redirect
       File resultDir = null;
       try {
+	// Semaphore file
+	FileLock fileLock = null;
         String jobName = "appTOMTOM_" + msp.getVersion() + "_" + System.currentTimeMillis() + rand.nextInt();
         resultDir = createResultDir(jobName);
         // store the data files needed by the webservice
@@ -359,19 +405,49 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (data.description != null) storeString(resultDir, "description", data.description());
         storeString(resultDir, "uuid", uuid.toString());
         storeString(resultDir, "submit_time_file", loggableDate(new Date()));
+
         // run the script
         List<String> tomtom_args = data.args();
         tomtom_args.add(0, new File(msp.getLibExecDir(), "tomtom_webservice").toString());
         ProcessBuilder pb = new ProcessBuilder();
         pb.directory(resultDir); // set the running directory
         pb.command(tomtom_args); // set the command
-        Process tomtom = pb.start();
+        Process tomtom;
+
+        // set the Tomtom semaphore file name
+	String catalinaHome = System.getProperty("catalina.home");
+	String outputPrefix = catalinaHome + File.separator + "webapps" + File.separator;
+	String semaphoreFileName = outputPrefix + "/opal-jobs/tomtom_lock_file";
+
+        // sleep until the semaphore file can be locked exclusively
+        try {
+          int nprocs = 3;		// Number of concurrent tomtoms
+          int max_tries = 30;		// Number of tries before giving up.
+	  int duration = 5;		// Time to wait in seconds before trying.
+          int i;
+          // Loop until you get a lock or run out of tries.
+	  for (i=0; i<max_tries && (fileLock = lockFile(semaphoreFileName, nprocs)) == null; i++) {
+	    Thread.sleep(duration * 1000);
+	  }
+          if (fileLock==null) {
+            throw new ServletException("Too many Tomtom jobs are running currently.  " + 
+             "Please try Tomtom again later or un-check the 'Run immediately' box.");
+          } else {
+            // Start Tomtom.
+            tomtom = pb.start();
+          }
+        } catch (InterruptedException e) {
+          throw new ServletException(e);
+        }
+
         // setup a thread to consume any messages and print them to console
         StreamCopier.toSystemOut(tomtom.getInputStream(), true);
         StreamCopier.toSystemErr(tomtom.getErrorStream(), true);
+
         // setup a thread to wait for the process so we can wait for it (until a timeout)
         Waiter waiter = new Waiter(tomtom);
-        waiter.start();
+	waiter.start();
+
         Integer exitValue = null;
         try {
           waiter.join(TOMTOM_TIMEOUT);
@@ -380,19 +456,27 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           throw new ServletException(e);
         } finally {
           tomtom.destroy();
+	  // Close the semaphore file if it is open.
+	  if (fileLock != null) { 
+            fileLock.release(); 
+            //System.out.println("released lock");
+          }
         }
+
         // now check that it worked.
         if (exitValue == null) {
           throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
         } else if (exitValue != 0) {
-          throw new ServletException("Tomtom returned non-zero exit status.");
+          // TLB; Useful error messages will be in the "Error Messages" file 
+          // so don't throw an exception!
+          // throw new ServletException("Tomtom returned non-zero exit status.");
         }
-        // check that a tomtom.html output was created
+        // check that a index.html output was created
         File result = new File(resultDir, "index.html");
         if (!result.isFile()) {
-          throw new ServletException("Tomtom did not create an index.html file");
+          throw new ServletException("Tomtom did not create an index.html file.");
         }
-	      URL siteURL = new URL(msp.getSiteURL()); 
+	URL siteURL = new URL(msp.getSiteURL()); 
         String outputURLString = siteURL.getProtocol() +"://" + siteURL.getHost();
         int port = siteURL.getPort();
         if (port > 0) {

@@ -1,12 +1,4 @@
-/*
- * $Id: user.h 1048 2006-07-06 20:07:44Z cegrant $
- * 
- * $Log$
- * Revision 1.1  2005/07/29 19:12:25  nadya
- * Initial revision
- *
- */
-
+/* user.h */
 /*
 	User settable parameters
 */
@@ -42,5 +34,12 @@
 /* Amount of error tolerated in probability column sums (they should sum to
    approximately 1): */
 #define ERR_EPSILON 0.01
+
+// Tomtom memory footprint is *cubic* in the query width.
+// memory(w) = (w*(w+1)/2) * ((100*w)+1) * 8 * 2
+// memory(100) = 0.8G
+// memory(120) = 1.39G
+// memory(150) = 2.8G
+#define TOMTOM_MAX_QUERY_WIDTH 100
 
 #endif

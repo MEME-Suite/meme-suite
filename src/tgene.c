@@ -1184,8 +1184,8 @@ static LOCUS_TABLE_T *initialize_locus_table(
   } // reg_el
 
   hash_destroy(ht_loci);
+  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_loci-n_valid);
   n_loci = n_valid;
-  DEBUG_FMT(NORMAL_VERBOSE, "Locus table contains %d valid entries (%d duplicates removed).\n", n_valid, n_valid-n_loci);
 
   // Create array of loci objects (element and its histone state).
   int n_tissues = options->n_tissues;
@@ -1374,7 +1374,7 @@ static void print_command_line(
 ) {
   fprintf(outfile, 
     "\n# T-Gene (Prediction of Target Genes): Version " VERSION " compiled on " __DATE__ " at " __TIME__ " \n"
-    "# The format of this file is described in " SITE_URL "doc/tgene-output-format.html.\n"
+    "# The format of this file is described in " SITE_URL "/doc/tgene-output-format.html.\n"
     "# %s\n", commandline);
 } // print_command_line
 

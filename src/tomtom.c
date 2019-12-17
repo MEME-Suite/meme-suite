@@ -21,6 +21,7 @@
 #include <wait.h>
 #endif
 
+#include "user.h"
 #include "array-list.h"
 #include "dir.h"
 #include "macros.h"
@@ -46,7 +47,7 @@
 #include "xml-util.h"
 
 #define BINS 100
-#define LOGOHEIGHT 10 // height of an alignment of logos in cm.
+#define TOMTOM_LOGOHEIGHT 10 // height of an alignment of logos in cm.
 #define MIN_TARGET_DATABASE_SIZE 50
 #define SHIFT_QUANTILE 0.5  // UK: quantile for shifting scores 
 // (this could move to an input variable)
@@ -223,7 +224,7 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
   logo_path = make_path_to_file(output_dirname, str_internal(logo_filename));
   // create logo
   CL_create2(target, get_motif_id(target), query, get_motif_id(query), true,
-      ssc, LOGOHEIGHT, 0, -offset, "Tomtom", logo_path, eps, png);
+      ssc, TOMTOM_LOGOHEIGHT, 0, -offset, "Tomtom", logo_path, eps, png);
   // clean up
   myfree(logo_path);
   str_destroy(logo_filename, false);
@@ -1662,6 +1663,7 @@ static ARRAYLST_T *load_motifs(
   char *type,			// type of DB for error messages
   RBTREE_T *ids, 		// motifs to include by name
   RBTREE_T *idxs, 		// motifs to include by index
+  int max_width,		// maximum allowed motif width; ignore if 0
   bool allow_zeros, 
   double pseudocount, 
   bool xalph, 
@@ -1720,8 +1722,16 @@ static ARRAYLST_T *load_motifs(
     db->list_index = arraylst_size(*motifs);
 
     // Append the new DB's motifs to the motif list.
+    // Don't add a motif if it is too wide.
     for (j=0; j<arraylst_size(db->motifs); j++) {
-      arraylst_add(arraylst_get(j, db->motifs), *motifs);
+      MOTIF_T *motif = arraylst_get(j, db->motifs);
+      //arraylst_add(arraylst_get(j, db->motifs), *motifs);
+      if (max_width > 0 && motif->length > max_width) {
+        fprintf(stderr, "Warning: skipping motif %s (ID %s) because it is too wide (%d > %d)\n", 
+          motif->consensus, motif->id, motif->length, max_width);
+      } else {
+	arraylst_add(motif, *motifs);
+      }
     }
 
   } // path
@@ -2073,6 +2083,7 @@ int main(int argc, char *argv[]) {
     "Query motifs",		// type of DB file for error messages
     opts.ids,	 		// motifs to include by name
     opts.idxs,	 		// motifs to include by index
+    TOMTOM_MAX_QUERY_WIDTH,	// maximum motif width (memory use is cubic in this)
     opts.dist_allow_zeros, 	// allow zeros in motif entries
     opts.pseudo, 		// pseudocount
     false,			// xalph 
@@ -2096,6 +2107,7 @@ int main(int argc, char *argv[]) {
     "Target motifs",		// type of DB file for error messages
     NULL,	 		// motifs to include by name
     NULL,	 		// motifs to include by index
+    0,				// don't check motif width
     opts.dist_allow_zeros, 	// allow zeros in motif entries
     opts.pseudo, 		// pseudocount
     opts.xalph,			// xalph 
@@ -2221,10 +2233,10 @@ int main(int argc, char *argv[]) {
     // setup reference matrix
     reference_matrix = allocate_matrix(query_len, query_len);
     init_matrix(-1, reference_matrix);
-    // setup pv lookup matrix
+    // setup pv lookup matrix; Notice that the size of this array is cubic in the query length!
     pv_lookup_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);
     init_matrix(0, pv_lookup_matrix);
-    // setup pmf matrix
+    // setup pmf matrix; Notice that the size of this array is cubic in the query length!
     pmf_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);   // UK
     init_matrix(0, pmf_matrix);
     // calculate pvalues

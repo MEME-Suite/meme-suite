@@ -32,7 +32,7 @@
       <h4><span class='popt'>&lt;matrix file&gt;</h4>
       <div class="indent">
         <p>The name of a file in <a href="transfac-format.html">TRANSFAC Matrix Format</a>
-	of in a "TRANSFAC-like" format.  </p>
+	or in <a href="motif_conversion.html#transfac">TRANSFAC-like</a> format.  </p>
         <p>The IUPAC letter at the end of
 	each matrix line is optional.  The motif name is taken from the
 	"ID" line, but may also be taken from the "AC" or "NA" line
@@ -45,6 +45,9 @@
         <p>
 	Each TRANSFAC(-like) entry must end with either an "XX" or "//"
 	line. </p>
+        <p>
+	If your file is in <a href="motif_conversion.html#transfac">TRANSFAC-like</a> format you must specify option <span class='popt'>-use_name</span> (see below).
+	</p>
       </div>
     </div>
 
@@ -70,7 +73,13 @@
           <script>wropt("2meme-numbers", {"id_source": "TRANSFAC ID"});</script>
           <tr>
             <td class="popt">-use_acc</td><td></td>
-            <td>Use the accession name instead of the TRANSFAC ID as the motif identifier.</td>
+            <td>Use the TRANSFAC accession (AC field) instead of the TRANSFAC ID (ID field) as the motif identifier.</td>
+            <td><script>wrdoc("2meme-numbers-def", {"id_source": "TRANSFAC ID"});</script></td>
+          </tr>
+          <tr>
+            <td class="popt">-use_name</td><td></td>
+            <td>Use the TRANSFAC name (NA field) instead of the TRANSFAC ID (ID field) as the motif identifier.
+		This option is required if the motif file is in <a href="motif_conversion.html#transfac">TRANSFAC-like</a>.</td>
             <td><script>wrdoc("2meme-numbers-def", {"id_source": "TRANSFAC ID"});</script></td>
           </tr>
           <tr>
