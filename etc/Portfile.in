@@ -19,22 +19,26 @@ distfiles           @ARCHIVE@
 worksrcdir          meme-${version}
 checksums           sha256  @SHA256@
 
-depends_lib         port:ghostscript \
+depends_lib         port:expat \
+                    port:ghostscript \
                     port:libxml2 \
                     port:libxslt \
-                    port:perl5.24 \
+                    port:perl5 \
+                    port:p5-data-dumper \
+                    port:p5-exporter-tiny \
                     port:p5-file-which \
                     port:p5-html-template \
                     port:p5-html-tree \
                     port:p5-json \
                     port:p5-math-cdf \
+                    port:p5-xml-parser \
                     port:p5-xml-simple \
                     port:python27 \
                     port:py27-gnureadline \
                     port:zlib
 
 configure.args      --with-python=${prefix}/bin/python2.7 \
-                    --with-perl=${prefix}/bin/perl5.24 \
+                    --with-perl=${prefix}/bin/perl5 \
                     --with-gs=${prefix}/bin/gs
 
 use_parallel_build  yes
