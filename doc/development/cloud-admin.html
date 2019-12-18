@@ -149,14 +149,14 @@ regenerate the system.
 The user account for overall managment of this server is <code>ubuntu</code>.
 That account can <code>sudo</code> or <code>su</code> to <code>root</code>
 and take complete control of the system.
-The <code>ubuntu</code> user can also manage SGE on 
-<code>alternate.meme-suite.org</code>.
+<p/>
 The Tomcat server and MEME Suite web applications run under the 
 <code>meme</code> user account. 
 For security reasons this account doesn't have permission to <code>su</code> or
 <code>sudo</code>.
 However, it can stop and start the Tomcat server and install patches and
-updates to the MEME Suite software and databases.
+updates to the MEME Suite software and databases. It can also manage the 
+cluster using the <code>SGE</code> software.
 <p/>
 To obtain access to these accounts you must have your public key
 added to  the file <code>.ssh/authorized_keys</code> in the home directory for the account.
@@ -164,11 +164,59 @@ Currently Tim and Charles have access to the <code>ubuntu</code> and
 <code>meme</code> accounts. If you
 need access, ask one of them to add your key.
 <p/>
-The commands to log in to the GCE MEME Suite server are:
+The commands to log in to the SGE MEME Suite server are:
 <pre>
-ssh ubuntu@meme-suite.org
+ssh meme@alternate.meme-suite.org
 ssh ubuntu@alternate.meme-suite.org
 </pre>
+<h3>Administration Details</h3>
+<a href="http://gridscheduler.sourceforge.net/documentation.html">SGE</a> 
+is the cluster management software for GCE.
+<p/>
+The GCE cluster doesn't support automatic scaling of worker nodes.
+Because <code>alternate.meme-suite.org</code> is a backup server we usually
+disable worker nodes and run all jobs on the master server.
+It is configured to run at most two jobs along with the <code>tomcat</code> server.
+If the primary server is down for a prolonged period, 
+and the alternate server is dealing with a substanial load,
+it may be helpful to enable the worker nodes.
+<p/>
+To enable the worker nodes:
+<ol>
+<li>
+Go to the <a href="https://console.cloud.google.com/compute/instances">GCE Dashboard</a>
+and start the <code>meme-worker-0</code> and <code>meme-worker-1</code> instances.
+</li>
+<li>
+Log on to <code>alternate.meme-suite.org</code> as the <code>meme</code> user.
+</li>
+<li>
+Run the commands
+<pre>
+qmod -e main.q@meme-worker-0
+qmod -e main.q@meme-worker-1
+</pre>
+</li>
+</ol>
+Each worker node is configured to allow up to four jobs.
+<p/>
+To disable the worker nodes:
+<ol>
+<li>
+Log on to <code>alternate.meme-suite.org</code> as the <code>meme</code> user.
+</li>
+<li>
+Run the commands
+<pre>
+qmod -d main.q@meme-worker-0
+qmod -d main.q@meme-worker-1
+</pre>
+</li>
+<li>
+Go to the <a href="https://console.cloud.google.com/compute/instances">GCE Dashboard</a>
+and stop the <code>meme-worker-0</code> and <code>meme-worker-1</code> instances.
+</li>
+</ol>
 
 <h2>
 Important Directories
