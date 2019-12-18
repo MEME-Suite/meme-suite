@@ -125,30 +125,32 @@ Eventually something in the AWS enviornment will change,
 and the communication problem with the worker nodes will disappear.
 Once all the non-communicating nodes have been deleted,
 jobs will start being assigned from the PBS queue again.
-<h1>Troubleshooting MEME Suite in the Google Cloud</h1>
-The alternate MEME Suite site is hosted in the Google Compute Cloud
-and manages jobs using SGE.
-It's also possible that the SGE queue master daemon has crashed,
-or at least loss communication withe the execution hosts.
-This is less common, but does  happen from time to time.
-<p/>
-To check that at least one execution host is running,
-log in to <code>meme@meme-suite.org</code> and run
+<h3>Useful Log Files</h3>
 <pre>
-qconf  -sel
+tomcat              /home/meme/tomcat/logs/catalina.out
+Torque              /var/spool/torque/
+Outgoing email      /var/log/mail.log
+System messages     /var/log/syslog
 </pre>
-This will list all the active execution hosts.
-If there are no active execution hosts,
-then no jobs will be accepted by the SGE queue manager.
-The most common cause of this problem is the load balancer loosing track
-of its execution hosts.
-Generally at this point I would assume that this is the problem
-and not perform further confirmation diagnostics unless the 
-suggested solution fails.
-<h4>Further Confirmation Diagnostics</h4>
+<h1>Troubleshooting MEME Suite in the Google Cloud</h1>
+The alternate MEME Suite site is hosted in the Google Compute Cloud (GCE)
+and manages jobs using SGE.
+For the MEME Suite site to be functional the following daemons have to be running:
 <ul>
-<li>
-Check that the SGE qmaster daemon is running.
+<li><a href="https://help.ubuntu.com/community/NFSv4Howto">nfsd</a></li>
+<li><a href="https://help.ubuntu.com/lts/serverguide/mysql.html">mysqld</a></li>
+<li><a href="https://linux.die.net/man/8/sge_qmaster">sge_qmaster</a></li>
+<li><a href="https://linux.die.net/man/8/sge_execd">sge_execd</a></li>
+<li><a href="http://tomcat.apache.org/tomcat-9.0-doc/">tomcat</a></li>
+</ul>
+<p/>
+We&apos;ve yet to see problems with the NFS or MySql server in the current GCE configuraion.
+<p/>
+Sometimes the SGE queue master daemon has crashed,
+or at least loss communication withe the execution hosts.
+This is not common, but has happened from time to time.
+<p/>
+To check that the SGE qmaster daemon is running.
 <pre>
 ps ax|grep sge
 </pre>
@@ -157,8 +159,6 @@ You should see a line like:
 /opt/sge6/bin/linux-x64/sge_qmaster
 </pre>
 If not, the SGE queue manager has died, and should be restarted.
-</li>
-<li>
 It could also be that the queue manager is running,
 but some error condition is preventing it from communicating
 with the worker nodes.
@@ -229,10 +229,55 @@ qconf -de thishost
 <pre>
 qstat -f
 </pre>
+<h3>Tomcat Failures</h3>
+The most common cause of the MEME Suite site being down is Tomcat crashing,
+typically because the server has run out of memory and the 
+<a href="https://lwn.net/Articles/317814/">Linux OOM Killer</a> has terminated the process.
+We have a cron job under the meme user that wakes up ever 15 minutes 
+and checks that the tomcat process is running.
+If the process is not found, email is sent out to Charles and Tim,
+notifying them that the process is not running.
+<p/>
+To manually check if Tomcat is running,
+connect to <code>meme@meme-suite.org</code> via <code>ssh</code>.
+Run
+<pre>
+ps ax|grep java
+</pre>
+The <code>tomcat</code> process will look like
+<pre>
+/usr/bin/java \
+ -Djava.util.logging.config.file=/home/meme/tomcat/conf/logging.properties \
+ -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
+ -Xmx4g -Xms4g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/meme/tomcat \
+ -XX:ErrorFile=/home/meme/tomcat/fatal-error.txt -Djdk.tls.ephemeralDHKeySize=2048 \
+ -Djava.protocol.handler.pkgs=org.apache.catalina.webresources \
+ -Dorg.apache.catalina.security.SecurityListener.UMASK=0027 \
+ -Dignore.endorsed.dirs= \
+ -classpath /home/meme/tomcat/bin/bootstrap.jar:/home/meme/tomcat/bin/tomcat-juli.jar \
+ -Dcatalina.base=/home/meme/tomcat \
+ -Dcatalina.home=/home/meme/tomcat \
+ -Djava.io.tmpdir=/home/meme/tomcat/temp \
+ org.apache.catalina.startup.Bootstrap start
+</pre>
+If no such process is running, Tomcat has crashed.
+Check <code>tomcat/logs/catalina.out</code>
+to see if the Tomcat log file contains obvious error messages.
+Tomcat failures may be secondary to the failures of one of the other daemons,
+so you may need to study the logs for each of the necessary services to see where
+the initial failure occurred. 
+The Tomcat log is the place to start.
+<h3>To restart Tomcat:</h3>
+Run the following commands:
+<pre>
+cd /home/meme/tomcat
+bin/startup.sh
+</pre>
+Monitor <pre>/home/meme/tomcat/logs/catalina.out</pre>
+to make sure that <code>tomcat</code> startup suceeds.
 <h3>Useful Log Files</h3>
 <pre>
 tomcat              /home/meme/tomcat/logs/catalina.out
-load-balancer       /home/meme-data/starcluster-stats/nohup.out
 SGE queue manager   /opt/sge6/default/spool/qmaster/messages
 SGE execution host  /opt/sge6/default/spool/&lt;node&gt;/messages
 Outgoing email      /var/log/mail.log
@@ -241,8 +286,10 @@ System messages     /var/log/syslog
 <h3>Useful Command References</h3>
 <a href="https://help.ubuntu.com/community/SettingUpNFSHowTo">Ubuntu NFS Administration</a> 
 <p/>
+<a href="http://docs.adaptivecomputing.com/torque/6-1-0/adminGuide/help.htm">Torque Administration</a>
+<p/>
 <a href="http://www.softpanorama.org/HPC/Grid_engine/">SGE Administration</a> 
 <p/>
-<a href="http://star.mit.edu/cluster/">Starcluster</a>
+<a href="https://docs.aws.amazon.com/parallelcluster/latest/ug/what-is-aws-parallelcluster.html">Amazon PCluster</a>
 </body>
 </html>
