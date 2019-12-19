@@ -11,7 +11,7 @@ use File::Path qw(rmtree);
 # You must set the OLD_MEME_BIN_DIR environment variable if you use --comprehensive since
 # it will test the ability to input motifs produced by that (older) version of MEME.
 my @dist_dirs = ($ENV{'MEME_DIST_DIR'});
-my $np = &is_valgrind() ? 1 : 5;
+my $np = &is_valgrind() ? 1 : 4;
 my $err = 0;
 if (&is_comprehensive()) {
   if (! defined $ENV{'OLD_MEME_BIN_DIR'}) {
