@@ -17,7 +17,9 @@ master_sites        http://meme-suite.org/meme-software/macports \
 distfiles           @ARCHIVE@
 
 worksrcdir          meme-${version}
-checksums           sha256  @SHA256@
+checksums           rmd160  @RMD160@ \
+                    sha256  @SHA256@ \
+                    size    @FILESIZE@
 
 depends_lib         port:expat \
                     port:ghostscript \

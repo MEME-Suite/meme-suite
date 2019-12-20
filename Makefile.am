@@ -82,11 +82,18 @@ endif
 
 #dist-hook:
 
+rmd160=$(shell openssl dgst -rmd160 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
 sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
+filesize=$(shell stat -f %z $(DIST_ARCHIVES))
+
 Portfile: etc/Portfile.in $(DIST_ARCHIVES)
+	echo ${rmd160}
 	echo ${sha256}
+	echo ${filesize}
 	sed -e 's/@SHA256@/$(sha256)/' \
-	     -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
+	    -e 's/@RMD160@/$(rmd160)/' \
+	    -e 's/@FILESIZE@/$(filesize)/' \
+	    -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite
 	@portindex -f  -o ~/ports ~/ports
