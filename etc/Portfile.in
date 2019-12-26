@@ -24,7 +24,6 @@ checksums           rmd160  @RMD160@ \
 depends_lib         port:expat \
                     port:ghostscript \
                     port:perl5 \
-                    port:p5-data-dumper \
                     port:p5-file-which \
                     port:p5-html-template \
                     port:p5-html-tree \
