@@ -53,7 +53,7 @@ if (&is_comprehensive()) {
     [
       '-oc', 'results/meme-chip2',
       '-meme-nmotifs', '1', 
-      '-meme-p', '6',
+      '-meme-p', '4',
       '-xalph', 
       'common/dna_with_covalent.alph',
       '-bfile', 'common/dna_with_covalent.bg',
