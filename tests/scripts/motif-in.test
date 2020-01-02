@@ -72,7 +72,7 @@ my @inputs = (
       '-p', 
       make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
       '-n', 
-      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.fa'))
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.py2.fa'))
     ]
   }, {
     prog => 'dreme',
@@ -83,7 +83,7 @@ my @inputs = (
       '-m', 2, '-p', 
       make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
       '-n', 
-      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.fa'))
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.py2.fa'))
     ]
   }, {
     prog => 'dreme',

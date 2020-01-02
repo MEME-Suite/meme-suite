@@ -1,4 +1,4 @@
-#!@WHICHPYTHON3@
+#!@WHICHPYTHON@
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 10/10/2010
 # PROJECT: MEME suite
@@ -18,8 +18,8 @@ import sequence_py3 as sequence
 from hypergeometric_py3 import log_getFETprob
 # python doesn't support '-' characters in the name for
 # normal import statements, hence the __import__
-shuffle =  __import__('fasta-dinucleotide-shuffle-py3')
-hamming = __import__('fasta-hamming-enrich-py3')
+shuffle =  __import__('fasta-dinucleotide-shuffle')
+hamming = __import__('fasta-hamming-enrich')
 
 # Format for printing very small numbers; used by sprint_logx
 _pv_format = "%3.1fe%+04.0f"

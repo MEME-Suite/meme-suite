@@ -75,32 +75,27 @@ perlmod_SCRIPTS = \
   $(BUILT_PERL_MOD) \
   $(NORMAL_PERL_MOD)
 
+BUILT_PYTHON_LIB_SRC = \
+  fasta-dinucleotide-shuffle.py \
+  fasta-hamming-enrich.py
+
 NORMAL_PYTHON_LIB_SRC = \
   alphabet.py \
   hypergeometric.py \
   sequence.py
-
-BUILT_PYTHON_LIB_SRC = \
-  fasta-dinucleotide-shuffle.py \
-  fasta-hamming-enrich.py
 
 NORMAL_PYTHON3_LIB_SRC = \
   alphabet_py3.py \
   hypergeometric_py3.py \
   sequence_py3.py
 
-BUILT_PYTHON3_LIB_SRC = \
-  fasta-dinucleotide-shuffle-py3.py \
-  fasta-hamming-enrich-py3.py
 
-if HAVE_PYTHON
+if HAVE_PYTHON_3
+	NORMAL_PYTHON3_LIB := $(NORMAL_PYTHON3_LIB_SRC)
+  BUILT_PYTHON3_LIB := $(BUILT_PYTHON_LIB_SRC)
+else
   NORMAL_PYTHON_LIB := $(NORMAL_PYTHON_LIB_SRC)
   BUILT_PYTHON_LIB := $(BUILT_PYTHON_LIB_SRC)
-endif
-
-if HAVE_PYTHON3
-  NORMAL_PYTHON3_LIB := $(NORMAL_PYTHON3_LIB_SRC)
-  BUILT_PYTHON3_LIB := $(BUILT_PYTHON3_LIB_SRC)
 endif
 
 pythonlibdir=$(memelibdir)/python
@@ -156,19 +151,11 @@ BUILT_UTILS = \
   uniprobe2meme
 
 PROGS = meme-chip
-if HAVE_PYTHON
+
 PROGS += dreme
 BUILT_UTILS += \
   fasta-dinucleotide-shuffle \
   fasta-hamming-enrich
-endif
-
-if HAVE_PYTHON3
-PROGS += dreme-py3
-BUILT_UTILS += \
-  fasta-dinucleotide-shuffle-py3 \
-  fasta-hamming-enrich-py3
-endif
 
 UTILS = \
   fasta-grep \
@@ -260,41 +247,52 @@ Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 
-# python input files
+if HAVE_PYTHON_3
+dreme: dreme_py3.py.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+	rm -f ../src/$@
+	ln $@ ../src/$@ # Copy to src for testing purposes
+fasta-dinucleotide-shuffle: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+# Need to allow use as a Python library or for command line
+# Python modules assume a file suffix of .py.
+fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
+	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
+fasta-hamming-enrich: fasta-hamming-enrich-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+fasta-hamming-enrich.py: fasta-hamming-enrich
+	cp  fasta-hamming-enrich fasta-hamming-enrich.py
+%: %-py3.in sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+	rm -f ../src/$@
+	ln $@ ../src/$@ # Copy to src for testing purposes
+else
+dreme: dreme.py.in alphabet.py sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+	rm -f ../src/$@
+	ln $@ ../src/$@ # Copy to src for testing purposes
+# Need to allow use as a Python library or for command line
+# Python modules assume a file suffix of .py.
+fasta-dinucleotide-shuffle: fasta-dinucleotide-shuffle.py.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
+	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
+fasta-hamming-enrich: fasta-hamming-enrich.py.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+fasta-hamming-enrich.py: fasta-hamming-enrich
+	cp fasta-hamming-enrich fasta-hamming-enrich.py
 %: %.py.in sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
 	ln $@ ../src/$@ # Copy to src for testing purposes
-
-# need these to allow use as a Python library or for command line
-# Python modules assume a file suffix of .py.
-if HAVE_PYTHON
-fasta-hamming-enrich.py: fasta-hamming-enrich
-	cp fasta-hamming-enrich fasta-hamming-enrich.py
-	echo $(BUILT_PYTHON_LIB)
-	echo $(NORMAL_PYTHON_LIB)
-fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
-	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
-endif
-
-# python3 input files
-if HAVE_PYTHON3
-dreme-py3: dreme_py3.py.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
-	$(SED) $(SEDSPEC) $< > $@; \
-  chmod +x $@
-	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
-fasta-dinucleotide-shuffle-py3: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
-	$(SED) $(SEDSPEC) $< > $@; \
-  chmod +x $@
-fasta-dinucleotide-shuffle-py3.py: fasta-dinucleotide-shuffle-py3
-	cp fasta-dinucleotide-shuffle-py3 fasta-dinucleotide-shuffle-py3.py
-fasta-hamming-enrich-py3: fasta-hamming-enrich-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
-	$(SED) $(SEDSPEC) $< > $@; \
-  chmod +x $@
-fasta-hamming-enrich-py3.py: fasta-hamming-enrich-py3
-	cp  fasta-hamming-enrich-py3 fasta-hamming-enrich-py3.py
 endif
 
 # Set automake targets

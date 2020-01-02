@@ -27,7 +27,7 @@ if ($have_python) {
       '-p', 
       'common/Klf1-200-100.fa', 
       '-n', 
-      'common/Klf1-200-100-shuffled.fa'
+      'common/Klf1-200-100-shuffled.py2.fa'
     ],
     [
       {
@@ -48,7 +48,7 @@ if ($have_python) {
       '-p', 
       'common/Klf1-200-100.fa',
       '-n', 
-      'common/Klf1-200-100-shuffled.fa'
+      'common/Klf1-200-100-shuffled.py2.fa'
     ],
     [
       {
@@ -65,14 +65,14 @@ if ($have_python) {
 # test DREME with both strands
 if ($have_python3) {
   &test('dreme3', 'testing both strands',
-    'dreme-py3', '',
+    'dreme', '',
     [
       '-oc', 'results/dreme3', 
       '-verbosity', 1, 
       '-p', 
       'common/Klf1-200-100.fa', 
       '-n', 
-      'common/Klf1-200-100-shuffled.fa'
+      'common/Klf1-200-100-shuffled.py2.fa'
     ],
     [
       {
@@ -85,7 +85,7 @@ if ($have_python3) {
   );
 # test DREME with a single strand
   &test('dreme4', 'testing single strand',
-    'dreme-py3', '',
+    'dreme', '',
     [
       '-norc', 
       '-oc', 'results/dreme4', 
@@ -93,7 +93,7 @@ if ($have_python3) {
       '-p', 
       'common/Klf1-200-100.fa',
       '-n', 
-      'common/Klf1-200-100-shuffled.fa'
+      'common/Klf1-200-100-shuffled.py2.fa'
     ],
     [
       {
