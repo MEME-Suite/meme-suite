@@ -10,7 +10,7 @@ my $primary_only = 'common/Klf1-200-100.combined.fa';
 my $primary_only_nofasta = 'common/Klf1-200-100.combined.nofasta.fa';
 my $primary = 'common/Klf1-200-100.fa';
 my $primary = 'common/Klf1-200-100.fa';
-my $control = 'common/Klf1-200-100-shuffled.fa';
+my $control = 'common/Klf1-200-100-shuffled.py2.fa';
 my @sequences = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
 
 my $counter = 1;

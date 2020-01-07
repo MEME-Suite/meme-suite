@@ -1,8 +1,8 @@
 <dreme version="5.0.0" release="Wed Oct 11 17:39:42 2017 -0700">
   <model>
-    <command_line>dreme -oc results/dreme1 -v 1 -p common/Klf1-200-100.fa -n common/Klf1-200-100-shuffled.fa</command_line>
+    <command_line>dreme -oc results/dreme1 -v 1 -p common/Klf1-200-100.fa -n common/Klf1-200-100-shuffled.py2.fa</command_line>
     <positives name="Klf1-200-100" count="169" file="common/Klf1-200-100.fa" last_mod_date="Thu Sep 14 12:32:43 PDT 2017" />
-    <negatives name="Klf1-200-100-shuffled" count="169" from="file" file="common/Klf1-200-100-shuffled.fa" last_mod_date="Wed Oct 11 15:39:08 PDT 2017" />
+    <negatives name="Klf1-200-100-shuffled.py2" count="169" from="file" file="common/Klf1-200-100-shuffled.py2.fa" last_mod_date="Wed Oct 11 15:39:08 PDT 2017" />
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>

@@ -90,7 +90,8 @@ AC_CONFIG_LINKS([ \
  tests/common/INO_up800.s:tests/common/INO_up800.s \
  tests/common/Jaspar-subset.meme:tests/common/Jaspar-subset.meme \
  tests/common/Jaspar-subset2.meme:tests/common/Jaspar-subset2.meme \
- tests/common/Klf1-200-100-shuffled.fa:tests/common/Klf1-200-100-shuffled.fa \
+ tests/common/Klf1-200-100-shuffled.py2.fa:tests/common/Klf1-200-100-shuffled.py2.fa \
+ tests/common/Klf1-200-100-shuffled.py3.fa:tests/common/Klf1-200-100-shuffled.py3.fa \
  tests/common/Klf1-200-100.combined.fa:tests/common/Klf1-200-100.combined.fa \
  tests/common/Klf1-200-100.combined.nofasta.fa:tests/common/Klf1-200-100.combined.nofasta.fa \
  tests/common/Klf1-200-100.fa:tests/common/Klf1-200-100.fa \
@@ -176,8 +177,6 @@ AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
-AC_PATH_PROG(PYTHON, python)
-AC_PATH_PROG(PYTHON, python3)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
@@ -623,18 +622,9 @@ AC_ARG_WITH(
       AC_MSG_ERROR(user specified Python binary $PYTHON not found!) ) ],
     [AC_PATH_PROG(PYTHON, python)])
 AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
+AM_PATH_PYTHON([2.7])
 AM_CONDITIONAL([HAVE_PYTHON], test ["x$PYTHON" != "x"])
-
-# set path to Python 3
-AC_ARG_WITH(
-    python3,
-    [  --with-python3=NAME		Set path to Python3. Default is to take from user's PATH.],
-    [PYTHON3=$withval
-    AC_CHECK_FILE("$PYTHON3", , 
-      AC_MSG_ERROR(user specified Python 3 binary $PYTHON3 not found!) ) ],
-    [AC_PATH_PROG(PYTHON3, python3)])
-AC_DEFINE_UNQUOTED(PYTHON3, "$PYTHON3", [Path to Python 3])
-AM_CONDITIONAL([HAVE_PYTHON3], test ["x$PYTHON3" != "x"])
+AM_CONDITIONAL([HAVE_PYTHON_3], test [ ${PYTHON_VERSION:0:1} -ge 3 ] )
 
 # set path to convert utility
 AC_ARG_WITH(
@@ -823,7 +813,7 @@ echo \
   XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
-  PYTHON3:                    ${PYTHON3}
+  PYTHON VERSiON:             ${PYTHON_VERSION}
   CONVERT:                    ${CONVERT}
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
   BUILD LIBXML2:              ${build_libxml2}

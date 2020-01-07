@@ -33,7 +33,8 @@ DATAFILES = \
 	Klf1-200-100.combined.fa \
 	Klf1-200-100.combined.nofasta.fa \
 	Klf1-200-100.no_fasta.fa \
-	Klf1-200-100-shuffled.fa \
+	Klf1-200-100-shuffled.py2.fa \
+	Klf1-200-100-shuffled.py3.fa \
 	Klf1-200.fa \
 	Klf1.fa \
 	lex0.s \
@@ -63,4 +64,15 @@ DATAFILES = \
 	yeast.nc.3.freq \
 	yeast.nc.6.freq 
 
+if HAVE_PYTHON_3
+Klf1-200-100-shuffled.fa: Klf1-200-100-shuffled.py3.fa
+	cp Klf1-200-100-shuffled.py3.fa $(top_builddir)/tests/common/Klf1-200-100-shuffled.fa
+else
+Klf1-200-100-shuffled.fa: Klf1-200-100-shuffled.py2.fa
+	cp Klf1-200-100-shuffled.py2.fa $(top_builddir)/tests/common/Klf1-200-100-shuffled.fa
+endif
+
+check_SCRIPTS = Klf1-200-100-shuffled.fa
+
 EXTRA_DIST = $(DATAFILES)
+CLEANFILES = Klf1-200-100-shuffled.fa

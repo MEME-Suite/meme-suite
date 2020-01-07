@@ -1,4 +1,4 @@
-#!@WHICHPYTHON3@
+#!@WHICHPYTHON@
 
 import copy, random, sys
 # MEME Suite libraries
