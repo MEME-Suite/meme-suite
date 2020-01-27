@@ -62,6 +62,7 @@ static const char *OLD_HTML_FILENAME = "old_tomtom.html";
 static const char *TSV_FILENAME = "tomtom.tsv";
 const char* tomtom_dtd = 
 "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n";
+static double max_time = 0;
 
 // structure for storing command line options of Tomtom.
 typedef struct {
@@ -144,6 +145,20 @@ TOMTOM_MATCH_T* new_tomtom_match (MOTIF_DB_T *target_db, MOTIF_T *target,
   match->evalue = evalue;
   match->qvalue = 1.0;
   return match;
+}
+
+/**************************************************************************
+ * Check that we haven't exceded the running time limit if set
+ **************************************************************************/
+void check_running_time_limit() {
+  if (max_time) {
+    double time_check = myclock()/1E6;
+    if (max_time < time_check) {
+      fprintf(stderr, "Tomtom exceeded the maximum allowed processing time "
+          "of %f seconds.\n", max_time);
+      exit(EXIT_FAILURE);
+    }
+  }
 }
 
 /**************************************************************************
@@ -264,6 +279,7 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
       init_array(0, pdf_new); // UK: this should be safer
       // UK: "j" runs over the target column indices
       for (j = 0; j < targets_len; j++) { 
+        check_running_time_limit();
         s = (int) get_matrix_cell(start + i, j, scores);
         for (k = 0; k <= max; k++) {
           old = get_array_item(k, pdf_old);
@@ -1794,7 +1810,9 @@ static void usage(char *format, ...) {
     "  -png             Create PNG logos; default: don't create PNG logos\n"
     "  -eps             Create EPS logos; default: don't create EPS logos\n"
     "  -no-ssc          Don't apply small-sample correction to logos;\n"
-    "                    default: use small-sample correction\n"
+    "                   default: use small-sample correction\n"
+    "  -time <time>  quit before <time> CPU seconds consumed\n"
+    "                   <time> must be > 0. The Default is unlimited CPU time\n"
     "  -verbosity [1|2|3|4]\n"
     "                   Set the verbosity of the program; default: 2 (normal)\n"
     "  -version         Print the version and exit\n"
@@ -1817,7 +1835,7 @@ static void usage(char *format, ...) {
 // of '?' will be used.
 enum Opts {OPT_O, OPT_OC, OPT_BFILE, OPT_M, OPT_MI, OPT_TEXT, OPT_THRESH, 
   OPT_QTHRESH, OPT_EVALUE, OPT_DIST, OPT_INTERNAL, OPT_OVERLAP, OPT_PSEUDO,
-  OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC,
+  OPT_COLSCORES, OPT_PNG, OPT_EPS, OPT_NO_SSC, OPT_MAX_TIME,
   OPT_IC_SCORES, OPT_NO_RC, OPT_XALPH, OPT_VERBOSITY, OPT_VERSION};
 
 /*****************************************************************************
@@ -1829,6 +1847,7 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
   struct option tomtom_options[] = {
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
+    {"time", required_argument, NULL, OPT_MAX_TIME},
     {"bfile", required_argument, NULL, OPT_BFILE},
     {"m", required_argument, NULL, OPT_M},
     {"mi", required_argument, NULL, OPT_MI},
@@ -2006,6 +2025,14 @@ static void process_arguments(int argc, char** argv, TOMTOM_T *config) {
       case OPT_VERSION:
         fprintf(stdout, VERSION "\n");
         exit(EXIT_SUCCESS);
+        break;
+      case OPT_MAX_TIME:
+        max_time = atof(optarg);
+        if ((errno != 0 && max_time == 0) || *endptr != '\0') {
+          usage("Option time \"%s\" was not a number", optarg);
+        } else if (max_time <= 0.0) {
+          usage("Option -time \"%s\" must be > 0", optarg);
+        }
         break;
       case '?':
         usage(NULL);

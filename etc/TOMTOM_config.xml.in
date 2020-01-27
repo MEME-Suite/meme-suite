@@ -14,6 +14,7 @@
         -uptargets <file>             uploaded target motifs
         -incomplete_scores            don't included unaligned parts of the motif in scoring
         -niced                        run tomtom niced
+        -time <time>                  Limit CPU time to <time> seconds
         -help                         brief help message
 
       Distance Functions
@@ -82,6 +83,12 @@
           <paramType>FILE</paramType>
           <ioType>INPUT</ioType>
           <textDesc>Upload Motif Database</textDesc>
+        </param>
+        <param>
+          <id>time</id>
+          <tag>-time</tag>
+          <paramType>FLOAT</paramType>
+          <textDesc>Maximum CPU time allowed</textDesc>
         </param>
       </taggedParams>
       <untaggedParams>

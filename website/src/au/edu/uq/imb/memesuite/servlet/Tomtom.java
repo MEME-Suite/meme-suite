@@ -32,7 +32,7 @@ import java.nio.channels.OverlappingFileLockException;
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
-  private static final long TOMTOM_TIMEOUT = TimeUnit.MINUTES.toMillis(1);
+  private static final long TOMTOM_TIMEOUT = 60;
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -98,7 +98,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   //        -mi <index>                   filter query motifs by file order; repeatable
   //        -uptargets <file>             uploaded target motifs
   //        -incomplete_scores            don't included unaligned parts of the motif in scoring
-  //        -norc            		  don't score reverse complements of target motifs
+  //        -norc                         don't score reverse complements of target motifs
+  //        -timeout                      set timeout in seconds for tomtom executution
   //        -niced                        run tomtom niced
   //        -help                         brief help message
       List<String> args = new ArrayList<String>();
@@ -123,7 +124,10 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       if (xalph) addArgs(args, "-xalph");
       if (!completeScoring) addArgs(args, "-incomplete_scores");
       if (noRc) addArgs(args, "-norc");
-      if (immediateRun) addArgs(args, "-niced");
+      if (immediateRun) {
+        addArgs(args, "-time", TOMTOM_TIMEOUT);
+        addArgs(args, "-niced");
+      }
       addArgs(args, queryMotifs.getName());
       if (targetMotifs instanceof MotifDB) {
         for (MotifDBFile dbFile : ((MotifDB) targetMotifs).getMotifFiles()) {
@@ -415,20 +419,20 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         Process tomtom;
 
         // set the Tomtom semaphore file name
-	String catalinaHome = System.getProperty("catalina.home");
-	String outputPrefix = catalinaHome + File.separator + "webapps" + File.separator;
-	String semaphoreFileName = outputPrefix + "/opal-jobs/tomtom_lock_file";
+        String catalinaHome = System.getProperty("catalina.home");
+        String outputPrefix = catalinaHome + File.separator + "webapps" + File.separator;
+        String semaphoreFileName = outputPrefix + "/opal-jobs/tomtom_lock_file";
 
         // sleep until the semaphore file can be locked exclusively
         try {
           int nprocs = 3;		// Number of concurrent tomtoms
           int max_tries = 30;		// Number of tries before giving up.
-	  int duration = 5;		// Time to wait in seconds before trying.
+          int duration = 5;		// Time to wait in seconds before trying.
           int i;
           // Loop until you get a lock or run out of tries.
-	  for (i=0; i<max_tries && (fileLock = lockFile(semaphoreFileName, nprocs)) == null; i++) {
-	    Thread.sleep(duration * 1000);
-	  }
+          for (i=0; i<max_tries && (fileLock = lockFile(semaphoreFileName, nprocs)) == null; i++) {
+            Thread.sleep(duration * 1000);
+          }
           if (fileLock==null) {
             throw new ServletException("Too many Tomtom jobs are running currently.  " + 
              "Please try Tomtom again later or un-check the 'Run immediately' box.");
@@ -446,18 +450,30 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
 
         // setup a thread to wait for the process so we can wait for it (until a timeout)
         Waiter waiter = new Waiter(tomtom);
-	waiter.start();
+        waiter.start();
 
         Integer exitValue = null;
+        boolean stillAlive = true;
         try {
-          waiter.join(TOMTOM_TIMEOUT);
-          try { exitValue = tomtom.exitValue(); } catch (IllegalThreadStateException e) { /* ignore */ }
+          waiter.join();
+          stillAlive = waiter.isAlive();
+          try { 
+            // Only assign an exit value if the process has stopped running
+            if (!stillAlive) {
+              exitValue = tomtom.exitValue(); 
+            }
+          } catch (IllegalThreadStateException e) { 
+            throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
+          }
         } catch (InterruptedException e) {
           throw new ServletException(e);
         } finally {
+          // Destroy doesn't work on Ubuntu
           tomtom.destroy();
-	  // Close the semaphore file if it is open.
-	  if (fileLock != null) { 
+          stillAlive = waiter.isAlive();
+          // Only close the semaphore file if it is open and the process has completed.
+          // This will prevent us from getting more than three Tomtom jobs in this state.
+          if (fileLock != null && !stillAlive) { 
             fileLock.release(); 
             //System.out.println("released lock");
           }
@@ -476,7 +492,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (!result.isFile()) {
           throw new ServletException("Tomtom did not create an index.html file.");
         }
-	URL siteURL = new URL(msp.getSiteURL()); 
+        URL siteURL = new URL(msp.getSiteURL()); 
         String outputURLString = siteURL.getProtocol() +"://" + siteURL.getHost();
         int port = siteURL.getPort();
         if (port > 0) {
