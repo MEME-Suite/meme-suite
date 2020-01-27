@@ -27,14 +27,13 @@
 	    <li> Tomtom: Added limit on the query width to prevent
 		memory overrun.  TOMTOM_MAX_QUERY_WIDTH is set to 100 by
 		default but can be changed by installer via src/user.h.
+    Also, added a <code>-time</code> option to limit the CPU
+    time used by a Tomtom job.
             </li>
             <li>Tomtom webserver: Set limit (default 3) on number of
-		concurrent "run immediately" Tomtom jobs that can run.
+		concurrent "run immediately" Tomtom jobs that can run, and limit
+    such jobs to 1 minute of CPU time.
 		This prevents exceeding the server's memory.
-		If too many "run immediately" jobs are submitted, 
-		new jobs will wait to run up to 2.5 minutes. 
-		Such jobs will exit and inform the user if they
-		wait too long before being able to run.
 	     </li>
           </ul>
         <li><b>Documentation:</b>
