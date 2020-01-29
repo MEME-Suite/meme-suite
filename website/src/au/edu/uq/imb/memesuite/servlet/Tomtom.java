@@ -32,7 +32,7 @@ import java.nio.channels.OverlappingFileLockException;
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
-  private static final long TOMTOM_TIMEOUT = 180;
+  private static final long TOMTOM_TIMEOUT = 300;
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
