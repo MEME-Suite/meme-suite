@@ -32,7 +32,7 @@ import java.nio.channels.OverlappingFileLockException;
 
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
-  private static final long TOMTOM_TIMEOUT = 60;
+  private static final long TOMTOM_TIMEOUT = 180;
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -426,7 +426,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         // sleep until the semaphore file can be locked exclusively
         try {
           int nprocs = 3;		// Number of concurrent tomtoms
-          int max_tries = 30;		// Number of tries before giving up.
+          int max_tries = 20;		// Number of tries before giving up.
           int duration = 5;		// Time to wait in seconds before trying.
           int i;
           // Loop until you get a lock or run out of tries.
