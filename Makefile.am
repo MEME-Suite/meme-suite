@@ -73,7 +73,7 @@ clean-ac:
 	rm -rf autom4te.cache
 
 test:
-	cd tests/scripts; $(MAKE) check
+	$(MAKE) check
 
 install-data-hook: dbdir
 if WEB
