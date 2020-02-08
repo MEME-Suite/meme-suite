@@ -1,4 +1,4 @@
-##
+git log -1 --format=%cd##
 ## Process this file with automake to produce Makefile.in
 ##
 
@@ -37,10 +37,10 @@ include website.mk
 # Set the archive revision and date to refer to the changeset tagged as
 # the original release or the current changeset if there is no such older tag.
 ARCHIVE_DATE:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{date|date}\n" $(top_srcdir) > $(top_srcdir)/ARCHIVE_DATE
+	git log -1 --format=%cd > $(top_srcdir)/ARCHIVE_DATE
 
 ARCHIVE_REVISION:
-	hg log -r "min(present(meme_$(VERSION)_0) or .)" --template "{node}\n" $(top_srcdir) > $(top_srcdir)/ARCHIVE_REVISION
+	git rev-parse HEAD > $(top_srcdir)/ARCHIVE_REVISION
 
 MemeSuite.properties: MemeSuite.properties.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
