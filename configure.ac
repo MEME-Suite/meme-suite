@@ -273,14 +273,12 @@ fi
 build_libxslt="yes"
 if test -n "$XSLT_CONFIG"; then
   build_libxslt="no"
-  LIBXSLT_LIBS="`$XSLT_CONFIG --libs` -lexslt"
+  LIBXSLT_LIBS="`$XSLT_CONFIG --libs` "
   LIBXSLT_CFLAGS="`$XSLT_CONFIG --cflags`"
 fi
 if test -z "$LIBXSLT_LIBS"; then
   AC_MSG_WARN([libxslt library not found])
-  LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"
   LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"
-  LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"
   LIBXSLT_CFLAGS="-I\${top_srcdir}/src/"
 fi
 
@@ -483,9 +481,7 @@ AC_ARG_ENABLE(
     build_libxslt,
     [  --enable-build-libxslt     Build included version of libxslt. Default is to use pre-existing locally installed copy.],
     build_libxslt=$enableval; \
-    LIBEXSLT_LIBS="\${top_builddir}/src/libexslt/libexslt.la"; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
-    LIBEXSLT_CFLAGS="-I\${top_srcdir}/src/libexslt"; \
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
@@ -724,7 +720,6 @@ AC_CONFIG_FILES([Makefile \
     src/libxml2/include/Makefile \
     src/libxml2/include/libxml/Makefile \
     src/libxslt/Makefile \
-    src/libexslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
     tests/ame/Makefile \

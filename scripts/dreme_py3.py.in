@@ -232,7 +232,7 @@ def gs_version():
             line = gs.stdout.readline()
             gs.stdout.close()
             gs.wait()
-            _gs_version = list(map(int, line.split('.')))
+            _gs_version = list(map(int, line.decode().split('.')))
         except (OSError, TypeError, ValueError):
             _gs_version = [-1]
     return _gs_version
