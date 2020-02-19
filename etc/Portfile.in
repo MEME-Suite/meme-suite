@@ -23,7 +23,9 @@ checksums           rmd160  @RMD160@ \
                     size    @FILESIZE@
 
 depends_lib         port:expat \
+                    port:gawk \
                     port:ghostscript \
+                    port:gsed \
                     port:perl5.28 \
                     port:p5.28-file-which \
                     port:p5.28-html-template \
@@ -44,4 +46,5 @@ configure.args      --enable-build-libxml2 \
 
 use_parallel_build  yes
 test.run            yes
+
 
