@@ -75,35 +75,28 @@ perlmod_SCRIPTS = \
   $(BUILT_PERL_MOD) \
   $(NORMAL_PERL_MOD)
 
-BUILT_PYTHON_LIB_SRC = \
+BUILT_PYTHON_LIB = \
   fasta-dinucleotide-shuffle.py \
   fasta-hamming-enrich.py
 
-NORMAL_PYTHON_LIB_SRC = \
+PYTHON_LIB = \
   alphabet.py \
   hypergeometric.py \
   sequence.py
 
-NORMAL_PYTHON3_LIB_SRC = \
+PYTHON3_LIB = \
   alphabet_py3.py \
   hypergeometric_py3.py \
   sequence_py3.py
 
 
-if HAVE_PYTHON_3
-	NORMAL_PYTHON3_LIB := $(NORMAL_PYTHON3_LIB_SRC)
-  BUILT_PYTHON3_LIB := $(BUILT_PYTHON_LIB_SRC)
-else
-  NORMAL_PYTHON_LIB := $(NORMAL_PYTHON_LIB_SRC)
-  BUILT_PYTHON_LIB := $(BUILT_PYTHON_LIB_SRC)
-endif
 
 pythonlibdir=$(memelibdir)/python
 pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
-  $(NORMAL_PYTHON_LIB) \
+  $(PYTHON_LIB) \
   $(BUILT_PYTHON3_LIB) \
-  $(NORMAL_PYTHON3_LIB)
+  $(PYTHON3_LIB)
 
 INPUT_FILES = $(wildcard *.in)
 
@@ -237,11 +230,6 @@ Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 
-# csh input files
-%: %.csh.in
-	$(SED) $(SEDSPEC) $< > $@; \
-  chmod +x $@
-
 # perl input files
 %: %.pl.in
 	$(SED) $(SEDSPEC) $< > $@; \
@@ -335,8 +323,8 @@ CLEANFILES = \
 EXTRA_DIST = \
   $(NORMAL_PERL_MOD) \
   $(OTHER_PERL_MOD) \
-  $(NORMAL_PYTHON_LIB_SRC) \
-  $(NORMAL_PYTHON3_LIB_SRC) \
+  $(PYTHON_LIB) \
+  $(PYTHON3_LIB) \
   dependencies.pl \
   fasta-grep \
   obo2dag.jar \

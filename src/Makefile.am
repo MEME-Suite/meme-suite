@@ -22,7 +22,7 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 ARCHIVE_REVISION = $(shell cat $(top_srcdir)/ARCHIVE_REVISION)
 ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
-SUBDIRS = filters libxml2 libxslt libexslt . parallel
+SUBDIRS = filters libxml2 libxslt . parallel
 
 BUILT_SOURCES = dir.h projrel.h
 
@@ -101,8 +101,7 @@ UTILITIES = \
   ranksum_test \
   reconcile-tree-alignment \
   reduce-alignment \
-  remove-alignment-gaps \
-  xsltproc_lite
+  remove-alignment-gaps
 
 bin_PROGRAMS = $(PROGS)
 memelibexec_PROGRAMS = $(UTILITIES)
@@ -113,13 +112,11 @@ libcommon_la_CFLAGS = \
 	-fno-strict-aliasing \
 	$(AM_CFLAGS) \
 	$(LIBXML2_CFLAGS) \
-	$(LIBXSLT_CFLAGS) \
-	$(LIBEXSLT_CFLAGS)
+	$(LIBXSLT_CFLAGS)
 
 libcommon_la_LIBADD = \
 	$(LIBXML2_LIBS) \
 	$(LIBXSLT_LIBS) \
-	$(LIBEXSLT_LIBS) \
 	-lm
 
 libcommon_la_SOURCES = \
@@ -518,10 +515,6 @@ remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
 xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS)
 xlate_in_SOURCES = xlate-in.c parser-message.c
-
-xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBEXSLT_CFLAGS) $(LIBXSLT_CFLAGS)
-xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBEXSLT_LIBS) $(LIBXSLT_LIBS) -lm
-xsltproc_lite_SOURCES = xsltproc_lite.c
 
 CLEANFILES = dir.h projrel.h \
 	dreme dreme-py3 fasta-dinucleotide-shuffle fasta-hamming-enrich \
