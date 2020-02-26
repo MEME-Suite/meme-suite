@@ -71,7 +71,7 @@ $usage = <<USAGE;		# usage message
 	[-norc]		only print matches to given strand; default:
 			print matches on both DNA strands
 	[-prosite]	<re> is in PROSITE format
-	[-erase]	replace occurrences with 'N's; DNA only
+	[-erase]	replace occurrences with 'N's (-dna) or 'X's (-prot)
 	[-h]		show this message
 
 	Display the non-overlapping occurrences of a PERL regular expression
@@ -177,6 +177,7 @@ $re =~ y/a-z/A-Z/;
 
 # replace IUPAC symbols with RE character class
 my %codes = $stype eq ("DNA" || "NORC") ? %dna_codes : %protein_codes;
+my $wildcard = $stype eq ("DNA" || "NORC") ? "N" : "X";
 foreach my $key (keys %codes) {
   my $class = $codes{$key};
   #print "key $key class $class\n";
@@ -227,7 +228,7 @@ while (read_fasta_next(\$seq_name, \$seq_descr, \$seq)) {
     #printf "pos %d end %d length %d start %d\n", pos $seq, $end, length($&), $start;
     if (! $print_non_matches) {
       if ($erase) { 
-        substr($seq, $start, $match_len, "N" x $match_len); 
+        substr($seq, $start, $match_len, $wildcard x $match_len); 
       } elsif ($print_occ || $print_fasta) {
         printf(">$seq_name:%d-%d(+)$seq_descr site_$isite\n", $start+1, $end+1) if ($print_fasta);
         printf("%s\n", substr($seq, $start, $match_len));
@@ -279,7 +280,7 @@ while (read_fasta_next(\$seq_name, \$seq_descr, \$seq)) {
 
       if (! $print_non_matches) {
         if ($erase) { 
-          substr($seq, $end, $match_len, "N" x $match_len);
+          substr($seq, $end, $match_len, $wildcard x $match_len);
 	} elsif ($print_occ || $print_fasta) {
 	  # print location in original sequence in ID
           printf(">$seq_name:%d-%d(-)$seq_descr site_$isite\n", $start+1, $end+1) if ($print_fasta);
