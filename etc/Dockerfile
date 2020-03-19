@@ -1,18 +1,19 @@
 #Build container
-FROM ubuntu:bionic
+FROM registry.access.redhat.com/ubi8-init
 
 ENV meme_version 5.1.1
 #RUN apt-get update && apt-get install -y apt-utils
-RUN apt-get update && apt-get install -y \
-    apt-utils \
-    build-essential \
-    curl \
+RUN dnf clean packages
+RUN dnf install -y \
+    gcc \
     ghostscript \
-    libexpat1-dev \
-    python \
-    software-properties-common \
+    java-devel \
+    perl-CPAN \
+    python2 \
     wget \
-    zlib1g-dev
+    expat-devel \
+    perl-open \
+    zlib-devel
 
 # Needed for MPI support, but still working out MPI
 # issues for Docker
@@ -22,50 +23,45 @@ RUN apt-get update && apt-get install -y \
 #   openssh-server \
 
 # Install required Perl modules
-RUN cpan File::Which \
-    HTML::Template \
-    HTML::TreeBuilder \
-    JSON \
-    Log::Log4perl \
-    Math::CDF \
-    XML::Simple \
-    XML::Parser::Expat
-
-# Install Java 1.8
-RUN add-apt-repository ppa:openjdk-r/ppa
-RUN apt-get update && apt-get install -y openjdk-8-jdk ant
-RUN update-java-alternatives --set java-1.8.0-openjdk-amd64
-
-# Install Tomcat
-RUN wget http://apache.mirrors.hoobly.com/tomcat/tomcat-9/v9.0.31/bin/apache-tomcat-9.0.31.tar.gz
-RUN mkdir /opt/tomcat9
-RUN tar xzf apache-tomcat-9.0.31.tar.gz -C /opt/tomcat9 --strip-components=1
-
-# Install MEME Suite Source
+RUN cpan \
+  Test::More \
+  Env \
+  Fatal \ 
+  File::Which \
+  HTML::Template \
+  HTML::TreeBuilder \
+  JSON \
+  Log::Log4perl \
+  Math::CDF \
+  XML::SAX \
+  XML::Simple
+ 
+## Install Tomcat
+#RUN wget http://apache.mirrors.hoobly.com/tomcat/tomcat-9/v9.0.31/bin/apache-tomcat-9.0.31.tar.gz
+#RUN mkdir /opt/tomcat9
+#RUN tar xzf apache-tomcat-9.0.31.tar.gz -C /opt/tomcat9 --strip-components=1
+#
+## Install MEME Suite Source
 RUN curl -L -o dist.tar.gz --retry 3 http://meme-suite.org/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
     tar -zxf dist.tar.gz --strip-components=1 && \
     rm dist.tar.gz
-
-ENV JAVA_HOME /usr/lib/jvm/java-1.8.0-openjdk-amd64
-ENV CATALINA_HOME /opt/tomcat9
-
+#
+#ENV JAVA_HOME /usr/lib/jvm/java-1.8.0-openjdk-amd64
+#ENV CATALINA_HOME /opt/tomcat9
+#
 RUN ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
-                --with-url=http://meme-suite.org \
-                --enable-webservice=${CATALINA_HOME}/opaldeploy \
-                --enable-web=http://localhost:8080/opal2/services 
+                --with-url=http://meme-suite.org
 RUN   make &&  make install 
 ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-5.1.1/:$PATH"
-
+#
 RUN mkdir /home/meme
 WORKDIR /home/meme
 RUN groupadd -r meme && useradd --no-log-init -r -g meme meme && \
 	  chown -R meme:meme /opt/meme && \
-	  chown -R meme:meme /home/meme && \
-	  chown -R meme:meme ${CATALINA_HOME}	
+	  chown -R meme:meme /home/meme
 
-EXPOSE 8080	
 USER meme
 
 #FROM tomcat:8.5
