@@ -1,12 +1,12 @@
-#Build container
-FROM registry.access.redhat.com/ubi8-init
+FROM registry.access.redhat.com/ubi8
 
 ENV meme_version 5.1.1
-#RUN apt-get update && apt-get install -y apt-utils
-RUN dnf clean packages
-RUN dnf install -y \
+
+RUN dnf clean packages && \
+    dnf install -y \
     gcc \
     ghostscript \
+    hostname \
     java-devel \
     perl-CPAN \
     python2 \
@@ -36,33 +36,77 @@ RUN cpan \
   XML::SAX \
   XML::Simple
  
-## Install Tomcat
-#RUN wget http://apache.mirrors.hoobly.com/tomcat/tomcat-9/v9.0.31/bin/apache-tomcat-9.0.31.tar.gz
-#RUN mkdir /opt/tomcat9
-#RUN tar xzf apache-tomcat-9.0.31.tar.gz -C /opt/tomcat9 --strip-components=1
-#
-## Install MEME Suite Source
-RUN curl -L -o dist.tar.gz --retry 3 http://meme-suite.org/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
-    tar -zxf dist.tar.gz --strip-components=1 && \
-    rm dist.tar.gz
-#
-#ENV JAVA_HOME /usr/lib/jvm/java-1.8.0-openjdk-amd64
-#ENV CATALINA_HOME /opt/tomcat9
-#
-RUN ./configure --prefix=/opt/meme \
+# Install Ant
+ENV ANT_HOME /opt/ant
+RUN mkdir ${ANT_HOME}  && \
+    wget -O ant.tar.gz http://apache-mirror.rbc.ru/pub/apache/ant/binaries/apache-ant-1.9.14-bin.tar.gz && \
+    tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
+    rm ant.tar.gz
+ENV PATH ${PATH}:${ANT_HOME}/bin
+
+# Install Tomcat
+ENV CATALINA_HOME /opt/tomcat9
+RUN mkdir ${CATALINA_HOME} && \
+    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.33/bin/apache-tomcat-9.0.33.tar.gz && \
+    tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
+    rm tomcat.tar.gz
+ 
+# Install Opal
+
+RUN wget -O opal.tar.gz https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz && \
+    mkdir opal-src && \
+    tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
+    rm opal.tar.gz && \
+    cd  opal-src && \
+    sed -ibak  "s@/path/to/catalina_home@${CATALINA_HOME}@" build.properties && \
+ 	  sed -ibak "s@path=deploy@path=${CATALINA_HOME}/opaldeploy@" etc/opal.properties && \
+   ant install && \
+   cd .. && \
+   rm -r opal-src
+ 
+# Install MEME Suite
+RUN mkdir meme-src && \
+    cd meme-src && \
+    wget -O meme.tar.gz http://meme-suite.org/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
+    tar xf meme.tar.gz -C . --strip-components=1 && \
+    rm meme.tar.gz && \
+    ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
-                --with-url=http://meme-suite.org
-RUN   make &&  make install 
+								--enable-webservice=${CATALINA_HOME}/opaldeploy \
+ 								--enable-web=http://localhost:8080/opal2/services \
+                --with-url=http://meme-suite.org && \
+     make &&  \
+     make install && \
+     cd .. && \
+     rm -r meme-src
 ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-5.1.1/:$PATH"
-#
-RUN mkdir /home/meme
-WORKDIR /home/meme
-RUN groupadd -r meme && useradd --no-log-init -r -g meme meme && \
-	  chown -R meme:meme /opt/meme && \
-	  chown -R meme:meme /home/meme
 
+#Install motif and GOMO databases
+ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
+RUN cd ${MEME_DB} && \
+    wget -O motifs.tgz http://meme-suite.org/meme-software/Databases/motifs/motif_databases.latest.tgz && \
+    tar xf motifs.tgz && \
+    rm motifs.tgz && \
+    wget -O gomo.tgz http://meme-suite.org/meme-software/Databases/gomo/gomo_databases.latest.tgz && \
+    tar xf gomo.tgz && \
+    rm gomo.tgz
+
+# Drop the compiler
+RUN dnf remove -y gcc
+
+RUN mkdir /home/meme && \
+    groupadd -r meme && useradd --no-log-init -r -g meme meme && \
+	  chown -R meme:meme /opt/meme && \
+	  chown -R meme:meme /home/meme && \
+    chown -R meme:meme /opt/tomcat9
+
+EXPOSE 8080	
 USER meme
+
+WORKDIR /opt/tomcat9
+CMD [ "/opt/tomcat9/bin/catalina.sh", "run" ]
+WORKDIR /home/meme
 
 #FROM tomcat:8.5
 #COPY --from=builder /opt/meme /opt/meme
