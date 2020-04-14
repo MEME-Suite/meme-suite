@@ -1796,7 +1796,7 @@ static void usage(char *format, ...) {
     "  -evalue          Use E-value threshold; default: q-value\n"
     "  -dist allr|ed|kullback|pearson|sandelin|blic1|blic5|llr1|llr5\n"
     "                   Distance metric for scoring alignments;\n"
-    "                    default: pearson\n"
+    "                    default: ed\n"
     "  -internal        Only allow internal alignments;\n"
     "                    default: allow overhangs\n"
     "  -min-overlap <int>\n"
