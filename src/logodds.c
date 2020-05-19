@@ -88,10 +88,8 @@ static inline LO* convert_motif(ARRAY_T *bgfreqs, int alen, int nsyms, MOTIF_T *
   double L; // average length of sequences 
   LOGODDS2 logodds2; // two-letter log-odds matrix 
   double *corr; // correlations with lower-numbered motifs 
-  double scale; // scale factor (positive motif) for converting 2 bits
-  double offset; // offset (positive motif) for converting 2 bits 
-  double scalen; // scale factor (negative motif) for converting 2 bits
-  double offsetn; // offset (negative motif) for converting 2 bits
+  double scale; // scale factor for converting 2 bits
+  double offset; // offset for converting 2 bits 
   double scale3; // scale factor for converting 3-class score 2 bits 
   double offset3; // offset factor for converting 3-class score 2 bits 
   double ln_lambda1; // log( Pr(B)/Pr(P) ) 
@@ -584,10 +582,8 @@ void scale_lo(
     int a = lo->alen; // length of alphabet, either alph_size_core, alph_size_wild or alph_size_full
     int w = lo->w; // width of motif 
     int size = w*range+1; // largest possible score 
-    double small = BIG; // smallest entry pos logodds matrix 
-    double large = -BIG; // largest entry pos logodds matrix 
-    double smalln = BIG; // smallest entry neg logodds matrix 
-    double largen = -BIG; // largest entry neg logodds matrix 
+    double small = BIG; // smallest entry in logodds matrix 
+    double large = -BIG; // largest entry in logodds matrix 
 
     // find the smallest/largest entry in the logodds matrix 
     for (i=0; i<w; i++) {
@@ -604,8 +600,8 @@ void scale_lo(
     }
 
     // compute scale and offset so that matrix entries in [0..range] 
-    lo->scale = range/(large-small); // positive motif 
-    RND(lo->scale, RNDDIG, lo->scale); // round to RNDDIG places 
+    lo->scale = range/(large-small); 	// motif 
+    RND(lo->scale, RNDDIG, lo->scale); 	// round to RNDDIG places 
     lo->offset = small;
 
     // scale, offset and round logodds matrix entries to range [0..range] 

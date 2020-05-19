@@ -46,6 +46,8 @@ typedef struct options {
   int kmer;
   int copies;
   int preserve;
+  bool fix_mask;
+  char mask_char;
   int line;
   char *tag;
   int alphabet_type;
@@ -95,6 +97,8 @@ static void usage(char *format, ...) {
     "    [-kmer <num>]       size of k-mer to shuffle; default: 1.\n"
     "    [-preserve <num>]   position to preserve (1-relative) during shuffle;\n"
     "                        default: none.\n"
+    "    [-fix] <char>       fix the positions of character <char> \n"
+    "                          default: don't fix any positions.\n"
     "    [-copies <num>]     number of copies to create for each sequence in\n"
     "                         the source; default: 1.\n"
     "    [-dna]              convert symbols assuming DNA.\n"
@@ -132,7 +136,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {OPT_ALPH, OPT_DNA, OPT_PROTEIN, OPT_RNA, OPT_KMER, OPT_COPIES,
-  OPT_PRESERVE, OPT_SEED, OPT_LINE, OPT_TAG, OPT_HELP, OPT_VERSION};
+  OPT_PRESERVE, OPT_FIX, OPT_SEED, OPT_LINE, OPT_TAG, OPT_HELP, OPT_VERSION};
 
 /***********************************************************************
  Process command line options
@@ -147,6 +151,7 @@ static void process_command_line(int argc, char* argv[], OPTIONS_T *config) {
     {"kmer", required_argument, NULL, OPT_KMER},
     {"copies", required_argument, NULL, OPT_COPIES},
     {"preserve", required_argument, NULL, OPT_PRESERVE},
+    {"fix", required_argument, NULL, OPT_FIX},
     {"seed", required_argument, NULL, OPT_SEED},
     {"line", required_argument, NULL, OPT_LINE},
     {"tag", required_argument, NULL, OPT_TAG},
@@ -161,6 +166,8 @@ static void process_command_line(int argc, char* argv[], OPTIONS_T *config) {
   config->kmer = 1;
   config->copies = 1;
   config->preserve = 0;
+  config->fix_mask = false;
+  config->mask_char = 'N';
   config->line = 100;
   config->tag = "_shuf";
   config->alphabet_type = 0;
@@ -206,6 +213,14 @@ static void process_command_line(int argc, char* argv[], OPTIONS_T *config) {
         } else if (config->preserve <= 0) {
           usage("preserve \"%s\" must be positive", optarg);
         }
+        break;
+      case OPT_FIX:
+        config->fix_mask = true;
+        config->mask_char = optarg[0];
+        if (strlen(optarg) > 1) {
+          usage("character to fix \"%s\" was not a single letter", optarg);
+        }
+        break;
       case OPT_SEED:
         if (sscanf(optarg, "%" SCNu32, &(config->seed)) == 1) {
           mts_seed32new(&prng, config->seed); // note: referring to GLOBAL here
@@ -251,11 +266,24 @@ static void process_command_line(int argc, char* argv[], OPTIONS_T *config) {
 /***********************************************************************
  Output a sequence
  ***********************************************************************/
-static void output_seq(FILE *out, ALPH_T *alph, int line, int kmer, int copies, int preserve, char *tag, STR_T *id, STR_T *seq) {
+static void output_seq(
+  FILE *out, 
+  ALPH_T *alph, 
+  int line, 
+  int kmer, 
+  int copies, 
+  int preserve, 
+  bool fix_mask,		// Fix masked regions in place.
+  char mask_char,		// Masking character.
+  char *tag, 
+  STR_T *id, 
+  STR_T *seq
+) {
   char *shuf, *seq2;
   int i_copy, offset, idx;
   char *saved_char = NULL;
   char *shuf2 = NULL;
+
   // Preserve one position?
   bool preserve_ok = (preserve > 0 && preserve < str_len(seq));
   preserve -= 1;		// make preserve 1-relative
@@ -289,7 +317,8 @@ static void output_seq(FILE *out, ALPH_T *alph, int line, int kmer, int copies, 
   }
   shuf[str_len(seq)] = '\0';
 
-  if (preserve_ok) {
+  // Create space to copy the shuffled sequence with the preserved or masked positions.
+  if (preserve_ok || fix_mask) {
     shuf2 = mm_malloc(sizeof(char) * (str_len(seq) + 2));
     if (shuf2 == NULL) {
       fprintf(stderr, "Failed to allocate memory for shuffled sequence");
@@ -309,13 +338,29 @@ static void output_seq(FILE *out, ALPH_T *alph, int line, int kmer, int copies, 
       shuf2[preserve] = saved_char[0];
       (void) strcpy(shuf2+preserve+1, shuf+preserve);
     }
+    // Fix the masked regions?
+    if (fix_mask) {
+      int i, j;
+      seq2 = str_internal(seq);
+      for (i=0, j=0; i < str_len(seq); i++) {
+        // Advance to non-mask character in shuffled seq.
+        while (j < str_len(seq) && shuf[j] == mask_char) j++; 
+        if (seq2[i] == mask_char) {
+          shuf2[i] = mask_char;		// fix the mask char
+        } else {
+          shuf2[i] = shuf[j++];		// copy shuffled char
+        }
+      } // position in original sequence
+    }
+    // Print sequence header.
     if (copies > 1) {
       fprintf(out, ">%s%s_%d\n", str_internal(id), tag, i_copy);
     } else {
       fprintf(out, ">%s%s\n", str_internal(id), tag);
     }
+    // Print sequence body.
     for (offset = 0; offset < str_len(seq); offset += line) {
-      if (preserve_ok) {
+      if (preserve_ok || fix_mask) {
         fprintf(out, "%.*s\n", line, shuf2+offset);
       } else {
 	fprintf(out, "%.*s\n", line, shuf+offset);
@@ -323,8 +368,8 @@ static void output_seq(FILE *out, ALPH_T *alph, int line, int kmer, int copies, 
     }
   } // copies
   free(shuf);
-  if (preserve_ok) free(shuf2);
-}
+  if (preserve_ok || fix_mask) free(shuf2);
+} // output_seq
 
 // predeclare routines so they can reference each-other.
 static size_t routine_seq_data(OPTIONS_T*, STATE_T*, char*, size_t);
@@ -358,7 +403,18 @@ static size_t routine_seq_whitespace(OPTIONS_T *opts, STATE_T *state, char *buff
   for (i = 0; i < len; i++) {
     type = state->hasher[(unsigned char)buffer[i]];
     if (state->nl && buffer[i] == '>') {
-      output_seq(state->out, state->alph, opts->line, opts->kmer, opts->copies, opts->preserve, opts->tag, state->id, state->seq);
+      output_seq(state->out, 
+        state->alph, 
+        opts->line, 
+        opts->kmer, 
+        opts->copies, 
+        opts->preserve, 
+	opts->fix_mask, 
+        opts->mask_char,
+	opts->tag, 
+        state->id, 
+        state->seq
+      );
       str_clear(state->id);
       str_clear(state->seq);
       state->routine = routine_seq_name;
@@ -490,7 +546,8 @@ static void process(OPTIONS_T *opts, ALPH_T *alph, FILE *in_fh, FILE *out_fh) {
     if (feof(in_fh) || ferror(in_fh)) break;
   }
   if (state.routine != routine_find_start) {
-    output_seq(out_fh, alph, opts->line, opts->kmer, opts->copies, opts->preserve, opts->tag, state.id, state.seq);
+    output_seq(out_fh, alph, opts->line, opts->kmer, opts->copies, opts->preserve, 
+      opts->fix_mask, opts->mask_char, opts->tag, state.id, state.seq);
   }
   // clean up
   str_destroy(state.id, false);

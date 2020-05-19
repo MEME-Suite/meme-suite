@@ -1,6 +1,5 @@
 #include "macros.h"
 #include "pssm-distr.h"
-#include "user.h"
 #include <assert.h>
 
 /**********************************************************************/
@@ -13,7 +12,7 @@
 
 */
 /**********************************************************************/
-static double *calc_pssm_pdf(
+double *calc_pssm_pdf(
   int w, // width of PSSM 
   int alen, // length of alphabet 
   int range, // largest value in PSSM 
