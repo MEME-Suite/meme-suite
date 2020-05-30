@@ -64,6 +64,7 @@ PROGS = \
   mast \
   mcast \
   momo \
+  streme \
   spamo \
   tgene \
   tomtom
@@ -466,6 +467,12 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
+streme_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) -DSTREEHUGE
+streme_LDADD = libcommon.la $(LIBXML2_LIBS)
+streme_SOURCES = streme.c fisher_exact.c inputmultiseq.c \
+  st_access.c st_clock.c st_construct.c st_dfs.c \
+  st_mapfile.c st_seterror.c st_space.c 
+
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
 llr_SOURCES = llr.c logs.c
@@ -603,6 +610,7 @@ EXTRA_DIST = \
   html-data.h \
   html-monolith.h \
   ic.h \
+  inputmultiseq.h \
   io.h \
   json-checker.h \
   json-reader.h \
@@ -703,6 +711,21 @@ EXTRA_DIST = \
   string-list.h \
   string-match.h \
   strlcpy.h \
+  st_arraydef.h \
+  st_construct_gen.h \
+  st_debugdef.h \
+  st_dfs_gen.h \
+  st_errordef.h \
+  st_intbits.h \
+  st_megabytes.h \
+  st_multidef.h \
+  st_spacedef.h \
+  st_streeacc.h \
+  st_streehuge.h \
+  st_streemac.h \
+  st_streetyp.h \
+  st_symboldef.h \
+  st_types.h \
   subst-matrix.h \
   substmatrix-table.h \
   transfac.h \
