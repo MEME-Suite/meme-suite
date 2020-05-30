@@ -183,7 +183,8 @@
 
 // TLB added:
 // Initialize the power table needed by binary search in LISTBITTAB
-Uint power2_table[INTWORDSIZE];
+#include "macros.h"
+EXTERN Uint power2_table[INTWORDSIZE];
 #define INITPOWER2TABLE()\
 	{\
 	  int i; \

@@ -113,7 +113,8 @@ libcommon_la_CFLAGS = \
 	-fno-strict-aliasing \
 	$(AM_CFLAGS) \
 	$(LIBXML2_CFLAGS) \
-	$(LIBXSLT_CFLAGS)
+	$(LIBXSLT_CFLAGS) \
+        -DSTREEHUGE
 
 libcommon_la_LIBADD = \
 	$(LIBXML2_LIBS) \
@@ -232,7 +233,10 @@ libcommon_la_SOURCES = \
   write-mhmm.c \
   xlate-in.c \
   xml-out.c \
-  xml-util.c
+  xml-util.c \
+  inputmultiseq.c \ 
+  st_access.c st_clock.c st_construct.c st_dfs.c \
+  st_mapfile.c st_seterror.c st_space.c 
 
 alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la
@@ -467,11 +471,9 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
-streme_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) -DSTREEHUGE
+streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
-streme_SOURCES = streme.c fisher_exact.c inputmultiseq.c \
-  st_access.c st_clock.c st_construct.c st_dfs.c \
-  st_mapfile.c st_seterror.c st_space.c 
+streme_SOURCES = streme.c fisher_exact.c 
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 

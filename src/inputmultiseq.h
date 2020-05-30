@@ -11,4 +11,13 @@ Sint read_fasta_to_multiseq(
   char *subjectfile
 );
 
+Sint pos2pospair(
+  Multiseq *multiseq,
+  PairUint *pos,Uint position
+);
+
+void freemultiseq(
+  Multiseq *multiseq
+);
+
 #endif

@@ -14,9 +14,7 @@
 //   (depending on the number and length of sequences).
 //
 
-//FIXME
-#define VERSION "1.0.0"
-
+#define DEFINE_GLOBALS
 #include <stdio.h>
 #include <stdarg.h> // for va_start, va_end
 #include <getopt.h>
@@ -25,6 +23,7 @@
 #include <math.h>
 #include <ctype.h>
 #include <libgen.h> // for basename
+#include <config.h> // for VERSION
 #include "utils.h"
 #include "inputmultiseq.h"
 #include "fisher_exact.h"
@@ -33,16 +32,26 @@
 #include "heap.h"
 #include "io.h"
 #include "pssm-distr.h"
+#include "st_symboldef.h"
 #include "st_types.h"
-#include "st_spacedef.h"
-#include "st_streemac.h"
 #include "st_streetyp.h"
+#include "st_spacedef.h"
+#include "st_streeacc.h"
+#include "st_streemac.h"
 #include "st_megabytes.h"
 #include "st_streehuge.h"
 #include "st_multidef.h"
 #include "macros.h"
 
+// Imported from st_construct.c
+Sint constructstree(Suffixtree *stree, SYMBOL *text, Uint textlen);
+void freestree(Suffixtree *stree);
+// Imported from st_mapfile.c
+void mmcheckspaceleak(void);
+// Imported from st_space.c
+void checkspaceleak(void);
 // Imported from st_clock.c
+void initclock(void);
 double getruntime(void);
 double getlasttime(void);
 #define PRINTTIME(text) \
@@ -419,7 +428,7 @@ typedef struct {
 } Evaluatedseed;
 DECLAREARRAYSTRUCT(Evaluatedseed);
 
-typedef enum {Dna, Rna, Protein} ALPHABET_T;
+typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
 
 // Program options.
 DECLAREARRAYSTRUCT(double);
@@ -473,9 +482,10 @@ static void usage(char *format, ...) {
     "     --oc <output dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
     "                              default: output to <output dir>\n"
-    "     --dna                    use standard DNA alphabet; this is the default\n"
-    "     --rna                    use standard RNA alphabet\n"
-    "     --protein                use standard Protein alphabet\n"
+    "     --dna                    sequences use standard DNA alphabet (default)\n"
+    "     --rna                    sequences use standard RNA alphabet\n"
+    "     --protein                sequences use standard protein alphabet\n"
+    "     --alph <alph file>	   sequences use custom alphabet\n"
     "     --minw <minwidth>        minimum width for motifs;\n"
     "                              default: %d\n"
     "     --maxw <maxwidth>        maximum width for motifs;\n"
@@ -527,7 +537,8 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_DNA, OPT_RNA, OPT_PROTEIN, 
+  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, 
+  OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_PVT, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, OPT_CAND, OPT_SEED, OPT_VERSION
 };
@@ -547,6 +558,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"dna", no_argument, NULL, OPT_DNA},
     {"rna", no_argument, NULL, OPT_RNA},
     {"protein", no_argument, NULL, OPT_PROTEIN},
+    {"alph", required_argument, NULL, OPT_ALPH},
     {"minw", required_argument, NULL, OPT_MINWIDTH},
     {"maxw", required_argument, NULL, OPT_MAXWIDTH},
     {"neval", required_argument, NULL, OPT_NEVAL},
@@ -1162,7 +1174,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
   Branchinfo branchinfo;
   Uint node_mindepth=0, node_maxdepth=0;
   int i, j, w;
-  Uchar *rc_head;
+  Uchar *rc_head = NULL;
 
   // Pop this node off the mother stack.
   (void) POPARRAY(&(cnt_state->mother), Bref);
@@ -2930,11 +2942,11 @@ void initialize_alphabet(
   // Initialize the complement letter-to-index lookup table.
   if (comp_alphabet) {
     for (i=0; i<alen; i++) {
-      COMPINDEX[(Uint) alphabet[i]] = ALPHINDEX[comp_alphabet[i]];
+      COMPINDEX[(Uint) alphabet[i]] = ALPHINDEX[(int) comp_alphabet[i]];
       COMPALPH[(Uint) alphabet[i]] = comp_alphabet[i];
     }
     // Complement of wildcard is itself.
-    COMPINDEX[(Uint) wildcard] = ALPHINDEX[wildcard];
+    COMPINDEX[(Uint) wildcard] = ALPHINDEX[(int) wildcard];
     COMPALPH[(Uint) wildcard] = wildcard;
   }
 } // initialize_alphabet
@@ -2983,7 +2995,7 @@ int main(int argc, char *argv[])
   for (imotif=0; options.nmotifs==0 || imotif<options.nmotifs; imotif++) {
     // Construct the suffix tree with positive and negative sequences, and maybe reverse complements.
     fprintf(stderr, "# Building suffix tree of positive and negative sequences...\n");
-    if (constructstree (&stree, multiseq->sequence, multiseq->totallength, NULL, NULL, NULL) != 0) { SIMPLESTANDARDMESSAGE; }
+    if (constructstree (&stree, multiseq->sequence, multiseq->totallength) != 0) { SIMPLESTANDARDMESSAGE; }
     rootref.toleaf = False;
     rootref.address = ROOT(&stree);
     PRINTTIME("SUFFIXTREE");
