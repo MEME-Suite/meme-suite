@@ -219,7 +219,6 @@ libcommon_la_SOURCES = \
   seq-reader-from-fasta.c \
   simple-getopt.c \
   spearman-rank-correlation.c \
-  spearman-rank-correlation.h \
   string-builder.c \
   string-list.c \
   string-match.c \
@@ -235,8 +234,14 @@ libcommon_la_SOURCES = \
   xml-out.c \
   xml-util.c \
   inputmultiseq.c \ 
-  st_access.c st_clock.c st_construct.c st_dfs.c \
-  st_mapfile.c st_seterror.c st_space.c 
+  st_access.c \
+  st_clock.c \
+  st_construct.c \
+  st_dfs.c \
+  st_mapfile.c \
+  st_seterror.c \
+  st_space.c \
+  banner.c
 
 alphtype_CFLAGS = $(AM_CFLAGS)
 alphtype_LDADD = libcommon.la

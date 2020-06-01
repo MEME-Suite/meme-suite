@@ -8,7 +8,8 @@ Sint read_fasta_to_multiseq(
 					// calling with keep_fraction, then with
 					// 1-keep_fraction returns DISTINCT sets
   int max_keep,				// maximum number of seqs to keep; 0=all
-  char *subjectfile
+  char *subjectfile,                    // input file
+  ALPH_T *alph                          // MEME-style alphabet
 );
 
 Sint pos2pospair(

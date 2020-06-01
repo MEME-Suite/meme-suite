@@ -561,7 +561,7 @@ static void process_core(ALPH_READER_T *reader, const int64_t line_num,
   rbtree_make(reader->core, sym_str, sym); // track the set of core symbols
   if (symbol >= 'A' && symbol <= 'Z') reader->seen_upper_case = true;
   else if (symbol >= 'a' && symbol <= 'z') reader->seen_lower_case = true;
-}
+} // process_core
 
 /*
  * sort_and_remove_duplicates
@@ -959,6 +959,15 @@ static void create_wildcard_if_missing(ALPH_READER_T *reader) {
 }
 
 static void calculate_case_insensitivity(ALPH_READER_T *reader) {
+  // see if we should treat uppercase and lowercase the same
+  bool case_insensitive = reader->seen_lower_case != reader->seen_upper_case;
+  if (case_insensitive) reader->flags |= ALPH_CASE_INSENSITIVE;
+  return;
+
+// TLB; 31-May-2020 made the old version obsolete
+// The following routine seems to say an alphabet is only case-sensitive
+// if some symbol has an upper- and lowercase letter as two aliases.
+#ifdef OBSOLETE
   RBNODE_T *node, *node2;
   RBTREE_T *alias_set;
   ALPH_SYM_T *sym;
@@ -975,6 +984,8 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
     // check if all are case insensitive
     for (node2 = rbtree_first(alias_set); node2 != NULL; node2 = rbtree_next(node2)) {
       symbol = *((char*)rbtree_value(node));
+      // Check if lowercase version of this letter is an alias of something.
+      // If it is, then the alphabet is case-sensitive.
       if (symbol >= 'A' && symbol <= 'Z') {
         symbol += 32;
         if (rbtree_find(alias_set, &symbol) != NULL) {
@@ -982,6 +993,8 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
           break;
         }
       } else if (symbol >= 'a' && symbol <= 'z') {
+	// Check if uppercase version of this letter is an alias of something.
+	// If it is, then the alphabet is case-sensitive.
         symbol -= 32;
         if (rbtree_find(alias_set, &symbol) != NULL) {
           case_insensitive = false;
@@ -994,6 +1007,7 @@ static void calculate_case_insensitivity(ALPH_READER_T *reader) {
   }
   rbtree_destroy(alias_set);
   if (case_insensitive) reader->flags |= ALPH_CASE_INSENSITIVE;
+#endif
 }
 
 /*
@@ -1266,7 +1280,7 @@ static inline void add_encoding(uint8_t* encode, bool both_case, char symbol, ui
 }
 
 /*
- * add_encoding
+ * add_encodings
  * Adds a letter and the alternates to an encoding array. 
  * See add_encoding for more details.
  */

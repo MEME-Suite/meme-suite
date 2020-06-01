@@ -13,6 +13,18 @@
 // Constant in maxdepth beyond a certain maxdepth 
 //   (depending on the number and length of sequences).
 //
+/*
+Here are some results using different values of mmr on the runtime to find 3 motifs
+in a DNA dataset with 45K sequences of size 100bp.
+
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.125:# FINALTIME	847.01 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.143:# FINALTIME	848.74 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.17:# FINALTIME	870.80 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.2:# FINALTIME	873.26 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.25:# FINALTIME	986.29 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.3:# FINALTIME	1371.93 seconds
+streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:# FINALTIME	2522.56 seconds
+*/
 
 #define DEFINE_GLOBALS
 #include <stdio.h>
@@ -24,6 +36,8 @@
 #include <ctype.h>
 #include <libgen.h> // for basename
 #include <config.h> // for VERSION
+#include "alphabet.h"
+#include "banner.h"
 #include "utils.h"
 #include "inputmultiseq.h"
 #include "fisher_exact.h"
@@ -69,12 +83,7 @@ double getlasttime(void);
 #define MIN_HO_SIZE 5
 
 // Prior on counts when initializing model.
-//FIXME
-#ifdef STREME_SP
-  #define EVAL_COUNT_PRIOR 0.001 /*smaller prior; used for 0/1 init */
-#else
-  #define EVAL_COUNT_PRIOR 0.01 /* "big" prior; used for 0/1 init */
-#endif
+#define EVAL_COUNT_PRIOR 0.01 /* "big" prior; used for 0/1 init */
 #define PBM_COUNT_PRIOR 0.1
 #define REF_COUNT_PRIOR 0.1
 
@@ -85,26 +94,18 @@ double getlasttime(void);
 #define scaled_to_bit(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define bit_to_scaled(x,w,scale,offset) (NINT(((x) - ((w)*(offset))) * (scale)))
 
-/*
-Here are some results using different values of mmr on the runtime to find 3 motifs
-in a DNA dataset with 45K sequences of size 100bp.
-
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.125:# FINALTIME	847.01 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.143:# FINALTIME	848.74 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.17:# FINALTIME	870.80 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.2:# FINALTIME	873.26 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.25:# FINALTIME	986.29 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.3:# FINALTIME	1371.93 seconds
-streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:# FINALTIME	2522.56 seconds
-*/
-
 // Size for switching from list to bit table.
 #define LISTSIZE 200 
 
 #define PRINTTREE 0
 
+// Alphabet types.
+typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
+
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
+const int DEFAULT_ALPHABET_TYPE = Dna;
 const int DEFAULT_DNA_KMER = 1;
+const int DEFAULT_RNA_KMER = 1;
 const int DEFAULT_PROT_KMER = 1;
 const int DEFAULT_MINWIDTH = 8;
 const int DEFAULT_MAXWIDTH = 18;
@@ -114,6 +115,7 @@ const int DEFAULT_NITER = 20;
 const int DEFAULT_NMOTIFS = 1;		// must be > 0
 const double DEFAULT_PVT = 0.05;	// must be < DEFAULT_PVALUE
 char *DEFAULT_DNA_MMR = "0.143,0.17,0.2,0.22";
+char *DEFAULT_RNA_MMR = "0.143,0.17,0.2,0.22";
 char *DEFAULT_PROT_MMR = "0.25,0.3,0.35";
 const int DEFAULT_MAXNEG = 0;
 const double DEFAULT_HOFRACT = 0.10;
@@ -122,21 +124,16 @@ const double DEFAULT_PVALUE = 0.5;
 const double DEFAULT_LOG_PVALUE = -0.693147180559945; 	// log(0.5)
 
 // The alphabets.
-char *ALPHABET;
 char *DNA = "ACGT";
-char *DNA_COMP = "TGCA";
-char DNA_WILDCARD = 'N';
 char *RNA = "ACGU";
-char RNA_WILDCARD = 'N';
 char *PROTEIN = "ACDEFGHIKLMNPQRSTVWY";
-char PROTEIN_WILDCARD = 'X';
 
 // Convert alphabet letter or its complement to an index in [0,alen) 
 // and convert a letter to its complement.
 #define MAX_ALENGTH 256
-int ALPHINDEX[MAX_ALENGTH];
-int COMPINDEX[MAX_ALENGTH];
-char COMPALPH[MAX_ALENGTH];
+int ALPHINDEX[MAX_ALENGTH+1];
+int COMPINDEX[MAX_ALENGTH+1];
+char COMPALPH[MAX_ALENGTH+1];
 #define A2I(a) ALPHINDEX[(Uint) (a)]
 #define C2I(a) COMPINDEX[(Uint) (a)]
 #define COMP(a) COMPALPH[(Uint) a]
@@ -251,7 +248,7 @@ char COMPALPH[MAX_ALENGTH];
     for (j=0; j<(model)->width; j++) { \
       double psum = 0; \
       for (i=0; i<(model)->alen; i++) { \
-	(model)->probs[i][j] = ((consensus[j]) == (model)->alphabet[i]) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
+	(model)->probs[i][j] = ((consensus[j]) == alph_char((model)->alph, i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
       } \
     } \
     (model)->gamma = (gamma); \
@@ -298,31 +295,54 @@ char COMPALPH[MAX_ALENGTH];
     fflush(stream); \
   }
 
-#define PRINT_MEME_HEADER(alphabet, do_rc, background, stream) \
-  { \
-    int i; \
-    fprintf((stream), "MEME version 4\n"); \
-    fprintf((stream), "ALPHABET= "); \
-    for (i=0; i<strlen(alphabet); i++) {\
-      fprintf((stream), "%c", (char) toupper((alphabet)[i])); \
-    } \
-    fprintf((stream), "\n"); \
-    fprintf((stream), "strands: %s\n", (do_rc) ? "+ -" : "+"); \
-    fprintf((stream), "Background letter frequencies\n"); \
-    for (i=0; i<strlen(alphabet); i++) { \
-      fprintf((stream), "%c %0.3f ", (char) toupper((alphabet)[i]), background[i]); \
-    } \
-    fprintf((stream), "\n\n"); \
-    fflush(stream); \
+void print_streme_header(
+  ALPH_T *alph,
+  BOOL do_rc,
+  double *background,
+  FILE *stream
+) {
+  int i; 
+  int alen = alph_size_core(alph);
+
+  char *program = "STREME - Motif discovery tool"; 
+  char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
+    "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
+  char *cite = 
+  "If you use this program in your research, please cite:\n" 
+  "\n" 
+  "FIXME (article here) 2020.\n"; 
+  banner(program, info, cite, stream); 
+
+  if (alph_is_builtin_dna(alph)) { 
+    fprintf(stream, "ALPHABET= %s\n", DNA); 
+  } else if (alph_is_builtin_rna(alph)) { 
+    fprintf(stream, "ALPHABET= %s\n", RNA); 
+  } else if (alph_is_builtin_protein(alph)) {
+    fprintf(stream, "ALPHABET= %s\n", PROTEIN);
+  } else {
+    PSTARS(stream);
+    alph_print_header(alph, stream);
+    PSTARS(stream);
+    alph_print(alph, false, stream);
+    PSTARS(stream);
   }
+  fprintf((stream), "\n");
+  fprintf((stream), "strands: %s\n", (do_rc) ? "+ -" : "+");
+  fprintf((stream), "Background letter frequencies\n");
+  for (i=0; i<alen; i++) {
+    fprintf((stream), "%c %0.6f ", alph_char(alph, i), background[i]);
+  }
+  fprintf((stream), "\n\n");
+  fflush(stream);
+} // print_streme_header
 
 /*
-   get the exponent and mantissa of large numbers expressed as log10(x)
-   for printing with prec digits after the decimal point in mantissa
+ get the exponent and mantissa of large numbers expressed as log10(x)
+ for printing with prec digits after the decimal point in mantissa
 */
 #define exp10_logx(logx, m, e, prec) { \
-  (e) = floor(logx); \
-  (m) = pow(10.0, (logx) - (e)); \
+(e) = floor(logx); \
+(m) = pow(10.0, (logx) - (e)); \
   if (m+(.5*pow(10,-prec)) >= 10) { (m) = 1; (e) += 1;} \
 }
 
@@ -350,7 +370,7 @@ typedef struct {
 
 // Motif MODEL.
 typedef struct {
-  char *alphabet;				// the model's alphabet
+  ALPH_T *alph;					// the model's alphabet
   Uint alen;					// rows
   Uint width;					// columns
   Uint initial_width;				// initial width of seed node
@@ -428,8 +448,6 @@ typedef struct {
 } Evaluatedseed;
 DECLAREARRAYSTRUCT(Evaluatedseed);
 
-typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
-
 // Program options.
 DECLAREARRAYSTRUCT(double);
 typedef struct options {
@@ -439,10 +457,9 @@ typedef struct options {
   char *posfile;			// positive sequences filename
   char *negfile;			// negative sequences filename
   int kmer;				// preserve k-mers when shuffle sequences
-  ALPHABET_T alphabet_type;		// alphabet type
-  char *alphabet;			// the letters
-  char *comp_alphabet;			// the complements 
-  char wildcard;			// the wildcard letter
+  ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
+  ALPH_T *alph;				// alphabet for dataset 
+  char *alph_file;			// custom alphabet file
   int minwidth;				// minimum motif width
   int maxwidth;				// maximum motif width
   int neval;				// number of initial seeds of each width to evaluate
@@ -485,7 +502,8 @@ static void usage(char *format, ...) {
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
     "     --protein                sequences use standard protein alphabet\n"
-    "     --alph <alph file>	   sequences use custom alphabet\n"
+    "     --alph <alph file>       sequences use custom alphabet;\n"
+    "                              converts to uppercase unless both cases in core\n"
     "     --minw <minwidth>        minimum width for motifs;\n"
     "                              default: %d\n"
     "     --maxw <maxwidth>        maximum width for motifs;\n"
@@ -503,7 +521,7 @@ static void usage(char *format, ...) {
     "                              overrides --nmotifs;\n"
     "                              default: only stop when <nmotifs> have been output\n"
     "     --mmr <mmr>              comma-separated numbers of allowed mismatches per\n"
-    "                              motif position [0, %g];\n"
+    "                              motif position during seed evaluation [0, %g];\n"
     "                              default: %s (DNA, RNA)\n"
     "                                       %s (Protein)\n"
     "     --maxneg <maxneg>        max. number of negative sequences to use (0=all);\n"
@@ -514,7 +532,7 @@ static void usage(char *format, ...) {
     "                              default: print only final motifs\n"
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
-    "     --version                print the version and exit\n"
+    "     --version                print the program version and exit\n"
     "\n"
     ;
   if (format) {
@@ -527,7 +545,8 @@ static void usage(char *format, ...) {
   fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_PROT_KMER, 
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     DEFAULT_MINWIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
-    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_NMOTIFS, MAX_MMR, DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
+    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_NMOTIFS, MAX_MMR, 
+    DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
     DEFAULT_MAXNEG, DEFAULT_HOFRACT, DEFAULT_SEED);
   fflush(stderr);
   exit(EXIT_FAILURE);
@@ -582,11 +601,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->output_text = false;
   options->posfile = NULL;
   options->negfile = NULL;
-  options->kmer = DEFAULT_DNA_KMER;
-  options->alphabet_type = Dna;
-  options->alphabet = DNA;
-  options->comp_alphabet = DNA_COMP;
-  options->wildcard = DNA_WILDCARD;
+  options->kmer = -1;			// flags no option given
+  options->alphabet_type = DEFAULT_ALPHABET_TYPE;
+  options->alph = NULL;
+  options->alph_file = NULL;
   options->minwidth = DEFAULT_MINWIDTH;
   options->maxwidth = DEFAULT_MAXWIDTH;
   options->neval = DEFAULT_NEVAL;
@@ -594,7 +612,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->niter = DEFAULT_NITER;
   options->nmotifs = DEFAULT_NMOTIFS;
   options->pvt = DEFAULT_PVT;
-  options->mmr_string = DEFAULT_DNA_MMR;
+  options->mmr_string = NULL;		// flags no option given
   INITARRAY(&(options->mmr), double);	// derived option
   options->maxneg = DEFAULT_MAXNEG;
   options->hofract = DEFAULT_HOFRACT;
@@ -628,24 +646,16 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_DNA:
         options->alphabet_type = Dna;
-        options->alphabet = DNA;
-        options->comp_alphabet = DNA_COMP;
-        options->wildcard = DNA_WILDCARD;
         break;
       case OPT_RNA:
         options->alphabet_type = Rna;
-        options->alphabet = RNA;
-        options->comp_alphabet = NULL;
-        options->wildcard = RNA_WILDCARD;
         break;
       case OPT_PROTEIN:
         options->alphabet_type = Protein;
-        options->alphabet = PROTEIN;
-        options->comp_alphabet = NULL;
-        options->wildcard = PROTEIN_WILDCARD;
-        options->kmer = DEFAULT_PROT_KMER;
-        options->mmr_string = DEFAULT_PROT_MMR;
         break;
+      case OPT_ALPH:
+        options->alphabet_type = Custom;
+        options->alph_file = optarg;
         break;
       case OPT_MINWIDTH:
         options->minwidth = atoi(optarg);
@@ -721,6 +731,27 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   }
   if (options->nmotifs < 0) {
     usage("The value of nmotifs may not be negative.  nmotifs = %f", options->nmotifs);
+  }
+  // Set the MEME-style alphabet and set defaults if they were not give for --kmer and --mmr.
+  if (options->alphabet_type == Dna) {
+    options->alph = alph_dna();
+    if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
+    if (options->mmr_string == NULL) options->mmr_string = DEFAULT_DNA_MMR;
+  } else if (options->alphabet_type == Rna) {
+    options->alph = alph_rna();
+    if (options->kmer == -1) options->kmer = DEFAULT_RNA_KMER;
+    if (options->mmr_string == NULL) options->mmr_string = DEFAULT_RNA_MMR;
+  } else if (options->alphabet_type == Protein) {
+    options->alph = alph_protein();
+    if (options->kmer == -1) options->kmer = DEFAULT_PROT_KMER;
+    if (options->mmr_string == NULL) options->mmr_string = DEFAULT_PROT_MMR;
+  } else if (options->alphabet_type == Custom) {
+    options->alph = alph_load(options->alph_file, True); // load custom alphabet
+    // Die if a MEME-style alphabet did not load successfully.
+    if (options->alph == NULL) exit(EXIT_FAILURE);
+    // Use DNA defaults for custom alphabets.
+    if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
+    if (options->mmr_string == NULL) options->mmr_string = DEFAULT_DNA_MMR;
   }
   STRING_LIST_T *mmrs = new_string_list_char_split(',', options->mmr_string);
   int num_mmrs = get_num_strings(mmrs);
@@ -841,18 +872,18 @@ void append_to_multiseq(Multiseq *multiseq, Multiseq *multiseq2)
 //
 void set_multiseq_background(
   Multiseq *multiseq,
-  char *alphabet,
-  Uint alen, 
+  ALPH_T *alph,
   BOOL do_rc
 ) {
   int i;
   Uchar *seq = multiseq->sequence;
+  Uint alen = alph_size_core(alph);
 
   // Create and initialize the background model.
   multiseq->background = (double *) malloc(alen * sizeof(double));
   for (i=0; i<alen; i++) multiseq->background[i] = 1;	// avoid zeros
 
-  // Count the number of each letter in all sequences.
+  // Count the number of each core letter in all sequences.
   Uint nletters = 0;
   for (i=0; i<multiseq->totallength; i++) {
     Uint aindex = A2I(seq[i]);
@@ -870,106 +901,13 @@ void set_multiseq_background(
   fprintf(stderr, "# Background:");
   if (nletters > 0) {
     for (i=0; i<alen; i++) {
-      multiseq->background[i] /= nletters;
-      fprintf(stderr, " %c %.3e", alphabet[i], multiseq->background[i]);
+      multiseq->background[i] /= (nletters + alen);
+      fprintf(stderr, " %c %.6e", alph_char(alph, i), multiseq->background[i]);
     }
   }
   fprintf(stderr, "\n");
 
 } // set_multiseq_background
-
-#ifdef OBSOLETE
-//
-// Scale the entries in a pssm (a x w) matrix to the range [0..range].
-//
-void scale_pssm(
-  double **pssm,	// the pssm
-  int a,		// length of alphabet
-  int w,		// width of PSSM
-  int range, 		// set entries in matrix to [0..range]
-  double *scale,	// OUT: scale factor
-  double *offset	// OUT: offset
-) {
-  int i, j;
-  int size = w*range+1;		// largest possible score
-  double small = BIG;		// smallest entry in matrix
-  double large = -BIG; 		// largest entry in matrix
-
-  // Find the smallest and largest entries.
-  for (i=0; i<w; i++) {
-    for (j=0; j<a; j++) {
-      small = MIN(small, pssm[i][j]);
-      large = MAX(large, pssm[i][j]);
-    }
-  }
-
-  // Add something to large if it is the same as small.
-  if (small == large) large++;
-
-  // Compute scale and offset so that matrix entries are in [0..range].
-  *scale = range/(large-small);
-  RND(*scale, RNDDIG, *scale);		// round to RNDDIG places
-  *offset = small;
-
-  // Scale, offset and round the matrix entries to range [0..range].
-  for (i=0; i<w; i++) {
-    for (j=0; j<a; j++) {
-      pssm[i][j] = bit_to_scaled(pssm[i][j], 1, *scale, *offset);
-    }
-  }
-
-} // scale_pssm
-
-//
-// Get the expected score of a PSPM.
-//
-double get_pspm_expected_score(
-  int a,		// length of alphabet
-  int w, 		// width of PSSM
-  double pspm[MAX_ALENGTH][MAX_WIDTH+1],	// PSPM
-  double *bkg		// background frequencies
-) {
-  int i, j;
-  int range = 10000;
-
-  // Malloc a (w x a) matrix, convert to pspm to -log pssm.
-  double **log_pspm = (double **) malloc(w * sizeof(double *));
-  for (i=0; i<w; i++) {
-    log_pspm[i] = (double *) malloc(a * sizeof(double));
-    for (j=0; j<a; j++) {
-      log_pspm[i][j] = -log(pspm[j][i]);
-    }
-  }
-
-  // Round and scale the PSSM.
-  double scale, offset;
-  scale_pssm(log_pspm, a, w, range, &scale, &offset);
-
-  // Convert the background into the ARRAY type.
-  ARRAY_T *prob = allocate_array(a);
-  fill_array(bkg, prob);
-  
-  // Get the PDF of the scaled -log pssm.
-  int size = (w * range) + 1; 	// size of pdf array
-  double *pdf = calc_pssm_pdf(w, a, range, log_pspm, prob); 
-
-  // Get the expected probability of the pspm.
-  double expected_prob = 0;
-  for (i=size-1; i>=0; i--) {	// avoid roundoff
-    // unscale
-    double log_prob = -scaled_to_bit(i, w, scale, offset);
-    expected_prob += pdf[i] * exp(log_prob);
-  }
-
-  // Free space.
-  free_array(prob);
-  for (i=0; i<w; i++) free(log_pspm[i]);
-  free(log_pspm);
-
-  return(expected_prob);
-} // get_pspm_expected_score
-
-#endif
 
 //
 // Add counts to suffix tree: process a leaf.
@@ -1518,31 +1456,6 @@ static int compare_node_errors(
   }
 } // compare_node_errors
 
-#ifdef OBSOLETE
-// 
-// Compare function for sorting Subtree data pointers
-// with qsort in decreasing order of Z_ij.
-// Return <0 >0
-// if the second Z_ij is >, < than the first.
-//
-static int compare_node_zij(
-  const void *v1,
-  const void *v2
-)
-{
-  const Subtreedataptr *s1 = (const Subtreedataptr *) v1;
-  const Subtreedataptr *s2 = (const Subtreedataptr *) v2;
-
-  if ((*s1)->Z_ij < (*s2)->Z_ij) {
-    return(+1);
-  } else if ((*s1)->Z_ij > (*s2)->Z_ij) {
-    return(-1);
-  } else {
-    return(compare_node_pvalue(v1, v2));
-  }
-} // compare_node_zij
-#endif
-
 // 
 // Compare function for sorting Subtree data pointers
 // with qsort in decreasing order of probability.
@@ -1645,9 +1558,6 @@ Pbmdata *penalty_based_matching(
   }
   // Get E_bkg[Pr_model(word)] for each width.
   COMPUTE_EXP_PR_MODEL(model, multiseq, maxwidth);
-//FIXME
-//double exp_prob = get_pspm_expected_score(model->alen, maxwidth, model->probs, background);
-//fprintf(stderr, "maxwidth %d exp_prob %g estimate %g ratio %g\n", maxwidth, exp_prob, model->exp_pr_model[maxwidth], exp_prob/model->exp_pr_model[maxwidth]);
 
   // Create bit tables to record which sequences are already used.
   Uint *pos_seqno_bittab, *neg_seqno_bittab;
@@ -1674,29 +1584,6 @@ Pbmdata *penalty_based_matching(
 
     // Sort the matching word nodes by p-value.
     SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_pvalue);
-
-#ifdef STREME_PR 
-    // Compute the prob of each node for the given width and resort.
-    for (i=0; i<num_matching_nodes; i++) {
-      Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
-      Uchar *word = mnptr->head;
-      Uchar *rc_word = mnptr->rc_head + mnptr->max_width - w;
-      // The reverse complement of each word will be in the list as well.
-      // Just process the lexicographically smaller word.
-      if (do_rc && strncmp((char *) word, (char *) rc_word, w) > 0) continue;
-      double errors = 0;
-      // Compute the probability of the word under the model and the background.
-      double pr_word = 1;
-      for (j=0; j<w; j++) {
-        Uint aindex = A2I(word[j]);
-        double b = background[aindex];
-	double p = model->probs[aindex][j];
-	pr_word *= (p == 0) ? b : p;
-      }
-      mnptr->prob = pr_word;
-    }
-    SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_prob);
-#endif
 
     // Limit processing to one node per positive or negative sequence.
     // This prevents excessive run time when the motif is very non-specific
@@ -1782,15 +1669,8 @@ Pbmdata *penalty_based_matching(
       wgt_pos_matches[w] += wgt_pos_count;
       wgt_neg_matches[w] += wgt_neg_count;
 
-#ifdef STREME_NZ
-      wgt_pos_count = Z_ij * mnptr->pos_count;
-#endif
-
       // Update the model counts.
       if (update) {
-//FIXME
-//fprintf(stderr, "word %*.*s log_pvalue %g Z_ij %g pr_word %g (1/lambda - m) %g pr_w_0 %g (m-1) %d pr_w_1 %g\n", 
-//w,w,word, mnptr->log_pvalue, Z_ij, pr_word, (1/lambda - m), pr_w_0, m-1, pr_w_1);
 	for (j=0; j<w; j++) {
           Uint aindex = A2I(word[j]);
 	  model->counts[aindex][j] += wgt_pos_count;
@@ -1815,12 +1695,6 @@ Pbmdata *penalty_based_matching(
       // Convert counts to frequencies.
       double nsites = wgt_pos_matches[w];
       if (nsites > 0) {
-//FIXME
-#ifdef STREME_NZ
-nsites = 0;
-for (i=0; i<alen; i++) nsites += model->counts[i][0];
-fprintf(stderr, "nsites = %.1f\n", nsites);
-#endif
 	for (i=0; i<alen; i++) {
 	  for (j=0; j<w; j++) {
 	    model->probs[i][j] = model->counts[i][j] / nsites; 
@@ -1879,7 +1753,6 @@ void shuffle_multiseq(
     Uint seqlen = seqlengths[seqno];
     Uchar *original = multiseq->sequence + seqstart;
     ushuffle((char *) original, (char *) shuffled, seqlen, kmer);
-    //memcpy((char *) original, (char *) shuffled, seqlen);
     for (i=0, j=0; i<seqlen; i++) {
       // Advance to non-wildcard character in shuffled seq.
       while (j<seqlen && shuffled[j]==wildcard) j++;
@@ -1950,15 +1823,15 @@ void split_multiseq(
 //
 Multiseq *read_pos_neg_seqs(
   STREME_OPTIONS_T *options,
-  Uint alen,				// length of alphabet
   BOOL do_rc,				// append reverse complement of pos+neg sequences
 					// negative sequences by shuffling positive sequences
   Multiseq **ho_multiseq_ptr		// hold-out set
 ) {
   char *posfile = options->posfile;	// name of FASTA file with positive sequences
   char *negfile = options->negfile; 	// name of FASTA file with negative sequences or NULL
-  char *alphabet = options->alphabet;	// the sequence alphabet
-  char wildcard = options->wildcard;	// the wildcard
+  ALPH_T *alph = options->alph;		// the sequence alphabet
+  Uint alen = alph_size_core(alph);	// length of alphabet
+  char wildcard = alph_wildcard(alph);	// the wildcard
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
   int maxneg = options->maxneg;		// limit # of sequences in negative set; 0=all
   double hofract = options->hofract;	// size of hold-out set
@@ -1969,7 +1842,7 @@ Multiseq *read_pos_neg_seqs(
   Multiseq *ho_negmultiseq = hofract > 0 ? (Multiseq *) malloc(sizeof(Multiseq)) : NULL;
 
   // Read in the primary positive sequences.
-  if (read_fasta_to_multiseq(multiseq, 1-hofract, 0, posfile) != 0) { 
+  if (read_fasta_to_multiseq(multiseq, 1-hofract, 0, posfile, alph) != 0) { 
     fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'\n", posfile); 
     exit(EXIT_FAILURE);
   }
@@ -1983,11 +1856,11 @@ Multiseq *read_pos_neg_seqs(
       free(ho_negmultiseq);
       ho_multiseq = ho_negmultiseq = NULL;
       freemultiseq(multiseq);
-      (void) read_fasta_to_multiseq(multiseq, 1, 0, posfile);
+      (void) read_fasta_to_multiseq(multiseq, 1, 0, posfile, alph);
       fprintf(stderr, "# Positive sequences \"%s\" - primary: %d hold-out: %d\n", posfile, multiseq->numofsequences, 0);
     } else {
       // Read in hold-out sequences.
-      if (read_fasta_to_multiseq(ho_multiseq, hofract, 0, posfile) != 0) { 
+      if (read_fasta_to_multiseq(ho_multiseq, hofract, 0, posfile, alph) != 0) { 
 	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'\n", posfile); 
 	exit(EXIT_FAILURE);
       }
@@ -2001,11 +1874,11 @@ Multiseq *read_pos_neg_seqs(
   multiseq->pos_length = multiseq->totallength;
 
   // Set the background frequencies.
-  set_multiseq_background(multiseq, alphabet, alen, do_rc);
+  set_multiseq_background(multiseq, alph, do_rc);
 
   // Read in the primary negative sequences.
   if (negfile == NULL) negfile = posfile;
-  if (read_fasta_to_multiseq(negmultiseq, (ho_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile) != 0) { 
+  if (read_fasta_to_multiseq(negmultiseq, (ho_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile, alph) != 0) { 
     fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'\n", negfile); 
     exit(EXIT_FAILURE);
   }
@@ -2016,7 +1889,7 @@ Multiseq *read_pos_neg_seqs(
   // Read in the hold-out negative sequences.
   if (ho_multiseq) {
     // Read in hold-out sequences.
-    if (read_fasta_to_multiseq(ho_negmultiseq, hofract, 0, negfile) != 0) { 
+    if (read_fasta_to_multiseq(ho_negmultiseq, hofract, 0, negfile, alph) != 0) { 
       fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'\n", negfile); 
       exit(EXIT_FAILURE);
     }
@@ -2705,8 +2578,8 @@ Model find_best_model(
 
   // Initialize a model.
   Model model, final_model;
-  model.alphabet = options->alphabet;
-  model.alen = strlen(options->alphabet);
+  model.alph = options->alph;
+  model.alen = alph_size_core(model.alph);	// for convenience
   // Initialize the expected probabilities under the background of words of each legal width.
   COMPUTE_EXP_PR_BKG(model, multiseq, maxwidth);
 
@@ -2921,15 +2794,14 @@ void cleanup(
 // Initialize the alphabet lookup table.
 // Letters in alphabet have index in [0,alen).
 // Letters not in the alphabet will have index = alen.
+// Returns the alphabet as a string and its length.
 //
-void initialize_alphabet(
-  Uint alen,
-  char *alphabet,
-  char *comp_alphabet,
-  char wildcard
+Uint initialize_st_alphabet(
+  ALPH_T *alph			// the MEME-style alphabet
 ) {
   int i;
-  ALPHABET = alphabet;
+  int alen = alph_size_core(alph);
+  char wildcard = alph_wildcard(alph);
   for (i=0; i<MAX_ALENGTH; i++) {
    ALPHINDEX[i] = alen;
    COMPINDEX[i] = alen;
@@ -2937,18 +2809,23 @@ void initialize_alphabet(
   }
   // Initialize the letter-to-index lookup table.
   for (i=0; i<alen; i++) {
-   ALPHINDEX[(Uint) alphabet[i]] = i;
+   char c = alph->symbols[i+1];		// 0 is reserved for error in MEME-style
+   //alphabet[i] = c;
+   ALPHINDEX[(Uint) c] = alph_index(alph, c);
   }
   // Initialize the complement letter-to-index lookup table.
-  if (comp_alphabet) {
+  if (alph_has_complement(alph)) {
     for (i=0; i<alen; i++) {
-      COMPINDEX[(Uint) alphabet[i]] = ALPHINDEX[(int) comp_alphabet[i]];
-      COMPALPH[(Uint) alphabet[i]] = comp_alphabet[i];
+      Uint c = alph_char(alph, i);
+      Uint ic = alph_complement(alph, i);
+      COMPINDEX[c] = ic;
+      COMPALPH[c] = alph_char(alph, ic);
     }
     // Complement of wildcard is itself.
     COMPINDEX[(Uint) wildcard] = ALPHINDEX[(int) wildcard];
     COMPALPH[(Uint) wildcard] = wildcard;
   }
+  return(alen);
 } // initialize_alphabet
 
 /*
@@ -2970,14 +2847,12 @@ int main(int argc, char *argv[])
   INITPOWER2TABLE();			// needed by get_seqno_list()
 
   // Initialize the alphabet.
-  char *alphabet = options.alphabet;
-  Uint alen = strlen(options.alphabet);
-  initialize_alphabet(alen, options.alphabet, options.comp_alphabet, options.wildcard);
-  BOOL do_rc = (options.alphabet_type == Dna);
+  Uint alen = initialize_st_alphabet(options.alph);
+  BOOL do_rc = alph_has_complement(options.alph);
 
   // Input the sequences.
   Multiseq *ho_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, alen, do_rc, &ho_multiseq);
+  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &ho_multiseq);
 
   // Replace any unknown/wildcard characters in the sequences with SEPARATOR.
   replace_unknowns_with_separators(multiseq, alen);
@@ -2985,13 +2860,16 @@ int main(int argc, char *argv[])
 
   // Create the output directory.
   if (create_output_directory(options.output_dirname, options.allow_clobber, False)) {
-    exit(1);
+    exit(EXIT_FAILURE);
   }
+
+//FIXME - check --text switch
+  // Print the header of the text output.
+  print_streme_header(options.alph, do_rc, multiseq->background, stdout);
 
   // Find motif, erase motif, output motif, repeat.
   int imotif;
   Model model;
-  PRINT_MEME_HEADER(options.alphabet, do_rc, multiseq->background, stdout);
   for (imotif=0; options.nmotifs==0 || imotif<options.nmotifs; imotif++) {
     // Construct the suffix tree with positive and negative sequences, and maybe reverse complements.
     fprintf(stderr, "# Building suffix tree of positive and negative sequences...\n");

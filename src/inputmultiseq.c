@@ -93,14 +93,16 @@ Sint pos2pospair(
   return 0;
 } // pos2pospair
 
-Sint scanmultiplefastafile (Multiseq *multiseq,
+Sint scanmultiplefastafile (
+  Multiseq *multiseq,
   char *filename,
   double keep_fraction,			// fraction of seqs to keep
 					// calling with keep_fraction, then with
 					// 1-keep_fraction returns DISTINCT sets
   int max_keep,				// maximum number of seqs to keep; 0=all
-  Uchar *input,
-  Uint inputlen
+  Uchar *input,				// ptr to memory mapped file
+  Uint inputlen,			// size of memory mapped file
+  ALPH_T *alph				// MEME-style alphabet
 ) {
   Uchar *inputptr,      // points to a suffix of the input
         *newptr,        // points to the transform,ed
@@ -116,22 +118,19 @@ Sint scanmultiplefastafile (Multiseq *multiseq,
   BOOL keep_most = keep_fraction >= 0.5;
   int keep_mod = keep_most ? 0.5 + 1/(1-keep_fraction) : 0.5 + 1/keep_fraction;
 
-//FIXME
-  // fprintf(stderr,"# reading input file \"%s\" ",filename);
   initmultiseq(multiseq);
   multiseq->originalsequence = NULL;
+  multiseq->alph = alph;	// MEME-style alphabet
+  BOOL case_insensitive = alph_is_case_insensitive(alph);
 
   BOOL keep_seq = False;
   int num_sequences_read = 0;
   newptr = multiseq->sequence = input;
-//FIXME
-  //for (inputptr = input; inputptr<input+inputlen && 
-  //  (max_keep==0 || multiseq->numofsequences<max_keep); inputptr++) {
   for (inputptr = input; inputptr<input+inputlen; inputptr++) {
     // See if we've reached the start of a sequence.
     if (! indesc && *inputptr == FASTASEPARATOR) {
       keep_seq = KEEPSEQUENCE(num_sequences_read++, keep_fraction, keep_most, keep_mod);
-if (max_keep != 0 && multiseq->numofsequences >= max_keep) keep_seq = False;
+      if (max_keep != 0 && multiseq->numofsequences >= max_keep) keep_seq = False;
     }
     // skip this sequence?
     if (! keep_seq) {
@@ -172,9 +171,16 @@ if (max_keep != 0 && multiseq->numofsequences >= max_keep) keep_seq = False;
       } else {
         tmpchar = *inputptr;
         if (!isspace ((Ctypeargumenttype) tmpchar)) {
-          // TLB: Convert letters to upper case not lower case.
-          tmpchar = (Uchar) toupper((Ctypeargumenttype) tmpchar);
-          // TLB: removed replacement of wildcards here.
+          // Check that letter is in the alphabet.
+	  if (!alph_is_known(alph, tmpchar)) {
+	    fprintf(stderr, "Error: unknown letter '%c' in sequence %d of FASTA file.\n",
+              tmpchar, num_sequences_read);
+	    return -2;
+          }
+          // Convert to uppercase if the alphabet is not case-sensitive.
+          if (case_insensitive) tmpchar = (Uchar) toupper((Ctypeargumenttype) tmpchar);
+          // Convert non-core letters to the wildcard.
+          tmpchar = alph_char(alph, alph_encodec(alph, (Ctypeargumenttype) tmpchar));
           *newptr++ = tmpchar;
         } // ! isspace
       } // ! FASTASEPARATOR
@@ -190,8 +196,6 @@ if (max_keep != 0 && multiseq->numofsequences >= max_keep) keep_seq = False;
     fprintf(stderr, "Error: empty sequence in multiple fasta file");
     return -3;
   }
-//FIXME
-  //fprintf(stderr,"of length %lu\n",(Showuint) multiseq->totallength);
   return 0;
 } // scanmultiplefastafile
 
@@ -201,7 +205,8 @@ Sint read_fasta_to_multiseq(
 					// calling with keep_fraction, then with
 					// 1-keep_fraction returns DISTINCT sets
   int max_keep,				// maximum number of seqs to keep; 0=all
-  char *subjectfile
+  char *subjectfile,			// input file
+  ALPH_T *alph				// MEME-style alphabet
 ) {
   Uint filelen;
   Uchar *filecontent;
@@ -211,7 +216,7 @@ Sint read_fasta_to_multiseq(
     fprintf(stderr, "Error: cannot open file \"%s\" or file \"%s\" is empty\n",subjectfile, subjectfile);
     return -1;
   }
-  if (scanmultiplefastafile(subjectmultiseq, subjectfile, keep_fraction, max_keep, filecontent, filelen) != 0) {
+  if (scanmultiplefastafile(subjectmultiseq, subjectfile, keep_fraction, max_keep, filecontent, filelen, alph) != 0) {
     return -2;
   }
   return 0;

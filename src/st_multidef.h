@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <limits.h>
 #include "st_arraydef.h"
+// TLB added 31-May-2020.
+#include "alphabet.h"
 
 // TLB moved here:
 // separator symbol in Multiseq object
@@ -101,6 +103,7 @@ typedef struct
                                        // reverse complemented sequences
         *originalsequence;             // NULL or points to orig. sequence
   // TLB added:
+  ALPH_T *alph;			       // MEME-style alphabet
   Uint npos;			       // Number of positive sequences
   Uint nneg;			       // Number of negative sequences
   Uint pos_length;		       // Total length of positive sequences.

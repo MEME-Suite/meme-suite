@@ -18,7 +18,6 @@
 //  name()    macro
 
 // globals 
-DEXTERN(int, PAGEWIDTH, 80); // page width for printing must be > MSN + 40 (see user.h) 
 DEXTERN(bool, VERBOSE, false); // turn on verbose output mode 
 DEXTERN(bool, TRACE, false); // print each start tried 
 DEXTERN(bool, PRINT_FASTA, false); // print sites in BLOCKS format 
@@ -37,8 +36,10 @@ EXTERN char *OFFSET_FILE; // current name of offset file
 //  2 : Per start
 DEXTERN(int, TIMER, 0);     
 
+//#define PAGEWIDTH 80		// page width for printing must be > MSN + 40 (see user.h) 
+
 // macro to write a line of asterisks 
-#define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
+//#define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
 
 // For new starting points.
 typedef enum {Sym, Tri} MASK_TYPE;

@@ -20,7 +20,7 @@
 #include "data_types.h"
 
 /*
- * Defines a alphabet
+ * Defines an alphabet
  *
  * IMPORTANT
  * If you need access to this object then please write your accessor
@@ -309,7 +309,6 @@ int alph_size_pairs(const ALPH_T *a);
  * represented by one byte and does not exceed 255 (if treated as unsigned)
  */
 #define alph_encodec(alph, letter) ((alph)->encodesafe2core[(uint8_t)(letter)])
-
 
 /*
  * Get the alphabet index of the wildcard

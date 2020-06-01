@@ -8,6 +8,11 @@
 #ifndef macros_h
 #define macros_h
 
+#define PAGEWIDTH 80            // page width for printing must be > MSN + 40 (see user.h)
+
+// macro to write a line of asterisks
+#define PSTARS(f) {int i; for (i=0;i<PAGEWIDTH;i++)fprintf(f, "*");fprintf(f, "\n");}
+
 /*#define MALLOC_DEBUG	*/	/* turn this on for debugging */
 
 #ifdef sgi4d
