@@ -1,0 +1,26 @@
+This is a Docker container for the [MEME Suite](http://meme-suite.org) collection of tools for motif analysis. It is produced by the MEME Suite development team.
+The MEME Suite Docker container is available under a limited, non-commercial use license.  See the [license details](http://meme-suite.org/doc/copyright.html) here.
+
+ It provides an easy way to run a local copy of the MEME Suite web site or the MEME Suite command line tools.
+
+To download the container run
+
+`docker pull memesuite/memesuite:latest`
+
+To run a copy of the web server:
+
+`docker run -d -p 8080:8080 memesuite/memesuite`
+
+After the container has started allow two or three minutes for the web server to be completely initialized.
+The MEME Suite web site will then be available at [http://localhost:8080/meme_5.1.1](http://localhost:8080/meme_5.1.1)
+
+To run command line tools in the container, the general form of the command is
+
+`docker run -v <local directory>:/home/meme  --user $(id -u):$(id -g) memesuite/memesuite <MEME Suite command line>`
+
+Where `<MEME Suite command line>` is the text of the command line you want to run. This requires that all the input files are in `<local directory>`, and the output files will be written out to that directory.
+
+For example, to run MEME using files in the current working directory, the command would be
+
+`docker run -v $(pwd):/home/meme  --user $(id -u):$(id -g) memesuite/memesuite meme -nmotifs 3 -dna crp0.fasta`
+
