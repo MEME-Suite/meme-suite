@@ -40,6 +40,7 @@ streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:#
 #include "banner.h"
 #include "utils.h"
 #include "inputmultiseq.h"
+#include "bates.h"
 #include "fisher_exact.h"
 #include "ushuffle.h"
 #include "string-list.h"
@@ -102,7 +103,11 @@ double getlasttime(void);
 // Alphabet types.
 typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
 
+// Objective function types.
+typedef enum {DE, CD} OBJFUN_T;
+
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
+const int DEFAULT_OBJFUN = DE;
 const int DEFAULT_ALPHABET_TYPE = Dna;
 const int DEFAULT_DNA_KMER = 1;
 const int DEFAULT_RNA_KMER = 1;
@@ -128,12 +133,15 @@ char *DNA = "ACGT";
 char *RNA = "ACGU";
 char *PROTEIN = "ACDEFGHIKLMNPQRSTVWY";
 
+// Functions for converting MEME-style alphabet to st-style.
 // Convert alphabet letter or its complement to an index in [0,alen) 
 // and convert a letter to its complement.
 #define MAX_ALENGTH 256
+Uchar ALPH[MAX_ALENGTH+1];
+Uchar COMPALPH[MAX_ALENGTH+1];
 int ALPHINDEX[MAX_ALENGTH+1];
 int COMPINDEX[MAX_ALENGTH+1];
-char COMPALPH[MAX_ALENGTH+1];
+#define I2A(i) ALPH[(i)]
 #define A2I(a) ALPHINDEX[(Uint) (a)]
 #define C2I(a) COMPINDEX[(Uint) (a)]
 #define COMP(a) COMPALPH[(Uint) a]
@@ -248,7 +256,7 @@ char COMPALPH[MAX_ALENGTH+1];
     for (j=0; j<(model)->width; j++) { \
       double psum = 0; \
       for (i=0; i<(model)->alen; i++) { \
-	(model)->probs[i][j] = ((consensus[j]) == alph_char((model)->alph, i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
+	(model)->probs[i][j] = ((consensus[j]) == I2A(i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
       } \
     } \
     (model)->gamma = (gamma); \
@@ -276,14 +284,14 @@ char COMPALPH[MAX_ALENGTH+1];
   }
 
 // Print the MOTIF in MEME format. Prints the unbiased
-// hold-out p-value in the "E=" field.
+// hold-out p-value in the "P=" field (the "E=" field in MEME output).
 #define PRINT_MOTIF(model, motifno, text, mmr, stream) \
   { \
     int i, j; \
     double m4, e4, prec=1; \
     exp10_logx((model)->ho_log_pvalue_unbiased/log(10), m4, e4, prec); \
     fprintf((stream), "MOTIF %s%d-%g-%*.*s\n", (text), (motifno), (mmr), (model)->width, (model)->width, (model)->seed); \
-    fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d E= %3.1fe%+04.0f\n", \
+    fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f\n", \
       (model)->alen, (model)->width, (model)->pos_count, m4, e4); \
     for (j=0; j<(model)->width; j++) { \
       for (i=0; i<(model)->alen; i++) { \
@@ -330,7 +338,7 @@ void print_streme_header(
   fprintf((stream), "strands: %s\n", (do_rc) ? "+ -" : "+");
   fprintf((stream), "Background letter frequencies\n");
   for (i=0; i<alen; i++) {
-    fprintf((stream), "%c %0.6f ", alph_char(alph, i), background[i]);
+    fprintf((stream), "%c %0.3g ", I2A(i), background[i]);
   }
   fprintf((stream), "\n\n");
   fflush(stream);
@@ -366,6 +374,7 @@ typedef struct {
   Uchar strand;		// '-': site is on negative (not input) strand
   double score;		// score of site
   BOOL is_positive;	// true if sequence is positive
+  int dtc;		// distance between site center and sequence center
 } Site;
 
 // Motif MODEL.
@@ -388,14 +397,16 @@ typedef struct {
   double gamma;					// probability that positive sequence has a site
   Uint pos_count;				// best number of positives
   Uint neg_count;				// best number of negatives
+  double dtc;					// mean distance from site center to sequence center
   Site *sites;					// sorted list of positive and negative sites
   Uint nsites;					// length of sites list
   double score_threshold;			// best threshold for separating pos and neg sites
   double min_possible_score;			// the minimum possible score of the PSSM
-  double train_log_pvalue;			// best Fisher p-value on training set
+  double train_log_pvalue;			// best p-value on training set
   Uint ho_pos_count_unbiased;			// best number of hold-out positives
   Uint ho_neg_count_unbiased;			// best number of hold-out positives
-  double ho_log_pvalue_unbiased;		// best Fisher p-value on hold-out set
+  double ho_dtc_unbiased;			// best hold-out mean distance from site center to sequence center
+  double ho_log_pvalue_unbiased;		// best p-value on hold out set
 } Model;
 
 // To hold current depth and number of errors during MODEL approximate matching.
@@ -414,6 +425,7 @@ typedef struct {
   Uint mindepth;	// minimum node depth to store sequence counts for
   Uint maxdepth;	// maximum node depth to store sequence counts for
   ArrayUint valid_node_indices;// indices of valid nodes in stree->subtreedata
+  OBJFUN_T objfun;	// objective function
 } Countstate;
 
 // Data needed for searching suffix tree for approximate matches.
@@ -437,6 +449,7 @@ typedef struct {
   double *wgt_log_pvalues;
   double *wgt_pos_matches;
   double *wgt_neg_matches;
+  double *wgt_dtc_sum;
 } Pbmdata;
 
 // Structure for holding an evaluated seed.
@@ -456,6 +469,7 @@ typedef struct options {
   BOOL output_text;			// output text only; don't create directory
   char *posfile;			// positive sequences filename
   char *negfile;			// negative sequences filename
+  OBJFUN_T objfun;			// objective function
   int kmer;				// preserve k-mers when shuffle sequences
   ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
   ALPH_T *alph;				// alphabet for dataset 
@@ -490,10 +504,17 @@ static void usage(char *format, ...) {
     "\n"
     "   Options:\n"
     "     --p <filename>           positive sequence file name (required)\n"
-    "     --n <filename>           negative sequence file name\n"
+    "     --objfun <objfun>        objective function\n"
+    "                                de : discriminative enrichment\n"
+    "                                cd : central distance\n"
+    "                              default: de\n"
+    "     --n <filename>           negative sequence file name;\n"
+    "                              defaults: if --n is not given, then STREME\n"
+    "                              creates negative sequences as follows:\n"
+    "                                <objfun> = de, shuffle positive sequences\n"
+    "                                         = cd, no negative sequences allowed\n"
     "     --kmer <kmer>            shuffle positive sequences preserving k-mers\n"
-    "                              and the positions of the wildcard character\n"
-    "                              to create negative sequences if --n not given;\n"
+    "                              and the positions of the non-core characters\n"
     "                              default: %d (DNA, RNA) %d (Protein)\n"
     "     --o <output dir>         output directory; default: '%s'\n"
     "     --oc <output dir>        allow overwriting; default: '%s'\n"
@@ -542,7 +563,7 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_PROT_KMER, 
+  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_PROT_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     DEFAULT_MINWIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
     DEFAULT_NREF, DEFAULT_NITER, DEFAULT_NMOTIFS, MAX_MMR, 
@@ -556,7 +577,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, 
+  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_PVT, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, OPT_CAND, OPT_SEED, OPT_VERSION
@@ -574,6 +595,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
     {"text", no_argument, NULL, OPT_TEXT},
+    {"objfun", required_argument, NULL, OPT_OBJFUN},
     {"dna", no_argument, NULL, OPT_DNA},
     {"rna", no_argument, NULL, OPT_RNA},
     {"protein", no_argument, NULL, OPT_PROTEIN},
@@ -601,6 +623,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->output_text = false;
   options->posfile = NULL;
   options->negfile = NULL;
+  options->objfun = DEFAULT_OBJFUN;
   options->kmer = -1;			// flags no option given
   options->alphabet_type = DEFAULT_ALPHABET_TYPE;
   options->alph = NULL;
@@ -640,6 +663,15 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_N:
         options->negfile = optarg;
+        break;
+      case OPT_OBJFUN:
+        if (! strcmp(optarg, "de")) {
+          options->objfun = DE;
+        } else if (! strcmp(optarg, "cd")) {
+          options->objfun = CD;
+        } else {
+          usage("Unknown value for --objfun (%s)\n", optarg);
+        }
         break;
       case OPT_KMER:
         options->kmer = atoi(optarg);
@@ -731,6 +763,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   }
   if (options->nmotifs < 0) {
     usage("The value of nmotifs may not be negative.  nmotifs = %f", options->nmotifs);
+  }
+  if (options->objfun == CD && options->negfile != NULL) {
+    usage("You may not specify a negative sequence file (%s) when using objective function ce.", options->negfile);
   }
   // Set the MEME-style alphabet and set defaults if they were not give for --kmer and --mmr.
   if (options->alphabet_type == Dna) {
@@ -902,7 +937,7 @@ void set_multiseq_background(
   if (nletters > 0) {
     for (i=0; i<alen; i++) {
       multiseq->background[i] /= (nletters + alen);
-      fprintf(stderr, " %c %.6e", alph_char(alph, i), multiseq->background[i]);
+      fprintf(stderr, " %c %.3g", I2A(i), multiseq->background[i]);
     }
   }
   fprintf(stderr, "\n");
@@ -914,6 +949,7 @@ void set_multiseq_background(
 //
 Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
   Countstate *cnt_state = (Countstate *) info;
+  double avg_seqlen = cnt_state->multiseq->avg_seqlen;
   Branchinfo branchinfo;
   Uint nodeheadposition = leafnumber;
 
@@ -936,6 +972,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
   Uint original_seqno = -1;
   BOOL on_revcomp = False;
   BOOL is_negative = False;
+  double dtc = 0;
   // Ancestor is not the root and we have a valid leaf.
   if (ancestorptrptr != NULL && leafnumber < cnt_state->stree->textlen) {
     PairUint pp;
@@ -955,6 +992,11 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
         // positive sequence
         if (! ISIBITSET(ancestorstdptr->pos_seqno_bittab, seqno)) {
 	  SETIBIT(ancestorstdptr->pos_seqno_bittab, seqno);
+          // Add the distance from site to sequence center to the ancestor's sum.
+          // Note that we are assumming all sequences have the same length.
+          //CD: note that only the one site's distance gets counted per sequence.
+          dtc = fabs(pos - avg_seqlen/2);
+          ancestorstdptr->dtc_sum += dtc;
 	}
       } else {
         // negative sequence
@@ -989,6 +1031,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
           std.neg_seqno_list = (Uint *) malloc(sizeof(Uint));
           std.pos_seqno_list[0] = is_negative ? -1 : seqno;
           std.neg_seqno_list[0] = is_negative ? seqno-npos : -1;
+          std.dtc_sum = dtc;
 	  std.log_pvalue = DEFAULT_LOG_PVALUE;	// flag as leaf
 	  std.seqno = original_seqno;
 	  std.seqpos = pos;
@@ -1029,6 +1072,8 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
 BOOL cnt_processbranch1(Bref nodeptr, void *info)
 {
   Countstate *cnt_state = (Countstate *) info;
+  Uint npos = cnt_state->multiseq->npos;
+  Uint nneg = cnt_state->multiseq->nneg;
   Branchinfo branchinfo;
   int i;
 
@@ -1072,8 +1117,10 @@ BOOL cnt_processbranch1(Bref nodeptr, void *info)
     std.max_width = 0;
     std.pos_count = 0;
     std.neg_count = 0;
-    INITBITTAB_TLB(std.pos_seqno_bittab, cnt_state->multiseq->npos);
-    INITBITTAB_TLB(std.neg_seqno_bittab, cnt_state->multiseq->nneg);
+    std.dtc_sum = 0;
+    INITBITTAB_TLB(std.pos_seqno_bittab, npos);
+    std.neg_seqno_bittab = NULL;
+    if (nneg) INITBITTAB_TLB(std.neg_seqno_bittab, nneg);
     std.pos_seqno_list = NULL;
     std.neg_seqno_list = NULL;
     // Push the subtree data for the node onto the tree's subtree data stack.
@@ -1106,6 +1153,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 {
   Countstate *cnt_state = (Countstate *) info;
   Multiseq *multiseq = cnt_state->multiseq;
+  double avg_seqlen = multiseq->avg_seqlen;
   BOOL do_rc = multiseq->do_rc;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
@@ -1131,7 +1179,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
     Uint subtreeindex = cnt_state->stree->subtreedataindex[nodeheadposition]; 
     Subtreedata *nodestdptr = PEEKARRAY(&(cnt_state->stree->subtreedata), subtreeindex, Subtreedata);
     COUNTBITTAB(nodestdptr->pos_count, nodestdptr->pos_seqno_bittab, npos);
-    COUNTBITTAB(nodestdptr->neg_count, nodestdptr->neg_seqno_bittab, nneg);
+    if (nneg) COUNTBITTAB(nodestdptr->neg_count, nodestdptr->neg_seqno_bittab, nneg);
 
     // Get the mother of this node and set the node's minimum depth.
     Bref *motherptrptr = TOPARRAY(&(cnt_state->mother), Bref);
@@ -1186,6 +1234,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 	    rc_head = head;
 	  } else {
 	    fprintf(stderr, "ERROR: Problem with pos2pospair in cnt_processbranch2; nodeheadposition %d.\n", nodeheadposition);
+            exit(EXIT_FAILURE);
 	  }
 	}
 
@@ -1195,10 +1244,20 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 	nodestdptr->rc_head = rc_head;
       } // do_rc
 
-      // Compute the hypergeometric p-value of valid node and save it in the index if is not to shallow.
+      // Compute the p-value of valid node and save it in the index if is not to shallow.
       if (node_is_valid && node_maxdepth >= cnt_state->mindepth) {
-	nodestdptr->log_pvalue = getLogFETPvalue(nodestdptr->pos_count, npos, nodestdptr->neg_count, nneg, False);
-        PUSHARRAY(&(cnt_state->valid_node_indices), Uint, 128, subtreeindex);
+        if (cnt_state->objfun == DE) {
+          // DE: Fisher Exact Test
+	  nodestdptr->log_pvalue = getLogFETPvalue(nodestdptr->pos_count, npos, nodestdptr->neg_count, nneg, False);
+        } else if (cnt_state->objfun == CD) {
+          // CD: Cumlative Bates distribution
+          nodestdptr->log_pvalue = 
+            get_dtc_log_pv(nodestdptr->dtc_sum/nodestdptr->pos_count, nodestdptr->pos_count, node_maxdepth, round(avg_seqlen));
+        } else {
+          fprintf(stderr, "ERROR: unknown objfun in cnt_processbranch2\n");
+          exit(EXIT_FAILURE);
+        }
+	PUSHARRAY(&(cnt_state->valid_node_indices), Uint, 128, subtreeindex);
       }
 
       if (node_is_valid && PRINTTREE) {
@@ -1244,11 +1303,19 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
       // Update the bit table of sequences used for this node's not-too-deep ancestor.
       Uint subtreeindex = cnt_state->stree->subtreedataindex[ancestorheadposition]; 
       Subtreedata *ancestorstdptr = PEEKARRAY(&(cnt_state->stree->subtreedata), subtreeindex, Subtreedata);
-      ORBITTABS(ancestorstdptr->pos_seqno_bittab, nodestdptr->pos_seqno_bittab, multiseq->npos);
-      ORBITTABS(ancestorstdptr->neg_seqno_bittab, nodestdptr->neg_seqno_bittab, multiseq->nneg);
+      double old_pos_matches, new_pos_matches;
+      if (cnt_state->objfun == CD) COUNTBITTAB(old_pos_matches, ancestorstdptr->pos_seqno_bittab, npos);
+      ORBITTABS(ancestorstdptr->pos_seqno_bittab, nodestdptr->pos_seqno_bittab, npos);
+      if (cnt_state->objfun == CD) COUNTBITTAB(new_pos_matches, ancestorstdptr->pos_seqno_bittab, npos);
+      if (nneg) ORBITTABS(ancestorstdptr->neg_seqno_bittab, nodestdptr->neg_seqno_bittab, nneg);
+
+      // Add the sum of the distances from sites to the sequence centers, 
+      // weighted by the number of sequences from the node that were new.
+      ancestorstdptr->dtc_sum += ((new_pos_matches-old_pos_matches)/nodestdptr->pos_count) * nodestdptr->dtc_sum;
+
       if (!node_is_valid) {
 	FREEBITTAB(nodestdptr->pos_seqno_bittab);
-	FREEBITTAB(nodestdptr->neg_seqno_bittab);
+	if (nneg) FREEBITTAB(nodestdptr->neg_seqno_bittab);
 	nodestdptr->pos_seqno_bittab = nodestdptr->neg_seqno_bittab = NULL;
       } else {
         // Replace the bit table with a list if it is small.
@@ -1257,7 +1324,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
           LISTBITTAB(nodestdptr->pos_seqno_list, nodestdptr->pos_seqno_bittab, npos);
 	  FREEBITTAB(nodestdptr->pos_seqno_bittab);
         }
-        if (nodestdptr->neg_count <= LISTSIZE) {
+        if (nneg && nodestdptr->neg_count <= LISTSIZE) {
           nodestdptr->neg_seqno_list = (Uint *) malloc(nodestdptr->neg_count * sizeof(Uint));
           LISTBITTAB(nodestdptr->neg_seqno_list, nodestdptr->neg_seqno_bittab, nneg);
 	  FREEBITTAB(nodestdptr->neg_seqno_bittab);
@@ -1486,6 +1553,7 @@ void free_pbmdata(
     free(pbmdata->wgt_log_pvalues);
     free(pbmdata->wgt_pos_matches);
     free(pbmdata->wgt_neg_matches);
+    free(pbmdata->wgt_dtc_sum);
     free(pbmdata);
   }
 } // free_pbmdata
@@ -1515,6 +1583,7 @@ Pbmdata *penalty_based_matching(
   BOOL do_rc = multiseq->do_rc;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
+  double avg_seqlen = multiseq->avg_seqlen;
 
   // Initialize the arrays of matching nodes for each width for the current seed.
   for (w=minwidth; w<=maxwidth; w++) {
@@ -1541,12 +1610,14 @@ Pbmdata *penalty_based_matching(
     pbmdata->wgt_log_pvalues = (double *) malloc((overall_maxwidth+1) * sizeof(double));
     pbmdata->wgt_pos_matches = (double *) malloc((overall_maxwidth+1) * sizeof(double));
     pbmdata->wgt_neg_matches = (double *) malloc((overall_maxwidth+1) * sizeof(double));
+    pbmdata->wgt_dtc_sum = (double *) malloc((overall_maxwidth+1) * sizeof(double));
   }
 
   // For convenience.
   double *wgt_log_pvalues = pbmdata->wgt_log_pvalues; // OUT: log_pvalues based on wgt_pos_ & wgt_neg_ matches for each width
   double *wgt_pos_matches = pbmdata->wgt_pos_matches; // OUT: number of weighted positive matches for each width
-  double *wgt_neg_matches = pbmdata->wgt_neg_matches; // OUT: number of  weighted negative matches for each width
+  double *wgt_neg_matches = pbmdata->wgt_neg_matches; // OUT: number of weighted negative matches for each width
+  double *wgt_dtc_sum = pbmdata->wgt_dtc_sum; // OUT: weighted sum of distance from sites to sequence centers
 
   // Initialize the MODEL counts array to background frequencies.
   if (update) {
@@ -1562,7 +1633,7 @@ Pbmdata *penalty_based_matching(
   // Create bit tables to record which sequences are already used.
   Uint *pos_seqno_bittab, *neg_seqno_bittab;
   INITBITTAB_TLB(pos_seqno_bittab, npos);
-  INITBITTAB_TLB(neg_seqno_bittab, nneg);
+  if (nneg) INITBITTAB_TLB(neg_seqno_bittab, nneg);
 
   //
   // For each legal width, count the number of positive and negative
@@ -1576,11 +1647,12 @@ Pbmdata *penalty_based_matching(
     if (num_matching_nodes == 0) continue;
 
     wgt_pos_matches[w] = wgt_neg_matches[w] = PBM_COUNT_PRIOR;
+    wgt_dtc_sum[w] = 0;
     model->width = w;
 
     // Clear the bit tables.
     CLEARBITTAB(pos_seqno_bittab, npos);
-    CLEARBITTAB(neg_seqno_bittab, nneg);
+    if (nneg) CLEARBITTAB(neg_seqno_bittab, nneg);
 
     // Sort the matching word nodes by p-value.
     SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_pvalue);
@@ -1590,11 +1662,11 @@ Pbmdata *penalty_based_matching(
     // and has many times more matching nodes than there are sequences.
     if (num_matching_nodes > npos+nneg) num_matching_nodes = npos+nneg;
 
-    // Loop over the matching words in increasing p-value order.
-    // If updating, add the counts of all matching words that improve the overall p-value.
+    // Loop over the matching words in increasing p-value order,
+    // only using one word (at most) from each sequence.
     double pos_matches=0, neg_matches=0;  
     double new_pos_matches, new_neg_matches;
-    double added_pos_matches, added_neg_matches;
+    double added_pos_matches, added_neg_matches, added_dtc_sum;
     wgt_log_pvalues[w] = 0;
     for (i=0; i<num_matching_nodes; i++) {
       Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
@@ -1627,10 +1699,11 @@ Pbmdata *penalty_based_matching(
 
       COUNTBITTAB(new_pos_matches, pos_seqno_bittab, npos);
       added_pos_matches = new_pos_matches - pos_matches;
-      COUNTBITTAB(new_neg_matches, neg_seqno_bittab, nneg);
-      added_neg_matches = new_neg_matches - neg_matches;
+      if (nneg) {
+        COUNTBITTAB(new_neg_matches, neg_seqno_bittab, nneg);
+	added_neg_matches = new_neg_matches - neg_matches;
+      }
 
-#ifndef STREME_PR
       // Compute the probability of the word under the model and the background.
       double pr_word = 1;
       for (j=0; j<w; j++) {
@@ -1639,9 +1712,6 @@ Pbmdata *penalty_based_matching(
 	double p = model->probs[aindex][j];
 	pr_word *= (p == 0) ? b : p;
       }
-#else
-      double pr_word = mnptr->prob;
-#endif
 
       // This is the ZOOPS Z_ij; see ismb95 E-step
       // Note: L is the length of the sequence, w the motif width, m = L-w+1.
@@ -1668,6 +1738,10 @@ Pbmdata *penalty_based_matching(
       double wgt_neg_count = Z_ij * added_neg_matches;
       wgt_pos_matches[w] += wgt_pos_count;
       wgt_neg_matches[w] += wgt_neg_count;
+      // Add a the dtc_sum of the node to the overall sum for the motif,
+      // reducing the node's dtc_sum by the fraction of its
+      // its matches that are being used.
+      wgt_dtc_sum[w] += mnptr->dtc_sum * wgt_pos_count/mnptr->pos_count;
 
       // Update the model counts.
       if (update) {
@@ -1679,8 +1753,17 @@ Pbmdata *penalty_based_matching(
     } // matching node
 
     // Compute the training set p-value.
-    wgt_log_pvalues[w] = getLogFETPvalue(wgt_pos_matches[w], npos+PBM_COUNT_PRIOR, 
-      wgt_neg_matches[w], nneg+PBM_COUNT_PRIOR, False);
+    if (options->objfun == DE) {
+      // Fisher Exact Test
+      wgt_log_pvalues[w] = getLogFETPvalue(wgt_pos_matches[w], npos+PBM_COUNT_PRIOR, 
+	wgt_neg_matches[w], nneg+PBM_COUNT_PRIOR, False);
+    } else if (options->objfun == CD) {
+      // Cumulative Bates distribution
+      wgt_log_pvalues[w] = get_dtc_log_pv(wgt_dtc_sum[w]/wgt_pos_matches[w], wgt_pos_matches[w], w, round(avg_seqlen));
+    } else {
+      fprintf(stderr, "ERROR: Unknown value of objective function in penalty_based_matching.\n"); 
+      exit(EXIT_FAILURE);
+    }
 
     // Check that the number of weighted matches is > 0 to avoid
     // gamma == 0 causing log(0) below.
@@ -1691,7 +1774,10 @@ Pbmdata *penalty_based_matching(
 
     // Convert the counts to frequencies if we are updating and the 
     // weighted p-value improved.  Note that there should be only one w.
-    if (update && wgt_log_pvalues[w] < curr_wgt_log_pvalue) {
+    //if (update && wgt_log_pvalues[w] < curr_wgt_log_pvalue) {
+//FIXME
+// Always update regardless of improvement.
+    if (update) {
       // Convert counts to frequencies.
       double nsites = wgt_pos_matches[w];
       if (nsites > 0) {
@@ -1715,7 +1801,7 @@ Pbmdata *penalty_based_matching(
 
   // Free space.
   FREEBITTAB(pos_seqno_bittab);
-  FREEBITTAB(neg_seqno_bittab);
+  if (nneg) FREEBITTAB(neg_seqno_bittab);
   for (w=minwidth; w<=maxwidth; w++) FREEARRAY(&(matching_nodes[w]), Subtreedataptr);
 
   return(pbmdata);
@@ -1724,12 +1810,12 @@ Pbmdata *penalty_based_matching(
 //
 // Shuffle the letters of each of the sequences
 // preserving k-mer frequencies and the positions of
-// the wildcard character.
+// the fixed character.
 //
 void shuffle_multiseq(
   Multiseq *multiseq,			// multiseq to shuffle
   int kmer,				// preserve frequencies of k-mers
-  char wildcard				// the wildcard character
+  Uchar fixed				// the character to fix locations of
 ) {
   int seqno, i, j;
 
@@ -1754,10 +1840,10 @@ void shuffle_multiseq(
     Uchar *original = multiseq->sequence + seqstart;
     ushuffle((char *) original, (char *) shuffled, seqlen, kmer);
     for (i=0, j=0; i<seqlen; i++) {
-      // Advance to non-wildcard character in shuffled seq.
-      while (j<seqlen && shuffled[j]==wildcard) j++;
-      if (original[i] == wildcard) {
-        /* NOOP */ 			// fix the position of the wildcard
+      // Advance to non-fixed character in shuffled seq.
+      while (j<seqlen && shuffled[j]==fixed) j++;
+      if (original[i] == fixed) {
+        /* NOOP */ 			// fix the position of the fixed character
       } else {
         original[i] = shuffled[j++];	// copy shuffled character
       }
@@ -1812,6 +1898,7 @@ void split_multiseq(
 
 //
 // Read in positive and negative sequences.
+// Non-core letters are converted to SEPARATOR.
 // Create negative sequences by shuffling in none given.
 //
 // Returns a Multiseq object containing:
@@ -1831,7 +1918,6 @@ Multiseq *read_pos_neg_seqs(
   char *negfile = options->negfile; 	// name of FASTA file with negative sequences or NULL
   ALPH_T *alph = options->alph;		// the sequence alphabet
   Uint alen = alph_size_core(alph);	// length of alphabet
-  char wildcard = alph_wildcard(alph);	// the wildcard
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
   int maxneg = options->maxneg;		// limit # of sequences in negative set; 0=all
   double hofract = options->hofract;	// size of hold-out set
@@ -1843,7 +1929,7 @@ Multiseq *read_pos_neg_seqs(
 
   // Read in the primary positive sequences.
   if (read_fasta_to_multiseq(multiseq, 1-hofract, 0, posfile, alph) != 0) { 
-    fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'\n", posfile); 
+    fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
 
@@ -1861,7 +1947,7 @@ Multiseq *read_pos_neg_seqs(
     } else {
       // Read in hold-out sequences.
       if (read_fasta_to_multiseq(ho_multiseq, hofract, 0, posfile, alph) != 0) { 
-	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'\n", posfile); 
+	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'.\n", posfile); 
 	exit(EXIT_FAILURE);
       }
       fprintf(stderr, "# Positive sequences \"%s\" - primary: %d hold-out: %d\n", 
@@ -1876,34 +1962,64 @@ Multiseq *read_pos_neg_seqs(
   // Set the background frequencies.
   set_multiseq_background(multiseq, alph, do_rc);
 
-  // Read in the primary negative sequences.
-  if (negfile == NULL) negfile = posfile;
-  if (read_fasta_to_multiseq(negmultiseq, (ho_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile, alph) != 0) { 
-    fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'\n", negfile); 
-    exit(EXIT_FAILURE);
-  }
-  multiseq->nneg = negmultiseq->numofsequences;
-  // Shuffle the negative sequences if they are the positive sequences.
-  if (negfile == posfile) shuffle_multiseq(negmultiseq, kmer, wildcard);
-
-  // Read in the hold-out negative sequences.
-  if (ho_multiseq) {
-    // Read in hold-out sequences.
-    if (read_fasta_to_multiseq(ho_negmultiseq, hofract, 0, negfile, alph) != 0) { 
-      fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'\n", negfile); 
+  // Get the negative sequences and append them to the positive sequences.
+  if (options->objfun != CD) {
+    // Read in the primary negative sequences.
+    if (negfile == NULL) negfile = posfile;
+    if (read_fasta_to_multiseq(negmultiseq, (ho_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile, alph) != 0) { 
+      fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
-    ho_multiseq->nneg = ho_negmultiseq->numofsequences;
-    // Shuffle the negative hold-out sequences if they are the positive hold-out sequences.
-    if (negfile == posfile) shuffle_multiseq(ho_negmultiseq, kmer, wildcard);
-  } 
-  if (negfile != posfile) {
-    fprintf(stderr, "# Negative sequences \"%s\" - primary: %d hold-out: %d\n", 
-      negfile, negmultiseq->numofsequences, ho_negmultiseq ? ho_negmultiseq->numofsequences : 0);
+    multiseq->nneg = negmultiseq->numofsequences;
+    // Shuffle the negative sequences if they are the positive sequences.
+    if (negfile == posfile) shuffle_multiseq(negmultiseq, kmer, SEPARATOR);
+
+    // Read in the hold-out negative sequences.
+    if (ho_multiseq) {
+      // Read in negative hold-out sequences.
+      if (read_fasta_to_multiseq(ho_negmultiseq, hofract, 0, negfile, alph) != 0) { 
+	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'.\n", negfile); 
+	exit(EXIT_FAILURE);
+      }
+      ho_multiseq->nneg = ho_negmultiseq->numofsequences;
+      // Shuffle the negative hold-out sequences if they are the positive hold-out sequences.
+      if (negfile == posfile) shuffle_multiseq(ho_negmultiseq, kmer, SEPARATOR);
+    } 
+    if (negfile != posfile) {
+      fprintf(stderr, "# Negative sequences \"%s\" - primary: %d hold-out: %d\n", 
+	negfile, negmultiseq->numofsequences, ho_negmultiseq ? ho_negmultiseq->numofsequences : 0);
+    } else {
+      fprintf(stderr, "# Negative sequences are shuffled positives (kmer=%d) - primary: %d hold-out: %d\n",
+	kmer, multiseq->numofsequences, ho_multiseq ? ho_multiseq->numofsequences : 0);
+    }
+
+    // Append the primary negative sequences to the primary positive sequences.
+    append_to_multiseq(multiseq, negmultiseq);
+    multiseq->neg_length = negmultiseq->totallength;
+    freemultiseq(negmultiseq);
+    // Append the hold-out negative sequences to the hold-out primary positive sequences.
+    if (ho_multiseq) {
+      append_to_multiseq(ho_multiseq, ho_negmultiseq);
+      freemultiseq(ho_negmultiseq);
+    }
   } else {
-    fprintf(stderr, "# Negative sequences are shuffled positives (kmer=%d) - primary: %d hold-out: %d\n",
-      kmer, multiseq->numofsequences, ho_multiseq ? ho_multiseq->numofsequences : 0);
-  }
+    // Copy the original sequences (which may be memory mapped).
+    Uchar *sequence = (Uchar *) malloc(multiseq->totallength * sizeof(Uchar));
+    memcpy(sequence, multiseq->sequence, multiseq->totallength * sizeof(Uchar));
+    if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
+    multiseq->sequence = sequence;
+    multiseq->nneg = 0;
+    multiseq->neg_length = 0;
+    if (ho_multiseq) {
+      // Copy the original hold-out sequences (which may be memory mapped).
+      Uchar *sequence = (Uchar *) malloc(ho_multiseq->totallength * sizeof(Uchar));
+      memcpy(sequence, ho_multiseq->sequence, ho_multiseq->totallength * sizeof(Uchar));
+      if (DELETEMEMORYMAP(ho_multiseq->sequence) != 0) FREESPACE(ho_multiseq->sequence);
+      ho_multiseq->sequence = sequence;
+      ho_multiseq->nneg = 0;
+      ho_multiseq->neg_length = 0;
+    }
+  } // get negative sequences
 
   // Check if hold-out set was not created even though requested.
   if (hofract > 0 && ho_multiseq == NULL) {
@@ -1921,17 +2037,7 @@ Multiseq *read_pos_neg_seqs(
     options->pvt = DEFAULT_PVT;
   }
   
-  // Append the primary negative sequences to the primary positive sequences.
-  append_to_multiseq(multiseq, negmultiseq);
-  multiseq->neg_length = negmultiseq->totallength;
-  freemultiseq(negmultiseq);
-  // Append the hold-out negative sequences to the hold-out primary positive sequences.
-  if (ho_multiseq) {
-    append_to_multiseq(ho_multiseq, ho_negmultiseq);
-    freemultiseq(ho_negmultiseq);
-  }
-
-  // Append the reverse complement sequences.
+  // Append the reverse complement sequences to the positive (and negative sequences).
   if (do_rc) {
     append_rc_to_multiseq(multiseq);
     multiseq->do_rc = True;
@@ -1941,12 +2047,17 @@ Multiseq *read_pos_neg_seqs(
     }
   }
 
-  // Initialize the lookup table of starts and lengths.
+  // Initialize the lookup table of starts, lengths and 
+  // minimum and maximum lengths.
   Uint seqno;
   int i;
   for (i=0; i<2; i++) {
     Multiseq *mseq = (i==0) ? multiseq : ho_multiseq;
     if (! mseq) continue;
+    mseq->min_poslen = mseq->totallength;
+    mseq->max_poslen = 0;
+    mseq->min_neglen = mseq->totallength;
+    mseq->max_neglen = 0;
     mseq->seqstarts = (Uint *) malloc(mseq->numofsequences * sizeof(Uint));
     mseq->seqlengths = (Uint *) malloc(mseq->numofsequences * sizeof(Uint));
     for (seqno = 0; seqno < mseq->numofsequences; seqno++) {
@@ -1954,24 +2065,35 @@ Multiseq *read_pos_neg_seqs(
       mseq->seqstarts[seqno] = (seqno == 0) ? 0 : *(PEEKARRAY(&mseq->markpos, seqno-1, Uint)) + 1;
       Uint *markposptr = PEEKARRAY(&mseq->markpos, seqno, Uint);
       Uint seqend = (markposptr == NULL) ? mseq->totallength : *markposptr;
-      mseq->seqlengths[seqno] = seqend - mseq->seqstarts[seqno];
+      Uint seqlen = seqend - mseq->seqstarts[seqno];
+      mseq->seqlengths[seqno] = seqlen;
+      if (seqno < mseq->npos) {
+        if (seqlen < mseq->min_poslen) mseq->min_poslen = seqlen;
+        if (seqlen > mseq->max_poslen) mseq->max_poslen = seqlen;
+      } else {
+        if (seqlen < mseq->min_neglen) mseq->min_neglen = seqlen;
+        if (seqlen > mseq->max_neglen) mseq->max_neglen = seqlen;
+      }
     }
+    // Account for separators between sequences in computing average positive length.
+    mseq->avg_seqlen = (mseq->pos_length - mseq->npos + 1.0) / mseq->npos;
   }
+
+  // Check that sequence lengths are OK for objective function.
+  if (options->objfun == CD && 
+    (
+      multiseq->min_poslen != multiseq->max_poslen ||
+      (ho_multiseq && ho_multiseq->min_poslen != ho_multiseq->max_poslen)
+    )
+  ) {
+    fprintf(stderr, "ERROR: All sequences must be the same length with --objfun cd.\n");
+    exit(EXIT_FAILURE);
+  }
+  
 
   *ho_multiseq_ptr = ho_multiseq;
   return(multiseq);
 } // read_pos_neg_seqs
-
-void replace_unknowns_with_separators(
-  Multiseq *multiseq,
-  Uint alen
-) {
-  int i;
-  Uchar *seq = multiseq->sequence;
-  for (i=0; i<multiseq->totallength; i++) {
-    if (A2I(seq[i]) == alen) seq[i] = SEPARATOR;
-  }
-} // replace_unknowns_with_separators
 
 // For each node up to maxdepth, add counts of positive and negative sequences below it,
 // and the Fisher p-value.  Return the valid nodes, sorted by log_pvalue.
@@ -1988,9 +2110,12 @@ ArraySubtreedataptr *add_counts_to_stree(
   Reference *rootref,			// the root
   Multiseq *multiseq,			// the positive and negative sequences
   Uint mindepth,			// the minimum length of words to add counts for
-  Uint maxdepth 			// the maximum length of words to add counts for
+  Uint maxdepth, 			// the maximum length of words to add counts for
+  OBJFUN_T objfun			// objective function
 ) {
   int i, cnt;
+  Uint npos = multiseq->npos;
+  Uint nneg = multiseq->nneg;
 
   fprintf(stderr, "# Adding sequence counts and p-values to nodes using depth first search...\n");
 
@@ -2001,6 +2126,7 @@ ArraySubtreedataptr *add_counts_to_stree(
   cnt_state.mindepth = mindepth;
   cnt_state.maxdepth = maxdepth;
   INITARRAY(&(cnt_state.valid_node_indices), Uint);
+  cnt_state.objfun = objfun;
 
   // Initialize the stack that contains the mother of the current node.
   INITARRAY(&(cnt_state.mother), Bref);
@@ -2018,8 +2144,9 @@ ArraySubtreedataptr *add_counts_to_stree(
   std.max_width = 0;
   std.pos_count = 0;
   std.neg_count = 0;
-  INITBITTAB_TLB(std.pos_seqno_bittab, multiseq->npos);
-  INITBITTAB_TLB(std.neg_seqno_bittab, multiseq->nneg);
+  INITBITTAB_TLB(std.pos_seqno_bittab, npos);
+  std.neg_seqno_bittab = NULL;
+  if (nneg) INITBITTAB_TLB(std.neg_seqno_bittab, nneg);
   std.pos_seqno_list = NULL;
   std.neg_seqno_list = NULL;
   // Push the subtree data for the root onto the tree's subtree data stack.
@@ -2099,6 +2226,7 @@ static int compare_site_score(
 // If save_sites == True, saves the sites in the model.
 //
 void score_model_pssm(
+  STREME_OPTIONS_T *options,		// STREME options
   Multiseq *multiseq,			// the positive and negative sequences
   Model *model,				// the model
   BOOL find_score_threshold, 		// find the best score threshold and set in model
@@ -2106,9 +2234,11 @@ void score_model_pssm(
   BOOL is_ho 				// data is the hold-out set
 ) {
   Uint i, j, seqno, pos;
+  OBJFUN_T objfun = options->objfun;
   double log_pvalue;
   double score_threshold = model->score_threshold;
   BOOL do_rc = multiseq->do_rc;
+  double avg_seqlen = multiseq->avg_seqlen;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
   Uint ntot = npos + nneg;
@@ -2184,6 +2314,7 @@ void score_model_pssm(
       sites[nsites].score = best_score;
       sites[nsites].strand = best_strand;
       sites[nsites].is_positive = (seqno < npos);
+      sites[nsites].dtc = fabs(best_pos - (avg_seqlen + w)/2.0) + 0.5;
       nsites++;
     }
   } // seqno
@@ -2192,10 +2323,11 @@ void score_model_pssm(
   // breaking ties by placing negative sites first.
   qsort(sites, nsites, sizeof(Site), compare_site_score);
   
-  // Find the best split point in terms for Fisher p-value
+  // Find the best split point in terms of Fisher Exact Test p-value
   // or use the given score threshold.
   Uint pos_count=0, neg_count=0, best_pos_count=0, best_neg_count=0;
   Uint unbiased_pos_count=0, unbiased_neg_count=0;
+  double dtc_sum=0, unbiased_dtc_sum=0, best_dtc_sum=0;
   double best_log_pvalue=0, best_score_threshold=0;
   for (i=0; i<nsites; i++) {
     // The score check below favors more specific motifs by requiring
@@ -2205,38 +2337,53 @@ void score_model_pssm(
     if (find_score_threshold == False) {
       unbiased_pos_count = pos_count;
       unbiased_neg_count = neg_count;
+      unbiased_dtc_sum = dtc_sum;
       // See if we have passed the score threshold.
       if (sites[i].score < score_threshold) break;
     }
     // Update the counts.
     if (sites[i].is_positive) {
       pos_count++;
+      dtc_sum += sites[i].dtc;
     } else {
       neg_count++;
     }
     // Compute the p-value and save the state if it is the best so far.
-    // The p-value can't improve unless the site was a positive, and
-    // no need to compute the p-value until the last in a run of positives.
-    // Assume that sites are sorted so that runs of the same score are
-    // sorted with negative sites first. That way p-value is only
-    // computed at the end of a run of positives.
-    if (sites[i].is_positive && 
-      (
-	i==nsites-1 || // last site
-	sites[i+1].is_positive == False || // end of positive run
-	sites[i+1].score <= 0 // next site's log-odds is not greater than 0
-      )
-    ) {
-      log_pvalue = getLogFETPvalue(pos_count, npos, neg_count, nneg, False);
+    log_pvalue = 0;
+    if (objfun == CD) {
+      // CD:
+      // The p-value can't be minimum unless the next site has higher dtc than the current mean.
+      if ( 
+        i==nsites-1 || // last site
+        sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
+      ) {
+	log_pvalue = get_dtc_log_pv(dtc_sum/pos_count, pos_count, w, round(avg_seqlen));
+      }
     } else {
-      log_pvalue = 0;
-    }
+      // DE:
+      // The p-value can't improve unless the site was a positive, and
+      // no need to compute the p-value until the last in a run of positives.
+      // Assume that sites are sorted so that runs of the same score are
+      // sorted with negative sites first. That way p-value is only
+      // computed at the end of a run of positives.
+      if (sites[i].is_positive && 
+	(
+	  i==nsites-1 || // last site
+	  sites[i+1].is_positive == False || // end of positive run
+	  sites[i+1].score <= 0 // next site's log-odds is not greater than 0
+	)
+      ) {
+	log_pvalue = getLogFETPvalue(pos_count, npos, neg_count, nneg, False);
+      }
+    } // p-value
+
     if (find_score_threshold) {
       if (log_pvalue < best_log_pvalue) {
 	best_score_threshold = sites[i].score;
 	best_log_pvalue = log_pvalue; 
 	best_pos_count = pos_count;
 	best_neg_count = neg_count;
+        best_dtc_sum = dtc_sum;
       }
     } // find_score_threshold
   } // site
@@ -2244,12 +2391,18 @@ void score_model_pssm(
   if (is_ho) {
     model->ho_pos_count_unbiased = unbiased_pos_count;
     model->ho_neg_count_unbiased = unbiased_neg_count;
-    model->ho_log_pvalue_unbiased = getLogFETPvalue(unbiased_pos_count, npos, unbiased_neg_count, nneg, False);
+    model->ho_dtc_unbiased = unbiased_dtc_sum/unbiased_pos_count;
+    model->ho_log_pvalue_unbiased = (objfun == CD) ? 
+      get_dtc_log_pv(unbiased_dtc_sum/unbiased_pos_count, unbiased_pos_count, w, round(avg_seqlen)) :
+      getLogFETPvalue(unbiased_pos_count, npos, unbiased_neg_count, nneg, False);
   } else {
     model->pos_count = best_pos_count;
     model->neg_count = best_neg_count;
+    model->dtc = best_dtc_sum/best_pos_count;
     model->score_threshold = best_score_threshold;
-    model->train_log_pvalue = getLogFETPvalue(best_pos_count, npos, best_neg_count, nneg, False);
+    model->train_log_pvalue = (objfun == CD) ?
+      get_dtc_log_pv(best_dtc_sum/best_pos_count, best_pos_count, w, round(avg_seqlen)) :
+      getLogFETPvalue(best_pos_count, npos, best_neg_count, nneg, False);
   }
 
   // Save the sites in the model for erasing later.
@@ -2348,6 +2501,9 @@ void evaluate_initial_seeds(
     Subtreedata *seed = *(PEEKARRAY(initial_seeds, cnt, Subtreedataptr));
     Uchar *seed_word = seed->head;
 
+//FIXME
+    //fprintf(stderr, "Evaluating %*.*s npos %d nneg %d dtc %g logpv %g\n", seed->max_width, seed->max_width, seed_word, seed->pos_count, seed->neg_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue);
+
     // Process only lexicographically smaller seed if doing reverse complements.
     if (multiseq->do_rc && strncmp((char *)seed->head, (char *)seed->rc_head, seed->max_width) > 0) continue; 
     
@@ -2378,7 +2534,6 @@ void evaluate_initial_seeds(
     pbmdata = penalty_based_matching(options, false, 0, srch_state, stree, pbmdata);
 
     // Add the evaluated seeds to the array.
-    //for (w = srch_state->mindepth; w <= srch_state->maxdepth; w++) {
     for (w = minwidth; w <= srch_state->maxdepth; w++) {
       // Don't add seed with no positive matches.
       if (pbmdata->wgt_pos_matches) {
@@ -2488,21 +2643,20 @@ Model iterative_refinement(
       num_refined_seeds, w,w, search_word, evaluated_seed->wgt_log_pvalue, gamma, mmr);
 
     // Iteratively refine the best seed MODEL.
-    double best_wgt_pos_matches = 0, best_wgt_neg_matches = 0, wgt_log_pvalue = 0;
-    //int best_iter = 0;
+    double best_wgt_pos_matches = 0, best_wgt_neg_matches = 0, best_wgt_dtc = 0, wgt_log_pvalue = 0;
     model->iter = 0;
     for (iter=0; iter<niter; iter++) {
       Model saved_model = *model;
       // Model is passed via srch_state.
       pbmdata = penalty_based_matching(options, true, wgt_log_pvalue, srch_state, stree, pbmdata);
       // Check convergence.
-      if (pbmdata->wgt_log_pvalues[w] < wgt_log_pvalue) {
+      if (pbmdata->wgt_log_pvalues[w] < wgt_log_pvalue && pbmdata->wgt_pos_matches[w] > 1) {
         // Model improved.
-	wgt_log_pvalue = pbmdata->wgt_log_pvalues[w];
+         wgt_log_pvalue = pbmdata->wgt_log_pvalues[w];
 	best_wgt_pos_matches = pbmdata->wgt_pos_matches[w];
 	best_wgt_neg_matches = pbmdata->wgt_neg_matches[w];
-        model->iter = iter+1;
-	//best_iter = iter+1;
+        best_wgt_dtc = pbmdata->wgt_dtc_sum[w]/best_wgt_pos_matches;
+        model->iter++;
       } else {
         // Model did not improve.
         *model = saved_model;
@@ -2513,11 +2667,11 @@ Model iterative_refinement(
     // Score the primary sequences using the PSSM to find the best site in each
     // and the best threshold to separate positives and negatives.
     // Compute Fisher p-value of motif.  Save the sites in the model.
-    score_model_pssm(multiseq, model, True, True, False);
+    score_model_pssm(options, multiseq, model, True, True, False);
     if (ho_multiseq) {
       // Score the hold out sequences using the score_threshold in the model
       // to get an unbiased p-value.
-      score_model_pssm(ho_multiseq, model, False, False, True);
+      score_model_pssm(options, ho_multiseq, model, False, False, True);
     } else {
       // Set the p-value if there is no hold-out set.
       model->ho_log_pvalue_unbiased = DEFAULT_LOG_PVALUE;
@@ -2527,14 +2681,25 @@ Model iterative_refinement(
     exp10_logx(wgt_log_pvalue/log(10), m1, e1, prec);
     exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
     exp10_logx(model->ho_log_pvalue_unbiased/log(10), m4, e4, prec);
-    fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_eval_rank %d\n",
-      motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
-      seed->pos_count, seed->neg_count, seed->log_pvalue,
-      best_wgt_pos_matches, best_wgt_neg_matches, model->gamma,
-      m1, e1, model->pos_count, model->neg_count, m2, e2, 
-      ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_neg_count_unbiased : 0, m4, e4,
-      model->width_eval_rank
-    );
+    if (options->objfun == CD) {
+      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f ho_pos %d ho_dtc %.1f ho_pv %3.1fe%+04.0f width_eval_rank %d\n",
+	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
+	seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
+	best_wgt_pos_matches, best_wgt_dtc, model->gamma,
+	m1, e1, model->pos_count, model->dtc, m2, e2, 
+	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_dtc_unbiased : 0, m4, e4,
+	model->width_eval_rank
+      );
+    } else {
+      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_eval_rank %d\n",
+	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
+	seed->pos_count, seed->neg_count, seed->log_pvalue,
+	best_wgt_pos_matches, best_wgt_neg_matches, model->gamma,
+	m1, e1, model->pos_count, model->neg_count, m2, e2, 
+	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_neg_count_unbiased : 0, m4, e4,
+	model->width_eval_rank
+      );
+    }
 
     // Print candidate motifs if requested.
     if (options->cand) PRINT_MOTIF(model, motifno, "C", mmr, stdout);
@@ -2622,11 +2787,21 @@ Model find_best_model(
   exp10_logx(final_model.ho_log_pvalue_unbiased/log(10), m4, e4, prec);
   w = final_model.width;
   Uchar *seed = final_model.seed;
-  fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_eval_rank %d\n\n", 
-    motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
-    final_model.gamma, final_model.pos_count, final_model.neg_count, m2, e2, m4, e4, 
-    final_model.width_eval_rank
-  );
+  if (options->objfun == CD) {
+    //CD
+    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_eval_rank %d\n\n", 
+      motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
+      final_model.gamma, final_model.pos_count, final_model.dtc, m2, e2, m4, e4, 
+      final_model.width_eval_rank
+    );
+  } else {
+    // DE
+    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_eval_rank %d\n\n", 
+      motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
+      final_model.gamma, final_model.pos_count, final_model.neg_count, m2, e2, m4, e4, 
+      final_model.width_eval_rank
+    );
+  }
 
   // Free storage.
   FREEARRAY(&(srch_state.modelstate), Modelstate);
@@ -2636,7 +2811,7 @@ Model find_best_model(
 } // find_best_model
 
 //
-// Erase the sites of a model.
+// Erase the sites of a model by setting them to SEPARATOR characters.
 // Only the sites scoring better than the optimal score are erased.
 //
 void erase_sites(
@@ -2749,7 +2924,7 @@ void free_suffix_tree(
   Subtreedata *stdptr;
   while ((stdptr = POPARRAY(&(stree->subtreedata), Subtreedata)) != NULL) {
     FREEBITTAB(stdptr->pos_seqno_bittab);
-    FREEBITTAB(stdptr->neg_seqno_bittab);
+    if (stdptr->neg_seqno_bittab) FREEBITTAB(stdptr->neg_seqno_bittab);
     if (stdptr->pos_seqno_list) free(stdptr->pos_seqno_list);
     if (stdptr->neg_seqno_list) free(stdptr->neg_seqno_list);
   }
@@ -2793,40 +2968,34 @@ void cleanup(
 //
 // Initialize the alphabet lookup table.
 // Letters in alphabet have index in [0,alen).
-// Letters not in the alphabet will have index = alen.
-// Returns the alphabet as a string and its length.
+// Non-core letters will have index = alen and value SEPARATOR.
+// Returns the alphabet length.
 //
 Uint initialize_st_alphabet(
   ALPH_T *alph			// the MEME-style alphabet
 ) {
   int i;
   int alen = alph_size_core(alph);
-  char wildcard = alph_wildcard(alph);
   for (i=0; i<MAX_ALENGTH; i++) {
    ALPHINDEX[i] = alen;
    COMPINDEX[i] = alen;
-   COMPALPH[i] = '?';
+   ALPH[i] = COMPALPH[i] = SEPARATOR;
   }
-  // Initialize the letter-to-index lookup table.
+  // Initialize the core symbols in the letter-to-index lookup table.
   for (i=0; i<alen; i++) {
-   char c = alph->symbols[i+1];		// 0 is reserved for error in MEME-style
-   //alphabet[i] = c;
+   char c = ALPH[i] = alph_char(alph, i);
    ALPHINDEX[(Uint) c] = alph_index(alph, c);
   }
-  // Initialize the complement letter-to-index lookup table.
+  // Initialize the core symbols in the complement letter-to-index lookup table.
   if (alph_has_complement(alph)) {
     for (i=0; i<alen; i++) {
-      Uint c = alph_char(alph, i);
-      Uint ic = alph_complement(alph, i);
-      COMPINDEX[c] = ic;
-      COMPALPH[c] = alph_char(alph, ic);
+      Uint c = ALPH[i];
+      Uint ic = COMPINDEX[c] = alph_complement(alph, i);
+      COMPALPH[c] = ALPH[ic];
     }
-    // Complement of wildcard is itself.
-    COMPINDEX[(Uint) wildcard] = ALPHINDEX[(int) wildcard];
-    COMPALPH[(Uint) wildcard] = wildcard;
   }
   return(alen);
-} // initialize_alphabet
+} // initialize_st_alphabet
 
 /*
   This is the main function.
@@ -2850,13 +3019,9 @@ int main(int argc, char *argv[])
   Uint alen = initialize_st_alphabet(options.alph);
   BOOL do_rc = alph_has_complement(options.alph);
 
-  // Input the sequences.
+  // Input the sequences, converting non-core characters to SEPARATOR.
   Multiseq *ho_multiseq = NULL;
   Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &ho_multiseq);
-
-  // Replace any unknown/wildcard characters in the sequences with SEPARATOR.
-  replace_unknowns_with_separators(multiseq, alen);
-  if (ho_multiseq) replace_unknowns_with_separators(ho_multiseq, alen);
 
   // Create the output directory.
   if (create_output_directory(options.output_dirname, options.allow_clobber, False)) {
@@ -2881,7 +3046,7 @@ int main(int argc, char *argv[])
     // Add exact counts to stree to get the initial seeds.
     // Seeds of tiny (starting) width can be useful.
     ArraySubtreedataptr *initial_seeds = 
-      add_counts_to_stree(&stree, &rootref, multiseq, MIN_SEED_WIDTH, options.maxwidth);
+      add_counts_to_stree(&stree, &rootref, multiseq, MIN_SEED_WIDTH, options.maxwidth, options.objfun);
 
     // Evaluate initial seeds using penalty-based matching.
     // Refine the best seed of each width to find the best MODEL.
@@ -2909,7 +3074,7 @@ int main(int argc, char *argv[])
     // Erase the sites in the hold-out set.
     if (ho_multiseq) {
       if (model.sites) free(model.sites);	// free the training set sites
-      score_model_pssm(ho_multiseq, &model, False, True, True);
+      score_model_pssm(&options, ho_multiseq, &model, False, True, True);
       model.seed = NULL;			// prevent bogus message in erase_sites
       erase_sites(&model, ho_multiseq);
     }

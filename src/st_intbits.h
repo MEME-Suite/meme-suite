@@ -131,6 +131,20 @@
         }
 
 // TLB added:
+// Bitwise-AND TAB1 with Bitwise-NOT of TAB2 and put result in TAB1, and vice-versa.
+// TAB3 is used for scratch.
+#define MUTUALNANDBITTABS(TAB1,TAB2,TAB3,N)\
+        {\
+          Uint *tabptr1, *tabptr2, *tabptr3, tabsize = 1 + DIVWORDSIZE(N);\
+          for(tabptr1=TAB1,tabptr2=TAB2,tabptr3=TAB3; tabptr1 < TAB1 + tabsize; tabptr1++, tabptr2++, tabptr3++)\
+          {\
+            *tabptr3 = *tabptr1 & (~*tabptr2);\
+            *tabptr2 = *tabptr2 & (~*tabptr1);\
+            *tabptr1 = *tabptr3; \
+          }\
+        }
+
+// TLB added:
 // Count the number of set bits in a bit table using Brian Kernighan's algorithm.
 #define COUNTBITTAB(CNT,TAB,N)\
         {\

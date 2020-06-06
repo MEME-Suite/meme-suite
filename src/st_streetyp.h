@@ -89,6 +89,7 @@ typedef struct {
   Uint *neg_seqno_bittab;   	// the bit string of neg. sequences at leaves in subtree
   Uint *pos_seqno_list;   	// the list pos. sequences at leaves in subtree
   Uint *neg_seqno_list;   	// the list neg. sequences at leaves in subtree
+  double dtc_sum;		// sum of distances of (left edge of) sites to the sequence centers
   double log_pvalue;		// hypergeometric (log) p-value of the counts
   Uint seqno;			// sequence number of the head.
   Uint seqpos;			// position within the sequence of the head.

@@ -179,8 +179,8 @@ Sint scanmultiplefastafile (
           }
           // Convert to uppercase if the alphabet is not case-sensitive.
           if (case_insensitive) tmpchar = (Uchar) toupper((Ctypeargumenttype) tmpchar);
-          // Convert non-core letters to the wildcard.
-          tmpchar = alph_char(alph, alph_encodec(alph, (Ctypeargumenttype) tmpchar));
+          // Convert non-core letters to the SEPARATOR.
+          if (! alph_is_core(alph, (Ctypeargumenttype) tmpchar)) tmpchar = SEPARATOR;
           *newptr++ = tmpchar;
         } // ! isspace
       } // ! FASTASEPARATOR
