@@ -93,9 +93,6 @@ typedef struct {
   double log_pvalue;		// hypergeometric (log) p-value of the counts
   Uint seqno;			// sequence number of the head.
   Uint seqpos;			// position within the sequence of the head.
-  // Used in penalty-based matching.
-  double errors;		// number of errors based on penalty matrix
-  double prob;			// probability based on PSPM
   // The next value is only set if scanning both strands.
   Uchar *rc_head;		// the head of the reverse complement of the string.
 } Subtreedata;

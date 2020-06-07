@@ -41,6 +41,7 @@ streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:#
 #include "utils.h"
 #include "inputmultiseq.h"
 #include "bates.h"
+#include "binomial.h"
 #include "fisher_exact.h"
 #include "ushuffle.h"
 #include "string-list.h"
@@ -243,7 +244,7 @@ int COMPINDEX[MAX_ALENGTH+1];
     fprintf(stderr, "%sPenalties:\n", (text)); \
     for (i=0; i<(srch_state)->model->alen; i++) { \
       for (j=0; j<(width); j++) { \
-	fprintf(stderr, " %.3f", (srch_state)->model->penalties[i][j]); \
+	fprintf(stderr, " %.3g", (srch_state)->model->penalties[i][j]); \
       } \
       fprintf(stderr, "\n"); \
     } \
@@ -384,7 +385,7 @@ typedef struct {
   Uint width;					// columns
   Uint initial_width;				// initial width of seed node
   Uchar *seed;					// seed string
-  Uint width_eval_rank;				// rank of seed among seeds of its width before refinement
+  Uint width_ref_rank;				// rank of seed among seeds of its width before refinement
   double mmr;					// maximum mismatch rate used
   int iter;					// number of refinement iterations done
   double probs[MAX_ALENGTH][MAX_WIDTH+1];	// PSPM
@@ -407,6 +408,10 @@ typedef struct {
   Uint ho_neg_count_unbiased;			// best number of hold-out positives
   double ho_dtc_unbiased;			// best hold-out mean distance from site center to sequence center
   double ho_log_pvalue_unbiased;		// best p-value on hold out set
+  double wgt_pos_matches;
+  double wgt_neg_matches;
+  double wgt_dtc;
+  double wgt_log_pvalue;			// best approximate p-value on training set
 } Model;
 
 // To hold current depth and number of errors during MODEL approximate matching.
@@ -488,6 +493,7 @@ typedef struct options {
   int seed;				// random seed for choosing hold-out set
 //
   Arraydouble mmr;			// derived option
+  BOOL use_binomial;			// use Cumulative binomial, not Fisher Exact Test
 } STREME_OPTIONS_T;
 
 // For memesuite programs.
@@ -992,12 +998,14 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
         // positive sequence
         if (! ISIBITSET(ancestorstdptr->pos_seqno_bittab, seqno)) {
 	  SETIBIT(ancestorstdptr->pos_seqno_bittab, seqno);
-          // Add the distance from site to sequence center to the ancestor's sum.
-          // Note that we are assumming all sequences have the same length.
-          //CD: note that only the one site's distance gets counted per sequence.
-          dtc = fabs(pos - avg_seqlen/2);
-          ancestorstdptr->dtc_sum += dtc;
-	}
+          if (cnt_state->objfun == CD) {
+	    // Add the distance from site to sequence center to the ancestor's sum.
+	    // Note that we are assumming all sequences have the same length.
+	    //CD: note that only the one site's distance gets counted per sequence.
+	    dtc = fabs(pos - avg_seqlen/2);
+	    ancestorstdptr->dtc_sum += dtc;
+	  }
+        }
       } else {
         // negative sequence
         if (! ISIBITSET(ancestorstdptr->neg_seqno_bittab, seqno-npos)) {
@@ -1252,7 +1260,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
         } else if (cnt_state->objfun == CD) {
           // CD: Cumlative Bates distribution
           nodestdptr->log_pvalue = 
-            get_dtc_log_pv(nodestdptr->dtc_sum/nodestdptr->pos_count, nodestdptr->pos_count, node_maxdepth, round(avg_seqlen));
+            get_dtc_log_pv(nodestdptr->dtc_sum/nodestdptr->pos_count, nodestdptr->pos_count, node_maxdepth, avg_seqlen);
         } else {
           fprintf(stderr, "ERROR: unknown objfun in cnt_processbranch2\n");
           exit(EXIT_FAILURE);
@@ -1311,7 +1319,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 
       // Add the sum of the distances from sites to the sequence centers, 
       // weighted by the number of sequences from the node that were new.
-      ancestorstdptr->dtc_sum += ((new_pos_matches-old_pos_matches)/nodestdptr->pos_count) * nodestdptr->dtc_sum;
+      if (cnt_state->objfun == CD) ancestorstdptr->dtc_sum += ((new_pos_matches-old_pos_matches)/nodestdptr->pos_count) * nodestdptr->dtc_sum;
 
       if (!node_is_valid) {
 	FREEBITTAB(nodestdptr->pos_seqno_bittab);
@@ -1365,11 +1373,12 @@ Sint pbm_processleaf(Uint leafnumber, Bref lcpnode, void *info)
   // Get the subtree data for the branch.
   Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
 
-  // Get the maximum width for this node.
+  // Get the minimum and maximum widths for this node.
+  int minw = nodestdptr->min_width;
   int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
 
   // Push matching nodes for each legal width meeting error limit.
-  for (w=nodestdptr->min_width; w<=maxw; w++) {
+  for (w=minw; w<=maxw; w++) {
     // Add the error penalty to errors. There cannot be a non-alphabetic character here.
     Uint aindex = A2I(nodestdptr->head[w-1]); 
     curr_errors += srch_state->model->penalties[aindex][w-1];
@@ -1416,7 +1425,8 @@ BOOL pbm_processbranch1(Bref nodeptr, void *info)
   // Get the subtree data for the branch.
   Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
 
-  // Set the maximum width for the node.
+  // Set the minimum and maximum widths for the node.
+  int minw = nodestdptr->min_width;
   int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
 
   // Push the number of mismatches at each word width on to the stack.
@@ -1424,7 +1434,7 @@ BOOL pbm_processbranch1(Bref nodeptr, void *info)
   modelstate.depth = curr_depth;
   modelstate.errors = curr_errors;
   // Push one entry on the stack for each position in the branch.
-  for (w=nodestdptr->min_width; w<=maxw; w++) {
+  for (w=minw; w<=maxw; w++) {
     // Add the error penalty to errors. There cannot be a non-alphabetic character here.
     Uint aindex = A2I(nodestdptr->head[w-1]);
     if (aindex == srch_state->model->alen) {
@@ -1454,9 +1464,12 @@ Sint pbm_processbranch2(Bref nodeptr, void *info)
   Uint subtreeindex = srch_state->stree->subtreedataindex[nodeheadposition];
   Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
 
+  // Set the minimum and maximum widths for the node.
+  int minw = nodestdptr->min_width;
+  int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
+
   // Pop the depth/errors stack; 1 entry for each position in the node's branch.
-  int max_width = MIN(nodestdptr->max_width, srch_state->maxdepth);
-  for (w=max_width; w>=nodestdptr->min_width; w--) {
+  for (w=maxw; w>=minw; w--) {
     Modelstate *modelstate = POPARRAY(&(srch_state->modelstate), Modelstate);
     double max_errors = MAX_ERRORS(srch_state, w);
     // Save the node in the matching_nodes[w] array if it matches the search word prefix of width w.
@@ -1500,60 +1513,14 @@ static int compare_node_pvalue(
   }
 } // compare_node_pvalue
 
-// 
-// Compare function for sorting Subtree data pointers
-// with qsort in decreasing order of errors.
-// Return <0 >0
-// if the second errors is >, < than the first.
-//
-static int compare_node_errors(
-  const void *v1,
-  const void *v2
-)
-{
-  const Subtreedataptr *s1 = (const Subtreedataptr *) v1;
-  const Subtreedataptr *s2 = (const Subtreedataptr *) v2;
-
-  if ((*s1)->errors > (*s2)->errors) {
-    return(+1);
-  } else if ((*s1)->errors < (*s2)->errors) {
-    return(-1);
-  } else {
-    return(compare_node_pvalue(v1, v2));
-  }
-} // compare_node_errors
-
-// 
-// Compare function for sorting Subtree data pointers
-// with qsort in decreasing order of probability.
-// Return <0 >0
-// if the second lr is >, < than the first.
-//
-static int compare_node_prob(
-  const void *v1,
-  const void *v2
-)
-{
-  const Subtreedataptr *s1 = (const Subtreedataptr *) v1;
-  const Subtreedataptr *s2 = (const Subtreedataptr *) v2;
-
-  if ((*s1)->prob < (*s2)->prob) {
-    return(+1);
-  } else if ((*s1)->prob > (*s2)->prob) {
-    return(-1);
-  } else {
-    return(compare_node_pvalue(v1, v2));
-  }
-} // compare_node_prob
-
 void free_pbmdata(
   Pbmdata *pbmdata
 ) {
   if (pbmdata) {
     free(pbmdata->wgt_log_pvalues);
     free(pbmdata->wgt_pos_matches);
-    free(pbmdata->wgt_neg_matches);
-    free(pbmdata->wgt_dtc_sum);
+    if (pbmdata->wgt_neg_matches) free(pbmdata->wgt_neg_matches);
+    if (pbmdata->wgt_dtc_sum) free(pbmdata->wgt_dtc_sum);
     free(pbmdata);
   }
 } // free_pbmdata
@@ -1570,6 +1537,7 @@ Pbmdata *penalty_based_matching(
   Pbmdata *pbmdata 			// IN; will initialize if NULL
 ) {
   int i, j, k, w;
+  OBJFUN_T objfun = options->objfun;
   Model *model = srch_state->model;
   Uint minwidth = srch_state->mindepth;
   Uint maxwidth = srch_state->maxdepth;
@@ -1584,6 +1552,13 @@ Pbmdata *penalty_based_matching(
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
   double avg_seqlen = multiseq->avg_seqlen;
+
+  // Check that call is legal.
+  if (update && minwidth != maxwidth) {
+    fprintf(stderr, "ERROR: penalty_based_matching called with update==True but minw (%d) != maxw (%d)\n", 
+      minwidth, maxwidth);
+    exit(EXIT_FAILURE);
+  }
 
   // Initialize the arrays of matching nodes for each width for the current seed.
   for (w=minwidth; w<=maxwidth; w++) {
@@ -1609,15 +1584,15 @@ Pbmdata *penalty_based_matching(
     pbmdata = (Pbmdata *) malloc(sizeof(Pbmdata));
     pbmdata->wgt_log_pvalues = (double *) malloc((overall_maxwidth+1) * sizeof(double));
     pbmdata->wgt_pos_matches = (double *) malloc((overall_maxwidth+1) * sizeof(double));
-    pbmdata->wgt_neg_matches = (double *) malloc((overall_maxwidth+1) * sizeof(double));
-    pbmdata->wgt_dtc_sum = (double *) malloc((overall_maxwidth+1) * sizeof(double));
+    pbmdata->wgt_neg_matches = (objfun == DE) ? (double *) malloc((overall_maxwidth+1) * sizeof(double)) : NULL;
+    pbmdata->wgt_dtc_sum = (objfun == CD) ? (double *) malloc((overall_maxwidth+1) * sizeof(double)) : NULL;
   }
 
   // For convenience.
-  double *wgt_log_pvalues = pbmdata->wgt_log_pvalues; // OUT: log_pvalues based on wgt_pos_ & wgt_neg_ matches for each width
-  double *wgt_pos_matches = pbmdata->wgt_pos_matches; // OUT: number of weighted positive matches for each width
-  double *wgt_neg_matches = pbmdata->wgt_neg_matches; // OUT: number of weighted negative matches for each width
-  double *wgt_dtc_sum = pbmdata->wgt_dtc_sum; // OUT: weighted sum of distance from sites to sequence centers
+  double *wgt_log_pvalues = pbmdata->wgt_log_pvalues;	// OUT: log_pvalues based on wgt_pos_ & wgt_neg_ matches for each width
+  double *wgt_pos_matches = pbmdata->wgt_pos_matches;	// OUT: number of weighted positive matches for each width
+  double *wgt_neg_matches = pbmdata->wgt_neg_matches;	// OUT: number of weighted negative matches for each width
+  double *wgt_dtc_sum = pbmdata->wgt_dtc_sum;		// OUT: weighted sum of distance from sites to sequence centers
 
   // Initialize the MODEL counts array to background frequencies.
   if (update) {
@@ -1647,14 +1622,14 @@ Pbmdata *penalty_based_matching(
     if (num_matching_nodes == 0) continue;
 
     wgt_pos_matches[w] = wgt_neg_matches[w] = PBM_COUNT_PRIOR;
-    wgt_dtc_sum[w] = 0;
+    if (objfun == CD) wgt_dtc_sum[w] = 0;
     model->width = w;
 
     // Clear the bit tables.
     CLEARBITTAB(pos_seqno_bittab, npos);
     if (nneg) CLEARBITTAB(neg_seqno_bittab, nneg);
 
-    // Sort the matching word nodes by p-value.
+    // Sort the matching word nodes by their p-values.
     SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_pvalue);
 
     // Limit processing to one node per positive or negative sequence.
@@ -1671,10 +1646,6 @@ Pbmdata *penalty_based_matching(
     for (i=0; i<num_matching_nodes; i++) {
       Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
       Uchar *word = mnptr->head;
-      Uchar *rc_word = mnptr->rc_head + mnptr->max_width - w;
-      // The reverse complement of each word will be in the list as well.
-      // Just process the lexicographically smaller word.
-      if (do_rc && strncmp((char *) word, (char *) rc_word, w) > 0) continue;
 
       // Get the counts of (new) sequences that are in this node
       // and update the used sequences.
@@ -1737,11 +1708,18 @@ Pbmdata *penalty_based_matching(
       double wgt_pos_count = Z_ij * added_pos_matches;
       double wgt_neg_count = Z_ij * added_neg_matches;
       wgt_pos_matches[w] += wgt_pos_count;
-      wgt_neg_matches[w] += wgt_neg_count;
-      // Add a the dtc_sum of the node to the overall sum for the motif,
-      // reducing the node's dtc_sum by the fraction of its
-      // its matches that are being used.
-      wgt_dtc_sum[w] += mnptr->dtc_sum * wgt_pos_count/mnptr->pos_count;
+      if (objfun == DE) {
+	wgt_neg_matches[w] += wgt_neg_count;
+      } else if (objfun == CD) {
+	// Add a the dtc_sum of the node to the overall sum for the motif,
+	// reducing the node's dtc_sum by the fraction of its
+	// its matches that are being used.
+	wgt_dtc_sum[w] += mnptr->dtc_sum * wgt_pos_count/mnptr->pos_count;
+      }
+
+//FIXME
+//if (update) fprintf(stderr, "iter %d i %d word %*.*s log_pvalue %.2f added_pos_matches %.1f Z_ij %.1g wgt_pos_count %.1f wgt_pos_matches %.1f\n",
+  //model->iter, i, w,w,word, mnptr->log_pvalue, added_pos_matches, Z_ij, wgt_pos_count, wgt_pos_matches[w]);
 
       // Update the model counts.
       if (update) {
@@ -1752,14 +1730,14 @@ Pbmdata *penalty_based_matching(
       } // update counts
     } // matching node
 
-    // Compute the training set p-value.
-    if (options->objfun == DE) {
+    // Compute the (approximate based on wgt) training set p-value.
+    if (objfun == DE) {
       // Fisher Exact Test
       wgt_log_pvalues[w] = getLogFETPvalue(wgt_pos_matches[w], npos+PBM_COUNT_PRIOR, 
 	wgt_neg_matches[w], nneg+PBM_COUNT_PRIOR, False);
-    } else if (options->objfun == CD) {
+    } else if (objfun == CD) {
       // Cumulative Bates distribution
-      wgt_log_pvalues[w] = get_dtc_log_pv(wgt_dtc_sum[w]/wgt_pos_matches[w], wgt_pos_matches[w], w, round(avg_seqlen));
+      wgt_log_pvalues[w] = get_dtc_log_pv(wgt_dtc_sum[w]/wgt_pos_matches[w], wgt_pos_matches[w], w, avg_seqlen);
     } else {
       fprintf(stderr, "ERROR: Unknown value of objective function in penalty_based_matching.\n"); 
       exit(EXIT_FAILURE);
@@ -1773,11 +1751,15 @@ Pbmdata *penalty_based_matching(
     }
 
     // Convert the counts to frequencies if we are updating and the 
-    // weighted p-value improved.  Note that there should be only one w.
-    //if (update && wgt_log_pvalues[w] < curr_wgt_log_pvalue) {
-//FIXME
-// Always update regardless of improvement.
-    if (update) {
+    // weighted p-value improved.
+    if (update && wgt_log_pvalues[w] < curr_wgt_log_pvalue && wgt_pos_matches[w] >= 1) {
+      // update number of iterations of improvement
+      model->iter++;				
+      // record the approximate p-value on the training set.
+      model->wgt_log_pvalue = wgt_log_pvalues[w];
+      model->wgt_pos_matches = wgt_pos_matches[w];
+      model->wgt_neg_matches = (objfun==DE) ? wgt_neg_matches[w] : 0;
+      model->wgt_dtc = (objfun==CD) ? wgt_dtc_sum[w]/wgt_pos_matches[w] : 0;
       // Convert counts to frequencies.
       double nsites = wgt_pos_matches[w];
       if (nsites > 0) {
@@ -1788,7 +1770,7 @@ Pbmdata *penalty_based_matching(
 	} // row
 	// Restimate gamma.
         double gamma_pseudo = 1;		// A pseudo count to prevent gamma=0.
-	gamma = model->gamma = (wgt_pos_matches[w] + gamma_pseudo) / (npos + gamma_pseudo);
+	gamma = model->gamma = (nsites + gamma_pseudo) / (npos + gamma_pseudo);
         if (gamma >= 1) {gamma = model->gamma = npos/(npos+1.0);}
         // Update the penalty matrix from the model probabilities.
 	INIT_PENALTIES(model, srch_state->multiseq->background);
@@ -2075,8 +2057,14 @@ Multiseq *read_pos_neg_seqs(
         if (seqlen > mseq->max_neglen) mseq->max_neglen = seqlen;
       }
     }
-    // Account for separators between sequences in computing average positive length.
-    mseq->avg_seqlen = (mseq->pos_length - mseq->npos + 1.0) / mseq->npos;
+    // Get the average length of positive sequences.
+    if (mseq->min_poslen == mseq->max_poslen) {
+      // All positive sequences have the same length.
+      mseq->avg_seqlen = mseq->min_poslen;
+    } else {
+      // Account for separators between sequences in computing average positive length.
+      mseq->avg_seqlen = (mseq->pos_length - mseq->npos + 1.0) / mseq->npos;
+    }
   }
 
   // Check that sequence lengths are OK for objective function.
@@ -2089,7 +2077,19 @@ Multiseq *read_pos_neg_seqs(
     fprintf(stderr, "ERROR: All sequences must be the same length with --objfun cd.\n");
     exit(EXIT_FAILURE);
   }
-  
+
+  // Use Cumulative binomial distribution?
+  // We use the Fisher Exact Test if the negative sequences
+  // are created by STREME, or if all positive and negative sequences
+  // have the same length.
+  options->use_binomial = False;
+  if (options->objfun == DE) {
+    if (negfile != posfile || 
+      multiseq->min_poslen != multiseq->max_poslen ||
+      multiseq->min_neglen != multiseq->max_neglen ||
+      multiseq->min_poslen != multiseq->min_neglen
+    ) options->use_binomial = True;
+  }
 
   *ho_multiseq_ptr = ho_multiseq;
   return(multiseq);
@@ -2344,7 +2344,7 @@ void score_model_pssm(
     // Update the counts.
     if (sites[i].is_positive) {
       pos_count++;
-      dtc_sum += sites[i].dtc;
+      if (objfun==CD) dtc_sum += sites[i].dtc;
     } else {
       neg_count++;
     }
@@ -2357,9 +2357,9 @@ void score_model_pssm(
         i==nsites-1 || // last site
         sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
       ) {
-	log_pvalue = get_dtc_log_pv(dtc_sum/pos_count, pos_count, w, round(avg_seqlen));
+	log_pvalue = get_dtc_log_pv(dtc_sum/pos_count, pos_count, w, avg_seqlen);
       }
-    } else {
+    } else if (objfun == DE) {
       // DE:
       // The p-value can't improve unless the site was a positive, and
       // no need to compute the p-value until the last in a run of positives.
@@ -2392,17 +2392,21 @@ void score_model_pssm(
     model->ho_pos_count_unbiased = unbiased_pos_count;
     model->ho_neg_count_unbiased = unbiased_neg_count;
     model->ho_dtc_unbiased = unbiased_dtc_sum/unbiased_pos_count;
-    model->ho_log_pvalue_unbiased = (objfun == CD) ? 
-      get_dtc_log_pv(unbiased_dtc_sum/unbiased_pos_count, unbiased_pos_count, w, round(avg_seqlen)) :
-      getLogFETPvalue(unbiased_pos_count, npos, unbiased_neg_count, nneg, False);
+    model->ho_log_pvalue_unbiased = (objfun == DE) ? 
+      getLogFETPvalue(unbiased_pos_count, npos, unbiased_neg_count, nneg, False) :
+      (objfun == CD) ?
+        get_dtc_log_pv(unbiased_dtc_sum/unbiased_pos_count, unbiased_pos_count, w, avg_seqlen) :
+        0;
   } else {
     model->pos_count = best_pos_count;
     model->neg_count = best_neg_count;
     model->dtc = best_dtc_sum/best_pos_count;
     model->score_threshold = best_score_threshold;
-    model->train_log_pvalue = (objfun == CD) ?
-      get_dtc_log_pv(best_dtc_sum/best_pos_count, best_pos_count, w, round(avg_seqlen)) :
-      getLogFETPvalue(best_pos_count, npos, best_neg_count, nneg, False);
+    model->train_log_pvalue = (objfun == DE) ?
+      getLogFETPvalue(best_pos_count, npos, best_neg_count, nneg, False) :
+      (objfun == CD) ?
+        get_dtc_log_pv(best_dtc_sum/best_pos_count, best_pos_count, w, avg_seqlen) :
+        0;
   }
 
   // Save the sites in the model for erasing later.
@@ -2504,7 +2508,8 @@ void evaluate_initial_seeds(
 //FIXME
     //fprintf(stderr, "Evaluating %*.*s npos %d nneg %d dtc %g logpv %g\n", seed->max_width, seed->max_width, seed_word, seed->pos_count, seed->neg_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue);
 
-    // Process only lexicographically smaller seed if doing reverse complements.
+    // Process only lexicographically smaller seed if doing reverse complements
+    // since it doesn't matter which of the two we evaluate--the process is symmetrical.
     if (multiseq->do_rc && strncmp((char *)seed->head, (char *)seed->rc_head, seed->max_width) > 0) continue; 
     
     // Only evaluate the neval initial seeds of each initial maximum width.
@@ -2628,7 +2633,8 @@ Model iterative_refinement(
     model->width = w;
     model->initial_width = seed->max_width;
     model->mmr = mmr;
-    model->width_eval_rank = options->nref - n_evaluated_seeds[w];
+    model->width_ref_rank = options->nref - n_evaluated_seeds[w];
+    model->iter = 0;
 
     // Set the search_state seed, width range (single w) and mmr.
     srch_state->search_word = search_word;
@@ -2642,21 +2648,23 @@ Model iterative_refinement(
     fprintf(stderr, "#   Refining evaluated seed %d: %*.*s wgt_log_pvalue %g initial gamma %g mmr %g\n", 
       num_refined_seeds, w,w, search_word, evaluated_seed->wgt_log_pvalue, gamma, mmr);
 
+#ifdef OBSOLETE
+    // Save a copy of the 0/1 model and compute the training set p-value of it
+    // for a sanity check on the refinement process later.
+    Model model01 = *model;
+    score_model_pssm(options, multiseq, &model01, True, True, False);
+#endif
+
     // Iteratively refine the best seed MODEL.
-    double best_wgt_pos_matches = 0, best_wgt_neg_matches = 0, best_wgt_dtc = 0, wgt_log_pvalue = 0;
-    model->iter = 0;
+    double wgt_log_pvalue = 0;
     for (iter=0; iter<niter; iter++) {
       Model saved_model = *model;
       // Model is passed via srch_state.
       pbmdata = penalty_based_matching(options, true, wgt_log_pvalue, srch_state, stree, pbmdata);
       // Check convergence.
-      if (pbmdata->wgt_log_pvalues[w] < wgt_log_pvalue && pbmdata->wgt_pos_matches[w] > 1) {
+      if (model->wgt_log_pvalue < wgt_log_pvalue) {
         // Model improved.
-         wgt_log_pvalue = pbmdata->wgt_log_pvalues[w];
-	best_wgt_pos_matches = pbmdata->wgt_pos_matches[w];
-	best_wgt_neg_matches = pbmdata->wgt_neg_matches[w];
-        best_wgt_dtc = pbmdata->wgt_dtc_sum[w]/best_wgt_pos_matches;
-        model->iter++;
+        wgt_log_pvalue = model->wgt_log_pvalue;
       } else {
         // Model did not improve.
         *model = saved_model;
@@ -2668,6 +2676,17 @@ Model iterative_refinement(
     // and the best threshold to separate positives and negatives.
     // Compute Fisher p-value of motif.  Save the sites in the model.
     score_model_pssm(options, multiseq, model, True, True, False);
+
+#ifdef OBSOLETE
+    // Do a sanity check to see if the model improved at all based
+    // on the training set p-value.
+    if (model->train_log_pvalue > model01.train_log_pvalue) {
+      fprintf(stderr, "No improvement.\n");
+      *model = model01;
+    }
+#endif
+
+    // Score the model on the hold-out sequences.
     if (ho_multiseq) {
       // Score the hold out sequences using the score_threshold in the model
       // to get an unbiased p-value.
@@ -2682,22 +2701,22 @@ Model iterative_refinement(
     exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
     exp10_logx(model->ho_log_pvalue_unbiased/log(10), m4, e4, prec);
     if (options->objfun == CD) {
-      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f ho_pos %d ho_dtc %.1f ho_pv %3.1fe%+04.0f width_eval_rank %d\n",
+      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f ho_pos %d ho_dtc %.1f ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
 	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
 	seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
-	best_wgt_pos_matches, best_wgt_dtc, model->gamma,
+	model->wgt_pos_matches, model->wgt_dtc, model->gamma,
 	m1, e1, model->pos_count, model->dtc, m2, e2, 
 	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_dtc_unbiased : 0, m4, e4,
-	model->width_eval_rank
+	model->width_ref_rank
       );
     } else {
-      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_eval_rank %d\n",
+      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
 	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
 	seed->pos_count, seed->neg_count, seed->log_pvalue,
-	best_wgt_pos_matches, best_wgt_neg_matches, model->gamma,
+	model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
 	m1, e1, model->pos_count, model->neg_count, m2, e2, 
 	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_neg_count_unbiased : 0, m4, e4,
-	model->width_eval_rank
+	model->width_ref_rank
       );
     }
 
@@ -2789,17 +2808,17 @@ Model find_best_model(
   Uchar *seed = final_model.seed;
   if (options->objfun == CD) {
     //CD
-    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_eval_rank %d\n\n", 
+    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_ref_rank %d\n\n", 
       motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
       final_model.gamma, final_model.pos_count, final_model.dtc, m2, e2, m4, e4, 
-      final_model.width_eval_rank
+      final_model.width_ref_rank
     );
   } else {
     // DE
-    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_eval_rank %d\n\n", 
+    fprintf(stderr, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f ho_pvalue %3.1fe%+04.0f width_ref_rank %d\n\n", 
       motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
       final_model.gamma, final_model.pos_count, final_model.neg_count, m2, e2, m4, e4, 
-      final_model.width_eval_rank
+      final_model.width_ref_rank
     );
   }
 
