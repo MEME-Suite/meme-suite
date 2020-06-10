@@ -85,8 +85,23 @@
   </script>
 </head>
 <body>
+
   <h2>MEME Suite Releases</h2>
-  <p>This is a listing of the MEME Suite releases listed newest to oldest.</p>
+  <p>You can dowload and install the MEME Suite software in three different ways:
+    <ol>
+      <li>As a <a href="https://www.docker.com/get-started" target="_blank">containerized Docker app</a>
+  	for macOS or Windows by clicking <a href="https://hub.docker.com/r/memesuite/memesuite" target="_blank">here</a>.
+        The Docker container includes the current Motif and GOMo databases, but not the T-Gene
+        database or sequence databases.</li>
+      <li>On macOS using <a href=https://www.macports.org>MacPorts</a>.
+  If you have MacPorts installed, run 
+  <code>port install memesuite</code> to download and install the
+  MEME Suite command line tools.
+      <li>As source code for macOS, Linux or Cygwin.  The source code releases
+	are listed below, newest to oldest.</li>
+    </ol>
+  </p>
+
   <h3>Databases</h3>
   <p>These are the motif databases, GOMo seqence databases and T-Gene 
   Histone+Expression databases used on the MEME Suite websites.
@@ -99,17 +114,6 @@
   </ul>
   
   <h3>MEME Suite Software</h3>
-  The MEME Suite software is available on MacOS via the 
-  <a href="https://macports.org">MacPorts</a> package manager.
-  If you have MacPorts installed,
-  run <code>port install memesuite</code> to download and install the
-  MEME Suite command line tools.
-
-  The compiled software is also available as a Docker container from
-  <a href="https://hub.docker.com/r/memesuite/memesuite">Doccker Hub</a>.
-  The container provides both a local copy of the MEME Suite web site,
-  and access to the MEME Suite command line tools.
-
   <p>These releases include the complete source code of the MEME Suite which
   can be compiled to run on OS X or Linux. They can be compiled on a Windows PC
   using a virtual machine (running Linux) or a Cygwin install.</p>
