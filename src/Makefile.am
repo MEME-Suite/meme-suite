@@ -89,6 +89,7 @@ UTILITIES = \
   glam2mask \
   gomo_highlight \
   import-html-template \
+	index_fasta_file \
   llr \
   meme2alph \
   meme2images \
@@ -233,7 +234,7 @@ libcommon_la_SOURCES = \
   xlate-in.c \
   xml-out.c \
   xml-util.c \
-  inputmultiseq.c \ 
+  inputmultiseq.c \
   st_access.c \
   st_clock.c \
   st_construct.c \
@@ -405,6 +406,10 @@ gomo_highlight_SOURCES = gomo_highlight.c
 import_html_template_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
 import_html_template_SOURCES = import-html-template.c
+
+index_fasta_file_CFLAGS = $(AM_CFLAGS) 
+index_fasta_file_LDADD = libcommon.la
+index_fasta_file_SOURCES = index-fasta-file.c
 
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS)
