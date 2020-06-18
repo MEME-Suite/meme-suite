@@ -126,8 +126,11 @@ char *DEFAULT_PROT_MMR = "0.25,0.3,0.35";
 const int DEFAULT_MAXNEG = 0;
 const double DEFAULT_HOFRACT = 0.10;
 const int DEFAULT_SEED = 0;
-const double DEFAULT_PVALUE = 0.5;
-const double DEFAULT_LOG_PVALUE = -0.693147180559945; 	// log(0.5)
+//FIXME
+//const double DEFAULT_PVALUE = 0.5;
+//const double DEFAULT_LOG_PVALUE = -0.693147180559945; 	// log(0.5)
+const double DEFAULT_PVALUE = 1;
+const double DEFAULT_LOG_PVALUE = 0;
 
 // The alphabets.
 char *DNA = "ACGT";
@@ -284,16 +287,59 @@ int COMPINDEX[MAX_ALENGTH+1];
     } \
   }
 
+// Print the MOTIF in MEME format. Prints the
+// hold-out p-value in the "P=" field (the "E=" field in MEME output).
+#define PRINT_MOTIF(model, motifno, text, mmr, stream) \
+  { \
+    int i, j; \
+    double m4, e4, prec=1; \
+    exp10_logx((model)->ho_log_pvalue/log(10), m4, e4, prec); \
+    fprintf((stream), "MOTIF %s%d-%g-%*.*s\n", (text), (motifno), (mmr), (model)->width, (model)->width, (model)->seed); \
+    fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f\n", \
+      (model)->alen, (model)->width, (model)->pos_count, m4, e4); \
+    for (j=0; j<(model)->width; j++) { \
+      for (i=0; i<(model)->alen; i++) { \
+        fprintf((stream), " %.6f", (model)->probs[i][j]); \
+      } \
+      fprintf((stream), "\n"); \
+    } \
+    fprintf((stream), "\n"); \
+    fflush(stream); \
+  }
+
+#ifdef OBSOLETE
 // Print the MOTIF in MEME format. Prints the unbiased
 // hold-out p-value in the "P=" field (the "E=" field in MEME output).
 #define PRINT_MOTIF(model, motifno, text, mmr, stream) \
   { \
     int i, j; \
     double m4, e4, prec=1; \
-    exp10_logx((model)->ho_log_pvalue_unbiased/log(10), m4, e4, prec); \
+    exp10_logx((model)->ho_log_pvalue/log(10), m4, e4, prec); \
     fprintf((stream), "MOTIF %s%d-%g-%*.*s\n", (text), (motifno), (mmr), (model)->width, (model)->width, (model)->seed); \
-    fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f\n", \
-      (model)->alen, (model)->width, (model)->pos_count, m4, e4); \
+    if ((model)->objfun == DE) { \
+      if ((model)->use_binomial) { \
+	fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f ho_pos %d ho_neg %d ho_bern %g tr_pos %d (%.2f%%) tr_neg %d (%.2f%%)\n", \
+	  (model)->alen, (model)->width, (model)->pos_count, m4, e4, \
+          (model)->ho_pos_count, (model)->ho_neg_count, (model)->ho_bernoulli, \
+          (model)->pos_count, (double)(model)->pos_count/(model)->npos, \
+          (model)->neg_count, (double)(model)->neg_count/(model)->nneg \
+        ); \
+      } else { \
+	fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f ho_pos %d ho_neg %d tr_pos %d (%.2f%%) tr_neg %d (%.2f%%)\n", \
+	  (model)->alen, (model)->width, (model)->pos_count, m4, e4, \
+          (model)->ho_pos_count, (model)->ho_neg_count, \
+          (model)->pos_count, (double)(model)->pos_count/(model)->npos, \
+          (model)->neg_count, (double)(model)->neg_count/(model)->nneg \
+        ); \
+      } \
+    } else { \
+      fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f ho_pos %d ho_dtc %g tr_pos %d (%.2f%%) tr_dtc %g\n", \
+	(model)->alen, (model)->width, (model)->pos_count, m4, e4, \
+	(model)->ho_pos_count, (model)->ho_dtc, \
+	(model)->pos_count, (double)(model)->pos_count/(model)->npos, \
+	(model)->dtc \
+      ); \
+    } \
     for (j=0; j<(model)->width; j++) { \
       for (i=0; i<(model)->alen; i++) { \
 	fprintf((stream), " %.6f", (model)->probs[i][j]); \
@@ -303,6 +349,7 @@ int COMPINDEX[MAX_ALENGTH+1];
     fprintf((stream), "\n"); \
     fflush(stream); \
   }
+#endif
 
 void print_streme_header(
   ALPH_T *alph,
@@ -368,6 +415,27 @@ void print_streme_header(
   (rc_head) = (multiseq)->sequence + rc_seqstart + (seqlen - (pos) - (node_maxdepth)); \
 }
 
+//
+// Compute the p-value of a set of sites.
+//
+#define get_pvalue(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, dtc_sum, w, len, text) \
+  { \
+    if ((objfun) == DE) { \
+      (log_pvalue) = (use_binomial) ? \
+	/* DE: Binomial Test */ \
+	log_betai((pos_count), (neg_count) + 1, (bernoulli)) : \
+	/* DE: Fisher Exact Test */ \
+	getLogFETPvalue((pos_count), (npos), (neg_count), (nneg), False); \
+    } else if ((objfun) == CD) { \
+      (log_pvalue) = \
+        /* CD: Cumulative Bates distribution */ \
+	(pos_count > 0) ? get_dtc_log_pv((dtc_sum)/(pos_count), (pos_count), (w), (len)) : 0; \
+    } else { \
+      fprintf(stderr, "ERROR: unknown objfun in %s\n", text); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
 // Motif Site
 typedef struct {
   Uint seqno;		// input sequence number of site
@@ -396,22 +464,28 @@ typedef struct {
   double exp_pr_model[MAX_WIDTH+1];		// E_bkg[Pr_model(word)]
   double exp_pr_bkg[MAX_WIDTH+1];		// E_bkg[Pr_bkg(word)]
   double gamma;					// probability that positive sequence has a site
+  Uint npos;					// number of positive primary sequences
+  Uint nneg;					// number of negative primary sequences
   Uint pos_count;				// best number of positives
   Uint neg_count;				// best number of negatives
+  double bernoulli;				// Bernoulli probability for binomial test
   double dtc;					// mean distance from site center to sequence center
   Site *sites;					// sorted list of positive and negative sites
   Uint nsites;					// length of sites list
   double score_threshold;			// best threshold for separating pos and neg sites
   double min_possible_score;			// the minimum possible score of the PSSM
   double train_log_pvalue;			// best p-value on training set
-  Uint ho_pos_count_unbiased;			// best number of hold-out positives
-  Uint ho_neg_count_unbiased;			// best number of hold-out positives
-  double ho_dtc_unbiased;			// best hold-out mean distance from site center to sequence center
-  double ho_log_pvalue_unbiased;		// best p-value on hold out set
-  double wgt_pos_matches;
-  double wgt_neg_matches;
-  double wgt_dtc;
-  double wgt_log_pvalue;			// best approximate p-value on training set
+  Uint ho_pos_count;				// best number of hold-out positives
+  Uint ho_neg_count;				// best number of hold-out negatives 
+  double ho_bernoulli;				// Bernoulli probability for binomial test on hold-out sequences
+  double ho_dtc;				// best hold-out mean distance from site center to sequence center
+  double ho_log_pvalue;				// best p-value on hold out set
+  double wgt_pos_matches;			// PBM approximate positive matches
+  double wgt_neg_matches;			// PBM approximate negative matches
+  double wgt_dtc;				// PBM approximate mean distance to center
+  double wgt_log_pvalue;			// PBM best approximate p-value on training set
+  OBJFUN_T objfun;				// objective function
+  BOOL use_binomial;				// use Binomial test with objfun==DE
 } Model;
 
 // To hold current depth and number of errors during MODEL approximate matching.
@@ -493,7 +567,6 @@ typedef struct options {
   int seed;				// random seed for choosing hold-out set
 //
   Arraydouble mmr;			// derived option
-  BOOL use_binomial;			// use Cumulative binomial, not Fisher Exact Test
 } STREME_OPTIONS_T;
 
 // For memesuite programs.
@@ -542,7 +615,7 @@ static void usage(char *format, ...) {
     "     --niter <niter>          maximum refinement iterations per seed;\n"
     "                              default: %d\n"
     "     --nmotifs <nmotifs>      stop if <nmotifs> motifs have been output;\n"
-    "                              overrides --pvt;\n"
+    "                              overrides --pvt if > 0, ignored if 0;\n"
     "                              default: %d\n"
     "     --pvt <pvt>              stop if hold-out p-value greater than <pvt>;\n"
     "                              overrides --nmotifs;\n"
@@ -716,7 +789,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_NMOTIFS:
         options->nmotifs = atoi(optarg);
-        options->pvt = DEFAULT_PVT;
+        if (options->nmotifs > 0) options->pvt = DEFAULT_PVT;
         break;
       case OPT_MMR:
 	options->mmr_string = optarg;
@@ -866,12 +939,22 @@ void append_rc_to_multiseq ( Multiseq *multiseq )
 //
 // Append the negative sequences to the end
 // of the positive sequences in a multisequence object.
+// If the average length of the negative sequences is longer,
+// they are centrally trimmed to have the same average length.
 //
-void append_to_multiseq(Multiseq *multiseq, Multiseq *multiseq2)
-{
+void append_to_multiseq(
+  Multiseq *multiseq, 		// old sequences
+  Multiseq *multiseq2		// sequences to append
+) {
   int i;
   Uint numofsequences = multiseq->numofsequences + multiseq2->numofsequences;
   Uint totallength = multiseq->totallength + multiseq2->totallength + 1;
+  Uint neglength;
+
+  // Trim the second set of sequences if they are longer (on average).
+  double avglen = (multiseq->totallength - multiseq->numofsequences + 1.0) / multiseq->numofsequences;
+  double avglen2 = (multiseq2->totallength - multiseq2->numofsequences + 1.0) / multiseq2->numofsequences;
+  double trim_fraction = (avglen2 > avglen) ? avglen/avglen2 : 1;
 
   // Append the new sequence descriptions.
   Uint index_offset = TOPINDEXARRAY(&(multiseq->descspace), Uchar) + 1;
@@ -891,17 +974,48 @@ void append_to_multiseq(Multiseq *multiseq, Multiseq *multiseq2)
   // Increase the size of the sequence (original may be memory mapped).
   Uchar *sequence = (Uchar *) malloc((totallength) * sizeof(Uchar));
   addspace(totallength*sizeof(Uchar));
+  // Copy the old sequence into the new space.
   memcpy(sequence, multiseq->sequence, multiseq->totallength*sizeof(Uchar));
   if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
   multiseq->sequence = sequence;
   sequence += multiseq->totallength;
-  *sequence++ = SEPARATOR;
-  memcpy(sequence, multiseq2->sequence, multiseq2->totallength*sizeof(Uchar));
 
-  // Append the markpos for the new sequences.
+  // Append a separator after the old sequences and mark it.
+  *sequence++ = SEPARATOR;
   PUSHARRAY(&multiseq->markpos, Uint, 128, multiseq->totallength);
-  for (i=0; i<multiseq2->numofsequences-1; i++) {
-    PUSHARRAY(&multiseq->markpos, Uint, 128, multiseq->totallength + *(PEEKARRAY(&multiseq2->markpos, i, Uint)) + 1);
+  
+  // Append the new sequence to the new space, trimming if requested.
+  if (trim_fraction == 1) {
+    // Not trimming the new sequences.
+    memcpy(sequence, multiseq2->sequence, multiseq2->totallength*sizeof(Uchar));
+    // Append the markpos for each of the new sequences.
+    for (i=0; i<multiseq2->numofsequences-1; i++) {
+      PUSHARRAY(&multiseq->markpos, Uint, 128, multiseq->totallength + *(PEEKARRAY(&multiseq2->markpos, i, Uint)) + 1);
+    }
+    multiseq->neg_length = multiseq2->totallength;
+  } else {
+    // Trimming the new sequences.
+    totallength = multiseq->totallength + 1;
+    Uint seqno;
+    for (seqno = 0; seqno < multiseq2->numofsequences; seqno++) {
+      // Get the a pointer to the sequence and its length.
+      Uint seqstart = (seqno == 0) ? 0 : *(PEEKARRAY(&multiseq2->markpos, seqno-1, Uint)) + 1;
+      Uint *markposptr = PEEKARRAY(&multiseq2->markpos, seqno, Uint);
+      Uint seqend = (markposptr == NULL) ? multiseq2->totallength : *markposptr;
+      Uint seqlen = seqend - seqstart;
+      Uint trimlen = MAX(1, trim_fraction * seqlen + 0.5);
+      // Trim keeping the center of the new sequence and append it.
+      Uint offset = (seqlen - trimlen)/2.0;
+      memcpy(sequence, multiseq2->sequence + seqstart + offset, trimlen*sizeof(Uchar));
+      sequence += trimlen;
+      totallength += trimlen;
+      // Add a separator and mark it unless this is the last sequence.
+      if (seqno < multiseq2->numofsequences-1) {
+	*sequence++ = SEPARATOR;
+	PUSHARRAY(&multiseq->markpos, Uint, 128, totallength++);
+      }
+    }
+    multiseq->neg_length = totallength - multiseq->totallength - 1;
   }
 
   multiseq->totallength = totallength;
@@ -955,7 +1069,7 @@ void set_multiseq_background(
 //
 Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
   Countstate *cnt_state = (Countstate *) info;
-  double avg_seqlen = cnt_state->multiseq->avg_seqlen;
+  double avg_poslen = cnt_state->multiseq->avg_poslen;
   Branchinfo branchinfo;
   Uint nodeheadposition = leafnumber;
 
@@ -1002,7 +1116,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
 	    // Add the distance from site to sequence center to the ancestor's sum.
 	    // Note that we are assumming all sequences have the same length.
 	    //CD: note that only the one site's distance gets counted per sequence.
-	    dtc = fabs(pos - avg_seqlen/2);
+	    dtc = fabs(pos - avg_poslen/2);
 	    ancestorstdptr->dtc_sum += dtc;
 	  }
         }
@@ -1161,10 +1275,12 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 {
   Countstate *cnt_state = (Countstate *) info;
   Multiseq *multiseq = cnt_state->multiseq;
-  double avg_seqlen = multiseq->avg_seqlen;
+  double avg_poslen = multiseq->avg_poslen;
   BOOL do_rc = multiseq->do_rc;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
+  BOOL use_binomial = multiseq->use_binomial;
+  double bernoulli  = multiseq->bernoulli;
   Branchinfo branchinfo;
   Uint node_mindepth=0, node_maxdepth=0;
   int i, j, w;
@@ -1254,17 +1370,19 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 
       // Compute the p-value of valid node and save it in the index if is not to shallow.
       if (node_is_valid && node_maxdepth >= cnt_state->mindepth) {
-        if (cnt_state->objfun == DE) {
-          // DE: Fisher Exact Test
-	  nodestdptr->log_pvalue = getLogFETPvalue(nodestdptr->pos_count, npos, nodestdptr->neg_count, nneg, False);
-        } else if (cnt_state->objfun == CD) {
-          // CD: Cumlative Bates distribution
-          nodestdptr->log_pvalue = 
-            get_dtc_log_pv(nodestdptr->dtc_sum/nodestdptr->pos_count, nodestdptr->pos_count, node_maxdepth, avg_seqlen);
-        } else {
-          fprintf(stderr, "ERROR: unknown objfun in cnt_processbranch2\n");
-          exit(EXIT_FAILURE);
-        }
+        get_pvalue(
+          nodestdptr->log_pvalue, 
+          cnt_state->objfun, 
+          use_binomial, nodestdptr->pos_count, 
+          nodestdptr->neg_count, 
+          npos, 
+          nneg, 
+          bernoulli, 
+          nodestdptr->dtc_sum, 
+          node_maxdepth, 
+          avg_poslen, 
+          "cnt_processbranch2"
+        );
 	PUSHARRAY(&(cnt_state->valid_node_indices), Uint, 128, subtreeindex);
       }
 
@@ -1551,7 +1669,9 @@ Pbmdata *penalty_based_matching(
   BOOL do_rc = multiseq->do_rc;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
-  double avg_seqlen = multiseq->avg_seqlen;
+  double avg_poslen = multiseq->avg_poslen;
+  double avg_neglen = multiseq->avg_neglen;
+  BOOL use_binomial = multiseq->use_binomial;
 
   // Check that call is legal.
   if (update && minwidth != maxwidth) {
@@ -1617,11 +1737,15 @@ Pbmdata *penalty_based_matching(
   //
   for (w=minwidth; w<=maxwidth; w++) {
     Uint num_matching_nodes = TOPINDEXARRAY(&(matching_nodes[w]), Subtreedataptr) + 1;
+    double possites = npos * (avg_poslen - w + 1);
+    double negsites = nneg * (avg_neglen - w + 1);
+    double bernoulli = use_binomial ? possites / (possites + negsites) : -1;
 
     // Check that there are words of width w.
     if (num_matching_nodes == 0) continue;
 
-    wgt_pos_matches[w] = wgt_neg_matches[w] = PBM_COUNT_PRIOR;
+    wgt_pos_matches[w] = PBM_COUNT_PRIOR;
+    if (wgt_neg_matches) wgt_neg_matches[w] = PBM_COUNT_PRIOR;
     if (objfun == CD) wgt_dtc_sum[w] = 0;
     model->width = w;
 
@@ -1731,17 +1855,20 @@ Pbmdata *penalty_based_matching(
     } // matching node
 
     // Compute the (approximate based on wgt) training set p-value.
-    if (objfun == DE) {
-      // Fisher Exact Test
-      wgt_log_pvalues[w] = getLogFETPvalue(wgt_pos_matches[w], npos+PBM_COUNT_PRIOR, 
-	wgt_neg_matches[w], nneg+PBM_COUNT_PRIOR, False);
-    } else if (objfun == CD) {
-      // Cumulative Bates distribution
-      wgt_log_pvalues[w] = get_dtc_log_pv(wgt_dtc_sum[w]/wgt_pos_matches[w], wgt_pos_matches[w], w, avg_seqlen);
-    } else {
-      fprintf(stderr, "ERROR: Unknown value of objective function in penalty_based_matching.\n"); 
-      exit(EXIT_FAILURE);
-    }
+    get_pvalue(
+      wgt_log_pvalues[w], 
+      objfun, 
+      use_binomial, 
+      wgt_pos_matches[w],
+      wgt_neg_matches[w], 
+      npos+PBM_COUNT_PRIOR, 
+      nneg+PBM_COUNT_PRIOR, 
+      bernoulli, 
+      wgt_dtc_sum[w], 
+      w, 
+      avg_poslen, 
+      "penalty_based_matching"
+    );
 
     // Check that the number of weighted matches is > 0 to avoid
     // gamma == 0 causing log(0) below.
@@ -1944,8 +2071,8 @@ Multiseq *read_pos_neg_seqs(
   // Set the background frequencies.
   set_multiseq_background(multiseq, alph, do_rc);
 
-  // Get the negative sequences and append them to the positive sequences.
-  if (options->objfun != CD) {
+  // Get the primary negative sequences.
+  if (options->objfun == DE) {
     // Read in the primary negative sequences.
     if (negfile == NULL) negfile = posfile;
     if (read_fasta_to_multiseq(negmultiseq, (ho_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile, alph) != 0) { 
@@ -1975,9 +2102,9 @@ Multiseq *read_pos_neg_seqs(
 	kmer, multiseq->numofsequences, ho_multiseq ? ho_multiseq->numofsequences : 0);
     }
 
-    // Append the primary negative sequences to the primary positive sequences.
+    // Append the primary negative sequences to the primary positive sequences
+    // trimming the negatives if they have longer average length.
     append_to_multiseq(multiseq, negmultiseq);
-    multiseq->neg_length = negmultiseq->totallength;
     freemultiseq(negmultiseq);
     // Append the hold-out negative sequences to the hold-out primary positive sequences.
     if (ho_multiseq) {
@@ -2033,6 +2160,7 @@ Multiseq *read_pos_neg_seqs(
   // minimum and maximum lengths.
   Uint seqno;
   int i;
+  BOOL use_binomial = False;
   for (i=0; i<2; i++) {
     Multiseq *mseq = (i==0) ? multiseq : ho_multiseq;
     if (! mseq) continue;
@@ -2057,16 +2185,30 @@ Multiseq *read_pos_neg_seqs(
         if (seqlen > mseq->max_neglen) mseq->max_neglen = seqlen;
       }
     }
-    // Get the average length of positive sequences.
-    if (mseq->min_poslen == mseq->max_poslen) {
-      // All positive sequences have the same length.
-      mseq->avg_seqlen = mseq->min_poslen;
-    } else {
-      // Account for separators between sequences in computing average positive length.
-      mseq->avg_seqlen = (mseq->pos_length - mseq->npos + 1.0) / mseq->npos;
+    // Get the average lengths of positive and negative sequences.
+    // Account for separators between sequences in computing average sequence length.
+    mseq->avg_poslen = (mseq->pos_length - mseq->npos + 1.0) / mseq->npos;
+    mseq->avg_neglen = mseq->nneg ? (mseq->neg_length - mseq->nneg + 1.0) / mseq->nneg : 0;
+
+    // Use Binomial Test or Fisher Exact Test with DE objective function?
+    // We use the Fisher Exact Test unless the average lengths of
+    // the positive and negative sequences differ by >= 0.01% of the length
+    // of the positives.
+    if (options->objfun == DE) {
+      double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
+      if (use_binomial || diff >= 0.0001) {
+        use_binomial = True;
+	// Note: this is a compromise over all motif widths.
+        double avg_w = (options->minwidth + options->maxwidth) / 2.0;
+	double possites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
+	double negsites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
+	mseq->bernoulli = use_binomial ? possites / (possites + negsites) : -1;
+      } else {
+	mseq->bernoulli = -1;
+      }
     }
   }
-
+ 
   // Check that sequence lengths are OK for objective function.
   if (options->objfun == CD && 
     (
@@ -2078,17 +2220,26 @@ Multiseq *read_pos_neg_seqs(
     exit(EXIT_FAILURE);
   }
 
-  // Use Cumulative binomial distribution?
-  // We use the Fisher Exact Test if the negative sequences
-  // are created by STREME, or if all positive and negative sequences
-  // have the same length.
-  options->use_binomial = False;
+  // Announce how p-values are computed.
   if (options->objfun == DE) {
-    if (negfile != posfile || 
-      multiseq->min_poslen != multiseq->max_poslen ||
-      multiseq->min_neglen != multiseq->max_neglen ||
-      multiseq->min_poslen != multiseq->min_neglen
-    ) options->use_binomial = True;
+    multiseq->use_binomial = use_binomial;
+    if (ho_multiseq) ho_multiseq->use_binomial = use_binomial;
+    if (use_binomial) {
+      fprintf(stderr, "# Using Binomial test for p-values because positive and negative sequences\n"
+                      "# have different average lengths: %g vs. %g\n",
+        multiseq->avg_poslen, multiseq->avg_neglen);
+      fprintf(stderr, "# WARNING: p-values will be inaccurate if positive and negative\n"
+                      "#          sequences have different length distributions.\n");
+    } else {
+      fprintf(stderr, "# Using Fisher Exact test for p-values.\n");
+      if (ho_multiseq && (ho_multiseq->avg_poslen > ho_multiseq->avg_neglen)) {
+        fprintf(stderr, "# WARNING: p-values may be too small because positive hold-out sequences\n"
+                        "#          are longer on average than negative hold-out sequences: %g > %g.\n",
+          ho_multiseq->avg_poslen, ho_multiseq->avg_neglen);
+      }
+    }
+  } else if (options->objfun == CD) {
+    fprintf(stderr, "# Using Cumulative Bates distribution for p-values.\n");
   }
 
   *ho_multiseq_ptr = ho_multiseq;
@@ -2096,7 +2247,7 @@ Multiseq *read_pos_neg_seqs(
 } // read_pos_neg_seqs
 
 // For each node up to maxdepth, add counts of positive and negative sequences below it,
-// and the Fisher p-value.  Return the valid nodes, sorted by log_pvalue.
+// and the objective function p-value.  Return the valid nodes, sorted by log_pvalue.
 // A node is valid if:
 //   1) it is not the root;
 //   2) it is not deeper than maxdepth
@@ -2238,14 +2389,19 @@ void score_model_pssm(
   double log_pvalue;
   double score_threshold = model->score_threshold;
   BOOL do_rc = multiseq->do_rc;
-  double avg_seqlen = multiseq->avg_seqlen;
+  double avg_poslen = multiseq->avg_poslen;
+  double avg_neglen = multiseq->avg_neglen;
   Uint npos = multiseq->npos;
   Uint nneg = multiseq->nneg;
   Uint ntot = npos + nneg;
+  BOOL use_binomial = multiseq->use_binomial;
   Uint w = model->width;
   Uint alen = model->alen;
   Uint nsites = 0;
   Site *sites = (Site *) malloc(ntot * sizeof(Site));
+  double possites = npos * (avg_poslen - w + 1);
+  double negsites = nneg * (avg_neglen - w + 1);
+  double bernoulli = use_binomial ? possites / (possites + negsites) : -1;
 
   // Convert PSPM to PSSM.  Don't redo for the hold-out set.
   // This is important because the multiseq->background is different.
@@ -2314,16 +2470,17 @@ void score_model_pssm(
       sites[nsites].score = best_score;
       sites[nsites].strand = best_strand;
       sites[nsites].is_positive = (seqno < npos);
-      sites[nsites].dtc = fabs(best_pos - (avg_seqlen + w)/2.0) + 0.5;
+      sites[nsites].dtc = fabs(best_pos - (avg_poslen + w)/2.0) + 0.5;
       nsites++;
     }
   } // seqno
 
   // Sort the sites by decreasing score
-  // breaking ties by placing negative sites first.
+  // breaking ties by placing negative sites first
+  // so that p-values will be conservative.
   qsort(sites, nsites, sizeof(Site), compare_site_score);
   
-  // Find the best split point in terms of Fisher Exact Test p-value
+  // Find the best split point in terms of the objective function
   // or use the given score threshold.
   Uint pos_count=0, neg_count=0, best_pos_count=0, best_neg_count=0;
   Uint unbiased_pos_count=0, unbiased_neg_count=0;
@@ -2338,7 +2495,9 @@ void score_model_pssm(
       unbiased_pos_count = pos_count;
       unbiased_neg_count = neg_count;
       unbiased_dtc_sum = dtc_sum;
-      // See if we have passed the score threshold.
+      // See if we have passed the score threshold (and that
+      // we have at least the minimum number of sites to allow
+      // p-values < 1e-3).
       if (sites[i].score < score_threshold) break;
     }
     // Update the counts.
@@ -2357,7 +2516,7 @@ void score_model_pssm(
         i==nsites-1 || // last site
         sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
       ) {
-	log_pvalue = get_dtc_log_pv(dtc_sum/pos_count, pos_count, w, avg_seqlen);
+        get_pvalue(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0, dtc_sum, w, avg_poslen, "score_model_pssm");
       }
     } else if (objfun == DE) {
       // DE:
@@ -2373,7 +2532,7 @@ void score_model_pssm(
 	  sites[i+1].score <= 0 // next site's log-odds is not greater than 0
 	)
       ) {
-	log_pvalue = getLogFETPvalue(pos_count, npos, neg_count, nneg, False);
+        get_pvalue(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, "score_model_pssm");
       }
     } // p-value
 
@@ -2388,25 +2547,25 @@ void score_model_pssm(
     } // find_score_threshold
   } // site
 
+  //
+  // Record the counts and the p-value in the model.
+  //
   if (is_ho) {
-    model->ho_pos_count_unbiased = unbiased_pos_count;
-    model->ho_neg_count_unbiased = unbiased_neg_count;
-    model->ho_dtc_unbiased = unbiased_dtc_sum/unbiased_pos_count;
-    model->ho_log_pvalue_unbiased = (objfun == DE) ? 
-      getLogFETPvalue(unbiased_pos_count, npos, unbiased_neg_count, nneg, False) :
-      (objfun == CD) ?
-        get_dtc_log_pv(unbiased_dtc_sum/unbiased_pos_count, unbiased_pos_count, w, avg_seqlen) :
-        0;
+    model->ho_pos_count = unbiased_pos_count;
+    model->ho_neg_count = unbiased_neg_count;
+    model->ho_dtc = unbiased_pos_count > 0 ? unbiased_dtc_sum/unbiased_pos_count : -1;
+
+    get_pvalue(model->ho_log_pvalue, objfun, use_binomial, 
+      unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
+      unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)");
   } else {
     model->pos_count = best_pos_count;
     model->neg_count = best_neg_count;
-    model->dtc = best_dtc_sum/best_pos_count;
+    model->dtc = (best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
     model->score_threshold = best_score_threshold;
-    model->train_log_pvalue = (objfun == DE) ?
-      getLogFETPvalue(best_pos_count, npos, best_neg_count, nneg, False) :
-      (objfun == CD) ?
-        get_dtc_log_pv(best_dtc_sum/best_pos_count, best_pos_count, w, avg_seqlen) :
-        0;
+    get_pvalue(model->train_log_pvalue, objfun, use_binomial, 
+      best_pos_count, best_neg_count, npos, nneg, bernoulli, 
+      best_dtc_sum, w, avg_poslen, "score_model_pssm (train)");
   }
 
   // Save the sites in the model for erasing later.
@@ -2523,6 +2682,12 @@ void evaluate_initial_seeds(
       w++) /*empty*/;
     w--;
 
+    // Skip seed if it can't be extended to at least minwidth.
+    if (w < minwidth) {
+      n_initial_seeds[seed->max_width]++;
+      continue;
+    }
+
     // Finish initializing the search state.
     srch_state->search_word = seed_word;	// initial word being matched
     srch_state->mindepth = seed->min_width;	// minimum width to match; seeds can be smaller than options->minwidth
@@ -2573,6 +2738,7 @@ Model iterative_refinement(
   Suffixtree *stree = srch_state->stree;		// the suffix tree
   Multiseq *multiseq = srch_state->multiseq;		// the primary positive and negative sequences
   Multiseq *ho_multiseq = srch_state->ho_multiseq;	// the hold-out positive and negative sequences
+  BOOL use_binomial = multiseq->use_binomial;		// use the binomial distribution
   Model *model = srch_state->model;			// the model
   int niter = options->niter;				// maximum number of refinement iterations
   Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
@@ -2648,13 +2814,6 @@ Model iterative_refinement(
     fprintf(stderr, "#   Refining evaluated seed %d: %*.*s wgt_log_pvalue %g initial gamma %g mmr %g\n", 
       num_refined_seeds, w,w, search_word, evaluated_seed->wgt_log_pvalue, gamma, mmr);
 
-#ifdef OBSOLETE
-    // Save a copy of the 0/1 model and compute the training set p-value of it
-    // for a sanity check on the refinement process later.
-    Model model01 = *model;
-    score_model_pssm(options, multiseq, &model01, True, True, False);
-#endif
-
     // Iteratively refine the best seed MODEL.
     double wgt_log_pvalue = 0;
     for (iter=0; iter<niter; iter++) {
@@ -2674,17 +2833,8 @@ Model iterative_refinement(
 
     // Score the primary sequences using the PSSM to find the best site in each
     // and the best threshold to separate positives and negatives.
-    // Compute Fisher p-value of motif.  Save the sites in the model.
+    // Compute objective function p-value of motif.  Save the sites in the model.
     score_model_pssm(options, multiseq, model, True, True, False);
-
-#ifdef OBSOLETE
-    // Do a sanity check to see if the model improved at all based
-    // on the training set p-value.
-    if (model->train_log_pvalue > model01.train_log_pvalue) {
-      fprintf(stderr, "No improvement.\n");
-      *model = model01;
-    }
-#endif
 
     // Score the model on the hold-out sequences.
     if (ho_multiseq) {
@@ -2693,31 +2843,42 @@ Model iterative_refinement(
       score_model_pssm(options, ho_multiseq, model, False, False, True);
     } else {
       // Set the p-value if there is no hold-out set.
-      model->ho_log_pvalue_unbiased = DEFAULT_LOG_PVALUE;
+      model->ho_log_pvalue = DEFAULT_LOG_PVALUE;
     }
     // Print the best model for the current width.
     double m1, e1, m2, e2, m3, e3, m4, e4, prec=1;
     exp10_logx(wgt_log_pvalue/log(10), m1, e1, prec);
     exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
-    exp10_logx(model->ho_log_pvalue_unbiased/log(10), m4, e4, prec);
+    exp10_logx(model->ho_log_pvalue/log(10), m4, e4, prec);
     if (options->objfun == CD) {
       fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f ho_pos %d ho_dtc %.1f ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
 	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
 	seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
 	model->wgt_pos_matches, model->wgt_dtc, model->gamma,
 	m1, e1, model->pos_count, model->dtc, m2, e2, 
-	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_dtc_unbiased : 0, m4, e4,
+	model->ho_pos_count, model->ho_dtc, m4, e4,
 	model->width_ref_rank
       );
     } else {
-      fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
-	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
-	seed->pos_count, seed->neg_count, seed->log_pvalue,
-	model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
-	m1, e1, model->pos_count, model->neg_count, m2, e2, 
-	ho_multiseq ? model->ho_pos_count_unbiased : 0, ho_multiseq ? model->ho_neg_count_unbiased : 0, m4, e4,
-	model->width_ref_rank
-      );
+      if (use_binomial) {
+	fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_bern %g tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_bern %g ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
+	  motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
+	  seed->pos_count, seed->neg_count, seed->log_pvalue,
+	  model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
+	  m1, e1, model->pos_count, model->neg_count, multiseq->bernoulli, m2, e2, 
+	  model->ho_pos_count, model->ho_neg_count, model->ho_bernoulli, m4, e4,
+	  model->width_ref_rank
+	);
+      } else {
+	fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f ho_pos %d ho_neg %d ho_pv %3.1fe%+04.0f width_ref_rank %d\n",
+	  motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
+	  seed->pos_count, seed->neg_count, seed->log_pvalue,
+	  model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
+	  m1, e1, model->pos_count, model->neg_count, m2, e2, 
+	  model->ho_pos_count, model->ho_neg_count, m4, e4,
+	  model->width_ref_rank
+	);
+      }
     }
 
     // Print candidate motifs if requested.
@@ -2764,8 +2925,15 @@ Model find_best_model(
   Model model, final_model;
   model.alph = options->alph;
   model.alen = alph_size_core(model.alph);	// for convenience
+  model.bernoulli = multiseq->bernoulli;
+  model.ho_bernoulli = ho_multiseq ? ho_multiseq->bernoulli : -1;
   // Initialize the expected probabilities under the background of words of each legal width.
   COMPUTE_EXP_PR_BKG(model, multiseq, maxwidth);
+  // Set the objective function in the model.
+  model.objfun = options->objfun;
+  model.use_binomial = multiseq->use_binomial;
+  model.npos = multiseq->npos;
+  model.nneg = multiseq->nneg;
 
   // Initialize the search state.
   Searchstate srch_state;
@@ -2803,7 +2971,7 @@ Model find_best_model(
   // Print the final motif.
   double m2, e2, m3, e3, m4, e4, prec=1;
   exp10_logx(final_model.train_log_pvalue/log(10), m2, e2, prec);
-  exp10_logx(final_model.ho_log_pvalue_unbiased/log(10), m4, e4, prec);
+  exp10_logx(final_model.ho_log_pvalue/log(10), m4, e4, prec);
   w = final_model.width;
   Uchar *seed = final_model.seed;
   if (options->objfun == CD) {
@@ -3074,12 +3242,12 @@ int main(int argc, char *argv[])
     FREEARRAY(initial_seeds, Subtreedataptr);
 
     // Output the motif model in MEME format.
-    if (options.nmotifs > 0 || exp(model.ho_log_pvalue_unbiased) <= options.pvt) {
+    if (options.nmotifs > 0 || exp(model.ho_log_pvalue) <= options.pvt) {
       PRINT_MOTIF(&model, imotif+1, "", model.mmr, stdout);
     }
 
     // Test and print the stopping criterion) {
-    if (options.nmotifs == 0 && exp(model.ho_log_pvalue_unbiased) > options.pvt) {
+    if (options.nmotifs == 0 && exp(model.ho_log_pvalue) > options.pvt) {
       fprintf(stderr, "# Stopped because p-value threshold (%g) reached.\n", options.pvt);
       break;
     } else if (options.nmotifs > 0 && imotif+1 == options.nmotifs) {

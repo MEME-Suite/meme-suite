@@ -112,11 +112,14 @@ typedef struct
   double *background;		       // 0-order background model of sequences
   Uint *seqstarts;		       // start position of each sequence
   Uint *seqlengths;		       // length of each sequence
-  double avg_seqlen;		       // average length of positive sequences
   Uint min_poslen;		       // minimum positive sequence length
   Uint min_neglen;		       // minimum negative sequence length
   Uint max_poslen;		       // maximum positive sequence length
   Uint max_neglen;		       // maximum negative sequence length
+  double avg_poslen;		       // average length of positive sequences
+  double avg_neglen;		       // average length of negative sequences
+  BOOL use_binomial;		       // use the Cumulative binomial distribution
+  double bernoulli;		       // probability of a hit in a positive sequence
 } Multiseq;                  // \Typedef{Multiseq}
 
 /*
