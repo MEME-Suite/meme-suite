@@ -62,6 +62,7 @@ NORMAL_PERL_MOD = \
   MotifUtils.pm \
   PriorUtils.pm \
   ReadFastaFile.pm \
+  StremeSAX.pm \
   TomtomSAX.pm
 
 OTHER_PERL_MOD = \
@@ -137,6 +138,7 @@ BUILT_UTILS = \
   rna2meme \
   scpd2meme \
   sites2meme \
+  streme_xml_to_html \
   taipale2meme \
   tamo2meme \
   tomtom_xml_to_html \

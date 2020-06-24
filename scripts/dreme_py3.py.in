@@ -1547,7 +1547,7 @@ def main():
                             default: only stop at E-value threshold
     -g <ngen>               number of REs to generalize; default: %d
                             Hint: Increasing <ngen> will make the motif
-                            search more thoroughly at some cost in speed.
+                            search more thorough at some cost in speed.
     -s <seed>               seed for shuffling sequences; ignored
                             if -n <filename> given; default: %d
     -verbosity <verbosity>  1..5 for varying degrees of extra output

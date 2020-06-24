@@ -590,6 +590,8 @@ static void set_motif_evalue_from_params(MTEXT_T *parser, RBTREE_T *kv_pairs,
         parser->mscope.motif->evalue = pow(10.0, log10_evalue);
       }
     }
+  } else {
+    parser->mscope.motif->evalue = -1;
   }
 }
 
@@ -1036,6 +1038,13 @@ static bool state_in_motif(MTEXT_T *parser, const char *line) {
     // parse key / value pairs
     kvpairs = parse_keyvals(parser, substr);
     set_motif_params(parser, kvpairs, "pspm", "alength", "w", "nsites", "E");
+    // Allow "P=" instead of "E=".
+    if (parser->mscope.motif->evalue < 0) {
+      set_motif_params(parser, kvpairs, "pspm", "alength", "w", "nsites", "P");
+    }
+    if (parser->mscope.motif->evalue < 0) {
+      parser->mscope.motif->evalue = parser->mscope.motif->log_evalue = 0;
+    }
     rbtree_destroy(kvpairs);
     parser->counter = 0;
     parser->state = MTEXT_IN_PSPM;

@@ -27,6 +27,8 @@
 		while preserving the position of a selected character.
 		This is useful to allow 0-order (-kmer 1) shuffling of masked sequences
 		while preserving runs of the masked character.</li>
+            <li>MEME motif text format: Now allows "P= &lt;motif p-value&gt;" in place of
+		"P= &lt;motif p-value&gt;" on the letter-probability matrix line.
           </ul>
         </li>
         <li><b>Documentation:</b>
@@ -35,6 +37,8 @@
         </li>
 	<li><b>Bug fixes:</b>
 	  <ul>
+	    <li>MAST: fixed -mev so that it works.  Also works when the motif file
+		specifies the motif p-value rather than E-value.</li>
 	  </ul>
         </li>
       </ul>

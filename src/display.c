@@ -162,7 +162,6 @@ static void print_meme_header_xml(FILE *outfile);
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset 
   DATASET *neg_dataset, // the control dataset IN 
-  int nmotifs,      // number of motifs 
   FILE* outfile     // file for output 
 );
 static void print_meme_model_xml(
@@ -1715,7 +1714,7 @@ void print_meme_file_xml(
   print_meme_header_xml(outfile);
 
   fputs("<MEME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
-  print_meme_training_set_xml(dataset, neg_dataset, nmotifs, outfile);
+  print_meme_training_set_xml(dataset, neg_dataset, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
   if (nmotifs > 0 && (dataset->n_samples <= dataset->brief)) {
@@ -1776,7 +1775,6 @@ static char* sym_equals(ALPH_T *alph, int index, STR_T *buffer) {
 static void print_meme_training_set_xml(
   DATASET *dataset, // the dataset IN 
   DATASET *neg_dataset, // the control dataset IN 
-  int nmotifs,      // number of motifs IN 
   FILE* outfile     // file for output IN 
 ) {
   int i = 0;

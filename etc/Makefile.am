@@ -56,6 +56,7 @@ SOURCE_ETC_FILES = \
   meme-chip_template.html.in \
   momo_template.html.in \
   spamo_template.html.in \
+  streme_template.html.in \
   tomtom_template.html.in \
   beadstring.xsl.in \
   constants.js.in \
@@ -118,6 +119,8 @@ NORMAL_ETC_FILES = \
   spamo_icon.png \
   spamo_template.css \
   spamo_template.js \
+  streme_template.css \
+  streme_template.js \
   template.eps \
   tomtom_icon.png \
   tomtom_template.css \
@@ -145,6 +148,7 @@ BUILT_ETC_FILES = \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \
   spamo_template.html \
+  streme_template.html \
   tomtom_template.html \
   utilities.js.xsl 
 

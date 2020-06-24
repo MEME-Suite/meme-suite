@@ -100,7 +100,7 @@ typedef struct MAST_OPTIONS {
   double e_max; // maximum sequence p-value to output 
   double m_thresh; // maximum motif p-value to output 
   double w_thresh; // maximum motif p-value--weak hits; default: m_thresh * 10
-  double log_min_ev; // minimum E-value of motifs to use 
+  double log10_max_ev; // log10 of maximum E-value of motifs to use 
   int min_seqs; // lower bound on total sequence count, allows for earlier filtering of results with a large evalue
   bool adj_hit_pvalue; // use sequence p-value for m_thresh 
   bool shuffle; // shuffle the motif columns
@@ -890,7 +890,7 @@ static ARRAYLST_T* load_motifs(
       if (!rbtree_find(opts->ids, get_motif_id(motif)) && !rbtree_find(opts->idxs, &i)) {
         goto skip_motif;
       }
-    } else if (get_motif_log_evalue(motif) >= opts->log_min_ev) {
+    } else if (get_motif_log_evalue(motif) >= opts->log10_max_ev) {
       goto skip_motif;
     }
     // check that the motif can be scaled
@@ -1817,7 +1817,8 @@ static void usage(char *format, ...) {
     "                      can be repeated\n"
     "     -c <count>     only use the first <count> motifs or all motifs\n"
     "                      when <count> is zero\n"
-    "     -mev <mev>     use only motifs with E-values less than <mev>\n"
+    "     -mev <thresh>  use only motifs with E-values (or p-values) less than\n"
+    "                      or equal to <thresh>\n"
     "     -diag <diag>   nominal order and spacing of motifs\n"
     "     -norc          do not score reverse complement DNA strand\n"
     "     -sep           score reverse complement DNA strand as a separate sequence\n"
@@ -1925,7 +1926,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
   options->first_motifs = 0;
   options->e_max = EXPECT;
   options->m_thresh = MOTIF_THRESH_DEFAULT;
-  options->log_min_ev = BIG;
+  options->log10_max_ev = BIG;
   options->min_seqs = 0;
   options->adj_hit_pvalue = false;
   options->shuffle = false;
@@ -1977,7 +1978,7 @@ static void process_arguments(int argc, char **argv, MAST_OPTIONS_T *options) {
         options->first_motifs = atoi(optarg);
         break;
       case OPT_MEV:
-        options->log_min_ev = log(atof(optarg));
+        options->log10_max_ev = log10(atof(optarg));
         break;
       case OPT_DIAG:
         options->diagram = optarg;
