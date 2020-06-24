@@ -81,6 +81,7 @@ UTILITIES = \
   dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
+	fasta-from-bed \
   fisher_exact \
   fitevd \
   gendb \
@@ -89,7 +90,7 @@ UTILITIES = \
   glam2mask \
   gomo_highlight \
   import-html-template \
-	index_fasta_file \
+	index-fasta-file \
   llr \
   meme2alph \
   meme2images \
@@ -307,6 +308,10 @@ draw_mhmm_LDADD = libcommon.la
 draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
+
+fasta_from_bed_CFLAGS = -DMAIN $(AM_CFLAGS)
+fasta_from_bed_LDADD = libcommon.la
+fasta_from_bed_SOURCES = fasta-from-bed.c
 
 fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
