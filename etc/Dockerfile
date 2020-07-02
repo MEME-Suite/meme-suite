@@ -47,7 +47,7 @@ ENV PATH ${PATH}:${ANT_HOME}/bin
 # Install Tomcat
 ENV CATALINA_HOME /opt/tomcat9
 RUN mkdir ${CATALINA_HOME} && \
-    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.33/bin/apache-tomcat-9.0.33.tar.gz && \
+    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.35/bin/apache-tomcat-9.0.35.tar.gz && \
     tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
     rm tomcat.tar.gz
  
@@ -75,7 +75,7 @@ RUN mkdir meme-src && \
                 --enable-build-libxslt \
 								--enable-webservice=${CATALINA_HOME}/opaldeploy \
  								--enable-web=http://localhost:8080/opal2/services \
-                --with-url=http://meme-suite.org && \
+                --with-url=http://localhost:8080 && \
      make &&  \
      make install && \
      cd .. && \
@@ -102,6 +102,7 @@ RUN mkdir /home/meme && \
     chown -R meme:meme /opt/tomcat9
 
 EXPOSE 8080	
+EXPOSE 8000	
 USER meme
 
 WORKDIR /opt/tomcat9

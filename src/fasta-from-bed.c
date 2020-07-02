@@ -37,32 +37,28 @@ void print_sequence_data(
   long start, 
   long end
 ) {
-  long char_counter = 0;
-  bool need_eol = false;
-  long skip_lines = start / entry->line_length_bytes;
-  long raw_position = entry->start_offset + skip_lines * entry->line_length_bytes;
-  long sequence_position = skip_lines * entry->line_length;
+  long num_lines = start / entry->line_length;
+  long position = entry->start_offset 
+    + (num_lines * entry->line_length_bytes)
+    + (start % entry->line_length);
 
+  // First line may be a partial line
+  fwrite(data+position, 1, entry->line_length - (start % entry->line_length), output);
+  position += (entry->line_length - (start % entry->line_length)) 
+    + (entry->line_length_bytes - entry->line_length);
 
-  while (sequence_position < end) {
-    if (!isspace(data[raw_position])) {
-      if (sequence_position >= start) {
-        if (char_counter >= entry->line_length) {
-            //fputc('\n', output);
-            //char_counter = 0;
-            //need_eol = false;
-        }
-        fputc(data[raw_position], output);
-        char_counter++;
-        need_eol = true;
-      }
-      sequence_position++;
-    }
-    raw_position++;
+  // Middle lines
+  num_lines = end / entry->line_length;
+  long final_position = entry->start_offset + num_lines * entry->line_length_bytes;
+  while (position < final_position) {
+    fwrite(data+position, 1, entry->line_length, output);
+    position += entry->line_length_bytes;
   }
-  if (need_eol) {
-    fputc('\n', output);
-  }
+
+  // Possible parial last line
+  fwrite(data+position, 1, end % entry->line_length, output);
+  fputs("\n", output);
+  
 }
 
 int main(int argc, char *argv[]) {

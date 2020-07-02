@@ -1,4 +1,3 @@
-git log -1 --format=%cd##
 ## Process this file with automake to produce Makefile.in
 ##
 
