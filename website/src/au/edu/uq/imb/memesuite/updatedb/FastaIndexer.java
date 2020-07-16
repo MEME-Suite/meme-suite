@@ -8,6 +8,7 @@ import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.*;
+import java.lang.Runtime;
 import java.sql.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -83,23 +84,63 @@ public class FastaIndexer {
 
   /**
    * For each genome database create an index for the FASTA file.
+   * @param dbDir the name of the database directory.
    * @param ds the DataSource.
    * @throws SQLException when the SQL doesn't work.
    */
-  private static void indexFastaFiles(SQLiteDataSource ds) throws SQLException {
+  private static void indexFastaFiles(String dbDir, SQLiteDataSource ds) throws SQLException {
     logger.log(Level.INFO, "Update tbleSequenceFile columns.");
     Connection connection = null;
     try {
       connection = ds.getConnection();
-      Statement statement = connection.createStatement();
-      ResultSet rs = statement.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
+      Statement select = connection.createStatement();
+      PreparedStatement update = connection.prepareStatement(UPDATE_FASTA_INDEX_FILE);
+
+      ResultSet rs = select.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
       while (rs.next()) {
-        String id = rs.getString(1);
+        Integer id = rs.getInt(1);
         String fastaFile = rs.getString(2);
         String indexFile = rs.getString(3);
-        System.out.println(id + "\t" + fastaFile + "\t" + "\t" + indexFile);
+        if (indexFile == null) {
+          String cmd = "index-fasta-file " + dbDir + "/" + fastaFile + " " 
+            + dbDir + "/" + fastaFile + ".fai";
+          System.out.println("Creating index for " + dbDir + fastaFile);
+          Process ps = null;
+          try {
+            ps = Runtime.getRuntime().exec(cmd);
+            ps.waitFor();
+          }
+          catch (Exception e) {
+            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + "." );
+            logger.log(Level.WARNING,  e.toString());
+          }
+          if (ps.exitValue() != 0) {
+            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + ".");
+            BufferedReader errorReader = new BufferedReader(
+            new InputStreamReader(ps.getErrorStream()));
+            String line;
+            try {
+              while ((line = errorReader.readLine()) != null) {
+                System.out.println(line);
+              }
+              errorReader.close();
+            }
+            catch (Exception e) {
+              logger.log(Level.WARNING, e.toString());
+            }
+          }
+          else {
+            update.setString(1, fastaFile + ".fai");
+            update.setInt(2, id);
+            int numChanged = update.executeUpdate();
+            if (numChanged != 1) {
+              logger.log(Level.WARNING, "Error updating record " + id.toString() + "." );
+            }
+          }
+        }
       }
-      statement.close();
+      select.close();
+      update.close();
       connection.close();
       connection = null;
     } 
@@ -314,6 +355,6 @@ public class FastaIndexer {
     logger.setUseParentHandlers(false);
 
     SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-    indexFastaFiles(ds);
+    indexFastaFiles(dbDir.toString(), ds);
   }
 }

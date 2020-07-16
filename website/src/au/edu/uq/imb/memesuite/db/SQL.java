@@ -361,6 +361,9 @@ public final class SQL {
      "AND tblSequenceFile.alphabet = 2\n" +
      "AND tblSequenceFile.listingId = tblListing.id";
 
+  public static final String UPDATE_FASTA_INDEX_FILE =
+   "UPDATE tblSequenceFile SET fileSeqIndex = ? WHERE tblSequenceFile.id = ?";
+
   public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
     "    histones, max_link_distances, expression_root, \n" + 
