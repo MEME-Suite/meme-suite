@@ -15,6 +15,13 @@ public final class SQL {
   /** Get the database schema version */
   public static final String QUERY_VERSION =
     "PRAGMA user_version";
+  // Query if sequence index file column exists
+  public static final String TEST_INDEX_FILE_COLUMN = 
+    "SELECT sql FROM sqlite_master where name = 'tblSequenceFile' ";
+  // ALTER table to add columns(s)
+  /** Add fileSeqIndex column to tblSequenceFile table **/
+  public static final String ADD_FILE_SEQ_INDEX_COLUMN = 
+    "ALTER TABLE tblSequenceFile ADD fileSeqIndex TEXT";
   // CREATE tables
   /** Create a table to store categories. */
   public static final String CREATE_TBL_CATEGORY = 
@@ -345,6 +352,14 @@ public final class SQL {
   public static final String SELECT_PRIOR_BY_ID =
     "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
+
+  public static final String SELECT_ENSEMBL_DNA_FASTA_FILES =
+   "SELECT tblSequenceFile.id, tblSequenceFile.fileSeq, tblSequenceFile.fileSeqIndex\n" +
+   "FROM tblCategory, tblListing, tblSequenceFile\n" +
+   "WHERE tblCategory.name LIKE 'Ensembl Genomes and Proteins' \n" +
+     "AND tblListing.CategoryId = tblCategory.id\n" +
+     "AND tblSequenceFile.alphabet = 2\n" +
+     "AND tblSequenceFile.listingId = tblListing.id";
 
   public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
