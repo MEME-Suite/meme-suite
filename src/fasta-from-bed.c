@@ -6,6 +6,7 @@
 #include <sys/mman.h>
 #include <stdbool.h>
 #include "array-list.h"
+#include "hash_table.h"
 #include "io.h"
 #include "string-list.h"
 #include "utils.h"
@@ -21,26 +22,43 @@ typedef struct {
 char* program_name = "fasta-from-bed";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-INDEX_ENTRY *find_index_entry(ARRAYLST_T *index_entries, char *name) {
-  long list_size = arraylst_size(index_entries);
-  int i = 0;
-  INDEX_ENTRY *entry = NULL;
-  for (i = 0; i < list_size; i++) {
-    entry = (INDEX_ENTRY *) arraylst_get(i, index_entries);
-    int match = strcmp(entry->name, name);
-    if (match == 0) {
-      break;
-    }
-    else {
-      entry = NULL;
-    }
-  }
+INDEX_ENTRY *find_index_entry(HASH_TABLE entry_hash_table, char *name) {
+
+  HASH_TABLE_ENTRY *hte = hash_lookup_str(name, entry_hash_table);
+  INDEX_ENTRY *entry = (INDEX_ENTRY *) hash_get_entry_value(hte);
 
   return entry;
 }
 
-char *get_sequence_data(char *data, long start_offset, long start, long end) {
-  return NULL;
+void print_sequence_data(
+  FILE *output, 
+  char *data, 
+  INDEX_ENTRY *entry,
+  long start, 
+  long end
+) {
+  long num_lines = start / entry->line_length;
+  long position = entry->start_offset 
+    + (num_lines * entry->line_length_bytes)
+    + (start % entry->line_length);
+
+  // First line may be a partial line
+  fwrite(data+position, 1, entry->line_length - (start % entry->line_length), output);
+  position += (entry->line_length - (start % entry->line_length)) 
+    + (entry->line_length_bytes - entry->line_length);
+
+  // Middle lines
+  num_lines = end / entry->line_length;
+  long final_position = entry->start_offset + num_lines * entry->line_length_bytes;
+  while (position < final_position) {
+    fwrite(data+position, 1, entry->line_length, output);
+    position += entry->line_length_bytes;
+  }
+
+  // Possible parial last line
+  fwrite(data+position, 1, end % entry->line_length, output);
+  fputs("\n", output);
+  
 }
 
 int main(int argc, char *argv[]) {
@@ -102,7 +120,7 @@ int main(int argc, char *argv[]) {
 
   // Read the index into memory
   char* line = NULL;
-  ARRAYLST_T *index_entries = arraylst_create();
+  HASH_TABLE entry_hash_table = hash_create(10000, free);
   while ((line = getline2(index_file)) != NULL) {
     STRING_LIST_T* entry_values  = new_string_list_char_split('\t', line);
     INDEX_ENTRY *entry = calloc(1, sizeof(INDEX_ENTRY));
@@ -111,27 +129,10 @@ int main(int argc, char *argv[]) {
     entry->start_offset = strtol(get_nth_string(2, entry_values), NULL, 10);
     entry->line_length = strtol(get_nth_string(3, entry_values), NULL, 10);
     entry->line_length_bytes = strtol(get_nth_string(4, entry_values), NULL, 10);
-    arraylst_add(entry, index_entries);
+    hash_insert_str_value(entry->name, (void *) entry, entry_hash_table);
     myfree(line);
     myfree(entry_values);
   }
-
-  /*
-  long list_size = arraylst_size(index_entries);
-  int i = 0;
-  for (i = 0; i < list_size; i++) {
-    INDEX_ENTRY *entry = (INDEX_ENTRY *) arraylst_get(i, index_entries);
-    fprintf(
-      stderr, 
-      "%s\t%ld\t%ld\t%ld\t%ld\n", 
-      entry->name,
-      entry->length, 
-      entry->start_offset, 
-      entry->line_length, 
-      entry->line_length_bytes 
-    );
-  }
-  */
 
   // Iterate through the BED file
   while ((line = getline2(bed_file)) != NULL) {
@@ -139,32 +140,42 @@ int main(int argc, char *argv[]) {
     char *chrom = get_nth_string(0, bed_values);
     long chrom_start = strtol(get_nth_string(1, bed_values), NULL, 10);
     long chrom_end = strtol(get_nth_string(2, bed_values), NULL, 10);
-    INDEX_ENTRY *entry = find_index_entry(index_entries, chrom);
+    INDEX_ENTRY *entry = find_index_entry(entry_hash_table, chrom);
     if (entry) {
-      printf(">%s\n", chrom);
-      char *sequence = get_sequence_data(genome_data, entry->start_offset, chrom_start, chrom_end);
-      if (sequence) {
-        printf("%s", sequence);
+      if (chrom_end < entry->length) {
+        fprintf(fasta_file, ">%s:%ld-%ld\n", chrom, chrom_start, chrom_end);
+        print_sequence_data(
+            fasta_file, 
+            genome_data, 
+            entry,
+            chrom_start, 
+            chrom_end
+        );
       }
       else {
-        die(
-          "Sequence for Chromosome %s from %ld to %ld not found in index %s.", 
-          chrom, 
-          chrom_start, 
-          chrom_end, 
-          index_file_name
+        fprintf(
+          stderr, 
+          "Feature (%s:%ld-%ld) beyond length of %s size (%ld bp). Skipping.\n", 
+          chrom, chrom_start, chrom_end, 
+          entry->name, entry->length
         );
       }
     }
     else {
-      die("Chromosome %s not found in index %s.", chrom, index_file_name);
+        fprintf(
+          stderr, 
+          "Feature (%s:%ld-%ld) not found in genome file %s. Skipping.\n", 
+          chrom, chrom_start, chrom_end, genome_file_name
+        );
     }
     myfree(line);
     myfree(bed_values);
   }
 
-
-  arraylst_free(index_entries);
+  hash_destroy(entry_hash_table);
+  fclose(fasta_file);
+  fclose(genome_file);
+  fclose(index_file);
 
   return 0;
 }
