@@ -65,6 +65,7 @@ PROGS = \
   mcast \
   momo \
   streme \
+  streme2 \
   spamo \
   tgene \
   tomtom
@@ -189,6 +190,7 @@ libcommon_la_SOURCES = \
   motif-in-meme-json.c \
   motif-in-meme-text.c \
   motif-in-meme-xml.c \
+  motif-in-streme-xml.c \
   motif_regexp.c \
   motiph-scoring.c \
   mtwist.c \
@@ -221,6 +223,7 @@ libcommon_la_SOURCES = \
   seq-reader-from-fasta.c \
   simple-getopt.c \
   spearman-rank-correlation.c \
+  streme-sax.c \
   string-builder.c \
   string-list.c \
   string-match.c \
@@ -494,6 +497,10 @@ xstreme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 xstreme_LDADD = libcommon.la $(LIBXML2_LIBS)
 xstreme_SOURCES = streme.c fisher_exact.c 
 
+streme2_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+streme2_LDADD = libcommon.la $(LIBXML2_LIBS)
+streme2_SOURCES = streme.c fisher_exact.c 
+
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
 llr_SOURCES = llr.c logs.c
@@ -677,6 +684,7 @@ EXTRA_DIST = \
   motif-in-meme-json.h \
   motif-in-meme-text.h \
   motif-in-meme-xml.h \
+  motif-in-streme-xml.h \
   motif-spec.h \
   motif_regexp.h \
   motiph-scoring.h \
@@ -728,6 +736,7 @@ EXTRA_DIST = \
   split.h \
   sp_matrix.h \
   star.h \
+  streme-sax.h \
   string-builder.h \
   string-list.h \
   string-match.h \

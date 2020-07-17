@@ -86,12 +86,12 @@ static void warning(void *user_data, char *format, ...) {
  * callbacks
  ****************************************************************************/
 bool mhtml2_program(void *user_data, void *owner, const char *property, const char *value, size_t value_len) {
-  if (strcmp(value, "MEME") == 0 || strcmp(value, "dreme") == 0) {
+  if (strcmp(value, "MEME") == 0 || strcmp(value, "streme") == 0 || strcmp(value, "dreme") == 0) {
     // by this point we're pretty sure we've got the right parser
     ((DATA_T*)user_data)->format_match = 3;
     return true;
   } else {
-    error(user_data, "Property \"program\" is not set to MEME or dreme.");
+    error(user_data, "Property \"program\" is not set to MEME or STREME or dreme.");
     return false;
   }
 }

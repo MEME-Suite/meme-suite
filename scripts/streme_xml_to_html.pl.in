@@ -186,6 +186,12 @@ sub end_model {
   $wr->num_prop("count", $info->{model}->{test_negatives}->{count});
   $wr->num_prop("positions", $info->{model}->{test_negatives}->{positions});
   $wr->end_object_value();
+
+  # Dummy property to keep MEME HTML parsers happy.
+  $wr->property("sequence_db");
+  $wr->start_object_value();
+  $wr->end_object_value();
+
 } # end_model
 
 sub handle_command_line {
@@ -218,6 +224,12 @@ sub handle_test_negatives {
   my ($info, $count, $positions) = @_;
   $info->{model}->{test_negatives} = {
     count => $count, positions => $positions
+  };
+}
+
+sub handle_sequence_db {
+  my ($info) = @_;
+  $info->{model}->{sequence_db} = {
   };
 }
 
@@ -306,6 +318,12 @@ sub handle_host {
   $info->{model}->{host} = $host;
 }
 
+sub handle_reason_for_stopping {
+  my ($info, $reason_for_stopping) = @_;
+  my $wr = $info->{wr};
+  $wr->str_prop("stop_reason", $reason_for_stopping);
+}
+
 sub start_motifs {
   my ($info) = @_;
   my $wr = $info->{wr};
@@ -333,7 +351,7 @@ sub start_motif {
   $wr->str_prop("id", $id);
   $wr->str_prop("alt", $alt);
   $wr->num_prop("width", $width);
-  $wr->num_prop("initial_width", $width);
+  $wr->num_prop("initial_width", $initial_width);
   $wr->str_prop("seed", $seed);
   $wr->num_prop("mmr", $mmr);
   $wr->num_prop("score_threshold", $score_threshold);
@@ -351,6 +369,11 @@ sub start_motif {
   $wr->str_prop("test_pvalue", $test_pvalue);
   $wr->num_prop("test_dtc", $test_dtc);
   $wr->num_prop("test_bernoulli", $test_bernoulli);
+
+  # Add these dummy fields to make the MEME HTML parsers happy
+  $wr->num_prop("len", $width);
+  $wr->num_prop("nsites", $train_pos_count);
+  $wr->str_prop("evalue", $test_pvalue);
 
   $wr->num_prop("elapsed_time", $elapsed_time);
 
@@ -398,6 +421,9 @@ sub transform_data {
     handle_test_positives => \&handle_test_positives,
     handle_test_negatives => \&handle_test_negatives,
 
+    # Dummy field to make MEME HTML parsers happy.
+    handle_sequence_db => \&handle_sequence_db,
+
     handle_alphabet => \&handle_alphabet,
     handle_strands => \&handle_strands,
     handle_background => \&handle_background,
@@ -420,6 +446,7 @@ sub transform_data {
     start_motif => \&start_motif,
     end_motif => \&end_motif,
     handle_pos => \&handle_pos,
+    handle_reason_for_stopping => \&handle_reason_for_stopping,
     handle_run_time => \&handle_run_time
   );
   my $fh;

@@ -417,7 +417,7 @@ void mxml_start_motif(void *ctx, char *id, char *name, char *alt, int width, dou
   // calculate alphabet size
   motif->alph = alph_hold(data->alph);
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);
-  // allocate matricies
+  // allocate matrices
   motif->freqs = allocate_matrix(motif->length, alph_size_core(motif->alph));
   init_matrix(-1, motif->freqs);
   motif->scores = allocate_matrix(motif->length, alph_size_core(motif->alph));

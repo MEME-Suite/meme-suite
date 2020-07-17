@@ -188,12 +188,12 @@ Sint scanmultiplefastafile (
   } // inptr
   STORESTARTDESC;
   if (multiseq->numofsequences == 0) {
-    fprintf(stderr, "Error: no sequences in multiple fasta file");
+    fprintf(stderr, "Error: no sequences in multiple FASTA file");
     return -2;
   }
   multiseq->totallength = (Uint) (newptr - multiseq->sequence);
   if (multiseq->totallength == 0) {
-    fprintf(stderr, "Error: empty sequence in multiple fasta file");
+    fprintf(stderr, "Error: empty sequence in multiple FASTA file");
     return -3;
   }
   return 0;
