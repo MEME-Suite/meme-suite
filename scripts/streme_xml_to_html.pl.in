@@ -132,8 +132,10 @@ sub end_model {
   $wr->num_prop("nref", $info->{model}->{nref});
   $wr->num_prop("niter", $info->{model}->{niter});
   $wr->str_prop("mmr", $info->{model}->{mmr});
+  $wr->num_prop("patience", $info->{model}->{patience});
   $wr->num_prop("seed", $info->{model}->{seed});
-  $wr->bool_prop("cand", $info->{model}->{cand} eq "yes");
+  $wr->bool_prop("useer", $info->{model}->{useer});
+  $wr->bool_prop("cand", $info->{model}->{cand});
 
   $wr->property("stop");
   $wr->start_object_value();
@@ -303,9 +305,19 @@ sub handle_mmr {
   $info->{model}->{mmr} = $mmr;
 }
 
+sub handle_patience {
+  my ($info, $patience) = @_;
+  $info->{model}->{patience} = $patience;
+}
+
 sub handle_seed {
   my ($info, $seed) = @_;
   $info->{model}->{seed} = $seed;
+}
+
+sub handle_useer{
+  my ($info, $useer) = @_;
+  $info->{model}->{useer} = $useer;
 }
 
 sub handle_cand {
@@ -438,7 +450,9 @@ sub transform_data {
     handle_nref=> \&handle_nref,
     handle_niter=> \&handle_niter,
     handle_mmr => \&handle_mmr,
+    handle_patience => \&handle_patience,
     handle_seed => \&handle_seed,
+    handle_useer => \&handle_useer,
     handle_cand => \&handle_cand,
     handle_host => \&handle_host,
     start_motifs => \&start_motifs,

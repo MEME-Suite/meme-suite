@@ -95,7 +95,9 @@ my $ST_IN_MODEL = [
   {ELE => 'nref', VAL => $int_trim_re},
   {ELE => 'niter', VAL => $int_trim_re},
   {ELE => 'mmr', VAL => $nospace_re},
+  {ELE => 'patience', VAL => $int_trim_re},
   {ELE => 'seed', VAL => $int_trim_re},
+  {ELE => 'useer', VAL => \&_value_yesno},
   {ELE => 'cand', VAL => \&_value_yesno},
   {ELE => 'host', VAL => $trim_re}
 ];

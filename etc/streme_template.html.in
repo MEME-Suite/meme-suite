@@ -560,7 +560,7 @@
 	<script>
 	{
 	  if (data.train_negatives.from == "shuffled") {
-	    $("ins_neg_seq_source").innerHTML = data.options.kmer-1 + "-Order Shuffled Sequences";
+	    $("ins_neg_seq_source").innerHTML = data.options.kmer-1 + "-Order Shuffled Positive Sequences";
             $("opt_neg_seqs").className = "have_neg_seqs";
 	  } else if (data.train_negatives.from == "file") {
 	    $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
@@ -591,6 +591,7 @@
         </tr>
         <tr><th>Objective Function</th><td id="opt_objfun"></td></tr>
         <tr><th>Statistical Test</th><td id="opt_test"></td></tr>
+        <tr><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
         <tr><th>Maximum Motif Width</th><td id="opt_maxw"></td></tr>
         <tr><th>Sequence Shuffling</th><td id="opt_kmer"></td></tr>
@@ -599,6 +600,7 @@
         <tr><th>Seed Refinement</th><td id="opt_nref"></td></tr>
         <tr><th>Refinement Iterations</th><td id="opt_niter"></td></tr>
         <tr><th>Maximum Mismatch Rate(s)</th><td id="opt_mmr"></td></tr>
+        <tr><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
         <tr><th>Maximum Motif <i>P</i>-value</th><td id="opt_stop_pvalue"></td></tr>
         <tr><th>Maximum Motifs to Find</th><td id="opt_stop_nmotifs"></td></tr>
@@ -609,6 +611,8 @@
         $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
         $("opt_test").innerHTML = data.options.test;
+        $("opt_useer").innerHTML = data.options.useer ? "Output (significant) motif with the highest enrichment ratio on the training set each round." : 
+          "Output motif with the lowest p-value on the training set each round.";
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
         $("opt_kmer").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative Sequences Are Positives Shuffled Preserving " + data.options.kmer + "-mers.";
@@ -617,8 +621,10 @@
         $("opt_nref").innerHTML = data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";
         $("opt_niter").innerHTML = "Up to " + data.options.niter + " iterations were allowed when refining a seed.";
         $("opt_mmr").innerHTML = data.options.mmr.replace(/,/g, ", ") + " mismatches per motif position were during evaluation and refinement.";
+        $("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
-        $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? data.options.stop.pvt : "No maximum <i>p</i>-value.";
+        $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
+          data.options.patience + " consecutive motifs." : "No maximum <i>p</i>-value.";
         $("opt_stop_nmotifs").innerHTML = typeof(data.options.stop.nmotifs) == "number" ? data.options.stop.nmotifs : "No maximum number of motifs.";
         $("opt_stop_time").innerHTML = typeof(data.options.stop.time) == "number" ? data.options.stop.time + " seconds." : "No maximum running time.";
       }

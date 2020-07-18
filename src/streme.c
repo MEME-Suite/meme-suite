@@ -556,7 +556,7 @@ typedef struct options {
   char *mmr_string;	                // allowed mismatches per motif position [0,..1)
   int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
-  BOOL use_pvalue;			// choose best model based on p-value
+  BOOL usepv;			// choose best model based on p-value
   BOOL cand;                            // print candidate motifs of each width
   int seed;				// random seed for choosing hold-out set
 //
@@ -732,7 +732,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   INITARRAY(&(options->mmr), double);	// derived option
   options->maxneg = DEFAULT_MAXNEG;
   options->hofract = DEFAULT_HOFRACT;
-  options->use_pvalue = true;
+  options->usepv = true;
   options->cand = false;
   options->seed = DEFAULT_SEED;
 
@@ -816,16 +816,16 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 	options->mmr_string = optarg;
         break;
       case OPT_MAXNEG:
-        options->maxneg = atoi(optarg);
+        options->maxneg = atoi(optarg);	// hidden option
         break;
       case OPT_HOFRACT:
         options->hofract = atof(optarg);
         break;
       case OPT_USEER:
-        options->use_pvalue = False;
+        options->usepv = False;
         break;
       case OPT_USEPV:
-        options->use_pvalue = True;	// hidden option
+        options->usepv = True;	// hidden option
         break;
       case OPT_CAND:
         options->cand = True;
@@ -3008,8 +3008,8 @@ Model iterative_refinement(
       (current_reportable && ! best_reportable) ||	// save first reportable motif
       (
 	current_reportable && 				// save best reportable motif
-	( (options->use_pvalue && model->train_log_pvalue < best_log_pvalue) ||
-	  (! options->use_pvalue && model->train_ratio > best_ratio) 
+	( (options->usepv && model->train_log_pvalue < best_log_pvalue) ||
+	  (! options->usepv && model->train_ratio > best_ratio) 
 	)						// save better reportable motif
       )
     ) {
@@ -3355,7 +3355,9 @@ static void print_streme_model_xml(
     "    <nref>%d</nref>\n"
     "    <niter>%d</niter>\n"
     "    <mmr>%s</mmr>\n"
+    "    <patience>%d</patience>\n"
     "    <seed>%d</seed>\n"
+    "    <useer>%s</useer>\n"
     "    <cand>%s</cand>\n"
     "    <host>%s</host>\n",
     (options->objfun == DE) ? "Differential Enrichment"
@@ -3373,7 +3375,9 @@ static void print_streme_model_xml(
     options->nref,
     options->niter,
     options->mmr_string,
+    options->patience,
     options->seed,
+    options->usepv ? "no" : "yes",
     options->cand ? "yes" : "no",
     xmlify(hostname, b, false)
   );

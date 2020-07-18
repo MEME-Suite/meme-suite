@@ -40,7 +40,9 @@ enum parser_state {
   PS_IN_NREF,
   PS_IN_NITER,
   PS_IN_MMR,
+  PS_IN_PATIENCE,
   PS_IN_SEED,
+  PS_IN_USEER,
   PS_IN_CAND,
   PS_IN_HOST,
   PS_IN_MOTIFS,
@@ -325,7 +327,9 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   }
   streme_push_es(ps, PS_IN_HOST, ES_ONCE);
   streme_push_es(ps, PS_IN_CAND, ES_ONCE);
+  streme_push_es(ps, PS_IN_USEER, ES_ONCE);
   streme_push_es(ps, PS_IN_SEED, ES_ONCE);
+  streme_push_es(ps, PS_IN_PATIENCE, ES_ONCE);
   streme_push_es(ps, PS_IN_MMR, ES_ONCE);
   streme_push_es(ps, PS_IN_NITER, ES_ONCE);
   streme_push_es(ps, PS_IN_NREF, ES_ONCE);
@@ -774,6 +778,21 @@ static void st_end_ele_mmr(PS_T *ps) {
 }
 
 /*****************************************************************************
+ * streme > model > patience\
+ ****************************************************************************/
+static void st_end_ele_patience(PS_T *ps) {
+  long patience;
+
+  if (ld_long(ps->characters.buffer, &patience)) {
+    error(ps, "Bad value \"%s\" for patience.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_patience && ps->state != PS_ERROR) {
+    ps->callbacks->handle_patience(ps->user_data, patience);
+  }
+}
+
+/*****************************************************************************
  * streme > model > /seed
  ****************************************************************************/
 static void st_end_ele_seed(PS_T *ps) {
@@ -785,6 +804,25 @@ static void st_end_ele_seed(PS_T *ps) {
 
   if (ps->callbacks->handle_seed && ps->state != PS_ERROR) {
     ps->callbacks->handle_seed(ps->user_data, seed);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /useer
+ ****************************************************************************/
+static void st_end_ele_useer(PS_T *ps) {
+  bool useer;
+
+  if (strcmp("no", ps->characters.buffer) == 0) {
+    useer = false;
+  } else if (strcmp("yes", ps->characters.buffer) == 0) {
+    useer = true;
+  } else {
+    error(ps, "Bad value \"%s\" for useer.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_useer && ps->state != PS_ERROR) {
+    ps->callbacks->handle_useer(ps->user_data, useer);
   }
 }
 
@@ -1081,7 +1119,9 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(nref, PS_IN_NREF, ALL_BUT_SPACE);
         CHECK_START_ELE(niter, PS_IN_NITER, ALL_BUT_SPACE);
         CHECK_START_ELE(mmr, PS_IN_MMR, ALL_BUT_SPACE);
+        CHECK_START_ELE(patience, PS_IN_PATIENCE, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
+        CHECK_START_ELE(useer, PS_IN_USEER, ALL_BUT_SPACE);
         CHECK_START_ELE(cand, PS_IN_CAND, ALL_BUT_SPACE);
         CHECK_START_ELE(host, PS_IN_HOST, ALL_BUT_SPACE);
         break;
@@ -1169,7 +1209,9 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(nref, st_end_ele_nref, PS_IN_NREF, PS_IN_MODEL);
       DO_END_ELE(niter, st_end_ele_niter, PS_IN_NITER, PS_IN_MODEL);
       DO_END_ELE(mmr, st_end_ele_mmr, PS_IN_MMR, PS_IN_MODEL);
+      DO_END_ELE(patience, st_end_ele_patience, PS_IN_PATIENCE, PS_IN_MODEL);
       DO_END_ELE(seed, st_end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
+      DO_END_ELE(useer, st_end_ele_useer, PS_IN_USEER, PS_IN_MODEL);
       DO_END_ELE(cand, st_end_ele_cand, PS_IN_CAND, PS_IN_MODEL);
       DO_END_ELE(host, st_end_ele_host, PS_IN_HOST, PS_IN_MODEL);
       DO_END_ELE(motifs, st_end_ele_motifs, PS_IN_MOTIFS, PS_IN_STREME);
