@@ -3007,9 +3007,9 @@ Model iterative_refinement(
       (iseed == 0) ||					// save first motif
       (current_reportable && ! best_reportable) ||	// save first reportable motif
       (
-	current_reportable && 				// save best reportable motif
+	(current_reportable || ! best_reportable)  && 	// save best motif
 	( (options->usepv && model->train_log_pvalue < best_log_pvalue) ||
-	  (! options->usepv && model->train_ratio > best_ratio) 
+	  (! options->usepv && model->train_ratio > best_ratio)
 	)						// save better reportable motif
       )
     ) {
@@ -3418,7 +3418,7 @@ static void print_streme_psfm_xml(
 ***********************************************************************/
 static void print_streme_motifs_xml(
   Model **models,		// the motifs
-  int n_out_motifs,		// number of motifs found
+  int n_out_motifs,		// number of motifs to output
   Multiseq *multiseq,		// the training positive and negative sequences
   FILE *outfile			// output file
 ) {
@@ -3493,7 +3493,7 @@ static void print_streme_file_txt(
   char *stopping_reason,	// reason search stopped
   double *background,		// background model
   Model **models,		// the discovered motifs
-  int n_out_motifs		// the number of motifs found
+  int n_out_motifs		// the number of motifs to output
 ) {
   int i;
 
@@ -3518,7 +3518,7 @@ static void print_streme_file_xml(
   Multiseq *multiseq,		// the training positive and negative sequences
   Multiseq *test_multiseq, 	// the held-out positive and negative sequences
   Model **models,		// the discovered motifs
-  int n_out_motifs		// the number of motifs found
+  int n_out_motifs		// the number of motifs to output
 ) {
   FILE *outfile;
   if ((outfile = fopen(xml_path, "w")) == NULL) {
@@ -3631,7 +3631,7 @@ int main(int argc, char *argv[])
   // Find motif, erase motif, output motif, repeat.
   Model *model;		// The motif model.
   Suffixtree stree;	// The suffix tree.
-  int imotif, n_out_motifs = 0, n_nonsig_motifs = 0;
+  int imotif, n_found_motifs = 0, n_nonsig_motifs = 0;
   for (imotif=0; options.nmotifs==0 || imotif<options.nmotifs; imotif++) {
     Reference rootref;
     // Construct the suffix tree with positive and negative sequences, and maybe reverse complements.
@@ -3652,17 +3652,18 @@ int main(int argc, char *argv[])
     PRINTTIME("FINDBESTMODEL");
     FREEARRAY(initial_seeds, Subtreedataptr);
 
-    // If model is valid, save it for output as TEXT, XML and HMTL.
-    if (options.nmotifs > 0 || exp(model->test_log_pvalue) <= options.pvt) {
-      n_nonsig_motifs = 0;		// reset number of consecutive non-significant motifs
-      if (n_out_motifs % 10 == 0) Resize(models, n_out_motifs+10, Model *);
-      models[n_out_motifs++] = model;
-    }
+    // Update the number of consecutive, non-significant motifs.
+    n_nonsig_motifs = (exp(model->test_log_pvalue) <= options.pvt) ? 0 : n_nonsig_motifs + 1;
+    
+    // Save model for output as TEXT, XML and HMTL.
+    if (n_found_motifs % 10 == 0) Resize(models, n_found_motifs+10, Model *);
+    models[n_found_motifs++] = model;
 
     // Stop if stopping criterion reached.
     if (options.nmotifs == 0 && exp(model->test_log_pvalue) > options.pvt) {
-      if (++n_nonsig_motifs >= options.patience) {
-	snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because motif p-value threshold (%g) reached.", options.pvt);
+      if (n_nonsig_motifs >= options.patience) {
+	snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because %d consecutive motifs exceeded p-value threshold (%g).", 
+          options.patience, options.pvt);
 	break;
       }
     } else if (options.nmotifs > 0 && imotif+1 == options.nmotifs) {
@@ -3697,7 +3698,18 @@ int main(int argc, char *argv[])
   // Output TEXT, XML and HTML.
   //
   // Sort the models by test_log_pvalue.
-  qsort(models, n_out_motifs, sizeof(Model *), compare_model_test_pvalue);
+  qsort(models, n_found_motifs, sizeof(Model *), compare_model_test_pvalue);
+  // Remove the non-significant models, saving at least patience of them, if not using nmotifs.
+  int n_out_motifs = options.nmotifs;
+  if (options.nmotifs == 0) {
+    n_nonsig_motifs = 0;
+    for (imotif=0; imotif<n_found_motifs; imotif++) {
+      if (exp(models[imotif]->test_log_pvalue) > options.pvt) n_nonsig_motifs++;
+      if (n_nonsig_motifs > options.patience) break;
+    }
+    n_out_motifs = imotif;
+  }
+  //
   // Output TEXT first since it sets the consensus, then XML and HTML.
   print_streme_file_txt(&options, do_rc, stopping_reason, multiseq->background, models, n_out_motifs);
   if (! options.text_only) {
@@ -3708,7 +3720,7 @@ int main(int argc, char *argv[])
   }
 
   // Clean up.
-  for (i=0; i<n_out_motifs; i++) free(models[i]);
+  for (i=0; i<n_found_motifs; i++) free(models[i]);
   free(models);
   cleanup(&options, multiseq, test_multiseq);
 
