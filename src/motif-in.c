@@ -7,6 +7,7 @@
 #include "motif-in-meme-html.h"
 #include "motif-in-meme-json.h"
 #include "motif-in-meme-text.h"
+#include "motif-in-streme-xml.h"
 #include "motif-spec.h"
 #include "utils.h"
 
@@ -414,6 +415,10 @@ MREAD_T* mread_create(
       dxml_has_format_match, dxml_has_warning, dxml_next_warning, dxml_has_error, dxml_next_error, 
       dxml_has_motif, dxml_next_motif, dxml_get_alphabet, dxml_get_strands,
       dxml_get_bg, dxml_motif_optional, dxml_file_optional);
+  add_format(mread, "STREME XML", sxml_create, sxml_destroy, sxml_update,
+      sxml_has_format_match, sxml_has_warning, sxml_next_warning, sxml_has_error, sxml_next_error, 
+      sxml_has_motif, sxml_next_motif, sxml_get_alphabet, sxml_get_strands,
+      sxml_get_bg, sxml_motif_optional, sxml_file_optional);
   return mread;
 }
 

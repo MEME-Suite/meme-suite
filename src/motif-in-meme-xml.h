@@ -1,4 +1,3 @@
-
 #ifndef MOTIF_IN_MEME_XML_H
 #define MOTIF_IN_MEME_XML_H
 

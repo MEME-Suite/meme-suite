@@ -54,8 +54,8 @@ div.box + div.box {
 }
 
 th.motif_ordinal {
-
 }
+
 td.motif_ordinal {
   text-align: right;
   padding-right: 10px;
@@ -69,6 +69,7 @@ td.motif_word {
   font-size:15px; 
   font-family: 'Courier New', Courier, monospace;
   padding-right: 10px;
+  font-weight: bold;
 }
 th.motif_logo {
   padding-right: 10px;
@@ -117,6 +118,15 @@ td.match_pvalue, td.match_count, td.match_dtc {
   white-space: nowrap;
   padding-right: 20px;
 }
+th.stop_reason {
+  text-align: left;
+  padding-right: 10px;
+}
+th.run_time {
+  text-align: left;
+  padding-right: 10px;
+}
+
 
 div.tabArea {
   font-size: 80%;

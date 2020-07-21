@@ -72,16 +72,19 @@ my $ST_IN_MODEL = [
       {ATR => 'count', VAL => $int_re},
       {ATR => 'positions', VAL => $int_re}
     ]},
+  {ELE => 'sequence_db', ATRS => [
+    ]},
   &_struc_alphabet(ATRS_AS => 'alphabet_atrs'),
   {ELE => 'strands', VAL => qr/^(both|given|none)$/},
   {ELE => 'background', ATRS => [
-      {ATR => 'from', VAL => qr/^(none|file|shuffled)$/, SILENT => 1},
+      {ATR => 'from', VAL => qr/^(dataset)$/, SILENT => 1},
       \&_get_alphabet_atrs
     ]},
   {ELE => 'stop', ATRS => [
       {ATR => 'pvt', OPT => \&_value_pvalue}, 
       {ATR => 'nmotifs', OPT => $int_re}, 
-      {ATR => 'time', OPT => $int_re}]},
+      {ATR => 'time', OPT => $num_trim_re}
+  ]},
   {ELE => 'objfun', VAL => $trim_re},
   {ELE => 'test', VAL => $trim_re},
   {ELE => 'minw', VAL => $int_trim_re},
@@ -92,22 +95,27 @@ my $ST_IN_MODEL = [
   {ELE => 'nref', VAL => $int_trim_re},
   {ELE => 'niter', VAL => $int_trim_re},
   {ELE => 'mmr', VAL => $nospace_re},
+  {ELE => 'patience', VAL => $int_trim_re},
   {ELE => 'seed', VAL => $int_trim_re},
+  {ELE => 'useer', VAL => \&_value_yesno},
   {ELE => 'cand', VAL => \&_value_yesno},
   {ELE => 'host', VAL => $trim_re}
 ];
 my $ST_IN_STREME = [
   {ELE => 'model', TO => $ST_IN_MODEL}, 
   {ELE => 'motifs', TO => $ST_IN_MOTIFS},
+  {ELE => 'reason_for_stopping', VAL => $trim_re},
   {ELE => 'run_time', ATRS => [
       {ATR => 'cpu', VAL => $trim_re} ]}
 ];
 my $ST_START = [
-  {ELE => 'STREME', TO => $ST_IN_STREME, ATRS => [
+  {ELE => 'STREME', NAME => 'streme', RPT => $RPT_ONE, TO => $ST_IN_STREME, ATRS => [
       {ATR => 'version', VAL => qr/^(\d+)\.(\d+)\.(\d+)$/, EXPAND => 3},
       {ATR => 'release', VAL => $text_re}
     ]}];
 
+#
+# Return the definition of a STREME XML file.
 sub _xml_def {
   return $ST_START;
 }

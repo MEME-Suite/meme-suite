@@ -156,7 +156,6 @@ function make_motif_header() {
   is_test_set = data.test_positives.count > 0;
 
   var row = document.createElement("tr");
-  add_text_header_cell(row, "", "", "motif_ordinal");
   add_text_header_cell(row, "Motif", "pop_motifs_word", "motif_word");
   add_text_header_cell(row, "Logo", "pop_motifs_logo", "motif_logo");
   if (data.options.strands === "both") {
@@ -180,7 +179,6 @@ function make_motif_row(tbody, ordinal, motif) {
   is_test_set = data.test_positives.count > 0;
 
   var row = document.createElement("tr");
-  add_text_cell(row, "" + ordinal + ".", "motif_ordinal");
   add_text_cell(row, motif["id"], "motif_word");
   add_cell(row, make_logo(motif, 50, false), "motif_logo");
   if (data.options.strands === "both") {
@@ -292,6 +290,15 @@ function make_motifs() {
     if ((i + 1) < data.motifs.length) tbody.appendChild(make_motif_header());
     table.appendChild(tbody);
   }
+
+  // Add stopping reason.
+  var tfoot = document.createElement("tfoot");
+  table.appendChild(tfoot);
+  row = tfoot.insertRow(tfoot.rows.length);
+  add_text_header_cell(row, data.stop_reason, "", "stop_reason", "", 6);
+  row = tfoot.insertRow(tfoot.rows.length);
+  add_text_header_cell(row, "STREME ran for " + data.runtime.cpu + " seconds.", "", "run_time", "", 6);
+
   container.appendChild(table);
   // Hide unneeded columns.
   var no_test_seq_cols = data.test_positives.count == 0;

@@ -1,4 +1,3 @@
-
 #ifndef MOTIF_IN_DREME_XML_H
 #define MOTIF_IN_DREME_XML_H
 

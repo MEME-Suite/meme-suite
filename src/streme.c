@@ -80,7 +80,7 @@ double getlasttime(void);
 }
 
 // Maximum allowed width of motifs.
-#define MAX_WIDTH 50
+#define MAX_WIDTH 30
 
 // Minimum width of seeds.
 #define MIN_SEED_WIDTH 3
@@ -95,13 +95,16 @@ double getlasttime(void);
 
 // Maximum allowed value for mmr. 
 // Note: Limit to <= 0.22 for DNA, <= 0.35 for protein.
-#define MAX_MMR 0.35
+#define MAX_MMR 0.5
 
 #define scaled_to_bit(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define bit_to_scaled(x,w,scale,offset) (NINT(((x) - ((w)*(offset))) * (scale)))
 
 // Size for switching from list to bit table.
 #define LISTSIZE 200 
+
+// Size of memory resize chunk for saving all sites.
+#define RCHUNK 10000
 
 #define PRINTTREE 0
 
@@ -114,17 +117,18 @@ typedef enum {DE, CD} OBJFUN_T;
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
 const int DEFAULT_OBJFUN = DE;
 const int DEFAULT_ALPHABET_TYPE = Dna;
-const int DEFAULT_DNA_KMER = 1;
+const int DEFAULT_DNA_KMER = 3;
 const int DEFAULT_RNA_KMER = 1;
 const int DEFAULT_PROT_KMER = 1;
 const int DEFAULT_MINWIDTH = 8;
-const int DEFAULT_MAXWIDTH = 18;
+const int DEFAULT_MAXWIDTH = 15;
 const int DEFAULT_NEVAL = 25;
 const int DEFAULT_NREF = 4;
 const int DEFAULT_NITER = 20;
-const int DEFAULT_NMOTIFS = 1;		// must be > 0
+const int DEFAULT_NMOTIFS = 0;		// use pvt
 const int DEFAULT_TIME = 0;		// must be >= 0; 0->no limit
-const double DEFAULT_PVT = 0.05;	// must be < DEFAULT_PVALUE
+const double DEFAULT_PVT = 0.05;
+const int DEFAULT_PATIENCE = 3;		// quit after this many consecutive non-significant motifs 
 char *DEFAULT_DNA_MMR = "0.143,0.17,0.2,0.22";
 char *DEFAULT_RNA_MMR = "0.143,0.17,0.2,0.22";
 char *DEFAULT_PROT_MMR = "0.25,0.3,0.35";
@@ -132,7 +136,6 @@ const int DEFAULT_MAXNEG = 0;
 const double DEFAULT_HOFRACT = 0.10;
 const int DEFAULT_SEED = 0;
 const int DEFAULT_VERBOSITY = NORMAL_VERBOSE;
-const double DEFAULT_PVALUE = 1;
 const double DEFAULT_LOG_PVALUE = 0;
 
 // The alphabets.
@@ -296,20 +299,19 @@ int COMPINDEX[MAX_ALENGTH+1];
 // inserting "model->mmr" if "text" is non-null.
 #define PRINT_MOTIF(model, motifno, text, stream) \
   { \
-    int i, j; \
-    double m4, e4, prec=1; \
-    exp10_logx((model)->test_log_pvalue/log(10), m4, e4, prec); \
-    (model)->consensus = get_single_letter_consensus(model); \
+    int _i, _j; \
+    double m1, e1, prec=1; \
+    exp10_logx((model)->test_log_pvalue/log(10), m1, e1, prec); \
     if (text) { \
       fprintf((stream), "MOTIF %s%d-%g-%s\n", (text), (motifno), (model)->mmr, (model)->consensus); \
     } else { \
-      fprintf((stream), "MOTIF %s STREME-%d\n", (model)->consensus, (motifno)); \
+      fprintf((stream), "MOTIF %d-%s STREME-%d\n", (motifno), (model)->consensus, (motifno)); \
     } \
     fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f\n", \
-      (model)->alen, (model)->width, (model)->pos_count, m4, e4); \
-    for (j=0; j<(model)->width; j++) { \
-      for (i=0; i<(model)->alen; i++) { \
-        fprintf((stream), " %.6f", (model)->probs[i][j]); \
+      (model)->alen, (model)->width, (model)->pos_count, m1, e1); \
+    for (_j=0; _j<(model)->width; _j++) { \
+      for (_i=0; _i<(model)->alen; _i++) { \
+        fprintf((stream), " %.6f", (model)->probs[_i][_j]); \
       } \
       fprintf((stream), "\n"); \
     } \
@@ -455,16 +457,16 @@ typedef struct {
   Uint neg_count;				// best number of negatives
   double bernoulli;				// Bernoulli probability for binomial test
   double dtc;					// mean distance from site center to sequence center
-  Site *sites;					// sorted list of positive and negative sites
-  Uint nsites;					// length of sites list
   double score_threshold;			// best threshold for separating pos and neg sites
   double min_possible_score;			// the minimum possible score of the PSSM
   double train_log_pvalue;			// best p-value on training set
+  double train_ratio;				// ratio of positive to negative counts on training set
   Uint test_pos_count;				// best number of hold-out positives
   Uint test_neg_count;				// best number of hold-out negatives 
   double test_bernoulli;			// Bernoulli probability for binomial test on hold-out sequences
   double test_dtc;				// best hold-out mean distance from site center to sequence center
   double test_log_pvalue;			// best p-value on hold out set
+  double test_ratio;				// ratio of positive to negative counts on hold-out set
   double wgt_pos_matches;			// PBM approximate positive matches
   double wgt_neg_matches;			// PBM approximate negative matches
   double wgt_dtc;				// PBM approximate mean distance to center
@@ -473,6 +475,8 @@ typedef struct {
   BOOL use_binomial;				// use Binomial test with objfun==DE
   char *consensus;				// single-letter consensus of model
   double elapsed_time;				// elapsed time (seconds) up until now
+  Site *matches;				// positive and negative matches to erase
+  Uint nmatches;				// length of matches list
 } Model;
 
 // To hold current depth and number of errors during MODEL approximate matching.
@@ -546,11 +550,13 @@ typedef struct options {
   int nref;				// number of evaluated seeds to refine
   int niter;				// maximum number of refinement iterations/seed
   double pvt;				// p-value threshold for motifs
+  int patience;				// quit after this many consecutive non-significant motifs
   int nmotifs;				// number of motifs to find
-  double time;				// quit before <time> CPU seconds consumed
+  double time;				// try to quit before <time> CPU seconds consumed
   char *mmr_string;	                // allowed mismatches per motif position [0,..1)
   int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
+  BOOL usepv;			// choose best model based on p-value
   BOOL cand;                            // print candidate motifs of each width
   int seed;				// random seed for choosing hold-out set
 //
@@ -584,19 +590,19 @@ static void usage(char *format, ...) {
     "                                         = cd, no negative sequences allowed\n"
     "     --kmer <kmer>            shuffle positive sequences preserving k-mers\n"
     "                              and the positions of the non-core characters\n"
-    "                              default: %d (DNA, RNA) %d (Protein)\n"
-    "     --o <output dir>         output directory; default: '%s'\n"
-    "     --oc <output dir>        allow overwriting; default: '%s'\n"
+    "                              default: %d (DNA), %d (RNA), %d (Protein)\n"
+    "     --o <output_dir>         output directory; default: '%s'\n"
+    "     --oc <output_dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
-    "                              default: output to <output dir>\n"
+    "                              default: create text, HTML and XML files in <output_dir>\n"
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
     "     --protein                sequences use standard protein alphabet\n"
-    "     --alph <alph file>       sequences use custom alphabet;\n"
+    "     --alph <alph_file>       sequences use alphabet defined in <alph_file>;\n"
     "                              converts to uppercase unless both cases in core\n"
     "     --minw <minwidth>        minimum width for motifs;\n"
     "                              default: %d\n"
-    "     --maxw <maxwidth>        maximum width for motifs;\n"
+    "     --maxw <maxwidth>        maximum width for motifs (must be <= %d);\n"
     "                              default: %d\n"
     "     --neval <neval>          evaluate <neval> seeds of each width;\n"
     "                              default: %d\n"
@@ -604,14 +610,17 @@ static void usage(char *format, ...) {
     "                              default: %d\n"
     "     --niter <niter>          maximum refinement iterations per seed;\n"
     "                              default: %d\n"
+    "     --pvt <pvt>              stop if hold-out set p-value greater than <pvt>\n"
+    "                              (see --patience and --hofract, below);\n"
+    "                              overrides --nmotifs;\n"
+    "                              default: %g\n"
     "     --nmotifs <nmotifs>      stop if <nmotifs> motifs have been output;\n"
-    "                              overrides --pvt if > 0, ignored if 0;\n"
+    "                              overrides --pvt if > 0;\n"
+    "                              default: quit when new motif p-values exceed <pvt>\n"
+    "     --patience <patience>    quit after <patience> consecutive motifs exceed <pvt>;\n"
     "                              default: %d\n"
     "     --time <t>               quit before <t> CPU seconds consumed;\n"
     "                              default: no time limit\n"
-    "     --pvt <pvt>              stop if hold-out p-value greater than <pvt>;\n"
-    "                              overrides --nmotifs;\n"
-    "                              default: only stop when <nmotifs> have been output\n"
     "     --mmr <mmr>              comma-separated numbers of allowed mismatches per\n"
     "                              motif position during seed evaluation [0, %g];\n"
     "                              default: %s (DNA, RNA)\n"
@@ -620,7 +629,11 @@ static void usage(char *format, ...) {
     //"                              default: %d\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
     "                              default: %g\n"
-    "     --cand                   print candidate motifs of each width (to TEXT output only);\n"
+    "     --useer                  choose best model using training set enrichment ratio;\n"
+    "                              default: choose best model using training set p-value\n"
+    //"     --usepv                  choose best model using training set p-value;\n"
+    "     --cand                   print all candidate motifs of each width\n"
+    "                              to TEXT output only;\n"
     "                              default: print only final motifs\n"
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
@@ -635,11 +648,11 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_PROT_KMER,
+  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
-    DEFAULT_MINWIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
-    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_NMOTIFS, MAX_MMR, 
-    DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
+    DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
+    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
+    MAX_MMR, DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
     DEFAULT_MAXNEG, DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_VERBOSITY);
   fflush(stderr);
   exit(EXIT_FAILURE);
@@ -652,8 +665,8 @@ enum Opts {
   OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
-  OPT_TIME, OPT_PVT, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, OPT_CAND, OPT_SEED, 
-  OPT_VERBOSITY, OPT_VERSION
+  OPT_TIME, OPT_PVT, OPT_PATIENCE, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, 
+  OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_VERBOSITY, OPT_VERSION
 };
 
 /***********************************************************************
@@ -681,9 +694,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"nmotifs", required_argument, NULL, OPT_NMOTIFS},
     {"time", required_argument, NULL, OPT_TIME},
     {"pvt", required_argument, NULL, OPT_PVT},
+    {"patience", required_argument, NULL, OPT_PATIENCE},
     {"mmr", required_argument, NULL, OPT_MMR},
     {"maxneg", required_argument, NULL, OPT_MAXNEG},
     {"hofract", required_argument, NULL, OPT_HOFRACT},
+    {"useer", no_argument, NULL, OPT_USEER},
+    {"usepv", no_argument, NULL, OPT_USEPV},
     {"cand", no_argument, NULL, OPT_CAND},
     {"seed", required_argument, NULL, OPT_SEED},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
@@ -711,10 +727,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->nmotifs = DEFAULT_NMOTIFS;
   options->time = DEFAULT_TIME;
   options->pvt = DEFAULT_PVT;
+  options->patience = DEFAULT_PATIENCE;
   options->mmr_string = NULL;		// flags no option given
   INITARRAY(&(options->mmr), double);	// derived option
   options->maxneg = DEFAULT_MAXNEG;
   options->hofract = DEFAULT_HOFRACT;
+  options->usepv = true;
   options->cand = false;
   options->seed = DEFAULT_SEED;
 
@@ -780,13 +798,16 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_NITER:
         options->niter  = atoi(optarg);
         break;
+      case OPT_NMOTIFS:
+        options->nmotifs = atoi(optarg);
+        if (options->nmotifs > 0) options->pvt = DEFAULT_PVT;
+        break;
       case OPT_PVT:
         options->pvt = atof(optarg);
         options->nmotifs = 0;
         break;
-      case OPT_NMOTIFS:
-        options->nmotifs = atoi(optarg);
-        if (options->nmotifs > 0) options->pvt = DEFAULT_PVT;
+      case OPT_PATIENCE:
+        options->patience = atoi(optarg);
         break;
       case OPT_TIME:
         options->time = atof(optarg);
@@ -795,10 +816,16 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 	options->mmr_string = optarg;
         break;
       case OPT_MAXNEG:
-        options->maxneg = atoi(optarg);
+        options->maxneg = atoi(optarg);	// hidden option
         break;
       case OPT_HOFRACT:
         options->hofract = atof(optarg);
+        break;
+      case OPT_USEER:
+        options->usepv = False;
+        break;
+      case OPT_USEPV:
+        options->usepv = True;	// hidden option
         break;
       case OPT_CAND:
         options->cand = True;
@@ -837,21 +864,20 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       options->minwidth, options->maxwidth);
   }
   if (options->neval < 1) {
-    usage("The number of seeds of each width to evaluate must be positive.  neval = %d",
+    usage("The value of --neval must be positive.  neval = %d",
       options->neval);
   }
   if (options->pvt <= 0 || options->pvt >= 1) {
-    usage("The value of pvt must be in the range (0, 1).  pvt = %f", options->pvt);
+    usage("The value of --pvt must be in the range (0, 1).  pvt = %f", options->pvt);
   }
   if (options->nmotifs < 0) {
-    usage("The value of nmotifs may not be negative.  nmotifs = %f", options->nmotifs);
+    usage("The value of --nmotifs may not be negative.  nmotifs = %f", options->nmotifs);
   }
-//FIXME : need to implement time check!!!
   if (options->time < 0) {
-    usage("The value of time may not be negative.  time = %f", options->time);
+    usage("The value of --time may not be negative.  time = %f", options->time);
   }
   if (options->objfun == CD && options->negfile != NULL) {
-    usage("You may not specify a negative sequence file (%s) when using objective function ce.", options->negfile);
+    usage("You may not specify a negative sequence file (%s) when using --objfun ce.", options->negfile);
   }
   // Set the MEME-style alphabet and set defaults if they were not give for --kmer and --mmr.
   if (options->alphabet_type == Dna) {
@@ -1649,6 +1675,34 @@ Sint pbm_processbranch2(Bref nodeptr, void *info)
 } // pbm_processbranch2
 
 // 
+// Compare function for sorting Model pointers
+// with qsort in increasing order of test_log_pvalue.
+// Return <0 >0
+// if the second log_pvalue is <, > than the first.
+//
+static int compare_model_test_pvalue(
+  const void *v1,
+  const void *v2
+)
+{
+  const Model *m1 = *(const Model **) v1;
+  const Model *m2 = *(const Model **) v2;
+
+  if (m1->test_log_pvalue > m2->test_log_pvalue) {
+    return(+1);
+  } else if (m1->test_log_pvalue < m2->test_log_pvalue) {
+    return(-1);
+  } else if (m1->train_log_pvalue > m2->train_log_pvalue) {
+    return(+1);
+  } else if (m1->train_log_pvalue < m2->train_log_pvalue) {
+    return(-1);
+  } else {
+    return(m1-m2);
+  }
+
+} // compare_model_test_pvalue
+
+// 
 // Compare function for sorting Subtree data pointers
 // with qsort in increasing order of log_pvalue.
 // Return <0 >0
@@ -2183,11 +2237,10 @@ Multiseq *read_pos_neg_seqs(
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
   if (test_multiseq == NULL && options->nmotifs == 0) {
-    options->nmotifs = DEFAULT_NMOTIFS;
-    if (options->pvt != DEFAULT_PVT) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set or it is too small (< %d). Ignoring <pvt> (%g).\n",
-	MIN_HO_SIZE, options->pvt);
-    }
+    options->nmotifs = 1;
+    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set or it is too small (< %d sequences).\n"
+      "#   Ignoring <pvt> (%g) setting <nmotifs> to 1.\n",
+      MIN_HO_SIZE, options->pvt);
     options->pvt = DEFAULT_PVT;
   }
   
@@ -2417,16 +2470,15 @@ static int compare_site_score(
 } // compare_site_score
 
 //
-//
-// Score the model's pspm and set the p-value(s) on the given sequences.
-// If save_sites == True, saves the sites in the model.
+// Score the given sequences using the model's PSPM the p-value(s) in the model.
+// Also can return all matches with score >= model->score_threshold.
 //
 void score_model_pssm(
   STREME_OPTIONS_T *options,		// STREME options
   Multiseq *multiseq,			// the positive and negative sequences
   Model *model,				// the model
   BOOL find_score_threshold, 		// find the best score threshold and set in model
-  BOOL save_sites,			// Save the sites in the model.
+  BOOL save_all_matches,		// save all matches (score >= model->score_threshold) for erasing
   BOOL is_ho 				// data is the hold-out set
 ) {
   Uint i, j, seqno, pos;
@@ -2442,8 +2494,10 @@ void score_model_pssm(
   BOOL use_binomial = multiseq->use_binomial;
   Uint w = model->width;
   Uint alen = model->alen;
-  Uint nsites = 0;
-  Site *sites = (Site *) malloc(ntot * sizeof(Site));
+  Uint nsites = 0; 
+  Site *sites = save_all_matches ? NULL : (Site *) malloc(ntot * sizeof(Site));
+  Uint nmatches = 0;
+  Site *matches = NULL;
   double pos_sites = npos * (avg_poslen - w + 1);
   double neg_sites = nneg * (avg_neglen - w + 1);
   double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
@@ -2489,9 +2543,9 @@ void score_model_pssm(
       } // w
       // See if there was a separator character in the word.
       if (i < w) {
-        // Move position to the separator character.
+        // Move position to the separator character and skip this site.
         pos += i;
-        continue; 
+        continue;
       } else {
         // Save position if best for sequence so far.
         if (do_rc && rc_score > score) {
@@ -2505,11 +2559,21 @@ void score_model_pssm(
           best_score = score;
           best_strand = strand;
         }
+        // Save the site if it is a MATCH and we are saving all matches (for erasing).
+	if (save_all_matches && score >= score_threshold) {
+          if (nmatches % RCHUNK == 0) Resize(matches, nmatches+RCHUNK, Site);
+	  matches[nmatches].seqno = seqno;
+	  matches[nmatches].pos = pos;
+          matches[nmatches].is_positive = (seqno < npos);
+          matches[nmatches].score = score;
+          matches[nmatches].strand = strand;
+	  nmatches++;
+	}
       }
     } // pos
-    // Record the best site in the current sequence unless
-    // there were no valid sites in it.
-    if (best_pos != -1) {
+    // Record the BEST SITE in the current sequence UNLESS
+    // there were no valid sites in it or we are saving all matches.
+    if (!save_all_matches && best_pos != -1) {
       sites[nsites].seqno = seqno;
       sites[nsites].pos = best_pos;
       sites[nsites].score = best_score;
@@ -2519,6 +2583,14 @@ void score_model_pssm(
       nsites++;
     }
   } // seqno
+
+  // Done if just getting all the matches for erasing.
+  // Save all the matches in the model.
+  if (save_all_matches) {
+    model->matches = matches;
+    model->nmatches = nmatches;
+    return;
+  }
 
   // Sort the sites by decreasing score
   // breaking ties by placing negative sites first
@@ -2540,9 +2612,7 @@ void score_model_pssm(
       unbiased_pos_count = pos_count;
       unbiased_neg_count = neg_count;
       unbiased_dtc_sum = dtc_sum;
-      // See if we have passed the score threshold (and that
-      // we have at least the minimum number of sites to allow
-      // p-values < 1e-3).
+      // See if we have passed the score threshold.
       if (sites[i].score < score_threshold) break;
     }
     // Update the counts.
@@ -2599,10 +2669,10 @@ void score_model_pssm(
     model->test_pos_count = unbiased_pos_count;
     model->test_neg_count = unbiased_neg_count;
     model->test_dtc = (options->objfun == CD && unbiased_pos_count > 0) ? unbiased_dtc_sum/unbiased_pos_count : -1;
-
     get_pvalue(model->test_log_pvalue, objfun, use_binomial, 
       unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
       unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)");
+    model->test_ratio = (unbiased_pos_count+1.0)/(unbiased_neg_count+1);
   } else {
     model->pos_count = best_pos_count;
     model->neg_count = best_neg_count;
@@ -2611,15 +2681,11 @@ void score_model_pssm(
     get_pvalue(model->train_log_pvalue, objfun, use_binomial, 
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 
       best_dtc_sum, w, avg_poslen, "score_model_pssm (train)");
+    model->train_ratio = (best_pos_count+1.0)/(best_neg_count+1);
   }
 
-  // Save the sites in the model for erasing later.
-  if (save_sites) {
-    model->sites = sites;
-    model->nsites = nsites;
-  } else {
-    free(sites);
-  }
+  // Free space.
+  free(sites);
   
 } // score_model_pssm
 
@@ -2776,7 +2842,7 @@ Model iterative_refinement(
   Searchstate *srch_state,		// state variable for penalty-based matching
   ArrayEvaluatedseed *evaluated_seeds	// array containing the evaluated initial seeds
 ) {
-  int i, j, iter, w;
+  int iter, w, iseed;
   Suffixtree *stree = srch_state->stree;		// the suffix tree
   Multiseq *multiseq = srch_state->multiseq;		// the training positive and negative sequences
   Multiseq *test_multiseq = srch_state->test_multiseq;	// the hold-out positive and negative sequences
@@ -2788,8 +2854,11 @@ Model iterative_refinement(
   int num_widths = maxwidth - minwidth + 1;		// number of widths being tried
   Pbmdata *pbmdata = NULL;				// initialized in penalty_base_matching()
   Uint npos = multiseq->npos;				// number of positive training sequences
-  double best_log_pvalue = 1;				// always save a model
-  Model final_model;
+  double best_log_pvalue = 1;				// enrichment p-value
+  double best_ratio = 0;				// enrichment ratio
+  double log_pvt = log(options->pvt);			// log of p-value threshold
+  Model final_model;					// model to return
+  final_model.test_log_pvalue = 0;			// not a reportable model yet
 
   // Get the number of candidate seeds for refinement.
   int num_evaluated_seeds = TOPINDEXARRAY(evaluated_seeds, Evaluatedseed) + 1;
@@ -2814,10 +2883,10 @@ Model iterative_refinement(
   //
   int num_refined_seeds;
   int max_refined_seeds = num_widths * options->nref;
-  for (i=num_refined_seeds=0; i<num_evaluated_seeds && num_refined_seeds <= max_refined_seeds; i++) {
+  for (iseed=num_refined_seeds=0; iseed<num_evaluated_seeds && num_refined_seeds <= max_refined_seeds; iseed++) {
 
     // Get the next evaluated seed.
-    Evaluatedseed *evaluated_seed = PEEKARRAY(evaluated_seeds, i, Evaluatedseed);
+    Evaluatedseed *evaluated_seed = PEEKARRAY(evaluated_seeds, iseed, Evaluatedseed);
     Subtreedata *seed = evaluated_seed->seed;
     double mmr = evaluated_seed->mmr;
     w = evaluated_seed->width;
@@ -2873,10 +2942,13 @@ Model iterative_refinement(
       }
     } // iteration
 
+    // Set the model consensus sequence.
+    model->consensus = get_single_letter_consensus(model);
+
     // Score the training sequences using the PSSM to find the best site in each
     // and the best threshold to separate positives and negatives.
-    // Compute objective function p-value of motif.  Save the sites in the model.
-    score_model_pssm(options, multiseq, model, True, True, False);
+    // Compute objective function p-value of motif.  
+    score_model_pssm(options, multiseq, model, True, False, False);
 
     // Score the model on the hold-out sequences.
     if (test_multiseq) {
@@ -2887,53 +2959,66 @@ Model iterative_refinement(
       // Set the p-value if there is no hold-out set.
       model->test_log_pvalue = DEFAULT_LOG_PVALUE;
     }
-    // Print the best model for the current width.
-    double m1, e1, m2, e2, m3, e3, m4, e4, prec=1;
-    exp10_logx(wgt_log_pvalue/log(10), m1, e1, prec);
-    exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
-    exp10_logx(model->test_log_pvalue/log(10), m4, e4, prec);
-    if (options->objfun == CD) {
-      DEBUG_FMT(NORMAL_VERBOSE, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f test_pos %d test_dtc %.1f test_pv %3.1fe%+04.0f width_ref_rank %d\n",
-	motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
-	seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
-	model->wgt_pos_matches, model->wgt_dtc, model->gamma,
-	m1, e1, model->pos_count, model->dtc, m2, e2, 
-	model->test_pos_count, model->test_dtc, m4, e4,
-	model->width_ref_rank
-      );
-    } else {
-      if (use_binomial) {
-	DEBUG_FMT(NORMAL_VERBOSE, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_bern %g tr_pv %3.1fe%+04.0f test_pos %d test_neg %d test_bern %g test_pv %3.1fe%+04.0f width_ref_rank %d\n",
-	  motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
-	  seed->pos_count, seed->neg_count, seed->log_pvalue,
-	  model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
-	  m1, e1, model->pos_count, model->neg_count, multiseq->bernoulli, m2, e2, 
-	  model->test_pos_count, model->test_neg_count, model->test_bernoulli, m4, e4,
-	  model->width_ref_rank
+
+    // Print progress information.
+    if (verbosity >= NORMAL_VERBOSE) {
+      double m1, e1, m2, e2, m3, e3, m4, e4, prec=1;
+      exp10_logx(wgt_log_pvalue/log(10), m1, e1, prec);
+      exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
+      exp10_logx(model->test_log_pvalue/log(10), m4, e4, prec);
+      if (options->objfun == CD) {
+	fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' mmr %g iter %d sd_pos %d sd_dtc %.1f sd_pv %.2f wgt_npos %.1f wgt_dtc %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f test_pos %d test_dtc %.1f test_pv %3.1fe%+04.0f\n",
+	  motifno, w, seed->max_width, w, w, search_word, model->consensus, mmr, model->iter,
+	  seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
+	  model->wgt_pos_matches, model->wgt_dtc, model->gamma,
+	  m1, e1, model->pos_count, model->dtc, m2, e2, 
+	  model->test_pos_count, model->test_dtc, m4, e4
 	);
       } else {
-	DEBUG_FMT(NORMAL_VERBOSE, "#   CAND-%d w %d w0 %d '%*.*s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f test_pos %d test_neg %d test_pv %3.1fe%+04.0f width_ref_rank %d\n",
-	  motifno, w, seed->max_width, w, w, search_word, mmr, model->iter,
-	  seed->pos_count, seed->neg_count, seed->log_pvalue,
-	  model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
-	  m1, e1, model->pos_count, model->neg_count, m2, e2, 
-	  model->test_pos_count, model->test_neg_count, m4, e4,
-	  model->width_ref_rank
-	);
-      }
-    }
+	if (use_binomial) {
+	  fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s'  mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_bern %g tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_bern %g test_pv %3.1fe%+04.0f test_rat %.1f\n",
+	    motifno, w, seed->max_width, w, w, search_word, model->consensus, mmr, model->iter,
+	    seed->pos_count, seed->neg_count, seed->log_pvalue,
+	    model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
+	    m1, e1, model->pos_count, model->neg_count, multiseq->bernoulli, m2, e2, model->train_ratio,
+	    model->test_pos_count, model->test_neg_count, model->test_bernoulli, m4, e4, model->test_ratio
+	  );
+	} else {
+	  fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f\n",
+	    motifno, w, seed->max_width, w, w, search_word, model->consensus, mmr, model->iter,
+	    seed->pos_count, seed->neg_count, seed->log_pvalue,
+	    model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
+	    m1, e1, model->pos_count, model->neg_count, m2, e2, model->train_ratio,
+	    model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio
+	  );
+	} // Fisher Exact
+      } // DE
+    } // print progress
 
     // Print candidate motifs to TEXT ONLY if requested.
     if (options->cand) PRINT_MOTIF(model, motifno, "C", options->text_output);
 
     // Save this model if it is the best overall based on the training set.
-    if (model->train_log_pvalue < best_log_pvalue) {
+    // Best model can be chosen either by training p-value or by training enrichment ratio.
+    // If --nmotifs not given, peek at test_log_pvalue to try to find a model that can be reported.
+    BOOL current_reportable = (options->nmotifs > 0 || model->test_log_pvalue <= log_pvt);
+    BOOL best_reportable = (options->nmotifs > 0 || final_model.test_log_pvalue <= log_pvt);
+    if ( 
+      (iseed == 0) ||					// save first motif
+      (current_reportable && ! best_reportable) ||	// save first reportable motif
+      (
+	(current_reportable || ! best_reportable)  && 	// save best motif
+	( (options->usepv && model->train_log_pvalue < best_log_pvalue) ||
+	  (! options->usepv && model->train_ratio > best_ratio)
+	)						// save better reportable motif
+      )
+    ) {
+      best_ratio = model->train_ratio;
       best_log_pvalue = model->train_log_pvalue;
       final_model = *model;
     } else {
-      // Free the sites if we are not saving the model.
-      free(model->sites);
-      model->sites = NULL;
+      // Free malloced things in model.
+      free(model->consensus);
     }
       
   } // evaluated seed
@@ -2948,9 +3033,9 @@ Model iterative_refinement(
 //
 // 1) Evaluate the initial seeds using penalty-based matching to find the best seed of each width.
 // 2) Refine the best seed of each width using iterative penalty-based matching.
-// Returns the model with the best p-value on the training set.
+// Returns (a pointer to) the model with the best p-value on the training set.
 //
-Model find_best_model(
+Model *find_best_model(
   STREME_OPTIONS_T *options,		// the program options
   int motifno,				// number of current motif
   Suffixtree *stree,			// the suffix tree
@@ -2997,7 +3082,6 @@ Model find_best_model(
 
   int mmr_index;
   int num_mmrs = TOPINDEXARRAY(&options->mmr, double) + 1;
-  double best_log_pvalue = 0;
   ArrayEvaluatedseed evaluated_seeds;
   Uint num_initial_seeds = TOPINDEXARRAY(initial_seeds, Subtreedataptr) + 1;
   DEBUG_FMT(NORMAL_VERBOSE, "# Evaluating the %d initial seeds using penalty-based matching...\n", num_initial_seeds);
@@ -3013,27 +3097,31 @@ Model find_best_model(
   final_model = iterative_refinement(options, motifno, &srch_state, &evaluated_seeds);
   PRINTTIME("REFINESEEDS");
 
-  // Print the final motif to STDERR.
-  double m2, e2, m3, e3, m4, e4, prec=1;
-  exp10_logx(final_model.train_log_pvalue/log(10), m2, e2, prec);
-  exp10_logx(final_model.test_log_pvalue/log(10), m4, e4, prec);
-  w = final_model.width;
-  Uchar *seed = final_model.seed;
-  if (options->objfun == CD) {
-    // CD
-    DEBUG_FMT(NORMAL_VERBOSE, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f width_ref_rank %d\n\n", 
-      motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
-      final_model.gamma, final_model.pos_count, final_model.dtc, m2, e2, m4, e4, 
-      final_model.width_ref_rank
-    );
-  } else {
-    // DE
-    DEBUG_FMT(NORMAL_VERBOSE, "# BEST-%d '%*.*s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f width_ref_rank %d\n\n", 
-      motifno, w, w, final_model.seed, w, final_model.initial_width, final_model.mmr, final_model.iter,
-      final_model.gamma, final_model.pos_count, final_model.neg_count, m2, e2, m4, e4, 
-      final_model.width_ref_rank
-    );
-  }
+  // Print progress: final model
+  if (verbosity >= NORMAL_VERBOSE) {
+    double m2, e2, m3, e3, m4, e4, prec=1;
+    exp10_logx(final_model.train_log_pvalue/log(10), m2, e2, prec);
+    exp10_logx(final_model.test_log_pvalue/log(10), m4, e4, prec);
+    w = final_model.width;
+    Uchar *seed = final_model.seed;
+    if (options->objfun == CD) {
+      // CD
+      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f\n\n", 
+	motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
+	final_model.gamma, final_model.pos_count, final_model.dtc, 
+	m2, e2,
+	m4, e4
+      );
+    } else {
+      // DE
+      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+	motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
+	final_model.gamma, final_model.pos_count, final_model.neg_count, 
+	m2, e2, final_model.train_ratio, 
+	m4, e4, final_model.test_ratio
+      );
+    }
+  } // print progress
 
   // Free storage.
   FREEARRAY(&(srch_state.modelstate), Modelstate);
@@ -3042,104 +3130,62 @@ Model find_best_model(
   // Copy the seed into the model.
   final_model.seed = (Uchar *)strndup((char *)final_model.seed, final_model.width);
   final_model.elapsed_time = getruntime();
-  return(final_model);
+
+  // Create a malloced version of the final model to return.
+  Model *result_model = (Model*) malloc(sizeof(Model));
+  *result_model = final_model;
+  return(result_model);
 } // find_best_model
 
 //
-// Erase the sites of a model by setting them to SEPARATOR characters.
+// Erase the matches to the motif by setting them to SEPARATOR characters.
 // Only the sites scoring better than the optimal score are erased.
 //
-void erase_sites(
-  Model *model,
-  Multiseq *multiseq
+void erase_matches(
+  STREME_OPTIONS_T *options,	// the options
+  Model *model,			// the model
+  Multiseq *multiseq,		// the dataset to erase sites from
+  BOOL is_ho			// erasing the hold-out set
 ) {
-  Uint nsites = model->nsites;
-  Site *sites = model->sites;
-  Sint npos = model->pos_count;
-  Sint nneg = model->neg_count;
+  Sint n_pos_erased = 0;
+  Sint n_neg_erased = 0;
   Uint w = model->width;
   int i, j;
-  if (model->seed) DEBUG_FMT(NORMAL_VERBOSE, "# Erasing %d positive and %d negative sites for motif from seed: %*.*s\n", npos, nneg, w, w, model->seed);
-  for (i=0; i<nsites; i++) {
-    if (npos == 0 && nneg == 0) {
-      break; 
-    }
-    if (sites[i].is_positive) {
-      if (npos == 0) continue;
-      npos--;
-    } else {
-      if (nneg == 0) continue;
-      nneg--;
-    }
-    Uint seqno = sites[i].seqno;
-    Uint pos = sites[i].pos;
+
+  // Identify the sites to erase and store them in the model.
+  score_model_pssm(options, multiseq, model, False, True, is_ho);
+
+  // Erase the matches by setting them to the SEPARATOR character.
+  for (i=0; i<model->nmatches; i++) {
+    Uint seqno = model->matches[i].seqno;
+    Uint pos = model->matches[i].pos;
     Uint seqstart = multiseq->seqstarts[seqno];
-    Uchar *head = multiseq->sequence+seqstart+pos;
-    for (j=0; j<w; j++) {
-      head[j] = SEPARATOR;
+    Uchar *word = multiseq->sequence+seqstart+pos;
+    Uint seqlen, rc_seqstart;
+    Uchar *rc_word = NULL;
+    if (multiseq->do_rc) {
+      seqlen = multiseq->seqlengths[seqno];
+      rc_seqstart = seqstart + multiseq->totallength/2 + 1;
+      rc_word = multiseq->sequence + rc_seqstart + (seqlen - pos) - w;
     }
-  }
-} // erase_sites
 
-//
-// Update the model to reflect its sites.
-//
-void update_model_from_sites(
-  Model *model,
-  Multiseq *multiseq
-) {
-  Uint nsites = model->nsites;
-  Site *sites = model->sites;
-  Sint npos = model->pos_count;
-  Sint nneg = model->neg_count;
-  Uint w = model->width;
-  int alen = model->alen;
-  int i, j;
-  
-  // Initialize the MODEL counts array to background frequencies.
-  for (i=0; i<alen; i++) {
+    // Erase match (from both strands).
     for (j=0; j<w; j++) {
-      model->counts[i][j] = PBM_COUNT_PRIOR * multiseq->background[i];
+      word[j] = SEPARATOR;
+      if (multiseq->do_rc) rc_word[j] = SEPARATOR;
     }
-  }
 
-  // Update the MODEL counts from the positive sites.
-  for (i=0; i<nsites; i++) {
-    if (npos == 0) break; 
-    if (sites[i].is_positive) {
-      npos--;
+    if (model->matches[i].is_positive) {
+      n_pos_erased++;
     } else {
-      continue;
+      n_neg_erased++;
     }
-    Uint seqno = sites[i].seqno;
-    Uint pos = sites[i].pos;
-    Uchar strand = sites[i].strand;
-    Uchar *head;
-    // Site on negative strand?
-    if (strand == '-') {
-      Uint seqlen = multiseq->seqlengths[seqno];
-      Uint totallength = (multiseq->totallength/2);
-      Uint seqstart = multiseq->seqstarts[seqno] + multiseq->totallength/2 + 1;
-      head = multiseq->sequence + seqstart + (seqlen - pos) - w;
-     } else {
-      Uint seqstart = multiseq->seqstarts[seqno];
-      head = multiseq->sequence+seqstart+pos;
-    }
-    // Update the model counts.
-    for (j=0; j<w; j++) {
-      Uint aindex = A2I(head[j]);
-      model->counts[aindex][j] += 1;
-    } // col
-  } // site
+  }
+  if (!is_ho) DEBUG_FMT(NORMAL_VERBOSE, "# Erasing %d positive and %d negative matches to the motif from seed: %*.*s\n", n_pos_erased, n_neg_erased, w, w, model->seed);
 
-  // Convert MODEL counts to frequencies.
-  for (i=0; i<alen; i++) {
-    for (j=0; j<w; j++) {
-      model->probs[i][j] = model->counts[i][j] / (model->pos_count + PBM_COUNT_PRIOR);
-    } // col
-  } // row
-
-} // update_model_from_sites
+  // Free the list of matching sites
+  free(model->matches);
+} // erase_matches
 
 void free_suffix_tree(
   Suffixtree *stree
@@ -3220,7 +3266,6 @@ static void print_streme_model_xml(
   STREME_OPTIONS_T *options,	// STREME options
   Multiseq *multiseq,		// the training positive and negative sequences
   Multiseq *test_multiseq, 	// the held-out positive and negative sequences
-  char *stopping_reason, 	// reason for stopping
   FILE *outfile          	// output file
 ) {
   int i;
@@ -3267,6 +3312,12 @@ static void print_streme_model_xml(
     test_multiseq ? test_multiseq->nneg : 0, test_multiseq ? test_multiseq->neg_length : 0
   );
 
+  // Dummy field to keep MEME XML and HTML parsers happy.
+  fprintf(
+    outfile,
+    "    <sequence_db/>\n"
+  );
+
   // Print the alphabet.
   alph_print_xml(multiseq->alph, "alphabet", "    ", "  ", outfile);
   fprintf(outfile, "    <strands>%s</strands>\n",
@@ -3277,8 +3328,7 @@ static void print_streme_model_xml(
   for(i = 0; i < alph_size_core(multiseq->alph); i++) {
     fprintf(outfile, " %s=\"%.3g\"", alph_xml_id(multiseq->alph, i, b), multiseq->background[i]);
   }
-  fprintf(outfile, " from=\"%s\"/>\n",
-    (options->objfun==CD) ? "none" : options->negfile ? "file" : "shuffled");
+  fprintf(outfile, " from=\"dataset\"/>\n");
 
   // Print the stopping criteria.
   fprintf(outfile, "    <stop");
@@ -3305,7 +3355,9 @@ static void print_streme_model_xml(
     "    <nref>%d</nref>\n"
     "    <niter>%d</niter>\n"
     "    <mmr>%s</mmr>\n"
+    "    <patience>%d</patience>\n"
     "    <seed>%d</seed>\n"
+    "    <useer>%s</useer>\n"
     "    <cand>%s</cand>\n"
     "    <host>%s</host>\n",
     (options->objfun == DE) ? "Differential Enrichment"
@@ -3323,7 +3375,9 @@ static void print_streme_model_xml(
     options->nref,
     options->niter,
     options->mmr_string,
+    options->patience,
     options->seed,
+    options->usepv ? "no" : "yes",
     options->cand ? "yes" : "no",
     xmlify(hostname, b, false)
   );
@@ -3363,8 +3417,8 @@ static void print_streme_psfm_xml(
   print_streme_motifs_xml
 ***********************************************************************/
 static void print_streme_motifs_xml(
-  Model *models,		// the motifs
-  int n_out_motifs,		// number of motifs found
+  Model **models,		// the motifs
+  int n_out_motifs,		// number of motifs to output
   Multiseq *multiseq,		// the training positive and negative sequences
   FILE *outfile			// output file
 ) {
@@ -3372,12 +3426,12 @@ static void print_streme_motifs_xml(
   int i;
   double m1, e1, m2, e2, prec=1; \
   for (i = 0; i < n_out_motifs; i++) {
-    exp10_logx(models[i].train_log_pvalue/log(10), m1, e1, prec); \
-    exp10_logx(models[i].test_log_pvalue/log(10), m2, e2, prec); \
+    exp10_logx(models[i]->train_log_pvalue/log(10), m1, e1, prec); \
+    exp10_logx(models[i]->test_log_pvalue/log(10), m2, e2, prec); \
     fprintf(
       outfile,
       "    <motif"
-      " id=\"%s\""
+      " id=\"%d-%s\""
       " alt=\"STREME-%d\""
       " width=\"%d\""
       " initial_width=\"%d\""
@@ -3397,30 +3451,31 @@ static void print_streme_motifs_xml(
       " test_dtc=\"%.1f\""
       " test_bernoulli=\"%g\""
       " elapsed_time=\"%.1f\">\n",
-      models[i].consensus,		// Single letter consensus
+      i + 1,				// <count>-<consensus>
+      models[i]->consensus,		
       i + 1,				// STREME-<count>
-      models[i].width,
-      models[i].initial_width,
-      models[i].seed,
-      models[i].mmr,
-      models[i].score_threshold,
-      models[i].pos_count,
-      models[i].neg_count,
-      models[i].train_log_pvalue,
+      models[i]->width,
+      models[i]->initial_width,
+      models[i]->seed,
+      models[i]->mmr,
+      models[i]->score_threshold,
+      models[i]->pos_count,
+      models[i]->neg_count,
+      models[i]->train_log_pvalue,
       m1, e1,
-      models[i].dtc,
-      models[i].bernoulli,
-      models[i].test_pos_count,
-      models[i].test_neg_count,
-      models[i].test_log_pvalue,
+      models[i]->dtc,
+      models[i]->bernoulli,
+      models[i]->test_pos_count,
+      models[i]->test_neg_count,
+      models[i]->test_log_pvalue,
       m2, e2,
-      models[i].test_dtc,
-      models[i].test_bernoulli,
-      models[i].elapsed_time
+      models[i]->test_dtc,
+      models[i]->test_bernoulli,
+      models[i]->elapsed_time
     );
 
     print_streme_psfm_xml(
-      &models[i],
+      models[i],
       outfile
     );
 
@@ -3428,6 +3483,30 @@ static void print_streme_motifs_xml(
   }
   fprintf(outfile, "  </motifs>\n");
 } // print_streme_motifs_xml
+
+//
+// Print STREME results in TEXT format. 
+//
+static void print_streme_file_txt(
+  STREME_OPTIONS_T *options,	// STREME options
+  BOOL do_rc,			// doing reverse complement
+  char *stopping_reason,	// reason search stopped
+  double *background,		// background model
+  Model **models,		// the discovered motifs
+  int n_out_motifs		// the number of motifs to output
+) {
+  int i;
+
+  // Print the header of the text output.
+  print_streme_header(options->alph, do_rc, background, options->text_output);
+
+  // Print the models.
+  for (i=0; i<n_out_motifs; i++) PRINT_MOTIF(models[i], i+1, NULL, options->text_output);
+
+  // Print the stopping reason.
+  PSTARS(options->text_output);
+  fprintf(options->text_output, "%s\n", stopping_reason);
+} // print_streme_file_txt
 
 //
 // Print STREME results in XML format. 
@@ -3438,8 +3517,8 @@ static void print_streme_file_xml(
   char *stopping_reason,	// reason search stopped
   Multiseq *multiseq,		// the training positive and negative sequences
   Multiseq *test_multiseq, 	// the held-out positive and negative sequences
-  Model *models,		// the discovered motifs
-  int n_out_motifs		// the number of motifs found
+  Model **models,		// the discovered motifs
+  int n_out_motifs		// the number of motifs to output
 ) {
   FILE *outfile;
   if ((outfile = fopen(xml_path, "w")) == NULL) {
@@ -3447,9 +3526,13 @@ static void print_streme_file_xml(
     return;
   }
   fputs("<STREME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
-  print_streme_model_xml(options, multiseq, test_multiseq, stopping_reason, outfile);
+  print_streme_model_xml(options, multiseq, test_multiseq, outfile);
   print_streme_motifs_xml(models, n_out_motifs, multiseq, outfile);
-  fprintf(outfile, "  <run_time cpu=\"%.2g\"/>\n", getruntime());
+  // Replace any newlines in stopping_reason with spaces.
+  char *t = stopping_reason;
+  while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
+  fprintf(outfile, "  <reason_for_stopping>%s</reason_for_stopping>\n", stopping_reason);
+  fprintf(outfile, "  <run_time cpu=\"%.2f\"/>\n", getruntime());
   fprintf(outfile, "</STREME>\n");
   fclose(outfile);
 } // print_streme_file_xml
@@ -3496,7 +3579,7 @@ int main(int argc, char *argv[])
 {
   int i;
   STREME_OPTIONS_T options;
-  Model *models = NULL;
+  Model **models = NULL;
   char *text_filename = "streme.txt";
   char *xml_filename = "streme.xml";
   char *html_filename = "streme.html";
@@ -3540,15 +3623,15 @@ int main(int argc, char *argv[])
     myfree(path);
     xml_path = make_path_to_file(options.output_dirname, xml_filename);
     html_path = make_path_to_file(options.output_dirname, html_filename);
+
+    // Print the model header if we are outputting candidate motifs.
+    if (options.cand) print_streme_header(options.alph, do_rc, multiseq->background, options.text_output);
   }
 
-  // Print the header of the text output.
-  print_streme_header(options.alph, do_rc, multiseq->background, options.text_output);
-
   // Find motif, erase motif, output motif, repeat.
-  Model model;		// The motif model.
+  Model *model;		// The motif model.
   Suffixtree stree;	// The suffix tree.
-  int imotif, n_out_motifs = 0;
+  int imotif, n_found_motifs = 0, n_nonsig_motifs = 0;
   for (imotif=0; options.nmotifs==0 || imotif<options.nmotifs; imotif++) {
     Reference rootref;
     // Construct the suffix tree with positive and negative sequences, and maybe reverse complements.
@@ -3569,51 +3652,66 @@ int main(int argc, char *argv[])
     PRINTTIME("FINDBESTMODEL");
     FREEARRAY(initial_seeds, Subtreedataptr);
 
-    // Output the motif model in MEME format.
-    if (options.nmotifs > 0 || exp(model.test_log_pvalue) <= options.pvt) {
-      n_out_motifs++;
-      PRINT_MOTIF(&model, n_out_motifs, NULL, options.text_output);
-    }
+    // Update the number of consecutive, non-significant motifs.
+    n_nonsig_motifs = (exp(model->test_log_pvalue) <= options.pvt) ? 0 : n_nonsig_motifs + 1;
+    
+    // Save model for output as TEXT, XML and HMTL.
+    if (n_found_motifs % 10 == 0) Resize(models, n_found_motifs+10, Model *);
+    models[n_found_motifs++] = model;
 
-    // Save the model for output as XML and HTML.
-    if (imotif % 10 == 0) Resize(models, imotif+10, Model);
-    models[imotif] = model;
-
-    // Test the stopping criterion) 
-    if (options.nmotifs == 0 && exp(model.test_log_pvalue) > options.pvt) {
-      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because p-value threshold (%g) reached.", options.pvt);
-      break;
+    // Stop if stopping criterion reached.
+    if (options.nmotifs == 0 && exp(model->test_log_pvalue) > options.pvt) {
+      if (n_nonsig_motifs >= options.patience) {
+	snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because %d consecutive motifs exceeded p-value threshold (%g).", 
+          options.patience, options.pvt);
+	break;
+      }
     } else if (options.nmotifs > 0 && imotif+1 == options.nmotifs) {
-      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because nmotifs (%d) reached.", options.nmotifs);
+      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because maximum number of motifs (%d) reached.", options.nmotifs);
       break;
     }
 
-    // Erase the sites in the training set.
-    erase_sites(&model, multiseq);
-
-    // Erase the sites in the hold-out set.
-    if (test_multiseq) {
-      if (model.sites) free(model.sites);	// free the training set sites
-      score_model_pssm(&options, test_multiseq, &model, False, True, True);
-      model.seed = NULL;			// prevent bogus message in erase_sites
-      erase_sites(&model, test_multiseq);
+    // Check how much time we have left and stop if not enough for another motif.
+    double first_motif_time = 0;
+    if (options.time > 0) {
+      if (imotif == 0) first_motif_time = getruntime();
+      if (options.time - getruntime() < 0.9 * first_motif_time) {
+        snprintf(stopping_reason, MAX_REASON_LENGTH, 
+          "Stopped because STREME would probably exceed the allowed time (%.2f secs) before\nfinding the next motif.", options.time);
+        break;
+      }
     }
 
-    // Free the sites and the tree.
-    free(model.sites);
+    // Erase the sites in the training set and the hold-out set.
+    erase_matches(&options, model, multiseq, False);
+    if (test_multiseq) erase_matches(&options, model, test_multiseq, True);
+
+    // Free the tree.
     free_suffix_tree(&stree);
 
   } // imotif
 
-  // Print stopping criterion.
-  PSTARS(options.text_output);
-  fprintf(options.text_output, "%s\n", stopping_reason);
-
-  // Free the sites and the tree.
-  free(model.sites);
+  // Free the tree.
   free_suffix_tree(&stree);
 
-  // Output XML and HTML.
+  //
+  // Output TEXT, XML and HTML.
+  //
+  // Sort the models by test_log_pvalue.
+  qsort(models, n_found_motifs, sizeof(Model *), compare_model_test_pvalue);
+  // Remove the non-significant models, saving at least patience of them, if not using nmotifs.
+  int n_out_motifs = options.nmotifs;
+  if (options.nmotifs == 0) {
+    n_nonsig_motifs = 0;
+    for (imotif=0; imotif<n_found_motifs; imotif++) {
+      if (exp(models[imotif]->test_log_pvalue) > options.pvt) n_nonsig_motifs++;
+      if (n_nonsig_motifs > options.patience) break;
+    }
+    n_out_motifs = imotif;
+  }
+  //
+  // Output TEXT first since it sets the consensus, then XML and HTML.
+  print_streme_file_txt(&options, do_rc, stopping_reason, multiseq->background, models, n_out_motifs);
   if (! options.text_only) {
     print_streme_file_xml(&options, xml_path, stopping_reason, multiseq, test_multiseq, models, n_out_motifs);
     print_streme_file_html(&options, xml_path, html_path);
@@ -3622,6 +3720,7 @@ int main(int argc, char *argv[])
   }
 
   // Clean up.
+  for (i=0; i<n_found_motifs; i++) free(models[i]);
   free(models);
   cleanup(&options, multiseq, test_multiseq);
 

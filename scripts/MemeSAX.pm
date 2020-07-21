@@ -112,7 +112,7 @@ my $ST_START = [
     ]}];
 
 #
-# Return the defininition of a MEME XML file.
+# Return the definition of a MEME XML file.
 #
 sub _xml_def {
   return $ST_START;
