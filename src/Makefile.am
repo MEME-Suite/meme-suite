@@ -65,7 +65,6 @@ PROGS = \
   mcast \
   momo \
   streme \
-  streme2 \
   spamo \
   tgene \
   tomtom
@@ -496,10 +495,6 @@ streme_SOURCES = streme.c fisher_exact.c
 xstreme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 xstreme_LDADD = libcommon.la $(LIBXML2_LIBS)
 xstreme_SOURCES = streme.c fisher_exact.c 
-
-streme2_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-streme2_LDADD = libcommon.la $(LIBXML2_LIBS)
-streme2_SOURCES = streme.c fisher_exact.c 
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
