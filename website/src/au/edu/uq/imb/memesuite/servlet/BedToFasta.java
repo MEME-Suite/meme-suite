@@ -93,7 +93,7 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
   }
 
   public BedToFasta() {
-    super("BEDTOFASTA", "BEDToFasta");
+    super("BEDTOFASTA", "BEDToFASTA");
   }
 
   @Override

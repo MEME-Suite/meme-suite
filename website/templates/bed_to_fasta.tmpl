@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>BED to FASTA - Submission form</title>
+    <title>BEDToFASTA - Submission form</title>
     <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
@@ -32,7 +32,7 @@
     <div class="content_box">
       <!--{header}-->
       <p>
-      <!--{title}-->BED TO FASTA<!--{/title}--> - <!--{subtitle}-->Conversion of BED files to FASTA<!--{/subtitle}--><br>
+      <!--{title}-->BEDToFASTA<!--{/title}--> - <!--{subtitle}-->Convert a BED file to a FASTA file<!--{/subtitle}--><br>
       <!--{logo}-->../doc/images/memesuite_icon.png<!--{/logo}-->: <!--{alt}-->MEME Suite Logo<!--{/alt}--><br>
       <!--{blurb}--><span class="blurb" data-id="bed_to_fasta"></span><!--{/blurb}-->
       </p>
@@ -41,7 +41,7 @@
       method="POST" action="bedtofasta" id="bedtofasta_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Convert a BED files to a FASTA file.</p> 
+          <p class="meme">Convert a BED file to a FASTA file.</p> 
           <!--{loci}-->
           <!--{prefix}-->loci<!--{/prefix}-->
           <!--{title}-->Input BED file<!--{/title}-->
@@ -51,11 +51,12 @@
           <!--{/loci}-->
 
           <!--{genome_list}-->
-          <!--{prefix}-->genome_list<!--{/prefix}-->
-          <!--{title}-->Select the genome<!--{/title}-->
-          <!--{subtitle}-->Choose the genome.<!--{/subtitle}-->
+          <!--{title}-->Select the underlying genome<!--{/title}-->
+          <!--{subtitle}-->Choose the genome from which your BED file was extracted.<!--{/subtitle}-->
           <!--{/genome_list}-->
+
           <!--{job_details/}-->
+
           <!--{submit_reset/}-->
         </fieldset>
       </form>

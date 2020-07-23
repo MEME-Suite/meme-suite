@@ -16,9 +16,14 @@
           <textDesc>BED File</textDesc>
         </param>
         <param>
-          <id>database</id>
+          <id>genome</id>
           <paramType>STRING</paramType>
-          <textDesc>Filename of Sequence Database</textDesc>
+          <textDesc>Filename of Genome FASTA</textDesc>
+        </param>
+        <param>
+          <id>index</id>
+          <paramType>STRING</paramType>
+          <textDesc>Filename of Genome Index</textDesc>
         </param>
         <param>
           <id>output</id>
@@ -30,6 +35,6 @@
       </groups>
     </types>
   </metadata>
-  <binaryLocation>@SERVICE_DIR@/bed_to_fasta_webservice</binaryLocation>
+  <binaryLocation>@SERVICE_DIR@/bedtofasta_webservice</binaryLocation>
   <parallel>false</parallel>
 </appConfig>
