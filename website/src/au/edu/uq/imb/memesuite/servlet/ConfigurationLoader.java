@@ -32,6 +32,7 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String SEQUENCE_DB_KEY = "au.edu.uq.imb.memesuite.sequencedb";
   public static final String MOTIF_DB_KEY = "au.edu.uq.imb.memesuite.motifdb";
   public static final String TGENE_DB_KEY = "au.edu.uq.imb.memesuite.tgenedb";
+  public static final String BED_DB_KEY = "au.edu.uq.imb.memesuite.beddb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
   public static final String JOB_TABLE_KEY = "au.edu.uq.imb.memesuite.jobs";
 

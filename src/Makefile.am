@@ -72,6 +72,7 @@ PROGS = \
 UTILITIES = \
   alphtype \
   ama \
+	bed-to-fasta \
   ceqlogo \
   clustalw2fasta \
   clustalw2phylip \
@@ -81,7 +82,6 @@ UTILITIES = \
   dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
-	fasta-from-bed \
   fisher_exact \
   fitevd \
   gendb \
@@ -269,6 +269,10 @@ beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 beadstring_SOURCES = beadstring.c
 
+bed_to_fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
+bed_to_fasta_LDADD = libcommon.la
+bed_to_fasta_SOURCES = bed-to-fasta.c
+
 centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
@@ -310,10 +314,6 @@ draw_mhmm_LDADD = libcommon.la
 draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
-
-fasta_from_bed_CFLAGS = -DMAIN $(AM_CFLAGS)
-fasta_from_bed_LDADD = libcommon.la
-fasta_from_bed_SOURCES = fasta-from-bed.c
 
 fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la

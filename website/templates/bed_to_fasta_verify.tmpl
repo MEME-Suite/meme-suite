@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>BED to FASTA verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "loci",
+      "name": "Loci file"
+    },
+    {
+      "type": "cname",
+      "name": "Genome Name",
+      "key": "genome_name",
+      "any":  "!!VALUE!!"
+    },
+    {
+      "type": "span",
+      "name": "Genome Description",
+      "key": "genome_description",
+      "any":  "!!VALUE!!"
+    },
+    {
+      "type": "cname",
+      "name": "Genome Release",
+      "key": "genome_release",
+      "any":  "!!VALUE!!"
+    },
+  ]
+}<!--{/message}-->;
+</script>
+
+</head>
+
+<body>
+<!--{title}-->BED To FASTA<!--{/title}--> - <!--{subtitle}-->Conversion of BED files to FASTA<!--{/subtitle}--><br>
+<!--{logo}-->doc/images/memesuite_icon.png<!--{/logo}-->: <!--{alt}-->MEME Suite Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>

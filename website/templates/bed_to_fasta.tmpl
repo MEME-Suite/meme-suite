@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>BED to FASTA - Submission form</title>
+    <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
+    <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
+    <script src="../doc/js/menu-path.js"></script>
+    <script src="../doc/js/menu.js"></script>
+    <script src="../doc/js/utilities.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>  <!-- needed by site.js -->
+    <script src="../js/site.js"></script> <!-- needed by Advanced options -->
+    <script src="../js/bedchecker.js"></script>
+    <script src="../js/component_loci.js"></script>
+  </head>
+  <body>
+    <div class="pop_content" id="pop_loci">
+      <p>The chromosome locations (loci) of potential regulatory elements in 
+	<a href=https://genome.ucsc.edu/FAQ/FAQformat.html#format1">BED format</a>.
+	Typically, these would be transcription factor (TF) peaks from a TF ChIP-seq 
+	experiment, output by a peak-caller such as MACS.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_bed_genome_list">
+      <p>Select genome release corresponding to your genomic locations (loci)
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <!--{help/}-->
+    <div class="content_box">
+      <!--{header}-->
+      <p>
+      <!--{title}-->BED TO FASTA<!--{/title}--> - <!--{subtitle}-->Conversion of BED files to FASTA<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/memesuite_icon.png<!--{/logo}-->: <!--{alt}-->MEME Suite Logo<!--{/alt}--><br>
+      <!--{blurb}--><span class="blurb" data-id="bed_to_fasta"></span><!--{/blurb}-->
+      </p>
+      <!--{/header}-->
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="bedtofasta" id="bedtofasta_form">
+        <fieldset>
+          <legend>Data Submission Form</legend>
+          <p class="meme">Convert a BED files to a FASTA file.</p> 
+          <!--{loci}-->
+          <!--{prefix}-->loci<!--{/prefix}-->
+          <!--{title}-->Input BED file<!--{/title}-->
+          <!--{subtitle}-->Upload a BED file of genomic locations (loci) to convert.<!--{/subtitle}-->
+          <!--{default}-->FILE<!--{/default}-->
+          <!--{register}-->register_component<!--{/register}-->
+          <!--{/loci}-->
+
+          <!--{genome_list}-->
+          <!--{prefix}-->genome_list<!--{/prefix}-->
+          <!--{title}-->Select the genome<!--{/title}-->
+          <!--{subtitle}-->Choose the genome.<!--{/subtitle}-->
+          <!--{/genome_list}-->
+          <!--{job_details/}-->
+          <!--{submit_reset/}-->
+        </fieldset>
+      </form>
+      <!--{footer/}-->
+    </div>
+  </body>
+</html>

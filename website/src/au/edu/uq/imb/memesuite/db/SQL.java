@@ -364,6 +364,11 @@ public final class SQL {
   public static final String UPDATE_FASTA_INDEX_FILE =
    "UPDATE tblSequenceFile SET fileSeqIndex = ? WHERE tblSequenceFile.id = ?";
 
+  public static final String SELECT_INDEXED_GENOMES_LISTING =
+    "SELECT l.name, l.description, t.version\n" +
+    "FROM tblListing as l, tblSequenceFile as s\n" +
+    "WHERE s.id = ? and s.listingId = l.id";
+
   public static final String SELECT_TGENE_LISTING =
     "SELECT name, description, genome_release, rna_source, tissues, histone_root, \n" +
     "    histones, max_link_distances, expression_root, \n" + 

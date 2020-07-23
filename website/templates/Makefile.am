@@ -18,10 +18,13 @@ spamo.tmpl.in
 NORMAL_TMPL_FILES = \
 ame.tmpl \
 ame_verify.tmpl \
+bed_to_fasta.tmpl \
+bed_to_fasta_verify.tmpl \
 centrimo_verify.tmpl \
 tgene.tmpl \
 tgene_verify.tmpl \
 component_adv_btn.tmpl \
+component_bed.tmpl \
 component_bfile.tmpl \
 component_tgene.tmpl \
 component_glam2motifs.tmpl \
