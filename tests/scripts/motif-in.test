@@ -28,6 +28,46 @@ if (&is_comprehensive()) {
 
 my @inputs = (
   {
+    prog => 'streme',
+    dset => 'klf1',
+    args => [
+      '-nmotifs', 2, 
+      '-p', 
+      make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
+      '-n', 
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.py2.fa'))
+    ]
+  }, {
+    prog => 'streme',
+    dset => 'klf1.extdna',
+    args => [
+      '-alph', 
+      make_test_src_path(catfile('common', 'extended_dna.alph')), 
+      '-nmotifs', 2, 
+      '-p', 
+      make_test_src_path(catfile('common', 'Klf1-200-100.fa')), 
+      '-n', 
+      make_test_src_path(catfile('common', 'Klf1-200-100-shuffled.py2.fa'))
+    ]
+  }, {
+    prog => 'streme',
+    dset => 'puf3p',
+    args => [
+      '-rna', 
+      '-nmotifs', 3, 
+      '-p', 
+      make_test_src_path(catfile('common', 'Puf3p.s'))
+    ]
+  }, {
+    prog => 'streme',
+    dset => 'lipocalin',
+    args => [
+      '-protein', 
+      '-nmotifs', 3, 
+      '-p', 
+      make_test_src_path(catfile('common', 'lipocalin.s'))
+    ]
+  }, {
     prog => 'meme',
     dset => 'crp0',
     args => [
@@ -96,6 +136,7 @@ my @inputs = (
     ]
   }
 );
+
 # ensure results directory exists
 mkpath('results');
 my $messages;
@@ -106,6 +147,7 @@ foreach my $dist_dir (@dist_dirs) {
   my $bin, $scripts;
   if ($dist_dir ne $ENV{'MEME_DIST_DIR'}) { 
     $bin = '';
+    $parallel = '';
     $scripts = '';
     $ENV{'MEME_BIN_DIRS'} = $ENV{'OLD_MEME_BIN_DIR'};
     $ENV{'MEME_BIN_DIR'} = $ENV{'OLD_MEME_BIN_DIR'};	# for meme_4.10.0
@@ -114,7 +156,8 @@ foreach my $dist_dir (@dist_dirs) {
     print STDERR "MEME_BIN_DIRS = $ENV{'MEME_BIN_DIRS'}\n";
     print STDERR "MEME_LIBEXEC_DIR = $ENV{'MEME_LIBEXEC_DIR'}\n";
   } else {
-    $bin = 'src/parallel';
+    $bin = 'src';
+    $parallel = 'src/parallel';
     $scripts = 'scripts';
   }
   foreach my $input (@inputs) {
@@ -132,14 +175,15 @@ foreach my $dist_dir (@dist_dirs) {
     if ($input->{prog} eq 'meme') {
       %opts = (
 	PROG => 'meme',
-	BIN => catdir($dist_dir, $bin),
+	BIN => catdir($dist_dir, $parallel),
 	ARGS => ['-oc', $motif_work_dir, '-nostatus', @{$input->{args}}],
 	ALL_VAR => \$messages
       );
       @motifs = (
 	{type => 'text', file => 'meme.txt'},
 	{type => 'xml', file => 'meme.xml'},
-	{type => 'html', file => 'meme.html'});
+	{type => 'html', file => 'meme.html'}
+      );
     } elsif ($input->{prog} eq 'dreme') {
       %opts = (
 	PROG => 'dreme',
@@ -150,7 +194,20 @@ foreach my $dist_dir (@dist_dirs) {
       @motifs = (
 	{type => 'text', file => 'dreme.txt'},
 	{type => 'xml', file => 'dreme.xml'},
-	{type => 'html', file => 'dreme.html'});
+	{type => 'html', file => 'dreme.html'}
+      );
+    } elsif ($input->{prog} eq 'streme') {
+      %opts = (
+	PROG => 'streme',
+	BIN => catdir($dist_dir, $bin),
+	ARGS => ['-oc', $motif_work_dir, '-verbosity', 1, @{$input->{args}}],
+	ALL_VAR => \$messages
+      );
+      @motifs = (
+	{type => 'text', file => 'streme.txt'},
+	{type => 'xml', file => 'streme.xml'},
+	{type => 'html', file => 'streme.html'}
+      );
     } else {
       printf("Unknown motif producer!");
       exit(1);
