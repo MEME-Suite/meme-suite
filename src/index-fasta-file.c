@@ -122,7 +122,8 @@ char *get_sequence_name(char *fasta_data, long seq_start, long file_size, char e
   long position = seq_start + 1;
   char* name = NULL;
   while (position < file_size) {
-    if (fasta_data[position] == eol) {
+    // The sequence name is from '>' to first white space
+    if (isspace(fasta_data[position])) {
        long name_len = position - (seq_start + 1);
        name = calloc(name_len + 1, 1);
        if (name == NULL) {
