@@ -59,7 +59,7 @@ const int DEFAULT_MINWIDTH = 8;
 const int DEFAULT_MAXWIDTH = 15;
 const double DEFAULT_HOFRACT = 0.10;
 const int DEFAULT_SEED = 0;
-const int DEFAULT_PSEUDOCOUNT = 0;
+const double DEFAULT_PSEUDOCOUNT = 0;
 const int DEFAULT_VERBOSITY = NORMAL_VERBOSE;
 const double DEFAULT_LOG_PVALUE = 0;
 
@@ -281,7 +281,7 @@ typedef struct options {
   ARRAYLST_T *motif_sources;		// filenames of the motif library
   ARRAYLST_T *include_patterns; 	// Wildcard patterns of motif names to include
   ARRAYLST_T *exclude_patterns; 	// Wildcard patterns of motif names to exclude
-  float pseudocount;			// add to the motif frequency counts
+  double pseudocount;			// add to the motif frequency counts
   char* bg_source;			// file to get base freqs from
 //
   Arraydouble mmr;			// derived options
@@ -302,6 +302,7 @@ static void usage(char *format, ...) {
     "Usage: enr [options]\n"
     "\n"
     "   Options:\n"
+    "     --m <filename>           motif file name (required, may be repeated)\n"
     "     --p <filename>           positive sequence file name (required)\n"
     "     --objfun ce|de           objective function (<objfun>)\n"
     "                                de : Differential Enrichment\n"
@@ -329,7 +330,6 @@ static void usage(char *format, ...) {
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
     "     --bfile <bfile>          background model file; default: motif file freqs\n"
-    "                              default: unconstrained partition maximization\n"
     "     --pseudocount <pc>       pseudocount for creating PWMs from motifs;\n"
     "                              default: %g\n"
     "     --inc <pattern>          name pattern to select as motif; may be\n"
@@ -348,8 +348,8 @@ static void usage(char *format, ...) {
     fprintf(stderr, "\n");
   }
   fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
-    DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
-    DEFAULT_PSEUDOCOUNT, DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_VERBOSITY);
+    DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME,
+    DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_PSEUDOCOUNT, DEFAULT_VERBOSITY);
   fflush(stderr);
   exit(EXIT_FAILURE);
 } // usage
@@ -504,6 +504,9 @@ static char *process_command_line(int argc, char* argv[], ENR_OPTIONS_T *options
   }
   if (options->objfun == CD && options->negfile != NULL) {
     usage("You may not specify a negative sequence file (%s) when using --objfun ce.", options->negfile);
+  }
+  if (arraylst_size(options->motif_sources) == 0) {
+    usage("You must provide at least one motif file using --m.");
   }
   // Set the MEME-style alphabet and set defaults if they were not give for --kmer.
   if (options->alphabet_type == Dna) {
@@ -1402,7 +1405,7 @@ Model *motif2streme(
 } // motif2streme
 
 /*
-  Get STREME objective function scores for each motif in the input.
+  Compute and print STREME objective function scores for each motif in the input.
 */
 int main(int argc, char *argv[])
 {
@@ -1449,10 +1452,10 @@ int main(int argc, char *argv[])
       // Print the result.
       double m1, e1, prec=1; \
       exp10_logx((model)->train_log_pvalue/log(10), m1, e1, prec); \
-      fprintf(stdout, "%s\t%s\tPOS= %d\tNEG= %d\tRATIO= %.3f\tP-VALUE= %3.1fe%+04.0f\n", 
+      fprintf(stdout, "%s\t%s\tPOS= %d\tNEG= %d\tRATIO= %.3f\tP-VALUE= %3.1fe%+04.0f\tLOG10(P-VALUE)= %.2f\n", 
         get_motif_id(motif), get_motif_id2(motif), 
-        model->pos_count, model->neg_count, model->train_ratio, m1,e1);
-      //PRINT_MOTIF(model, motif_i, "", stdout);
+        model->pos_count, model->neg_count, model->train_ratio, m1,e1, (model)->train_log_pvalue);
+      fflush(stdout);
       // Free the model.
       free(model);
     }

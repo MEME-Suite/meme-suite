@@ -35,7 +35,7 @@ streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:#
 #include <math.h>
 #include <ctype.h>
 #include <libgen.h> // for basename
-#include <config.h> // for VERSION
+#include "config.h" // for VERSION
 #include "alphabet.h"
 #include "banner.h"
 #include "utils.h"
@@ -45,9 +45,8 @@ streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:#
 #include "fisher_exact.h"
 #include "ushuffle.h"
 #include "string-list.h"
-#include "heap.h"
 #include "io.h"
-#include "pssm-distr.h"
+#include "heap.h"
 #include "st_symboldef.h"
 #include "st_types.h"
 #include "st_streetyp.h"
@@ -92,13 +91,11 @@ double getlasttime(void);
 #define EVAL_COUNT_PRIOR 0.01 /* "big" prior; used for 0/1 init */
 #define PBM_COUNT_PRIOR 0.1
 #define REF_COUNT_PRIOR 0.1
+#define NESTED_COUNT_PRIOR 0.1
 
 // Maximum allowed value for mmr. 
 // Note: Limit to <= 0.22 for DNA, <= 0.35 for protein.
 #define MAX_MMR 0.5
-
-#define scaled_to_bit(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
-#define bit_to_scaled(x,w,scale,offset) (NINT(((x) - ((w)*(offset))) * (scale)))
 
 // Size for switching from list to bit table.
 #define LISTSIZE 200 
@@ -114,8 +111,16 @@ typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
 // Objective function types.
 typedef enum {DE, CD} OBJFUN_T;
 
+// Motif search type.
+typedef enum {SBM, PBM, PBMNS} SRCH_T;
+
+// Saving matches type.
+typedef enum {NONE, ZOOPS, PASSING} SAVE_MATCHES_T;
+
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
-const int DEFAULT_OBJFUN = DE;
+const OBJFUN_T DEFAULT_OBJFUN = DE;
+//FIXME
+const SRCH_T DEFAULT_SRCH = PBM;
 const int DEFAULT_ALPHABET_TYPE = Dna;
 const int DEFAULT_DNA_KMER = 3;
 const int DEFAULT_RNA_KMER = 1;
@@ -160,11 +165,6 @@ int COMPINDEX[MAX_ALENGTH+1];
 // from the width, maximum mismatch rate and the minimum penalties.
 #define MAX_ERRORS(srch_state, w) (w)*(srch_state)->mmr + (srch_state)->model->min_penalty[(w)]
 
-// Compute the precision, recall and the F1 Score.
-#define PRECISION(a,b) ((a)/((a)+(b)))
-#define RECALL(a,p) ((a)/(p))
-#define F1(a,b,p) ( 2 * PRECISION((a),(b)) * RECALL((a),(p)) / (PRECISION((a),(b)) + RECALL((a),(p))) )
-
 //
 // Determine whether the given sequence is a positive or negative,
 // and whether it is the input sequence or the reverse complement of the input sequence.
@@ -208,14 +208,16 @@ int COMPINDEX[MAX_ALENGTH+1];
   }
 
 // Compute the expected probability under the background of words of each width.
-#define COMPUTE_EXP_PR_BKG(model, multiseq, maxdepth) \
+#define COMPUTE_EXP_PR_BKG(multiseq, maxwidth) \
   { \
     int i; \
     double exp_pr_bkg_x = 0; \
-    for (i=0; i<(model).alen; i++) exp_pr_bkg_x += (multiseq)->background[i] * (multiseq)->background[i]; \
-    (model).exp_pr_bkg[0] = 1; \
-    for (i=1; i<=(maxdepth); i++) { \
-      (model).exp_pr_bkg[i] = (model).exp_pr_bkg[i-1] * exp_pr_bkg_x; \
+    int alen = alph_size_core(alph); \
+    (multiseq)->exp_pr_bkg = (double *) malloc((maxwidth + 1) * sizeof(double)); \
+    for (i=0; i<alen; i++) exp_pr_bkg_x += (multiseq)->background[i] * (multiseq)->background[i]; \
+    (multiseq)->exp_pr_bkg[0] = 1; \
+    for (i=1; i<=(maxwidth); i++) { \
+      (multiseq)->exp_pr_bkg[i] = (multiseq)->exp_pr_bkg[i-1] * exp_pr_bkg_x; \
     } \
   }
 
@@ -449,13 +451,10 @@ typedef struct {
   double penalties[MAX_CUST_ALEN][MAX_WIDTH+1];	// error penalties
   double min_penalty[MAX_WIDTH+1];		// penalty of best match of each width
   double exp_pr_model[MAX_WIDTH+1];		// E_bkg[Pr_model(word)]
-  double exp_pr_bkg[MAX_WIDTH+1];		// E_bkg[Pr_bkg(word)]
+  double *exp_pr_bkg;				// E_bkg[Pr_bkg(word)]
   double gamma;					// probability that positive sequence has a site
-  Uint npos;					// number of positive training sequences
-  Uint nneg;					// number of negative training sequences
   Uint pos_count;				// best number of positives
   Uint neg_count;				// best number of negatives
-  double bernoulli;				// Bernoulli probability for binomial test
   double dtc;					// mean distance from site center to sequence center
   double score_threshold;			// best threshold for separating pos and neg sites
   double min_possible_score;			// the minimum possible score of the PSSM
@@ -463,7 +462,6 @@ typedef struct {
   double train_ratio;				// ratio of positive to negative counts on training set
   Uint test_pos_count;				// best number of hold-out positives
   Uint test_neg_count;				// best number of hold-out negatives 
-  double test_bernoulli;			// Bernoulli probability for binomial test on hold-out sequences
   double test_dtc;				// best hold-out mean distance from site center to sequence center
   double test_log_pvalue;			// best p-value on hold out set
   double test_ratio;				// ratio of positive to negative counts on hold-out set
@@ -471,8 +469,6 @@ typedef struct {
   double wgt_neg_matches;			// PBM approximate negative matches
   double wgt_dtc;				// PBM approximate mean distance to center
   double wgt_log_pvalue;			// PBM best approximate p-value on training set
-  OBJFUN_T objfun;				// objective function
-  BOOL use_binomial;				// use Binomial test with objfun==DE
   char *consensus;				// single-letter consensus of model
   double elapsed_time;				// elapsed time (seconds) up until now
   Site *matches;				// positive and negative matches to erase
@@ -540,6 +536,7 @@ typedef struct options {
   char *posfile;			// positive sequences filename
   char *negfile;			// negative sequences filename
   OBJFUN_T objfun;			// objective function
+  SRCH_T srch;				// motif search algorithm
   int kmer;				// preserve k-mers when shuffle sequences
   ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
   ALPH_T *alph;				// alphabet for dataset 
@@ -556,7 +553,9 @@ typedef struct options {
   char *mmr_string;	                // allowed mismatches per motif position [0,..1)
   int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
-  BOOL usepv;			// choose best model based on p-value
+  BOOL usepv;				// choose best model based on p-value
+//FIXME
+  BOOL use_wgt;				// use weighted counts for PBM p-value 
   BOOL cand;                            // print candidate motifs of each width
   int seed;				// random seed for choosing hold-out set
 //
@@ -579,7 +578,7 @@ static void usage(char *format, ...) {
     "\n"
     "   Options:\n"
     "     --p <filename>           positive sequence file name (required)\n"
-    "     --objfun ce|de           objective function (<objfun>)\n"
+    "     --objfun cd|de           objective function (<objfun>)\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
     "                              default: de\n"
@@ -595,6 +594,12 @@ static void usage(char *format, ...) {
     "     --oc <output_dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
     "                              default: create text, HTML and XML files in <output_dir>\n"
+    "     --srch [sbm|pbm|pbmns]   search method for finding motifs (<srch>)\n"
+    "                                sbm : score-based matching\n"
+    "                                pbm : penalty-based matching\n"
+    "                                pbmns : penalty-based matching followed by \n"
+    "                                        nested-subset refinement\n"
+    "                              default: sbm\n"
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
     "     --protein                sequences use standard protein alphabet\n"
@@ -632,6 +637,7 @@ static void usage(char *format, ...) {
     "     --useer                  choose best model using training set enrichment ratio;\n"
     "                              default: choose best model using training set p-value\n"
     //"     --usepv                  choose best model using training set p-value;\n"
+    "     --nowgt                  use unweighted site counts for PBM p-values\n"
     "     --cand                   print all candidate motifs of each width\n"
     "                              to TEXT output only;\n"
     "                              default: print only final motifs\n"
@@ -663,7 +669,8 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
+  OPT_NOWGT,
+  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN, OPT_SRCH,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_TIME, OPT_PVT, OPT_PATIENCE, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, 
@@ -676,6 +683,7 @@ enum Opts {
 static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *options) {
   int i;
   struct option streme_options[] = {
+    {"nowgt", no_argument, NULL, OPT_NOWGT},
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
     {"kmer", required_argument, NULL, OPT_KMER},
@@ -683,6 +691,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"oc", required_argument, NULL, OPT_OC},
     {"text", no_argument, NULL, OPT_TEXT},
     {"objfun", required_argument, NULL, OPT_OBJFUN},
+    {"srch", required_argument, NULL, OPT_SRCH},
     {"dna", no_argument, NULL, OPT_DNA},
     {"rna", no_argument, NULL, OPT_RNA},
     {"protein", no_argument, NULL, OPT_PROTEIN},
@@ -716,6 +725,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->posfile = NULL;
   options->negfile = NULL;
   options->objfun = DEFAULT_OBJFUN;
+  options->srch = DEFAULT_SRCH;
   options->kmer = -1;			// flags no option given
   options->alphabet_type = DEFAULT_ALPHABET_TYPE;
   options->alph = NULL;
@@ -734,6 +744,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->maxneg = DEFAULT_MAXNEG;
   options->hofract = DEFAULT_HOFRACT;
   options->usepv = true;
+//FIXME
+  options->use_wgt = true;
   options->cand = false;
   options->seed = DEFAULT_SEED;
 
@@ -742,6 +754,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     int opt = getopt_long_only(argc, argv, "", streme_options, NULL);
     if (opt == -1) break;
     switch (opt) {
+      case OPT_NOWGT:
+        options->use_wgt = false;
+        break;
       case OPT_O: // Set output directory with no clobber
         options->output_dirname = optarg;
         options->allow_clobber = false;
@@ -766,6 +781,17 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
           options->objfun = CD;
         } else {
           usage("Unknown value for --objfun (%s)\n", optarg);
+        }
+        break;
+      case OPT_SRCH:
+        if (! strcmp(optarg, "sbm")) {
+          options->srch = SBM;
+        } else if (! strcmp(optarg, "pbm")) {
+          options->srch = PBM;
+        } else if (! strcmp(optarg, "pbmns")) {
+          options->srch = PBMNS;
+        } else {
+          usage("Unknown value for --srch (%s)\n", optarg);
         }
         break;
       case OPT_KMER:
@@ -878,9 +904,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     usage("The value of --time may not be negative.  time = %f", options->time);
   }
   if (options->objfun == CD && options->negfile != NULL) {
-    usage("You may not specify a negative sequence file (%s) when using --objfun ce.", options->negfile);
+    usage("You may not specify a negative sequence file (%s) when using --objfun cd.", options->negfile);
   }
-  // Set the MEME-style alphabet and set defaults if they were not give for --kmer and --mmr.
+  // Set the MEME-style alphabet and set defaults if they were not given for --kmer and --mmr.
   if (options->alphabet_type == Dna) {
     options->alph = alph_dna();
     if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
@@ -1680,6 +1706,8 @@ Sint pbm_processbranch2(Bref nodeptr, void *info)
 // with qsort in increasing order of test_log_pvalue.
 // Return <0 >0
 // if the second log_pvalue is <, > than the first.
+// Break ties using the train_log_pvalue, then the
+// gamma.
 //
 static int compare_model_test_pvalue(
   const void *v1,
@@ -1697,6 +1725,10 @@ static int compare_model_test_pvalue(
     return(+1);
   } else if (m1->train_log_pvalue < m2->train_log_pvalue) {
     return(-1);
+  } else if (m1->gamma > m2->gamma) {
+    return(-1);
+  } else if (m1->gamma < m2->gamma) {
+    return(+1);
   } else {
     return(m1-m2);
   }
@@ -1954,21 +1986,40 @@ Pbmdata *penalty_based_matching(
       } // update counts
     } // matching node
 
-    // Compute the (approximate based on wgt) training set p-value.
-    get_pvalue(
-      wgt_log_pvalues[w], 
-      objfun, 
-      use_binomial, 
-      wgt_pos_matches[w],
-      wgt_neg_matches[w], 
-      npos+PBM_COUNT_PRIOR, 
-      nneg+PBM_COUNT_PRIOR, 
-      bernoulli, 
-      wgt_dtc_sum[w], 
-      w, 
-      avg_poslen, 
-      "penalty_based_matching"
-    );
+    if (options->use_wgt) {
+      // Compute the (approximate based on wgt) training set p-value.
+      get_pvalue(
+	wgt_log_pvalues[w], 
+	objfun, 
+	use_binomial, 
+	wgt_pos_matches[w],
+	wgt_neg_matches[w], 
+	npos+PBM_COUNT_PRIOR, 
+	nneg+PBM_COUNT_PRIOR, 
+	bernoulli, 
+	wgt_dtc_sum[w], 
+	w, 
+	avg_poslen, 
+	"penalty_based_matching"
+      );
+    } else {
+      // Compute the (approximate based on wgt) training set p-value.
+      get_pvalue(
+	wgt_log_pvalues[w], 
+	objfun, 
+	use_binomial, 
+	pos_matches,
+	neg_matches, 
+	npos+PBM_COUNT_PRIOR, 
+	nneg+PBM_COUNT_PRIOR, 
+	bernoulli, 
+//FIXME for wgt sum
+	wgt_dtc_sum[w], 
+	w, 
+	avg_poslen, 
+	"penalty_based_matching"
+      );
+    }
 
     // Check that the number of weighted matches is > 0 to avoid
     // gamma == 0 causing log(0) below.
@@ -2341,6 +2392,9 @@ Multiseq *read_pos_neg_seqs(
     DEBUG_MSG(NORMAL_VERBOSE, "# Using Cumulative Bates distribution for p-values.\n");
   }
 
+  // Get the expected probability of words of different widths under the background model.
+  COMPUTE_EXP_PR_BKG(multiseq, options->maxwidth);
+
   *test_multiseq_ptr = test_multiseq;
   return(multiseq);
 } // read_pos_neg_seqs
@@ -2471,15 +2525,19 @@ static int compare_site_score(
 } // compare_site_score
 
 //
-// Score the given sequences using the model's PSPM the p-value(s) in the model.
-// Also can return all matches with score >= model->score_threshold.
+// Score the given sequences using the model's PSPM.
+// Find the optimum score threshold if requested.
+// Set the enrichment p-value in the model if requested.
+// Save the matches in the model if requested.
 //
 void score_model_pssm(
   STREME_OPTIONS_T *options,		// STREME options
   Multiseq *multiseq,			// the positive and negative sequences
   Model *model,				// the model
   BOOL find_score_threshold, 		// find the best score threshold and set in model
-  BOOL save_all_matches,		// save all matches (score >= model->score_threshold) for erasing
+  BOOL set_pvalue,			// compute the enrichment p-value of the model
+  SAVE_MATCHES_T save_matches, 		// ZOOPS: save best match (sorted) in every sequence (positive or negative) for nesting
+					// PASSING: save all matches with score >= model->score_threshold for erasing
   BOOL is_ho 				// data is the hold-out set
 ) {
   Uint i, j, seqno, pos;
@@ -2495,8 +2553,11 @@ void score_model_pssm(
   BOOL use_binomial = multiseq->use_binomial;
   Uint w = model->width;
   Uint alen = model->alen;
+  // Sites for computing threshold and/or p-value.
+  BOOL save_sites = (find_score_threshold || set_pvalue);
+  Site *sites = save_sites ? (Site *) malloc((ntot+1) * sizeof(Site)) : NULL;
   Uint nsites = 0; 
-  Site *sites = save_all_matches ? NULL : (Site *) malloc(ntot * sizeof(Site));
+  // Matches to be returned in model.
   Uint nmatches = 0;
   Site *matches = NULL;
   double pos_sites = npos * (avg_poslen - w + 1);
@@ -2560,8 +2621,8 @@ void score_model_pssm(
           best_score = score;
           best_strand = strand;
         }
-        // Save the site if it is a MATCH and we are saving all matches (for erasing).
-	if (save_all_matches && score >= score_threshold) {
+        // Save the site if it is a MATCH and we are returning all PASSING matches for erasing.
+	if (save_matches==PASSING && score >= score_threshold) {
           if (nmatches % RCHUNK == 0) Resize(matches, nmatches+RCHUNK, Site);
 	  matches[nmatches].seqno = seqno;
 	  matches[nmatches].pos = pos;
@@ -2573,8 +2634,8 @@ void score_model_pssm(
       }
     } // pos
     // Record the BEST SITE in the current sequence UNLESS
-    // there were no valid sites in it or we are saving all matches.
-    if (!save_all_matches && best_pos != -1) {
+    // there were no valid sites in it.
+    if (save_sites && best_pos != -1) {
       sites[nsites].seqno = seqno;
       sites[nsites].pos = best_pos;
       sites[nsites].score = best_score;
@@ -2583,15 +2644,29 @@ void score_model_pssm(
       sites[nsites].dtc = fabs(best_pos - (avg_poslen + w)/2.0) + 0.5;
       nsites++;
     }
+    // Save the best site as a MATCH if we are returing just ZOOPS matches.
+    if (save_matches==ZOOPS) {
+      if (nmatches % RCHUNK == 0) Resize(matches, nmatches+RCHUNK, Site);
+      matches[nmatches].seqno = seqno;
+      matches[nmatches].pos = best_pos;
+      matches[nmatches].score = best_score;
+      matches[nmatches].strand = best_strand;
+      matches[nmatches].is_positive = (seqno < npos);
+      nmatches++;
+    }
   } // seqno
 
-  // Done if just getting all the matches for erasing.
-  // Save all the matches in the model.
-  if (save_all_matches) {
+  // Save the matches in the model if requested.
+  if (save_matches==ZOOPS || save_matches==PASSING) {
     model->matches = matches;
     model->nmatches = nmatches;
-    return;
+    if (save_matches==ZOOPS) {
+      qsort(matches, nmatches, sizeof(Site), compare_site_score);
+    }
   }
+
+  // Done if not computing the threshold or p-value.
+  if (!find_score_threshold && !set_pvalue) return;
 
   // Sort the sites by decreasing score
   // breaking ties by placing negative sites first
@@ -2833,7 +2908,7 @@ void evaluate_initial_seeds(
 } // evaluate_initial_seeds
 
 // 
-// Iteratively refine the final seed of each width using 
+// Iteratively refine the final nref seeds of each width using 
 // penalty-based approximate matching.  
 // Return the best overall model.
 //
@@ -2949,13 +3024,15 @@ Model iterative_refinement(
     // Score the training sequences using the PSSM to find the best site in each
     // and the best threshold to separate positives and negatives.
     // Compute objective function p-value of motif.  
-    score_model_pssm(options, multiseq, model, True, False, False);
+    //score_model_pssm(options, multiseq, model, True, False, False);
+    score_model_pssm(options, multiseq, model, True, True, NONE, False);
 
     // Score the model on the hold-out sequences.
     if (test_multiseq) {
       // Score the hold out sequences using the score_threshold in the model
       // to get an unbiased p-value.
-      score_model_pssm(options, test_multiseq, model, False, False, True);
+      //score_model_pssm(options, test_multiseq, model, False, False, True);
+      score_model_pssm(options, test_multiseq, model, False, True, NONE, True);
     } else {
       // Set the p-value if there is no hold-out set.
       model->test_log_pvalue = DEFAULT_LOG_PVALUE;
@@ -2982,7 +3059,7 @@ Model iterative_refinement(
 	    seed->pos_count, seed->neg_count, seed->log_pvalue,
 	    model->wgt_pos_matches, model->wgt_neg_matches, model->gamma,
 	    m1, e1, model->pos_count, model->neg_count, multiseq->bernoulli, m2, e2, model->train_ratio,
-	    model->test_pos_count, model->test_neg_count, model->test_bernoulli, m4, e4, model->test_ratio
+	    model->test_pos_count, model->test_neg_count, test_multiseq->bernoulli, m4, e4, model->test_ratio
 	  );
 	} else {
 	  fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' mmr %g iter %d sd_pos %d sd_neg %d sd_pv %.2f wgt_npos %.1f wgt_nneg %.1f gamma %.3g wgt_pv %3.1fe%+04.0f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f\n",
@@ -3032,6 +3109,121 @@ Model iterative_refinement(
 } // iterative_refinement
 
 //
+// Optimize the enrichment score of a model by testing models created from 
+// nested subsets of its best sites.
+//   1) Find the best site in each sequence using the input model.
+//   2) Until enrichment p-value does not improve:
+//   3)   For new model created from the sites with score < Best-inc, Best-2*inc, Best-3*inc, ...:
+//   4)     Find the best site in each sequence using the new model.
+//   5)     Find the best threshold for the new model and its enrichment p-value.
+//   6)     Save the new model if the p-value is better than any model's so far.
+//   7)   Replace the input model with the best nested model, if any is better. 
+//   8) Return model.
+//
+void nested_subset_enrichment(
+  STREME_OPTIONS_T *options,		// STREME options
+  Multiseq *multiseq,			// the positive and negative sequences
+  Model *model 				// the model to optimize
+) {
+  int i, j, i_round, i_subset, i_match;
+  int max_rounds = 10;
+  int n_subsets = 40;
+  int n_subsets_over_2 = (n_subsets+1)/2;	// half the number of subset models to test
+  int n_subsets_over_4 = (n_subsets+3)/4;	// 1/4 the number of subset models to test
+  int alen = model->alen;
+  int w = model->width;
+  double *background = multiseq->background;
+  double m1, e1, prec=1;
+
+  //
+  // Loop until no better model is found.
+  //
+  for (i_round=0; i_round < max_rounds; i_round++) {
+    // Score the initial model and get its ZOOPS matches.
+    score_model_pssm(options, multiseq, model, True, True, ZOOPS, False);
+    Site *matches = model->matches;			// the model's matches, sorted by score
+    double best_score = matches[0].score;		// score of best match (could be negative sequence)
+    double best_threshold = model->score_threshold;	// the model's optimal threshold
+    double min_inc = best_score/(2.0*n_subsets);
+    double inc = best_score / (n_subsets+1.0);
+    int nmatches = model->nmatches;			// number of ZOOPS matches in model being refined
+    exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); 
+    DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d initial pvalue %3.1fe%+04.0f pos %d neg %d nmatches %d best_score %f best_threshold %f inc %f\n", 
+      i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc);
+    //
+    // Test models created from nested subsets of the model's sites.
+    //
+    // Initialize the nested model from the current model.
+    Model nested_model = *model;
+    for (i=0; i<alen; i++) for (j=0; j<w; j++) nested_model.counts[i][j] = NESTED_COUNT_PRIOR * background[i];
+    int pos_count = 0;
+    int neg_count = 0;
+    Model best_nested_model;				// the best nested model found so far
+    best_nested_model.train_log_pvalue = 1;		// signals invalid model
+    i_match = 0;
+    for (i_subset=1; i_subset<=n_subsets; i_subset++) {
+      double threshold = best_score - (i_subset * inc);
+      DEBUG_FMT(NORMAL_VERBOSE, "# THRESHOLD %f\n", threshold);
+      //
+      // Add the next (positive) sites to the nested model.
+      //
+      BOOL found_positive_match = False;
+      for ( ; i_match<nmatches; i_match++) {
+        if (matches[i_match].score < threshold) break;
+        Site *match = &(matches[i_match]);
+        if (match->is_positive) {
+          found_positive_match = True;
+          pos_count++;
+          Uint pos = match->pos;
+	  Uint seqstart = multiseq->seqstarts[match->seqno];
+	  Uchar *word = multiseq->sequence+seqstart+pos;
+	  for (j=0; j<w; j++) {
+	    Uint aindex = match->strand != '-' ? A2I(word[j]) : C2I(word[w-j-1]);
+	    nested_model.counts[aindex][j] += 1;
+	  } // col
+        } else {
+          neg_count++;
+        }
+      } // i_match
+
+      // Continue if not a single new positive site added to nested_model.
+      if (!found_positive_match) continue;
+
+      //
+      // Score the sequences with the nested model and get its enrichment p-value.
+      //
+      // Convert counts to frequencies.
+      for (i=0; i<alen; i++) for (j=0; j<w; j++) 
+	nested_model.probs[i][j] = nested_model.counts[i][j]/(pos_count + NESTED_COUNT_PRIOR);
+      score_model_pssm(options, multiseq, &nested_model, True, True, ZOOPS, False);
+//FIXME
+exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
+fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thresh %f\n", i_subset, m1,e1, nested_model.pos_count, nested_model.neg_count, nested_model.score_threshold);
+      // Free the matches.
+      free(nested_model.matches);
+      nested_model.nmatches = 0;
+      // Save the nested model if it is better than the model and the best nested model.
+      if (nested_model.train_log_pvalue < model->train_log_pvalue && 
+	nested_model.train_log_pvalue < best_nested_model.train_log_pvalue) {
+	best_nested_model = nested_model;
+      } // found improved model
+      // Break if all ZOOPS sites already included.
+      if (pos_count == multiseq->npos) break;
+    } // i_subset
+    // Replace model with best nested model if it is better.
+    if (best_nested_model.train_log_pvalue < model->train_log_pvalue) {
+      // Found a better model.
+      *model = best_nested_model;
+    } else {
+      // Did not find a better model.
+      break;
+    }
+  } // i_round
+
+} // nested_subset_enrichment
+
+
+//
 // 1) Evaluate the initial seeds using penalty-based matching to find the best seed of each width.
 // 2) Refine the best seed of each width using iterative penalty-based matching.
 // Returns (a pointer to) the model with the best p-value on the training set.
@@ -3052,15 +3244,7 @@ Model *find_best_model(
   Model model, final_model;
   model.alph = options->alph;
   model.alen = alph_size_core(model.alph);	// for convenience
-  model.bernoulli = multiseq->bernoulli;
-  model.test_bernoulli = test_multiseq ? test_multiseq->bernoulli : -1;
-  // Initialize the expected probabilities under the background of words of each legal width.
-  COMPUTE_EXP_PR_BKG(model, multiseq, maxwidth);
-  // Set the objective function in the model.
-  model.objfun = options->objfun;
-  model.use_binomial = multiseq->use_binomial;
-  model.npos = multiseq->npos;
-  model.nneg = multiseq->nneg;
+  model.exp_pr_bkg = multiseq->exp_pr_bkg;
   model.pos_count = 0;
   model.neg_count = 0;
   model.test_pos_count = 0;
@@ -3094,7 +3278,7 @@ Model *find_best_model(
   PRINTTIME("EVALUATESEEDS");
 
   // Find the best model by refining the best seeds 
-  // using iterative penalty-based matching.
+  // using iterative, penalty-based matching.
   final_model = iterative_refinement(options, motifno, &srch_state, &evaluated_seeds);
   PRINTTIME("REFINESEEDS");
 
@@ -3128,6 +3312,12 @@ Model *find_best_model(
   FREEARRAY(&(srch_state.modelstate), Modelstate);
   FREEARRAY(&evaluated_seeds, Evaluatedseed);
 
+//FIXME: this was "xstreme"
+  if (options->srch == PBMNS) {
+    // Refine the model using nested subsets.
+    nested_subset_enrichment(options, multiseq, &final_model);
+  }
+
   // Copy the seed into the model.
   final_model.seed = (Uchar *)strndup((char *)final_model.seed, final_model.width);
   final_model.elapsed_time = getruntime();
@@ -3154,7 +3344,8 @@ void erase_matches(
   int i, j;
 
   // Identify the sites to erase and store them in the model.
-  score_model_pssm(options, multiseq, model, False, True, is_ho);
+  //score_model_pssm(options, multiseq, model, False, True, is_ho);
+  score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho);
 
   // Erase the matches by setting them to the SEPARATOR character.
   for (i=0; i<model->nmatches; i++) {
@@ -3421,6 +3612,7 @@ static void print_streme_motifs_xml(
   Model **models,		// the motifs
   int n_out_motifs,		// number of motifs to output
   Multiseq *multiseq,		// the training positive and negative sequences
+  Multiseq *test_multiseq,	// the test positive and negative sequences
   FILE *outfile			// output file
 ) {
   fprintf(outfile, "  <motifs>\n");
@@ -3465,13 +3657,13 @@ static void print_streme_motifs_xml(
       models[i]->train_log_pvalue,
       m1, e1,
       models[i]->dtc,
-      models[i]->bernoulli,
+      multiseq->bernoulli,
       models[i]->test_pos_count,
       models[i]->test_neg_count,
       models[i]->test_log_pvalue,
       m2, e2,
       models[i]->test_dtc,
-      models[i]->test_bernoulli,
+      test_multiseq ? test_multiseq->bernoulli : -1,
       models[i]->elapsed_time
     );
 
@@ -3528,7 +3720,7 @@ static void print_streme_file_xml(
   }
   fputs("<STREME version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", outfile);
   print_streme_model_xml(options, multiseq, test_multiseq, outfile);
-  print_streme_motifs_xml(models, n_out_motifs, multiseq, outfile);
+  print_streme_motifs_xml(models, n_out_motifs, multiseq, test_multiseq, outfile);
   // Replace any newlines in stopping_reason with spaces.
   char *t = stopping_reason;
   while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
@@ -3630,7 +3822,7 @@ int main(int argc, char *argv[])
   }
 
   // Find motif, erase motif, output motif, repeat.
-  Model *model;		// The motif model.
+  Model *model = NULL;	// The motif model.
   Suffixtree stree;	// The suffix tree.
   int imotif, n_found_motifs = 0, n_nonsig_motifs = 0;
   for (imotif=0; options.nmotifs==0 || imotif<options.nmotifs; imotif++) {
@@ -3647,11 +3839,16 @@ int main(int argc, char *argv[])
     ArraySubtreedataptr *initial_seeds = 
       add_counts_to_stree(&stree, &rootref, multiseq, MIN_SEED_WIDTH, options.maxwidth, options.objfun);
 
-    // Evaluate initial seeds using penalty-based matching.
-    // Refine the best seed of each width to find the best MODEL.
-    model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
-    PRINTTIME("FINDBESTMODEL");
-    FREEARRAY(initial_seeds, Subtreedataptr);
+    if (options.srch == PBM || options.srch == PBMNS) {
+      // Evaluate initial seeds using penalty-based matching.
+      // Refine the best seed of each width to find the best MODEL.
+      model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
+      PRINTTIME("FINDBESTMODEL");
+      FREEARRAY(initial_seeds, Subtreedataptr);
+    } else {
+      fprintf(stderr, "ERROR: Search method sbm has not be implemented yet.\n");
+      return(1);
+    }
 
     // Update the number of consecutive, non-significant motifs.
     n_nonsig_motifs = (exp(model->test_log_pvalue) <= options.pvt) ? 0 : n_nonsig_motifs + 1;
