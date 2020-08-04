@@ -84,12 +84,16 @@ double getlasttime(void);
 // Minimum width of seeds.
 #define MIN_SEED_WIDTH 3
 
+// Maximum rounds of nested subset refinement.
+#define MAX_ROUNDS 10
+
 // Minimum size of hold-out set.
 #define MIN_HO_SIZE 5
 
 // Prior on counts when initializing model.
 #define EVAL_COUNT_PRIOR 0.01 /* "big" prior; used for 0/1 init */
 #define PBM_COUNT_PRIOR 0.1
+#define SBM_COUNT_PRIOR 0.5	/* FIXME */
 #define REF_COUNT_PRIOR 0.1
 #define NESTED_COUNT_PRIOR 0.1
 
@@ -104,6 +108,8 @@ double getlasttime(void);
 #define RCHUNK 10000
 
 #define PRINTTREE 0
+
+#define FLOAT_EPS 1e-10
 
 // Alphabet types.
 typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
@@ -139,6 +145,9 @@ char *DEFAULT_RNA_MMR = "0.143,0.17,0.2,0.22";
 char *DEFAULT_PROT_MMR = "0.25,0.3,0.35";
 const int DEFAULT_MAXNEG = 0;
 const double DEFAULT_HOFRACT = 0.10;
+const double DEFAULT_MINSCORE = 0;
+const int DEFAULT_NSUBSETS = 1;
+const int DEFAULT_IGNORE_DEPTH = 5;	// Don't enforce score cutoff below this depth
 const int DEFAULT_SEED = 0;
 const int DEFAULT_VERBOSITY = NORMAL_VERBOSE;
 const double DEFAULT_LOG_PVALUE = 0;
@@ -248,6 +257,40 @@ int COMPINDEX[MAX_ALENGTH+1];
     } \
   }
 
+// Initialize a model PROB and PSSM matrices to a consensus sequence.
+#define INIT_PSSM_TO_CONSENSUS(model, consensus, prior, background) \
+  { \
+    int i, j; \
+    for (j=0; j<(model)->width; j++) { \
+      for (i=0; i<(model)->alen; i++) { \
+	(model)->probs[i][j] = ((consensus[j]) == I2A(i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
+      } \
+    } \
+    INIT_PSSM_FROM_PROBS((model), (background)); \
+    (model)->seed = (consensus); \
+  }
+
+// Create a PSSM matrix from the PROB and BACKGROUND matrices.
+// If the background is NULL, the odds denominators are all set to 1.0.
+	//(model)->pssm[i][j] = log((model)->probs[i][j] / ((background) ? (background)[i] : 1)) / log(2); 
+#define INIT_PSSM_FROM_PROBS(model, background) \
+  { \
+    int i, j; \
+    (model)->min_possible_score = 0; \
+    (model)->max_possible_score[0] = 0; \
+    for (j=0; j<w; j++) { \
+      double min_possible_score_j = 0; \
+      double max_possible_score_j = 0; \
+      for (i=0; i<(model)->alen; i++) { \
+	(model)->pssm[i][j] = log((model)->probs[i][j] / (background)[i]) / log(2); \
+	if ((model)->pssm[i][j] < min_possible_score_j) min_possible_score_j = (model)->pssm[i][j]; \
+	if ((model)->pssm[i][j] > max_possible_score_j) max_possible_score_j = (model)->pssm[i][j]; \
+      } \
+      (model)->min_possible_score += min_possible_score_j; \
+      (model)->max_possible_score[j+1] = (model)->max_possible_score[j] + max_possible_score_j; \
+    } \
+  }
+
 // Print the PENALTY matrix.
 #define PRINT_PENALTIES(srch_state, width, text) \
   { \
@@ -266,7 +309,6 @@ int COMPINDEX[MAX_ALENGTH+1];
   { \
     int i, j; \
     for (j=0; j<(model)->width; j++) { \
-      double psum = 0; \
       for (i=0; i<(model)->alen; i++) { \
 	(model)->probs[i][j] = ((consensus[j]) == I2A(i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
       } \
@@ -428,9 +470,14 @@ typedef struct {
   Uint seqno;		// input sequence number of site
   Uint pos;		// position of site in input sequence
   Uchar strand;		// '-': site is on negative (not input) strand
-  double score;		// score of site
   BOOL is_positive;	// true if sequence is positive
+  double score;		// score of site
   int dtc;		// distance between site center and sequence center
+  Uint pos_count;	// number of positive sequences with this site
+  Uint neg_count;	// number of negative sequences with this site
+  Uint pos_zoops;	// number of positive sequences where this is the best site
+  Uint neg_zoops;	// number of negative sequences where this is the best site
+  double log_pvalue;	// log p-value of site based on all occurrences (not just ZOOPS)
 } Site;
 
 // Motif MODEL.
@@ -450,6 +497,7 @@ typedef struct {
   double counts[MAX_CUST_ALEN][MAX_WIDTH+1];	// counts
   double penalties[MAX_CUST_ALEN][MAX_WIDTH+1];	// error penalties
   double min_penalty[MAX_WIDTH+1];		// penalty of best match of each width
+  double max_possible_score[MAX_WIDTH+1];	// score of best match of each width
   double exp_pr_model[MAX_WIDTH+1];		// E_bkg[Pr_model(word)]
   double *exp_pr_bkg;				// E_bkg[Pr_bkg(word)]
   double gamma;					// probability that positive sequence has a site
@@ -478,7 +526,9 @@ typedef struct {
 // To hold current depth and number of errors during MODEL approximate matching.
 typedef struct {
   Uint depth;
+//FIXME rename "value"?
   double errors;
+  double score;
 } Modelstate;
 DECLAREARRAYSTRUCT(Modelstate);
 
@@ -504,9 +554,11 @@ typedef struct {
   Uint mindepth;	// minimum node depth to get approximate matches for
   Uint maxdepth;	// maximum node depth to get approximate matches for
   double mmr;		// allowed mismatches per motif position [0,..1)
+  double minscore;	// allowed minimum score for score-based matching
+  int ignore_depth;	// ignore minimum score up to this depth for score-based matching
   Uchar *search_word;	// start of word being matched
   Model *model;		// model being matched
-  ArrayModelstate modelstate; // stack for depth and number of errors on path prior to current node
+  ArrayModelstate modelstate; // stack for depth and errors/score on path prior to current node
   ArraySubtreedataptr matching_nodes[MAX_WIDTH+1];	// node pointers for matching words of different widths
 } Searchstate;
 
@@ -518,12 +570,17 @@ typedef struct {
   double *wgt_dtc_sum;
 } Pbmdata;
 
+// Result data from score-based matching, indexed by motif width.
+typedef struct {
+  double *log_pvalues;
+} Sbmdata;
+
 // Structure for holding an evaluated seed.
 typedef struct {
   Subtreedata *seed;
   int width; 
   double mmr;
-  double wgt_log_pvalue;
+  double log_pvalue;
 } Evaluatedseed;
 DECLAREARRAYSTRUCT(Evaluatedseed);
 
@@ -557,6 +614,9 @@ typedef struct options {
 //FIXME
   BOOL use_wgt;				// use weighted counts for PBM p-value 
   BOOL cand;                            // print candidate motifs of each width
+  double minscore;			// minimum score for score-based matching
+  int ignore_depth;			// ignore minimum score up to this depth
+  int nsubsets;				// number of nested subsets
   int seed;				// random seed for choosing hold-out set
 //
   Arraydouble mmr;			// derived options
@@ -612,6 +672,7 @@ static void usage(char *format, ...) {
     "     --neval <neval>          evaluate <neval> seeds of each width;\n"
     "                              default: %d\n"
     "     --nref <nref>            refine <nref> evaluated seeds of each width;\n"
+    "                              nref==0 means just evaluate single best seed;\n"
     "                              default: %d\n"
     "     --niter <niter>          maximum refinement iterations per seed;\n"
     "                              default: %d\n"
@@ -643,6 +704,13 @@ static void usage(char *format, ...) {
     "                              default: print only final motifs\n"
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
+    "     --minscore               minimum score for score-based matching;\n"
+    "                              default: %g\n"
+    "     --ignore_depth           ignore minimum score below this depth for\n"
+    "                              score-based matching;\n"
+    "                              default: %d\n"
+    "     --nsubsets               number of nested subsets to use in refinement;\n"
+    "                              default: %d\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
     "     --version                print the program version and exit\n"
     "\n"
@@ -660,7 +728,9 @@ static void usage(char *format, ...) {
     DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
     MAX_MMR, DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
     //DEFAULT_MAXNEG, 
-    DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_VERBOSITY);
+    DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_MINSCORE, 
+    DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
+    DEFAULT_VERBOSITY);
   fflush(stderr);
   exit(EXIT_FAILURE);
 } // usage
@@ -674,7 +744,8 @@ enum Opts {
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_TIME, OPT_PVT, OPT_PATIENCE, OPT_MMR, OPT_MAXNEG, OPT_HOFRACT, 
-  OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_VERBOSITY, OPT_VERSION
+  OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_MINSCORE, OPT_IGNORE_DEPTH,
+  OPT_NSUBSETS, OPT_VERBOSITY, OPT_VERSION
 };
 
 /***********************************************************************
@@ -712,6 +783,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"usepv", no_argument, NULL, OPT_USEPV},
     {"cand", no_argument, NULL, OPT_CAND},
     {"seed", required_argument, NULL, OPT_SEED},
+    {"minscore", required_argument, NULL, OPT_MINSCORE},
+    {"ignore_depth", required_argument, NULL, OPT_IGNORE_DEPTH},
+    {"nsubsets", required_argument, NULL, OPT_NSUBSETS},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -747,6 +821,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 //FIXME
   options->use_wgt = true;
   options->cand = false;
+  options->minscore = DEFAULT_MINSCORE;
+  options->ignore_depth = DEFAULT_IGNORE_DEPTH;
+  options->nsubsets = DEFAULT_NSUBSETS;
   options->seed = DEFAULT_SEED;
 
   // Process arguments.
@@ -859,6 +936,15 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_SEED:
         options->seed = atoi(optarg);
+        break;
+      case OPT_MINSCORE:
+        options->minscore = atof(optarg);
+        break;
+      case OPT_IGNORE_DEPTH:
+        options->ignore_depth = atoi(optarg);
+        break;
+      case OPT_NSUBSETS:
+        options->nsubsets = atoi(optarg);
         break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
@@ -1211,6 +1297,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
       original_seqno = seqno;
       GET_SEQUENCE_NUMBER_AND_TYPE(cnt_state->multiseq, seqno, on_revcomp, is_negative, seqno, dummy_seqno);
       Uint npos = cnt_state->multiseq->npos;
+      Uint nneg = cnt_state->multiseq->nneg;
       if (! is_negative) {
         // positive sequence
         if (! ISIBITSET(ancestorstdptr->pos_seqno_bittab, seqno)) {
@@ -1256,7 +1343,20 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
           std.pos_seqno_list[0] = is_negative ? -1 : seqno;
           std.neg_seqno_list[0] = is_negative ? seqno-npos : -1;
           std.dtc_sum = 0;
-	  std.log_pvalue = DEFAULT_LOG_PVALUE;	// flag as leaf
+	  get_pvalue(
+	    std.log_pvalue,
+	    cnt_state->objfun, 
+	    cnt_state->multiseq->use_binomial, 
+            std.pos_count, 
+	    std.neg_count, 
+	    npos, 
+	    nneg, 
+	    cnt_state->multiseq->bernoulli,
+	    std.dtc_sum, 
+	    maxdepth, 
+	    avg_poslen, 
+	    "cnt_processleaf"
+	  );
 	  std.seqno = original_seqno;
 	  std.seqpos = pos;
 	  if (cnt_state->multiseq->do_rc) {
@@ -1475,7 +1575,8 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
         get_pvalue(
           nodestdptr->log_pvalue, 
           cnt_state->objfun, 
-          use_binomial, nodestdptr->pos_count, 
+          use_binomial, 
+          nodestdptr->pos_count, 
           nodestdptr->neg_count, 
           npos, 
           nneg, 
@@ -1701,6 +1802,143 @@ Sint pbm_processbranch2(Bref nodeptr, void *info)
   return(0);
 } // pbm_processbranch2
 
+//
+// Process a leaf for finding score-based approximate matches by DFS.
+//
+Sint sbm_processleaf(Uint leafnumber, Bref lcpnode, void *info) 
+{
+  Searchstate *srch_state = (Searchstate *) info;
+  Multiseq *multiseq = srch_state->multiseq;
+  Branchinfo branchinfo;
+  int w;
+
+  // Get the current depth and score.
+  Modelstate *modelstateptr = TOPARRAY(&(srch_state->modelstate), Modelstate);
+  Uint curr_depth = modelstateptr->depth;
+  double curr_score = modelstateptr->score;
+
+  // Ignore leaf if it is too deep.
+  if (curr_depth >= srch_state->maxdepth) return(0);
+
+  // Ignore leaf if minscore not reached.
+  if (curr_depth > srch_state->ignore_depth && curr_score < srch_state->minscore) return(0);
+
+  // Ignore leaf if it has no subtree data.
+  Uint subtreeindex = srch_state->stree->leafdataindex[leafnumber];
+  if (subtreeindex == 0) return(0);
+
+  // Get the subtree data for the branch.
+  Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
+
+  // Get the minimum and maximum widths for this node.
+  int minw = nodestdptr->min_width;
+  int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
+
+  // Push matching nodes for each legal width meeting score limit.
+  for (w=minw; w<=maxw; w++) {
+    // Add the column score the current score. There cannot be a non-alphabetic character here.
+    Uint aindex = A2I(nodestdptr->head[w-1]); 
+    curr_score += srch_state->model->pssm[aindex][w-1];
+    if (w >= srch_state->mindepth && w <= srch_state->maxdepth && curr_score >= srch_state->minscore) {
+      // Save score in node only if single w used.
+      if (srch_state->mindepth == srch_state->maxdepth) nodestdptr->score = curr_score;
+      PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
+    }
+  }
+
+  return(0);
+} // sbm_processleaf
+
+// Process a branch1 for finding score-based approximate matches by DFS.
+BOOL sbm_processbranch1(Bref nodeptr, void *info)
+{
+  Searchstate *srch_state = (Searchstate *) info;
+  Branchinfo branchinfo;
+  int w;
+
+  // Get the current depth and score.
+  Modelstate *modelstateptr = TOPARRAY(&(srch_state->modelstate), Modelstate);
+  Uint curr_depth = modelstateptr->depth;
+  double curr_score = modelstateptr->score;
+
+  // Ignore subtree if node is too deep.
+  if (curr_depth >= srch_state->maxdepth) return(False);
+
+  // Ignore subtree if minscore not reached.
+  if (curr_depth > srch_state->ignore_depth && curr_score < srch_state->minscore) return(0);
+
+  // Get the head position for the branch.
+  getbranchinfostree(srch_state->stree, ACCESSHEADPOS, &branchinfo, nodeptr);
+  Uint nodeheadposition = branchinfo.headposition;
+  Uchar *head = srch_state->multiseq->sequence + nodeheadposition;
+
+  // Ignore subtree if head starts with a separator.
+  if (head[0] == SEPARATOR) return(False);
+
+  // Ignore subtree if it has no subtree data.
+  Uint subtreeindex = srch_state->stree->subtreedataindex[nodeheadposition];
+  if (subtreeindex == 0) return(False);
+
+  // Get the subtree data for the branch.
+  Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
+
+  // Set the minimum and maximum widths for the node.
+  int minw = nodestdptr->min_width;
+  int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
+
+  // Push the score of each word width on to the stack.
+  Modelstate modelstate;
+  modelstate.depth = curr_depth;
+  modelstate.score = curr_score;
+  // Push one entry on the stack for each position in the branch.
+  for (w=minw; w<=maxw; w++) {
+    // Update the score for this width. There cannot be a non-alphabetic character here.
+    Uint aindex = A2I(nodestdptr->head[w-1]);
+    if (aindex == srch_state->model->alen) {
+      fprintf(stderr, "Error in sbm_processbranch1: non-alphabetic character '%c' in word.\n", nodestdptr->head[w-1]);
+      exit(EXIT_FAILURE);
+    }
+    modelstate.score = (curr_score += srch_state->model->pssm[aindex][w-1]);
+    modelstate.depth++;
+    PUSHARRAY(&(srch_state->modelstate), Modelstate, 128, modelstate);
+  }
+
+  return(True);
+} // sbm_processbranch1
+
+// Process a branch2 for finding score-based approximate matches by DFS.
+Sint sbm_processbranch2(Bref nodeptr, void *info)
+{
+  Searchstate *srch_state = (Searchstate *) info;
+  Branchinfo branchinfo;
+  int w;
+
+  // Get the head position for the branch.
+  getbranchinfostree(srch_state->stree, ACCESSHEADPOS, &branchinfo, nodeptr);
+  Uint nodeheadposition = branchinfo.headposition;
+  
+  // Get the subtree data for the branch.
+  Uint subtreeindex = srch_state->stree->subtreedataindex[nodeheadposition];
+  Subtreedata *nodestdptr = PEEKARRAY(&(srch_state->stree->subtreedata), subtreeindex, Subtreedata);
+
+  // Set the minimum and maximum widths for the node.
+  int minw = nodestdptr->min_width;
+  int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
+
+  // Pop the depth/score stack; 1 entry for each position in the node's branch.
+  for (w=maxw; w>=minw; w--) {
+    Modelstate *modelstate = POPARRAY(&(srch_state->modelstate), Modelstate);
+    // Save the node in the matching_nodes[w] array if it matches the search word prefix of width w.
+    if (w >= srch_state->mindepth && w <= srch_state->maxdepth && modelstate->score >= srch_state->minscore) {
+      // Save score in node only if single w used.
+      if (srch_state->mindepth == srch_state->maxdepth) nodestdptr->score = modelstate->score;	
+      PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
+    }
+  }
+
+  return(0);
+} // sbm_processbranch2
+
 // 
 // Compare function for sorting Model pointers
 // with qsort in increasing order of test_log_pvalue.
@@ -1767,6 +2005,58 @@ static int compare_node_pvalue(
   }
 } // compare_node_pvalue
 
+//
+// For sorting sites by decreasing score.
+// Break ties by placing negative sites first.
+//
+static int compare_site_score(
+  const void *v1,
+  const void *v2
+)
+{
+  const Site *s1 = (const Site *) v1;
+  const Site *s2 = (const Site *) v2;
+
+  if (fabs(s1->score - s2->score) > FLOAT_EPS) {
+    if (s1->score < s2->score) {
+      return(+1);
+    } else {
+      return(-1);
+    }
+  } else if (s1->is_positive && !s2->is_positive) {
+   return(+1);
+  } else if (!s1->is_positive && s2->is_positive) {
+   return(-1);
+  } else {
+    return(s1-s2);
+  }
+} // compare_site_score
+
+// 
+// Compare function for sorting Subtree data pointers
+// with qsort in decreasing order of score.
+// Return <0 >0
+// if the second score is >, < than the first.
+// Break ties by preferring lower p-values.
+//
+static int compare_node_score(
+  const void *v1,
+  const void *v2
+)
+{
+  const Subtreedataptr *s1 = (const Subtreedataptr *) v1;
+  const Subtreedataptr *s2 = (const Subtreedataptr *) v2;
+
+  if ((*s1)->score < (*s2)->score) {
+    return(+1);
+  } else if ((*s1)->score > (*s2)->score) {
+    return(-1);
+  } else {
+    return(compare_node_pvalue(s1, s2));
+  }
+} // compare_node_score
+
+// Free the Pbmdata struct.
 void free_pbmdata(
   Pbmdata *pbmdata
 ) {
@@ -1778,6 +2068,16 @@ void free_pbmdata(
     free(pbmdata);
   }
 } // free_pbmdata
+
+// Free the Sbmdata struct.
+void free_sbmdata(
+  Sbmdata *sbmdata
+) {
+  if (sbmdata) {
+    free(sbmdata->log_pvalues);
+    free(sbmdata);
+  }
+} // free_sbmdata
 
 //
 // Used penalty-based matching to evaluate (and possibly update) a model.
@@ -1850,7 +2150,10 @@ Pbmdata *penalty_based_matching(
   double *wgt_neg_matches = pbmdata->wgt_neg_matches;	// OUT: number of weighted negative matches for each width
   double *wgt_dtc_sum = pbmdata->wgt_dtc_sum;		// OUT: weighted sum of distance from sites to sequence centers
 
-  // Initialize the MODEL counts array to background frequencies.
+  // Get E_bkg[Pr_model(word)] for each width (based on probs and background matrices).
+  COMPUTE_EXP_PR_MODEL(model, multiseq, maxwidth);
+
+  // Initialize the MODEL counts array to background frequencies if updating model.
   if (update) {
     for (i=0; i<alen; i++) {
       for (j=0; j<maxwidth; j++) {
@@ -1858,8 +2161,6 @@ Pbmdata *penalty_based_matching(
       }
     }
   }
-  // Get E_bkg[Pr_model(word)] for each width.
-  COMPUTE_EXP_PR_MODEL(model, multiseq, maxwidth);
 
   // Create bit tables to record which sequences are already used.
   Uint *pos_seqno_bittab, *neg_seqno_bittab;
@@ -1873,6 +2174,7 @@ Pbmdata *penalty_based_matching(
   //
   for (w=minwidth; w<=maxwidth; w++) {
     Uint num_matching_nodes = TOPINDEXARRAY(&(matching_nodes[w]), Subtreedataptr) + 1;
+
     double pos_sites = npos * (avg_poslen - w + 1);
     double neg_sites = nneg * (avg_neglen - w + 1);
     double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
@@ -1897,7 +2199,7 @@ Pbmdata *penalty_based_matching(
     // and has many times more matching nodes than there are sequences.
     if (num_matching_nodes > npos+nneg) num_matching_nodes = npos+nneg;
 
-    // Loop over the matching words in increasing p-value order,
+    // Loop over the matching words in increasing enrichment p-value order,
     // only using one word (at most) from each sequence.
     double pos_matches=0, neg_matches=0;  
     double new_pos_matches, new_neg_matches;
@@ -2003,7 +2305,7 @@ Pbmdata *penalty_based_matching(
 	"penalty_based_matching"
       );
     } else {
-      // Compute the (approximate based on wgt) training set p-value.
+      // Compute the training set p-value.
       get_pvalue(
 	wgt_log_pvalues[w], 
 	objfun, 
@@ -2066,6 +2368,242 @@ Pbmdata *penalty_based_matching(
 
   return(pbmdata);
 } // penalty_based_matching
+
+//
+// Used score-based matching to find all the ZOOP sites 
+// matching a model with a score of 0 or better.
+// Determine the optimal score threshold for the sites.
+// Compute the p-value of the model.
+//
+Sbmdata *score_based_matching(
+  STREME_OPTIONS_T *options,		// the program options
+  Searchstate *srch_state,		// the struct
+  BOOL save_sites			// save the sites in the model
+) {
+  int i, j, k, w;
+  OBJFUN_T objfun = options->objfun;
+  Suffixtree *stree = srch_state->stree;		// the suffix tree
+  Model *model = srch_state->model;
+  Uint minwidth = srch_state->mindepth;
+  Uint maxwidth = srch_state->maxdepth;
+  ArraySubtreedataptr *matching_nodes = srch_state->matching_nodes;
+  Multiseq *multiseq = srch_state->multiseq;
+  Reference *rootref = srch_state->rootref;	// the root
+  Uint npos = multiseq->npos;
+  Uint nneg = multiseq->nneg;
+  Uint ntot = npos + nneg;
+  double avg_poslen = multiseq->avg_poslen;
+  double avg_neglen = multiseq->avg_neglen;
+  BOOL use_binomial = multiseq->use_binomial;
+
+  // Check for valid call.
+  if (save_sites && minwidth != maxwidth) {
+    fprintf(stderr, "ERROR: score_based_matching called illegally.\n");
+    exit(1);
+  }
+
+  // Initialize the arrays of matching nodes for each width for the current model.
+  for (w=minwidth; w<=maxwidth; w++) {
+    INITARRAY(&(matching_nodes[w]), Subtreedataptr);
+  }
+
+  // Search for approximate matches to current model and save
+  // them in srch_state.matching_nodes[w].
+  depthfirststree(
+    stree,
+    rootref,
+    &sbm_processleaf,
+    &sbm_processbranch1,	// processbranch1
+    &sbm_processbranch2,	// processbranch2
+    NULL,			// stoptraversal
+    NULL,			// stopinfo
+    (void *)srch_state 		// holds state of search
+  );
+
+  // Create the array of sites array and struct to hold return values, indexed by word width.
+  Uint overall_maxwidth = options->maxwidth;	// maximum depth ever searched
+  Site **sites = (Site **) malloc((overall_maxwidth+1) * sizeof(Site *));
+  int *nsites = (int *) malloc((overall_maxwidth+1) * sizeof(int));
+  Sbmdata *sbmdata = (Sbmdata *) malloc(sizeof(Sbmdata));
+  sbmdata->log_pvalues = (double *) malloc((overall_maxwidth+1) * sizeof(double));
+
+  // Create bit tables to record which sequences are already used.
+  Uint *pos_seqno_bittab, *neg_seqno_bittab;
+  INITBITTAB_TLB(pos_seqno_bittab, npos);
+  if (nneg) INITBITTAB_TLB(neg_seqno_bittab, nneg);
+
+  //
+  // For each legal width, identify the ZOOPS sites
+  // and compute the p-value.
+  //
+  for (w=minwidth; w<=maxwidth; w++) {
+    Uint num_matching_nodes = TOPINDEXARRAY(&(matching_nodes[w]), Subtreedataptr) + 1;
+    double pos_sites = npos * (avg_poslen - w + 1);
+    double neg_sites = nneg * (avg_neglen - w + 1);
+    double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
+
+    // Create array for the ZOOPS sites of width w.
+    sites[w] = (Site *) malloc((ntot+1) * sizeof(Site));
+    nsites[w] = 0;
+
+    // Check that there are words of width w.
+    if (num_matching_nodes == 0) continue;
+
+    // Clear the bit tables.
+    CLEARBITTAB(pos_seqno_bittab, npos);
+    if (nneg) CLEARBITTAB(neg_seqno_bittab, nneg);
+
+    // Sort the matching word nodes by their scores.
+    SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_score);
+
+    // Limit processing to one node per positive or negative sequence.
+    // This prevents excessive run time when the motif is very non-specific
+    // and has many times more matching nodes than there are sequences.
+    if (num_matching_nodes > ntot) num_matching_nodes = ntot;
+
+    //
+    // Identify ZOOPS sites for the motif of this width.
+    //
+    int pos_matches=0, neg_matches=0, new_pos_matches, new_neg_matches;
+    int added_pos_matches, added_neg_matches;
+    int coverage = 0;
+    // Loop over the matching nodes by decreasing score.
+    for (i=0; i<num_matching_nodes; i++) {
+      Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
+      Uchar *word = mnptr->head;
+
+      // Get the counts of (new) sequences that are in this node
+      // and update the used sequences.
+      if (mnptr->pos_count) {
+	if (mnptr->pos_seqno_bittab) {
+	  ORBITTABS(pos_seqno_bittab, mnptr->pos_seqno_bittab, npos);
+	} else {
+	  for (j=0; j<mnptr->pos_count; j++) {
+	    SETIBIT(pos_seqno_bittab, mnptr->pos_seqno_list[j]);
+	  }
+	}
+      } // pos_count
+      if (mnptr->neg_count) {
+	if (mnptr->neg_seqno_bittab) {
+	  ORBITTABS(neg_seqno_bittab, mnptr->neg_seqno_bittab, nneg);
+	} else {
+	  for (j=0; j<mnptr->neg_count; j++) {
+	    SETIBIT(neg_seqno_bittab, mnptr->neg_seqno_list[j]);
+	  }
+	}
+      } // neg_count
+      COUNTBITTAB(new_pos_matches, pos_seqno_bittab, npos);
+      added_pos_matches = new_pos_matches - pos_matches;
+      if (nneg) {
+        COUNTBITTAB(new_neg_matches, neg_seqno_bittab, nneg);
+	added_neg_matches = new_neg_matches - neg_matches;
+      }
+      pos_matches += added_pos_matches;
+      neg_matches += added_neg_matches;
+
+      // Skip this node if it is not a ZOOPS site.
+      if (added_pos_matches == 0 && added_neg_matches == 0) continue;
+      coverage += added_pos_matches + added_neg_matches;
+
+      // Add this site to the list for this width.
+      Site *site = &(sites[w][nsites[w]++]);
+      site->seqno = mnptr->seqno; 
+      site->pos = mnptr->seqpos;
+      site->strand = '+';		  		// strand is always positive
+      site->is_positive = (added_pos_matches > 0);	// at least one positive ZOOPS site
+      site->score = mnptr->score;
+      site->dtc = mnptr->dtc_sum;
+      site->pos_count = mnptr->pos_count;
+      site->neg_count = mnptr->neg_count;
+      site->pos_zoops = added_pos_matches;
+      site->neg_zoops = added_neg_matches;
+      site->log_pvalue = mnptr->log_pvalue;
+//FIXME: might need to save pos_count and neg_count here for CE mode.
+
+//FIXME
+//fprintf(stderr, "    NODE: %*.*s  score %.10f  logp %.2f pos %d neg %d pos_zoops %d neg_zoops %d is_positive %d\n", w,w,word, mnptr->score, mnptr->log_pvalue, mnptr->pos_count, mnptr->neg_count, site->pos_zoops, site->neg_zoops, site->is_positive);
+
+    } // matching node
+
+//FIXME
+//fprintf(stderr, "ZOOPS sites: %d Coverage: %d\n", nsites[w], coverage);
+    // Sort the sites by score, placing tied sites that have neg_zoops > 0 first.
+    qsort(sites[w], nsites[w], sizeof(Site), compare_site_score);
+
+    //
+    // Get the optimum score threshold and compute the p-value for this width.
+    //
+    double log_pvalue, best_log_pvalue=0, best_score_threshold=0;
+    int best_pos_matches=0, best_neg_matches=0;
+    pos_matches = neg_matches = 0;
+    for (i=0; i<nsites[w]; i++) {
+      Site *site = &(sites[w][i]);
+//FIXME
+//fprintf(stderr, "   SITE: score %.2f pos_zoops %d neg_zoops %d is_positive %d\n", site->score, site->pos_zoops, site->neg_zoops, site->is_positive);
+      // Update the counts of sequences for which this is a ZOOPS site.
+      pos_matches += site->pos_zoops;
+      neg_matches += site->neg_zoops;
+      // Compute the p-value and save the state if it is the best so far.
+      log_pvalue = 0;
+      if (objfun == CD) {
+        fprintf(stderr, "ERROR: need to implement score_based_matching for CD.\n");
+        exit(1);
+      } else if (objfun == DE) {
+	// DE:
+        // Only compute the p-value when at the end of a run of
+        // sites with the same score.
+        // Since sites with positive sequences come last in runs,
+        // p-value can't improve if last site in run is not positive.
+	if ( site->is_positive &&
+          (
+	    i==nsites[w]-1 || // last site
+	    fabs(site->score - (site+1)->score) > FLOAT_EPS
+          )
+	) {
+	  get_pvalue(log_pvalue, objfun, use_binomial, pos_matches, neg_matches, npos, nneg, bernoulli, 0, 0, 0, "score_based_matching");
+	}
+      } // DE
+
+      // Update if the pvalue improved.
+      if (log_pvalue < best_log_pvalue) {
+        best_score_threshold = sites[w][i].score;
+        best_log_pvalue = log_pvalue;
+        best_pos_matches = pos_matches;
+        best_neg_matches = neg_matches;
+      }
+
+    } // nsites
+
+//FIXME
+//fprintf(stderr, "best threshold %.2f log_pvalue %.2f\n", best_score_threshold, best_log_pvalue);
+   // Set the return values in the model.
+   model->score_threshold = best_score_threshold;
+   model->train_log_pvalue = best_log_pvalue;
+   model->pos_count = best_pos_matches;
+   model->neg_count = best_neg_matches;
+   model->train_ratio = (model->pos_count+1.0)/(model->neg_count+1);
+   if (save_sites) {
+     // Return the sites.
+     model->matches = sites[w];
+     model->nmatches = nsites[w];
+   } else {
+     // Free the sites of width w if we are not returning them.
+     free(sites[w]);
+   }
+
+   // Update the return data.
+   sbmdata->log_pvalues[w] = best_log_pvalue;
+  } // w
+
+  // Free space.
+  FREEBITTAB(pos_seqno_bittab);
+  if (nneg) FREEBITTAB(neg_seqno_bittab);
+  for (w=minwidth; w<=maxwidth; w++) FREEARRAY(&(matching_nodes[w]), Subtreedataptr);
+  free(sites);
+  free(nsites);
+
+  return(sbmdata);
+} // score_based_matching
 
 //
 // Shuffle the letters of each of the sequences
@@ -2502,29 +3040,6 @@ ArraySubtreedataptr *add_counts_to_stree(
 } // add_counts_to_stree
 
 //
-// For sorting sites by decreasing score.
-// Break ties by placing negative sites first.
-//
-static int compare_site_score(
-  const void *v1,
-  const void *v2
-)
-{
-  const Site *s1 = (const Site *) v1;
-  const Site *s2 = (const Site *) v2;
-
-  if (s1->score < s2->score) {
-    return(+1);
-  } else if (s1->score > s2->score) {
-    return(-1);
-  } else if (s1->is_positive) {
-   return(+1);
-  } else {
-    return(-1);	// order doesn't matter if both sites are positive or negative
-  }
-} // compare_site_score
-
-//
 // Score the given sequences using the model's PSPM.
 // Find the optimum score threshold if requested.
 // Set the enrichment p-value in the model if requested.
@@ -2778,9 +3293,9 @@ int compare_evaluated_seeds(
 ) {
   const Evaluatedseed *s1 = (const Evaluatedseed *) v1;
   const Evaluatedseed *s2 = (const Evaluatedseed *) v2;
-  if (s1->wgt_log_pvalue > s2->wgt_log_pvalue) {
+  if (s1->log_pvalue > s2->log_pvalue) {
     return(+1);
-  } else if (s1->wgt_log_pvalue < s2->wgt_log_pvalue) {
+  } else if (s1->log_pvalue < s2->log_pvalue) {
     return(-1);
   } else if (s1->width < s2->width) {
     return(+1);
@@ -2799,7 +3314,7 @@ int compare_evaluated_seeds(
 // Evaluate the initial seeds using penalty-based matching to find the best seed of each width.
 // Updates an array containing the evaluated seeds.
 //
-void evaluate_initial_seeds(
+void pbm_evaluate_initial_seeds(
   STREME_OPTIONS_T *options,		// the program options
   ArraySubtreedataptr *initial_seeds,	// the seeds to evaluate using penalty-based matching
   Searchstate *srch_state, 		// state variable for penalty-based matching
@@ -2895,7 +3410,7 @@ void evaluate_initial_seeds(
         evaluated_seed.seed = seed;
         evaluated_seed.width = w;
         evaluated_seed.mmr = mmr;
-        evaluated_seed.wgt_log_pvalue = pbmdata->wgt_log_pvalues[w];
+        evaluated_seed.log_pvalue = pbmdata->wgt_log_pvalues[w];
         PUSHARRAY(evaluated_seeds, Evaluatedseed, 128, evaluated_seed);
       }
     } // w
@@ -2905,14 +3420,117 @@ void evaluate_initial_seeds(
   // free space
   free_pbmdata(pbmdata);
 
-} // evaluate_initial_seeds
+} // pbm_evaluate_initial_seeds
+
+//
+// Evaluate the initial seeds using score-based matching to find the best seed of each width.
+// Updates an array containing the evaluated seeds.
+//
+void sbm_evaluate_initial_seeds(
+  STREME_OPTIONS_T *options,		// the program options
+  ArraySubtreedataptr *initial_seeds,	// the seeds to evaluate using penalty-based matching
+  Searchstate *srch_state, 		// state variable for penalty-based matching
+  int motifno,				// current motif number
+  ArrayEvaluatedseed *evaluated_seeds	// IN/OUT; initialized here
+) {
+  int w, cnt;
+  Suffixtree *stree = srch_state->stree;		// the suffix tree
+  Reference *rootref = srch_state->rootref; 		// the root
+  Multiseq *multiseq = srch_state->multiseq;		// the training positive and negative sequences
+  Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
+  Uint maxwidth = options->maxwidth;			// the maximum length of words to add counts for
+  Model *model = srch_state->model;			// the model
+  double *best_wgt_log_pvalues = (double *) malloc((maxwidth+1) * sizeof(double));
+  Uint npos = multiseq->npos;
+  Sbmdata *sbmdata = NULL;		// initialized in penalty_base_matching()
+
+  // Initialize the array of evaluated seeds.
+  INITARRAY(evaluated_seeds, Evaluatedseed);
+
+  // Set the number of initial seeds remaining to evaluate for each width.
+  // Note that seeds of widths as small as 1 are evaluated since we extend
+  // them during the search.
+  int n_initial_seeds[maxwidth+1];
+  for (w = 1; w <= maxwidth; w++) {
+    n_initial_seeds[w] = options->neval;
+  }
+
+  //
+  // Loop over the initial seeds.
+  // Use score-based approximate matching to compute the p-value of the 
+  // each of the top N initial seeds of each width.  This allows a motif
+  // with a strong signal in its left half to be detected here even though
+  // the full-width seed gets a poor initial seed score.
+  //
+  DEBUG_FMT(NORMAL_VERBOSE, "#   Evaluating the top %d seeds of each width in range [%d, %d] ...\n", 
+    options->neval, 1, maxwidth);
+
+  //
+  // Evaluate the initial seeds using score-based matching.
+  // Only neval seeds of each seed->max_width are evaluated.
+  //
+  Uint num_initial_seeds = TOPINDEXARRAY(initial_seeds, Subtreedataptr) + 1;
+  for (cnt = 0; cnt < num_initial_seeds; cnt++) {
+    Subtreedata *seed = *(PEEKARRAY(initial_seeds, cnt, Subtreedataptr));
+    Uchar *seed_word = seed->head;
+
+    // Process only lexicographically smaller seed if doing reverse complements
+    // since it doesn't matter which of the two we evaluate--the process is symmetrical.
+    if (multiseq->do_rc && strncmp((char *)seed->head, (char *)seed->rc_head, seed->max_width) > 0) continue; 
+    
+    // Only evaluate the neval initial seeds of each initial maximum width.
+    if (--n_initial_seeds[seed->max_width] < 0) continue;
+
+    // Try to extend the head to maxwidth or until the first separator.
+    for (w=seed->max_width; 
+      w<=maxwidth && 
+      seed_word + w - multiseq->sequence <= multiseq->totallength && 
+      seed_word[w-1] != SEPARATOR; 
+      w++) /*empty*/;
+    w--;
+
+    // Skip seed if it can't be extended to at least minwidth.
+    if (w < minwidth) {
+      n_initial_seeds[seed->max_width]++;
+      continue;
+    }
+
+    // Finish initializing the search state.
+    srch_state->search_word = seed_word;	// initial word being matched
+    srch_state->mindepth = seed->min_width;	// minimum width to match; seeds can be smaller than options->minwidth
+    srch_state->maxdepth = w;			// maximum width to match
+
+    // Initialize the MODEL to 0/1 consensus of head.
+    model->width = w;
+    model->width = srch_state->maxdepth;	// Width to initialize model to.
+    //INIT_MODEL_TO_CONSENSUS(model, seed_word, EVAL_COUNT_PRIOR, gamma, multiseq->background);
+    INIT_PSSM_TO_CONSENSUS(model, seed_word, EVAL_COUNT_PRIOR, multiseq->background) \
+    
+    // Get the approximate matches and p-value for this initial seed.
+    sbmdata = score_based_matching(options, srch_state, False);
+
+    // Add the evaluated seeds to the array.
+    for (w = minwidth; w <= srch_state->maxdepth; w++) {
+      Evaluatedseed evaluated_seed;
+      evaluated_seed.seed = seed;
+      evaluated_seed.width = w;
+      evaluated_seed.log_pvalue = sbmdata->log_pvalues[w];
+      PUSHARRAY(evaluated_seeds, Evaluatedseed, 128, evaluated_seed);
+    } // w
+
+  } // initial seeds
+
+  // free space
+  free_sbmdata(sbmdata);
+
+} // sbm_evaluate_initial_seeds
 
 // 
 // Iteratively refine the final nref seeds of each width using 
 // penalty-based approximate matching.  
 // Return the best overall model.
 //
-Model iterative_refinement(
+Model pbm_iterative_refinement(
   STREME_OPTIONS_T *options,		// the program options
   int motifno,				// number of current motif
   Searchstate *srch_state,		// state variable for penalty-based matching
@@ -2998,8 +3616,8 @@ Model iterative_refinement(
     double gamma = seed->pos_count / (double) npos;
     if (gamma >= 1) gamma = npos/(npos+1.0);
     INIT_MODEL_TO_CONSENSUS(model, search_word, REF_COUNT_PRIOR, gamma, multiseq->background);
-    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s wgt_log_pvalue %g initial gamma %g mmr %g\n", 
-      num_refined_seeds, w,w, search_word, evaluated_seed->wgt_log_pvalue, gamma, mmr);
+    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %g initial gamma %g mmr %g\n", 
+      num_refined_seeds, w,w, search_word, evaluated_seed->log_pvalue, gamma, mmr);
 
     // Iteratively refine the best seed MODEL.
     double wgt_log_pvalue = 0;
@@ -3024,14 +3642,12 @@ Model iterative_refinement(
     // Score the training sequences using the PSSM to find the best site in each
     // and the best threshold to separate positives and negatives.
     // Compute objective function p-value of motif.  
-    //score_model_pssm(options, multiseq, model, True, False, False);
     score_model_pssm(options, multiseq, model, True, True, NONE, False);
 
     // Score the model on the hold-out sequences.
     if (test_multiseq) {
       // Score the hold out sequences using the score_threshold in the model
       // to get an unbiased p-value.
-      //score_model_pssm(options, test_multiseq, model, False, False, True);
       score_model_pssm(options, test_multiseq, model, False, True, NONE, True);
     } else {
       // Set the p-value if there is no hold-out set.
@@ -3102,11 +3718,11 @@ Model iterative_refinement(
   } // evaluated seed
 
   // free space
-  free(pbmdata);
+  free_pbmdata(pbmdata);
   hash_destroy(ht_words);
 
   return(final_model);
-} // iterative_refinement
+} // pbm_iterative_refinement
 
 //
 // Optimize the enrichment score of a model by testing models created from 
@@ -3126,10 +3742,8 @@ void nested_subset_enrichment(
   Model *model 				// the model to optimize
 ) {
   int i, j, i_round, i_subset, i_match;
-  int max_rounds = 10;
-  int n_subsets = 40;
-  int n_subsets_over_2 = (n_subsets+1)/2;	// half the number of subset models to test
-  int n_subsets_over_4 = (n_subsets+3)/4;	// 1/4 the number of subset models to test
+  int max_rounds = MAX_ROUNDS;
+  int n_subsets = options->nsubsets;
   int alen = model->alen;
   int w = model->width;
   double *background = multiseq->background;
@@ -3144,7 +3758,6 @@ void nested_subset_enrichment(
     Site *matches = model->matches;			// the model's matches, sorted by score
     double best_score = matches[0].score;		// score of best match (could be negative sequence)
     double best_threshold = model->score_threshold;	// the model's optimal threshold
-    double min_inc = best_score/(2.0*n_subsets);
     double inc = best_score / (n_subsets+1.0);
     int nmatches = model->nmatches;			// number of ZOOPS matches in model being refined
     exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); 
@@ -3197,8 +3810,8 @@ void nested_subset_enrichment(
 	nested_model.probs[i][j] = nested_model.counts[i][j]/(pos_count + NESTED_COUNT_PRIOR);
       score_model_pssm(options, multiseq, &nested_model, True, True, ZOOPS, False);
 //FIXME
-exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
-fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thresh %f\n", i_subset, m1,e1, nested_model.pos_count, nested_model.neg_count, nested_model.score_threshold);
+//exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
+//fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thresh %f\n", i_subset, m1,e1, nested_model.pos_count, nested_model.neg_count, nested_model.score_threshold);
       // Free the matches.
       free(nested_model.matches);
       nested_model.nmatches = 0;
@@ -3222,6 +3835,326 @@ fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thre
 
 } // nested_subset_enrichment
 
+//
+// Optimize the enrichment score of a model by testing models created from 
+// nested subsets of its best sites.
+//   1) Find the ZOOPS sites and enrichment p-value for the input model.
+//   2) Until enrichment p-value does not improve:
+//   3)   For new model created from the sites with score < Best-inc, Best-2*inc, Best-3*inc, ...:
+//   4)     Find the ZOOPS sites and enrichment p-value using the new model.
+//   5)     Save the new model if the p-value is better than any model's so far.
+//   6)   Replace the input model with the best nested model, if any is better. 
+//   7) Return model.
+//
+void sbm_nested_subset_enrichment(
+  STREME_OPTIONS_T *options,		// STREME options
+  Searchstate *srch_state,		// state variable for score-based matching
+  int n_subsets				// number of nested subsets to use; 1 means use model->score_threshold
+) {
+  int i, j, i_round, i_subset, i_match;
+  int max_rounds = MAX_ROUNDS;
+  Suffixtree *stree = srch_state->stree;	// the suffix tree
+  Model *model = srch_state->model;		// the motif model
+  Multiseq *multiseq = srch_state->multiseq;	// the positive and negative sequences
+  int alen = model->alen;
+  int w = model->width;
+  double *background = multiseq->background;
+  double m1, e1, prec=1;
+  int best_i_subset = 0;
+
+  //
+  // Loop until no better model is found.
+  //
+  for (i_round=0; i_round < max_rounds; i_round++) {
+    // Get the ZOOPS sites and p-value for the initial model.
+    (void) score_based_matching(options, srch_state, True);
+    Site *matches = model->matches;			// the model's matches, sorted by score
+    double best_score = matches[0].score;		// score of best match (could be negative sequence)
+    double inc = best_score / (n_subsets+1.0);
+    int nmatches = model->nmatches;			// number of ZOOPS matches in model being refined
+    double best_threshold = model->score_threshold;
+
+    //
+    // Test models created from nested subsets of the model's sites.
+    //
+    // Initialize the nested model from the current model.
+    Model nested_model = *model;
+    for (i=0; i<alen; i++) for (j=0; j<w; j++) nested_model.counts[i][j] = NESTED_COUNT_PRIOR * background[i];
+    double total_pos_count=0, total_wgt_pos_count = 0;
+    Model best_nested_model;				// the best nested model found so far
+    best_nested_model.train_log_pvalue = 1;		// signals invalid model
+    i_match = 0;
+    for (i_subset=1; i_subset<=n_subsets; i_subset++) {
+      double threshold = n_subsets > 1 ? best_score - (i_subset * inc) : model->score_threshold;
+      DEBUG_FMT(HIGH_VERBOSE, "# NESTED THRESHOLD %d: %f\n", i_subset, threshold);
+      //
+      // Add the next (positive) sites to the nested model.
+      //
+      BOOL found_positive_match = False;
+      for ( ; i_match<nmatches; i_match++) {
+        Site *match = &(matches[i_match]);
+        if (match->score < threshold) break;
+        total_pos_count += match->pos_zoops; 	// The total positive ZOOPS count for seeing if we've got all sites.
+        // Count to add:  minus the node's log_pvalue scaled by the fraction of its sites that are ZOOPS sites.
+        double pos_scale = match->pos_count > 0 ? match->pos_zoops / match->pos_count : 0;
+        double wgt_pos_count = -(match->log_pvalue) * pos_scale;
+        total_wgt_pos_count += wgt_pos_count;	// Total weighted count for normalizing the counts matrix.
+        if (match->is_positive) {
+          found_positive_match = True;
+          Uint pos = match->pos;
+	  Uint seqstart = multiseq->seqstarts[match->seqno];
+	  Uchar *word = multiseq->sequence+seqstart+pos;
+	  for (j=0; j<w; j++) {
+	    Uint aindex = match->strand != '-' ? A2I(word[j]) : C2I(word[w-j-1]);
+	    nested_model.counts[aindex][j] += wgt_pos_count;
+	  } // col
+        }
+      } // i_match
+
+      // Continue if not a single new positive site added to nested_model.
+      if (!found_positive_match) continue;
+
+      // Convert counts to probabilities.
+      for (i=0; i<alen; i++) for (j=0; j<w; j++) 
+	nested_model.probs[i][j] = nested_model.counts[i][j]/(total_wgt_pos_count + NESTED_COUNT_PRIOR);
+      // Convert probabilities to PSSM.
+      INIT_PSSM_FROM_PROBS(&nested_model, background);
+      if (verbosity >= HIGHER_VERBOSE) PRINT_MODEL(&nested_model, "Nested", 0);
+
+      //
+      // Score the sequences with the nested model and get its enrichment p-value.
+      //
+      srch_state->model = &nested_model;		// Nested model pointer passed via srch_state.
+      (void) score_based_matching(options, srch_state, True);
+      srch_state->model = model;			// Restore model pointer in srch_state.
+      if (verbosity >= HIGH_VERBOSE) {
+        exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
+        fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thresh %f\n", 
+          i_subset, m1,e1, nested_model.pos_count, nested_model.neg_count, nested_model.score_threshold);
+      }
+ 
+      // Free the matches.
+      free(nested_model.matches);
+      nested_model.nmatches = 0;
+      // Save the nested model if it is better than the model and the best nested model.
+      if (nested_model.train_log_pvalue < model->train_log_pvalue && 
+	nested_model.train_log_pvalue < best_nested_model.train_log_pvalue) {
+	best_nested_model = nested_model;
+        best_i_subset = i_subset;
+        best_threshold = threshold;
+      } // found improved model
+      // Break if all ZOOPS sites already included.
+      if (total_pos_count >= multiseq->npos) break;
+    } // i_subset
+    // Replace contents of model with contents of best nested model if it is better.
+    if (best_nested_model.train_log_pvalue < model->train_log_pvalue) {
+      // Found a better model.
+      *model = best_nested_model;
+      exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); 
+      DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d pvalue %3.1fe%+04.0f pos %d neg %d nmatches %d best_score %f best_threshold %f inc %f best_i_subset %d / %d\n", 
+	i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc, best_i_subset, n_subsets);
+    } else {
+      // Did not find a better model.
+      break;
+    }
+  } // i_round
+
+  // Set the model consensus sequence.
+  model->consensus = get_single_letter_consensus(model);
+
+  // Score the model on the hold-out sequences.
+  if (srch_state->test_multiseq) {
+    // Score the hold out sequences using the score_threshold in the model
+    // to get an unbiased p-value.
+    score_model_pssm(options, srch_state->test_multiseq, model, False, True, NONE, True);
+  } else {
+    // Set the p-value if there is no hold-out set.
+    model->test_log_pvalue = DEFAULT_LOG_PVALUE;
+  }
+
+} // sbm_nested_subset_enrichment
+
+// 
+// Refine the final nref seeds of each width using score-based approximate matching.  
+// Return the best overall model.
+//
+Model sbm_refinement(
+  STREME_OPTIONS_T *options,		// the program options
+  int motifno,				// number of current motif
+  Searchstate *srch_state,		// state variable for penalty-based matching
+  ArrayEvaluatedseed *evaluated_seeds	// array containing the evaluated initial seeds
+) {
+  int iter, w, iseed;
+  Suffixtree *stree = srch_state->stree;		// the suffix tree
+  Multiseq *multiseq = srch_state->multiseq;		// the training positive and negative sequences
+  Multiseq *test_multiseq = srch_state->test_multiseq;	// the hold-out positive and negative sequences
+  BOOL use_binomial = multiseq->use_binomial;		// use the binomial distribution
+  Model *model = srch_state->model;			// the model
+  int niter = options->niter;				// maximum number of refinement iterations
+  Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
+  Uint maxwidth = options->maxwidth;			// the maximum length of words to add counts for
+  int num_widths = maxwidth - minwidth + 1;		// number of widths being tried
+  Uint npos = multiseq->npos;				// number of positive training sequences
+  double best_log_pvalue = 1;				// enrichment p-value
+  double best_ratio = 0;				// enrichment ratio
+  double log_pvt = log(options->pvt);			// log of p-value threshold
+  Model final_model;					// model to return
+  final_model.test_log_pvalue = 0;			// not a reportable model yet
+  int nref = MAX(1, options->nref);			// in case options->nref == 0
+
+  // Get the number of candidate seeds for refinement.
+  int num_evaluated_seeds = TOPINDEXARRAY(evaluated_seeds, Evaluatedseed) + 1;
+  if (options->nref > 0) {
+    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the %d best evaluated seeds of each width in range [%d, %d] ...\n"
+      "#   using nested subset refinement (%d evaluated seeds)...\n", 
+      options->nref, minwidth, maxwidth, num_evaluated_seeds);
+   } else {
+    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the single best evaluated seed with width in range [%d, %d] ...\n"
+      "#   using nested subset refinement (%d evaluated seeds)...\n", 
+      minwidth, maxwidth, num_evaluated_seeds);
+   }
+
+  // Sort the evaluated initial seeds.
+  SORTARRAY(evaluated_seeds, Evaluatedseed, compare_evaluated_seeds);
+
+  // Create a hash table to keep track of which words we have already evaluated.
+  HASH_TABLE ht_words = hash_create(num_widths * nref, free);
+
+  // Set the number of evaluated seeds remaining to refine.
+  int n_evaluated_seeds[maxwidth+1];
+  for (w = 1; w <= maxwidth; w++) {
+    n_evaluated_seeds[w] = (w < minwidth) ? 0 : nref;
+  }
+
+  //
+  // Refine nref of the best evaluated initial seeds of each width.
+  //
+  int num_refined_seeds;
+  int max_refined_seeds = num_widths * nref;
+  for (iseed=num_refined_seeds=0; iseed<num_evaluated_seeds && num_refined_seeds <= max_refined_seeds; iseed++) {
+
+    // Get the next evaluated seed.
+    Evaluatedseed *evaluated_seed = PEEKARRAY(evaluated_seeds, iseed, Evaluatedseed);
+    Subtreedata *seed = evaluated_seed->seed;
+    w = evaluated_seed->width;
+
+    // See if the word for this seed has already been refined.
+    Uchar *search_word = seed->head;
+    char *key;
+    asprintf(&key, "%*.*s", w, w, search_word);
+    HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_words);
+    if (hte) {			// search word already in hash table
+      continue;
+    } else {			// search word not in hash table
+      // Only evaluate nref evaluated seeds of each width.
+      if (--n_evaluated_seeds[w] < 0) continue;
+      num_refined_seeds++;
+      hash_insert_str(key, ht_words);
+    }
+    free(key);
+
+    // Fix the model width.
+    model->width = w;
+    model->initial_width = seed->max_width;
+    model->width_ref_rank = nref - n_evaluated_seeds[w];
+    model->iter = 0;
+
+    // Set the search_state seed, width range (single w).
+    srch_state->search_word = search_word;
+    srch_state->mindepth = srch_state->maxdepth = w;
+
+    // Initialize the PSSM to (0/1 + prior) consensus of SEED.
+    INIT_PSSM_TO_CONSENSUS(model, search_word, REF_COUNT_PRIOR, multiseq->background);
+    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %g minscore %g\n", 
+      num_refined_seeds, w,w,search_word, evaluated_seed->log_pvalue, options->minscore);
+
+    // 
+    // Refine the model using nested subset enrichment.
+    // Model is passed via srch_state and the best model found is returned there.
+    sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
+
+    // Print progress information.
+    if (verbosity >= NORMAL_VERBOSE) {
+      double m2, e2, m3, e3, m4, e4, prec=1;
+      exp10_logx(model->train_log_pvalue/log(10), m2, e2, prec);
+      exp10_logx(model->test_log_pvalue/log(10), m4, e4, prec);
+      if (options->objfun == CD) {
+	fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_dtc %.1f sd_pv %.2f tr_pos %d tr_dtc %.1f tr_pv %3.1fe%+04.0f test_pos %d test_dtc %.1f test_pv %3.1fe%+04.0f\n",
+	  motifno, w, seed->max_width, w, w, search_word, model->consensus,
+	  seed->pos_count, seed->dtc_sum/seed->pos_count, seed->log_pvalue,
+	  model->pos_count, model->dtc, m2, e2, 
+	  model->test_pos_count, model->test_dtc, m4, e4
+	);
+      } else {
+	if (use_binomial) {
+	  fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_neg %d sd_pv %.2f tr_pos %d tr_neg %d tr_bern %g tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_bern %g test_pv %3.1fe%+04.0f test_rat %.1f\n",
+	    motifno, w, seed->max_width, w, w, search_word, model->consensus, 
+	    seed->pos_count, seed->neg_count, seed->log_pvalue,
+	    model->pos_count, model->neg_count, multiseq->bernoulli, m2, e2, model->train_ratio,
+	    model->test_pos_count, model->test_neg_count, test_multiseq->bernoulli, m4, e4, model->test_ratio
+	  );
+	} else {
+	  fprintf(stderr, "#   CAND-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_neg %d sd_pv %.2f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f\n",
+	    motifno, w, seed->max_width, w, w, search_word, model->consensus,
+	    seed->pos_count, seed->neg_count, seed->log_pvalue,
+            model->pos_count, model->neg_count, m2, e2, model->train_ratio,
+	    model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio
+	  );
+	} // Fisher Exact
+      } // DE
+    } // print progress
+
+    // Print candidate motifs to TEXT ONLY if requested.
+    if (options->cand) PRINT_MOTIF(model, motifno, "C", options->text_output);
+
+    // Save this model if it is the best overall based on the training set.
+    // Best model can be chosen either by training p-value or by training enrichment ratio.
+    // If --nmotifs not given, peek at test_log_pvalue to try to find a model that can be reported.
+    BOOL current_reportable = (options->nmotifs > 0 || model->test_log_pvalue <= log_pvt);
+    BOOL best_reportable = (options->nmotifs > 0 || final_model.test_log_pvalue <= log_pvt);
+    if ( 
+      (iseed == 0) ||					// save first motif
+      (current_reportable && ! best_reportable) ||	// save first reportable motif
+      (
+	(current_reportable || ! best_reportable)  && 	// save best motif
+	( (options->usepv && model->train_log_pvalue < best_log_pvalue) ||
+	  (! options->usepv && model->train_ratio > best_ratio)
+	)						// save better reportable motif
+      )
+    ) {
+      best_ratio = model->train_ratio;
+      best_log_pvalue = model->train_log_pvalue;
+      final_model = *model;
+    } else {
+      // Free malloced things in model.
+      free(model->consensus);
+    }
+  
+//FIXME : more seeds? variable number based on input size?
+    if (options->nref == 0) break;
+    
+  } // evaluated seed
+
+  //
+  // Do one final refinement with ignore_depth set very high.
+  // so that all sites are included in search (slow).
+  //
+  w = final_model.width;
+  DEBUG_FMT(NORMAL_VERBOSE, "#  Refining final model: '%*.*s' '%s'\n", w, w, final_model.seed, final_model.consensus);
+  free(final_model.consensus);			// will be replaced
+  srch_state->ignore_depth = MAX_WIDTH+1;
+  srch_state->mindepth = srch_state->maxdepth = w;
+  *srch_state->model = final_model;
+//FIXME: could use a larger nsubsets here.
+  sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
+  srch_state->ignore_depth = options->ignore_depth;
+  final_model = *srch_state->model;
+
+  // free space
+  hash_destroy(ht_words);
+
+  return(final_model);
+} // sbm_refinement
 
 //
 // 1) Evaluate the initial seeds using penalty-based matching to find the best seed of each width.
@@ -3239,11 +4172,11 @@ Model *find_best_model(
 ) {
   int i, w, cnt;
   int maxwidth = options->maxwidth;
+  Model model, final_model;
 
   // Initialize a model.
-  Model model, final_model;
   model.alph = options->alph;
-  model.alen = alph_size_core(model.alph);	// for convenience
+  model.alen = alph_size_core(options->alph);	// for convenience
   model.exp_pr_bkg = multiseq->exp_pr_bkg;
   model.pos_count = 0;
   model.neg_count = 0;
@@ -3257,6 +4190,9 @@ Model *find_best_model(
   srch_state.multiseq = multiseq;
   srch_state.test_multiseq = test_multiseq;
   srch_state.model = &model;			// initial MODEL of word being matched
+  // For score-based matching only:
+  srch_state.minscore = options->minscore;
+  srch_state.ignore_depth = options->ignore_depth;
 
   // Initialize the stack for keeping the depth and the number of mismatches.
   INITARRAY(&(srch_state.modelstate), Modelstate);
@@ -3265,21 +4201,27 @@ Model *find_best_model(
   modelstate.errors = 0;
   PUSHARRAY(&(srch_state.modelstate), Modelstate, 128, modelstate);
 
-  int mmr_index;
-  int num_mmrs = TOPINDEXARRAY(&options->mmr, double) + 1;
   ArrayEvaluatedseed evaluated_seeds;
-  Uint num_initial_seeds = TOPINDEXARRAY(initial_seeds, Subtreedataptr) + 1;
-  DEBUG_FMT(NORMAL_VERBOSE, "# Evaluating the %d initial seeds using penalty-based matching...\n", num_initial_seeds);
-  for (mmr_index = 0; mmr_index < num_mmrs; mmr_index++) {
+  if (options->srch == SBM) {
+    // Evaluate initial seeds using score-based matching.
+    sbm_evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, &evaluated_seeds);
+    PRINTTIME("EVALUATESEEDS");
+    // Find the best model by refining the best seeds using nested subset refinement.
+    final_model = sbm_refinement(options, motifno, &srch_state, &evaluated_seeds);
+  } else if (options->srch == PBM || options->srch == PBMNS) {
     // Evaluate initial seeds using penalty-based matching.
-    srch_state.mmr = *(PEEKARRAY(&options->mmr, mmr_index, double));	// maximum rate of mismatches/position
-    evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, mmr_index, &evaluated_seeds);
-  } // mmr_index
-  PRINTTIME("EVALUATESEEDS");
-
-  // Find the best model by refining the best seeds 
-  // using iterative, penalty-based matching.
-  final_model = iterative_refinement(options, motifno, &srch_state, &evaluated_seeds);
+    int mmr_index;
+    int num_mmrs = TOPINDEXARRAY(&options->mmr, double) + 1;
+    Uint num_initial_seeds = TOPINDEXARRAY(initial_seeds, Subtreedataptr) + 1;
+    DEBUG_FMT(NORMAL_VERBOSE, "# Evaluating the %d initial seeds using penalty-based matching...\n", num_initial_seeds);
+    for (mmr_index = 0; mmr_index < num_mmrs; mmr_index++) {
+      srch_state.mmr = *(PEEKARRAY(&options->mmr, mmr_index, double));	// maximum rate of mismatches/position
+      pbm_evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, mmr_index, &evaluated_seeds);
+    } // mmr_index
+    PRINTTIME("EVALUATESEEDS");
+    // Find the best model by refining the best seeds using iterative, penalty-based matching.
+    final_model = pbm_iterative_refinement(options, motifno, &srch_state, &evaluated_seeds);
+  }
   PRINTTIME("REFINESEEDS");
 
   // Print progress: final model
@@ -3289,22 +4231,42 @@ Model *find_best_model(
     exp10_logx(final_model.test_log_pvalue/log(10), m4, e4, prec);
     w = final_model.width;
     Uchar *seed = final_model.seed;
-    if (options->objfun == CD) {
-      // CD
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f\n\n", 
-	motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
-	final_model.gamma, final_model.pos_count, final_model.dtc, 
-	m2, e2,
-	m4, e4
-      );
-    } else {
-      // DE
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
-	motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
-	final_model.gamma, final_model.pos_count, final_model.neg_count, 
-	m2, e2, final_model.train_ratio, 
-	m4, e4, final_model.test_ratio
-      );
+    if (options->srch == PBM || options->srch == PBMNS) {
+      if (options->objfun == CD) {
+	// CD
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f\n\n", 
+	  motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
+	  final_model.gamma, final_model.pos_count, final_model.dtc, 
+	  m2, e2,
+	  m4, e4
+	);
+      } else {
+	// DE
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+	  motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width, final_model.mmr, final_model.iter,
+	  final_model.gamma, final_model.pos_count, final_model.neg_count, 
+	  m2, e2, final_model.train_ratio, 
+	  m4, e4, final_model.test_ratio
+	);
+      }
+    } else if (options->srch == SBM) {
+      if (options->objfun == CD) {
+	// CD
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pvalue %3.1fe%+04.0f\n\n", 
+	  motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width,
+	  final_model.pos_count, final_model.dtc, 
+	  m2, e2,
+	  m4, e4
+	);
+      } else {
+	// DE
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+	  motifno, w, w, final_model.seed, final_model.consensus, w, final_model.initial_width,
+	  final_model.pos_count, final_model.neg_count, 
+	  m2, e2, final_model.train_ratio, 
+	  m4, e4, final_model.test_ratio
+	);
+      }
     }
   } // print progress
 
@@ -3344,7 +4306,6 @@ void erase_matches(
   int i, j;
 
   // Identify the sites to erase and store them in the model.
-  //score_model_pssm(options, multiseq, model, False, True, is_ho);
   score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho);
 
   // Erase the matches by setting them to the SEPARATOR character.
@@ -3839,16 +4800,11 @@ int main(int argc, char *argv[])
     ArraySubtreedataptr *initial_seeds = 
       add_counts_to_stree(&stree, &rootref, multiseq, MIN_SEED_WIDTH, options.maxwidth, options.objfun);
 
-    if (options.srch == PBM || options.srch == PBMNS) {
-      // Evaluate initial seeds using penalty-based matching.
-      // Refine the best seed of each width to find the best MODEL.
-      model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
-      PRINTTIME("FINDBESTMODEL");
-      FREEARRAY(initial_seeds, Subtreedataptr);
-    } else {
-      fprintf(stderr, "ERROR: Search method sbm has not be implemented yet.\n");
-      return(1);
-    }
+    // Evaluate initial seeds using penalty-based matching.
+    // Refine the best seed(s) of each width to find the best MODEL.
+    model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
+    PRINTTIME("FINDBESTMODEL");
+    FREEARRAY(initial_seeds, Subtreedataptr);
 
     // Update the number of consecutive, non-significant motifs.
     n_nonsig_motifs = (exp(model->test_log_pvalue) <= options.pvt) ? 0 : n_nonsig_motifs + 1;
