@@ -826,7 +826,7 @@ bool init_model(
   int imotif // motif number
 );
 
-void fasta_get_markov(int argc, char **argv);
+//void fasta_get_markov(int argc, char **argv);
 
 void erase(
   DATASET *dataset, // the dataset 
@@ -847,7 +847,7 @@ void init_meme_background (
   bool rc, // average reverse comps
   DATASET *dataset, // the dataset
   char *alph_file, // alphabet file
-  char *alph_str, // alphabet name
+  ALPHABET_T alphabet_type,     // alphabet type
   int order, // (maximum) order of Markov model to load or order to create
   char *seqfile, // name of a sequence file (required)
   bool status // print status message

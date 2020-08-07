@@ -65,7 +65,6 @@ PROGS = \
   mcast \
   momo \
   streme \
-  streme3 \
   enr \
   spamo \
   tgene \
@@ -83,7 +82,7 @@ UTILITIES = \
   dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
-	fasta-from-bed \
+  fasta-from-bed \
   fisher_exact \
   fitevd \
   gendb \
@@ -92,7 +91,7 @@ UTILITIES = \
   glam2mask \
   gomo_highlight \
   import-html-template \
-	index-fasta-file \
+  index-fasta-file \
   llr \
   meme2alph \
   meme2images \
@@ -494,9 +493,9 @@ streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-streme3_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-streme3_LDADD = libcommon.la $(LIBXML2_LIBS)
-streme3_SOURCES = streme3.c fisher_exact.c 
+xstreme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+xstreme_LDADD = libcommon.la $(LIBXML2_LIBS)
+xstreme_SOURCES = streme.c fisher_exact.c 
 
 enr_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 enr_LDADD = libcommon.la $(LIBXML2_LIBS)

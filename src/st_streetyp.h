@@ -95,8 +95,8 @@ typedef struct {
   Uint seqpos;			// position within the sequence of the head.
   // The next value is only set if scanning both strands.
   Uchar *rc_head;		// the head of the reverse complement of the string.
-  // The next value used for score-based matching when only one width is allowed.
-  double score;			// score of node for the current search width
+  // The next values are used for score-based matching only.
+  double *scores;		// scores of node for width w; index 0 is scores[w-min_width]
 } Subtreedata;
 
 // Added by TLB

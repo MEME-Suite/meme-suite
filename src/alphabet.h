@@ -19,6 +19,9 @@
 
 #include "data_types.h"
 
+// Alphabet type names.
+typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
+
 /*
  * Defines an alphabet
  *
@@ -704,6 +707,26 @@ static inline __attribute__((always_inline)) int xlate_pos(XLATE_T *xlate, bool 
   }
   return index;
 }
+
+void fasta_get_markov(int argc, char **argv);
+
+/***************************************************************************/
+/*
+	get_markov_from_sequences
+
+	Uses fasta-get-markov program to create a MEME background model from
+	the input sequences.
+*/
+/***************************************************************************/
+ARRAY_T *get_markov_from_sequences(
+  char *seqfile,                // name of a sequence file
+  int *order,                   // IN/OUT order of Markov model to create
+  double pseudo,                // pseudocount to use
+  ALPH_T *alph,                 // alphabet
+  char *alph_file,              // name of custom alphabet file (or NULL)
+  ALPHABET_T alphabet_type,     // the enum type of the alphabet
+  bool rc                       // average reverse comps
+);
 
 /*
  * xlate_index

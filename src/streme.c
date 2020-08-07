@@ -62,6 +62,9 @@ streme_wgEncodeAwgTfbsBroadGm12878CtcfUniPk.narrowPeak.100bp.d98.shuf3.mmr0.34:#
 #include "xml-out.h"
 #include "projrel.h"	// for ARCHIVE_DATE
 
+// Nasty global variable for compare_node_score().
+int CURRENT_WIDTH;
+
 // Imported from st_construct.c
 Sint constructstree(Suffixtree *stree, SYMBOL *text, Uint textlen);
 void freestree(Suffixtree *stree);
@@ -91,11 +94,12 @@ double getlasttime(void);
 #define MIN_HO_SIZE 5
 
 // Prior on counts when initializing model.
-#define EVAL_COUNT_PRIOR 0.01 /* "big" prior; used for 0/1 init */
+#define PBM_SEED_PRIOR 0.01 /* "big" prior; used for 0/1 init */
 #define PBM_COUNT_PRIOR 0.1
-#define SBM_COUNT_PRIOR 0.5	/* FIXME */
+#define SBM_SEED_PRIOR 0.01
 #define REF_COUNT_PRIOR 0.1
 #define NESTED_COUNT_PRIOR 0.1
+#define MEME_BG_PRIOR 1
 
 // Maximum allowed value for mmr. 
 // Note: Limit to <= 0.22 for DNA, <= 0.35 for protein.
@@ -111,9 +115,6 @@ double getlasttime(void);
 
 #define FLOAT_EPS 1e-10
 
-// Alphabet types.
-typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
-
 // Objective function types.
 typedef enum {DE, CD} OBJFUN_T;
 
@@ -125,8 +126,7 @@ typedef enum {NONE, ZOOPS, PASSING} SAVE_MATCHES_T;
 
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
 const OBJFUN_T DEFAULT_OBJFUN = DE;
-//FIXME
-const SRCH_T DEFAULT_SRCH = PBM;
+const SRCH_T DEFAULT_SRCH = SBM;
 const int DEFAULT_ALPHABET_TYPE = Dna;
 const int DEFAULT_DNA_KMER = 3;
 const int DEFAULT_RNA_KMER = 1;
@@ -168,7 +168,7 @@ int COMPINDEX[MAX_ALENGTH+1];
 #define I2A(i) ALPH[(i)]
 #define A2I(a) ALPHINDEX[(Uint) (a)]
 #define C2I(a) COMPINDEX[(Uint) (a)]
-#define COMP(a) COMPALPH[(Uint) a]
+#define COMP(a) COMPALPH[(Uint) (a)]
 
 // Compute the maximum allowed errors at a given width
 // from the width, maximum mismatch rate and the minimum penalties.
@@ -258,7 +258,7 @@ int COMPINDEX[MAX_ALENGTH+1];
   }
 
 // Initialize a model PROB and PSSM matrices to a consensus sequence.
-#define INIT_PSSM_TO_CONSENSUS(model, consensus, prior, background) \
+#define INIT_PSSM_TO_CONSENSUS(model, consensus, prior, background, order) \
   { \
     int i, j; \
     for (j=0; j<(model)->width; j++) { \
@@ -266,14 +266,13 @@ int COMPINDEX[MAX_ALENGTH+1];
 	(model)->probs[i][j] = ((consensus[j]) == I2A(i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
       } \
     } \
-    INIT_PSSM_FROM_PROBS((model), (background)); \
+    INIT_PSSM_FROM_PROBS((model), (background), (order)); \
     (model)->seed = (consensus); \
   }
 
 // Create a PSSM matrix from the PROB and BACKGROUND matrices.
-// If the background is NULL, the odds denominators are all set to 1.0.
-	//(model)->pssm[i][j] = log((model)->probs[i][j] / ((background) ? (background)[i] : 1)) / log(2); 
-#define INIT_PSSM_FROM_PROBS(model, background) \
+// If the background order > 0, the odds denominators are all set to 1.0.
+#define INIT_PSSM_FROM_PROBS(model, background, order) \
   { \
     int i, j; \
     (model)->min_possible_score = 0; \
@@ -282,7 +281,7 @@ int COMPINDEX[MAX_ALENGTH+1];
       double min_possible_score_j = 0; \
       double max_possible_score_j = 0; \
       for (i=0; i<(model)->alen; i++) { \
-	(model)->pssm[i][j] = log((model)->probs[i][j] / (background)[i]) / log(2); \
+	(model)->pssm[i][j] = ( (order) == 0 ? log((model)->probs[i][j] / (background)[i]) : log((model)->probs[i][j]) ) / log(2); \
 	if ((model)->pssm[i][j] < min_possible_score_j) min_possible_score_j = (model)->pssm[i][j]; \
 	if ((model)->pssm[i][j] > max_possible_score_j) max_possible_score_j = (model)->pssm[i][j]; \
       } \
@@ -326,9 +325,9 @@ int COMPINDEX[MAX_ALENGTH+1];
     for (i=0; i<(model)->alen; i++) { \
       for (j=0; j<(model)->width; j++) { \
         if ((type) == 0) { \
-	  fprintf(stderr, " %.3f", (model)->probs[i][j]); \
-        } else if ((type) == 1) { \
 	  fprintf(stderr, " %.3f", (model)->counts[i][j]); \
+        } else if ((type) == 1) { \
+	  fprintf(stderr, " %.3f", (model)->probs[i][j]); \
         } else if ((type) == 2) { \
 	  fprintf(stderr, " %.3f", (model)->pssm[i][j]); \
         } \
@@ -380,47 +379,6 @@ int COMPINDEX[MAX_ALENGTH+1];
     PSTARS(stream); \
   }
 
-void print_streme_header(
-  ALPH_T *alph,
-  BOOL do_rc,
-  double *background,
-  FILE *stream
-) {
-  int i; 
-  int alen = alph_size_core(alph);
-
-  char *program = "STREME - Sensitive, Thorough, Robust, Efficient Motif Elicitation"; 
-  char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
-    "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
-  char *cite = 
-  "If you use this program in your research, please cite:\n" 
-  "\n" 
-  "FIXME (article here) 2020.\n"; 
-  banner(program, info, cite, stream); 
-
-  if (alph_is_builtin_dna(alph)) { 
-    fprintf(stream, "ALPHABET= %s\n", DNA); 
-  } else if (alph_is_builtin_rna(alph)) { 
-    fprintf(stream, "ALPHABET= %s\n", RNA); 
-  } else if (alph_is_builtin_protein(alph)) {
-    fprintf(stream, "ALPHABET= %s\n", PROTEIN);
-  } else {
-    PSTARS(stream);
-    alph_print_header(alph, stream);
-    PSTARS(stream);
-    alph_print(alph, false, stream);
-    PSTARS(stream);
-  }
-  fprintf((stream), "\n");
-  fprintf((stream), "strands: %s\n\n", (do_rc) ? "+ -" : "+");
-  fprintf((stream), "Background letter frequencies\n");
-  for (i=0; i<alen; i++) {
-    fprintf((stream), "%c %0.3g ", I2A(i), background[i]);
-  }
-  fprintf((stream), "\n\n");
-  fflush(stream);
-} // print_streme_header
-
 /*
  get the exponent and mantissa of large numbers expressed as log10(x)
  for printing with prec digits after the decimal point in mantissa
@@ -464,6 +422,40 @@ void print_streme_header(
       exit(EXIT_FAILURE); \
     } \
   }
+
+//
+// Set the score of a node for the given weight from the srch_state data.
+//
+#define SETNODESCORE(srch_state, nodestdptr, w, score) \
+  { \
+    if ((nodestdptr)->scores == NULL) { \
+      int minw = (nodestdptr)->min_width; \
+      int maxw = MIN((nodestdptr)->max_width, (srch_state)->maxwidth); \
+      (nodestdptr)->scores = (double *) malloc((maxw - minw + 1) * sizeof(double)); \
+    } \
+    (nodestdptr)->scores[w-minw] = (score); \
+  }
+
+//
+// Compute the log probability of the current letter given
+// the Markov background model (lcbp).
+//
+#define GETLOGPROB(word, w, alen, lcbp, bg_order, log_prob) \
+  { \
+    int i, index = 0, a2n = 1, offset = 0; \
+    int w0 = (w)>(bg_order) ? (bg_order+1) : (w); \
+    for (i=0; i<w0; i++) { \
+      if (i > 0) { \
+        a2n *= (alen); \
+        offset += a2n; \
+        index *= (alen); \
+      } \
+      index += A2I((word)[(w)-w0+i]); \
+    } \
+    index += offset; \
+    (log_prob) = (lcbp)[index]; \
+  }
+//fprintf(stderr, "word %*.*s w %d bg_order %d offset %d index %d log_prob %f\n", w0, w0, &(word)[(w)-w0], (w), (bg_order), offset, index, (log_prob)); \
 
 // Motif Site
 typedef struct {
@@ -553,6 +545,7 @@ typedef struct {
   ArrayBref mother;	// the stack of mother nodes
   Uint mindepth;	// minimum node depth to get approximate matches for
   Uint maxdepth;	// maximum node depth to get approximate matches for
+  Uint maxwidth;	// maximum width of motifs being searched for
   double mmr;		// allowed mismatches per motif position [0,..1)
   double minscore;	// allowed minimum score for score-based matching
   int ignore_depth;	// ignore minimum score up to this depth for score-based matching
@@ -573,6 +566,9 @@ typedef struct {
 // Result data from score-based matching, indexed by motif width.
 typedef struct {
   double *log_pvalues;
+  double *score_thresholds;
+  int *pos_counts;
+  int *neg_counts;
 } Sbmdata;
 
 // Structure for holding an evaluated seed.
@@ -1047,6 +1043,50 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 } // process_command_line
 
 //
+// Print the STREME output header.
+//
+void print_streme_header(
+  ALPH_T *alph,
+  BOOL do_rc,
+  double *background,
+  FILE *stream
+) {
+  int i; 
+  int alen = alph_size_core(alph);
+
+  char *program = "STREME - Sensitive, Thorough, Robust, Efficient Motif Elicitation"; 
+  char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
+    "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
+  char *cite = 
+  "If you use this program in your research, please cite:\n" 
+  "\n" 
+  "FIXME (article here) 2020.\n"; 
+  banner(program, info, cite, stream); 
+
+  if (alph_is_builtin_dna(alph)) { 
+    fprintf(stream, "ALPHABET= %s\n", DNA); 
+  } else if (alph_is_builtin_rna(alph)) { 
+    fprintf(stream, "ALPHABET= %s\n", RNA); 
+  } else if (alph_is_builtin_protein(alph)) {
+    fprintf(stream, "ALPHABET= %s\n", PROTEIN);
+  } else {
+    PSTARS(stream);
+    alph_print_header(alph, stream);
+    PSTARS(stream);
+    alph_print(alph, false, stream);
+    PSTARS(stream);
+  }
+  fprintf((stream), "\n");
+  fprintf((stream), "strands: %s\n\n", (do_rc) ? "+ -" : "+");
+  fprintf((stream), "Background letter frequencies\n");
+  for (i=0; i<alen; i++) {
+    fprintf((stream), "%c %0.3g ", I2A(i), background[i]);
+  }
+  fprintf((stream), "\n\n");
+  fflush(stream);
+} // print_streme_header
+
+//
 //  Get a single-letter consensus from a STREME model.
 //
 char *get_single_letter_consensus(
@@ -1216,6 +1256,7 @@ void append_to_multiseq(
 // Compute the 0-order background model of and set it in a multiseq object.
 //
 void set_multiseq_background(
+  STREME_OPTIONS_T *options,
   Multiseq *multiseq,
   ALPH_T *alph,
   BOOL do_rc
@@ -1224,34 +1265,50 @@ void set_multiseq_background(
   Uchar *seq = multiseq->sequence;
   Uint alen = alph_size_core(alph);
 
-  // Create and initialize the background model.
+  // 
+  // Create a MEME-style higher-order background from the positive sequences.
+  //
+  // Get the tuple frequencies.
+  int order = options->kmer-1;
+  ARRAY_T *back = get_markov_from_sequences(
+    options->posfile,
+    &order,
+    MEME_BG_PRIOR,
+    alph,
+    options->alph_file,
+    options->alphabet_type,
+    do_rc
+  );
+  //
+  // Convert tuple probabilities to conditionals: if word ending at i is "wa"
+  //   back[i] = Pr(a | w)
+  int bsize = get_array_length(back);
+  for (i = 0; i < bsize; i += alen) {
+    normalize_subarray(i, alen, 1e-7, back);
+  }
+  //
+  // Save 0-order background model.
+  //
   multiseq->background = (double *) malloc(alen * sizeof(double));
-  for (i=0; i<alen; i++) multiseq->background[i] = 1;	// avoid zeros
-
-  // Count the number of each core letter in all sequences.
-  Uint nletters = 0;
-  for (i=0; i<multiseq->totallength; i++) {
-    Uint aindex = A2I(seq[i]);
-    if (aindex != alen) {
-      multiseq->background[aindex]++;
-      nletters++;
-      if (do_rc) {
-        multiseq->background[C2I(seq[i])]++;
-        nletters++;
-      }
-    }
+  for (i = 0; i < alen ; i++) {
+    multiseq->background[i] = get_array_item(i, back);
+  }
+  //
+  // Convert from ARRAY to array of double log_2 values for speed.
+  //
+  multiseq->lcbp = (double *) malloc(bsize * sizeof(double));
+  multiseq->bg_order = order;
+  for (i = 0; i < bsize; i++) {
+    multiseq->lcbp[i] = log(get_array_item(i, back)) / log(2);
   }
 
-  // Normalize (and print to stderr).
+  // Print the 0-order (portion of the) background to standard out.
   DEBUG_MSG(NORMAL_VERBOSE, "# Background:");
-  if (nletters > 0) {
-    for (i=0; i<alen; i++) {
-      multiseq->background[i] /= (nletters + alen);
-      DEBUG_FMT(NORMAL_VERBOSE, " %c %.3g", I2A(i), multiseq->background[i]);
-    }
-  }
+  for (i=0; i<alen; i++) DEBUG_FMT(NORMAL_VERBOSE, " %c %.3g", I2A(i), multiseq->background[i]);
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
 
+  // Free the temporary array.
+  free_array(back);
 } // set_multiseq_background
 
 //
@@ -1364,6 +1421,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
 	  } else {
 	    std.rc_head = NULL;
 	  }
+          std.scores = NULL;
 	  // Push the data for the leaf onto the subtree data stack.
 	  PUSHARRAY(&(cnt_state->stree->subtreedata), Subtreedata, 128, std);
 	  Uint subtreeindex = TOPINDEXARRAY(&(cnt_state->stree->subtreedata), Subtreedata);
@@ -1447,6 +1505,7 @@ BOOL cnt_processbranch1(Bref nodeptr, void *info)
     if (nneg) INITBITTAB_TLB(std.neg_seqno_bittab, nneg);
     std.pos_seqno_list = NULL;
     std.neg_seqno_list = NULL;
+    std.scores = NULL;
     // Push the subtree data for the node onto the tree's subtree data stack.
     PUSHARRAY(&(cnt_state->stree->subtreedata), Subtreedata, 128, std);
     // Save the index in the stack in the subtree data index at the node's head position.
@@ -1671,8 +1730,6 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 Sint pbm_processleaf(Uint leafnumber, Bref lcpnode, void *info) 
 {
   Searchstate *srch_state = (Searchstate *) info;
-  Multiseq *multiseq = srch_state->multiseq;
-  Branchinfo branchinfo;
   int w;
 
   // Get the current depth and number of mismatches.
@@ -1808,8 +1865,6 @@ Sint pbm_processbranch2(Bref nodeptr, void *info)
 Sint sbm_processleaf(Uint leafnumber, Bref lcpnode, void *info) 
 {
   Searchstate *srch_state = (Searchstate *) info;
-  Multiseq *multiseq = srch_state->multiseq;
-  Branchinfo branchinfo;
   int w;
 
   // Get the current depth and score.
@@ -1835,13 +1890,18 @@ Sint sbm_processleaf(Uint leafnumber, Bref lcpnode, void *info)
   int maxw = MIN(nodestdptr->max_width, srch_state->maxdepth);
 
   // Push matching nodes for each legal width meeting score limit.
+  int bg_order = srch_state->multiseq->bg_order;
   for (w=minw; w<=maxw; w++) {
     // Add the column score the current score. There cannot be a non-alphabetic character here.
     Uint aindex = A2I(nodestdptr->head[w-1]); 
     curr_score += srch_state->model->pssm[aindex][w-1];
+    if (bg_order > 0) {
+      double log_prob;
+      GETLOGPROB(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, log_prob);
+      curr_score -= log_prob;
+    }
     if (w >= srch_state->mindepth && w <= srch_state->maxdepth && curr_score >= srch_state->minscore) {
-      // Save score in node only if single w used.
-      if (srch_state->mindepth == srch_state->maxdepth) nodestdptr->score = curr_score;
+      SETNODESCORE(srch_state, nodestdptr, w, curr_score); 
       PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
     }
   }
@@ -1890,6 +1950,7 @@ BOOL sbm_processbranch1(Bref nodeptr, void *info)
   Modelstate modelstate;
   modelstate.depth = curr_depth;
   modelstate.score = curr_score;
+  int bg_order = srch_state->multiseq->bg_order;
   // Push one entry on the stack for each position in the branch.
   for (w=minw; w<=maxw; w++) {
     // Update the score for this width. There cannot be a non-alphabetic character here.
@@ -1899,6 +1960,11 @@ BOOL sbm_processbranch1(Bref nodeptr, void *info)
       exit(EXIT_FAILURE);
     }
     modelstate.score = (curr_score += srch_state->model->pssm[aindex][w-1]);
+    if (bg_order > 0) {
+      double log_prob;
+      GETLOGPROB(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, log_prob);
+      modelstate.score = (curr_score -= log_prob);
+    }
     modelstate.depth++;
     PUSHARRAY(&(srch_state->modelstate), Modelstate, 128, modelstate);
   }
@@ -1930,8 +1996,7 @@ Sint sbm_processbranch2(Bref nodeptr, void *info)
     Modelstate *modelstate = POPARRAY(&(srch_state->modelstate), Modelstate);
     // Save the node in the matching_nodes[w] array if it matches the search word prefix of width w.
     if (w >= srch_state->mindepth && w <= srch_state->maxdepth && modelstate->score >= srch_state->minscore) {
-      // Save score in node only if single w used.
-      if (srch_state->mindepth == srch_state->maxdepth) nodestdptr->score = modelstate->score;	
+      SETNODESCORE(srch_state, nodestdptr, w, modelstate->score); 
       PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
     }
   }
@@ -2001,7 +2066,8 @@ static int compare_node_pvalue(
   } else if ((*s1)->pos_count > (*s2)->pos_count) {
     return(-1);
   } else {
-    return(*s1-*s2);
+    //return(*s1-*s2);
+    return(strncmp((char *) (*s1)->head, (char *) (*s2)->head, (*s1)->max_width));
   }
 } // compare_node_pvalue
 
@@ -2047,9 +2113,9 @@ static int compare_node_score(
   const Subtreedataptr *s1 = (const Subtreedataptr *) v1;
   const Subtreedataptr *s2 = (const Subtreedataptr *) v2;
 
-  if ((*s1)->score < (*s2)->score) {
+  if ((*s1)->scores[CURRENT_WIDTH-(*s1)->min_width] < (*s2)->scores[CURRENT_WIDTH-(*s2)->min_width]) {
     return(+1);
-  } else if ((*s1)->score > (*s2)->score) {
+  } else if ((*s1)->scores[CURRENT_WIDTH-(*s1)->min_width] > (*s2)->scores[CURRENT_WIDTH-(*s2)->min_width]) {
     return(-1);
   } else {
     return(compare_node_pvalue(s1, s2));
@@ -2075,6 +2141,9 @@ void free_sbmdata(
 ) {
   if (sbmdata) {
     free(sbmdata->log_pvalues);
+    free(sbmdata->score_thresholds);
+    free(sbmdata->pos_counts);
+    free(sbmdata->neg_counts);
     free(sbmdata);
   }
 } // free_sbmdata
@@ -2373,7 +2442,7 @@ Pbmdata *penalty_based_matching(
 // Used score-based matching to find all the ZOOP sites 
 // matching a model with a score of 0 or better.
 // Determine the optimal score threshold for the sites.
-// Compute the p-value of the model.
+// Compute the p-value of the model at each width.
 //
 Sbmdata *score_based_matching(
   STREME_OPTIONS_T *options,		// the program options
@@ -2426,6 +2495,15 @@ Sbmdata *score_based_matching(
   int *nsites = (int *) malloc((overall_maxwidth+1) * sizeof(int));
   Sbmdata *sbmdata = (Sbmdata *) malloc(sizeof(Sbmdata));
   sbmdata->log_pvalues = (double *) malloc((overall_maxwidth+1) * sizeof(double));
+  sbmdata->score_thresholds = (double *) malloc((overall_maxwidth+1) * sizeof(double));
+  sbmdata->pos_counts = (int *) malloc((overall_maxwidth+1) * sizeof(int));
+  sbmdata->neg_counts = (int *) malloc((overall_maxwidth+1) * sizeof(int));
+  for(i=0; i<=overall_maxwidth; i++) {
+    nsites[i] = 0;
+    sbmdata->log_pvalues[i] = 1;
+    sbmdata->score_thresholds[i] = -1;
+    sbmdata->pos_counts[i] = sbmdata->neg_counts[i] = -1;
+  }
 
   // Create bit tables to record which sequences are already used.
   Uint *pos_seqno_bittab, *neg_seqno_bittab;
@@ -2433,8 +2511,7 @@ Sbmdata *score_based_matching(
   if (nneg) INITBITTAB_TLB(neg_seqno_bittab, nneg);
 
   //
-  // For each legal width, identify the ZOOPS sites
-  // and compute the p-value.
+  // For each legal width, identify the ZOOPS sites and compute the p-value.
   //
   for (w=minwidth; w<=maxwidth; w++) {
     Uint num_matching_nodes = TOPINDEXARRAY(&(matching_nodes[w]), Subtreedataptr) + 1;
@@ -2447,13 +2524,18 @@ Sbmdata *score_based_matching(
     nsites[w] = 0;
 
     // Check that there are words of width w.
-    if (num_matching_nodes == 0) continue;
+    if (num_matching_nodes == 0) {
+       model->matches = NULL;
+       model->nmatches = 0;
+      continue;
+    }
 
     // Clear the bit tables.
     CLEARBITTAB(pos_seqno_bittab, npos);
     if (nneg) CLEARBITTAB(neg_seqno_bittab, nneg);
 
     // Sort the matching word nodes by their scores.
+    CURRENT_WIDTH = w;		// Nasty global.  Not thread safe.
     SORTARRAY(&(matching_nodes[w]), Subtreedataptr, compare_node_score);
 
     // Limit processing to one node per positive or negative sequence.
@@ -2466,7 +2548,6 @@ Sbmdata *score_based_matching(
     //
     int pos_matches=0, neg_matches=0, new_pos_matches, new_neg_matches;
     int added_pos_matches, added_neg_matches;
-    int coverage = 0;
     // Loop over the matching nodes by decreasing score.
     for (i=0; i<num_matching_nodes; i++) {
       Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
@@ -2503,15 +2584,14 @@ Sbmdata *score_based_matching(
 
       // Skip this node if it is not a ZOOPS site.
       if (added_pos_matches == 0 && added_neg_matches == 0) continue;
-      coverage += added_pos_matches + added_neg_matches;
 
       // Add this site to the list for this width.
       Site *site = &(sites[w][nsites[w]++]);
-      site->seqno = mnptr->seqno; 
+      site->seqno = mnptr->seqno;
       site->pos = mnptr->seqpos;
       site->strand = '+';		  		// strand is always positive
       site->is_positive = (added_pos_matches > 0);	// at least one positive ZOOPS site
-      site->score = mnptr->score;
+      site->score = mnptr->scores[w-mnptr->min_width];
       site->dtc = mnptr->dtc_sum;
       site->pos_count = mnptr->pos_count;
       site->neg_count = mnptr->neg_count;
@@ -2520,13 +2600,8 @@ Sbmdata *score_based_matching(
       site->log_pvalue = mnptr->log_pvalue;
 //FIXME: might need to save pos_count and neg_count here for CE mode.
 
-//FIXME
-//fprintf(stderr, "    NODE: %*.*s  score %.10f  logp %.2f pos %d neg %d pos_zoops %d neg_zoops %d is_positive %d\n", w,w,word, mnptr->score, mnptr->log_pvalue, mnptr->pos_count, mnptr->neg_count, site->pos_zoops, site->neg_zoops, site->is_positive);
-
     } // matching node
 
-//FIXME
-//fprintf(stderr, "ZOOPS sites: %d Coverage: %d\n", nsites[w], coverage);
     // Sort the sites by score, placing tied sites that have neg_zoops > 0 first.
     qsort(sites[w], nsites[w], sizeof(Site), compare_site_score);
 
@@ -2538,8 +2613,6 @@ Sbmdata *score_based_matching(
     pos_matches = neg_matches = 0;
     for (i=0; i<nsites[w]; i++) {
       Site *site = &(sites[w][i]);
-//FIXME
-//fprintf(stderr, "   SITE: score %.2f pos_zoops %d neg_zoops %d is_positive %d\n", site->score, site->pos_zoops, site->neg_zoops, site->is_positive);
       // Update the counts of sequences for which this is a ZOOPS site.
       pos_matches += site->pos_zoops;
       neg_matches += site->neg_zoops;
@@ -2566,7 +2639,7 @@ Sbmdata *score_based_matching(
 
       // Update if the pvalue improved.
       if (log_pvalue < best_log_pvalue) {
-        best_score_threshold = sites[w][i].score;
+        best_score_threshold = site->score;
         best_log_pvalue = log_pvalue;
         best_pos_matches = pos_matches;
         best_neg_matches = neg_matches;
@@ -2574,8 +2647,6 @@ Sbmdata *score_based_matching(
 
     } // nsites
 
-//FIXME
-//fprintf(stderr, "best threshold %.2f log_pvalue %.2f\n", best_score_threshold, best_log_pvalue);
    // Set the return values in the model.
    model->score_threshold = best_score_threshold;
    model->train_log_pvalue = best_log_pvalue;
@@ -2593,6 +2664,9 @@ Sbmdata *score_based_matching(
 
    // Update the return data.
    sbmdata->log_pvalues[w] = best_log_pvalue;
+   sbmdata->score_thresholds[w] = best_score_threshold;
+   sbmdata->pos_counts[w] = best_pos_matches;
+   sbmdata->neg_counts[w] = best_neg_matches;
   } // w
 
   // Free space.
@@ -2758,7 +2832,7 @@ Multiseq *read_pos_neg_seqs(
   multiseq->pos_length = multiseq->totallength;
 
   // Set the background frequencies.
-  set_multiseq_background(multiseq, alph, do_rc);
+  set_multiseq_background(options, multiseq, alph, do_rc);
 
   // Get the training negative sequences.
   if (options->objfun == DE) {
@@ -2953,7 +3027,7 @@ ArraySubtreedataptr *add_counts_to_stree(
   Multiseq *multiseq,			// the positive and negative sequences
   Uint mindepth,			// the minimum length of words to add counts for
   Uint maxdepth, 			// the maximum length of words to add counts for
-  OBJFUN_T objfun			// objective function
+  OBJFUN_T objfun 			// objective function
 ) {
   int i, cnt;
   Uint npos = multiseq->npos;
@@ -3285,7 +3359,7 @@ void score_model_pssm(
 // This function returns
 //   1 if s1->wgt_log_pvalue < s2->wgt_log_pvalue,
 //   -1 if s1->wgt_log_pvalue > s2->wgt_log_pvalue,
-// Break ties by preferring wider motifs and larger mmr.
+// Break ties by preferring wider motifs, wider initial widths and larger mmr.
 //
 int compare_evaluated_seeds(
   void *v1,
@@ -3301,12 +3375,17 @@ int compare_evaluated_seeds(
     return(+1);
   } else if (s1->width > s2->width) {
     return(-1);
-  } else if (s1->mmr < s2->mmr) {
+  } else if (s1->seed->max_width < s2->seed->max_width) {
     return(+1);
-  } else if (s1->mmr > s2->mmr) {
+  } else if (s1->seed->max_width > s2->seed->max_width) {
     return(-1);
+  //} else if (s1->mmr < s2->mmr) {
+  //  return(+1);
+  //} else if (s1->mmr > s2->mmr) {
+  //  return(-1);
   } else {
-    return(s1-s2);
+    return(strncmp((char *) s2->seed->head, (char *) s1->seed->head, s1->width));
+    //return(s1-s2);
   }
 } // compare_evaluated_seeds
 
@@ -3330,7 +3409,6 @@ void pbm_evaluate_initial_seeds(
   Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
   Uint maxwidth = options->maxwidth;			// the maximum length of words to add counts for
   Model *model = srch_state->model;			// the model
-  double *best_wgt_log_pvalues = (double *) malloc((maxwidth+1) * sizeof(double));
   Uint npos = multiseq->npos;
   Pbmdata *pbmdata = NULL;		// initialized in penalty_base_matching()
 
@@ -3397,7 +3475,7 @@ void pbm_evaluate_initial_seeds(
     double gamma = seed->pos_count / (double) npos;
     if (gamma >= 1) gamma = npos/(npos+1.0);
     model->width = srch_state->maxdepth;	// Width to initialize model to.
-    INIT_MODEL_TO_CONSENSUS(model, seed_word, EVAL_COUNT_PRIOR, gamma, multiseq->background);
+    INIT_MODEL_TO_CONSENSUS(model, seed_word, PBM_SEED_PRIOR, gamma, multiseq->background);
     
     // Get the approximate matches and p-value for this initial seed.
     pbmdata = penalty_based_matching(options, false, 0, srch_state, stree, pbmdata);
@@ -3428,21 +3506,20 @@ void pbm_evaluate_initial_seeds(
 //
 void sbm_evaluate_initial_seeds(
   STREME_OPTIONS_T *options,		// the program options
-  ArraySubtreedataptr *initial_seeds,	// the seeds to evaluate using penalty-based matching
-  Searchstate *srch_state, 		// state variable for penalty-based matching
+  ArraySubtreedataptr *initial_seeds,	// the seeds to evaluate using score-based matching
+  Searchstate *srch_state, 		// state variable for score-based matching
   int motifno,				// current motif number
   ArrayEvaluatedseed *evaluated_seeds	// IN/OUT; initialized here
 ) {
-  int w, cnt;
+  int w, w0, cnt;
   Suffixtree *stree = srch_state->stree;		// the suffix tree
   Reference *rootref = srch_state->rootref; 		// the root
   Multiseq *multiseq = srch_state->multiseq;		// the training positive and negative sequences
   Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
   Uint maxwidth = options->maxwidth;			// the maximum length of words to add counts for
   Model *model = srch_state->model;			// the model
-  double *best_wgt_log_pvalues = (double *) malloc((maxwidth+1) * sizeof(double));
   Uint npos = multiseq->npos;
-  Sbmdata *sbmdata = NULL;		// initialized in penalty_base_matching()
+  Sbmdata *sbmdata = NULL;				// initialized in score_based_matching()
 
   // Initialize the array of evaluated seeds.
   INITARRAY(evaluated_seeds, Evaluatedseed);
@@ -3451,9 +3528,7 @@ void sbm_evaluate_initial_seeds(
   // Note that seeds of widths as small as 1 are evaluated since we extend
   // them during the search.
   int n_initial_seeds[maxwidth+1];
-  for (w = 1; w <= maxwidth; w++) {
-    n_initial_seeds[w] = options->neval;
-  }
+  for (w = 1; w <= maxwidth; w++) n_initial_seeds[w] = options->neval;
 
   //
   // Loop over the initial seeds.
@@ -3482,15 +3557,15 @@ void sbm_evaluate_initial_seeds(
     if (--n_initial_seeds[seed->max_width] < 0) continue;
 
     // Try to extend the head to maxwidth or until the first separator.
-    for (w=seed->max_width; 
-      w<=maxwidth && 
-      seed_word + w - multiseq->sequence <= multiseq->totallength && 
-      seed_word[w-1] != SEPARATOR; 
-      w++) /*empty*/;
-    w--;
+    for (w0=seed->max_width; 
+      w0<=maxwidth && 
+      seed_word + w0 - multiseq->sequence <= multiseq->totallength && 
+      seed_word[w0-1] != SEPARATOR; 
+      w0++) /*empty*/;
+    w0--;
 
     // Skip seed if it can't be extended to at least minwidth.
-    if (w < minwidth) {
+    if (w0 < minwidth) {
       n_initial_seeds[seed->max_width]++;
       continue;
     }
@@ -3498,13 +3573,11 @@ void sbm_evaluate_initial_seeds(
     // Finish initializing the search state.
     srch_state->search_word = seed_word;	// initial word being matched
     srch_state->mindepth = seed->min_width;	// minimum width to match; seeds can be smaller than options->minwidth
-    srch_state->maxdepth = w;			// maximum width to match
+    srch_state->maxdepth = w0;			// maximum width to match
 
     // Initialize the MODEL to 0/1 consensus of head.
-    model->width = w;
-    model->width = srch_state->maxdepth;	// Width to initialize model to.
-    //INIT_MODEL_TO_CONSENSUS(model, seed_word, EVAL_COUNT_PRIOR, gamma, multiseq->background);
-    INIT_PSSM_TO_CONSENSUS(model, seed_word, EVAL_COUNT_PRIOR, multiseq->background) \
+    model->width = w0;
+    INIT_PSSM_TO_CONSENSUS(model, seed_word, SBM_SEED_PRIOR, multiseq->background, multiseq->bg_order);
     
     // Get the approximate matches and p-value for this initial seed.
     sbmdata = score_based_matching(options, srch_state, False);
@@ -3514,14 +3587,14 @@ void sbm_evaluate_initial_seeds(
       Evaluatedseed evaluated_seed;
       evaluated_seed.seed = seed;
       evaluated_seed.width = w;
+      evaluated_seed.mmr = 0;
       evaluated_seed.log_pvalue = sbmdata->log_pvalues[w];
       PUSHARRAY(evaluated_seeds, Evaluatedseed, 128, evaluated_seed);
     } // w
 
+    // free space
+    free_sbmdata(sbmdata);
   } // initial seeds
-
-  // free space
-  free_sbmdata(sbmdata);
 
 } // sbm_evaluate_initial_seeds
 
@@ -3569,7 +3642,7 @@ Model pbm_iterative_refinement(
   // Set the number of evaluated seeds remaining to refine.
   int n_evaluated_seeds[maxwidth+1];
   for (w = 1; w <= maxwidth; w++) {
-    n_evaluated_seeds[w] = (w < minwidth) ? 0 :options->nref;
+    n_evaluated_seeds[w] = (w < minwidth) ? 0 : options->nref;
   }
 
   //
@@ -3616,7 +3689,7 @@ Model pbm_iterative_refinement(
     double gamma = seed->pos_count / (double) npos;
     if (gamma >= 1) gamma = npos/(npos+1.0);
     INIT_MODEL_TO_CONSENSUS(model, search_word, REF_COUNT_PRIOR, gamma, multiseq->background);
-    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %g initial gamma %g mmr %g\n", 
+    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %.2f initial gamma %g mmr %g\n", 
       num_refined_seeds, w,w, search_word, evaluated_seed->log_pvalue, gamma, mmr);
 
     // Iteratively refine the best seed MODEL.
@@ -3761,8 +3834,13 @@ void nested_subset_enrichment(
     double inc = best_score / (n_subsets+1.0);
     int nmatches = model->nmatches;			// number of ZOOPS matches in model being refined
     exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); 
-    DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d initial pvalue %3.1fe%+04.0f pos %d neg %d nmatches %d best_score %f best_threshold %f inc %f\n", 
-      i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc);
+    if (n_subsets == 1) {
+      DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d initial pvalue %3.1fe%+04.0f pos %d neg %d ZOOPS %d best_threshold %.3f\n", 
+        i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_threshold);
+    } else {
+      DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d initial pvalue %3.1fe%+04.0f pos %d neg %d ZOOPS %d best_score %f best_threshold %f inc %.3f\n", 
+        i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc);
+    }
     //
     // Test models created from nested subsets of the model's sites.
     //
@@ -3809,9 +3887,6 @@ void nested_subset_enrichment(
       for (i=0; i<alen; i++) for (j=0; j<w; j++) 
 	nested_model.probs[i][j] = nested_model.counts[i][j]/(pos_count + NESTED_COUNT_PRIOR);
       score_model_pssm(options, multiseq, &nested_model, True, True, ZOOPS, False);
-//FIXME
-//exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
-//fprintf(stderr, "Nested model %d pvalue %3.1fe%+04.0f npos %d nneg %d score_thresh %f\n", i_subset, m1,e1, nested_model.pos_count, nested_model.neg_count, nested_model.score_threshold);
       // Free the matches.
       free(nested_model.matches);
       nested_model.nmatches = 0;
@@ -3867,7 +3942,12 @@ void sbm_nested_subset_enrichment(
   //
   for (i_round=0; i_round < max_rounds; i_round++) {
     // Get the ZOOPS sites and p-value for the initial model.
-    (void) score_based_matching(options, srch_state, True);
+    Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
+    if (model->nmatches == 0) {
+      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.", options->minscore);
+      break;
+    }
+    free_sbmdata(sbmdata);
     Site *matches = model->matches;			// the model's matches, sorted by score
     double best_score = matches[0].score;		// score of best match (could be negative sequence)
     double inc = best_score / (n_subsets+1.0);
@@ -3918,14 +3998,15 @@ void sbm_nested_subset_enrichment(
       for (i=0; i<alen; i++) for (j=0; j<w; j++) 
 	nested_model.probs[i][j] = nested_model.counts[i][j]/(total_wgt_pos_count + NESTED_COUNT_PRIOR);
       // Convert probabilities to PSSM.
-      INIT_PSSM_FROM_PROBS(&nested_model, background);
-      if (verbosity >= HIGHER_VERBOSE) PRINT_MODEL(&nested_model, "Nested", 0);
+      INIT_PSSM_FROM_PROBS(&nested_model, background, multiseq->bg_order);
+      if (verbosity >= HIGHER_VERBOSE) PRINT_MODEL(&nested_model, "Nested", 1);
 
       //
       // Score the sequences with the nested model and get its enrichment p-value.
       //
       srch_state->model = &nested_model;		// Nested model pointer passed via srch_state.
-      (void) score_based_matching(options, srch_state, True);
+      Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
+      free_sbmdata(sbmdata);
       srch_state->model = model;			// Restore model pointer in srch_state.
       if (verbosity >= HIGH_VERBOSE) {
         exp10_logx(nested_model.train_log_pvalue/log(10), m1, e1, prec); 
@@ -3951,8 +4032,13 @@ void sbm_nested_subset_enrichment(
       // Found a better model.
       *model = best_nested_model;
       exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); 
-      DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d pvalue %3.1fe%+04.0f pos %d neg %d nmatches %d best_score %f best_threshold %f inc %f best_i_subset %d / %d\n", 
-	i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc, best_i_subset, n_subsets);
+      if (n_subsets == 1) {
+	DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d pvalue %3.1fe%+04.0f pos %d neg %d ZOOPS %d best_threshold %.3f\n", 
+	  i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_threshold);
+      } else {
+	DEBUG_FMT(NORMAL_VERBOSE, "# ROUND %d pvalue %3.1fe%+04.0f pos %d neg %d ZOOPS %d best_score %f best_threshold %.3f inc %f best_i_subset %d / %d\n", 
+	  i_round+1, m1,e1, model->pos_count, model->neg_count, nmatches, best_score, best_threshold, inc, best_i_subset, n_subsets);
+      }
     } else {
       // Did not find a better model.
       break;
@@ -4005,12 +4091,12 @@ Model sbm_refinement(
   // Get the number of candidate seeds for refinement.
   int num_evaluated_seeds = TOPINDEXARRAY(evaluated_seeds, Evaluatedseed) + 1;
   if (options->nref > 0) {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the %d best evaluated seeds of each width in range [%d, %d] ...\n"
-      "#   using nested subset refinement (%d evaluated seeds)...\n", 
+    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the %d best evaluated seeds of each width in range [%d, %d]\n"
+      "#   using score-based refinement (%d evaluated seeds)...\n", 
       options->nref, minwidth, maxwidth, num_evaluated_seeds);
    } else {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the single best evaluated seed with width in range [%d, %d] ...\n"
-      "#   using nested subset refinement (%d evaluated seeds)...\n", 
+    DEBUG_FMT(NORMAL_VERBOSE, "# Refining the single best evaluated seed with width in range [%d, %d]\n"
+      "#   using score-based refinement (%d evaluated seeds)...\n", 
       minwidth, maxwidth, num_evaluated_seeds);
    }
 
@@ -4064,9 +4150,9 @@ Model sbm_refinement(
     srch_state->mindepth = srch_state->maxdepth = w;
 
     // Initialize the PSSM to (0/1 + prior) consensus of SEED.
-    INIT_PSSM_TO_CONSENSUS(model, search_word, REF_COUNT_PRIOR, multiseq->background);
-    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %g minscore %g\n", 
-      num_refined_seeds, w,w,search_word, evaluated_seed->log_pvalue, options->minscore);
+    INIT_PSSM_TO_CONSENSUS(model, search_word, REF_COUNT_PRIOR, multiseq->background, multiseq->bg_order);
+    DEBUG_FMT(NORMAL_VERBOSE, "#   Refining evaluated seed %d: %*.*s log_pvalue %.2f width %d w0 %d\n", 
+      num_refined_seeds, w,w,search_word, evaluated_seed->log_pvalue, evaluated_seed->width, evaluated_seed->seed->max_width);
 
     // 
     // Refine the model using nested subset enrichment.
@@ -4145,7 +4231,6 @@ Model sbm_refinement(
   srch_state->ignore_depth = MAX_WIDTH+1;
   srch_state->mindepth = srch_state->maxdepth = w;
   *srch_state->model = final_model;
-//FIXME: could use a larger nsubsets here.
   sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
   srch_state->ignore_depth = options->ignore_depth;
   final_model = *srch_state->model;
@@ -4193,6 +4278,7 @@ Model *find_best_model(
   // For score-based matching only:
   srch_state.minscore = options->minscore;
   srch_state.ignore_depth = options->ignore_depth;
+  srch_state.maxwidth = options->maxwidth;	// maximum depth ever searched
 
   // Initialize the stack for keeping the depth and the number of mismatches.
   INITARRAY(&(srch_state.modelstate), Modelstate);
@@ -4350,6 +4436,7 @@ void free_suffix_tree(
     if (stdptr->neg_seqno_bittab) FREEBITTAB(stdptr->neg_seqno_bittab);
     if (stdptr->pos_seqno_list) free(stdptr->pos_seqno_list);
     if (stdptr->neg_seqno_list) free(stdptr->neg_seqno_list);
+    if (stdptr->scores) free(stdptr->scores);
   }
   FREEARRAY(&(stree->subtreedata), Subtreedata);
   freestree(stree);

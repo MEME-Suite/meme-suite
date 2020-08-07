@@ -43,9 +43,6 @@ void checkspaceleak(void);
 // Size of memory resize chunk for saving all sites.
 #define RCHUNK 10000
 
-// Alphabet types.
-typedef enum {Dna, Rna, Protein, Custom} ALPHABET_T;
-
 // Objective function types.
 typedef enum {DE, CD} OBJFUN_T;
 
