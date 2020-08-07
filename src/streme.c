@@ -276,17 +276,13 @@ int COMPINDEX[MAX_ALENGTH+1];
   { \
     int i, j; \
     (model)->min_possible_score = 0; \
-    (model)->max_possible_score[0] = 0; \
     for (j=0; j<w; j++) { \
       double min_possible_score_j = 0; \
-      double max_possible_score_j = 0; \
       for (i=0; i<(model)->alen; i++) { \
 	(model)->pssm[i][j] = ( (order) == 0 ? log((model)->probs[i][j] / (background)[i]) : log((model)->probs[i][j]) ) / log(2); \
 	if ((model)->pssm[i][j] < min_possible_score_j) min_possible_score_j = (model)->pssm[i][j]; \
-	if ((model)->pssm[i][j] > max_possible_score_j) max_possible_score_j = (model)->pssm[i][j]; \
       } \
       (model)->min_possible_score += min_possible_score_j; \
-      (model)->max_possible_score[j+1] = (model)->max_possible_score[j] + max_possible_score_j; \
     } \
   }
 
@@ -437,23 +433,24 @@ int COMPINDEX[MAX_ALENGTH+1];
   }
 
 //
-// Compute the log probability of the current letter given
-// the Markov background model (lcbp).
+// Compute the log conditional background probability (lcbp) 
+// of the current letter given the Markov background model 
+// and subtract it from llr.
 //
-#define GETLOGPROB(word, w, alen, lcbp, bg_order, log_prob) \
+#define SUBLCBP(word, w, alen, lcbp, bg_order, llr) \
   { \
-    int i, index = 0, a2n = 1, offset = 0; \
+    int _i, index = 0, a2n = 1, offset = 0; \
     int w0 = (w)>(bg_order) ? (bg_order+1) : (w); \
-    for (i=0; i<w0; i++) { \
-      if (i > 0) { \
+    for (_i=0; _i<w0; _i++) { \
+      if (_i > 0) { \
         a2n *= (alen); \
         offset += a2n; \
         index *= (alen); \
       } \
-      index += A2I((word)[(w)-w0+i]); \
+      index += A2I((word)[(w)-w0+_i]); \
     } \
     index += offset; \
-    (log_prob) = (lcbp)[index]; \
+    (llr) -= (lcbp)[index]; \
   }
 //fprintf(stderr, "word %*.*s w %d bg_order %d offset %d index %d log_prob %f\n", w0, w0, &(word)[(w)-w0], (w), (bg_order), offset, index, (log_prob)); \
 
@@ -489,7 +486,6 @@ typedef struct {
   double counts[MAX_CUST_ALEN][MAX_WIDTH+1];	// counts
   double penalties[MAX_CUST_ALEN][MAX_WIDTH+1];	// error penalties
   double min_penalty[MAX_WIDTH+1];		// penalty of best match of each width
-  double max_possible_score[MAX_WIDTH+1];	// score of best match of each width
   double exp_pr_model[MAX_WIDTH+1];		// E_bkg[Pr_model(word)]
   double *exp_pr_bkg;				// E_bkg[Pr_bkg(word)]
   double gamma;					// probability that positive sequence has a site
@@ -607,8 +603,6 @@ typedef struct options {
   int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
   BOOL usepv;				// choose best model based on p-value
-//FIXME
-  BOOL use_wgt;				// use weighted counts for PBM p-value 
   BOOL cand;                            // print candidate motifs of each width
   double minscore;			// minimum score for score-based matching
   int ignore_depth;			// ignore minimum score up to this depth
@@ -650,12 +644,14 @@ static void usage(char *format, ...) {
     "     --oc <output_dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
     "                              default: create text, HTML and XML files in <output_dir>\n"
+/*
     "     --srch [sbm|pbm|pbmns]   search method for finding motifs (<srch>)\n"
     "                                sbm : score-based matching\n"
     "                                pbm : penalty-based matching\n"
     "                                pbmns : penalty-based matching followed by \n"
     "                                        nested-subset refinement\n"
     "                              default: sbm\n"
+*/
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
     "     --protein                sequences use standard protein alphabet\n"
@@ -735,7 +731,6 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_NOWGT,
   OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN, OPT_SRCH,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
@@ -750,7 +745,6 @@ enum Opts {
 static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *options) {
   int i;
   struct option streme_options[] = {
-    {"nowgt", no_argument, NULL, OPT_NOWGT},
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
     {"kmer", required_argument, NULL, OPT_KMER},
@@ -814,8 +808,6 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->maxneg = DEFAULT_MAXNEG;
   options->hofract = DEFAULT_HOFRACT;
   options->usepv = true;
-//FIXME
-  options->use_wgt = true;
   options->cand = false;
   options->minscore = DEFAULT_MINSCORE;
   options->ignore_depth = DEFAULT_IGNORE_DEPTH;
@@ -827,9 +819,6 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     int opt = getopt_long_only(argc, argv, "", streme_options, NULL);
     if (opt == -1) break;
     switch (opt) {
-      case OPT_NOWGT:
-        options->use_wgt = false;
-        break;
       case OPT_O: // Set output directory with no clobber
         options->output_dirname = optarg;
         options->allow_clobber = false;
@@ -1253,7 +1242,9 @@ void append_to_multiseq(
 } // append_to_multiseq
 
 //
-// Compute the 0-order background model of and set it in a multiseq object.
+// Create a 0-order background model (frequencies) and
+// higher-order background model (log conditional probabilities)
+// from all the positive sequences and store them in the multiseq object.
 //
 void set_multiseq_background(
   STREME_OPTIONS_T *options,
@@ -1267,11 +1258,12 @@ void set_multiseq_background(
 
   // 
   // Create a MEME-style higher-order background from the positive sequences.
+  // Rereads the positive sequence file.
   //
   // Get the tuple frequencies.
   int order = options->kmer-1;
   ARRAY_T *back = get_markov_from_sequences(
-    options->posfile,
+    options->posfile,			// all the positive sequences
     &order,
     MEME_BG_PRIOR,
     alph,
@@ -1895,11 +1887,7 @@ Sint sbm_processleaf(Uint leafnumber, Bref lcpnode, void *info)
     // Add the column score the current score. There cannot be a non-alphabetic character here.
     Uint aindex = A2I(nodestdptr->head[w-1]); 
     curr_score += srch_state->model->pssm[aindex][w-1];
-    if (bg_order > 0) {
-      double log_prob;
-      GETLOGPROB(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, log_prob);
-      curr_score -= log_prob;
-    }
+    if (bg_order > 0) SUBLCBP(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, curr_score);
     if (w >= srch_state->mindepth && w <= srch_state->maxdepth && curr_score >= srch_state->minscore) {
       SETNODESCORE(srch_state, nodestdptr, w, curr_score); 
       PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
@@ -1961,9 +1949,8 @@ BOOL sbm_processbranch1(Bref nodeptr, void *info)
     }
     modelstate.score = (curr_score += srch_state->model->pssm[aindex][w-1]);
     if (bg_order > 0) {
-      double log_prob;
-      GETLOGPROB(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, log_prob);
-      modelstate.score = (curr_score -= log_prob);
+      SUBLCBP(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, curr_score);
+      modelstate.score = curr_score;
     }
     modelstate.depth++;
     PUSHARRAY(&(srch_state->modelstate), Modelstate, 128, modelstate);
@@ -2357,40 +2344,21 @@ Pbmdata *penalty_based_matching(
       } // update counts
     } // matching node
 
-    if (options->use_wgt) {
-      // Compute the (approximate based on wgt) training set p-value.
-      get_pvalue(
-	wgt_log_pvalues[w], 
-	objfun, 
-	use_binomial, 
-	wgt_pos_matches[w],
-	wgt_neg_matches[w], 
-	npos+PBM_COUNT_PRIOR, 
-	nneg+PBM_COUNT_PRIOR, 
-	bernoulli, 
-	wgt_dtc_sum[w], 
-	w, 
-	avg_poslen, 
-	"penalty_based_matching"
-      );
-    } else {
-      // Compute the training set p-value.
-      get_pvalue(
-	wgt_log_pvalues[w], 
-	objfun, 
-	use_binomial, 
-	pos_matches,
-	neg_matches, 
-	npos+PBM_COUNT_PRIOR, 
-	nneg+PBM_COUNT_PRIOR, 
-	bernoulli, 
-//FIXME for wgt sum
-	wgt_dtc_sum[w], 
-	w, 
-	avg_poslen, 
-	"penalty_based_matching"
-      );
-    }
+    // Compute the (approximate based on wgt) training set p-value.
+    get_pvalue(
+      wgt_log_pvalues[w], 
+      objfun, 
+      use_binomial, 
+      wgt_pos_matches[w],
+      wgt_neg_matches[w], 
+      npos+PBM_COUNT_PRIOR, 
+      nneg+PBM_COUNT_PRIOR, 
+      bernoulli, 
+      wgt_dtc_sum[w], 
+      w, 
+      avg_poslen, 
+      "penalty_based_matching"
+    );
 
     // Check that the number of weighted matches is > 0 to avoid
     // gamma == 0 causing log(0) below.
@@ -2598,7 +2566,7 @@ Sbmdata *score_based_matching(
       site->pos_zoops = added_pos_matches;
       site->neg_zoops = added_neg_matches;
       site->log_pvalue = mnptr->log_pvalue;
-//FIXME: might need to save pos_count and neg_count here for CE mode.
+//FIXME: might need to save pos_count and neg_count here for CD mode.
 
     } // matching node
 
@@ -2805,6 +2773,9 @@ Multiseq *read_pos_neg_seqs(
     exit(EXIT_FAILURE);
   }
 
+  // Create background model from ALL the positive sequences.
+  set_multiseq_background(options, multiseq, alph, do_rc);
+
   // Read in the hold-out positive sequences.
   int test_size = ROUND(hofract * multiseq->numofsequences / (1-hofract));
   if (test_multiseq) {
@@ -2826,13 +2797,14 @@ Multiseq *read_pos_neg_seqs(
         posfile, multiseq->numofsequences, test_multiseq->numofsequences);
       test_multiseq->npos = test_multiseq->numofsequences;
       test_multiseq->pos_length = test_multiseq->totallength;
+      // Set the background model from ALL the positive sequences.
+      test_multiseq->bg_order = multiseq->bg_order;
+      test_multiseq->background = multiseq->background;
+      test_multiseq->lcbp = multiseq->lcbp;
     }
   }
   multiseq->npos = multiseq->numofsequences;
   multiseq->pos_length = multiseq->totallength;
-
-  // Set the background frequencies.
-  set_multiseq_background(options, multiseq, alph, do_rc);
 
   // Get the training negative sequences.
   if (options->objfun == DE) {
@@ -3140,6 +3112,9 @@ void score_model_pssm(
   Uint nneg = multiseq->nneg;
   Uint ntot = npos + nneg;
   BOOL use_binomial = multiseq->use_binomial;
+  int bg_order = multiseq->bg_order;
+  double *background = multiseq->background;
+  double *lcbp = multiseq->lcbp;
   Uint w = model->width;
   Uint alen = model->alen;
   // Sites for computing threshold and/or p-value.
@@ -3153,19 +3128,8 @@ void score_model_pssm(
   double neg_sites = nneg * (avg_neglen - w + 1);
   double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
 
-  // Convert PSPM to PSSM.  Don't redo for the hold-out set.
-  // This is important because the multiseq->background is different.
-  if (! is_ho) {
-    model->min_possible_score = 0;
-    for (j=0; j<w; j++) {
-      double min_possible_score_j = 0;
-      for (i=0; i<alen; i++) {
-	model->pssm[i][j] = log(model->probs[i][j] / multiseq->background[i])/log(2);
-	if (model->pssm[i][j] < min_possible_score_j) min_possible_score_j = model->pssm[i][j];
-      }
-      model->min_possible_score += min_possible_score_j;
-    }
-  }
+  // Convert PSPM to PSSM.  
+  INIT_PSSM_FROM_PROBS(model, background, bg_order);
 
   // Find the best site in each input sequence on either strand.
   // Seqno is always an input sequence, not a reverse complement.
@@ -3187,9 +3151,11 @@ void score_model_pssm(
         Uint aindex = A2I(word[i]);
         if (aindex == alen) break;		// Check for SEPARATOR.
         score += model->pssm[aindex][i];
+        if (bg_order > 0) SUBLCBP(word, i, alen, lcbp, bg_order, score);
         if (do_rc) {
 	  Uint rc_aindex = A2I(rc_word[i]);
 	  rc_score += model->pssm[rc_aindex][i];
+          if (bg_order > 0) SUBLCBP(rc_word, i, alen, lcbp, bg_order, rc_score);
         }
       } // w
       // See if there was a separator character in the word.
