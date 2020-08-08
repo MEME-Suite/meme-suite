@@ -644,14 +644,12 @@ static void usage(char *format, ...) {
     "     --oc <output_dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
     "                              default: create text, HTML and XML files in <output_dir>\n"
-/*
     "     --srch [sbm|pbm|pbmns]   search method for finding motifs (<srch>)\n"
     "                                sbm : score-based matching\n"
     "                                pbm : penalty-based matching\n"
     "                                pbmns : penalty-based matching followed by \n"
     "                                        nested-subset refinement\n"
     "                              default: sbm\n"
-*/
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
     "     --protein                sequences use standard protein alphabet\n"
@@ -666,8 +664,6 @@ static void usage(char *format, ...) {
     "     --nref <nref>            refine <nref> evaluated seeds of each width;\n"
     "                              nref==0 means just evaluate single best seed;\n"
     "                              default: %d\n"
-    "     --niter <niter>          maximum refinement iterations per seed;\n"
-    "                              default: %d\n"
     "     --pvt <pvt>              stop if hold-out set p-value greater than <pvt>\n"
     "                              (see --patience and --hofract, below);\n"
     "                              overrides --nmotifs;\n"
@@ -679,30 +675,31 @@ static void usage(char *format, ...) {
     "                              default: %d\n"
     "     --time <t>               quit before <t> CPU seconds consumed;\n"
     "                              default: no time limit\n"
-    "     --mmr <mmr>              comma-separated numbers of allowed mismatches per\n"
+    "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
+    "                              default: %g\n"
+    "     --seed <seed>            random seed for shuffling sequences;\n"
+    "                              default: %d\n"
+    "     --maxneg <maxneg>        max. number of negative sequences to use (0=all);\n"
+    "                              default: %d\n"
+    "     --usepv                  choose best model using training set p-value;\n"
+    "     --useer                  choose best model using training set enrichment ratio;\n"
+    "                              default: choose best model using training set p-value\n"
+    "     --minscore               (sbm) minimum score to consider;\n"
+    "                              default: %g\n"
+    "     --ignore_depth           (sbm) ignore minimum score below this depth\n"
+    "                              default: %d\n"
+    "     --nsubsets               (sbm) number of nested subsets to use in refinement;\n"
+    "                              default: %d\n"
+    "     --mmr <mmr>              (pbm) comma-separated numbers of allowed mismatches per\n"
     "                              motif position during seed evaluation [0, %g];\n"
     "                              default: %s (DNA, RNA)\n"
     "                                       %s (Protein)\n"
-    //"     --maxneg <maxneg>        max. number of negative sequences to use (0=all);\n"
-    //"                              default: %d\n"
-    "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
-    "                              default: %g\n"
-    "     --useer                  choose best model using training set enrichment ratio;\n"
-    "                              default: choose best model using training set p-value\n"
-    //"     --usepv                  choose best model using training set p-value;\n"
-    "     --nowgt                  use unweighted site counts for PBM p-values\n"
+    "     --niter <niter>          (pbm) maximum refinement iterations per seed;\n"
+    "                              default: %d\n"
+    "     --nowgt                  (pbm) use unweighted site counts for p-values\n"
     "     --cand                   print all candidate motifs of each width\n"
     "                              to TEXT output only;\n"
     "                              default: print only final motifs\n"
-    "     --seed <seed>            random seed for shuffling sequences;\n"
-    "                              default: %d\n"
-    "     --minscore               minimum score for score-based matching;\n"
-    "                              default: %g\n"
-    "     --ignore_depth           ignore minimum score below this depth for\n"
-    "                              score-based matching;\n"
-    "                              default: %d\n"
-    "     --nsubsets               number of nested subsets to use in refinement;\n"
-    "                              default: %d\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
     "     --version                print the program version and exit\n"
     "\n"
@@ -717,12 +714,13 @@ static void usage(char *format, ...) {
   fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
-    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
-    MAX_MMR, DEFAULT_DNA_MMR, DEFAULT_PROT_MMR,
-    //DEFAULT_MAXNEG, 
-    DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_MINSCORE, 
-    DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
-    DEFAULT_VERBOSITY);
+    DEFAULT_NREF, DEFAULT_PVT, DEFAULT_PATIENCE,
+    DEFAULT_HOFRACT, DEFAULT_SEED, 
+    DEFAULT_MAXNEG, 
+    DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
+    MAX_MMR, DEFAULT_DNA_MMR, DEFAULT_PROT_MMR, DEFAULT_NITER, 
+    DEFAULT_VERBOSITY
+  );
   fflush(stderr);
   exit(EXIT_FAILURE);
 } // usage
@@ -3926,7 +3924,8 @@ void sbm_nested_subset_enrichment(
     // Initialize the nested model from the current model.
     Model nested_model = *model;
     for (i=0; i<alen; i++) for (j=0; j<w; j++) nested_model.counts[i][j] = NESTED_COUNT_PRIOR * background[i];
-    double total_pos_count=0, total_wgt_pos_count = 0;
+    double total_wgt_pos_count = 0;
+    int total_pos_count=0;
     Model best_nested_model;				// the best nested model found so far
     best_nested_model.train_log_pvalue = 1;		// signals invalid model
     i_match = 0;
@@ -4042,7 +4041,6 @@ Model sbm_refinement(
   Multiseq *test_multiseq = srch_state->test_multiseq;	// the hold-out positive and negative sequences
   BOOL use_binomial = multiseq->use_binomial;		// use the binomial distribution
   Model *model = srch_state->model;			// the model
-  int niter = options->niter;				// maximum number of refinement iterations
   Uint minwidth = options->minwidth;			// the minimum length of words to add counts for
   Uint maxwidth = options->maxwidth;			// the maximum length of words to add counts for
   int num_widths = maxwidth - minwidth + 1;		// number of widths being tried
