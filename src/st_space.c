@@ -418,7 +418,7 @@ Uint getspacepeak(void)
 */
 
 #ifdef WITHSYSCONF
-#ifdef DEBUG
+#ifdef ST_DEBUG
 void showmemsize(void)
 {
   Sint pagesize = (Sint) sysconf((Sysconfargtype) _SC_PAGESIZE);

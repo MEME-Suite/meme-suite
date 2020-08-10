@@ -62,7 +62,7 @@
 
 //\Ignore{
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define CHECKADDR(ST,A)\
         if((A).toleaf)\
         {\

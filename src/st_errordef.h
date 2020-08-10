@@ -42,7 +42,7 @@ Sint maxerrormsg(void);
 
 //\IgnoreLatex{
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define THROWERRORLINE\
         DEBUG2(1,"# throw error message in %s line %lu\n",__FILE__,\
                                                 (Showuint) __LINE__)
@@ -130,7 +130,7 @@ Sint maxerrormsg(void);
   program terminates with an error.
 */
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define NOTSUPPOSEDTOBENULL(PTR)\
         if((PTR) == NULL)\
         {\

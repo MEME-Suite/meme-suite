@@ -155,7 +155,7 @@ struct Suffixtreetype
                               // \(\emph{headend}=\emph{NULL}\).
          *tailptr;            // points to the tail
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
   char * (*showsymbolstree)(SYMBOL,Uchar *);
   Uchar *alphabet;
   Uint splitleafedge,

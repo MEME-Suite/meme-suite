@@ -245,7 +245,7 @@ void showpathstree(Suffixtree *stree,Bref bnode,
   }
 }
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 void showsimplelocstree(Suffixtree *stree,Simpleloc *loc)
 {
   Uint bnode;

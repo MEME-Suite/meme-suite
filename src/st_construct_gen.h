@@ -107,7 +107,7 @@ CONSTRUCT
   DEBUG1(2,"#multiplications = %lu\n",(Showuint) stree->multiplications);
   DEBUGCODE(4,showtable(stree,True));
   DEBUGCODE(3,showstree(stree));
-#ifdef DEBUG
+#ifdef ST_DEBUG
   {
     DEBUG3(2,"#largelinks %lu largelinklinkwork %lu largelinkwork %lu ",
               (Showuint) stree->largelinks,

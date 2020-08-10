@@ -36,7 +36,7 @@
           return -1;\
         }
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 
 
 static void showvalues(void)
@@ -913,7 +913,7 @@ static void initSuffixtree(Suffixtree *stree,SYMBOL *text,Uint textlen)
 
 //\Ignore{
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
   stree->showsymbolstree = NULL;
   stree->alphabet = NULL;
   stree->nodecount = 1;

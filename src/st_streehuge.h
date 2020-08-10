@@ -88,7 +88,7 @@
 
 //\Ignore{
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define CHILDREFERSTOLEAF(B)   ISLEAF(*(B))
 #endif
 

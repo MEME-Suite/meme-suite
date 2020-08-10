@@ -29,9 +29,9 @@ void initmultiseq(
 void freemultiseq(
   Multiseq *multiseq
 ) {
+  if (DELETEMEMORYMAP(multiseq->startdesc) != 0) FREESPACE(multiseq->startdesc);
   if (DELETEMEMORYMAP(multiseq->markpos.spaceUint) != 0) FREEARRAY(&multiseq->markpos,Uint);
   if (DELETEMEMORYMAP(multiseq->descspace.spaceUchar) != 0) FREEARRAY(&multiseq->descspace,Uchar);
-  if (DELETEMEMORYMAP(multiseq->startdesc) != 0) FREESPACE(multiseq->startdesc);
   if (multiseq->originalsequence != NULL &&
      multiseq->originalsequence != multiseq->sequence
   ) {
@@ -39,6 +39,12 @@ void freemultiseq(
   }
   if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
   FREESPACE(multiseq->rcsequence);
+  //if (multiseq->alph) alph_release(multiseq->alph);
+  if (multiseq->background) free(multiseq->background);
+  if (multiseq->lcbp) free(multiseq->lcbp);
+  if (multiseq->seqstarts) free(multiseq->seqstarts);
+  if (multiseq->seqlengths) free(multiseq->seqlengths);
+  if (multiseq->exp_pr_bkg) free(multiseq->exp_pr_bkg);
 } // freemultiseq
 
 Sint getseqnum(
