@@ -175,6 +175,9 @@
                   <!--{file_option}-->
                   <option class="no_priors" value="file" XXXXselectedXXXX>Upload sequences</option>
                   <!--{/file_option}-->
+                  <!--{bed_option}-->
+                  <option class="no_priors" value="bedfile" XXXXselectedXXXX>Upload BED file</option>
+                  <!--{/bed_option}-->
                   <!--{embed_option}-->
                   <option class="no_priors" value="embed" XXXXselectedXXXX>Submitted sequences</option>
                   <!--{/embed_option}-->
@@ -193,6 +196,12 @@
                 <input type="file" class="meme" name="${prefix}_file"/>
                 <div class="popup"></div>
               </span>
+              <span class="bed_file">
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <input type="file" class="meme" name="${prefix}_bedfile"/>
+                <div class="popup"></div>
+              </span>
               <span class="sequence_alphabet_info"></span>
               <div class="help" data-topic="pop_input_sequences"></div>
               </div>
@@ -207,6 +216,21 @@
                 </div>
                 <div class="popup"></div>
               </div>
+              <!--{bed_file_section}-->
+              <div class="bed_file_db">
+                <select class="bed_file_db listing meme" name="${prefix}_bed_file_db_listing" disabled>
+                  <optgroup label="Databases">
+                  <option value="">...</option>
+                  </optgroup>
+                </select>
+                <div class="help bed_file_db" data-topic="pop_sequence_databases"></div>
+                <select class="bed_file_db version meme" name="${prefix}_bed_file_db_version" disabled>
+                  <optgroup label="Versions">
+                    <option value="">...</option>
+                  </optgroup>
+                </select>
+              </div>
+              <!--{/bed_file_section}-->
               <!--{db_section}-->
               <div>
               <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>

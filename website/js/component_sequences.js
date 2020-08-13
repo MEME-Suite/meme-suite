@@ -381,12 +381,20 @@ var SequenceInput = function(container, options) {
   this.text_dbh = new FIH(this.text_surround, this.text_indicator, this.text_popup, options, function() {
     me._fire_sequences_checked_event();
   });
-  // get the file related parts
+  // get the FASTA file related parts
   this.file_surround = this.container.querySelector("span.sequence_file");
   this.file_indicator = this.file_surround.querySelector("span.indicator");
   this.file_input = this.file_surround.querySelector("input");
   this.file_popup = this.file_surround.querySelector("div.popup");
   this.file_dbh = new FIH(this.file_surround, this.file_indicator, this.file_popup, options, function() {
+    me._fire_sequences_checked_event();
+  });
+  // get the BED file related parts
+  this.bedfile_surround = this.container.querySelector("span.bed_file");
+  this.bedfile_indicator = this.bedfile_surround.querySelector("span.indicator");
+  this.bedfile_input = this.bedfile_surround.querySelector("input");
+  this.bedfile_popup = this.bedfile_surround.querySelector("div.popup");
+  this.bedfile_dbh = new FIH(this.bedfile_surround, this.bedfile_indicator, this.bedfile_popup, options, function() {
     me._fire_sequences_checked_event();
   });
   // get the database related parts
@@ -414,7 +422,7 @@ var SequenceInput = function(container, options) {
   }
 
   // create a list of submittable fields so we can disable the ones we are not using
-  this.submittables = [this.text_area, this.file_input];
+  this.submittables = [this.text_area, this.file_input, this.bedfile_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
   if (this.db_version != null) this.submittables.push(this.db_version);
   if (this.db_priors != null) this.submittables.push(this.db_priors);
@@ -436,6 +444,7 @@ var SequenceInput = function(container, options) {
   this._source_update();
   this._text_update();
   this._file_update();
+  this._bedfile_update();
   // add listeners
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
@@ -453,6 +462,10 @@ var SequenceInput = function(container, options) {
   // detect file changes
   this.file_input.addEventListener('change', function() {
     me._file_update();
+  }, false);
+  // detect BED file changes
+  this.bedfile_input.addEventListener('change', function() {
+    me._bedfile_update();
   }, false);
   // detect db changes
   if (this.db_listing != null) {
@@ -535,6 +548,9 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
     } else if (source == "file") {
       exists = this.file_input.value.length > 0;
       handler = this.file_dbh;
+    } else if (source == "bedfile") {
+      exists = this.bedfile_input.value.length > 0;
+      handler = this.bedfile_dbh;
     } else if (source == "embed") {
       exists = true;
       handler = this.embed_handler;
@@ -582,6 +598,8 @@ SequenceInput.prototype.changed = function() {
     if (this.text_area.value.length != 0) return true;
   } else if (source == "file") {
     if (this.file_input.value.length != 0) return true;
+  } else if (source == "bedfile") {
+    if (this.file_input.value.length != 0) return true;
   } else if (source == "db") {
     if (!this.db_listing.options[this.db_listing.selectedIndex].defaultSelected) return true;
     if (!this.db_version.options[this.db_version.selectedIndex].defaultSelected) return true;
@@ -602,6 +620,8 @@ SequenceInput.prototype.reset = function() {
   this.timer = null;
   this.file_input.value = "";
   this.file_dbh.reset();
+  this.bedfile_input.value = "";
+  this.bedfile_dbh.reset();
   this.text_area.value = "";
   this.text_dbh.reset();
   if (this.db_listing != null) this._clear_select(this.db_listing);
@@ -624,6 +644,8 @@ SequenceInput.prototype.get_alphabets = function() {
   if (source == "text") {
     return this.text_dbh.guess_alphabets();
   } else if (source == "file") {
+    return this.file_dbh.guess_alphabets();
+  } else if (source == "bedfile") {
     return this.file_dbh.guess_alphabets();
   } else if (source == "db") {
     return this.db_alphabets;
@@ -688,7 +710,7 @@ SequenceInput.prototype._source_update = function() {
     id = parseInt(source, 10);
     source = "db";
   }
-  substitute_classes(this.container, ["noseq", "text", "file", "embed", "db"], [source]);
+  substitute_classes(this.container, ["noseq", "text", "file", "bedfile", "embed", "db"], [source]);
   for (i = 0; i < this.submittables.length; i++) {
     this.submittables[i].disabled = true;
   }
@@ -699,6 +721,9 @@ SequenceInput.prototype._source_update = function() {
   } else if (source == "file") {
     this.file_input.disabled = false;
     this._file_validate();
+  } else if (source == "bedfile") {
+    this.bedfile_input.disabled = false;
+    this._bedfile_validate();
   } else if (source == "db") {
     // the db hidden inputs will be enabled by the _load_listings command
     this._load_listings(id);
@@ -788,10 +813,35 @@ SequenceInput.prototype._file_validate = function() {
 /******************************************************************************
  *
  ******************************************************************************/
+SequenceInput.prototype._bedfile_validate = function() {
+  var file;
+  if (this.parser) this.parser.cancel();
+  if (!(file = this.bedfile_input.files[0])) {
+    this.bedfile_dbh.clear_indicators();
+    substitute_classes(this.container, ["dna"], []);
+    return;
+  }
+  this.bedfile_dbh.configure(this.options);
+  var alphabets = (this.custom_alphabet != null ? [this.custom_alphabet] : this.alph_type.get_standard_alphabets());
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._file_update = function() {
   "use strict";
   if (this.source.value == "file") {
     this._file_validate();
+  }
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._bedfile_update = function() {
+  "use strict";
+  if (this.source.value == "bedfile") {
+    this._bedfile_validate();
   }
 };
 
