@@ -35,6 +35,15 @@ enum streme_objfun {
 typedef enum streme_objfun STREME_OBJFUN_EN;
 
 /*****************************************************************************
+ * Search method
+ ****************************************************************************/
+enum streme_srch {
+  STREME_SCORE_BASED_MATCHING,
+  STREME_PENALTY_BASED_MATCHING
+};
+typedef enum streme_srch STREME_SRCH_EN;
+
+/*****************************************************************************
  * Test 
  ****************************************************************************/
 enum streme_test {
@@ -79,7 +88,7 @@ struct streme_io_xml_callbacks {
  * streme > model
  * contains: command_line, train_positives, train_negatives, test_positives,
  *          test_negatives, sequence_db, alphabet, strands, background,
- *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
+ *          stop, objfun, srch, test, minw, maxw, kmer, hofract, neval, nref,
  *          niter, mmr, seed, host
  ****************************************************************************/
   void (*start_model)(void *ctx);
@@ -200,6 +209,11 @@ struct streme_io_xml_callbacks {
   void (*handle_objfun) (void *ctx, STREME_OBJFUN_EN objfun);
 
 /*****************************************************************************
+ * streme > model > srch
+ ****************************************************************************/
+  void (*handle_srch) (void *ctx, STREME_SRCH_EN srch);
+
+/*****************************************************************************
  * streme > model > test 
  ****************************************************************************/
   void (*handle_test) (void *ctx, STREME_TEST_EN test);
@@ -255,9 +269,29 @@ struct streme_io_xml_callbacks {
   void (*handle_seed) (void *ctx, long seed);
 
 /*****************************************************************************
+ * streme > model > maxneg
+ ****************************************************************************/
+  void (*handle_maxneg) (void *ctx, long maxneg);
+
+/*****************************************************************************
  * streme > model > useer
  ****************************************************************************/
   void (*handle_useer) (void *ctx, int useer);
+
+/*****************************************************************************
+ * streme > model > minscore
+ ****************************************************************************/
+  void (*handle_minscore) (void *ctx, long minscore);
+
+/*****************************************************************************
+ * streme > model > ignore_depth
+ ****************************************************************************/
+  void (*handle_ignore_depth) (void *ctx, long ignore_depth);
+
+/*****************************************************************************
+ * streme > model > nsubsets 
+ ****************************************************************************/
+  void (*handle_nsubsets) (void *ctx, long nsubsets);
 
 /*****************************************************************************
  * streme > model > cand 

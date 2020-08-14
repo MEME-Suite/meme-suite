@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>STREME - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
+    <style>
+      div.example {
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <div class="prog_logo">
+      <img src="images/streme_icon.png" alt="STREME Logo">
+      <h1>STREME</h1>
+      <h2>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h2>
+    </div>
+
+    <div style='display:inline' id='man_web_button'>
+      <p> <button onclick="toggle_man_display()">View Web Version</button> </p>
+    </div>
+
+    <div style='display:none' id='man_cmd_button'>
+      <p> <button onclick="toggle_man_display()">View Command-Line Version</button> </p>
+    </div>
+
+    <div style='display:inline' id='man_usage'>
+      <div class="usage">
+        <h3>Usage:</h3>
+        <code>streme [options] --p &lt;primary sequences&gt; </code>
+      </div>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+      <span class="man blurb" data-id="streme"></span>
+    </div>
+
+    <!-- Command Line Version Doc -->
+    <div style='display:inline' id='man_cmd'>
+      <div class="indent">
+        <br>
+        See these <a href="#examples">examples</a> of how
+        to use STREME.</p>
+      </div>
+
+      <h3>Input</h3>
+      <div class="indent">
+        <span class='popt'><b>&lt;primary sequences&gt;</b></span>
+        <div class="indent">
+          <p>The name of a file containing the primary (positive) sequences in 
+          <a href="fasta-format.html">FASTA format</a>.
+          Note that STREME does not attempt to detect the alphabet
+          from the primary sequences, so you should specify it with the
+          <span class="popt">--dna</span>, <span class="popt">--rna</span>,
+          <span class="popt">--protein</span> or <span class="popt">--alph</span>
+          options.
+        </div>
+      </div>
+
+      <h3>Output</h3>
+      <div class="indent">
+        <p>
+          STREME writes its output to files in a directory named
+          <code>streme_out</code>, which it creates if necessary. You can change the
+          output directory using the <span class='popt'>-o</span> or <span class='popt'>-oc</span> options.
+          The directory will contain:
+        </p>
+        <ul>
+          <li><a href=examples/meme_example_output_files/streme.html><code>streme.html</code></a> -
+	    an HTML file that provides the results in an interactive, human-readable format
+          <li><a href=examples/meme_example_output_files/streme.txt><code>streme.txt</code></a> -
+	    a plain text file of the results
+          <li><a href=examples/meme_example_output_files/streme.xml><code>streme.xml</code></a> -
+	    an XML file that provides the results in a format designed for machine processing
+        </ul>
+        
+        <p>STREME gives each motif it discovers a <b>name</b>, which is a 
+	  <a href=motif-consensus.html>consensus sequence</a>
+	  that <i>approximately</i> describes the motif, prefixed by 
+          a number from 1 to the number of motifs found, e.g., "1-CCACYAGT".  
+          Motif names are intended to be mnemonic only, and are not 
+	  intended to be used for searching sequences for matches; use the 
+	  position-specific probability matrix (PSPM) contained in each of 
+          the STREME output file formats for that purpose 
+	  via programs such as FIMO and MAST.  
+        </p>
+
+      </div>
+
+      <h3>Options</h3>
+      <div class="indent">
+        <table class="options">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Parameter</th>
+              <th>Description</th>
+              <th>Default Behavior</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Output</th>
+            </tr>
+            <script>
+              wropt("all-o", {"ddash": true, "dir": "streme_out"});
+              wropt("all-oc", {"ddash": true, "dir": "streme_out"});
+            </script>
+            <tr>
+              <td class="popt">--text</td><td></td>
+              <td>Output in text format only to standard output.</td>
+              <td>The program behaves as if <code>--oc&nbsp;streme_out</code> had
+              been specified.</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Control Sequences and Hold-out Set</th>
+            </tr>
+            <tr>
+              <td class="popt">--n</td>
+              <td><span class="pdat">control sequences</span></td>
+              <td>The name of a file containing control (negative) sequences in 
+		  <a href="fasta-format.html">FASTA format</a>.
+		  The control sequences must be in the same sequence alphabet as the primary sequences.
+              </td>
+              <td>If you do not provide control sequences, STREME creates them by shuffling a copy
+		  of each primary sequence, preserving the frequencies of words of length <span class="pdat">k</span>
+		  (see next option).  Shuffling also preserves the positions of non-core
+		  (e.g., ambiguous) characters in each sequence to avoid artifacts.
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">--kmer</td>
+	      <td><span class="pdat">k</span></td>
+              <td>Preserve the frequencies of words (k-mers) of this size when shuffling primary sequences
+		  to create control sequences. <span class="pdat">k</span> 
+		  must be in the range [1,..,6].  STREME also estimates a background
+		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
+	          sequences for use in log-likelihood scoring of motif sites.
+              <td>STREME preserves the frequencies of words of length 3 (DNA), 1 (RNA),
+		  and 1 (Protein), and constructs background models of order 2 (DNA),
+		  0 (RNA), and 0 (Protein).
+              <td>
+            </tr>
+            <tr>
+              <td class="popt">--hofract</td>
+              <td><span class="pdat">hofract</span></td>
+              <td>The fraction of the primary sequences that STREME will randomly select
+		  and hold out for accurately estimating the significance of motifs.
+		  <br><b>Note:</b> If the holdout set would contain fewer than 5 sequences,
+		  STREME does not create it, and the motif <i>p</i>-values will be inaccurate.
+		  <br><b>Note:</b> The letter frequencies in the final motifs reported by STREME are based 
+		  on <b>all</b> primary sequences, including those in the holdout set.
+              </td>
+              <td>STREME reserves 0.1 (10%) of the primary sequences for estimating the significance of motifs.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">-seed</td>
+              <td><span class="pdat">seed</span></td>
+	      <td>Random seed for shuffling and sampling the holdout set sequences (see above).</td>
+	      <td>STREME uses a random seed of 0.</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Alphabet</th>
+            </tr>
+            <script>
+              wropt("all-stdalph", {"ddash": true, "streme": true, "dna": true});
+              wropt("all-stdalph", {"ddash": true, "streme": true, "rna": true});
+              wropt("all-stdalph", {"ddash": true, "streme": true, "protein": true});
+              wropt("all-alph", {"ddash": true, "getsize": false, "ambig-unknown": true});
+            </script>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Number of Motifs</th>
+            </tr>
+            <tr>
+              <td class="popt">--pvt</td><td><span class="pdat">pvt</span></td>
+              <td>STREME will stop searching for motifs when too many consecutive
+		motifs have <i>p</i>-values greater than <span class="pdat">pvt</span>.
+                (See option <span class="popt">--patience</span>, below.)
+              </td>
+              <td>0.05</td>
+            </tr>
+            <tr>
+              <td class="popt">--patience</td><td><span class="pdat">patience</span></td>
+              <td>Stop searching for motifs when <span class="pdat">patience</span>
+		consecutive non-significant motifs have been found.  (Can be
+		overridden by the <span class="popt">--nmotifs</span> or 
+                <span class="popt">--time</span> options; see below.)
+              </td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td class="popt">--nmotifs</td><td><span class="pdat">nmotifs</span></td>
+              <td>STREME will stop searching for motifs after finding
+                <span class="pdat">nmotifs</span> motifs.
+              </td>
+              <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
+            </tr>
+            <tr>
+              <td class="popt">--time</td><td><span class="pdat">t</span></td>
+              <td>STREME will stop searching for motifs if it has found at least
+                1 motif and it estimates that finding any more will cause the
+                total running time to exceed <span class="pdat">t</span> CPU seconds.
+              </td>
+              <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Motif Width</th>
+            </tr>
+            <tr>
+              <td class="popt">--minw</td><td><span class="pdat">minw</span></td>
+              <td>Search for motifs with a width &ge; <span class="pdat">minw</span>.
+                </td>
+              <td>Searches for motifs with a minimum width of 8.</td>
+            </tr>
+            <tr>
+              <td class="popt">--maxw</td><td><span class="pdat">maxw</span></td>
+              <td>Search for motifs with a width &le; <span class="pdat">maxw</span>.
+                </td>
+              <td>Searches for motifs with a maximum width of 15.</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Seed Evaluation and Refinement</th>
+            </tr>
+            <tr>
+              <td class="popt">--neval</td><td><span class="pdat">neval</span></td>
+              <td>The number of seed words of each width on which to perform an
+		initial evaluation.</td>
+              <td>20</td>
+            <tr>
+              <td class="popt">--nref</td><td><span class="pdat">nref</span></td>
+              <td>The number of seed words of each width on which to perform
+		the iterative refinement algorithm.</td>
+              <td>4</td>
+            </tr>
+            <tr>
+              <td class="popt">--niter</td><td><span class="pdat">niter</span></td>
+              <td>Each selected seed word is refined for up to <span class="pdat">niter</span> 
+                iterations or until convergence, which ever comes first.
+              </td>
+              <td>20</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Misc</th>
+	    <script>
+	      wropt("all-help", {"ddash": true});
+	      wropt("all-version", {"ddash": true});
+	    </script>
+            <tr>
+              <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
+              <td>A number that regulates the verbosity level of the output
+		information messages. If set to 1 (quiet) then STREME will only
+		output error messages, whereas the other extreme 5 (dump)
+		outputs lots of information intended for debugging.
+              </td>
+              <td>The verbosity level is set to 2 (normal).</td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <h3>STREME algorithm overview</h3>
+      <div class="indent">
+        <p>STREME searches for motifs by iterating the following five
+	  steps to until the selected stopping criterion is met. The
+	  stopping criteria are described in the "Number of Motifs" section, above.
+        </p>
+	<ol>
+	  <li><b>Suffix Tree Creation.</b>
+	    <p>
+	      STREME builds a single suffix tree that includes both
+	      the primary and control sequences (but not the holdout set
+	      sequences).
+	    </p>
+	  </li>
+	  <li><b>Seed Word Evaluation.</b>
+	    <p>
+	      STREME uses the tree to efficiently
+	      evaluate all seed words of length up the maximum motif width,
+	      computing the <i>p</i>-value of each such word's relative enrichment 
+	      in the primary sequences using the Fisher Exact test.
+	    </p>
+	  </li> 
+	  <li><b>Motif Refinement.</b>
+	    <p>
+	      STREME converts each of the best seed words into a motif,
+	      and iterative refines each motif, selecting the motif that
+	      best discriminates the primary sequences from the control sequences.
+	      At each iteration of refinement, the current motif and the k-order 
+	      background are used with the suffix tree to efficiently find the best 
+	      site in each sequence.  The primary and control sequences are then sorted
+	      by the log-likelihood score of their best site, and the score threshold
+	      that optimizes the <i>p</i>-value of the Fisher Exact test is found.
+	      The iteration ends by estimating a new version of the motif
+	      from the single best site in each primary sequence whose
+	      score is above the optimal threshold.  This new motif is 
+	      used in the next refinement iteration.  Refinement stops
+	      when the <i>p</i>-value fails to improve or the maximum number
+	      allowed iterations have been performed.
+	    </p>
+	  </li> 
+	  <li><b>Motif Significance Computation.</b>
+	    <p>
+	      STREME computes the unbiased statistical significance of the of
+	      the motif by using the motif and the optimal discriminative score threshold (based on the
+	      primary and control sequences) to classify the holdout set sequences,
+	      and then applying the Fisher Exact test to the classification.
+	      Classification is based on the best match to the motif in each
+	      sequence (on either strand when the alphabet is complementable).
+	    </p>
+	  </li> 
+	  <li><b>Motif Erasing.</b>
+	    <p>
+	      STREME "erases" each of the sites of the best motif
+	      from both the primary and control sequences by converting the sites
+	      to the "N" (DNA and RNA) or "X" (Protein) character.
+	    </p>
+	  </li>
+	</ol>
+      </div>
+
+      <h3 id="running_time">Running time on large inputs</h3>
+      <div class="indent">
+	FIXME.
+      </div>
+
+    </div>
+
+    <h3 id="citing">Citing</h3>
+    <div class=indent>
+      If you use STREME in your research, please cite the following paper:<br />
+      <div class="citation">
+	FIXME.
+      </div>
+    </div>
+
+    <script src="js/manual.js"></script>
+
+  </body>
+</html>
+

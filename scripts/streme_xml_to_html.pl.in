@@ -123,6 +123,7 @@ sub end_model {
   $wr->start_object_value();
   $wr->str_prop("strands", $info->{model}->{strands});
   $wr->str_prop("objfun", $info->{model}->{objfun});
+  $wr->str_prop("srch", $info->{model}->{srch});
   $wr->str_prop("test", $info->{model}->{test});
   $wr->num_prop("minw", $info->{model}->{minw});
   $wr->num_prop("maxw", $info->{model}->{maxw});
@@ -131,10 +132,14 @@ sub end_model {
   $wr->num_prop("neval", $info->{model}->{neval});
   $wr->num_prop("nref", $info->{model}->{nref});
   $wr->num_prop("niter", $info->{model}->{niter});
-  $wr->str_prop("mmr", $info->{model}->{mmr});
   $wr->num_prop("patience", $info->{model}->{patience});
   $wr->num_prop("seed", $info->{model}->{seed});
+  $wr->num_prop("maxneg", $info->{model}->{maxneg});
   $wr->bool_prop("useer", $info->{model}->{useer});
+  $wr->num_prop("minscore", $info->{model}->{minscore});
+  $wr->num_prop("ignore_depth", $info->{model}->{ignore_depth});
+  $wr->num_prop("nsubsets", $info->{model}->{nsubsets});
+  $wr->str_prop("mmr", $info->{model}->{mmr});
   $wr->bool_prop("cand", $info->{model}->{cand});
 
   $wr->property("stop");
@@ -260,6 +265,11 @@ sub handle_objfun {
   $info->{model}->{objfun} = $objfun;
 }
 
+sub handle_srch {
+  my ($info, $srch) = @_;
+  $info->{model}->{srch} = $srch;
+}
+
 sub handle_test {
   my ($info, $test) = @_;
   $info->{model}->{test} = $test;
@@ -300,11 +310,6 @@ sub handle_niter {
   $info->{model}->{niter} = $niter;
 }
 
-sub handle_mmr {
-  my ($info, $mmr) = @_;
-  $info->{model}->{mmr} = $mmr;
-}
-
 sub handle_patience {
   my ($info, $patience) = @_;
   $info->{model}->{patience} = $patience;
@@ -315,9 +320,34 @@ sub handle_seed {
   $info->{model}->{seed} = $seed;
 }
 
+sub handle_maxneg{
+  my ($info, $maxneg) = @_;
+  $info->{model}->{maxneg} = $maxneg;
+}
+
 sub handle_useer{
   my ($info, $useer) = @_;
   $info->{model}->{useer} = $useer;
+}
+
+sub handle_minscore{
+  my ($info, $minscore) = @_;
+  $info->{model}->{minscore} = $minscore;
+}
+
+sub handle_ignore_depth{
+  my ($info, $ignore_depth) = @_;
+  $info->{model}->{ignore_depth} = $ignore_depth;
+}
+
+sub handle_nsubsets{
+  my ($info, $nsubsets) = @_;
+  $info->{model}->{nsubsets} = $nsubsets;
+}
+
+sub handle_mmr {
+  my ($info, $mmr) = @_;
+  $info->{model}->{mmr} = $mmr;
 }
 
 sub handle_cand {
@@ -441,6 +471,7 @@ sub transform_data {
     handle_background => \&handle_background,
     handle_stop => \&handle_stop,
     handle_objfun => \&handle_objfun,
+    handle_srch => \&handle_srch,
     handle_test => \&handle_test,
     handle_minw => \&handle_minw,
     handle_maxw => \&handle_maxw,
@@ -449,10 +480,14 @@ sub transform_data {
     handle_neval=> \&handle_neval,
     handle_nref=> \&handle_nref,
     handle_niter=> \&handle_niter,
-    handle_mmr => \&handle_mmr,
     handle_patience => \&handle_patience,
     handle_seed => \&handle_seed,
+    handle_maxneg => \&handle_maxneg,
     handle_useer => \&handle_useer,
+    handle_minscore => \&handle_minscore,
+    handle_ignore_depth => \&handle_ignore_depth,
+    handle_nsubsets => \&handle_nsubsets,
+    handle_mmr => \&handle_mmr,
     handle_cand => \&handle_cand,
     handle_host => \&handle_host,
     start_motifs => \&start_motifs,

@@ -10,7 +10,8 @@ use CheckingSAX;
 my $num_re = qr/^((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)$/;
 my $num_trim_re = qr/^\s*((?:[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)|inf)\s*$/;
 my $int_re = qr/^(\d+)$/;
-my $int_trim_re = qr/^\s*(\d+)\s*$/;
+my $pos_int_trim_re = qr/^\s*(\d+)\s*$/;
+my $int_trim_re = qr/^\s*([-+]?\d+)\s*$/;
 my $float_re = qr/^(\d+(?:\.\d+)?)$/;
 my $float_trim_re = qr/^\s*(\d+(?:\.\d+)?)\s*$/;
 my $trim_re = qr/^\s*(.*?)\s*$/;
@@ -86,18 +87,23 @@ my $ST_IN_MODEL = [
       {ATR => 'time', OPT => $num_trim_re}
   ]},
   {ELE => 'objfun', VAL => $trim_re},
+  {ELE => 'srch', VAL => $trim_re},
   {ELE => 'test', VAL => $trim_re},
-  {ELE => 'minw', VAL => $int_trim_re},
-  {ELE => 'maxw', VAL => $int_trim_re},
-  {ELE => 'kmer', VAL => $int_trim_re},
+  {ELE => 'minw', VAL => $pos_int_trim_re},
+  {ELE => 'maxw', VAL => $pos_int_trim_re},
+  {ELE => 'kmer', VAL => $pos_int_trim_re},
   {ELE => 'hofract', VAL => $num_trim_re},
-  {ELE => 'neval', VAL => $int_trim_re},
-  {ELE => 'nref', VAL => $int_trim_re},
-  {ELE => 'niter', VAL => $int_trim_re},
-  {ELE => 'mmr', VAL => $nospace_re},
-  {ELE => 'patience', VAL => $int_trim_re},
-  {ELE => 'seed', VAL => $int_trim_re},
+  {ELE => 'neval', VAL => $pos_int_trim_re},
+  {ELE => 'nref', VAL => $pos_int_trim_re},
+  {ELE => 'niter', VAL => $pos_int_trim_re},
+  {ELE => 'patience', VAL => $pos_int_trim_re},
+  {ELE => 'seed', VAL => $pos_int_trim_re},
+  {ELE => 'maxneg', VAL => $pos_int_trim_re},
   {ELE => 'useer', VAL => \&_value_yesno},
+  {ELE => 'minscore', VAL => $int_trim_re},
+  {ELE => 'ignore_depth', VAL => $int_trim_re},
+  {ELE => 'nsubsets', VAL => $int_trim_re},
+  {ELE => 'mmr', VAL => $nospace_re},
   {ELE => 'cand', VAL => \&_value_yesno},
   {ELE => 'host', VAL => $trim_re}
 ];

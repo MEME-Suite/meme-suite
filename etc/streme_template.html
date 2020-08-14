@@ -590,6 +590,7 @@
           </td>
         </tr>
         <tr><th>Objective Function</th><td id="opt_objfun"></td></tr>
+        <tr><th>Search Method</th><td id="opt_srch"></td></tr>
         <tr><th>Statistical Test</th><td id="opt_test"></td></tr>
         <tr><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
@@ -599,6 +600,8 @@
         <tr><th>Word Evaluation</th><td id="opt_neval"></td></tr>
         <tr><th>Seed Refinement</th><td id="opt_nref"></td></tr>
         <tr><th>Refinement Iterations</th><td id="opt_niter"></td></tr>
+        <tr><th>Minimum Score</th><td id="opt_minscore"></td></tr>
+        <tr><th>Refinement Match Subsets</th><td id="opt_nsubsets"></td></tr>
         <tr><th>Maximum Mismatch Rate(s)</th><td id="opt_mmr"></td></tr>
         <tr><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
@@ -610,17 +613,26 @@
       {
         $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
+        $("opt_srch").innerHTML = data.options.srch;
         $("opt_test").innerHTML = data.options.test;
         $("opt_useer").innerHTML = data.options.useer ? "Output (significant) motif with the highest enrichment ratio on the training set each round." : 
           "Output motif with the lowest p-value on the training set each round.";
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
-        $("opt_kmer").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative Sequences Are Positives Shuffled Preserving " + data.options.kmer + "-mers.";
+        $("opt_kmer").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mers.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
         $("opt_neval").innerHTML = data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
         $("opt_nref").innerHTML = data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";
         $("opt_niter").innerHTML = "Up to " + data.options.niter + " iterations were allowed when refining a seed.";
-        $("opt_mmr").innerHTML = data.options.mmr.replace(/,/g, ", ") + " mismatches per motif position were during evaluation and refinement.";
+        $("opt_minscore").innerHTML = 
+          data.options.minscore < 0 ? "N/A" : "Match scoring was truncated if a match longer than " + data.options.ignore_depth + " scored less than " + data.options.minscore + ".";
+        $("opt_nsubsets").innerHTML = 
+          data.options.nsubsets < 0 ? "N/A" : 
+            (data.options.nsubsets == 1 ? 
+              "A new motif was created from the optimal set of matches each refinement iteration." :
+              "New motifs were created from " + data.options.nsubsets + " nested subsets of high-scoring matches.");
+        $("opt_mmr").innerHTML = 
+          data.options.mmr == "N/A" ? "N/A" : (data.options.mmr.replace(/,/g, ", ") + " mismatches per motif position were during evaluation and refinement.");
         $("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
