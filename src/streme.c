@@ -101,8 +101,6 @@ double getlasttime(void);
 
 // Size of p-value cache in doubles.
 #define MAX_CACHE_SIZE 10000000
-double n_get_pvalue = 0;
-double n_cached_get_pvalue = 0;
 
 #define PRINTTREE 0
 
@@ -396,7 +394,6 @@ int COMPINDEX[MAX_ALENGTH+1];
 //
 #define GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, dtc_sum, w, len, text, cache, cache_length) \
   { \
-    n_get_pvalue++; \
     if ((objfun) == DE) { \
       Uint tot_count = (pos_count) + (neg_count); \
       /* Initialize the sub_cache for this total count. */ \
@@ -408,7 +405,6 @@ int COMPINDEX[MAX_ALENGTH+1];
       /* Get the hashed p-value if possible */ \
       if (tot_count < (cache_length) && (cache)[tot_count][(pos_count)] <= 1) { \
         (log_pvalue) = (cache)[tot_count][(pos_count)]; \
-        n_cached_get_pvalue++; \
       } else { \
 	(log_pvalue) = \
           (use_binomial) ? \
@@ -2964,16 +2960,12 @@ Multiseq *read_pos_neg_seqs(
     // of the positives.
     if (options->objfun == DE) {
       double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
-      if (use_binomial || diff >= 0.0001) {
-        use_binomial = True;
-	// Note: this is a compromise over all motif widths.
-        double avg_w = (options->minwidth + options->maxwidth) / 2.0;
-	double pos_sites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
-	double neg_sites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
-	mseq->bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
-      } else {
-	mseq->bernoulli = -1;
-      }
+      if (use_binomial || diff >= 0.0001) use_binomial = True;
+      // Note: this is a compromise over all motif widths.
+      double avg_w = (options->minwidth + options->maxwidth) / 2.0;
+      double pos_sites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
+      double neg_sites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
+      mseq->bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
     }
   }
  
@@ -4390,18 +4382,10 @@ void cleanup(
   // Free the p-value cache.
   if (options->objfun == DE) {
     int i, j;
-    double cache_size = 0;
-    double used_slots = 0;
     for (i=0; i<=options->cache_length; i++) {
-      if (options->pv_cache[i] != NULL) {
-        cache_size += i;
-         for (j=0; j<=i; j++) if (options->pv_cache[i][j] < 0) used_slots++; 
-      }
       free(options->pv_cache[i]);
     }
     free(options->pv_cache);
-    DEBUG_FMT(NORMAL_VERBOSE, "P-value cache size: %.0f doubles  Used slots: %.0f \n", cache_size, used_slots);
-    DEBUG_FMT(NORMAL_VERBOSE, "N cached-get-pvalue: %.0f N get-pvalue: %.0f Rate: %.2f\n", n_cached_get_pvalue, n_get_pvalue, n_cached_get_pvalue/n_get_pvalue);
   }
 
   // Check for leaks.
