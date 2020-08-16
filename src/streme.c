@@ -99,6 +99,11 @@ double getlasttime(void);
 // Size of memory resize chunk for saving all sites.
 #define RCHUNK 10000
 
+// Size of p-value cache in doubles.
+#define MAX_CACHE_SIZE 10000000
+double n_get_pvalue = 0;
+double n_cached_get_pvalue = 0;
+
 #define PRINTTREE 0
 
 #define FLOAT_EPS 1e-10
@@ -389,14 +394,32 @@ int COMPINDEX[MAX_ALENGTH+1];
 //
 // Compute the p-value of a set of sites.
 //
-#define get_pvalue(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, dtc_sum, w, len, text) \
+#define GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, dtc_sum, w, len, text, cache, cache_length) \
   { \
+    n_get_pvalue++; \
     if ((objfun) == DE) { \
-      (log_pvalue) = (use_binomial) ? \
-	/* DE: Binomial Test */ \
-	log_betai((pos_count), (neg_count) + 1, (bernoulli)) : \
-	/* DE: Fisher Exact Test */ \
-	getLogFETPvalue((pos_count), (npos), (neg_count), (nneg), False); \
+      Uint tot_count = (pos_count) + (neg_count); \
+      /* Initialize the sub_cache for this total count. */ \
+      if (tot_count < (cache_length) && (cache)[tot_count] == NULL) { \
+        (cache)[tot_count] = (double*) malloc((tot_count+1)*sizeof(double)); \
+        Uint i; \
+        for (i=0; i<=tot_count; i++) (cache)[tot_count][i] = 2; \
+      } \
+      /* Get the hashed p-value if possible */ \
+      if (tot_count < (cache_length) && (cache)[tot_count][(pos_count)] <= 1) { \
+        (log_pvalue) = (cache)[tot_count][(pos_count)]; \
+        n_cached_get_pvalue++; \
+      } else { \
+	(log_pvalue) = \
+          (use_binomial) ? \
+	    /* DE: Binomial Test */ \
+	    log_betai((pos_count), (neg_count) + 1, (bernoulli)) : \
+	    /* DE: Fisher Exact Test */ \
+	    getLogFETPvalue((pos_count), (npos), (neg_count), (nneg), False); \
+      } \
+      if (tot_count < (cache_length) && (cache)[tot_count][(pos_count)] > 1) { \
+        (cache)[tot_count][(pos_count)] = (log_pvalue); \
+      } \
     } else if ((objfun) == CD) { \
       (log_pvalue) = \
         /* CD: Cumulative Bates distribution */ \
@@ -517,6 +540,8 @@ typedef struct {
   Uint maxdepth;	// maximum node depth to store sequence counts for
   ArrayUint valid_node_indices;// indices of valid nodes in stree->subtreedata
   OBJFUN_T objfun;	// objective function
+  double **pv_cache;	// cache for p-values, indexed by pos_count + neg_count
+  Uint cache_length;	// length of pv_cache array
 } Countstate;
 
 // Data needed for searching suffix tree for approximate matches.
@@ -599,6 +624,8 @@ typedef struct options {
   Arraydouble mmr;			// derived options
   FILE *text_output;
   char *commandline;
+  double **pv_cache;			// cache for p-values, indexed by pos_count + neg_count
+  int cache_length;			// length of pv_cache array
 } STREME_OPTIONS_T;
 
 // For memesuite programs (global).
@@ -1161,7 +1188,7 @@ void append_rc_to_multiseq (Multiseq *multiseq)
 void append_to_multiseq(
   Multiseq *multiseq, 		// old sequences
   Multiseq *multiseq2,		// sequences to append
-  BOOL is_holdout
+  BOOL is_ho
 ) {
   int i;
   Uint numofsequences = multiseq->numofsequences + multiseq2->numofsequences;
@@ -1174,7 +1201,7 @@ void append_to_multiseq(
   double trim_fraction = (avglen2 > avglen) ? avglen/avglen2 : 1;
   if (trim_fraction != 1) 
     DEBUG_FMT(NORMAL_VERBOSE, "# Trimming negative %ssequences by %.2f%% to average positive length (%.1f).\n", 
-      is_holdout ? "holdout " : "", 100*(1-trim_fraction), avglen);
+      is_ho ? "holdout " : "", 100*(1-trim_fraction), avglen);
 
   // Append the new sequence descriptions.
   Uint index_offset = TOPINDEXARRAY(&(multiseq->descspace), Uchar) + 1;
@@ -1393,7 +1420,7 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
           std.pos_seqno_list[0] = is_negative ? -1 : seqno;
           std.neg_seqno_list[0] = is_negative ? seqno-npos : -1;
           std.dtc_sum = 0;
-	  get_pvalue(
+	  GET_PVALUE(
 	    std.log_pvalue,
 	    cnt_state->objfun, 
 	    cnt_state->multiseq->use_binomial, 
@@ -1405,7 +1432,9 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
 	    std.dtc_sum, 
 	    maxdepth, 
 	    avg_poslen, 
-	    "cnt_processleaf"
+	    "cnt_processleaf",
+            cnt_state->pv_cache,
+            cnt_state->cache_length
 	  );
 	  std.seqno = original_seqno;
 	  std.seqpos = pos;
@@ -1624,7 +1653,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 
       // Compute the p-value of valid node and save it in the index if is not to shallow.
       if (node_is_valid && node_maxdepth >= cnt_state->mindepth) {
-        get_pvalue(
+        GET_PVALUE(
           nodestdptr->log_pvalue, 
           cnt_state->objfun, 
           use_binomial, 
@@ -1636,7 +1665,9 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
           nodestdptr->dtc_sum, 
           node_maxdepth, 
           avg_poslen, 
-          "cnt_processbranch2"
+          "cnt_processbranch2",
+          cnt_state->pv_cache,
+          cnt_state->cache_length
         );
 	PUSHARRAY(&(cnt_state->valid_node_indices), Uint, 128, subtreeindex);
       }
@@ -2348,19 +2379,21 @@ Pbmdata *penalty_based_matching(
     } // matching node
 
     // Compute the (approximate based on wgt) training set p-value.
-    get_pvalue(
-      wgt_log_pvalues[w], 
-      objfun, 
-      use_binomial, 
-      wgt_pos_matches[w],
-      wgt_neg_matches[w], 
-      npos+PBM_COUNT_PRIOR, 
-      nneg+PBM_COUNT_PRIOR, 
-      bernoulli, 
-      wgt_dtc_sum[w], 
-      w, 
-      avg_poslen, 
-      "penalty_based_matching"
+    GET_PVALUE(
+      wgt_log_pvalues[w],
+      objfun,
+      use_binomial,
+      (Uint) wgt_pos_matches[w],
+      (Uint) wgt_neg_matches[w],
+      npos,
+      nneg,
+      bernoulli,
+      wgt_dtc_sum[w],
+      w,
+      avg_poslen,
+      "penalty_based_matching",
+      options->pv_cache,
+      options->cache_length
     );
 
     // Check that the number of weighted matches is > 0 to avoid gamma == 0 causing log(0) below.
@@ -2601,7 +2634,8 @@ Sbmdata *score_based_matching(
 	    fabs(site->score - (site+1)->score) > FLOAT_EPS
           )
 	) {
-	  get_pvalue(log_pvalue, objfun, use_binomial, pos_matches, neg_matches, npos, nneg, bernoulli, 0, 0, 0, "score_based_matching");
+	  GET_PVALUE(log_pvalue, objfun, use_binomial, pos_matches, neg_matches, npos, nneg, bernoulli, 0, 0, 0, 
+	    "score_based_matching", options->pv_cache, options->cache_length);
 	}
       } // DE
 
@@ -2994,12 +3028,10 @@ Multiseq *read_pos_neg_seqs(
 //   Note: The count for such words will be 1.
 //
 ArraySubtreedataptr *add_counts_to_stree(
+  STREME_OPTIONS_T *options,		// streme options
   Suffixtree *stree,			// the suffix tree
   Reference *rootref,			// the root
-  Multiseq *multiseq,			// the positive and negative sequences
-  Uint mindepth,			// the minimum length of words to add counts for
-  Uint maxdepth, 			// the maximum length of words to add counts for
-  OBJFUN_T objfun 			// objective function
+  Multiseq *multiseq 			// the positive and negative sequences
 ) {
   int i, cnt;
   Uint npos = multiseq->npos;
@@ -3011,10 +3043,12 @@ ArraySubtreedataptr *add_counts_to_stree(
   Countstate cnt_state;
   cnt_state.stree = stree;
   cnt_state.multiseq = multiseq;
-  cnt_state.mindepth = mindepth;
-  cnt_state.maxdepth = maxdepth;
+  cnt_state.mindepth = MIN_SEED_WIDTH;			// the minimum length of words to add counts for
+  cnt_state.maxdepth = options->maxwidth;		// the maximum length of words to add counts for
   INITARRAY(&(cnt_state.valid_node_indices), Uint);
-  cnt_state.objfun = objfun;
+  cnt_state.objfun = options->objfun;			// objective function
+  cnt_state.pv_cache = options->pv_cache;		// for efficiency
+  cnt_state.cache_length = options->cache_length;
 
   // Initialize the stack that contains the mother of the current node.
   INITARRAY(&(cnt_state.mother), Bref);
@@ -3262,7 +3296,8 @@ void score_model_pssm(
         i==nsites-1 || // last site
         sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
       ) {
-        get_pvalue(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0, dtc_sum, w, avg_poslen, "score_model_pssm");
+        GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0, dtc_sum, w, avg_poslen, 
+          "score_model_pssm", options->pv_cache, options->cache_length);
       }
     } else if (objfun == DE) {
       // DE:
@@ -3278,7 +3313,11 @@ void score_model_pssm(
 	  sites[i+1].score <= 0 // next site's log-odds is not greater than 0
 	)
       ) {
-        get_pvalue(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, "score_model_pssm");
+        // Don't use p-value cache for the hold-out set.
+	double **cache = (is_ho) ? NULL : options->pv_cache;
+        int cache_length = (is_ho) ? 0 : options->cache_length;
+	GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, 
+          "score_model_pssm", cache, cache_length);
       }
     } // p-value
 
@@ -3300,18 +3339,19 @@ void score_model_pssm(
     model->test_pos_count = unbiased_pos_count;
     model->test_neg_count = unbiased_neg_count;
     model->test_dtc = (options->objfun == CD && unbiased_pos_count > 0) ? unbiased_dtc_sum/unbiased_pos_count : -1;
-    get_pvalue(model->test_log_pvalue, objfun, use_binomial, 
+    double **cache = NULL;	// Can't use pvalue cache with hold-out set.
+    GET_PVALUE(model->test_log_pvalue, objfun, use_binomial, 
       unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
-      unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)");
+      unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)", cache, 0);
     model->test_ratio = (unbiased_pos_count+1.0)/(unbiased_neg_count+1);
   } else {
     model->pos_count = best_pos_count;
     model->neg_count = best_neg_count;
     model->dtc = (options->objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
     model->score_threshold = best_score_threshold;
-    get_pvalue(model->train_log_pvalue, objfun, use_binomial, 
+    GET_PVALUE(model->train_log_pvalue, objfun, use_binomial, 
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 
-      best_dtc_sum, w, avg_poslen, "score_model_pssm (train)");
+      best_dtc_sum, w, avg_poslen, "score_model_pssm (train)", options->pv_cache, options->cache_length);
     model->train_ratio = (best_pos_count+1.0)/(best_neg_count+1);
   }
 
@@ -3615,7 +3655,7 @@ Model *pbm_iterative_refinement(
   double log_pvt = log(options->pvt);			// log of p-value threshold
   Model *final_model;					// model to return
   final_model = (Model *) calloc(1, sizeof(Model));	// 0-filled model
-  final_model->test_log_pvalue = 0;			// not a reportable model yet
+  final_model->test_log_pvalue = DEFAULT_LOG_PVALUE;	// not a reportable model yet
 
   // Get the number of candidate seeds for refinement.
   int num_evaluated_seeds = TOPINDEXARRAY(evaluated_seeds, Evaluatedseed) + 1;
@@ -3977,7 +4017,7 @@ Model *sbm_refinement(
   double log_pvt = log(options->pvt);			// log of p-value threshold
   Model *final_model;					// model to return
   final_model = (Model*) calloc(1, sizeof(Model));	// 0-filled
-  final_model->test_log_pvalue = 0;			// not a reportable model yet
+  final_model->test_log_pvalue = DEFAULT_LOG_PVALUE;	// not a reportable model yet
   int nref = MAX(1, options->nref);			// in case options->nref == 0
 
   // Get the number of candidate seeds for refinement.
@@ -4300,7 +4340,8 @@ void erase_matches(
       n_neg_erased++;
     }
   }
-  if (!is_ho) DEBUG_FMT(NORMAL_VERBOSE, "# Erasing %d positive and %d negative matches to the motif from seed: %*.*s\n", n_pos_erased, n_neg_erased, w, w, model->seed);
+  if (!is_ho) DEBUG_FMT(NORMAL_VERBOSE, "# Erasing %d positive and %d negative matches to the motif from seed: %*.*s\n", 
+    n_pos_erased, n_neg_erased, w, w, model->seed);
 
   // Free the list of matching sites
   free(model->matches);
@@ -4330,6 +4371,8 @@ void cleanup(
   Multiseq *multiseq,
   Multiseq *test_multiseq
 ) {
+  Uint ntot = multiseq->npos + multiseq->nneg;
+
   // Free the storage used.
   DEBUG_MSG(NORMAL_VERBOSE, "# Freeing storage...\n");
 
@@ -4343,6 +4386,23 @@ void cleanup(
     freemultiseq(test_multiseq);
   }
   FREEARRAY(&(options->mmr), double);
+
+  // Free the p-value cache.
+  if (options->objfun == DE) {
+    int i, j;
+    double cache_size = 0;
+    double used_slots = 0;
+    for (i=0; i<=options->cache_length; i++) {
+      if (options->pv_cache[i] != NULL) {
+        cache_size += i;
+         for (j=0; j<=i; j++) if (options->pv_cache[i][j] < 0) used_slots++; 
+      }
+      free(options->pv_cache[i]);
+    }
+    free(options->pv_cache);
+    DEBUG_FMT(NORMAL_VERBOSE, "P-value cache size: %.0f doubles  Used slots: %.0f \n", cache_size, used_slots);
+    DEBUG_FMT(NORMAL_VERBOSE, "N cached-get-pvalue: %.0f N get-pvalue: %.0f Rate: %.2f\n", n_cached_get_pvalue, n_get_pvalue, n_cached_get_pvalue/n_get_pvalue);
+  }
 
   // Check for leaks.
   checkspaceleak ();
@@ -4763,6 +4823,12 @@ int main(int argc, char *argv[])
   // Print the model header if we are outputting candidate motifs.
   if (options.cand) print_streme_header(options.alph, do_rc, multiseq->background, options.text_output);
 
+  // Initialize the cache if we are using objective function DE.
+  // It is indexed by the pos_count + neg_count, and each sub-cache
+  // is indexed by pos_count.
+  options.cache_length = sqrt(2*MAX_CACHE_SIZE);
+  if (options.objfun == DE) options.pv_cache = (double**) calloc(options.cache_length, sizeof(double*));
+
   // Find motif, erase motif, output motif, repeat.
   Suffixtree stree;	// The suffix tree.
   int imotif, n_found_motifs = 0, n_nonsig_motifs = 0;
@@ -4776,9 +4842,8 @@ int main(int argc, char *argv[])
     PRINTTIME("SUFFIXTREE");
 
     // Add exact counts to stree to get the initial seeds.
-    // Seeds of tiny (starting) width can be useful.
-    ArraySubtreedataptr *initial_seeds = 
-      add_counts_to_stree(&stree, &rootref, multiseq, MIN_SEED_WIDTH, options.maxwidth, options.objfun);
+    // Seeds of tiny (starting) width can be useful (MIN_SEED_WIDTH).
+    ArraySubtreedataptr *initial_seeds = add_counts_to_stree(&options, &stree, &rootref, multiseq);
 
     // Evaluate initial seeds using penalty-based matching.
     // Refine the best seed(s) of each width to find the best MODEL.
@@ -4857,6 +4922,7 @@ int main(int argc, char *argv[])
   for (i=0; i<n_found_motifs; i++) free(models[i]);
   free(models);
   cleanup(&options, multiseq, test_multiseq);
+  
 
   // Print runtime statistics.
   PRINT_STATS(options.text_output, options.commandline);
