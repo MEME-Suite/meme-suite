@@ -394,6 +394,9 @@ var SequenceInput = function(container, options) {
   this.bedfile_indicator = this.bedfile_surround.querySelector("span.indicator");
   this.bedfile_input = this.bedfile_surround.querySelector("input");
   this.bedfile_popup = this.bedfile_surround.querySelector("div.popup");
+  this.bed_file_source = container.querySelector("select.bed_file_source");
+  this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
+  this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
   this.bedfile_dbh = new FIH(this.bedfile_surround, this.bedfile_indicator, this.bedfile_popup, options, function() {
     me._fire_sequences_checked_event();
   });
@@ -600,6 +603,8 @@ SequenceInput.prototype.changed = function() {
     if (this.file_input.value.length != 0) return true;
   } else if (source == "bedfile") {
     if (this.file_input.value.length != 0) return true;
+    if (!this.bed_file_db_listing.options[this.bed_file_db_listing.selectedIndex].defaultSelected) return true;
+    if (!this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex].defaultSelected) return true;
   } else if (source == "db") {
     if (!this.db_listing.options[this.db_listing.selectedIndex].defaultSelected) return true;
     if (!this.db_version.options[this.db_version.selectedIndex].defaultSelected) return true;
@@ -626,6 +631,8 @@ SequenceInput.prototype.reset = function() {
   this.text_dbh.reset();
   if (this.db_listing != null) this._clear_select(this.db_listing);
   if (this.db_version != null) this._clear_select(this.db_version);
+  if (this.bed_file_db_listing != null) this._clear_select(this.bed_file_db_listing);
+  if (this.bed_file_db_version != null) this._clear_select(this.bed_file_db_version);
   for (i = 0; i < this.source.options.length; i++) {
     opt = this.source.options[i];
     opt.selected = opt.defaultSelected;
@@ -646,7 +653,7 @@ SequenceInput.prototype.get_alphabets = function() {
   } else if (source == "file") {
     return this.file_dbh.guess_alphabets();
   } else if (source == "bedfile") {
-    return this.file_dbh.guess_alphabets();
+    return [AlphStd.DNA]; 
   } else if (source == "db") {
     return this.db_alphabets;
   } else if (source == "embed") {
@@ -724,6 +731,7 @@ SequenceInput.prototype._source_update = function() {
   } else if (source == "bedfile") {
     this.bedfile_input.disabled = false;
     this._bedfile_validate();
+    this._bed_file_load_listings();
   } else if (source == "db") {
     // the db hidden inputs will be enabled by the _load_listings command
     this._load_listings(id);
@@ -822,7 +830,7 @@ SequenceInput.prototype._bedfile_validate = function() {
     return;
   }
   this.bedfile_dbh.configure(this.options);
-  var alphabets = (this.custom_alphabet != null ? [this.custom_alphabet] : this.alph_type.get_standard_alphabets());
+  this.set_expected_alphabet(AlphStd.DNA);
 };
 
 /******************************************************************************
@@ -908,6 +916,49 @@ SequenceInput.prototype._load_listings = function(category_id) {
 /******************************************************************************
  *
  ******************************************************************************/
+SequenceInput.prototype._bed_file_load_listings = function() {
+  "use strict";
+  var request, url, i, id, me, bed_file_source, list, optgroup, selected_listing_id;
+  // so we can access in the inner function
+  me = this;
+  bed_file_source = this.bed_file_source.value;
+  if (/^\d+$/.test(bed_file_source)) {
+    id = parseInt(bed_file_source, 10);
+  }
+  list = this.bed_file_db_listing;
+  selected_listing_id = (list.value != null ? parseInt(list.value, 10) : null);
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  this._clear_select(list);
+  // now send the request
+  url = "../db/sequences?category=" + id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    var data, listing, i, opt;
+    data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
+    // add the other options
+    for (i = 0; i < data.listings.length; i++) {
+      listing = data.listings[i];
+      opt = new Option(listing.name, listing.id);
+      opt.className = (listing.hasPriors ? "" : "no_priors");
+      optgroup.appendChild(opt);
+      // try to retain old selection
+      if (listing.id === selected_listing_id) opt.selected = true;
+    }
+    // re-enable the list
+    list.disabled = false;
+    if (list.value) {
+      me._load_bed_file_versions(parseInt(list.value, 10));
+    }
+  }, false);
+  request.open("GET", url, true);
+  request.send();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
 SequenceInput.prototype._load_versions = function(listing_id) {
   "use strict";
   var me, request, url, i, list, optgroup, selected_version_id;
@@ -948,6 +999,53 @@ SequenceInput.prototype._load_versions = function(listing_id) {
         /\bno_priors\b/.test(list.options[list.selectedIndex].className)) {
       opt = list.querySelector("option:not(.no_priors)");
       if (opt != null) list.selectedIndex = opt.index;
+    }
+    // re-enable the list
+    list.disabled = false;
+    me._update_db_alphabets();
+    me._load_priors();
+  }, false);
+  request.open("GET", url, true);
+  request.send();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._load_bed_file_versions = function(listing_id) {
+  "use strict";
+  var me, request, url, i, list, optgroup, selected_version_id;
+  // so we can access in the inner function
+  me = this;
+  list = this.bed_file_db_version;
+  selected_version_id = (list.value != null ? parseInt(list.value, 10) : null);
+  optgroup = list.getElementsByTagName("optgroup")[0];
+  this._clear_select(list);
+  // now send the request
+  url = "../db/sequences?listing=" + listing_id + "&alphabets=" + this._xml_alph + "&short=" + this._xml_short;
+  request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    var data, version, i, j, hasPriors, opt;
+    data = JSON.parse(request.responseText);
+    // ensure the list is empty
+    me._clear_select(list);
+    // add the other options
+    for (i = 0; i < data.versions.length; i++) {
+      version = data.versions[i];
+      hasPriors = false;
+      for (j = 0; j < version.alphabets.length; j++) {
+        if (version.sequences[version.alphabets[j]].priorCount > 0) {
+          hasPriors = true;
+          break;
+        }
+      }
+      opt = new Option(version.name, version.id);
+      opt.setAttribute("data-alphabets", JSON.stringify(version.alphabets));
+      opt.setAttribute("data-sequences", JSON.stringify(version.sequences));
+      opt.className = (hasPriors ? "" : "no_priors");
+      optgroup.appendChild(opt);
+      // try to retain old selection
+      if (version.id === selected_version_id) opt.selected = true;
     }
     // re-enable the list
     list.disabled = false;

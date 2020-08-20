@@ -1,0 +1,40 @@
+<appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <metadata appName="BEDTOFASTA @SERVICE_VERSION@">
+    <usage>BedToFasta: Generate BED file from FASTA file</usage>
+    <info xsd:type="xsd:string">
+    <![CDATA[
+    bed_to_fasta_webservice [options] <bed file> <db seqs> <output file>
+    ]]>
+    </info>
+    <types>
+      <untaggedParams>
+        <param>
+          <id>bed</id>
+          <paramType>FILE</paramType>
+          <ioType>INPUT</ioType>
+          <required>true</required>
+          <textDesc>BED File</textDesc>
+        </param>
+        <param>
+          <id>genome</id>
+          <paramType>STRING</paramType>
+          <textDesc>Filename of Genome FASTA</textDesc>
+        </param>
+        <param>
+          <id>index</id>
+          <paramType>STRING</paramType>
+          <textDesc>Filename of Genome Index</textDesc>
+        </param>
+        <param>
+          <id>output</id>
+          <paramType>STRING</paramType>
+          <textDesc>Filename of output FASTA file</textDesc>
+        </param>
+      </untaggedParams>
+      <groups>
+      </groups>
+    </types>
+  </metadata>
+  <binaryLocation>@SERVICE_DIR@/bedtofasta_webservice</binaryLocation>
+  <parallel>false</parallel>
+</appConfig>

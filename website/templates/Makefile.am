@@ -18,6 +18,8 @@ spamo.tmpl.in
 NORMAL_TMPL_FILES = \
 ame.tmpl \
 ame_verify.tmpl \
+bed_to_fasta.tmpl \
+bed_to_fasta_verify.tmpl \
 centrimo_verify.tmpl \
 tgene.tmpl \
 tgene_verify.tmpl \

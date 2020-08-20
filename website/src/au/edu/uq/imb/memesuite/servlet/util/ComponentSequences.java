@@ -38,6 +38,9 @@ public class ComponentSequences extends PageComponent {
   private String fieldName; // for feedback
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
+  private boolean enableBED;
+  private boolean disableText;
+  private boolean disableFile;
   private boolean loadDBs;
   private boolean loadPriors;
   private boolean enableNoSeq;
@@ -65,6 +68,7 @@ public class ComponentSequences extends PageComponent {
     NOSEQ,
     TEXT,
     FILE,
+    BED,
     EMBED,
     DATABASE
   }
@@ -100,6 +104,37 @@ public class ComponentSequences extends PageComponent {
     }
   }
 
+  private static class IndexedGenomeCategoryTemplate extends HTMLSubGenerator<Category> {
+    private HTMLTemplate template;
+    private boolean selectFirst;
+    boolean selectable;
+    boolean identifiable;
+    boolean nameable;
+    boolean first;
+
+    public IndexedGenomeCategoryTemplate(DBList db, HTMLTemplate template, 
+      boolean selectFirst) throws SQLException {
+      super(db.getIndexedGenomeCategories());
+      this.template = template;
+      this.selectFirst = selectFirst;
+      selectable = template.containsSubtemplate("selected");
+      identifiable = template.containsSubtemplate("id");
+      nameable = template.containsSubtemplate("name");
+      first = true;
+    }
+
+    @Override
+    protected HTMLSub transform(Category item) {
+      HTMLSub category = template.toSub();
+      if (selectable && selectFirst && first) category.set("selected", "selected");
+      if (identifiable) category.set("id", item.getID());
+      if (nameable) category.set("name", item.getName());
+      category.set("no_priors", item.hasPriors() ? "" : "no_priors");
+      first = false;
+      return category;
+    }
+  }
+
   public ComponentSequences(ServletContext context, HTMLTemplate info) throws ServletException {
     this.context = context;
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
@@ -112,6 +147,9 @@ public class ComponentSequences extends PageComponent {
     type = getEnum(info, "alph_type", AlphType.class, AlphType.ANY_ALPHABET);
     shortOnly = info.containsSubtemplate("short_only");
     loadDBs = info.containsSubtemplate("enable_db");
+    disableText = info.containsSubtemplate("disable_text");
+    disableFile = info.containsSubtemplate("disable_file");
+    enableBED = info.containsSubtemplate("enable_bed");
     loadPriors = loadDBs && info.containsSubtemplate("enable_priors");
     enableNoSeq = info.containsSubtemplate("enable_noseq");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -167,6 +205,9 @@ public class ComponentSequences extends PageComponent {
       case FILE:
         sequences.getSub("file_option").set("selected", "selected");
         break;
+      case BED:
+        sequences.getSub("bed_option").set("selected", "selected");
+        break;
       case EMBED:
         if (embedSeqs != null) sequences.getSub("embed_option").set("selected", "selected");
         break;
@@ -197,6 +238,24 @@ public class ComponentSequences extends PageComponent {
       sequences.empty("priors_section_1");
       sequences.empty("cat_options");
       sequences.empty("db_section");
+    }
+
+    if (enableBED && db != null) {
+      try {
+        HTMLTemplate genome_opt = tmplSequences.getSubtemplate("component").
+            getSubtemplate("bed_file_section").getSubtemplate("genome_options").getSubtemplate("genome_option");
+        sequences.getSub("bed_file_section").getSub("genome_options").set("genome_option",
+            new IndexedGenomeCategoryTemplate(db, genome_opt, selectFirstDB));
+        sequences.getSub("bed_file_section").set("prefix", prefix);
+        if (disableText) sequences.empty("text_option");
+        if (disableFile) sequences.empty("file_option");
+      } catch (SQLException e) {
+        logger.log(Level.SEVERE, "Error loading indexed genome categories", e);
+      }
+    }
+    else {
+      sequences.empty("bed_option");
+      sequences.empty("bed_file_section");
     }
 
     StringWriter buf = new StringWriter();
@@ -266,8 +325,9 @@ public class ComponentSequences extends PageComponent {
   }
 
   /**
-   * Sequences come from 4 sources.
-   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Sequences come from 5 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database
+   * or a combination of an upload BED file and a pre-existing database.
    * Typed, embedded and uploaded sequences need to be preprocessed to calculate
    * statistics and to ensure they are valid.
    *
@@ -340,7 +400,36 @@ public class ComponentSequences extends PageComponent {
       }
       if (success) return new SequenceDataSource(file, name, statistics);
       return null;
-    } else { // database
+    } 
+    else if (source.equals("bedfile")) { // BED file
+      long listingId, edition;
+      Set<AlphStd> dbAlphs;
+      dbAlphs = EnumSet.noneOf(AlphStd.class);
+      dbAlphs.add(AlphStd.DNA);
+      try {
+        listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
+      } catch (NumberFormatException e) {
+        throw new ServletException("Expected the listing ID to be a number", e);
+      }
+      try {
+        edition = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_version"), 10);
+      } catch (NumberFormatException e) {
+        throw new ServletException("Expected the version ID to be a number", e);
+      }
+      // now get a sequence database that matches the listing, version and alphabet
+      SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+      if (db == null) {
+        throw new ServletException("Unable to access the sequence database.");
+      }
+      SequenceDB dbFile;
+      try {
+        dbFile = db.getSequenceFile(listingId, edition, dbAlphs);
+      } catch (SQLException e) {
+        throw new ServletException(e);
+      }
+      return dbFile;
+    }
+    else { // database
       long listingId, edition;
       // databases only support standard alphabets so we have to convert any restriction alphabets into standard alphabets
       Set<AlphStd> dbAlphs;
@@ -392,8 +481,9 @@ public class ComponentSequences extends PageComponent {
     }
   }
   /**
-   * Sequences come from 4 sources.
-   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Sequences come from 5 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database
+   * or a combination of an upload BED file and a pre-existing database.
    * Typed, embedded and uploaded sequences need to be preprocessed to calculate
    * statistics and to ensure they are valid.
    *
@@ -409,8 +499,9 @@ public class ComponentSequences extends PageComponent {
   }
 
   /**
-   * Sequences come from 4 sources.
-   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Sequences come from 5 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database
+   * or a combination of an upload BED file and a pre-existing database.
    * Typed, embedded and uploaded sequences need to be preprocessed to calculate
    * statistics and to ensure they are valid.
    *
@@ -428,8 +519,9 @@ public class ComponentSequences extends PageComponent {
   }
 
   /**
-   * Sequences come from 4 sources.
-   * They can be typed, uploaded, embedded or be a pre-existing database.
+   * Sequences come from 5 sources.
+   * They can be typed, uploaded, embedded or be a pre-existing database
+   * or a combination of an upload BED file and a pre-existing database.
    * Typed, embedded and uploaded sequences need to be preprocessed to calculate
    * statistics and to ensure they are valid.
    *

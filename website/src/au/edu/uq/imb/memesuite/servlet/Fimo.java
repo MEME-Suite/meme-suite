@@ -51,7 +51,6 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       out.endObject();
     }
 
-
     @Override
     public String email() {
       return email;

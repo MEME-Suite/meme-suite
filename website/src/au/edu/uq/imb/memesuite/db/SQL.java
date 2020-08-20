@@ -231,6 +231,14 @@ public final class SQL {
     "WHERE c.id = l.categoryId\n" +
     "GROUP BY c.id";
 
+  /** Select all categories that contain indexed gnomes */
+  public static final String SELECT_INDEXED_GENOME_CATEGORIES =
+    "SELECT categoryId, c.name, COUNT(l.id), 0 AS has_priors\n" +
+    "FROM tblCategory AS c\n" +
+    "  INNER JOIN tblListing AS l\n" +
+    "WHERE c.id = l.categoryId\n" +
+    "GROUP BY c.id";
+
   /* the sequence databases sort the categories by name and filter by obsolete */
   public static final String SELECT_SEQUENCE_CATEGORIES =
       "SELECT c.id, c.name, COUNT(DISTINCT l.id), MAX(p.id) IS NOT NULL AS has_priors\n" +
