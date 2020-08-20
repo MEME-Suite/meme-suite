@@ -231,12 +231,13 @@ public final class SQL {
     "WHERE c.id = l.categoryId\n" +
     "GROUP BY c.id";
 
-  /** Select all categories that contain indexed gnomes */
+  /** Select categories with indexed genomes*/
   public static final String SELECT_INDEXED_GENOME_CATEGORIES =
     "SELECT categoryId, c.name, COUNT(l.id), 0 AS has_priors\n" +
     "FROM tblCategory AS c\n" +
     "  INNER JOIN tblListing AS l\n" +
-    "WHERE c.id = l.categoryId\n" +
+    "  INNER JOIN tblSequenceFile AS s\n" +
+    "WHERE c.id = l.categoryId AND l.id = s.listingId AND s.fileSeqIndex IS NOT NULL\n" +
     "GROUP BY c.id";
 
   /* the sequence databases sort the categories by name and filter by obsolete */

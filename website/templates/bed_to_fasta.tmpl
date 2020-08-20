@@ -33,7 +33,6 @@
       method="POST" action="bedtofasta" id="bedtofasta_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Scan a set of sequences for motifs.</p> 
           <!--{sequences}-->
           <!--{prefix}-->sequences<!--{/prefix}-->
           <!--{title}-->Convert a BED file to FASTA<!--{/title}-->
@@ -51,5 +50,9 @@
       <!--{footer/}-->
     </div>
   </body>
+  <script>
+  var tags = document.querySelector("h4.meme");
+  tags.textContent = "Enter the BED file to convert, and select the genome it corresponds to.";
+  </script>
 </html>
 
