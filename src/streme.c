@@ -444,7 +444,6 @@ int COMPINDEX[MAX_ALENGTH+1];
 // of the current letter given the Markov background model 
 // and subtract it from llr.
 //
-
 #define SUBLCBP(word, w, alen, lcbp, bg_order, llr) \
   { \
     int _i, index = 0, a2n = 1, offset = 0; \
@@ -672,11 +671,11 @@ static void usage(char *format, ...) {
     "                              (see --patience and --hofract, below);\n"
     "                              overrides --nmotifs;\n"
     "                              default: %g\n"
+    "     --patience <patience>    quit after <patience> consecutive motifs exceed <pvt>;\n"
+    "                              default: %d\n"
     "     --nmotifs <nmotifs>      stop if <nmotifs> motifs have been output;\n"
     "                              overrides --pvt if > 0;\n"
     "                              default: quit when new motif p-values exceed <pvt>\n"
-    "     --patience <patience>    quit after <patience> consecutive motifs exceed <pvt>;\n"
-    "                              default: %d\n"
     "     --time <t>               quit before <t> CPU seconds consumed;\n"
     "                              default: no time limit\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
@@ -1322,6 +1321,7 @@ void set_multiseq_background(
   DEBUG_MSG(NORMAL_VERBOSE, "# Background:");
   for (i=0; i<alen; i++) DEBUG_FMT(NORMAL_VERBOSE, " %c %.3g", I2A(i), multiseq->background[i]);
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
+  DEBUG_FMT(NORMAL_VERBOSE, "# Background order: %d Background size: %d\n", multiseq->bg_order, bsize);
 
   // Free the temporary array.
   free_array(back);

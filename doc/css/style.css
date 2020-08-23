@@ -197,6 +197,17 @@ div.memesuitelogo h2, div.memesuitelogo h2:hover, div.memesuitelogo h2:active, d
   letter-spacing: -0.06em;
   color: black;
 }
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited,
+div.memesuitelogo h3, div.memesuitelogo h3:hover, div.memesuitelogo h3:active, div.memesuitelogo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.85em;
+  line-height: 1em;
+  letter-spacing: -0.06em;
+  color: black;
+}
 a div.prog_logo, a:hover div.prog_logo, a:active div.prog_logo {
   text-decoration: none;
 }
