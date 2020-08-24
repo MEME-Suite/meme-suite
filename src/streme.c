@@ -4256,19 +4256,21 @@ Model *find_best_model(
 	);
       } else {
 	// DE
-	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
 	  motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width, final_model->mmr, final_model->iter,
-	  final_model->gamma, final_model->pos_count, final_model->neg_count, 
+	  final_model->gamma, final_model->pos_count, final_model->neg_count,
 	  m2, e2, final_model->train_ratio, 
+          final_model->test_pos_count, final_model->test_neg_count,
 	  m4, e4, final_model->test_ratio
 	);
       }
     } else if (options->srch == SBM) {
       // DE only
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
 	motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
 	final_model->pos_count, final_model->neg_count, 
 	m2, e2, final_model->train_ratio, 
+        final_model->test_pos_count, final_model->test_neg_count,
 	m4, e4, final_model->test_ratio
       );
     }
