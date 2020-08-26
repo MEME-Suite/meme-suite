@@ -262,8 +262,6 @@ Sint read_fasta_to_multiseqs(
   }
   train_len += ntrain - 1;
   test_len += ntest ? ntest - 1 : 0;
-//FIXME
-fprintf(stderr, "ntrain = %d ntest = %d train_len %d test_len %d\n", ntrain, ntest, train_len, test_len);
 
   // Create and initialize the multiseq object(s).
   train_multiseq = (Multiseq *) calloc(1, sizeof(Multiseq));
@@ -324,8 +322,6 @@ fprintf(stderr, "ntrain = %d ntest = %d train_len %d test_len %d\n", ntrain, nte
     // Record the total length of the multiseq object.
     multiseq->totallength = (Uint) (newptr - multiseq->sequence);
   } // nseqs
-//FIXME
-fprintf(stderr, "train_len %d test_len %d\n", train_multiseq->totallength, test_multiseq ? test_multiseq->totallength : 0);
 
   // Free space.
   free(permuted_indices);
