@@ -444,7 +444,6 @@ int COMPINDEX[MAX_ALENGTH+1];
 // of the current letter given the Markov background model 
 // and subtract it from llr.
 //
-
 #define SUBLCBP(word, w, alen, lcbp, bg_order, llr) \
   { \
     int _i, index = 0, a2n = 1, offset = 0; \
@@ -672,11 +671,11 @@ static void usage(char *format, ...) {
     "                              (see --patience and --hofract, below);\n"
     "                              overrides --nmotifs;\n"
     "                              default: %g\n"
+    "     --patience <patience>    quit after <patience> consecutive motifs exceed <pvt>;\n"
+    "                              default: %d\n"
     "     --nmotifs <nmotifs>      stop if <nmotifs> motifs have been output;\n"
     "                              overrides --pvt if > 0;\n"
     "                              default: quit when new motif p-values exceed <pvt>\n"
-    "     --patience <patience>    quit after <patience> consecutive motifs exceed <pvt>;\n"
-    "                              default: %d\n"
     "     --time <t>               quit before <t> CPU seconds consumed;\n"
     "                              default: no time limit\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
@@ -1219,7 +1218,10 @@ void append_to_multiseq(
   addspace(totallength*sizeof(Uchar));
   // Copy the old sequence into the new space.
   memcpy(sequence, multiseq->sequence, multiseq->totallength*sizeof(Uchar));
-  if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
+//FIXME the sequence is malloced now.  Need to free the memory map in inputmultseq.c
+  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
+  free(multiseq->sequence);
+  
   multiseq->sequence = sequence;
   sequence += multiseq->totallength;
 
@@ -1322,6 +1324,7 @@ void set_multiseq_background(
   DEBUG_MSG(NORMAL_VERBOSE, "# Background:");
   for (i=0; i<alen; i++) DEBUG_FMT(NORMAL_VERBOSE, " %c %.3g", I2A(i), multiseq->background[i]);
   DEBUG_MSG(NORMAL_VERBOSE, "\n");
+  DEBUG_FMT(NORMAL_VERBOSE, "# Background order: %d Background size: %d\n", multiseq->bg_order, bsize);
 
   // Free the temporary array.
   free_array(back);
@@ -2727,46 +2730,6 @@ void shuffle_multiseq(
 } // shuffle_multiseq
 
 //
-// Split a multiseq into two parts.
-// Does not handle the descriptors.
-//
-void split_multiseq(
-  Multiseq *multiseq,			// multiseq to divide
-  Multiseq *multiseq1,			// main set
-  Multiseq *multiseq2,			// hold-out set
-  double fraction 			// put first fraction in multiseq1
-) {
-  Uint seqno;
-
-  // multiseq1 is the first fraction of the sequences.
-  INITARRAY(&(multiseq1->markpos), Uint);
-  multiseq1->startdesc = multiseq->startdesc;
-  INITARRAY(&(multiseq1->descspace), Uchar);
-  multiseq1->numofsequences = multiseq->numofsequences * fraction;
-  Uint *markposptr = PEEKARRAY(&multiseq->markpos, multiseq1->numofsequences, Uint);
-  multiseq1->totallength = *markposptr;
-  multiseq1->sequence = multiseq->sequence;
-  multiseq1->rcsequence = NULL;
-  multiseq1->originalsequence = NULL;
-  // multiseq2 is the remainder of the sequences.
-  INITARRAY(&(multiseq2->markpos), Uint);
-  multiseq2->startdesc = multiseq->startdesc + multiseq1->numofsequences;
-  INITARRAY(&(multiseq2->descspace), Uchar);
-  multiseq2->numofsequences = multiseq->numofsequences - multiseq1->numofsequences;
-  multiseq2->totallength = multiseq->totallength - multiseq1->totallength;
-  multiseq2->sequence = multiseq->sequence + multiseq1->totallength;
-  multiseq2->rcsequence = NULL;
-  multiseq2->originalsequence = NULL;
-
-  // There is no mark after final sequence.
-  for (seqno=0; seqno<multiseq->numofsequences-1; seqno++) {
-    Multiseq *dest = (seqno < multiseq1->numofsequences) ? multiseq1 : multiseq2;
-    Uint *pos = PEEKARRAY(&multiseq->markpos, seqno, Uint);
-    PUSHARRAY(&dest->markpos, Uint, 128, *pos);
-  }
-} // split_multiseq
-
-//
 // Read in positive and negative sequences.
 // Non-core letters are converted to SEPARATOR.
 // Create negative sequences by shuffling in none given.
@@ -2791,74 +2754,53 @@ Multiseq *read_pos_neg_seqs(
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
   int maxneg = options->maxneg;		// limit # of sequences in negative set; 0=all
   double hofract = options->hofract;	// size of test set
+  Multiseq *multiseq=NULL, *test_multiseq=NULL, *negmultiseq=NULL, *test_negmultiseq=NULL;
 
-  Multiseq *multiseq = (Multiseq *) calloc(1, sizeof(Multiseq));
-  Multiseq *test_multiseq = hofract > 0 ? (Multiseq *) calloc(1, sizeof(Multiseq)) : NULL;
-  Multiseq *negmultiseq = (Multiseq *) calloc(1, sizeof(Multiseq));
-  Multiseq *test_negmultiseq = hofract > 0 ? (Multiseq *) calloc(1, sizeof(Multiseq)) : NULL;
+  // Use shuffled positives if no negative file provided.
+  if (negfile == NULL && options->objfun == DE) negfile = posfile;
 
-  // Read in the training positive sequences.
-  if (read_fasta_to_multiseq(multiseq, 1-hofract, 0, posfile, alph) != 0) { 
+  // Read in the positive sequences.
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, posfile, alph) != 0) { 
     fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
-
-  // Create background model from ALL the positive sequences.
-  set_multiseq_background(options, multiseq, alph, do_rc);
-
-  // Read in the hold-out positive sequences.
-  int test_size = ROUND(hofract * multiseq->numofsequences / (1-hofract));
-  if (test_multiseq) {
-    if (test_size < MIN_HO_SIZE) {
-      // Skip hold-out set. Reread the ALL the positive sequences.
-      free(test_multiseq);
-      free(test_negmultiseq);
-      test_multiseq = test_negmultiseq = NULL;
-      freemultiseq(multiseq);
-      (void) read_fasta_to_multiseq(multiseq, 1, 0, posfile, alph);
-      DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", posfile, multiseq->numofsequences, 0);
-    } else {
-      // Read in hold-out sequences.
-      if (read_fasta_to_multiseq(test_multiseq, hofract, 0, posfile, alph) != 0) { 
-	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'.\n", posfile); 
-	exit(EXIT_FAILURE);
-      }
-      DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", 
-        posfile, multiseq->numofsequences, test_multiseq->numofsequences);
-      test_multiseq->npos = test_multiseq->numofsequences;
-      test_multiseq->pos_length = test_multiseq->totallength;
-      // Set the background model from ALL the positive sequences.
-      test_multiseq->bg_order = multiseq->bg_order;
-      test_multiseq->background = multiseq->background;
-      test_multiseq->lcbp = multiseq->lcbp;
-    }
+  // Check that the positive hold-out set was created if needed.
+  if (hofract > 0 && test_multiseq == NULL) {
+    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
+      "#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
   }
-  multiseq->npos = multiseq->numofsequences;
-  multiseq->pos_length = multiseq->totallength;
 
-  // Get the training negative sequences.
+  // Read in the negative sequences if needed.
   if (options->objfun == DE) {
-    // Read in the training negative sequences.
-    if (negfile == NULL) negfile = posfile;
-    if (read_fasta_to_multiseq(negmultiseq, (test_multiseq==NULL ? 1 : 1-hofract), maxneg, negfile, alph) != 0) { 
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, negfile, alph) != 0) { 
       fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
-    multiseq->nneg = negmultiseq->numofsequences;
-    // Shuffle the negative sequences if they are the positive sequences.
-    if (negfile == posfile) shuffle_multiseq(negmultiseq, kmer, SEPARATOR);
+    // Check that the negative hold-out set was created if needed and
+    // redo without hold-out sets if not.
+    if (hofract > 0 && test_multiseq != NULL && test_negmultiseq == NULL) {
+      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
+	"#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
+      // Reread both sets with hofract=0.
+      freemultiseq(multiseq);
+      freemultiseq(test_multiseq);
+      freemultiseq(negmultiseq);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, posfile, alph);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, negfile, alph);
+    }
+  }
 
-    // Read in the hold-out negative sequences.
-    if (test_multiseq) {
-      // Read in negative hold-out sequences.
-      if (read_fasta_to_multiseq(test_negmultiseq, hofract, 0, negfile, alph) != 0) { 
-	fprintf(stderr, "ERROR: Unable to read hold-out sequences from file '%s'.\n", negfile); 
-	exit(EXIT_FAILURE);
-      }
-      test_multiseq->nneg = test_negmultiseq->numofsequences;
-      // Shuffle the negative hold-out sequences if they are the positive hold-out sequences.
-      if (negfile == posfile) shuffle_multiseq(test_negmultiseq, kmer, SEPARATOR);
-    } 
+  // Finish up the multiseq objects.
+  DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", posfile, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences :0);
+  multiseq->npos = multiseq->numofsequences;
+  multiseq->pos_length = multiseq->totallength;
+  if (negmultiseq) multiseq->nneg = negmultiseq->numofsequences;
+  if (test_multiseq) {
+    test_multiseq->npos = test_multiseq->numofsequences;
+    test_multiseq->pos_length = test_multiseq->totallength;
+    if (test_negmultiseq) test_multiseq->nneg = test_negmultiseq->numofsequences;;
+  }
+  if (negmultiseq) {
     if (negfile != posfile) {
       DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences \"%s\" - training: %d hold-out: %d\n", 
 	negfile, negmultiseq->numofsequences, test_negmultiseq ? test_negmultiseq->numofsequences : 0);
@@ -2866,9 +2808,26 @@ Multiseq *read_pos_neg_seqs(
       DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positives (kmer=%d) - training: %d hold-out: %d\n",
 	kmer, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
     }
+  }
+  
+  // Shuffle the negative sequences if they are the positive sequences.
+  if (negfile == posfile) { 
+    shuffle_multiseq(negmultiseq, kmer, SEPARATOR);
+    if (test_multiseq) shuffle_multiseq(test_negmultiseq, kmer, SEPARATOR);
+  }
 
-    // Append the training negative sequences to the training positive sequences
-    // trimming the negatives if they have longer average length.
+  // Create background model from ALL the positive sequences.
+  set_multiseq_background(options, multiseq, alph, do_rc);
+  if (test_multiseq) {
+    // Set the background model in the test set from ALL the positive sequences.
+    test_multiseq->bg_order = multiseq->bg_order;
+    test_multiseq->background = multiseq->background;
+    test_multiseq->lcbp = multiseq->lcbp;
+  } 
+
+  // Append the training negative sequences to the training positive sequences
+  // trimming the negatives if they have longer average length.
+  if (negmultiseq) {
     append_to_multiseq(multiseq, negmultiseq, False);
     freemultiseq(negmultiseq);
     // Append the hold-out negative sequences to the hold-out training positive sequences.
@@ -2877,28 +2836,12 @@ Multiseq *read_pos_neg_seqs(
       freemultiseq(test_negmultiseq);
     }
   } else {
-    // Copy the original sequences (which may be memory mapped).
-    Uchar *sequence = (Uchar *) malloc(multiseq->totallength * sizeof(Uchar));
-    memcpy(sequence, multiseq->sequence, multiseq->totallength * sizeof(Uchar));
-    if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
-    multiseq->sequence = sequence;
     multiseq->nneg = 0;
     multiseq->neg_length = 0;
     if (test_multiseq) {
-      // Copy the original hold-out sequences (which may be memory mapped).
-      Uchar *sequence = (Uchar *) malloc(test_multiseq->totallength * sizeof(Uchar));
-      memcpy(sequence, test_multiseq->sequence, test_multiseq->totallength * sizeof(Uchar));
-      if (DELETEMEMORYMAP(test_multiseq->sequence) != 0) FREESPACE(test_multiseq->sequence);
-      test_multiseq->sequence = sequence;
       test_multiseq->nneg = 0;
       test_multiseq->neg_length = 0;
     }
-  } // get negative sequences
-
-  // Check if hold-out set was not created even though requested.
-  if (hofract > 0 && test_multiseq == NULL) {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
-      "#   would have had only %d sequences (minimum=%d).\n",  test_size, MIN_HO_SIZE);
   }
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
@@ -3355,8 +3298,8 @@ void score_model_pssm(
 //
 // Compare two evaluated seed objects in increasing wgt_log_pvalue order.
 // This function returns
-//   1 if s1->wgt_log_pvalue < s2->wgt_log_pvalue,
-//   -1 if s1->wgt_log_pvalue > s2->wgt_log_pvalue,
+//   1 if s1->wgt_log_pvalue > s2->wgt_log_pvalue,
+//   -1 if s1->wgt_log_pvalue < s2->wgt_log_pvalue,
 // Break ties by preferring wider motifs, wider initial widths and larger mmr.
 //
 int compare_evaluated_seeds(
@@ -3377,13 +3320,8 @@ int compare_evaluated_seeds(
     return(+1);
   } else if (s1->seed->max_width > s2->seed->max_width) {
     return(-1);
-  //} else if (s1->mmr < s2->mmr) {
-  //  return(+1);
-  //} else if (s1->mmr > s2->mmr) {
-  //  return(-1);
   } else {
     return(strncmp((char *) s2->seed->head, (char *) s1->seed->head, s1->width));
-    //return(s1-s2);
   }
 } // compare_evaluated_seeds
 
@@ -4256,19 +4194,21 @@ Model *find_best_model(
 	);
       } else {
 	// DE
-	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d mmr %g iter %d gamma %g pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
 	  motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width, final_model->mmr, final_model->iter,
-	  final_model->gamma, final_model->pos_count, final_model->neg_count, 
+	  final_model->gamma, final_model->pos_count, final_model->neg_count,
 	  m2, e2, final_model->train_ratio, 
+          final_model->test_pos_count, final_model->test_neg_count,
 	  m4, e4, final_model->test_ratio
 	);
       }
     } else if (options->srch == SBM) {
       // DE only
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
+      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f\n\n", 
 	motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
 	final_model->pos_count, final_model->neg_count, 
 	m2, e2, final_model->train_ratio, 
+        final_model->test_pos_count, final_model->test_neg_count,
 	m4, e4, final_model->test_ratio
       );
     }

@@ -22,7 +22,7 @@
     <div class="prog_logo">
       <img src="images/streme_icon.png" alt="STREME Logo">
       <h1>STREME</h1>
-      <h2>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h2>
+      <h3>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h3>
     </div>
 
     <div style='display:inline' id='man_web_button'>
@@ -47,11 +47,6 @@
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
-      <div class="indent">
-        <br>
-        See these <a href="#examples">examples</a> of how
-        to use STREME.</p>
-      </div>
 
       <h3>Input</h3>
       <div class="indent">
@@ -89,10 +84,9 @@
 	  that <i>approximately</i> describes the motif, prefixed by 
           a number from 1 to the number of motifs found, e.g., "1-CCACYAGT".  
           Motif names are intended to be mnemonic only, and are not 
-	  intended to be used for searching sequences for matches; use the 
-	  position-specific probability matrix (PSPM) contained in each of 
-          the STREME output file formats for that purpose 
-	  via programs such as FIMO and MAST.  
+	  intended to be used for searching sequences for matches; to
+	  search for matches to STREME motifs, use a STREME output file
+          as input to a motif scanning program such as FIMO and MAST.  
         </p>
 
       </div>
@@ -135,6 +129,9 @@
               <td>The name of a file containing control (negative) sequences in 
 		  <a href="fasta-format.html">FASTA format</a>.
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
+		  If the average length of the control sequences is longer than that of
+		  the positive sequences, STREME trims the control sequences so that both
+		  sets have the same average length.
               </td>
               <td>If you do not provide control sequences, STREME creates them by shuffling a copy
 		  of each primary sequence, preserving the frequencies of words of length <span class="pdat">k</span>
@@ -217,10 +214,10 @@
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
             </tr>
             <tr>
-              <td class="popt">--time</td><td><span class="pdat">t</span></td>
+              <td class="popt">--time</td><td><span class="pdat">maxt</span></td>
               <td>STREME will stop searching for motifs if it has found at least
                 1 motif and it estimates that finding any more will cause the
-                total running time to exceed <span class="pdat">t</span> CPU seconds.
+                total running time to exceed <span class="pdat">maxt</span> CPU seconds.
               </td>
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
             </tr>
@@ -250,20 +247,20 @@
             </tr>
             <tr>
               <td class="popt">--neval</td><td><span class="pdat">neval</span></td>
-              <td>The number of seed words of each width from 3 <span class="pdat">maxw</span>
-                to on which to evaluate for enrichment of approximate matches.</td>
+              <td>The number of seed words of each width from 3 to <span class="pdat">maxw</span>
+                to evaluate for enrichment of approximate matches.</td>
               <td>20</td>
             <tr>
               <td class="popt">--nref</td><td><span class="pdat">nref</span></td>
-              <td>The number of seed words of each width from <span class="pdat">minw</span> 
-	        <span class="pdat">maxw</span> to convert to motifs and optimize using
-		an iterative refinement algorithm.</td>
+              <td>The number of seed words of each width
+                from <span class="pdat">minw</span> to <span class="pdat">maxw</span> 
+                to convert to motifs and optimize using an iterative refinement algorithm.</td>
               <td>4</td>
             </tr>
             <tr>
               <td class="popt">--niter</td><td><span class="pdat">niter</span></td>
-              <td>Each selected seed word is refined for up to <span class="pdat">niter</span> 
-                iterations or until convergence, which ever comes first.
+              <td>The iterative refinement algorithm is run for <span class="pdat">niter</span> 
+                iterations, or until convergence, which ever comes first.
               </td>
               <td>20</td>
             </tr>
@@ -309,7 +306,9 @@
 	      STREME uses the tree to efficiently
 	      evaluate all seed words of length up the maximum motif width,
 	      computing the <i>p</i>-value of each such word's relative enrichment 
-	      in the primary sequences using the Fisher Exact test.
+	      in the primary sequences using the Fisher Exact test. (Note: STREME
+	      will use the Binomial test instead of the Fisher Exact test if
+	      the primary and control sequences have different average lengths.)
 	    </p>
 	  </li> 
 	  <li><b>Motif Refinement.</b>
@@ -322,6 +321,7 @@
 	      site in each sequence.  The primary and control sequences are then sorted
 	      by the log-likelihood score of their best site, and the score threshold
 	      that optimizes the <i>p</i>-value of the Fisher Exact test is found.
+	      (See remark above concerning the use of the Binomial test.)
 	      The iteration ends by estimating a new version of the motif
 	      from the single best site in each primary sequence whose
 	      score is above the optimal threshold.  This new motif is 
@@ -336,6 +336,7 @@
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
 	      primary and control sequences) to classify the holdout set sequences,
 	      and then applying the Fisher Exact test to the classification.
+	      (See remark above concerning the use of the Binomial test.)
 	      Classification is based on the best match to the motif in each
 	      sequence (on either strand when the alphabet is complementable).
 	    </p>
