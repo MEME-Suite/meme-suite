@@ -1146,9 +1146,8 @@ void append_rc_to_multiseq (Multiseq *multiseq)
   Uint totallength = 2 * multiseq->totallength + 1;
   // Make space for the description pointers
   multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences);
-  // Double the size of the sequence (original may be memory mapped).
+  // Double the size of the sequence.
   multiseq->sequence = realloc(multiseq->sequence, totallength * sizeof(Uchar));
-  addspace(multiseq->totallength*sizeof(Uchar));
   Uchar *sequence = multiseq->sequence;
   // Append the reverse complement of the sequences.
   Uchar *original = sequence;
@@ -1213,13 +1212,10 @@ void append_to_multiseq(
   }
 
   // Append the new sequences.
-  // Increase the size of the sequence (original may be memory mapped).
+  // Increase the size of the sequence.
   Uchar *sequence = (Uchar *) malloc((totallength) * sizeof(Uchar));
-  addspace(totallength*sizeof(Uchar));
   // Copy the old sequence into the new space.
   memcpy(sequence, multiseq->sequence, multiseq->totallength*sizeof(Uchar));
-//FIXME the sequence is malloced now.  Need to free the memory map in inputmultseq.c
-  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
   free(multiseq->sequence);
   
   multiseq->sequence = sequence;
@@ -4322,7 +4318,7 @@ void cleanup(
   // Free the p-value cache.
   if (options->objfun == DE) {
     int i, j;
-    for (i=0; i<=options->cache_length; i++) {
+    for (i=0; i<options->cache_length; i++) {
       free(options->pv_cache[i]);
     }
     free(options->pv_cache);

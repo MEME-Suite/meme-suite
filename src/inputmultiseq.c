@@ -4,12 +4,12 @@
 #include <limits.h>
 #include "st_multidef.h"
 
-#define STORESTARTDESC(multiseq)\
-  if ((multiseq)->numofsequences >= allocatedstartdesc) {\
+#define STORESTARTDESC(multiseq, nseqs)\
+  if ((nseqs) >= allocatedstartdesc) {\
     allocatedstartdesc += 128;\
     (multiseq)->startdesc = ALLOCSPACE((multiseq)->startdesc,Uint,allocatedstartdesc);\
   }\
-  (multiseq)->startdesc[(multiseq)->numofsequences] = (multiseq)->descspace.nextfreeUchar
+  (multiseq)->startdesc[nseqs] = (multiseq)->descspace.nextfreeUchar
 
 #define KEEPSEQUENCE(seqno, keep_fraction, keep_most, keep_mod) \
   (((keep_fraction)==1) ? 1 : ((keep_most) ? ((seqno) % (keep_mod) != 0) : ((seqno) % (keep_mod) == 0)))
@@ -287,12 +287,14 @@ Sint read_fasta_to_multiseqs(
   // Concatenate the sequences into the multiseq object(s) in shuffled order,
   // putting the first ntrain into the training set..
   //
+  int i_seq = 0;		// For allocating space for IDs
   for (i=0; i<nseqs; i++) {
     // The first ntrain (shuffled order) sequences are training; rest are test.
     Multiseq *multiseq = (i < ntrain) ? train_multiseq : test_multiseq;
     if (i==0 || i==ntrain) { 	// start train or test sequences?
       newptr = multiseq->sequence;
       allocatedstartdesc = 0;
+      i_seq = 0;
     }
     j = permuted_indices[i];
     sptr = *(PEEKARRAY(&seqptrs, j, Seqptr));
@@ -301,7 +303,8 @@ Sint read_fasta_to_multiseqs(
       STOREINARRAY(&multiseq->descspace, Uchar, 4096, sptr.id[j]);
     }
     STOREINARRAY(&multiseq->descspace, Uchar, 4096, (Uchar) '\n');
-    STORESTARTDESC(multiseq);
+    STORESTARTDESC(multiseq, i_seq);
+    i_seq++;
     // Place the separator and store the markpos (except for first sequence).
     if (i != 0 && i != ntrain) {
       STOREINARRAY(&multiseq->markpos, Uint, 128, (Uint) (newptr - multiseq->sequence));
@@ -394,7 +397,7 @@ Sint scanmultiplefastafile (
       }
     } else {
       if (*inputptr == FASTASEPARATOR) {
-        STORESTARTDESC(multiseq);
+        STORESTARTDESC(multiseq, multiseq->numofsequences);
         if (multiseq->numofsequences > 0) {
           STOREINARRAY (&multiseq->markpos, 
                         Uint,
@@ -424,7 +427,7 @@ Sint scanmultiplefastafile (
       } // ! FASTASEPARATOR
     } // ! indesc
   } // inptr
-  STORESTARTDESC(multiseq);
+  STORESTARTDESC(multiseq, multiseq->numofsequences);
   if (multiseq->numofsequences == 0) {
     fprintf(stderr, "Error: no sequences in multiple FASTA file");
     return -2;
