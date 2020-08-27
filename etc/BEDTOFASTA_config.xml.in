@@ -9,26 +9,9 @@
     <types>
       <untaggedParams>
         <param>
-          <id>bed</id>
-          <paramType>FILE</paramType>
-          <ioType>INPUT</ioType>
-          <required>true</required>
-          <textDesc>BED File</textDesc>
-        </param>
-        <param>
           <id>genome</id>
           <paramType>STRING</paramType>
           <textDesc>Filename of Genome FASTA</textDesc>
-        </param>
-        <param>
-          <id>index</id>
-          <paramType>STRING</paramType>
-          <textDesc>Filename of Genome Index</textDesc>
-        </param>
-        <param>
-          <id>output</id>
-          <paramType>STRING</paramType>
-          <textDesc>Filename of output FASTA file</textDesc>
         </param>
       </untaggedParams>
       <groups>

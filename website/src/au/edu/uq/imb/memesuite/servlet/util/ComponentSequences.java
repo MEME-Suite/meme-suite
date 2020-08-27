@@ -406,6 +406,12 @@ public class ComponentSequences extends PageComponent {
       Set<AlphStd> dbAlphs;
       dbAlphs = EnumSet.noneOf(AlphStd.class);
       dbAlphs.add(AlphStd.DNA);
+      Part part = request.getPart(prefix + "_" + source);
+      if (part == null || part.getSize() == 0) {
+        feedback.whine("No " + fieldName + " provided.");
+        return null; // no sequences submitted
+      }
+      name.setOriginalName(getPartFilename(part));
       try {
         listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
       } catch (NumberFormatException e) {
@@ -427,7 +433,25 @@ public class ComponentSequences extends PageComponent {
       } catch (SQLException e) {
         throw new ServletException(e);
       }
-      return dbFile;
+      InputStream in = null;
+      File file = null;
+      OutputStream out = null;
+      boolean success = false;
+      try {
+        in  = new BufferedInputStream(part.getInputStream());
+        file = File.createTempFile("loci", ".bed");
+        file.deleteOnExit();
+      } catch (Exception e) {
+        // ignore
+      } finally {
+        closeQuietly(in);
+        closeQuietly(out);
+        if (file != null && !success) {
+          if (!file.delete()) file.deleteOnExit();
+        }
+      }
+      BedDataSource bedDataSource = new BedDataSource(file, name, dbFile);
+      return bedDataSource;
     }
     else { // database
       long listingId, edition;

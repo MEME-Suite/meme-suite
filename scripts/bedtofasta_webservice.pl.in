@@ -18,7 +18,7 @@ use Getopt::Long qw(:config permute auto_help);
 use Pod::Usage;
 # load custom perl libraries
 use lib qw(@PERLLIBDIR@);
-use StatusPage qw(arg_checks opt_uploaded opt_db opt_number);
+use StatusPage qw(arg_checks opt_uploaded opt_db opt_safe);
 # constants
 my $bin_dir = '@BINDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
@@ -28,10 +28,21 @@ my $genome_filename;
 my $index_filename;
 my $output_filename;
 #status page
-my $status = new StatusPage('bed-to-fasta', \@ARGV);
+my $status = new StatusPage('BEDTOFASTA', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
+my $opts_ok = do {
+  local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
+  GetOptions(
+    '<>' => arg_checks(
+      opt_uploaded(\$bed_filename),
+      opt_db(\$genome_filename, $fasta_db_dir, 'db'),
+      opt_db(\$index_filename, $fasta_db_dir, 'db'),
+      opt_safe(\$output_filename)
+    )
+  );
+};
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No BED filename provided.") unless $bed_filename;
 push(@arg_errors, "No genome filename provided.") unless $bed_filename;
@@ -45,6 +56,7 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('bed', $bed_filename, 'Input bed file');
+$status->add_file('genome', $genome_filename, 'Genome FASTA file');
 $status->add_file('fasta', $output_filename, 'Output FASTA');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');

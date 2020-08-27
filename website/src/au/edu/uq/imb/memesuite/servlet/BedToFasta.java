@@ -33,12 +33,13 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     public String email;
     public String description;
     public SequenceInfo sequences;
-    public SequencePrior priors;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
-      out.property("sequences", sequences);
+      out.property("bedfile", sequences);
+      out.property("genome", sequences);
+      out.property("index", sequences);
       out.endObject();
     }
 
@@ -62,7 +63,7 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     //    bedtofasta_webservice <loci> <db seqs>
     //
       StringBuilder args = new StringBuilder();
-      addArgs(args, ((SequenceDB) sequences).getSequenceName());
+      addArgs(args, ((BedDataSource) sequences).getSequenceName());
       return args.toString();
     }
   
@@ -140,10 +141,9 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
   @Override
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
-    // setup default file names
     FileCoord namer = new FileCoord();
-    FileCoord.Name lociName = namer.createName("loci.bed");
-    FileCoord.Name sequencesName = namer.createName("sequences.fa");
+    FileCoord.Name bedfileName = namer.createName("loci.bed");
+    // setup default file names
     namer.createName("description");
     namer.createName("uuid");
     Alph alph = null;
@@ -152,8 +152,7 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the sequences
-    data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
-    data.priors = sequences.getPrior(request);
+    data.sequences = sequences.getSequences(alph, bedfileName, request, feedback);
     return data;
   }
 }

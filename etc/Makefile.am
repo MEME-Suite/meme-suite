@@ -12,6 +12,7 @@ DATABASE_FILES = \
 
 SOURCE_CONFIG_FILES = \
   AME_config.xml.in \
+	BEDTOFASTA_config.xml.in \
   CENTRIMO_config.xml.in \
   DREME_config.xml.in \
   FIMO_config.xml.in \
@@ -29,6 +30,7 @@ SOURCE_CONFIG_FILES = \
 
 BUILT_CONFIG_FILES = \
   AME_$(VERSION).xml \
+  BEDTOFASTA_$(VERSION).xml \
   CENTRIMO_$(VERSION).xml \
   DREME_$(VERSION).xml \
   FIMO_$(VERSION).xml \
