@@ -390,14 +390,14 @@ var SequenceInput = function(container, options) {
     me._fire_sequences_checked_event();
   });
   // get the BED file related parts
-  this.bedfile_surround = this.container.querySelector("span.bed_file");
-  this.bedfile_indicator = this.bedfile_surround.querySelector("span.indicator");
-  this.bedfile_input = this.bedfile_surround.querySelector("input");
-  this.bedfile_popup = this.bedfile_surround.querySelector("div.popup");
+  this.bed_file_surround = this.container.querySelector("span.bed_file");
+  this.bed_file_indicator = this.bed_file_surround.querySelector("span.indicator");
+  this.bed_file_input = this.bed_file_surround.querySelector("input");
+  this.bed_file_popup = this.bed_file_surround.querySelector("div.popup");
   this.bed_file_source = container.querySelector("select.bed_file_source");
   this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
   this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
-  this.bedfile_dbh = new FIH(this.bedfile_surround, this.bedfile_indicator, this.bedfile_popup, options, function() {
+  this.bed_file_dbh = new FIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
     me._fire_sequences_checked_event();
   });
   // get the database related parts
@@ -425,7 +425,7 @@ var SequenceInput = function(container, options) {
   }
 
   // create a list of submittable fields so we can disable the ones we are not using
-  this.submittables = [this.text_area, this.file_input, this.bedfile_input];
+  this.submittables = [this.text_area, this.file_input, this.bed_file_input];
   if (this.db_listing != null) this.submittables.push(this.db_listing);
   if (this.db_version != null) this.submittables.push(this.db_version);
   if (this.db_priors != null) this.submittables.push(this.db_priors);
@@ -447,7 +447,7 @@ var SequenceInput = function(container, options) {
   this._source_update();
   this._text_update();
   this._file_update();
-  this._bedfile_update();
+  this._bed_file_update();
   // add listeners
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
@@ -467,8 +467,15 @@ var SequenceInput = function(container, options) {
     me._file_update();
   }, false);
   // detect BED file changes
-  this.bedfile_input.addEventListener('change', function() {
-    me._bedfile_update();
+  this.bed_file_input.addEventListener('change', function() {
+    me._bed_file_update();
+  }, false);
+  // detect BED genome changes
+  this.bed_file_source.addEventListener('change', function() {
+    me._bed_file_source_update();
+  }, false);
+  this.bed_file_db_listing.addEventListener('change', function() {
+    me._load_bed_file_versions(+me.bed_file_db_listing.value)
   }, false);
   // detect db changes
   if (this.db_listing != null) {
@@ -552,8 +559,8 @@ SequenceInput.prototype.check = function(restrict_alphabets) {
       exists = this.file_input.value.length > 0;
       handler = this.file_dbh;
     } else if (source == "bedfile") {
-      exists = this.bedfile_input.value.length > 0;
-      handler = this.bedfile_dbh;
+      exists = this.bed_file_input.value.length > 0;
+      handler = this.bed_file_dbh;
     } else if (source == "embed") {
       exists = true;
       handler = this.embed_handler;
@@ -625,8 +632,8 @@ SequenceInput.prototype.reset = function() {
   this.timer = null;
   this.file_input.value = "";
   this.file_dbh.reset();
-  this.bedfile_input.value = "";
-  this.bedfile_dbh.reset();
+  this.bed_file_input.value = "";
+  this.bed_file_dbh.reset();
   this.text_area.value = "";
   this.text_dbh.reset();
   if (this.db_listing != null) this._clear_select(this.db_listing);
@@ -729,8 +736,8 @@ SequenceInput.prototype._source_update = function() {
     this.file_input.disabled = false;
     this._file_validate();
   } else if (source == "bedfile") {
-    this.bedfile_input.disabled = false;
-    this._bedfile_validate();
+    this.bed_file_input.disabled = false;
+    this._bed_file_validate();
     this._bed_file_load_listings();
   } else if (source == "db") {
     // the db hidden inputs will be enabled by the _load_listings command
@@ -821,15 +828,15 @@ SequenceInput.prototype._file_validate = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bedfile_validate = function() {
+SequenceInput.prototype._bed_file_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
-  if (!(file = this.bedfile_input.files[0])) {
-    this.bedfile_dbh.clear_indicators();
+  if (!(file = this.bed_file_input.files[0])) {
+    this.bed_file_dbh.clear_indicators();
     substitute_classes(this.container, ["dna"], []);
     return;
   }
-  this.bedfile_dbh.configure(this.options);
+  this.bed_file_dbh.configure(this.options);
   this.set_expected_alphabet(AlphStd.DNA);
 };
 
@@ -846,11 +853,19 @@ SequenceInput.prototype._file_update = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bedfile_update = function() {
+SequenceInput.prototype._bed_file_update = function() {
   "use strict";
   if (this.source.value == "bedfile") {
-    this._bedfile_validate();
+    this._bed_file_validate();
   }
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._bed_file_source_update = function() {
+  "use strict";
+  _bed_file_load_listings();
 };
 
 /******************************************************************************
@@ -1049,8 +1064,6 @@ SequenceInput.prototype._load_bed_file_versions = function(listing_id) {
     }
     // re-enable the list
     list.disabled = false;
-    me._update_db_alphabets();
-    me._load_priors();
   }, false);
   request.open("GET", url, true);
   request.send();

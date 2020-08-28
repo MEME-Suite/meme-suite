@@ -370,6 +370,14 @@ public final class SQL {
      "AND tblSequenceFile.alphabet = 2\n" +
      "AND tblSequenceFile.listingId = tblListing.id";
 
+  public static final String SELECT_UCSC_MAMMAL_DNA_FASTA_FILES =
+   "SELECT tblSequenceFile.id, tblSequenceFile.fileSeq, tblSequenceFile.fileSeqIndex\n" +
+   "FROM tblCategory, tblListing, tblSequenceFile\n" +
+   "WHERE tblCategory.name LIKE 'UCSC Mammal Genomes' \n" +
+     "AND tblListing.CategoryId = tblCategory.id\n" +
+     "AND tblSequenceFile.alphabet = 2\n" +
+     "AND tblSequenceFile.listingId = tblListing.id";
+
   public static final String UPDATE_FASTA_INDEX_FILE =
    "UPDATE tblSequenceFile SET fileSeqIndex = ? WHERE tblSequenceFile.id = ?";
 
