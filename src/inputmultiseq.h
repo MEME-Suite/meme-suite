@@ -10,18 +10,10 @@ Sint read_fasta_to_multiseqs(
   Multiseq **test_multiseq_ptr, // the test sequences           // OUT
   double hofract,               // put this fraction of sequences in test_multiseq
   int min_ho_size,              // minimum allowed number of test sequences
+  BOOL use_rc,			// ensure results are independent of strand
   char *filename,               // the FASTA file name to read from
-  ALPH_T *alph                  // MEME-style alphabet
-);
-
-Sint read_fasta_to_multiseq(
-  Multiseq *subjectmultiseq,
-  double keep_fraction,			// fraction of seqs to keep
-					// calling with keep_fraction, then with
-					// 1-keep_fraction returns DISTINCT sets
-  int max_keep,				// maximum number of seqs to keep; 0=all
-  char *subjectfile,                    // input file
-  ALPH_T *alph                          // MEME-style alphabet
+  ALPH_T *alph,                 // MEME-style alphabet
+  Uchar *compalph               // lookup table of letter complements
 );
 
 Sint pos2pospair(

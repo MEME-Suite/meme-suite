@@ -1145,7 +1145,7 @@ void append_rc_to_multiseq (Multiseq *multiseq)
   Uint numofsequences = 2 * multiseq->numofsequences;
   Uint totallength = 2 * multiseq->totallength + 1;
   // Make space for the description pointers
-  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences);
+  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences+1);
   // Double the size of the sequence.
   multiseq->sequence = realloc(multiseq->sequence, totallength * sizeof(Uchar));
   Uchar *sequence = multiseq->sequence;
@@ -1204,7 +1204,7 @@ void append_to_multiseq(
     Uchar *new_char_ptr = PEEKARRAY(&multiseq2->descspace, i, Uchar);
     PUSHARRAY(&multiseq->descspace, Uchar, 128, *new_char_ptr);
   }
-  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences);
+  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences+1);
   Uint *startdesc = multiseq->startdesc;
   startdesc += multiseq->numofsequences;
   for (i=0; i<multiseq2->numofsequences; i++) {
@@ -2523,8 +2523,8 @@ Sbmdata *score_based_matching(
 
     // Check that there are words of width w.
     if (num_matching_nodes == 0) {
-       model->matches = NULL;
-       model->nmatches = 0;
+      model->matches = NULL;
+      free(sites[w]);
       continue;
     }
 
@@ -2581,7 +2581,9 @@ Sbmdata *score_based_matching(
       neg_matches += added_neg_matches;
 
       // Skip this node if it is not a ZOOPS site.
-      if (added_pos_matches == 0 && added_neg_matches == 0) continue;
+      if (added_pos_matches == 0 && added_neg_matches == 0) {
+        continue;
+      }
 
       // Add this site to the list for this width.
       Site *site = &(sites[w][nsites[w]++]);
@@ -2657,6 +2659,7 @@ Sbmdata *score_based_matching(
     } else {
       // Free the sites of width w if we are not returning them.
       free(sites[w]);
+      model->matches = NULL;
     }
 
     // Update the return data.
@@ -2756,7 +2759,7 @@ Multiseq *read_pos_neg_seqs(
   if (negfile == NULL && options->objfun == DE) negfile = posfile;
 
   // Read in the positive sequences.
-  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, posfile, alph) != 0) { 
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, posfile, alph, COMPALPH) != 0) { 
     fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
@@ -2768,7 +2771,7 @@ Multiseq *read_pos_neg_seqs(
 
   // Read in the negative sequences if needed.
   if (options->objfun == DE) {
-    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, negfile, alph) != 0) { 
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, negfile, alph, COMPALPH) != 0) { 
       fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
@@ -2781,8 +2784,8 @@ Multiseq *read_pos_neg_seqs(
       freemultiseq(multiseq);
       freemultiseq(test_multiseq);
       freemultiseq(negmultiseq);
-      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, posfile, alph);
-      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, negfile, alph);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, posfile, alph, COMPALPH);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, negfile, alph, COMPALPH);
     }
   }
 
@@ -3119,6 +3122,10 @@ void score_model_pssm(
         if (bg_order > 0) SUBLCBP(word, i, alen, lcbp, bg_order, score);
         if (do_rc) {
 	  Uint rc_aindex = A2I(rc_word[i]);
+          if (rc_aindex == alen) {		// Check for SEPARATOR.
+            i = w - i - 1;
+            break;
+          }
 	  rc_score += model->pssm[rc_aindex][i];
           if (bg_order > 0) SUBLCBP(rc_word, i, alen, lcbp, bg_order, rc_score);
         }
@@ -3884,7 +3891,7 @@ void sbm_nested_subset_enrichment(
 
     // Free the original model's sites.
     free(model->matches);
-    model->nmatches = 0;
+    model->matches = NULL;
 
     // Replace contents of model with contents of best nested model if it is better.
     if (best_nested_model.train_log_pvalue < model->train_log_pvalue) {
@@ -3998,14 +4005,18 @@ Model *sbm_refinement(
     asprintf(&key, "%*.*s", w, w, search_word);
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_words);
     if (hte) {			// search word already in hash table
+      free(key);
       continue;
     } else {			// search word not in hash table
       // Only evaluate nref evaluated seeds of each width.
-      if (--n_evaluated_seeds[w] < 0) continue;
+      if (--n_evaluated_seeds[w] < 0) {
+        free(key);
+        continue;
+      }
       num_refined_seeds++;
       hash_insert_str(key, ht_words);
+      free(key);
     }
-    free(key);
 
     // Fix the model width.
     model->width = w;
@@ -4128,6 +4139,12 @@ Model *find_best_model(
   model->neg_count = 0;
   model->test_pos_count = 0;
   model->test_neg_count = 0;
+  model->seed = NULL;
+  model->consensus = NULL;
+  model->exp_pr_bkg = NULL;
+  model->consensus = NULL;
+  model->matches = NULL;
+  model->nmatches = 0;
 
   // Initialize the search state.
   Searchstate srch_state;
@@ -4273,6 +4290,7 @@ void erase_matches(
 
   // Free the list of matching sites
   free(model->matches);
+  model->matches = NULL;
 } // erase_matches
 
 void free_suffix_tree(
@@ -4842,7 +4860,6 @@ int main(int argc, char *argv[])
   for (i=0; i<n_found_motifs; i++) free(models[i]);
   free(models);
   cleanup(&options, multiseq, test_multiseq);
-  
 
   // Print runtime statistics.
   PRINT_STATS(options.text_output, options.commandline);

@@ -65,10 +65,12 @@ PROGS = \
   mcast \
   momo \
   streme \
-  enr \
   spamo \
   tgene \
   tomtom
+
+# FIXME fix enr to work with new FASTA reader
+# enr
 
 UTILITIES = \
   alphtype \
