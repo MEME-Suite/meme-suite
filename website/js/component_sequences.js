@@ -865,7 +865,7 @@ SequenceInput.prototype._bed_file_update = function() {
  ******************************************************************************/
 SequenceInput.prototype._bed_file_source_update = function() {
   "use strict";
-  _bed_file_load_listings();
+  this._bed_file_load_listings();
 };
 
 /******************************************************************************
