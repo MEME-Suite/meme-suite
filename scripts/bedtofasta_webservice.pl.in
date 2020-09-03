@@ -67,7 +67,7 @@ unless ($opts_ok) {
 # create the symlink to the databases
 symlink($fasta_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
-my @cleanup_files = ('db');
+my @cleanup_files = ();
 $status->set_cleanup(
   sub {
     foreach my $file (@cleanup_files) {
