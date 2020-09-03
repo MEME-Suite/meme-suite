@@ -24,7 +24,12 @@ public class LociDataSource extends NamedFileDataSource implements LociInfo {
 
   @Override
   public long getLociCount() {
-    return this.stats.getLociCount();
+    if (stats != null) {
+      return this.stats.getLociCount();
+    }
+    else {
+      return 0;
+    }
   }
 
   @Override

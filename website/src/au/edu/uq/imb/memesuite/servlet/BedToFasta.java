@@ -2,7 +2,6 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
-import au.edu.uq.imb.memesuite.db.SequencePrior;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -32,12 +31,13 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
+    public LociDataSource loci;
     public SequenceInfo sequences;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
-      out.property("bedfile", sequences);
+      out.property("bedfile", loci);
       out.property("genome", sequences);
       out.property("index", sequences);
       out.endObject();
@@ -63,25 +63,23 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     //    bedtofasta_webservice <loci> <db seqs>
     //
       StringBuilder args = new StringBuilder();
-      addArgs(args, ((BedDataSource) sequences).getSequenceName());
+      addArgs(args, loci.getName());
+      addArgs(args, ((SequenceDB) sequences).getSequenceName());
       return args.toString();
     }
   
     @Override
     public List<DataSource> files() {
       ArrayList<DataSource> list = new ArrayList<DataSource>();
-      if (sequences != null && sequences instanceof SequenceDataSource) {
-        list.add((SequenceDataSource) sequences);
-      }
+      if (loci != null) list.add(loci);
       return list;
     }
   
     @Override
     public void cleanUp() {
-      if (sequences != null && sequences instanceof SequenceDataSource) {
-        if (!((SequenceDataSource) sequences).getFile().delete()) {
-          logger.log(Level.WARNING, "Unable to delete temporary file " +
-              ((SequenceDataSource) sequences).getFile());
+      if (loci != null) {
+        if (!loci.getFile().delete()) {
+          logger.log(Level.WARNING, "Unable to delete temporary file " + loci.getFile());
         }
       }
     }
@@ -142,7 +140,7 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
   protected Data checkParameters(FeedbackHandler feedback,
       HttpServletRequest request) throws IOException, ServletException {
     FileCoord namer = new FileCoord();
-    FileCoord.Name bedfileName = namer.createName("loci.bed");
+    FileCoord.Name bedFileName = namer.createName("loci.bed");
     // setup default file names
     namer.createName("description");
     namer.createName("uuid");
@@ -151,8 +149,10 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     // get the job details
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
+    // get the BED info
+    data.loci = sequences.getLoci(bedFileName, request, feedback);
     // get the sequences
-    data.sequences = sequences.getSequences(alph, bedfileName, request, feedback);
+    data.sequences = sequences.getSequences(alph, null, request, feedback);
     return data;
   }
 }

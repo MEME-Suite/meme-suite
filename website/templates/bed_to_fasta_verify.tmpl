@@ -12,9 +12,19 @@ var verify =
 {
   "items": [
     {
+      "type": "loci",
+      "name": "Loci",
+      "key": "loci"
+    }
+    {
       "type": "sequences",
       "name": "Sequences",
       "key": "sequences"
+    }
+    {
+      "type": "index",
+      "name": "Index",
+      "key": "index"
     }
   ]
 }<!--{/message}-->;
@@ -54,7 +64,7 @@ var data = {
 </head>
 <body>
 <!--{title}-->BED To FASTA<!--{/title}--> - <!--{subtitle}-->Convert a BED file to a FASTA file <!--{/subtitle}--><br>
-<!--{logo}-->doc/images/fimo_icon.png<!--{/logo}-->: <!--{alt}-->FIMO Logo<!--{/alt}--><br>
+<!--{logo}-->doc/images/hotel-bed-line.png<!--{/logo}-->: <!--{alt}-->BED To FASTA Logo<!--{/alt}--><br>
 <div id="info"></div>
 <script>display_job_information($("info"), verify["items"], data);</script>
 </body>
