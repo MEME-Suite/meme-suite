@@ -68,7 +68,7 @@ int main(int argc, char *argv[]) {
   const char *index_file_name = argv[3];
   const char *fasta_file_name = argv[4];
 
-  const char* usage = "Usage: fasta_from_bed <BED file> <Genome filename> <index filename> <FASTA output filename>\n";
+  const char* usage = "Usage: bed-to-fasta <BED file> <Genome filename> <index filename> <FASTA output filename>\n";
 
   if (argc != 5) {
     fprintf(stderr, "%s", usage);
