@@ -26,7 +26,7 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 my $bed_filename;
 my $genome_filename;
 my $index_filename;
-my $output_filename = "user.fa";
+my $output_filename = "output.fa";
 #status page
 my $status = new StatusPage('BEDTOFASTA', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -54,7 +54,6 @@ foreach my $arg_error (@arg_errors) {
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('bed', $bed_filename, 'Input bed file');
-$status->add_file('genome', "$genome_filename", 'Genome FASTA file');
 $status->add_file('fasta', $output_filename, 'Output FASTA');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
@@ -66,14 +65,7 @@ unless ($opts_ok) {
 # create the symlink to the databases
 symlink($fasta_db_dir, 'db');
 # ensure it will be removed on completion (when the log is written)
-my @cleanup_files = ();
-$status->set_cleanup(
-  sub {
-    foreach my $file (@cleanup_files) {
-      unlink($file);
-    }
-  } 
-);
+$status->set_cleanup( sub { unlink('db'); } );
 # Run bed-to-fasta
 my @bed_to_fasta_args = ();
 push(@bed_to_fasta_args , $bed_filename, $genome_filename, $index_filename, $output_filename);
