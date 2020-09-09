@@ -106,7 +106,7 @@
 
 #define STOREINARRAY(A,TYPE,L,VAL)\
         CHECKARRAYSPACE(A,TYPE,L);\
-        (A)->space##TYPE[(A)->nextfree##TYPE++] = VAL
+        (A)->space##TYPE[(A)->nextfree##TYPE++] = VAL; \
 
 // TLB added: push 
 #define PUSHARRAY(A, TYPE, L, VAL)\

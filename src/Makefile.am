@@ -57,6 +57,7 @@ USELESS_PROGS = \
 PROGS = \
   ame \
   centrimo \
+  enr \
   fimo \
   glam2 \
   glam2scan \
@@ -68,9 +69,6 @@ PROGS = \
   spamo \
   tgene \
   tomtom
-
-# FIXME fix enr to work with new FASTA reader
-# enr
 
 UTILITIES = \
   alphtype \
@@ -226,6 +224,7 @@ libcommon_la_SOURCES = \
   simple-getopt.c \
   spearman-rank-correlation.c \
   streme-sax.c \
+  streme-utils.c \
   string-builder.c \
   string-list.c \
   string-match.c \
@@ -739,6 +738,7 @@ EXTRA_DIST = \
   sp_matrix.h \
   star.h \
   streme-sax.h \
+  streme-utils.h \
   string-builder.h \
   string-list.h \
   string-match.h \
