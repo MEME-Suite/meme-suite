@@ -53,8 +53,8 @@ foreach my $arg_error (@arg_errors) {
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
-$status->add_file('bed', $bed_filename, 'Input bed file');
-$status->add_file('fasta', $output_filename, 'Output FASTA');
+$status->add_file('bed', $bed_filename, 'Input BED file');
+$status->add_file('fasta', $output_filename, 'Output FASTA file');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
