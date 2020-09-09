@@ -65,6 +65,7 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
       StringBuilder args = new StringBuilder();
       addArgs(args, loci.getName());
       addArgs(args, ((SequenceDB) sequences).getSequenceName());
+      addArgs(args, ((SequenceDB) sequences).getSeqIndexName());
       return args.toString();
     }
   

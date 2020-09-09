@@ -20,6 +20,7 @@ public class SequenceDB implements SequenceInfo {
   private String description;
   private String fileSeq;
   private String fileBg;
+  private String fileSeqIndex;
   private long sequenceCount;
   private long totalLen;
   private long minLen;
@@ -41,6 +42,29 @@ public class SequenceDB implements SequenceInfo {
     this.description = description;
     this.fileSeq = fileSeq;
     this.fileBg = fileBg;
+    this.sequenceCount = sequenceCount;
+    this.totalLen = totalLen;
+    this.minLen = minLen;
+    this.maxLen = maxLen;
+    this.avgLen = avgLen;
+    this.stdDLen = stdDLen;
+    this.priorCount = priorCount;
+  }
+
+  public SequenceDB(String listingName, String listingDescription,
+      long id, AlphStd alphabet, long edition, String version,
+      String description, String fileSeq, String fileBg, String fileSeqIndex, long sequenceCount,
+      long totalLen, long minLen, long maxLen, double avgLen, double stdDLen, int priorCount) {
+    this.listingName = listingName;
+    this.listingDescription = listingDescription;
+    this.id = id;
+    this.alphabet = alphabet;
+    this.edition = edition;
+    this.version = version;
+    this.description = description;
+    this.fileSeq = fileSeq;
+    this.fileBg = fileBg;
+    this.fileSeqIndex = fileSeqIndex;
     this.sequenceCount = sequenceCount;
     this.totalLen = totalLen;
     this.minLen = minLen;
@@ -80,6 +104,10 @@ public class SequenceDB implements SequenceInfo {
 
   public String getBackgroundName() {
     return fileBg;
+  }
+
+  public String getSeqIndexName() {
+    return fileSeqIndex;
   }
 
   @Override

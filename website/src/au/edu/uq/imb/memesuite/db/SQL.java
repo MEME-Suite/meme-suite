@@ -312,7 +312,7 @@ public final class SQL {
     "SELECT id FROM tblSequenceFile WHERE fileSeq = ?";
 
   public static final String SELECT_SEQUENCE_FILES_OF_LISTING =
-    "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg,\n" +
+    "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg, s.fileSeqIndex,\n" +
     "    s.sequenceCount, s.totalLen, s.minLen, s.maxLen, s.avgLen, s.stdDLen, COUNT(p.id) AS priors_count\n" +
     "FROM tblSequenceFile AS s\n" +
     "  OUTER LEFT JOIN tblPriorFile AS p ON s.id = p.sequenceId\n" +
@@ -322,7 +322,7 @@ public final class SQL {
 
   /* used to return a sequence file result */
   public static final String SELECT_SEQUENCE_FILE_OF_LISTING =
-      "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg,\n" +
+      "SELECT s.id, s.alphabet, s.edition, s.version, s.description, s.fileSeq, s.fileBg, s.fileSeqIndex,\n" +
       "    s.sequenceCount, s.totalLen, s.minLen, s.maxLen, s.avgLen, s.stdDLen, COUNT(p.id) AS priors_count\n" +
       "FROM tblSequenceFile AS s\n" +
       "  OUTER LEFT JOIN tblPriorFile AS p ON s.id = p.sequenceId\n" +

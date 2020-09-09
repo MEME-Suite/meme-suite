@@ -24,8 +24,11 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 INDEX_ENTRY *find_index_entry(HASH_TABLE entry_hash_table, char *name) {
 
+  INDEX_ENTRY *entry = NULL;
   HASH_TABLE_ENTRY *hte = hash_lookup_str(name, entry_hash_table);
-  INDEX_ENTRY *entry = (INDEX_ENTRY *) hash_get_entry_value(hte);
+  if (hte) {
+    entry = hash_get_entry_value(hte);
+  }
 
   return entry;
 }
@@ -136,6 +139,7 @@ int main(int argc, char *argv[]) {
 
   // Iterate through the BED file
   while ((line = getline2(bed_file)) != NULL) {
+    if (line[0] == '#') continue;
     STRING_LIST_T* bed_values  = new_string_list_char_split('\t', line);
     char *chrom = get_nth_string(0, bed_values);
     long chrom_start = strtol(get_nth_string(1, bed_values), NULL, 10);

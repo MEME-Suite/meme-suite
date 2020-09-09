@@ -26,7 +26,7 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 my $bed_filename;
 my $genome_filename;
 my $index_filename;
-my $output_filename;
+my $output_filename = "user.fa";
 #status page
 my $status = new StatusPage('BEDTOFASTA', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -37,16 +37,15 @@ my $opts_ok = do {
   GetOptions(
     '<>' => arg_checks(
       opt_uploaded(\$bed_filename),
-      opt_db(\$genome_filename, $fasta_db_dir, 'db')
-      #opt_db(\$index_filename, $fasta_db_dir, 'db'),
+      opt_db(\$genome_filename, $fasta_db_dir, 'db'),
+      opt_db(\$index_filename, $fasta_db_dir, 'db')
     )
   );
 };
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No BED filename provided.") unless $bed_filename;
 push(@arg_errors, "No genome filename provided.") unless $genome_filename;
-#push(@arg_errors, "No index filename provided.") unless defined $index_filename;
-#push(@arg_errors, "No output filename provided.") unless defined $output_filename;
+push(@arg_errors, "No index filename provided.") unless defined $index_filename;
 # display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
@@ -56,7 +55,7 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 # setup status page
 $status->add_file('bed', $bed_filename, 'Input bed file');
 $status->add_file('genome', "$genome_filename", 'Genome FASTA file');
-#$status->add_file('fasta', $output_filename, 'Output FASTA');
+$status->add_file('fasta', $output_filename, 'Output FASTA');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
@@ -77,7 +76,7 @@ $status->set_cleanup(
 );
 # Run bed-to-fasta
 my @bed_to_fasta_args = ();
-push(@bed_to_fasta_args , $bed_filename, $genome_filename);
+push(@bed_to_fasta_args , $bed_filename, $genome_filename, $index_filename, $output_filename);
 $status->run(PROG => 'bed-to-fasta', BIN => $bin_dir, ARGS => \@bed_to_fasta_args);
 # done
 $status->add_message("Done");
