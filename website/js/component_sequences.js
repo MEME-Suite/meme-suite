@@ -471,12 +471,14 @@ var SequenceInput = function(container, options) {
     me._bed_file_update();
   }, false);
   // detect BED genome changes
-  this.bed_file_source.addEventListener('change', function() {
-    me._bed_file_source_update();
-  }, false);
-  this.bed_file_db_listing.addEventListener('change', function() {
-    me._load_bed_file_versions(+me.bed_file_db_listing.value)
-  }, false);
+  if (this.bed_file_source) {
+    this.bed_file_source.addEventListener('change', function() {
+      me._bed_file_source_update();
+    }, false);
+    this.bed_file_db_listing.addEventListener('change', function() {
+      me._load_bed_file_versions(+me.bed_file_db_listing.value)
+    }, false);
+  }
   // detect db changes
   if (this.db_listing != null) {
     this.db_listing.addEventListener('change', function() {
