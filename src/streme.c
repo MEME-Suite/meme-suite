@@ -2053,6 +2053,11 @@ Model *create_palindromic_model(
   // Create the reverse complement of the model.
   Model *rc_model = create_model_rc(model);
 
+  if (verbosity >= HIGHER_VERBOSE) {
+    PRINT_MODEL(model, "forward", 1)
+    PRINT_MODEL(rc_model, "rc", 1)
+  }
+
   // Find the best alignment of the RC to the original model.
   double best_ed = -1;
   int best_offset = 0;
@@ -2071,8 +2076,8 @@ Model *create_palindromic_model(
       double ed = 0;
       for (j=0; j<pw; j++) {
         double sumsq = 0;
+        double diff;
         for (i=0; i<alen; i++) {
-          double diff;
 	  if (j < offset) {
 	    diff = background[i] - mleft->probs[i][j];
 	  } else if (j >= w) {
@@ -2119,6 +2124,10 @@ Model *create_palindromic_model(
     pal_model->width = new_w;
     // Shift model left by offset.
     for (j=0; j<new_w; j++) for (i=0; i<alen; i++) pal_model->probs[i][j] = pal_model->probs[i][j+best_offset/2];
+  }
+
+  if (verbosity >= HIGHER_VERBOSE) {
+    PRINT_MODEL(pal_model, "pal", 1)
   }
 
   // Initialize the PSSM.
@@ -2448,7 +2457,6 @@ Model *pbm_iterative_refinement(
     model->iter = 0;
 
     // Set the search_state seed, width range (single w) and mmr.
-    //srch_state->search_word = search_word;
     srch_state->mindepth = srch_state->maxdepth = w;
     srch_state->mmr = mmr;
 
@@ -2901,6 +2909,7 @@ Model *sbm_refinement(
       best_ratio = model->train_ratio;
       best_log_pvalue = model->train_log_pvalue;
       *final_model = *model;
+      DEBUG_FMT(HIGH_VERBOSE, "# New final model from seed %*.*s\n", w, w, search_word)
     } else {
       // Free malloced things in model.
       free(model->consensus);
@@ -2917,8 +2926,6 @@ Model *sbm_refinement(
   if (multiseq->do_rc) {
     Model *pal_model = create_palindromic_model(final_model, multiseq, True);
     srch_state->model = pal_model;
-//FIXME
-//fprintf(stderr, "pal: is_palindromic %d width %d matches %X nmatches %d fmatches %X\n", pal_model->is_palindromic, pal_model->width, (Uint)pal_model->matches, pal_model->nmatches, (Uint)final_model->matches);
     // Set the search_state seed, width range (single w).
     srch_state->mindepth = srch_state->maxdepth = pal_model->width;
     sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
