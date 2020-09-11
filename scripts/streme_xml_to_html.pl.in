@@ -123,7 +123,6 @@ sub end_model {
   $wr->start_object_value();
   $wr->str_prop("strands", $info->{model}->{strands});
   $wr->str_prop("objfun", $info->{model}->{objfun});
-  $wr->str_prop("srch", $info->{model}->{srch});
   $wr->str_prop("test", $info->{model}->{test});
   $wr->num_prop("minw", $info->{model}->{minw});
   $wr->num_prop("maxw", $info->{model}->{maxw});
@@ -134,12 +133,12 @@ sub end_model {
   $wr->num_prop("niter", $info->{model}->{niter});
   $wr->num_prop("patience", $info->{model}->{patience});
   $wr->num_prop("seed", $info->{model}->{seed});
-  $wr->num_prop("maxneg", $info->{model}->{maxneg});
   $wr->bool_prop("useer", $info->{model}->{useer});
   $wr->num_prop("minscore", $info->{model}->{minscore});
   $wr->num_prop("ignore_depth", $info->{model}->{ignore_depth});
   $wr->num_prop("nsubsets", $info->{model}->{nsubsets});
-  $wr->str_prop("mmr", $info->{model}->{mmr});
+  $wr->num_prop("min_pal_ratio", $info->{model}->{min_pal_ratio});
+  $wr->num_prop("max_pal_ed", $info->{model}->{max_pal_ed});
   $wr->bool_prop("cand", $info->{model}->{cand});
 
   $wr->property("stop");
@@ -265,11 +264,6 @@ sub handle_objfun {
   $info->{model}->{objfun} = $objfun;
 }
 
-sub handle_srch {
-  my ($info, $srch) = @_;
-  $info->{model}->{srch} = $srch;
-}
-
 sub handle_test {
   my ($info, $test) = @_;
   $info->{model}->{test} = $test;
@@ -320,11 +314,6 @@ sub handle_seed {
   $info->{model}->{seed} = $seed;
 }
 
-sub handle_maxneg{
-  my ($info, $maxneg) = @_;
-  $info->{model}->{maxneg} = $maxneg;
-}
-
 sub handle_useer{
   my ($info, $useer) = @_;
   $info->{model}->{useer} = $useer;
@@ -345,9 +334,14 @@ sub handle_nsubsets{
   $info->{model}->{nsubsets} = $nsubsets;
 }
 
-sub handle_mmr {
-  my ($info, $mmr) = @_;
-  $info->{model}->{mmr} = $mmr;
+sub handle_min_pal_ratio{
+  my ($info, $min_pal_ratio) = @_;
+  $info->{model}->{min_pal_ratio} = $min_pal_ratio;
+}
+
+sub handle_max_pal_ed{
+  my ($info, $max_pal_ed) = @_;
+  $info->{model}->{max_pal_ed} = $max_pal_ed;
 }
 
 sub handle_cand {
@@ -380,7 +374,7 @@ sub end_motifs {
 }
 
 sub start_motif {
-  my ($info, $id, $alt, $width, $initial_width, $seed, $mmr, $score_threshold, 
+  my ($info, $id, $alt, $width, $initial_width, $seed, $score_threshold, 
     $train_pos_count, $train_neg_count, $train_log_pvalue, $train_pvalue, $train_dtc, $train_bernoulli,
     $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_dtc, $test_bernoulli,
     $elapsed_time
@@ -395,7 +389,6 @@ sub start_motif {
   $wr->num_prop("width", $width);
   $wr->num_prop("initial_width", $initial_width);
   $wr->str_prop("seed", $seed);
-  $wr->num_prop("mmr", $mmr);
   $wr->num_prop("score_threshold", $score_threshold);
 
   $wr->num_prop("train_pos_count", $train_pos_count);
@@ -411,13 +404,12 @@ sub start_motif {
   $wr->str_prop("test_pvalue", $test_pvalue);
   $wr->num_prop("test_dtc", $test_dtc);
   $wr->num_prop("test_bernoulli", $test_bernoulli);
+  $wr->num_prop("elapsed_time", $elapsed_time);
 
   # Add these dummy fields to make the MEME HTML parsers happy
   $wr->num_prop("len", $width);
-  $wr->num_prop("nsites", $train_pos_count);
+  $wr->num_prop("nsites", $train_pos_count+$test_pos_count);
   $wr->str_prop("evalue", $test_pvalue);
-
-  $wr->num_prop("elapsed_time", $elapsed_time);
 
   $wr->property("pwm");
   $wr->start_array_value();
@@ -471,7 +463,6 @@ sub transform_data {
     handle_background => \&handle_background,
     handle_stop => \&handle_stop,
     handle_objfun => \&handle_objfun,
-    handle_srch => \&handle_srch,
     handle_test => \&handle_test,
     handle_minw => \&handle_minw,
     handle_maxw => \&handle_maxw,
@@ -482,12 +473,12 @@ sub transform_data {
     handle_niter=> \&handle_niter,
     handle_patience => \&handle_patience,
     handle_seed => \&handle_seed,
-    handle_maxneg => \&handle_maxneg,
     handle_useer => \&handle_useer,
     handle_minscore => \&handle_minscore,
     handle_ignore_depth => \&handle_ignore_depth,
     handle_nsubsets => \&handle_nsubsets,
-    handle_mmr => \&handle_mmr,
+    handle_min_pal_ratio => \&handle_min_pal_ratio,
+    handle_max_pal_ed => \&handle_max_pal_ed,
     handle_cand => \&handle_cand,
     handle_host => \&handle_host,
     start_motifs => \&start_motifs,

@@ -590,7 +590,6 @@
           </td>
         </tr>
         <tr><th>Objective Function</th><td id="opt_objfun"></td></tr>
-        <tr><th>Search Method</th><td id="opt_srch"></td></tr>
         <tr><th>Statistical Test</th><td id="opt_test"></td></tr>
         <tr><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
@@ -602,7 +601,6 @@
         <tr><th>Refinement Iterations</th><td id="opt_niter"></td></tr>
         <tr><th>Minimum Score</th><td id="opt_minscore"></td></tr>
         <tr><th>Refinement Match Subsets</th><td id="opt_nsubsets"></td></tr>
-        <tr><th>Maximum Mismatch Rate(s)</th><td id="opt_mmr"></td></tr>
         <tr><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
         <tr><th>Maximum Motif <i>P</i>-value</th><td id="opt_stop_pvalue"></td></tr>
@@ -613,7 +611,6 @@
       {
         $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
-        $("opt_srch").innerHTML = data.options.srch;
         $("opt_test").innerHTML = data.options.test;
         $("opt_useer").innerHTML = data.options.useer ? "Output (significant) motif with the highest enrichment ratio on the training set each round." : 
           "Output motif with the lowest p-value on the training set each round.";
@@ -631,8 +628,6 @@
             (data.options.nsubsets == 1 ? 
               "A new motif was created from the optimal set of matches each refinement iteration." :
               "New motifs were created from " + data.options.nsubsets + " nested subsets of high-scoring matches.");
-        $("opt_mmr").innerHTML = 
-          data.options.mmr == "N/A" ? "N/A" : (data.options.mmr.replace(/,/g, ", ") + " mismatches per motif position were during evaluation and refinement.");
         $("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 

@@ -123,7 +123,6 @@ typedef struct
   double avg_neglen;		       // average length of negative sequences
   BOOL use_binomial;		       // use the Cumulative binomial distribution
   double bernoulli;		       // probability of a hit in a positive sequence
-  double *exp_pr_bkg;                  // expected probability of words under the background model
 } Multiseq;                  // \Typedef{Multiseq}
 
 /*

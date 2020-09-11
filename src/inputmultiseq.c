@@ -72,7 +72,6 @@ void freemultiseq(
   if (multiseq->lcbp) free(multiseq->lcbp);
   if (multiseq->seqstarts) free(multiseq->seqstarts);
   if (multiseq->seqlengths) free(multiseq->seqlengths);
-  if (multiseq->exp_pr_bkg) free(multiseq->exp_pr_bkg);
 } // freemultiseq
 
 Sint getseqnum(

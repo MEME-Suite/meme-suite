@@ -443,10 +443,6 @@ int main(int argc, char *argv[])
       MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // Create the PSSM.
       Model *model = motif2streme(motif, multiseq);
-#ifdef OBSOLETE
-//FIXME
-PRINT_MODEL(model, "input", 1);
-#endif
       // Score the motif.
       //score_model_pssm(&options, multiseq, model, true, false, false);
       score_model_pssm(&options, multiseq, model, True, True, NONE, False);
@@ -455,7 +451,7 @@ PRINT_MODEL(model, "input", 1);
       exp10_logx((model)->train_log_pvalue/log(10), m1, e1, prec); \
       fprintf(stdout, "%s\t%s\tPOS= %d\tNEG= %d\tTHR= %.2f\tRATIO= %.3f\tP-VALUE= %3.1fe%+04.0f\tLOG10(P-VALUE)= %.2f\n", 
         get_motif_id(motif), get_motif_id2(motif), 
-        model->pos_count, model->neg_count, model->score_threshold, model->train_ratio, m1,e1, model->train_log_pvalue);
+        model->train_pos_count, model->train_neg_count, model->score_threshold, model->train_ratio, m1,e1, model->train_log_pvalue);
       fflush(stdout);
       // Free the model.
       free(model);

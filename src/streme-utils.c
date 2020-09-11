@@ -328,9 +328,6 @@ Multiseq *read_pos_neg_seqs(
     DEBUG_MSG(NORMAL_VERBOSE, "# Using Cumulative Bates distribution for p-values.\n");
   }
 
-  // Get the expected probability of words of different widths under the background model.
-  COMPUTE_EXP_PR_BKG(multiseq, options->maxwidth);
-
   *test_multiseq_ptr = test_multiseq;
   return(multiseq);
 } // read_pos_neg_seqs
@@ -489,14 +486,6 @@ void score_model_pssm(
   double dtc_sum=0, unbiased_dtc_sum=0, best_dtc_sum=0;
   double best_log_pvalue=0, best_score_threshold=0;
   for (i=0; i<nsites; i++) {
-#ifdef OBSOLTE
-//FIXME
-    Uint seqno = sites[i].seqno;
-    Uint pos = sites[i].pos;
-    Uint seqstart = multiseq->seqstarts[seqno];
-    Uchar *word = multiseq->sequence+seqstart+pos;
-fprintf(stderr, "site %d %*.*s score %.2f\n", i, w,w,word, sites[i].score);
-#endif
     // The score check below favors more specific motifs by requiring
     // that the log-odds score be greater than 0.
     if (sites[i].score <= 0) break;
@@ -566,21 +555,21 @@ fprintf(stderr, "site %d %*.*s score %.2f\n", i, w,w,word, sites[i].score);
   if (is_ho) {
     model->test_pos_count = unbiased_pos_count;
     model->test_neg_count = unbiased_neg_count;
-    model->test_dtc = (options->objfun == CD && unbiased_pos_count > 0) ? unbiased_dtc_sum/unbiased_pos_count : -1;
+    model->test_dtc = (objfun == CD && unbiased_pos_count > 0) ? unbiased_dtc_sum/unbiased_pos_count : -1;
     double **cache = NULL;	// Can't use pvalue cache with hold-out set.
     GET_PVALUE(model->test_log_pvalue, objfun, use_binomial, 
       unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
       unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)", cache, 0);
-    model->test_ratio = (unbiased_pos_count+1.0)/(unbiased_neg_count+1);
+    model->test_ratio = (objfun == DE) ? (unbiased_pos_count+1.0)/(unbiased_neg_count+1) : -1;
   } else {
-    model->pos_count = best_pos_count;
-    model->neg_count = best_neg_count;
-    model->dtc = (options->objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
+    model->test_pos_count = best_pos_count;
+    model->test_neg_count = best_neg_count;
+    model->test_dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
     model->score_threshold = best_score_threshold;
     GET_PVALUE(model->train_log_pvalue, objfun, use_binomial, 
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 
       best_dtc_sum, w, avg_poslen, "score_model_pssm (train)", options->pv_cache, options->cache_length);
-    model->train_ratio = (best_pos_count+1.0)/(best_neg_count+1);
+    model->train_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1) : -1;
   }
 
   // Free space.

@@ -65,7 +65,7 @@ PROGS = \
   mast \
   mcast \
   momo \
-  streme \
+  xstreme \
   spamo \
   tgene \
   tomtom

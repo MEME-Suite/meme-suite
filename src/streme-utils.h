@@ -60,8 +60,6 @@ double getlasttime(void);
 #define MIN_SEED_WIDTH 3
 
 // Prior on counts when initializing model.
-#define PBM_SEED_PRIOR 0.01 /* "big" prior; used for 0/1 init */
-#define PBM_COUNT_PRIOR 0.1
 #define SBM_SEED_PRIOR 0.01
 #define REF_COUNT_PRIOR 0.1
 #define NESTED_COUNT_PRIOR 0.1 
@@ -69,14 +67,11 @@ double getlasttime(void);
 // Minimum size of hold-out set.
 #define MIN_HO_SIZE 5
 
+// Prior for creating higher-order background model.
 #define MEME_BG_PRIOR 1
 
 // Maximum allowed kmer size.
 #define MAX_KMER 6
-
-// Maximum allowed value for mmr. 
-// Note: Limit to <= 0.22 for DNA, <= 0.35 for protein.
-#define MAX_MMR 0.5
 
 // Size for switching from list to bit table.
 #define LISTSIZE 200
@@ -87,21 +82,15 @@ double getlasttime(void);
 // Size of p-value cache in doubles.
 #define MAX_CACHE_SIZE 10000000
 
-#define PRINTTREE 0
-
 #define FLOAT_EPS 1e-10
 
 // Objective function types.
 typedef enum {DE, CD} OBJFUN_T;
 
-// Motif search type.
-typedef enum {SBM, PBM, PBMNS} SRCH_T;
-
 // Saving matches type.
 typedef enum {NONE, ZOOPS, PASSING} SAVE_MATCHES_T;
 
 DEXTERN(OBJFUN_T, DEFAULT_OBJFUN, DE);
-DEXTERN(SRCH_T, DEFAULT_SRCH, SBM);
 DEXTERN(int, DEFAULT_ALPHABET_TYPE, Dna);
 DEXTERN(int, DEFAULT_DNA_KMER, 3);
 DEXTERN(int, DEFAULT_RNA_KMER, 1);
@@ -115,16 +104,12 @@ DEXTERN(int, DEFAULT_NMOTIFS, 0);		// use pvt
 DEXTERN(int, DEFAULT_TIME, 0);			// must be >= 0; 0->no limit
 DEXTERN(double, DEFAULT_PVT, 0.05);
 DEXTERN(int, DEFAULT_PATIENCE, 3);		// quit after this many consecutive non-significant motifs 
-DEXTERN(char*, DEFAULT_DNA_MMR, "0.143,0.17,0.2,0.22");
-DEXTERN(char*, DEFAULT_RNA_MMR, "0.143,0.17,0.2,0.22");
-DEXTERN(char*, DEFAULT_PROT_MMR, "0.25,0.3,0.35");
 DEXTERN(double, DEFAULT_MIN_PAL_RATIO, 0.85);
 DEXTERN(double, DEFAULT_MAX_PAL_ED, 5);
-DEXTERN(int, DEFAULT_MAXNEG, 0);
 DEXTERN(double, DEFAULT_HOFRACT, 0.10);
 DEXTERN(double, DEFAULT_MINSCORE, 0);
 DEXTERN(int, DEFAULT_NSUBSETS, 1);
-DEXTERN(int, DEFAULT_IGNORE_DEPTH, 5);	// Don't enforce score cutoff below this depth
+DEXTERN(int, DEFAULT_IGNORE_DEPTH, 5);		// Don't enforce score cutoff below this depth
 DEXTERN(int, DEFAULT_SEED, 0);
 DEXTERN(double, DEFAULT_PSEUDOCOUNT, 0);
 DEXTERN(double, DEFAULT_LOG_PVALUE, 0);
@@ -167,10 +152,6 @@ int COMPINDEX[MAX_ALENGTH+1];
   } \
 }
 
-// Compute the maximum allowed errors at a given width
-// from the width, maximum mismatch rate and the minimum penalties.
-#define MAX_ERRORS(srch_state, w) (w)*(srch_state)->mmr + (srch_state)->model->min_penalty[(w)]
-
 //
 // Determine whether the given sequence is a positive or negative,
 // and whether it is the input sequence or the reverse complement of the input sequence.
@@ -196,63 +177,6 @@ int COMPINDEX[MAX_ALENGTH+1];
 // of an input sequence.
 #define IS_SEQUENCE_ON_REVCOMP(multiseq, seqno) \
   ((multiseq)->do_rc && (seqno) >= ((multiseq)->npos + (multiseq)->nneg)) 
-
-// Compute the expected probability under the model of words of each width.
-#define COMPUTE_EXP_PR_MODEL(model, multiseq, maxdepth) \
-  { \
-    int i, j; \
-    (model)->exp_pr_model[0] = 1; \
-    for (j=0; j<(maxdepth); j++) { \
-      double exp_pr_model_x = 0; \
-      for (i=0; i<(model)->alen; i++) { \
-        double f = (model)->probs[i][j]; \
-        double b = (multiseq)->background[i]; \
-        exp_pr_model_x += b * f; \
-      } \
-      (model)->exp_pr_model[j+1] = (model)->exp_pr_model[j] * exp_pr_model_x; \
-    } \
-  }
-
-// Compute the expected probability under the background of words of each width.
-#define COMPUTE_EXP_PR_BKG(multiseq, maxwidth) \
-  { \
-    int i; \
-    double exp_pr_bkg_x = 0; \
-    int alen = alph_size_core(alph); \
-    (multiseq)->exp_pr_bkg = (double *) malloc((maxwidth + 1) * sizeof(double)); \
-    for (i=0; i<alen; i++) exp_pr_bkg_x += (multiseq)->background[i] * (multiseq)->background[i]; \
-    (multiseq)->exp_pr_bkg[0] = 1; \
-    for (i=1; i<=(maxwidth); i++) { \
-      (multiseq)->exp_pr_bkg[i] = (multiseq)->exp_pr_bkg[i-1] * exp_pr_bkg_x; \
-    } \
-  }
-
-// Create a PENALTY matrix from the PROB matrix.
-// First we create a Scaled Odds matrix where
-// the entries in each column are 
-//     s_a = f_a/b_a,
-// scaled to sum to 1.  Then we set penalties to 
-//     p_a = 1 - s_a.
-#define INIT_PENALTIES(model, background) \
-  { \
-    int i, j; \
-    (model)->min_penalty[0] = 0; \
-    for (j=0; j<(model)->width; j++) { \
-      double total = 0; \
-      for (i=0; i<(model)->alen; i++) { \
-        double f_a = (model)->probs[i][j]; \
-        double b_a = (background)[i]; \
-	total += (model)->penalties[i][j] = f_a/b_a; \
-      } \
-      double min_penalty = 1; \
-      for (i=0; i<(model)->alen; i++) { \
-        double s_a = (model)->penalties[i][j] / total; \
-        (model)->penalties[i][j] = 1 - s_a; \
-        if ((1-s_a) < min_penalty) min_penalty = (1-s_a); \
-      } \
-      (model)->min_penalty[j+1] = (model)->min_penalty[j] + min_penalty; \
-    } \
-  }
 
 // Initialize a model PROB and PSSM matrices to a consensus sequence.
 #define INIT_PSSM_TO_CONSENSUS(model, consensus, prior, background, order) \
@@ -283,33 +207,6 @@ int COMPINDEX[MAX_ALENGTH+1];
     } \
   }
 
-// Print the PENALTY matrix.
-#define PRINT_PENALTIES(srch_state, width, text) \
-  { \
-    int i, j; \
-    fprintf(stderr, "%sPenalties:\n", (text)); \
-    for (i=0; i<(srch_state)->model->alen; i++) { \
-      for (j=0; j<(width); j++) { \
-	fprintf(stderr, " %.3g", (srch_state)->model->penalties[i][j]); \
-      } \
-      fprintf(stderr, "\n"); \
-    } \
-  }
-
-// Initialize a MODEL to the given consensus with pseudocounts.
-#define INIT_MODEL_TO_CONSENSUS(model, consensus, prior, gamma, background) \
-  { \
-    int i, j; \
-    for (j=0; j<(model)->width; j++) { \
-      for (i=0; i<(model)->alen; i++) { \
-	(model)->probs[i][j] = ((consensus[j]) == I2A(i)) ? ((1+(prior)*(background)[i]))/(1+(prior)) : (prior)*(background[i])/(1+(prior)); \
-      } \
-    } \
-    (model)->gamma = (gamma); \
-    (model)->seed = (consensus); \
-    INIT_PENALTIES(model, background); \
-  }
-
 // Print the MODEL matrices.
 #define PRINT_MODEL(model, text, type) \
   { \
@@ -331,8 +228,8 @@ int COMPINDEX[MAX_ALENGTH+1];
 
 // Print the MOTIF in MEME format. Prints the
 // hold-out p-value in the "P=" field (the "E=" field in MEME output).
-// Uses the single-letter consensus for the motif name, prepending "text" and 
-// inserting "model->mmr" if "text" is non-null.
+// The "nsites=" field is set to the SUM of the positive test and hold-out matches.
+// Uses the single-letter consensus for the motif name, prepending "text".
 #define PRINT_MOTIF(model, motifno, index, text, stream) \
   { \
     int _i, _j; \
@@ -344,7 +241,7 @@ int COMPINDEX[MAX_ALENGTH+1];
       fprintf((stream), "MOTIF %d-%s STREME-%d\n", (motifno), (model)->consensus, (motifno)); \
     } \
     fprintf((stream), "letter-probability matrix: alength= %d w= %d nsites= %d P= %3.1fe%+04.0f\n", \
-      (model)->alen, (model)->width, (model)->pos_count, m1, e1); \
+      (model)->alen, (model)->width, (model)->train_pos_count + (model)->test_pos_count, m1, e1); \
     for (_j=0; _j<(model)->width; _j++) { \
       for (_i=0; _i<(model)->alen; _i++) { \
         fprintf((stream), " %.6f", (model)->probs[_i][_j]); \
@@ -473,12 +370,12 @@ typedef struct {
   Uchar strand;		// '-': site is on negative (not input) strand
   BOOL is_positive;	// true if sequence is positive
   double score;		// score of site
-  int dtc;		// distance between site center and sequence center
   Uint pos_count;	// number of positive sequences with this site
   Uint neg_count;	// number of negative sequences with this site
   Uint pos_zoops;	// number of positive sequences where this is the best site
   Uint neg_zoops;	// number of negative sequences where this is the best site
   double log_pvalue;	// log p-value of site based on all occurrences (not just ZOOPS)
+  int dtc;		// average distance between site centers and sequence centers
 } Site;
 
 // Motif MODEL.
@@ -490,39 +387,32 @@ typedef struct {
   Uint width;					// columns
   Uint initial_width;				// initial width of seed node
   Uchar *seed;					// seed string
-  BOOL is_palindromic;				// model is palindromic
-  double ed;					// palindrome edit distance
-  Uint width_ref_rank;				// rank of seed among seeds of its width before refinement
-  double mmr;					// maximum mismatch rate used
-  int iter;					// number of refinement iterations done
   double probs[MAX_CUST_ALEN][MAX_WIDTH+2];	// PSPM
   double pssm[MAX_CUST_ALEN][MAX_WIDTH+2];	// log-odds PSSM
   double counts[MAX_CUST_ALEN][MAX_WIDTH+2];	// counts
-  double penalties[MAX_CUST_ALEN][MAX_WIDTH+2];	// error penalties
-  double min_penalty[MAX_WIDTH+2];		// penalty of best match of each width
-  double exp_pr_model[MAX_WIDTH+2];		// E_bkg[Pr_model(word)]
-  double *exp_pr_bkg;				// E_bkg[Pr_bkg(word)]
-  double gamma;					// probability that positive sequence has a site
-  Uint pos_count;				// best number of positives
-  Uint neg_count;				// best number of negatives
-  double dtc;					// mean distance from site center to sequence center
-  double score_threshold;			// best threshold for separating pos and neg sites
   double min_possible_score;			// the minimum possible score of the PSSM
+  // training set
+  Uint train_pos_count;				// best number of positives
+  Uint train_neg_count;				// best number of negatives
+  double train_dtc;				// mean distance from site center to sequence center
+  double score_threshold;			// best threshold for separating pos and neg sites
   double train_log_pvalue;			// best p-value on training set
   double train_ratio;				// ratio of positive to negative counts on training set
+  // hold-out set
   Uint test_pos_count;				// best number of hold-out positives
   Uint test_neg_count;				// best number of hold-out negatives 
   double test_dtc;				// best hold-out mean distance from site center to sequence center
   double test_log_pvalue;			// best p-value on hold out set
   double test_ratio;				// ratio of positive to negative counts on hold-out set
-  double wgt_pos_matches;			// PBM approximate positive matches
-  double wgt_neg_matches;			// PBM approximate negative matches
-  double wgt_dtc;				// PBM approximate mean distance to center
-  double wgt_log_pvalue;			// PBM best approximate p-value on training set
-  double elapsed_time;				// elapsed time (seconds) up until now
-  char *consensus;				// single-letter consensus of model (malloced per model)
+  // sites
   Site *matches;				// positive and negative matches to erase (malloced per model)
   Uint nmatches;				// length of matches list
+  // other
+  BOOL is_palindromic;				// model is palindromic
+  double ed;					// palindrome edit distance
+  int iter;					// number of refinement iterations done
+  double elapsed_time;				// elapsed time (seconds) up until now
+  char *consensus;				// single-letter consensus of model (malloced per model)
 } Model;
 
 // To hold current depth and number of errors during MODEL approximate matching.
@@ -560,19 +450,10 @@ typedef struct {
   double mmr;		// allowed mismatches per motif position [0,..1)
   double minscore;	// allowed minimum score for score-based matching
   int ignore_depth;	// ignore minimum score up to this depth for score-based matching
-  //Uchar *search_word;	// start of word being matched
   Model *model;		// model being matched
   ArrayModelstate modelstate; // stack for depth and errors/score on path prior to current node
   ArraySubtreedataptr matching_nodes[MAX_WIDTH+2];	// node pointers for matching words of different widths
 } Searchstate;
-
-// Result data from penalty-based matching, indexed by motif width.
-typedef struct {
-  double *wgt_log_pvalues;
-  double *wgt_pos_matches;
-  double *wgt_neg_matches;
-  double *wgt_dtc_sum;
-} Pbmdata;
 
 // Result data from score-based matching, indexed by motif width.
 typedef struct {
@@ -580,6 +461,7 @@ typedef struct {
   double *score_thresholds;
   int *pos_counts;
   int *neg_counts;
+  double *dtc_sum;
 } Sbmdata;
 
 // Structure for holding an evaluated seed.
@@ -590,7 +472,6 @@ typedef struct {
   double log_pvalue;
 } Evaluatedseed;
 DECLAREARRAYSTRUCT(Evaluatedseed);
-
 
 // Functions for converting MEME-style alphabet to st-style.
 // Convert alphabet letter or its complement to an index in [0,alen)
@@ -615,7 +496,6 @@ typedef struct options {
   char *posfile;			// positive sequences filename
   char *negfile;			// negative sequences filename
   OBJFUN_T objfun;			// objective function
-  SRCH_T srch;				// motif search algorithm
   int kmer;				// preserve k-mers when shuffle sequences
   ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
   ALPH_T *alph;				// alphabet for dataset 
@@ -629,7 +509,6 @@ typedef struct options {
   int patience;				// quit after this many consecutive non-significant motifs
   int nmotifs;				// number of motifs to find
   double time;				// try to quit before <time> CPU seconds consumed
-  char *mmr_string;	                // allowed mismatches per motif position [0,..1)
   int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
   BOOL usepv;				// choose best model based on p-value
@@ -641,7 +520,7 @@ typedef struct options {
   double min_pal_ratio;			// minimum log_pvalue ratio for choosing palindromic model
   double max_pal_ed;			// maximum Euclidean distance for choosing palindromic model
 //
-  Arraydouble mmr;			// derived options
+// Derived options:
   FILE *text_output;
   char *commandline;
   double **pv_cache;			// cache for p-values, indexed by pos_count + neg_count

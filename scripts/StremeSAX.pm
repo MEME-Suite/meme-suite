@@ -33,7 +33,6 @@ my $ST_IN_MOTIFS = [
       {ATR => 'width', VAL => $int_re},
       {ATR => 'initial_width', VAL => $int_re},
       {ATR => 'seed', VAL => $nospace_re},
-      {ATR => 'mmr', VAL => $num_re},
       {ATR => 'score_threshold', VAL => $num_re},
       {ATR => 'train_pos_count', VAL => $int_re},
       {ATR => 'train_neg_count', VAL => $int_re},
@@ -87,7 +86,6 @@ my $ST_IN_MODEL = [
       {ATR => 'time', OPT => $num_trim_re}
   ]},
   {ELE => 'objfun', VAL => $trim_re},
-  {ELE => 'srch', VAL => $trim_re},
   {ELE => 'test', VAL => $trim_re},
   {ELE => 'minw', VAL => $pos_int_trim_re},
   {ELE => 'maxw', VAL => $pos_int_trim_re},
@@ -98,12 +96,12 @@ my $ST_IN_MODEL = [
   {ELE => 'niter', VAL => $pos_int_trim_re},
   {ELE => 'patience', VAL => $pos_int_trim_re},
   {ELE => 'seed', VAL => $pos_int_trim_re},
-  {ELE => 'maxneg', VAL => $pos_int_trim_re},
   {ELE => 'useer', VAL => \&_value_yesno},
   {ELE => 'minscore', VAL => $int_trim_re},
   {ELE => 'ignore_depth', VAL => $int_trim_re},
   {ELE => 'nsubsets', VAL => $int_trim_re},
-  {ELE => 'mmr', VAL => $nospace_re},
+  {ELE => 'min_pal_ratio', VAL => $num_trim_re},
+  {ELE => 'max_pal_ed', VAL => $num_trim_re},
   {ELE => 'cand', VAL => \&_value_yesno},
   {ELE => 'host', VAL => $trim_re}
 ];
