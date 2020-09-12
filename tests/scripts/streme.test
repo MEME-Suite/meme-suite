@@ -2,16 +2,17 @@ my @objfuns = ('de', 'cd');
 my @datasets = ('crp0', 'adh', 'Klf1-200-100', 'Klf1-200');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {
-  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin');
+  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'dna_with_covalent');
 }
 my %params = (
   'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 20], 
-  'INO_up800' => ['-dna','-mmr', '0.143,0.22'],
+  'INO_up800' => ['-dna'],
   'farntrans5' => ['-protein', '-maxw', 25], 
   'lipocalin' => ['-protein', '-maxw', 20], 
   'adh' => ['-protein', '-niter', 10],
   'Klf1-200-100' => ['-dna', '-neval', 20, '-useer'],
-  'Klf1-200' => ['-dna', '-nref', 5]
+  'Klf1-200' => ['-dna', '-nref', 5],
+  'dna_with_covalent' => ['-alph', 'common/dna_with_covalent.alph', '-nmotifs', 2]
 );
 my %obj_params = (
   'de' => ['-objfun', 'de', '-hofract', 0.2, '-kmer', 2, '-nmotifs', 2],
@@ -60,8 +61,9 @@ foreach my $obj (@objfuns) {
     my $dset = $datasets[$i_dset];
     next if ($dset eq 'Klf1-200' && !($obj eq 'cd')); 		# only CD on Klf1-200
     next if (($obj eq 'cd') && !($dset eq 'Klf1-200'));		# CD only on Klf1-200
+    next if (($obj ne 'de') && ($dset eq 'dna_with_covalent'));	# DE only on dna_with_covalent
     my $reference_root = catfile('streme', 'streme.'.$dset.'.'.$obj);
-    my $ext = ($dset =~ /Klf1/) ? '.fa' : '.s';
+    my $ext = ($dset =~ /Klf1|dna_with_covalent/) ? '.fa' : '.s';
     &test('streme'.$counter, '',
       $streme, '',
       [

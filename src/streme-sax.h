@@ -30,18 +30,9 @@ typedef enum streme_strands STREME_STRANDS_EN;
  ****************************************************************************/
 enum streme_objfun {
   STREME_DIFFERENTIAL_ENRICHMENT,
-  STREME_CENTRAL_ENRICHMENT
+  STREME_CENTRAL_DISTANCE
 };
 typedef enum streme_objfun STREME_OBJFUN_EN;
-
-/*****************************************************************************
- * Search method
- ****************************************************************************/
-enum streme_srch {
-  STREME_SCORE_BASED_MATCHING,
-  STREME_PENALTY_BASED_MATCHING
-};
-typedef enum streme_srch STREME_SRCH_EN;
 
 /*****************************************************************************
  * Test 
@@ -209,11 +200,6 @@ struct streme_io_xml_callbacks {
   void (*handle_objfun) (void *ctx, STREME_OBJFUN_EN objfun);
 
 /*****************************************************************************
- * streme > model > srch
- ****************************************************************************/
-  void (*handle_srch) (void *ctx, STREME_SRCH_EN srch);
-
-/*****************************************************************************
  * streme > model > test 
  ****************************************************************************/
   void (*handle_test) (void *ctx, STREME_TEST_EN test);
@@ -254,11 +240,6 @@ struct streme_io_xml_callbacks {
   void (*handle_niter) (void *ctx, int niter);
 
 /*****************************************************************************
- * streme > model > mmr
- ****************************************************************************/
-  void (*handle_mmr) (void *ctx, char *mmr);
-
-/*****************************************************************************
  * streme > model > patience
  ****************************************************************************/
   void (*handle_patience) (void *ctx, long patience);
@@ -267,11 +248,6 @@ struct streme_io_xml_callbacks {
  * streme > model > seed 
  ****************************************************************************/
   void (*handle_seed) (void *ctx, long seed);
-
-/*****************************************************************************
- * streme > model > maxneg
- ****************************************************************************/
-  void (*handle_maxneg) (void *ctx, long maxneg);
 
 /*****************************************************************************
  * streme > model > useer
@@ -292,6 +268,16 @@ struct streme_io_xml_callbacks {
  * streme > model > nsubsets 
  ****************************************************************************/
   void (*handle_nsubsets) (void *ctx, long nsubsets);
+
+/*****************************************************************************
+ * streme > model > min_pal_ratio
+ ****************************************************************************/
+  void (*handle_min_pal_ratio) (void *ctx, double min_pal_ratio);
+
+/*****************************************************************************
+ * streme > model > max_pal_ed
+ ****************************************************************************/
+  void (*handle_max_pal_ed) (void *ctx, double max_pal_ed);
 
 /*****************************************************************************
  * streme > model > cand 
@@ -320,11 +306,9 @@ struct streme_io_xml_callbacks {
  *
  *  id                the identifier used by STREME
  *  alt               alternate identifier used by STREME
- *  seq               the DNA iupac sequence representing the motif.
  *  width             the width of the motif
  *  initial_width     the width of the prefix seed for the motif
  *  seed              the seed word for the motif
- *  mmr               the mismatch rate used to evaluate and refine the motif
  *  score_threshold   the log-odds score threshold for calling sites
  *  train_pos_count   positive training sites
  *  train_neg_count   negative training sites
@@ -338,13 +322,14 @@ struct streme_io_xml_callbacks {
  *  test_pvalue       p-value on test set
  *  test_dtc          CD only: average site distance to center in test set
  *  test_bernoulli    Binomial Test only: Bernoulli prob. in test set
+ *  is_palindromic    is the motif a perfect palindrome?
  *  elapsed time      time elapsed until motif found (seconds)
  ****************************************************************************/
   void (*start_motif)(void *ctx, 
-    char *id, char *alt, int width, int initial_width, char *seed, double mmr, double score_threshold,
+    char *id, char *alt, int width, int initial_width, char *seed, double score_threshold,
     long train_pos_count, long train_neg_count, double train_log_pvalue, char *train_pvalue, double train_dtc, double train_bernoulli,
     long test_pos_count, long test_neg_count, double test_log_pvalue, char *test_pvalue, double test_dtc, double test_bernoulli,
-    double elapsed_time);
+    char *is_palindromic, double elapsed_time);
 
 /*****************************************************************************
  * streme > motifs > /motif

@@ -39,11 +39,15 @@ static void usage(char *format, ...) {
     "                              creates negative sequences by shuffling each of\n"
     "                              the positive sequences preserving the positions\n"
     "                              of non-core characters and k-mer frequencies\n"
-    "                              (see --kmer, below)\n"
+    "                              (see --kmer, below; ignored if --objfun cd given)\n"
     "     --kmer <k>               estimates an order k-1 background model for scoring\n"
     "                              sites and preserves k-mer frequencies when creating\n"
     "                              negative sequences by shuffling positive sequences;\n"
     "                              default: k=%d (DNA), k=%d (RNA), k=%d (Protein)\n"
+    "     --objfun cd|de           objective function (<objfun>)\n"
+    "                                de : Differential Enrichment\n"
+    "                                cd : Central Distance\n"
+    "                              default: de\n"
     "     --o <output_dir>         output directory; default: '%s'\n"
     "     --oc <output_dir>        allow overwriting; default: '%s'\n"
     "     --text                   output text only; overrides --o and --oc;\n"
@@ -62,7 +66,7 @@ static void usage(char *format, ...) {
     "     --nref <nref>            refine <nref> evaluated seeds of each width;\n"
     "                              nref==0 means just evaluate single best seed;\n"
     "                              default: %d\n"
-    "     --niter <niter>          maximum refinement iterations per seed;\n"
+    "     --niter <niter>          iterate refinement at most <niter> times per seed;\n"
     "                              default: %d\n"
     "     --pvt <pvt>              stop if hold-out set p-value greater than <pvt>\n"
     "                              (see --patience and --hofract, below);\n"
@@ -83,10 +87,6 @@ static void usage(char *format, ...) {
     "     --version                print the program version and exit\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
 #ifdef EXP
-    "     --objfun cd|de           objective function (<objfun>)\n"
-    "                                de : Differential Enrichment\n"
-    "                                cd : Central Distance\n"
-    "                              default: de\n"
     "     --usepv                  choose best model using training set p-value;\n"
     "     --useer                  choose best model using training set enrichment ratio;\n"
     "                              default: choose best model using training set p-value\n"
@@ -362,7 +362,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   // Checks and warnings for CD objective function.
   if (options->objfun == CD) {
     if (options->negfile != NULL) {
-      DEBUG_FMT(NORMAL_VERBOSE, "Ignoring negative sequence file (%s) with --objfun cd.", options->negfile);
+      DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
       options->negfile = NULL;
     }
   }
@@ -1705,8 +1705,8 @@ void sbm_evaluate_initial_seeds(
   // Note that seeds of widths as small as 1 are evaluated since we extend
   // them during the search.
   int n_done = 0;
-  int n_initial_seeds[maxwidth+1];
-  for (w = 1; w <= maxwidth; w++) n_initial_seeds[w] = options->neval;
+  int n_initial_seeds[maxwidth+2];
+  for (w = 1; w <= maxwidth+1; w++) n_initial_seeds[w] = options->neval;
 
   //
   // Loop over the initial seeds.
@@ -1718,6 +1718,7 @@ void sbm_evaluate_initial_seeds(
   Uint num_initial_seeds = TOPINDEXARRAY(initial_seeds, Subtreedataptr) + 1;
   DEBUG_FMT(NORMAL_VERBOSE, "#   Evaluating the top %d seeds (out of %d) of each width in range [%d, %d] ...\n", 
     options->neval, num_initial_seeds, MIN_SEED_WIDTH, maxwidth);
+  int nseeds = options->neval * (maxwidth - MIN_SEED_WIDTH + 1);
 
   //
   // Evaluate the initial seeds using score-based matching.
@@ -1725,6 +1726,11 @@ void sbm_evaluate_initial_seeds(
   //
   for (cnt = 0; cnt < num_initial_seeds && n_done <= maxwidth-MIN_SEED_WIDTH; cnt++) {
     Subtreedata *seed = *(PEEKARRAY(initial_seeds, cnt, Subtreedataptr));
+
+    // Skip the seeds (valid nodes from add_counts_to_stree) that are one wider
+    // than the maximum width (added for palindromic +1 expansion).
+    if (seed->max_width > maxwidth) continue;
+
     Uchar *seed_word = seed->head;
     if (verbosity >= HIGHER_VERBOSE) {
       w = seed->max_width;
@@ -1751,16 +1757,12 @@ void sbm_evaluate_initial_seeds(
     w0--;
 
     // Skip seed if it can't be extended to at least minwidth.
-    if (w0 < minwidth) {
-      n_initial_seeds[seed->max_width]++;
-      continue;
-    }
+    if (w0 < minwidth) continue;
 
     // Only evaluate the neval initial seeds of each initial maximum width.
     if (--n_initial_seeds[seed->max_width] == 0) n_done++;
 
     // Finish initializing the search state.
-    //srch_state->search_word = seed_word;	// initial word being matched
     srch_state->mindepth = seed->min_width;	// minimum width to match; seeds can be smaller than options->minwidth
     srch_state->maxdepth = w0;			// maximum width to match
 
@@ -1784,6 +1786,7 @@ void sbm_evaluate_initial_seeds(
     free_sbmdata(sbmdata);
   } // initial seeds
 
+  DEBUG_FMT(NORMAL_VERBOSE, "%s", "\n");
   PRINTTIME("EVALUATESEEDS");
 } // sbm_evaluate_initial_seeds
 
@@ -1989,6 +1992,7 @@ Model *sbm_refinement(
   Model *final_model;					// model to return
   final_model = (Model*) calloc(1, sizeof(Model));	// 0-filled
   final_model->test_log_pvalue = DEFAULT_LOG_PVALUE;	// not a reportable model yet
+  final_model->width = minwidth;			// prefer wider models with same log_pvalue
   int nref = MAX(1, options->nref);			// in case options->nref 0 && == 0
 
   // Get the number of candidate seeds for refinement.
@@ -2120,8 +2124,17 @@ Model *sbm_refinement(
       (current_reportable && ! best_reportable) ||	// save first reportable motif
       (
 	(current_reportable || ! best_reportable)  && 	// save best motif
-	( (options->usepv && model->train_log_pvalue < best_log_pvalue) ||
-	  (! options->usepv && model->train_ratio > best_ratio)
+	( 
+          (options->usepv && 
+            ( (model->train_log_pvalue < best_log_pvalue) ||
+              (model->train_log_pvalue == best_log_pvalue && model->width > final_model->width)
+            ) // prefer wider motifs
+          ) ||
+	  (! options->usepv && 
+            ( (model->train_ratio > best_ratio) ||
+              (model->train_ratio == best_ratio && model->width > final_model->width)
+            ) // prefer wider motifs
+          )
 	)						// save better reportable motif
       )
     ) {

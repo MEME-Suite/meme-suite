@@ -200,10 +200,10 @@ void sxml_handle_background(void *ctx, int nfreqs, double *freqs, STREME_BG_EN s
 }
 
 void sxml_start_motif(void *ctx, 
-  char *id, char *alt, int width, int initial_width, char *seed, double mmr, double score_threshold,
+  char *id, char *alt, int width, int initial_width, char *seed, double score_threshold,
   long train_pos_count, long train_neg_count, double train_log_pvalue, char *train_pvalue, double train_dtc, double train_bernoulli,
   long test_pos_count, long test_neg_count, double test_log_pvalue, char *test_pvalue, double test_dtc, double test_bernoulli,
-  double elapsed_time) 
+  char *is_palindromic, double elapsed_time) 
 {
   CTX_T *data;
   MOTIF_T *motif;
