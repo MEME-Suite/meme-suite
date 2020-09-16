@@ -264,7 +264,7 @@ function create_job_detail_gomo(item, inputs, even) {
 function create_job_detail_loci(item, inputs, even) {
   "use strict";
   var input, fileOrig, fileSafe, text, value;
-  input = inputs["loci"];
+  input = inputs["bedfile"];
   text = input["safe-file"];
   fileOrig = document.createElement("span");
   fileOrig.className = "file";
