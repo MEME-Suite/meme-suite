@@ -122,6 +122,110 @@ FIH.prototype.end = function () {
 };
 
 /******************************************************************************
+ * Create a BED file upload indicator handler.
+ ******************************************************************************/
+var BIH = function (container, indicator, popup, options, change_handler) {
+  "use strict";
+  this.container = container;
+  this.indicator = indicator;
+  this.popup = popup;
+  this.change_handler = change_handler;
+  this.update_timer = null;
+  this.display_error = false;
+  this.display_warn = false;
+  this.configure(options);
+  this.reset();
+};
+BIH.prototype.constructor = BIH;
+
+/******************************************************************************
+ * Some of the BED file actions are the same as for the Fasta handler
+ ******************************************************************************/
+BIH.prototype.clear_indicators = FIH.prototype.clear_indicators;
+BIH.prototype._update_display = FIH.prototype._update_display;
+BIH.prototype.configure = function (options) {
+  if (typeof options != "object" || options == null) options = {};
+  // configure maximum file size
+  if (typeof options.file_max == "number") {
+    this.max_file_size = options.file_max;
+  } else {
+    this.max_file_size = null; // 20 MB
+  }
+  // specify a maximum name length?
+  if (typeof options.max_name_len == "number" && options.max_name_len >= 1) {
+    this.max_name_length = options.max_name_len;
+  } else {
+    this.max_name_length = null;
+  }
+  // specify a maximum description length?
+  if (typeof options.max_desc_len == "number" && options.max_desc_len >= 1) {
+    this.max_desc_length = options.max_desc_len;
+  } else {
+    this.max_desc_length = null;
+  }
+  // specifiy the maximum number of loci
+  if (typeof options.max_loci == "number" && options.max_loci >= 1) {
+    this.max_loci = options.max_loci;
+  } else {
+    this.max_seq_count = null;
+  }
+}
+
+BIH.prototype.reset = function () {
+  // have the file details changed?
+  this.updated = false;
+  // the part of the file processed
+  this.fraction = 0;
+  // bed details
+  this.file_size = 0;
+  // these indicate when not UTF-8
+  this.unusable_format_type = 0;
+  this.unusable_format_name = null;
+  this.encoding_error = null;
+};
+
+
+BIH.prototype.summary = function () {
+  var o;
+  // file size warning
+  if (this.max_file_size != null && this.file_size > this.max_file_size) {
+    add(false, "Large file. ", ["File is " + (Math.round(this.file_size / (1<<20) )) + "MB"] + ". ")
+  }
+  return {"error": false, "warning": false, "messages": []};
+}
+
+/******************************************************************************
+ * These BED file actions are a little differernt since they
+ * don't have to call the FastaHandler base fuctions
+ ******************************************************************************/
+BIH.prototype.reset = function () {
+  "use strict";
+  this.clear_indicators();
+};
+
+BIH.prototype.begin = function () {
+  "use strict";
+  var me;
+  if (this.update_timer) clearInterval(this.update_timer);
+  me = this; // reference 'this' inside closure
+  this.update_timer = setInterval(function () { me._update_display();}, 100);
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+BIH.prototype.end = function () {
+  "use strict";
+  if (this.update_timer) {
+    clearInterval(this.update_timer);
+    this.update_timer = null;
+  }
+  this._update_display();
+  if (this.display_type == 1) this.clear_indicators();
+  this.change_handler();
+};
+
+/******************************************************************************
  * Construct the manager of the alphabet input.
  ******************************************************************************/
 var AlphabetInput = function(container) {
@@ -397,7 +501,7 @@ var SequenceInput = function(container, options) {
   this.bed_file_source = container.querySelector("select.bed_file_source");
   this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
   this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
-  this.bed_file_dbh = new FIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
+  this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
     me._fire_sequences_checked_event();
   });
   // get the database related parts
@@ -838,8 +942,6 @@ SequenceInput.prototype._bed_file_validate = function() {
     substitute_classes(this.container, ["dna"], []);
     return;
   }
-  this.bed_file_dbh.configure(this.options);
-  this.set_expected_alphabet(AlphStd.DNA);
 };
 
 /******************************************************************************
