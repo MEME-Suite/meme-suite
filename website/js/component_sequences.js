@@ -942,6 +942,8 @@ SequenceInput.prototype._bed_file_validate = function() {
     substitute_classes(this.container, ["dna"], []);
     return;
   }
+  this.parser = new BedChecker(this.file_dbh);
+  this.parser.process_file(file);
 };
 
 /******************************************************************************

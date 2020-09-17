@@ -264,7 +264,7 @@ function create_job_detail_gomo(item, inputs, even) {
 function create_job_detail_loci(item, inputs, even) {
   "use strict";
   var input, fileOrig, fileSafe, text, value;
-  input = inputs["bedfile"];
+  input = inputs["loci"];
   text = input["safe-file"];
   fileOrig = document.createElement("span");
   fileOrig.className = "file";
@@ -313,7 +313,7 @@ function create_job_detail_file(item, inputs, even) {
     return null;
   }
   input = inputs[item["key"]];
-  text = (input["safe-file"] === input["orig-file"] ? item["normal"] : item["rename"]);
+  text = input["safe-file"];
   fileOrig = document.createElement("span");
   fileOrig.className = "file";
   fileOrig.appendChild(document.createTextNode(input["orig-file"]));

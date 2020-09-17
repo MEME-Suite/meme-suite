@@ -71,14 +71,14 @@ BedChecker.prototype.process_file = function (file_input) {
             message = "The file doesn't contain any BED data.\n"
     }
     if (err) {
-      alert("The file " + file_input.files[0].name +" doesn't seem to be a valid BED file.\n" +
+      alert("The file " + file_input.name +" doesn't seem to be a valid BED file.\n" +
        "Invalid format found on line " + (line + 1) + ".\n" + message);
       file_input.value = "";
       return;
     }
   };
-  if (file_input.files[0]) {
-    reader.readAsText(file_input.files[0]);
+  if (file_input) {
+    reader.readAsText(file_input);
   }
 };
 

@@ -12,19 +12,14 @@ var verify =
 {
   "items": [
     {
-      "type": "loci",
-      "name": "Loci",
-      "key": "loci"
+      "type": "file",
+      "name": "BED file",
+      "key": "bedfile"
     },
     {
       "type": "sequences",
-      "name": "Sequences",
-      "key": "sequences"
-    },
-    {
-      "type": "index",
-      "name": "Index",
-      "key": "index"
+      "name": "Genome",
+      "key": "genome"
     }
   ]
 }<!--{/message}-->;
@@ -36,7 +31,22 @@ var data = {
   "expiry": 1381812016291,
   "description": "This is a test of BEDToFASTA",
   "inputs": {
+    "bedfile": {
+      "source": "file",
+      "safe-file": "a_file.bed",
+      "orig-file": "a file.bed",
     },
+    "sequences": {
+      "source": "file",
+      "safe-file": "a_file.fa",
+      "orig-file": "a file.fa",
+      "alphabet": "DNA",
+      "count": 18,
+      "min": 105,
+      "max": 105,
+      "avg": 105.0,
+      "total": 1890
+    }
   }
 };
 </script>
