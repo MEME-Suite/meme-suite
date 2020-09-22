@@ -82,9 +82,9 @@ letter-probability matrix: alength= 12 w= 9 nsites= 985 P= 5.3e-010
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/dna_with_covalent.fa -oc results/streme7 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -alph common/dna_with_covalent.alph -nmotifs 2 -verbosity 1
+COMMAND:	streme -p common/dna_with_covalent.fa -oc results/streme8 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -alph common/dna_with_covalent.alph -nmotifs 2 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	46.19 seconds
+FINALTIME:	71.92 seconds
 ********************************************************************************

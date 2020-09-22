@@ -370,6 +370,11 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   if (options->kmer > MAX_KMER) {
     usage("The value of --kmer must be in the range [1,..,%d].  kmer = %d", MAX_KMER, options->kmer);
   }
+  // Check the verbosity level.
+  if (verbosity < 1 || verbosity > 5) {
+    usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
+  }
+
   // Set the MEME-style alphabet and set defaults if they were not given for --kmer.
   if (options->alphabet_type == Dna) {
     options->alph = alph_dna();
@@ -388,9 +393,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
   }
 
-  if (verbosity < 1 || verbosity > 5) {
-    usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
-  }
+  // Set the negfile = posfile if it is null.
+  if (options->negfile == NULL) options->negfile = options->posfile;
 
   // make enough space for all the command line options, with one space between each
   int line_length = 0;
@@ -409,6 +413,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     strcpy(&commandline[nextpos], nextword);
     nextpos += strlen (nextword);
   }
+
   return(commandline);
 } // process_command_line
 
@@ -545,6 +550,9 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
           std.pos_seqno_list[0] = is_negative ? -1 : seqno;
           std.neg_seqno_list[0] = is_negative ? seqno-npos : -1;
           std.dtc_sum = 0;
+          if (verbosity >= HIGHER_VERBOSE) 
+            fprintf(stderr, "cnt_processleaf: pos_count %d npos %d neg_count %d nneg %d bernoulli %f\n",
+              std.pos_count, npos, std.neg_count, nneg, cnt_state->multiseq->bernoulli);
 	  GET_PVALUE(
 	    std.log_pvalue,
 	    cnt_state->objfun, 
@@ -779,6 +787,9 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 
       // Compute the p-value of valid node and save it in the index if is not too shallow.
       if (node_is_valid && node_maxdepth >= cnt_state->mindepth) {
+	if (verbosity >= HIGHER_VERBOSE) 
+	  fprintf(stderr, "cnt_processbranch2: pos_count %d npos %d neg_count %d nneg %d bernoulli %f\n",
+	    nodestdptr->pos_count, npos, nodestdptr->neg_count, nneg, cnt_state->multiseq->bernoulli);
         GET_PVALUE(
           nodestdptr->log_pvalue, 
           cnt_state->objfun, 
@@ -971,7 +982,7 @@ BOOL sbm_processbranch1(Bref nodeptr, void *info)
     // Update the score for this width. There cannot be a non-alphabetic character here.
     Uint aindex = A2I(nodestdptr->head[w-1]);
     if (aindex == srch_state->model->alen) {
-      fprintf(stderr, "Error in sbm_processbranch1: non-alphabetic character '%c' in word.\n", nodestdptr->head[w-1]);
+      fprintf(stderr, "Error in sbm_processbranch1: character '%c' is not in the alphabet.\n", nodestdptr->head[w-1]);
       exit(EXIT_FAILURE);
     }
     modelstate.score = (curr_score += srch_state->model->pssm[aindex][w-1]);
@@ -2447,9 +2458,9 @@ static void print_streme_model_xml(
     "    <train_negatives count=\"%d\" positions=\"%d\" from=\"%s\"",
     (options->objfun==CD) ? 0 : multiseq->nneg, 
     (options->objfun==CD) ? 0 : multiseq->neg_length,
-    (options->objfun==CD) ? "none" : options->negfile ? "file" : "shuffled"
+    (options->objfun==CD) ? "none" : options->negfile != options->posfile ? "file" : "shuffled"
   );
-  if (options->negfile) {
+  if (options->negfile != options->posfile) {
     fprintf(outfile, " file=\"%s\"/>\n", xmlify(options->negfile, b, True));
   } else {
     fprintf(outfile, "/>\n");

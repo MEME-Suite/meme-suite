@@ -2,7 +2,7 @@ my @objfuns = ('de', 'cd');
 my @datasets = ('crp0', 'adh', 'Klf1-200-100', 'Klf1-200');
 my $n_basic_dsets = @datasets;
 if (&is_comprehensive()) {
-  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'dna_with_covalent');
+  push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'Puf3p', 'dna_with_covalent');
 }
 my %params = (
   'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 20], 
@@ -12,6 +12,7 @@ my %params = (
   'adh' => ['-protein', '-niter', 10],
   'Klf1-200-100' => ['-dna', '-neval', 20, '-useer'],
   'Klf1-200' => ['-dna', '-nref', 5],
+  'Puf3p' => ['-rna', '-pvt', '1e-10'],
   'dna_with_covalent' => ['-alph', 'common/dna_with_covalent.alph', '-nmotifs', 2]
 );
 my %obj_params = (

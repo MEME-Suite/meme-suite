@@ -119,6 +119,51 @@
             </tr>
           </tbody>
 
+	  <tbody>
+            <tr>
+              <th colspan="4">Objective Function</th>
+            </tr>
+            <tr>
+              <td class="popt">--objfun</td>
+              <td>
+                 <span class="popt">de</span>|&#8203;
+                 <span class="popt">cd</span>
+              </td>
+              <td>This option is used to select the objective function that
+                  STREME optimizes in searching for motifs.
+                <table class="dark">
+                  <tr>
+                    <th>Value</th><th>Name</th><th>Description</th>
+                  </tr>
+                  <tr>
+                    <td><span class="popt">de</span></td><td>Differential Enrichment</td>
+                    <td>This objective function scores motifs based on the
+                        enrichment of their sites in the primary sequences
+                        compared with the control sequences.
+                        STREME estimates motif enrichment using Fisher's
+			exact test if the primary and control sequences have the
+			same average length (within 0.01%), otherwise it uses the Binomial test.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="popt">cd</span></td><td>Central Distance</td>
+                    <td>This objective function scores motifs based on their
+                        tendency to occur near the center of the primary
+                        sequences, which must all be of the same length.
+			No set of control sequences is allowed, and
+                        the primary sequences should include adequate flanking
+                        region around the expected motif sites--e.g., use sequences
+                        of 500bp for ChIP-seq.  STREME estimates the tendency of a motif
+			to occur near the centers of primary sequences
+                        using the cumulative Bates distribution applied to the 
+			mean distance of the best site from the sequence center.
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td>STREME uses the Differential Enrichment (de) function.</td>
+	  </tbody>
+
           <tbody>
             <tr>
               <th colspan="4">Control Sequences and Hold-out Set</th>
@@ -147,9 +192,9 @@
 		  must be in the range [1,..,6].  STREME also estimates a background
 		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
 	          sequences for use in log-likelihood scoring of motif sites.
-              <td>STREME preserves the frequencies of words of length 3 (DNA), 1 (RNA),
+              <td>STREME preserves the frequencies of words of length 3 (DNA), 3 (RNA),
 		  and 1 (Protein), and constructs background models of order 2 (DNA),
-		  0 (RNA), and 0 (Protein).
+		  2 (RNA), and 0 (Protein).
               <td>
             </tr>
             <tr>
@@ -306,9 +351,13 @@
 	      STREME uses the tree to efficiently
 	      evaluate all seed words of length up the maximum motif width,
 	      computing the <i>p</i>-value of each such word's relative enrichment 
-	      in the primary sequences using the Fisher Exact test. (Note: STREME
-	      will use the Binomial test instead of the Fisher Exact test if
-	      the primary and control sequences have different average lengths.)
+	      in the primary sequences using the chosen objective function. 
+	      (Note: With the Differential Enrichment objective function,
+	      STREME will use the Binomial test instead of Fisher's exact test if
+	      the primary and control sequences have different average lengths.
+              With the Central Distance objective function, STREME computes
+	      the cumulative Bates distribution of the average distances of
+	      the seed word from the centers of the sequences.)
 	    </p>
 	  </li> 
 	  <li><b>Motif Refinement.</b>
@@ -320,8 +369,8 @@
 	      background are used with the suffix tree to efficiently find the best 
 	      site in each sequence.  The primary and control sequences are then sorted
 	      by the log-likelihood score of their best site, and the score threshold
-	      that optimizes the <i>p</i>-value of the Fisher Exact test is found.
-	      (See remark above concerning the use of the Binomial test.)
+	      that optimizes the <i>p</i>-value of the statistical test
+	      (which depends on the chosen objective function) is found.
 	      The iteration ends by estimating a new version of the motif
 	      from the single best site in each primary sequence whose
 	      score is above the optimal threshold.  This new motif is 
@@ -335,8 +384,8 @@
 	      STREME computes the unbiased statistical significance of the of
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
 	      primary and control sequences) to classify the holdout set sequences,
-	      and then applying the Fisher Exact test to the classification.
-	      (See remark above concerning the use of the Binomial test.)
+	      and then applying the statistical test (Fisher's exact test, Binomial test,
+	      or the cumultative Bates distribution) to the classification.
 	      Classification is based on the best match to the motif in each
 	      sequence (on either strand when the alphabet is complementable).
 	    </p>
@@ -370,4 +419,3 @@
 
   </body>
 </html>
-

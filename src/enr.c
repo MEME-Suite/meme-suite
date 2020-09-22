@@ -17,7 +17,7 @@ static void usage(char *format, ...) {
     "   Options:\n"
     "     --m <filename>           motif file name (required, may be repeated)\n"
     "     --p <filename>           positive sequence file name (required)\n"
-    "     --objfun ce|de           objective function (<objfun>)\n"
+    "     --objfun de|cd           objective function (<objfun>)\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
     "                              default: de\n"
@@ -444,7 +444,6 @@ int main(int argc, char *argv[])
       // Create the PSSM.
       Model *model = motif2streme(motif, multiseq);
       // Score the motif.
-      //score_model_pssm(&options, multiseq, model, true, false, false);
       score_model_pssm(&options, multiseq, model, True, True, NONE, False);
       // Print the result.
       double m1, e1, prec=1; \

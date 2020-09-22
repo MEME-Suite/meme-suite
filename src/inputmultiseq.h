@@ -11,6 +11,7 @@ Sint read_fasta_to_multiseqs(
   double hofract,               // put this fraction of sequences in test_multiseq
   int min_ho_size,              // minimum allowed number of test sequences
   BOOL use_rc,			// ensure results are independent of strand
+  BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
   char *filename,               // the FASTA file name to read from
   ALPH_T *alph,                 // MEME-style alphabet
   Uchar *compalph               // lookup table of letter complements

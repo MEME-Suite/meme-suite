@@ -3,7 +3,7 @@
 //
 // Create a 0-order background model (frequencies) and
 // higher-order background model (log conditional probabilities)
-// from all the positive sequences and store them in the multiseq object.
+// from all the *negative* sequences and store them in the multiseq object.
 //
 void set_multiseq_background(
   STREME_OPTIONS_T *options,
@@ -12,17 +12,16 @@ void set_multiseq_background(
   BOOL do_rc
 ) {
   int i;
-  Uchar *seq = multiseq->sequence;
   Uint alen = alph_size_core(alph);
 
   //
   // Create a MEME-style higher-order background from the positive sequences.
-  // Rereads the positive sequence file.
+  // Rereads the negative sequence file.
   //
   // Get the tuple frequencies.
   int order = options->kmer-1;
   ARRAY_T *back = get_markov_from_sequences(
-    options->posfile,                   // all the positive sequences
+    options->negfile,                   // all the negative sequences
     &order,
     MEME_BG_PRIOR,
     alph,
@@ -134,16 +133,14 @@ Multiseq *read_pos_neg_seqs(
   char *negfile = options->negfile; 	// name of FASTA file with negative sequences or NULL
   ALPH_T *alph = options->alph;		// the sequence alphabet
   Uint alen = alph_size_core(alph);	// length of alphabet
+  BOOL is_rna = (options->alphabet_type == Rna);
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
   int maxneg = options->maxneg;		// limit # of sequences in negative set; 0=all
   double hofract = options->hofract;	// size of test set
   Multiseq *multiseq=NULL, *test_multiseq=NULL, *negmultiseq=NULL, *test_negmultiseq=NULL;
 
-  // Use shuffled positives if no negative file provided.
-  if (negfile == NULL && options->objfun == DE) negfile = posfile;
-
   // Read in the positive sequences.
-  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, posfile, alph, COMPALPH) != 0) { 
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH) != 0) { 
     fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
@@ -155,7 +152,7 @@ Multiseq *read_pos_neg_seqs(
 
   // Read in the negative sequences if needed.
   if (options->objfun == DE) {
-    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, negfile, alph, COMPALPH) != 0) { 
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH) != 0) { 
       fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
@@ -168,8 +165,8 @@ Multiseq *read_pos_neg_seqs(
       freemultiseq(multiseq);
       freemultiseq(test_multiseq);
       freemultiseq(negmultiseq);
-      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, posfile, alph, COMPALPH);
-      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, negfile, alph, COMPALPH);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH);
     }
   }
 
@@ -199,7 +196,7 @@ Multiseq *read_pos_neg_seqs(
     if (test_multiseq) shuffle_multiseq(test_negmultiseq, kmer, SEPARATOR);
   }
 
-  // Create background model from ALL the positive sequences.
+  // Create background model from ALL the negative sequences.
   set_multiseq_background(options, multiseq, alph, do_rc);
   if (test_multiseq) {
     // Set the background model in the test set from ALL the positive sequences.
@@ -250,7 +247,8 @@ Multiseq *read_pos_neg_seqs(
   // minimum and maximum lengths.
   Uint seqno;
   int i;
-  BOOL use_binomial = False;
+  multiseq->use_binomial = False;
+  multiseq->bernoulli = -1;
   for (i=0; i<2; i++) {
     Multiseq *mseq = (i==0) ? multiseq : test_multiseq;
     if (! mseq) continue;
@@ -282,16 +280,24 @@ Multiseq *read_pos_neg_seqs(
 
     // Use Binomial Test or Fisher Exact Test with DE objective function?
     // We use the Fisher Exact Test unless the average lengths of
-    // the positive and negative sequences differ by >= 0.01% of the length
-    // of the positives.
+    // the primary positive and negative sequences differ by >= 0.01% of the length
+    // of the primary positives.
     if (options->objfun == DE) {
-      double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
-      if (use_binomial || diff >= 0.0001) use_binomial = True;
-      // Note: this is a compromise over all motif widths.
-      double avg_w = (options->minwidth + options->maxwidth) / 2.0;
-      double pos_sites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
-      double neg_sites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
-      mseq->bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
+      if (mseq == multiseq) {
+	double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
+	if (diff >= 0.0001) {
+          multiseq->use_binomial = True;
+	  // Note: this is a compromise over all motif widths.
+	  double avg_w = (options->minwidth + options->maxwidth) / 2.0;
+	  double pos_sites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
+	  double neg_sites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
+	  multiseq->bernoulli = pos_sites / (pos_sites + neg_sites);
+        }
+      } else {
+        // Set the test sequences to use the same test as primary.
+        test_multiseq->use_binomial = multiseq->use_binomial;
+	test_multiseq->bernoulli = multiseq->bernoulli;
+      }
     }
   }
  
@@ -308,12 +314,10 @@ Multiseq *read_pos_neg_seqs(
 
   // Announce how p-values are computed.
   if (options->objfun == DE) {
-    multiseq->use_binomial = use_binomial;
-    if (test_multiseq) test_multiseq->use_binomial = use_binomial;
-    if (use_binomial) {
+    if (multiseq->use_binomial) {
       DEBUG_FMT(NORMAL_VERBOSE, "# Using Binomial test for p-values because positive and negative sequences\n"
-                      "# have different average lengths: %g vs. %g\n",
-        multiseq->avg_poslen, multiseq->avg_neglen);
+                      "# have different average lengths: %g vs. %g. Bernoulli = %f\n",
+        multiseq->avg_poslen, multiseq->avg_neglen, multiseq->bernoulli);
       DEBUG_MSG(NORMAL_VERBOSE, "# WARNING: p-values will be inaccurate if positive and negative\n"
                       "#          sequences have different length distributions.\n");
     } else {
@@ -346,6 +350,7 @@ void score_model_pssm(
   BOOL set_pvalue,			// compute the enrichment p-value of the model
   SAVE_MATCHES_T save_matches, 		// ZOOPS: save best match (sorted) in every sequence (positive or negative) for nesting
 					// PASSING: save all matches with score >= model->score_threshold for erasing
+					// NONE: don't save matches
   BOOL is_ho 				// data is the hold-out set
 ) {
   Uint i, j, seqno, pos;
@@ -386,6 +391,7 @@ void score_model_pssm(
   for (seqno=0; seqno<ntot; seqno++) {
     Uint seqstart = multiseq->seqstarts[seqno];
     Uint seqlen = multiseq->seqlengths[seqno];
+    if (seqlen < w) continue;
     if (do_rc) rc_seqstart = seqstart + multiseq->totallength/2 + 1;
     double best_score = model->min_possible_score - 1;	// make sure there is one site at least
     Uint best_pos = -1;
@@ -562,9 +568,9 @@ void score_model_pssm(
       unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)", cache, 0);
     model->test_ratio = (objfun == DE) ? (unbiased_pos_count+1.0)/(unbiased_neg_count+1) : -1;
   } else {
-    model->test_pos_count = best_pos_count;
-    model->test_neg_count = best_neg_count;
-    model->test_dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
+    model->train_pos_count = best_pos_count;
+    model->train_neg_count = best_neg_count;
+    model->train_dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
     model->score_threshold = best_score_threshold;
     GET_PVALUE(model->train_log_pvalue, objfun, use_binomial, 
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 

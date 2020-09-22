@@ -29,7 +29,8 @@ TEST_FILES = motif-in.test ama.test ame.test centrimo.test tgene.test \
   fasta-dinucleotide-shuffle.test fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \
   mcast.test meme.test meme-chip.test momo.test \
-  motiph.test pspgen.test qvalue.test spamo.test tomtom.test
+  motiph.test pspgen.test qvalue.test spamo.test streme.test \
+  tomtom.test
 
 # tests for programs that are not built by default
 OBSOLETE_TEST_FILES = clustalw2fasta.test fasta-io.test mhmm_core.test \

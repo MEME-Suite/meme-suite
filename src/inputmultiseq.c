@@ -127,6 +127,27 @@ Sint pos2pospair(
 } // pos2pospair
 
 //
+// Convert "T" to "U" and "t" to "u" if motifs are RNA
+// but sequences are DNA.
+//
+void inline convert_dna_to_rna(
+  Seqptr sptr 			// record describing memory mapped sequence
+) {
+  Uint i;
+  Uchar *seq = sptr.seq;
+  Uint len = sptr.seqlen;
+
+  for (i=0; i<len; i++) {
+    Uchar a = seq[i];
+    if (a == 't') {
+      seq[i] = 'u';
+    } else if (a == 'T') {
+      seq[i] = 'U';
+    }
+  }
+} // convert_dna_to_rna
+
+//
 // Convert a sequence in place to its reverse-complement if
 // that is alphabetically smaller.
 //
@@ -172,6 +193,7 @@ Sint read_fasta_to_multiseqs(
   double hofract,		// put this fraction of sequences in test_multiseq
   int min_ho_size,		// minimum allowed number of test sequences
   BOOL use_rc,			// ensure results are independent of strand
+  BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
   char *filename,		// the FASTA file name to read from
   ALPH_T *alph,			// MEME-style alphabet
   Uchar *compalph		// lookup table of letter complements
@@ -218,6 +240,7 @@ Sint read_fasta_to_multiseqs(
       if (*inputptr == FASTASEPARATOR) {
 	// Save the previous sequence record on the stack and start the new one.
 	if (num_sequences_read > 0) {
+          if (is_rna) convert_dna_to_rna(sptr);
           if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
           PUSHARRAY(&seqptrs, Seqptr, 4096, sptr); 
         }
@@ -257,6 +280,7 @@ Sint read_fasta_to_multiseqs(
   }
 
   // Push the last sequence onto the sequence pointer array.
+  if (is_rna) convert_dna_to_rna(sptr);
   if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
   PUSHARRAY(&seqptrs, Seqptr, 4096, sptr); 
   Uint nseqs = TOPINDEXARRAY(&seqptrs, Seqptr) + 1;
