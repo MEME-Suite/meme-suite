@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <sys/mman.h>
 #include <stdbool.h>
+#include "alphabet.h"
 #include "array-list.h"
 #include "hash_table.h"
 #include "io.h"
@@ -37,31 +38,56 @@ void print_sequence_data(
   FILE *output, 
   char *data, 
   INDEX_ENTRY *entry,
+  char* chrom,
   long start, 
-  long end
+  long end,
+  char strand
 ) {
+
+  // Extract sequence
+  long seq_len = end - start;
+  char *seq = mm_calloc(seq_len, sizeof(char));
+
   long num_lines = start / entry->line_length;
-  long position = entry->start_offset 
+  long map_position = entry->start_offset 
     + (num_lines * entry->line_length_bytes)
     + (start % entry->line_length);
 
   // First line may be a partial line
-  fwrite(data+position, 1, entry->line_length - (start % entry->line_length), output);
-  position += (entry->line_length - (start % entry->line_length)) 
+  long length = entry->line_length - (start % entry->line_length);
+  char *seq_position = seq;
+  memmove(seq_position, data+map_position, length); 
+  // fwrite(data+position, 1, entry->line_length - (start % entry->line_length), output);
+  seq_position += length;
+  map_position += (entry->line_length - (start % entry->line_length)) 
     + (entry->line_length_bytes - entry->line_length);
 
   // Middle lines
   num_lines = end / entry->line_length;
   long final_position = entry->start_offset + num_lines * entry->line_length_bytes;
-  while (position < final_position) {
-    fwrite(data+position, 1, entry->line_length, output);
-    position += entry->line_length_bytes;
+  while (map_position < final_position) {
+    memmove(seq_position, data+map_position, entry->line_length); 
+    //fwrite(data+position, 1, entry->line_length, output);
+    map_position += entry->line_length_bytes;
+    seq_position += entry->line_length;
   }
 
   // Possible parial last line
-  fwrite(data+position, 1, end % entry->line_length, output);
+  length = end % entry->line_length;
+  memmove(seq_position, data+map_position, end % entry->line_length); 
+  // fwrite(data+map_position, 1, end % entry->line_length, output);
+  if (strand == '+') {
+    // Print direct sequence
+    fwrite(seq, 1, seq_len, output);
+  } else if (strand == '-') {
+    // Print reverse complement
+    ALPH_T *alph = alph_dna();
+    invcomp_seq(alph, seq, seq_len);
+    fwrite(seq, 1, seq_len, output);
+    alph_release(alph);
+  }
   fputs("\n", output);
-  
+  myfree(seq);
 }
 
 int main(int argc, char *argv[]) {
@@ -134,16 +160,28 @@ int main(int argc, char *argv[]) {
     entry->line_length_bytes = strtol(get_nth_string(4, entry_values), NULL, 10);
     hash_insert_str_value(entry->name, (void *) entry, entry_hash_table);
     myfree(line);
-    myfree(entry_values);
+    myfree(entry->name);
+    free_string_list(entry_values);
   }
 
   // Iterate through the BED file
   while ((line = getline2(bed_file)) != NULL) {
-    if (line[0] == '#') continue;
+    if (line[0] == '#') {
+      myfree(line);
+      continue;
+    }
     STRING_LIST_T* bed_values  = new_string_list_char_split('\t', line);
+    int num_fields = get_num_strings(bed_values);
     char *chrom = get_nth_string(0, bed_values);
     long chrom_start = strtol(get_nth_string(1, bed_values), NULL, 10);
     long chrom_end = strtol(get_nth_string(2, bed_values), NULL, 10);
+    char strand = '+';
+    if (num_fields >= 5) {
+      strand = get_nth_string(5, bed_values)[0];
+      if (strand != '+' && strand != '-') {
+        die("Unreognized strand for %s:%ld-%ld: %c\n", chrom, chrom_start, chrom_end);
+      }
+    }
     INDEX_ENTRY *entry = find_index_entry(entry_hash_table, chrom);
     if (entry) {
       if (chrom_end < entry->length) {
@@ -152,8 +190,10 @@ int main(int argc, char *argv[]) {
             fasta_file, 
             genome_data, 
             entry,
+            chrom,
             chrom_start, 
-            chrom_end
+            chrom_end,
+            strand
         );
       }
       else {
@@ -173,7 +213,7 @@ int main(int argc, char *argv[]) {
         );
     }
     myfree(line);
-    myfree(bed_values);
+    free_string_list(bed_values);
   }
 
   hash_destroy(entry_hash_table);
