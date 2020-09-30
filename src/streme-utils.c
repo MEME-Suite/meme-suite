@@ -135,46 +135,59 @@ Multiseq *read_pos_neg_seqs(
   Uint alen = alph_size_core(alph);	// length of alphabet
   BOOL is_rna = (options->alphabet_type == Rna);
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
-  int maxneg = options->maxneg;		// limit # of sequences in negative set; 0=all
   double hofract = options->hofract;	// size of test set
+  int minwidth = options->minwidth;	// mininum motif width
   Multiseq *multiseq=NULL, *test_multiseq=NULL, *negmultiseq=NULL, *test_negmultiseq=NULL;
 
   // Read in the positive sequences.
-  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH) != 0) { 
-    fprintf(stderr, "ERROR: Unable to read positive sequence file '%s'.\n", posfile); 
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth) != 0) { 
+    fprintf(stderr, "ERROR: There was a problem reading the positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
+
+  // Check that there are enough positive sequences.
+  if (multiseq->numofsequences < 2) {
+    fprintf(stderr, "ERROR: There are too few (valid) positive sequences (%d < 2).\n", multiseq->numofsequences); 
+    exit(EXIT_FAILURE);
+  }
+
   // Check that the positive hold-out set was created if needed.
   if (hofract > 0 && test_multiseq == NULL) {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
       "#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
   }
 
   // Read in the negative sequences if needed.
   if (options->objfun == DE) {
-    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH) != 0) { 
-      fprintf(stderr, "ERROR: Unable to read negative sequence file '%s'.\n", negfile); 
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth) != 0) { 
+      fprintf(stderr, "ERROR: There was a problem reading the negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
     // Check that the negative hold-out set was created if needed and
     // redo without hold-out sets if not.
     if (hofract > 0 && test_multiseq != NULL && test_negmultiseq == NULL) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
+      DEBUG_FMT(QUIET_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
 	"#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
       // Reread both sets with hofract=0.
       freemultiseq(multiseq);
       freemultiseq(test_multiseq);
       freemultiseq(negmultiseq);
-      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH);
-      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth);
     }
   }
+
 
   // Finish up the multiseq objects.
   DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", posfile, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences :0);
   multiseq->npos = multiseq->numofsequences;
   multiseq->pos_length = multiseq->totallength;
   if (negmultiseq) multiseq->nneg = negmultiseq->numofsequences;
+  // Check that there are enough positive sequences.
+  if (multiseq->nneg < 2) {
+    fprintf(stderr, "ERROR: There are too few (valid) negative sequences (%d < 2).\n", multiseq->nneg); 
+    exit(EXIT_FAILURE);
+  }
   if (test_multiseq) {
     test_multiseq->npos = test_multiseq->numofsequences;
     test_multiseq->pos_length = test_multiseq->totallength;
@@ -185,7 +198,7 @@ Multiseq *read_pos_neg_seqs(
       DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences \"%s\" - training: %d hold-out: %d\n", 
 	negfile, negmultiseq->numofsequences, test_negmultiseq ? test_negmultiseq->numofsequences : 0);
     } else {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positives (kmer=%d) - training: %d hold-out: %d\n",
+      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positive sequences (kmer=%d) - training: %d hold-out: %d\n",
 	kmer, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
     }
   }
@@ -226,10 +239,9 @@ Multiseq *read_pos_neg_seqs(
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
   if (test_multiseq == NULL && options->nmotifs == 0) {
-    options->nmotifs = 1;
-    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set or it is too small (< %d sequences).\n"
-      "#   Ignoring <pvt> (%g) setting <nmotifs> to 1.\n",
-      MIN_HO_SIZE, options->pvt);
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n",
+      options->pvt, DEFAULT_NMOTIFS);
+    options->nmotifs = DEFAULT_NMOTIFS;
     options->pvt = DEFAULT_PVT;
   }
   
@@ -280,8 +292,8 @@ Multiseq *read_pos_neg_seqs(
 
     // Use Binomial Test or Fisher Exact Test with DE objective function?
     // We use the Fisher Exact Test unless the average lengths of
-    // the primary positive and negative sequences differ by >= 0.01% of the length
-    // of the primary positives.
+    // the main positive and negative sequences differ by >= 0.01% of the length
+    // of the main positives.
     if (options->objfun == DE) {
       if (mseq == multiseq) {
 	double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
@@ -294,7 +306,7 @@ Multiseq *read_pos_neg_seqs(
 	  multiseq->bernoulli = pos_sites / (pos_sites + neg_sites);
         }
       } else {
-        // Set the test sequences to use the same test as primary.
+        // Set the test sequences to use the same test as the main sequences.
         test_multiseq->use_binomial = multiseq->use_binomial;
 	test_multiseq->bernoulli = multiseq->bernoulli;
       }
@@ -519,7 +531,7 @@ void score_model_pssm(
         i==nsites-1 || // last site
         sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
       ) {
-        GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0, dtc_sum, w, avg_poslen, 
+        GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0.0, dtc_sum, w, avg_poslen, 
           "score_model_pssm", options->pv_cache, options->cache_length);
       }
     } else if (objfun == DE) {

@@ -53,8 +53,9 @@
         <span class='popt'><b>&lt;primary sequences&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing the primary (positive) sequences in 
-          <a href="fasta-format.html">FASTA format</a>.
-          Note that STREME does not attempt to detect the alphabet
+          <a href="fasta-format.html">FASTA format</a>.  The file must contain
+	  at least 2 valid sequences or STREME will reject it.
+          Note that the command-line version of STREME does not attempt to detect the alphabet
           from the primary sequences, so you should specify it with the
           <span class="popt">--dna</span>, <span class="popt">--rna</span>,
           <span class="popt">--protein</span> or <span class="popt">--alph</span>
@@ -192,9 +193,9 @@
 		  must be in the range [1,..,6].  STREME also estimates a background
 		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
 	          sequences for use in log-likelihood scoring of motif sites.
-              <td>STREME preserves the frequencies of words of length 3 (DNA), 3 (RNA),
-		  and 1 (Protein), and constructs background models of order 2 (DNA),
-		  2 (RNA), and 0 (Protein).
+              <td>STREME preserves the frequencies of words of length 3 (DNA, RNA and Custom alphabets),
+		  and 1 (Protein), and constructs background models of order 2 (DNA, RNA, Custom),
+		  and order 0 (Protein).
               <td>
             </tr>
             <tr>
@@ -202,10 +203,10 @@
               <td><span class="pdat">hofract</span></td>
               <td>The fraction of the primary sequences that STREME will randomly select
 		  and hold out for accurately estimating the significance of motifs.
-		  <br><b>Note:</b> If the holdout set would contain fewer than 5 sequences,
+		  <br><b>Note:</b> If the hold-out set would contain fewer than 5 sequences,
 		  STREME does not create it, and the motif <i>p</i>-values will be inaccurate.
 		  <br><b>Note:</b> The letter frequencies in the final motifs reported by STREME are based 
-		  on <b>all</b> primary sequences, including those in the holdout set.
+		  on <b>all</b> primary sequences, including those in the hold-out set.
               </td>
               <td>STREME reserves 0.1 (10%) of the primary sequences for estimating the significance of motifs.
               </td>
@@ -213,7 +214,7 @@
             <tr>
               <td class="popt">-seed</td>
               <td><span class="pdat">seed</span></td>
-	      <td>Random seed for shuffling and sampling the holdout set sequences (see above).</td>
+	      <td>Random seed for shuffling and sampling the hold-out set sequences (see above).</td>
 	      <td>STREME uses a random seed of 0.</td>
             </tr>
           </tbody>
@@ -319,6 +320,21 @@
 	      wropt("all-version", {"ddash": true});
 	    </script>
             <tr>
+              <td class="popt">--desc</td>
+              <td><span class="pdat">description</span></td>
+              <td>Include the text <span class="pdat">description</span> in the
+              HTML output.</td>
+              <td>No description in the HTML output.</td>
+            </tr>
+            <tr>
+              <td class="popt">--dfile</td>
+              <td><span class="pdat">dfile</span></td>
+              <td>Include the first 500 characters of text from the file named 
+              <span class="pdat">dfile</span> in the HTML output.  This
+              option overrides option <span class="popt">--desc</span>.</td>
+              <td>No description in the HTML output.</td>
+            </tr>
+            <tr>
               <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
               <td>A number that regulates the verbosity level of the output
 		information messages. If set to 1 (quiet) then STREME will only
@@ -342,7 +358,7 @@
 	  <li><b>Suffix Tree Creation.</b>
 	    <p>
 	      STREME builds a single suffix tree that includes both
-	      the primary and control sequences (but not the holdout set
+	      the primary and control sequences (but not the hold-out set
 	      sequences).
 	    </p>
 	  </li>
@@ -383,9 +399,9 @@
 	    <p>
 	      STREME computes the unbiased statistical significance of the of
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
-	      primary and control sequences) to classify the holdout set sequences,
+	      primary and control sequences) to classify the hold-out set sequences,
 	      and then applying the statistical test (Fisher's exact test, Binomial test,
-	      or the cumultative Bates distribution) to the classification.
+	      or the cumulative Bates distribution) to the classification.
 	      Classification is based on the best match to the motif in each
 	      sequence (on either strand when the alphabet is complementable).
 	    </p>

@@ -13,7 +13,8 @@ dreme.tmpl.in \
 glam2.tmpl.in \
 meme-chip.tmpl.in \
 meme.tmpl.in \
-spamo.tmpl.in
+spamo.tmpl.in \
+streme.tmpl.in
 
 NORMAL_TMPL_FILES = \
 ame.tmpl \
@@ -56,6 +57,7 @@ show_motif_dbs.tmpl \
 show_sequence_dbs.tmpl \
 spamo_verify.tmpl \
 status.tmpl \
+streme_verify.tmpl \
 tomtom.tmpl \
 tomtom_verify.tmpl \
 verify.tmpl \
@@ -68,7 +70,8 @@ dreme.tmpl \
 glam2.tmpl \
 meme-chip.tmpl \
 meme.tmpl \
-spamo.tmpl
+spamo.tmpl \
+streme.tmpl
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
 

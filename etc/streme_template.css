@@ -100,20 +100,22 @@ td.motif_submit {
   text-align: center;
   padding: 0 5px;
 }
-th.match_word {
+th.motif_score {
+  text-align: right;
   padding-right: 10px;
+  color: rgb(150,150,150);
 }
-td.match_word {
-  padding-right: 10px;
-  font-weight: bold;
-  font-size: large; 
-  font-family: 'Courier New', Courier, monospace;
+td.motif_score {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 20px;
+  color: rgb(150,150,150);
 }
-th.match_pvalue, th.match_count, th.match_dtc {
+th.motif_pvalue, th.match_count, th.motif_dtc, th.match_threshold {
   text-align: right;
   padding-right: 10px;
 }
-td.match_pvalue, td.match_count, td.match_dtc {
+td.motif_pvalue, td.match_count, td.motif_dtc, td.match_threshold {
   text-align: right;
   white-space: nowrap;
   padding-right: 20px;

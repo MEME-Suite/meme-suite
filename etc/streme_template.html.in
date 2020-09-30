@@ -162,7 +162,7 @@
         You can try raising the value of --hofract if your positive sequence set is
 	sufficiently large to allow this.  For very small sequence sets, it
 	is not practical for STREME to compute an accurate <i>p</i>-value.  In that
-	case, you can determine if your motif is significant by running STREME 20 or more
+	case, you can determine if your motif is significant by running STREME twenty or more
 	times on shuffled versions of your positive dataset,
         and seeing if the Score is always <b>larger</b> than the Score using the original sequences.
         You can make shuffled sequence datasets using the MEME Suite command-line utility 
@@ -257,13 +257,13 @@
             <th class="match_count cd_col">Train Positives&nbsp;<div class="help" data-topic="pop_motif_train_positives"></div></th>
             <th class="match_count de_col">Train Negatives&nbsp;<div class="help" data-topic="pop_motif_train_negatives"></div></th>
             <th class="match_count cd_col">Train DTC&nbsp;<div class="help" data-topic="pop_motif_train_dtc"></div></th>
-            <th class="match_pvalue">Score&nbsp;<div class="help" data-topic="pop_motif_train_pvalue"></div></th>
+            <th class="motif_score">Score&nbsp;<div class="help" data-topic="pop_motif_train_pvalue"></div></th>
 	    <th class="match_count de_col test_seq_col">Test Positives&nbsp;<div class="help" data-topic="pop_motif_test_pos_ratio"></div></th>
 	    <th class="match_count cd_col test_seq_col">Test Positives&nbsp;<div class="help" data-topic="pop_motif_test_positives"></div></th>
 	    <th class="match_count de_col test_seq_col">Test Negatives&nbsp;<div class="help" data-topic="pop_motif_test_negatives"></div></th>
-            <th class="match_count cd_col test_seq_col">Test DTC&nbsp;<div class="help" data-topic="pop_motif_test_dtc"></div></th>
-	    <th class="match_pvalue test_seq_col"><i>P</i>-value&nbsp;<div class="help" data-topic="pop_motif_test_pvalue"></div></th>
-	    <th class="match_pvalue">Match Threshold&nbsp;<div class="help" data-topic="pop_motif_match_threshold"></div></th>
+            <th class="motif_dtc cd_col test_seq_col">Test DTC&nbsp;<div class="help" data-topic="pop_motif_test_dtc"></div></th>
+	    <th class="motif_pvalue test_seq_col"><i>P</i>-value&nbsp;<div class="help" data-topic="pop_motif_test_pvalue"></div></th>
+	    <th class="match_threshold">Match Threshold&nbsp;<div class="help" data-topic="pop_motif_match_threshold"></div></th>
           </tr>
         </thead>
         <tbody>
@@ -279,10 +279,10 @@
             <td class="match_count cd_col">
               <span class="tvar_train_p_cd"></span>
             </td>
-            <td class="match_dtc cd_col">
+            <td class="motif_dtc cd_col">
               <span class="tvar_train_dtc"></span>
             </td>
-            <td class="tvar_train_pvalue match_pvalue"></td>
+            <td class="tvar_train_pvalue motif_score"></td>
 
 	    <td class="match_count de_col test_seq_col">
 	      <span class="tvar_test_p"></span> / <span class="tvar_test_p_total"></span>
@@ -295,11 +295,11 @@
             <td class="match_count cd_col test_seq_col">
               <span class="tvar_test_p_cd"></span>
             </td>
-            <td class="match_dtc cd_col test_seq_col">
+            <td class="motif_dtc cd_col test_seq_col">
               <span class="tvar_test_dtc"></span> 
             </td>
-	    <td class="tvar_test_pvalue match_pvalue test_seq_col"></td>
-	    <td class="tvar_match_threshold match_pvalue"></td>
+	    <td class="tvar_test_pvalue motif_pvalue test_seq_col"></td>
+	    <td class="tvar_match_threshold match_threshold"></td>
           </tr>
         </tbody>
       </table>
@@ -458,7 +458,7 @@
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
-        <img src="dreme_icon.png" alt="STREME Logo"/>
+        <img src="streme_icon.png" alt="STREME Logo"/>
         <h1>STREME </h1>
         <h2>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h2>
       </div>
@@ -618,8 +618,8 @@
         $("opt_maxw").innerHTML = data.options.maxw;
         $("opt_kmer").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mers.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
-        $("opt_neval").innerHTML = data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
-        $("opt_nref").innerHTML = data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";
+        $("opt_neval").innerHTML = "Up to " + data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
+        $("opt_nref").innerHTML = "Up to " + data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";
         $("opt_niter").innerHTML = "Up to " + data.options.niter + " iterations were allowed when refining a seed.";
         $("opt_minscore").innerHTML = 
           data.options.minscore < 0 ? "N/A" : "Match scoring was truncated if a match longer than " + data.options.ignore_depth + " scored less than " + data.options.minscore + ".";

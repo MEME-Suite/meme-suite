@@ -162,9 +162,9 @@ function make_motif_header() {
     add_text_header_cell(row, "RC Logo", "pop_motifs_rc_logo", "motif_logo");
   }
   if (is_test_set) {
-    add_text_header_cell(row, "P-value", "pop_motif_test_pvalue", "motif_test_pvalue");
+    add_text_header_cell(row, "P-value", "pop_motif_test_pvalue", "motif_pvalue");
   } else {
-    add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_train_pvalue");
+    add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");

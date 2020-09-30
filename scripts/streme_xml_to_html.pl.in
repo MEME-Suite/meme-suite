@@ -118,6 +118,9 @@ sub end_model {
   my ($info) = @_;
   my $wr = $info->{wr};
 
+  if (defined($info->{model}->{description})) {
+    $wr->str_prop("description", $info->{model}->{description});
+  }
   $wr->str_array_prop("cmd", split(/\s+/, $info->{model}->{command_line}));
   $wr->property("options");
   $wr->start_object_value();
@@ -354,6 +357,11 @@ sub handle_host {
   $info->{model}->{host} = $host;
 }
 
+sub handle_description {
+  my ($info, $description) = @_;
+  $info->{model}->{description} = $description;
+}
+
 sub handle_reason_for_stopping {
   my ($info, $reason_for_stopping) = @_;
   my $wr = $info->{wr};
@@ -481,6 +489,7 @@ sub transform_data {
     handle_max_pal_ed => \&handle_max_pal_ed,
     handle_cand => \&handle_cand,
     handle_host => \&handle_host,
+    handle_description => \&handle_description,
     start_motifs => \&start_motifs,
     end_motifs => \&end_motifs,
     start_motif => \&start_motif,

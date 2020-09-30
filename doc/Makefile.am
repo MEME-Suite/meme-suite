@@ -145,6 +145,8 @@ NORMAL_FILES = \
   sites2meme.html \
   spamo.html \
   spamo-output-format.html \
+  streme.html \
+  streme-tutorial.html \
   taipale2meme.html \
   tamo2meme.html \
   tomtom.html \

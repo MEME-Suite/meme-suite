@@ -16,6 +16,7 @@ our @EXPORT_OK = qw(
   parse_integer opt_integer
   parse_number opt_number
   parse_evalue opt_evalue
+  parse_pvalue opt_pvalue
   parse_safe opt_safe
 );
 
@@ -451,6 +452,37 @@ sub opt_evalue {
   my $check_fn = sub {
     my ($opt, $evalue) = @_;
     &parse_evalue($opt, $evalue, $out_ref);
+  };
+  return $check_fn;
+}
+
+#
+# parse_pvalue
+# Ensures that the pvalue is in the range [0, 1).
+#
+sub parse_pvalue {
+  my ($opt, $pvalue, $out_ref) = @_;
+  my $desc = &_opt_desc($opt);
+  if ($pvalue <= 0 || $pvalue >= 1) {
+    die("Value $pvalue invalid for $desc (not a valid p-value)\n");
+  }
+  if (ref($out_ref) eq 'ARRAY') {
+    push(@{$out_ref}, $pvalue);
+  } else {
+    $$out_ref = $pvalue;
+  }
+}
+
+#
+# opt_pvalue
+# Returns a checker for use with Getopt::Long GetOptions method.
+# Checker ensures that the pvalue is positive.
+#
+sub opt_pvalue {
+  my ($out_ref) = @_;
+  my $check_fn = sub {
+    my ($opt, $pvalue) = @_;
+    &parse_pvalue($opt, $pvalue, $out_ref);
   };
   return $check_fn;
 }

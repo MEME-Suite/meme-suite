@@ -183,6 +183,28 @@ void inline convert_to_rc_if_smaller(
 } // convert_to_rc_if_smaller(
 
 //
+// Save a legal sequence.
+//
+inline void save_legal_sequence(
+  ArraySeqptr *seqptrs,		// stack of pointers to saved sequences
+  Seqptr sptr,			// sequence pointer record to save
+  Uint alen,			// alphabet length
+  Uchar *compalph,		// lookup table of letter complements
+  BOOL use_rc,			// ensure results are independent of strand
+  BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
+  Uint minlength		// minimum allowed sequence length
+) {
+  if (sptr.seqlen >= minlength) {
+    if (is_rna) convert_dna_to_rna(sptr);
+    if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
+    PUSHARRAY(seqptrs, Seqptr, 4096, sptr); 
+  } else {
+    fprintf(stderr, "Warning: Ignoring sequence '>%*.*s' because it is too short (%d < %d).\n",
+      sptr.idlen, sptr.idlen, sptr.id, sptr.seqlen, minlength);
+  }
+} // save_legal_sequence
+
+//
 //  Read a FASTA file into one or two multiseq objects
 //  Results are independent of the order of the sequences and
 //  which strand is provided (for complementable alphabets).
@@ -196,7 +218,8 @@ Sint read_fasta_to_multiseqs(
   BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
   char *filename,		// the FASTA file name to read from
   ALPH_T *alph,			// MEME-style alphabet
-  Uchar *compalph		// lookup table of letter complements
+  Uchar *compalph,		// lookup table of letter complements
+  Uint minlength		// minimum allowed sequence length
 ) {
   Uint alen = alph_size_core(alph);     // length of alphabet
   Uchar *input;			// ptr to memory mapped file
@@ -235,14 +258,15 @@ Sint read_fasta_to_multiseqs(
           sptr.idlen++;		// Still reading the ID
         }
       }
-      if (*inputptr == '\n') indesc = False;	// Done with description completely.
+      if (*inputptr == '\n') {
+        indesc = False;		// Done with description completely.
+        newptr = inputptr + 1;
+      }
     } else {
       if (*inputptr == FASTASEPARATOR) {
 	// Save the previous sequence record on the stack and start the new one.
 	if (num_sequences_read > 0) {
-          if (is_rna) convert_dna_to_rna(sptr);
-          if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
-          PUSHARRAY(&seqptrs, Seqptr, 4096, sptr); 
+          save_legal_sequence(&seqptrs, sptr, alen, compalph, use_rc, is_rna, minlength);
         }
         num_sequences_read++;
 	sptr.id = inputptr+1;		// Don't include the ">" in the ID.
@@ -273,17 +297,17 @@ Sint read_fasta_to_multiseqs(
     } // ! indesc
   } // inputptr
 
-  // Check that there were sequences read.
-  if (num_sequences_read == 0) {
-    fprintf(stderr, "Error: no sequences in multiple FASTA file");
-    return -2;
+  // Push the last sequence onto the sequence pointer array.
+  if (num_sequences_read > 0) {
+    save_legal_sequence(&seqptrs, sptr, alen, compalph, use_rc, is_rna, minlength);
   }
 
-  // Push the last sequence onto the sequence pointer array.
-  if (is_rna) convert_dna_to_rna(sptr);
-  if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
-  PUSHARRAY(&seqptrs, Seqptr, 4096, sptr); 
+  // Check that there were sequences read.
   Uint nseqs = TOPINDEXARRAY(&seqptrs, Seqptr) + 1;
+  if (nseqs == 0) {
+    fprintf(stderr, "ERROR: No (valid) sequences in multiple FASTA file.\n");
+    return -2;
+  }
 
   // Sort the index alphabetically by content.
   SORTARRAY(&seqptrs, Seqptr, compare_seqptrs);
@@ -300,7 +324,8 @@ Sint read_fasta_to_multiseqs(
   // Determine the length of the training and test multiseq arrays.
   Uint train_len = 0;	// total length of training sequences
   Uint test_len = 0;	// total length of length sequences
-  int ntest = (hofract * nseqs) + 0.5;
+  //int ntest = (hofract * nseqs) + 0.5;
+  int ntest = (hofract * nseqs);
   if (hofract > 0 && ntest < min_ho_size) ntest = 0;	// prevent too small test set
   int ntrain = nseqs - ntest;
 

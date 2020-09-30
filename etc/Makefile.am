@@ -24,6 +24,7 @@ SOURCE_CONFIG_FILES = \
   MEME_config.xml.in \
   MOMO_config.xml.in \
   SPAMO_config.xml.in \
+  STREME_config.xml.in \
   TGENE_config.xml.in \
   TOMTOM_config.xml.in
 
@@ -41,6 +42,7 @@ BUILT_CONFIG_FILES = \
   MEME_$(VERSION).xml \
   MOMO_$(VERSION).xml \
   SPAMO_$(VERSION).xml \
+  STREME_$(VERSION).xml \
   TGENE_$(VERSION).xml \
   TOMTOM_$(VERSION).xml
 
@@ -121,6 +123,7 @@ NORMAL_ETC_FILES = \
   spamo_template.js \
   streme_template.css \
   streme_template.js \
+  streme_icon.png \
   template.eps \
   tomtom_icon.png \
   tomtom_template.css \

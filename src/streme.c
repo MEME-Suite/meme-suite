@@ -83,6 +83,9 @@ static void usage(char *format, ...) {
     "                              default: %g\n"
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
+    "     --desc <desc>            include this description text in HTML\n"
+    "     --dfile <dfile>          include contents of this description file in HTML,\n"
+    "                              overrides --desc\n"
     "     --help                   print this message and exit\n"
     "     --version                print the program version and exit\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
@@ -127,18 +130,16 @@ enum Opts {
   OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
-  OPT_TIME, OPT_PVT, OPT_PATIENCE,
-  OPT_MPR, OPT_MPE,
-  OPT_HOFRACT, 
+  OPT_TIME, OPT_PVT, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
   OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_MINSCORE, OPT_IGNORE_DEPTH,
-  OPT_NSUBSETS, OPT_VERBOSITY, OPT_VERSION, OPT_HELP
+  OPT_NSUBSETS, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION, OPT_HELP
 };
 
 /***********************************************************************
  Process command line options and return the command line string.
  ***********************************************************************/
 static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *options) {
-  int i;
+  int i, j;
   struct option streme_options[] = {
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
@@ -170,6 +171,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"minscore", required_argument, NULL, OPT_MINSCORE},
     {"ignore_depth", required_argument, NULL, OPT_IGNORE_DEPTH},
     {"nsubsets", required_argument, NULL, OPT_NSUBSETS},
+    {"desc", required_argument, NULL, OPT_DESC},
+    {"dfile", required_argument, NULL, OPT_DFILE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
     {"help", no_argument, NULL, OPT_HELP},
@@ -193,7 +196,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->neval = DEFAULT_NEVAL;
   options->nref = DEFAULT_NREF;
   options->niter = DEFAULT_NITER;
-  options->nmotifs = DEFAULT_NMOTIFS;
+  options->nmotifs = 0;			// use PVT by default
   options->pvt = DEFAULT_PVT;
   options->patience = DEFAULT_PATIENCE;
   options->min_pal_ratio = DEFAULT_MIN_PAL_RATIO;
@@ -206,6 +209,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->ignore_depth = DEFAULT_IGNORE_DEPTH;
   options->nsubsets = DEFAULT_NSUBSETS;
   options->seed = DEFAULT_SEED;
+  options->description = NULL;
+  options->dfile = NULL;
   options->text_output = NULL;
   options->commandline = NULL;
 
@@ -315,6 +320,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_NSUBSETS:
         options->nsubsets = atoi(optarg);
         break;
+      case OPT_DESC:
+        options->description = optarg;
+        break;
+      case OPT_DFILE:
+        options->dfile = optarg;
+        break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
         break;
@@ -362,17 +373,13 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   // Checks and warnings for CD objective function.
   if (options->objfun == CD) {
     if (options->negfile != NULL) {
-      DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
+      DEBUG_FMT(QUIET_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
       options->negfile = NULL;
     }
   }
   // Check that kmer is not too large.
   if (options->kmer > MAX_KMER) {
     usage("The value of --kmer must be in the range [1,..,%d].  kmer = %d", MAX_KMER, options->kmer);
-  }
-  // Check the verbosity level.
-  if (verbosity < 1 || verbosity > 5) {
-    usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
   }
 
   // Set the MEME-style alphabet and set defaults if they were not given for --kmer.
@@ -396,8 +403,42 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   // Set the negfile = posfile if it is null.
   if (options->negfile == NULL) options->negfile = options->posfile;
 
-  // make enough space for all the command line options, with one space between each
-  int line_length = 0;
+  // Get the contents of the description file.
+  if (options->dfile) {
+    FILE *dfile = NULL;
+    if ((dfile = fopen(options->dfile, "r")) == NULL) {
+      fprintf(stderr, "WARNING: Unable to open description file \"%s\" for reading.\n", options->dfile);
+      exit(EXIT_FAILURE);
+    } else {
+      char *text = malloc(502);			// Room for 500 characters.
+      options->description = malloc(502);	// Room for 500 characters.
+      int nread = fread(text, sizeof(char), 500, dfile);	// Read up to 500 char.
+      char *c = options->description;
+      // Convert to Unix newlines and condense multiple newlines.
+      char old_c = '\0';
+      for (i=0, j=0; i<nread; i++) { 
+        char c = text[i];
+        old_c = (j==0) ? '\0' : options->description[j-1];
+        if (old_c != '\n') {
+          options->description[j++] = (c == '\r') ? '\n' : c;	// convert \r to \n
+        } else {
+          if (c != '\r' && c != '\n') options->description[j++] = c;	// don't save 2nd newline
+        }
+      }
+      // Remove trailing newline.
+      if (j > 0 && options->description[j-1] == '\n') j--;
+      options->description[j] = '\0';	// Null terminate string.
+      free(text);
+    }
+  }
+
+  // Check the verbosity level.
+  if (verbosity < 1 || verbosity > 5) {
+    usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
+  }
+
+  // Make enough space for all the command line options, with one space between each
+  int line_length = 2;		// include space for quotes around --desc text.
   char *pgm_name = basename(argv[0]);
   for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? pgm_name : argv[i]);
   // add on argc to allow one char per word for separating space + terminal '\0'
@@ -410,8 +451,15 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       nextpos++;
     }
     char *nextword = (i == 0) ? pgm_name : argv[i];
-    strcpy(&commandline[nextpos], nextword);
-    nextpos += strlen (nextword);
+    if (i > 0 && (strncmp(argv[i-1], "-desc", 5)==0 || strncmp(argv[i-1], "--desc", 6)==0)) {
+      commandline[nextpos++] = '\'';
+      strcpy(&commandline[nextpos], nextword);
+      nextpos += strlen(nextword);
+      commandline[nextpos++] = '\'';
+    } else {
+      strcpy(&commandline[nextpos], nextword);
+      nextpos += strlen(nextword);
+    }
   }
 
   return(commandline);
@@ -1843,7 +1891,7 @@ void sbm_nested_subset_enrichment(
     Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
     int nmatches = model->nmatches;			// number matching nodes (score > minscore) found for current model
     if (nmatches == 0) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
+      DEBUG_FMT(QUIET_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
       break;
     }
     free_sbmdata(sbmdata);
@@ -1885,7 +1933,7 @@ void sbm_nested_subset_enrichment(
         double pos_scale = match->pos_count > 0 ? (double) match->pos_zoops / match->pos_count : 0;
         double wgt_pos_count = -(match->log_pvalue) * pos_scale;
         total_wgt_pos_count += wgt_pos_count;	// Total weighted count for normalizing the counts matrix.
-        if (match->is_positive) {
+        if (match->is_positive && wgt_pos_count > 0) {
           found_positive_match = True;
           Uint pos = match->pos;
 	  Uint seqstart = multiseq->seqstarts[match->seqno];
@@ -2002,7 +2050,7 @@ Model *sbm_refinement(
   double log_pvt = log(options->pvt);			// log of p-value threshold
   Model *final_model;					// model to return
   final_model = (Model*) calloc(1, sizeof(Model));	// 0-filled
-  final_model->test_log_pvalue = DEFAULT_LOG_PVALUE;	// not a reportable model yet
+  final_model->test_log_pvalue = 1;			// not a reportable model yet
   final_model->width = minwidth;			// prefer wider models with same log_pvalue
   int nref = MAX(1, options->nref);			// in case options->nref 0 && == 0
 
@@ -2045,6 +2093,7 @@ Model *sbm_refinement(
   //
   int num_refined_seeds, candno=0;
   int max_refined_seeds = num_widths * nref;
+  BOOL first_motif = True;
   for (iseed=num_refined_seeds=0; iseed<num_evaluated_seeds && num_refined_seeds <= max_refined_seeds; iseed++) {
 
     // Get the next evaluated seed.
@@ -2109,7 +2158,7 @@ Model *sbm_refinement(
 	  motifno, candno, w, seed->max_width, w, w, search_word, model->consensus, 
 	  seed->pos_count, seed->neg_count, seed->log_pvalue,
 	  model->train_pos_count, model->train_neg_count, multiseq->bernoulli, m2, e2, model->train_ratio,
-	  model->test_pos_count, model->test_neg_count, test_multiseq->bernoulli, m4, e4, model->test_ratio
+	  model->test_pos_count, model->test_neg_count, multiseq->bernoulli, m4, e4, model->test_ratio
 	);
       } else {
         // DE with Fisher Exact test
@@ -2131,7 +2180,7 @@ Model *sbm_refinement(
     BOOL current_reportable = (options->nmotifs > 0 || model->test_log_pvalue <= log_pvt);
     BOOL best_reportable = (options->nmotifs > 0 || final_model->test_log_pvalue <= log_pvt);
     if ( 
-      (iseed == 0) ||					// save first motif
+      first_motif ||					// save first motif
       (current_reportable && ! best_reportable) ||	// save first reportable motif
       (
 	(current_reportable || ! best_reportable)  && 	// save best motif
@@ -2157,11 +2206,18 @@ Model *sbm_refinement(
       // Free malloced things in model.
       free(model->consensus);
     }
+    first_motif = False;
   
     // Just refining a single seed, period?
     if (options->nref == 0) break;
     
   } // evaluated seed
+
+  // See if we found a model at all. Return NULL if we didn't.
+  if (final_model->test_log_pvalue == 1) {
+    free(final_model);
+    return(NULL);
+  }
 
   //
   // See if a palindromic model is better.
@@ -2274,44 +2330,48 @@ Model *find_best_model(
 
   // Find the best model by refining the best seeds using nested subset refinement.
   final_model = sbm_refinement(options, motifno, &srch_state, &evaluated_seeds);
+
   PRINTTIME("REFINESEEDS");
 
-  // Print progress: final model
-  if (verbosity >= NORMAL_VERBOSE) {
-    double m2, e2, m3, e3, m4, e4, prec=1;
-    exp10_logx(final_model->train_log_pvalue/log(10), m2, e2, prec);
-    exp10_logx(final_model->test_log_pvalue/log(10), m4, e4, prec);
-    w = final_model->width;
-    Uchar *seed = final_model->seed;
-    if (options->objfun == CD) {
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pos %d test_dtc %.1f test_pvalue %3.1fe%+04.0f score_thr %.2f\n\n", 
-	motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
-	final_model->train_pos_count, final_model->train_dtc,
-	m2, e2,
-	final_model->test_pos_count, final_model->test_dtc,
-	m4, e4, final_model->score_threshold
-      );
-    } else if (options->objfun == DE) {
-      fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f score_thr %.2f\n\n", 
-	motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
-	final_model->train_pos_count, final_model->train_neg_count, 
-	m2, e2, final_model->train_ratio, 
-	final_model->test_pos_count, final_model->test_neg_count,
-	m4, e4, final_model->test_ratio, final_model->score_threshold
-      );
-    } else {
-      fprintf(stderr, "ERROR: Unknown objective function in find_best_model.\n");
-      exit(EXIT_FAILURE);
-    }
-  } // print progress
+  if (final_model != NULL) {
+    // Copy the seed into the model so it can be freed later.
+    final_model->seed = (Uchar *)strndup((char *)final_model->seed, final_model->width);
+    final_model->elapsed_time = getruntime();
+
+    // Print progress: final model
+    if (verbosity >= NORMAL_VERBOSE) {
+      double m2, e2, m3, e3, m4, e4, prec=1;
+      exp10_logx(final_model->train_log_pvalue/log(10), m2, e2, prec);
+      exp10_logx(final_model->test_log_pvalue/log(10), m4, e4, prec);
+      w = final_model->width;
+      Uchar *seed = final_model->seed;
+      if (options->objfun == CD) {
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d dtc %.1f train_pvalue %3.1fe%+04.0f test_pos %d test_dtc %.1f test_pvalue %3.1fe%+04.0f score_thr %.2f\n\n", 
+	  motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
+	  final_model->train_pos_count, final_model->train_dtc,
+	  m2, e2,
+	  final_model->test_pos_count, final_model->test_dtc,
+	  m4, e4, final_model->score_threshold
+	);
+      } else if (options->objfun == DE) {
+	fprintf(stderr, "# BEST-%d '%*.*s' '%s' w %d start_w %d pos_count %d neg_count %d train_pvalue %3.1fe%+04.0f train_ratio %.1f test_pos %d test_neg %d test_pvalue %3.1fe%+04.0f test_ratio %.1f score_thr %.2f\n\n", 
+	  motifno, w, w, final_model->seed, final_model->consensus, w, final_model->initial_width,
+	  final_model->train_pos_count, final_model->train_neg_count, 
+	  m2, e2, final_model->train_ratio, 
+	  final_model->test_pos_count, final_model->test_neg_count,
+	  m4, e4, final_model->test_ratio, final_model->score_threshold
+	);
+      } else {
+	fprintf(stderr, "ERROR: Unknown objective function in find_best_model.\n");
+	exit(EXIT_FAILURE);
+      }
+    } // print progress
+
+  } // found a final model
 
   // Free storage.
   FREEARRAY(&(srch_state.modelstate), Modelstate);
   FREEARRAY(&evaluated_seeds, Evaluatedseed);
-
-  // Copy the seed into the model.
-  final_model->seed = (Uchar *)strndup((char *)final_model->seed, final_model->width);
-  final_model->elapsed_time = getruntime();
 
   // Free the scratch model.
   free(model);
@@ -2553,6 +2613,9 @@ static void print_streme_model_xml(
     options->cand ? "yes" : "no",
     xmlify(hostname, b, false)
   );
+  if (options->description) { 
+   fprintf(outfile, "    <description>%s</description>\n", options->description);
+  }
 
   // Finish the model section
   fprintf(outfile, "  </model>\n");
@@ -2828,6 +2891,12 @@ int main(int argc, char *argv[])
     Model *model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
     PRINTTIME("FINDBESTMODEL");
     FREEARRAY(initial_seeds, Subtreedataptr);
+
+    // Check if we found a model.
+    if (model == NULL) {
+      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because (the next) motif could not be created.");
+      break;
+    }
 
     // Update the number of consecutive, non-significant motifs.
     n_nonsig_motifs = (exp(model->test_log_pvalue) <= options.pvt) ? 0 : n_nonsig_motifs + 1;

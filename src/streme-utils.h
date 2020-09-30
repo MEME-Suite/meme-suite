@@ -100,7 +100,7 @@ DEXTERN(int, DEFAULT_MAXWIDTH, 15);
 DEXTERN(int, DEFAULT_NEVAL, 25);
 DEXTERN(int, DEFAULT_NREF, 4);
 DEXTERN(int, DEFAULT_NITER, 20);
-DEXTERN(int, DEFAULT_NMOTIFS, 0);		// use pvt
+DEXTERN(int, DEFAULT_NMOTIFS, 5);		// use pvt by default; kicks in if pvt == 0
 DEXTERN(int, DEFAULT_TIME, 0);			// must be >= 0; 0->no limit
 DEXTERN(double, DEFAULT_PVT, 0.05);
 DEXTERN(int, DEFAULT_PATIENCE, 3);		// quit after this many consecutive non-significant motifs 
@@ -312,7 +312,7 @@ int COMPINDEX[MAX_ALENGTH+1];
 	(log_pvalue) = \
           (use_binomial) ? \
 	    /* DE: Binomial Test */ \
-	    log_betai((pos_count), (neg_count) + 1, (bernoulli)) : \
+	    ((pos_count) == 0 ? 0 : log_betai((pos_count), (neg_count) + 1, (bernoulli))) : \
 	    /* DE: Fisher Exact Test */ \
 	    getLogFETPvalue((pos_count), (npos), (neg_count), (nneg), False); \
       } \
@@ -509,7 +509,6 @@ typedef struct options {
   int patience;				// quit after this many consecutive non-significant motifs
   int nmotifs;				// number of motifs to find
   double time;				// try to quit before <time> CPU seconds consumed
-  int maxneg;				// limit number of negative sequences used
   double hofract;                       // fraction of sequences in hold-out set
   BOOL usepv;				// choose best model based on p-value
   BOOL cand;                            // print candidate motifs of each width
@@ -519,6 +518,8 @@ typedef struct options {
   int seed;				// random seed for choosing hold-out set
   double min_pal_ratio;			// minimum log_pvalue ratio for choosing palindromic model
   double max_pal_ed;			// maximum Euclidean distance for choosing palindromic model
+  char *description;			// value of --desc or the contents of file named dfile
+  char *dfile;				// name of file containing description
 //
 // Derived options:
   FILE *text_output;

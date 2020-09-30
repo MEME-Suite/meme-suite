@@ -216,7 +216,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     usage("You must supply a FASTA file with the positive sequences.");
   }
   if (options->objfun == CD && options->negfile != NULL) {
-    usage("You may not specify a negative sequence file (%s) when using --objfun ce.", options->negfile);
+    DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
+    options->negfile = NULL;
   }
   if (arraylst_size(options->motif_sources) == 0) {
     usage("You must provide at least one motif file using --m.");
@@ -238,10 +239,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     // Use DNA defaults for custom alphabets.
     if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
   }
+  // Set the negfile = posfile if it is null.
+  if (options->negfile == NULL) options->negfile = options->posfile;
+  // Check the verbosity level.
   if (verbosity < 1 || verbosity > 5) {
     usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
   }
-
   // make enough space for all the command line options, with one space between each
   int line_length = 0;
   for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
@@ -435,7 +438,11 @@ int main(int argc, char *argv[])
   Multiseq *test_multiseq = NULL;
   Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &test_multiseq);
 
-  // Score each motif.
+  // Print the header.
+  fprintf(stdout, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
+    "ID", "ALT-ID", "POS_MATCHES", "NEG_MATCHES", "SCORE_THR", "RATIO", "P-VALUE", "LOG10_PVALUE");
+
+  // Score each motif and print the results as TSV.
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {
     MOTIF_DB_T *db = arraylst_get(db_i, dbs);
     num_motifs = arraylst_size(db->motifs); // number of motifs in this DB
@@ -448,7 +455,7 @@ int main(int argc, char *argv[])
       // Print the result.
       double m1, e1, prec=1; \
       exp10_logx((model)->train_log_pvalue/log(10), m1, e1, prec); \
-      fprintf(stdout, "%s\t%s\tPOS= %d\tNEG= %d\tTHR= %.2f\tRATIO= %.3f\tP-VALUE= %3.1fe%+04.0f\tLOG10(P-VALUE)= %.2f\n", 
+      fprintf(stdout, "%s\t%s\t%d\t%d\t%.2f\t%.3f\t%3.1fe%+04.0f\t%.2f\n", 
         get_motif_id(motif), get_motif_id2(motif), 
         model->train_pos_count, model->train_neg_count, model->score_threshold, model->train_ratio, m1,e1, model->train_log_pvalue);
       fflush(stdout);

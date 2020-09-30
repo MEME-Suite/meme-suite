@@ -494,10 +494,6 @@ streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-xstreme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-xstreme_LDADD = libcommon.la $(LIBXML2_LIBS)
-xstreme_SOURCES = streme.c fisher_exact.c 
-
 enr_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 enr_LDADD = libcommon.la $(LIBXML2_LIBS)
 enr_SOURCES = enr.c fisher_exact.c 

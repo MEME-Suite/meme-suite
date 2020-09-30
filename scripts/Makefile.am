@@ -180,7 +180,8 @@ BUILT_WEBSERVICE_SERVICES = \
   meme-chip_webservice \
   meme_webservice \
   momo_webservice \
-  spamo_webservice
+  spamo_webservice \
+  streme_webservice 
 
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
