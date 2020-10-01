@@ -89,7 +89,7 @@
 
     <div id="motif_discovery_blurb" class="pop_content blurb" data-id="motif_discovery"></div>
     <div id="meme_blurb" class="pop_content blurb" data-id="meme"></div>
-    <div id="dreme_blurb" class="pop_content blurb" data-id="dreme"></div>
+    <div id="streme_blurb" class="pop_content blurb" data-id="streme"></div>
     <div id="memechip_blurb" class="pop_content blurb" data-id="memechip"></div>
     <div id="glam2_blurb" class="pop_content blurb" data-id="glam2"></div>
     <div id="momo_blurb" class="pop_content blurb" data-id="momo"></div>
@@ -119,6 +119,8 @@
 
     <div id="annotated_sequences_blurb" class="pop_content blurb" data-id="annotated_sequences"></div>
     <div id="aligned_motifs_blurb" class="pop_content blurb" data-id="aligned_motifs"></div>
+    <div id="target_genes_blurb" class="pop_content blurb" data-id="target_genes"></div>
+    <div id="genomic_loci_blurb" class="pop_content blurb" data-id="genomic_loci"></div>
 
     <div id="gtscan_blurb" class="pop_content blurb">
       <dfn>GT-Scan</dfn> finds <em>optimal targets</em> for genome editing or
@@ -161,19 +163,21 @@
 
         <area shape="rect" coords="430,0,495,55" href="db/sequences" alt="sequence_databases" data-blurb="sequence_databases_blurb"/>
 
-        <area shape="rect" coords="410,80,515,90" alt="MOTIF_SCANNING" data-blurb="motif_scanning_blurb"/>
+        <area shape="rect" coords="410,80,520,90" alt="MOTIF_SCANNING" data-blurb="motif_scanning_blurb"/>
         <area shape="rect" coords="410,93,515,103" href="tools/fimo" alt="FIMO" data-blurb="fimo_blurb"/>
         <area shape="rect" coords="410,106,515,116" href="tools/mast" alt="MAST" data-blurb="mast_blurb"/>
         <area shape="rect" coords="410,119,515,129" href="tools/mcast" alt="MCAST" data-blurb="mcast_blurb"/>
         <area shape="rect" coords="410,132,515,142" href="tools/glam2scan" alt="GLAM2Scan" data-blurb="glam2scan_blurb"/>
 
-        <area shape="rect" coords="410,167,515,178" alt="MOTIF_COMPARISON" data-blurb="motif_comparison_blurb"/>
-        <area shape="rect" coords="410,179,515,190" href="tools/tomtom" alt="Tomtom" data-blurb="tomtom_blurb"/>
+        <area shape="rect" coords="410,167,520,180" alt="MOTIF_COMPARISON" data-blurb="motif_comparison_blurb"/>
+        <area shape="rect" coords="410,182,520,190" href="tools/tomtom" alt="Tomtom" data-blurb="tomtom_blurb"/>
+        <area shape="rect" coords="415,210,483,275" href="doc/bed-format.html" alt="Genomic_loci" data-blurb="genomic_loci_blurb"/>
 
-        <area shape="rect" coords="430,217,495,272" href="db/motifs" alt="motif_databases" data-blurb="motif_databases_blurb"/>
+        <area shape="rect" coords="505,230,565,255" href="tools/tgene" alt="T-Gene" data-blurb="tgene_blurb"/>
 
-        <area shape="rect" coords="541,80,668,142" alt="Annotated_sequences" data-blurb="annotated_sequences_blurb"/>
-        <area shape="rect" coords="557,165,640,223" href="doc/examples/tomtom_example_output_files/tomtom.html" alt="Aligned_motifs" data-blurb="aligned_motifs_blurb"/>
+        <area shape="rect" coords="550,75,725,142" alt="Annotated_sequences" data-blurb="annotated_sequences_blurb"/>
+        <area shape="rect" coords="565,150,640,200" href="doc/examples/tomtom_example_output_files/tomtom.html" alt="Aligned_motifs" data-blurb="aligned_motifs_blurb"/>
+        <area shape="rect" coords="585,220,650,270" href="doc/examples/tgene_example_output_files/tgene.html" alt="Target_genes" data-blurb="target_genes_blurb"/>
 
       </map>
       <img class="schema" id="schema" src="doc/images/webserver_schema.png" alt="Web Tools Schema"
@@ -198,7 +202,6 @@
                 <img src="doc/images/meme_icon.png" alt="MEME Logo">
                 <h1>MEME</h1>
                 <h2>Multiple Em for Motif Elicitation</h2>
-                <img src="doc/images/improved_icon.png" alt="improved" class="imtip2">
               </div>
             </a>
           </td>
@@ -228,6 +231,7 @@
                 <img src="doc/images/streme_icon.png" alt="STREME Logo">
                 <h1>STREME</h1>
                 <h2>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h2>
+		<img src="doc/images/new_icon.png" alt="new" class="imtip">
               </div>
             </a>
           </td>
@@ -237,7 +241,6 @@
                 <img src="doc/images/ame_icon.png" alt="AME Logo">
                 <h1>AME</h1>
                 <h2>Analysis of Motif Enrichment</h2>
-                <img src="doc/images/improved_icon.png" alt="improved" class="imtip">
               </div>
             </a>
           </td>
@@ -258,7 +261,6 @@
                 <img src="doc/images/memechip_icon.png" alt="MEME-ChIP Logo">
                 <h1>MEME-ChIP</h1>
                 <h2>Motif Analysis of Large Nucleotide Datasets</h2>
-                <img src="doc/images/improved_icon.png" alt="improved" class="imtip2">
               </div>
             </a>
           </td>
@@ -317,7 +319,6 @@
                 <img src="doc/images/momo_icon.png" alt="MOMO Logo">
                 <h1>MoMo</h1>
                 <h2>Modification Motifs</h2>
-                <img src="doc/images/improved_icon.png" alt="improved" class="imtip">
               </div>
             </a>
           </td>
@@ -348,7 +349,6 @@
                 <img src="doc/images/tgene_icon.png" alt="T-Gene Logo">
                 <h1>T-Gene</h1>
                 <h2>Predicting Target Genes</h2>
-		<img src="doc/images/new_icon.png" alt="new" class="imtip">
               </div>
             </a>
           <td>

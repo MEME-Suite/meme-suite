@@ -15,8 +15,8 @@ static void usage(char *format, ...) {
     "Usage: enr [options]\n"
     "\n"
     "   Options:\n"
-    "     --m <filename>           motif file name (required, may be repeated)\n"
     "     --p <filename>           positive sequence file name (required)\n"
+    "     --m <filename>           motif file name (required, may be repeated)\n"
     "     --objfun de|cd           objective function (<objfun>)\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
@@ -29,9 +29,9 @@ static void usage(char *format, ...) {
     "     --kmer <kmer>            shuffle positive sequences preserving k-mers\n"
     "                              and the positions of the non-core characters\n"
     "                              default: %d (DNA), %d (RNA), %d (Protein)\n"
-    "     --o <output_dir>         output directory; default: '%s'\n"
-    "     --oc <output_dir>        allow overwriting; default: '%s'\n"
-    "     --text                   output text only; overrides --o and --oc;\n"
+    //"     --o <output_dir>         output directory; default: '%s'\n"
+    //"     --oc <output_dir>        allow overwriting; default: '%s'\n"
+    //"     --text                   output text only; overrides --o and --oc;\n"
     "                              default: create text, HTML and XML files in <output_dir>\n"
     "     --dna                    sequences use standard DNA alphabet (default)\n"
     "     --rna                    sequences use standard RNA alphabet\n"
@@ -219,6 +219,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
     options->negfile = NULL;
   }
+  // Set the negfile = posfile if it is null and we need it.
+  if (options->objfun != CD && options->negfile == NULL) {
+    options->negfile = options->posfile;
+  }
   if (arraylst_size(options->motif_sources) == 0) {
     usage("You must provide at least one motif file using --m.");
   }
@@ -239,8 +243,6 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     // Use DNA defaults for custom alphabets.
     if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
   }
-  // Set the negfile = posfile if it is null.
-  if (options->negfile == NULL) options->negfile = options->posfile;
   // Check the verbosity level.
   if (verbosity < 1 || verbosity > 5) {
     usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
@@ -440,7 +442,7 @@ int main(int argc, char *argv[])
 
   // Print the header.
   fprintf(stdout, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
-    "ID", "ALT-ID", "POS_MATCHES", "NEG_MATCHES", "SCORE_THR", "RATIO", "P-VALUE", "LOG10_PVALUE");
+    "ID", "ALT_ID", "POS_MATCHES", "NEG_MATCHES", "SCORE_THR", "RATIO", "PVALUE", "LOG10_PVALUE");
 
   // Score each motif and print the results as TSV.
   for (db_i = 0, i = 1; db_i < arraylst_size(options.motif_sources); db_i++) {

@@ -110,11 +110,13 @@
       </tr>
 
       <tr>
-        <td><a href="dreme.html">DREME</a></td>
-        <td>Find short, ungapped motifs in large sets of DNA or RNA sequences.  Also allows
-        discriminative motif analysis using a set of control sequences.</td>
+        <td><a href="streme.html">STREME</a></td>
+        <td>Find ungapped motifs in <b>large</b> sets of sequences in the
+        DNA, RNA, protein or a custom alphabet that are relativel enriched
+        in your sequences compared to shuffled sequences or your control sequences.
+        </td>
         <td>
-          <a href="examples/dreme_example_output_files/dreme.html">Sample</a>
+          <a href="examples/streme_example_output_files/streme.html">Sample</a>
         </td>
       </tr>
 
@@ -130,12 +132,21 @@
       
       <tr>
         <td><a href="momo.html">MoMo</a></td>
-        <td>Find PTM motifs in fixed width protein sequences.</td>
+        <td>Find PTM (post-translationally modified) motifs in fixed-width protein sequences.</td>
         <td>
           <a href="examples/momo_example_output_files/momo.html">Sample</a>
         </td>
       </tr>
       </tbody>
+
+      <tr>
+        <td><a href="dreme.html">DREME (deprecated)</a></td>
+        <td>Find short, ungapped motifs in large sets of DNA or RNA sequences.  Also allows
+        discriminative motif analysis using a set of control sequences.</td>
+        <td>
+          <a href="examples/dreme_example_output_files/dreme.html">Sample</a>
+        </td>
+      </tr>
 
       <tbody>
       <tr>
@@ -274,12 +285,22 @@
       <tr>
         <th colspan="3" id="additional_primary">Additional Primary Tools</th>
       </tr>
-
       <tr>
         <td><a href="ama.html">AMA</a></td>
         <td>Print the Average Motif Affinity score of each sequence in a database.  
         The score is calculated by averaging the likelihood ratio scores for all
         feasible binding events to the given sequence and to its reverse strand. 
+        </td>
+      </tr>
+      <tr>
+        <td><a href="enr.html">ENR</a></td>
+        <td>Print the enrichment of each of the input motifs statistical in the
+	input sequences.  ENR evaluates motif enrichment using exactly the
+	same objective function as STREME, so it can be used to compare STREME
+	motifs to motifs found by other algorithms.
+        </td>
+        <td>
+          <a href="examples/enr_example_output_files/enr.tsv">Sample</a>
         </td>
       </tr>
     </tbody>

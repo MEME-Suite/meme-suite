@@ -41,6 +41,7 @@ NORMAL_FILES = \
   ame-tutorial.html \
   authors.html \
   beadstring.html \
+  bed-format.html \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \

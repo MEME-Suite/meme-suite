@@ -44,7 +44,7 @@ static void usage(char *format, ...) {
     "                              sites and preserves k-mer frequencies when creating\n"
     "                              negative sequences by shuffling positive sequences;\n"
     "                              default: k=%d (DNA), k=%d (RNA), k=%d (Protein)\n"
-    "     --objfun cd|de           objective function (<objfun>)\n"
+    "     --objfun de|cd           objective function to optimize in motif discovery\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
     "                              default: de\n"
@@ -89,6 +89,7 @@ static void usage(char *format, ...) {
     "     --help                   print this message and exit\n"
     "     --version                print the program version and exit\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
+    "                              1: none 2: helpful 3: debug 4: tons 5: ludicrous\n"
 #ifdef EXP
     "     --usepv                  choose best model using training set p-value;\n"
     "     --useer                  choose best model using training set enrichment ratio;\n"
@@ -377,6 +378,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       options->negfile = NULL;
     }
   }
+  // Set the negfile = posfile if it is null and we need it.
+  if (options->objfun != CD && options->negfile == NULL) {
+    options->negfile = options->posfile;
+  }
   // Check that kmer is not too large.
   if (options->kmer > MAX_KMER) {
     usage("The value of --kmer must be in the range [1,..,%d].  kmer = %d", MAX_KMER, options->kmer);
@@ -399,9 +404,6 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     // Use DNA defaults for custom alphabets.
     if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
   }
-
-  // Set the negfile = posfile if it is null.
-  if (options->negfile == NULL) options->negfile = options->posfile;
 
   // Get the contents of the description file.
   if (options->dfile) {
@@ -2520,7 +2522,7 @@ static void print_streme_model_xml(
     (options->objfun==CD) ? 0 : multiseq->neg_length,
     (options->objfun==CD) ? "none" : options->negfile != options->posfile ? "file" : "shuffled"
   );
-  if (options->negfile != options->posfile) {
+  if (options->objfun != CD && options->negfile != options->posfile) {
     fprintf(outfile, " file=\"%s\"/>\n", xmlify(options->negfile, b, True));
   } else {
     fprintf(outfile, "/>\n");

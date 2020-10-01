@@ -21,7 +21,7 @@ void set_multiseq_background(
   // Get the tuple frequencies.
   int order = options->kmer-1;
   ARRAY_T *back = get_markov_from_sequences(
-    options->negfile,                   // all the negative sequences
+    options->negfile ? options->negfile : options->posfile,	// all the negative sequences
     &order,
     MEME_BG_PRIOR,
     alph,
@@ -177,14 +177,13 @@ Multiseq *read_pos_neg_seqs(
     }
   }
 
-
   // Finish up the multiseq objects.
   DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", posfile, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences :0);
   multiseq->npos = multiseq->numofsequences;
   multiseq->pos_length = multiseq->totallength;
   if (negmultiseq) multiseq->nneg = negmultiseq->numofsequences;
-  // Check that there are enough positive sequences.
-  if (multiseq->nneg < 2) {
+  // Check that there are enough negative sequences.
+  if (options->objfun != CD && multiseq->nneg < 2) {
     fprintf(stderr, "ERROR: There are too few (valid) negative sequences (%d < 2).\n", multiseq->nneg); 
     exit(EXIT_FAILURE);
   }
@@ -204,7 +203,7 @@ Multiseq *read_pos_neg_seqs(
   }
   
   // Shuffle the negative sequences if they are the positive sequences.
-  if (negfile == posfile) { 
+  if (negfile == posfile) {
     shuffle_multiseq(negmultiseq, kmer, SEPARATOR);
     if (test_multiseq) shuffle_multiseq(test_negmultiseq, kmer, SEPARATOR);
   }
