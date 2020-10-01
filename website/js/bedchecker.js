@@ -146,6 +146,7 @@ BedChecker.prototype.process_file = function (file_input) {
             me._signal_stop();
             return;
     }
+    me._signal_stop();
   };
   if (file_input) {
     reader.readAsText(file_input);
