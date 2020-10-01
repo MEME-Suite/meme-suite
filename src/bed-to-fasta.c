@@ -7,8 +7,10 @@
 #include <stdbool.h>
 #include "alphabet.h"
 #include "array-list.h"
+#include "config.h"
 #include "hash_table.h"
 #include "io.h"
+#include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
 
@@ -19,6 +21,19 @@ typedef struct {
   long line_length;
   long line_length_bytes;
 } INDEX_ENTRY;
+
+// Structure for tracking bed-to-fasta command line parameters.
+typedef struct options {
+
+  bool rc;  // Emit reverse complement if feature strand is '-'
+  char *bed_filename;
+  char *genome_filename;
+  char *index_filename;
+  char *fasta_filename;
+
+  const char* usage; // Usage statment
+
+} BED_TO_FASTA_OPTIONS_T;
 
 char* program_name = "fasta-from-bed";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -41,7 +56,8 @@ void print_sequence_data(
   char* chrom,
   long start, 
   long end,
-  char strand
+  char strand,
+  bool rc
 ) {
 
   // Extract sequence
@@ -76,18 +92,93 @@ void print_sequence_data(
   length = end % entry->line_length;
   memmove(seq_position, data+map_position, end % entry->line_length); 
   // fwrite(data+map_position, 1, end % entry->line_length, output);
-  if (strand == '+') {
-    // Print direct sequence
-    fwrite(seq, 1, seq_len, output);
-  } else if (strand == '-') {
+  if (rc && strand == '-') {
     // Print reverse complement
     ALPH_T *alph = alph_dna();
-    invcomp_seq(alph, seq, seq_len);
+    invcomp_seq(alph, seq, seq_len, true);
     fwrite(seq, 1, seq_len, output);
     alph_release(alph);
+  } else {
+    // Print direct sequence
+    fwrite(seq, 1, seq_len, output);
   }
   fputs("\n", output);
   myfree(seq);
+}
+
+/***********************************************************************
+  Process command line options
+ ***********************************************************************/
+static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
+  int argc,
+  char* argv[]
+) {
+
+  BED_TO_FASTA_OPTIONS_T options;
+
+  // Define command line options.
+  cmdoption const bed_to_fasta_options[] = {
+    {"s", NO_VALUE}
+  };
+  const int num_options = sizeof(bed_to_fasta_options) / sizeof(cmdoption);
+
+  // Define the usage message.
+  options.usage =
+    "Usage: bed-to-fasta [options] <BED file> <Genome filename> <index filename> <FASTA output filename>\n"
+    "   Options:\n"
+    "     -s	Output reverse complement sequence if feature strand is '-'\n"
+    "\n";
+
+  options.rc = false;
+  options.bed_filename = NULL;
+  options.genome_filename = NULL;
+  options.index_filename = NULL;
+  options.fasta_filename = NULL;
+
+  simple_setopt(argc, argv, num_options, bed_to_fasta_options);
+
+  int option_index = 0;
+
+  // Parse the command line.
+  while (true) {
+    int c = 0;
+    char* option_name = NULL;
+    char* option_value = NULL;
+    const char * message = NULL;
+
+    // Read the next option, and break if we're done.
+    c = simple_getopt(&option_name, &option_value, &option_index);
+    if (c == 0) {
+      break;
+    }
+    else if (c < 0) {
+      (void) simple_getopterror(&message);
+      die("Error processing command line options (%s)\n", message);
+    }
+    if (strcmp(option_name, "s") == 0){
+      options.rc = true;
+    }
+    else if (strcmp(option_name, "version") == 0) {
+      fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
+    }
+  }
+
+  if (argc != option_index + 4) {
+    fprintf(stderr, "%s", options.usage);
+    exit(EXIT_FAILURE);
+  }
+
+  options.bed_filename = argv[option_index];
+  option_index++;
+  options.genome_filename = argv[option_index];
+  option_index++;
+  options.index_filename = argv[option_index];
+  option_index++;
+  options.fasta_filename = argv[option_index];
+  option_index++;
+
+  return options;
 }
 
 int main(int argc, char *argv[]) {
@@ -97,26 +188,21 @@ int main(int argc, char *argv[]) {
   const char *index_file_name = argv[3];
   const char *fasta_file_name = argv[4];
 
-  const char* usage = "Usage: bed-to-fasta <BED file> <Genome filename> <index filename> <FASTA output filename>\n";
-
-  if (argc != 5) {
-    fprintf(stderr, "%s", usage);
-    exit(EXIT_SUCCESS);
-  }
+  BED_TO_FASTA_OPTIONS_T options = process_bed_to_fasta_command_line(argc, argv);
 
   // Open genome file as memory mapped 
   errno = 0; 
-  FILE *genome_file  = fopen(genome_file_name, "r"); 
+  FILE *genome_file  = fopen(options.genome_filename, "r"); 
   if (genome_file == NULL) { 
     perror("Error:");
-    die("Unable to open the genome FASTA file %s\n", genome_file_name);
+    die("Unable to open the genome FASTA file %s\n", options.genome_filename);
   }
   // Get length of file by fseeking to the EOF
   errno = 0;
   int status = fseek(genome_file,  0L, SEEK_END);
   if (status < 0) {
     perror("Error:");
-    die("Unable to determine size of the genome FASTA file %s\n", genome_file_name);
+    die("Unable to determine size of the genome FASTA file %s\n", options.genome_filename);
   }
   long file_size = ftell(genome_file);
   int genome_fd = fileno(genome_file);
@@ -125,26 +211,26 @@ int main(int argc, char *argv[]) {
   // Open bed file for reading
 
   errno = 0;
-  FILE *bed_file = fopen(bed_file_name, "r");
+  FILE *bed_file = fopen(options.bed_filename, "r");
   if (bed_file == NULL) {
     perror("Error:");
-    die("Unable to open the BED file %s\n", bed_file_name);
+    die("Unable to open the BED file %s\n", options.bed_filename);
   }
 
   // Open index file for reading
   errno = 0;
-  FILE *index_file = fopen(index_file_name, "r");
+  FILE *index_file = fopen(options.index_filename, "r");
   if (index_file == NULL) {
     perror("Error:");
-    die("Unable to open the index file %s\n", index_file_name);
+    die("Unable to open the index file %s\n", options.index_filename);
   }
 
   // Open FASTA file for writing
   errno = 0;
-  FILE *fasta_file = fopen(fasta_file_name, "w");
+  FILE *fasta_file = fopen(options.fasta_filename, "w");
   if (fasta_file == NULL) {
     perror("Error:");
-    die("Unable to open the FASTA file %s\n", fasta_file_name);
+    die("Unable to open the FASTA file %s\n", options.fasta_filename);
   }
 
   // Read the index into memory
@@ -176,6 +262,9 @@ int main(int argc, char *argv[]) {
     long chrom_start = strtol(get_nth_string(1, bed_values), NULL, 10);
     long chrom_end = strtol(get_nth_string(2, bed_values), NULL, 10);
     char strand = '+';
+    if (num_fields < 5 && options.rc) {
+      die("Feature with no strand field and -s was specified\n");
+    }
     if (num_fields >= 5) {
       strand = get_nth_string(5, bed_values)[0];
       if (strand != '+' && strand != '-') {
@@ -185,7 +274,12 @@ int main(int argc, char *argv[]) {
     INDEX_ENTRY *entry = find_index_entry(entry_hash_table, chrom);
     if (entry) {
       if (chrom_end < entry->length) {
-        fprintf(fasta_file, ">%s:%ld-%ld\n", chrom, chrom_start, chrom_end);
+        if (options.rc) {
+          fprintf(fasta_file, ">%s:%ld-%ld(%c)\n", chrom, chrom_start, chrom_end, strand);
+        }
+        else {
+          fprintf(fasta_file, ">%s:%ld-%ld\n", chrom, chrom_start, chrom_end);
+        }
         print_sequence_data(
             fasta_file, 
             genome_data, 
@@ -193,7 +287,8 @@ int main(int argc, char *argv[]) {
             chrom,
             chrom_start, 
             chrom_end,
-            strand
+            strand,
+            options.rc
         );
       }
       else {

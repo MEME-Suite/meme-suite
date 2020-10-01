@@ -639,7 +639,7 @@ static void count_sequences_with_words_both_strands (
       if (revcomp && sym_mask) {
 	// get reverse complement of key
 	strcpy(rc_key, key);
-	invcomp_seq(dataset->alph, rc_key, w_key);
+	invcomp_seq(dataset->alph, rc_key, w_key, false);
         if (strcmp(rc_key, key) < 0) key = rc_key;
       }
 
@@ -864,7 +864,7 @@ HASH_TABLE get_word_positions_both_strands (
       if (revcomp && sym_mask) {
 	// get reverse complement of key
 	strcpy(rc_key, key);
-	invcomp_seq(dataset->alph, rc_key, w_key);
+	invcomp_seq(dataset->alph, rc_key, w_key, false);
         if (strcmp(rc_key, key) < 0) key = rc_key;
       }
 

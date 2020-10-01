@@ -1936,14 +1936,21 @@ void translate_seq(ALPH_T *alph, char *sequence, int flags) {
 /*
  * invcomp_seq
  * Converts a sequence in place to its reverse complement.
+ * Preserve case of input sequence if preserve_case is true
  */
-void invcomp_seq(ALPH_T *alph, char *sequence, long length) {
+void invcomp_seq(ALPH_T *alph, char *sequence, long length, bool preserve_case) {
   char *sl, *sr, tmp;
   sl = sequence; 
   sr = sequence+(length - 1);
   for(; sl <= sr; sl++, sr--) {
     tmp = comp_sym(alph, *sl);
+    if (preserve_case  && *sl >= 'a' && *sl <= 'z') {
+      tmp = tolower(tmp);
+    }
     *sl = comp_sym(alph, *sr);
+    if (preserve_case  && *sr >= 'a' && *sr <= 'z') {
+      *sl = tolower(*sl);
+    }
     *sr = tmp;
   }
 }
