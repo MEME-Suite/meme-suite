@@ -133,16 +133,77 @@ var BIH = function (container, indicator, popup, options, change_handler) {
   this.update_timer = null;
   this.display_error = false;
   this.display_warn = false;
-  this.configure(options);
-  this.reset();
+  BedHandler.call(this, options);
 };
+
+BIH.prototype = Object.create(BedHandler.prototype);
 BIH.prototype.constructor = BIH;
 
 /******************************************************************************
- * Some of the BED file actions are the same as for the Fasta handler
+ * Clears all the indicators.
  ******************************************************************************/
-BIH.prototype.clear_indicators = FIH.prototype.clear_indicators;
-BIH.prototype._update_display = FIH.prototype._update_display;
+BIH.prototype.clear_indicators = function() {
+  "use strict";
+  if (this.update_timer) {
+    clearInterval(this.update_timer);
+    this.update_timer = null;
+  }
+  this.popup.innerHTML = "";
+  this.indicator.style.width = "0%";
+  substitute_classes(this.container, ["good", "error", "warning"], []);
+  this.display_type = 0;
+};
+
+BIH.prototype._update_display = function () {
+  "use strict";
+  var table, summary, i, j, msg;
+  var row, cell, i, ul, li;
+  
+  this.indicator.style.width = (this.fraction * 100) + "%";
+  if (!this.updated) return;
+
+  summary = this.summary();
+  if (summary.error) {
+    if (this.display_type != 3) {
+      substitute_classes(this.container, ["good", "warning"], ["error"]); 
+      this.display_type = 3;
+    }
+  } else if (summary.warning) {
+    if (this.display_type != 2) {
+      substitute_classes(this.container, ["good", "error"], ["warning"]);
+      this.display_type = 2;
+    }
+  } else {
+    if (this.display_type != 1) {
+      substitute_classes(this.container, ["warning", "error"], ["good"]);
+      this.display_type = 1;
+    }
+  }
+  table = document.createElement("table");
+  for (i = 0; i < summary.messages.length; i++) {
+    msg = summary.messages[i];
+    row = table.insertRow(table.rows.length);
+    row.className = (msg.is_error ? "error" : "warning");
+    cell = row.insertCell(row.cells.length);
+    cell.appendChild(document.createTextNode(msg.is_error ? "\u2718" : "\u26A0"));
+    cell = row.insertCell(row.cells.length);
+    cell.appendChild(document.createTextNode(msg.message));
+    if (typeof msg.reasons !== "undefined") {
+      ul = document.createElement("ul");
+      for (j = 0; j < msg.reasons.length; j++) {
+        li = document.createElement("li");
+        li.appendChild(document.createTextNode(msg.reasons[j]));
+        ul.appendChild(li);
+      }
+      cell.appendChild(ul);
+    }
+  }
+  
+  this.popup.innerHTML = "";
+  this.popup.appendChild(table);
+
+}
+
 BIH.prototype.configure = function (options) {
   if (typeof options != "object" || options == null) options = {};
   // configure maximum file size
@@ -172,43 +233,20 @@ BIH.prototype.configure = function (options) {
 }
 
 BIH.prototype.reset = function () {
-  // have the file details changed?
-  this.updated = false;
-  // the part of the file processed
-  this.fraction = 0;
-  // bed details
-  this.file_size = 0;
-  // these indicate when not UTF-8
-  this.unusable_format_type = 0;
-  this.unusable_format_name = null;
-  this.encoding_error = null;
-};
-
-
-BIH.prototype.summary = function () {
-  var o;
-  // file size warning
-  if (this.max_file_size != null && this.file_size > this.max_file_size) {
-    add(false, "Large file. ", ["File is " + (Math.round(this.file_size / (1<<20) )) + "MB"] + ". ")
-  }
-  return {"error": false, "warning": false, "messages": []};
-}
-
-/******************************************************************************
- * These BED file actions are a little differernt since they
- * don't have to call the FastaHandler base fuctions
- ******************************************************************************/
-BIH.prototype.reset = function () {
   "use strict";
+  BedHandler.prototype.reset.apply(this, arguments);
   this.clear_indicators();
 };
+
 
 BIH.prototype.begin = function () {
   "use strict";
   var me;
+  BedHandler.prototype.begin.apply(this, arguments);
   if (this.update_timer) clearInterval(this.update_timer);
   me = this; // reference 'this' inside closure
   this.update_timer = setInterval(function () { me._update_display();}, 100);
+  this.change_handler();
 };
 
 /******************************************************************************
@@ -216,6 +254,7 @@ BIH.prototype.begin = function () {
  ******************************************************************************/
 BIH.prototype.end = function () {
   "use strict";
+  BedHandler.prototype.end.apply(this, arguments);
   if (this.update_timer) {
     clearInterval(this.update_timer);
     this.update_timer = null;
@@ -498,7 +537,7 @@ var SequenceInput = function(container, options) {
   this.bed_file_indicator = this.bed_file_surround.querySelector("span.indicator");
   this.bed_file_input = this.bed_file_surround.querySelector("input");
   this.bed_file_popup = this.bed_file_surround.querySelector("div.popup");
-  this.bed_file_source = container.querySelector("select.bed_file_source");
+  this.bed_file_genome = container.querySelector("select.bed_file_genome");
   this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
   this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
   this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
@@ -575,9 +614,9 @@ var SequenceInput = function(container, options) {
     me._bed_file_update();
   }, false);
   // detect BED genome changes
-  if (this.bed_file_source) {
-    this.bed_file_source.addEventListener('change', function() {
-      me._bed_file_source_update();
+  if (this.bed_file_genome) {
+    this.bed_file_genome.addEventListener('change', function() {
+      me._bed_file_genome_update();
     }, false);
     this.bed_file_db_listing.addEventListener('change', function() {
       me._load_bed_file_versions(+me.bed_file_db_listing.value)
@@ -715,7 +754,7 @@ SequenceInput.prototype.changed = function() {
   } else if (source == "file") {
     if (this.file_input.value.length != 0) return true;
   } else if (source == "bedfile") {
-    if (this.file_input.value.length != 0) return true;
+    if (this.bed_file_input.value.length != 0) return true;
     if (!this.bed_file_db_listing.options[this.bed_file_db_listing.selectedIndex].defaultSelected) return true;
     if (!this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex].defaultSelected) return true;
   } else if (source == "db") {
@@ -942,7 +981,8 @@ SequenceInput.prototype._bed_file_validate = function() {
     substitute_classes(this.container, ["dna"], []);
     return;
   }
-  this.parser = new BedChecker(this.file_dbh);
+  this.bed_file_dbh.configure(this.options);
+  this.parser = new BedChecker(this.bed_file_dbh);
   this.parser.process_file(file);
 };
 
@@ -969,7 +1009,7 @@ SequenceInput.prototype._bed_file_update = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bed_file_source_update = function() {
+SequenceInput.prototype._bed_file_genome_update = function() {
   "use strict";
   this._bed_file_load_listings();
 };
@@ -1039,12 +1079,12 @@ SequenceInput.prototype._load_listings = function(category_id) {
  ******************************************************************************/
 SequenceInput.prototype._bed_file_load_listings = function() {
   "use strict";
-  var request, url, i, id, me, bed_file_source, list, optgroup, selected_listing_id;
+  var request, url, i, id, me, bed_file_genome, list, optgroup, selected_listing_id;
   // so we can access in the inner function
   me = this;
-  bed_file_source = this.bed_file_source.value;
-  if (/^\d+$/.test(bed_file_source)) {
-    id = parseInt(bed_file_source, 10);
+  bed_file_genome = this.bed_file_genome.value;
+  if (/^\d+$/.test(bed_file_genome)) {
+    id = parseInt(bed_file_genome, 10);
   }
   list = this.bed_file_db_listing;
   selected_listing_id = (list.value != null ? parseInt(list.value, 10) : null);
