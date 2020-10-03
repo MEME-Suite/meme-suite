@@ -204,7 +204,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       data.minw = paramInteger(feedback, "Minimum motif width", request, "minw", 3, 30, 8);
       data.maxw = paramInteger(feedback, "Maximum motif width", request, "maxw", 3, 30, 15);
       // stopping criterion
-      if (paramBool(request, "nmotifs_enable")) {
+      if ("enable_nmotifs".equals(paramRequire(request, "srch_limit"))) {
         // motif count
         data.nMotifs = paramInteger(feedback, "Motif count", request, "nmotifs", 1, null, 10);
         data.pvt = 0;
