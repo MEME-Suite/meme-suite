@@ -17,11 +17,14 @@
   extern "C" {
 #endif
 
+#ifdef TLB
 /*@notnull@*/ void *allocandusespaceviaptr(char *file,Uint line,
                                            /*@null@*/ void *ptr,
                                            Uint size,Uint number);
 /*@notnull@*/ char *dynamicstrdup(char *file,Uint line,char *source);
 void freespaceviaptr(char *file,Uint line,void *ptr);
+#endif
+
 /*@null@*/ void *creatememorymapforfiledesc(char *file,Uint line,Sint fd,
                                             BOOL writemap,Uint numofbytes);
 /*@null@*/ void *creatememorymap(char *file,Uint line,char *filename,
@@ -69,10 +72,14 @@ void addspace(Uint space);
   \end{enumerate}
 */
 
+#ifdef TLB
 #define ALLOCSPACE(S,T,N)\
         (T *) allocandusespaceviaptr(__FILE__,(Uint) __LINE__,\
                                     S,(Uint) sizeof(T),N)
+#endif
+
 // TLB: redefined for speed
+// Note: only zeros data if called with null pointer.
 #define ALLOCSPACE_TLB(S,T,N)\
 	((S) == NULL ? (T *)calloc(N, sizeof(T)) : (T *)realloc((S), (N)*sizeof(T)))
 
@@ -82,12 +89,14 @@ void addspace(Uint space);
   pointer to \texttt{NULL}.
 */
 
+#ifdef TLB
 #define FREESPACE(P)\
         if((P) != NULL)\
         {\
           freespaceviaptr(__FILE__,(Uint) __LINE__,P);\
           P = NULL;\
         }
+#endif
 
 // TLB: redefined for speed
 #define FREESPACE_TLB(P)\
@@ -103,8 +112,10 @@ void addspace(Uint space);
   appears.
 */
 
+#ifdef TLB
 #define DYNAMICSTRDUP(S)\
         dynamicstrdup(__FILE__,(Uint) __LINE__,S)
+#endif
 
 #define CREATEMEMORYMAP(F,WM,NB)\
         creatememorymap(__FILE__,(Uint) __LINE__,F,WM,NB)

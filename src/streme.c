@@ -16,9 +16,9 @@
 
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
-#define PRINTTREE 0
 
 // Nasty global variable for compare_node_score().
+// We'll need to change this for multithreading.
 int CURRENT_WIDTH;
 
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
@@ -640,15 +640,15 @@ Sint cnt_processleaf(Uint leafnumber, Bref lcpnode, void *info) {
 
   } // ancestor is not root
 
-  if (PRINTTREE) {
-    // Print the branch with the path (label).
-    Uint nodedepth = cnt_state->multiseq->totallength - leafnumber;
-    Uint labelstart = nodeheadposition + motherdepth;
-    Uint labellength = nodedepth - motherdepth;
-    Uchar *label = cnt_state->multiseq->sequence + labelstart;
-    fprintf(stderr, "B_%u --'%*.*s'--> L_%u", motherindex, labellength, labellength, label, leafnumber);
-    fprintf(stderr, " seqno %d pos %d\n", (int) seqno, (int) pos);
-  }
+#ifdef PRINTREE
+  // Print the branch with the path (label).
+  Uint nodedepth = cnt_state->multiseq->totallength - leafnumber;
+  Uint labelstart = nodeheadposition + motherdepth;
+  Uint labellength = nodedepth - motherdepth;
+  Uchar *label = cnt_state->multiseq->sequence + labelstart;
+  fprintf(stderr, "B_%u --'%*.*s'--> L_%u", motherindex, labellength, labellength, label, leafnumber);
+  fprintf(stderr, " seqno %d pos %d\n", (int) seqno, (int) pos);
+#endif
 
   return(0);
 } // cnt_processleaf
@@ -717,19 +717,19 @@ BOOL cnt_processbranch1(Bref nodeptr, void *info)
     cnt_state->stree->subtreedataindex[nodeheadposition] = TOPINDEXARRAY(&(cnt_state->stree->subtreedata), Subtreedata);
   }
 
+#ifdef PRINTTREE
   // Print the branch.
-  if (PRINTTREE) {
-    // Get the ancestor at the top of the stack.
-    Bref *ancestorptrptr = TOPARRAY(&(cnt_state->ancestor), Bref);
-    Uint ancestorindex = BRADDR2NUM(cnt_state->stree, *ancestorptrptr);
-    Uint labelstart = nodeheadposition + motherdepth;
-    Uint labellength = nodedepth - motherdepth;
-    Uchar *label = cnt_state->multiseq->sequence + labelstart;
-    // Get the index of this node.
-    Uint nodeindex = BRADDR2NUM(cnt_state->stree, nodeptr); 
-    fprintf(stderr, "B_%u --> B_%u '%*.*s'", motherindex, nodeindex, nodedepth, nodedepth, head);
-    fprintf(stderr, " ancestor %u\n", ancestorindex);
-  }
+  // Get the ancestor at the top of the stack.
+  Bref *ancestorptrptr = TOPARRAY(&(cnt_state->ancestor), Bref);
+  Uint ancestorindex = BRADDR2NUM(cnt_state->stree, *ancestorptrptr);
+  Uint labelstart = nodeheadposition + motherdepth;
+  Uint labellength = nodedepth - motherdepth;
+  Uchar *label = cnt_state->multiseq->sequence + labelstart;
+  // Get the index of this node.
+  Uint nodeindex = BRADDR2NUM(cnt_state->stree, nodeptr); 
+  fprintf(stderr, "B_%u --> B_%u '%*.*s'", motherindex, nodeindex, nodedepth, nodedepth, head);
+  fprintf(stderr, " ancestor %u\n", ancestorindex);
+#endif
 
   return(True);
 } // cnt_processbranch1
@@ -859,7 +859,8 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 	PUSHARRAY(&(cnt_state->valid_node_indices), Uint, 128, subtreeindex);
       }
 
-      if (node_is_valid && PRINTTREE) {
+#ifdef PRINTTREE
+      if (node_is_valid) {
 	// Print all the valid words corresponding to the node.
 	// These are the valid words ending on the branch leading to it.
 	Uint printdepth;
@@ -887,6 +888,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
 	  }
 	} // printdepth
       }
+#endif
 
     } // Node is not root and not too deep.
 
@@ -1425,7 +1427,7 @@ Sbmdata *score_based_matching(
   // Free space.
   FREEBITTAB(pos_seqno_bittab);
   if (nneg) FREEBITTAB(neg_seqno_bittab);
-  for (w=minwidth; w<=maxwidth; w++) FREEARRAY(&(matching_nodes[w]), Subtreedataptr);
+  for (w=minwidth; w<=maxwidth; w++) FREEARRAY_TLB(&(matching_nodes[w]), Subtreedataptr);
   free(sites);
   free(nsites);
 
@@ -1492,8 +1494,8 @@ ArraySubtreedataptr *add_counts_to_stree(
   PUSHARRAY(&(stree->subtreedata), Subtreedata, 128, std);
 
   // Set up the index to subtree data; initialized to point to the root.
-  stree->subtreedataindex = ALLOCSPACE(NULL,Uint,stree->nextfreeleafnum+1);
-  stree->leafdataindex = ALLOCSPACE(NULL,Uint,stree->nextfreeleafnum+1);
+  stree->subtreedataindex = ALLOCSPACE_TLB(NULL,Uint,stree->nextfreeleafnum+1);
+  stree->leafdataindex = ALLOCSPACE_TLB(NULL,Uint,stree->nextfreeleafnum+1);
   for (i=0; i<stree->nextfreeleafnum+1; i++) {
     stree->subtreedataindex[i] = stree->leafdataindex[i] = 0; // root
   }
@@ -1527,9 +1529,9 @@ ArraySubtreedataptr *add_counts_to_stree(
   PRINTTIME("SORTSEEDS");
 
   // free the count state
-  FREEARRAY(&(cnt_state.mother), Bref);
-  FREEARRAY(&(cnt_state.ancestor), Bref);
-  FREEARRAY(&(cnt_state.valid_node_indices), Uint);
+  FREEARRAY_TLB(&(cnt_state.mother), Bref);
+  FREEARRAY_TLB(&(cnt_state.ancestor), Bref);
+  FREEARRAY_TLB(&(cnt_state.valid_node_indices), Uint);
 
   return(valid_nodes);
 } // add_counts_to_stree
@@ -2372,8 +2374,8 @@ Model *find_best_model(
   } // found a final model
 
   // Free storage.
-  FREEARRAY(&(srch_state.modelstate), Modelstate);
-  FREEARRAY(&evaluated_seeds, Evaluatedseed);
+  FREEARRAY_TLB(&(srch_state.modelstate), Modelstate);
+  FREEARRAY_TLB(&evaluated_seeds, Evaluatedseed);
 
   // Free the scratch model.
   free(model);
@@ -2445,7 +2447,7 @@ void free_suffix_tree(
     if (stdptr->neg_seqno_list) free(stdptr->neg_seqno_list);
    if (stdptr->scores) free(stdptr->scores);
   }
-  FREEARRAY(&(stree->subtreedata), Subtreedata);
+  FREEARRAY_TLB(&(stree->subtreedata), Subtreedata);
   freestree(stree);
 } // free_suffix_tree
 
@@ -2892,7 +2894,10 @@ int main(int argc, char *argv[])
     // Refine the best seed(s) of each width to find the best MODEL.
     Model *model = find_best_model(&options, imotif+1, &stree, &rootref, multiseq, test_multiseq, initial_seeds);
     PRINTTIME("FINDBESTMODEL");
-    FREEARRAY(initial_seeds, Subtreedataptr);
+    FREEARRAY_TLB(initial_seeds, Subtreedataptr);
+
+    // Report current memory usage.  Compile with -DMEMORY_MONITOR.
+    PRINT_MEMORY_USAGE();
 
     // Check if we found a model.
     if (model == NULL) {

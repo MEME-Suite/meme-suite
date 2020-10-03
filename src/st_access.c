@@ -305,7 +305,7 @@ void rootsucclocationsstree(Suffixtree *stree,ArraySimpleloc *ll)
   Uint headpos, leafindex, depth, distance, node, ch, *largeptr, *nodeptr;
   Simpleloc *llptr;
 
-  CHECKARRAYSPACE(ll,Simpleloc,stree->alphasize+1);
+  CHECKARRAYSPACE_TLB(ll,Simpleloc,stree->alphasize+1);
   for(ch = 0; ch <= UCHAR_MAX; ch++)
   {
     if((node = stree->rootchildren[ch]) != UNDEFINEDREFERENCE)
@@ -343,7 +343,7 @@ void succlocationsstree(Suffixtree *stree,BOOL nosentinel,Simpleloc *loc,
 
   DEBUG0(3,"succlocationsstree\n");
   ll->nextfreeSimpleloc = 0;
-  CHECKARRAYSPACE(ll,Simpleloc,stree->alphasize+1);
+  CHECKARRAYSPACE_TLB(ll,Simpleloc,stree->alphasize+1);
   if(loc->remain > 0)
   {
     if(nosentinel && loc->nextnode.toleaf && loc->remain <= UintConst(1))  

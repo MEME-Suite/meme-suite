@@ -59,6 +59,17 @@
   contents of the previously filled array elements is of course maintained.
 */
 
+// TLB added: use malloc
+#define CHECKARRAYSPACE_TLB(A,TYPE,L) \
+        if((A)->nextfree##TYPE + (L) >= (A)->allocated##TYPE) \
+        { \
+          (A)->allocated##TYPE += L; \
+          Uint size = (Uint) sizeof(TYPE) * (Uint) (A)->allocated##TYPE; \
+          (A)->space##TYPE = (TYPE *) realloc((A)->space##TYPE, sizeof(TYPE) * (Uint) (A)->allocated##TYPE); \
+        }\
+        NOTSUPPOSEDTOBENULL((A)->space##TYPE) \
+
+
 #define CHECKARRAYSPACE(A,TYPE,L)\
         if((A)->nextfree##TYPE >= (A)->allocated##TYPE)\
         {\
@@ -95,7 +106,7 @@
 */
 
 #define GETNEXTFREEINARRAY(P,A,TYPE,L)\
-        CHECKARRAYSPACE(A,TYPE,L);\
+        CHECKARRAYSPACE_TLB(A,TYPE,L);\
         P = (A)->space##TYPE + (A)->nextfree##TYPE++;
 
 /*
@@ -105,7 +116,7 @@
 */
 
 #define STOREINARRAY(A,TYPE,L,VAL)\
-        CHECKARRAYSPACE(A,TYPE,L);\
+        CHECKARRAYSPACE_TLB(A,TYPE,L);\
         (A)->space##TYPE[(A)->nextfree##TYPE++] = VAL; \
 
 // TLB added: push 
@@ -136,6 +147,13 @@
 /*
   This macro frees the space for an array if it is not \texttt{NULL}.
 */
+
+// TLB added: use malloc
+#define FREEARRAY_TLB(A,TYPE)\
+        if((A)->space##TYPE != NULL)\
+        {\
+          free((A)->space##TYPE);\
+        }
 
 #define FREEARRAY(A,TYPE)\
         if((A)->space##TYPE != NULL)\

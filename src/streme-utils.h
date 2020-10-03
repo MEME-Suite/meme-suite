@@ -5,6 +5,7 @@
 #include <stdarg.h> // for va_start, va_end
 #include <getopt.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include <string.h>
 #include <math.h>
 #include <ctype.h>
@@ -42,8 +43,6 @@ Sint constructstree(Suffixtree *stree, SYMBOL *text, Uint textlen);
 void freestree(Suffixtree *stree);
 // Imported from st_mapfile.c
 void mmcheckspaceleak(void);
-// Imported from st_space.c
-//void checkspaceleak(void);
 // Imported from st_clock.c
 void initclock(void);
 double getruntime(void);
@@ -83,6 +82,19 @@ double getlasttime(void);
 #define MAX_CACHE_SIZE 10000000
 
 #define FLOAT_EPS 1e-10
+
+// Print the current memory usage.
+// Activate with: make CFLAGS=" -O3 -DMEMORY_MONITOR" <program>
+#ifdef MEMORY_MONITOR
+  #define PRINT_MEMORY_USAGE() \
+   { \
+     char line[1000]; \
+     snprintf(line, 1000, "ps -o pid,vsz,rss,%%mem | awk '$1 == %d {print \"## MEMORY_USAGE: \", \"vsz:\", $2, \"rss:\", $3, \"%%mem:\", $4; exit(0)};'", getpid()); \
+     system(line); \
+   }
+#else
+  #define PRINT_MEMORY_USAGE()
+#endif
 
 // Objective function types.
 typedef enum {DE, CD} OBJFUN_T;

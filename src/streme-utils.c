@@ -663,7 +663,7 @@ void append_rc_to_multiseq (Multiseq *multiseq)
   Uint numofsequences = 2 * multiseq->numofsequences;
   Uint totallength = 2 * multiseq->totallength + 1;
   // Make space for the description pointers
-  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences+1);
+  multiseq->startdesc = ALLOCSPACE_TLB(multiseq->startdesc,Uint,numofsequences+1);
   // Double the size of the sequence.
   multiseq->sequence = realloc(multiseq->sequence, totallength * sizeof(Uchar));
   Uchar *sequence = multiseq->sequence;
@@ -722,7 +722,7 @@ void append_to_multiseq(
     Uchar *new_char_ptr = PEEKARRAY(&multiseq2->descspace, i, Uchar);
     PUSHARRAY(&multiseq->descspace, Uchar, 128, *new_char_ptr);
   }
-  multiseq->startdesc = ALLOCSPACE(multiseq->startdesc,Uint,numofsequences+1);
+  multiseq->startdesc = ALLOCSPACE_TLB(multiseq->startdesc,Uint,numofsequences+1);
   Uint *startdesc = multiseq->startdesc;
   startdesc += multiseq->numofsequences;
   for (i=0; i<multiseq2->numofsequences; i++) {

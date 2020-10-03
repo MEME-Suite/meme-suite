@@ -12,8 +12,6 @@
 #include "st_types.h"
 #include "st_arraydef.h"
 
-//}
-
 /*
   A \texttt{Reference} consists of an \texttt{address} pointing a leaf,
   or to a branching node. The boolean \texttt{toleaf} is \texttt{True} if

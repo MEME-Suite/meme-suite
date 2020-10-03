@@ -122,7 +122,7 @@ static void spaceforbranchtab(Suffixtree *stree)
     }
 
     stree->branchtab 
-     = ALLOCSPACE(stree->branchtab,Uint,stree->currentbranchtabsize);
+     = ALLOCSPACE_TLB(stree->branchtab,Uint,stree->currentbranchtabsize);
     stree->nextfreebranch = stree->branchtab + stree->nextfreebranchnum;
     stree->headnode = stree->branchtab + tmpheadnode;
     if(stree->chainstart != NULL)
@@ -873,9 +873,9 @@ static void initSuffixtree(Suffixtree *stree,SYMBOL *text,Uint textlen)
   {
     stree->currentbranchtabsize = MULTBYSMALLINTS(MINEXTRA);
   }
-  stree->leaftab = ALLOCSPACE(NULL,Uint,textlen+2);
-  stree->rootchildren = ALLOCSPACE(NULL,Uint,LARGESTCHARINDEX + 1);
-  stree->branchtab = ALLOCSPACE(NULL,Uint,stree->currentbranchtabsize);
+  stree->leaftab = ALLOCSPACE_TLB(NULL,Uint,textlen+2);
+  stree->rootchildren = ALLOCSPACE_TLB(NULL,Uint,LARGESTCHARINDEX + 1);
+  stree->branchtab = ALLOCSPACE_TLB(NULL,Uint,stree->currentbranchtabsize);
 
   stree->text = stree->tailptr = text;
   stree->textlen = textlen;
@@ -932,22 +932,22 @@ static void initSuffixtree(Suffixtree *stree,SYMBOL *text,Uint textlen)
 
 void freestree(Suffixtree *stree)
 {
-  FREESPACE(stree->leaftab);
-  FREESPACE(stree->rootchildren);
-  FREESPACE(stree->branchtab);
+  FREESPACE_TLB(stree->leaftab);
+  FREESPACE_TLB(stree->rootchildren);
+  FREESPACE_TLB(stree->branchtab);
   if(stree->nonmaximal != NULL)
   {
-    FREESPACE(stree->nonmaximal);
+    FREESPACE_TLB(stree->nonmaximal);
   }
   if(stree->leafcounts != NULL)
   {
-    FREESPACE(stree->leafcounts);
+    FREESPACE_TLB(stree->leafcounts);
   }
   // Added by TLB
   if(stree->subtreedataindex != NULL)
   {
-    FREESPACE(stree->subtreedataindex);
-    FREESPACE(stree->leafdataindex);
+    FREESPACE_TLB(stree->subtreedataindex);
+    FREESPACE_TLB(stree->leafdataindex);
   }
 }
 
@@ -984,7 +984,7 @@ void freestree(Suffixtree *stree)
 
 #define DECLAREEXTRA  Uint distance, headposition = 0, *largeptr,\
                            tabsize = 1 + DIVWORDSIZE(textlen+1), *tabptr;\
-                      stree->nonmaximal = ALLOCSPACE(NULL,Uint,tabsize);\
+                      stree->nonmaximal = ALLOCSPACE_TLB(NULL,Uint,tabsize);\
                       for(tabptr = stree->nonmaximal;\
                           tabptr < stree->nonmaximal + tabsize;\
                           tabptr++)\

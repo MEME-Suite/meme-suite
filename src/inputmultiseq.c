@@ -56,17 +56,17 @@ void initmultiseq(
 void freemultiseq(
   Multiseq *multiseq
 ) {
-  if (DELETEMEMORYMAP(multiseq->startdesc) != 0) FREESPACE(multiseq->startdesc);
-  if (DELETEMEMORYMAP(multiseq->markpos.spaceUint) != 0) FREEARRAY(&multiseq->markpos,Uint);
-  if (DELETEMEMORYMAP(multiseq->descspace.spaceUchar) != 0) FREEARRAY(&multiseq->descspace,Uchar);
+  if (DELETEMEMORYMAP(multiseq->startdesc) != 0) FREESPACE_TLB(multiseq->startdesc);
+  if (DELETEMEMORYMAP(multiseq->markpos.spaceUint) != 0) FREEARRAY_TLB(&multiseq->markpos,Uint);
+  if (DELETEMEMORYMAP(multiseq->descspace.spaceUchar) != 0) FREEARRAY_TLB(&multiseq->descspace,Uchar);
   if (multiseq->originalsequence != NULL &&
      multiseq->originalsequence != multiseq->sequence
   ) {
-    if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE(multiseq->originalsequence);
+    if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
-  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE(multiseq->sequence);
+  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE_TLB(multiseq->sequence);
   free(multiseq->sequence);
-  FREESPACE(multiseq->rcsequence);
+  FREESPACE_TLB(multiseq->rcsequence);
   //if (multiseq->alph) alph_release(multiseq->alph);
   if (multiseq->background) free(multiseq->background);
   if (multiseq->lcbp) free(multiseq->lcbp);
@@ -357,7 +357,7 @@ Sint read_fasta_to_multiseqs(
   train_multiseq->alph = alph;	// MEME-style alphabet
   train_multiseq->sequence = (Uchar *) malloc(train_len * sizeof(Uchar));
   train_multiseq->numofsequences = ntrain;
-  train_multiseq->startdesc = ALLOCSPACE(train_multiseq->startdesc, Uint, ntrain+1);
+  train_multiseq->startdesc = ALLOCSPACE_TLB(train_multiseq->startdesc, Uint, ntrain+1);
   if (ntest > 0) {
     test_multiseq = (Multiseq *) calloc(1, sizeof(Multiseq));
     initmultiseq(test_multiseq);
@@ -365,7 +365,7 @@ Sint read_fasta_to_multiseqs(
     test_multiseq->alph = alph;	// MEME-style alphabet
     test_multiseq->sequence = (Uchar *) malloc(test_len * sizeof(Uchar));
     test_multiseq->numofsequences = ntest;
-    test_multiseq->startdesc = ALLOCSPACE(test_multiseq->startdesc, Uint, ntest+1);
+    test_multiseq->startdesc = ALLOCSPACE_TLB(test_multiseq->startdesc, Uint, ntest+1);
   } else {
     test_multiseq = NULL;
   }
@@ -405,7 +405,7 @@ Sint read_fasta_to_multiseqs(
 
   // Free space.
   free(permuted_indices);
-  FREEARRAY(&seqptrs, Seqptr);
+  FREEARRAY_TLB(&seqptrs, Seqptr);
   DELETEMEMORYMAP(input);
 
   return 0;

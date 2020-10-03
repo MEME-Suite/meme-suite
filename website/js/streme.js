@@ -43,8 +43,8 @@ function check() {
 function options_changed() {
   if (!/^\s*8\s*$/.test($("minw").value)) return true;
   if (!/^\s*15\s*$/.test($("maxw").value)) return true;
+  if (!$("enable_pvt").checked) return true;
   if (!/^\s*0\.05\s*$/.test($("pvt").value)) return true;
-  if ($("nmotifs_enable").checked) return true;
   if ($("kmer_enable").checked) return true;
   return false;
 }
@@ -52,8 +52,9 @@ function options_changed() {
 function options_reset(evt) {
   $("minw").value = 8;
   $("maxw").value = 15;
+  $("enable_pvt").checked = true;
   $("pvt").value = 0.05;
-  $("nmotifs_enable").checked = false;
+  $("pvt").disabled = false;
   $("nmotifs").value = 10;
   $("nmotifs").disabled = true;
   $("kmer_enable").checked = false;

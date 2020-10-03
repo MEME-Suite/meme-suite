@@ -216,7 +216,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     usage("You must supply a FASTA file with the positive sequences.");
   }
   if (options->objfun == CD && options->negfile != NULL) {
-    DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
+    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
     options->negfile = NULL;
   }
   // Set the negfile = posfile if it is null and we need it.
@@ -315,7 +315,7 @@ ARRAYLST_T *enr_load_motifs_and_background(
 
     // Get the name of the next motif db.
     char *motif_source = (char*) arraylst_get(i, options->motif_sources);
-    DEBUG_FMT(NORMAL_VERBOSE, "Loading motifs from file '%s'\n", motif_source);
+    DEBUG_FMT(NORMAL_VERBOSE, "# Loading motifs from file '%s'\n", motif_source);
 
     // Load the motifs from this file.
     MOTIF_DB_T *db = read_motifs_and_background(
