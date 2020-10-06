@@ -240,6 +240,9 @@ EXAMPLE_OUTPUT_FILES = \
   motiph_example_output_files/motiph.xml \
   spamo_example_output_files/spamo.tsv \
   spamo_example_output_files/spamo.html \
+  streme_example_output_files/streme.xml \
+  streme_example_output_files/streme.txt \
+  streme_example_output_files/streme.html \
   tomtom_example_output_files/tomtom.html \
   tomtom_example_output_files/tomtom.xml \
   tomtom_example_output_files/tomtom.tsv

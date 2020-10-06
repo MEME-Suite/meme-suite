@@ -103,6 +103,7 @@ my $ST_IN_MODEL = [
   {ELE => 'min_pal_ratio', VAL => $num_trim_re},
   {ELE => 'max_pal_ed', VAL => $num_trim_re},
   {ELE => 'cand', VAL => \&_value_yesno},
+  {ELE => 'totallength', VAL => $pos_int_trim_re},
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'description', RPT => $RPT_OPT, VAL => qr/^([\S\s]*)$/}
 ];

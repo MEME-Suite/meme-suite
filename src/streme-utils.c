@@ -137,10 +137,11 @@ Multiseq *read_pos_neg_seqs(
   int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
   double hofract = options->hofract;	// size of test set
   int minwidth = options->minwidth;	// mininum motif width
+  int maxtotallength = options->totallength;	// truncate each each sequence set (+/-) to this length
   Multiseq *multiseq=NULL, *test_multiseq=NULL, *negmultiseq=NULL, *test_negmultiseq=NULL;
 
   // Read in the positive sequences.
-  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth) != 0) { 
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
     fprintf(stderr, "ERROR: There was a problem reading the positive sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
@@ -153,27 +154,27 @@ Multiseq *read_pos_neg_seqs(
 
   // Check that the positive hold-out set was created if needed.
   if (hofract > 0 && test_multiseq == NULL) {
-    DEBUG_FMT(QUIET_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
+    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
       "#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
   }
 
   // Read in the negative sequences if needed.
   if (options->objfun == DE) {
-    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth) != 0) { 
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
       fprintf(stderr, "ERROR: There was a problem reading the negative sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
     // Check that the negative hold-out set was created if needed and
     // redo without hold-out sets if not.
     if (hofract > 0 && test_multiseq != NULL && test_negmultiseq == NULL) {
-      DEBUG_FMT(QUIET_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
+      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
 	"#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
       // Reread both sets with hofract=0.
       freemultiseq(multiseq);
       freemultiseq(test_multiseq);
       freemultiseq(negmultiseq);
-      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth);
-      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth, maxtotallength);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth, maxtotallength);
     }
   }
 
@@ -238,7 +239,7 @@ Multiseq *read_pos_neg_seqs(
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
   if (test_multiseq == NULL && options->nmotifs == 0) {
-    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n",
+    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n",
       options->pvt, DEFAULT_NMOTIFS);
     options->nmotifs = DEFAULT_NMOTIFS;
     options->pvt = DEFAULT_PVT;

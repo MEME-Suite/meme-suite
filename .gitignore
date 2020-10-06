@@ -76,6 +76,7 @@ etc/streme_template.html
 etc/tgene_template.html
 etc/tomtom_template.html
 etc/utilities.js.xsl
+scripts/*.pyc
 scripts/Globals.pm
 scripts/MemeWebUtils.pm
 scripts/StatusPage.pm

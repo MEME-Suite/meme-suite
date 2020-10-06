@@ -471,7 +471,7 @@
       <p>
         If you use STREME in your research please cite the following paper:<br />
         <span class="citation">
-         FIXME
+         FIXME: STREME_CITATION
         </span>
       </p>
     </div>
@@ -603,6 +603,7 @@
         <tr><th>Refinement Match Subsets</th><td id="opt_nsubsets"></td></tr>
         <!-- EXP ONLY <tr><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr> -->
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
+        <tr><th>Total Length</th><td id="opt_totallength"></td></tr>
         <tr><th>Maximum Motif <i>P</i>-value</th><td id="opt_stop_pvalue"></td></tr>
         <tr><th>Maximum Motifs to Find</th><td id="opt_stop_nmotifs"></td></tr>
         <tr><th>Maximum Run Time</th><td id="opt_stop_time"></td></tr>
@@ -630,6 +631,9 @@
               "New motifs were created from " + data.options.nsubsets + " nested subsets of high-scoring matches.");
         //$("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
+        $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
+          "The total length of the sequence set(s) was not limited." : 
+          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(1) + ".";
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
           data.options.patience + " consecutive motifs." : "No maximum <i>p</i>-value.";
         $("opt_stop_nmotifs").innerHTML = typeof(data.options.stop.nmotifs) == "number" ? data.options.stop.nmotifs : "No maximum number of motifs.";

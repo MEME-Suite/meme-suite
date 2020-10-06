@@ -87,7 +87,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (memeOptMaxSites != null) out.property("memeOptMaxSites", memeOptMaxSites);
       out.property("memeOptPal", memeOptPal);
       out.property("memeOptNorand", memeOptNorand);
-      out.property("dremeOptE", dremeOptE);
+      if (dremeOptE > 0) out.property("dremeOptE", dremeOptE);
       if (dremeOptM != null) out.property("dremeOptM", dremeOptM);
       out.property("centrimoOptScore", centrimoOptScore);
       if (centrimoOptMaxReg != null) out.property("centrimoOptMaxReg", centrimoOptMaxReg);
@@ -141,7 +141,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (memeOptPal) addArgs(args, "-meme-pal");
       if (memeOptNorand) addArgs(args, "-meme-norand");
       // DREME specific options
-      addArgs(args, "-dreme-e", dremeOptE);
+      if (dremeOptE > 0) addArgs(args, "-dreme-e", dremeOptE);
       if (dremeOptM != null) addArgs(args, "-dreme-m", dremeOptM);
       // CentriMo specific options
       if (centrimoOptLocal) addArgs(args, "-centrimo-local");
@@ -337,10 +337,13 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.memeOptPal = paramBool(request, "meme_pal");
     data.memeOptNorand = paramBool(request, "meme_norand");
     // get the DREME options
-    data.dremeOptE = paramNumber(feedback, "DREME E-value threshold", request, "dreme_ethresh", 0.0, null, 0.05);
-    if (paramBool(request, "dreme_nmotifs_enable")) {
+    if ("dreme_enable_nmotifs".equals(paramRequire(request, "dreme_srch_limit"))) {
+      // motif count
       data.dremeOptM = paramInteger(feedback, "DREME motif count", request, "dreme_nmotifs", 0, null, 10);
+      data.dremeOptE = 0;
     } else {
+      // E-value threshold
+      data.dremeOptE = paramNumber(feedback, "DREME E-value threshold", request, "dreme_ethresh", 0.0, null, 0.05);
       data.dremeOptM = null;
     }
     // get the CentriMo options

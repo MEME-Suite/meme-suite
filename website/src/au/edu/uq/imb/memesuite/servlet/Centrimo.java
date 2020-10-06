@@ -65,7 +65,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       out.property("motifs", motifs);
       out.property("strands", strands);
       out.property("minScore", minScore);
-      out.property("optScore", optScore);
+      if (optScore) out.property("optScore", optScore);
       if (maxRegion != null) out.property("maxRegion", maxRegion);
       out.property("evalueThreshold", evalueThreshold);
       out.property("storeIds", storeIds);
@@ -299,8 +299,16 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     }
     // get advanced options
     data.strands = paramChoice(request, "strands", "both", "given", "both_separately", "both_flip");
-    data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
-    data.optScore = paramBool(request, "opt_score");
+    if ("enable_min_score".equals(paramRequire(request, "score"))) {
+      // Use min_score
+      data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
+      data.optScore = false;
+    } else {
+      // Optimize score above 0.
+      data.optScore = true;
+      data.minScore = 0.0;
+    }
+
     if (paramBool(request, "use_max_region")) {
       data.maxRegion = paramInteger(feedback, "maximum region size", request, "max_region", 1, null, 200);
     } else {

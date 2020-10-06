@@ -15,7 +15,8 @@ Sint read_fasta_to_multiseqs(
   char *filename,               // the FASTA file name to read from
   ALPH_T *alph,                 // MEME-style alphabet
   Uchar *compalph,		// lookup table of letter complements
-  Uint minlength		// minimum allowed sequence length
+  Uint minlength,		// minimum allowed sequence length
+  Uint maxtotallength           // truncate total length of sequences to this length
 );
 
 Sint pos2pospair(

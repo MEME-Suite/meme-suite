@@ -27,7 +27,6 @@ function register_component(id, element, controler) {
     motifs = controler;
   } else if (id == "background") {
     background = controler;
-console.dir(background);
   }
 }
 
@@ -57,8 +56,8 @@ function check() {
 function options_changed() {
   if (background != null && background.changed()) return true;
   if ($("strands").value !== "both") return true;
+  if (!$("enable_min_score").checked) return true;
   if (!/^\s*5\s*$/.test($("min_score").value)) return true;
-  if ($("opt_score").checked) return true;
   if ($("use_max_region").checked) return true;
   if (!/^\s*10\s*$/.test($("evalue_threshold").value)) return true;
   if (!$("store_ids").checked) return true;
@@ -69,8 +68,10 @@ function options_reset(evt) {
   //reset options
   if (background != null) background.reset();
   $("strands").value = "both";
+  $("enable_min_score").checked = true;
   $("min_score").value = 5;
-  $("opt_score").checked = false;
+  $("min_score").disabled = false;
+  $("enable_opt_score").checked = false;
   $("use_max_region").checked = false;
   $("max_region").disabled = true;
   $("max_region").value = 200;

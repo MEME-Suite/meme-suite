@@ -196,7 +196,7 @@
         <ul>
           <li>Select option this if you want CentriMo to find the optimal match score threshold. 
           <li>Independently for each motif, CentriMo will consider all thresholds 
-          above the one given in the <b>score &ge;</b> box and will choose the one
+          above <b>0</b> and will choose the one
           that maximizes the statistical significance of the motif's enrichment.
           <li>This option increases running time and can reduce statistical power
           due to increased multiple tests.
@@ -329,13 +329,14 @@
               <div class="help" data-topic="pop_strands"></div>
               
               <h3 class="meme">Choose the match score threshold (bits)</h3>
-              <label for="min_score">score &ge;</label>
-              <input class="meme numonly sz3" type="text" id="min_score"
-                  name="min_score" size="3" value="5" step="any">
-              <input class="meme" type="checkbox" id="opt_score"
-                  name="opt_score" value="1" style="margin-left:20px;">
-              <label for="opt_score">optimize score</label>
-              <div class="help" data-topic="pop_score"></div>
+	      <span class="selectopt pad">
+		<input type="radio" name="score" id="enable_min_score" value="enable_min_score" checked>
+                <label for="min_score">score &ge;</label>
+                <input class="meme numonly sz3" type="text" id="min_score" name="min_score" size="3" value="5" step="any">
+		<input type="radio" name="score" id="enable_opt_score" value="enable_opt_score" style="margin-left:20px;">
+                <label for="opt_score">optimize score</label>
+                <div class="help" data-topic="pop_score"></div>
+	      </span>
 
               <h3 class="meme">Set the maximum width of enriched regions</h3>
               <span class="enabopt">

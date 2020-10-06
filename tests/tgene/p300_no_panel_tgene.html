@@ -6,20 +6,21 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.1.0",
-        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
-        "release": "Mon Jul 01 13:55:00 2019 -0700",
+        "version": "5.1.1",
+        "revision": "13d7178b0dd503d4f87e22aed9eaabad2308debf",
+        "release": "Tue Sep 22 15:44:43 2020 -0700",
         "program": "T-Gene",
         "cmd": [
           "tgene", "-oc", "results/tgene4", "-max-link-distances", "500000",
           "-no-closest-locus", "-desc",
           "'Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel'",
-          "-verbosity", "3", "tgene/P300.2x.bed",
-          "tgene/gencode.v7.transcripts.chr21.gtf"
+          "-verbosity", "3",
+          "/Users/t.bailey/meme_git/meme/tests/tgene/P300.2x.bed",
+          "/Users/t.bailey/meme_git/meme/tests/tgene/gencode.v7.transcripts.chr21.gtf"
         ],
         "options": {
-          "locus_file": "tgene/P300.2x.bed",
-          "annotation_file": "tgene/gencode.v7.transcripts.chr21.gtf",
+          "locus_file": "/Users/t.bailey/meme_git/meme/tests/tgene/P300.2x.bed",
+          "annotation_file": "/Users/t.bailey/meme_git/meme/tests/tgene/gencode.v7.transcripts.chr21.gtf",
           "transcript_types": "protein_coding processed_transcript",
           "max_link_distances": "500000",
           "max_pvalue": 0.05,
@@ -7553,29 +7554,20 @@ function print_doc_para(id, doc_type, extra) {
     <script type="text/javascript">
 var have_tissue_panel = (data.options["tissues"] != "");
 
-var sort_table = have_tissue_panel ? {
+var sort_table = {
   "regulatory_link": [
-    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "priority": 3},
-    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "priority": 2},
-    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
+    {"name": "Closest TSS (CT)", "fn": sort_closest_tss, "priority": 1},
+    {"name": "CnD p-value", "fn": sort_cnd_pvalue, "show": have_tissue_panel},
+    {"name": "Correlation p-value", "fn": sort_corr_pvalue, "show": have_tissue_panel},
+    {"name": "Distance p-value", "fn": sort_dist_pvalue},
     {"name": "Gene ID", "fn": sort_gene_id},
     {"name": "Gene Name", "fn": sort_gene_name},
     {"name": "TSS ID", "fn": sort_tss_id},
     {"name": "RE Locus", "fn": sort_re_locus},
     {"name": "Distance", "fn": sort_distance},
     {"name": "Absolute Distance", "fn": sort_absolute_distance},
-    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr},
-    {"name": "Correlation (increasing)", "fn": sort_correlation_incr},
-  ]
-} : {
-  "regulatory_link": [
-    {"name": "Distance p-value", "fn": sort_dist_pvalue, "priority": 1},
-    {"name": "Gene ID", "fn": sort_gene_id},
-    {"name": "Gene Name", "fn": sort_gene_name},
-    {"name": "TSS ID", "fn": sort_tss_id},
-    {"name": "RE Locus", "fn": sort_re_locus},
-    {"name": "Distance", "fn": sort_distance},
-    {"name": "Absolute Distance", "fn": sort_absolute_distance}
+    {"name": "Correlation (decreasing)", "fn": sort_correlation_decr, "show": have_tissue_panel},
+    {"name": "Correlation (increasing)", "fn": sort_correlation_incr, "show": have_tissue_panel}
   ]
 } ;
 
@@ -7610,17 +7602,27 @@ function page_shown(e) {
  * On browsers which cache state this is only run once.
  */
 function first_load_setup() {
-    // Turn off these columns by default.
-    $('show_tss_locus').checked = false;
-    $('show_strand').checked = false;
-    $('show_max_expr').checked = false;
-    $('show_max_hist').checked = false;
-    $('show_closest_locus').checked = false;
-    //$('show_closest_tss').checked = false;
-    $('show_histone').checked = false;
-    $('show_correlation_sign').checked = false;
-    $('show_corr_pvalue').checked = false;
-    if (have_tissue_panel) $('show_dist_pvalue').checked = false;
+  // Turn off these columns by default.
+  $('show_tss_locus').checked = false;
+  $('show_strand').checked = false;
+  $('show_max_expr').checked = false;
+  $('show_max_hist').checked = false;
+  $('show_closest_locus').checked = false;
+  //$('show_closest_tss').checked = false;
+  $('show_histone').checked = false;
+  $('show_correlation_sign').checked = false;
+  $('show_corr_pvalue').checked = false;
+  if (have_tissue_panel) {
+    $('show_dist_pvalue').checked = false;
+  } else {
+    //$('show_max_expr').checked = false;
+    //$('show_max_hist').checked = false;
+    //$('show_histone').checked = false;
+    $('show_correlation').checked = false;
+    //$('show_correlation_sign').checked = false;
+    //$('show_corr_pvalue').checked = false;
+    $('show_cnd_pvalue').checked = false;
+  }
 } // first_load_setup
 
 /*
@@ -7687,7 +7689,7 @@ function post_load_setup() {
     toggle_class($("tbl_settings"), "hide_tissue_panel", 1);
   }
 
-  make_regulatory_links_table();
+  make_regulatory_links_table(false);
 } // post_load_setup
 
 /*
@@ -7733,7 +7735,7 @@ function update_filter(e) {
   var code = (e.keyCode ? e.keyCode : e.which);
   if (code == 13) {
     e.preventDefault();
-    make_regulatory_links_table();
+    make_regulatory_links_table(false);
   }
 } // update_filter
 
@@ -7812,6 +7814,7 @@ function sort_tss_id(link1, link2) {
   var diff;
   diff = link1['tss_id'].localeCompare(link2['tss_id']);
   if (diff != 0) return diff;
+  // Cannot call sort_cnd_pvalue() or we'll loop.
   diff = have_tissue_panel ? link1['cnd_pvalue'] - link2['cnd_pvalue'] : link1['dist_pvalue'] - link2['dist_pvalue'];
   if (diff != 0) return diff;
   diff = link1['re_locus'].localeCompare(link2['re_locus']);
@@ -7842,6 +7845,14 @@ function sort_absolute_distance(link1, link2) {
   if (diff != 0) return diff;
   return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
 } // sort_absolute_distance
+
+// Sort by closest TSS flag (T less than F), then CnD pvalue etc.
+function sort_closest_tss(link1, link2) {
+  var diff;
+  diff = link2['closest_tss'].localeCompare(link1['closest_tss']);
+  if (diff != 0) return diff;
+  return have_tissue_panel ? sort_cnd_pvalue(link1, link2) : sort_dist_pvalue(link1, link2);
+} // sort_closest_tss
 
 // Sort by correlation decreasing, then CnD pvalue etc.
 function sort_correlation_decr(link1, link2) {
@@ -7897,7 +7908,7 @@ function sort_dist_pvalue(link1, link2) {
  */
 function regulatory_link_sort_cmp(index) {
   "use strict";
-  if (index > 0 && index < sort_table["regulatory_link"].length) {
+  if (index < sort_table["regulatory_link"].length) {
     return sort_table["regulatory_link"][index]["fn"];
   }
   return have_tissue_panel ? sort_cnd_pvalue : sort_dist_pvalue;	// default sorting function
@@ -8239,7 +8250,85 @@ function make_regulatory_links_row(tbody, link) {
   add_text_cell(row, link['qvalue'].toExponential(2), 'col_qvalue');
 } // make_regulatory_links_row
 
-function make_regulatory_links_table() {
+function get_regulatory_link_line(link) {
+  var line = "";
+  var tab = "";
+  var max_expr = have_tissue_panel ? link['max_expr'].toFixed(2) : '';
+  var max_hist = have_tissue_panel ? link['max_hist'].toFixed(2) : '';
+  var histone = have_tissue_panel ? link['histone'] : '';
+  var correlation = have_tissue_panel ? link['correlation'].toFixed(5) : '';
+  var corr_sign = have_tissue_panel ? (link['correlation'] > 0 ? '+' : '-') : '';
+  var corr_pvalue = have_tissue_panel ? link['corr_pvalue'].toExponential(2) : '';
+  var cnd_pvalue = have_tissue_panel ? link['cnd_pvalue'].toExponential(2) : '';
+  if ($('show_gene_id').checked) { line = line + tab + link['gene_id']; tab = '\t'; }
+  if ($('show_gene_name').checked) { line = line + tab + link['gene_name']; tab = '\t'; }
+  if ($('show_tss_id').checked) { line = line + tab + link['tss_id']; tab = '\t'; }
+  if ($('show_tss_locus').checked) { line = line + tab + link['tss_locus']; tab = '\t'; }
+  if ($('show_strand').checked) { line = line + tab + link['strand']; tab = '\t'; }
+  if ($('show_max_expr').checked) { line = line + tab + max_expr; tab = '\t'; }
+  if ($('show_re_locus').checked) { line = line + tab + link['re_locus']; tab = '\t'; }
+  if ($('show_max_hist').checked) { line = line + tab + max_hist; tab = '\t'; }
+  if ($('show_distance').checked) { line = line + tab + link['distance']; tab = '\t'; }
+  if ($('show_closest_locus').checked) { line = line + tab + link['closest_locus']; tab = '\t'; }
+  if ($('show_closest_tss').checked) { line = line + tab + link['closest_tss']; tab = '\t'; }
+  if ($('show_histone').checked) { line = line + tab + histone; tab = '\t'; }
+  if ($('show_correlation').checked) { line = line + tab + correlation; tab = '\t'; }
+  if ($('show_correlation_sign').checked) { line = line + tab + corr_sign; tab = '\t'; }
+  if ($('show_corr_pvalue').checked) { line = line + tab + corr_pvalue; tab = '\t'; }
+  if ($('show_dist_pvalue').checked) { line = line + tab + link['dist_pvalue'].toExponential(2); tab = '\t'; }
+  if ($('show_cnd_pvalue').checked) { line = line + tab + cnd_pvalue; tab = '\t'; }
+  if ($('show_qvalue').checked) { line = line + tab + link['qvalue'].toExponential(2); tab = '\t'; }
+  line = line + '\n';
+  return(line);
+} // get_regulatory_link_line
+
+function get_regulatory_link_hdr() {
+  var line = '';
+  var tab = '';
+  var field_names = {
+    "gene_id" : "Gene_ID",
+    "gene_name" : "Gene_Name",
+    "tss_id" : "TSS_ID",
+    "tss_locus" : "TSS_Locus",
+    "strand" : "Strand",
+    "max_expr" : "Max_Expr",
+    "re_locus" : "RE_Locus",
+    "max_hist" : "Max_Hist",
+    "distance" : "Distance",
+    "closest_locus" : "Closest_Locus",
+    "closest_tss" : "Closest_TSS",
+    "histone" : "Histone",
+    "correlation" : "Correlation",
+    "correlation_sign" : "Correlation_Sign",
+    "corr_pvalue" : "Correlation_P_Value",
+    "dist_pvalue" : "Distance_P_Value",
+    "cnd_pvalue" : "CnD_P_Value",
+    "qvalue" : "Q_Value"
+  };
+  
+  if ($('show_gene_id').checked) { line = line + tab + field_names['gene_id']; tab = '\t'; }
+  if ($('show_gene_name').checked) { line = line + tab + field_names['gene_name']; tab = '\t'; }
+  if ($('show_tss_id').checked) { line = line + tab + field_names['tss_id']; tab = '\t'; }
+  if ($('show_tss_locus').checked) { line = line + tab + field_names['tss_locus']; tab = '\t'; }
+  if ($('show_strand').checked) { line = line + tab + field_names['strand']; tab = '\t'; }
+  if ($('show_max_expr').checked) { line = line + tab + field_names['max_expr']; tab = '\t'; }
+  if ($('show_re_locus').checked) { line = line + tab + field_names['re_locus']; tab = '\t'; }
+  if ($('show_max_hist').checked) { line = line + tab + field_names['max_hist']; tab = '\t'; }
+  if ($('show_distance').checked) { line = line + tab + field_names['distance']; tab = '\t'; }
+  if ($('show_closest_locus').checked) { line = line + tab + field_names['closest_locus']; tab = '\t'; }
+  if ($('show_closest_tss').checked) { line = line + tab + field_names['closest_tss']; tab = '\t'; }
+  if ($('show_histone').checked) { line = line + tab + field_names['histone']; tab = '\t'; }
+  if ($('show_correlation').checked) { line = line + tab + field_names['correlation']; tab = '\t'; }
+  if ($('show_correlation_sign').checked) { line = line + tab + field_names['correlation_sign']; tab = '\t'; }
+  if ($('show_corr_pvalue').checked) { line = line + tab + field_names['corr_pvalue']; tab = '\t'; }
+  if ($('show_dist_pvalue').checked) { line = line + tab + field_names['dist_pvalue']; tab = '\t'; }
+  if ($('show_cnd_pvalue').checked) { line = line + tab + field_names['cnd_pvalue']; tab = '\t'; }
+  if ($('show_qvalue').checked) { line = line + tab + field_names['qvalue']; tab = '\t'; }
+  line = line + "\n";
+  return(line);
+} // get_regulatory_link_hdr
+
+function make_regulatory_links_table(download) {
   var regulatory_link_sort;
   var filter, regulatory_links, filtered, regulatory_link;
   var tbl, tbody, row, cell, i, skipped;
@@ -8308,6 +8397,18 @@ function make_regulatory_links_table() {
     tbody['data_regulatory_link'] = regulatory_link;
     make_regulatory_links_row(tbody, regulatory_link);
     tbl.appendChild(tbody);
+  }
+
+  // download (displayed columns of) the (filtered and sorted) links
+  if (download) {
+    var links_text = get_regulatory_link_hdr();
+    for (i = 0; i < filtered.length; i++) {
+      links_text = links_text + get_regulatory_link_line(filtered[i]);
+    }
+    var links_file_name = "tgene_links.tsv";
+    var mimetype = "text/plain";
+    //console.log(links_text);
+    prepare_download(links_text, mimetype, links_file_name);
   }
 
   // note the count of filtered regulatory links
@@ -8658,7 +8759,7 @@ table.hide_advanced span.show_less {
 div.prog_logo {
   border-bottom: 0.25em solid #0f5f60;
   height: 4.5em;
-  width: 24em;
+  width: 25em;
   display:inline-block;
 }
 div.prog_logo img {
@@ -8803,11 +8904,22 @@ table.navigation * td
       <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-
+    <div class="pop_content" id="pop_download">
+      <p>Download contents of the "Potential Regulatory Links" table as a 
+	tab-separated values (TSV) file suitable for use with programs 
+	such as Excel or for uploading to programs for gene enrichment
+	analysis (e.g., <a href="http://cbl-gorilla.cs.technion.ac.il">GOrilla</a>)
+	First choose the columns of information you wish to download, then
+	choose how you want the links to be filtered and sorted, using the
+	check boxes and sorting menu on the right.  Then click on this
+	button and the links will be downloaded in a file named "tgene_links.tsv"
+	on your computer.
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_filtering">
       <p>List only potential regulatory links that meet the selected filter criteria below.
 	Select the desired filters below, then click the <b>Update Filter & Sort</b> button located
-	below the <b>Sort</b> menu.</p>
+	below.</p>
       <p>The first two filters ("Links/Genes/TSSes/RE Loci" and "Top" are applied <b>after</b>
 	sorting the links.  All other filters are applied <b>before</b> sorting.</p>
       <p>The first filter affects the overall content of the report as follows:
@@ -8829,8 +8941,17 @@ table.navigation * td
     <div class="pop_content" id="pop_sorting">
       <p>Sort the potential regulatory links according to the criterion
 	selected in the drop-down menu below.</p>
-      <p>Sorting is applied after filtering except for the first two filters 
-	help bubble for Filters.</p>
+      <p>Sorting is applied after filtering except for the first two filters.</p>
+      <p>
+	 If a tissue panel was provided, ties in the sorting field are resolved
+	 by sorting on the following fields, in order: CnD_P_Value, Correlation_P_Value,
+	 TSS_ID, RE_Locus, Histone.
+      </p>
+      <p>
+	 If no tissue panel was provided, ties in the sorting field are resolved
+	 by sorting on the following fields, in order: Distance_P_Value,
+	 TSS_ID, RE_Locus, Histone.
+      </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -8843,7 +8964,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.1.0/doc/tgene-output-format.html">http://localhost:8080/meme_5.1.0/doc/tgene-output-format.html</a>.</br>
+        <a href="http://meme-suite.org/doc/tgene-output-format.html">http://meme-suite.org/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>. 
       </p>
@@ -8852,14 +8973,14 @@ table.navigation * td
         Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
         &quot;T-Gene: Improved target gene prediction&quot;,
           <i>bioRxiv</i>, <b>preprint</b>, 2019.
-          <a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>
+         <!--<a href="https://academic.oup.com/nar/article/45/4/e19/2290926">[Abstract and Full Text]</a>-->
         </span>
       </p>
     </div>
     <!-- navigation -->
     <table class="navigation" class="pad2">
      <tr>
-      <td> <a class="jump" href="#regulatory_links_sec">Potential Target Genes</a></td>
+      <td> <a class="jump" href="#regulatory_links_sec">Potential Regulatory Links</a></td>
       <td> <a class="jump" href="#info_sec">Program information</a></td>
       <td>
       <td> <a class="jump" href="links.tsv">Links in TSV Format</a>&nbsp;<span id="links_help"></span></td>
@@ -8900,7 +9021,13 @@ table.navigation * td
       </script>
       <div>
         <div style="float:left; width:70%">
-          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)</h4>
+          <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)
+            &nbsp; &nbsp; &nbsp; &nbsp;<input type="button" value="Download Displayed Links as TSV file" 
+	       onclick="make_regulatory_links_table(true)"> 
+               &nbsp;<div class="help" onclick="help_popup(this, 'pop_sorting')"></div>
+          </h4>
+          <div>
+          </div>
           <script>
             $("ins_pvalue_type").innerHTML = data['options']['tissues'] == "" ? "Distance" : "CnD";
             $("ins_max_pvalue").innerHTML = data['options']['max_pvalue'];
@@ -8954,6 +9081,20 @@ table.navigation * td
         </div>
         <div style="float:right; width:21%">
           <h4>Filter &amp; Sort</h4>
+
+          <div style="margin: 5px 0;">
+            <h5>Sort&nbsp;<div class="help"
+                onclick="help_popup(this, 'pop_sorting')"></div></h5>
+            <div>
+              <label for="regulatory_link_sort"></label>
+              <select id="regulatory_link_sort"></select>
+            </div>
+            <script>populate_sort_lists();</script>
+          </div>
+          <div>
+            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table(false)">
+          </div>
+
           <h5>Filters&nbsp;<div style="margin-top:5px;" class="help" 
               onclick="help_popup(this, 'pop_filtering')" ></div></h5>
           <div id="filters">
@@ -9073,7 +9214,7 @@ table.navigation * td
             </div>
             <div >
               <input type="checkbox" id="filter_on_closest_tss" value="1" 
-              onclick="toggle_filter(this, 'filter_closest_tss')" checked>
+              onclick="toggle_filter(this, 'filter_closest_tss')">
               <label for="filter_closest_tss" 
                 onclick="enable_filter('filter_on_closest_tss', 'filter_closest_tss')"
                 >CT (Closest TSS) matches</label>
@@ -9135,19 +9276,10 @@ table.navigation * td
               onkeypress="update_filter(event)" disabled>
             </div>
           </div>
-
-          <div style="margin: 5px 0;">
-            <h5>Sort&nbsp;<div class="help"
-                onclick="help_popup(this, 'pop_sorting')"></div></h5>
-            <div>
-              <label for="regulatory_link_sort"></label>
-              <select id="regulatory_link_sort"></select>
-            </div>
-            <script>populate_sort_lists();</script>
-          </div>
           <div>
-            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table()">
+            <input type="button" value="Update Filter & Sort" onclick="make_regulatory_links_table(false)">
           </div>
+
           <h4>Columns to display</h4>
           <div id="display_columns">
 	    <div >

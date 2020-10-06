@@ -1487,24 +1487,24 @@ function setup_selectopt() {
       radio.addEventListener("click", function() {
         for (j=0; j<radios.length; j++) {
           var input = document.getElementById(labels[j].htmlFor);
-          input.disabled = !radios[j].checked;
+          if (input != null) { 		// not a checkbox-only?
+	    input.disabled = !radios[j].checked;
+          }
         }
-      }, false);
-      // add listener on the label to click a radio button.
-      label.addEventListener("click", function() {
-        radio.click();
       }, false);
       // handle form resets
       radio.form.addEventListener("reset", function() {
         window.setTimeout(function() {
 	  for (j=0; j<radios.length; j++) {
             var input = document.getElementById(labels[j].htmlFor);
-	    input.disabled = !radios[j].checked;
+            if (input != null) {	// not a checkbox-only?
+	      input.disabled = !radios[j].checked;
+            }
 	  }
         }, 50);
       }, false);
       // set to current state
-      input.disabled = !radios[i].checked;
+      if (input != null) { input.disabled = !radios[i].checked; }
     }
     // mark this as active
     target.className += " active";

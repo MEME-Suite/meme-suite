@@ -454,16 +454,13 @@
           <!--{/dreme_opts}-->
           <div>
             <h3 class="meme top">How should DREME limit its search?</h3>
-            <span class="pad">
-            <label for="dreme_ethresh"><i>E</i>-value &le;</label>
-            <input class="meme numonly sz3" type="text" name="dreme_ethresh" 
-            value="0.05" step="any" min="0" size="3" id="dreme_ethresh">
-            </span>
-            <span class="enabopt">
-            <input type="checkbox" value="1" name="dreme_nmotifs_enable" id="dreme_nmotifs_enable">
-            <label for="dreme_nmotifs">Count &le;</label>
-            <input class="meme intonly sz2" type="number" id="dreme_nmotifs"
-            name="dreme_nmotifs" value="10" step="1" min="1" size="2">
+            <span class="selectopt pad">
+              <input type="radio" name="dreme_srch_limit" id="dreme_enable_ethresh" value="dreme_enable_ethresh" checked>
+              <label for="dreme_ethresh"><i>E</i>-value &le;</label>
+              <input class="meme numonly sz4" type="text" name="dreme_ethresh" id="dreme_ethresh" value="0.05" step="any" min="0" size="4">
+              <input type="radio" name="dreme_srch_limit" id="dreme_enable_nmotifs" value="dreme_enable_nmotifs">
+              <label for="dreme_nmotifs">Count &le;</label>
+              <input class="meme intonly sz2" type="number" name="dreme_nmotifs" id="dreme_nmotifs" value="10" step="1" min="1" size="2">
             </span>
             <div class="help" data-topic="pop_dreme_limits"></div>
           </div>

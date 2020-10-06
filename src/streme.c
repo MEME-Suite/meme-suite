@@ -57,10 +57,12 @@ static void usage(char *format, ...) {
     "     --protein                sequences use standard protein alphabet\n"
     "     --alph <alph_file>       sequences use alphabet defined in <alph_file>;\n"
     "                              converts to uppercase unless both cases in core\n"
-    "     --minw <minwidth>        minimum width for motifs;\n"
+    "     --minw <minwidth>        minimum width for motifs (must be >= %d); \n"
     "                              default: %d\n"
     "     --maxw <maxwidth>        maximum width for motifs (must be <= %d);\n"
     "                              default: %d\n"
+    "     --w <w>                  sets <minwidth> and <maxwidth> to <w> (must be <= %d);\n"
+    "                              default: see --minw and --maxw\n"
     "     --neval <neval>          evaluate <neval> seeds of each width;\n"
     "                              default: %d\n"
     "     --nref <nref>            refine <nref> evaluated seeds of each width;\n"
@@ -79,6 +81,8 @@ static void usage(char *format, ...) {
     "                              default: quit when new motif p-values exceed <pvt>\n"
     "     --time <t>               quit before <t> CPU seconds consumed;\n"
     "                              default: no time limit\n"
+    "     --totallength <len>      truncate each sequence set to length <len>;\n"
+    "                              default: 0 (do not truncate)\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
     "                              default: %g\n"
     "     --seed <seed>            random seed for shuffling sequences;\n"
@@ -115,8 +119,8 @@ static void usage(char *format, ...) {
   }
   fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
-    DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, DEFAULT_NEVAL, 
-    DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
+    MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
+    DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
     DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_VERBOSITY,
     DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS
   );
@@ -130,8 +134,8 @@ static void usage(char *format, ...) {
 enum Opts {
   OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
-  OPT_MINWIDTH, OPT_MAXWIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
-  OPT_TIME, OPT_PVT, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
+  OPT_MINWIDTH, OPT_MAXWIDTH, OPT_WIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
+  OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
   OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_MINSCORE, OPT_IGNORE_DEPTH,
   OPT_NSUBSETS, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION, OPT_HELP
 };
@@ -155,11 +159,13 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"alph", required_argument, NULL, OPT_ALPH},
     {"minw", required_argument, NULL, OPT_MINWIDTH},
     {"maxw", required_argument, NULL, OPT_MAXWIDTH},
+    {"w", required_argument, NULL, OPT_WIDTH},
     {"neval", required_argument, NULL, OPT_NEVAL},
     {"nref", required_argument, NULL, OPT_NREF},
     {"niter", required_argument, NULL, OPT_NITER},
     {"nmotifs", required_argument, NULL, OPT_NMOTIFS},
     {"time", required_argument, NULL, OPT_TIME},
+    {"totallength", required_argument, NULL, OPT_TOTALLENGTH},
     {"pvt", required_argument, NULL, OPT_PVT},
     {"patience", required_argument, NULL, OPT_PATIENCE},
     {"mpr", required_argument, NULL, OPT_MPR},
@@ -194,6 +200,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->alph_file = NULL;
   options->minwidth = DEFAULT_MINWIDTH;
   options->maxwidth = DEFAULT_MAXWIDTH;
+  options->width = 0;
   options->neval = DEFAULT_NEVAL;
   options->nref = DEFAULT_NREF;
   options->niter = DEFAULT_NITER;
@@ -203,6 +210,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->min_pal_ratio = DEFAULT_MIN_PAL_RATIO;
   options->max_pal_ed = DEFAULT_MAX_PAL_ED;
   options->time = DEFAULT_TIME;
+  options->totallength = 0;		// don't truncate input sets
   options->hofract = DEFAULT_HOFRACT;
   options->usepv = true;
   options->cand = false;
@@ -268,6 +276,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_MAXWIDTH:
         options->maxwidth = atoi(optarg);
         break;
+      case OPT_WIDTH:
+        options->width = atoi(optarg);
+        break;
       case OPT_NEVAL:
         options->neval = atoi(optarg);
         break;
@@ -289,7 +300,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         options->patience = atoi(optarg);
         break;
       case OPT_TIME:
-        options->time = atof(optarg);
+        options->time = (int) atof(optarg);
+        break;
+      case OPT_TOTALLENGTH:
+        options->totallength = atof(optarg);
         break;
       case OPT_MPR:
 	options->min_pal_ratio = atof(optarg);
@@ -343,12 +357,18 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     }
   }
 
+  // Override --minw and --maxw if --w given
+  if (options->width > 0) {
+    options->minwidth = options->maxwidth = options->width;
+  }
+
   // Check that the input is valid.
   if (options->posfile == NULL) {
     usage("You must supply a FASTA file with the positive sequences.");
   }
-  if (options->minwidth < 3) {
-    usage("The minimum allowed motif width is 3.  minwidth = %d", options->minwidth);
+  if (options->minwidth < MIN_WIDTH) {
+    usage("The minimum allowed motif width is %d.  minwidth = %d", MIN_WIDTH,
+      options->minwidth);
   }
   if (options->maxwidth > MAX_WIDTH) {
     usage("The maximum allowed motif width is %d.  maxwidth = %d", MAX_WIDTH, 
@@ -370,6 +390,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   }
   if (options->time < 0) {
     usage("The value of --time may not be negative.  time = %f", options->time);
+  }
+  if (options->totallength < 0) {
+    usage("The value of --totallength may not be negative.  totallength = %d", options->totallength);
   }
   // Checks and warnings for CD objective function.
   if (options->objfun == CD) {
@@ -485,7 +508,7 @@ void print_streme_header(
   char *cite = 
   "If you use this program in your research, please cite:\n" 
   "\n" 
-  "FIXME (article here) 2020.\n"; 
+  "FIXME (STREME_CITATION) 2020.\n"; 
   banner(program, info, cite, stream); 
 
   if (alph_is_builtin_dna(alph)) { 
@@ -2591,6 +2614,7 @@ static void print_streme_model_xml(
     "    <min_pal_ratio>%g</min_pal_ratio>\n"
     "    <max_pal_ed>%g</max_pal_ed>\n"
     "    <cand>%s</cand>\n"
+    "    <totallength>%d</totallength>\n"
     "    <host>%s</host>\n",
     (options->objfun == DE) ? "Differential Enrichment"
       : (options->objfun == CD) ? "Central Distance"
@@ -2615,6 +2639,7 @@ static void print_streme_model_xml(
     options->min_pal_ratio,
     options->max_pal_ed,
     options->cand ? "yes" : "no",
+    options->totallength,
     xmlify(hostname, b, false)
   );
   if (options->description) { 

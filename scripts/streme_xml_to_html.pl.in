@@ -143,6 +143,7 @@ sub end_model {
   $wr->num_prop("min_pal_ratio", $info->{model}->{min_pal_ratio});
   $wr->num_prop("max_pal_ed", $info->{model}->{max_pal_ed});
   $wr->bool_prop("cand", $info->{model}->{cand});
+  $wr->num_prop("totallength", $info->{model}->{totallength});
 
   $wr->property("stop");
   $wr->start_object_value();
@@ -352,6 +353,11 @@ sub handle_cand {
   $info->{model}->{cand} = $cand;
 }
 
+sub handle_totallength {
+  my ($info, $totallength) = @_;
+  $info->{model}->{totallength} = $totallength;
+}
+
 sub handle_host {
   my ($info, $host) = @_;
   $info->{model}->{host} = $host;
@@ -488,6 +494,7 @@ sub transform_data {
     handle_min_pal_ratio => \&handle_min_pal_ratio,
     handle_max_pal_ed => \&handle_max_pal_ed,
     handle_cand => \&handle_cand,
+    handle_totallength => \&handle_totallength,
     handle_host => \&handle_host,
     handle_description => \&handle_description,
     start_motifs => \&start_motifs,

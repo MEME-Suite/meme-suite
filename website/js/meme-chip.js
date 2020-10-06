@@ -120,15 +120,17 @@ function dreme_check(alphs) {
 
 function dreme_changed() {
   "use strict";
+  if (!$("dreme_enable_ethresh").checked) return true;
   if (!/^\s*0\.05\s*$/.test($("dreme_ethresh").value)) return true;
-  if ($("dreme_nmotifs_enable").checked) return true;
   return false;
 }
 
 function dreme_reset(evt) {
   "use strict";
+  $("dreme_enable_ethresh").checked = true;
   $("dreme_ethresh").value = 0.05;
-  $("dreme_nmotifs_enable").checked = false;
+  $("dreme_ethresh").disabled = false;
+  $("dreme_enable_nmotifs").checked = false;
   $("dreme_nmotifs").value = 10;
   $("dreme_nmotifs").disabled = true;
 }

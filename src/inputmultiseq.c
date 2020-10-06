@@ -208,6 +208,8 @@ inline void save_legal_sequence(
 //  Read a FASTA file into one or two multiseq objects
 //  Results are independent of the order of the sequences and
 //  which strand is provided (for complementable alphabets).
+//  If maxtotallength > 0, the total length of all sequences
+//  in the multiseq objects will be truncated at <= maxtotallength.
 //
 Sint read_fasta_to_multiseqs(
   Multiseq **train_multiseq_ptr,// the training sequences	// OUT
@@ -219,7 +221,8 @@ Sint read_fasta_to_multiseqs(
   char *filename,		// the FASTA file name to read from
   ALPH_T *alph,			// MEME-style alphabet
   Uchar *compalph,		// lookup table of letter complements
-  Uint minlength		// minimum allowed sequence length
+  Uint minlength,		// minimum allowed sequence length
+  Uint maxtotallength		// truncate total length of sequences to this length
 ) {
   Uint alen = alph_size_core(alph);     // length of alphabet
   Uchar *input;			// ptr to memory mapped file
@@ -234,6 +237,7 @@ Sint read_fasta_to_multiseqs(
   INITARRAY(&seqptrs, Seqptr);	// initialize the sequence stack
   Seqptr sptr;			// current sequence pointer record
   Multiseq *train_multiseq=NULL, *test_multiseq=NULL;
+  *train_multiseq_ptr = *test_multiseq_ptr = NULL;
 
   // Memory map the FASTA file.
   input = CREATEMEMORYMAP (filename, True, &inputlen);
@@ -324,7 +328,6 @@ Sint read_fasta_to_multiseqs(
   // Determine the length of the training and test multiseq arrays.
   Uint train_len = 0;	// total length of training sequences
   Uint test_len = 0;	// total length of length sequences
-  //int ntest = (hofract * nseqs) + 0.5;
   int ntest = (hofract * nseqs);
   if (hofract > 0 && ntest < min_ho_size) ntest = 0;	// prevent too small test set
   int ntrain = nseqs - ntest;
@@ -340,11 +343,11 @@ Sint read_fasta_to_multiseqs(
     }
   }
   if (train_len == 0) {
-    fprintf(stderr, "Error: all sequences in the test set are empty.");
+    fprintf(stderr, "Error: all sequences in the test set are length 0.");
     return -3;
   }
   if (ntest > 0 && test_len == 0) {
-    fprintf(stderr, "Error: all sequences in the test set are empty.");
+    fprintf(stderr, "Error: all sequences in the test set are length 0.");
     return -3;
   }
   train_len += ntrain - 1;
@@ -356,7 +359,7 @@ Sint read_fasta_to_multiseqs(
   train_multiseq->originalsequence = NULL;
   train_multiseq->alph = alph;	// MEME-style alphabet
   train_multiseq->sequence = (Uchar *) malloc(train_len * sizeof(Uchar));
-  train_multiseq->numofsequences = ntrain;
+  train_multiseq->numofsequences = 0;
   train_multiseq->startdesc = ALLOCSPACE_TLB(train_multiseq->startdesc, Uint, ntrain+1);
   if (ntest > 0) {
     test_multiseq = (Multiseq *) calloc(1, sizeof(Multiseq));
@@ -364,28 +367,36 @@ Sint read_fasta_to_multiseqs(
     test_multiseq->originalsequence = NULL;
     test_multiseq->alph = alph;	// MEME-style alphabet
     test_multiseq->sequence = (Uchar *) malloc(test_len * sizeof(Uchar));
-    test_multiseq->numofsequences = ntest;
+    test_multiseq->numofsequences = 0;
     test_multiseq->startdesc = ALLOCSPACE_TLB(test_multiseq->startdesc, Uint, ntest+1);
   } else {
     test_multiseq = NULL;
   }
-  *train_multiseq_ptr = train_multiseq;
-  *test_multiseq_ptr = test_multiseq;
 
   //
   // Concatenate the sequences into the multiseq object(s) in shuffled order,
-  // putting the first ntrain into the training set..
+  // putting the first ntrain into the training set.
+  // Truncate the total length of the sequences if maxtotallength > 0.
   //
+  Uint train_maxlength = (1-hofract) * maxtotallength;
+  Uint test_maxlength = hofract * maxtotallength;
   int i_seq;			// sequence index in current dataset
   for (i=i_seq=0; i<nseqs; i++, i_seq++) {
     // The first ntrain (shuffled order) sequences are training; rest are test.
     Multiseq *multiseq = (i < ntrain) ? train_multiseq : test_multiseq;
+    Uint maxlength = (i < ntrain) ? train_maxlength : test_maxlength;
+    Uint totallength;		// total length of sequences in multiseq object
     if (i==0 || i==ntrain) { 	// start train or test sequences?
       newptr = multiseq->sequence;
       i_seq = 0;
+      totallength = 0;
     }
-    j = permuted_indices[i];
-    sptr = *(PEEKARRAY(&seqptrs, j, Seqptr));
+    sptr = *(PEEKARRAY(&seqptrs, permuted_indices[i], Seqptr));
+    // Skip sequence if it would cause total length to be exceeded.
+    if (maxlength > 0 && totallength + sptr.seqlen > maxlength) continue;
+    // Update the number of sequences stored and their total length.
+    multiseq->numofsequences++;
+    totallength += sptr.seqlen;
     // Store the sequence ID.
     multiseq->startdesc[i_seq] = multiseq->descspace.nextfreeUchar;
     for (j=0; j<sptr.idlen; j++) {
@@ -403,10 +414,19 @@ Sint read_fasta_to_multiseqs(
     multiseq->totallength = (Uint) (newptr - multiseq->sequence);
   } // nseqs
 
+  // Free test_multiseq if it has too few sequences (due to totallength constraint).
+  if (test_multiseq && test_multiseq->numofsequences < min_ho_size) {
+    freemultiseq(test_multiseq);
+    test_multiseq = NULL;
+  }
+
   // Free space.
   free(permuted_indices);
   FREEARRAY_TLB(&seqptrs, Seqptr);
   DELETEMEMORYMAP(input);
 
+  // Return multiseq objects.
+  *train_multiseq_ptr = train_multiseq;
+  *test_multiseq_ptr = test_multiseq;
   return 0;
 } // read_fasta_to_multiseqs

@@ -33,18 +33,20 @@
       to a control set of sequences.
       </p>
       <p>By default STREME creates the control
-      set by shuffling each of your sequences, conserving 3-mer
-      frequencies ("Shuffled input sequences").
+      set by shuffling each of your sequences, conserving k-mer
+      frequencies ("Shuffled input sequences"), where k=3 for
+      DNA and RNA sequences, and k=1 for protein or custom
+      alphabet sequences.
       </p>
       <p>Alternatively, you may
       may provide a set of control sequences ("User-provided sequences").
       </p>
-      <p><b>IMPORTANT:</b> If you provide the control sequences,
-      they should have exactly the same length distribution as the
-      the primary sequences.  (E.g., all sequences
+      <p><b>IMPORTANT NOTE:</b> If you provide control sequences,
+      they should have the same length distribution as your
+      the primary sequences.  For example, all sequences
       in both sets could have the same length, or for each sequence in
       the primary set there could be exactly <i>N</i> sequences with the 
-      same length as it in in the control set.)
+      same length as it in in the control set.
       Failure to ensure this may cause STREME to report inaccurate 
       estimates of the statistical significance (<i>p</i>-value)
       of the motifs it finds.
@@ -55,30 +57,41 @@
 
     <div class="pop_content" style="display:none" id="pop_sequences" >
       <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
-      nucleotide sequences or paste in actual <a href="../doc/fasta-format.html"
-      >FASTA formatted</a> nucleotide sequences to search for small regular expression 
-      motifs.</p>
-      <p>STREME works best with sequences which are less than 500 nucleotides 
-      long so if you have very long sequences STREME might work better if you 
-      split long sequences into shorter ones. 
-      For ChIP-seq we recommend using sequences of length 100 centered on
-      the summit or center of the peak. 
-      The more sequences that you can give STREME the 
-      more subtle the motifs it can find.</p>
+      biological sequences or paste in <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> biological sequences to search sequence motifs.</p>
+      <p>The more sequences that you can give STREME the 
+      more subtle the motifs it can find.
+      For ChIP-seq we recommend using sequences of length 100bp centered on
+      the summit or center of the peak.  For CLIP-seq we recommend using
+      the actual peak regions.  
+      </p>
+      <p>The STREME webserver limits the total
+      length of the sequences to 10,000,000 (DNA and RNA) and 1,000,000
+      (protein and custom alphabets).
+      </p>
       <p>See the <a href="@SITE_URL@/doc/examples/example-datasets/Klf1.fna"
-      >example DNA sequences</a> which were used to create the <a
+      >example DNA sequences</a> that were used to create the <a
       href="../doc/examples/streme_example_output_files/streme.html">sample output</a>
       to get an idea of input that works well for STREME.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" style="display:none" id="pop_discr_sequences" >
-      <p>Input comparative sequences which have approximately the same length 
-      distribution and background frequencies but which are unlikely to contain 
-      the motifs that you are attempting to find.</p> 
-      <p>Note that using comparative sequences that are much longer or shorter 
-      than your input sequences has the potential to cause STREME to report inaccurate
-      <i>p</i>-values.</p>
+    <div class="pop_content" style="display:none" id="pop_control_sequences" >
+      <p>Select a file of <a href="../doc/fasta-format.html">FASTA formatted</a>
+      biological sequences or paste in <a href="../doc/fasta-format.html"
+      >FASTA formatted</a> biological sequences to use as controls in the 
+      search for motifs.  
+      </p>
+      <p>Your control sequences should have approximately the same length 
+      distribution and background frequencies as your primary sequences
+      the motifs that you are attempting to find.
+      The more control sequences that you can give STREME, the 
+      more subtle the motifs it can find.
+      </p>
+      <p>The STREME webserver limits the total
+      length of the control sequences to 10,000,000 (DNA and RNA) and 1,000,000
+      (protein and custom alphabets).
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -126,9 +139,9 @@
       is an additional time limit which is set by the server operator.</p>
       <dl>
         <dt><i>p</i>-value threshold</dt>
-        <dd>The probability of a motif being found that discriminates
+        <dd>The probability of a motif being found that would discriminate
 	the primary sequences from the control sequences at least as well,
-	if the letters in the primary sequences were randomly shuffled.
+	assuming that the letters in the primary sequences were randomly shuffled.
         STREME stops when 3 motifs have been found whose <i>p</i>-values exceed
         this threshold.</dd>
         <dt>Number of motifs</dt>
@@ -142,10 +155,10 @@
     </div>
 
     <div class="pop_content" style="display:none" id="pop_rna">
-      <p>Checking this box instructs STREME to convert the input 
-      sequences from the DNA to the RNA alphabet, and to treat the input
-      sequences as single-stranded. If the sequences
-      are already in the RNA alphabet, or if they are neither RNA
+      <p>Check this box if you want STREME to treat your DNA
+      sequences as single-stranded RNA.  STREME will convert
+      your sequences from the DNA to the RNA alphabet.
+      If your sequences are already in the RNA alphabet, or if they are neither RNA
       nor DNA sequences, this box has no effect.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -163,8 +176,8 @@
       method="POST" action="streme" id="streme_form">
         <fieldset>
           <legend>Data Submission Form</legend>
-          <p class="meme">Perform discriminative motif discovery on <b>large</b> sequence datasets.
-          The sequences may be in the DNA, RNA, protein or a custom alphabet.</p>
+          <p class="meme">Perform discriminative motif discovery in sequence datasets (including in very <b>large</b> datasets).
+          The sequences may be in the DNA, RNA or protein alphabet, or in a custom alphabet.</p>
           <!-- mode -->
           <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
@@ -199,7 +212,7 @@
           <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
           <!--{min_seq_len}-->5<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
-          <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+	  <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
@@ -214,7 +227,7 @@
             <!--{default}-->FILE<!--{/default}-->
             <!--{min_seq_len}-->5<!--{/min_seq_len}-->
             <!--{min_seq_count}-->2<!--{/min_seq_count}--> 
-	    <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
+	    <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
 	    <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
             <!--{register}-->register_component<!--{/register}-->
             </p>
@@ -252,12 +265,12 @@
             <div class="help" data-topic="pop_srch_limit"></div>
             <!-- /limits -->
             <!-- kmer -->
-            <h3 class="meme">What value of K should be used for shuffling and Markov model creation?</h3>
+            <h3 class="meme">What value of k should be used for shuffling and Markov model creation?</h3>
             <span class="enabopt">
             <input type="checkbox" value="1" name="kmer_enable" id="kmer_enable">
-            <label for="kmer">K: </label>
+            <label for="kmer">k: </label>
             <input class="meme intonly sz2" type="number" name="kmer" value="1"
-            step="1" min="1" max="10" size="2" id="kmer">
+            step="1" min="1" max="5" size="2" id="kmer">
             </span>
             <div class="help" data-topic="pop_kmer"></div>
             <!-- /kmer -->

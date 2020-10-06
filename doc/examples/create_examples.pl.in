@@ -34,6 +34,7 @@ create_examples [options] [list of examples to generate]
     momo
     motiph
     spamo
+    streme
     tgene
     tomtom
 
@@ -60,6 +61,7 @@ my @example_dirs = (
   'momo_example_output_files',
   'motiph_example_output_files',
   'spamo_example_output_files',
+  'streme_example_output_files',
   'tomtom_example_output_files'
 );
 my $negate_list = 0; #FALSE
@@ -289,6 +291,16 @@ sub create_examples {
         "example-datasets/Klf1.meme",
         "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "spamo.html", \&test_exists, "spamo.tsv"]);
+  }
+  # streme
+  if ($negate_list xor $listed_examples->{"streme"}) {
+    print "Creating STREME example\n";
+    create_example(
+      ["streme", "-oc", "streme_example_output_files", "-p", "Klf1.fna"],
+      "streme_example_output_files",
+      ["example-datasets/Klf1.fna"],
+      [\&test_html, "streme.html", \&test_exists, "streme.txt",
+        \&test_exists, "streme.xml"]);
   }
   # tomtom
   if ($negate_list xor $listed_examples->{"tomtom"}) {

@@ -81,9 +81,15 @@ unless ($opts_ok) {
   $status->write_log();
   pod2usage(2);
 }
+
 # load the alphabet
 my $alphabet = $status->load_alphabet($alpha, $alphf);
 my @alph_args = (defined($alphf) ? ('--alph', $alphf) : ('--' . lc($alpha)));
+
+# Set the maximum total sequence length allowed to limit the run-time and memory use.
+# Depends on alphabet: DNA, RNA: 1e7; PROTEIN, custom: 1e6.
+my $maxtotallength = (defined($alphf) || $alpha eq "PROTEIN") ? "1e6" : "1e7";
+
 # construct the arguments to streme
 my @streme_args = ('--verbosity', 1, '--oc', '.', @alph_args);
 push(@streme_args, '--p', $positives);
@@ -93,8 +99,9 @@ push(@streme_args, '--maxw', $maxw) if defined($maxw);
 push(@streme_args, '--pvt', $pvt) if defined($pvt);
 push(@streme_args, '--nmotifs', $nmotifs) if defined($nmotifs);
 push(@streme_args, '--kmer', $kmer) if defined($kmer);
-push(@streme_args, '--time', $status->remaining_time());
 push(@streme_args, '--dfile', 'description') if (-e 'description');
+push(@streme_args, '--totallength', $maxtotallength); 
+push(@streme_args, '--time', $status->remaining_time());
 # run STREME (let STREME manage the timeout)
 $status->run(PROG => 'streme', BIN => $bin_dir, ARGS => \@streme_args, TIMEOUT => 0);
 # done

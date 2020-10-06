@@ -8,7 +8,7 @@
     [
       {
         output => '-', 
-        reference => 'common/Klf1-200-100-shuffled.fa', 
+        reference => 'common/Klf1-200-100-shuffled.py2.fa', 
         type => 'text'
       }
     ],

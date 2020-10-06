@@ -55,6 +55,9 @@ double getlasttime(void);
 // Maximum allowed width of motifs.
 #define MAX_WIDTH 30
 
+// Minimum allowed width of motifs (do not make less than 3 or bad things happen!)
+#define MIN_WIDTH 3
+
 // Minimum width of seeds.
 #define MIN_SEED_WIDTH 3
 
@@ -87,7 +90,7 @@ double getlasttime(void);
 // Activate with: make CFLAGS=" -O3 -DMEMORY_MONITOR" <program>
 #ifdef MEMORY_MONITOR
   #define PRINT_MEMORY_USAGE() \
-   { \
+   if (verbosity >= NORMAL_VERBOSE) { \
      char line[1000]; \
      snprintf(line, 1000, "ps -o pid,vsz,rss,%%mem | awk '$1 == %d {print \"## MEMORY_USAGE: \", \"vsz:\", $2, \"rss:\", $3, \"%%mem:\", $4; exit(0)};'", getpid()); \
      system(line); \
@@ -507,6 +510,7 @@ typedef struct options {
   BOOL text_only;			// output text only; don't create directory
   char *posfile;			// positive sequences filename
   char *negfile;			// negative sequences filename
+  int totallength;			// truncate each sequence set (+/-) to this length
   OBJFUN_T objfun;			// objective function
   int kmer;				// preserve k-mers when shuffle sequences
   ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
@@ -514,6 +518,7 @@ typedef struct options {
   char *alph_file;			// custom alphabet file
   int minwidth;				// minimum motif width
   int maxwidth;				// maximum motif width
+  int width;				// set min and max width to this
   int neval;				// number of initial seeds of each width to evaluate
   int nref;				// number of evaluated seeds to refine
   int niter;				// maximum number of refinement iterations/seed
