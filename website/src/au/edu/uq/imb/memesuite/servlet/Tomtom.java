@@ -16,6 +16,7 @@ import org.apache.commons.io.FileUtils;
 import java.io.*;
 import java.net.URL;
 import java.util.*;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 import javax.activation.DataSource;
@@ -33,6 +34,7 @@ import java.nio.channels.OverlappingFileLockException;
 public class Tomtom extends SubmitJob<Tomtom.Data> {
   private static final int DEFAULT_BUFFER_SIZE = 10240; // 10KB.
   private static final long TOMTOM_TIMEOUT = 300;
+  private static final Semaphore tomtomSem = new Semaphore(4, true);
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
@@ -400,8 +402,6 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       // skip sending to opal, just run tomtom_webservice and redirect
       File resultDir = null;
       try {
-	// Semaphore file
-	FileLock fileLock = null;
         String jobName = "appTOMTOM_" + msp.getVersion() + "_" + System.currentTimeMillis() + rand.nextInt();
         resultDir = createResultDir(jobName);
         // store the data files needed by the webservice
@@ -417,31 +417,20 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         pb.directory(resultDir); // set the running directory
         pb.command(tomtom_args); // set the command
         Process tomtom;
-
-        // set the Tomtom semaphore file name
-        String catalinaHome = System.getProperty("catalina.home");
-        String outputPrefix = catalinaHome + File.separator + "webapps" + File.separator;
-        String semaphoreFileName = outputPrefix + "/opal-jobs/tomtom_lock_file";
-
-        // sleep until the semaphore file can be locked exclusively
+        // Acquire the semaphore throtlling immediate mode Tomtom jobs
+        boolean haveSem = false;
         try {
-          int nprocs = 3;		// Number of concurrent tomtoms
-          int max_tries = 20;		// Number of tries before giving up.
-          int duration = 5;		// Time to wait in seconds before trying.
-          int i;
-          // Loop until you get a lock or run out of tries.
-          for (i=0; i<max_tries && (fileLock = lockFile(semaphoreFileName, nprocs)) == null; i++) {
-            Thread.sleep(duration * 1000);
-          }
-          if (fileLock==null) {
-            throw new ServletException("Too many Tomtom jobs are running currently.  " + 
-             "Please try Tomtom again later or un-check the 'Run immediately' box.");
-          } else {
-            // Start Tomtom.
-            tomtom = pb.start();
-          }
+          haveSem = tomtomSem.tryAcquire(100, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-          throw new ServletException(e);
+          throw new ServletException("Service interrupted while trying to acquire tomtom semaphore.  " + 
+           "Please try Tomtom again later or un-check the 'Run immediately' box.");
+        }
+        if (haveSem) {
+          // Start Tomtom.
+          tomtom = pb.start();
+        } else {
+          throw new ServletException("Too many Tomtom jobs are running currently.  " + 
+           "Please try Tomtom again later or un-check the 'Run immediately' box.");
         }
 
         // setup a thread to consume any messages and print them to console
@@ -470,11 +459,9 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         } finally {
           // Destroy doesn't work on Ubuntu
           tomtom.destroy();
-          stillAlive = waiter.isAlive();
-          // Only close the semaphore file if it is open and the process has completed.
-          // This will prevent us from getting more than three Tomtom jobs in this state.
-          if (fileLock != null && !stillAlive) { 
-            fileLock.release(); 
+          // Release the semaphore file if we have it.
+          if (haveSem) { 
+            tomtomSem.release(); 
             //System.out.println("released lock");
           }
         }
