@@ -397,7 +397,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   // Checks and warnings for CD objective function.
   if (options->objfun == CD) {
     if (options->negfile != NULL) {
-      DEBUG_FMT(QUIET_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
+      DEBUG_FMT(NORMAL_VERBOSE, "Warning: ignoring negative sequence file (%s) with --objfun cd.\n", options->negfile);
       options->negfile = NULL;
     }
   }
@@ -1918,7 +1918,7 @@ void sbm_nested_subset_enrichment(
     Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
     int nmatches = model->nmatches;			// number matching nodes (score > minscore) found for current model
     if (nmatches == 0) {
-      DEBUG_FMT(QUIET_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
+      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
       break;
     }
     free_sbmdata(sbmdata);
