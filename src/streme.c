@@ -1109,7 +1109,7 @@ Sint sbm_processbranch2(Bref nodeptr, void *info)
 // with qsort in increasing order of test_log_pvalue.
 // Return <0 >0
 // if the second log_pvalue is <, > than the first.
-// Break ties using the train_log_pvalue.
+// Break ties using the train_log_pvalue, then consensus.
 //
 static int compare_model_test_pvalue(
   const void *v1,
@@ -1128,7 +1128,7 @@ static int compare_model_test_pvalue(
   } else if (m1->train_log_pvalue < m2->train_log_pvalue) {
     return(-1);
   } else {
-    return(m1-m2);
+    return(strncmp(m1->consensus, m2->consensus, MIN(m1->width, m2->width)));
   }
 
 } // compare_model_test_pvalue

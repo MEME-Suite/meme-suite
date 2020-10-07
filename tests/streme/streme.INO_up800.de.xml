@@ -48,7 +48,20 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-CATGTGAARAKT" alt="STREME-1" width="12" initial_width="9" seed="CATGTGAAGAGT" score_threshold="5.82455" train_pos_count="7" train_neg_count="0" train_log_pvalue="-8.1409" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.2">
+    <motif id="1-AAAAACAACAA" alt="STREME-1" width="11" initial_width="11" seed="AAAAACAACAA" score_threshold="13.23" train_pos_count="7" train_neg_count="0" train_log_pvalue="-8.1409" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3">
+      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
+      <pos A="0.572925" C="0.00390098" G="0.141647" T="0.281527"/>
+      <pos A="0.848417" C="0.00390098" G="0.00390098" T="0.143781"/>
+      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
+      <pos A="0.848417" C="0.141647" G="0.00390098" T="0.00603529"/>
+      <pos A="0.00603529" C="0.984028" G="0.00390098" T="0.00603529"/>
+      <pos A="0.848417" C="0.00390098" G="0.00390098" T="0.143781"/>
+      <pos A="0.848417" C="0.00390098" G="0.141647" T="0.00603529"/>
+      <pos A="0.143781" C="0.846283" G="0.00390098" T="0.00603529"/>
+      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
+      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
+    </motif>
+    <motif id="2-CATGTGAARAKT" alt="STREME-2" width="12" initial_width="9" seed="CATGTGAAGAGT" score_threshold="5.82455" train_pos_count="7" train_neg_count="0" train_log_pvalue="-8.1409" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.2">
       <pos A="0.00851718" C="0.97746" G="0.00550517" T="0.00851718"/>
       <pos A="0.980472" C="0.00550517" G="0.00550517" T="0.00851718"/>
       <pos A="0.00851718" C="0.00550517" G="0.00550517" T="0.980472"/>
@@ -62,20 +75,7 @@
       <pos A="0.00851718" C="0.00550517" G="0.588678" T="0.397299"/>
       <pos A="0.00851718" C="0.00550517" G="0.00550517" T="0.980472"/>
     </motif>
-    <motif id="2-AAAAACAACAA" alt="STREME-2" width="11" initial_width="11" seed="AAAAACAACAA" score_threshold="13.23" train_pos_count="7" train_neg_count="0" train_log_pvalue="-8.1409" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3">
-      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
-      <pos A="0.572925" C="0.00390098" G="0.141647" T="0.281527"/>
-      <pos A="0.848417" C="0.00390098" G="0.00390098" T="0.143781"/>
-      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
-      <pos A="0.848417" C="0.141647" G="0.00390098" T="0.00603529"/>
-      <pos A="0.00603529" C="0.984028" G="0.00390098" T="0.00603529"/>
-      <pos A="0.848417" C="0.00390098" G="0.00390098" T="0.143781"/>
-      <pos A="0.848417" C="0.00390098" G="0.141647" T="0.00603529"/>
-      <pos A="0.143781" C="0.846283" G="0.00390098" T="0.00603529"/>
-      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
-      <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
-    </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.32"/>
+  <run_time cpu="0.31"/>
 </STREME>
