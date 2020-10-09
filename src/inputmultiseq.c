@@ -242,7 +242,7 @@ Sint read_fasta_to_multiseqs(
   // Memory map the FASTA file.
   input = CREATEMEMORYMAP (filename, True, &inputlen);
   if (input == NULL || inputlen == 0) {
-    fprintf(stderr, "Error: cannot open file \"%s\" or file \"%s\" is empty\n", filename, filename);
+    fprintf(stderr, "ERROR: cannot open file \"%s\" or file \"%s\" is empty\n", filename, filename);
     return -1;
   }
 
@@ -284,7 +284,7 @@ Sint read_fasta_to_multiseqs(
         if (!isspace ((Ctypeargumenttype) tmpchar)) {
           // Check that letter is in the alphabet.
 	  if (!alph_is_known(alph, tmpchar)) {
-	    fprintf(stderr, "Error: unknown letter '%c' in sequence %d of FASTA file.\n",
+	    fprintf(stderr, "ERROR: unknown letter '%c' in sequence %d of FASTA file.\n",
               tmpchar, num_sequences_read);
 	    return -2;
           }
@@ -343,11 +343,11 @@ Sint read_fasta_to_multiseqs(
     }
   }
   if (train_len == 0) {
-    fprintf(stderr, "Error: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
     return -3;
   }
   if (ntest > 0 && test_len == 0) {
-    fprintf(stderr, "Error: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
     return -3;
   }
   train_len += ntrain - 1;

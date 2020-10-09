@@ -220,9 +220,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->dfile = NULL;
   options->text_output = NULL;
   options->commandline = NULL;
-  options->experimental = false;
 # ifdef EXP
   options->experimental = true;
+#else
+  options->experimental = false;
 # endif
 
   // Process arguments.
