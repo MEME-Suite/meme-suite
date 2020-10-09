@@ -30,6 +30,7 @@
           "min_pal_ratio": 0.85,
           "max_pal_ed": 5,
           "cand": false,
+          "experimental": false,
           "totallength": 0,
           "stop": {
             "pvt": "0.05"
@@ -152,7 +153,7 @@
             "test_pvalue": "2.3e-009",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.6,
+            "elapsed_time": 3.5,
             "len": 15,
             "nsites": 325,
             "evalue": "2.3e-009",
@@ -193,7 +194,7 @@
             "test_pvalue": "3.0e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 15.3,
+            "elapsed_time": 14.8,
             "len": 10,
             "nsites": 43,
             "evalue": "3.0e-002",
@@ -229,7 +230,7 @@
             "test_pvalue": "4.5e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 8.0,
+            "elapsed_time": 7.9,
             "len": 12,
             "nsites": 336,
             "evalue": "4.5e-002",
@@ -267,7 +268,7 @@
             "test_pvalue": "4.7e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 11.9,
+            "elapsed_time": 11.6,
             "len": 10,
             "nsites": 379,
             "evalue": "4.7e-002",
@@ -303,7 +304,7 @@
             "test_pvalue": "5.0e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 25.0,
+            "elapsed_time": 24.1,
             "len": 11,
             "nsites": 90,
             "evalue": "5.0e-002",
@@ -340,7 +341,7 @@
             "test_pvalue": "2.2e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 18.9,
+            "elapsed_time": 18.3,
             "len": 13,
             "nsites": 361,
             "evalue": "2.2e-001",
@@ -379,7 +380,7 @@
             "test_pvalue": "5.0e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 27.9,
+            "elapsed_time": 26.9,
             "len": 9,
             "nsites": 60,
             "evalue": "5.0e-001",
@@ -414,7 +415,7 @@
             "test_pvalue": "5.0e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 21.9,
+            "elapsed_time": 21.1,
             "len": 9,
             "nsites": 101,
             "evalue": "5.0e-001",
@@ -434,7 +435,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 34.80
+          "cpu": 33.33
         }
       };
     </script>
@@ -6410,7 +6411,7 @@ tbody.collapsed *.less {
       <p>
         If you use STREME in your research please cite the following paper:<br />
         <span class="citation">
-         FIXME
+         FIXME: STREME_CITATION
         </span>
       </p>
     </div>
@@ -6529,18 +6530,21 @@ tbody.collapsed *.less {
           </td>
         </tr>
         <tr><th>Objective Function</th><td id="opt_objfun"></td></tr>
-        <tr><th>Statistical Test</th><td id="opt_test"></td></tr>
+        <tr class="experimental"><th>Statistical Test</th><td id="opt_test"></td></tr>
         <tr><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
         <tr><th>Maximum Motif Width</th><td id="opt_maxw"></td></tr>
-        <tr><th>Sequence Shuffling</th><td id="opt_kmer"></td></tr>
+        <tr><th>Background Model</th><td id="opt_background"></td></tr>
+        <tr id="shuffling"><th>Sequence Shuffling</th><td id="opt_shuffling"></td></tr>
         <tr><th>Test Set</th><td id="opt_hofract"></td></tr>
         <tr><th>Word Evaluation</th><td id="opt_neval"></td></tr>
         <tr><th>Seed Refinement</th><td id="opt_nref"></td></tr>
         <tr><th>Refinement Iterations</th><td id="opt_niter"></td></tr>
-        <tr><th>Minimum Score</th><td id="opt_minscore"></td></tr>
-        <tr><th>Refinement Match Subsets</th><td id="opt_nsubsets"></td></tr>
-        <!-- EXP ONLY <tr><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr> -->
+        <tr class="experimental"><th>Minimum Score</th><td id="opt_minscore"></td></tr>
+        <tr class="experimental"><th>Refinement Match Subsets</th><td id="opt_nsubsets"></td></tr>
+        <tr class="experimental"><th>Minimum Palindrome Ratio</th><td id="opt_min_pal_ratio"></td></tr>
+        <tr class="experimental"><th>Maximum Palindrome Edit Distance</th><td id="opt_max_pal_ed"></td></tr>
+        <tr class="experimental"><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
         <tr><th>Total Length</th><td id="opt_totallength"></td></tr>
         <tr><th>Maximum Motif <i>P</i>-value</th><td id="opt_stop_pvalue"></td></tr>
@@ -6549,6 +6553,19 @@ tbody.collapsed *.less {
       </table>
       <script>
       {
+        // Don't display experimental options if not compiled with EXP defined.
+        if (!data.options.experimental) {
+          var x = document.getElementsByClassName("experimental");
+          var i;
+	  for (i = 0; i < x.length; i++) {
+	    x[i].style.display="none";
+	  } 
+        }
+        // Don't display shuffling line if not relevant.
+        if (data.train_negatives.from != "shuffled") {
+          var element=document.getElementById("shuffling");
+          element.style.display="none";
+        }
         $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
         $("opt_test").innerHTML = data.options.test;
@@ -6556,7 +6573,8 @@ tbody.collapsed *.less {
           "Output motif with the lowest p-value on the training set each round.";
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
-        $("opt_kmer").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mers.";
+        $("opt_background").innerHTML = (data.options.kmer-1) + "-order Markov model."
+        $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mers.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
         $("opt_neval").innerHTML = "Up to " + data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
         $("opt_nref").innerHTML = "Up to " + data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";
@@ -6568,7 +6586,9 @@ tbody.collapsed *.less {
             (data.options.nsubsets == 1 ? 
               "A new motif was created from the optimal set of matches each refinement iteration." :
               "New motifs were created from " + data.options.nsubsets + " nested subsets of high-scoring matches.");
-        //$("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
+        $("opt_min_pal_ratio").innerHTML = data.options.min_pal_ratio;
+        $("opt_max_pal_ed").innerHTML = data.options.max_pal_ed;
+        $("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
           "The total length of the sequence set(s) was not limited." : 
@@ -6595,7 +6615,7 @@ tbody.collapsed *.less {
       <div class="subsection">
         <h5 id="reference">Reference</h5>
         <span class="citation">
-	  FIXME
+	  FIXME STREME_CITATION
         </span>
       </div>
       <div class="subsection">

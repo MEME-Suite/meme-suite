@@ -44,6 +44,7 @@
     <min_pal_ratio>0.85</min_pal_ratio>
     <max_pal_ed>5</max_pal_ed>
     <cand>no</cand>
+    <experimental>no</experimental>
     <totallength>0</totallength>
     <host>Timothys-Mac-Mini.local</host>
   </model>
@@ -60,7 +61,7 @@
       <pos A="0.999589" C="0.000105255" G="8.91091e-05" U="0.00021698"/>
       <pos A="0.354054" C="0.185514" G="0.108245" U="0.352187"/>
     </motif>
-    <motif id="2-UAUAUAUAUAU" alt="STREME-2" width="11" initial_width="11" seed="UUUAUAUAUAU" score_threshold="8.88949" train_pos_count="165" train_neg_count="21" train_log_pvalue="-71.3641" train_pvalue="1.0e-031" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="29" test_neg_count="9" test_log_pvalue="-7.52624" test_pvalue="5.4e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="1.8">
+    <motif id="2-UAUAUAUAUAU" alt="STREME-2" width="11" initial_width="11" seed="UUUAUAUAUAU" score_threshold="8.88949" train_pos_count="165" train_neg_count="21" train_log_pvalue="-71.3641" train_pvalue="1.0e-031" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="29" test_neg_count="9" test_log_pvalue="-7.52624" test_pvalue="5.4e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="1.9">
       <pos A="0.000331733" C="0.128073" G="0.000144223" U="0.871451"/>
       <pos A="0.749206" C="0.000170355" G="0.0209118" U="0.229712"/>
       <pos A="0.0395419" C="0.188715" G="0.000144223" U="0.771599"/>

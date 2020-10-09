@@ -147,8 +147,8 @@ Multiseq *read_pos_neg_seqs(
   }
 
   // Check that there are enough positive sequences.
-  if (multiseq->numofsequences < 2) {
-    fprintf(stderr, "ERROR: There are too few (valid) positive sequences (%d < 2).\n", multiseq->numofsequences); 
+  if (multiseq->numofsequences < MIN_SEQUENCES) {
+    fprintf(stderr, "ERROR: There are too few (valid) positive sequences (%d < %d).\n", multiseq->numofsequences, MIN_SEQUENCES); 
     exit(EXIT_FAILURE);
   }
 
@@ -184,8 +184,8 @@ Multiseq *read_pos_neg_seqs(
   multiseq->pos_length = multiseq->totallength;
   if (negmultiseq) multiseq->nneg = negmultiseq->numofsequences;
   // Check that there are enough negative sequences.
-  if (options->objfun != CD && multiseq->nneg < 2) {
-    fprintf(stderr, "ERROR: There are too few (valid) negative sequences (%d < 2).\n", multiseq->nneg); 
+  if (options->objfun != CD && multiseq->nneg < MIN_SEQUENCES) {
+    fprintf(stderr, "ERROR: There are too few (valid) negative sequences (%d < %d).\n", multiseq->nneg, MIN_SEQUENCES); 
     exit(EXIT_FAILURE);
   }
   if (test_multiseq) {

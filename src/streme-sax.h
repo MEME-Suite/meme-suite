@@ -285,6 +285,11 @@ struct streme_io_xml_callbacks {
   void (*handle_cand) (void *ctx, int cand);
 
 /*****************************************************************************
+ * streme > model > experimental
+ ****************************************************************************/
+  void (*handle_experimental) (void *ctx, int experimental);
+
+/*****************************************************************************
  * streme > model > totallength
  ****************************************************************************/
   void (*handle_totallength) (void *ctx, long totallength);

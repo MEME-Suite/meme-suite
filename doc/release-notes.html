@@ -17,10 +17,35 @@
     <h2>MEME Suite Release Notes</h2>
     <p>
     <hr>
-      <b>MEME version 5.1.2 (??, 2020)</b>
+      <b>MEME version 5.2.0 (October, 2020)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
+	    <li>STREME: The new <a href="streme.html">STREME</a> motif discovery algorithm is designed to replace DREME 
+		and to complement MEME.  STREME finds more accurate motifs than DREME, finds
+		more subtle motifs, can find much wider motifs (up to 30 wide vs. 8 wide), 
+		and can quickly process very large sequence datasets 
+		(e.g., 4,000,000bp DNA input in 100 seconds/motif).
+		STREME provides <b>accurate estimates</b> of the statistical significance
+		of the motifs it discovers.
+		Like MEME, STREME works with a wide range of sequence alphabets: DNA, RNA,
+		protein and custom (user-specified) alphabets.  Like DREME, STREME can
+		work with a single input set of sequences, or you can provide a set
+		of control sequences for discriminative motif discovery.
+		<br>
+		STREME is available both via its webserver and as a command-line program
+		if you download the MEME Suite software.
+	    <li>ENR: The new <a href="enr.html">ENR</a> (Motif ENRichment Analysis) algorithm applies the same objective 
+                function used by the STREME motif discovery algorithm to measure the enrichment 
+                of motifs large sequence datasets. It is useful for comparing the discriminative 
+		power of motifs found by STREME and other motif discovery tools.
+		The input to ENR is one or two sets of sequences. 
+                The control sequences should have approximately the same length distribution as the 
+                primary sequences. If you do not provide a control set, the program shuffles the 
+                primary set to create a control set. The program uses Fisher's Exact Test to 
+                determine significance of each motif found in the positive set as compared 
+                with its representation in the control set, using a significance threshold 
+                that may be set on the command line.
 	    <li>fasta-grep: Now -erase now works with proteins (as well as DNA) replacing 
 		matching words with 'X's.</li>
 	    <li>fasta-shuffle-letters: New option -fix allows shuffling
@@ -33,10 +58,14 @@
         </li>
         <li><b>Documentation:</b>
 	  <ul>
+	    <li><a href="streme.html">STREME Manual</a>.</li>
+	    <li><a href="streme-tutorial.html">STREME Tutorial</a>.</li>
+	    <li><a href="enr.html">ENR Manual</a>.</li>
 	  </ul>
         </li>
 	<li><b>Bug fixes:</b>
 	  <ul>
+            <li>CentriMo webserver: fixed the Advanced option "Choose the match score threshold; optimize score" button.
 	    <li>MAST: fixed -mev so that it works.  Also works when the motif file
 		specifies the motif p-value rather than E-value.</li>
 	  </ul>

@@ -54,7 +54,7 @@
         <div class="indent">
           <p>The name of a file containing the primary (positive) sequences in 
           <a href="fasta-format.html">FASTA format</a>.  The file must contain
-	  at least 2 valid sequences or STREME will reject it.
+	  at least two valid sequences or STREME will reject it.
           Note that the command-line version of STREME does not attempt to detect the alphabet
           from the primary sequences, so you should specify it with the
           <span class="popt">--dna</span>, <span class="popt">--rna</span>,
@@ -72,11 +72,11 @@
           The directory will contain:
         </p>
         <ul>
-          <li><a href=examples/meme_example_output_files/streme.html><code>streme.html</code></a> -
+          <li><a href=examples/streme_example_output_files/streme.html><code>streme.html</code></a> -
 	    an HTML file that provides the results in an interactive, human-readable format
-          <li><a href=examples/meme_example_output_files/streme.txt><code>streme.txt</code></a> -
+          <li><a href=examples/streme_example_output_files/streme.txt><code>streme.txt</code></a> -
 	    a plain text file of the results
-          <li><a href=examples/meme_example_output_files/streme.xml><code>streme.xml</code></a> -
+          <li><a href=examples/streme_example_output_files/streme.xml><code>streme.xml</code></a> -
 	    an XML file that provides the results in a format designed for machine processing
         </ul>
         
@@ -280,7 +280,7 @@
             <tr>
               <td class="popt">--time</td><td><span class="pdat">maxt</span></td>
               <td>STREME will stop searching for motifs if it has found at least
-                1 motif and it estimates that finding any more will cause the
+                one motif and it estimates that finding any more will cause the
                 total running time to exceed <span class="pdat">maxt</span> CPU seconds.
               </td>
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>

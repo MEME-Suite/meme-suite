@@ -48,6 +48,7 @@ enum parser_state {
   PS_IN_MIN_PAL_RATIO,
   PS_IN_MAX_PAL_ED,
   PS_IN_CAND,
+  PS_IN_EXPERIMENTAL,
   PS_IN_TOTALLENGTH,
   PS_IN_HOST,
   PS_IN_MOTIFS,
@@ -96,6 +97,7 @@ static char const * const state_names[] = {
   "IN_MIN_PAL_RATIO",
   "IN_MAX_PAL_ED",
   "IN_CAND",
+  "IN_EXPERIMENTAL",
   "IN_HOST",
   "IN_MOTIFS",
   "IN_MOTIF",
@@ -343,7 +345,8 @@ static void st_end_ele_streme(PS_T *ps) {
  *          test_negatives, sequence_db, alphabet, strands, background, 
  *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
  *          niter, patience, seed, useer, minscore, ignore_depth, 
- *	    nsubsets, min_pal_ratio, max_pal_ed, cand, host
+ *	    nsubsets, min_pal_ratio, max_pal_ed, cand, experimental, 
+ *          totallength, host
  ****************************************************************************/
 static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   if (ps->callbacks->start_model && ps->state != PS_ERROR) {
@@ -351,6 +354,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   }
   streme_push_es(ps, PS_IN_HOST, ES_ONCE);
   streme_push_es(ps, PS_IN_TOTALLENGTH, ES_ONCE);
+  streme_push_es(ps, PS_IN_EXPERIMENTAL, ES_ONCE);
   streme_push_es(ps, PS_IN_CAND, ES_ONCE);
   streme_push_es(ps, PS_IN_MAX_PAL_ED, ES_ONCE);
   streme_push_es(ps, PS_IN_MIN_PAL_RATIO, ES_ONCE);
@@ -942,6 +946,25 @@ static void st_end_ele_cand(PS_T *ps) {
 }
 
 /*****************************************************************************
+ * streme > model > /experimental
+ ****************************************************************************/
+static void st_end_ele_experimental(PS_T *ps) {
+  bool experimental;
+
+  if (strcmp("no", ps->characters.buffer) == 0) {
+    experimental = false;
+  } else if (strcmp("yes", ps->characters.buffer) == 0) {
+    experimental = true;
+  } else {
+    error(ps, "Bad value \"%s\" for experimental.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_experimental && ps->state != PS_ERROR) {
+    ps->callbacks->handle_experimental(ps->user_data, experimental);
+  }
+}
+
+/*****************************************************************************
  * streme > model > /totallength
  ****************************************************************************/
 static void st_end_ele_totallength(PS_T *ps) {
@@ -1239,6 +1262,7 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(min_pal_ratio, PS_IN_MIN_PAL_RATIO, ALL_BUT_SPACE);
         CHECK_START_ELE(max_pal_ed, PS_IN_MAX_PAL_ED, ALL_BUT_SPACE);
         CHECK_START_ELE(cand, PS_IN_CAND, ALL_BUT_SPACE);
+        CHECK_START_ELE(experimental, PS_IN_EXPERIMENTAL, ALL_BUT_SPACE);
         CHECK_START_ELE(totallength, PS_IN_TOTALLENGTH, ALL_BUT_SPACE);
         CHECK_START_ELE(host, PS_IN_HOST, ALL_BUT_SPACE);
         break;
@@ -1334,6 +1358,7 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(min_pal_ratio, st_end_ele_min_pal_ratio, PS_IN_MIN_PAL_RATIO, PS_IN_MODEL);
       DO_END_ELE(max_pal_ed, st_end_ele_max_pal_ed, PS_IN_MAX_PAL_ED, PS_IN_MODEL);
       DO_END_ELE(cand, st_end_ele_cand, PS_IN_CAND, PS_IN_MODEL);
+      DO_END_ELE(experimental, st_end_ele_experimental, PS_IN_EXPERIMENTAL, PS_IN_MODEL);
       DO_END_ELE(totallength, st_end_ele_totallength, PS_IN_TOTALLENGTH, PS_IN_MODEL);
       DO_END_ELE(host, st_end_ele_host, PS_IN_HOST, PS_IN_MODEL);
       DO_END_ELE(motifs, st_end_ele_motifs, PS_IN_MOTIFS, PS_IN_STREME);

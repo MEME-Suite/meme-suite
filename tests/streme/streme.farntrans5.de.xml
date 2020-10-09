@@ -53,6 +53,7 @@
     <min_pal_ratio>0.85</min_pal_ratio>
     <max_pal_ed>5</max_pal_ed>
     <cand>no</cand>
+    <experimental>no</experimental>
     <totallength>0</totallength>
     <host>Timothys-Mac-Mini.local</host>
   </model>
@@ -99,5 +100,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.19"/>
+  <run_time cpu="0.18"/>
 </STREME>

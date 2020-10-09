@@ -1,19 +1,6 @@
 //
 // STREME -- Sensitive, Thorough, Robust, Efficient Motif Elicitation
 //
-// TREE BUILD and COUNTING TIME COMPLEXITY:
-// N*log(N) in the number of sequences. 
-//   (100bp x 1e3, d=10: ?G, 0.07sec)
-//   (100bp x 1e4, d=10: 1.6G, 1sec)
-//   (100bp x 2e4, d=10: 51M, 2.7sec)	Note: swaps if we don't free BITTABs in branch2
-//   (100bp x 1e5, d=10: 343M, 19sec)
-//   (100bp x 2e5, d=10: 440M, 45sec)
-//   (100bp x 1e6, d=10: 2G, 360sec)
-// Linear in the length of sequences (as long as we use INITBITTAB_TLB).
-// Constant in maxdepth beyond a certain maxdepth 
-//   (depending on the number and length of sequences).
-//
-
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
 
@@ -85,6 +72,27 @@ static void usage(char *format, ...) {
     "                              default: 0 (do not truncate)\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
     "                              default: %g\n"
+#ifdef EXP
+    "     --max_pal_ed <mpe>       consider a palindromic model if the edit distance\n"
+    "                              between the model and its reverse complement\n"
+    "                              is less than <mpe>;\n" 
+    "                              default: %f\n"
+    "     --min_pal_ratio <mpr>    choose the palindromic model if the ratio of its\n"
+    "                              log(pvalue) to the model's is greater than <mpr>;\n"
+    "                              default: %f\n"
+    "     --usepv                  choose best model using training set p-value;\n"
+    "     --useer                  choose best model using training set enrichment ratio;\n"
+    "                              default: choose best model using training set p-value\n"
+    "     --minscore               minimum score to consider during approximate matching;\n"
+    "                              default: %g\n"
+    "     --ignore_depth           ignore minimum score below this depth;\n"
+    "                              default: %d\n"
+    "     --nsubsets               number of nested subsets to use in refinement;\n"
+    "                              default: %d\n"
+    "     --cand                   print all candidate motifs of each width\n"
+    "                              to TEXT output only;\n"
+    "                              default: print only final motifs\n"
+#endif
     "     --seed <seed>            random seed for shuffling sequences;\n"
     "                              default: %d\n"
     "     --desc <desc>            include this description text in HTML\n"
@@ -94,20 +102,6 @@ static void usage(char *format, ...) {
     "     --version                print the program version and exit\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
     "                              1: none 2: helpful 3: debug 4: tons 5: ludicrous\n"
-#ifdef EXP
-    "     --usepv                  choose best model using training set p-value;\n"
-    "     --useer                  choose best model using training set enrichment ratio;\n"
-    "                              default: choose best model using training set p-value\n"
-    "     --minscore               (sbm) minimum score to consider;\n"
-    "                              default: %g\n"
-    "     --ignore_depth           (sbm) ignore minimum score below this depth\n"
-    "                              default: %d\n"
-    "     --nsubsets               (sbm) number of nested subsets to use in refinement;\n"
-    "                              default: %d\n"
-    "     --cand                   print all candidate motifs of each width\n"
-    "                              to TEXT output only;\n"
-    "                              default: print only final motifs\n"
-#endif
     "\n"
     ;
   if (format) {
@@ -121,8 +115,12 @@ static void usage(char *format, ...) {
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
     DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
-    DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_VERBOSITY,
-    DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS
+    DEFAULT_HOFRACT, 
+#ifdef EXP
+    DEFAULT_MAX_PAL_ED, DEFAULT_MIN_PAL_RATIO,
+    DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
+#endif
+    DEFAULT_SEED, DEFAULT_VERBOSITY
   );
   fflush(stderr);
   exit(EXIT_FAILURE);
@@ -222,6 +220,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->dfile = NULL;
   options->text_output = NULL;
   options->commandline = NULL;
+  options->experimental = false;
+# ifdef EXP
+  options->experimental = true;
+# endif
 
   // Process arguments.
   while (1) {
@@ -305,26 +307,20 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_TOTALLENGTH:
         options->totallength = atof(optarg);
         break;
+      case OPT_HOFRACT:
+        options->hofract = atof(optarg);
+        break;
       case OPT_MPR:
 	options->min_pal_ratio = atof(optarg);
         break;
       case OPT_MPE:
 	options->max_pal_ed = atof(optarg);
         break;
-      case OPT_HOFRACT:
-        options->hofract = atof(optarg);
-        break;
       case OPT_USEER:
         options->usepv = False;
         break;
       case OPT_USEPV:
         options->usepv = True;	// hidden option
-        break;
-      case OPT_CAND:
-        options->cand = True;
-        break;
-      case OPT_SEED:
-        options->seed = atoi(optarg);
         break;
       case OPT_MINSCORE:
         options->minscore = atof(optarg);
@@ -334,6 +330,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_NSUBSETS:
         options->nsubsets = atoi(optarg);
+        break;
+      case OPT_CAND:
+        options->cand = True;
+        break;
+      case OPT_SEED:
+        options->seed = atoi(optarg);
         break;
       case OPT_DESC:
         options->description = optarg;
@@ -2614,6 +2616,7 @@ static void print_streme_model_xml(
     "    <min_pal_ratio>%g</min_pal_ratio>\n"
     "    <max_pal_ed>%g</max_pal_ed>\n"
     "    <cand>%s</cand>\n"
+    "    <experimental>%s</experimental>\n"
     "    <totallength>%d</totallength>\n"
     "    <host>%s</host>\n",
     (options->objfun == DE) ? "Differential Enrichment"
@@ -2639,6 +2642,7 @@ static void print_streme_model_xml(
     options->min_pal_ratio,
     options->max_pal_ed,
     options->cand ? "yes" : "no",
+    options->experimental ? "yes" : "no",
     options->totallength,
     xmlify(hostname, b, false)
   );
@@ -2862,14 +2866,6 @@ int main(int argc, char *argv[])
   set_randfunc((randfunc_t) random_mt); // for ushuffle
   INITPOWER2TABLE();			// needed by get_seqno_list()
 
-  // Initialize the alphabet.
-  Uint alen = initialize_st_alphabet(options.alph);
-  BOOL do_rc = alph_has_complement(options.alph);
-
-  // Input the sequences, converting non-core characters to SEPARATOR.
-  Multiseq *test_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &test_multiseq);
-
   // Set up for output.
   if (options.text_only) {
     options.text_output = stdout;
@@ -2889,6 +2885,14 @@ int main(int argc, char *argv[])
     xml_path = make_path_to_file(options.output_dirname, xml_filename);
     html_path = make_path_to_file(options.output_dirname, html_filename);
   }
+
+  // Initialize the alphabet.
+  Uint alen = initialize_st_alphabet(options.alph);
+  BOOL do_rc = alph_has_complement(options.alph);
+
+  // Input the sequences, converting non-core characters to SEPARATOR.
+  Multiseq *test_multiseq = NULL;
+  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &test_multiseq);
 
   // Print the model header if we are outputting candidate motifs.
   if (options.cand) print_streme_header(options.alph, do_rc, multiseq->background, options.text_output);

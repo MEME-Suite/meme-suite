@@ -143,6 +143,7 @@ sub end_model {
   $wr->num_prop("min_pal_ratio", $info->{model}->{min_pal_ratio});
   $wr->num_prop("max_pal_ed", $info->{model}->{max_pal_ed});
   $wr->bool_prop("cand", $info->{model}->{cand});
+  $wr->bool_prop("experimental", $info->{model}->{experimental});
   $wr->num_prop("totallength", $info->{model}->{totallength});
 
   $wr->property("stop");
@@ -353,6 +354,11 @@ sub handle_cand {
   $info->{model}->{cand} = $cand;
 }
 
+sub handle_experimental {
+  my ($info, $experimental) = @_;
+  $info->{model}->{experimental} = $experimental;
+}
+
 sub handle_totallength {
   my ($info, $totallength) = @_;
   $info->{model}->{totallength} = $totallength;
@@ -494,6 +500,7 @@ sub transform_data {
     handle_min_pal_ratio => \&handle_min_pal_ratio,
     handle_max_pal_ed => \&handle_max_pal_ed,
     handle_cand => \&handle_cand,
+    handle_experimental => \&handle_experimental,
     handle_totallength => \&handle_totallength,
     handle_host => \&handle_host,
     handle_description => \&handle_description,
@@ -533,4 +540,3 @@ sub main {
 
 &main();
 1;
-

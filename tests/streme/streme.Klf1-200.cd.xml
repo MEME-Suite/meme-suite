@@ -44,11 +44,12 @@
     <min_pal_ratio>0.85</min_pal_ratio>
     <max_pal_ed>5</max_pal_ed>
     <cand>no</cand>
+    <experimental>no</experimental>
     <totallength>0</totallength>
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-GATAAGAGAC" alt="STREME-1" width="10" initial_width="7" seed="GATAAGAGAC" score_threshold="6.50872" train_pos_count="123" train_neg_count="1050" train_log_pvalue="-159.783" train_pvalue="4.0e-070" train_dtc="9.9" train_bernoulli="-1" test_pos_count="15" test_neg_count="0" test_log_pvalue="-3.60943" test_pvalue="2.7e-002" test_dtc="87.3" test_bernoulli="0" is_palindromic="no" elapsed_time="0.8">
+    <motif id="1-GATAAGAGAC" alt="STREME-1" width="10" initial_width="7" seed="GATAAGAGAC" score_threshold="6.50872" train_pos_count="123" train_neg_count="1050" train_log_pvalue="-159.783" train_pvalue="4.0e-070" train_dtc="9.9" train_bernoulli="-1" test_pos_count="15" test_neg_count="0" test_log_pvalue="-3.60943" test_pvalue="2.7e-002" test_dtc="87.3" test_bernoulli="0" is_palindromic="no" elapsed_time="0.7">
       <pos A="0.0282995" C="0.00947957" G="0.915105" T="0.0471158"/>
       <pos A="0.79085" C="0.056431" G="0.105603" T="0.0471158"/>
       <pos A="7.51343e-05" C="0.0941527" G="0.0354873" T="0.870285"/>
@@ -74,5 +75,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).</reason_for_stopping>
-  <run_time cpu="0.78"/>
+  <run_time cpu="0.77"/>
 </STREME>

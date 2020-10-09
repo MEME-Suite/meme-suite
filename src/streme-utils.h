@@ -61,6 +61,9 @@ double getlasttime(void);
 // Minimum width of seeds.
 #define MIN_SEED_WIDTH 3
 
+// Minimum number of input sequences.
+#define MIN_SEQUENCES 2
+
 // Prior on counts when initializing model.
 #define SBM_SEED_PRIOR 0.01
 #define REF_COUNT_PRIOR 0.1
@@ -537,6 +540,7 @@ typedef struct options {
   double max_pal_ed;			// maximum Euclidean distance for choosing palindromic model
   char *description;			// value of --desc or the contents of file named dfile
   char *dfile;				// name of file containing description
+  BOOL experimental;			// set true if compiled with EXP defined
 //
 // Derived options:
   FILE *text_output;
