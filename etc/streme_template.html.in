@@ -460,7 +460,7 @@
       <div class="prog_logo big">
         <img src="streme_icon.png" alt="STREME Logo"/>
         <h1>STREME </h1>
-        <h2>Sensitive, Thorough, Robust, Efficient Motif Elicitation</h2>
+        <h2>Sensitive, Thorough, Rapid, Enriched Motif Elicitation</h2>
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
@@ -590,8 +590,8 @@
           </td>
         </tr>
         <tr><th>Objective Function</th><td id="opt_objfun"></td></tr>
-        <tr class="experimental"><th>Statistical Test</th><td id="opt_test"></td></tr>
-        <tr><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
+        <tr><th>Statistical Test</th><td id="opt_test"></td></tr>
+        <tr class="experimental"><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
         <tr><th>Maximum Motif Width</th><td id="opt_maxw"></td></tr>
         <tr><th>Background Model</th><td id="opt_background"></td></tr>
@@ -634,7 +634,7 @@
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
         $("opt_background").innerHTML = (data.options.kmer-1) + "-order Markov model."
-        $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mers.";
+        $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mer frequencies.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
         $("opt_neval").innerHTML = "Up to " + data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
         $("opt_nref").innerHTML = "Up to " + data.options.nref + " seeds of each width from " + data.options.minw + " to " + data.options.maxw + " were further refined.";

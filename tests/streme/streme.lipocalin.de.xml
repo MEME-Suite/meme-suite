@@ -1,4 +1,4 @@
-<STREME version="5.1.1" release="Tue Sep 22 15:44:43 2020 -0700">
+<STREME version="5.2.0" release="Tue Sep 22 15:44:43 2020 -0700">
   <model>
     <command_line>streme -p common/lipocalin.s -oc results/streme6 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -protein -maxw 20 -verbosity 1</command_line>
     <train_positives count="5" positions="907" file="common/lipocalin.s"/>
@@ -82,5 +82,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.05"/>
+  <run_time cpu="0.06"/>
 </STREME>

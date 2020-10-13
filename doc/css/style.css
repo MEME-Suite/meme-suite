@@ -752,3 +752,7 @@ div.submit_buttons {
 td.ctr {
   text-align: center;
 }
+
+div.deprecated {
+  opacity: 0.5;
+}

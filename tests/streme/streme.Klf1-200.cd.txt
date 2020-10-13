@@ -1,7 +1,7 @@
 ********************************************************************************
-STREME - Sensitive, Thorough, Robust, Efficient Motif Elicitation
+STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.1.1 (Release date: Tue Sep 22 15:44:43 2020 -0700)
+MEME version 5.2.0 (Release date: Tue Sep 22 15:44:43 2020 -0700)
 
 For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME Suite software please access http://meme-suite.org.
@@ -58,5 +58,5 @@ COMMAND:	streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -ma
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.77 seconds
+FINALTIME:	0.89 seconds
 ********************************************************************************

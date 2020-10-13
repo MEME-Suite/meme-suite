@@ -18,8 +18,7 @@
 #include "alphabet.h"
 #include "array.h"
 
-// TLB moved here:
-// separator symbol in Multiseq object
+// TLB moved here.
 #define SEPARATOR UCHAR_MAX
 
 //}

@@ -1,5 +1,5 @@
 //
-// STREME -- Sensitive, Thorough, Robust, Efficient Motif Elicitation
+// STREME -- Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 //
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
@@ -234,10 +234,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_O: // Set output directory with no clobber
         options->output_dirname = optarg;
         options->allow_clobber = false;
+        options->text_only = False;
         break;
       case OPT_OC: // Set output directory with clobber
         options->output_dirname = optarg;
         options->allow_clobber = True;
+        options->text_only = False;
         break;
       case OPT_TEXT: // Output text only
         options->text_only = True;
@@ -505,7 +507,7 @@ void print_streme_header(
   int i; 
   int alen = alph_size_core(alph);
 
-  char *program = "STREME - Sensitive, Thorough, Robust, Efficient Motif Elicitation"; 
+  char *program = "STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation"; 
   char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
   char *cite = 
@@ -2028,10 +2030,10 @@ void sbm_nested_subset_enrichment(
       *model = best_nested_model;
       exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec);
       if (n_subsets == 1) {
-	DEBUG_FMT(NORMAL_VERBOSE, "# ITER %d pvalue %3.1fe%+04.0f pos %d neg %d score_threshold %.3f\n", 
+	DEBUG_FMT(NORMAL_VERBOSE, "#     ITER %d pvalue %3.1fe%+04.0f pos %d neg %d score_threshold %.3f\n", 
 	  i_iter+1, m1,e1, model->train_pos_count, model->train_neg_count, model->score_threshold);
       } else {
-	DEBUG_FMT(NORMAL_VERBOSE, "# ITER %d pvalue %3.1fe%+04.0f pos %d neg %d best_score %f best_threshold %.3f inc %f best_i_subset %d / %d\n", 
+	DEBUG_FMT(NORMAL_VERBOSE, "#     ITER %d pvalue %3.1fe%+04.0f pos %d neg %d best_score %f best_threshold %.3f inc %f best_i_subset %d / %d\n", 
 	  i_iter+1, m1,e1, model->train_pos_count, model->train_neg_count, best_score, best_threshold, inc, best_i_subset, n_subsets);
       }
     } else {
