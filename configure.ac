@@ -36,6 +36,7 @@ AC_CONFIG_LINKS([ \
  etc/simple-shared-doc.js:etc/simple-shared-doc.js \
  etc/spamo_graph.js:etc/spamo_graph.js \
  etc/spamo_template.js:etc/spamo_template.js \
+ etc/streme_template.js:etc/streme_template.js \
  etc/tgene_doc.js:etc/tgene_doc.js \
  etc/tgene_template.js:etc/tgene_template.js \
  etc/utilities.js:etc/utilities.js \
@@ -56,6 +57,8 @@ AC_CONFIG_LINKS([ \
  etc/prior30.plib:etc/prior30.plib \
  etc/spamo_icon.png:etc/spamo_icon.png \
  etc/spamo_template.css:etc/spamo_template.css \
+ etc/streme_icon.png:etc/streme_icon.png \
+ etc/streme_template.css:etc/streme_template.css \
  etc/template.eps:etc/template.eps \
  etc/tgene_template.css:etc/tgene_template.css \
  etc/tgene_icon.png:etc/tgene_icon.png \
@@ -74,6 +77,7 @@ AC_CONFIG_LINKS([ \
  scripts/JsonWr.pm:scripts/JsonWr.pm \
  scripts/MastSAX.pm:scripts/MastSAX.pm \
  scripts/MemeSAX.pm:scripts/MemeSAX.pm \
+ scripts/StremeSAX.pm:scripts/StremeSAX.pm \
  scripts/MotifInDremeXML.pm:scripts/MotifInDremeXML.pm \
  scripts/MotifInMemeXML.pm:scripts/MotifInMemeXML.pm \
  scripts/MotifUtils.pm:scripts/MotifUtils.pm \
@@ -749,6 +753,7 @@ AC_CONFIG_FILES([Makefile \
     tests/qvalue/Makefile \
     tests/scaffold/Makefile \
     tests/spamo/Makefile \
+    tests/streme/Makefile \
     tests/scripts/Makefile \
     tests/tgene/Makefile \
     tests/tomtom/Makefile \

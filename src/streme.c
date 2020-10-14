@@ -2429,7 +2429,13 @@ void erase_matches(
   // Identify the sites to erase and store them in the model.
   score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho);
 
+  // Make PSSM using 0-order bacground for use in erasing.
+  INIT_PSSM_FROM_PROBS(model, multiseq->background, 0);
+
   // Erase the matches by setting them to the SEPARATOR character.
+  // Only erase positions in the matches that have positive scores according
+  // to the 0-order PSSM to avoid erasing ends of words when the
+  // motif is too wide.
   for (i=0; i<model->nmatches; i++) {
     Uint seqno = model->matches[i].seqno;
     Uint pos = model->matches[i].pos;
@@ -2445,8 +2451,14 @@ void erase_matches(
 
     // Erase match (from both strands).
     for (j=0; j<w; j++) {
-      word[j] = SEPARATOR;
-      if (multiseq->do_rc) rc_word[j] = SEPARATOR;
+      // Erase positions with positive scores.
+      Uint aindex, aindex_rc;
+      aindex = A2I(word[j]);
+      if (multiseq->do_rc) aindex_rc = A2I(rc_word[w-j-1]);
+      if (model->pssm[aindex][j] > 0 || (multiseq->do_rc && model->pssm[aindex_rc][w-j-1] > 0)) {
+	word[j] = SEPARATOR;
+	if (multiseq->do_rc) rc_word[w-j-1] = SEPARATOR;
+      }
     }
 
     if (model->matches[i].is_positive) {
