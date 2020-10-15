@@ -1,6 +1,7 @@
 #ifndef STREME_UTILS_H
 #define STREME_UTILS_H
 
+#define _GNU_SOURCE // for asprintf
 #include <stdio.h>
 #include <stdarg.h> // for va_start, va_end
 #include <getopt.h>
@@ -253,7 +254,7 @@ int COMPINDEX[MAX_ALENGTH+1];
     int _i, _j; \
     double m1, e1, prec=1; \
     exp10_logx((model)->test_log_pvalue/log(10), m1, e1, prec); \
-    if (text) { \
+    if (*(text) != '\0') { \
       fprintf((stream), "MOTIF %s%d-%g-%s\n", (text), (motifno), (double) (index), (model)->consensus); \
     } else { \
       fprintf((stream), "MOTIF %d-%s STREME-%d\n", (motifno), (model)->consensus, (motifno)); \
@@ -311,7 +312,7 @@ int COMPINDEX[MAX_ALENGTH+1];
 }
 
 //
-// Compute the p-value of a set of sites.
+// Compute the p-value of a set of sites and round it to RNDDIG places.
 //
 #define GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, dtc_sum, w, len, text, cache, cache_length) \
   { \
@@ -345,6 +346,7 @@ int COMPINDEX[MAX_ALENGTH+1];
       fprintf(stderr, "ERROR: unknown objfun in %s\n", text); \
       exit(EXIT_FAILURE); \
     } \
+    RND((log_pvalue), RNDDIG, (log_pvalue)); \
   }
 
 //
@@ -470,7 +472,7 @@ typedef struct {
   int ignore_depth;	// ignore minimum score up to this depth for score-based matching
   Model *model;		// model being matched
   ArrayModelstate modelstate; // stack for depth and errors/score on path prior to current node
-  ArraySubtreedataptr matching_nodes[MAX_WIDTH+2];	// node pointers for matching words of different widths
+  ArraySubtreedataptr matching_nodes[MAX_WIDTH+3];	// node pointers for matching words of different widths
 } Searchstate;
 
 // Result data from score-based matching, indexed by motif width.

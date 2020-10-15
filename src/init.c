@@ -132,7 +132,7 @@ void init_meme(
   PTYPE ptype; // type of prior 
   PRIORS *priors; // the prior probabilities model 
   P_POINT *p_point; // previously learned starting points 
-  ALPH_T *alph; // alphabet for dataset
+  ALPH_T *alph=NULL; // alphabet for dataset
   MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   int neg_n_samples=0;	// number of samples in negative dataset

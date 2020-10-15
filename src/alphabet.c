@@ -2343,8 +2343,6 @@ ARRAY_T *get_markov_from_sequences(
   argv[argc++] = seqfile;
   argv[argc++] = tmp_bfile;
   fasta_get_markov(argc, argv);
-//FIXME
-  //sprintf(cmd, "echo tmp_bfile=%s; awk '$1 != \"#\" {print n++, $0;}' %s\n", tmp_bfile, tmp_bfile); system(cmd);
   back = load_markov_model(alph, order, tmp_bfile);
   sprintf(cmd, "rm -f %s\n", tmp_bfile); 
   int dummy = system(cmd);

@@ -161,7 +161,7 @@ int read_gtf_file(
   // Read in the GTF file.
   char *line = NULL;
   int n_entries = 0;
-  STRING_LIST_T *fields, *attribute_fields;
+  STRING_LIST_T *fields=NULL, *attribute_fields=NULL;
   while ((line = getline2(gtf_file)) != NULL) {
     int len = strlen(line);
     if (line[len-1] == '\n') line[strlen(line)-1] = '\0';	// chomp()

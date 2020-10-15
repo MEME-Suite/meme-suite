@@ -698,9 +698,13 @@ BOOL cnt_processbranch1(Bref nodeptr, void *info)
   Uint nodeheadposition = branchinfo.headposition;
   Uchar *head = cnt_state->multiseq->sequence + nodeheadposition;
 
-  // Get the mother of this branch and save it on the mother stack.
+  // Get the mother of this branch, the mother's index and the mother's info.
   Bref *motherptrptr = TOPARRAY(&(cnt_state->mother), Bref);
   Uint motherindex = BRADDR2NUM(cnt_state->stree, *motherptrptr);
+  getbranchinfostree(cnt_state->stree, ACCESSDEPTH, &branchinfo, *motherptrptr);
+
+  // Push this node on the mother stack.  This invalidates motherptrptr (potentially)
+  // due to the use of realloc in PUSHARRAY().
   PUSHARRAY(&(cnt_state->mother), Bref, 128, nodeptr);
 
   // Store this node on the ancestor stack if it is not too deep.
@@ -708,7 +712,6 @@ BOOL cnt_processbranch1(Bref nodeptr, void *info)
   //   1) the depth of the mother is >= maxdepth
   //   2) or the path to the mother contains a separator
   // The top node in this stack is where we store counts and the bit table.
-  getbranchinfostree(cnt_state->stree, ACCESSDEPTH, &branchinfo, *motherptrptr);
   Uint motherdepth = branchinfo.depth;
   BOOL node_too_deep = False;
   if (motherdepth >= cnt_state->maxdepth) {
@@ -932,7 +935,7 @@ Sint cnt_processbranch2(Bref nodeptr, void *info)
       // Update the bit table of sequences used for this node's not-too-deep ancestor.
       Uint subtreeindex = cnt_state->stree->subtreedataindex[ancestorheadposition]; 
       Subtreedata *ancestorstdptr = PEEKARRAY(&(cnt_state->stree->subtreedata), subtreeindex, Subtreedata);
-      double old_pos_matches, new_pos_matches;
+      double old_pos_matches=0, new_pos_matches=0;
       if (cnt_state->objfun == CD) COUNTBITTAB(old_pos_matches, ancestorstdptr->pos_seqno_bittab, npos);
       ORBITTABS(ancestorstdptr->pos_seqno_bittab, nodestdptr->pos_seqno_bittab, npos);
       if (cnt_state->objfun == CD) COUNTBITTAB(new_pos_matches, ancestorstdptr->pos_seqno_bittab, npos);
@@ -1278,7 +1281,7 @@ Sbmdata *score_based_matching(
   }
 
   // Create bit tables to record which sequences are already used.
-  Uint *pos_seqno_bittab, *neg_seqno_bittab;
+  Uint *pos_seqno_bittab=NULL, *neg_seqno_bittab=NULL;
   INITBITTAB_TLB(pos_seqno_bittab, npos);
   if (nneg) INITBITTAB_TLB(neg_seqno_bittab, nneg);
 
@@ -1319,8 +1322,8 @@ Sbmdata *score_based_matching(
     //
     // Identify ZOOPS sites for the motif of this width.
     //
-    int pos_matches=0, neg_matches=0, new_pos_matches, new_neg_matches;
-    int added_pos_matches, added_neg_matches;
+    int pos_matches=0, neg_matches=0, new_pos_matches=0, new_neg_matches=0;
+    int added_pos_matches=0, added_neg_matches=0;
     // Loop over the matching nodes by decreasing score.
     for (i=0; i<num_matching_nodes; i++) {
       Subtreedataptr mnptr = *(PEEKARRAY(&(matching_nodes[w]), i, Subtreedataptr));
@@ -2136,7 +2139,7 @@ Model *sbm_refinement(
     // See if the word for this seed has already been refined.
     Uchar *search_word = seed->head;
     char *key;
-    asprintf(&key, "%*.*s", w, w, search_word);
+    int dummy = asprintf(&key, "%*.*s", w, w, search_word);
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_words);
     if (hte) {			// search word already in hash table
       free(key);
@@ -2785,7 +2788,7 @@ static void print_streme_file_txt(
   if (! options->cand) print_streme_header(options->alph, do_rc, background, options->text_output);
 
   // Print the models.
-  for (i=0; i<n_out_motifs; i++) PRINT_MOTIF(models[i], i+1, -1, NULL, options->text_output);
+  for (i=0; i<n_out_motifs; i++) PRINT_MOTIF(models[i], i+1, -1, "", options->text_output);
 
   // Print the stopping reason.
   PSTARS(options->text_output);
@@ -2867,7 +2870,7 @@ int main(int argc, char *argv[])
   char *text_filename = "streme.txt";
   char *xml_filename = "streme.xml";
   char *html_filename = "streme.html";
-  char *xml_path, *html_path;
+  char *xml_path=NULL, *html_path=NULL;
   #define MAX_REASON_LENGTH 255
   char stopping_reason[MAX_REASON_LENGTH]; 
 

@@ -730,6 +730,7 @@ EXTRA_DIST = \
   spamo-matches.h \
   spamo-output.h \
   spamo-scan.h \
+  spearman-rank-correlation.h \
   split.h \
   sp_matrix.h \
   star.h \

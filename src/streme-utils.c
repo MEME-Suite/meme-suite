@@ -407,7 +407,7 @@ void score_model_pssm(
     if (do_rc) rc_seqstart = seqstart + multiseq->totallength/2 + 1;
     double best_score = model->min_possible_score - 1;	// make sure there is one site at least
     Uint best_pos = -1;
-    Uchar best_strand;
+    Uchar best_strand = '+';
     for (pos=0; pos<seqlen-w+1; pos++) {
       Uchar *word = multiseq->sequence + seqstart + pos;
       if (do_rc) rc_word = multiseq->sequence + rc_seqstart + (seqlen - pos) - w;

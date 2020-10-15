@@ -836,7 +836,7 @@ static void st_end_ele_seed(PS_T *ps) {
  * streme > model > /useer
  ****************************************************************************/
 static void st_end_ele_useer(PS_T *ps) {
-  bool useer;
+  bool useer = false;
 
   if (strcmp("no", ps->characters.buffer) == 0) {
     useer = false;
@@ -930,7 +930,7 @@ static void st_end_ele_max_pal_ed(PS_T *ps) {
  * streme > model > /cand
  ****************************************************************************/
 static void st_end_ele_cand(PS_T *ps) {
-  bool cand;
+  bool cand = false;
 
   if (strcmp("no", ps->characters.buffer) == 0) {
     cand = false;
@@ -949,7 +949,7 @@ static void st_end_ele_cand(PS_T *ps) {
  * streme > model > /experimental
  ****************************************************************************/
 static void st_end_ele_experimental(PS_T *ps) {
-  bool experimental;
+  bool experimental = false;
 
   if (strcmp("no", ps->characters.buffer) == 0) {
     experimental = false;

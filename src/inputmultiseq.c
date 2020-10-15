@@ -381,11 +381,11 @@ Sint read_fasta_to_multiseqs(
   Uint train_maxlength = (1-hofract) * maxtotallength;
   Uint test_maxlength = hofract * maxtotallength;
   int i_seq;			// sequence index in current dataset
+  Uint totallength = 0;		// total length of sequences in multiseq object
   for (i=i_seq=0; i<nseqs; i++, i_seq++) {
     // The first ntrain (shuffled order) sequences are training; rest are test.
     Multiseq *multiseq = (i < ntrain) ? train_multiseq : test_multiseq;
     Uint maxlength = (i < ntrain) ? train_maxlength : test_maxlength;
-    Uint totallength;		// total length of sequences in multiseq object
     if (i==0 || i==ntrain) { 	// start train or test sequences?
       newptr = multiseq->sequence;
       i_seq = 0;
