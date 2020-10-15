@@ -733,6 +733,7 @@ EXTRA_DIST = \
   spearman-rank-correlation.h \
   split.h \
   sp_matrix.h \
+  spearman-rank-correlation.h \
   star.h \
   streme-sax.h \
   streme-utils.h \
