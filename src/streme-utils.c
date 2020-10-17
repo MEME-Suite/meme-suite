@@ -505,8 +505,8 @@ void score_model_pssm(
   double best_log_pvalue=0, best_score_threshold=0;
   for (i=0; i<nsites; i++) {
     // The score check below favors more specific motifs by requiring
-    // that the log-odds score be greater than 0.
-    if (sites[i].score <= 0) break;
+    // that the log-odds score be greater than DEFAULT_OPTSCORE.
+    if (sites[i].score <= DEFAULT_OPTSCORE) break;
     // Update if the unbiased count if using a given score threshold.
     if (find_score_threshold == False) {
       unbiased_pos_count = pos_count;

@@ -35,8 +35,10 @@ function check() {
     if (!control_sequences.check(alphs)) return false;
   }
   if (!check_job_details()) return false;
-  if (!check_num_value("p-value threshold", "pvt", 0, 1, 0.05)) return false;
+  if (!check_num_value("p-value threshold", "pvt", 0, 0.5, 0.05)) return false;
   if (!check_int_value("motif count", "nmotifs", 1, null, 10)) return false;
+  if (!check_int_range("minimum motif width", "minw", 8,
+    "maximum motif width", "maxw", 15, 2, 30)) return false;
   return true;
 }
 

@@ -1775,7 +1775,7 @@ Model *create_palindromic_model(
 // Evaluate the initial seeds using score-based matching to find the best seed of each width.
 // Updates an array containing the evaluated seeds.
 //
-void sbm_evaluate_initial_seeds(
+void evaluate_initial_seeds(
   STREME_OPTIONS_T *options,		// the program options
   ArraySubtreedataptr *initial_seeds,	// the seeds to evaluate using score-based matching
   Searchstate *srch_state, 		// state variable for score-based matching
@@ -1882,7 +1882,7 @@ void sbm_evaluate_initial_seeds(
 
   DEBUG_FMT(NORMAL_VERBOSE, "%s", "\n");
   PRINTTIME("EVALUATESEEDS");
-} // sbm_evaluate_initial_seeds
+} // evaluate_initial_seeds
 
 //
 // Optimize the enrichment score of a model by testing models created from 
@@ -1895,7 +1895,7 @@ void sbm_evaluate_initial_seeds(
 //   6)   Replace the input model with the best nested model, if any is better. 
 //   7) Return model.
 //
-void sbm_nested_subset_enrichment(
+void nested_subset_enrichment(
   STREME_OPTIONS_T *options,		// STREME options
   Searchstate *srch_state,		// state variable for score-based matching
   int n_subsets				// number of nested subsets to use; 1 means use model->score_threshold
@@ -1913,7 +1913,7 @@ void sbm_nested_subset_enrichment(
 
   // Check for valid call.
   if (w != srch_state->mindepth || w != srch_state->maxdepth) {
-    fprintf(stderr, "ERROR: sbm_nested_subset_enrichment called illegally.\n");
+    fprintf(stderr, "ERROR: nested_subset_enrichment called illegally.\n");
     fprintf(stderr, "w %d mindepth %d maxdepth %d\n", w, srch_state->mindepth, srch_state->maxdepth);
     exit(1);
   }
@@ -1926,7 +1926,7 @@ void sbm_nested_subset_enrichment(
     Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
     int nmatches = model->nmatches;			// number matching nodes (score > minscore) found for current model
     if (nmatches == 0) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
+      //DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
       break;
     }
     free_sbmdata(sbmdata);
@@ -2058,13 +2058,13 @@ void sbm_nested_subset_enrichment(
     model->test_log_pvalue = DEFAULT_LOG_PVALUE;
   }
 
-} // sbm_nested_subset_enrichment
+} // nested_subset_enrichment
 
 // 
 // Refine the final nref seeds of each width using score-based approximate matching.  
 // Return the best overall model.
 //
-Model *sbm_refinement(
+Model *refinement(
   STREME_OPTIONS_T *options,		// the program options
   int motifno,				// number of current motif
   Searchstate *srch_state,		// state variable for score-based matching
@@ -2171,7 +2171,7 @@ Model *sbm_refinement(
     // 
     // Refine the model using nested subset enrichment.
     // Model is passed via srch_state and the best model found is returned there.
-    sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
+    nested_subset_enrichment(options, srch_state, options->nsubsets);
 
     // Print progress information.
     candno++;
@@ -2212,8 +2212,10 @@ Model *sbm_refinement(
     // Save this model if it is the best overall based on the training set.
     // Best model can be chosen either by training p-value or by training enrichment ratio.
     // If --nmotifs not given, peek at test_log_pvalue to try to find a model that can be reported.
-    BOOL current_reportable = (options->nmotifs > 0 || model->test_log_pvalue <= log_pvt);
-    BOOL best_reportable = (options->nmotifs > 0 || final_model->test_log_pvalue <= log_pvt);
+    // A model is reportable if there is at least one positive training example and
+    // it meets the nmotifs of p-value threshold.
+    BOOL current_reportable = (model->train_pos_count > 0 && (options->nmotifs > 0 || model->test_log_pvalue <= log_pvt));
+    BOOL best_reportable = (final_model->train_pos_count > 0 && (options->nmotifs > 0 || final_model->test_log_pvalue <= log_pvt));
     if ( 
       first_motif ||					// save first motif
       (current_reportable && ! best_reportable) ||	// save first reportable motif
@@ -2249,7 +2251,7 @@ Model *sbm_refinement(
   } // evaluated seed
 
   // See if we found a model at all. Return NULL if we didn't.
-  if (final_model->test_log_pvalue == 1) {
+  if (final_model->train_pos_count == 0 || final_model->test_log_pvalue == 1) {
     free(final_model);
     return(NULL);
   }
@@ -2262,7 +2264,7 @@ Model *sbm_refinement(
     srch_state->model = pal_model;
     // Set the search_state seed, width range (single w).
     srch_state->mindepth = srch_state->maxdepth = pal_model->width;
-    sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
+    nested_subset_enrichment(options, srch_state, options->nsubsets);
     double pal_ratio = pal_model->train_log_pvalue / final_model->train_log_pvalue;
     DEBUG_FMT(NORMAL_VERBOSE, "# Testing palindromic version of model: pal log_pvalue %.3f non-pal log_pvalue %.3f log_pvalue_ratio %.3f ED %.3f...\n",
       pal_model->train_log_pvalue, final_model->train_log_pvalue, pal_ratio, pal_model->ed);
@@ -2289,14 +2291,14 @@ Model *sbm_refinement(
   srch_state->ignore_depth = MAX_WIDTH+1;
   srch_state->mindepth = srch_state->maxdepth = w;
   srch_state->model = final_model;
-  sbm_nested_subset_enrichment(options, srch_state, options->nsubsets);
+  nested_subset_enrichment(options, srch_state, options->nsubsets);
   srch_state->ignore_depth = options->ignore_depth;
 
   // free space
   hash_destroy(ht_words);
 
   return(final_model);
-} // sbm_refinement
+} // refinement
 
 //
 // 1) Evaluate the initial seeds using score-based matching to find the best seed of each width.
@@ -2361,10 +2363,10 @@ Model *find_best_model(
   INITARRAY(&evaluated_seeds, Evaluatedseed);
 
   // Evaluate initial seeds using score-based matching.
-  sbm_evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, &evaluated_seeds);
+  evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, &evaluated_seeds);
 
   // Find the best model by refining the best seeds using nested subset refinement.
-  final_model = sbm_refinement(options, motifno, &srch_state, &evaluated_seeds);
+  final_model = refinement(options, motifno, &srch_state, &evaluated_seeds);
 
   PRINTTIME("REFINESEEDS");
 
@@ -2946,9 +2948,9 @@ int main(int argc, char *argv[])
     // Report current memory usage.  Compile with -DMEMORY_MONITOR.
     PRINT_MEMORY_USAGE();
 
-    // Check if we found a model.
+    // Check if we found a reportable model (>0 positive training sites).
     if (model == NULL) {
-      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because (the next) motif could not be created.");
+      snprintf(stopping_reason, MAX_REASON_LENGTH, "Stopped because the next motif had no positive sites with scores > %g.", DEFAULT_OPTSCORE);
       break;
     }
 

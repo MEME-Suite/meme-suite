@@ -126,7 +126,8 @@ DEXTERN(int, DEFAULT_PATIENCE, 3);		// quit after this many consecutive non-sign
 DEXTERN(double, DEFAULT_MIN_PAL_RATIO, 0.85);
 DEXTERN(double, DEFAULT_MAX_PAL_ED, 5);
 DEXTERN(double, DEFAULT_HOFRACT, 0.10);
-DEXTERN(double, DEFAULT_MINSCORE, 0);
+DEXTERN(double, DEFAULT_MINSCORE, 0);		// minimum score during approximate matching
+DEXTERN(double, DEFAULT_OPTSCORE, 0);		// minimum score during motif p-value optimization
 DEXTERN(int, DEFAULT_NSUBSETS, 1);
 DEXTERN(int, DEFAULT_IGNORE_DEPTH, 5);		// Don't enforce score cutoff below this depth
 DEXTERN(int, DEFAULT_SEED, 0);

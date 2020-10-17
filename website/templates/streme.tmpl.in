@@ -210,7 +210,7 @@
           <!--{subtitle}-->Enter the sequences in which you want to find motifs.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
-          <!--{min_seq_len}-->5<!--{/min_seq_len}-->
+          <!--{min_seq_len}-->3<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
 	  <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
@@ -225,7 +225,7 @@
             <!--{title}-->Input the control sequences<!--{/title}--><br>
             <!--{subtitle}-->STREME will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
             <!--{default}-->FILE<!--{/default}-->
-            <!--{min_seq_len}-->5<!--{/min_seq_len}-->
+            <!--{min_seq_len}-->3<!--{/min_seq_len}-->
             <!--{min_seq_count}-->2<!--{/min_seq_count}--> 
 	    <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
 	    <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
@@ -245,11 +245,11 @@
             <span class="pad">
             <label for="minw">Minimum width:</label>
             <input class="meme intonly sz2" type="number" name="minw" value="8"
-            step="1" min="5" max="30" size="2" id="minw">
+            step="1" min="3" max="30" size="2" id="minw">
             </span>
             <label for="maxw">Maximum width:</label>
             <input class="meme intonly sz2" type="number" name="maxw" value="15"
-            step="1" min="5" max="30"  size="2" id="maxw">
+            step="1" min="3" max="30"  size="2" id="maxw">
             <div class="help" data-topic="pop_width"></div>
             <!-- /motif width -->
             <!-- limits -->

@@ -20,6 +20,7 @@ PROGRAM_ICONS = \
   memechip_icon.png \
   momo_icon.png \
   spamo_icon.png \
+  streme_icon.png \
   tomtom_icon.png
 
 OTHER_IMAGES = \
