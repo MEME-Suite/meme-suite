@@ -111,15 +111,15 @@
     </p>
     <h3>Comparative sequence set</h3>
     <p>
-      STREME always uses a control sequence set but you don't have to supply
+      STREME always uses a control sequence set, but you don't have to supply
       it as STREME will create one by shuffling the input sequences. If you wish 
       to use your own sequence set then there are a few guidelines you should 
       follow.
     </p>
     <p>
       The sequence lengths of the control sequences should be roughly
-      the same as the sequences to search for motifs. This is because the null
-      model assumes that the probability of finding a match in a sequence in 
+      the same as the sequences to search for motifs. This is because STREME uses a null
+      model that assumes that the probability of finding a match in a sequence in 
       either sequence set will be roughly the same for an uninteresting motif. 
       If the average length of your control sequences is longer than that of 
       the primary sequences, STREME trims the control sequences so that both sets 

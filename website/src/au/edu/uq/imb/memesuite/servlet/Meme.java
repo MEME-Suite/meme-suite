@@ -216,7 +216,15 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the input sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
-      if (data.posSeq != null && alph == null) alph = data.posSeq.guessAlphabet().getAlph();
+      if (data.posSeq != null) {
+        if (alph == null) {
+          // Get the alphabet from the positive sequences by guessing.
+          alph = data.posSeq.guessAlphabet().getAlph();
+        } else {
+          // Custom alphabet given; set its name in the posSeq object.
+          data.posSeq.setCustomName(alph.getName());
+        }
+      }
       // get the discovery mode and the objective function
       data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
       data.objfun = (data.disc_mode == "psp") ? "classic" : data.disc_mode;

@@ -300,16 +300,23 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+	// Get the alphabet from the positive sequences by guessing.
+	alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+	// Custom alphabet given; set its name in the posSeq object.
+	data.sequences.setCustomName(alph.getName());
+      }
+    }
     // get the discovery mode
     data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
     // get any negative sequences sequences
     if (data.disc_mode != "classic") {
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
-      // if (alph == null && data.negSeq != null) alph = data.negSeq.guessAlphabet().getAlph();
     }
     // get the motifs
-    data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
+    data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
     // get the universal options
     data.norc = paramBool(request, "norc");
     data.background = background.getBfile(backgroundName, request, feedback);

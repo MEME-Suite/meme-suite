@@ -44,7 +44,6 @@ function on_form_reset(evt) {
 }
 
 function on_pageshow() {
-//FIXME
   //loci._source_update();
 }
 

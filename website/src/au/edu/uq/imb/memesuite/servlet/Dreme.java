@@ -183,7 +183,15 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the positive sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
-      if (alph == null && data.posSeq != null) alph = data.posSeq.guessAlphabet().getAlph();
+      if (data.posSeq != null) {
+	if (alph == null) {
+          // Get the alphabet from the positive sequences by guessing.
+	  alph = data.posSeq.guessAlphabet().getAlph();
+	} else {
+	  // Custom alphabet given; set its name in the posSeq object.
+	  data.posSeq.setCustomName(alph.getName());
+	}
+      }
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);

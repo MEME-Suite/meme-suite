@@ -288,10 +288,17 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
     data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
-    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+	// Get the alphabet from the sequences by guessing.
+	alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+	// Custom alphabet given; set its name in the sequence object.
+	data.sequences.setCustomName(alph.getName());
+      }
+    }
     if (data.compare) {
       data.comparative = (SequenceDataSource)comparative.getSequences(alph, comparativeName, request, feedback);
     } else {

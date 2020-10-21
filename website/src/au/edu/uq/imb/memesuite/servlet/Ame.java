@@ -259,10 +259,17 @@ public class Ame extends SubmitJob<Ame.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
     data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
-    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the primary sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+        // Get the alphabet from the positive sequences by guessing.
+        alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+        // Custom alphabet given; set its name in the posSeq object.
+        data.sequences.setCustomName(alph.getName());
+      }
+    }
     // get the control sequences
     data.control_type = WebUtils.paramChoice(request, "control_type", "shuffle", "user", "none");
     if (data.control_type == "user") {
