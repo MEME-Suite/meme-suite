@@ -66,6 +66,7 @@ NORMAL_FILES = \
   dreme-tutorial.html \
   dust.html \
   elm2meme.html \
+  enr.html \
   fasta-center.html \
   fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
@@ -127,6 +128,7 @@ NORMAL_FILES = \
   motif-consensus.html \
   motif_conversion.html \
   motiph.html \
+  news.txt \
   nmica2meme.html \
   overview.html \
   pmp_bf.html \

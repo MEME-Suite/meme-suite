@@ -1,4 +1,4 @@
-<STREME version="5.2.0" release="Tue Sep 22 15:44:43 2020 -0700">
+<STREME version="5.2.0" release="Wed Oct 14 12:02:54 2020 -0700">
   <model>
     <command_line>streme -oc streme_example_output_files -p Klf1.fna</command_line>
     <train_positives count="814" positions="407813" file="Klf1.fna"/>
@@ -66,7 +66,7 @@
       <pos A="0.158719" C="0.40568" G="0.208465" T="0.227136"/>
       <pos A="0.189816" C="0.390134" G="0.143162" T="0.276888"/>
     </motif>
-    <motif id="2-CTCCACCCAK" alt="STREME-2" width="10" initial_width="9" seed="CTCCACCCAT" score_threshold="13.6193" train_pos_count="38" train_neg_count="1" train_log_pvalue="-23.7635" train_pvalue="4.8e-011" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="5" test_neg_count="0" test_log_pvalue="-3.52272" test_pvalue="3.0e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="15.2">
+    <motif id="2-CTCCACCCAK" alt="STREME-2" width="10" initial_width="9" seed="CTCCACCCAT" score_threshold="13.6193" train_pos_count="38" train_neg_count="1" train_log_pvalue="-23.7635" train_pvalue="4.8e-011" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="5" test_neg_count="0" test_log_pvalue="-3.52272" test_pvalue="3.0e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="15.3">
       <pos A="0.000984536" C="0.91705" G="0.000938385" T="0.0810276"/>
       <pos A="0.000984536" C="0.0542767" G="0.000938385" T="0.9438"/>
       <pos A="0.0120405" C="0.932698" G="0.000938385" T="0.0543229"/>
@@ -104,7 +104,7 @@
       <pos A="0.0408273" C="0.549316" G="0.0918279" T="0.318029"/>
       <pos A="0.00802544" C="0.937802" G="0.0425308" T="0.0116413"/>
     </motif>
-    <motif id="5-AAAATRAAANMCA" alt="STREME-5" width="13" initial_width="9" seed="AAAATGAAACGCA" score_threshold="8.38964" train_pos_count="327" train_neg_count="189" train_log_pvalue="-29.7919" train_pvalue="1.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="34" test_neg_count="28" test_log_pvalue="-1.53015" test_pvalue="2.2e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="18.8">
+    <motif id="5-AAAATRAAANMCA" alt="STREME-5" width="13" initial_width="9" seed="AAAATGAAACGCA" score_threshold="8.38964" train_pos_count="327" train_neg_count="189" train_log_pvalue="-29.7919" train_pvalue="1.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="34" test_neg_count="28" test_log_pvalue="-1.53015" test_pvalue="2.2e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="19.0">
       <pos A="0.76317" C="0.0614164" G="0.098659" T="0.076755"/>
       <pos A="0.844226" C="0.0657977" G="0.0263654" T="0.0636108"/>
       <pos A="0.855179" C="0.0329374" G="0.0132212" T="0.0986618"/>
@@ -119,7 +119,7 @@
       <pos A="0.197247" C="0.463223" G="0.125855" T="0.213676"/>
       <pos A="0.808079" C="0.0285561" G="0.0263654" T="0.137"/>
     </motif>
-    <motif id="6-CCCCACCCC" alt="STREME-6" width="9" initial_width="9" seed="CCCCACCCC" score_threshold="10.2743" train_pos_count="156" train_neg_count="66" train_log_pvalue="-23.9719" train_pvalue="3.9e-011" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="9" test_neg_count="9" test_log_pvalue="-0.514605" test_pvalue="6.0e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="21.7">
+    <motif id="6-CCCCACCCC" alt="STREME-6" width="9" initial_width="9" seed="CCCCACCCC" score_threshold="10.2743" train_pos_count="156" train_neg_count="66" train_log_pvalue="-23.9719" train_pvalue="3.9e-011" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="9" test_neg_count="9" test_log_pvalue="-0.514605" test_pvalue="6.0e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="21.9">
       <pos A="0.00602457" C="0.924231" G="0.0693689" T="0.000375544"/>
       <pos A="0.0153861" C="0.759125" G="0.208186" T="0.0173039"/>
       <pos A="0.0343298" C="0.853919" G="0.0732795" T="0.0384713"/>
@@ -130,7 +130,7 @@
       <pos A="0.000375544" C="0.866355" G="0.0607684" T="0.0725011"/>
       <pos A="0.0226594" C="0.802329" G="0.0625908" T="0.112421"/>
     </motif>
-    <motif id="7-AAAACAAACCTAG" alt="STREME-7" width="13" initial_width="11" seed="AAAACAAACCTAG" score_threshold="13.2798" train_pos_count="34" train_neg_count="1" train_log_pvalue="-21.0085" train_pvalue="7.5e-010" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="24.8">
+    <motif id="7-AAAACAAACCTAG" alt="STREME-7" width="13" initial_width="11" seed="AAAACAAACCTAG" score_threshold="13.2798" train_pos_count="34" train_neg_count="1" train_log_pvalue="-21.0085" train_pvalue="7.5e-010" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="25.0">
       <pos A="0.627635" C="0.222356" G="0.11181" T="0.0381983"/>
       <pos A="0.92237" C="0.00129675" G="0.0749723" T="0.00136053"/>
       <pos A="0.922338" C="0.075005" G="0.00129675" T="0.00136053"/>
@@ -147,5 +147,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).</reason_for_stopping>
-  <run_time cpu="25.06"/>
+  <run_time cpu="25.25"/>
 </STREME>

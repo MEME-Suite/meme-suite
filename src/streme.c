@@ -513,7 +513,9 @@ void print_streme_header(
   char *cite = 
   "If you use this program in your research, please cite:\n" 
   "\n" 
-  "FIXME (STREME_CITATION) 2020.\n"; 
+  "Timothy L. Bailey,\n"
+  "\"STREME: Accurate and versatile sequence motif discovery\",\n" 
+  "bioRxiv, (preprint), 2020.\n";
   banner(program, info, cite, stream); 
 
   if (alph_is_builtin_dna(alph)) { 
@@ -2064,7 +2066,7 @@ void nested_subset_enrichment(
 // Refine the final nref seeds of each width using score-based approximate matching.  
 // Return the best overall model.
 //
-Model *refinement(
+Model *refine_seeds(
   STREME_OPTIONS_T *options,		// the program options
   int motifno,				// number of current motif
   Searchstate *srch_state,		// state variable for score-based matching
@@ -2298,7 +2300,7 @@ Model *refinement(
   hash_destroy(ht_words);
 
   return(final_model);
-} // refinement
+} // refine_seeds
 
 //
 // 1) Evaluate the initial seeds using score-based matching to find the best seed of each width.
@@ -2366,7 +2368,7 @@ Model *find_best_model(
   evaluate_initial_seeds(options, initial_seeds, &srch_state, motifno, &evaluated_seeds);
 
   // Find the best model by refining the best seeds using nested subset refinement.
-  final_model = refinement(options, motifno, &srch_state, &evaluated_seeds);
+  final_model = refine_seeds(options, motifno, &srch_state, &evaluated_seeds);
 
   PRINTTIME("REFINESEEDS");
 
@@ -2974,10 +2976,9 @@ int main(int argc, char *argv[])
     }
 
     // Check how much time we have left and stop if not enough for another motif.
-    double first_motif_time = 0;
     if (options.time > 0) {
-      if (imotif == 0) first_motif_time = getruntime();
-      if (options.time - getruntime() < 0.9 * first_motif_time) {
+      double avg_motif_time = getruntime()/(imotif+1.0);
+      if (options.time - getruntime() < 1.5 * avg_motif_time) {
         snprintf(stopping_reason, MAX_REASON_LENGTH, 
           "Stopped because STREME would probably exceed the allowed time (%.2f secs) before\nfinding the next motif.", options.time);
         break;

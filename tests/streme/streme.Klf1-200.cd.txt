@@ -14,7 +14,9 @@ REFERENCE
 ********************************************************************************
 If you use this program in your research, please cite:
 
-FIXME (STREME_CITATION) 2020.
+Timothy L. Bailey,
+"STREME: Accurate and versatile sequence motif discovery",
+bioRxiv, (preprint), 2020.
 ********************************************************************************
 
 
@@ -58,5 +60,5 @@ COMMAND:	streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -ma
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.79 seconds
+FINALTIME:	0.82 seconds
 ********************************************************************************

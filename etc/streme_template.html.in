@@ -470,7 +470,9 @@
       <p>
         If you use STREME in your research please cite the following paper:<br />
         <span class="citation">
-         FIXME: STREME_CITATION
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2020.
         </span>
       </p>
     </div>
@@ -674,7 +676,9 @@
       <div class="subsection">
         <h5 id="reference">Reference</h5>
         <span class="citation">
-	  FIXME STREME_CITATION
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2020.
         </span>
       </div>
       <div class="subsection">

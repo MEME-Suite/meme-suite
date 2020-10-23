@@ -8,7 +8,7 @@
       var data = {
         "program": "streme",
         "version": "5.2.0",
-        "release": "Tue Sep 22 15:44:43 2020 -0700",
+        "release": "Wed Oct 14 12:02:54 2020 -0700",
         "cmd": [
           "streme", "-p", "common/lipocalin.s", "-oc", "results/streme6",
           "-objfun", "de", "-hofract", "0.2", "-kmer", "2", "-nmotifs", "2",
@@ -321,7 +321,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 0.06
+          "cpu": 0.05
         }
       };
     </script>
@@ -5985,10 +5985,8 @@ tbody.collapsed *.less {
       <p>For determining if a motif is statistically significant, you should use the
         value in the <i>P</i>-value column.  If there is no <i>P</i>-value column, that
 	means that the positive hold-out set would have been too small (fewer than 5 sequences).
-        You can try raising the value of --hofract if your positive sequence set is
-	sufficiently large to allow this.  For very small sequence sets, it
-	is not practical for STREME to compute an accurate <i>p</i>-value.  In that
-	case, you can determine if your motif is significant by running STREME twenty or more
+        For very small sequence sets, it is not practical for STREME to compute an accurate <i>p</i>-value.  
+        In that case, you can determine if your motif is significant by running STREME twenty or more
 	times on shuffled versions of your positive dataset,
         and seeing if the Score is always <b>larger</b> than the Score using the original sequences.
         You can make shuffled sequence datasets using the MEME Suite command-line utility 
@@ -6008,12 +6006,13 @@ tbody.collapsed *.less {
     <script>$("doc_fasta-shuffle-letters_url").href = site_url + "/doc/fasta-shuffle-letters.html";</script>
     <div class="pop_content" id="pop_motif_test_pvalue">
       <p>The <i>p</i>-value of the motif based on applying the appropriate statistical test
-        to the test set sequences.  The </i>p</i>-value is an <b>accurate estimate</b> of
+        to the test set sequences.  The <i>p</i>-value is an <b>accurate estimate</b> of
 	the statistical significance of the motif as long as the length
 	distributions of the positive and negative sequences are the same.</p>
       <p>The statistical test used in computing the <i>p</i>-value is either the Fisher Exact Test,
 	the Binomial Test, or the Cumulative Bates distribution.  (See <a href="#inputs_sec">Inputs and Settings</a> 
-        for the particular test being used.)  The Fisher Exact Test and the Binomial Test both
+        at the bottom of this document for the particular test being used.)  
+        The Fisher Exact Test and the Binomial Test both
         measure the enrichment of the motif in the positive test sequences compared to the
         the negative test sequences. 
         (The Binomial Test is used when the positive and negative sequences have different average lengths.) 
@@ -6045,12 +6044,12 @@ tbody.collapsed *.less {
       in the positive sequences, or the words "n-Order Shuffled Sequences" if
       no negative sequence file was given and the negative sequences are 
       shuffled copies of the positive sequences.<br><br>
-      0-order shuffling preserves 1-mer frequencies, 1-order shuffling preserves 2-mer
-      frequencies, etc.</p>
+      0-order shuffling preserves 1-mer frequencies (i.e., the letter frequencies), 
+      1-order shuffling preserves 2-mer frequencies, etc.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_alph">
-      <p>The alphabet of the sequences.</p>
+      <p>The name of the alphabet of the sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_count">
@@ -6297,7 +6296,9 @@ tbody.collapsed *.less {
       <p>
         If you use STREME in your research please cite the following paper:<br />
         <span class="citation">
-         FIXME: STREME_CITATION
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2020.
         </span>
       </p>
     </div>
@@ -6501,7 +6502,9 @@ tbody.collapsed *.less {
       <div class="subsection">
         <h5 id="reference">Reference</h5>
         <span class="citation">
-	  FIXME STREME_CITATION
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, 2020.
         </span>
       </div>
       <div class="subsection">

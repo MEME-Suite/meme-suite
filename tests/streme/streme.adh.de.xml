@@ -1,4 +1,4 @@
-<STREME version="5.2.0" release="Tue Sep 22 15:44:43 2020 -0700">
+<STREME version="5.2.0" release="Wed Oct 14 12:02:54 2020 -0700">
   <model>
     <command_line>streme -p common/adh.s -oc results/streme2 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -protein -niter 10 -verbosity 1</command_line>
     <train_positives count="27" positions="8547" file="common/adh.s"/>
@@ -58,7 +58,7 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-YSASKAAVSGLTE" alt="STREME-1" width="13" initial_width="7" seed="YSASKFAIRGLAE" score_threshold="1.47831" train_pos_count="25" train_neg_count="0" train_log_pvalue="-17.0202" train_pvalue="4.1e-008" train_dtc="-1.0" train_bernoulli="0.506238" test_pos_count="5" test_neg_count="0" test_log_pvalue="-3.46574" test_pvalue="3.1e-002" test_dtc="-1.0" test_bernoulli="0.506238" is_palindromic="n/a" elapsed_time="0.9">
+    <motif id="1-YSASKAAVSGLTE" alt="STREME-1" width="13" initial_width="7" seed="YSASKFAIRGLAE" score_threshold="1.47831" train_pos_count="25" train_neg_count="0" train_log_pvalue="-17.0202" train_pvalue="4.1e-008" train_dtc="-1.0" train_bernoulli="0.506238" test_pos_count="5" test_neg_count="0" test_log_pvalue="-3.46574" test_pvalue="3.1e-002" test_dtc="-1.0" test_bernoulli="0.506238" is_palindromic="n/a" elapsed_time="0.8">
       <pos A="0.000736269" C="8.03263e-05" D="0.000333178" E="0.000367007" F="0.000238259" G="0.000595914" H="0.000120788" I="0.00037563" K="0.000343791" L="0.000609843" M="0.000180552" N="0.000268771" P="0.000268771" Q="0.000195144" R="0.000327806" S="0.000422725" T="0.000374967" V="0.000550809" W="6.30737e-05" Y="0.993546"/>
       <pos A="0.0910424" C="0.135539" D="0.000333178" E="0.000367007" F="0.000238259" G="0.136055" H="0.000120788" I="0.00037563" K="0.000343791" L="0.000609843" M="0.000180552" N="0.000268771" P="0.0454218" Q="0.000195144" R="0.000327806" S="0.497106" T="0.0906811" V="0.000550809" W="6.30737e-05" Y="0.000179225"/>
       <pos A="0.632879" C="8.03263e-05" D="0.000333178" E="0.000367007" F="0.000238259" G="0.045749" H="0.000120788" I="0.0455287" K="0.000343791" L="0.000609843" M="0.0453336" N="0.000268771" P="0.000268771" Q="0.000195144" R="0.000327806" S="0.181035" T="0.045528" V="0.000550809" W="6.30737e-05" Y="0.000179225"/>
@@ -88,5 +88,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.86"/>
+  <run_time cpu="0.77"/>
 </STREME>

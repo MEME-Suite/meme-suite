@@ -75,5 +75,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).</reason_for_stopping>
-  <run_time cpu="0.79"/>
+  <run_time cpu="0.82"/>
 </STREME>

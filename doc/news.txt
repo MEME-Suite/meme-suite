@@ -2,7 +2,7 @@
 * [24 October 2020] Release of MEME Suite 5.2.0.
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li>STREME: The new <a href="streme.html">STREME</a> motif discovery algorithm is designed to replace DREME
+            <li>STREME: The new <a href="../doc/streme.html">STREME</a> motif discovery algorithm is designed to replace DREME
                 and to complement MEME.  STREME finds more accurate motifs than DREME, finds
                 more subtle motifs, can find much wider motifs (up to 30 wide vs. 8 wide),
                 and can quickly process very large sequence datasets
@@ -16,7 +16,7 @@
                 <br>
                 STREME is available both via its webserver and as a command-line program
                 if you download the MEME Suite software.
-            <li>ENR: The new <a href="enr.html">ENR</a> (Motif ENRichment Analysis) algorithm applies the same objective
+            <li>ENR: The new <a href="../doc/enr.html">ENR</a> (Motif ENRichment Analysis) algorithm applies the same objective
                 function used by the STREME motif discovery algorithm to measure the enrichment
                 of motifs large sequence datasets. It is useful for comparing the discriminative
                 power of motifs found by STREME and other motif discovery tools.
@@ -39,9 +39,9 @@
         </li>
         <li><b>Documentation:</b>
           <ul>
-            <li><a href="streme.html">STREME Manual</a>.</li>
-            <li><a href="streme-tutorial.html">STREME Tutorial</a>.</li>
-            <li><a href="enr.html">ENR Manual</a>.</li>
+            <li><a href="../doc/streme.html">STREME Manual</a>.</li>
+            <li><a href="../doc/streme-tutorial.html">STREME Tutorial</a>.</li>
+            <li><a href="../doc/enr.html">ENR Manual</a>.</li>
           </ul>
         </li>
         <li><b>Bug fixes:</b>
