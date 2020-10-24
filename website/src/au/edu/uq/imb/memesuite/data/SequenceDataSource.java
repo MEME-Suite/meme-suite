@@ -29,6 +29,11 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
     this.customName = customName;
   }
 
+  /* Get the custom alphabet */
+  public String getCustomName() {
+    return this.customName;
+  }
+
   @Override
   public AlphStd guessAlphabet() {
     return this.stats.guessAlphabet();

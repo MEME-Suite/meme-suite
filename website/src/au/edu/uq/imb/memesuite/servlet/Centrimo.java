@@ -301,6 +301,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     }
     if (data.compare) {
       data.comparative = (SequenceDataSource)comparative.getSequences(alph, comparativeName, request, feedback);
+      if (data.sequences.getCustomName() != null) data.comparative.setCustomName(data.sequences.getCustomName());
     } else {
       data.comparative = null;
     }

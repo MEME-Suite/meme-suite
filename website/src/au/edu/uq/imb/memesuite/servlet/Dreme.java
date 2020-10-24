@@ -195,6 +195,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+        if (data.posSeq.getCustomName() != null) data.negSeq.setCustomName(data.posSeq.getCustomName());
       }
       // stopping criterion
       if ("enable_nmotifs".equals(paramRequire(request, "srch_limit"))) {

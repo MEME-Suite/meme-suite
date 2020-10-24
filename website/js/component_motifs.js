@@ -264,10 +264,11 @@ MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
 	if (test_alphabets.length==1 && 
 	    (
 	      (alphabet=="DNA" && test_alphabets[0]=="RNA") 
-	     || (alphabet=="RNA" && test_alphabets[0]=="DNA") 
+	     || (alphabet=="RNA" && test_alphabets[0]=="DNA")
+             || (alphabet.name == test_alphabets[0].name) 
 	    )
 	  ) { 
-	  // DNA and RNA are compatible alphabets.
+	  // DNA and RNA are compatible alphabets; alphabet is self-compatible.
 	} else {
 	  alert("The " + this.options.field + " are in the " + 
 	      alphabet + " alphabet but to be compatible " +

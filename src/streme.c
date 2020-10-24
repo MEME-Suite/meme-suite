@@ -2751,13 +2751,13 @@ static void print_streme_motifs_xml(
       models[i]->score_threshold,
       models[i]->train_pos_count,
       models[i]->train_neg_count,
-      models[i]->train_log_pvalue,
+      models[i]->train_log_pvalue/log(10),
       m1, e1,				// train_pvalue
       models[i]->train_dtc,
       multiseq->bernoulli,
       models[i]->test_pos_count,
       models[i]->test_neg_count,
-      models[i]->test_log_pvalue,
+      models[i]->test_log_pvalue/log(10),
       m2, e2,				// test_pvalue
       models[i]->test_dtc,
       test_multiseq ? test_multiseq->bernoulli : -1,

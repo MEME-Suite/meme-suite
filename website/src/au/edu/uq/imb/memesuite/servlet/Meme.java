@@ -231,6 +231,7 @@ public class Meme extends SubmitJob<Meme.Data> {
       // get any negative sequences
       if (data.disc_mode != "classic") {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+        if (data.posSeq.getCustomName() != null) data.negSeq.setCustomName(data.posSeq.getCustomName());
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");

@@ -314,6 +314,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get any negative sequences sequences
     if (data.disc_mode != "classic") {
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+      if (data.sequences.getCustomName() != null) data.negSeq.setCustomName(data.sequences.getCustomName());
     }
     // get the motifs
     data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);

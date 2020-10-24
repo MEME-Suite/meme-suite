@@ -207,6 +207,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+        if (data.posSeq.getCustomName() != null) data.negSeq.setCustomName(data.posSeq.getCustomName());
       }
       // motif width
       data.minw = paramInteger(feedback, "Minimum motif width", request, "minw", 3, 30, 8);

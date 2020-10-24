@@ -49,7 +49,7 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-RGCCACACCC" alt="STREME-1" width="10" initial_width="10" seed="GGCCACACCC" score_threshold="10.6317" train_pos_count="41" train_neg_count="1" train_log_pvalue="-28.755" train_pvalue="3.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-10.4823" test_pvalue="2.8e-005" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3">
+    <motif id="1-RGCCACACCC" alt="STREME-1" width="10" initial_width="10" seed="GGCCACACCC" score_threshold="10.6317" train_pos_count="41" train_neg_count="1" train_log_pvalue="-12.4881" train_pvalue="3.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-4.55239" test_pvalue="2.8e-005" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3">
       <pos A="0.412563" C="0.108903" G="0.369584" T="0.10895"/>
       <pos A="0.304214" C="0.00078448" G="0.629391" T="0.0656108"/>
       <pos A="0.152406" C="0.737974" G="0.0872329" T="0.0223866"/>
@@ -61,7 +61,7 @@
       <pos A="0.000774503" C="0.997667" G="0.00078448" T="0.000774503"/>
       <pos A="0.000774503" C="0.997667" G="0.00078448" T="0.000774503"/>
     </motif>
-    <motif id="2-CTTATCTBCTC" alt="STREME-2" width="11" initial_width="9" seed="CTTATCTCCTC" score_threshold="10.1372" train_pos_count="26" train_neg_count="0" train_log_pvalue="-19.3426" train_pvalue="4.0e-009" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="2" test_neg_count="0" test_log_pvalue="-1.4018" test_pvalue="2.5e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.6">
+    <motif id="2-CTTATCTBCTC" alt="STREME-2" width="11" initial_width="9" seed="CTTATCTCCTC" score_threshold="10.1372" train_pos_count="26" train_neg_count="0" train_log_pvalue="-8.4004" train_pvalue="4.0e-009" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="2" test_neg_count="0" test_log_pvalue="-0.608793" test_pvalue="2.5e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.6">
       <pos A="0.0381604" C="0.811821" G="0.148698" T="0.00132023"/>
       <pos A="0.00132023" C="0.148698" G="0.0750176" T="0.774964"/>
       <pos A="0.00132023" C="0.0750176" G="0.0381774" T="0.885485"/>

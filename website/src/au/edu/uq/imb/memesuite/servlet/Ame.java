@@ -274,6 +274,7 @@ public class Ame extends SubmitJob<Ame.Data> {
     data.control_type = WebUtils.paramChoice(request, "control_type", "shuffle", "user", "none");
     if (data.control_type == "user") {
       data.control = (SequenceDataSource)control.getSequences(alph, controlName, request, feedback);
+      if (data.sequences.getCustomName() != null) data.control.setCustomName(data.sequences.getCustomName());
     } else {
       data.control = null;
     }
