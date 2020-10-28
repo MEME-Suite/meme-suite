@@ -28,7 +28,7 @@ static void usage(char *format, ...) {
     "                                         = cd, no negative sequences allowed\n"
     "     --kmer <kmer>            shuffle positive sequences preserving k-mers\n"
     "                              and the positions of the non-core characters\n"
-    "                              default: %d (DNA), %d (RNA), %d (Protein)\n"
+    "                              default: %d (DNA), %d (RNA), %d (Prot), %d (custom)\n"
     //"     --o <output_dir>         output directory; default: '%s'\n"
     //"     --oc <output_dir>        allow overwriting; default: '%s'\n"
     //"     --text                   output text only; overrides --o and --oc;\n"
@@ -60,7 +60,7 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
+  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER, DEFAULT_CUSTOM_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME,
     DEFAULT_HOFRACT, DEFAULT_SEED, DEFAULT_PSEUDOCOUNT, DEFAULT_VERBOSITY);
   fflush(stderr);
@@ -240,8 +240,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     options->alph = alph_load(options->alph_file, True); // load custom alphabet
     // Die if a MEME-style alphabet did not load successfully.
     if (options->alph == NULL) exit(EXIT_FAILURE);
-    // Use DNA defaults for custom alphabets.
-    if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
+    if (options->kmer == -1) options->kmer = DEFAULT_CUSTOM_KMER;
   }
   // Check the verbosity level.
   if (verbosity < 1 || verbosity > 5) {

@@ -30,7 +30,7 @@ static void usage(char *format, ...) {
     "     --kmer <k>               estimates an order k-1 background model for scoring\n"
     "                              sites and preserves k-mer frequencies when creating\n"
     "                              negative sequences by shuffling positive sequences;\n"
-    "                              default: k=%d (DNA), k=%d (RNA), k=%d (Protein)\n"
+    "                              default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
     "     --objfun de|cd           objective function to optimize in motif discovery\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
@@ -111,7 +111,7 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER,
+  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER, DEFAULT_CUSTOM_KMER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
     DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
@@ -429,8 +429,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     options->alph = alph_load(options->alph_file, True); // load custom alphabet
     // Die if a MEME-style alphabet did not load successfully.
     if (options->alph == NULL) exit(EXIT_FAILURE);
-    // Use DNA defaults for custom alphabets.
-    if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
+    if (options->kmer == -1) options->kmer = DEFAULT_CUSTOM_KMER;
   }
 
   // Get the contents of the description file.

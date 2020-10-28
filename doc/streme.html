@@ -193,9 +193,9 @@
 		  must be in the range [1,..,6].  STREME also estimates a background
 		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
 	          sequences for use in log-likelihood scoring of motif sites.
-              <td>STREME preserves the frequencies of words of length 3 (DNA, RNA and Custom alphabets),
-		  and 1 (Protein), and constructs background models of order 2 (DNA, RNA, Custom),
-		  and order 0 (Protein).
+              <td>STREME preserves the frequencies of words of length 3 (DNA and RNA),
+		  and 1 (Protein and Custom alphabets), and constructs background models 
+                  of order 2 (DNA and RNA), and order 0 (Protein and Custom).
               <td>
             </tr>
             <tr>
@@ -390,13 +390,15 @@
 	  <li><b>Seed Word Evaluation.</b>
 	    <p>
 	      STREME uses the tree to efficiently
-	      evaluate all seed words of length up the maximum motif width,
-	      computing the <i>p</i>-value of each such word's relative enrichment 
+	      evaluate all words of length up the maximum motif width
+	      that occur in the primary sequences, computing the 
+              <i>p</i>-value of each such word's relative enrichment 
 	      in the primary sequences using the chosen objective function. 
 	      (Note: With the Differential Enrichment objective function,
-	      STREME will use the Binomial test instead of Fisher's exact test if
-	      the primary and control sequences have different average lengths.
-              With the Central Distance objective function, STREME computes
+	      STREME will use the Binomial test instead of Fisher's exact test 
+              if the primary and control sequences have different average 
+              lengths.  With the Central Distance objective function, 
+              STREME computes
 	      the cumulative Bates distribution of the average distances of
 	      the seed word from the centers of the sequences.)
 	    </p>
@@ -404,9 +406,9 @@
 	  <li><b>Motif Refinement.</b>
 	    <p>
 	      STREME converts each of the best seed words into a motif,
-	      and iterative refines each motif, selecting the motif that
+	      and iteratively refines each motif, selecting the motif that
 	      best discriminates the primary sequences from the control sequences.
-	      At each iteration of refinement, the current motif and the k-order 
+	      At each iteration of refinement, the current motif and the (k-1)-order 
 	      background are used with the suffix tree to efficiently find the best 
 	      site in each sequence.  The primary and control sequences are then sorted
 	      by the log-likelihood score of their best site, and the score threshold
@@ -416,8 +418,8 @@
 	      from the single best site in each primary sequence whose
 	      score is above the optimal threshold.  This new motif is 
 	      used in the next refinement iteration.  Refinement stops
-	      when the <i>p</i>-value fails to improve or the maximum number
-	      allowed iterations have been performed.
+	      when the <i>p</i>-value fails to improve or the maximum 
+	      allowed number of iterations (20) have been performed.
 	    </p>
 	  </li> 
 	  <li><b>Motif Significance Computation.</b>
@@ -435,7 +437,9 @@
 	    <p>
 	      STREME "erases" each of the sites of the best motif
 	      from both the primary and control sequences by converting the sites
-	      to the "N" (DNA and RNA) or "X" (Protein) character.
+	      to the separator character.  Only the positions in the site
+              where the letter has a positive likelihood ratio are erased to
+	      allow some overlap of sites of different motifs.
 	    </p>
 	  </li>
 	</ol>
