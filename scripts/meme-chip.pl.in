@@ -118,7 +118,7 @@ use Alphabet qw(dna rna protein);
 use ExecUtils qw(invoke stringify_args2);
 use MotifUtils qw(intern_to_meme read_background_file);
 use MotifInMemeXML;
-use MotifInDremeXML;
+use MotifInStremeXML;
 use JsonRdr;
 use HtmlMonolithWr;
 
@@ -1009,7 +1009,7 @@ sub streme {
       ]);
 
   if (&job_ok($registry, 'streme')) {
-    my ($nmotifs, @motifs) = &parse_motifs('streme', -2, $background->{obj}, new MotifInDremeXML(), catfile($streme_dir, "streme.xml"));
+    my ($nmotifs, @motifs) = &parse_motifs('streme', -2, $background->{obj}, new MotifInStremeXML(), catfile($streme_dir, "streme.xml"));
     $registry->{streme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }
