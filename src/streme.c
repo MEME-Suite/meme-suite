@@ -1213,7 +1213,7 @@ void free_sbmdata(
 } // free_sbmdata
 
 //
-// Used score-based matching to find all the ZOOP sites 
+// Used score-based matching to find all the ZOOPS sites 
 // matching a model with a score of 0 or better.
 // Determine the optimal score threshold for the sites.
 // Compute the p-value of the model at each width.
