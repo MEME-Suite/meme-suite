@@ -14,12 +14,12 @@ meme-chip [options] [-db <motif file>]* <primary sequence file>
   -db               <path>  : target database for use by Tomtom and CentriMo; if not present,
                               Tomtom and CentriMo are not run
   -neg              <path>  : negative (control) sequence file name;
-			      the control sequences will be input to MEME, CentriMo and DREME, 
+			      the control sequences will be input to MEME, CentriMo and STREME, 
                               and MEME will use the Differential Enrichment objective function; 
                               sequences are assumed to originate from the same alphabet as the 
                               primary sequence file and should be the same length as those;
                               default: no negative sequences are used for MEME 
-			      or CentriMo, and for DREME, the primary sequences 
+			      or CentriMo, and for STREME, the primary sequences 
 			      are shuffled to create the negative set
   -psp-gen                    use the psp-gen program to create a position-specific
                               prior for use by MEME with its Classic objective function;
@@ -35,7 +35,7 @@ meme-chip [options] [-db <motif file>]* <primary sequence file>
                               that is generated from the sequences when a
                               background file is not given; default: 1
   -seed             <seed>  : seed for the randomized selection of sequences
-                              for MEME and the shuffling of sequences for DREME;
+                              for MEME and the shuffling of sequences for STREME;
                               default: seed randomly
   -ccut             <num>   : maximum size of a sequence before it is cut down 
                               to a centered section; a value of 0 indicates the
@@ -72,9 +72,9 @@ meme-chip [options] [-db <motif file>]* <primary sequence file>
                             : roughly the square of <num>
   -meme-nrand               : MEME should not randomize sequence order
 
- DREME Specific Options:
-  -dreme-e          <num>   : stop searching after reaching this E-value threshold
-  -dreme-m          <num>   : stop searching after finding this many motifs
+ STREME Specific Options:
+  -streme-pvt        <num>   : stop if hold-out set p-value greater than <num>; default: 0.05
+  -streme-nmotifs    <num>   : maximum number of motifs to find; overrides --pvt
 
  CentriMo Specific Options:
   -centrimo-local           : compute enrichment of all regions (not only central)
@@ -118,7 +118,7 @@ use Alphabet qw(dna rna protein);
 use ExecUtils qw(invoke stringify_args2);
 use MotifUtils qw(intern_to_meme read_background_file);
 use MotifInMemeXML;
-use MotifInDremeXML;
+use MotifInStremeXML;
 use JsonRdr;
 use HtmlMonolithWr;
 
@@ -208,7 +208,7 @@ sub time_allocate {
   my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
  
   my $meme_ratio = 30;
-  my $dreme_ratio = 30;
+  my $streme_ratio = 30;
   my $centrimo_ratio = 20;
   my $tomtom_ratio = 5;
   my $spamo_ratio = 5;
@@ -218,18 +218,18 @@ sub time_allocate {
   my $want;
 
   if ($stage eq 'meme') {
-    $left = $meme_ratio + $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $left = $meme_ratio + $streme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
     $want = $meme_ratio;
-  } elsif ($stage eq 'dreme') {
-    $left = $dreme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
-    $want = $dreme_ratio;
+  } elsif ($stage eq 'streme') {
+    $left = $streme_ratio + $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
+    $want = $streme_ratio;
   } elsif ($stage eq 'centrimo') {
     $left = $centrimo_ratio + (3 * $tomtom_ratio) + $spamo_ratio + $fimo_ratio;
     $want = $centrimo_ratio;
   } elsif ($stage eq 'meme_tomtom') {
     $left = 3 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
     $want = $tomtom_ratio;
-  } elsif ($stage eq 'dreme_tomtom') {
+  } elsif ($stage eq 'streme_tomtom') {
     $left = 2 * $tomtom_ratio + $spamo_ratio + $fimo_ratio;
     $want = $tomtom_ratio;
   } elsif ($stage eq 'spamo') {
@@ -262,7 +262,7 @@ sub arguments {
     MEME_MINW => undef, MEME_MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => 3, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
-    DREME_E => undef, DREME_M => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
+    STREME_PVT => undef, STREME_NMOTIFS => undef, CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], VALGRIND => undef};
   # General Options
@@ -323,8 +323,8 @@ sub arguments {
     'meme-p=s'          => \$options->{MEME_P},
     'meme-searchsize=i' => \$options->{MEME_SEARCHSIZE},
     'meme-norand'       => \$options->{MEME_NORAND},
-    'dreme-e=f'         => \$options->{DREME_E},
-    'dreme-m=i'         => \$options->{DREME_M},
+    'streme-pvt=f'      => \$options->{STREME_PVT},
+    'streme-nmotifs=i'  => \$options->{STREME_NMOTIFS},
     'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
@@ -445,13 +445,13 @@ sub arguments {
   if (defined($options->{MEME_P}) && $options->{MEME_P} !~ m/^\s*[1-9]\d*(?:\s.*)?$/) {
     push(@errors, "Value \"$options->{MEME_P}\" invalid for option meme-p (must begin with a positive integer)");
   }
-  # check dreme e
-  if (defined($options->{DREME_E}) && $options->{DREME_E} < 0) {
-    push(@errors, "Value \"$options->{DREME_E}\" invalid for option dreme-e (must be a valid E-value)");
+  # check streme pvt
+  if (defined($options->{STREME_PVT}) && $options->{STREME_PVT} < 0) {
+    push(@errors, "Value \"$options->{STREME_PVT}\" invalid for option streme-pvt (must be >= 0)");
   }
-  # check dreme m
-  if (defined($options->{DREME_M}) && $options->{DREME_M} < 0) {
-    push(@errors, "Value \"$options->{DREME_M}\" invalid for option dreme-m (must be >= 0)");
+  # check streme motif count
+  if (defined($options->{STREME_NMOTIFS}) && $options->{STREME_NMOTIFS} < 0) {
+    push(@errors, "Value \"$options->{STREME_NMOTIFS}\" invalid for option streme-nmotifs (must be >= 0)");
   }
   # check centrimo score (How? As long as it's a float then it's valid)
   # check centrimo maxreg
@@ -781,8 +781,8 @@ sub get_sequences {
     $registry->{'center_seqs'} = {status => 0};
   }
 
-  # shuffle the center of the sequences for DREME to use as a control
-  if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0) {
+  # shuffle the center of the sequences for STREME to use as a control
+  if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0) {
     my @shuffle_args = ($seqs_centered, $seqs_shuffled,
       '-kmer', 2, '-tag', '-dinuc', @{$alphabet->{args}});
     push(@shuffle_args, '-seed', $opts->{SEED}) if (defined($opts->{SEED}));
@@ -967,41 +967,50 @@ sub meme {
 }
 
 #
-# Run DREME and load the motifs it finds into memory
+# Run STREME and load the motifs it finds into memory
 #
-sub dreme {
-  $logger->trace("call dreme") if $logger;
+sub streme {
+  $logger->trace("call streme") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs, $neg_seqs) = @_;
-  my $alph = $alphabet->{obj};
-  # calculate the time avaliable to run DREME
-  my $timeout = &time_allocate($opts, 'dreme');
-  my $dreme_dir = catdir($opts->{OUT_DIR}, "dreme_out");
+  
+  # calculate the time avaliable to run STREME
+  my $timeout = &time_allocate($opts, 'streme');
+  my $streme_dir = catdir($opts->{OUT_DIR}, "streme_out");
+
+  my @streme_alph_arg = @{$alphabet->{args}};
+  $streme_alph_arg[0] =~ s/^-/--/;
+
   my @args = (
-    '-verbosity', $opts->{APP_VERBOSITY}, '-oc', $dreme_dir, '-png', @{$alphabet->{args}},
-    '-p', $seqs->{CENTERED},
-    '-n', $neg_seqs ? $neg_seqs->{CENTERED}: $seqs->{SHUFFLED});
-  push(@args, '-norc') if ($alph->has_complement() && $opts->{NOREVCOMP});
-  # try to give DREME 60 seconds to finish before the timeout
-  push(@args, '-t', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
-  push(@args, '-e', $opts->{DREME_E}) if defined($opts->{DREME_E});
-  push(@args, '-m', $opts->{DREME_M}) if defined($opts->{DREME_M});
-  # Finding DREME is a little complicated since it's source is in the script
+    '--verbosity', $opts->{APP_VERBOSITY}, '--oc', $streme_dir, @streme_alph_arg,
+    '--p', $seqs->{CENTERED},
+    '--n', $neg_seqs ? $neg_seqs->{CENTERED}: $seqs->{SHUFFLED});
+  
+  # TODO determine if any STREME equivalent is needed
+  #push(@args, '--norc') if ($alphabet->{obj}->has_complement() && $opts->{NOREVCOMP});
+
+  # try to give STREME 60 seconds to finish before the timeout
+  push(@args, '--time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
+  push(@args, '--pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
+  push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
+
+  # Finding STREME is a little complicated since its source is in the script
   # directory, but it gets installed into the primary bin directory, but
-  # we need to find DREME during testing, as well as after installation.
-  my $dreme_bin_dir = $bin_dir;
+  # we need to find STREME during testing, as well as after installation.
+  my $streme_bin_dir = $bin_dir;
   if ($ENV{'MEME_INTERNAL_TESTING'}) {
-    $dreme_bin_dir = $ENV{'MEME_SCRIPT_DIR'};
+    $streme_bin_dir = $ENV{'MEME_SCRIPT_DIR'};
   }
-  &run_job($opts, $registry, 'dreme', ['center_seqs', 'shuffle_seqs'], {
-      PROG => 'dreme', BIN => $dreme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
-      0, [{FILE => catfile($dreme_dir, 'dreme.html'), NAME => 'DREME HTML'},
-        {FILE => catfile($dreme_dir, 'dreme.txt'), NAME => 'DREME text'},
-        {FILE => catfile($dreme_dir, 'dreme.xml'), NAME => 'DREME XML'}
+
+  &run_job($opts, $registry, 'streme', ['center_seqs', 'shuffle_seqs'], {
+      PROG => 'streme', BIN => $streme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
+      0, [{FILE => catfile($streme_dir, 'streme.html'), NAME => 'STREME HTML'},
+        {FILE => catfile($streme_dir, 'streme.txt'), NAME => 'STREME text'},
+        {FILE => catfile($streme_dir, 'streme.xml'), NAME => 'STREME XML'}
       ]);
 
-  if (&job_ok($registry, 'dreme')) {
-    my ($nmotifs, @motifs) = &parse_motifs('dreme', -2, $background->{obj}, new MotifInDremeXML(), catfile($dreme_dir, "dreme.xml"));
-    $registry->{dreme}->{NMOTIFS} = $nmotifs;
+  if (&job_ok($registry, 'streme')) {
+    my ($nmotifs, @motifs) = &parse_motifs('streme', -2, $background->{obj}, new MotifInStremeXML(), catfile($streme_dir, "streme.xml"));
+    $registry->{streme}->{NMOTIFS} = $nmotifs;
     return @motifs;
   }
   return ();
@@ -1024,8 +1033,8 @@ sub centrimo {
     push(@motif_inputs, catfile($registry->{meme}->{dir}, 'meme.xml'));
     push(@db_map, -1);
   }
-  if (&nmotifs($registry, 'dreme') > 0) {
-    push(@motif_inputs, catfile($registry->{dreme}->{dir}, 'dreme.xml'));
+  if (&nmotifs($registry, 'streme') > 0) {
+    push(@motif_inputs, catfile($registry->{streme}->{dir}, 'streme.xml'));
     push(@db_map, -2);
   }
   push(@motif_inputs, @{$opts->{DBS}});
@@ -1093,7 +1102,7 @@ sub centrimo {
         $motif->{centrimo_sites} = $info_motif->{sites};
         $motif->{centrimo_total_sites} = $info_motif->{total_sites};
       }
-      # check if CentriMo thinks the motif is better than MEME/DREME does
+      # check if CentriMo thinks the motif is better than MEME/STREME does
       if ($motif->{sig} > $log10_evalue) {
         $motif->{prog} = 'centrimo';
         $motif->{sig} = $log10_evalue;
@@ -1269,7 +1278,7 @@ sub align {
 
   my @seeds;
   if (!$opts->{OLD_CLUSTERING}) {
-    # sort the seeds so MEME and DREME motifs are first
+    # sort the seeds so MEME and STREME motifs are first
     my @buffer = ();
     for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
       if ($motifs->[$i]->{db} >= 0) {
@@ -1376,7 +1385,7 @@ sub spamo {
   my $full_timeout = &time_allocate($opts, "spamo");
 
   my @motif_files = ();
-  foreach my $prog ('meme', 'dreme') {
+  foreach my $prog ('meme', 'streme') {
     next unless &job_ok($registry, $prog);
     next unless $registry->{$prog}->{NMOTIFS} > 0;
     push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
@@ -1555,7 +1564,7 @@ sub output {
   $jsonwr->property('motif_count');
   $jsonwr->start_object_value();
   $jsonwr->num_prop('meme', &nmotifs($registry, 'meme'));
-  $jsonwr->num_prop('dreme', &nmotifs($registry, 'dreme'));
+  $jsonwr->num_prop('streme', &nmotifs($registry, 'streme'));
   $jsonwr->end_object_value();
   $jsonwr->property('motifs');
   $jsonwr->start_array_value();
@@ -1646,10 +1655,10 @@ sub main {
   $psp = &get_psp($opts, $registry, $alphabet, $seqs, $neg_seqs) if ($opts->{PSP_GEN});
   my @motifs = ();
   push(@motifs, &meme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, $psp)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &dreme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs)) if (!defined($opts->{DREME_M}) || $opts->{DREME_M} > 0);
+  push(@motifs, &streme($opts, $registry, $alphabet, $background, $seqs, $neg_seqs)) if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0);
   my @db_counts = &centrimo($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, \@motifs);
   &tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
-  &tomtom($opts, $registry, $background, \@motifs, 'dreme', -2);
+  &tomtom($opts, $registry, $background, \@motifs, 'streme', -2);
   # filter motifs by E-value
   my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   @motifs = grep {$_->{sig} < $log10_thresh} @motifs;
