@@ -13,24 +13,24 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -upmotif <file>             uploaded motifs
     -bfile <bg file>            specifiy a background file
     -order <bg order>           specifiy the order of the background
-    -norc                       search the given strand only.
+    -minw <num>                 minimum motif width
+    -maxw <num>                 maximum motif width
+    -dna2rna                    convert DNA sequences to RNA
     -psp-gen			use the psp-gen program to create a position-specific
                                 prior for use by MEME with its Classic objective function
     -help                       brief help message
 
   MEME Specific Options:
     -meme-mod [oops|zoops|anr]  sites used in a single sequence
-    -meme-minw <num>            minimum motif width
-    -meme-maxw <num>            maximum motif width
     -meme-nmotifs <num>         maximum number of motifs to find
     -meme-minsites <num>        minimum number of sites per motif
     -meme-maxsites <num>        maximum number of sites per motif
     -meme-pal                   look for palindromes only
     -meme-norand                MEME will not randomize sequence order
 
-  DREME Specific Options:
-    -dreme-e <num>              maximum motif E-value
-    -dreme-m <num>              maximum number of motifs to find
+  STREME Specific Options:
+    -streme-pvt <num>           stop if hold-out set p-value greater than <num>; default: 0.05
+    -streme-nmotifs <num>       maximum number of motifs to find; overrides -streme-pvt
 
   CentriMo Specific Options:
     -centrimo-local             compute enrichment of all regions (not only central)
@@ -110,15 +110,15 @@ my $memechip_tsv = 'summary.tsv';
 my $memechip_motifs = 'combined.meme';
 
 # option defaults
-my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $norc, $pspgen,
-  $meme_mod, $meme_minw, $meme_maxw, $meme_nmotifs, 
-  $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, $meme_norand, $dreme_e, $dreme_m, 
-  $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq,
-  $centrimo_local, $help);
+my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, $pspgen,
+  $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, $meme_norand, 
+  $streme_pvt, $streme_nmotifs,
+  $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $centrimo_local, 
+  $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
-$norc = 0; #FALSE
+$dna2rna = 0; #FALSE
 $pspgen = 0; #FALSE
 $meme_mod = 'zoops';
 $meme_pal = 0; #FALSE
@@ -136,22 +136,22 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'alpha=s'         => \$alpha,
   'alphf=s'         => \$alphf,
+  'dna2rna'         => \$dna2rna,
   'upmotif=s'       => \$upmotif,
   'neg=s'           => \$negfile,
   'bfile=s'         => \$bfile,
   'order=i'         => \$order,
-  'norc'            => \$norc,
+  'minw=i'          => \$minw,
+  'maxw=i'          => \$maxw,
   'psp-gen'         => \$pspgen,
   'meme-mod=s'      => \$meme_mod,
-  'meme-minw=i'     => \$meme_minw,
-  'meme-maxw=i'     => \$meme_maxw,
   'meme-nmotifs=i'  => \$meme_nmotifs,
   'meme-minsites=i' => \$meme_minsites,
   'meme-maxsites=i' => \$meme_maxsites,
   'meme-pal'        => \$meme_pal,
-  'meme-norand'       => \$meme_norand,
-  'dreme-e=f'         => \$dreme_e,
-  'dreme-m=i'         => \$dreme_m,
+  'meme-norand'     => \$meme_norand,
+  'streme-pvt=f'    => \$streme_pvt,
+  'streme-nmotifs=i'  => \$streme_nmotifs,
   'centrimo-score=f'  => \$centrimo_score,
   'centrimo-maxreg=i' => \$centrimo_maxreg,
   'centrimo-ethresh=f'=> \$centrimo_ethresh,
@@ -293,28 +293,28 @@ push(@args, '-ccut', '100');
 push(@args, '-fdesc', 'description') if (-e 'description');
 if (defined($alphf)) {
   push(@args, '-xalph', $alphf);
-} elsif ($alpha ne 'DNA') {
+} else {
   push(@args, '-'. lc($alpha));
 }
 push(@args, '-neg', $negfile) if $negfile;
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
-push(@args, '-norc') if $norc;
+push(@args, '-minw', $minw) if $minw;
+push(@args, '-maxw', $maxw) if $maxw;
+push(@args, '-dna2rna') if $dna2rna;
 push(@args, '-psp-gen') if $pspgen;
 foreach my $db (@motifs) {
   push(@args, '-db', $db);
 }
 push(@args, '-meme-mod', $meme_mod) if $meme_mod;
-push(@args, '-meme-minw', $meme_minw) if $meme_minw;
-push(@args, '-meme-maxw', $meme_maxw) if $meme_maxw;
 push(@args, '-meme-nmotifs', $meme_nmotifs) if defined($meme_nmotifs);
 push(@args, '-meme-minsites', $meme_minsites) if $meme_minsites;
 push(@args, '-meme-maxsites', $meme_maxsites) if $meme_maxsites;
 push(@args, '-meme-pal') if $meme_pal;
 push(@args, '-meme-searchsize', $meme_searchsize) if (defined $meme_searchsize);
 push(@args, '-meme-norand') if $meme_norand;
-push(@args, '-dreme-e', $dreme_e) if defined($dreme_e);
-push(@args, '-dreme-m', $dreme_m) if defined($dreme_m);
+push(@args, '-streme-pvt', $streme_pvt) if defined($streme_pvt);
+push(@args, '-streme-nmotifs', $streme_nmotifs) if defined($streme_nmotifs);
 push(@args, '-centrimo-local') if $centrimo_local;
 push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);

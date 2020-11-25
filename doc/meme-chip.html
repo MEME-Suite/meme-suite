@@ -48,7 +48,7 @@
         <div class="indent">
           <p>(Optional but recommended) The names of one or more files containing 
 	  <a href="meme-format.html">MEME formatted motifs</a>.
-          Outputs from MEME and DREME are supported, as well as Minimal MEME
+          Outputs from MEME and STREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME Motif format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.
@@ -126,7 +126,7 @@
               <td class="popt">-neg</td><td><span class="pdat">file</span></td>
               <td>MEME-ChIP will look for motifs enriched in the primary sequences relative 
 	      to this control set of sequences in <a href="fasta-format.html">FASTA format</a>.
-              These sequences will be input as control sequences to MEME, DREME
+              These sequences will be input as control sequences to MEME, STREME
               and CentriMo.  MEME will use its <a href="meme.html?man_type=cmd#objfun">"Differential Enrichment"</a> 
 	      objective function.  When this option is used, the primary and control sequences should all
               be the same length; otherwise CentriMo <i>E</i>-values will be inaccurate.
@@ -138,8 +138,10 @@
               </td>
               <td>No control sequences are used for MEME or CentriMo.  MEME uses the 
 	      <a href="meme.html?man_type=cmd#objfun">"Classic"</a> objective function.
-              For DREME, the positive sequences are shuffled, preserving dinucleotide frequencies,
-	      to create the control set.</td>
+              STREME will create the control set by shuffling the positive sequences 
+              while preserving the frequency statistics of the order specified by
+	      the <span class="popt">-neg</span> option.
+	      </td>
             </tr>
             </tr>
               <td class="popt">-psp-gen</td><td></td>
@@ -162,6 +164,11 @@
 	      wropt("all-stdalph", {"ddash": false, "experimental": true, "protein": true});
 	    </script>
             <tr>
+              <td class="popt">-dna2rna</td><td>&nbsp;</td>
+              <td>Convert DNA sequences to RNA.</td>
+              <td>Do not convert DNA to RNA.</td>
+            </tr>
+            <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
               <td>Pass the <span class="pdat">file</span> specifying a background
 	      model in <a href=bfile-format.html>Markov Background Model Format</a>
@@ -180,22 +187,30 @@
             </tr>
             <tr>
               <td class="popt">-order</td><td><span class="pdat">order</span></td>
-              <td>Set the order of the Markov background model that is generated
-              from the input sequences when a background model is not specified
-              via <span class="popt">-bfile</span>.</td>
-              <td>A Markov background model of order 1 is generated and passed
+              <td>Set the order of the Markov background model that 
+		will be used.  If a background model is not specified 
+                via <span class="popt">-bfile</span>, MEME-ChIP will create one
+                from the control sequences (if given) or from the primary sequences.
+                STREME will generate its own Markov background model of this
+		order, and, if control sequences are not given, it will
+		create them from the primary sequences by shuffling
+		preserving the frequency statistics of this order. 
+              </td>
+              <td>A Markov background model of order 2 is generated and passed
                 to the programs that support it.</td>
             </tr>
-<!--
             <tr>
-              <td class="popt">-nmeme</td><td><span class="pdat">limit</span></td>
-              <td>The upper bound on the number of sequences that are passed to MEME.
-                This is required because MEME takes too long to run for very large
-                sequence sets.  All input sequences are passed to MEME if there
-                are not more than <span class="pdat">limit</span>.</td>
-              <td>The number of sequences passed to MEME will be limited to 600.</td>
+              <td class="popt">-minw</td><td><span class="pdat">width</span></td>
+              <td>The minimum width of motifs to find.</td>
+              <td>A minimum width of 6 is used unless the maximum width has been 
+                set to be less than 6 in which case the maximum width is used.</td>
             </tr>
--->
+            <tr>
+              <td class="popt">-maxw</td><td><span class="pdat">width</span></td>
+              <td>The maximum width of motifs to find.</td>
+              <td>A maximum width of 15 is used unless the minimum width has been
+              set to be larger than 15 in which case the minimum width is used.</td>
+            </td>
             <tr>
               <td class="popt">-seed</td><td><span class="pdat">seed</span></td>
               <td>The seed for the randomized selection of sequences for MEME.</td>
@@ -203,11 +218,11 @@
             </tr>
             <tr>
               <td class="popt">-ccut</td><td><span class="pdat">size</span></td>
-              <td>For input to MEME and DREME, trim sequences to their central
+              <td>For input to MEME and STREME, trim sequences to their central
 	      region of <span class="pdat">size</span> base-pairs. (The full-length
 	      sequences are input to CentriMo and SpaMo.)
               A value of 0 indicates that sequences should not be trimmed before being
-	      passed to MEME and DREME.</td>
+	      passed to MEME and STREME.</td>
               <td>A maximum size of 100 is used.</td>
             </tr>
             <tr>
@@ -254,11 +269,6 @@
               <td>No description is displayed in the summary file.</td>
             </tr>
             <tr>
-              <td class="popt">-norc</td><td>&nbsp;</td>
-              <td>Find motifs in given strand only.</td>
-              <td>Find motifs in both strands.</td>
-            </tr>
-            <tr>
               <td class="popt">-old-clustering</td><td>&nbsp;</td>
               <td>Pick seed motifs for clustering based only on significance;
               <td>Discovered motifs are preferentially used as seed motifs for clustering.</td>
@@ -300,18 +310,6 @@
               </td>
               <td>MEME defaults to using zoops mode.</td>
             </tr>
-            <tr>
-              <td class="popt">-meme-minw</td><td><span class="pdat">width</span></td>
-              <td>The minimum motif width that MEME should find.</td>
-              <td>A minimum width of 6 is used unless the maximum width has been 
-                set to be less than 6 in which case the maximum width is used.</td>
-            </tr>
-            <tr>
-              <td class="popt">-meme-maxw</td><td><span class="pdat">width</span></td>
-              <td>The maximum motif width that MEME should find.</td>
-              <td>A maximum width of 30 is used unless the minimum width has been
-              set to be larger than 30 in which case the minimum width is used.</td>
-            </td>
             <tr>
               <td class="popt">-meme-nmotifs</td><td><span class="pdat">num</span></td>
               <td>The number of motifs that MEME should search for.  
@@ -363,19 +361,20 @@
           </tbody>
           <tbody>
             <tr>
-              <th colspan="4">DREME Specific Options</th>
+              <th colspan="4">STREME Specific Options</th>
             </tr>
             <tr>
-              <td class="popt">-dreme-e</td><td><span class="pdat"><i>E</i>-value</span></td>
-              <td>Stop searching for more motifs if the next best motif found has
-                a worse <i>E</i>-value</td>
-              <td>An <i>E</i>-value threshold of 0.05 is used.</td>
+              <td class="popt">-streme-pvt</td><td><span class="pdat"><i>p</i>-value</span></td>
+              <td>Stop searching for more motifs when three successive motifs have
+                <i>p</i>-values  worse than this threshold.</td>
+              <td>An <i>p</i>-value threshold of 0.05 is used.</td>
             </tr>
             <tr>
-              <td class="popt">-dreme-m</td><td><span class="pdat">count</span></td>
-              <td>Stop searching for more motifs if <span class="pdat">count</span> motifs have been
-                found.  If <span class="pdat">count</span> is 0, DREME will not be run.</td>
-              <td>There is no limit on the number of motifs.</td>
+              <td class="popt">-streme-nmotifs</td><td><span class="pdat">count</span></td>
+              <td>Stop searching for more motifs when <span class="pdat">count</span> motifs have been
+                found.  If <span class="pdat">count</span> is 0, STREME will not be run.</td>
+              <td>Search stops when the <span class="popt">-streme-pvt</span> criterion
+	      has been satisfied.</td>
             </tr>
           </tbody>
           <tbody>
@@ -423,7 +422,7 @@
               <td class="popt">-spamo-skip</td><td>&nbsp;</td>
             <td>Do not run SpaMo.  Can be combined with options 
                <span class="popt">-meme-nmotifs 0</span>,
-               <span class="popt">-dreme-m 0</span>, and
+               <span class="popt">-streme-nmotifs 0</span>, and
                <span class="popt">-fimo-skip</span>
                to use MEME-ChIP to run CentriMo and cluster
 	       the significant motifs.</td>
@@ -438,7 +437,7 @@
               <td class="popt">-fimo-skip</td><td>&nbsp;</td>
             <td>Do not run FIMO.  Can be combined with options
                <span class="popt">-meme-nmotifs 0</span>,
-               <span class="popt">-dreme-m 0</span>, and
+               <span class="popt">-streme-nmotifs 0</span>, and
                <span class="popt">-spamo-skip</span>
                to use MEME-ChIP to run CentriMo and cluster
 	       the significant motifs.</td>

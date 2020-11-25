@@ -17,6 +17,33 @@
     <h2>MEME Suite Release Notes</h2>
     <p>
     <hr>
+      <b>MEME version 5.3.0 (December, 2020)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	    <li>MEME-CHIP: 
+                Replaced DREME with STREME.
+		Moved -meme-minw, -meme-maxw to -minw and -maxw.
+		Made width defaults [6,15] (from [6,30]).
+		Reduce maximum allowed width to 30 (from 300).
+		Change default -order from 1 to 2.
+		Create Markov model from the control sequences if given, not the primary sequences.
+		Change -norc to -dna2rna and change its behavior to passing the -rna
+		option to STREME and MEME, which causes them to output RNA motifs.  CentriMo and SpaMo will display
+		the DNA sequences as RNA; FIMO shows the sequences as DNA even when the motifs are RNA.
+	    <li>MEME-CHIP web server: 
+                Default background model order is now 2nd order (was 1st order).
+		Width range is now under Universal options (not MEME options).
+		Changed Universal option "Scan both DNA strands" to "Treat DNA as single-stranded RNA".
+
+	    <li>STREME: Added the "Sites" column to the HTML output to make it more like MEME output.
+		Fixed bugs in links to TEXT and XML outputs in the streme template.
+          </ul>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
       <b>MEME version 5.2.0 (October, 2020)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
@@ -71,8 +98,9 @@
 	  </ul>
         </li>
       </ul>
-    <p>
+    </p>
 
+    <p>
     <hr>
       <b>MEME version 5.1.1 (February 1, 2020)</b>
       <ul>

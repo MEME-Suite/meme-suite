@@ -166,6 +166,7 @@ function make_motif_header() {
   } else {
     add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
+  add_text_header_cell(row, "Sites", "pop_motif_sites", "motif_sites");
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
   row.className = "more";
@@ -189,6 +190,7 @@ function make_motif_row(tbody, ordinal, motif) {
   } else {
     add_text_cell(row, motif["train_pvalue"], "motif_score");
   }
+  add_text_cell(row, motif["train_pos_count"] + motif["test_pos_count"], "motif_sites");
   add_cell(row, make_sym_btn(text_pair("\u21A7", "less", "\u21A5", "more"), "Show more information.", function(e) { toggle_class(tbody, "collapsed"); }, "\u21A5", ""), "motif_more");
   add_cell(row, make_sym_btn("\u21E2", "Submit the motif to another MEME Suite program or download it.", function(e) { action_show_outpop(e, ordinal); }), "motif_submit");
   return row;

@@ -100,8 +100,11 @@ sub _handle_background {
 
 sub _start_motif {
   my $self = shift;
-  my ($id, $alt, $seq, $length, $nsites, $p, $n, $pvalue, $evalue, $unerased_evalue) = @_;
-  
+  my ($id, $alt, $width, $initial_width, $seed, $score_threshold, 
+    $train_pos_count, $train_neg_count, $train_log_pvalue, $train_pvalue, $train_dtc, $train_bernoulli,
+    $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_dtc, $test_bernoulli,
+    $elapsed_time) = @_;
+
   my %pspm = ();
   my $alph = $self->{alph};
   for (my $i = 0; $i < $alph->size_core(); $i++) {
@@ -112,12 +115,12 @@ sub _start_motif {
   my $motif = {
     bg => $self->{bg},
     strands => $self->{strands},
-    id => $seq, 
+    id => $id, 
     alt => $alt,
-    width => $length, 
-    sites => $nsites,
+    width => $width, 
+    sites => $train_pos_count + $test_pos_count,
     pseudo => 0,
-    evalue => $evalue,
+    evalue => $test_pvalue,
     pspm => \%pspm,
   };
 

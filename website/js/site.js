@@ -1105,7 +1105,10 @@ function more_opts_key(evt, node, fn_changed) {
 function more_opts_reset(evt, node, title, fn_changed, fn_reset) {
   stop_evt(evt);
   if (!fn_changed()) return;
-  if (!confirm("Reset the " + title + " to the defaults?")) return;
+  // Remove anything starting with " &nbsp" from title.
+  // This allows us to put a new icon after the title.
+  var trimmed_title = title.replace(/ &nbsp;.*/, '');
+  if (!confirm("Reset the " + trimmed_title + " to the defaults?")) return;
   fn_reset();
   toggle_class(node, 'modified', false);
 }

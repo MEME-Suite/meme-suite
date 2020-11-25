@@ -174,9 +174,9 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>
       <script> 
         make_help_button($("summary_help"), "pop_summary"); 
         make_help_button($("combined_help"), "pop_combined"); 
@@ -194,7 +194,7 @@
     <div class="box">
       <p><b>The significant motifs 
       (E-value &le; <span id="ins_filter_thresh"></span>)
-      found by the programs MEME, DREME and CentriMo; 
+      found by the programs MEME, STREME and CentriMo; 
       clustered by similarity and ordered by E-value.</b></p>
       <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">

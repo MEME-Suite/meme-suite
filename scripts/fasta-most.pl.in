@@ -9,7 +9,7 @@ use Pod::Usage;
 
 =head1 NAME
 
-fasta-most - finds the most frequently occuring sequence length
+fasta-most - finds the most frequently occurring sequence length
 
 =head1 SYNOPSIS
 
@@ -20,7 +20,7 @@ fasta-most [options]
   -max        <length>  maximum length to accept
 
  Reads fasta sequences on standard input.
- Writes the most frequently occuring sequence length and it's count to 
+ Writes the most frequently occurring sequence length and it's count to 
   standard output.
 
 =cut

@@ -284,7 +284,6 @@
           <!--{title}-->Input the primary sequences<!--{/title}-->
           <!--{subtitle}-->Enter the nucleotide sequences you want to search for enriched motifs.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
           <!--{/sequences}-->
 

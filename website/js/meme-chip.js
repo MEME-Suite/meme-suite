@@ -33,10 +33,13 @@ function register_component(id, element, controler) {
 function check() {
   "use strict";
   var alphs = null;
+  var sequence_alphs = null;
+  var motif_alphs = null;
   if (alphabet != null) alphs = alphabet.get_alphabets();
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
-    if (alphs == null) alphs = sequences.get_alphabets();
+    sequence_alphs = sequences.get_alphabets();
+    if (alphs == null) alphs = sequence_alphs;
   }
   if (! $("classic").checked && control_sequences != null) {
     if (!control_sequences.check(alphs)) return false;
@@ -44,11 +47,15 @@ function check() {
   }
   if (motifs != null) {
     if (!motifs.check(alphs, alphabet != null && alphabet.get_alphabets() != null)) return false;
-    if (alphs == null) alphs = motifs.get_alphabets();
+    motif_alphs = motifs.get_alphabets();
+    if (alphs == null) alphs = motif_alphs;
   }
+  if (!check_int_range("minimum motif width", "minw", 6,
+        "maximum motif width", "maxw", 15, 3, 30)) return false;
+  if (!check_rna(sequence_alphs, motif_alphs)) return false;
   if (!check_job_details()) return false;
   return (general_check(alphs) && meme_check(alphs) && 
-      dreme_check(alphs) && centrimo_check(alphs));
+      streme_check(alphs) && centrimo_check(alphs));
 }
 
 function general_check(alphs) {
@@ -60,21 +67,23 @@ function general_check(alphs) {
 function general_changed() {
   "use strict";
   if (background != null && background.changed()) return true;
-  if ($("norc").checked) return true;
+  if ($("dna2rna").checked) return true;
+  if (!/^\s*6\s*$/.test($("minw").value)) return true;
+  if (!/^\s*15\s*$/.test($("maxw").value)) return true;
   return false;
 }
 
 function general_reset(evt) {
   "use strict";
   if (background != null) background.reset();
-  $("norc").checked = false;
+  $("dna2rna").checked = false;
+  $("minw").value = 6;
+  $("maxw").value = 15;
 }
 
 function meme_check(alphs) {
   "use strict";
   if (!check_int_value("MEME number of motifs", "meme_nmotifs", 0, null, 3)) return false;
-  if (!check_int_range("MEME minimum motif width", "meme_minw", 6,
-        "MEME maximum motif width", "meme_maxw", 30, 2, 300)) return false;
   if ($("meme_dist").value !== "oops") {
     if (!check_int_range("MEME minimum sites", "meme_minsites", 2,
           "MEME maximum sites", "meme_maxsites", 600, 2, 600)) return false;
@@ -87,8 +96,6 @@ function meme_changed() {
   var dist = $("meme_dist");
   if (dist.options[dist.selectedIndex].value != "zoops") return true;
   if (!/^\s*3\s*$/.test($("meme_nmotifs").value)) return true;
-  if (!/^\s*6\s*$/.test($("meme_minw").value)) return true;
-  if (!/^\s*30\s*$/.test($("meme_maxw").value)) return true;
   if ($("meme_minsites_enable").checked) return true;
   if ($("meme_maxsites_enable").checked) return true;
   if ($("meme_pal").checked) return true;
@@ -99,8 +106,6 @@ function meme_reset(evt) {
   "use strict";
   $("meme_dist").value = "zoops";
   $("meme_nmotifs").value = 3;
-  $("meme_minw").value = 6;
-  $("meme_maxw").value = 30;
   $("meme_sites").style.display = 'block';
   $("meme_minsites_enable").checked = false;
   $("meme_minsites").value = 2;
@@ -111,28 +116,28 @@ function meme_reset(evt) {
   $("meme_pal").checked = false;
 }
 
-function dreme_check(alphs) {
+function streme_check(alphs) {
   "use strict";
-  if (!check_num_value("DREME E-value threshold", "dreme_ethresh", 0, 1, 0.05)) return false;
-  if (!check_int_value("DREME motif count", "dreme_nmotifs", 0, null, 10)) return false;
+  if (!check_num_value("STREME p-value threshold", "streme_pthresh", 0, 1, 0.05)) return false;
+  if (!check_int_value("STREME motif count", "streme_nmotifs", 0, null, 5)) return false;
   return true;
 }
 
-function dreme_changed() {
+function streme_changed() {
   "use strict";
-  if (!$("dreme_enable_ethresh").checked) return true;
-  if (!/^\s*0\.05\s*$/.test($("dreme_ethresh").value)) return true;
+  if (!$("streme_enable_pthresh").checked) return true;
+  if (!/^\s*0\.05\s*$/.test($("streme_pthresh").value)) return true;
   return false;
 }
 
-function dreme_reset(evt) {
+function streme_reset(evt) {
   "use strict";
-  $("dreme_enable_ethresh").checked = true;
-  $("dreme_ethresh").value = 0.05;
-  $("dreme_ethresh").disabled = false;
-  $("dreme_enable_nmotifs").checked = false;
-  $("dreme_nmotifs").value = 10;
-  $("dreme_nmotifs").disabled = true;
+  $("streme_enable_pthresh").checked = true;
+  $("streme_pthresh").value = 0.05;
+  $("streme_pthresh").disabled = false;
+  $("streme_enable_nmotifs").checked = false;
+  $("streme_nmotifs").value = 5;
+  $("streme_nmotifs").disabled = true;
 }
 
 function centrimo_check(alphs) {
@@ -194,16 +199,27 @@ function on_ch_disc_mode() {
   $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
-function on_ch_norc() {
+function check_rna(sequence_alphs, motif_alphs) {
   "use strict";
-  var norc = $("norc").checked;
+  var dna2rna = $("dna2rna").checked;
   var centrimo_local = $("centrimo_local").checked;
-  if (norc && !centrimo_local) {
+  if (dna2rna && sequence_alphs != "DNA") {
+    alert("Your sequences are not DNA so you must uncheck 'convert DNA to RNA' in 'Universal options'.");
+    return false;
+  }
+  // Will the discovered motifs be RNA but the database motifs are not?
+  if ((sequence_alphs == "RNA" || dna2rna) && motif_alphs != "RNA") {
+    alert("MEME and STREME will discover RNA motifs but your motif database contains " + motif_alphs + " motifs."
+       + " Please select (or upload) an RNA motif database.");
+    return false;
+  }
+  if ((sequence_alphs == "RNA" || dna2rna) && !centrimo_local) {
     if (confirm("CentriMo's localized search works well with this option. Enable it now?")) {
       $("centrimo_local").checked = true;
       toggle_class($('centrimo_opts'), 'expanded', true);
     }
   }
+  return true;
 }
 
 function on_pageshow() {
@@ -219,8 +235,8 @@ function on_load() {
   $("classic").addEventListener("click", on_ch_disc_mode, false);
   $("de").addEventListener("click", on_ch_disc_mode, false);
   $("psp").addEventListener("click", on_ch_disc_mode, false);
-  // setup norc action
-  $("norc").addEventListener("click", on_ch_norc, false);
+  // setup dna2rna action
+  //$("dna2rna").addEventListener("click", on_ch_dna2rna, false);
   // setup meme dist
   on_ch_dist();
   $("meme_dist").addEventListener("change", on_ch_dist, false);

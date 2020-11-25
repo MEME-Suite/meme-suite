@@ -153,14 +153,14 @@ sub transform_data {
       if ($db == -1) {
         $this_motif->{"source"} = "MEME";
       } elsif ($db == -2) {
-        $this_motif->{"source"} = "DREME";
+        $this_motif->{"source"} = "STREME";
       } else {
         $this_motif->{"source"} = $motif_dbs->[$db]->{"source"};
       }
     }
 
     # Set program correctly even if CentriMo is in "prog" field.
-    my %db_prog = (-1 => "MEME", -2 => "DREME",);
+    my %db_prog = (-1 => "MEME", -2 => "STREME",);
     my $keys_to_use = join " ", @keys_to_use;
     if ($keys_to_use =~ /\bprog\b/) {
       if ($this_motif->{"prog"} eq "centrimo") {

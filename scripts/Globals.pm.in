@@ -1,5 +1,3 @@
-## Globals.pm - this file is created from Globals.txt
-
 # Author: Timothy Bailey
 
 # The following section sets site-specific global variables  
@@ -14,7 +12,6 @@ require Exporter;
 @ISA = qw(Exporter);
 @EXPORT = qw(
          $MAXTIME
-         $MAXMEMESEQS
          $MINMEMESEQW
          $MINW
          $MAXW
@@ -24,21 +21,13 @@ require Exporter;
          $MINPSPW
          $MAXPSPW
 );
-         #$MAXDATASET
 
 our $MAXTIME = '@MAX_TIME@';
-
-# maximum size of training set
-#our $MAXDATASET = 60000;         # change doc in  meme.in if you change this
-
-# maximum number of sequences in the MEMESEQ pipeline
-our $MAXMEMESEQS = 600;
-
-our $MINMEMESEQW = 8;         # change doc in  meme.in if you change this
-our $MINW = 2;                # change doc in  meme.in if you change this
-our $MAXW = 300;              # change doc in  meme.in if you change this
-our $CMAX = 100;              # window size for trimming sequences
-our $MINSITES = 2;            # change doc in  meme.in if you change this
-our $MAXSITES = 600;          # change doc in  meme.in if you change this
-our $MINPSPW = 3;             # change doc in  meme.in if you change this
-our $MAXPSPW = 20;            # change doc in  meme.in if you change this
+our $MINMEMESEQW = 8;
+our $MINW = 3;
+our $MAXW = 30;
+our $CMAX = 100;
+our $MINSITES = 2;
+our $MAXSITES = 600;
+our $MINPSPW = 3;
+our $MAXPSPW = 20;

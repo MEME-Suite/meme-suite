@@ -40,8 +40,8 @@
         MEME discovers motifs enriched relative to a random model based on
         frequencies of the letters in your sequences, or relative to the frequencies
         given in a "background model" that you may provide (see "Universal options").
-        DREME discovers motifs that are enriched in your sequences relative
-        to a control set of sequences that DREME creates by shuffling each of your sequences, 
+        STREME discovers motifs that are enriched in your sequences relative
+        to a control set of sequences that STREME creates by shuffling each of your sequences, 
         conserving dinucleotide frequencies.
         CentriMo identifies motifs enriched in a central (or uncentered, see "CentriMo options")
         region relative to the flanking regions. 
@@ -112,9 +112,19 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_norc">
-      <p>When using the RNA sequences you should select this option to ensure 
-      that only the given strand is scanned for motifs.</p>
+    <div class="pop_content" id="pop_width">
+      <p>This is the width (number of letters in the sequence pattern) of a
+      single motif. MEME and STREME choose the optimal width of each motif individually
+      using a statistical heuristic function. You can choose different limits
+      for the minimum and maximum motif widths that MEME and STREME will consider. The
+      width of each motif that MEME and STREME report will lie within the limits you
+      choose.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_dna2rna">
+      <p>When your sequences are in the DNA alphabet but you want
+      them to be treated as single-stranded RNA, check this box.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -124,7 +134,8 @@
       A 0-order model adjusts for single letter biases, a 1-order model adjusts for
       dimer biases (e.g., GC content in DNA sequences), etc.</p>
       <p>By default MEME-ChIP will determine the background Markov model from 
-      the (primary) sequences. You may select a Markov model order of 0 to 4.
+      the primary sequences (or from the control sequences if you provide them). 
+      You may select a Markov model order of 0 to 4.
       Alternately you may select "Upload background model" and input a file containing
       a <a href="../doc/bfile-format.html">background model</a>.</p>
       <p>The downloadable version of the MEME Suite contains a program named
@@ -168,18 +179,8 @@
     <div class="pop_content" id="pop_meme_nmotifs">
       <p>MEME will keep searching until it finds this many motifs or it hits
       some other threshold like the maximum run time. Note that MEME does not
-      use an E-value threhold like DREME so you should always check the E-value
+      use an p-value threhold like STREME, so you should always check the E-value
       of any found motifs.</p>
-      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-
-    <div class="pop_content" id="pop_meme_width">
-      <p>This is the width (number of letters in the sequence pattern) of a
-      single motif. MEME chooses the optimal width of each motif individually
-      using a statistical heuristic function. You can choose different limits
-      for the minimum and maximum motif widths that MEME will consider. The
-      width of each motif that MEME reports will lie within the limits you
-      choose.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -224,16 +225,15 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_dreme_limits">
-      <p>DREME stops looking for motifs when one of these limits is met. There
+    <div class="pop_content" id="pop_streme_limits">
+      <p>STREME stops looking for motifs when one of these limits is met. There
       is an additional time limit which is set by the server operator.</p>
       <dl>
-        <dt><i>E</i>-value threshold</dt>
-        <dd>The expected number of false positives. This may be any positive
-        number.  DREME stops if a motif is found whose <i>E</i>-value exceeds
+        <dt><i>p</i>-value threshold</dt>
+        <dd>STREME stops when three consecutive motifs are found whose <i>p</i>-values exceed
         this threshold.</dd>
         <dt>Number of motifs</dt>
-        <dd>DREME stops if it has found this many motifs.  By default DREME
+        <dd>STREME stops if it has found this many motifs.  By default STREME
         does not limit the number of motifs to be found.</dd>
       </dl>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -304,7 +304,7 @@
             <input type="radio" name="disc_mode" id="psp" value="psp">
             <label for="psp">Discriminative mode</label>
             <input type="radio" name="disc_mode" id="de" value="de">
-            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
+            <label for="de">Differential Enrichment mode</label>
           </div>
           <!-- /mode -->
 
@@ -369,16 +369,29 @@
 	      <!--{prefix}-->background<!--{/prefix}-->
 	      <!--{alphabets}-->DNA<!--{/alphabets}-->
 	      <!--{enable_zero_order/}-->
+	      <!--{enable_first_order/}-->
 	      <!--{enable_high_order/}-->
 	      <!--{enable_upload/}-->
 	      <!--{selected}-->high<!--{/selected}-->
 	      <!--{register}-->register_component<!--{/register}-->
 	    <!--{/bfile}-->
 
-	    <h3 class="meme top">Scan both DNA strands?</h3>
-	    <input type="checkbox" value="1" id="norc" name="norc">
-	    <label for="norc">scan given strand only</label>
-	    <div class="help" data-topic="pop_norc"></div>
+            <h3 class="meme">What width motifs should MEME and STREME find?
+              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1"></h3>
+            <span class="pad">
+            <label for="minw">Minimum width:</label>
+            <input class="meme intonly sz2" type="number" name="minw" value="6"
+            step="1" min="3" max="30" size="2" id="minw">
+            </span>
+            <label for="maxw">Maximum width:</label>
+            <input class="meme intonly sz2" type="number" name="maxw" value="15"
+            step="1" min="3" max="30"  size="2" id="maxw">
+            <div class="help" data-topic="pop_width"></div>
+
+	    <h3 class="meme top">Convert DNA sequences to RNA?</h3>
+	    <input type="checkbox" value="1" id="dna2rna" name="dna2rna">
+	    <label for="dna2rna">convert DNA to RNA</label>
+	    <div class="help" data-topic="pop_dna2rna"></div>
 
 	  </div>
 
@@ -398,22 +411,10 @@
             <div class="help" data-topic="pop_meme_dist"></div>
 
             <h3 class="meme">How many motifs should MEME find?</h3>
-            <label for="meme_nmotifs">Count of motifs:</label>
+            <label for="meme_nmotifs">Number of motifs:</label>
             <input class="meme intonly sz3" type="number" name="meme_nmotifs" value="3"
             step="1" min="1" size="2" id="meme_nmotifs">
             <div class="help" data-topic="pop_meme_nmotifs"></div>
-
-            <h3 class="meme">What width motifs should MEME find?</h3>
-            <span class="pad">
-            <label for="minw">Minimum width:</label>
-            <input class="meme intonly sz2" type="number" name="meme_minw" value="6"
-            step="1" min="2" max="300" size="2" id="meme_minw">
-            </span>
-
-            <label for="maxw">Maximum width:</label>
-            <input class="meme intonly sz2" type="number" name="meme_maxw" value="30"
-            step="1" min="2" max="300"  size="2" id="meme_maxw">
-            <div class="help" data-topic="pop_meme_width"></div>
 
             <div id="meme_sites">
               <h3 class="meme">How many sites per motif is acceptable?</h3>
@@ -437,32 +438,30 @@
             <label for="meme_pal">look for palindromes only</label>
             <div class="help" data-topic="pop_meme_pal"></div>
 
-            <h3 class="meme">Should MEME randomize the sequence order before sampling starting points?
-              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_2">
-            </h3>
+            <h3 class="meme">Should MEME randomize the sequence order?</h3>
             <input type="checkbox" value="1" id="meme_norand" name="meme_norand">
-              <label for="meme_norand">Sequence order will not be randomized</label>
+            <label for="meme_norand">don't randomize sequence order before sampling starting points</label>
             <div class="help" data-topic="pop_meme_norand"></div>
 
           </div>
 
-          <!--{dreme_opts}-->
-            <!--{prefix}-->dreme_opts<!--{/prefix}-->
-            <!--{title}-->DREME options<!--{/title}-->
-            <!--{change_fn}-->dreme_changed<!--{/change_fn}-->
-            <!--{reset_fn}-->dreme_reset<!--{/reset_fn}-->
-          <!--{/dreme_opts}-->
+          <!--{streme_opts}-->
+            <!--{prefix}-->streme_opts<!--{/prefix}-->
+            <!--{title}-->STREME options &nbsp;<img src='../images/new_icon.png' alt='NEW' id='new_2'><!--{/title}-->
+            <!--{change_fn}-->streme_changed<!--{/change_fn}-->
+            <!--{reset_fn}-->streme_reset<!--{/reset_fn}-->
+          <!--{/streme_opts}-->
           <div>
-            <h3 class="meme top">How should DREME limit its search?</h3>
+            <h3 class="meme top">How should STREME limit its search?</h3>
             <span class="selectopt pad">
-              <input type="radio" name="dreme_srch_limit" id="dreme_enable_ethresh" value="dreme_enable_ethresh" checked>
-              <label for="dreme_ethresh"><i>E</i>-value &le;</label>
-              <input class="meme numonly sz4" type="text" name="dreme_ethresh" id="dreme_ethresh" value="0.05" step="any" min="0" size="4">
-              <input type="radio" name="dreme_srch_limit" id="dreme_enable_nmotifs" value="dreme_enable_nmotifs">
-              <label for="dreme_nmotifs">Count &le;</label>
-              <input class="meme intonly sz2" type="number" name="dreme_nmotifs" id="dreme_nmotifs" value="10" step="1" min="1" size="2">
+              <input type="radio" name="streme_srch_limit" id="streme_enable_pthresh" value="streme_enable_pthresh" checked>
+              <label for="streme_pthresh"><i>p</i>-value &le;</label>
+              <input class="meme numonly sz4" type="text" name="streme_pthresh" id="streme_pthresh" value="0.05" step="any" min="0" size="4">
+              <input type="radio" name="streme_srch_limit" id="streme_enable_nmotifs" value="streme_enable_nmotifs">
+              <label for="streme_nmotifs">Number of motifs:</label>
+              <input class="meme intonly sz2" type="number" name="streme_nmotifs" id="streme_nmotifs" value="5" step="1" min="1" size="2">
             </span>
-            <div class="help" data-topic="pop_dreme_limits"></div>
+            <div class="help" data-topic="pop_streme_limits"></div>
           </div>
           <!--{centrimo_opts}-->
             <!--{prefix}-->centrimo_opts<!--{/prefix}-->
@@ -499,7 +498,7 @@
 
             <h3 class="meme">Include sequence IDs</h3>
             <input type="checkbox" value="1" name="centrimo_store_ids" id="centrimo_store_ids" checked>
-            <label for="centrimo_store_ids">Include a list of matching sequence ids</label>
+            <label for="centrimo_store_ids">Include a list of matching sequence IDs</label>
             <div class="help" data-topic="pop_centrimo_store_ids"></div>
           </div>
           </div>
