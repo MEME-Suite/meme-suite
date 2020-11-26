@@ -67,7 +67,6 @@ function general_check(alphs) {
 function general_changed() {
   "use strict";
   if (background != null && background.changed()) return true;
-  if ($("dna2rna").checked) return true;
   if (!/^\s*6\s*$/.test($("minw").value)) return true;
   if (!/^\s*15\s*$/.test($("maxw").value)) return true;
   return false;
@@ -199,24 +198,32 @@ function on_ch_disc_mode() {
   $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
+function on_ch_sequences() {
+  var sequence_alphs = null;
+  if (sequences != null) sequence_alphs = sequences.get_alphabets();
+  $('dna2rna_area').style.display = (sequence_alphs == "DNA") ? 'block' : 'none';
+}
+
 function check_rna(sequence_alphs, motif_alphs) {
   "use strict";
-  var dna2rna = $("dna2rna").checked;
+  var dna2rna = $("dna2rna").checked && (sequence_alphs == "DNA");
   var centrimo_local = $("centrimo_local").checked;
-  if (dna2rna && sequence_alphs != "DNA") {
-    alert("Your sequences are not DNA so you must uncheck 'convert DNA to RNA' in 'Universal options'.");
-    return false;
-  }
-  // Will the discovered motifs be RNA but the database motifs are not?
-  if ((sequence_alphs == "RNA" || dna2rna) && motif_alphs != "RNA") {
-    alert("MEME and STREME will discover RNA motifs but your motif database contains " + motif_alphs + " motifs."
-       + " Please select (or upload) an RNA motif database.");
-    return false;
-  }
-  if ((sequence_alphs == "RNA" || dna2rna) && !centrimo_local) {
-    if (confirm("CentriMo's localized search works well with this option. Enable it now?")) {
-      $("centrimo_local").checked = true;
-      toggle_class($('centrimo_opts'), 'expanded', true);
+  // Uncheck dna2rna if the sequences aren't DNA.
+  $("dna2rna").checked = dna2rna;
+  // Will find RNA motifs?
+  if (sequence_alphs == "RNA" || dna2rna) {
+    // Will the discovered motifs be RNA but the database motifs are not?
+    if (motif_alphs != "RNA") {
+      alert("MEME and STREME will discover RNA motifs but your motif database contains " + motif_alphs + " motifs.\n"
+	 + "Please select (or upload) an RNA motif database.");
+      return false;
+    }
+    // Turn on localized search?
+    if (!centrimo_local) {
+      if (confirm("CentriMo's localized search works well with this option. Enable it now?")) {
+	$("centrimo_local").checked = true;
+	toggle_class($('centrimo_opts'), 'expanded', true);
+      }
     }
   }
   return true;
@@ -235,8 +242,9 @@ function on_load() {
   $("classic").addEventListener("click", on_ch_disc_mode, false);
   $("de").addEventListener("click", on_ch_disc_mode, false);
   $("psp").addEventListener("click", on_ch_disc_mode, false);
-  // setup dna2rna action
-  //$("dna2rna").addEventListener("click", on_ch_dna2rna, false);
+  $("sequences").addEventListener("sequences_checked", on_ch_sequences, false);
+  // this is needed or refresh closes the control sequences area
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
   // setup meme dist
   on_ch_dist();
   $("meme_dist").addEventListener("change", on_ch_dist, false);

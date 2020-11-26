@@ -514,7 +514,7 @@ void print_streme_header(
   "\n" 
   "Timothy L. Bailey,\n"
   "\"STREME: Accurate and versatile sequence motif discovery\",\n" 
-  "bioRxiv, (preprint), 2020.\n";
+  "bioRxiv, (preprint), Nov. 23, 2020.\n";
   banner(program, info, cite, stream); 
 
   if (alph_is_builtin_dna(alph)) { 

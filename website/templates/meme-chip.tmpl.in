@@ -343,6 +343,16 @@
           <!--{/control}-->
           </div>
 
+          <div id="dna2rna_area" style="display:none">
+            <p>
+	    <h3 class="meme top">Convert DNA sequences to RNA?
+              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_3"></h3>
+	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" value="1" id="dna2rna" name="dna2rna">
+	    <label for="dna2rna">Convert DNA to RNA</label>
+	    <div class="help" data-topic="pop_dna2rna"></div>
+            </p>
+          </div>
+
           <!--{motifs}-->
           <!--{prefix}-->motifs<!--{/prefix}-->
           <!--{title}-->Input the motifs<!--{/title}-->
@@ -387,12 +397,6 @@
             <input class="meme intonly sz2" type="number" name="maxw" value="15"
             step="1" min="3" max="30"  size="2" id="maxw">
             <div class="help" data-topic="pop_width"></div>
-
-	    <h3 class="meme top">Convert DNA sequences to RNA?</h3>
-	    <input type="checkbox" value="1" id="dna2rna" name="dna2rna">
-	    <label for="dna2rna">convert DNA to RNA</label>
-	    <div class="help" data-topic="pop_dna2rna"></div>
-
 	  </div>
 
           <!--{meme_opts}-->
@@ -435,12 +439,12 @@
             
             <h3 class="meme">Should MEME restrict the search to palindromes?</h3>
             <input class="meme" type="checkbox" name="meme_pal" value="1" id="meme_pal">
-            <label for="meme_pal">look for palindromes only</label>
+            <label for="meme_pal">Look for palindromes only.</label>
             <div class="help" data-topic="pop_meme_pal"></div>
 
             <h3 class="meme">Should MEME randomize the sequence order?</h3>
             <input type="checkbox" value="1" id="meme_norand" name="meme_norand">
-            <label for="meme_norand">don't randomize sequence order before sampling starting points</label>
+            <label for="meme_norand">Don't randomize sequence order before sampling starting points.</label>
             <div class="help" data-topic="pop_meme_norand"></div>
 
           </div>
@@ -470,35 +474,35 @@
             <!--{reset_fn}-->centrimo_reset<!--{/reset_fn}-->
           <!--{/centrimo_opts}-->
           <div>
-            <h3 class="meme">Set a minimum acceptable match score (bits)</h3>
-            <label for="centrimo_score">score &ge;</label>
+            <h3 class="meme">What is the threshold for a motif match (bits)?</h3>
+            <label for="centrimo_score">Score &ge;</label>
             <input class="meme numonly sz3" type="text" id="centrimo_score"
             name="centrimo_score" size="3" value="5" step="any">
             <div class="help" data-topic="pop_centrimo_score"></div>
 
-            <h3 class="meme">Set the maximum allowed width of central region</h3>
+            <h3 class="meme">What is the maximum allowed width of an enriched region?</h3>
             <span class="enabopt">
             <input type="checkbox" value="1" name="centrimo_maxreg_enable" id="centrimo_maxreg_enable">
-            <label for="centrimo_maxreg">region width &le;</label>
+            <label for="centrimo_maxreg">Region width &le;</label>
             <input class="meme intonly sz5" type="number" id="centrimo_maxreg"
             name="centrimo_maxreg" value="200" step="1" min="1" size="5">
             </span>
             <div class="help" data-topic="pop_centrimo_maxreg"></div>
 
-            <h3 class="meme">Set <i>E</i>-value threshold for reporting centrally enriched regions</h3>
+            <h3 class="meme">What is the <i>E</i>-value threshold for an enriched region?</h3>
             <label for="centrimo_ethresh"><i>E</i>-value &le;</label>
             <input class="meme numonly sz5" type="text" id="centrimo_ethresh"
             name="centrimo_ethresh" value="10" step="any" min="0.00000001" size="5">
             <div class="help" data-topic="pop_centrimo_ethresh"></div>
               
-            <h3 class="meme">Find uncentered regions</h3>
+            <h3 class="meme">Should CentriMo find non-central enriched regions?</h3>
             <input type="checkbox" value="1" name="centrimo_local" id="centrimo_local">
-            <label for="centrimo_local">Run CentriMo in local mode to find uncentered regions</label>
+            <label for="centrimo_local">Run CentriMo in local mode to find non-central enriched regions.</label>
             <div class="help" data-topic="pop_centrimo_local"></div>
 
-            <h3 class="meme">Include sequence IDs</h3>
+            <h3 class="meme">Should CentriMo output include the IDs of sequences with a motif match?</h3>
             <input type="checkbox" value="1" name="centrimo_store_ids" id="centrimo_store_ids" checked>
-            <label for="centrimo_store_ids">Include a list of matching sequence IDs</label>
+            <label for="centrimo_store_ids">Include a list of matching sequence IDs for each enriched motif.</label>
             <div class="help" data-topic="pop_centrimo_store_ids"></div>
           </div>
           </div>
