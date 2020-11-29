@@ -80,6 +80,7 @@ AC_CONFIG_LINKS([ \
  scripts/StremeSAX.pm:scripts/StremeSAX.pm \
  scripts/MotifInDremeXML.pm:scripts/MotifInDremeXML.pm \
  scripts/MotifInMemeXML.pm:scripts/MotifInMemeXML.pm \
+ scripts/MotifInStremeXML.pm:scripts/MotifInStremeXML.pm \
  scripts/MotifUtils.pm:scripts/MotifUtils.pm \
  scripts/PriorUtils.pm:scripts/PriorUtils.pm \
  scripts/ReadFastaFile.pm:scripts/ReadFastaFile.pm \
