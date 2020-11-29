@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.2.0",
-        "release": "Wed Oct 14 12:02:54 2020 -0700",
+        "version": "5.3.0",
+        "release": "Wed Nov 25 19:19:29 2020 -0800",
         "cmd": [
           "streme", "-p", "common/lipocalin.s", "-oc", "results/streme6",
           "-objfun", "de", "-hofract", "0.2", "-kmer", "2", "-nmotifs", "2",
@@ -264,7 +264,7 @@
             "test_pvalue": "1.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 0.1,
+            "elapsed_time": 0.0,
             "len": 9,
             "nsites": 3,
             "evalue": "1.0e+000",
@@ -4548,6 +4548,7 @@ function make_motif_header() {
   } else {
     add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
+  add_text_header_cell(row, "Sites", "pop_motif_sites", "motif_sites");
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
   row.className = "more";
@@ -4571,6 +4572,7 @@ function make_motif_row(tbody, ordinal, motif) {
   } else {
     add_text_cell(row, motif["train_pvalue"], "motif_score");
   }
+  add_text_cell(row, motif["train_pos_count"] + motif["test_pos_count"], "motif_sites");
   add_cell(row, make_sym_btn(text_pair("\u21A7", "less", "\u21A5", "more"), "Show more information.", function(e) { toggle_class(tbody, "collapsed"); }, "\u21A5", ""), "motif_more");
   add_cell(row, make_sym_btn("\u21E2", "Submit the motif to another MEME Suite program or download it.", function(e) { action_show_outpop(e, ordinal); }), "motif_submit");
   return row;
@@ -5622,11 +5624,11 @@ td.motif_score {
   padding-right: 20px;
   color: rgb(150,150,150);
 }
-th.motif_pvalue, th.match_count, th.motif_dtc, th.match_threshold {
+th.motif_sites, th.motif_pvalue, th.match_count, th.motif_dtc, th.match_threshold {
   text-align: right;
   padding-right: 10px;
 }
-td.motif_pvalue, td.match_count, td.motif_dtc, td.match_threshold {
+td.motif_sites, td.motif_pvalue, td.match_count, td.motif_dtc, td.match_threshold {
   text-align: right;
   white-space: nowrap;
   padding-right: 20px;
@@ -5929,6 +5931,10 @@ tbody.collapsed *.less {
       </dl>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_motif_sites">
+      <p>The number of positive sequences matching the motif.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_motif_train_pos_ratio">
       <p>The number of training set positive sequences matching the motif / the number of training set positive sequences.</p>
       <p>Note these counts are made after erasing sites that match previously
@@ -5983,7 +5989,7 @@ tbody.collapsed *.less {
         The Score is used by STREME to select the best motif at each iteration.
       </p>
       <p>For determining if a motif is statistically significant, you should use the
-        value in the <i>P</i>-value column.  If there is no <i>P</i>-value column, that
+        value in the P-value column.  If there is no P-value column, that
 	means that the positive hold-out set would have been too small (fewer than 5 sequences).
         For very small sequence sets, it is not practical for STREME to compute an accurate <i>p</i>-value.  
         In that case, you can determine if your motif is significant by running STREME twenty or more
@@ -6087,7 +6093,7 @@ tbody.collapsed *.less {
 	    <th class="match_count cd_col test_seq_col">Test Positives&nbsp;<div class="help" data-topic="pop_motif_test_positives"></div></th>
 	    <th class="match_count de_col test_seq_col">Test Negatives&nbsp;<div class="help" data-topic="pop_motif_test_negatives"></div></th>
             <th class="motif_dtc cd_col test_seq_col">Test DTC&nbsp;<div class="help" data-topic="pop_motif_test_dtc"></div></th>
-	    <th class="motif_pvalue test_seq_col"><i>P</i>-value&nbsp;<div class="help" data-topic="pop_motif_test_pvalue"></div></th>
+	    <th class="motif_pvalue test_seq_col">P-value&nbsp;<div class="help" data-topic="pop_motif_test_pvalue"></div></th>
 	    <th class="match_threshold">Match Threshold&nbsp;<div class="help" data-topic="pop_motif_match_threshold"></div></th>
           </tr>
         </thead>
@@ -6278,8 +6284,6 @@ tbody.collapsed *.less {
       </div>
     </div>
 
-
-
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
@@ -6310,9 +6314,9 @@ tbody.collapsed *.less {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program Information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="dreme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>
+      <a class="jump" href="streme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="dreme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
+      <a class="jump" href="streme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>
         make_help_button($("results_txt_help"), "pop_results_txt");
         make_help_button($("results_xml_help"), "pop_results_xml");
@@ -6434,7 +6438,7 @@ tbody.collapsed *.less {
         <tr class="experimental"><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
         <tr><th>Total Length</th><td id="opt_totallength"></td></tr>
-        <tr><th>Maximum Motif <i>P</i>-value</th><td id="opt_stop_pvalue"></td></tr>
+        <tr><th>Maximum Motif P-value</th><td id="opt_stop_pvalue"></td></tr>
         <tr><th>Maximum Motifs to Find</th><td id="opt_stop_nmotifs"></td></tr>
         <tr><th>Maximum Run Time</th><td id="opt_stop_time"></td></tr>
       </table>

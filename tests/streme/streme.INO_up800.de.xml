@@ -1,4 +1,4 @@
-<STREME version="5.2.0" release="Wed Oct 14 12:02:54 2020 -0700">
+<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
   <model>
     <command_line>streme -p common/INO_up800.s -oc results/streme4 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -verbosity 1</command_line>
     <train_positives count="7" positions="5606" file="common/INO_up800.s"/>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<fimo version="5.1.0" release="Wed Oct 09 15:58:02 2019 -0700">
+<fimo version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation=  xmlns:fimo="http://noble.gs.washington.edu/schema/fimo"
 >
-<command-line>fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYY memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna</command-line>
+<command-line>fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna</command-line>
 <settings>
 <setting name="output directory">memechip_example_output_files/fimo_out_1</setting>
 <setting name="MEME file name">memechip_example_output_files/meme_out/meme.xml</setting>
@@ -20,7 +20,7 @@
 <setting name="max stored scores">100000</setting>
 <setting name="pseudocount">0.1</setting>
 <setting name="verbosity">1</setting>
-<setting name="selected motif">WGGGTGTGGYY</setting>
+<setting name="selected motif">WGGGTGTGGYYS</setting>
 </settings>
 <sequence-data num-sequences="904" num-residues="452000" />
 <alphabet name="DNA" like="dna">
@@ -40,9 +40,9 @@
 <letter id="Y" symbol="Y" equals="CT" name="Pyrimidine"/>
 <letter id="K" symbol="K" equals="GT" name="Keto"/>
 </alphabet>
-<motif name="WGGGTGTGGYY" alt="MEME-1" width="11" best-possible-match="TGGGTGTGGCC"/>
-<motif name="VWGATAAR" alt="MEME-2" width="8" best-possible-match="CAGATAAG"/>
-<motif name="GNYAGGTGWGKCYTGADRRVW" alt="MEME-3" width="21" best-possible-match="GTTAGGTGAGGCCTGAAGAGT"/>
+<motif name="WGGGTGTGGYYS" alt="MEME-1" width="12" best-possible-match="TGGGTGTGGCTG"/>
+<motif name="NWGATAAG" alt="MEME-2" width="8" best-possible-match="CAGATAAG"/>
+<motif name="CCWCCCCTCCCCCTC" alt="MEME-3" width="15" best-possible-match="CCACCCCTCCCCCTC"/>
 <background source="memechip_example_output_files/background">
 <value letter="A">0.256</value>
 <value letter="C">0.244</value>

@@ -146,10 +146,10 @@ DEXTERN(char*, PROTEIN, "ACDEFGHIKLMNPQRSTVWY");
 // Convert alphabet letter or its complement to an index in [0,alen) 
 // and convert a letter to its complement, or an index to its complement.
 #define MAX_ALENGTH 256
-Uchar ALPH[MAX_ALENGTH+1];
-Uchar COMPALPH[MAX_ALENGTH+1];
-int ALPHINDEX[MAX_ALENGTH+1];
-int COMPINDEX[MAX_ALENGTH+1];
+EXTERN Uchar ALPH[MAX_ALENGTH+1];
+EXTERN Uchar COMPALPH[MAX_ALENGTH+1];
+EXTERN int ALPHINDEX[MAX_ALENGTH+1];
+EXTERN int COMPINDEX[MAX_ALENGTH+1];
 #define I2A(i) ALPH[(i)]
 #define A2I(a) ALPHINDEX[(Uint) (a)]
 #define C2I(a) COMPINDEX[(Uint) (a)]
@@ -494,20 +494,6 @@ typedef struct {
   double log_pvalue;
 } Evaluatedseed;
 DECLAREARRAYSTRUCT(Evaluatedseed);
-
-// Functions for converting MEME-style alphabet to st-style.
-// Convert alphabet letter or its complement to an index in [0,alen)
-// and convert a letter to its complement, or an index to its complement.
-#define MAX_ALENGTH 256
-Uchar ALPH[MAX_ALENGTH+1];
-Uchar COMPALPH[MAX_ALENGTH+1];
-int ALPHINDEX[MAX_ALENGTH+1];
-int COMPINDEX[MAX_ALENGTH+1];
-#define I2A(i) ALPH[(i)]
-#define A2I(a) ALPHINDEX[(Uint) (a)]
-#define C2I(a) COMPINDEX[(Uint) (a)]
-#define COMP(a) COMPALPH[(Uint) (a)]
-#define I2CI(i) C2I(I2A(i))
 
 // Program options.
 DECLAREARRAYSTRUCT(double);

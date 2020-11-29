@@ -214,12 +214,12 @@ sub time_allocate {
   # calculate how many seconds we have left
   my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
  
-  my $meme_ratio = 30;
-  my $streme_ratio = 30;
-  my $centrimo_ratio = 20;
-  my $tomtom_ratio = 5;
-  my $spamo_ratio = 5;
-  my $fimo_ratio = 5;
+  my $meme_ratio = 60;
+  my $streme_ratio = 100;
+  my $centrimo_ratio = 40;
+  my $tomtom_ratio = 10;
+  my $spamo_ratio = 40;
+  my $fimo_ratio = 20;
 
   my $left;
   my $want;
@@ -923,7 +923,6 @@ sub meme {
   $logger->trace("call meme") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs, $neg_seqs, $psp) = @_;
   my $alph = $alphabet->{obj};
-  print("alph_args[0] ", @{$alphabet->{args}}[0], "\n");
   # calculate the time avaliable to run MEME
   my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
@@ -1385,19 +1384,22 @@ sub spamo {
     next unless $registry->{$prog}->{NMOTIFS} > 0;
     push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
   }
-  push(@motif_files, @{$opts->{DBS}});
   return unless @motif_files;
 
+  my $nmotifs = 0;
   for (my $i = 0; $i < @{$align}; $i++) {
     my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    # Skip primary motifs from databases.
+    next unless (grep {$_ eq $key_motif->{file}} @motif_files);
+     
     my $timeout = undef;
     if (defined($full_timeout)) {
       $timeout = $full_timeout - int(&tv_interval($t_spamo_start, [&gettimeofday()]) + 0.5);
       last if $timeout <= 0;
     }
 
-    my $job_id = 'spamo'.($i+1);
-    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($i+1));
+    my $job_id = 'spamo'.($nmotifs+1);
+    my $spamo_dir = catdir($opts->{OUT_DIR}, 'spamo_out_'.($nmotifs+1));
     my @args = ('-verbosity', 1, '-oc', $spamo_dir, '-bgfile', $background->{file},
       '-keepprimary', '-primary', $key_motif->{id});
     push(@args, '-xalph') if ($opts->{XALPH});
@@ -1411,6 +1413,7 @@ sub spamo {
     next unless &job_ok($registry, $job_id);
 
     $key_motif->{spamo_html} = catfile($spamo_dir, 'spamo.html');
+    $nmotifs++;
   }
 }
 
@@ -1420,16 +1423,27 @@ sub fimo {
   my $t_fimo_start = [&gettimeofday()];
   my $full_timeout = &time_allocate($opts, "fimo");
 
+  my @motif_files = ();
+  foreach my $prog ('meme', 'streme') {
+    next unless &job_ok($registry, $prog);
+    next unless $registry->{$prog}->{NMOTIFS} > 0;
+    push(@motif_files, catfile($registry->{$prog}->{dir}, $prog.'.xml'));
+  }
+  return unless @motif_files;
+
+  my $nmotifs = 0;
   for (my $i = 0; $i < @{$align}; $i++) {
     my $key_motif = $motifs->[$align->[$i]->[0]->{motif}];
+    # Skip primary motifs from databases.
+    next unless (grep {$_ eq $key_motif->{file}} @motif_files);
     my $timeout = undef;
     if (defined($full_timeout)) {
       $timeout = $full_timeout - int(&tv_interval($t_fimo_start, [&gettimeofday()]) + 0.5);
       last if $timeout <= 0;
     }
 
-    my $job_id = 'fimo'.($i+1);
-    my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($i+1));
+    my $job_id = 'fimo'.($nmotifs+1);
+    my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($nmotifs+1));
     my @args = ('--parse-genomic-coord', '--verbosity', 1, '--oc', $fimo_dir,
       '--bgfile', $background->{file}, '--motif', $key_motif->{id}, $key_motif->{file},
       $seqs->{ORIGINAL});
@@ -1444,6 +1458,7 @@ sub fimo {
     next unless &job_ok($registry, $job_id);
 
     $key_motif->{fimo_gff} = catfile($fimo_dir, 'fimo.gff');
+    $nmotifs++;
   }
 
 }

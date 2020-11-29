@@ -7,9 +7,9 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.2.0",
-        "revision": "5ec48a486b82508188fc81e2489bdaed720405d9",
-        "release": "Wed Oct 14 12:02:54 2020 -0700",
+        "version": "5.3.0",
+        "revision": "8c53e3f372cdbeffff8545f21c058364bdde70b8",
+        "release": "Wed Nov 25 19:19:29 2020 -0800",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip2", "-meme-nmotifs", "1",
           "-meme-p", "4", "-xalph", "common/dna_with_covalent.alph", "-bfile",
@@ -23,21 +23,21 @@
             "cmd": "getsize results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.060096,
+            "time": 0.057593,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.050604,
+            "time": 0.05239,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/meme-chip2/dna_with_covalent.alph -len 100 < results/meme-chip2/dna_with_covalent.fa 1> results/meme-chip2/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.069186,
+            "time": 0.0694360000000001,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -49,7 +49,7 @@
             "cmd": "meme results/meme-chip2/seqs-centered -oc results/meme-chip2/meme_out -mod zoops -nmotifs 1 -minw 6 -maxw 15 -bfile results/meme-chip2/dna_with_covalent.bg -alph results/meme-chip2/dna_with_covalent.alph -p 4 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 184.90693,
+            "time": 189.991634,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -64,10 +64,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme -verbosity 1 -oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph -p results/meme-chip2/seqs-centered -kmer 3",
+            "cmd": "streme -verbosity 1 -oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph -p results/meme-chip2/seqs-centered -minw 6 -maxw 15 -kmer 3",
             "status": 0,
             "oot": false,
-            "time": 35.465312,
+            "time": 37.542031,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -85,7 +85,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip2/centrimo_out -bfile results/meme-chip2/dna_with_covalent.bg -xalph results/meme-chip2/dna_with_covalent.alph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.924312,
+            "time": 0.902328,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -100,7 +100,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.123494,
+            "time": 0.108869,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -118,7 +118,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.31687,
+            "time": 0.295766,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -136,7 +136,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip2/combined.meme results/meme-chip2/combined.meme 1> results/meme-chip2/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.211443,
+            "time": 0.190497,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -145,10 +145,10 @@
             ]
           }, {
             "name": "spamo1",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_1 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary m1CWGN -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_1 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary m1CWGN -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 1.234642,
+            "time": 0.716412,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -157,10 +157,10 @@
             ]
           }, {
             "name": "spamo2",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_2 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary GCAm7C -xalph results/meme-chip2/dna_with_covalent.fa common/dna_with_covalent.meme results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_2 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 3-CTGAGGCWGM -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.642542,
+            "time": 0.250705,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -169,10 +169,10 @@
             ]
           }, {
             "name": "spamo3",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_3 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary Gm7GCA -xalph results/meme-chip2/dna_with_covalent.fa common/dna_with_covalent.meme results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_3 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 14-GGTGATGGGm1AGC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.75383,
+            "time": 0.154693,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -181,10 +181,10 @@
             ]
           }, {
             "name": "spamo4",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_4 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 12-GGTGATGGGC1AGC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_4 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 1-CAGAGGACAGGTGTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.22738,
+            "time": 0.167843,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -193,10 +193,10 @@
             ]
           }, {
             "name": "spamo5",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_5 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 3-CTGAGGCWGM -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_5 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 2-CAGACAGCm1GCCAC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.383729,
+            "time": 0.173171,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -205,10 +205,10 @@
             ]
           }, {
             "name": "spamo6",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_6 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 1-CAGAGGACAGGTGTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_6 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 11-GCAGTGTTTTGGA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.229347,
+            "time": 0.165742,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -217,10 +217,10 @@
             ]
           }, {
             "name": "spamo7",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_7 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 2-CAGACAGCm1GCCAC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_7 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 4-CCATTACTA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.238355,
+            "time": 0.168089,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -229,10 +229,10 @@
             ]
           }, {
             "name": "spamo8",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_8 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 7-CCTAGTCACTG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_8 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 5-CCCAAKCCARK -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.272087,
+            "time": 0.194463,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -241,10 +241,10 @@
             ]
           }, {
             "name": "spamo9",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_9 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 13-ATGACCCCTTCAGTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_9 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 6-1AGATGG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.203105,
+            "time": 0.390983,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -253,10 +253,10 @@
             ]
           }, {
             "name": "spamo10",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_10 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 4-CCATTACTA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_10 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 7-AGTAAACAAG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.243658,
+            "time": 0.186186,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -265,10 +265,10 @@
             ]
           }, {
             "name": "spamo11",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_11 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 5-AGTAAACAAG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_11 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 8-CTGTRTTCCACWC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.261206,
+            "time": 0.180335,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -277,10 +277,10 @@
             ]
           }, {
             "name": "spamo12",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_12 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 6-1GAACCAAGRTGG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_12 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 10-AGAGTGAACTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.317142,
+            "time": 0.15467,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -288,47 +288,11 @@
               }
             ]
           }, {
-            "name": "spamo13",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_13 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 8-CTGTRTTCCACWCMC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
-            "status": 0,
-            "oot": false,
-            "time": 0.293393,
-            "outputs": [
-              {
-                "name": "SpaMo HTML",
-                "file": "spamo_out_13/spamo.html"
-              }
-            ]
-          }, {
-            "name": "spamo14",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_14 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 9-AGAGTGAACTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
-            "status": 0,
-            "oot": false,
-            "time": 0.208763,
-            "outputs": [
-              {
-                "name": "SpaMo HTML",
-                "file": "spamo_out_14/spamo.html"
-              }
-            ]
-          }, {
-            "name": "spamo15",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_15 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 10-ACAGCTTCTGGGAm -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
-            "status": 0,
-            "oot": false,
-            "time": 0.286054,
-            "outputs": [
-              {
-                "name": "SpaMo HTML",
-                "file": "spamo_out_15/spamo.html"
-              }
-            ]
-          }, {
             "name": "fimo1",
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_1 --bgfile results/meme-chip2/dna_with_covalent.bg --motif m1CWGN results/meme-chip2/meme_out/meme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.768383,
+            "time": 0.769181,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -343,10 +307,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --motif GCAm7C common/dna_with_covalent.meme results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.743567,
+            "time": 0.751527,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -361,10 +325,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --motif Gm7GCA common/dna_with_covalent.meme results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 14-GGTGATGGGm1AGC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.734498,
+            "time": 0.748928,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -379,10 +343,10 @@
             ]
           }, {
             "name": "fimo4",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 12-GGTGATGGGC1AGC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 1-CAGAGGACAGGTGTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.75686,
+            "time": 0.759761,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -397,10 +361,10 @@
             ]
           }, {
             "name": "fimo5",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.746799,
+            "time": 0.763924,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -415,10 +379,10 @@
             ]
           }, {
             "name": "fimo6",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_6 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 1-CAGAGGACAGGTGTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_6 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 11-GCAGTGTTTTGGA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.760534,
+            "time": 0.757549,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -433,10 +397,10 @@
             ]
           }, {
             "name": "fimo7",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_7 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_7 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.757597,
+            "time": 0.747464,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -451,10 +415,10 @@
             ]
           }, {
             "name": "fimo8",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_8 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 7-CCTAGTCACTG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_8 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 5-CCCAAKCCARK results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.75338,
+            "time": 0.767726,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -469,10 +433,10 @@
             ]
           }, {
             "name": "fimo9",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_9 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 13-ATGACCCCTTCAGTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_9 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 6-1AGATGG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.762934,
+            "time": 0.764836,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -487,10 +451,10 @@
             ]
           }, {
             "name": "fimo10",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_10 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_10 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 7-AGTAAACAAG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.750408,
+            "time": 0.77156,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -505,10 +469,10 @@
             ]
           }, {
             "name": "fimo11",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_11 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 5-AGTAAACAAG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_11 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 8-CTGTRTTCCACWC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.750784,
+            "time": 0.770874,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -523,10 +487,10 @@
             ]
           }, {
             "name": "fimo12",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_12 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 6-1GAACCAAGRTGG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_12 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 10-AGAGTGAACTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.757341,
+            "time": 0.762439,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -537,60 +501,6 @@
               }, {
                 "name": "FIMO TSV",
                 "file": "fimo_out_12/fimo.tsv"
-              }
-            ]
-          }, {
-            "name": "fimo13",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_13 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 8-CTGTRTTCCACWCMC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
-            "status": 0,
-            "oot": false,
-            "time": 0.762304,
-            "outputs": [
-              {
-                "name": "FIMO GFF",
-                "file": "fimo_out_13/fimo.gff"
-              }, {
-                "name": "FIMO HTML",
-                "file": "fimo_out_13/fimo.html"
-              }, {
-                "name": "FIMO TSV",
-                "file": "fimo_out_13/fimo.tsv"
-              }
-            ]
-          }, {
-            "name": "fimo14",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_14 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 9-AGAGTGAACTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
-            "status": 0,
-            "oot": false,
-            "time": 0.748917,
-            "outputs": [
-              {
-                "name": "FIMO GFF",
-                "file": "fimo_out_14/fimo.gff"
-              }, {
-                "name": "FIMO HTML",
-                "file": "fimo_out_14/fimo.html"
-              }, {
-                "name": "FIMO TSV",
-                "file": "fimo_out_14/fimo.tsv"
-              }
-            ]
-          }, {
-            "name": "fimo15",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_15 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 10-ACAGCTTCTGGGAm results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
-            "status": 0,
-            "oot": false,
-            "time": 0.760167,
-            "outputs": [
-              {
-                "name": "FIMO GFF",
-                "file": "fimo_out_15/fimo.gff"
-              }, {
-                "name": "FIMO HTML",
-                "file": "fimo_out_15/fimo.html"
-              }, {
-                "name": "FIMO TSV",
-                "file": "fimo_out_15/fimo.tsv"
               }
             ]
           }
@@ -743,7 +653,7 @@
         ],
         "motif_count": {
           "meme": 1,
-          "streme": 13
+          "streme": 15
         },
         "motifs": [
           {
@@ -822,7 +732,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "2.0e-024",
+            "sig": "2.1e-024",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -904,7 +814,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "2.0e-024",
+            "sig": "2.1e-024",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -986,7 +896,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "2.8e-022",
+            "sig": "3.0e-022",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -1058,9 +968,7 @@
               0.333333, 0, 0.333333, 2, 0.5, 0, 0, 2, 2, 0.5, 2, 2.5, 0.5,
               2.33333, 1, 1.5, 3.5, 2.5, 0, 0, 0.5, 1.5, 2.5, 1.25, 6, 1,
               1.33333, 0.5, 1, 1, 0, 1, 2.5, 1.25
-            ],
-            "spamo_html": "spamo_out_2/spamo.html",
-            "fimo_gff": "fimo_out_2/fimo.gff"
+            ]
           }, {
             "prog": "centrimo",
             "db": 1,
@@ -1070,7 +978,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "6.7e-018",
+            "sig": "7.1e-018",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.00134975, 0.996055, 4.98065e-09,
@@ -1158,7 +1066,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "1.4e-017",
+            "sig": "1.5e-017",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -1236,9 +1144,7 @@
               2, 0, 1.5, 1.58333, 2, 0, 1, 1.53333, 1, 0.333333, 2, 2, 2, 2,
               0, 1, 3, 1.83333, 1.5, 0.833333, 1.33333, 0, 0, 0.5, 1.75, 0.5,
               1.33333
-            ],
-            "spamo_html": "spamo_out_3/spamo.html",
-            "fimo_gff": "fimo_out_3/fimo.gff"
+            ]
           }, {
             "prog": "centrimo",
             "db": 1,
@@ -1248,7 +1154,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "1.6e-017",
+            "sig": "1.7e-017",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -1325,7 +1231,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "5.2e-015",
+            "sig": "5.5e-015",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.996375, 0.00102985, 4.98065e-09,
@@ -1417,7 +1323,7 @@
             "len": 6,
             "evalue": "0.0e+000",
             "sites": 20,
-            "sig": "3.3e-009",
+            "sig": "3.5e-009",
             "pwm": [
               [
                 0.00102985, 0.00134975, 0.00134975, 0.996055, 4.98065e-09,
@@ -1479,135 +1385,14 @@
           }, {
             "prog": "centrimo",
             "db": -2,
-            "id": "12-GGTGATGGGC1AGC",
-            "idx": "3",
-            "alt": "STREME-12",
-            "consensus": "12-GGTGATGGGC1AGC",
-            "len": 14,
-            "evalue": "1.2e-001",
-            "sites": 48,
-            "sig": "5.7e-009",
-            "pwm": [
-              [
-                0.000685504, 0.000867652, 0.997604, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.000867652, 0.997604, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.0234917, 0.000867652, 0.974797, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.000867652, 0.97498, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 0.022702, 9.06171e-07,
-                8.2032e-10, 8.2032e-10
-              ], [
-                0.793658, 0.000867652, 0.0461158, 0.159201, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.000867652, 0.000867652, 0.997422, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.000867652, 0.997604, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.0233096, 0.000867652, 0.97498, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.000685504, 0.0234917, 0.97498, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.0459435, 0.363147, 0.000867652, 0.249756, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 0.340206, 7.79189e-05, 9.06171e-07,
-                8.2032e-10, 8.2032e-10
-              ], [
-                0.295093, 0.0234917, 0.272572, 0.0233096, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 0.385454, 9.06171e-07,
-                8.2032e-10, 8.2032e-10
-              ], [
-                0.997422, 0.000867652, 0.000867652, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.0233096, 0.000867652, 0.97498, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ], [
-                0.159201, 0.839088, 0.000867652, 0.000685504, 8.2032e-10,
-                8.2032e-10, 9.06171e-07, 7.79189e-05, 7.79189e-05,
-                9.06171e-07, 8.2032e-10, 8.2032e-10
-              ]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0079.2",
-                "alt": "SP1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "2",
-                "id": "MA0079.1",
-                "alt": "SP1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "1",
-                "id": "MA0039.2",
-                "alt": "Klf4",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE"
-              }
-            ],
-            "centrimo_total_sites": 198,
-            "centrimo_sites": [
-              0, 0, 1, 0, 0.5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              1.33333, 0, 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0,
-              1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 0, 1, 0, 0.5, 0,
-              1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0.5, 0,
-              2, 0, 1, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0.5, 0, 0, 1, 0,
-              0, 1, 0, 0, 1.5, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0.5, 0, 1, 0,
-              0, 1, 0, 1, 1, 0, 0, 0.5, 0, 1, 0, 0, 2.5, 0, 2, 1, 1, 0, 1, 0,
-              2, 0, 0.5, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1.5,
-              1, 1, 0, 2, 1, 1, 1, 0, 0, 1, 2, 0, 0, 1, 2, 1, 0, 2, 0,
-              0.333333, 1, 0, 1, 0, 0, 0, 0, 1.5, 1, 0, 2, 1, 1, 0.5, 0, 1, 0,
-              0, 0, 1, 1, 0, 1, 1, 2, 0, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0,
-              2, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 3, 0, 0, 1, 1, 0, 0, 0, 0,
-              1, 1, 2, 2, 2, 2, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 2, 0.5, 0.5,
-              0, 1.5, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
-              1, 2, 0, 1, 0, 1.5, 0, 1, 0, 2, 0, 0, 0, 0, 0, 2, 1, 2, 0, 0, 1,
-              0, 0, 0.5, 0, 0, 1, 0, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0.5, 0, 0,
-              0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0.5, 0.5, 0, 1, 0.5, 1, 1, 1,
-              0, 0.5, 0, 1, 1.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
-              0, 0.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0, 0, 0, 0, 1,
-              0, 0, 1, 0, 1, 0, 0, 0, 0.333333, 0, 0, 0, 0, 0, 0, 0.5, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-              0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              1, 1, 0, 1, 0, 0, 0
-            ],
-            "spamo_html": "spamo_out_4/spamo.html",
-            "fimo_gff": "fimo_out_4/fimo.gff"
-          }, {
-            "prog": "centrimo",
-            "db": -2,
             "id": "3-CTGAGGCWGM",
-            "idx": "6",
+            "idx": "8",
             "alt": "STREME-3",
             "consensus": "CTGAGGCWGM",
             "len": 10,
             "evalue": "9.5e-004",
             "sites": 106,
-            "sig": "2.8e-007",
+            "sig": "3.0e-007",
             "pwm": [
               [
                 0.000406195, 0.891257, 0.0676016, 0.000406195, 4.8608e-10,
@@ -1694,8 +1479,123 @@
               0, 2, 2, 1, 2, 1.5, 0, 0, 1, 0, 0.5, 2, 2, 0, 1, 1, 1, 0.5, 0,
               2.5, 1.5
             ],
-            "spamo_html": "spamo_out_5/spamo.html",
-            "fimo_gff": "fimo_out_5/fimo.gff"
+            "spamo_html": "spamo_out_2/spamo.html",
+            "fimo_gff": "fimo_out_2/fimo.gff"
+          }, {
+            "prog": "centrimo",
+            "db": -2,
+            "id": "14-GGTGATGGGm1AGC",
+            "idx": "5",
+            "alt": "STREME-14",
+            "consensus": "14-GGTGATGGGm1AGC",
+            "len": 14,
+            "evalue": "1.2e-001",
+            "sites": 46,
+            "sig": "6.1e-007",
+            "pwm": [
+              [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.0303663, 0.00112156, 0.967422, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.967658, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.0293455, 1.17135e-06,
+                1.06038e-09, 1.06038e-09
+              ], [
+                0.967422, 0.00112156, 0.00112156, 0.0301308, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.00112156, 0.996667, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.0593882, 0.293759, 0.00112156, 0.23511, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.410518, 0.000100721, 1.17135e-06,
+                1.06038e-09, 1.06038e-09
+              ], [
+                0.205789, 0.0303663, 0.264603, 0.0301308, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.469007, 1.17135e-06,
+                1.06038e-09, 1.06038e-09
+              ], [
+                0.996667, 0.00112156, 0.00112156, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.000886108, 0.00112156, 0.996902, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ], [
+                0.0301308, 0.967658, 0.00112156, 0.000886108, 1.06038e-09,
+                1.06038e-09, 1.17135e-06, 0.000100721, 0.000100721,
+                1.17135e-06, 1.06038e-09, 1.06038e-09
+              ]
+            ],
+            "tomtom_matches": [
+              {
+                "db": 0,
+                "idx": "3",
+                "id": "MA0079.2",
+                "alt": "SP1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "2",
+                "id": "MA0079.1",
+                "alt": "SP1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE"
+              }
+            ],
+            "centrimo_total_sites": 155,
+            "centrimo_sites": [
+              0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+              1.33333, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+              1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.5, 1, 0.5, 0, 0, 0, 0.5, 0,
+              1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0.5, 0,
+              2, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 1, 0,
+              0, 1, 1, 0, 1.5, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0.5, 0, 0, 0,
+              0, 0, 0, 0, 1, 0, 0, 0.5, 0, 1, 0, 0, 2.5, 0, 2, 0, 0, 0, 0, 0,
+              1, 0, 0.5, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0.5,
+              1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 2, 0,
+              0.333333, 1, 0, 2, 0, 0, 0, 0, 0.5, 1, 0, 2, 1, 1, 0.5, 0, 1, 0,
+              0, 0, 2, 1, 0, 0, 1, 2, 0, 2, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+              1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 2, 0,
+              1, 0, 2, 0, 1, 2, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 2, 0.5, 0.5,
+              0, 0.5, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
+              1, 2, 0, 1, 0, 0.5, 0, 1, 0, 1, 0, 0, 0, 1, 0, 2, 1, 0, 0, 0, 0,
+              1, 0, 0.5, 0, 0, 1, 0, 0, 1, 0, 1, 0.5, 0, 0, 0, 0, 0.5, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0.5, 0.5, 0, 1, 0.5, 1, 2, 1,
+              0, 0.5, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0,
+              0, 1.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0, 1, 0, 0, 0,
+              0, 0, 1, 0, 2, 0, 0, 0, 0.333333, 0, 0, 0, 0, 0, 0, 0.5, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 1, 0, 0, 0, 0, 0
+            ],
+            "spamo_html": "spamo_out_3/spamo.html",
+            "fimo_gff": "fimo_out_3/fimo.gff"
           }, {
             "prog": "streme",
             "db": -2,
@@ -1826,19 +1726,19 @@
               0, 0, 0, 0.333333, 0, 0, 0, 0, 0, 0, 0.333333, 0, 0, 0, 0, 0, 1,
               0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0
             ],
-            "spamo_html": "spamo_out_6/spamo.html",
-            "fimo_gff": "fimo_out_6/fimo.gff"
+            "spamo_html": "spamo_out_4/spamo.html",
+            "fimo_gff": "fimo_out_4/fimo.gff"
           }, {
             "prog": "centrimo",
             "db": -2,
             "id": "2-CAGACAGCm1GCCAC",
-            "idx": "5",
+            "idx": "7",
             "alt": "STREME-2",
             "consensus": "CAGACAGCm1GCCAC",
             "len": 15,
             "evalue": "1.1e-005",
             "sites": 79,
-            "sig": "5.6e-006",
+            "sig": "6.0e-006",
             "pwm": [
               [
                 0.0165608, 0.982224, 0.000616441, 0.00048703, 5.82812e-10,
@@ -1938,19 +1838,114 @@
               0, 0, 0, 0, 1, 0.5, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5
             ],
-            "spamo_html": "spamo_out_7/spamo.html",
-            "fimo_gff": "fimo_out_7/fimo.gff"
+            "spamo_html": "spamo_out_5/spamo.html",
+            "fimo_gff": "fimo_out_5/fimo.gff"
           }, {
             "prog": "centrimo",
             "db": -2,
-            "id": "7-CCTAGTCACTG",
-            "idx": "10",
-            "alt": "STREME-7",
+            "id": "11-GCAGTGTTTTGGA",
+            "alt": "STREME-11",
+            "consensus": "11-GCAGTGTTTTGGA",
+            "len": 13,
+            "evalue": "3.0e-002",
+            "sites": 32,
+            "sig": "1.4e-005",
+            "pwm": [
+              [
+                0.0425684, 0.00158452, 0.954307, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.995624, 0.00158452, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.995291, 0.00158452, 0.00158452, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.00158452, 0.995624, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.00158452, 0.042901, 0.953975, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.00158452, 0.995624, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.00158452, 0.00158452, 0.995291, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.042901, 0.00158452, 0.953975, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.0425684, 0.00158452, 0.00158452, 0.953975, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.042901, 0.0842175, 0.871342, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.00125188, 0.042901, 0.954307, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.0838849, 0.00158452, 0.912991, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.000142297, 0.000142297,
+                1.65486e-06, 1.49808e-09, 1.49808e-09
+              ], [
+                0.871342, 0.042901, 0.042901, 0.00125188, 1.49808e-09,
+                1.49808e-09, 1.65486e-06, 0.0414588, 0.000142297, 1.65486e-06,
+                1.49808e-09, 1.49808e-09
+              ]
+            ],
+            "tomtom_matches": [],
+            "centrimo_total_sites": 143,
+            "centrimo_sites": [
+              0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0,
+              0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+              0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              2, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
+              0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0,
+              1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 1, 0,
+              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0,
+              1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0,
+              0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 3, 3, 2,
+              0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 1, 0, 1,
+              0, 0, 0, 0, 1, 4, 0, 2, 1, 0, 0, 1, 2, 2, 0, 0, 1, 0, 0, 0, 0,
+              0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0,
+              0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+              0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+              0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 0, 1, 0, 2, 0, 1, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0,
+              0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0,
+              1, 0, 0, 0, 0
+            ],
+            "spamo_html": "spamo_out_6/spamo.html",
+            "fimo_gff": "fimo_out_6/fimo.gff"
+          }, {
+            "prog": "centrimo",
+            "db": -2,
+            "id": "9-CCTAGTCACTG",
+            "idx": "14",
+            "alt": "STREME-9",
             "consensus": "CCTAGTCACTG",
             "len": 11,
             "evalue": "3.0e-002",
             "sites": 56,
-            "sig": "4.2e-005",
+            "sig": "4.4e-005",
             "pwm": [
               [
                 0.000590519, 0.997936, 0.000747428, 0.000590519, 7.06654e-10,
@@ -2045,149 +2040,12 @@
               1, 1, 0, 0, 0, 0, 0.5, 3, 1, 0, 0, 0, 1, 0, 2, 1, 1, 1, 2, 0, 0,
               0, 1, 1, 0, 1, 1, 0, 1, 0, 2, 1, 2, 0, 0, 1, 0, 0, 1, 1, 0, 0,
               2, 2, 0, 0, 1, 1, 1, 0, 0
-            ],
-            "spamo_html": "spamo_out_8/spamo.html",
-            "fimo_gff": "fimo_out_8/fimo.gff"
-          }, {
-            "prog": "centrimo",
-            "db": -2,
-            "id": "13-ATGACCCCTTCAGTC",
-            "idx": "4",
-            "alt": "STREME-13",
-            "consensus": "13-ATGACCCCTTCAGTC",
-            "len": 15,
-            "evalue": "1.2e-001",
-            "sites": 33,
-            "sig": "5.8e-004",
-            "pwm": [
-              [
-                0.961818, 0.00131451, 0.0355903, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.0695902, 0.00131451, 0.00131451, 0.893266, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.0343939, 0.000118048, 1.37286e-06,
-                1.2428e-09, 1.2428e-09
-              ], [
-                0.069605, 0.00131451, 0.927803, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.927542, 0.0355903, 0.0355903, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.962094, 0.0355903, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.72194, 0.00131451, 0.275468, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.99637, 0.00131451, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.0353144, 0.859266, 0.00131451, 0.103866, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.241468, 0.00131451, 0.75594, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.00131451, 0.00131451, 0.996094, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.99637, 0.00131451, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.996094, 0.00131451, 0.00131451, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.0695902, 0.241468, 0.687664, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.00131451, 0.00131451, 0.996094, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.000118048, 0.000118048,
-                1.37286e-06, 1.2428e-09, 1.2428e-09
-              ], [
-                0.00103855, 0.962094, 0.00131451, 0.00103855, 1.2428e-09,
-                1.2428e-09, 1.37286e-06, 0.0343939, 0.000118048, 1.37286e-06,
-                1.2428e-09, 1.2428e-09
-              ]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 1,
-                "idx": "11",
-                "id": "CCTTCC",
-                "alt": "GGAAGG"
-              }, {
-                "db": 0,
-                "idx": "6",
-                "id": "MA0163.1",
-                "alt": "PLAG1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0163.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0079.2",
-                "alt": "SP1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "5",
-                "id": "MA0140.1",
-                "alt": "Tal1::Gata1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "10",
-                "id": "MA0443.1",
-                "alt": "btd",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE"
-              }
-            ],
-            "centrimo_total_sites": 107,
-            "centrimo_sites": [
-              0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 1, 0,
-              0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0,
-              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1,
-              2, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1, 0, 0, 1, 1,
-              1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 3, 1,
-              1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 2, 0,
-              0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 0,
-              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-              1, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 1, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-              1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
-              0, 0, 0
-            ],
-            "spamo_html": "spamo_out_9/spamo.html",
-            "fimo_gff": "fimo_out_9/fimo.gff"
+            ]
           }, {
             "prog": "streme",
             "db": -2,
             "id": "4-CCATTACTA",
-            "idx": "7",
+            "idx": "9",
             "alt": "STREME-4",
             "consensus": "CCATTACTA",
             "len": 9,
@@ -2247,14 +2105,159 @@
                 "alt": "GGAAGG"
               }
             ],
-            "spamo_html": "spamo_out_10/spamo.html",
-            "fimo_gff": "fimo_out_10/fimo.gff"
+            "spamo_html": "spamo_out_7/spamo.html",
+            "fimo_gff": "fimo_out_7/fimo.gff"
           }, {
             "prog": "streme",
             "db": -2,
-            "id": "5-AGTAAACAAG",
-            "idx": "8",
+            "id": "5-CCCAAKCCARK",
+            "idx": "10",
             "alt": "STREME-5",
+            "consensus": "CCCAAKCCARK",
+            "len": 11,
+            "evalue": "3.6e-003",
+            "sites": 50,
+            "sig": "3.6e-003",
+            "pwm": [
+              [
+                0.000753385, 0.972502, 0.000953571, 0.0256178, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.000753385, 0.997366, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.000753385, 0.997366, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.823105, 0.175015, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.997166, 0.000953571, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.000753385, 0.025818, 0.374762, 0.598493, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.000753385, 0.997366, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.0504822, 0.897909, 0.025818, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 0.02495, 9.95904e-07,
+                9.01551e-10, 9.01551e-10
+              ], [
+                0.922573, 0.0755468, 0.000953571, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.424432, 0.000953571, 0.573688, 0.000753385, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ], [
+                0.000753385, 0.0506824, 0.399637, 0.548754, 9.01551e-10,
+                9.01551e-10, 9.95904e-07, 8.56348e-05, 8.56348e-05,
+                9.95904e-07, 9.01551e-10, 9.01551e-10
+              ]
+            ],
+            "tomtom_matches": [
+              {
+                "db": 0,
+                "idx": "1",
+                "id": "MA0039.2",
+                "alt": "Klf4",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "2",
+                "id": "MA0079.1",
+                "alt": "SP1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "5",
+                "id": "MA0140.1",
+                "alt": "Tal1::Gata1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "3",
+                "id": "MA0079.2",
+                "alt": "SP1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE"
+              }
+            ],
+            "spamo_html": "spamo_out_8/spamo.html",
+            "fimo_gff": "fimo_out_8/fimo.gff"
+          }, {
+            "prog": "streme",
+            "db": -2,
+            "id": "6-1AGATGG",
+            "idx": "11",
+            "alt": "STREME-6",
+            "consensus": "1AGATGG",
+            "len": 7,
+            "evalue": "5.7e-003",
+            "sites": 112,
+            "sig": "5.7e-003",
+            "pwm": [
+              [
+                0.297888, 0.000847029, 0.000847029, 0.00066921, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 0.699671, 8.84632e-07,
+                8.00822e-10, 8.00822e-10
+              ], [
+                0.948291, 0.000847029, 0.000847029, 0.0406976, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 0.00923954, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ], [
+                0.0227555, 0.000847029, 0.975574, 0.00066921, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ], [
+                0.91458, 0.000847029, 0.0616637, 0.0227555, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ], [
+                0.00066921, 0.000847029, 0.111374, 0.886955, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ], [
+                0.00066921, 0.000847029, 0.9385, 0.0598295, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ], [
+                0.0890433, 0.000847029, 0.863049, 0.0469066, 8.00822e-10,
+                8.00822e-10, 8.84632e-07, 7.60669e-05, 7.60669e-05,
+                8.84632e-07, 8.00822e-10, 8.00822e-10
+              ]
+            ],
+            "tomtom_matches": [
+              {
+                "db": 0,
+                "idx": "4",
+                "id": "MA0091.1",
+                "alt": "TAL1::TCF3",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0091.1&rm=present&collection=CORE"
+              }, {
+                "db": 1,
+                "idx": "11",
+                "id": "CCTTCC",
+                "alt": "GGAAGG"
+              }
+            ],
+            "spamo_html": "spamo_out_9/spamo.html",
+            "fimo_gff": "fimo_out_9/fimo.gff"
+          }, {
+            "prog": "streme",
+            "db": -2,
+            "id": "7-AGTAAACAAG",
+            "idx": "12",
+            "alt": "STREME-7",
             "consensus": "AGTAAACAAG",
             "len": 10,
             "evalue": "1.5e-002",
@@ -2330,163 +2333,72 @@
                 "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE"
               }
             ],
-            "spamo_html": "spamo_out_11/spamo.html",
-            "fimo_gff": "fimo_out_11/fimo.gff"
+            "spamo_html": "spamo_out_10/spamo.html",
+            "fimo_gff": "fimo_out_10/fimo.gff"
           }, {
             "prog": "streme",
             "db": -2,
-            "id": "6-1GAACCAAGRTGG",
-            "idx": "9",
-            "alt": "STREME-6",
-            "consensus": "1GAACCAAGRTGG",
+            "id": "8-CTGTRTTCCACWC",
+            "idx": "13",
+            "alt": "STREME-8",
+            "consensus": "CTGTRTTCCACWC",
             "len": 13,
             "evalue": "1.5e-002",
-            "sites": 37,
+            "sites": 47,
             "sig": "1.5e-002",
             "pwm": [
               [
-                0.114655, 0.0579874, 0.200253, 0.0293102, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 0.569246, 0.0284493,
-                1.03149e-09, 1.03149e-09
+                0.000735411, 0.973158, 0.00093082, 0.0250066, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.0293102, 0.0579997, 0.91163, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.00093082, 0.00093082, 0.997234, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.911413, 0.0579874, 0.0295392, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.0250066, 0.00093082, 0.948887, 0.0250066, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.7407, 0.0295392, 0.228701, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.00093082, 0.00093082, 0.997234, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.000861973, 0.854734, 0.00109101, 0.143115, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.413925, 0.00093082, 0.559969, 0.0250066, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.0293102, 0.968539, 0.00109101, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.0250066, 0.146663, 0.025202, 0.802959, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.854505, 0.0864479, 0.00109101, 0.0577583, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.00093082, 0.00093082, 0.997234, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.939861, 0.00109101, 0.0579874, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.997429, 0.00093082, 0.000735411, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.000861973, 0.00109101, 0.996987, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.997429, 0.00093082, 0.000735411, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.541488, 0.00109101, 0.45636, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.972963, 0.00093082, 0.00093082, 0.0250066, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.114667, 0.0295392, 0.00109101, 0.854505, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.000735411, 0.997429, 0.00093082, 0.000735411, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.0293102, 0.00109101, 0.968539, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
+                0.462467, 0.025202, 0.00093082, 0.511231, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ], [
-                0.0862065, 0.00109101, 0.911642, 0.000861973, 1.03149e-09,
-                1.03149e-09, 1.13945e-06, 9.79775e-05, 9.79775e-05,
-                1.13945e-06, 1.03149e-09, 1.03149e-09
-              ]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "6",
-                "id": "MA0163.1",
-                "alt": "PLAG1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0163.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "4",
-                "id": "MA0091.1",
-                "alt": "TAL1::TCF3",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0091.1&rm=present&collection=CORE"
-              }
-            ],
-            "spamo_html": "spamo_out_12/spamo.html",
-            "fimo_gff": "fimo_out_12/fimo.gff"
-          }, {
-            "prog": "streme",
-            "db": -2,
-            "id": "8-CTGTRTTCCACWCMC",
-            "idx": "11",
-            "alt": "STREME-8",
-            "consensus": "CTGTRTTCCACWCMC",
-            "len": 15,
-            "evalue": "3.0e-002",
-            "sites": 46,
-            "sig": "3.0e-002",
-            "pwm": [
-              [
-                0.000628928, 0.977045, 0.000796043, 0.0213858, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.0630757, 0.0215529, 0.914598, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.0421427, 0.000796043, 0.935531, 0.0213858, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.000796043, 0.0630667, 0.935364, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.374397, 0.000796043, 0.603277, 0.0213858, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.0213858, 0.270734, 0.0423098, 0.665425, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.000796043, 0.0630667, 0.935364, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.997801, 0.000796043, 0.000628928, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.977045, 0.0215529, 0.000628928, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.852327, 0.0423188, 0.0215529, 0.0836564, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.000628928, 0.977045, 0.000796043, 0.0213858, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.415847, 0.0215529, 0.0423098, 0.520145, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.0628996, 0.8109, 0.125427, 0.000628928, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.478542, 0.33305, 0.0215529, 0.166711, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 7.14881e-05,
-                8.31383e-07, 7.52617e-10, 7.52617e-10
-              ], [
-                0.0213858, 0.686358, 0.0630667, 0.208288, 7.52617e-10,
-                7.52617e-10, 8.31383e-07, 7.14881e-05, 0.0208284, 8.31383e-07,
-                7.52617e-10, 7.52617e-10
+                0.000735411, 0.851697, 0.146663, 0.000735411, 8.80041e-10,
+                8.80041e-10, 9.72143e-07, 8.35917e-05, 8.35917e-05,
+                9.72143e-07, 8.80041e-10, 8.80041e-10
               ]
             ],
             "tomtom_matches": [
@@ -2496,41 +2408,17 @@
                 "id": "MA0140.1",
                 "alt": "Tal1::Gata1",
                 "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "1",
-                "id": "MA0039.2",
-                "alt": "Klf4",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "7",
-                "id": "MA0270.1",
-                "alt": "AFT2",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "10",
-                "id": "MA0443.1",
-                "alt": "btd",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0443.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0079.2",
-                "alt": "SP1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE"
               }
             ],
-            "spamo_html": "spamo_out_13/spamo.html",
-            "fimo_gff": "fimo_out_13/fimo.gff"
+            "spamo_html": "spamo_out_11/spamo.html",
+            "fimo_gff": "fimo_out_11/fimo.gff"
           }, {
             "prog": "streme",
             "db": -2,
-            "id": "9-AGAGTGAACTC",
-            "idx": "12",
-            "alt": "STREME-9",
-            "consensus": "AGAGTGAACTC",
+            "id": "10-AGAGTGAACTC",
+            "idx": "1",
+            "alt": "STREME-10",
+            "consensus": "10-AGAGTGAACTC",
             "len": 11,
             "evalue": "3.0e-002",
             "sites": 43,
@@ -2591,95 +2479,73 @@
                 "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0035.2&rm=present&collection=CORE"
               }
             ],
-            "spamo_html": "spamo_out_14/spamo.html",
-            "fimo_gff": "fimo_out_14/fimo.gff"
+            "spamo_html": "spamo_out_12/spamo.html",
+            "fimo_gff": "fimo_out_12/fimo.gff"
           }, {
             "prog": "streme",
             "db": -2,
-            "id": "10-ACAGCTTCTGGGAm",
-            "idx": "1",
-            "alt": "STREME-10",
-            "consensus": "10-ACAGCTTCTGGGAm",
-            "len": 14,
-            "evalue": "3.0e-002",
-            "sites": 42,
-            "sig": "3.0e-002",
+            "id": "12-CATAGGGAA",
+            "idx": "3",
+            "alt": "STREME-12",
+            "consensus": "12-CATAGGGAA",
+            "len": 9,
+            "evalue": "3.4e-002",
+            "sites": 45,
+            "sig": "3.4e-002",
             "pwm": [
               [
-                0.858574, 0.00106058, 0.139335, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.149666, 0.788632, 0.0308673, 0.0306279, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.803361, 0.19477, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.996612, 0.00114006, 0.00114006, 0.000900727, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.996848, 0.00106058, 0.00106058, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.000900727, 0.00114006, 0.00114006, 0.996612, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.00106058, 0.914071, 0.0838383, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.996612, 0.00114006, 0.00114006, 0.000900727, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.997071, 0.00106058, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.090121, 0.00114006, 0.907631, 0.000900727, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.0287154, 0.00106058, 0.969193, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.0306279, 0.00114006, 0.937397, 0.0306279, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.00106058, 0.0563822, 0.941527, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.0306279, 0.00114006, 0.95479, 0.0132343, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.0284927, 0.914106, 0.0563702, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
+                0.966885, 0.00114006, 0.00114006, 0.0306279, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ], [
-                0.000837933, 0.00106058, 0.00106058, 0.996848, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
-              ], [
-                0.000837933, 0.00106058, 0.997071, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
-              ], [
-                0.166887, 0.00106058, 0.775713, 0.0561475, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
-              ], [
-                0.111457, 0.00106058, 0.886452, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
-              ], [
-                0.747817, 0.084037, 0.167115, 0.000837933, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 9.52451e-05, 9.52451e-05,
-                1.10767e-06, 1.00273e-09, 1.00273e-09
-              ], [
-                0.0284927, 0.416044, 0.0563822, 0.0561595, 1.00273e-09,
-                1.00273e-09, 1.10767e-06, 0.442824, 9.52451e-05, 1.10767e-06,
-                1.00273e-09, 1.00273e-09
+                0.996612, 0.00114006, 0.00114006, 0.000900727, 1.07787e-09,
+                1.07787e-09, 1.19068e-06, 0.000102383, 0.000102383,
+                1.19068e-06, 1.07787e-09, 1.07787e-09
               ]
             ],
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "4",
-                "id": "MA0091.1",
-                "alt": "TAL1::TCF3",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0091.1&rm=present&collection=CORE"
+                "idx": "6",
+                "id": "MA0163.1",
+                "alt": "PLAG1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0163.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "8",
-                "id": "MA0300.1",
-                "alt": "GAT1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0300.1&rm=present&collection=CORE"
+                "idx": "0",
+                "id": "MA0035.2",
+                "alt": "Gata1",
+                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0035.2&rm=present&collection=CORE"
               }
-            ],
-            "spamo_html": "spamo_out_15/spamo.html",
-            "fimo_gff": "fimo_out_15/fimo.gff"
+            ]
           }
         ],
         "groups": [
@@ -2754,12 +2620,10 @@
               "motif": 13,
               "rc": false,
               "offset": 0
-            }
-          ], [
-            {
+            }, {
               "motif": 14,
-              "rc": false,
-              "offset": 0
+              "rc": true,
+              "offset": 1
             }
           ], [
             {
@@ -2795,6 +2659,10 @@
             {
               "motif": 20,
               "rc": false,
+              "offset": 1
+            }, {
+              "motif": 21,
+              "rc": false,
               "offset": 0
             }
           ]
@@ -2802,7 +2670,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.2.0";
+var site_url = "http://meme-suite.org";
 </script>
     <script>
 /*
@@ -9779,14 +9647,14 @@ table.navigation * td
     <div class="pop_content" id="pop_other_prog">
       <p>This lists links to related content, which may include:
         <ul>
-          <li>Motif Spacing Analysis--SpaMo results using this motif as
+          <li>Motif Spacing Analysis--SpaMo results using this <b>discovered</b> motif as
 		the "primary" motif, and each of the discovered motifs and
 		motifs in any motif databases specified to MEME-ChIP as 
 		potential "secondary" motifs.  SpaMo reports the secondary
 		motifs whose occurrences are enriched at particular distances relative
 		to the primary motif's occurrences in the input sequences.
 	  <li>Motif Sites in GFF3--FIMO results showing the positions of occurrences
-		of this motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
+		of this <b>discovered</b> motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
 		format.  If the input sequences to MEME-ChIP have FASTA headers following
 		the UCSC style ("chromosome_name:starting_position-ending_position"),
 		and the chromosome names are in UCSC (not ENSEMBL) format,
@@ -9807,7 +9675,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="http://localhost:8080/meme_5.2.0/doc/meme-chip-output-format.html">http://localhost:8080/meme_5.2.0/doc/meme-chip-output-format.html</a>.<br>
+      <a href="http://meme-suite.org/doc/meme-chip-output-format.html">http://meme-suite.org/doc/meme-chip-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="http://meme-suite.org">http://meme-suite.org</a>.
     </p>

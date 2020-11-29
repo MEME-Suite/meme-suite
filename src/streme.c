@@ -2373,7 +2373,11 @@ Model *find_best_model(
 
   if (final_model != NULL) {
     // Copy the seed into the model so it can be freed later.
-    final_model->seed = (Uchar *)strndup((char *)final_model->seed, final_model->width);
+    int w = final_model->width;
+    final_model->seed = (Uchar *)strndup((char *)final_model->seed, w);
+    // Set the seed last character to '*' if it is a separator or it runs off the end
+    // of the last positive sequence due to the width increasing by +1 for palindrome.
+    if (final_model->is_palindromic && final_model->seed[w-1] == SEPARATOR) final_model->seed[w-1] = '*';
     final_model->elapsed_time = getruntime();
 
     // Print progress: final model

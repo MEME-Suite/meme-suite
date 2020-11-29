@@ -591,7 +591,7 @@
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        <a href="@SITE_URL@/doc/meme.html">@SITE_URL@/doc/meme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>

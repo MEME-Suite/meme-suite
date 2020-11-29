@@ -465,7 +465,7 @@
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        <a href="@SITE_URL@/doc/streme.html">@SITE_URL@/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>

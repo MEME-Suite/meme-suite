@@ -22,23 +22,49 @@
         <li><b>New Features and Enhancements</b>
           <ul>
 	    <li>MEME-CHIP: 
-                Replaced DREME with STREME.
-		Moved -meme-minw, -meme-maxw to -minw and -maxw.
-		Made width defaults [6,15] (from [6,30]).
-		Reduce maximum allowed width to 30 (from 300).
-		Change default -order from 1 to 2.
-		Create Markov model from the control sequences if given, not the primary sequences.
-		Change -norc to -dna2rna and change its behavior to passing the -rna
-		option to STREME and MEME, which causes them to output RNA motifs.  CentriMo and SpaMo will display
+              <ul>
+                <li>STREME now replaces DREME in the MEME-CHIP pipeline.
+		<li>The maximum allowed motif width is reduced to 30 (from 300).
+		<li>The motif width search range now defaults to [6,15] (from [6,30]).
+		<li>The motif width options are now -minw and -maxw (were -meme-minw and -meme-maxw),
+		and the minimum and maximum widths apply to motifs found by both MEME and STREME.
+		<li>The default for the Markov model order option (-order) is raised from 1 to 2.
+		<li>The Markov model is now created from the control sequences if given, not the primary sequences.
+		<li>The -norc option is replaced by the -dna2rna option, which causes 
+		STREME and MEME to output RNA motifs given DNA sequence given DNA sequences.  CentriMo and SpaMo will display
 		the DNA sequences as RNA; FIMO shows the sequences as DNA even when the motifs are RNA.
+		<li>SpaMo and FIMO are now only run on motifs discovered by MEME and STREME (not on motifs
+		from the motif database(s), which saves lots of time.  
+		The user can perform a separate SpaMo analysis using any motif later, if desired.
+              </ul>
+            </li>
 	    <li>MEME-CHIP web server: 
-                Default background model order is now 2nd order (was 1st order).
-		Width range is now under Universal options (not MEME options).
-		Removed Universal option "Scan both DNA strands" and now a checkbox
+              <ul>
+                <li>The default background model order is now 2nd order (was 1st order).
+		<li>The width range option is now under Universal options (was under MEME options).
+		<li>The Universal option "Scan both DNA strands" has been removed, and now a checkbox
 		appears when you input DNA sequences: "Convert DNA sequences to RNA?".
-
+		<li>You may now specify that MEME find 0 motifs, and STREME find 0 motifs,
+		so only CentriMo will run, followed by a clustering of enriched motifs.
+              </ul>
+            </li>
 	    <li>STREME: Added the "Sites" column to the HTML output to make it more like MEME output.
-		Fixed bugs in links to TEXT and XML outputs in the streme template.
+            </li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li>STREME: fixed bugs in links to TEXT and XML outputs in the template HTML output.
+	    <li>STREME: fixed rare bug when palindrome went past end of seed.
+	    <li>STREME: fixed globals in header that were not declared extern.
+	    <li>ENR: fixed typo in documentation.
+	    <li>MEME-CHIP webserver: fixed bug where the the control sequence disappeared after page refresh.
+	    <li>General: Added charset=UTF-8 to etc/job_status.tmpl to stop Firefox console warnings.
+	    <li>General: Fixed duplicate variable declarations that caused compile failure with GCC v10.
+	    <li>General: Added -fno-common to CFLAGS so that variables not declared
+		"extern" in .h files will cause an error with MacOS compilers, as
+		the do with GCC v10.
+	    <li>General: Fixed bug in SameSite attribute of Google Analytics cookies.
           </ul>
       </ul>
     </p>

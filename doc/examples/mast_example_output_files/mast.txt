@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.1.0 (Release date: Wed Oct 09 15:58:02 2019 -0700)
+	MAST version 5.3.0 (Release date: Wed Nov 25 19:19:29 2020 -0800)
 
 	For further information on how to interpret these results please access http://meme-suite.org.
 	To get a copy of the MAST software please access http://meme-suite.org.
@@ -23,7 +23,7 @@ REFERENCE
 DATABASE AND MOTIFS
 ********************************************************************************
 	DATABASE adh.faa (peptide)
-	Last updated on Wed Oct  2 16:55:32 2019
+	Last updated on Sun Mar  1 14:58:12 2020
 	Database contains 33 sequences, 9996 residues
 
 	MOTIFS adh.meme (peptide)
@@ -871,7 +871,7 @@ CSGA_MYXXA
 ********************************************************************************
 
 
-CPU: Newton-2.local
-Time 0.028 secs.
+CPU: Timothys-Mac-Mini.local
+Time 0.019 secs.
 
 mast -oc mast_example_output_files -dl http://www.uniprot.org/uniprot/?query=SEQUENCEID&sort=score adh.meme adh.faa

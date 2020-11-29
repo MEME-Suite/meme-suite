@@ -126,6 +126,9 @@ EXAMPLE_OUTPUT_FILES = \
   meme_example_output_files/logo_rc3.png \
   meme_example_output_files/logo2.png \
   memechip_example_output_files/background \
+  memechip_example_output_files/streme_out/streme.xml \
+  memechip_example_output_files/streme_out/streme.txt \
+  memechip_example_output_files/streme_out/streme.html \
   memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png \
   memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
   memechip_example_output_files/dreme_out/dreme.xml \
@@ -149,6 +152,9 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/spamo_out_6/spamo.html \
   memechip_example_output_files/spamo_out_1/spamo.tsv \
   memechip_example_output_files/spamo_out_1/spamo.html \
+  memechip_example_output_files/streme_tomtom_out/tomtom.html \
+  memechip_example_output_files/streme_tomtom_out/tomtom.xml \
+  memechip_example_output_files/streme_tomtom_out/tomtom.tsv \
   memechip_example_output_files/meme_tomtom_out/tomtom.html \
   memechip_example_output_files/meme_tomtom_out/tomtom.xml \
   memechip_example_output_files/meme_tomtom_out/tomtom.tsv \
