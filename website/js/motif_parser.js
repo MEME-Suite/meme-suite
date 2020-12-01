@@ -2157,7 +2157,8 @@ MotifParser.prototype._process_blob2 = function (blob) {
   reader.onload = function(e) {
     "use strict";
     var parser, parseErrorNS, doc;
-    console.log("File is loaded, now attempting to parse as XML");
+    console.log("File is loaded, now attempting to parse as XML.\n" +
+      "This will throw an XML parsing error which can be safely ignored.\n");
     parser = new DOMParser();
     // this produces a warning about invalid XML, it can be safely ignored.
     // IE throws an error when the syntax is wrong so we have to put a try block

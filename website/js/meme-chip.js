@@ -206,15 +206,15 @@ function on_ch_sequences() {
 
 function check_rna(sequence_alphs, motif_alphs) {
   "use strict";
-  var dna2rna = $("dna2rna").checked && (sequence_alphs == "DNA");
+  var dna2rna = $("dna2rna").checked && (sequence_alphs[0] == "DNA");
   var centrimo_local = $("centrimo_local").checked;
   // Uncheck dna2rna if the sequences aren't DNA.
   $("dna2rna").checked = dna2rna;
   // Will find RNA motifs?
-  if (sequence_alphs == "RNA" || dna2rna) {
+  if (sequence_alphs[0] == "RNA" || dna2rna) {
     // Will the discovered motifs be RNA but the database motifs are not?
-    if (motif_alphs != "RNA") {
-      alert("MEME and STREME will discover RNA motifs but your motif database contains " + motif_alphs + " motifs.\n"
+    if (motif_alphs[0] != "RNA") {
+      alert("MEME and STREME will discover RNA motifs but your motif database contains '" + motif_alphs[0] + "' motifs.\n"
 	 + "Please select (or upload) an RNA motif database.");
       return false;
     }
@@ -225,6 +225,14 @@ function check_rna(sequence_alphs, motif_alphs) {
 	toggle_class($('centrimo_opts'), 'expanded', true);
       }
     }
+  } else if (sequence_alphs[0].name == "DNA" && motif_alphs[0].name == "RNA") {
+    alert("MEME and STREME will discover 'DNA' motifs but your motif database contains 'RNA' motifs.\n"
+       + "Please select (or upload) a 'DNA' motif database or check the 'Convert DNA to RNA' option.");
+    return false;
+  } else if (sequence_alphs[0].name != motif_alphs[0].name && sequence_alphs[0].like != motif_alphs[0].like) {
+    alert("MEME and STREME will discover '" + sequence_alphs[0] + "' motifs but your motif database contains '" + motif_alphs[0] + "' motifs.\n"
+       + "Please select (or upload) a '" + motif_alphs[0] + "' motif database.");
+    return false;
   }
   return true;
 }

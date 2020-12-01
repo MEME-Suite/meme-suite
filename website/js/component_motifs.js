@@ -643,7 +643,7 @@ MotifInput.prototype._file_motif_meta = function (info) {
   }
   // TODO this is for debugging, it can be removed later
   if (window.console && console.log) {
-    console.log("version: " + info.version + " alphabet: " + info.alphabet + " norc: " + info.norc + " background: " + JSON.stringify(info.background));
+    //console.log("version: " + info.version + " alphabet: " + info.alphabet + " norc: " + info.norc + " background: " + JSON.stringify(info.background));
   }
 };
 
@@ -656,7 +656,7 @@ MotifInput.prototype._file_motif = function (motif) {
   this.file_motifs.push(motif);
   // TODO this is for debugging, it can be removed later
   if (window.console && console.log) {
-    console.log("motif id: " + motif.id);
+    //console.log("motif id: " + motif.id);
   }
 };
 
