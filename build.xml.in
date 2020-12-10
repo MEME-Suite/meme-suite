@@ -6,6 +6,7 @@
 
   <property file="MemeSuite.properties"/>
     <echo message="catalina home ${catalina.home}"/>
+    <echo message="catalina base ${catalina.base}"/>
 
   <target name="check_prop">
     <fail message="Make sure that catalina.home points to a valid Tomcat installation">
@@ -265,13 +266,13 @@
     <!-- install the fasta-indexer.jar -->
     <copy file="fasta-indexer.jar" todir="${lib.dir}/java" preservelastmodified="true"/>
     <!-- install the SQLite library -->
-    <copy todir="${catalina.home}/lib" preservelastmodified="true">
+    <copy todir="${catalina.base}/lib" preservelastmodified="true">
       <fileset dir="@MYHOME@/website/lib">
         <include name="sqlite-jdbc-*.jar"/>
       </fileset>
     </copy>
     <!-- install the WAR file -->
-    <copy file="meme_${version}.war" todir="${catalina.home}/webapps" preservelastmodified="true"/>
+    <copy file="meme_${version}.war" todir="${catalina.base}/webapps" preservelastmodified="true"/>
   </target>
 
 

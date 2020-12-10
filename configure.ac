@@ -445,13 +445,13 @@ AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"])
 AC_ARG_ENABLE(
     webservice,
     [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
-    [ if test "" = "$CATALINA_HOME"; then
+    [ if test "" = "$CATALINA_BASE"; then
         AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base apache-tomcat directory.)
       else
         case $enableval in
-          yes       ) OPAL_DEPLOY="$CATALINA_HOME/deploy";;
+          yes       ) OPAL_DEPLOY="$CATALINA_BASE/deploy";;
           [/]*      ) OPAL_DEPLOY=$enableval;;
-          *         ) OPAL_DEPLOY="$CATALINA_HOME/$enableval";;
+          *         ) OPAL_DEPLOY="$CATALINA_BASE/$enableval";;
         esac
       fi
     ],OPAL_DEPLOY="")
@@ -704,6 +704,7 @@ AC_SUBST(LIBEXSLT_LIBS)
 AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
 AC_SUBST(OPAL_DEPLOY)
+AC_SUBST(CATALINA_BASE)
 AC_SUBST(CATALINA_HOME)
 
 AC_CONFIG_FILES([Makefile \
