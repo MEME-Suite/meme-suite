@@ -12,6 +12,7 @@ SUBDIRS = src scripts tests doc etc website
 
 SEDSPEC = \
   -e 's%@catalina.home@%$(CATALINA_HOME)%' \
+  -e 's%@catalina.base@%$(CATALINA_BASE)%' \
   -e 's%@version@%$(VERSION)%' \
   -e 's%@site.url@%${URL}%' \
   -e 's%@site.services@%$(OPAL_URL)%' \
