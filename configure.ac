@@ -804,7 +804,7 @@ echo \
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  SOURCE URL:		      ${SRC_URL}
+  SOURCE URL:		      ${SOURCE_URL}
   WEBSITE URL:                ${URL}
   ALTERNATE WEBSITE URL:      ${ALT_URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
