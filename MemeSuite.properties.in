@@ -1,5 +1,6 @@
 #Auto generated file
 catalina.home = @catalina.home@
+catalina.base = @catalina.base@
 version = @version@
 site.url = @site.url@
 site.services = @site.services@
