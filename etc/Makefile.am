@@ -56,7 +56,9 @@ SOURCE_ETC_FILES = \
   meme_template.html.in \
   momo_template.html.in \
   meme-chip_template.html.in \
+  xstreme_template.html.in \
   momo_template.html.in \
+  sea_template.html.in \
   spamo_template.html.in \
   streme_template.html.in \
   tomtom_template.html.in \
@@ -112,11 +114,17 @@ NORMAL_ETC_FILES = \
   memechip_icon.png \
   meme-chip_template.css \
   meme-chip_template.js \
+  xstreme_template.css \
+  xstreme_template.js \
+  xstreme_icon.png \
   motif_logo.js \
   new_icon.png \
   prior1.plib \
   prior30.plib \
   simple-shared-doc.js \
+  sea_icon.png \
+  sea_template.css \
+  sea_template.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.css \
@@ -148,8 +156,10 @@ BUILT_ETC_FILES = \
   meme_template.html \
   momo_template.html \
   meme-chip_template.html \
+  xstreme_template.html \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \
+  sea_template.html \
   spamo_template.html \
   streme_template.html \
   tomtom_template.html \

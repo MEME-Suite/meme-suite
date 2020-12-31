@@ -57,7 +57,6 @@ USELESS_PROGS = \
 PROGS = \
   ame \
   centrimo \
-  enr \
   fimo \
   glam2 \
   glam2scan \
@@ -65,6 +64,7 @@ PROGS = \
   mast \
   mcast \
   momo \
+  sea \
   streme \
   spamo \
   tgene \
@@ -494,9 +494,9 @@ streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-enr_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-enr_LDADD = libcommon.la $(LIBXML2_LIBS)
-enr_SOURCES = enr.c fisher_exact.c 
+sea_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+sea_LDADD = libcommon.la $(LIBXML2_LIBS)
+sea_SOURCES = sea.c fisher_exact.c 
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 

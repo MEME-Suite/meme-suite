@@ -90,7 +90,7 @@ span.experimental {
   font-variant: small-caps;
   padding: 1px;
   border: 1px solid red;
-  color: red;
+  color: #FF0000;
   font-size: xx-small;
   vertical-align: middle;
 }
@@ -755,4 +755,8 @@ td.ctr {
 
 div.deprecated {
   opacity: 0.5;
+}
+
+span.deprecated {
+  color: #FF0000;
 }

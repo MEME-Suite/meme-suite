@@ -112,11 +112,11 @@ static void usage(char *format, ...) {
     "    [-tag <text>]       the text to append to the name of shuffled\n"
     "                         sequences; default: \"_shuf\".\n"
     "    [-seed <num>]       the seed to the random number generator.\n"
-    "    [-help]             display this help message.\n"
-    "    \nShuffles FASTA sequences maintaining k-mers.\n"
-    "    \nNote: if the sequences contain aliases (for example soft masked sequence)\n"
-    "    then specifying the alphabet will ensure a better shuffle.\n"
-    "    \nReads the sequence file or stdin if \"-\" is specified.\n"
+    "    [-help]             display this help message.\n\n"
+    "    Shuffles FASTA sequences maintaining k-mers.\n\n"
+    "    Note: if the sequences contain aliases (for example soft masked sequence)\n"
+    "    then specifying the alphabet will ensure a better shuffle.\n\n"
+    "    Reads the sequence file or stdin if \"-\" is specified.\n"
     "    Writes standard output if a output file is not specified.\n";
   if (format) {
     va_start(argp, format);

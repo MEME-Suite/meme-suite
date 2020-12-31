@@ -64,10 +64,8 @@ void freemultiseq(
   ) {
     if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
-  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE_TLB(multiseq->sequence);
   free(multiseq->sequence);
   FREESPACE_TLB(multiseq->rcsequence);
-  //if (multiseq->alph) alph_release(multiseq->alph);
   if (multiseq->background) free(multiseq->background);
   if (multiseq->lcbp) free(multiseq->lcbp);
   if (multiseq->seqstarts) free(multiseq->seqstarts);

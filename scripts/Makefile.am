@@ -91,8 +91,6 @@ PYTHON3_LIB = \
   hypergeometric_py3.py \
   sequence_py3.py
 
-
-
 pythonlibdir=$(memelibdir)/python
 pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
@@ -131,6 +129,7 @@ BUILT_UTILS = \
   meme-chip_html_to_tsv \
   meme-rename \
   meme_xml_to_html \
+  xstreme_html_to_tsv \
   nmica2meme \
   priority2meme \
   psp-gen \
@@ -146,7 +145,8 @@ BUILT_UTILS = \
   transfac2meme \
   uniprobe2meme
 
-PROGS = meme-chip
+PROGS = meme-chip \
+  xstreme
 
 PROGS += dreme
 BUILT_UTILS += \

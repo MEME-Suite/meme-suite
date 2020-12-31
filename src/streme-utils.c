@@ -3,32 +3,47 @@
 //
 // Create a 0-order background model (frequencies) and
 // higher-order background model (log conditional probabilities)
-// from all the *negative* sequences and store them in the multiseq object.
+// from all the *control* sequences and store them in the multiseq object.
 //
 void set_multiseq_background(
   STREME_OPTIONS_T *options,
   Multiseq *multiseq,
   ALPH_T *alph,
-  BOOL do_rc
+  BOOL do_rc,
+  ARRAY_T *back			// MEME-style background model (or NULL)
 ) {
   int i;
   Uint alen = alph_size_core(alph);
 
-  //
-  // Create a MEME-style higher-order background from the positive sequences.
-  // Rereads the negative sequence file.
-  //
-  // Get the tuple frequencies.
-  int order = options->kmer-1;
-  ARRAY_T *back = get_markov_from_sequences(
-    options->negfile ? options->negfile : options->posfile,	// all the negative sequences
-    &order,
-    MEME_BG_PRIOR,
-    alph,
-    options->alph_file,
-    options->alphabet_type,
-    do_rc
-  );
+  int order = options->order;
+  if (back != NULL) {
+    // SEA: Use background from motifs or uniform.
+    DEBUG_FMT(NORMAL_VERBOSE, "# Background model from %s.\n", options->bfile);
+  } else if (options->bfile) {
+    // Read in the MEME-style background model.
+    DEBUG_FMT(NORMAL_VERBOSE, "# Background model by --bfile %s\n", options->bfile);
+    back = load_markov_model(options->alph, &order, options->bfile);
+    if (order < options->order) {
+       DEBUG_FMT(NORMAL_VERBOSE, "# Warning: Background order %d requested but the given --bfile is only order %d;\n",
+        options->order, order);
+      DEBUG_FMT(NORMAL_VERBOSE,  "#          Setting --order to %d\n", order);
+      options->order = order;
+    }
+  } else {
+    // Create a MEME-style higher-order background from the control sequences.
+    // Rereads the negative sequence file.
+    DEBUG_MSG(NORMAL_VERBOSE, "# Estimating background model from control sequences.\n");
+    back = get_markov_from_sequences(
+      options->negfile ? options->negfile : options->posfile,	// all the negative sequences
+      &order,
+      MEME_BG_PRIOR,
+      alph,
+      options->alph_file,
+      options->alphabet_type,
+      do_rc
+    );
+  }
+
   //
   // Convert tuple probabilities to conditionals: if word ending at i is "wa"
   //   back[i] = Pr(a | w)
@@ -36,6 +51,7 @@ void set_multiseq_background(
   for (i = 0; i < bsize; i += alen) {
     normalize_subarray(i, alen, 1e-7, back);
   }
+
   //
   // Save 0-order background model.
   //
@@ -43,6 +59,7 @@ void set_multiseq_background(
   for (i = 0; i < alen ; i++) {
     multiseq->background[i] = get_array_item(i, back);
   }
+
   //
   // Convert from ARRAY to array of double log_2 values for speed.
   //
@@ -115,6 +132,7 @@ void shuffle_multiseq(
 // Read in positive and negative sequences.
 // Non-core letters are converted to SEPARATOR.
 // Create negative sequences by shuffling in none given.
+// Read or create the background model.
 //
 // Returns a Multiseq object containing:
 //	Pos
@@ -127,18 +145,23 @@ Multiseq *read_pos_neg_seqs(
   STREME_OPTIONS_T *options,
   BOOL do_rc,				// append reverse complement of pos+neg sequences
 					// negative sequences by shuffling positive sequences
-  Multiseq **test_multiseq_ptr		// hold-out set
+  ARRAY_T *background,                  // IN MEME-style background model
+  Multiseq **test_multiseq_ptr		// OUT hold-out set
 ) {
   char *posfile = options->posfile;	// name of FASTA file with positive sequences
   char *negfile = options->negfile; 	// name of FASTA file with negative sequences or NULL
   ALPH_T *alph = options->alph;		// the sequence alphabet
   Uint alen = alph_size_core(alph);	// length of alphabet
-  BOOL is_rna = (options->alphabet_type == Rna);
-  int kmer = options->kmer;		// shuffle preserving k-mer frequences if creating
+  ALPHABET_T alphabet_type = options->alphabet_type;
+  int order = options->order;		// shuffle using m-order shuffle
   double hofract = options->hofract;	// size of test set
   int minwidth = options->minwidth;	// mininum motif width
   int maxtotallength = options->totallength;	// truncate each each sequence set (+/-) to this length
   Multiseq *multiseq=NULL, *test_multiseq=NULL, *negmultiseq=NULL, *test_negmultiseq=NULL;
+
+  // Convert DNA to RNA?
+  BOOL is_rna = (alphabet_type == Rna || (alphabet_type == Custom && alph_check(alph, RNA)));
+  if (is_rna) DEBUG_MSG(NORMAL_VERBOSE, "# NOTE: Will convert any DNA sequences to RNA.\n");
 
   // Read in the positive sequences.
   if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
@@ -198,21 +221,20 @@ Multiseq *read_pos_neg_seqs(
       DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences \"%s\" - training: %d hold-out: %d\n", 
 	negfile, negmultiseq->numofsequences, test_negmultiseq ? test_negmultiseq->numofsequences : 0);
     } else {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positive sequences (kmer=%d) - training: %d hold-out: %d\n",
-	kmer, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
+      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positive sequences (%d-order) - training: %d hold-out: %d\n",
+	order, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
     }
   }
   
   // Shuffle the negative sequences if they are the positive sequences.
   if (negfile == posfile) {
-    shuffle_multiseq(negmultiseq, kmer, SEPARATOR);
-    if (test_multiseq) shuffle_multiseq(test_negmultiseq, kmer, SEPARATOR);
+    shuffle_multiseq(negmultiseq, order+1, SEPARATOR);
+    if (test_multiseq) shuffle_multiseq(test_negmultiseq, order+1, SEPARATOR);
   }
 
-  // Create background model from ALL the negative sequences.
-  set_multiseq_background(options, multiseq, alph, do_rc);
+  // Create background model from ALL the control sequences unless it was passed in.
+  set_multiseq_background(options, multiseq, alph, do_rc, background);
   if (test_multiseq) {
-    // Set the background model in the test set from ALL the positive sequences.
     test_multiseq->bg_order = multiseq->bg_order;
     test_multiseq->background = multiseq->background;
     test_multiseq->lcbp = multiseq->lcbp;
@@ -503,6 +525,7 @@ void score_model_pssm(
   Uint unbiased_pos_count=0, unbiased_neg_count=0;
   double dtc_sum=0, unbiased_dtc_sum=0, best_dtc_sum=0;
   double best_log_pvalue=0, best_score_threshold=0;
+  Uint n_thr_tested = 0;
   for (i=0; i<nsites; i++) {
     // The score check below favors more specific motifs by requiring
     // that the log-odds score be greater than DEFAULT_OPTSCORE.
@@ -533,6 +556,7 @@ void score_model_pssm(
       ) {
         GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0.0, dtc_sum, w, avg_poslen, 
           "score_model_pssm", options->pv_cache, options->cache_length);
+        n_thr_tested++;
       }
     } else if (objfun == DE) {
       // DE:
@@ -553,6 +577,7 @@ void score_model_pssm(
         int cache_length = (is_ho) ? 0 : options->cache_length;
 	GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, 
           "score_model_pssm", cache, cache_length);
+        n_thr_tested++;
       }
     } // p-value
 
@@ -588,6 +613,7 @@ void score_model_pssm(
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 
       best_dtc_sum, w, avg_poslen, "score_model_pssm (train)", options->pv_cache, options->cache_length);
     model->train_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1) : -1;
+    model->n_thr_tested = n_thr_tested > 0 ? n_thr_tested : 1;
   }
 
   // Free space.

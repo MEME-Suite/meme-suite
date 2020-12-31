@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME ChIP</title>
+    <title>MEME-ChIP</title>
     <script src="meme-chip_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -84,7 +84,7 @@
       sorted in order of significance of the motif according to the 
       particular motif discovery (e.g., MEME) or motif enrichment 
       (e.g., CentriMo) program that reported it.</p>
-      <p>To cluster the motifs MEME ChIP does the following:</p>
+      <p>To cluster the motifs MEME-ChIP does the following:</p>
       <ol>
         <li>Start with no groups and all significant reported motifs.</li>
         <li>Run TOMTOM with all significant reported motifs to determine 

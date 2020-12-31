@@ -76,8 +76,8 @@ double getlasttime(void);
 // Prior for creating higher-order background model.
 #define MEME_BG_PRIOR 1
 
-// Maximum allowed kmer size.
-#define MAX_KMER 6
+// Maximum allowed order.
+#define MAX_ORDER 5
 
 // Size for switching from list to bit table.
 #define LISTSIZE 200
@@ -111,10 +111,10 @@ typedef enum {NONE, ZOOPS, PASSING} SAVE_MATCHES_T;
 
 DEXTERN(OBJFUN_T, DEFAULT_OBJFUN, DE);
 DEXTERN(int, DEFAULT_ALPHABET_TYPE, Dna);
-DEXTERN(int, DEFAULT_DNA_KMER, 3);
-DEXTERN(int, DEFAULT_RNA_KMER, 3);
-DEXTERN(int, DEFAULT_PROT_KMER, 1);
-DEXTERN(int, DEFAULT_CUSTOM_KMER, 1);
+DEXTERN(int, DEFAULT_DNA_ORDER, 2);
+DEXTERN(int, DEFAULT_RNA_ORDER, 2);
+DEXTERN(int, DEFAULT_PROT_ORDER, 0);
+DEXTERN(int, DEFAULT_CUSTOM_ORDER, 0);
 DEXTERN(int, DEFAULT_MINWIDTH, 8);
 DEXTERN(int, DEFAULT_MAXWIDTH, 15);
 DEXTERN(int, DEFAULT_NEVAL, 25);
@@ -420,6 +420,12 @@ typedef struct {
   double score_threshold;			// best threshold for separating pos and neg sites
   double train_log_pvalue;			// best p-value on training set
   double train_ratio;				// ratio of positive to negative counts on training set
+  // Only used by SEA 
+  Uint n_thr_tested;				// number of score thresholds tested
+  double train_adj_log_pvalue;			// adjusted p-value on training set
+  double train_log_evalue; 			// E-value on training set
+  MOTIF_T *motif;				// the MEME-formatted motif entry
+  int db_idx;					// index of DB containing motif
   // hold-out set
   Uint test_pos_count;				// best number of hold-out positives
   Uint test_neg_count;				// best number of hold-out negatives 
@@ -505,7 +511,8 @@ typedef struct options {
   char *negfile;			// negative sequences filename
   int totallength;			// truncate each sequence set (+/-) to this length
   OBJFUN_T objfun;			// objective function
-  int kmer;				// preserve k-mers when shuffle sequences
+  int order;				// use this order background model and sequence shuffling
+  char *bfile;                          // name of MEME-style background model file
   ALPHABET_T alphabet_type;		// alphabet type (Dna, Rna, Protein, Custom)
   ALPH_T *alph;				// alphabet for dataset 
   char *alph_file;			// custom alphabet file
@@ -538,12 +545,12 @@ typedef struct options {
   double **pv_cache;			// cache for p-values, indexed by pos_count + neg_count
   int cache_length;			// length of pv_cache array
 //
-// Options for ENR only:
+// Options for SEA only:
   ARRAYLST_T *motif_sources;            // filenames of the motif library
   ARRAYLST_T *include_patterns;         // Wildcard patterns of motif names to include
   ARRAYLST_T *exclude_patterns;         // Wildcard patterns of motif names to exclude
   double pseudocount;                   // add to the motif frequency counts
-  char* bg_source;                      // file to get base freqs from
+  double ethresh;			// E-value threshold for reporting enriched motifs
 } STREME_OPTIONS_T;
 
 void shuffle_multiseq(
@@ -556,14 +563,16 @@ Multiseq *read_pos_neg_seqs(
   STREME_OPTIONS_T *options,
   BOOL do_rc,                           // append reverse complement of pos+neg sequences
                                         // negative sequences by shuffling positive sequences
-  Multiseq **test_multiseq_ptr          // hold-out set
+  ARRAY_T *background,                  // IN MEME-style background model
+  Multiseq **test_multiseq_ptr          // OUT hold-out set
 );
 
 void set_multiseq_background(
   STREME_OPTIONS_T *options,
   Multiseq *multiseq,
   ALPH_T *alph,
-  BOOL do_rc
+  BOOL do_rc,
+  ARRAY_T *back                 // MEME-style background model (or NULL)
 );
 
 void append_to_multiseq(

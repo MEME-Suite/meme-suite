@@ -26,11 +26,15 @@ static void usage(char *format, ...) {
     "                              creates negative sequences by shuffling each of\n"
     "                              the positive sequences preserving the positions\n"
     "                              of non-core characters and k-mer frequencies\n"
-    "                              (see --kmer, below; ignored if --objfun cd given)\n"
-    "     --kmer <k>               estimates an order k-1 background model for scoring\n"
-    "                              sites and preserves k-mer frequencies when creating\n"
-    "                              negative sequences by shuffling positive sequences;\n"
+    "                              (see --order, below; ignored if --objfun cd given)\n"
+    "     --order <m>              estimates an m-order background model for scoring\n"
+    "                              sites and uses an m-order shuffle if creating\n"
+    "                              negative sequences from positive sequences;\n"
     "                              default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
+    "     --kmer <m>               [deprecated: use --order instead]\n"
+    "     --bfile <bfile>          use the background model contained in bfile instead\n"
+    "                              of creating it from the control sequences;\n"
+    "                              default: see --order\n"
     "     --objfun de|cd           objective function to optimize in motif discovery\n"
     "                                de : Differential Enrichment\n"
     "                                cd : Central Distance\n"
@@ -111,7 +115,7 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_KMER, DEFAULT_RNA_KMER, DEFAULT_PROT_KMER, DEFAULT_CUSTOM_KMER,
+  fprintf(stderr, usage, DEFAULT_DNA_ORDER, DEFAULT_RNA_ORDER, DEFAULT_PROT_ORDER, DEFAULT_CUSTOM_ORDER,
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
     MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
     DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
@@ -130,7 +134,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
+  OPT_P, OPT_N, OPT_ORDER, OPT_KMER, OPT_BFILE, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_WIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
@@ -146,7 +150,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   struct option streme_options[] = {
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
+    {"order", required_argument, NULL, OPT_ORDER},
     {"kmer", required_argument, NULL, OPT_KMER},
+    {"bfile", required_argument, NULL, OPT_BFILE},
     {"o", required_argument, NULL, OPT_O},
     {"oc", required_argument, NULL, OPT_OC},
     {"text", no_argument, NULL, OPT_TEXT},
@@ -192,7 +198,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->posfile = NULL;
   options->negfile = NULL;
   options->objfun = DEFAULT_OBJFUN;
-  options->kmer = -1;			// flags no option given
+  options->order = -1;			// flags no option given
+  options->bfile = NULL;		// flags no option given
   options->alphabet_type = DEFAULT_ALPHABET_TYPE;
   options->alph = NULL;
   options->alph_file = NULL;
@@ -259,8 +266,15 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
           usage("Unknown value for --objfun (%s)\n", optarg);
         }
         break;
+      case OPT_ORDER:
+        options->order = atoi(optarg);
+        break;
       case OPT_KMER:
-        options->kmer = atoi(optarg);
+        options->order = atoi(optarg) - 1;
+        DEBUG_FMT(QUIET_VERBOSE, "# Warning: --kmer is deprecated; setting --order to %d\n", options->order);
+        break;
+      case OPT_BFILE:
+        options->bfile = optarg;
         break;
       case OPT_DNA:
         options->alphabet_type = Dna;
@@ -410,26 +424,26 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   if (options->objfun != CD && options->negfile == NULL) {
     options->negfile = options->posfile;
   }
-  // Check that kmer is not too large.
-  if (options->kmer > MAX_KMER) {
-    usage("The value of --kmer must be in the range [1,..,%d].  kmer = %d", MAX_KMER, options->kmer);
+  // Check that order is not too large.
+  if (options->order > MAX_ORDER) {
+    usage("The value of --order must be in the range [0,..,%d].  order = %d", MAX_ORDER, options->order);
   }
 
-  // Set the MEME-style alphabet and set defaults if they were not given for --kmer.
+  // Set the MEME-style alphabet and set defaults if they were not given for --order.
   if (options->alphabet_type == Dna) {
     options->alph = alph_dna();
-    if (options->kmer == -1) options->kmer = DEFAULT_DNA_KMER;
+    if (options->order == -1) options->order = DEFAULT_DNA_ORDER;
   } else if (options->alphabet_type == Rna) {
     options->alph = alph_rna();
-    if (options->kmer == -1) options->kmer = DEFAULT_RNA_KMER;
+    if (options->order == -1) options->order = DEFAULT_RNA_ORDER;
   } else if (options->alphabet_type == Protein) {
     options->alph = alph_protein();
-    if (options->kmer == -1) options->kmer = DEFAULT_PROT_KMER;
+    if (options->order == -1) options->order = DEFAULT_PROT_ORDER;
   } else if (options->alphabet_type == Custom) {
     options->alph = alph_load(options->alph_file, True); // load custom alphabet
     // Die if a MEME-style alphabet did not load successfully.
     if (options->alph == NULL) exit(EXIT_FAILURE);
-    if (options->kmer == -1) options->kmer = DEFAULT_CUSTOM_KMER;
+    if (options->order == -1) options->order = DEFAULT_CUSTOM_ORDER;
   }
 
   // Get the contents of the description file.
@@ -500,7 +514,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 void print_streme_header(
   ALPH_T *alph,
   BOOL do_rc,
-  double *background,
+  double *background,		// 0-order background
   FILE *stream
 ) {
   int i; 
@@ -1641,7 +1655,7 @@ Model *create_shifted_model(
   *shifted_model = *model;
   shifted_model->width = shift > 0 ? w + 2*shift : w + shift;
 
-  // Set shifted model columns to background.
+  // Set shifted model columns to 0-order background.
   for (i=0; i<alen; i++) for (j=0; j<shifted_model->width; j++) shifted_model->probs[i][j] = background[i];
 
   // Copy the (shifted) PSPM.
@@ -1908,7 +1922,7 @@ void nested_subset_enrichment(
   Multiseq *multiseq = srch_state->multiseq;	// the positive and negative sequences
   int alen = model->alen;
   int w = model->width;
-  double *background = multiseq->background;
+  double *background = multiseq->background;	// 0-order background
   double m1, e1, prec=1;
   int best_i_subset = 0;
 
@@ -1925,7 +1939,7 @@ void nested_subset_enrichment(
   for (i_iter=0; i_iter < niter; i_iter++) {
     // Get the ZOOPS sites and p-value for the initial model.
     Sbmdata* sbmdata = score_based_matching(options, srch_state, True);
-    int nmatches = model->nmatches;			// number matching nodes (score > minscore) found for current model
+    int nmatches = model->nmatches;	// number matching nodes (score > minscore) found for current model
     if (nmatches == 0) {
       //DEBUG_FMT(NORMAL_VERBOSE, "# Warning: no sites with scores > %f found for model.\n", options->minscore);
       break;
@@ -2653,7 +2667,7 @@ static void print_streme_model_xml(
          : "Unknown test",
     options->minwidth, 
     options->maxwidth,
-    options->kmer,
+    options->order+1,
     options->hofract,
     options->neval,
     options->nref,
@@ -2785,7 +2799,7 @@ static void print_streme_file_txt(
   STREME_OPTIONS_T *options,	// STREME options
   BOOL do_rc,			// doing reverse complement
   char *stopping_reason,	// reason search stopped
-  double *background,		// background model
+  double *background,		// 0-order background model
   Model **models,		// the discovered motifs
   int n_out_motifs		// the number of motifs to output
 ) {
@@ -2916,8 +2930,11 @@ int main(int argc, char *argv[])
   BOOL do_rc = alph_has_complement(options.alph);
 
   // Input the sequences, converting non-core characters to SEPARATOR.
+  // Also reads or creates the background model.
+  ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *test_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, &test_multiseq);
+  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, back, &test_multiseq);
+  free_array(back);
 
   // Print the model header if we are outputting candidate motifs.
   if (options.cand) print_streme_header(options.alph, do_rc, multiseq->background, options.text_output);

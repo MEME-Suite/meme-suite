@@ -197,7 +197,7 @@ char* MAST_DTD =
 #define STRINGIZE(s) STRINGIZE2(s)
 
  // default e-thresh 
-#define EXPECT 10
+#define EXPECT 10.0
 
 #define MOTIF_THRESH_DEFAULT 1e-4
 

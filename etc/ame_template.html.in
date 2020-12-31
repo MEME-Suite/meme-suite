@@ -436,7 +436,7 @@
         <a href="mailto:@DEV_CONTACT@">@DEV_CONTACT@</a>, 2009.
       </div>
       <div class="subsection">
-	<h5 id="command">Command line summary</h5>
+	<h5 id="command">Command line</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
 	</textarea>
 	<script>$("cmd").value = data["cmd"].join(" ");</script>
