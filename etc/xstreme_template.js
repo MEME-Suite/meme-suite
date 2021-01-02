@@ -1,4 +1,4 @@
-var memechip_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+var xstreme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 pre_load_setup();
 
 
@@ -149,7 +149,7 @@ function make_clustered_motifs(container) {
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (j = 0; j < alignment.length; j++) {
-      make_alignment_row(memechip_alphabet, motifs, tbody, align_len, alignment[j], j != 0);
+      make_alignment_row(xstreme_alphabet, motifs, tbody, align_len, alignment[j], j != 0);
       var motif = motifs[alignment[j]["motif"]];
     }
     var expandbox = document.createElement('div');
@@ -159,7 +159,7 @@ function make_clustered_motifs(container) {
     expandbox.addEventListener("MSTransitionEnd", logos_end_transition, true);
     expandbox.appendChild(tbl);
     motifbox.appendChild(expandbox);
-    if (memechip_alphabet.has_complement()) {
+    if (xstreme_alphabet.has_complement()) {
       motifbox.appendChild(make_flip(motifbox));
     }
     if (alignment.length > 1) {
@@ -209,44 +209,49 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   cell.appendChild(aligned);
   row.appendChild(cell);
   // Motif Source
+  cell = document.createElement("td");
+  cell.className = "col_motif_source";
   link = document.createElement("a");
-  links = link;
+  link.appendChild(document.createTextNode(motif[motif["prog"] == "meme" ? "alt" : "id"]));
+  var prgm = motif["prog"].toUpperCase();
+  link.title = "Click to view the motif in " + prgm + " output.";
+  var txt = motif["prog"] == "sea" ? 
+    "(" + data['motif_dbs'][motif['db']].name + ")" : "(" + prgm + ")";
   if (motif["prog"] == "meme") {
-    link.appendChild(document.createTextNode("MEME"));
-    link.title = "Click to view the motif in MEME output.";
     link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
   } else if (motif["prog"] == "streme") {
-    link.appendChild(document.createTextNode("STREME"));
-    link.title = "Click to view the motif in STREME output.";
-    link.href = "streme_out/streme.html?more=" + encodeURIComponent(motif["id"]);
-  } else { // AME
-    links = document.createElement("span");
-    link.appendChild(document.createTextNode(data['motif_dbs'][motif['db']].name));
-    link.title = "Click to view the motif in AME output.";
-    link.href = ame_url([motif]);
-    links.appendChild(link);
+    link.href = "streme_out/streme.html#" + encodeURIComponent(motif["id"]);
+  } else { // SEA
+    link.href = sea_url(motif);
   }
-  add_cell(row, links);
+  cell.appendChild(link);
+  cell.appendChild(document.createElement("br"));
+  cell.appendChild(document.createTextNode(txt));
+  add_cell(row, cell);
   // E-value 
   add_text_cell(row, motif["sig"]);
   // Rank
-  add_text_cell(row, motif["rank"], "motif_rank");
-  // TOMTOM Summary
+  cell = document.createElement("td");
+  cell.className = "motif_rank";
+  link = document.createElement("a");
+  link.appendChild(document.createTextNode(motif["rank"]));
+  link.title = "Click to view the motif in SEA output.";
+  if (motif["prog"] != "sea") link.title += "\nWARNING: SEA E-value for this discoverd motif does\nNOT acurately represent statistical significance.";
+  link.href = sea_url(motif);
+  cell.appendChild(link);
+  add_cell(row, cell);
+  // Known or Similar Motifs
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
   if (motif["db"] < 0) { // meme or streme motif
     matches = motif["tomtom_matches"];
     for (i = 0; i < matches.length && i < 3; i++) {
       match = matches[i];
-      name = (match["alt"]? match["alt"] + " (" + match["id"] + ")" : match["id"]);
+      name = (match["alt"] ? match["alt"] + " (" + match["id"] + ")" : match["id"]);
       if (i != 0) cell.appendChild(document.createElement("br"));
       link = document.createElement("a");
       link.title = "Click to view the Tomtom alignment for this motif.";
-      //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
-      //  encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
-      //  encodeURIComponent(match["id"]);
       prog = (motif["db"]==-1) ? "meme" : "streme";
-      //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_" + 
       link.href = prog + "_tomtom_out/tomtom.html#match_" + 
         encodeURIComponent(motif["idx"]) + "_" + 
         encodeURIComponent(match["idx"]);
@@ -263,25 +268,19 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   }
   row.appendChild(cell);
   // Other program links
-  other_prog_list = document.createElement("ul");
-  if (motif["spamo_html"]) {
-    link = document.createElement("a");
-    link.appendChild(document.createTextNode("Motif Spacing Analysis"));
-    link.href = motif["spamo_html"];
-    other_prog = document.createElement("li");
-    other_prog.appendChild(link);
-    other_prog_list.appendChild(other_prog);
-  }
+  //other_prog_list = document.createElement("ul");
+  cell = document.createElement("td");
   if (motif["fimo_gff"]) {
     link = document.createElement("a");
     link.appendChild(document.createTextNode("Motif Sites in GFF3"));
     link.href = motif["fimo_gff"];
-    other_prog = document.createElement("li");
-    other_prog.appendChild(link);
-    other_prog_list.appendChild(other_prog);
+    cell.appendChild(link);
+    //other_prog = document.createElement("li");
+    //other_prog.appendChild(link);
+    //other_prog_list.appendChild(other_prog);
   }
-
-  add_cell(row, other_prog_list, "col_other_prog");
+  //add_cell(row, other_prog_list, "col_other_prog");
+  add_cell(row, cell, "col_other_prog");
 }
 
 function make_program_listing(container) {
@@ -467,26 +466,21 @@ function make_logo(alphabet, pspm, rc, offset, className) {
   return canvas;
 }
 
-function ame_url(motifs) {
-  var url = "ame_out/ame.html";
-  for (var i = 0; i < motifs.length; i++) {
-    var motif = motifs[i];
-    var db = motif["db"];
-    // If MEME or STREME were run we have to modify the db as it will be 
-    // different to the db that AME uses.
-    if (db == -1) {
-      db = 0; // if meme finds motifs it is always specified first
-    } else if (db == -2) {
-      // streme is normally specified second unless meme finds no motifs
-      db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
-    } else { // program is AME
-      // other databases always come after meme and streme databases
-      if (data["motif_count"]["meme"] > 0) db++;
-      if (data["motif_count"]["streme"] > 0) db++;
-    }
-    url += (i == 0 ? "?" : "&");
-    url += "show=db" + db + "+" + encodeURIComponent(motif["id"]);
+function sea_url(motif) {
+  var db = motif["db"];
+  // If MEME or STREME were run we have to modify the db as it will be 
+  // different to the db that SEA uses.
+  if (db == -1) {
+    db = 0; // if meme finds motifs it is always specified first
+  } else if (db == -2) {
+    // streme is normally specified second unless meme finds no motifs
+    db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
+  } else { // program is SEA
+    // other databases always come after meme and streme databases
+    if (data["motif_count"]["meme"] > 0) db++;
+    if (data["motif_count"]["streme"] > 0) db++;
   }
+  var url = "sea_out/sea.html#db_" + db + "_motif_" + motif['id'];
   return url;
 }
 

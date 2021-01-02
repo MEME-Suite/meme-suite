@@ -126,6 +126,10 @@ th.col_known_motifs, td.col_known_motifs {
   display: none;
 }
 
+td.col_motif_source {
+  text-align: left;
+}
+
 *.show_known_motifs * th.col_known_motifs, 
   *.show_known_motifs * td.col_known_motifs {
   display: table-cell;

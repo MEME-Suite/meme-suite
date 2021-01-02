@@ -571,7 +571,7 @@ static void output_results(
     // Get the string versions of the p-values etc.
     int prec = 2;
     char *pvalue = print_log_value(NULL, model->train_log_pvalue, prec);
-    char *adjusted_pvalue = print_log_value(NULL, model->train_adj_log_pvalue, prec);
+    char *adj_pvalue = print_log_value(NULL, model->train_adj_log_pvalue, prec);
     char *evalue = print_log_value(NULL, model->train_log_evalue, prec);
     double tp_percent = pos_num_seqs ? 100 * ((double) model->train_pos_count/pos_num_seqs) : 0;
     double fp_percent = neg_num_seqs ? 100 * ((double) model->train_neg_count/neg_num_seqs) : 0;
@@ -597,7 +597,7 @@ static void output_results(
       i_motif+1, db->source, get_motif_id(motif), get_motif_id2(motif), get_motif_consensus(motif),
       model->train_pos_count, tp_percent, model->train_neg_count, fp_percent, model->train_ratio, 
       model->score_threshold, pvalue, model->train_log_pvalue,
-      adjusted_pvalue, model->train_adj_log_pvalue, evalue, model->train_log_evalue);
+      adj_pvalue, model->train_adj_log_pvalue, evalue, model->train_log_evalue);
     // Output the motif to JSON.
     if (json_output) {
       jsonwr_start_object_value(json_output);
@@ -625,14 +625,18 @@ static void output_results(
       jsonwr_end_array_value(json_output);
       jsonwr_dbl_prop(json_output, "number_of_tests", model->n_thr_tested);
       jsonwr_str_prop(json_output, "pvalue", pvalue);
-      jsonwr_str_prop(json_output, "adjusted_pvalue", adjusted_pvalue);
+      jsonwr_dbl_prop(json_output, "log10_pvalue", model->train_log_pvalue);
+      jsonwr_str_prop(json_output, "adj_pvalue", adj_pvalue);
+      jsonwr_dbl_prop(json_output, "log10_adj_pvalue", model->train_adj_log_pvalue);
       jsonwr_str_prop(json_output, "evalue", evalue);
-      myfree(adjusted_pvalue);
-      myfree(evalue);
+      jsonwr_dbl_prop(json_output, "log10_evalue", model->train_log_evalue);
       jsonwr_lng_prop(json_output, "tp", model->train_pos_count);
       jsonwr_lng_prop(json_output, "fp", model->train_neg_count);
       jsonwr_dbl_prop(json_output, "score_thresh", model->score_threshold);
       jsonwr_end_object_value(json_output);
+      myfree(pvalue);
+      myfree(adj_pvalue);
+      myfree(evalue);
     } // json_out
   }
   if (json_output) jsonwr_end_array_value(json_output);
@@ -642,6 +646,7 @@ static void output_results(
   char *version_message = "# SEA (Simple Enrichment Analysis): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
   fprintf(options->text_output, "\n%s", version_message);
   fprintf(options->text_output, "# The format of this file is described at %s/%s.\n", SITE_URL, "doc/sea-output-format.html");
+  fprintf(options->text_output, "# %s\n", options->commandline);
 
   // Finish the HTML output.
   if (html_output) {
@@ -740,6 +745,8 @@ int main(int argc, char *argv[])
       // Create the PSSM.
       Model *model = motif2streme(motif, multiseq);
       models[i++] = model;
+      // DB index.
+      model->db_idx = db_i;
       // Score the motif.
       score_model_pssm(&options, multiseq, model, True, True, NONE, False);
       // Compute the adjusted p-value and E-value.

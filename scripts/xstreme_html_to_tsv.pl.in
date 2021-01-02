@@ -4,11 +4,11 @@
 
 =head1 NAME
 
-mstreme_html_to_tsv - Make a summary file in TSV format from a mstreme HTML file
+xstreme_html_to_tsv - Make a summary file in TSV format from a xstreme HTML file
 
 =head1 SYNOPSIS
 
-mstreme_html_to_tsv <mstreme HTML file> <summary TSV file> <commandline>
+xstreme_html_to_tsv <xstreme HTML file> <summary TSV file> <commandline>
 =cut
 
 use strict;
@@ -82,9 +82,9 @@ sub arguments {
   close($tmperr);
   # check source HTML file
   unless (defined($options->{HTML_PATH})) {
-    push(@errors, "No mstreme HTML file specified.");
+    push(@errors, "No xstreme HTML file specified.");
   } elsif (not -e $options->{HTML_PATH}) {
-    push(@errors, "The mstreme HTML file specified does not exist.");
+    push(@errors, "The xstreme HTML file specified does not exist.");
   }
   unless (defined($options->{TSV_PATH})) {
     push(@errors, "No output file specified.");
@@ -99,7 +99,7 @@ sub arguments {
 }
 
 #
-# Read in a mstreme HTML and write out a TSV file.
+# Read in a xstreme HTML and write out a TSV file.
 #
 sub transform_data {
   my ($opts) = @_;
@@ -230,9 +230,9 @@ sub transform_data {
       (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " "
     );
   }
-  printf($outfile "\n# MSTREME (Motif Discovery and Enrichment Analysis): Version %s released on %s\n", 
+  printf($outfile "\n# XSTREME (Motif Discovery and Enrichment Analysis): Version %s released on %s\n", 
     $opts->{VERSION}, $opts->{RELEASE});
-  printf($outfile "# The format of this file is described at %s/%s\n", "@SITE_URL@", "doc/mstreme-output-format.html");
+  printf($outfile "# The format of this file is described at %s/%s\n", "@SITE_URL@", "doc/xstreme-output-format.html");
   printf($outfile "# %s\n", $opts->{COMMAND_LINE});
 
   # Delete the tree.

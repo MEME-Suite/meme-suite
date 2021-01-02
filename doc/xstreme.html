@@ -20,7 +20,7 @@
       <h2>Motif-based sequence analysis tools</h2>
     </div>
     <div class="prog_logo">
-      <img src="images/sea_icon.png" alt="SEA Logo">
+      <img src="images/xstreme_icon.png" alt="XSTREME Logo">
       <h1>XSTREME</h1>
       <h3>FIXME</h3>
     </div>
@@ -36,13 +36,13 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>sea [options] --p &lt;primary sequences&gt; [--m &lt;motifs&gt;]+</code>
+        <code>xstreme [options] --p &lt;primary sequences&gt; [--m &lt;motifs&gt;]+</code>
       </div>
     </div>
 
     <h3>Description</h3>
     <div class="indent">
-      <span class="man blurb" data-id="sea"></span>
+      <span class="man blurb" data-id="xstreme"></span>
     </div>
 
     <!-- Command Line Version Doc -->
@@ -54,12 +54,12 @@
         <div class="indent">
           <p>The name of a file containing the primary (positive) sequences in 
           <a href="fasta-format.html">FASTA format</a>.  The file must contain
-	  at least 2 valid sequences or SEA will reject it.
+	  at least 2 valid sequences or XSTREME will reject it.
         </div>
         <span class='popt'><b>&lt;motifs&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing motifs in 
-          <a href="meme-format.html">MEME format</a> that SEA will 
+          <a href="meme-format.html">MEME format</a> that XSTREME will 
 	  test for enrichment in the primary sequence.  This argument
           may be present more than once, allowing you to simultaneously
 	  analyze motifs in several motif files.
@@ -78,7 +78,7 @@
           <tr><td>2</td><td>ALT_ID</td><td>The alternate ID of the motif (or blank).</td><tr>
           <tr><td>3</td><td>POS_MATCHES</td><td>The number of primary sequences matching the motif with scores greater than or equal to the optimal score threshold.</td><tr>
           <tr><td>4</td><td>NEG_MATCHES</td><td>The number of control sequences matching the motif with scores greater than or equal to the optimal score threshold.</td><tr>
-          <tr><td>5</td><td>SCORE_THR</td><td>The match score threshold giving the optimal <i>p</i>-value.  This is the score threshold used by SEA 
+          <tr><td>5</td><td>SCORE_THR</td><td>The match score threshold giving the optimal <i>p</i>-value.  This is the score threshold used by XSTREME 
 		to determine the values of POS_MATCHES and NEG_MATCHES.</td><tr>
           <tr><td>6</td><td>RATIO</td><td>The relative enrichment ratio of the motif in the primary vs. control sequences, defined as
 		(POS_MATCHES/NPOS) / (NEG_MATCHES/NNEG), where NPOS is the numbr of primary sequences in the input, and NNEG is the
@@ -116,13 +116,13 @@
               <th colspan="4">Output</th>
             </tr>
             <script>
-              wropt("all-o", {"ddash": true, "dir": "sea_out"});
-              wropt("all-oc", {"ddash": true, "dir": "sea_out"});
+              wropt("all-o", {"ddash": true, "dir": "xstreme_out"});
+              wropt("all-oc", {"ddash": true, "dir": "xstreme_out"});
             </script>
             <tr>
               <td class="popt">--text</td><td></td>
               <td>Output TSV format only to standard output.</td>
-              <td>SEA behaves as if <code>--oc&nbsp;sea_out</code> had
+              <td>XSTREME behaves as if <code>--oc&nbsp;xstreme_out</code> had
               been specified.</td>
             </tr>
           </tbody>
@@ -138,7 +138,7 @@
                  <span class="popt">cd</span>
               </td>
               <td>This option is used to select the objective function that
-                  SEA optimizes in searching for motifs.
+                  XSTREME optimizes in searching for motifs.
                 <table class="dark">
                   <tr>
                     <th>Value</th><th>Name</th><th>Description</th>
@@ -148,7 +148,7 @@
                     <td>This objective function scores motifs based on the
                         enrichment of their sites in the primary sequences
                         compared with the control sequences.
-                        SEA estimates motif enrichment using Fisher's
+                        XSTREME estimates motif enrichment using Fisher's
 			exact test if the primary and control sequences have the
 			same average length (within 0.01%), otherwise it uses the Binomial test.
                     </td>
@@ -161,7 +161,7 @@
 			No set of control sequences is allowed, and
                         the primary sequences should include adequate flanking
                         region around the expected motif sites&mdash;e.g., use sequences
-                        of 500bp for ChIP-seq.  SEA estimates the tendency of a motif
+                        of 500bp for ChIP-seq. XSTREME estimates the tendency of a motif
 			to occur near the centers of primary sequences
                         using the cumulative Bates distribution applied to the 
 			mean distance of the best site from the sequence center.
@@ -169,7 +169,7 @@
                   </tr>
                 </table>
               </td>
-              <td>SEA uses the Differential Enrichment (de) function.</td>
+              <td>XSTREME uses the Differential Enrichment (de) function.</td>
 	  </tbody>
 
           <tbody>
@@ -183,10 +183,10 @@
 		  <a href="fasta-format.html">FASTA format</a>.
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
 		  If the average length of the control sequences is longer than that of
-		  the primary sequences, SEA trims the control sequences so that both
+		  the primary sequences, XSTREME trims the control sequences so that both
 		  sets have the same average length.
               </td>
-              <td>If you do not provide control sequences, SEA creates them by shuffling a copy
+              <td>If you do not provide control sequences, XSTREME creates them by shuffling a copy
                   of each primary sequence, using a <span class="pdat">m</span>-order shuffle
                   (see next option).  Shuffling also preserves the positions of non-core
                   (e.g., ambiguous) characters in each sequence to avoid artifacts.
@@ -197,17 +197,17 @@
               <td><span class="pdat">m</span></td>
               <td>Estimate an <span class="pdat">m</span>-order background model from the
                   <b>control</b> sequences for input to MEME and STREME. 
-                  If you do not provide control sequences, SEA creates them
+                  If you do not provide control sequences, XSTREME creates them
                   by shuffling a copy of each primary sequence, using an <span class="pdat">m</span>-order 
                   shuffle of each primary sequence.  This preserves the frequencies of words of
                   length <span class="pdat">m</span>+1 in each shuffled sequence.
                   <span class="pdat">m</span> must be in the range [0,..,5].
-                  <b>Note:</b> If you do not specify control sequences, SEA estimates the background
+                  <b>Note:</b> If you do not specify control sequences, XSTREME estimates the background
 		  model from the primary sequences instead.
 		  <b>Note:</b> If you specify a background model using <span class="popt">--bfile</span> 
-                  (see below), SEA does not estimate a background model, but passes the 
+                  (see below), XSTREME does not estimate a background model, but passes the 
 	          specified background to MEME and STREME.
-              <td>SEA uses <span class="pdat">m</span>=3 (DNA and RNA),
+              <td>XSTREME uses <span class="pdat">m</span>=3 (DNA and RNA),
                   and <span class="pdat">m</span>=1 (Protein and Custom alphabets).
               </td>
             </tr>
@@ -218,7 +218,7 @@
                   in <a href="bfile-format.html">Markov Background Model Format</a>
 		  to be passed to MEME and STREME.
               </td>
-              <td>SEA estimates a background model from the control sequences, as described above
+              <td>XSTREME estimates a background model from the control sequences, as described above
 		  for the <span class="popt">--order</span> option.
               </td>
             </tr>
@@ -226,13 +226,13 @@
               <td class="popt">--seed</td>
               <td><span class="pdat">seed</span></td>
 	      <td>Random seed for shuffling and sampling the hold-out set sequences (see above).</td>
-	      <td>SEA uses a random seed of 0.</td>
+	      <td>XSTREME uses a random seed of 0.</td>
             </tr>
             <tr>
               <td class="popt">--hofract</td>
               <td><span class="pdat">hofract</span></td>
-              <td>The fraction of the primary sequences that SEA will randomly select
-		  and hold out to simulate exactly how STREME works.  SEA will therefore
+              <td>The fraction of the primary sequences that XSTREME will randomly select
+		  and hold out to simulate exactly how STREME works.  XSTREME will therefore
                   report the same statistical significance for motifs found by STREME
 		  as reported by STREME if you specify the same value for 
                   <span class="pdat">hofract</span> to both programs.
@@ -240,7 +240,7 @@
 		  the statistical significance of your motifs in the complete set of
 		  input sequences.
               </td>
-              <td>SEA sets <span class="pdat">hofract</span> to 0 (0%) of the primary sequences.
+              <td>XSTREME sets <span class="pdat">hofract</span> to 0 (0%) of the primary sequences.
               </td>
             </tr>
           </tbody>
@@ -278,7 +278,7 @@
               <i>p</i>-value of a motif for the number of thresholds tested using the
               Bonferroni correction, and then multiplying the adjusted <i>p</i>-value
               by the number of motifs in the input to SEA.</td>
-              <td>SEA reports motifs with <i>E</i>-values up to 10.</td>
+              <td>XSTREME reports motifs with <i>E</i>-values up to 10.</td>
             </tr>
           </tbody>
 
@@ -292,7 +292,7 @@
             <tr>
               <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
               <td>A number that regulates the verbosity level of the output
-		information messages. If set to 1 (quiet) then SEA will only
+		information messages. If set to 1 (quiet) then XSTREME will only
 		output error messages, whereas the other extreme 5 (dump)
 		outputs lots of information intended for debugging.
               </td>
@@ -304,30 +304,30 @@
       </div>
       <br>
 
-      <h3>SEA algorithm overview</h3>
+      <h3>XSTREME algorithm overview</h3>
       <div class="indent">
-        <p>SEA evaluates each motif in the motif file(s) for enrichment in
+        <p>XSTREME evaluates each motif in the motif file(s) for enrichment in
 	  the primary sequences.
         </p>
 	<ol>
 	  <li><b>Suffix Tree Creation.</b>
 	    <p>
-	      SEA builds a single suffix tree that includes both
+	      XSTREME builds a single suffix tree that includes both
 	      the primary and control sequences (but not the hold-out set
 	      sequences).
 	    </p>
 	  </li>
 	  <li><b>Motif Conversion.</b>
 	    <p>
-	      SEA converts each motif from a frequency matrix to a log-odds
-	      score matrix.  By default, SEA creates a background
+	      XSTREME converts each motif from a frequency matrix to a log-odds
+	      score matrix.  By default, XSTREME creates a background
 	      model from the control sequences, but you can provide
 	      a different background model if you wish.
 	    </p>
 	  </li>
 	  <li><b>Motif Significance Computation.</b>
 	    <p>
-	      SEA computes the unbiased statistical significance of the of
+	      XSTREME computes the unbiased statistical significance of the of
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
 	      primary and control sequences) to classify the hold-out set sequences,
 	      and then applying the statistical test (Fisher's exact test, Binomial test,
@@ -343,7 +343,7 @@
 
     <h3 id="citing">Citing</h3>
     <div class=indent>
-      If you use SEA in your research, please cite the following paper:<br />
+      If you use XSTREME in your research, please cite the following paper:<br />
       <div class="citation">
 	FIXME.
       </div>

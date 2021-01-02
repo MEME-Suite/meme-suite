@@ -180,6 +180,7 @@ function make_motif_row(tbody, ordinal, motif) {
   is_test_set = data.test_positives.count > 0;
 
   var row = document.createElement("tr");
+  row.id = motif["id"];
   add_text_cell(row, motif["id"], "motif_word");
   add_cell(row, make_logo(motif, 50, false), "motif_logo");
   if (data.options.strands === "both") {

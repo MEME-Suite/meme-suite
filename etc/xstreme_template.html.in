@@ -2,16 +2,16 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MSTREME</title>
-    <script src="mstreme_data.js"></script>
+    <title>XSTREME</title>
+    <script src="xstreme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
-    <script src="mstreme_template.js"></script>
-    <link rel="stylesheet" type="text/css" href="mstreme_template.css">
+    <script src="xstreme_template.js"></script>
+    <link rel="stylesheet" type="text/css" href="xstreme_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" 
@@ -26,45 +26,61 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_summary">
-      <script>print_doc("pop_summary", "mstreme-results-tsv");</script>
+      <script>print_doc("pop_summary", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <script>print_doc("pop_combined", "mstreme-combined-motifs");</script>
+      <script>print_doc("pop_combined", "xstreme-combined-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_source">
-      <p>This is a link to the motif in the output of the particular motif 
-      discovery program (MEME or STREME) or motif enrichment program (SEA) that 
-      reported it.</p>
+      <p>For <i>ab initio</i> discovered motifs, this is the name of the motif linked
+	to it in the output of the motif discovery program, followed by the name of that program.
+      </p>
+      <p>
+	For known motifs, this is the identifier of the motif linked to it in the
+        output of the SEA motif enrichment analysis program, followed by the name of the motif database.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_significance">
-      <p>This is the significance of the motif according to the particular motif
-      discovery program (MEME or STREME) or motif enrichment program (SEA) that 
-      reported it.  For MEME it is an <i>E</i>-value, for STREME it is a <i>p</i>-value.</p>
-      <p>Follow the link under the "Motif Source" column for 
-      more information on how the significance value was derived.</p>
+      <p>This is the significance of the <i>ab initio</i> motif according to the particular motif
+      discovery program that discovered it.  For known motifs, it is the significance according
+      to the SEA motif enrichment analysis program.
+      For MEME motifs, the significance is the <i>E</i>-value estimated using its "Classic" objective function,
+      as is described <a href="@SITE_URL@/doc/meme.html#classic_objfun">here</a>.
+      For STREME motifs, the significance is the <i>p</i>-value estimated using either the Fisher exact test
+      or the Binomial test, as is described <a href="@SITE_URL@/doc/streme.html#significance">here</a>.
+      For SEA motifs, the significance is the <i>p</i>-value estimated using either the Fisher exact test
+      or the Binomial test, as is described <a href="@SITE_URL@/doc/sea.html#significance">here</a>.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rank">
-      <p>This is the rank of the motif according to the motif enrichment program (SEA).
+      <p>The rank of the motif according to the SEA motif enrichment analysis program, linked
+	 to the motif in the output of SEA.
+      </p>
+      <p><b>Note: </b>Do <b>not</b> treat the <i>E</i>-values reported by SEA for <b>discovered</b>
+	 motifs as true measures of statistical significance.  Since the motifs discovered by MEME
+	 and STREME are based on the input sequences, the SEA <i>E</i>-values for them will be
+	 strongly biased.
+      </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tomtom">
       <p>Motifs reported by a motif discovery program (MEME or STREME) are compared 
-      with known motifs in a motif database specified by the user. This column 
+      with known motifs in the motif database(s) you specified. This column 
       lists the (up to) three most similar motifs. Only known motifs with 
-      TOMTOM similarity E-values of less than 1.0 to the discovered motif will 
-      be shown here. Clicking any of these links will show the TOMTOM results 
+      Tomtom similarity <i>E</i>-values of less than 1.0 to the discovered motif will 
+      be shown here. Clicking any of these links will show the Tomtom results 
       where all alignments can be viewed.</p>
-      <p>Motifs reported by the motif enrichment program (SEA) list the
+      <p>Motifs reported by the SEA motif enrichment program list the
       motif's name and a link to the motif's entry on the database website if it
       is available.</p>
       <div style="float:right; bottom:0px;">[ 
@@ -75,13 +91,12 @@
       motif enrichment analysis that are significantly similar to the reported 
       motif.</p>  
       <p>The additional motifs are shown aligned with the reported motif, 
-      sorted in order of significance of the motif according to the 
-      particular motif discovery program (MEME or STREME) or motif enrichment 
-      program (SEA) that reported it.</p>
-      <p>To cluster the motifs MSTREME does the following:</p>
+      sorted in order of significance according to the SEA motif enrichment 
+      analysis program.</p>
+      <p>To cluster the motifs XSTREME does the following:</p>
       <ol>
         <li>Start with no groups and all significant reported motifs.</li>
-        <li>Run TOMTOM with all significant reported motifs to determine 
+        <li>Run Tomtom with all significant reported motifs to determine 
         pairwise similarity.</li>
         <li>Group Highly Similar Motifs---
         <div style="padding-left: 10px;">
@@ -90,11 +105,11 @@
             Select most significant ungrouped motif.
             <div style="border: 1px solid gray; color: gray">
               This is called the "seed" motif for the group and we will call the
-              E-value of its seed motif the group's "significance".
+              <i>E</i>-value of its seed motif the group's "significance".
             </div>
             Form a new group from the seed motif and all other motifs that 
             are not yet in a group and who are strongly similar to the seed 
-            motif (default: TOMTOM E-value &le; 0.05).
+            motif (default: Tomtom <i>E</i>-value &le; 0.05).
           </div>
         </div>
         </li>
@@ -102,7 +117,7 @@
         <div style="padding-left: 10px">
           For each group (most significant to least significant), merge it with 
           any less significant group if all of its motifs are weakly similar to
-          the first group's seed motif (default: TOMTOM E-value &le; 0.1).
+          the first group's seed motif (default: Tomtom <i>E</i>a-value &le; 0.1).
         </div>
         </li>
       </ol>
@@ -116,16 +131,18 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_other_prog">
-      <p>This lists links to related content, which may include:
-        <ul>
-	  <li>Motif Sites in GFF3--FIMO results showing the positions of occurrences
-		of this <b>discovered</b> motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
-		format.  If the input sequences to MSTREME have FASTA headers following
-		the UCSC style ("chromosome_name:starting_position-ending_position"),
-		and the chromosome names are in UCSC (not ENSEMBL) format,
-		the GFF3 output will be suitable for uploading to the UCSC Genome Browser
-		as a custom track.
-        </ul>
+      <p>The motif scanning program FIMO is used to predict motif sites in your
+	primary sequences.  Predictions are only made for <b>discovered</b>
+        motifs, and only for the most significant motif in each cluster.
+        The predicted sites are output in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
+	format.  
+      </p>
+      <p>
+        If your primary sequences have FASTA headers following
+	the UCSC style ("chromosome":"start"-"end"),
+	and the chromosome names are in UCSC (not ENSEMBL) format,
+	the GFF3 output will be suitable for uploading to the UCSC Genome Browser
+	as a custom track.
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -134,20 +151,20 @@
 
     <!-- End help popups -->
     <div class="prog_logo big">
-      <img src="mstreme_icon.png" alt="MSTREME Logo" id="title_icon">
-      <h1>MSTREME</h1>
+      <img src="xstreme_icon.png" alt="XSTREME Logo" id="title_icon">
+      <h1>XSTREME</h1>
       <h2>Motif Discovery and Enrichment Analysis</h2>
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="@SITE_URL@/doc/mstreme-output-format.html">@SITE_URL@/doc/mstreme-output-format.html</a>.<br>
+      <a href="@SITE_URL@/doc/xstreme-output-format.html">@SITE_URL@/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
     <p>
-      If you use MSTREME in your research, please cite the following paper:<br />
+      If you use XSTREME in your research, please cite the following paper:<br />
       <span class="citation">
-        Charles E. Grant and Timothy L. Bailey, "MSTREME: motif discovery and enrichment analysis",
+        Charles E. Grant and Timothy L. Bailey, "XSTREME: motif discovery and enrichment analysis",
         <i>FIXME</i>, <b>FIXME</b>FIXME, FIXME, 2021.
         <a href="FIXME">[full text]</a>
       </span>
@@ -180,8 +197,8 @@
     <!-- write out clustered motifs -->
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
-      <p><b>Signficantly enriched motifs
-      (E-value &le; <span id="ins_filter_thresh"></span>).</b></p>
+      <p><b>Significantly enriched motifs
+      (<i>E</i>-value &le; <span id="ins_filter_thresh"></span>).</b></p>
       <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">
         <span class="action" onclick="show_all(true)">Expand All Clusters</span>
@@ -202,7 +219,7 @@
       <div class="pad" id="alpha_bg"></div>
       <script>
         $("bg_source").appendChild(make_background_source("Background source", data.background['source']));
-        $("alpha_bg").appendChild(make_alpha_bg_table(memechip_alphabet));
+        $("alpha_bg").appendChild(make_alpha_bg_table(xstreme_alphabet));
       </script>
       <div id="sequence_db"></div>
       <script>make_sequence_db_listing('sequence_db', "Primary Sequences");</script>
@@ -215,7 +232,7 @@
     <!-- list information on this program -->
     <div id="info_sec" class="bar">
       <div class="subsection">
-        <h5 id="version">MSTREME version</h5>
+        <h5 id="version">XSTREME version</h5>
         <span id="ins_version"></span> 
         (Release date: <span id="ins_release"></span>)<br>
       </div>
@@ -226,7 +243,7 @@
       <div class="subsection">
         <h5 id="reference">Reference</h5>
 	<span class="citation">
-	  Charles E. Grant and Timothy L. Bailey, "MSTREME: motif discovery and enrichment analysis",
+	  Charles E. Grant and Timothy L. Bailey, "XSTREME: motif discovery and enrichment analysis",
 	  <i>FIXME</i>, <b>FIXME</b>FIXME, FIXME, 2021.
 	  <a href="FIXME">[full text]</a>
 	</span>

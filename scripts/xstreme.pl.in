@@ -9,8 +9,11 @@ my $DEFAULT_MEME_NMOTIFS = 3;
 
 =head1 NAME
 
-xstreme - Run MEME and STREME, score the de novo motifs and motifs in any input DBs
-using AME, then cluster all the motifs using Tomtom.
+XSTREME (Motif Discovery and Enrichment Analysis)
+  1) Performs de novo motif discovery using MEME and STREME. 
+  2) Performs motif enrichment analysis using SEA to rank 
+  the de novo motifs and motifs in user provided database(s).  
+  3) Clusters similar motifs using Tomtom.
 
 =cut
 
@@ -23,10 +26,10 @@ xstreme [options] <primary sequence file>
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
   -db               <path>  : file of known motifs in MEME format; may be repeated
   -neg              <path>  : negative (control) sequence file name;
-			      the control sequences will be input to STREME and AME, and
+			      the control sequences will be input to STREME and SEA, and
 			      used to create a background file for MEME.
                               default: control sequences will be created by shuffling
-			      the primary sequences for STREME and AME, and a background
+			      the primary sequences for STREME and SEA, and a background
 			      file for MEME will be created from the primary sequences
   -bfile            <path>  : background file to use with MEME; overrides creating of the
 			      MEME background file described under -neg
@@ -489,7 +492,7 @@ sub str_to_log_10 {
 sub run_job {
   $logger->trace("call run_job") if $logger;
   my ($opts, $registry, $name, $required, $job, $suppress_messages, $outputs) = @_;
-  # check that all requirements are avaliable
+  # check that all requirements are available
   foreach my $require (@{$required}) {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{status} == 0) {
@@ -750,7 +753,7 @@ sub get_sequences {
 } # get_sequences
 
 #
-# Load motifs using the passed parser
+# Load motifs from MEME or STREME output using the passed parser.
 #
 sub parse_motifs {
   $logger->trace("call parse_motifs") if $logger;
@@ -781,18 +784,23 @@ sub parse_motifs {
 #
 # Run MEME and load the motifs it finds into memory
 #
-sub meme {
+sub run_meme {
   $logger->trace("call meme") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs) = @_;
   my $alph = $alphabet->{obj};
-  # calculate the time avaliable to run MEME
+  # calculate the time available to run MEME
   my $timeout = &time_allocate($opts, 'meme');
   my $meme_dir = catdir($opts->{OUT_DIR}, "meme_out");
   my @args = (
-    $seqs->{PRIMARY}, '-oc', $meme_dir, 
-    '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
-    '-minw', $opts->{MINW}, '-maxw', $opts->{MAXW},
-    '-bfile', $background->{file}, @{$alphabet->{args}}
+    $seqs->{PRIMARY}, 
+    '-oc', $meme_dir, 
+    '-mod', $opts->{MEME_MOD}, 
+    '-nmotifs', $opts->{MEME_NMOTIFS}, 
+    '-minw', $opts->{MINW}, 
+    '-maxw', $opts->{MAXW},
+    '-bfile', $background->{file}, 
+    '-markov_order', $opts->{ORDER},
+    @{$alphabet->{args}},
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
@@ -819,24 +827,24 @@ sub meme {
     return @motifs;
   }  
   return ();
-}
+} # run_meme
 
 #
 # Run STREME and load the motifs it finds into memory
 #
-sub streme {
+sub run_streme {
   $logger->trace("call streme") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs) = @_;
   my $streme_dir = catdir($opts->{OUT_DIR}, "streme_out");
   
-  # calculate the time avaliable to run STREME
+  # calculate the time available to run STREME
   my $timeout = &time_allocate($opts, 'streme');
 
   my @args = (
     '--verbosity', $opts->{APP_VERBOSITY}, '--oc', $streme_dir, @{$alphabet->{args}},
     '--p', $seqs->{PRIMARY}, '--n', $seqs->{CONTROL},
     '--minw', $opts->{MINW}, '--maxw', $opts->{MAXW},
-    '--kmer', $opts->{ORDER}+1
+    '--order', $opts->{ORDER}
   );
   push(@args, '--pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
@@ -858,12 +866,12 @@ sub streme {
     return @motifs;
   }
   return ();
-}
+} # run_streme
 
 # 
 # Run AME to find enriched motifs.
 #
-sub ame {
+sub run_ame {
   $logger->trace("call ame") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs, $motifs) = @_;
   my $alph = $alphabet->{obj};
@@ -955,11 +963,12 @@ sub ame {
     }
   }
   return @db_counts;
-}
+} # run_ame
+
 # 
 # Run SEA to find enriched motifs.
 #
-sub sea {
+sub run_sea {
   $logger->trace("call sea") if $logger;
   my ($opts, $registry, $alphabet, $background, $seqs, $motifs) = @_;
   my $alph = $alphabet->{obj};
@@ -976,8 +985,8 @@ sub sea {
     push(@motif_inputs, '--m', catfile($registry->{streme}->{dir}, 'streme.xml'));
     push(@db_map, -2);
   }
-  push(@motif_inputs, '--m', @{$opts->{DBS}}) if (scalar(@{$opts->{DBS}} > 0));
   foreach (0 .. (scalar(@{$opts->{DBS}}) - 1)) {
+    push(@motif_inputs, '--m', $opts->{DBS}[$_]);
     push(@db_map, $_);
     push(@db_counts, 0);
   }
@@ -991,15 +1000,74 @@ sub sea {
   &run_job($opts, $registry, 'sea', ['bg'], 
     {PROG => 'sea', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 
     0, 
-    [ {FILE => catfile($sea_dir, 'sea.tsv'), NAME => 'SEA TSV'} ]
+    [ {FILE => catfile($sea_dir, 'sea.html'), NAME => 'SEA HTML'},
+      {FILE => catfile($sea_dir, 'sea.tsv'), NAME => 'SEA TSV'} ]
   );
 
-} # sea
+  return @db_counts unless &job_ok($registry, 'sea');
+
+  # Create a lookup table so we can look up our motifs using the SEA results.
+  my %m_map = ();
+  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
+    my $motif = $motifs->[$i];
+    $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
+    $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+  }
+
+  my $parser = new JsonRdr();
+  my $info = $parser->load_file(catfile($sea_dir, 'sea.html'), qr/^data>sequences$/, qr/^data>motifs>seqs$/);
+  # record the motif database sizes
+  my $info_dbs = $info->{data}->{motif_dbs};
+  for (my $i = 0; $i < scalar(@{$info_dbs}); $i++) {
+    next if $db_map[$i] < 0;
+    $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
+  }
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
+  my $info_motifs = $info->{data}->{motifs};
+  for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
+    my $info_motif = $info_motifs->[$i];
+    my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
+    # Always set the motif's score to the SEA log10(E-value),
+    # and set its sig to the SEA log10(E-value) also if it is a database motif.
+    if ($motif) {	
+      $motif->{score} = $info_motif->{log10_evalue};
+    } elsif ($info_motif->{log10_evalue} <= $log10_thresh) {
+      $motif = {
+        prog => 'sea',
+        bg => $background->{obj}, 
+        strands => ($alph->has_complement() ? 2 : 1), 
+        db => $db_map[$info_motif->{db}], 
+        file => $opts->{DBS}->[$db_map[$info_motif->{db}]],
+        id => $info_motif->{id}, 
+        alt => $info_motif->{alt}, 
+	consensus => $info_motif->{consensus},
+        url => $info_motif->{url}, 
+        width => $info_motif->{len}, 
+        sites => $info_motif->{motif_nsites}, 
+#FIXME
+        pseudo => 0.1, 
+        evalue => $info_motif->{motif_evalue},
+        pspm => {},
+        sig => $info_motif->{log10_evalue},
+        score => $info_motif->{log10_evalue}
+      };
+      for (my $a = 0; $a < $alph->size_core(); $a++) {
+        my @column = ();
+        for (my $i = 0; $i < $motif->{width}; $i++) {
+          $column[$i] = $info_motif->{pwm}->[$i]->[$a];
+        }
+        $motif->{pspm}->{$alph->char($a)} = \@column;
+      }
+      push(@{$motifs}, $motif);
+    }
+  }
+  return @db_counts;
+} # run_sea
 
 # 
 # Run Tomtom to find similar motifs
 #
-sub tomtom {
+sub run_tomtom {
   $logger->trace("call tomtom") if $logger;
   my ($opts, $registry, $background, $motifs, $prog, $db) = @_;
   return unless @{$opts->{DBS}};
@@ -1073,7 +1141,7 @@ sub tomtom {
       push(@{$motif->{matches}}, $match);
     }
   }
-}
+} # run_tomtom
 
 #
 # run Tomtom to align all the motifs that we've found
@@ -1084,7 +1152,7 @@ sub align {
 
   return [] unless (@{$motifs});
 
-  # Sort the motifs by AME p-value (score).
+  # Sort the motifs by SEA p-value (score).
   @{$motifs} = sort {$a->{score} <=> $b->{score}} @{$motifs};
   my @aligns = ();
   my @used = ();
@@ -1473,15 +1541,15 @@ sub main {
   my $seqs = &get_sequences($opts, $registry, $alphabet);
   my $background = &get_background($opts, $registry, $alphabet, $seqs);
   my @motifs = ();
-  push(@motifs, &meme($opts, $registry, $alphabet, $background, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
-  push(@motifs, &streme($opts, $registry, $alphabet, $background, $seqs)) if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0);
-  my @db_counts = &ame($opts, $registry, $alphabet, $background, $seqs, \@motifs);
-  &sea($opts, $registry, $alphabet, $background, $seqs, \@motifs);
-  &tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
-  &tomtom($opts, $registry, $background, \@motifs, 'streme', -2);
-  # filter motifs by AME log10(E-value)
+  push(@motifs, &run_meme($opts, $registry, $alphabet, $background, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
+  push(@motifs, &run_streme($opts, $registry, $alphabet, $background, $seqs)) if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0);
+  #my @db_counts = &run_ame($opts, $registry, $alphabet, $background, $seqs, \@motifs);
+  my @db_counts = &run_sea($opts, $registry, $alphabet, $background, $seqs, \@motifs);
+  &run_tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
+  &run_tomtom($opts, $registry, $background, \@motifs, 'streme', -2);
+  # filter motifs by SEA log10(E-value)
   my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
-  @motifs = grep {$_->{score} < $log10_thresh} @motifs;
+  @motifs = grep {$_->{score} <= $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)
     unless (defined($opts->{FIMO_SKIP}));
