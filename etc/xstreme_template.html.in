@@ -9,6 +9,7 @@
     <script src="motif_logo.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="xstreme_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="xstreme_template.js"></script>
     <link rel="stylesheet" type="text/css" href="xstreme_template.css">
@@ -26,13 +27,13 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_summary">
-      <script>print_doc("pop_summary", "xstreme-results-tsv");</script>
+      <script>print_xstreme_doc("pop_summary", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_combined">
-      <script>print_doc("pop_combined", "xstreme-combined-motifs");</script>
+    <div class="pop_content" id="pop_nonredundant">
+      <script>print_xstreme_doc("pop_nonredundant", "xstreme-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -181,10 +182,10 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>
+      <a class="jump" href="xstreme.txt">Non-redundant Motifs in MEME Text Format</a>&nbsp;<span id="nonredundant_help"></span>
       <script> 
         make_help_button($("summary_help"), "pop_summary"); 
-        make_help_button($("combined_help"), "pop_combined"); 
+        make_help_button($("nonredundant_help"), "pop_nonredundant"); 
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->

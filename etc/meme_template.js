@@ -381,6 +381,7 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   }
   var pspm, preview, preview_rc, c;
   row.data_motif = motif;
+  row.id = motif["alt"];
   row.data_ordinal = ordinal;
   if (!ev_sig(motif["evalue"])) {
     row.style.opacity = 0.4;

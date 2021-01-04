@@ -33,99 +33,6 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'momo-tsv-description':
-      html = `
-        <p>
-          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
-	  contains one line for each motif found and that is suitable 
-	  for parsing by scripts and viewing with Excel.
-          The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the TSV file in a comment line 
-	  starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-          Not all fields are present for all algorithms, and the field numbers are 
-	  indicated for each algorithm in the first three columns of the table.
-        </p>
-        <table class="dark" style="width:100%" border=1>
-          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
-          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
-          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_doc_text('momo-mod') + `</td> </tr>
-          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_doc_text('momo-motif') + `</td> </tr>
-          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_doc_text('momo-regexp') + `</td> </tr>
-          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_doc_text('momo-score') + `</td> </tr>
-          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_doc_text('momo-fg') + `</td> </tr>
-          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_doc_text('momo-fg-size') + `</td> </tr>
-          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo-bg') + `</td> </tr>
-          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo-bg-size') + `</td> </tr>
-          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo-fold') + `</td> </tr>
-          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
-          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo-n-tests') + `</td> </tr>
-          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo-adjusted-p') + `</td> </tr>
-	</table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-meme-output':
-      html = `
-	<p>
-          MoMo outputs a file ('momo.txt') that contains each discovered motif 
-          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
-          that is suitable for use with other MEME Suite programs.
-	  MoMo creates these position-frequency matrix motifs by aligning the foreground 
-	  peptides matching the motif and computing the position-frequency matrix.  
-	  No pseudo-counts are added.  
-	<p>
-	</p>
-          For motif-x motifs where the adjusted
-	  <i>p</i>-value can be accurately calculated (e.g., you did not specify the
-	  <code>--db-background</code> option), MoMo writes the value of 
-	  <code>tests</code> times the <code>unadjusted_p-value</code> 
-	  in the <i>E</i>-value field. In all other cases, MoMo writes
-	  '1' in the <i>E</i>-value field of the motif.
-	</p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'sea-tsv-description':
-      html = `
-        <p>
-          SEA outputs a tab-separated values (TSV) file ('sea.tsv') that 
-	  contains one line for each motif found to be significantly enriched,
-	  sorted in order of decreasing statistical significance.
-	  The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the TSV file in a comment 
-	  line starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-	</p>
-        <table class="dark" style="width:100%" border=1>
-          <tr><th>field</th><th>name</th><th>contents</th><tr>
-          <tr><td>1</td><td>RANK</td><td>The rank of the significance (<i>E</i>-value) of the motif in the sorted results.</td> </tr>
-          <tr><td>2</td><td>DB</td><td> ` + get_doc_text('motif-db', 'the motif.') + `</td> </tr>
-          <tr><td>3</td><td>ID</td><td> ` + get_doc_text('motif-id') + `</td> </tr>
-          <tr><td>4</td><td>ALT_ID</td><td> ` + get_doc_text('motif-alt-id') + `</td> </tr>
-          <tr><td>5</td><td>CONSENSUS</td><td> ` + get_doc_text('motif-cons') + `</td> </tr>
-          <tr><td>6</td><td>TP</td><td>The number of primary sequences matching the motif with scores greater than or equal to the optimal match score threshold.</td><tr>
-          <tr><td>7</td><td>TP%</td><td>The percentage of primary sequences matching the motif with scores greater than or equal to the optimal match score threshold.</td><tr>
-          <tr><td>8</td><td>FP</td><td>The number of control sequences matching the motif with scores greater than or equal to the optimal score match threshold.</td><tr>
-          <tr><td>9</td><td>FP%</td><td>The percentage of control sequences matching the motif with scores greater than or equal to the optimal match score threshold.</td><tr>
-          <tr><td>10</td><td>ENR_RATIO</td><td>The relative enrichment ratio of the motif in the primary vs. control sequences, defined as
-                (TP/NPOS) / (FP/NNEG), where NPOS is the numbr of primary sequences in the input, and NNEG is the
-                number of control sequences in the input. </td><tr>
-          <tr><td>11</td><td>SCORE_THR</td><td>The match score threshold giving the optimal <i>p</i>-value.  This is the score threshold used by SEA
-                to determine the values of TP and FP.</td><tr>
-          <tr><td>12</td><td>PVALUE</td><td> ` + get_doc_text('sea-pvalue') + `</td> </tr>
-          <tr><td>13</td><td>LOG10_PVALUE</td><td>The base-10 logarithm of PVALUE.</td><tr>
-          <tr><td>14</td><td>ADJ_PVALUE</td> <td> ` + get_doc_text('sea-adj-pvalue') + `</td> </tr>
-          <tr><td>15</td><td>LOG10_ADJ_PVALUE</td><td>The base-10 logarithm of ADJ_PVALUE.</td><tr>
-          <tr><td>16</td><td>EVALUE</td> <td> ` + get_doc_text('sea-evalue') + `</td> </tr>
-          <tr><td>17</td><td>LOG10_EVALUE</td><td>The base-10 logarithm of EVALUE.</td><tr>
-        </table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
     case 'ame-tsv-description':
       html = `
         <p>
@@ -343,6 +250,18 @@ function print_doc(id, doc_type) {
           <tr> <td>10</td> <td>MOST_SIMILAR_MOTIF</td> <td>The known motif most similar to this motif according to Tomtom.</td> </tr>
           <tr> <td>11</td> <td>URL</td> <td>A link to a description of the most similar motif, or to the known motif.</td> </tr>
         </table>
+      `;
+      document.getElementById(id).insertAdjacentHTML('beforeend', html);
+      break;
+
+    case 'xstreme-motifs':
+      html = `
+        <p>
+          XSTREME outputs a text file ('xstreme.txt') containing all the most significant motif from
+	  each cluster of similar motifs.  The motifs are in 
+          <a href="` + site_url + `/doc/meme-format.html">Minimal MEME Motif format</a>.
+	  These non-redundant motifs are called the SEED motifs in the "Summary in TSV Format" file ('summary.tsv').
+        </p>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
@@ -857,145 +776,13 @@ function get_doc_text(doc_type, extra) {
 	in genomic coordinates.
       `);
 
-    // MoMo output fields
-    case 'momo-logo':
-      return(`
-        MoMo creates a sequence logo for each motif it discovers using
-        the <a href="` + site_url + `/doc/ceqlogo.html">ceqlogo</a> utility.
-      `);
-    case 'momo-mod':
-      return(`
-	The post-translationally modified residue located
-        at the center of the motif.
-      `);
-    case 'momo-motif':
-      return(`
-        (A string similar to) a regular expression describing the motif.
-        Lower case 'x' represents a match to any residue the non-central 
-	positions.
-        The central peptide and its modification weight (if any) is surrounded
-        by '_' characters. If option <code>--single-motif-per-mass</code> 
-	was specified, the central peptide will be represented by an uppercase 'X', 
-	which also represents a match to any residue.  With the simple algorithm, 
-	all non-central positions will contain an 'x', regardless of which residues appeared in
-        the input sequences.  (See the Regular Expression column of the output
-        for further information.) Motifs are reported in the order 
-	in which they are found by MoMo, and are not sorted in any way.
-      `);
-    case 'momo-regexp':
-      return(`
-	A PERL regular expression suitable for searching for the motif in
-        protein sequences using 
-	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
-	or PERL scripts. The PERL wildcard character '.' matches any
-	resudue. Groups of residues in square brackets '[ ]' match
-	any of those residues. For the motif-x and MoDL algorithms,
-	this is the regular expression for the motif as output by that
-	algorithm.  For the simple algorithm,
-	this regular expression includes all of the residues 
-	in the motif occurrences that match the motif.
-      `);
-    case 'momo-score':
-      return(` 
-	The algorithm-dependent score of the motif.
-        For algorithm motif-x, this is the sum over the significant 
-	position/residue pairs of -log(p<sub>binomial</sub>);
-        for algorithm MoDL, this is the increase in description length in 
-	bits if the motif were to be removed from the final set of motifs.
-      `);
-    case 'momo-fg':
-      return(`
-	fg_match is the number of foreground peptides that match the motif.
-        <b>Note: </b>For motif-x, the foreground counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-fg-size':
-      return(`
-	fg_size is the total number of foreground peptides with the given 
-	central modification.
-      `);
-    case 'momo-bg':
-      return(`
-	bg_match is the number of background peptides that match the motif.
-        <b>Note: </b>For motif-x, the background counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-bg-size':
-      return(`
-	bg_size is the total number of background peptides with the given 
-	central modification.
-      `);
-    case 'momo-fold':
-      return(`
-	The fold enrichment of the foreground matches vs. the background
-	matches.  This is equal to: <br>
-	&nbsp;&nbsp;(fg_match / fg_size) / (bg_match / bg_size).
-      `);
-    case 'momo-unadjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background peptides.
-	This value does <b>not</b> accurately represent the statistical 
-	significance of the motif, and should be interpreted 
-	as a <b>score</b> only.
-      `);
-    case 'momo-n-tests':
-      return(`
-	The number of independent tests performed in the search for the motif,
-        which is the number of position/residue pairs algorithm motif-x 
-	tested for statistical significance.  <b>Note:</b> This field only appears for
-	motif-x, and only when the <code>--db-background</code> option is <b>not</b> used.
-      `);
-    case 'momo-adjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background 
-	peptides, adjusted for the number of independent tests 
-	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
-	accurately represent the statistical significance of the motif.
-	<b>Note 2:</b> This field only appears for motif-x, and only when the 
-	<span style="white-space: nowrap;"><code>--db-background</code></span>
-	option is <b>not</b> used.
-      `);
-    case 'momo-occurrences':
-      return(`
-	The modified peptides matching the motif.
-        <b>Note: </b>For motif-x, the only the the
-	occurrences that are not covered by a previous
-	motif are shown, so there may be fewer occurrences
-	than indicated by <code>FG</code> unless you
-	specified the <code>--harvard</code> option.
-      `);
-    case 'momo-modl-log':
-      return(`
-	The log of steps taken by the MoDL algorithm in discovering the
-	group of motifs.  The log is only shown on the line for the
-	first motif in a group output by MoDL.  
-	The description length (DL) given the motifs in the group is 
-	reported for each step, followed by the motifs in the group.  
-	The step (e.g., group of motifs) 
-	achieving the lowest description length is preceded by an aserisk ('*').
-	<p>
-	The steps are followed by three lines stating the
-	final step number, the description length of the motifs in 
-	the final group, and the decrease in description length
-	relative to the empty group (Step 0).
-	</p>
-      `);
-
-    // AME and SEA output fields
+    // AME output fields
     case 'ame-pvalue':
-    case 'sea-pvalue':
       return(`
 	The optimal enrichment <i>p</i>-value of the motif according to the statistical test;
 	not adjusted for multiple tests.
       `);
     case 'ame-adj-pvalue':
-    case 'sea-adj-pvalue':
       return(`
 	The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
         adjusted for multiple tests using a Bonferroni correction. ` + extra + `
@@ -1003,7 +790,6 @@ function get_doc_text(doc_type, extra) {
         and the number of multiple tests is <i>n</i>, then the adjusted
         <i>p</i>-value is <br>&nbsp;&nbsp;&nbsp;&nbsp; 1 - (1-<i>p</i>)<i><sup>n</sup></i>. `);
     case 'ame-evalue':
-    case 'sea-evalue':
       return(`
 	The expected number of random motifs that would be as enriched in the
         (primary) sequences as this one.  The <i>E</i>-value is the adjusted <i>p</i>-value

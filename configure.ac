@@ -32,13 +32,17 @@ AC_CONFIG_LINKS([ \
  etc/meme-chip_template.js:etc/meme-chip_template.js \
  etc/meme_template.js:etc/meme_template.js \
  etc/momo_template.js:etc/momo_template.js \
+ etc/momo_doc.js:etc/momo_doc.js \
+ etc/momo_icon.png:etc/momo_icon.png \
+ etc/momo_template.css:etc/momo_template.css \
  etc/motif_logo.js:etc/motif_logo.js \
  etc/simple-shared-doc.js:etc/simple-shared-doc.js \
  etc/spamo_graph.js:etc/spamo_graph.js \
  etc/spamo_template.js:etc/spamo_template.js \
- etc/streme_template.js:etc/streme_template.js \
  etc/tgene_doc.js:etc/tgene_doc.js \
  etc/tgene_template.js:etc/tgene_template.js \
+ etc/tgene_template.css:etc/tgene_template.css \
+ etc/tgene_icon.png:etc/tgene_icon.png \
  etc/utilities.js:etc/utilities.js \
  etc/ame_template.css:etc/ame_template.css \
  etc/block_diagram.css:etc/block_diagram.css \
@@ -51,20 +55,25 @@ AC_CONFIG_LINKS([ \
  etc/meme-chip_template.css:etc/meme-chip_template.css \
  etc/meme_icon.png:etc/meme_icon.png \
  etc/meme_template.css:etc/meme_template.css \
- etc/momo_icon.png:etc/momo_icon.png \
- etc/momo_template.css:etc/momo_template.css \
  etc/new_icon.png:etc/new_icon.png \
  etc/prior30.plib:etc/prior30.plib \
+ etc/sea_doc.js:etc/sea_doc.js \
+ etc/sea_template.js:etc/sea_template.js \
+ etc/sea_icon.png:etc/sea_icon.png \
+ etc/sea_template.css:etc/sea_template.css \
  etc/spamo_icon.png:etc/spamo_icon.png \
  etc/spamo_template.css:etc/spamo_template.css \
+ etc/streme_template.js:etc/streme_template.js \
  etc/streme_icon.png:etc/streme_icon.png \
  etc/streme_template.css:etc/streme_template.css \
  etc/template.eps:etc/template.eps \
- etc/tgene_template.css:etc/tgene_template.css \
- etc/tgene_icon.png:etc/tgene_icon.png \
  etc/tomtom_template.css:etc/tomtom_template.css \
  etc/tomtom_template.js:etc/tomtom_template.js \
  etc/tomtom_icon.png:etc/tomtom_icon.png \
+ etc/xstreme_doc.js:etc/xstreme_doc.js \
+ etc/xstreme_template.js:etc/xstreme_template.js \
+ etc/xstreme_icon.png:etc/xstreme_icon.png \
+ etc/xstreme_template.css:etc/xstreme_template.css \
  scripts/Alphabet.pm:scripts/Alphabet.pm \
  scripts/CheckingSAX.pm:scripts/CheckingSAX.pm \
  scripts/CombDynProg.pm:scripts/CombDynProg.pm \

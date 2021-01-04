@@ -111,6 +111,7 @@ NORMAL_ETC_FILES = \
   momo_icon.png \
   momo_template.css \
   momo_template.js \
+  momo_doc.js \
   memechip_icon.png \
   meme-chip_template.css \
   meme-chip_template.js \
@@ -125,6 +126,7 @@ NORMAL_ETC_FILES = \
   sea_icon.png \
   sea_template.css \
   sea_template.js \
+  sea_doc.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.css \
@@ -136,7 +138,8 @@ NORMAL_ETC_FILES = \
   tomtom_icon.png \
   tomtom_template.css \
   tomtom_template.js \
-  utilities.js
+  utilities.js \
+  xstreme_doc.js 
 
 BUILT_ETC_FILES = \
   ame_template.html \

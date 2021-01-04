@@ -218,7 +218,7 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   var txt = motif["prog"] == "sea" ? 
     "(" + data['motif_dbs'][motif['db']].name + ")" : "(" + prgm + ")";
   if (motif["prog"] == "meme") {
-    link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
+    link.href = "meme_out/meme.html#" + encodeURIComponent(motif["alt"]);
   } else if (motif["prog"] == "streme") {
     link.href = "streme_out/streme.html#" + encodeURIComponent(motif["id"]);
   } else { // SEA

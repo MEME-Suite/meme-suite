@@ -142,10 +142,6 @@ sub transform_data {
     $this_motif->{"key"} = "$index";
 
     my @keys_to_use = sort keys %{$this_motif};
-    @keys_to_use = grep {$_ ne 'pwm'} @keys_to_use;
-    @keys_to_use = grep {$_ ne 'centrimo_sites'} @keys_to_use;
-    @keys_to_use = grep {$_ ne 'evalue'} @keys_to_use;
-    @keys_to_use = grep {$_ ne 'idx'} @keys_to_use;
 
     # Get the name of the motif source and set it.
     if (defined $this_motif->{"db"}) {
@@ -159,26 +155,7 @@ sub transform_data {
       }
     }
 
-    # Set program correctly even if CentriMo is in "prog" field.
-    my %db_prog = (-1 => "MEME", -2 => "STREME",);
     my $keys_to_use = join " ", @keys_to_use;
-    if ($keys_to_use =~ /\bprog\b/) {
-      if ($this_motif->{"prog"} eq "centrimo") {
-	if ($keys_to_use =~ /\bdb\b/ && $this_motif->{"db"} < 0) {
-	  $this_motif->{"prog"} = $db_prog{$this_motif->{"db"}};
-	}
-      }
-      $this_motif->{"prog"} = uc($this_motif->{"prog"});
-    }
-    @keys_to_use = grep {$_ ne 'db'} @keys_to_use;
-
-    # "sites" is misleading for CentriMo since it is encoded in the motif
-    # so use "centrimo_total_sites" instead.
-    # FIXME: we should add "centrimo_sites_in_region" to memechip output instead
-    if ($keys_to_use =~ /\bsites\b/ && $keys_to_use =~ /\bprog\b/ 
-      && $this_motif->{"prog"} eq "CENTRIMO" && $keys_to_use =~ /\bcentrimo_total_sites\b/) {
-      $this_motif->{"sites"} = $this_motif->{"centrimo_total_sites"};
-    }
 
     # Only print the alt and id keys for best Tomtom match, 
     # and get the motif source for the best Tomtom match and
@@ -201,15 +178,15 @@ sub transform_data {
   # Output the summary file.
   #
   printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
-    "MOTIF_INDEX",
+    "RANK",
+    "CLUSTER",
     "MOTIF_SOURCE",
     "MOTIF_ID",
     "ALT_ID",
     "CONSENSUS",
     "WIDTH",
     "SITES",
-    "E-VALUE",
-    "E-VALUE_SOURCE",
+    "SIGNIFICANCE",
     "MOST_SIMILAR_MOTIF_SOURCE",
     "MOST_SIMILAR_MOTIF",
     "URL"
@@ -217,6 +194,7 @@ sub transform_data {
   foreach my $this_motif (@{$motifs}) {
     printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
       $this_motif->{"key"}, 
+      (defined $this_motif->{"seed_motif"}) ? $this_motif->{"seed_motif"} : " ", 
       (defined $this_motif->{"source"}) ? $this_motif->{"source"} : " ", 
       (defined $this_motif->{"id"}) ? $this_motif->{"id"} : " ", 
       (defined $this_motif->{"alt"}) ? $this_motif->{"alt"} : " ", 
@@ -224,7 +202,6 @@ sub transform_data {
       (defined $this_motif->{"len"}) ? $this_motif->{"len"} : " ", 
       (defined $this_motif->{"sites"}) ? $this_motif->{"sites"} : " ", 
       (defined $this_motif->{"sig"}) ? $this_motif->{"sig"} : " ", 
-      (defined $this_motif->{"prog"}) ? $this_motif->{"prog"} : " ", 
       (defined $this_motif->{"best_match_source"}) ? $this_motif->{"best_match_source"} : " ", 
       (defined $this_motif->{"best_match"}) ? $this_motif->{"best_match"} : " ", 
       (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " "

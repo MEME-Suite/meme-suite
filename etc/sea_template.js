@@ -124,7 +124,7 @@ function make_results_table() {
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
     add_text_cell(row, motif['alt'], 'col_name');
-    add_text_cell(row, motif['adjusted_pvalue'], 'col_adjusted_pvalue');
+    add_text_cell(row, motif['adj_pvalue'], 'col_adj_pvalue');
     add_text_cell(row, motif['evalue'], 'col_evalue');
     add_text_cell(row, tp.toFixed(0) + ' / ' + pos + ' (' + (100*tp/pos).toFixed(1) + "%)", 'col_tp');
     add_text_cell(row, fp.toFixed(0) + ' / ' + neg + ' (' + (100*fp/neg).toFixed(1) + "%)", 'col_fp');

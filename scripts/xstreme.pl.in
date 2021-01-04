@@ -869,103 +869,6 @@ sub run_streme {
 } # run_streme
 
 # 
-# Run AME to find enriched motifs.
-#
-sub run_ame {
-  $logger->trace("call ame") if $logger;
-  my ($opts, $registry, $alphabet, $background, $seqs, $motifs) = @_;
-  my $alph = $alphabet->{obj};
-  # Calculate the time available to run AME.
-  my $timeout = &time_allocate($opts, 'sea');
-  my @motif_inputs = ();
-  my @db_map = ();
-  my @db_counts = ();
-  if (&nmotifs($registry, 'meme') > 0) {
-    push(@motif_inputs, catfile($registry->{meme}->{dir}, 'meme.xml'));
-    push(@db_map, -1);
-  }
-  if (&nmotifs($registry, 'streme') > 0) {
-    push(@motif_inputs, catfile($registry->{streme}->{dir}, 'streme.xml'));
-    push(@db_map, -2);
-  }
-  push(@motif_inputs, @{$opts->{DBS}});
-  foreach (0 .. (scalar(@{$opts->{DBS}}) - 1)) {
-    push(@db_map, $_);
-    push(@db_counts, 0);
-  }
-  return @db_counts unless @motif_inputs;
-
-  my $ame_dir = catdir($opts->{OUT_DIR}, 'ame_out');
-  my @args = ('--verbose', $opts->{APP_VERBOSITY}, '-oc', $ame_dir, '--control', $seqs->{CONTROL});
-  push(@args, '--xalph', $alphabet->{file}) if ($opts->{XALPH});
-  push(@args, '--evalue-report-threshold', $opts->{AME_ETHRESH}) if (defined($opts->{AME_ETHRESH}));
-  push(@args, $seqs->{PRIMARY}, @motif_inputs);
-  &run_job($opts, $registry, 'ame', ['bg'], 
-    {PROG => 'ame', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 
-    0, 
-    [ {FILE => catfile($ame_dir, 'ame.html'), NAME => 'AME HTML'} ]
-  );
-
-  return @db_counts unless &job_ok($registry, 'ame');
-
-  # Create a lookup table so we can look up our motifs using the
-  # AME results.
-  my %m_map = ();
-  for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
-    my $motif = $motifs->[$i];
-    $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
-    $m_map{$motif->{db}}->{$motif->{id}} = $motif;
-  }
-
-  my $parser = new JsonRdr();
-  my $info = $parser->load_file(catfile($ame_dir, 'ame.html'),
-    qr/^data>sequences$/, qr/^data>motifs>seqs$/);
-  # record the motif database sizes
-  my $info_dbs = $info->{data}->{motif_dbs};
-  my $ntested = &nmotifs($registry, 'meme') + &nmotifs($registry, 'streme');
-  for (my $i = 0; $i < scalar(@{$info_dbs}); $i++) {
-    next if $db_map[$i] < 0;
-    $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
-    $ntested += $info_dbs->[$i]->{count};
-  }
-  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
-  my $info_motifs = $info->{data}->{motifs};
-  my $log_tested = $ntested > 0 ? log($ntested) : 0;
-  for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
-    my $info_motif = $info_motifs->[$i];
-    my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
-    # Always set the motif's score to the AME log10(E-value),
-    # and set its sig to the AME log10(E-value) also if it is a database motif.
-    my $ame_log10_evalue = (log($info_motif->{corrected_pvalue}) + $log_tested) / log(10);
-    if ($motif) {
-      $motif->{score} = $ame_log10_evalue;
-    } elsif ($ame_log10_evalue <= $log10_thresh) {
-      $motif = {
-        prog => 'ame',
-        bg => $background->{obj}, strands => 2, db => $db_map[$info_motif->{db}], 
-        file => $opts->{DBS}->[$db_map[$info_motif->{db}]],
-        id => $info_motif->{id}, alt => $info_motif->{alt}, 
-	consensus => $info_motif->{consensus},
-        url => $info_motif->{url}, width => $info_motif->{len}, 
-        sites => $info_motif->{motif_nsites}, 
-        pseudo => 0.1, evalue => $info_motif->{motif_evalue},
-        pspm => {},
-        sig => $ame_log10_evalue, score => $ame_log10_evalue
-      };
-      for (my $a = 0; $a < $alph->size_core(); $a++) {
-        my @column = ();
-        for (my $i = 0; $i < $motif->{width}; $i++) {
-          $column[$i] = $info_motif->{pwm}->[$i]->[$a];
-        }
-        $motif->{pspm}->{$alph->char($a)} = \@column;
-      }
-      push(@{$motifs}, $motif);
-    }
-  }
-  return @db_counts;
-} # run_ame
-
-# 
 # Run SEA to find enriched motifs.
 #
 sub run_sea {
@@ -1007,11 +910,14 @@ sub run_sea {
   return @db_counts unless &job_ok($registry, 'sea');
 
   # Create a lookup table so we can look up our motifs using the SEA results.
+  # Set all motif scores to larger than the E-value threshold.
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   my %m_map = ();
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
     $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+    $motif->{score} = $log10_thresh + 1;
   }
 
   my $parser = new JsonRdr();
@@ -1022,7 +928,6 @@ sub run_sea {
     next if $db_map[$i] < 0;
     $db_counts[$db_map[$i]] = $info_dbs->[$i]->{count};
   }
-  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
   my $info_motifs = $info->{data}->{motifs};
   for (my $i = 0; $i < scalar(@{$info_motifs}); $i++) {
     my $info_motif = $info_motifs->[$i];
@@ -1043,10 +948,10 @@ sub run_sea {
 	consensus => $info_motif->{consensus},
         url => $info_motif->{url}, 
         width => $info_motif->{len}, 
-        sites => $info_motif->{motif_nsites}, 
+        sites => $info_motif->{tp},		# SEA tp
 #FIXME
         pseudo => 0.1, 
-        evalue => $info_motif->{motif_evalue},
+        evalue => $info_motif->{evalue},	# SEA E-value
         pspm => {},
         sig => $info_motif->{log10_evalue},
         score => $info_motif->{log10_evalue}
@@ -1152,13 +1057,12 @@ sub align {
 
   return [] unless (@{$motifs});
 
-  # Sort the motifs by SEA p-value (score).
+  # Sort the motifs by SEA log10(E-value) (score).
   @{$motifs} = sort {$a->{score} <=> $b->{score}} @{$motifs};
   my @aligns = ();
   my @used = ();
 
-  # Write out the motifs to a combined file, use numbers
-  # to identify them.
+  # Write out the motifs to a combined file, use numbers to identify them.
   my $combined_motifs_file = catfile($opts->{OUT_DIR}, 'combined.meme');
   my $fh;
   sysopen($fh, $combined_motifs_file, O_WRONLY | O_CREAT | O_TRUNC);
@@ -1299,6 +1203,18 @@ sub align {
   # Sort the groups so they are in order of seed motif significance.
   @groups = sort {$a->[0]->{motif} <=> $b->[0]->{motif}} @groups;
 
+  # Write out the seed motifs in MEME format to a txt file and
+  # mark them as seed motifs.
+  my $txt_file = catfile($opts->{OUT_DIR}, 'xstreme.txt');
+  sysopen($fh, $txt_file, O_WRONLY | O_CREAT | O_TRUNC);
+  for (my $g = 0; $g < scalar(@groups); $g++) {
+    my $group = $groups[$g];
+    my $motif = $motifs->[$group->[0]->{motif}];
+    $motif->{seed_motif} = $g+1;
+    print $fh intern_to_meme($motif, 0, 1, $g == 0);
+  }
+  close($fh);
+  
   return \@groups;
 } # align
 
@@ -1470,7 +1386,7 @@ sub output {
     $jsonwr->str_prop('alt', $motif->{alt}) if ($motif->{alt});
     if ($motif->{consensus}) {
       $jsonwr->str_prop('consensus', $motif->{consensus}) 
-    } else {
+    } elsif ($motif->{db} < 0) {
       my $consensus = $motif->{id};
       $consensus =~ s/^\d-//;		# remove motif number from STREME ids	
       $jsonwr->str_prop('consensus', $consensus) 
@@ -1478,9 +1394,11 @@ sub output {
     $jsonwr->num_prop('len', $motif->{width});
     $jsonwr->str_prop('evalue', $motif->{evalue});
     $jsonwr->num_prop('sites', $motif->{sites});
+    $jsonwr->num_prop('sea_sites', $motif->{sea_sites}) if (defined $motif->{sea_sites});
     $jsonwr->str_prop('url', $motif->{url}) if ($motif->{url});
     $jsonwr->str_prop('sig', &log_10_to_str($motif->{sig}, 1));
-    $jsonwr->str_prop('rank', $motif->{rank});
+    $jsonwr->num_prop('rank', $motif->{rank});
+    $jsonwr->num_prop('seed_motif', $motif->{seed_motif}) if (defined $motif->{seed_motif});
     $jsonwr->property('pwm');
     $jsonwr->start_array_value();
     for (my $j = 0; $j < $motif->{width}; $j++) {
@@ -1543,12 +1461,10 @@ sub main {
   my @motifs = ();
   push(@motifs, &run_meme($opts, $registry, $alphabet, $background, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &run_streme($opts, $registry, $alphabet, $background, $seqs)) if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0);
-  #my @db_counts = &run_ame($opts, $registry, $alphabet, $background, $seqs, \@motifs);
   my @db_counts = &run_sea($opts, $registry, $alphabet, $background, $seqs, \@motifs);
   &run_tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
   &run_tomtom($opts, $registry, $background, \@motifs, 'streme', -2);
-  # filter motifs by SEA log10(E-value)
-  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);
+  my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);	# filter motifs by SEA log10(E-value)
   @motifs = grep {$_->{score} <= $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);
   &fimo($opts, $registry, $background, $seqs, \@motifs, $align)

@@ -8,6 +8,7 @@
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="sea_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="sea_template.js"></script>
     <link rel="stylesheet" type="text/css" href="sea_template.css">
@@ -24,13 +25,8 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_results">
-      <script>print_doc("pop_results", "sea-tsv-description");</script>
+      <script>print_sea_doc("pop_results", "sea-tsv-description");</script>
       <script>print_doc("pop_results", "motif-consensus");</script>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_sequences">
-      <script>print_doc("pop_sequences", "sea-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -50,53 +46,35 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_adj_pvalue">
-      <script>print_doc_para('pop_adj_pvalue', 'sea-adj-pvalue', 
-         '(The number of multiple tests is the number of match score thresholds tested.)') 
+      <script>print_sea_doc_para('pop_adj_pvalue', 'sea-adj_pvalue');
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <script>print_doc_para('pop_evalue', 'sea-evalue');</script> 
+      <script>print_sea_doc_para('pop_evalue', 'sea-evalue');</script> 
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tp">
-      <p>The number of <b>primary</b> sequences matching the motif / the 
-         number of primary sequences (the percentage of primary sequences
-         matching the motif).
-         <br><br>
-         A sequence is said to match the motif if some position
-	 within it has match score greater than or equal to 
-         the optimal threshold (Score Threshold).
+      <script>print_sea_doc_para('pop_tp', 'sea-tp');</script> 
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_fp">
-      <p>The number of <b>control</b> sequences matching the motif / the
-         number of control sequences (the percentage of control sequences
-         matching the motif).
-         <br><br>
-         A sequence is said to match the motif if some position
-         within it has match score greater than or equal to
-         the optimal threshold (Score Threshold).
+      <script>print_sea_doc_para('pop_fp', 'sea-fp');</script> 
       </p>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_ratio">
-      <p>The relative enrichment ratio of the motif in the primary vs. control sequences, 
-         defined as (TP/POS) / (FP/NEG), where POS is the number of primary sequences in the input, 
-         and NEG is the number of control sequences in the input. 
-      </p>
+      <script>print_sea_doc_para("pop_ratio", "sea-enr_ratio");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score_thresh">
-      <p>The match score threshold giving the optimal <i>p</i>-value. 
-         This is the score threshold used by SEA to determine the values of "TP" and "FP".
-      </p>
+	<script>print_sea_doc_para("pop_score_thresh", "sea-score_thr");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -128,13 +106,6 @@
       <a class="jump" href="sea.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
       <script>
         make_help_button($("results_help"), "pop_results");
-      </script>
-      <script>
-        if (data['options']['noseq'] == false) {
-          document.write("&nbsp;&nbsp;|&nbsp;&nbsp;\n");
-          document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">\n');
-          make_help_button($("sequences_help"), "pop_sequences");
-        }
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -301,7 +272,7 @@
         <h5 id="reference">Reference</h5>
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, "SEA: Simple enrichment analysis",
-          <i>FIXME</i>, <b>FIXME</b>FIXME, FIXME, 2021.
+          <i>FIXME</i>, <b>FIXME</b> FIXME, FIXME, 2021.
           <a href="FIXME">[full text]</a>
         </span>
         <div class="subsection">
