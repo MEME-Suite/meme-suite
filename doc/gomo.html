@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -217,17 +218,8 @@
       </div>
     </div>
 
-    <h3>Citing</h3>
-    <div class="indent">
-      <p>If you use GOMo in your research, please cite the following paper:<br />
-	<span class="citation">
-	  Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
-	  &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
-	  <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
-	  <a href="http://bioinformatics.oxfordjournals.org/content/26/7/860.full">[full text]</a>
-	</span>
-      </p>
-    </div>
+    <h3 id="citing">Citing</h3>
+    <div class=indent id="citation"> <script>print_citation("citation", "GOMo");</script> </div>
 
     <script src="js/manual.js"></script>
 

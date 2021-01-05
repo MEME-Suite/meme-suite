@@ -58,7 +58,6 @@ function print_xstreme_doc(id, doc_type) {
 // to prevent duplication of documentation.
 //
 function get_xstreme_doc_text(doc_type, extra) {
-  var html;
   if (extra == undefined) {extra = ""};
 
   switch (doc_type) {
@@ -202,14 +201,6 @@ function get_xstreme_doc_text(doc_type, extra) {
         the GFF3 output will be suitable for uploading to the UCSC Genome Browser
         as a custom track.
       </p>
-      `);
-    case 'xstreme-citation':
-      return(extra + ` 
-	<span class="citation">
-          Charles E. Grant and Timothy L. Bailey, "XSTREME: motif discovery and enrichment analysis",
-          <i>FIXME</i>, 2021.
-	  <a href="FIXME">[full text]</a>
-        </span>
       `);
   }
 } // get_xstreme_doc_text

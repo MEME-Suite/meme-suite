@@ -12,6 +12,7 @@
     <script src="alphabet_utilities.js"></script>
     <script src="centrimo_graph.js"></script>
     <script src="centrimo_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -396,14 +397,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use CentriMo in your research, please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey and Philip Machanick, 
-          &quot;Inferring direct DNA binding from ChIP-seq&quot;, 
-          <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
-          <a href="http://nar.oxfordjournals.org/content/40/17/e128">[full text]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "CentriMo");</script> </p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -960,6 +954,7 @@
           $("ins_release").innerHTML = data["release"];
         </script> 
       </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "CentriMo");</script> </div>
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>

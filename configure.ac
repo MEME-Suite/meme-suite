@@ -22,6 +22,7 @@ AC_CONFIG_LINKS([ \
  etc/cisml-to-gff3.xsl:etc/cisml-to-gff3.xsl \
  etc/cisml-to-html.xsl:etc/cisml-to-html.xsl \
  etc/cisml-to-text.xsl:etc/cisml-to-text.xsl \
+ etc/citation.js:etc/citation.js \
  etc/delay_draw.js:etc/delay_draw.js \
  etc/dreme_icon.png:etc/dreme_icon.png \
  etc/dreme_template.js:etc/dreme_template.js \

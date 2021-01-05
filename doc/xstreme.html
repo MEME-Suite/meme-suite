@@ -9,6 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
     <script src="js/xstreme_doc.js"></script>
+    <script src="js/citation.js"></script>
     <style>
       div.example {
         font-family: monospace;
@@ -62,7 +63,7 @@
           <p>[Optional] The name of a file containing motifs in 
           <a href="meme-format.html">MEME format</a> that XSTREME will 
 	  test for enrichment in the primary sequence.  This argument
-          may be present more than once, allowing you to simultaneously
+          may be <b>repeated</b>, allowing you to simultaneously
 	  analyze motifs in several motif files.  Outputs from MEME and STREME
 	  are supported and you can convert many other motif formats to MEME Motif format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
@@ -323,9 +324,7 @@
     </div>
 
     <h3 id="citing">Citing</h3>
-    <div class=indent id="citation">
-      <script>print_xstreme_doc_para("citation", "xstreme-citation", "If you use XSTREME in your research, please cite the following paper:<br>");</script>
-    </div>
+    <div class=indent id="citation"> <script>print_citation("citation", "XSTREME");</script> </div>
 
     <script src="js/manual.js"></script>
 

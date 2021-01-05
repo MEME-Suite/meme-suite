@@ -80,6 +80,7 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
+  citation.js \
   tgene_doc.js \
   tgene_icon.png \
   tgene_template.css \
@@ -145,6 +146,7 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
+  citation.js.xsl \
   tgene_template.html \
   constants.js \
   constants.xsl \

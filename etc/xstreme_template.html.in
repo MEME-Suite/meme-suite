@@ -10,6 +10,7 @@
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="xstreme_doc.js"></script>
+    <script src="citation.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="xstreme_template.js"></script>
     <link rel="stylesheet" type="text/css" href="xstreme_template.css">
@@ -80,9 +81,7 @@
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p id="citation">
-      <script>print_xstreme_doc_para("citation", "xstreme-citation", "If you use XSTREME in your research, please cite the following paper:<br>");</script>
-    </p>
+    <p id="citation"> <script>print_citation("citation", "XSTREME");</script> </p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Motifs</a>
@@ -154,9 +153,7 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection" id="reference">
-        <script>print_xstreme_doc_para("reference", "xstreme-citation", "<h5>Reference</h5>");</script>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "XSTREME");</script> </div>
       <div class="subsection">
 	<h5 id="command">Command line</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

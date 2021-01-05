@@ -169,13 +169,8 @@
 	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use AME in your research, please cite the following paper:<br />
-        <span class="citation">
-          Robert McLeay and Timothy L. Bailey, 
-          &quot;Motif Enrichment Analysis: A unified framework and method evaluation&quot;, 
-          <i>BMC Bioinformatics</i>, <b>11</b>:165, 2010, doi:10.1186/1471-2105-11-165.
-          <a href="http://www.biomedcentral.com/1471-2105/11/165">[full text]</a>
-        </span>
+      <p id="citation">
+	<script>print_citation("citation", "AME");</script>
       </p>
     <!-- navigation -->
     <div class="pad2">
@@ -434,6 +429,9 @@
         (Release date: <script>document.write(data["release"]);</script>)<br>
         Copyright &copy; Robert McLeay &amp; Timothy Bailey 
         <a href="mailto:@DEV_CONTACT@">@DEV_CONTACT@</a>, 2009.
+      </div>
+      <div class="subsection" id="reference">
+        <script>print_citation("reference", "AME");</script>
       </div>
       <div class="subsection">
 	<h5 id="command">Command line</h5>

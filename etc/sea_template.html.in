@@ -9,6 +9,7 @@
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="sea_doc.js"></script>
+    <script src="citation.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="sea_template.js"></script>
     <link rel="stylesheet" type="text/css" href="sea_template.css">
@@ -90,10 +91,8 @@
 	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use SEA in your research, please cite the following paper:<br />
-        <span class="citation">
-          FIXME
-        </span>
+      <p id="citation">
+        <script>print_citation("citation", "SEA");</script>
       </p>
     <!-- navigation -->
     <div class="pad2">
@@ -268,19 +267,14 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
+      <div class="subsection" id="reference">
+        <script>print_citation("reference", "SEA");</script>
+      </div>
       <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Charles E. Grant and Timothy L. Bailey, "SEA: Simple enrichment analysis",
-          <i>FIXME</i>, <b>FIXME</b> FIXME, FIXME, 2021.
-          <a href="FIXME">[full text]</a>
-        </span>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+	<h5 id="command">Command line summary</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>

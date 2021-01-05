@@ -9,6 +9,7 @@
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
     <script src="dreme_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="dreme_template.css">
   </head>
@@ -390,13 +391,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>
-      <p>
-        If you use DREME in your research please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey, "DREME: Motif discovery in transcription factor ChIP-seq data", <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
-          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "DREME");</script> </p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -537,13 +532,7 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey, "DREME: Motif discovery in transcription factor ChIP-seq data", <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
-          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "DREME");</script> </div>
       <div class="subsection">
         <h5 id="command">Command line</h5>
         <textarea id="cmd" rows="3" style="width:100%;" readonly="readonly">
