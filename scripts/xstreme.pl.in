@@ -31,12 +31,12 @@ xstreme [options] <primary sequence file>
                               default: control sequences will be created by shuffling
 			      the primary sequences for STREME and SEA, and a background
 			      file for MEME will be created from the primary sequences
-  -bfile            <path>  : background file to use with MEME; overrides creating of the
-			      MEME background file described under -neg
   -order            <ord>   : the order of the shuffling for creating negative sequences
 			      (preserve k-mers where k=ord+1) and the order of the
 			      Markov background model to create if none given
                               default: $DEFAULT_ORDER 
+  -bfile            <path>  : background file to use with MEME; overrides creating of the
+			      MEME background file described under -neg
   -dna                        set the alphabet to DNA; this is the default
   -rna                        set the alphabet to RNA; default: DNA
   -protein                    set the alphabet to PROTEIN; default: DNA
@@ -60,16 +60,13 @@ xstreme [options] <primary sequence file>
   -version                  : print the version and exit
 
  MEME Specific Options:
-  -meme-brief       <num>   : reduce size of MEME output files if more than <num> 
-			    : primary sequences
   -meme-mod [oops|zoops|anr]: sites used in a single sequence
   -meme-nmotifs     <num>   : maximum number of motifs to find; default: $DEFAULT_MEME_NMOTIFS
                             : if =0, MEME will not be run
-  -meme-minsites    <num>   : minimum number of sites per motif
-  -meme-maxsites    <num>   : maximum number of sites per motif
+  -meme-searchsize  <size>  : MEME will sample primary sequence datasets over <size> letters
   -meme-p           <np>    : use parallel version with <np> processors
-  -meme-pal                 : look for palindromes only
-  -meme-nrand               : MEME should not randomize sequence order
+  -meme-brief       <num>   : reduce size of MEME output files if more than <num> 
+			    : primary sequences
 
  STREME Specific Options:
   -streme-pvt        <num>  : stop if hold-out set p-value greater than <num>
@@ -196,8 +193,8 @@ sub time_allocate {
   # calculate how many seconds we have left
   my $r = $o - int(&tv_interval($t0, [&gettimeofday()]) + 0.5);
  
-  my $meme_ratio = 60;
   my $streme_ratio = 100;
+  my $meme_ratio = 60;
   my $sea_ratio = 40;
   my $tomtom_ratio = 10;
   my $fimo_ratio = 20;
@@ -205,12 +202,12 @@ sub time_allocate {
   my $left;
   my $want;
 
-  if ($stage eq 'meme') {
-    $left = $meme_ratio + $streme_ratio + $sea_ratio + (3 * $tomtom_ratio) + $fimo_ratio;
-    $want = $meme_ratio;
-  } elsif ($stage eq 'streme') {
-    $left = $streme_ratio + $sea_ratio + (3 * $tomtom_ratio) + $fimo_ratio;
+  if ($stage eq 'streme') {
+    $left = $streme_ratio + $meme_ratio + $sea_ratio + (3 * $tomtom_ratio) + $fimo_ratio;
     $want = $streme_ratio;
+  } elsif ($stage eq 'meme') {
+    $left = $meme_ratio + $sea_ratio + (3 * $tomtom_ratio) + $fimo_ratio;
+    $want = $meme_ratio;
   } elsif ($stage eq 'sea') {
     $left = $sea_ratio + (3 * $tomtom_ratio) + $fimo_ratio;
     $want = $sea_ratio;
@@ -247,7 +244,7 @@ sub arguments {
     TIME => undef,
     MINW => undef, MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => $DEFAULT_MEME_NMOTIFS, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
-    MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
+    MEME_P => undef, MEME_SEARCHSIZE => undef,
     STREME_PVT => undef, STREME_NMOTIFS => undef,
     SEA_ETHRESH => undef,
     SEQUENCES => '', DBS => [], VALGRIND => undef};
@@ -296,15 +293,11 @@ sub arguments {
     'group-thresh=f'    => \$options->{GROUP_THRESH},
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
     'filter-thresh=f'   => \$options->{FILTER_THRESH},
-    'meme-brief=i'      => \$options->{MEME_BRIEF},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
-    'meme-minsites=i'   => \$options->{MEME_MINSITES},
-    'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
-    'meme-pal'          => \$options->{MEME_PALINDROMES},
-    'meme-p=s'          => \$options->{MEME_P},
     'meme-searchsize=i' => \$options->{MEME_SEARCHSIZE},
-    'meme-norand'       => \$options->{MEME_NORAND},
+    'meme-p=s'          => \$options->{MEME_P},
+    'meme-brief=i'      => \$options->{MEME_BRIEF},
     'streme-pvt=f'      => \$options->{STREME_PVT},
     'streme-nmotifs=i'  => \$options->{STREME_NMOTIFS},
     'sea-ethresh=f'     => \$options->{SEA_ETHRESH},
@@ -389,20 +382,6 @@ sub arguments {
   # check meme motif count
   if ($options->{MEME_NMOTIFS} < 0) {
     push(@errors, "Value $options->{MEME_NMOTIFS} invalid for option meme-nmotifs (must be >= 0)");
-  }
-  # check meme min sites
-  if (defined($options->{MEME_MINSITES}) && 
-    ($options->{MEME_MINSITES} < $MINSITES || 
-      $options->{MEME_MINSITES} > $MAXSITES)) {
-    push(@errors, "Value $options->{MEME_MINSITES} invalid for option meme-minsites (must be >= $MINSITES and <= $MAXSITES)");
-    $options->{MEME_MINSITES} = undef;
-  }
-  # check meme max sites
-  my $MS = (defined($options->{MEME_MINSITES}) ? $options->{MEME_MINSITES} : $MINSITES);
-  if (defined($options->{MEME_MAXSITES}) && 
-    ($options->{MEME_MAXSITES} < $MS || 
-      $options->{MEME_MAXSITES} > $MAXSITES)) {
-    push(@errors, "Value $options->{MEME_MAXSITES} invalid for option meme-maxsites (must be >= $MS and <= $MAXSITES)");
   }
   # check meme searchsize
   if (defined($options->{MEME_SEARCHSIZE}) && $options->{MEME_SEARCHSIZE} < 0) {
@@ -546,7 +525,7 @@ sub run_job {
     }
     # print sucess or failure to stdout
     if ($status == 0) {
-      print "$job->{PROG} ran successfully in $time seconds\n"
+      print uc($job->{PROG}) . " ran successfully in $time seconds\n"
     } else {
       if ($status == -1) {
         print "$job->{PROG} failed to run\n";
@@ -802,15 +781,11 @@ sub run_meme {
     '-markov_order', $opts->{ORDER},
     @{$alphabet->{args}},
   );
-  push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
-  push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
   push(@args, '-searchsize', $opts->{MEME_SEARCHSIZE}) if (defined($opts->{MEME_SEARCHSIZE}));
-  push(@args, '-norand') if $opts->{MEME_NORAND};
   # try to give MEME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
   push(@args, '-p', $opts->{MEME_P}) if (defined($opts->{MEME_P}));
   push(@args, '-revcomp') if ($alph->has_complement());
-  push(@args, '-pal') if $opts->{MEME_PALINDROMES};
   push(@args, '-brief', $opts->{MEME_BRIEF}) if (defined($opts->{MEME_BRIEF}));
   push(@args, '-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
   my @dependencies = ('bg');
@@ -1268,7 +1243,7 @@ sub fimo {
 sub summary {
   my ($opts, $registry, $commandline, $version, $release) = @_;
   my $infile = $opts->{OUT_DIR} . '/xstreme.html';
-  my $outfile = $opts->{OUT_DIR} . '/summary.tsv';
+  my $outfile = $opts->{OUT_DIR} . '/xstreme.tsv';
   &run_job(
     $opts, $registry, 'summary', [],
     {
@@ -1459,11 +1434,11 @@ sub main {
   my $seqs = &get_sequences($opts, $registry, $alphabet);
   my $background = &get_background($opts, $registry, $alphabet, $seqs);
   my @motifs = ();
-  push(@motifs, &run_meme($opts, $registry, $alphabet, $background, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
   push(@motifs, &run_streme($opts, $registry, $alphabet, $background, $seqs)) if (!defined($opts->{STREME_NMOTIFS}) || $opts->{STREME_NMOTIFS} > 0);
+  push(@motifs, &run_meme($opts, $registry, $alphabet, $background, $seqs)) if ($opts->{MEME_NMOTIFS} > 0);
   my @db_counts = &run_sea($opts, $registry, $alphabet, $background, $seqs, \@motifs);
-  &run_tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
   &run_tomtom($opts, $registry, $background, \@motifs, 'streme', -2);
+  &run_tomtom($opts, $registry, $background, \@motifs, 'meme', -1);
   my $log10_thresh = log($opts->{FILTER_THRESH}) / log(10);	# filter motifs by SEA log10(E-value)
   @motifs = grep {$_->{score} <= $log10_thresh} @motifs;
   my $align = &align($opts, $registry, \@motifs);

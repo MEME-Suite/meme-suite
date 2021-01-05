@@ -180,16 +180,16 @@ sub transform_data {
   printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
     "RANK",
     "CLUSTER",
-    "MOTIF_SOURCE",
-    "MOTIF_ID",
+    "SOURCE",
+    "ID",
     "ALT_ID",
     "CONSENSUS",
     "WIDTH",
     "SITES",
     "SIGNIFICANCE",
-    "MOST_SIMILAR_MOTIF_SOURCE",
-    "MOST_SIMILAR_MOTIF",
-    "URL"
+    "SIM_SOURCE",
+    "SIM_MOTIF",
+    "SIM_URL"
   );
   foreach my $this_motif (@{$motifs}) {
     printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 

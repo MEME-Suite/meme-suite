@@ -33,124 +33,42 @@
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nonredundant">
-      <script>print_xstreme_doc("pop_nonredundant", "xstreme-motifs");</script>
+      <script>print_xstreme_doc("pop_nonredundant", "xstreme-nonredundant-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_source">
-      <p>For <i>ab initio</i> discovered motifs, this is the name of the motif linked
-	to it in the output of the motif discovery program, followed by the name of that program.
-      </p>
-      <p>
-	For known motifs, this is the identifier of the motif linked to it in the
-        output of the SEA motif enrichment analysis program, followed by the name of the motif database.
-      </p>
+      <script>print_xstreme_doc_para("pop_source", "xstreme-source");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_significance">
-      <p>This is the significance of the <i>ab initio</i> motif according to the particular motif
-      discovery program that discovered it.  For known motifs, it is the significance according
-      to the SEA motif enrichment analysis program.
-      For MEME motifs, the significance is the <i>E</i>-value estimated using its "Classic" objective function,
-      as is described <a href="@SITE_URL@/doc/meme.html#classic_objfun">here</a>.
-      For STREME motifs, the significance is the <i>p</i>-value estimated using either the Fisher exact test
-      or the Binomial test, as is described <a href="@SITE_URL@/doc/streme.html#significance">here</a>.
-      For SEA motifs, the significance is the <i>p</i>-value estimated using either the Fisher exact test
-      or the Binomial test, as is described <a href="@SITE_URL@/doc/sea.html#significance">here</a>.
-      </p>
+      <script>print_xstreme_doc_para("pop_significance", "xstreme-significance");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_rank">
-      <p>The rank of the motif according to the SEA motif enrichment analysis program, linked
-	 to the motif in the output of SEA.
-      </p>
-      <p><b>Note: </b>Do <b>not</b> treat the <i>E</i>-values reported by SEA for <b>discovered</b>
-	 motifs as true measures of statistical significance.  Since the motifs discovered by MEME
-	 and STREME are based on the input sequences, the SEA <i>E</i>-values for them will be
-	 strongly biased.
-      </p>
+      <script>print_xstreme_doc_para("pop_rank", "xstreme-rank", ", linked to the motif in the output of the SEA motif enrichment analysis program");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_tomtom">
-      <p>Motifs reported by a motif discovery program (MEME or STREME) are compared 
-      with known motifs in the motif database(s) you specified. This column 
-      lists the (up to) three most similar motifs. Only known motifs with 
-      Tomtom similarity <i>E</i>-values of less than 1.0 to the discovered motif will 
-      be shown here. Clicking any of these links will show the Tomtom results 
-      where all alignments can be viewed.</p>
-      <p>Motifs reported by the SEA motif enrichment program list the
-      motif's name and a link to the motif's entry on the database website if it
-      is available.</p>
+    <div class="pop_content" id="pop_similar_known_motifs">
+      <script>print_xstreme_doc_para("pop_similar_known_motifs", "xstreme-sim_known_motifs");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_show_clustered">
-      <p>Clicking here will show you all the motifs found by motif discovery or 
-      motif enrichment analysis that are significantly similar to the reported 
-      motif.</p>  
-      <p>The additional motifs are shown aligned with the reported motif, 
-      sorted in order of significance according to the SEA motif enrichment 
-      analysis program.</p>
-      <p>To cluster the motifs XSTREME does the following:</p>
-      <ol>
-        <li>Start with no groups and all significant reported motifs.</li>
-        <li>Run Tomtom with all significant reported motifs to determine 
-        pairwise similarity.</li>
-        <li>Group Highly Similar Motifs---
-        <div style="padding-left: 10px;">
-          While ungrouped motifs:
-          <div style="padding-left: 10px;">
-            Select most significant ungrouped motif.
-            <div style="border: 1px solid gray; color: gray">
-              This is called the "seed" motif for the group and we will call the
-              <i>E</i>-value of its seed motif the group's "significance".
-            </div>
-            Form a new group from the seed motif and all other motifs that 
-            are not yet in a group and who are strongly similar to the seed 
-            motif (default: Tomtom <i>E</i>-value &le; 0.05).
-          </div>
-        </div>
-        </li>
-        <li>Merge Groups---
-        <div style="padding-left: 10px">
-          For each group (most significant to least significant), merge it with 
-          any less significant group if all of its motifs are weakly similar to
-          the first group's seed motif (default: Tomtom <i>E</i>a-value &le; 0.1).
-        </div>
-        </li>
-      </ol>
+      <script>print_xstreme_doc_para("pop_show_clustered", "xstreme-show_clustered");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sea_group">
-      <p>Clicking here takes you to the SEA motif enrichment analysis with 
-      the results for this all the motifs in this group.</p>
+    <div class="pop_content" id="pop_fimo_sites">
+      <script>print_xstreme_doc_para("pop_fimo_sites", "xstreme-fimo_sites");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_other_prog">
-      <p>The motif scanning program FIMO is used to predict motif sites in your
-	primary sequences.  Predictions are only made for <b>discovered</b>
-        motifs, and only for the most significant motif in each cluster.
-        The predicted sites are output in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
-	format.  
-      </p>
-      <p>
-        If your primary sequences have FASTA headers following
-	the UCSC style ("chromosome":"start"-"end"),
-	and the chromosome names are in UCSC (not ENSEMBL) format,
-	the GFF3 output will be suitable for uploading to the UCSC Genome Browser
-	as a custom track.
-      </p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    
-
     <!-- End help popups -->
+
     <div class="prog_logo big">
       <img src="xstreme_icon.png" alt="XSTREME Logo" id="title_icon">
       <h1>XSTREME</h1>
@@ -162,13 +80,8 @@
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p>
-      If you use XSTREME in your research, please cite the following paper:<br />
-      <span class="citation">
-        Charles E. Grant and Timothy L. Bailey, "XSTREME: motif discovery and enrichment analysis",
-        <i>FIXME</i>, <b>FIXME</b>FIXME, FIXME, 2021.
-        <a href="FIXME">[full text]</a>
-      </span>
+    <p id="citation">
+      <script>print_xstreme_doc_para("citation", "xstreme-citation", "If you use XSTREME in your research, please cite the following paper:<br>");</script>
     </p>
     <!-- navigation -->
     <div class="pad2">
@@ -180,7 +93,7 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
+      <a class="jump" href="xstreme.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="xstreme.txt">Non-redundant Motifs in MEME Text Format</a>&nbsp;<span id="nonredundant_help"></span>
       <script> 
@@ -241,19 +154,14 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
+      <div class="subsection" id="reference">
+        <script>print_xstreme_doc_para("reference", "xstreme-citation", "<h5>Reference</h5>");</script>
+      </div>
       <div class="subsection">
-        <h5 id="reference">Reference</h5>
-	<span class="citation">
-	  Charles E. Grant and Timothy L. Bailey, "XSTREME: motif discovery and enrichment analysis",
-	  <i>FIXME</i>, <b>FIXME</b>FIXME, FIXME, 2021.
-	  <a href="FIXME">[full text]</a>
-	</span>
-        <div class="subsection">
-          <h5 id="command">Command line</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+	<h5 id="command">Command line</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>

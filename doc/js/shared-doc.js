@@ -314,6 +314,19 @@ var shared_doc = {
     }
   ],
 
+  /* [x]alph */
+  "all-x_alph-opt": ["[x]alph"],
+  "all-x_alph-val": ["alphabet file"],
+  "all-x_alph-desc": ["The <span class=\"pdat\">alphabet file</span> contains the ",
+    "<a href=\"alphabet-format.html\">alphabet definition</a> of a (possibly non-standard) alphabet. ",
+    "The input <b>sequences</b> must be in this alphabet. ",
+    "If the input <b>motifs</b> are in a different alphabet than the input sequences, ",
+    "specifying <span class='popt'>-xalph</span> will cause the input motifs to be converted to this new alphabet, ",
+    "with the probabilities for the new symbols set to zero prior to applying pseudocounts. ",
+    "Incompatible with options <span class=\"popt\">-dna</span>, <span class=\"popt\">-rna</span> ",
+    "and <span class=\"popt\">-protein</span>. ",
+  ],
+
   /* xalph */
   "all-xalph-opt": ["xalph"],
   "all-xalph-val": [

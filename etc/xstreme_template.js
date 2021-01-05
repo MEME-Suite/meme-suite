@@ -25,7 +25,7 @@ function name_from_source(source) {
  */
 function pre_load_setup() {
   "use strict";
-  var seq_db, dbs, i, db, progs, prog;
+  var seq_db, dbs, i, db;
   var db_names = ['sequence_db', 'neg_sequence_db'];
   // get the nams of the sequence databases
   for (i = 0; i < db_names.length; i++) {
@@ -142,8 +142,8 @@ function make_clustered_motifs(container) {
     add_text_header_cell(rhead, "Motif Source", "pop_source");
     add_text_header_cell(rhead, "Significance", "pop_significance");
     add_text_header_cell(rhead, "Rank", "pop_rank");
-    add_text_header_cell(rhead, "Similar Known Motifs", "pop_tomtom", "col_known_motifs");
-    add_text_header_cell(rhead, "Sites", "pop_other_prog", "col_other_prog");
+    add_text_header_cell(rhead, "Similar Known Motifs", "pop_similar_known_motifs", "col_known_motifs");
+    add_text_header_cell(rhead, "Sites", "pop_fimo_sites", "col_sites");
 
     // insert motifs in the table
     var tbody = document.createElement('tbody');
@@ -176,8 +176,7 @@ function make_clustered_motifs(container) {
 
 function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   "use strict";
-  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name;
-  var other_prog_list, other_prog, prog;
+  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name, prog;
   // create the row
   row = tbody.insertRow(tbody.rows.length);
   if (more) row.className = "more_logo";
@@ -268,19 +267,14 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   }
   row.appendChild(cell);
   // Other program links
-  //other_prog_list = document.createElement("ul");
   cell = document.createElement("td");
   if (motif["fimo_gff"]) {
     link = document.createElement("a");
     link.appendChild(document.createTextNode("Motif Sites in GFF3"));
     link.href = motif["fimo_gff"];
     cell.appendChild(link);
-    //other_prog = document.createElement("li");
-    //other_prog.appendChild(link);
-    //other_prog_list.appendChild(other_prog);
   }
-  //add_cell(row, other_prog_list, "col_other_prog");
-  add_cell(row, cell, "col_other_prog");
+  add_cell(row, cell, "col_sites");
 }
 
 function make_program_listing(container) {

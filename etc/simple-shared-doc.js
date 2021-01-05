@@ -254,18 +254,6 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'xstreme-motifs':
-      html = `
-        <p>
-          XSTREME outputs a text file ('xstreme.txt') containing all the most significant motif from
-	  each cluster of similar motifs.  The motifs are in 
-          <a href="` + site_url + `/doc/meme-format.html">Minimal MEME Motif format</a>.
-	  These non-redundant motifs are called the SEED motifs in the "Summary in TSV Format" file ('summary.tsv').
-        </p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
     case 'meme-chip-combined-motifs':
       html = `
         <p>

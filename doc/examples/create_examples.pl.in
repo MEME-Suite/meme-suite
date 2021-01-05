@@ -62,7 +62,8 @@ my @example_dirs = (
   'motiph_example_output_files',
   'spamo_example_output_files',
   'streme_example_output_files',
-  'tomtom_example_output_files'
+  'tomtom_example_output_files',
+  'xstreme_example_output_files'
 );
 my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
@@ -313,6 +314,22 @@ sub create_examples {
       [ "example-datasets/STRGGTCAN.meme", 
         "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.tsv", \&test_exists, "tomtom.xml"]);
+  }
+  # xstreme
+  if ($negate_list xor $listed_examples->{"xstreme"}) {
+    print "Creating XSTREME example\n";
+    create_example(
+      ["xstreme", "-oc", "xstreme_example_output_files", "nrmix.nseqs.100.100bp.seed.1.fa",
+	"-streme-nmotifs", "5", 
+        "-meme-p", 6, "-meme-searchsize", "50000", 
+        "-db", "JASPAR2018_CORE_non-redundant.meme"
+      ],
+      "xstreme_example_output_files",
+      ["../../tests/common/nrmix.nseqs.100.100bp.seed.1.fa", 
+       "example-datasets/JASPAR2018_CORE_non-redundant.meme"
+      ],
+      [\&test_html, "xstreme.html", \&test_exists, "xstreme.txt",
+        \&test_exists, "xstreme.tsv"]);
   }
 }
 
