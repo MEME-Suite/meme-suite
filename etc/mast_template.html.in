@@ -10,6 +10,7 @@
     <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="mast_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
     <link rel="stylesheet" type="text/css" href="mast_template.css">
@@ -245,14 +246,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use MAST in your research, please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey and Michael Gribskov,
-          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
-          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
-          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[pdf]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "MAST");</script> </p>
     </div>
 
     <div id="navigation" class="pad2">
@@ -461,14 +455,7 @@
       $("release_version").textContent = data.version;
       $("release_date").textContent = data.release;
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey and Michael Gribskov,
-          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
-          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MAST");</script> </div>
       <div class="subsection">
         <h5 id="command">Command line summary</h5>
         <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly"></textarea>

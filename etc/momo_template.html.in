@@ -8,6 +8,7 @@
     <script src="utilities.js"></script>
     <script src="momo_doc.js"></script>
     <script src="momo_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="momo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -104,24 +105,18 @@
     </div>
 
     <!-- Page start -->
-      <div class="prog_logo big">
-        <img src="momo_icon.png" alt="MoMo Logo">
-        <h1>MoMo</h1>
-        <h2>Modification Motifs</h2>
-      </div>
-      <p>
-        For further information on how to interpret these results please access
-        <a href="@SITE_URL@/doc/momo-output-format.html">@SITE_URL@/doc/momo-output-format.html</a>.<br>
-	To get a copy of the MEME software please access 
-        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
-      </p>
-      <p>If you use MoMo in your research, please cite the following paper:<br />
-        <span class="citation">
-          Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
-          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, 2018.
-          <a href=https://doi.org/10.1093/bioinformatics/bty1058>[full text]</a>
-        </span>
-      </p>
+    <div class="prog_logo big">
+      <img src="momo_icon.png" alt="MoMo Logo">
+      <h1>MoMo</h1>
+      <h2>Modification Motifs</h2>
+    </div>
+    <p>
+      For further information on how to interpret these results please access
+      <a href="@SITE_URL@/doc/momo-output-format.html">@SITE_URL@/doc/momo-output-format.html</a>.<br>
+      To get a copy of the MEME software please access 
+      <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
+    </p>
+    <p id="citation"> <script>print_citation("citation", "MoMo");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Discovered Motifs</a>
@@ -319,6 +314,7 @@
           $("ins_release").innerHTML = data["release"];
         </script>
       </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MoMo");</script></div>
       <div class="subsection">
 	<h5 id="command">Command line summary</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

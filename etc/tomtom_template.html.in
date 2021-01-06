@@ -11,6 +11,7 @@
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
     <script src="tomtom_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="tomtom_template.css">
   </head>
@@ -250,10 +251,11 @@
     </div>
 
     <div class="pad1">
-    <div class="prog_logo big">
-    <img src="tomtom_icon.png" alt="Tomtom Logo">
-    <h1>Tomtom</h1>
-    <h2>Motif Comparison Tool</h2>
+      <div class="prog_logo big">
+	<img src="tomtom_icon.png" alt="Tomtom Logo">
+	<h1>Tomtom</h1>
+	<h2>Motif Comparison Tool</h2>
+      </div>
     </div>
     <p>
       For further information on how to interpret these results please access
@@ -261,16 +263,7 @@
       To get a copy of the MEME software please access 
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p>If you use TOMTOM in your research, please cite the following paper:<br>
-      <span class="citation">
-        Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
-        "Quantifying similarity between motifs",
-        <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
-        <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
-      </span>
-    </p>
-    </div>
-
+    <p id="citation"> <script>print_citation("citation", "Tomtom");</script></p>
     <div class="pad2">
       <a class="jump" href="#query_motifs">Query Motifs</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#target_dbs">Target Databases</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
@@ -476,14 +469,7 @@
         <h5>TOMTOM version</h5>
         <span id="version"></span> (Release date: <span id="release"></span>)
       </div>
-      <div class="subsection">
-        <h5>Reference</h5>
-        <span class="citation">
-          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
-          "Quantifying similarity between motifs",
-          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "Tomtom");</script></div>
       <div class="subsection">
         <h5>Command line</h5>
         <textarea id="cmd" rows="1" style="width:100%;" readonly></textarea><br>

@@ -81,6 +81,16 @@ function get_citation_text(doc_type, extra) {
           <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
         </span>
       `);
+    case 'Meta-MEME':
+      return(extra + `
+        <span class="citation">
+	  William N. Grundy, Timothy L. Bailey, Charles P. Elkan and Michael E. Baker.
+	  &quot;Meta-MEME: Motif-based Hidden Markov Models of Protein Families&quot;
+	  <i>Computer Applications in the Biological Sciences (CABIOS)</i>,
+	  <b>13</b>(4):397-406, 1997.
+	  <a href="http://bioinformatics.oxfordjournals.org/content/13/4/397">[full text]</a>
+        </span>
+      `);
     case 'MEME':
       return(extra + `
         <span class="citation">
@@ -89,7 +99,7 @@ function get_citation_text(doc_type, extra) {
           discover motifs in biopolymers&quot;,
           <em>Proceedings of the Second International Conference on Intelligent Systems
           for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
-          <a href="http://tlbailey.bitbucket.io/papers/ismb94.pdf">[full text]</a>
+          <a href="http://www.aaai.org/Papers/ISMB/1994/ISMB94-004.pdf">[full text]</a>
         </span>
       `);
     case 'MEME-ChIP':
@@ -170,9 +180,6 @@ function get_citation_text(doc_type, extra) {
           Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
           &quot;T-Gene: Improved target gene prediction&quot;,
             <i>Bioinformatics</i>, <b>36</b>(12):3902-3904, 2020.
-          Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
-          &quot;T-Gene: Improved target gene prediction&quot;,
-            <i>Bioinformatics</i>, 36(12):3902-3904, 2020.
           <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
         </span>
       `);

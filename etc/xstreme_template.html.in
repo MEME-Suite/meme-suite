@@ -81,7 +81,7 @@
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p id="citation"> <script>print_citation("citation", "XSTREME");</script> </p>
+    <p id="citation"> <script>print_citation("citation", "XSTREME");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Motifs</a>
@@ -153,7 +153,7 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection" id="reference"> <script>print_citation("reference", "XSTREME");</script> </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "XSTREME");</script></div>
       <div class="subsection">
 	<h5 id="command">Command line</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

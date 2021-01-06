@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
     <style>
       div.example {
         font-family: monospace;
@@ -1466,17 +1467,7 @@
     </div>
 
     <h3 id="citing">Citing</h3>
-    <div class=indent>
-      If you use MEME in your research, please cite the following paper:<br />
-      <div class="citation">
-        Timothy L. Bailey and Charles Elkan,
-        &quot;Fitting a mixture model by expectation maximization to
-        discover motifs in biopolymers&quot;,
-        <em>Proceedings of the Second International Conference on Intelligent Systems
-        for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-        <a href="http://tlbailey.bitbucket.io/papers/ismb94.pdf">[pdf]</a>
-      </div>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "MEME");</script></div>
 
     <script src="js/manual.js"></script>
 

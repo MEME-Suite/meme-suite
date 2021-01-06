@@ -12,6 +12,7 @@
     <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="meme-chip_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -156,14 +157,7 @@
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p>
-      If you use MEME-ChIP in your research, please cite the following paper:<br />
-      <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
-        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
-      </span>
-    </p>
+    <p id="citation"> <script>print_citation("citation", "MEME-ChIP");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Motifs</a>
@@ -237,18 +231,12 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MEME-ChIP");</script></div>
       <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
-        </span>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+	<h5 id="command">Command line summary</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>

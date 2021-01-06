@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -21,17 +22,11 @@
     </div>
     <h3>Description</h3>
     <div class="indent">
-      <p>Beadstring builds a linear hidden Markov model (HMM) from the motifs
+      <p id="meta-meme">Beadstring builds a linear hidden Markov model (HMM) from the motifs
       and motif occurrences listed in the motif file, and uses that HMM to
       search a sequence database for a particular ordered series of motifs. A
-      description of the algorithm is found in:</p>
-
-      <span class="citation">
-        <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/13/4/397">
-          Grundy, Bailey, Elkan and Baker. "Meta-MEME: Motif-based Hidden Markov Models of Protein Families".
-          <i>Computer Applications in the Biosciences.</i> 13(4):397-406, 1997.
-        </a>
-      </span>
+      description of the algorithm is found in:<br></p>
+      <script>print_citation("meta-meme", "Meta-MEME");</script>
 
       <p>By default, the order and spacing of motifs in the model is determined 
       from the "Summary of Motifs" section of the MEME input file. Beadstring
@@ -46,16 +41,10 @@
       <span class="popt">--motif-p-thresh</span> or 
       <span class="popt">--order</span> options.</p>
       
-      <p>The command line option <span class="popt">--p-score</span> activates
+      <p id="mcast">The command line option <span class="popt">--p-score</span> activates
       an alternative scoring mode, called "<i>p</i>-value scoring." This scoring
-      method is described in:</p>
-
-      <span class="citation">
-        <a href="http://bioinformatics.oxfordjournals.org/cgi/reprint/19/suppl_2/ii16">
-          Bailey and Noble. "Searching for statistically significant regulatory modules."
-          <i>Bioinformatics</i> 19(Suppl 2):ii16-ii25, 2003.
-        </a>
-      </span>
+      method is described in:<br></p>
+      <script>print_citation("mcast", "MCAST");</script>
     </div>
     <h3>Input</h3>
     <div class="indent">

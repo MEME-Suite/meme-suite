@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -100,13 +101,8 @@
 	<a href="create-priors.html"><code>create-priors</code></a> utility available
 	when you download and install the MEME Suite on your own computer.
 
-	<p style="margin-bottom:0">A full description of the algorithm may be found in:</p>
-	<div class="citation">
-	  <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">
-	  Bailey and Noble. "Searching for statistically significant regulatory
-	  modules." <i>Bioinformatics (Proceedings of the European Conference on
-	  Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
-	</div>
+	<p style="margin-bottom:0" id="cite">A full description of the algorithm may be found in:<br></p>
+        <script>print_citation("cite", "MCAST");</script>
       </div>
 
       <h3>Input</h3>
@@ -308,18 +304,7 @@
       </div>
 
     <h3>Citing</h3>
-    <div class="indent">
-      <p>
-	If you use MCAST in your research please cite the following paper:<br />
-	<span class="citation">
-	  Timothy Bailey and William Stafford Noble, 
-	  &quot;Searching for statistically significant regulatory modules&quot;, 
-	  <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
-	  19(Suppl. 2):ii16-ii25, 2003.
-	  <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
-	</span>
-      </p>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "MCAST");</script></div>
 
     <script src="js/manual.js"></script>
 

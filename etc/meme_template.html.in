@@ -16,6 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 -->
     <script src="meme_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
     <link rel="stylesheet" type="text/css" href="meme_template.css">
@@ -579,9 +580,6 @@
         </div>
       </div>
     </div>
-
-
-
     <!-- Page starts here -->
     <div id="top" class="pad1">
       <div class="prog_logo big">
@@ -595,15 +593,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use MEME in your research, please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey and Charles Elkan, 
-          "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
-          <em>Proceedings of the Second International Conference on Intelligent Systems 
-          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-          <a href="@SOURCE_URL@/doc/ismb94.pdf">[pdf]</a> 
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "MEME");</script></p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -890,15 +880,7 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey and Charles Elkan, 
-          "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
-          <em>Proceedings of the Second International Conference on Intelligent Systems 
-          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MEME");</script></div>
       <div class="subsection">
         <h5 id="command">Command line</h5>
         <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

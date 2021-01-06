@@ -9,6 +9,7 @@
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
     <script src="streme_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="streme_template.css">
   </head>
@@ -469,14 +470,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>
-      <p>
-        If you use STREME in your research please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey,
-          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
-          <i>bioRxiv</i>, <b>preprint</b>, 2020.
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "STREME");</script></p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -675,14 +669,7 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey,
-          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
-          <i>bioRxiv</i>, <b>preprint</b>, 2020.
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "STREME");</script></div>
       <div class="subsection">
         <h5 id="command">Command line</h5>
         <textarea id="cmd" rows="3" style="width:100%;" readonly="readonly">
