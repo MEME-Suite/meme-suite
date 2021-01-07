@@ -146,6 +146,7 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
+  citation.js.h \
   citation.js.xsl \
   tgene_template.html \
   constants.js \
@@ -169,6 +170,9 @@ BUILT_ETC_FILES = \
   streme_template.html \
   tomtom_template.html \
   utilities.js.xsl 
+
+%.h: %
+	node $? > $@
 
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@

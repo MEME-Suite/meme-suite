@@ -23,6 +23,7 @@
 #include "psp.h"
 #include "ushuffle.h"
 #include "string-list.h"
+#include "citation.js.h"
 
 // priors 
 #define PROTEIN_PLIB "prior30.plib"
@@ -1296,15 +1297,7 @@ void init_meme(
   char *program = "MEME - Motif discovery tool";
   char *info = "For further information on how to interpret please access " SITE_URL ".\n"
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n";
-  char *cite = 
-    "If you use this program in your research, please cite:\n"
-    "\n"
-    "Timothy L. Bailey and Charles Elkan,\n"
-    "\"Fitting a mixture model by expectation maximization to discover\n"
-    "motifs in biopolymers\", Proceedings of the Second International\n"
-    "Conference on Intelligent Systems for Molecular Biology, pp. 28-36,\n"
-    "AAAI Press, Menlo Park, California, 1994.\n";
-  banner(program, info, cite, *text_output);
+  banner(program, info, MEME_CITE, *text_output);
 
   // cleanup 
   free(plib_name);

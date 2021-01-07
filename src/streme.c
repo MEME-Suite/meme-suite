@@ -3,6 +3,7 @@
 //
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
+#include "citation.js.h"
 
 // Nasty global variable for compare_node_score().
 // We'll need to change this for multithreading.
@@ -523,13 +524,7 @@ void print_streme_header(
   char *program = "STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation"; 
   char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
-  char *cite = 
-  "If you use this program in your research, please cite:\n" 
-  "\n" 
-  "Timothy L. Bailey,\n"
-  "\"STREME: Accurate and versatile sequence motif discovery\",\n" 
-  "bioRxiv, (preprint), Nov. 23, 2020.\n";
-  banner(program, info, cite, stream); 
+  banner(program, info, STREME_CITE, stream); 
 
   if (alph_is_builtin_dna(alph)) { 
     fprintf(stream, "ALPHABET= %s\n", DNA); 
