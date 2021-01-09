@@ -81,10 +81,7 @@ NORMAL_ETC_FILES = \
   centrimo_template.css \
   centrimo_template.js \
   citation.js \
-  tgene_doc.js \
-  tgene_icon.png \
-  tgene_template.css \
-  tgene_template.js \
+  discovery_doc.js \
   cisml.css \
   cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
@@ -109,25 +106,22 @@ NORMAL_ETC_FILES = \
   meme_icon.png \
   meme_template.css \
   meme_template.js \
+  meme-chip_template.css \
+  meme-chip_template.js \
+  memechip_icon.png \
   momo_icon.png \
   momo_template.css \
   momo_template.js \
   momo_doc.js \
-  memechip_icon.png \
-  meme-chip_template.css \
-  meme-chip_template.js \
-  xstreme_template.css \
-  xstreme_template.js \
-  xstreme_icon.png \
   motif_logo.js \
   new_icon.png \
   prior1.plib \
   prior30.plib \
-  simple-shared-doc.js \
   sea_icon.png \
   sea_template.css \
   sea_template.js \
   sea_doc.js \
+  simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.css \
@@ -135,11 +129,19 @@ NORMAL_ETC_FILES = \
   streme_template.css \
   streme_template.js \
   streme_icon.png \
+  submit_or_download_motif.js \
   template.eps \
+  tgene_doc.js \
+  tgene_icon.png \
+  tgene_template.css \
+  tgene_template.js \
   tomtom_icon.png \
   tomtom_template.css \
   tomtom_template.js \
   utilities.js \
+  xstreme_template.css \
+  xstreme_template.js \
+  xstreme_icon.png \
   xstreme_doc.js 
 
 BUILT_ETC_FILES = \
@@ -148,7 +150,6 @@ BUILT_ETC_FILES = \
   centrimo_template.html \
   citation.js.h \
   citation.js.xsl \
-  tgene_template.html \
   constants.js \
   constants.xsl \
   constants.js.xsl \
@@ -160,16 +161,17 @@ BUILT_ETC_FILES = \
   mcast_template.html \
   meme.css.xsl \
   meme_template.html \
-  momo_template.html \
   meme-chip_template.html \
-  xstreme_template.html \
+  momo_template.html \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \
   sea_template.html \
   spamo_template.html \
   streme_template.html \
+  tgene_template.html \
   tomtom_template.html \
-  utilities.js.xsl 
+  utilities.js.xsl \
+  xstreme_template.html
 
 %.h: %
 	node $? > $@

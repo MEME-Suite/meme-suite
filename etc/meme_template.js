@@ -12,29 +12,26 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas, false);
 };
 
-function motif_pspm(index) {
-  var motif, pwm, psm, name, ltrim, rtrim, nsites, evalue;
-  // get motif
-  motif = data["motifs"][index];
-  // get motif paramters
+function motif_pspm(motif) {
+  var pwm, name, ltrim, rtrim, nsites, evalue;
   pwm = motif["pwm"]; 
-  psm = motif["psm"];
-  name = "" + (index + 1); ltrim = 0; rtrim = 0; 
-  nsites = motif["nsites"]; evalue = motif["evalue"];
-  // make pspm
-  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue, psm);
+  name = motif.id + " " + motif.alt;
+  ltrim = 0; rtrim = 0; 
+  nsites = motif["nsites"]; 
+  evalue = motif["evalue"];
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue);
 }
 
-function motif_count_matrix(index) {
-  return motif_pspm(index).as_count_matrix();
+function motif_count_matrix(motif) {
+  return motif_pspm(motif).as_count_matrix();
 }
 
-function motif_prob_matrix(index) {
-  return motif_pspm(index).as_probability_matrix();
+function motif_prob_matrix(motif) {
+  return motif_pspm(motif).as_probability_matrix();
 }
 
-function motif_minimal_meme(index) {
-  return motif_pspm(index).as_meme({
+function motif_minimal_meme(motif) {
+  return motif_pspm(motif).as_meme({
     "with_header": true, 
     "with_pspm": true,
     "with_pssm": true,
@@ -44,12 +41,11 @@ function motif_minimal_meme(index) {
   });
 }
 
-function motif_fasta(index) {
+function motif_fasta(motif) {
   "use strict";
-  var motif, sites, site, seq, sequences, sequence, i, num, counter, out;
+  var sites, site, seq, sequences, sequence, i, num, counter, out;
   counter = {};
   sequences = data["sequence_db"]["sequences"];
-  motif = data["motifs"][index];
   sites = motif["sites"];
   out = "";
   for (i = 0; i < sites.length; i++) {
@@ -65,10 +61,10 @@ function motif_fasta(index) {
   return out;
 }
 
-function motif_raw(index) {
+function motif_raw(motif) {
   "use strict";
   var sites, i, out;
-  sites = data["motifs"][index]["sites"];
+  sites = motif["sites"];
   out = "";
   for (i = 0; i < sites.length; i++) {
     if (i !== 0) {out += "\n";}
@@ -421,7 +417,7 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw, stop_reason) {
 
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "", "", "motif_ordinal");
-  add_text_header_cell(row, "Logo", "", "motif_logo");
+  add_text_header_cell(row, "Logo", "pop_logo", "motif_logo");
   add_text_header_cell(row, "E-value", "pop_ev", "motif_evalue");
   add_text_header_cell(row, "Sites", "pop_sites", "motif_nsites");
   add_text_header_cell(row, "Width", "pop_width", "motif_width");
@@ -1411,30 +1407,13 @@ function make_block_popup(site, motif, block) {
 }
 
 function update_outpop_format(index) {
-  switch(parseInt($("text_format").value)) {
-    case 0: // count matrix
-      $("outpop_text").value = motif_count_matrix(index);
-      $("text_name").value = "motif_" + (index + 1) + "_counts.txt";
-      break;
-    case 1: // prob matrix
-      $("outpop_text").value = motif_prob_matrix(index);
-      $("text_name").value = "motif_" + (index + 1) + "_freqs.txt";
-      break;
-    case 2: // minimal meme
-      $("outpop_text").value = motif_minimal_meme(index);
-      $("text_name").value = "motif_" + (index + 1) + ".txt";
-      break;
-    case 3: // fasta
-      $("outpop_text").value = motif_fasta(index);
-      $("text_name").value = "motif_" + (index + 1) + "_fasta.txt";
-      break;
-    case 4: // raw
-      $("outpop_text").value = motif_raw(index);
-      $("text_name").value = "motif_" + (index + 1) + "_raw.txt";
-      break;
-    default:
-      throw new Error("Unknown motif format");
-  }
+  var motif = data.motifs[index];
+  var fn = [motif_count_matrix, motif_prob_matrix, motif_minimal_meme, motif_fasta, motif_raw];
+  var suffix = ["_counts.txt", "_freqs.txt", ".meme", "_fasta.txt", "_raw.txt"];
+  var format = parseInt($("text_format").value);
+  var text = fn[format](motif);
+  prepare_download(text, "text/plain", motif.id + suffix[format], $("outpop_text_dl"));
+  $("outpop_text").value = text;
 }
 
 function update_outpop_motif(index) {
@@ -1776,7 +1755,8 @@ function action_outpop_submit(e) {
     if (radios[i].checked) program = radios[i].value;
   }
 
-  motifs = motif_minimal_meme(current_motif);
+  var motif = data.motifs[current_motif];
+  motifs = motif_minimal_meme(motif);
   form = document.createElement("form");
   form.setAttribute("method", "post");
   form.setAttribute("action", site_url + "/tools/" + program);
@@ -1793,13 +1773,37 @@ function action_outpop_submit(e) {
 }
 
 function action_outpop_download_motif(e) {
-  $("text_form").submit();
+  $("outpop_text_dl").click();
 }
 
+/*
+ * Download the motif logo.
+ * The EPS format can be calculated locally in Javascript
+ */
 function action_outpop_download_logo(e) {
   "use strict";
-  $("logo_motifs").value = motif_minimal_meme(current_motif);
-  $("logo_form").submit();
+  var motif = data.motifs[current_motif];
+  if ($("logo_format").value === "0") { // EPS
+    var pspm, logo, eps;
+    var logo_rc, logo_ssc, logo_width, logo_height;
+    logo_rc = ($("logo_rc").value === "1");
+    logo_ssc = ($("logo_ssc").value === "1");
+    logo_width = parseFloat($("logo_width").value);
+    if (isNaN(logo_width) || !isFinite(logo_width) || logo_width <= 0) logo_width = null;
+    logo_height = parseFloat($("logo_height").value);
+    if (isNaN(logo_height) || !isFinite(logo_height) || logo_height <= 0) logo_height = null;
+    // create a PSPM from the motif
+    pspm = motif_pspm(motif);
+    if (logo_rc) pspm.reverse_complement(meme_alphabet);
+    logo = new Logo(meme_alphabet);
+    logo.add_pspm(pspm, 0);
+    eps = logo.as_eps({"ssc": logo_ssc, "logo_width": logo_width, "logo_height": logo_height});
+    prepare_download(eps, "application/postscript", motif.id + (logo_rc ? "_rc" : "") + ".eps");
+  } else {
+    $("logo_motifs").value = motif_minimal_meme(motif);
+    $("logo_id1").value = motif.id;
+    $("logo_form").submit();
+  }
 }
 
 function action_btn_rc(e) {

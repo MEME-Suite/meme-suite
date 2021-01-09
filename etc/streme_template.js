@@ -5,7 +5,8 @@ var streme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
  * Create a pspm for the given motif data
  */
 function motif_pspm(m) {
-  return new Pspm(m.pwm, m.id, 0, 0, m.nsites, m.pvalue);
+  var name = m.id + " " + m.alt;
+  return new Pspm(m.pwm, name, 0, 0, m.nsites, m.pvalue);
 }
 
 /*
@@ -643,9 +644,10 @@ function action_outpop_download_logo(e) {
     logo = new Logo(streme_alphabet);
     logo.add_pspm(pspm, 0);
     eps = logo.as_eps({"ssc": logo_ssc, "logo_width": logo_width, "logo_height": logo_height});
-    prepare_download(eps, "application/postscript", motif.id + ".eps");
+    prepare_download(eps, "application/postscript", motif.id + (logo_rc ? "_rc" : "") + ".eps");
   } else {
     $("logo_motifs").value = motif_minimal_meme(motif);
+    $("logo_id1").value = motif.id;
     $("logo_form").submit();
   }
 }

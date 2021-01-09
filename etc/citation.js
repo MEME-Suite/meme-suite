@@ -229,7 +229,7 @@ function print_citation_define(pgm) {
   citation = citation.replace(/&eacute;/g, 'e');
   citation = citation.replace(/^\\n/, '');
   pgm = pgm.replace(/-/, '');
-  citation = "If you use this program in your RESEARCH, please cite:\\n\\n" + citation;
+  citation = "If you use this program in your research, please cite:\\n\\n" + citation;
   citation = "#define " + pgm + '_CITE "' + citation + '"';
   return(citation);
 } // print_citation_define

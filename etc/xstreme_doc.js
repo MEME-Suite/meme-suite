@@ -61,7 +61,6 @@ function get_xstreme_doc_text(doc_type, extra) {
   if (extra == undefined) {extra = ""};
 
   switch (doc_type) {
-    // SEA output fields
     case 'xstreme-seed':
       return(`
         (The seed motif in a cluster is either the most enriched <b>discovered</b> motif,
