@@ -88,6 +88,7 @@ NORMAL_ETC_FILES = \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   delay_draw.js \
+  description_section.js \
   dreme_icon.png \
   dreme_template.css \
   dreme_template.js \
@@ -131,6 +132,7 @@ NORMAL_ETC_FILES = \
   streme_icon.png \
   submit_or_download_motif.js \
   template.eps \
+  template.js \
   tgene_doc.js \
   tgene_icon.png \
   tgene_template.css \

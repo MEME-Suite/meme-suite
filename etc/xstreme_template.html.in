@@ -10,9 +10,10 @@
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="xstreme_doc.js"></script>
-    <script src="citation.js"></script>
-    <script src="alphabet_utilities.js"></script>
     <script src="xstreme_template.js"></script>
+    <script src="alphabet_utilities.js"></script>
+    <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="xstreme_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -106,7 +107,7 @@
     <script>if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";</script>
     <!-- write out the job description -->
     <span id="ins_desc"></span>
-    <script>make_description($("ins_desc"), data["description"]);</script>
+    <script>make_description($("ins_desc"), data.description);</script>
     <!-- write out clustered motifs -->
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">

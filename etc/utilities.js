@@ -7,7 +7,6 @@ function $(el) {
   return document.getElementById(el);
 }
 
-
 /*
  * See http://stackoverflow.com/a/5450113/66387
  * Does string multiplication like the perl x operator.

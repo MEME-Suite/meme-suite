@@ -285,11 +285,17 @@ table.programs.alphabet_dna tr.dna_only {
   display: table-row;
 }
 
+table.inputs, table.alpha_bg_table {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+
 table.inputs {
   margin-top: 20px;
   border-collapse:collapse;
 }
-table.inputs * td, table.inputs * th {
+
+table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
   padding-left: 15px;
   padding-right: 15px;
   padding-top: 1px;

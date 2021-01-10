@@ -8,10 +8,14 @@
     <script src="utilities.js"></script>
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
+    <script src="delay_draw.js"></script>
     <script src="streme_template.js"></script>
+    <script src="template.js"></script>
+    <script src="alphabet_utilities.js"></script>
     <script src="discovery_doc.js"></script>
     <script src="submit_or_download_motif.js"></script>
     <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="streme_template.css">
   </head>
@@ -209,8 +213,8 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_alph_freqs">
-      <p>The frequency of the alphabet symbol in the positive sequences.</p>
+    <div class="pop_content" id="pop_alph_freq">
+      <p>The frequency of the alphabet symbol in the negative sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -318,20 +322,9 @@
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
     <!-- description -->
-    <div id="description_section" style="display:none">
-      <div id="description" class="header">
-        <h2>Description</h2>
-      </div>
-      <div id="description_text" class="box">
-      </div>
-    </div>
-    <script>
-      if (data.description) {
-        $("description_text").innerHTML = "";
-        $("description_text").appendChild(make_description(data.description));
-        $("description_section").style.display = "block";
-      }
-    </script>
+    <!-- write out the job description -->
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.description);</script>
     <!-- motifs -->
     <div id="motifs_sec" class="header">
       <h2>Discovered Motifs</h2>
@@ -362,7 +355,7 @@
       <script>
       {
         $("ins_pos_seq_source").innerHTML = data.train_positives.file;
-        $("ins_pos_seq_alphabet").innerHTML = streme_alphabet.get_alphabet_name();
+        $("ins_pos_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_pos_seq_count").innerHTML = data.train_positives.count + data.test_positives.count;
       }
       </script>
@@ -396,7 +389,7 @@
       <span id="alpha_bg"></span>
       <script>
       {
-        $("alpha_bg").appendChild(make_alpha_bg(streme_alphabet, data.background.freqs));
+        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.background.freqs));
       }
       </script>
       <h4>Other Settings</h4>
@@ -446,7 +439,7 @@
           var element=document.getElementById("shuffling");
           element.style.display="none";
         }
-        $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
+        $("opt_strand").className = (current_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
         $("opt_test").innerHTML = data.options.test;
         $("opt_useer").innerHTML = data.options.useer ? "Output (significant) motif with the highest enrichment ratio on the training set each round." : 

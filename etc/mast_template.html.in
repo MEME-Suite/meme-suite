@@ -10,6 +10,7 @@
     <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="mast_template.js"></script>
+    <script src="template.js"></script>
     <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">

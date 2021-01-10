@@ -494,11 +494,11 @@
       {
         var db = data.sequence_db;
         $("ins_seq_source").innerHTML = db.primary_source;
-        $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
         $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
-        $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_control_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
         $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
@@ -517,7 +517,7 @@
         $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
         $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
           (data.background.order>0 ? " (only order-0 shown)" : "");
-        $("alpha_bg").appendChild(make_alpha_bg_table(meme_alphabet, data.sequence_db.freqs));
+        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.sequence_db.freqs));
       }
       </script>
       <h4>Other Settings</h4>
@@ -655,7 +655,7 @@
         $("opt_mod").className = data.options.mod;
         $("opt_objfun").textContent = data.options.objfun;
         $("opt_spfun").textContent = data.options.spfun;
-        $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
+        $("opt_strand").className = (current_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
         $("opt_nmotifs").textContent = data.options.nmotifs;
         $("opt_evt").textContent = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
         $("opt_minw").textContent = data.options.minw;

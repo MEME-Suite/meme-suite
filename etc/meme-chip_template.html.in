@@ -13,6 +13,7 @@
     <script src="alphabet_utilities.js"></script>
     <script src="meme-chip_template.js"></script>
     <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
