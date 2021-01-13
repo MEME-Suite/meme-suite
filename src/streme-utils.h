@@ -540,6 +540,7 @@ typedef struct options {
   BOOL experimental;			// set true if compiled with EXP defined
 //
 // Derived options:
+  int kmer;				// use this for sequence shuffling
   FILE *text_output;
   char *commandline;
   double **pv_cache;			// cache for p-values, indexed by pos_count + neg_count

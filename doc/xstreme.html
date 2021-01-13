@@ -157,7 +157,9 @@
                   length <span class="pdat">m</span>+1 in each shuffled sequence.
                   <span class="pdat">m</span> must be in the range [0,..,5].
                   <b>Note:</b> If you do not specify control sequences, XSTREME estimates the background
-		  model from the primary sequences instead.
+		  model from the primary sequences instead.  XSTREME uses the 
+                  <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>
+                  program with a total pseudocount of 1 to create the Markov model.
 		  <b>Note:</b> If you specify a background model using <span class="popt">-bfile</span> 
                   (see below), XSTREME does not estimate a background model, but passes the 
 	          specified background to MEME and STREME.

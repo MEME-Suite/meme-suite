@@ -1,5 +1,5 @@
 var current_program = "STREME";
-var current_alphabet = new Alphabet(data.alphabet);
+var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var current_motif = 0;
 
 /*

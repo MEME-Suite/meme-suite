@@ -130,9 +130,9 @@
     <div id="input_files" class="box">
       <h4>Alphabet</h4>
       <span id="bg_source"></span>
-      <div class="pad" id="alpha_bg"></div>
+      <div  id="alpha_bg"></div>
       <script>
-        $("bg_source").appendChild(make_background_source("Background source", data.background['source']));
+        $("bg_source").appendChild(make_background_source("Background source", data.background.source));
         $("alpha_bg").appendChild(make_alpha_bg_table(xstreme_alphabet));
       </script>
       <div id="sequence_db"></div>

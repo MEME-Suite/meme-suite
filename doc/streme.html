@@ -194,9 +194,10 @@
 		  to create control sequences. This preserves the frequencies of words of
                   length <span class="pdat">m</span>+1 in each shuffled sequence.
                   Unless you specify a background model file (see <span class="popt">--bfile</span>, below),
-		  STREME will also estimate an <span class="pdat">m</span>-order background model
+		  STREME will also estimate an <span class="pdat">m</span>-order Markov background model
                   from the control sequences (or the primary sequences if you do not provide
-		  control sequences).
+		  control sequences).  STREME uses the <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a> 
+		  program with a total pseudocount of 1 to create the Markov model.
                   <span class="pdat">m</span> must be in the range [0,..,5].  
               <td>STREME uses <span class="pdat">m</span>=2 (DNA and RNA),
 		  and <span class="pdat">m</span>=0 (Protein and Custom alphabets).

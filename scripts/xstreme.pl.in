@@ -638,7 +638,7 @@ sub get_background {
       {
         PROG => 'fasta-get-markov',
         BIN => $secondary_bin_dir,
-        ARGS => ['-nostatus', '-nosummary', @{$alphabet->{args}}, '-m', $order, $control, $bfile]
+        ARGS => ['-nostatus', '-nosummary', @{$alphabet->{args}}, '-m', $order, '-pseudo', 1, $control, $bfile]
       }, 1, 
       [{FILE => $bfile, NAME => 'Background'}]
     );
@@ -788,8 +788,7 @@ sub run_meme {
   push(@args, '-revcomp') if ($alph->has_complement());
   push(@args, '-brief', $opts->{MEME_BRIEF}) if (defined($opts->{MEME_BRIEF}));
   push(@args, '-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
-  my @dependencies = ('bg');
-  &run_job($opts, $registry, 'meme', \@dependencies, 
+  &run_job($opts, $registry, 'meme', ['bg'], 
       {PROG => 'meme', BIN => $meme_bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0,[{FILE => catfile($meme_dir, 'meme.html'), NAME => 'MEME HTML'}, 
         {FILE => catfile($meme_dir, 'meme.txt'), NAME => 'MEME text'}, 
@@ -819,7 +818,7 @@ sub run_streme {
     '--verbosity', $opts->{APP_VERBOSITY}, '--oc', $streme_dir, @{$alphabet->{args}},
     '--p', $seqs->{PRIMARY}, '--n', $seqs->{CONTROL},
     '--minw', $opts->{MINW}, '--maxw', $opts->{MAXW},
-    '--order', $opts->{ORDER}
+    '--order', $opts->{ORDER}, '--bfile', $background->{file}
   );
   push(@args, '--pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
@@ -827,8 +826,9 @@ sub run_streme {
   # try to give STREME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
 
-  my @required = (defined $opts->{NEG_SEQS}) ? [] : ['shuffle_seqs']; 
-  &run_job($opts, $registry, 'streme', @required, {
+  my @required = ('bg');
+  push(@required, 'shuffle_seqs') if (defined $opts->{NEG_SEQS});
+  &run_job($opts, $registry, 'streme', \@required, {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($streme_dir, 'streme.html'), NAME => 'STREME HTML'},
         {FILE => catfile($streme_dir, 'streme.txt'), NAME => 'STREME text'},
@@ -1312,7 +1312,8 @@ sub output {
   $alph->to_json($jsonwr);
   $jsonwr->property('background');
   $jsonwr->start_object_value();
-  $jsonwr->str_prop('source', (defined($opts->{BFILE}) ? $opts->{BFILE} : '--sequences--')); 
+  $jsonwr->str_prop('source', (defined($opts->{BFILE}) ? $opts->{BFILE} : '--control--')); 
+  $jsonwr->num_prop('order', $opts->{ORDER});
   $jsonwr->property('freqs');
   $jsonwr->start_array_value();
   for (my $i = 0; $i < $alph->size_core(); $i++) {
@@ -1330,7 +1331,7 @@ sub output {
 
   $jsonwr->property('neg_sequence_db');
   $jsonwr->start_object_value();
-  $jsonwr->str_prop('source', $opts->{NEG_SEQS} ? $opts->{NEG_SEQS} : 'shuffled primary sequences');
+  $jsonwr->str_prop('source', $opts->{NEG_SEQS} ? $opts->{NEG_SEQS} : "$opts->{ORDER}-Order Shuffled Primary Sequences");
   $jsonwr->num_prop('count', $seqs->{CONTROL_COUNT});
   $jsonwr->str_prop('file', abs2rel(abs_path($seqs->{CONTROL}), $out_dir));
   $jsonwr->end_object_value();

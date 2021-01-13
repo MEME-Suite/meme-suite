@@ -183,20 +183,16 @@
       </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_pos_seq_source">
-      <p>The name of the file containing the (positive) sequences in which STREME will search for
-        enriched motifs.
+    <div class="pop_content" id="pop_seq_source">
+      <p>The names of the files containing the positive (primary)
+	and negative (control) sequences input to STREME.
       </p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_neg_seq_source">
-      <p>The name of the file containing the negative (e.g., control)
-      sequences relative to which STREME will look for motifs enriched
-      in the positive sequences, or the words "n-Order Shuffled Sequences" if
-      no negative sequence file was given and the negative sequences are 
-      shuffled copies of the positive sequences.<br><br>
-      0-order shuffling preserves 1-mer frequencies (i.e., the letter frequencies), 
-      1-order shuffling preserves 2-mer frequencies, etc.</p>
+      <p>
+	If you did not provide a file containing the negative (e.g., control)
+        sequences, STREME created them using N-order shuffling.
+        0-order shuffling preserves 1-mer frequencies (i.e., the letter frequencies),
+        1-order shuffling preserves 2-mer frequencies, etc.
+      </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_alph">
@@ -205,6 +201,10 @@
     </div>
     <div class="pop_content" id="pop_seq_count">
       <p>The number of sequences.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+    <div class="pop_content" id="pop_total_size">
+      <p>The total length of the sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -216,6 +216,12 @@
     <div class="pop_content" id="pop_alph_freq">
       <p>The frequency of the alphabet symbol in the negative sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alph_bg">
+      <p>The frequency of the alphabet symbol as defined by the background model.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <!-- templates -->
@@ -340,56 +346,56 @@
       <span><a href="#motifs_sec">Previous</a>&nbsp;<a href="#info_sec">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4>Positive Sequences</h4>
+      <h4>Sequences</h4>
       <table id="seq_info" class="inputs">
-        <tr><th>Source&nbsp;<div class="help" data-topic="pop_pos_seq_source"></div></th>
+        <tr>
+          <th>Role</th>
+          <th>Source&nbsp;<div class="help" data-topic="pop_seq_source"></div></th>
           <th>Alphabet&nbsp;<div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count&nbsp;<div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size&nbsp;<div class="help" data-topic="pop_total_size"></div></th>
         </tr>
         <tr>
+          <td>Positive (primary) Sequences</td>
           <td id="ins_pos_seq_source"></td>
           <td id="ins_pos_seq_alphabet"></td>
           <td id="ins_pos_seq_count"></td>
+          <td id="ins_pos_total_size"></td>
         </tr>
+	<tr>
+          <td>Negative (control) Sequences</td>
+	  <td id="ins_neg_seq_source"></td>
+	  <td id="ins_neg_seq_alphabet"></td>
+	  <td id="ins_neg_seq_count"></td>
+	  <td id="ins_neg_total_size"></td>
+	</tr>
       </table>
       <script>
       {
         $("ins_pos_seq_source").innerHTML = data.train_positives.file;
         $("ins_pos_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_pos_seq_count").innerHTML = data.train_positives.count + data.test_positives.count;
+        $("ins_pos_total_size").innerHTML = data.train_positives.positions + data.test_positives.positions;
+	if (data.train_negatives.from == "shuffled") {
+	  $("ins_neg_seq_source").innerHTML = data.options.kmer + "-Order Shuffled Positive Sequences";
+	} else if (data.train_negatives.from == "file") {
+	  $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
+        }
+        $("ins_neg_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
+	$("ins_neg_seq_count").innerHTML = data.train_negatives.count + data.test_negatives.count;
+        $("ins_neg_total_size").innerHTML = data.train_negatives.positions + data.test_negatives.positions;
       }
       </script>
-      <div id="opt_neg_seqs">
-	<h4>Negative Sequences</h4>
-	<table id="seq_info" class="inputs">
-	  <tr><th>Source&nbsp;<div class="help" data-topic="pop_neg_seq_source"></div></th>
-	    <th>Sequence Count&nbsp;<div class="help" data-topic="pop_seq_count"></div></th>
-	  </tr>
-	  <tr>
-	    <td id="ins_neg_seq_source"></td>
-	    <td id="ins_neg_seq_count"></td>
-	  </tr>
-	</table>
-	<script>
-	{
-	  if (data.train_negatives.from == "shuffled") {
-	    $("ins_neg_seq_source").innerHTML = data.options.kmer-1 + "-Order Shuffled Positive Sequences";
-            $("opt_neg_seqs").className = "have_neg_seqs";
-	  } else if (data.train_negatives.from == "file") {
-	    $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
-            $("opt_neg_seqs").className = "have_neg_seqs";
-	  } else {
-            $("opt_neg_seqs").className = "no_neg_seqs";
-          }
-	  $("ins_neg_seq_count").innerHTML = data.train_negatives.count + data.test_negatives.count;
-	}
-	</script>
-      </div>
-      <h4>Background</h4>
+      <h4>Background Model</h4>
+      <span id="bg_source"></span>
+      <span id="bg_order"></span>
       <span id="alpha_bg"></span>
       <script>
       {
-        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.background.freqs));
+        $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
+        $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
+          (data.background.order>0 ? " (only order-0 shown)" : "");
+        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.sequence_db.freqs));
       }
       </script>
       <h4>Other Settings</h4>
@@ -407,7 +413,6 @@
         <tr class="experimental"><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
         <tr><th>Maximum Motif Width</th><td id="opt_maxw"></td></tr>
-        <tr><th>Background Model</th><td id="opt_background"></td></tr>
         <tr id="shuffling"><th>Sequence Shuffling</th><td id="opt_shuffling"></td></tr>
         <tr><th>Test Set</th><td id="opt_hofract"></td></tr>
         <tr><th>Word Evaluation</th><td id="opt_neval"></td></tr>
@@ -446,7 +451,6 @@
           "Output motif with the lowest p-value on the training set each round.";
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
-        $("opt_background").innerHTML = (data.options.kmer-1) + "-order Markov model."
         $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mer frequencies.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
         $("opt_neval").innerHTML = "Up to " + data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";

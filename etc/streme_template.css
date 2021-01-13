@@ -300,14 +300,7 @@ table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_
   padding-right: 15px;
   padding-top: 1px;
   padding-bottom: 1px;
-}
-
-/* negative sequence input */
-div.have_neg_seqs {
-  display: inline;
-}
-div.no_neg_seqs {
-  display: none;
+  text-align: left;
 }
 
 /* For hiding motif table columns */

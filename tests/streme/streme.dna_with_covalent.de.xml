@@ -5,7 +5,6 @@
     <train_negatives count="2000" positions="1001999" from="shuffled"/>
     <test_positives count="499" positions="249998"/>
     <test_negatives count="499" positions="249998"/>
-    <sequence_db/>
     <alphabet name="DNA with covalent modifications" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="8510A8"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="A50026"/>
@@ -39,7 +38,23 @@
       <letter id="n7" symbol="7" equals="12"/>
     </alphabet>
     <strands>both</strands>
-    <background A="0.24" C="0.244" G="0.244" T="0.24" c="4.3e-08" f="4.3e-08" h="0.000222" m="0.0156" n1="0.0156" n2="0.000222" n3="4.3e-08" n4="4.3e-08" from="dataset"/>
+    <sequence_db A="0.24" C="0.244" G="0.244" T="0.24" c="0" f="0" h="0.000221" m="0.0156" n1="0.0156" n2="0.000221" n3="0" n4="0"/>
+    <background_frequencies source="--control--" order="1">
+      <alphabet_array>
+        <value letter_id="A">0.24</value>
+        <value letter_id="C">0.244</value>
+        <value letter_id="G">0.244</value>
+        <value letter_id="T">0.24</value>
+        <value letter_id="c">4.3e-08</value>
+        <value letter_id="f">4.3e-08</value>
+        <value letter_id="h">0.000222</value>
+        <value letter_id="m">0.0156</value>
+        <value letter_id="n1">0.0156</value>
+        <value letter_id="n2">0.000222</value>
+        <value letter_id="n3">4.3e-08</value>
+        <value letter_id="n4">4.3e-08</value>
+      </alphabet_array>
+    </background_frequencies>
     <stop nmotifs="2"/>
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>

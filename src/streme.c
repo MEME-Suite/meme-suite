@@ -200,6 +200,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->negfile = NULL;
   options->objfun = DEFAULT_OBJFUN;
   options->order = -1;			// flags no option given
+  options->kmer = -1;			// flags no option given
   options->bfile = NULL;		// flags no option given
   options->alphabet_type = DEFAULT_ALPHABET_TYPE;
   options->alph = NULL;
@@ -269,9 +270,11 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_ORDER:
         options->order = atoi(optarg);
+        options->kmer = options->order+1;
         break;
       case OPT_KMER:
-        options->order = atoi(optarg) - 1;
+        options->kmer = atoi(optarg);
+        options->order = options->kmer - 1;
         DEBUG_FMT(QUIET_VERBOSE, "# Warning: --kmer is deprecated; setting --order to %d\n", options->order);
         break;
       case OPT_BFILE:
@@ -446,6 +449,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     if (options->alph == NULL) exit(EXIT_FAILURE);
     if (options->order == -1) options->order = DEFAULT_CUSTOM_ORDER;
   }
+  options->kmer = options->order+1;
 
   // Get the contents of the description file.
   if (options->dfile) {
@@ -2574,13 +2578,13 @@ static void print_streme_model_xml(
   fprintf(
     outfile,
     "    <train_positives count=\"%d\" positions=\"%d\" file=\"%s\"/>\n",
-    multiseq->npos, multiseq->pos_length, xmlify(options->posfile, b, True)
+    multiseq->npos, multiseq->pos_length + 1 - multiseq->npos, xmlify(options->posfile, b, True)
   );
   fprintf(
     outfile,
     "    <train_negatives count=\"%d\" positions=\"%d\" from=\"%s\"",
     (options->objfun==CD) ? 0 : multiseq->nneg, 
-    (options->objfun==CD) ? 0 : multiseq->neg_length,
+    (options->objfun==CD) ? 0 : multiseq->neg_length + 1 - multiseq->nneg,
     (options->objfun==CD) ? "none" : options->negfile != options->posfile ? "file" : "shuffled"
   );
   if (options->objfun != CD && options->negfile != options->posfile) {
@@ -2591,18 +2595,12 @@ static void print_streme_model_xml(
   fprintf(
     outfile,
     "    <test_positives count=\"%d\" positions=\"%d\"/>\n",
-    test_multiseq ? test_multiseq->npos : 0, test_multiseq ? test_multiseq->pos_length : 0
+    test_multiseq ? test_multiseq->npos : 0, test_multiseq ? test_multiseq->pos_length + 1 - test_multiseq->npos : 0
   );
   fprintf(
     outfile,
     "    <test_negatives count=\"%d\" positions=\"%d\"/>\n",
-    test_multiseq ? test_multiseq->nneg : 0, test_multiseq ? test_multiseq->neg_length : 0
-  );
-
-  // Dummy field to keep MEME XML and HTML parsers happy.
-  fprintf(
-    outfile,
-    "    <sequence_db/>\n"
+    test_multiseq ? test_multiseq->nneg : 0, test_multiseq ? test_multiseq->neg_length + 1 - test_multiseq->nneg : 0
   );
 
   // Print the alphabet.
@@ -2610,12 +2608,22 @@ static void print_streme_model_xml(
   fprintf(outfile, "    <strands>%s</strands>\n",
     (alph_has_complement(multiseq->alph) ? (multiseq->do_rc ? "both" : "forward") : "none"));
 
-  // Print the background model.
-  fprintf(outfile, "    <background");
+  // This just gives the raw letter frequencies in the control sequences.
+  fprintf(outfile, "    <sequence_db");
   for(i = 0; i < alph_size_core(multiseq->alph); i++) {
-    fprintf(outfile, " %s=\"%.3g\"", alph_xml_id(multiseq->alph, i, b), multiseq->background[i]);
+    fprintf(outfile, " %s=\"%.3g\"", alph_xml_id(multiseq->alph, i, b), multiseq->freqs[i]);
   }
-  fprintf(outfile, " from=\"dataset\"/>\n");
+  fprintf(outfile, "/>\n");
+
+  // Print the background model.
+  char *bfile = options->bfile ? options->bfile : "--negatives--";
+  fprintf(outfile, "    <background_frequencies source=\"%s\" order=\"%d\">\n", xmlify(bfile, b, true), options->order);
+  fprintf(outfile, "      <alphabet_array>\n");
+  for (i = 0; i < alph_size_core(multiseq->alph); i++) {
+    fprintf(outfile, "        <value letter_id=\"%s\">%.3g</value>\n", alph_xml_id(multiseq->alph, i, b), multiseq->background[i]);
+  }
+  fprintf(outfile, "      </alphabet_array>\n");
+  fprintf(outfile, "    </background_frequencies>\n");
 
   // Print the stopping criteria.
   fprintf(outfile, "    <stop");
@@ -2662,7 +2670,7 @@ static void print_streme_model_xml(
          : "Unknown test",
     options->minwidth, 
     options->maxwidth,
-    options->order+1,
+    options->kmer,
     options->hofract,
     options->neval,
     options->nref,

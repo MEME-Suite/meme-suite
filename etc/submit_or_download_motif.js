@@ -520,12 +520,12 @@ function motif_raw(motif) {
  */
 function motif_pspm(motif) {
   var pwm = motif.pwm;
-  var name = motif.id + " " + motif.alt;
+  var name = motif.id;
   var ltrim = 0;
   var rtrim = 0;
   var nsites = motif.nsites;
   var sig = (current_program === "STREME" ? motif.test_pvalue : motif.evalue);
-  return new Pspm(pwm, name, ltrim, rtrim, nsites, sig);
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, sig, null, motif.alt, current_program);
 } // motif_pspm
 
 /*

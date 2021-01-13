@@ -166,7 +166,9 @@ sub end_model {
 
   $wr->property("background");
   $wr->start_object_value();
-  $wr->num_array_prop("freqs", @{$info->{model}->{background}});
+  $wr->str_prop("source", $info->{bg}->{source});
+  $wr->num_prop("order", $info->{bg}->{order});
+  $wr->num_array_prop("freqs", @{$info->{bg}->{freqs}});
   $wr->end_object_value();
 
   $wr->property("train_positives");
@@ -198,9 +200,9 @@ sub end_model {
   $wr->num_prop("positions", $info->{model}->{test_negatives}->{positions});
   $wr->end_object_value();
 
-  # Dummy property to keep MEME HTML parsers happy.
   $wr->property("sequence_db");
   $wr->start_object_value();
+  $wr->num_array_prop("freqs", @{$info->{model}->{sequence_db}});
   $wr->end_object_value();
 
 } # end_model
@@ -239,9 +241,8 @@ sub handle_test_negatives {
 }
 
 sub handle_sequence_db {
-  my ($info) = @_;
-  $info->{model}->{sequence_db} = {
-  };
+  my ($info, @probs) = @_;
+  $info->{model}->{sequence_db} = [@probs];
 }
 
 sub handle_alphabet {
@@ -254,9 +255,9 @@ sub handle_strands {
   $info->{model}->{strands} = $strands;
 }
 
-sub handle_background {
-  my ($info, @probs) = @_;
-  $info->{model}->{background} = [@probs];
+sub handle_background_frequencies {
+  my ($info, $source, $order, $freqs) = @_;
+  $info->{bg} = {source => $source, order => $order, freqs => $freqs};
 }
 
 sub handle_stop {
@@ -469,18 +470,14 @@ sub transform_data {
     start_model => \&start_model,
     end_model => \&end_model,
     handle_command_line => \&handle_command_line,
-
     handle_train_positives => \&handle_train_positives,
     handle_train_negatives => \&handle_train_negatives,
     handle_test_positives => \&handle_test_positives,
     handle_test_negatives => \&handle_test_negatives,
-
-    # Dummy field to make MEME HTML parsers happy.
     handle_sequence_db => \&handle_sequence_db,
-
     handle_alphabet => \&handle_alphabet,
     handle_strands => \&handle_strands,
-    handle_background => \&handle_background,
+    handle_background_frequencies => \&handle_background_frequencies,
     handle_stop => \&handle_stop,
     handle_objfun => \&handle_objfun,
     handle_test => \&handle_test,
