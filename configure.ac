@@ -447,7 +447,7 @@ AC_ARG_ENABLE(
     webservice,
     [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
     [ if test "" = "$CATALINA_BASE"; then
-        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base apache-tomcat directory.)
+        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_BASE set to the base apache-tomcat directory.)
       else
         case $enableval in
           yes       ) OPAL_DEPLOY="$CATALINA_BASE/deploy";;
@@ -805,7 +805,7 @@ echo \
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
-  SOURCE URL:		      ${SRC_URL}
+  SOURCE URL:		      ${SOURCE_URL}
   WEBSITE URL:                ${URL}
   ALTERNATE WEBSITE URL:      ${ALT_URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
