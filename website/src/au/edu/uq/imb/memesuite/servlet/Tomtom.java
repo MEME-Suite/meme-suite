@@ -299,7 +299,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
    * @return result dir.
    */
   private File createResultDir(String jobName) {
-	  String catalinaHome = System.getProperty("catalina.home");
+	  String catalinaHome = System.getProperty("catalina.base");
 	  String outputPrefix = 	    
 	    catalinaHome + File.separator + "webapps" + File.separator;
     File tomtomDir = new File(outputPrefix + "/opal-jobs/");
