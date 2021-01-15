@@ -107,12 +107,11 @@ public class Ame extends SubmitJob<Ame.Data> {
         addArgs(args, "-evalue-report-threshold", evalue_report_threshold);
       }
       if (background.getSource() == Background.Source.FILE) {
-        addArgs(args, "-bgformat", 2);
         addArgs(args, "-bgfile", background.getBfile().getName());
       } else if (background.getSource() == Background.Source.UNIFORM) {
-        addArgs(args, "-bgformat", 0); // Use uniform background
+        addArgs(args, "-bgfile", "--uniform--"); // Use uniform background
       } else if (background.getSource() == Background.Source.MEME) {
-        addArgs(args, "-bgformat", 1); // Use background in motif file
+        addArgs(args, "-bgfile", "--motif--"); // Use background in motif file
       }
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDataSource) {

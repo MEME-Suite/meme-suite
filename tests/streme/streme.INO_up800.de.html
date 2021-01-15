@@ -8,10 +8,10 @@
       var data = {
         "program": "streme",
         "version": "5.3.0",
-        "release": "Wed Nov 25 19:19:29 2020 -0800",
+        "release": "Fri Jan 1 18:25:37 2021 -0800",
         "cmd": [
           "streme", "-p", "common/INO_up800.s", "-oc", "results/streme4",
-          "-objfun", "de", "-hofract", "0.2", "-kmer", "2", "-nmotifs", "2",
+          "-objfun", "de", "-hofract", "0.2", "-order", "1", "-nmotifs", "2",
           "-dna", "-verbosity", "1"
         ],
         "options": {
@@ -115,17 +115,19 @@
           ]
         },
         "background": {
+          "source": "--negatives--",
+          "order": 1,
           "freqs": [0.304, 0.196, 0.196, 0.304]
         },
         "train_positives": {
           "file": "common/INO_up800.s",
           "count": 7,
-          "positions": 5606
+          "positions": 5600
         },
         "train_negatives": {
           "from": "shuffled",
           "count": 7,
-          "positions": 5606
+          "positions": 5600
         },
         "test_positives": {
           "count": 0,
@@ -135,7 +137,9 @@
           "count": 0,
           "positions": 0
         },
-        "sequence_db": {},
+        "sequence_db": {
+          "freqs": [0.304, 0.196, 0.196, 0.304]
+        },
         "motifs": [
           {
             "db": 0,
@@ -217,7 +221,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 0.33
+          "cpu": 0.34
         }
       };
     </script>
@@ -6189,7 +6193,7 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        <a href="http://meme-suite.org/doc/streme.html">http://meme-suite.org/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>.
       </p>

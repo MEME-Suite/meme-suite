@@ -1,11 +1,10 @@
-<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
+<STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
     <command_line>streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -maxw 10 -pvt 0.001 -patience 2 -dna -nref 5 -verbosity 1</command_line>
-    <train_positives count="180" positions="90179" file="common/Klf1-200.fa"/>
+    <train_positives count="180" positions="90000" file="common/Klf1-200.fa"/>
     <train_negatives count="0" positions="0" from="none"/>
-    <test_positives count="20" positions="10019"/>
-    <test_negatives count="0" positions="0"/>
-    <sequence_db/>
+    <test_positives count="20" positions="10000"/>
+    <test_negatives count="0" positions="1"/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -24,7 +23,15 @@
       <letter id="K" symbol="K" equals="GT" name="Keto"/>
     </alphabet>
     <strands>both</strands>
-    <background A="0.256" C="0.244" G="0.244" T="0.256" from="dataset"/>
+    <sequence_db A="0.256" C="0.244" G="0.244" T="0.256"/>
+    <background_frequencies source="--negatives--" order="2">
+      <alphabet_array>
+        <value letter_id="A">0.256</value>
+        <value letter_id="C">0.244</value>
+        <value letter_id="G">0.244</value>
+        <value letter_id="T">0.256</value>
+      </alphabet_array>
+    </background_frequencies>
     <stop pvt="0.001"/>
     <objfun>Central Distance</objfun>
     <test>Cumulative Bates Distribution</test>
@@ -75,5 +82,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).</reason_for_stopping>
-  <run_time cpu="0.83"/>
+  <run_time cpu="0.87"/>
 </STREME>

@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
+<MEME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
 <training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="25300" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -203,7 +203,7 @@
 </training_set>
 <model>
 <command_line>meme common/Klf1-200-100.fa -oc results/meme47 -mod oops -dna -revcomp -brief 0 -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus -mpi </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Timothys-Mac-Mini.local</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -242,7 +242,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="NMWGGGTGKGGY" alt="MEME-1" width="12" sites="169" ic="7.7" re="7.6" llr="895" p_value="3.3e-003" e_value="3.3e-003" bayes_threshold="6.24988" elapsed_time="0.694896">
+<motif id="motif_1" name="NMWGGGTGKGGY" alt="MEME-1" width="12" sites="169" ic="7.7" re="7.6" llr="895" p_value="3.3e-003" e_value="3.3e-003" bayes_threshold="6.24988" elapsed_time="0.729575">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -401,7 +401,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="RCWGAGCAGAGA" alt="MEME-2" width="12" sites="169" ic="6.1" re="6.1" llr="716" p_value="3.6e-001" e_value="3.6e-001" bayes_threshold="6.24988" elapsed_time="1.222641">
+<motif id="motif_2" name="RCWGAGCAGAGA" alt="MEME-2" width="12" sites="169" ic="6.1" re="6.1" llr="716" p_value="3.6e-001" e_value="3.6e-001" bayes_threshold="6.24988" elapsed_time="1.329476">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

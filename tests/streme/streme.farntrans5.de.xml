@@ -1,11 +1,10 @@
-<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
+<STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
-    <command_line>streme -p common/farntrans5.s -oc results/streme5 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -protein -maxw 25 -verbosity 1</command_line>
-    <train_positives count="5" positions="1904" file="common/farntrans5.s"/>
-    <train_negatives count="5" positions="1904" from="shuffled"/>
+    <command_line>streme -p common/farntrans5.s -oc results/streme5 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -protein -maxw 25 -verbosity 1</command_line>
+    <train_positives count="5" positions="1900" file="common/farntrans5.s"/>
+    <train_negatives count="5" positions="1900" from="shuffled"/>
     <test_positives count="0" positions="0"/>
     <test_negatives count="0" positions="0"/>
-    <sequence_db/>
     <alphabet name="Protein" like="protein">
       <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
       <letter id="C" symbol="C" name="Cysteine" colour="0000CC"/>
@@ -33,7 +32,31 @@
       <letter id="J" symbol="J" equals="IL" name="Leucine or Isoleucine"/>
     </alphabet>
     <strands>none</strands>
-    <background A="0.061" C="0.0368" D="0.0616" E="0.0605" F="0.0437" G="0.0752" H="0.03" I="0.0526" K="0.0505" L="0.114" M="0.0205" N="0.0337" P="0.0411" Q="0.0384" R="0.0405" S="0.0779" T="0.0458" V="0.0574" W="0.0179" Y="0.0411" from="dataset"/>
+    <sequence_db A="0.0611" C="0.0368" D="0.0616" E="0.0605" F="0.0437" G="0.0753" H="0.03" I="0.0526" K="0.0505" L="0.114" M="0.0205" N="0.0337" P="0.0411" Q="0.0384" R="0.0405" S="0.0779" T="0.0458" V="0.0574" W="0.0179" Y="0.0411"/>
+    <background_frequencies source="--negatives--" order="1">
+      <alphabet_array>
+        <value letter_id="A">0.061</value>
+        <value letter_id="C">0.0368</value>
+        <value letter_id="D">0.0616</value>
+        <value letter_id="E">0.0605</value>
+        <value letter_id="F">0.0437</value>
+        <value letter_id="G">0.0752</value>
+        <value letter_id="H">0.03</value>
+        <value letter_id="I">0.0526</value>
+        <value letter_id="K">0.0505</value>
+        <value letter_id="L">0.114</value>
+        <value letter_id="M">0.0205</value>
+        <value letter_id="N">0.0337</value>
+        <value letter_id="P">0.0411</value>
+        <value letter_id="Q">0.0384</value>
+        <value letter_id="R">0.0405</value>
+        <value letter_id="S">0.0779</value>
+        <value letter_id="T">0.0458</value>
+        <value letter_id="V">0.0574</value>
+        <value letter_id="W">0.0179</value>
+        <value letter_id="Y">0.0411</value>
+      </alphabet_array>
+    </background_frequencies>
     <stop nmotifs="2"/>
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>
@@ -100,5 +123,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.18"/>
+  <run_time cpu="0.20"/>
 </STREME>

@@ -1,10 +1,10 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
+MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
 
-For further information on how to interpret please access http://meme-suite.org.
-To get a copy of the MEME software please access http://meme-suite.org.
+For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
+To get a copy of the MEME Suite software please access http://meme-suite.org.
 
 ********************************************************************************
 
@@ -15,10 +15,10 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey and Charles Elkan,
-"Fitting a mixture model by expectation maximization to discover
-motifs in biopolymers", Proceedings of the Second International
-Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
-AAAI Press, Menlo Park, California, 1994.
+"Fitting a mixture model by expectation maximization to
+discover motifs in biopolymers",
+Proceedings of the Second International Conference on Intelligent Systems
+for Molecular Biology, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 
 
@@ -233,7 +233,7 @@ letter-probability matrix: alength= 4 w= 21 nsites= 17 E= 5.8e-004
 
 
 
-Time  0.12 secs.
+Time  0.13 secs.
 
 ********************************************************************************
 
@@ -349,7 +349,7 @@ A[GC]G[AG]G[CG][CA][GA]G[GA]AG[GC]AT
 
 
 
-Time  0.21 secs.
+Time  0.23 secs.
 
 ********************************************************************************
 
@@ -394,6 +394,6 @@ tdc                              1.16e-01  105
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-iMac.rd.unr.edu
+CPU: Timothys-Mac-Mini.local
 
 ********************************************************************************

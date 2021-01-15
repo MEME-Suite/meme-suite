@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
+<MEME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
 <training_set primary_sequences="common/farntrans5.s" primary_count="5" primary_positions="1900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -233,7 +233,7 @@
 </training_set>
 <model>
 <command_line>meme common/farntrans5.s -oc results/meme14 -mod zoops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Timothys-Mac-Mini.local</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -292,7 +292,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.100355">
+<motif id="motif_1" name="EGGFQGRPNKLPDVCYSFWV" alt="MEME-1" width="20" sites="5" ic="71.7" re="71.2" llr="247" p_value="3.9e-043" e_value="2.3e-030" bayes_threshold="9.43719" elapsed_time="0.110194">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1317,7 +1317,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.196600">
+<motif id="motif_2" name="GEVDTRFVYCALSVLSLLGILTPELVEGAIEFVLKCQNFDGGFGSCPGAE" alt="MEME-2" width="50" sites="4" ic="163.9" re="154.9" llr="429" p_value="4.4e-034" e_value="3.0e-023" bayes_threshold="8.68912" elapsed_time="0.215033">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

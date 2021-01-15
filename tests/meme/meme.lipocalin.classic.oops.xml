@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
+<MEME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
 <training_set primary_sequences="common/lipocalin.s" primary_count="5" primary_positions="903" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -233,7 +233,7 @@
 </training_set>
 <model>
 <command_line>meme common/lipocalin.s -oc results/meme16 -mod oops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi </command_line>
-<host>Timothys-iMac.rd.unr.edu</host>
+<host>Timothys-Mac-Mini.local</host>
 <type>oops</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -292,7 +292,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="7.2724" elapsed_time="0.036142">
+<motif id="motif_1" name="GACPEVKPVENFDISKFAGTWYEIAK" alt="MEME-1" width="26" sites="5" ic="71.6" re="70.4" llr="244" p_value="5.5e-017" e_value="5.0e-006" bayes_threshold="7.2724" elapsed_time="0.039322">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1611,7 +1611,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="FWVLDTDYKNY" alt="MEME-2" width="11" sites="5" ic="35.0" re="33.5" llr="116" p_value="7.6e-014" e_value="1.1e-002" bayes_threshold="7.40599" elapsed_time="0.058716">
+<motif id="motif_2" name="FWVLDTDYKNY" alt="MEME-2" width="11" sites="5" ic="35.0" re="33.5" llr="116" p_value="7.6e-014" e_value="1.1e-002" bayes_threshold="7.40599" elapsed_time="0.064041">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

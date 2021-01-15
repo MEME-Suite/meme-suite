@@ -1,11 +1,10 @@
-<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
+<STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
-    <command_line>streme -p common/crp0.s -oc results/streme1 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -verbosity 1</command_line>
-    <train_positives count="18" positions="1907" file="common/crp0.s"/>
-    <train_negatives count="18" positions="1907" from="shuffled"/>
+    <command_line>streme -p common/crp0.s -oc results/streme1 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -verbosity 1</command_line>
+    <train_positives count="18" positions="1890" file="common/crp0.s"/>
+    <train_negatives count="18" positions="1890" from="shuffled"/>
     <test_positives count="0" positions="0"/>
     <test_negatives count="0" positions="0"/>
-    <sequence_db/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -24,7 +23,15 @@
       <letter id="K" symbol="K" equals="GT" name="Keto"/>
     </alphabet>
     <strands>both</strands>
-    <background A="0.304" C="0.196" G="0.196" T="0.304" from="dataset"/>
+    <sequence_db A="0.304" C="0.196" G="0.196" T="0.304"/>
+    <background_frequencies source="--negatives--" order="1">
+      <alphabet_array>
+        <value letter_id="A">0.304</value>
+        <value letter_id="C">0.196</value>
+        <value letter_id="G">0.196</value>
+        <value letter_id="T">0.304</value>
+      </alphabet_array>
+    </background_frequencies>
     <stop nmotifs="2"/>
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>
@@ -91,5 +98,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.16"/>
+  <run_time cpu="0.17"/>
 </STREME>
