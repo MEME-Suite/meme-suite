@@ -612,8 +612,8 @@
       </dl>
       <p>When installing the website the MEME Suite will put
       the web archive <code>meme-<script>version_string("VERSION");</script>.war</code>
-      in the directory <code>$CATALINA_HOME/webapps</code> and the SQLite library
-      <code>sqlite-jdbc-x.x.x.jar</code> in the directory <code>$CATALINA_HOME/lib</code>.</p>
+      in the directory <code>$CATALINA_BASE/webapps</code> and the SQLite library
+      <code>sqlite-jdbc-x.x.x.jar</code> in the directory <code>$CATALINA_BASE/lib</code>.</p>
       <p>[<a href="#top"> Top </a>]</p>
     </div>
 
@@ -746,15 +746,23 @@
         If you wish to build and install your own MEME Suite SOAP services you must
         have successfully installed and configured <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
         </p>
-        <p>You must set the environment variable CATALINA_HOME to the path to the root directory of
-        <a href="http://tomcat.apache.org/">Tomcat</a>. This can often be done by editing the file
-        named <code>.profile</code> to add the following line:</p>
-        <div class="command_list">export CATALINA_HOME=<span class="flat">/opt/apache-tomcat</span><span class="pdat">TOMCAT path</span></div>
-
+        <p>You must set the environment variable CATALINA_BASE
+       to the path to the root directory of your 
+        <a href="http://tomcat.apache.org/">Tomcat</a> instance. 
+       The environment variable CATALINA_HOME must be set
+        to the root of the Tomcat installation directory.
+        This can typically be done by editing the file
+        named <code>.profile</code> in the home directory to add the following lines:</p>
+        <div class="command_list">export CATALINA_BASE=&lt;TOMCAT instance path&gt;
+        export CATALINA_HOME=&lt;TOMCAT installation path&gt;
+        </div>
+        For most Tomcat installations the instance and the installation 
+        will be the same directory.
+        Only if you have a multi-instance Tomcat installation will these be distinct directories.
         <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
         of the webservice deploy folder for <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
-        The value may be relative to CATALINA_HOME or absolute. If no value is
-        provided then it will point to a folder called <code>deploy</code> in CATALINA_HOME.</p>
+        The value may be relative to CATALINA_BASE or absolute. If no value is
+        provided then it will point to a folder called <code>deploy</code> in CATALINA_BASE.</p>
 
         <p>For example, to install the web server and build and provide using your own MEME Suite SOAP
         services:</p>
@@ -983,9 +991,9 @@
       <tr>
         <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">opal deploy folder</span></span></td>
         <td>Deploy MEME Suite web services utilizing an existing Opal installation.
-          The path to the deploy folder can be relative to CATALINA_HOME or 
+          The path to the deploy folder can be relative to CATALINA_BASE or 
           absolute. If it is not specified than it is set to the folder <code>deploy</code>
-          in CATALINA_HOME.</td>
+          in CATALINA_BASE.</td>
         <td>disabled</td>
       </tr>
       <tr>
@@ -1206,7 +1214,7 @@
         <p>Installing MEME command line programs and the website, but not the SOAP
         services.</p>
         <p>Note that while the compiled tools will be installed to /opt/meme
-        the website will be installed to <code>$CATALINA_HOME/webapps</code> in
+        the website will be installed to <code>$CATALINA_BASE/webapps</code> in
         the form of a Java web archive 
         (<code>meme-<script>version_string("VERSION");</script>.war</code>).</p>
         <p>The URL for the MEME web site will be <code>http://host/meme</code>
