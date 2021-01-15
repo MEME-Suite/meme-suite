@@ -11,7 +11,7 @@
         "release": "Fri Jan 1 18:25:37 2021 -0800",
         "cmd": [
           "streme", "-p", "common/adh.s", "-oc", "results/streme2", "-objfun",
-          "de", "-hofract", "0.2", "-order", "1", "-nmotifs", "2", "-protein",
+          "de", "-hofract", "0.2", "-kmer", "2", "-nmotifs", "2", "-protein",
           "-niter", "10", "-verbosity", "1"
         ],
         "options": {
@@ -146,8 +146,6 @@
           ]
         },
         "background": {
-          "source": "--negatives--",
-          "order": 1,
           "freqs": [
             0.111, 0.0121, 0.0502, 0.0553, 0.0359, 0.0898, 0.0182, 0.0566,
             0.0518, 0.0919, 0.0272, 0.0405, 0.0405, 0.0294, 0.0494, 0.0637,
@@ -157,28 +155,22 @@
         "train_positives": {
           "file": "common/adh.s",
           "count": 27,
-          "positions": 8521
+          "positions": 8547
         },
         "train_negatives": {
           "from": "shuffled",
           "count": 27,
-          "positions": 8318
+          "positions": 8344
         },
         "test_positives": {
           "count": 6,
-          "positions": 1475
+          "positions": 1480
         },
         "test_negatives": {
           "count": 6,
-          "positions": 1475
+          "positions": 1480
         },
-        "sequence_db": {
-          "freqs": [
-            0.111, 0.0121, 0.0502, 0.0553, 0.0359, 0.0898, 0.0182, 0.0566,
-            0.0518, 0.0919, 0.0272, 0.0405, 0.0405, 0.0294, 0.0494, 0.0637,
-            0.0565, 0.083, 0.0095, 0.027
-          ]
-        },
+        "sequence_db": {},
         "motifs": [
           {
             "db": 0,
@@ -371,7 +363,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 0.79
+          "cpu": 0.76
         }
       };
     </script>

@@ -316,7 +316,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GGVDVLVNNAGI" alt="MEME-1" width="12" sites="27" ic="23.6" re="20.9" llr="391" p_value="5.9e-001" e_value="5.9e-001" bayes_threshold="8.47468" elapsed_time="0.090079">
+<motif id="motif_1" name="GGVDVLVNNAGI" alt="MEME-1" width="12" sites="27" ic="23.6" re="20.9" llr="391" p_value="5.9e-001" e_value="5.9e-001" bayes_threshold="8.47468" elapsed_time="0.077752">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1345,7 +1345,7 @@ GG[VL]DVL[VI]NNAGI
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="LEDFSRSLAVNY" alt="MEME-2" width="12" sites="27" ic="17.4" re="17.3" llr="323" p_value="2.2e-002" e_value="2.2e-002" bayes_threshold="8.47468" elapsed_time="0.164761">
+<motif id="motif_2" name="LEDFSRSLAVNY" alt="MEME-2" width="12" sites="27" ic="17.4" re="17.3" llr="323" p_value="2.2e-002" e_value="2.2e-002" bayes_threshold="8.47468" elapsed_time="0.143211">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

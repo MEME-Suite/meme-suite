@@ -260,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CAVATCACAWWW" alt="MEME-1" width="12" sites="11" ic="13.2" re="12.8" llr="98" p_value="4.6e-001" e_value="4.6e-001" bayes_threshold="7.36529" elapsed_time="0.014032">
+<motif id="motif_1" name="CAVATCACAWWW" alt="MEME-1" width="12" sites="11" ic="13.2" re="12.8" llr="98" p_value="4.6e-001" e_value="4.6e-001" bayes_threshold="7.36529" elapsed_time="0.013054">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -617,7 +617,7 @@ CA[ACG][AC]TCACA[AT][TA][AT]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ABSCSKAAKSAK" alt="MEME-2" width="12" sites="12" ic="10.5" re="11.7" llr="97" p_value="3.2e-001" e_value="3.2e-001" bayes_threshold="7.71768" elapsed_time="0.019105">
+<motif id="motif_2" name="ABSCSKAAKSAK" alt="MEME-2" width="12" sites="12" ic="10.5" re="11.7" llr="97" p_value="3.2e-001" e_value="3.2e-001" bayes_threshold="7.71768" elapsed_time="0.018093">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

@@ -320,7 +320,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="SAYSASKAAVEGLTESLALELAPYGIRVNVIAPGAVLTDM" alt="MEME-1" width="40" sites="27" ic="81.9" re="71.4" llr="1337" p_value="3.4e-276" e_value="7.1e-198" bayes_threshold="8.32876" elapsed_time="1.203875">
+<motif id="motif_1" name="SAYSASKAAVEGLTESLALELAPYGIRVNVIAPGAVLTDM" alt="MEME-1" width="40" sites="27" ic="81.9" re="71.4" llr="1337" p_value="3.4e-276" e_value="7.1e-198" bayes_threshold="8.32876" elapsed_time="1.013422">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -3337,7 +3337,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="GKVVJITGASSGIGKATAKALAKAGAKVV" alt="MEME-2" width="29" sites="27" ic="69.4" re="56.8" llr="1063" p_value="3.2e-236" e_value="2.0e-157" bayes_threshold="8.38786" elapsed_time="2.248233">
+<motif id="motif_2" name="GKVVJITGASSGIGKATAKALAKAGAKVV" alt="MEME-2" width="29" sites="27" ic="69.4" re="56.8" llr="1063" p_value="3.2e-236" e_value="2.0e-157" bayes_threshold="8.38786" elapsed_time="1.898283">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

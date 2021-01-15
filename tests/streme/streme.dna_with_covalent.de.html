@@ -11,8 +11,8 @@
         "release": "Fri Jan 1 18:25:37 2021 -0800",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
-          "results/streme8", "-objfun", "de", "-hofract", "0.2", "-order",
-          "1", "-nmotifs", "2", "-alph", "common/dna_with_covalent.alph",
+          "results/streme8", "-objfun", "de", "-hofract", "0.2", "-kmer", "2",
+          "-nmotifs", "2", "-alph", "common/dna_with_covalent.alph",
           "-nmotifs", "2", "-verbosity", "1"
         ],
         "options": {
@@ -164,8 +164,6 @@
           ]
         },
         "background": {
-          "source": "--negatives--",
-          "order": 1,
           "freqs": [
             0.24, 0.244, 0.244, 0.24, 4.3e-08, 4.3e-08, 0.000222, 0.0156,
             0.0156, 0.000222, 4.3e-08, 4.3e-08
@@ -174,27 +172,22 @@
         "train_positives": {
           "file": "common/dna_with_covalent.fa",
           "count": 2000,
-          "positions": 1000000
+          "positions": 1001999
         },
         "train_negatives": {
           "from": "shuffled",
           "count": 2000,
-          "positions": 1000000
+          "positions": 1001999
         },
         "test_positives": {
           "count": 499,
-          "positions": 249500
+          "positions": 249998
         },
         "test_negatives": {
           "count": 499,
-          "positions": 249500
+          "positions": 249998
         },
-        "sequence_db": {
-          "freqs": [
-            0.24, 0.244, 0.244, 0.24, 0, 0, 0.000221, 0.0156, 0.0156,
-            0.000221, 0, 0
-          ]
-        },
+        "sequence_db": {},
         "motifs": [
           {
             "db": 0,
@@ -216,7 +209,7 @@
             "test_pvalue": "7.4e-011",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 12.4,
+            "elapsed_time": 11.5,
             "len": 12,
             "nsites": 222,
             "evalue": "7.4e-011",
@@ -291,7 +284,7 @@
             "test_pvalue": "4.1e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 24.4,
+            "elapsed_time": 23.7,
             "len": 9,
             "nsites": 1040,
             "evalue": "4.1e-010",
@@ -339,7 +332,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 25.15
+          "cpu": 24.43
         }
       };
     </script>

@@ -11,7 +11,7 @@
         "release": "Fri Jan 1 18:25:37 2021 -0800",
         "cmd": [
           "streme", "-p", "common/Puf3p.s", "-oc", "results/streme7",
-          "-objfun", "de", "-hofract", "0.2", "-order", "1", "-nmotifs", "2",
+          "-objfun", "de", "-hofract", "0.2", "-kmer", "2", "-nmotifs", "2",
           "-rna", "-pvt", "1e-10", "-verbosity", "1"
         ],
         "options": {
@@ -111,31 +111,27 @@
           ]
         },
         "background": {
-          "source": "--negatives--",
-          "order": 1,
           "freqs": [0.333, 0.171, 0.145, 0.352]
         },
         "train_positives": {
           "file": "common/Puf3p.s",
           "count": 989,
-          "positions": 98900
+          "positions": 99888
         },
         "train_negatives": {
           "from": "shuffled",
           "count": 989,
-          "positions": 98900
+          "positions": 99888
         },
         "test_positives": {
           "count": 247,
-          "positions": 24700
+          "positions": 24946
         },
         "test_negatives": {
           "count": 247,
-          "positions": 24700
+          "positions": 24946
         },
-        "sequence_db": {
-          "freqs": [0.333, 0.171, 0.145, 0.352]
-        },
+        "sequence_db": {},
         "motifs": [
           {
             "db": 0,
@@ -157,7 +153,7 @@
             "test_pvalue": "1.1e-011",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 1.2,
+            "elapsed_time": 1.1,
             "len": 10,
             "nsites": 351,
             "evalue": "1.1e-011",
@@ -193,7 +189,7 @@
             "test_pvalue": "5.4e-004",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 2.1,
+            "elapsed_time": 1.9,
             "len": 11,
             "nsites": 194,
             "evalue": "5.4e-004",
@@ -230,7 +226,7 @@
             "test_pvalue": "2.3e-003",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 4.0,
+            "elapsed_time": 3.7,
             "len": 8,
             "nsites": 140,
             "evalue": "2.3e-003",
@@ -264,7 +260,7 @@
             "test_pvalue": "1.2e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.0,
+            "elapsed_time": 2.8,
             "len": 11,
             "nsites": 160,
             "evalue": "1.2e-002",
@@ -286,7 +282,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (1e-10).",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 4.02
+          "cpu": 3.77
         }
       };
     </script>

@@ -263,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="0.680882">
+<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="0.556488">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

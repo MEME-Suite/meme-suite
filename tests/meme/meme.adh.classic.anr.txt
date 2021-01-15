@@ -3,7 +3,7 @@ MEME - Motif discovery tool
 ********************************************************************************
 MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME Suite software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -15,10 +15,10 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey and Charles Elkan,
-"Fitting a mixture model by expectation maximization to
-discover motifs in biopolymers",
-Proceedings of the Second International Conference on Intelligent Systems
-for Molecular Biology, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 
 
@@ -331,7 +331,7 @@ letter-probability matrix: alength= 20 w= 40 nsites= 27 E= 7.1e-198
 
 
 
-Time  1.20 secs.
+Time  1.01 secs.
 
 ********************************************************************************
 
@@ -563,7 +563,7 @@ GKV[VA][LI][IV]TG[AG][GSA]SG[IL]GK[AE][TI]AKX[LF]AKAGAKVV
 
 
 
-Time  2.25 secs.
+Time  1.90 secs.
 
 ********************************************************************************
 

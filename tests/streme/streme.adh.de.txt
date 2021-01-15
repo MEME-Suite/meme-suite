@@ -3,7 +3,7 @@ STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
 MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
+For further information on how to interpret please access http://meme-suite.org.
 To get a copy of the MEME Suite software please access http://meme-suite.org.
 
 ********************************************************************************
@@ -16,7 +16,7 @@ If you use this program in your research, please cite:
 
 Timothy L. Bailey,
 "STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, preprint, Nov. 23, 2020.
+bioRxiv, (preprint), Nov. 23, 2020.
 ********************************************************************************
 
 
@@ -60,9 +60,9 @@ letter-probability matrix: alength= 20 w= 11 nsites= 28 P= 1.3e-001
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/adh.s -oc results/streme2 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -protein -niter 10 -verbosity 1
+COMMAND:	streme -p common/adh.s -oc results/streme2 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -protein -niter 10 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.79 seconds
+FINALTIME:	0.76 seconds
 ********************************************************************************

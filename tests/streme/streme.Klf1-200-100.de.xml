@@ -1,10 +1,11 @@
 <STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
-    <command_line>streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -dna -neval 20 -useer -verbosity 1</command_line>
-    <train_positives count="136" positions="13600" file="common/Klf1-200-100.fa"/>
-    <train_negatives count="136" positions="13600" from="shuffled"/>
-    <test_positives count="33" positions="3300"/>
-    <test_negatives count="33" positions="3300"/>
+    <command_line>streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -neval 20 -useer -verbosity 1</command_line>
+    <train_positives count="136" positions="13735" file="common/Klf1-200-100.fa"/>
+    <train_negatives count="136" positions="13735" from="shuffled"/>
+    <test_positives count="33" positions="3332"/>
+    <test_negatives count="33" positions="3332"/>
+    <sequence_db/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -23,15 +24,7 @@
       <letter id="K" symbol="K" equals="GT" name="Keto"/>
     </alphabet>
     <strands>both</strands>
-    <sequence_db A="0.248" C="0.252" G="0.252" T="0.248"/>
-    <background_frequencies source="--negatives--" order="1">
-      <alphabet_array>
-        <value letter_id="A">0.248</value>
-        <value letter_id="C">0.252</value>
-        <value letter_id="G">0.252</value>
-        <value letter_id="T">0.248</value>
-      </alphabet_array>
-    </background_frequencies>
+    <background A="0.248" C="0.252" G="0.252" T="0.248" from="dataset"/>
     <stop nmotifs="2"/>
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>
@@ -83,5 +76,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.61"/>
+  <run_time cpu="0.58"/>
 </STREME>

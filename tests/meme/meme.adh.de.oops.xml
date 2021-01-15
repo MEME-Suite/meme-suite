@@ -316,7 +316,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="EDLAGKNIRVTG" alt="MEME-1" width="12" sites="33" ic="22.4" re="19.5" llr="446" p_value="3.4e-001" e_value="3.4e-001" bayes_threshold="8.18427" elapsed_time="0.047837">
+<motif id="motif_1" name="EDLAGKNIRVTG" alt="MEME-1" width="12" sites="33" ic="22.4" re="19.5" llr="446" p_value="3.4e-001" e_value="3.4e-001" bayes_threshold="8.18427" elapsed_time="0.045270">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1453,7 +1453,7 @@ X[DE]L[AG]GKN[IV][RIL][VI][TN]G
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ASSGIGKATAKA" alt="MEME-2" width="12" sites="33" ic="25.3" re="20.0" llr="458" p_value="4.4e-003" e_value="4.4e-003" bayes_threshold="8.18427" elapsed_time="0.079881">
+<motif id="motif_2" name="ASSGIGKATAKA" alt="MEME-2" width="12" sites="33" ic="25.3" re="20.0" llr="458" p_value="4.4e-003" e_value="4.4e-003" bayes_threshold="8.18427" elapsed_time="0.076956">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
