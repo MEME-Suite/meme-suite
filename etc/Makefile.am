@@ -26,7 +26,8 @@ SOURCE_CONFIG_FILES = \
   SPAMO_config.xml.in \
   STREME_config.xml.in \
   TGENE_config.xml.in \
-  TOMTOM_config.xml.in
+  TOMTOM_config.xml.in \
+  TOMTOM_SHORT_config.xml.in
 
 BUILT_CONFIG_FILES = \
   AME_$(VERSION).xml \
@@ -44,7 +45,8 @@ BUILT_CONFIG_FILES = \
   SPAMO_$(VERSION).xml \
   STREME_$(VERSION).xml \
   TGENE_$(VERSION).xml \
-  TOMTOM_$(VERSION).xml
+  TOMTOM_$(VERSION).xml \
+  TOMTOM_SHORT_$(VERSION).xml
 
 SOURCE_ETC_FILES = \
   ame_template.html.in \

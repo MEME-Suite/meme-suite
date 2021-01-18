@@ -35,7 +35,7 @@ my %types= (
 # parts to ignore in STREME text, HTML or XML output
 my %streme_ignore = (
   'text' => [
-    'bioRxiv', 'Release date', 'http:', 'MOTIFS', 'FINALTIME:', 'CPU:',
+    'bioRxiv', 'Release date', 'http:', 'https:', 'MOTIFS', 'FINALTIME:', 'CPU:',
     'COMMAND:', 'Background letter frequencies'
   ], 
   'json' => [

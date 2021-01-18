@@ -39,7 +39,7 @@ my %types= (
 # parts to ignore in MEME text, HTML or XML output
 my %meme_ignore = (
   'text' => [
-    'Release date', 'http:', 'MOTIFS', 'Time', 'CPU:', 'DATAFILE=', 'DATABASE',
+    'Release date', 'http:', 'https:', 'MOTIFS', 'Time', 'CPU:', 'DATAFILE=', 'DATABASE',
     'command: ', 'Background letter frequencies', 'Last updated', '^LAM', '^$',
     '^mast ', 'PRIMARY SEQUENCES'
   ], 
