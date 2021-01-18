@@ -1,10 +1,10 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
+MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
 
 For further information on how to interpret please access http://meme-suite.org.
-To get a copy of the MEME software please access http://meme-suite.org.
+To get a copy of the MEME Suite software please access http://meme-suite.org.
 
 ********************************************************************************
 
@@ -210,7 +210,7 @@ GCTTATG[TG]AA
 
 
 
-Time  0.57 secs.
+Time  0.56 secs.
 
 ********************************************************************************
 
@@ -251,6 +251,6 @@ iYGR035C                         4.66e-02  215_[+1(6.30e-05)]_33_\
 Stopped because requested number of motifs (1) found.
 ********************************************************************************
 
-CPU: Timothys-iMac.rd.unr.edu
+CPU: Timothys-Mac-Mini.local
 
 ********************************************************************************

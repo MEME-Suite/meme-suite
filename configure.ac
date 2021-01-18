@@ -559,10 +559,10 @@ AC_ARG_WITH(
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
+    [  --with-goserver-url=URL  Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
     [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
-    
+    [GOSERVER_URL="http://amigo.geneontology.org/amigo/term/GO_TERM_ID"])
+
 # set contact for website
 AC_ARG_WITH(
     contact,
