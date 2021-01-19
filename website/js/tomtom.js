@@ -70,26 +70,13 @@ function on_ch_motifs(e) {
   }
 }
 
-function show_processing() {
-  "use strict";
-  if ($("instant_run").checked) {
-    $("grey_out_page").style.display = 'block';
-  }
-}
-
-function hide_processing() {
-  $("grey_out_page").style.display = 'none';
-}
-
 function fix_reset() {
 }
 
 function on_form_submit(evt) {
   if (!check()) {
     evt.preventDefault();
-  } else {
-    show_processing();
-  }
+  } 
 }
 
 function on_form_reset(evt) {
@@ -99,7 +86,6 @@ function on_form_reset(evt) {
 }
 
 function on_pageshow() {
-  hide_processing();
   query_motifs._source_update();
   target_motifs._source_update();
 }
