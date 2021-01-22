@@ -516,35 +516,40 @@ AC_DEFINE_UNQUOTED(SOURCE_URL, ["$SOURCE_URL"], [The URL of the MEME SUITE sourc
 
 AC_ARG_WITH(
     prev_url,
-    [  --with-prev-url=URL		Set URL for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-url=URL		Set URL for the previous version link. 
+				Default is to have no link to a previous version.],
     [PREV_URL=$withval],
     [PREV_URL=""])
 
 # set previous version
 AC_ARG_WITH(
     prev_ver,
-    [  --with-prev-ver=VERSION	Set version for the previous version link. Default is to have no link to a previous version.],
+    [  --with-prev-ver=VERSION	Set version for the previous version link. 
+				Default is to have no link to a previous version.],
     [PREV_VER=$withval],
     [PREV_VER=""])
 
 # set notices url
 AC_ARG_WITH(
     notices,
-    [  --with-notices=URL		Set URL for important website notices (a relative URL is preferred). Default is to check for notices.txt at the website URL.],
+    [  --with-notices=URL		Set URL for important website notices (a relative URL is preferred). 
+				Default is to check for notices.txt at the website URL.],
     [NOTICES_URL=$withval],
     [NOTICES_URL="./notices.txt"])
 
 # set news url
 AC_ARG_WITH(
     news,
-    [  --with-news=URL		Set URL for unimportant website news (a relative URL is preferred). Default is to check for news.txt at the website URL.],
+    [  --with-news=URL		Set URL for unimportant website news (a relative URL is preferred). 
+				Default is to check for news.txt at the website URL.],
     [NEWS_URL=$withval],
     [NEWS_URL="./news.txt"])
 
 # set website quota
 AC_ARG_WITH(
     quota,
-    [  --with-quota=COUNT/TIME	Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds. Default is to have no quota limits.],
+    [  --with-quota=COUNT/TIME	Set the quota limit for job submissions through the website as a COUNT 
+				of submissions during TIME seconds. Default is to have no quota limits.],
     [QUOTA=$withval],
     [QUOTA=""])
 
@@ -552,21 +557,24 @@ AC_ARG_WITH(
 # set data lifetime
 AC_ARG_WITH(
    expiry,
-   [  --with-expiry=DAYS		Set the number of days that the website should expect jobs to exist. Default is 4 days.],
+   [  --with-expiry=DAYS		Set the number of days that the website should expect jobs to exist. 
+				Default is 4 days.],
    [EXPIRY=$withvar],
    [EXPIRY="4"])
     
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL  Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
+    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. 
+				Use GO_TERM_ID to indicate where the GO term identifer should be substituted. 
+				Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
     [GOSERVER_URL=$withval],
     [GOSERVER_URL="http://amigo.geneontology.org/amigo/term/GO_TERM_ID"])
 
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL	Set email of website administrator. Default is to have no site contact.],
+    [  --with-contact=EMAIL		Set email of website administrator. Default is to have no site contact.],
     [CONTACT=$withval],
     [CONTACT=""])
 
@@ -648,12 +656,33 @@ AC_ARG_WITH(
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
-# set wall time limit 
+# set wall time limit for long job queue 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME		Set wall time limit (sec) a web-submitted job may use. Default 18000.],
+    [  --with-maxtime=TIME		Set wall time limit (sec) a normal web-submitted job may use. Default 14400.],
     [MAXTIME=$withval],
-    [MAXTIME="18000"])
+    [MAXTIME="14400"])
+
+# set wall time limit for short job queue 
+AC_ARG_WITH(
+    maxtime_short,
+    [  --with-maxtime-short=TIME	Set wall time limit (sec) a short web-submitted job may use. Default 300.],
+    [MAXTIME_SHORT=$withval],
+    [MAXTIME_SHORT="300"])
+
+# set memory limit for long job queue 
+AC_ARG_WITH(
+    maxmemory,
+    [  --with-maxmemory=MEMORY	Set memory limit (GB) a normal web-submitted job may use. Default 4.],
+    [MAXMEMORY=$withval],
+    [MAXMEMORY="4"])
+
+# set memory limit for short job queue 
+AC_ARG_WITH(
+    maxmemory_short,
+    [  --with-maxmemory-short=MEMORY	Set memory limit (GB) a short web-submitted job may use. Default 1.],
+    [MAXMEMORY_SHORT=$withval],
+    [MAXMEMORY_SHORT="1"])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
@@ -696,6 +725,9 @@ AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MEME_TEMP)
 AC_SUBST(MAXTIME)
+AC_SUBST(MAXTIME_SHORT)
+AC_SUBST(MAXMEMORY)
+AC_SUBST(MAXMEMORY_SHORT)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)

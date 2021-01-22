@@ -152,7 +152,7 @@ TOMTOM_MATCH_T* new_tomtom_match (MOTIF_DB_T *target_db, MOTIF_T *target,
  **************************************************************************/
 void check_running_time_limit() {
   if (max_time) {
-    double time_check = myclock()/1E6;
+    double time_check = mytime(0)/1E6;
     if (max_time < time_check) {
       fprintf(stderr, "Tomtom exceeded the maximum allowed processing time "
           "of %f seconds.\n", max_time);
@@ -1458,9 +1458,8 @@ static void print_xml_results(FILE *xml_output,
   if (last_query != -1) fprintf(xml_output, "    </query>\n");
   fprintf(xml_output, "  </matches>\n");
 
-  cycles = myclock(); //measures number of cycles since first call to myclock (unfortunately prone to overflow for large run times).
-
-  fprintf(xml_output, "  <runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles / CLOCKS_PER_SEC);
+  cycles = mytime(0); 
+  fprintf(xml_output, "  <runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles/1E6);
   fprintf(xml_output, "</tomtom>\n");
   // cleanup
   rbtree_destroy(query_index);
@@ -1813,8 +1812,8 @@ static void usage(char *format, ...) {
     "  -eps             Create EPS logos; default: don't create EPS logos\n"
     "  -no-ssc          Don't apply small-sample correction to logos;\n"
     "                   default: use small-sample correction\n"
-    "  -time <time>  quit before <time> CPU seconds consumed\n"
-    "                   <time> must be > 0. The Default is unlimited CPU time\n"
+    "  -time <time>     quit before <time> seconds elapsed\n"
+    "                   <time> must be > 0. The Default is unlimited elapsed time\n"
     "  -verbosity [1|2|3|4]\n"
     "                   Set the verbosity of the program; default: 2 (normal)\n"
     "  -version         Print the version and exit\n"
@@ -2093,9 +2092,9 @@ int main(int argc, char *argv[]) {
   char *query_consensus, *target_consensus;
   bool output_error = false;
   // **********************************************
-  // record cpu time
+  // initialize elapsed time
   // **********************************************
-  (void) myclock();
+  (void) mytime(0);
   // **********************************************
   // process options
   // **********************************************

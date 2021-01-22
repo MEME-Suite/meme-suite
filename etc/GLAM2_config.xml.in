@@ -142,6 +142,6 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/glam2_webservice</binaryLocation>
-  <drmaaQueue>noble-meme-long.q -l h_rt=4:00:00</drmaaQueue>
+  <drmaaQueue>noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

@@ -32,6 +32,7 @@
 #ifdef NOCLOCK
 double myclock() {return(0);}
 double mysysclock() {return(0);}
+double mytime() {return(0);}
 #else
 
 #ifdef crayc90
@@ -39,6 +40,7 @@ double mysysclock() {return(0);}
 #include <time.h>
 double myclock() {return((double)clock());}
 double mysysclock() {return((double)clock());}
+double mytime() {return((double)time(NULL));}
 
 #else
 int getrusage(int who, struct rusage *rusage);
@@ -84,6 +86,34 @@ double myclock()
     return elapsed;
   }
 }
+
+//
+// Return the elapsed Wall Time in microseconds since
+// the first call to mytime() or the previous call.
+//
+double mytime(
+  bool previous 	// return time since previous call
+)
+{
+  static bool first_time = true;
+  static struct timeval start, end, last;
+  double elapsed = 0;
+
+  if (first_time) {
+    first_time = false;
+    gettimeofday(&start, NULL);
+    end = start;
+  } else if (previous) { 
+    last = end;
+    gettimeofday(&end, NULL);
+    elapsed = (end.tv_sec - last.tv_sec) * 1.0E6 + (end.tv_usec - last.tv_usec);
+  } else {
+    gettimeofday(&end, NULL);
+    elapsed = (end.tv_sec - start.tv_sec) * 1.0E6 + (end.tv_usec - start.tv_usec);
+  }
+  return(elapsed);
+}
+
 #endif /* crayc90 */
 #endif /* NOCLOCK */
 
@@ -840,7 +870,7 @@ const char* hostname
 {
   FILE *           hostname_stream;
   static char      the_hostname[HOST_LENGTH];
-  static bool first_time = true;
+  static bool	   first_time = true;
   int              num_scanned;
 
   if (first_time) {

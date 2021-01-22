@@ -44,13 +44,9 @@ Sint constructstree(Suffixtree *stree, SYMBOL *text, Uint textlen);
 void freestree(Suffixtree *stree);
 // Imported from st_mapfile.c
 void mmcheckspaceleak(void);
-// Imported from st_clock.c
-void initclock(void);
-double getruntime(void);
-double getlasttime(void);
 #define PRINTTIME(text) \
 { \
-  DEBUG_FMT(NORMAL_VERBOSE, "# %s\t%.2f seconds \t(cumulative %.2f seconds)\n", (text), getlasttime(), getruntime()); \
+  DEBUG_FMT(NORMAL_VERBOSE, "# %s\t%.2f seconds \t(cumulative %.2f seconds)\n", (text), mytime(1)/1E6, mytime(0)/1E6); \
 }
 
 // Maximum allowed width of motifs.
@@ -286,7 +282,7 @@ EXTERN int COMPINDEX[MAX_ALENGTH+1];
     PSTARS(stream); \
     fprintf((stream), "CPU:\t\t%s\n", (result<0) ? "unknown" : hostname); \
     PSTARS(stream); \
-    fprintf((stream), "FINALTIME:\t%.2f seconds\n", getruntime()); \
+    fprintf((stream), "FINALTIME:\t%.2f seconds\n", mytime(0)/1E6); \
     PSTARS(stream); \
   }
 

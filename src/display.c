@@ -342,7 +342,7 @@ void record_results(
   motif_summaries[imotif].consensus = get_single_letter_consensus(model, dataset->alph);
 
   // Record elapsed time 
-  motif_summaries[imotif].elapsed_time = myclock()/1E6;
+  motif_summaries[imotif].elapsed_time = mytime(0)/1E6;
 
 } // Record results 
 
@@ -548,7 +548,7 @@ void print_results(
   fprintf(outfile, "\n\n");
 
   // display elapsed time 
-  fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
+  fprintf(outfile, "\n\n\nTime %5.2f secs.\n\n", mytime(0)/1E6);
 
   // print line of stars 
   fprintf(outfile, "%s\n", stars);

@@ -86,6 +86,7 @@ meme-chip [options] [-db <motif file>]* <primary sequence file>
   -streme-pvt        <num>  : stop if hold-out set p-value greater than <num>
   -streme-nmotifs    <num>  : maximum number of motifs to find; overrides -streme-pvt;
                             : if =0, STREME will not be run
+  -streme-totallength <num> : truncate sequence set if its total length exceeds <num>
 
  CentriMo Specific Options:
   -centrimo-local           : compute enrichment of all regions (not only central)
@@ -269,7 +270,7 @@ sub arguments {
     MINW => undef, MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => $DEFAULT_MEME_NMOTIFS, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
-    STREME_PVT => undef, STREME_NMOTIFS => undef,
+    STREME_PVT => undef, STREME_NMOTIFS => undef, STREME_TOTALLENGTH => undef,
     CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
     CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], VALGRIND => undef};
@@ -333,6 +334,7 @@ sub arguments {
     'meme-norand'       => \$options->{MEME_NORAND},
     'streme-pvt=f'      => \$options->{STREME_PVT},
     'streme-nmotifs=i'  => \$options->{STREME_NMOTIFS},
+    'streme-totallength=i'  => \$options->{STREME_TOTALLENGTH},
     'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
     'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
     'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
@@ -459,6 +461,10 @@ sub arguments {
   # check streme motif count
   if (defined($options->{STREME_NMOTIFS}) && $options->{STREME_NMOTIFS} < 0) {
     push(@errors, "Value \"$options->{STREME_NMOTIFS}\" invalid for option streme-nmotifs (must be >= 0)");
+  }
+  # check streme totallength 
+  if (defined($options->{STREME_TOTALLENGTH}) && $options->{STREME_TOTALENGTH} < 0) {
+    push(@errors, "Value \"$options->{STREME_TOTALLENGTH}\" invalid for option streme-totallength (must be >= 0)");
   }
   # check centrimo score (How? As long as it's a float then it's valid)
   # check centrimo maxreg
@@ -995,6 +1001,7 @@ sub streme {
   push(@args, '-kmer', $opts->{ORDER}+1);
   push(@args, '-pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
   push(@args, '-nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
+  push(@args, '-totallength', $opts->{STREME_TOTALLENGTH}) if defined($opts->{STREME_TOTALLENGTH});
 
   &run_job($opts, $registry, 'streme', ['center_seqs'], {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},

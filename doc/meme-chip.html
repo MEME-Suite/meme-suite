@@ -354,7 +354,7 @@
               <td>If your (primary) sequences are sorted in order of confidence (best to worst)
               then you should select this option.  See the
               <a href="meme.html?doc_type=cmd#norand">MEME documentation</a>
-              for the <span class="popt">-norand</span> option for more details.</td>>
+              for the <span class="popt">-norand</span> option for more details.</td>
               <td>MEME randomly selects the (primary) sequences to include in its initial analysis
 		if there are more than <span class="pdat">searchsize</span> primary sequences.</td>
             </tr>
@@ -375,6 +375,14 @@
                 found.  If <span class="pdat">count</span> is 0, STREME will not be run.</td>
               <td>Search stops when the <span class="popt">-streme-pvt</span> criterion
 	      has been satisfied.</td>
+            </tr>
+            <tr>
+              <td class="popt">-streme-totallength</td><td><span class="pdat">len</span></td>
+              <td>Tell STREME to randomly choose sequences from the input fils so that
+	        the maximum total length of the sequences from each sequence file totals at most 
+		<span class="pdat">len</span>. 
+		This can prevent STREME from running out of memory.</td>
+              <td>STREME uses all the input sequences.</td>
             </tr>
           </tbody>
           <tbody>

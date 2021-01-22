@@ -99,7 +99,7 @@ static double hsfrac = -1; 		// fraction of control sequences to use
 static double cefrac = -1; 		// fraction of sequence length for central region
 static int kmer = 2; 			// size of kmer to preserve frequency of when shuffling 
 static int max_size = 0;		// maximum allowed dataset size; ignore if 0
-static double max_time = 0; 		// maximum allowed CPU time; ignore if 0 
+static double max_time = 0; 		// maximum allowed Wall time; ignore if 0 
 
 /**********************************************************************/
 /*
@@ -215,7 +215,7 @@ void init_meme(
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>,
        evt = atof(_OPTION_));
-     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
+     DATA_OPTN(1, time, <t>, \t\tquit before <t> seconds have elapsed,
        max_time = atof(_OPTION_));
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif,
        nsites=atof(_OPTION_));

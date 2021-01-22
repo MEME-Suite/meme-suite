@@ -655,7 +655,7 @@
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
           "The total length of the sequence set(s) was not limited." : 
-          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(1) + ".";
+          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(3) + ".";
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
           data.options.patience + " consecutive motifs." : "No maximum <i>p</i>-value.";
         $("opt_stop_nmotifs").innerHTML = typeof(data.options.stop.nmotifs) == "number" ? data.options.stop.nmotifs : "No maximum number of motifs.";

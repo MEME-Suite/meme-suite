@@ -1029,8 +1029,23 @@
       </tr>
       <tr>
         <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">max job time</span></td>
-        <td>Set wall time limit (sec) a web-submitted job started by the web server may use.</td>
-        <td class="popt">18000 (5 hours)</td>
+        <td>Set wall time limit (sec) a normal web-submitted job may use.</td>
+        <td class="popt">14400 (4 hours)</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-maxtime-short=</span>&#8203;<span class="pdat">max job time</span></td>
+        <td>Set wall time limit (sec) a short web-submitted job may use.</td>
+        <td class="popt">300 (5 minutes)</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-maxmemory=</span>&#8203;<span class="pdat">max resident memory</span></td>
+        <td>Set memory limit (GB) a normal web-submitted job may use.</td>
+        <td class="popt">4 (4GB)</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-maxmemory-short=</span>&#8203;<span class="pdat">max resident memory</span></td>
+        <td>Set memory limit (GB) a short web-submitted job may use.</td>
+        <td class="popt">1 (1GB)</td>
       </tr>
       <tr>
         <td><span class="popt">--with-mpidir=</span>&#8203;<span class="pdat">mpi directory</span></td>

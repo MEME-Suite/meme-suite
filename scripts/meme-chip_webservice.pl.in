@@ -286,6 +286,10 @@ symlink($dbdir, 'db');
 # take a listing of all the files in the current directory
 my $before = &dir_listing_set($workdir);
 
+# Set the maximum total sequence length parameter for STREME.
+# Allow 1MB of total sequence length per 1GB or core memory.
+my $maxtotallength = @maxmemory@ * 1e6;
+
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
 my @args = ('-oc', '.', '-time', int($MAXTIME / 60));
@@ -315,6 +319,7 @@ push(@args, '-meme-searchsize', $meme_searchsize) if (defined $meme_searchsize);
 push(@args, '-meme-norand') if $meme_norand;
 push(@args, '-streme-pvt', $streme_pvt) if defined($streme_pvt);
 push(@args, '-streme-nmotifs', $streme_nmotifs) if defined($streme_nmotifs);
+push(@args, '-streme-totallength', $maxtotallength);
 push(@args, '-centrimo-local') if $centrimo_local;
 push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
