@@ -1028,6 +1028,20 @@
         <td><span class="pdat">install path</span><span class="popt">/LOGS/</span></td>
       </tr>
       <tr>
+        <td><span class="popt">--with-drmaa-queue=</span>&#8203;<span class="pdat">qsub command</span></td>
+        <td>Set the parameters for qsub for the DRMAA queue for normal jobs.
+	The variables @maxtime@ and @maxmemory@ should be used.<br>
+	Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@</td>
+        <td class="popt">No DRMAA qsub command is given</td>
+      </tr>
+      <tr>
+        <td><span class="popt">--with-drmaa-queue-short=</span>&#8203;<span class="pdat">qsub command</span></td>
+        <td>Set the parameters for qsub for the DRMAA queue for short jobs.
+	The variables @maxtime_short@ and @maxmemory_short@ should be used.<br>
+	Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@</td>
+        <td class="popt">No DRMAA qsub command is given</td>
+      </tr>
+      <tr>
         <td><span class="popt">--with-maxtime=</span>&#8203;<span class="pdat">max job time</span></td>
         <td>Set wall time limit (sec) a normal web-submitted job may use.</td>
         <td class="popt">14400 (4 hours)</td>

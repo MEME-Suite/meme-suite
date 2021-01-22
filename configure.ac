@@ -656,28 +656,47 @@ AC_ARG_WITH(
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
-# set wall time limit for long job queue 
+# set normal job DRMAA queue qsub command
+AC_ARG_WITH(
+    drmaa_queue,
+    [  --with-drmaa-queue=COMMAND	Set the parameters for qsub for the DRMAA queue for normal jobs.
+				The variables @maxtime@ and @maxmemory@ should be used.
+				Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@],
+    [DRMAA_QUEUE=$withval],
+    [DRMAA_QUEUE=""])
+
+# set short job DRMAA queue qsub command
+AC_ARG_WITH(
+    drmaa_queue_short,
+    [  --with-drmaa-queue-short=COMMAND Set the parameters for qsub for the DRMAA queue for short jobs.
+				The variables @maxtime_short@ and @maxmemory_short@ should be used.
+				This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif).,
+				Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
+    [DRMAA_QUEUE_SHORT=$withval],
+    [DRMAA_QUEUE_SHORT=""])
+
+# set wall time limit for the normal job queue 
 AC_ARG_WITH(
     maxtime,
     [  --with-maxtime=TIME		Set wall time limit (sec) a normal web-submitted job may use. Default 14400.],
     [MAXTIME=$withval],
     [MAXTIME="14400"])
 
-# set wall time limit for short job queue 
+# set wall time limit for the short job queue 
 AC_ARG_WITH(
     maxtime_short,
     [  --with-maxtime-short=TIME	Set wall time limit (sec) a short web-submitted job may use. Default 300.],
     [MAXTIME_SHORT=$withval],
     [MAXTIME_SHORT="300"])
 
-# set memory limit for long job queue 
+# set memory limit for the normal job queue 
 AC_ARG_WITH(
     maxmemory,
     [  --with-maxmemory=MEMORY	Set memory limit (GB) a normal web-submitted job may use. Default 4.],
     [MAXMEMORY=$withval],
     [MAXMEMORY="4"])
 
-# set memory limit for short job queue 
+# set memory limit for the short job queue 
 AC_ARG_WITH(
     maxmemory_short,
     [  --with-maxmemory-short=MEMORY	Set memory limit (GB) a short web-submitted job may use. Default 1.],
@@ -724,6 +743,8 @@ AC_SUBST(WEBSERVICE)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MEME_TEMP)
+AC_SUBST(DRMAA_QUEUE)
+AC_SUBST(DRMAA_QUEUE_SHORT)
 AC_SUBST(MAXTIME)
 AC_SUBST(MAXTIME_SHORT)
 AC_SUBST(MAXMEMORY)

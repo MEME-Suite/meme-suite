@@ -41,6 +41,6 @@ momo [options] [-ptm <ptm file>
     </info>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/momo_webservice</binaryLocation>
-  <drmaaQueue>noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@</drmaaQueue>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

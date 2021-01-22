@@ -161,7 +161,7 @@ BUILT_ETC_FILES = \
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@
 
-SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' -e 's%@maxmemory@%$(MAXMEMORY)G%' -e 's%@maxmemory_short@%$(MAXMEMORY_SHORT)G%'
+SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' -e 's%@drmaa_queue@%$(DRMAA_QUEUE)%' -e 's%@drmaa_queue_short@%$(DRMAA_QUEUE_SHORT)%' -e 's%@maxmemory@%$(MAXMEMORY)G%' -e 's%@maxmemory_short@%$(MAXMEMORY_SHORT)G%'
 
 %_$(VERSION).xml: %_config.xml.in
 	$(SED) $(SED_XML) $? | $(PERL) $(top_srcdir)/etc/set_maxtime.pl $(MAXTIME) $(MAXTIME_SHORT) > $@

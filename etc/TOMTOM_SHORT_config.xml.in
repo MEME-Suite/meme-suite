@@ -138,6 +138,6 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/tomtom_webservice</binaryLocation>
-  <drmaaQueue>noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@</drmaaQueue>
+  <drmaaQueue>@drmaa_queue_short@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>
