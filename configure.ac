@@ -703,6 +703,14 @@ AC_ARG_WITH(
     [MAXMEMORY_SHORT=$withval],
     [MAXMEMORY_SHORT="1"])
 
+# set the maximum number of input characters per GB of MAXMEMORY for STREME.
+# this is needed because STREME is very memory intensive and could overrun core.
+AC_ARG_WITH(
+    streme_length_factor,
+    [  --with-streme-length-factor=FACTOR       Set input size limit per GB of MAXMEMORY for STREME. Default 1e6.],
+    [STREME_LENGTH_FACTOR=$withval],
+    [STREME_LENGTH_FACTOR="1e6"])
+
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MEME_DIRECTORY="\${prefix}"
@@ -749,6 +757,7 @@ AC_SUBST(MAXTIME)
 AC_SUBST(MAXTIME_SHORT)
 AC_SUBST(MAXMEMORY)
 AC_SUBST(MAXMEMORY_SHORT)
+AC_SUBST(STREME_LENGTH_FACTOR)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)

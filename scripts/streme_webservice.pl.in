@@ -87,8 +87,8 @@ my $alphabet = $status->load_alphabet($alpha, $alphf);
 my @alph_args = (defined($alphf) ? ('--alph', $alphf) : ('--' . lc($alpha)));
 
 # Set the maximum total sequence length allowed to limit the run-time and memory use.
-# Allow 1MB of total sequence length per 1GB or core memory.
-my $maxtotallength = @maxmemory@ * 1e6;
+# Allow streme_length_factor characters of total sequence per 1GB or core memory.
+my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 
 # construct the arguments to streme
 my @streme_args = ('--verbosity', 1, '--oc', '.', @alph_args);

@@ -41,7 +41,8 @@ SEDSPEC = \
   -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' \
   -e 's%@MAX_TIME@%$(MAXTIME)%' \
   -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%' \
-  -e 's%@maxmemory@%$(MAXMEMORY)%'
+  -e 's%@maxmemory@%$(MAXMEMORY)%' \
+  -e 's%@streme_length_factor@%$(STREME_LENGTH_FACTOR)%'
 
 BUILT_PERL_MOD = \
   Globals.pm \

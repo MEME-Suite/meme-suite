@@ -287,8 +287,8 @@ symlink($dbdir, 'db');
 my $before = &dir_listing_set($workdir);
 
 # Set the maximum total sequence length parameter for STREME.
-# Allow 1MB of total sequence length per 1GB or core memory.
-my $maxtotallength = @maxmemory@ * 1e6;
+# Allow streme_length_factor characters of total sequence per 1GB or core memory.
+my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
