@@ -23,3 +23,5 @@ sendmail = @sendmail@
 # For example, 4 unfinished jobs per hour is written as:
 # quota = 4/3600
 quota = @quota@
+drmaa_queue = @drmaa_queue@
+drmaa_queue_short = @drmaa_queue_short@
