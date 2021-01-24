@@ -250,7 +250,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   int line_length = 0;
   for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
   // add on argc to allow one char per word for separating space + terminal '\0'
-  char *commandline = (char*) malloc(sizeof(char)*(line_length+argc));
+  char *commandline = (char *)malloc(sizeof(char)*((size_t)line_length + argc));
   int nextpos = 0;
   for (i = 0; i < argc; i++) {
     // been here before? put in a space before adding the next word

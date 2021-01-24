@@ -640,10 +640,10 @@ static void print_block_diagrams(
   bool use_seq_p = false;       // use postion p-values 
   char *f = "%-*s%s %8s  %s\n"; // format 
 
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, "\tCombined block diagrams:");
   fprintf(outfile, " non-overlapping sites with p-value < %6.4f\n", m_thresh);
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, f, MSN, "SEQUENCE NAME", "", "COMBINED P-VALUE", "MOTIF DIAGRAM");
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
 
@@ -682,7 +682,7 @@ static void print_block_diagrams(
   } // sequence 
 
   // print a final line of hyphens 
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fprintf(outfile, "\n\n");
 
 } // print_block_diagrams 
 
@@ -1394,7 +1394,7 @@ void print_command_summary(
 )
 {
   int i, pcol;
-  char evt_string[12];
+  char evt_string[20];
 
   if (dataset->evt == BIG) {
     strcpy(evt_string, "inf");
@@ -1635,9 +1635,9 @@ static void print_sites(
   char *ftype = (format==0 ? "BLOCKS" : "FASTA");
 
   // print header 
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, "\tMotif %s MEME-%d in %s format%s\n", consensus, model->imotif, ftype, com);
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
 
   // print the sites 
   if (format == 0) fprintf(outfile, "BL   MOTIF %s width=%d seqs=%d\n",
@@ -1853,7 +1853,7 @@ static void print_meme_model_xml(
   char* stopping_reason, // reason for stopping IN 
   FILE* outfile          // output file IN 
 ) {
-  char evt_string[12];
+  char evt_string[20];
   STR_T *b;
  
   b = str_create(10);
@@ -2382,9 +2382,9 @@ static void print_site_diagrams(
     s->sites[(s->nsites)++] = ic ? -y : y;  // +/- site offset by 1 
   } // site 
 
-  for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i = 0; i < PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, "\tMotif %s MEME-%d block diagrams\n", consensus, model->imotif);
-  for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i = 0; i < PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, f, MSN, "SEQUENCE NAME", "", "POSITION P-VALUE", "MOTIF DIAGRAM");
   fprintf(outfile, f, MSN, "-------------", "", "----------------", "-------------");
 
@@ -2428,7 +2428,7 @@ static void print_site_diagrams(
   } // sequence 
 
   // print a final line of hyphens 
-  for (i = 0; i < PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
+  for (i = 0; i < PAGEWIDTH; i++) { fputc('-', outfile); } fprintf(outfile, "\n\n");
 
   // cleanup
   free(hits);
@@ -2463,10 +2463,10 @@ static void align_sites(
   char site[MAXSITE+1], pre[10+1], post[10+1];
 
   // print header 
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile,
     "\tMotif %s MEME-%d sites sorted by position p-value\n", consensus, model->imotif);
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fputc('\n', outfile);
   fprintf(outfile, "%-*.*s%s ", MSN, MSN, "Sequence name",
     invcomp ? " Strand" : "");
   fprintf(outfile, "%6s %9s %10s %*sSite%*s\n",
@@ -2535,7 +2535,7 @@ static void align_sites(
   } // site 
 
   // print line of hyphens 
-  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n");
+  for (i=0; i<PAGEWIDTH; i++) { fputc('-', outfile); } fprintf(outfile, "\n\n");
 
 } // align_sites 
 

@@ -865,7 +865,7 @@ static EVD_SET fitexp(
           (void) sprintf(
              evd_set.msg,
              "Unable to estimate E-values because they don't follow "
-             "an exponential distribution (mu1 %.2f, mu2 %.2f).",
+             "an exponential distribution (mu1 %10.2f, mu2 %10.2f).",
               evd.mu1, evd.mu2
           );
           fprintf(stderr, "%s\n", evd_set.msg);

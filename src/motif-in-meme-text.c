@@ -356,9 +356,9 @@ void mtext_destroy(void *data) {
 static void warning(MTEXT_T *parser, const char *format, ...) {
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);
@@ -373,9 +373,9 @@ static void warning(MTEXT_T *parser, const char *format, ...) {
 static void error(MTEXT_T *parser, const char *format, ...) {
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);
