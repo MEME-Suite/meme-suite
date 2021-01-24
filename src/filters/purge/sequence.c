@@ -232,7 +232,9 @@ length with residue frequency " freq" */
 			if(r <= 0.0){ E->S[i]=c; break; }
 		}
 	}
-	if(E->info!=NULL)free(E->info); E->info = NULL; return E;
+	if(E->info!=NULL)free(E->info); 
+        E->info = NULL; 
+        return E;
 }
 
 char	RandomResSeq(register e_type E)
@@ -287,7 +289,7 @@ e_type	ShuffleSeq(e_type E)
 		}
 	}
 	Nildheap(H); free(S); 
-	if(E->info!=NULL)free(E->info); E->info = NULL; 
+	if(E->info!=NULL) { free(E->info); } E->info = NULL; 
 	E->X = E->S;
 	return E;
 }
@@ -306,7 +308,7 @@ e_type	ShuffleSeq2(e_type E)
 		{ S[i]=E->S[i];insrtHeap(i,((keytyp)Random()),H);}
 	for(i=1;i<=(long)E->n; i++) E->S[i] = S[delminHeap(H)];
 	Nildheap(H); free(S); 
-	if(E->info!=NULL)free(E->info); E->info = NULL; 
+	if(E->info!=NULL) { free(E->info); } E->info = NULL; 
 	E->X = E->S;
 	return E;
 }
