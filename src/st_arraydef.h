@@ -49,8 +49,10 @@
 */
 
 #define INITARRAY(A,TYPE)\
+        { \
         (A)->space##TYPE = NULL;\
-        (A)->allocated##TYPE = (A)->nextfree##TYPE = 0
+        (A)->allocated##TYPE = (A)->nextfree##TYPE = 0;\
+        }
 
 /*
   \texttt{CHECKARRAYSPACE} checks if the integer \texttt{nextfree\#\#T}

@@ -2317,9 +2317,8 @@ ARRAY_T *get_markov_from_sequences(
 ) {
   ARRAY_T *back; 		// frequencies of tuples 
 
-  char cmd[100]; 
-  char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
-  char *tmp_bfile = mktemp(template);
+  char *tmp_bfile = NULL;
+  int bg_fdesc;
   int argc = 0;
   char *argv[20];
   argv[argc++] = "fasta-get-markov";
@@ -2341,11 +2340,8 @@ ARRAY_T *get_markov_from_sequences(
   argv[argc++] = "-nosummary";
   argv[argc++] = "-nostatus";
   argv[argc++] = seqfile;
-  argv[argc++] = tmp_bfile;
-  fasta_get_markov(argc, argv);
+  tmp_bfile = fasta_get_markov(argc, argv, true);
   back = load_markov_model(alph, order, tmp_bfile);
-  sprintf(cmd, "rm -f %s\n", tmp_bfile); 
-  int dummy = system(cmd);
   
   return(back);
 } // get_markov_from_sequences

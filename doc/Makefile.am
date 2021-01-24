@@ -144,6 +144,7 @@ NORMAL_FILES = \
   remove-alignment-gaps.html \
   rna2meme.html \
   scpd2meme.html \
+  server_down.html \
   shadow.html \
   sites2meme.html \
   spamo.html \

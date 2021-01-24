@@ -2199,8 +2199,6 @@ int main(int argc, char *argv[]) {
   // ********************************************
   fprintf(tsv_output, "Query_ID\tTarget_ID\tOptimal_offset\tp-value\tE-value"
       "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\n");
-//FIXME
-//      "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\tQuery_log10_Evalue\n");
   // ********************************************
   // Setup for the query loop
   // ********************************************
@@ -2368,8 +2366,6 @@ int main(int argc, char *argv[]) {
       // it could be ambiguous.
       fprintf(tsv_output,
           "%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\n",
-//FIXME
-          //"%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\t%g\n",
           get_motif_id(query_motif),
           get_motif_id(match->target),
           match->offset,
@@ -2380,9 +2376,6 @@ int main(int argc, char *argv[]) {
           query_consensus,
           target_consensus,
           get_motif_strand(match->target));
-//FIXME
-          //get_motif_strand(match->target),
-          //get_motif_log_evalue(query_motif));
       if (opts.png || opts.eps) {
 	      create_logo(
             match->db, 
