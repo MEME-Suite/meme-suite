@@ -155,7 +155,7 @@ void check_running_time_limit() {
     double time_check = mytime(0)/1E6;
     if (max_time < time_check) {
       fprintf(stderr, "Tomtom exceeded the maximum allowed processing time "
-          "of %f seconds.\n", max_time);
+          "of %.2f seconds.\n", max_time);
       exit(EXIT_FAILURE);
     }
   }
@@ -1740,7 +1740,6 @@ static ARRAYLST_T *load_motifs(
     // Don't add a motif if it is too wide.
     for (j=0; j<arraylst_size(db->motifs); j++) {
       MOTIF_T *motif = arraylst_get(j, db->motifs);
-      //arraylst_add(arraylst_get(j, db->motifs), *motifs);
       if (max_width > 0 && motif->length > max_width) {
         fprintf(stderr, "Warning: skipping motif %s (ID %s) because it is too wide (%d > %d)\n", 
           motif->consensus, motif->id, motif->length, max_width);
