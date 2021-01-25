@@ -628,11 +628,6 @@ MemeMenu.data = {
           "info": "View the current load at the alternate MEME Suite site.",
           "url": "@ALT_URL@/opal2/dashboard?command=statistics",
           "absolute": true
-        },
-        {
-          "title": "GenQuest (France)",
-          "url": "http://tools.genouest.org/tools/meme/",
-          "absolute": true
         }
       ]
     }, {

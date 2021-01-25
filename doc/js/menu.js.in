@@ -369,9 +369,15 @@ MemeMenu.make_menu = function () {
       if (data_st["divider"]) {
         measure_box.appendChild(MemeMenu.make_divider(data_st["title"]));
       } else {
-        measure_box.appendChild(MemeMenu.make_subtopic(
-              data_st["title"], data_st["info"],
-              data_st["url"], data_st["absolute"], data_st["server"]));
+        if (data_st["title"] === "Alternate Server" && data_st["url"] === "") {
+          // No alternate given.
+        } else if (data_st["title"] === "->View Current Load" && data_st["url"] === "/opal2/dashboard?command=statistics") {
+          // No alternate given.
+        } else { 
+          measure_box.appendChild(MemeMenu.make_subtopic(
+            data_st["title"], data_st["info"],
+            data_st["url"], data_st["absolute"], data_st["server"]));
+        }
       }
     }
     subtopics.appendChild(measure_box);
