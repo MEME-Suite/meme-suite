@@ -98,3 +98,4 @@ it is first in your path, and running create_examples.pl:
   ./bootstrap  
   ./configure --enable-web --enable-webservice --enable-opt --enable-build-libxml2 --enable-build-libxslt  
   make distcheck
+
