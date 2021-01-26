@@ -340,6 +340,7 @@ EXTRA_DIST = \
   combine-meme-logs \
   dependencies.pl \
   fasta-grep \
+  make-usage-reports \
   obo2dag.jar \
   plotgen \
   plot-usage \
