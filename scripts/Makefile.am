@@ -195,6 +195,7 @@ WEBSITE_BUILT_WEBUTILS = \
 WEBSITE_WEBUTILS = \
   combine-meme-logs \
   plot-usage \
+  plotgen \
   usage-reports \
   $(WEBSITE_BUILT_WEBUTILS)
 
