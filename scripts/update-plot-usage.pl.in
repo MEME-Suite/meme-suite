@@ -136,7 +136,7 @@ sub print_usage {
 ################################################################################
 sub make_plots {
   my($pgm, $log, $types, $date, $options) = @_;
-  my($log_saved, $tmpfile, $type, @files);
+  my($log_saved, $tmpfile, $type, @files, $host, $file, @fields);
 
   $tmpfile = "$PGM.$$.tmp";
 
@@ -146,13 +146,28 @@ sub make_plots {
   # move (or append) the log file to the saved log
   unless ($log =~ /dev\/null/) {
     print STDERR "Appending $log to $log_saved\n";
-    ($host, $file) = split(':', $log);
-    $status = system("scp $log $tmpfile");
-    #$status = system("cp $log $tmpfile");
+    @fields = split(':', $log);
+    if ($#fields == 2) {
+      $host = $fields[0];
+      $file = $fields[1];
+    } else {
+      $host = "";
+      $file = $fields[0];
+    }
+    print "HOST: $host\n";
+    print "FILE: $file\n";
+    if ($host eq "") {
+      $status = system("cp $log $tmpfile");
+    } else {
+      $status = system("scp $log $tmpfile");
+    }
     #$status = 1;
     unless ($status) {				# copy succeded
-      system("ssh $host \"/bin/rm -f $file\"");	# remove log file
-      #system("rm -f $file");			# remove log file
+      if ($host eq "") {
+        system("rm -f $file");			# remove log file
+      } else {
+        system("ssh $host \"/bin/rm -f $file\"");	# remove log file
+      }
       if (-e $log_saved) {			# append to saved file
 	system("cat $tmpfile >> $log_saved"); unlink($tmpfile);
       } else {
@@ -180,7 +195,7 @@ sub make_plots {
   if (@files) {			# make sure log files exist
     foreach $type (split(//, $types)) {
       #print STDERR "plot-usage -name $pgm -$type\n";
-      system("cat @files | plot-usage -name $pgm -$type $options");
+      system("cat @files | @LIBEXECDIR@/plot-usage -name $pgm -$type $options");
     }
     return(1);
   } else {

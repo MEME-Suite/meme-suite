@@ -291,7 +291,7 @@ MemeMenu.make_menu = function () {
   if (typeof menu_path_prefix === "string") MemeMenu.path_prefix = menu_path_prefix;
   if (typeof menu_is_server === "boolean") MemeMenu.is_server = menu_is_server;
   // derive some secondary information
-  MemeMenu.online_prefix = (!MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
+  MemeMenu.online_prefix = (MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
   allow_server = MemeMenu.is_server;
   // check for data
   if (MemeMenu.data === null) return; 

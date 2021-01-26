@@ -93,8 +93,6 @@ PYTHON3_LIB = \
   hypergeometric_py3.py \
   sequence_py3.py
 
-
-
 pythonlibdir=$(memelibdir)/python
 pythonlib_SCRIPTS = \
   $(BUILT_PYTHON_LIB) \
@@ -190,10 +188,12 @@ BUILT_WEBSERVICE_SERVICES = \
 WEBSITE_BUILT_WEBUTILS = \
   lrun \
   texit \
+  make-usage-reports \
   update-plot-usage \
   update-sequence-db
 
 WEBSITE_WEBUTILS = \
+  combine-meme-logs \
   plot-usage \
   usage-reports \
   $(WEBSITE_BUILT_WEBUTILS)
@@ -230,6 +230,11 @@ StatusPage.pm: StatusPage.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
+
+# csh input files
+%: %.csh.in
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
 
 # sh input files
 %: %.sh.in
