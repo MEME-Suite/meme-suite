@@ -78,7 +78,6 @@ if ((defined $max_year) && (defined $max_month)) {
 
 # make file extension using date
 ($sec, $min, $hour, $mday, $mon, $year, @rest) = localtime(time);
-#$date = sprintf "%4d.%02d", 1900+$year, $mon+1;
 $date = sprintf "%4d", 1900+$year;
 
 # make the plot postscript files
@@ -86,7 +85,6 @@ my @ok_pgms;
 my @ok_types;
 for ($i=0; $i<=$#pgms; $i++) {
   if (make_plots($pgms[$i], $logs[$i], $types[$i], $date, $options)) {
-    #printf STDERR "Pushing %s.\n", $pgms[$i];
     push @ok_pgms, $pgms[$i];
     push @ok_types, $types[$i];
   }
@@ -147,7 +145,7 @@ sub make_plots {
   unless ($log =~ /dev\/null/) {
     print STDERR "Appending $log to $log_saved\n";
     @fields = split(':', $log);
-    if ($#fields == 2) {
+    if (@fields == 2) {
       $host = $fields[0];
       $file = $fields[1];
     } else {

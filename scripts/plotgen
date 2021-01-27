@@ -196,8 +196,9 @@ if ($?out) then
   else if ("$otype" == "pdf") then
     echo "set terminal pdf enhanced $color font 'Helvetica' fontscale $point" > $gnuplot
   else
-    set psize = `echo $point | perl -n -e 'printf($_<20 ? "small" : ($_<30 ? "medium" : "large"))'`
-    echo "set terminal png enhanced $psize font 'Helvetica'" > $gnuplot
+    #set psize = `echo $point | perl -n -e 'printf($_<20 ? "small" : ($_<30 ? "medium" : "large"))'`
+    set fontscale = 1
+    echo "set terminal png enhanced fontscale $fontscale font 'Helvetica'" > $gnuplot
   endif
   echo "set output '$out'" >> $gnuplot
 else

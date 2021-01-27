@@ -147,23 +147,26 @@ echo params $params
 cd $archive/LOGS
 
 # Update the usage plots.
-set rep = ".."
-echo update-plot-usage $rep $params
-@LIBEXECDIR@/update-plot-usage $rep $params
-rm -f plot-usage*.tex plot-usage*.ps usage-report.*
+echo update-plot-usage $archive $params
+@LIBEXECDIR@/update-plot-usage $archive $params
 
-exit
+# remove the .ps files
+rm -f plot-usage*.ps usage-report.ps
+
+# Rename the report and copy to the public website.
+echo moving $archive/usage-report.pdf to $public/${suffix}${yearly}-usage-report.pdf
+mv $archive/usage-report.pdf $public/${suffix}${yearly}-usage-report.pdf 
+
+# Remove the unneeded files from the main archive/LOGS directory.
+rm -f usage-report.*
+
+# Remove the unneeded files from the main archive directory.
+rm -f $archive/plot-usage_*.ps $archive/usage-report.ps
 
 # Archive the log files.
 git add *.$curr_year
-git commit -m 'usage plots updated' -a
+git commit -m 'Log files updated' -a
 git push 
-
-# Rename the report and copy to the public website.
-echo moving $rep/usage-report.pdf to $public/${suffix}${yearly}-usage-report.pdf
-mv $rep/usage-report.pdf $public/${suffix}${yearly}-usage-report.pdf 
-echo moving $rep/${suffix}${yearly}-usage-report.pdf to $public
-mv $rep/${suffix}${yearly}-usage-report.pdf $public 
 
 cleanup:
 echo Cleaning up tmp.tex

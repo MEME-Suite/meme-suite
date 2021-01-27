@@ -186,9 +186,10 @@ BUILT_WEBSERVICE_SERVICES = \
 
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
+  create-png-plots \
   lrun \
-  texit \
   make-usage-reports \
+  texit \
   update-plot-usage \
   update-sequence-db
 
@@ -196,7 +197,6 @@ WEBSITE_WEBUTILS = \
   combine-meme-logs \
   plot-usage \
   plotgen \
-  usage-reports \
   $(WEBSITE_BUILT_WEBUTILS)
 
 MEME_SERVICES =
@@ -338,6 +338,7 @@ EXTRA_DIST = \
   $(PYTHON_LIB) \
   $(PYTHON3_LIB) \
   combine-meme-logs \
+  create-png-plots \
   dependencies.pl \
   fasta-grep \
   make-usage-reports \
@@ -345,6 +346,5 @@ EXTRA_DIST = \
   plotgen \
   plot-usage \
   sd \
-  usage-reports \
   $(INPUT_FILES)
 
