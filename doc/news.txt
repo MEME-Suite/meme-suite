@@ -1,5 +1,5 @@
 #### MEME SUITE NEWS
-* [27 January 2020] Release of MEME Suite 5.3.1
+* [27 January 2021] Release of MEME Suite 5.3.1
         <li><b>New Features and Enhancements</b>
           <ul>
             <li>MEME-CHIP web server: Modified Tomtom to send short jobs to a short job queue,
