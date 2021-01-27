@@ -1,4 +1,26 @@
 #### MEME SUITE NEWS
+* [27 January 2020] Release of MEME Suite 5.3.1
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>MEME-CHIP web server: Modified Tomtom to send short jobs to a short job queue,
+              rather executing them directly</li>
+            <li>Changed the time outputs from CPU time to ELAPSED time in MEME, STREME, MAST and TOMTOM so that the "-time"
+              option works even when the job gets less than 100% of CPU time.</li>
+            <li>Added configure switches for setting the maximum memory and run time of jobs
+              submitted via the web.</li>
+            <li>Added --totallength = maximum memory / 1000 to input to STREME when
+              submitted via the web.  Same for STREME called from MEME-ChIP submitted via the web.
+              This will prevent STREME from using too much memory.</li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>MEME web application: 1-order model was missing from background model menu.</li>
+            <li>AME web application: the uniform background was broken,
+              and 1-order mode menu choices were being displayed when they should not be.</li>
+          </ul>
+        </li>
+
 * [29 November 2020] Release of MEME Suite 5.3.0.
         <li><b>New Features and Enhancements</b>
           <ul>
