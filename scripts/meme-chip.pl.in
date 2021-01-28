@@ -463,7 +463,7 @@ sub arguments {
     push(@errors, "Value \"$options->{STREME_NMOTIFS}\" invalid for option streme-nmotifs (must be >= 0)");
   }
   # check streme totallength 
-  if (defined($options->{STREME_TOTALLENGTH}) && $options->{STREME_TOTALENGTH} < 0) {
+  if (defined($options->{STREME_TOTALLENGTH}) && $options->{STREME_TOTALLENGTH} < 0) {
     push(@errors, "Value \"$options->{STREME_TOTALLENGTH}\" invalid for option streme-totallength (must be >= 0)");
   }
   # check centrimo score (How? As long as it's a float then it's valid)
