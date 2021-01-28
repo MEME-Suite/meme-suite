@@ -187,6 +187,7 @@ BUILT_WEBSERVICE_SERVICES = \
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
   create-png-plots \
+  cron-usage \
   lrun \
   make-usage-reports \
   texit \

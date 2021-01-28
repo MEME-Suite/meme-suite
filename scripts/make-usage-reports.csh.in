@@ -104,8 +104,6 @@ else
   set host = ""
   set root = $s[1]
 endif
-echo host = $host
-echo root = $root
 
 # Combine logs for all versions of the MEME Suite on the remote site
 if ($root != "/dev/null") then

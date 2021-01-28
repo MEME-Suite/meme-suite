@@ -152,8 +152,6 @@ sub make_plots {
       $host = "";
       $file = $fields[0];
     }
-    print "HOST: $host\n";
-    print "FILE: $file\n";
     if ($host eq "") {
       $status = system("cp $log $tmpfile");
     } else {
