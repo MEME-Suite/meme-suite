@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MAST</title>
+    <title>MAST Results</title>
     <script src="mast_data.js"></script>
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>TOMTOM</title>
+    <title>Tomtom Results</title>
     <script src="tomtom_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -261,7 +261,7 @@
       To get a copy of the MEME software please access 
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p>If you use TOMTOM in your research, please cite the following paper:<br>
+    <p>If you use Tomtom in your research, please cite the following paper:<br>
       <span class="citation">
         Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
         "Quantifying similarity between motifs",
@@ -473,7 +473,7 @@
     <div id="program" class="bar">
       <div style="text-align:right;"><a href="#settings">Previous</a> <a href="#">Top</a></div>
       <div class="subsection">
-        <h5>TOMTOM version</h5>
+        <h5>Tomtom version</h5>
         <span id="version"></span> (Release date: <span id="release"></span>)
       </div>
       <div class="subsection">

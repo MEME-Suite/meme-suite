@@ -1294,7 +1294,7 @@ void init_meme(
 
   // announce meme 
   char *program = "MEME - Motif discovery tool";
-  char *info = "For further information on how to interpret please access " SITE_URL ".\n"
+  char *info = "For further information on how to interpret these results please access " SITE_URL ".\n"
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n";
   char *cite = 
     "If you use this program in your research, please cite:\n"

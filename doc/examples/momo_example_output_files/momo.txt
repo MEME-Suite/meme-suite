@@ -1,4 +1,4 @@
-MEME version 5.1.0
+MEME version 5.3.1
 
 Alphabet= ACDEFGHIKLMNPQRSTVWY
 

@@ -507,7 +507,7 @@ void print_streme_header(
   int alen = alph_size_core(alph);
 
   char *program = "STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation"; 
-  char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
+  char *info = "For further information on how to interpret these results please access " SITE_URL ".\n" 
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
   char *cite = 
   "If you use this program in your research, please cite:\n" 

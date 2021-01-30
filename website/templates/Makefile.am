@@ -73,7 +73,7 @@ meme.tmpl \
 spamo.tmpl \
 streme.tmpl
 
-SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
+SED_URLS = -e 's%\@SITE_URL\@%$(URL)%g'
 
 %.tmpl : %.tmpl.in
 	$(SED) $(SED_URLS) $< > $@
