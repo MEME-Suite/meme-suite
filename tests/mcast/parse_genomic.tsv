@@ -11,6 +11,6 @@ cluster-19	iYJR109C	443	463	7.2925	0.16674	5.6691	0.62989	TGGTGGATGAGTCATTTTCTC
 cluster-13	iYGR267C	143	163	6.01528	0.23437	7.9685	0.77262	CAAAAAATGAGTCACGCACGC
 cluster-7	iYEL063C	459	479	6.13429	0.2645	8.9929	0.77262	AGCCGTATGACTCACCCGGAA
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.5 compiled on Jul  2 2019 at 18:43:27
-# The format of this file is described at http://meme-suite.org/doc/mcast-output-format.html.
-# mcast -oc results/mcast2 -parse-genomic-coord fimo/GCN4.meme.txt fimo/GCN4_YPD-genomic.fasta
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.3.2 compiled on Jan 30 2021 at 16:26:02
+# The format of this file is described at https://meme-suite.org/meme//doc/mcast-output-format.html.
+# mcast -oc results/mcast2 -parse-genomic-coord /Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD-genomic.fasta

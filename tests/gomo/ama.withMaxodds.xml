@@ -73,10 +73,10 @@ clusterid CDATA #IMPLIED
 >
 <program-name>ama</program-name>
 <parameters>
-<command-line>ama --verbosity 1 --scoring max-odds gomo/motif.meme.txt gomo/seqs.fasta gomo/seqs.bg</command-line>
-<pattern-file>gomo/motif.meme.txt</pattern-file>
-<sequence-file>gomo/seqs.fasta</sequence-file>
-<background-seq-file>gomo/seqs.bg</background-seq-file>
+<command-line>ama --verbosity 1 --scoring max-odds /Users/t.bailey/meme_git/meme/tests/gomo/motif.meme.txt /Users/t.bailey/meme_git/meme/tests/gomo/seqs.fasta /Users/t.bailey/meme_git/meme/tests/gomo/seqs.bg</command-line>
+<pattern-file>/Users/t.bailey/meme_git/meme/tests/gomo/motif.meme.txt</pattern-file>
+<sequence-file>/Users/t.bailey/meme_git/meme/tests/gomo/seqs.fasta</sequence-file>
+<background-seq-file>/Users/t.bailey/meme_git/meme/tests/gomo/seqs.bg</background-seq-file>
 <sequence-filtering on-off="off"/>
 </parameters>
 <pattern accession="HSF1" name="">

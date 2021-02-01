@@ -20,7 +20,8 @@ function check() {
     if (!query_motifs.check()) return false;
     alphabets = query_motifs.get_alphabets();
   }
-  if (target_motifs != null && !target_motifs.check(alphabets)) return false;
+  // don't allow "alike" alphabets and DNA/RNA are not compatible
+  if (target_motifs != null && !target_motifs.check(alphabets, false, true)) return false;
   if (!check_job_details($("instant_run").checked)) return false;
   if ($("thresh_type").value == "1") {
     if (!check_num_value("E-value threshold", "thresh", 0, null, 10)) return false;

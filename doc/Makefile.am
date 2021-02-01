@@ -18,12 +18,14 @@ copyright.html: copyright.html.in ../COPYING Makefile
 
 SOURCE_HTML_FILES = \
   download.html.in \
+  download-index.html.in \
   general-faq.html.in \
   install.html.in \
   scripting.html.in 
 
 BUILT_HTML_FILES = \
   download.html \
+  download-index.html \
   general-faq.html \
   install.html \
   scripting.html

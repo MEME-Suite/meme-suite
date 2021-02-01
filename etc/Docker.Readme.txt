@@ -1,5 +1,6 @@
-This is a Docker container for the [MEME Suite](http://meme-suite.org) collection of tools for motif analysis. It is produced by the MEME Suite development team.
-The MEME Suite Docker container is available under a limited, non-commercial use license.  See the [license details](http://meme-suite.org/doc/copyright.html) here.
+This is a Docker container for the [MEME Suite](https://meme-suite.org) collection of tools for motif analysis. It is produced by the MEME Suite development team.
+The MEME Suite Docker container is available under a limited, non-commercial
+use license.  See the [license details](https://meme-suite.org/meme/doc/copyright.html) here.
 
  It provides an easy way to run a local copy of the MEME Suite web site or the MEME Suite command line tools.
 

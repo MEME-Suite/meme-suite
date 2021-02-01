@@ -1,9 +1,9 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.1 (Release date: Sat Jan 23 09:38:21 2021 -0800)
+MEME version 5.3.2 (Release date: Sat Jan 30 10:15:57 2021 -0800)
 
-For further information on how to interpret please access https://meme-suite.org/meme/.
+For further information on how to interpret these results please access https://meme-suite.org/meme/.
 To get a copy of the MEME Suite software please access https://meme-suite.org/meme/.
 
 ********************************************************************************
@@ -110,5 +110,5 @@ COMMAND:	streme -verbosity 1 -oc memechip_example_output_files/streme_out -dna -
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	5.94 seconds
+FINALTIME:	5.47 seconds
 ********************************************************************************

@@ -14,8 +14,8 @@ maintainers         {@CharlesEGrant uw.edu:cegrant} \
 description         Motif analysis toolkit
 long_description    MEME-Suite is a collection of tools for the analysis of \
                     motifs in DNA and proteins.
-homepage            http://meme-suite.org
-master_sites        http://meme-suite.org/meme/meme-software/macports
+homepage            https://meme-suite.org
+master_sites        https://meme-suite.org/meme/meme-software/macports
 
 checksums           rmd160  @RMD160@ \
                     sha256  @SHA256@ \

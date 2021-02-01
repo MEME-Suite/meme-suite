@@ -475,4 +475,4 @@
           </ul>
 </ul>
 <p/>
-<a href="http://meme-suite.org/doc/release-notes.html">Full Release Notes</a>      
+<a href="https://meme-suite.org/meme/doc/release-notes.html">Full Release Notes</a>      

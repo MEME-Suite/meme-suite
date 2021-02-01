@@ -1,10 +1,10 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
+MEME version 5.3.2 (Release date: Sat Jan 30 10:15:57 2021 -0800)
 
-For further information on how to interpret please access http://meme-suite.org.
-To get a copy of the MEME Suite software please access http://meme-suite.org.
+For further information on how to interpret these results please access https://meme-suite.org/meme/.
+To get a copy of the MEME Suite software please access https://meme-suite.org/meme/.
 
 ********************************************************************************
 
@@ -195,7 +195,7 @@ T[GT][TG][AG][CAT]GG[AT]A[TA]T[GT]
 
 
 
-Time  0.01 secs.
+Time  0.21 secs.
 
 ********************************************************************************
 
@@ -317,7 +317,7 @@ A[TG][GT][CT]G[TG][AG]A[GT][GT][AG][GT]
 
 
 
-Time  0.01 secs.
+Time  0.40 secs.
 
 ********************************************************************************
 

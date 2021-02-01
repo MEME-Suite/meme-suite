@@ -2,14 +2,14 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.3.0",
-        "revision": "8c53e3f372cdbeffff8545f21c058364bdde70b8",
-        "release": "Wed Nov 25 19:19:29 2020 -0800",
+        "version": "5.3.2",
+        "revision": "3ac1747c62c31e16eb3256c79e2d8ed415870274",
+        "release": "Sat Jan 30 10:15:57 2021 -0800",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.009652,
+            "time": 0.010479,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.046398,
+            "time": 0.046228,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.053286,
+            "time": 0.052603,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.007899,
+            "time": 0.008181,
             "outputs": [
               {
                 "name": "Background",
@@ -59,7 +59,7 @@
             "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile results/meme-chip1/background -dna -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 8.787792,
+            "time": 8.74392,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -77,7 +77,7 @@
             "cmd": "streme -verbosity 1 -oc results/meme-chip1/streme_out -dna -p results/meme-chip1/seqs-centered -minw 6 -maxw 15 -kmer 3",
             "status": 0,
             "oot": false,
-            "time": 0.95651,
+            "time": 0.950276,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -95,7 +95,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.471119,
+            "time": 0.495301,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -110,7 +110,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.542312,
+            "time": 0.52738,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -128,7 +128,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.500564,
+            "time": 0.497902,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.074747,
+            "time": 0.076418,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -158,7 +158,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGTGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.078489,
+            "time": 0.079602,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -170,7 +170,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.060255,
+            "time": 0.061309,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -853,7 +853,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "https://meme-suite.org/meme/";
 </script>
     <script>
 /*
@@ -7858,15 +7858,15 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="http://meme-suite.org/doc/meme-chip-output-format.html">http://meme-suite.org/doc/meme-chip-output-format.html</a>.<br>
+      <a href="https://meme-suite.org/meme//doc/meme-chip-output-format.html">https://meme-suite.org/meme//doc/meme-chip-output-format.html</a>.<br>
       To get a copy of the MEME software please access
-      <a href="http://meme-suite.org">http://meme-suite.org</a>.
+      <a href="https://meme-suite.org/meme/">https://meme-suite.org/meme/</a>.
     </p>
     <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />
       <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
       </span>
     </p>
@@ -7947,7 +7947,7 @@ table.navigation * td
         <h5 id="reference">Reference</h5>
         <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         </span>
         <div class="subsection">
           <h5 id="command">Command line summary</h5>

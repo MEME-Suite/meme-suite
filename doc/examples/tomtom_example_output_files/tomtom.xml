@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.3.1" release="Sat Jan 23 09:38:21 2021 -0800">
+<tomtom version="5.3.2" release="Sat Jan 30 10:15:57 2021 -0800">
   <model>
     <command_line>tomtom -oc tomtom_example_output_files -min-overlap 5 -dist pearson -evalue -thresh 10 -no-ssc STRGGTCAN.meme JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -24,7 +24,7 @@
     <strands>both</strands>
     <background from="--query--" A="0.25" C="0.25" G="0.25" T="0.25"/>
     <host>Timothys-Mac-Mini.local</host>
-    <when>Fri Jan 29 10:41:38 2021</when>
+    <when>Sat Jan 30 16:48:51 2021</when>
   </model>
   <query_dbs>
     <db source="STRGGTCAN.meme" name="STRGGTCAN" loaded="1" excluded="0" last_mod_date="Sun Mar  1 14:58:12 2020"/>
@@ -516,5 +516,5 @@
       <target idx="25" rc="y" off="2" pv="6.17e-03" ev="8.66e+00" qv="5.94e-01"/>
     </query>
   </matches>
-  <runtime cycles="570440" seconds="0.570"/>
+  <runtime cycles="761993" seconds="0.762"/>
 </tomtom>

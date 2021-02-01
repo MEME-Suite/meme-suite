@@ -1,7 +1,7 @@
 GLAM2SCAN
 Version 1056
 
-glam2scan -O results/glam2scan1 p glam2/glam2.txt common/At.s
+/Users/t.bailey/meme_git/meme/src/glam2scan -O results/glam2scan1 p /Users/t.bailey/meme_git/meme/tests/glam2/glam2.txt common/At.s
 
                              *****************************
 At1g01140.1_4-2-4_SnRK3. 196 YDGAAADVWSCGVILFVLMAGYLPFDEPN 224 + 66.9

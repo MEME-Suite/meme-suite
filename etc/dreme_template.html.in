@@ -263,7 +263,7 @@
               <div id="outpop_pnl_1">
                 <h4 class="compact">Submit to program</h4>
                 <table id="programs" class="programs">
-                  <tr class="dna_only">
+                  <tr>
                     <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
                     <td><label for="submit_tomtom">Tomtom</label></td>
                     <td><label for="submit_tomtom">Find similar motifs in

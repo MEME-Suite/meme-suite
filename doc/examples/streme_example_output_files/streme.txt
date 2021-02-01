@@ -1,9 +1,9 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.1 (Release date: Sat Jan 23 09:38:21 2021 -0800)
+MEME version 5.3.2 (Release date: Sat Jan 30 10:15:57 2021 -0800)
 
-For further information on how to interpret please access https://meme-suite.org/meme/.
+For further information on how to interpret these results please access https://meme-suite.org/meme/.
 To get a copy of the MEME Suite software please access https://meme-suite.org/meme/.
 
 ********************************************************************************
@@ -137,5 +137,5 @@ COMMAND:	streme -oc streme_example_output_files -p Klf1.fna
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	27.57 seconds
+FINALTIME:	34.97 seconds
 ********************************************************************************

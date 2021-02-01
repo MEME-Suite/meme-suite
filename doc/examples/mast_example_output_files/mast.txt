@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.3.1 (Release date: Sat Jan 23 09:38:21 2021 -0800)
+	MAST version 5.3.2 (Release date: Sat Jan 30 10:15:57 2021 -0800)
 
 	For further information on how to interpret these results please access https://meme-suite.org/meme/.
 	To get a copy of the MAST software please access https://meme-suite.org/meme/.

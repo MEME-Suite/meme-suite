@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
+<MEME version="5.3.2" release="Sat Jan 30 10:15:57 2021 -0800">
 <training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="25300" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -242,7 +242,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="CRGCCMCACCCW" alt="MEME-1" width="12" sites="77" ic="13.3" re="13.3" llr="711" p_value="3.4e-005" e_value="3.4e-005" bayes_threshold="9.22092" elapsed_time="1.422390">
+<motif id="motif_1" name="CRGCCMCACCCW" alt="MEME-1" width="12" sites="77" ic="13.3" re="13.3" llr="711" p_value="3.4e-005" e_value="3.4e-005" bayes_threshold="9.22092" elapsed_time="1.705802">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -401,7 +401,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="AGRAKCTGAWAA" alt="MEME-2" width="12" sites="15" ic="15.5" re="15.6" llr="162" p_value="8.0e-001" e_value="1.5e+000" bayes_threshold="11.0366" elapsed_time="2.758999">
+<motif id="motif_2" name="AGRAKCTGAWAA" alt="MEME-2" width="12" sites="15" ic="15.5" re="15.6" llr="162" p_value="8.0e-001" e_value="1.5e+000" bayes_threshold="11.0366" elapsed_time="3.381887">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

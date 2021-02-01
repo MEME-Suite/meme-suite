@@ -3,6 +3,6 @@ S	xxx_S_xxx	[ACDEFGHIKLMNPRSTVWY].[ADEFGHIKLMNPQRSTVWY]S[ACDEFGHIKLMNPQRSTVY][AD
 T	xxx_T_xxx	[ADEFGIKLMNPQRSTVWY][ADEFGIKLMNPQRSTVW][ACDEFGIKLMNPQRSTVWY]T[ACDEFGHIKLNPQRSTVY][ADEFGHIKLNPQRSTVWY][ADEFGHIKLMPQRSTVY]	90
 Y	xxx_Y_xxx	[ADEFGHIKLMNPQSTVY][ADEFGIKLMNQRSTVW][ACDEFGIKLNPQRSTVW]Y[AEFGHIKLNPRSTVWY][ADEFGHIKLNPQRSVWY][ADEFGIKLNPRSTVW]	48
 
-# MoMo (Modification Motifs): Version 5.0.5 compiled on Jul  2 2019 at 18:43:29
-# The format of this file is described at http://meme-suite.org/doc/momo-output-format.html.
-# momo simple --oc results/momo8 --protein-database momo/small-yeast.fasta momo/small-tide-mod-phospho.txt
+# MoMo (Modification Motifs): Version 5.3.2 compiled on Jan 30 2021 at 16:26:06
+# The format of this file is described at https://meme-suite.org/meme//doc/momo-output-format.html.
+# momo simple --oc results/momo8 --protein-database /Users/t.bailey/meme_git/meme/tests/momo/small-yeast.fasta /Users/t.bailey/meme_git/meme/tests/momo/small-tide-mod-phospho.txt

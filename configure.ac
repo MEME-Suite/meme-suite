@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[5.3.1])
+AC_INIT([meme],[5.3.2])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -347,7 +347,7 @@ esac
 ####################################
 
 # set default source url -- change this if the master MEME SUITE website ever moves to a new URL.
-MASTER_URL="http://meme-suite.org"
+MASTER_URL="https://meme-suite.org/meme"
 # set default developer contact -- change this if the master MEME SUITE contact email ever changes.
 MASTER_CONTACT="meme-suite@uw.edu"
 
@@ -490,12 +490,20 @@ AC_ARG_ENABLE(
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
+# set source url
+AC_ARG_WITH(
+    source_url,
+    [  --with-source-url=URL		Set URL for the source of the MEME SUITE source code and databases.],
+    [SOURCE_URL=$withval],
+    [SOURCE_URL="$MASTER_URL/"])
+AC_DEFINE_UNQUOTED(SOURCE_URL, ["$SOURCE_URL"], [The URL of the MEME SUITE source code and databases.])
+
 # set website url
 AC_ARG_WITH(
     url,
     [  --with-url=URL		Set URL for the website. Default is to use source URL.],
     [URL=$withval],
-    [URL="$MASTER_URL"])
+    [URL="$MASTER_URL/"])
 AC_DEFINE_UNQUOTED(SITE_URL, ["$URL"], [The site URL])
 
 # set alternate website url
@@ -505,14 +513,6 @@ AC_ARG_WITH(
     [ALT_URL=$withval],
     [ALT_URL=""])
 AC_DEFINE_UNQUOTED(ALT_URL, ["$ALT_URL"], [The alternate site URL])
-
-# set source url
-AC_ARG_WITH(
-    source_url,
-    [  --with-source-url=URL		Set URL for the source of the MEME SUITE source code and databases.],
-    [SOURCE_URL=$withval],
-    [SOURCE_URL="$MASTER_URL"])
-AC_DEFINE_UNQUOTED(SOURCE_URL, ["$SOURCE_URL"], [The URL of the MEME SUITE source code and databases.])
 
 AC_ARG_WITH(
     prev_url,

@@ -153,7 +153,7 @@ var MotifInput = function(container, options) {
  * Check for constraint violations.
  * true = Ok, false = invalid.
  ******************************************************************************/
-MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
+MotifInput.prototype.check = function(restrict_alphabets, allow_like, noncomp_dna_rna) {
   "use strict";
   var source, i, j, tmotif, exists, warnings, errors, alphabet, xalph;
   source = this.source.value;
@@ -263,7 +263,7 @@ MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
 	var test_alphabets = restrict_alphabets;
 	if (test_alphabets.length==1 && 
 	    (
-	      (alphabet=="DNA" && test_alphabets[0]=="RNA") 
+	      (!noncomp_dna_rna && alphabet=="DNA" && test_alphabets[0]=="RNA") 
 	     || (alphabet=="RNA" && test_alphabets[0]=="DNA")
              || (alphabet.name == test_alphabets[0].name) 
 	    )

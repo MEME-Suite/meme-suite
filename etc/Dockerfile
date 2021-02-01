@@ -67,7 +67,7 @@ RUN wget -O opal.tar.gz https://downloads.sourceforge.net/project/opaltoolkit/op
 # Install MEME Suite
 RUN mkdir meme-src && \
     cd meme-src && \
-    wget -O meme.tar.gz http://meme-suite.org/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
+    wget -O meme.tar.gz https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
     tar xf meme.tar.gz -C . --strip-components=1 && \
     rm meme.tar.gz && \
     ./configure --prefix=/opt/meme \
@@ -85,10 +85,10 @@ ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-5.1.1/:$PATH"
 #Install motif and GOMO databases
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
 RUN cd ${MEME_DB} && \
-    wget -O motifs.tgz http://meme-suite.org/meme-software/Databases/motifs/motif_databases.latest.tgz && \
+    wget -O motifs.tgz https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.latest.tgz && \
     tar xf motifs.tgz && \
     rm motifs.tgz && \
-    wget -O gomo.tgz http://meme-suite.org/meme-software/Databases/gomo/gomo_databases.latest.tgz && \
+    wget -O gomo.tgz https://meme-suite.org/meme/meme-software/Databases/gomo/gomo_databases.latest.tgz && \
     tar xf gomo.tgz && \
     rm gomo.tgz
 
@@ -159,7 +159,7 @@ WORKDIR /home/meme
 #
 #
 #WORKDIR /tmp/memedist
-#RUN curl -L -o dist.tar.gz --retry 3 http://meme-suite.org/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
+#RUN curl -L -o dist.tar.gz --retry 3 https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
 #    tar -zxf dist.tar.gz --strip-components=1 && \
 #    rm dist.tar.gz
 #

@@ -132,7 +132,7 @@
         <div class="command_list"
          >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
           cd meme-<script>version_string("VERSION");</script>
-          ./configure --prefix=$HOME/meme --with-url=@SITE_URL@ --enable-build-libxml2 --enable-build-libxslt
+          ./configure --prefix=$HOME/meme --enable-build-libxml2 --enable-build-libxslt
           make
           make test
           make install
@@ -1522,9 +1522,7 @@
       <h3>Report the problem.</h3>
       <div class="indent">
         <p>If all fails and you still have the problem, go ahead and send an email to
-        <a href="mailto:@DEV_CONTACT@">@DEV_CONTACT@</a>. That email address is monitored by about 4
-        of us, and we're based in both Australia and the USA so we can generally answer your
-        queries more quickly than if you emailed us individually.</p>
+        <a href="mailto:@DEV_CONTACT@">@DEV_CONTACT@</a>.</p>
 
         <p>Here is a guiding list of what to put in your email:</p>
         <ul>
