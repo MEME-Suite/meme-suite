@@ -172,6 +172,22 @@ AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
 AC_PREFIX_DEFAULT(${HOME})
 
+# Convert string to lowercase; change "_" to "-".
+AC_DEFUN([MY_LC], [translit(translit($1, [_], [-]), [A-Z], [a-z])])
+# Convert string to uppercase; change "-" to "_".
+AC_DEFUN([MY_UC], [translit(translit($1, [-], [_]), [a-z], [A-Z])])
+
+# MY_ARG_WITH(with-name, comment-string, default-value, default-text)
+AC_DEFUN(
+  [MY_ARG_WITH],
+  [AC_ARG_WITH(
+    [$1],
+    [AS_HELP_STRING([--with-$1=MY_UC($1)], [$2 Default: $4])],
+    [MY_UC($1)=$withval],
+    [MY_UC($1)=$3]
+  )]
+)
+
 # Checks for programs.
 AC_PROG_CC
 AC_PROG_CC_C_O
@@ -346,10 +362,15 @@ esac
 # Check for configuration switches
 ####################################
 
-# set default source url -- change this if the master MEME SUITE website ever moves to a new URL.
-MASTER_URL="https://meme-suite.org/meme"
+# set default source and site urls -- change these if the master MEME SUITE website ever moves to a new URL.
+m4_define(MASTER_SOURCE_URL, [https://meme-suite.org])
+MASTER_SOURCE_URL=m4_defn([MASTER_SOURCE_URL])
+m4_define(MASTER_SITE_URL, [https://meme-suite.org/meme])
+MASTER_SITE_URL=m4_defn([MASTER_SITE_URL])
+
 # set default developer contact -- change this if the master MEME SUITE contact email ever changes.
-MASTER_CONTACT="meme-suite@uw.edu"
+m4_define(MASTER_CONTACT, [meme-suite@uw.edu])
+MASTER_CONTACT=m4_defn([MASTER_CONTACT])
 
 # Enable optimization by default
 OPT_FLAGS="$ac_cc_opt"
@@ -358,7 +379,10 @@ OPT_FLAGS="$ac_cc_opt"
 # if specified then change optimisation to a level approprate to debugging (may be overriden by --enable-opt)
 AC_ARG_ENABLE(
     debug,
-    [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
+    [AS_HELP_STRING(
+      [--enable-debug],
+      [Produce an executable with debugging symbols. Default is disabled.]
+    )],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
         OPT_FLAGS="$ac_cc_debug_opt";
@@ -370,7 +394,10 @@ AC_ARG_ENABLE(
 # if set to "no" then we don't specifify and let the compiler do its default
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt             Produce an executable with optimization. Default enabled. Must specify no to disable.],
+    [AS_HELP_STRING(
+      [--enable-opt],
+      [Produce an executable with optimization. Default enabled. Must specify no to disable.]
+    )],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      elif test "$enableval" = "no"; then
@@ -381,7 +408,10 @@ AC_ARG_ENABLE(
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
     mpidir,
-    [  --with-mpidir=MPIDIR		Set MPI installation path. Default is path of found mpicc.],
+    [AS_HELP_STRING(
+      [--with-mpidir=MPIDIR],
+      [Set MPI installation path. Default is path of found mpicc.]
+    )],
     [mpidir="$withval";
        MPICC="";
        MPIRUN="";
@@ -413,7 +443,10 @@ AC_ARG_WITH(
 # enable only serial installation
 AC_ARG_ENABLE(
     serial,
-    [  --enable-serial          Produce only serial executables. Default parallel and serial.],
+    [AS_HELP_STRING(
+      [--enable-serial],
+      [Produce only serial executables. Default parallel and serial.]
+    )],
     serial=$enableval, serial=no)
 if test "$serial" = "yes"; then
     parallel="no";
@@ -445,7 +478,10 @@ AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"])
 
 AC_ARG_ENABLE(
     webservice,
-    [  --enable-webservice=deploy_dir       Deploy the MEME service on an existing Opal 2.5+ installation],
+    [AS_HELP_STRING(
+      [--enable-webservice=deploy_dir],
+      [Deploy the MEME service on an existing Opal 2.5+ installation]
+    )],
     [ if test "" = "$CATALINA_BASE"; then
         AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_BASE set to the base apache-tomcat directory.)
       else
@@ -461,10 +497,13 @@ AM_CONDITIONAL(WEBSERVICE, test ["" != "$OPAL_DEPLOY"])
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web=opal_url      Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
+    [AS_HELP_STRING(
+      [--enable-web=opal_url],
+      [Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.]
+    )],
     [ if test "x$enableval" = "xyes"; then
-        OPAL_URL="$MASTER_URL/opal2/services"
-        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to $MASTER_URL/opal2/services)
+        OPAL_URL="$MASTER_SITE_URL/opal2/services"
+        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to $MASTER_SITE_URL/opal2/services)
       else
         OPAL_URL="$enableval"
       fi
@@ -475,7 +514,10 @@ AM_CONDITIONAL(WEB, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
 # enable building of included libxml2
 AC_ARG_ENABLE(
     build_libxml2,
-    [  --enable-build-libxml2     Build included version of libxml2. Default is to use pre-existing locally installed copy.],
+    [AS_HELP_STRING(
+      [--enable-build-libxml2],
+      [Build included version of libxml2. Default is to use pre-existing locally installed copy.]
+    )],
     build_libxml2=$enableval; \
     LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
     LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
@@ -484,129 +526,130 @@ AM_CONDITIONAL(BUILD_LIBXML2, test ["$build_libxml2" = yes])
 # enable building of included libxslt
 AC_ARG_ENABLE(
     build_libxslt,
-    [  --enable-build-libxslt     Build included version of libxslt. Default is to use pre-existing locally installed copy.],
+    [AS_HELP_STRING(
+      [--enable-build-libxslt], 
+      [Build included version of libxslt. Default is to use pre-existing locally installed copy.]
     build_libxslt=$enableval; \
+    )],
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
 # set source url
-AC_ARG_WITH(
-    source_url,
-    [  --with-source-url=URL		Set URL for the source of the MEME SUITE source code and databases.],
-    [SOURCE_URL=$withval],
-    [SOURCE_URL="$MASTER_URL/"])
+MY_ARG_WITH(
+  source-url, 
+  [Set URL for the source of the MEME SUITE source code and databases.], 
+  MASTER_SOURCE_URL,
+  MASTER_SOURCE_URL)
 AC_DEFINE_UNQUOTED(SOURCE_URL, ["$SOURCE_URL"], [The URL of the MEME SUITE source code and databases.])
 
 # set website url
-AC_ARG_WITH(
-    url,
-    [  --with-url=URL		Set URL for the website. Default is to use source URL.],
-    [URL=$withval],
-    [URL="$MASTER_URL/"])
+MY_ARG_WITH(
+  url,
+  [Set URL for the website.],
+  MASTER_SITE_URL,
+  MASTER_SITE_URL)
 AC_DEFINE_UNQUOTED(SITE_URL, ["$URL"], [The site URL])
 
 # set alternate website url
-AC_ARG_WITH(
-    alt_url,
-    [  --with-alt-url=URL		Set URL for the alternate website. Default is no alternate website.],
-    [ALT_URL=$withval],
-    [ALT_URL=""])
+MY_ARG_WITH(
+  alt-url,
+  [Set URL for the alternate website.],
+  [],
+  [No alternate website.])
 AC_DEFINE_UNQUOTED(ALT_URL, ["$ALT_URL"], [The alternate site URL])
 
-AC_ARG_WITH(
-    prev_url,
-    [  --with-prev-url=URL		Set URL for the previous version link. 
-				Default is to have no link to a previous version.],
-    [PREV_URL=$withval],
-    [PREV_URL=""])
+MY_ARG_WITH(
+  prev-url,
+  [Set URL for the previous version link.],
+  [No previous version link.],
+  [])
 
 # set previous version
-AC_ARG_WITH(
-    prev_ver,
-    [  --with-prev-ver=VERSION	Set version for the previous version link. 
-				Default is to have no link to a previous version.],
-    [PREV_VER=$withval],
-    [PREV_VER=""])
+MY_ARG_WITH(
+  prev-ver,
+  [Set version for the previous version link.],
+  [],
+  [No previous version.])
 
-# set notices url
-AC_ARG_WITH(
-    notices,
-    [  --with-notices=URL		Set URL for important website notices (a relative URL is preferred). 
-				Default is to check for notices.txt at the website URL.],
-    [NOTICES_URL=$withval],
-    [NOTICES_URL="./notices.txt"])
+# set notices path
+MY_ARG_WITH(
+  notices,
+  [Set path important website notices relative to site URL.],
+  [./notices.txt],
+  [./notices.txt])
+NOTICES_URL=${NOTICES}
 
-# set news url
-AC_ARG_WITH(
-    news,
-    [  --with-news=URL		Set URL for unimportant website news (a relative URL is preferred). 
-				Default is to check for news.txt at the website URL.],
-    [NEWS_URL=$withval],
-    [NEWS_URL="./news.txt"])
+# set news path
+MY_ARG_WITH(
+  news,
+  [Set URL for important website news relative to site URL.],
+  [./news.txt],
+  [./news.txt])
+NEWS_URL=${NEWS}
 
 # set website quota
-AC_ARG_WITH(
-    quota,
-    [  --with-quota=COUNT/TIME	Set the quota limit for job submissions through the website as a COUNT 
-				of submissions during TIME seconds. Default is to have no quota limits.],
-    [QUOTA=$withval],
-    [QUOTA=""])
+MY_ARG_WITH(
+  quota,
+  [Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds.],
+  [],
+  [No quota limit.])
 
-# set previous url
 # set data lifetime
-AC_ARG_WITH(
-   expiry,
-   [  --with-expiry=DAYS		Set the number of days that the website should expect jobs to exist. 
-				Default is 4 days.],
-   [EXPIRY=$withvar],
-   [EXPIRY="4"])
+MY_ARG_WITH(
+  expiry,
+  [Set the number of days that the website should expect jobs to exist.],
+  [4],
+  [4])
     
-# set go server url
-AC_ARG_WITH(
-    goserver_url,
-    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. 
-				Use GO_TERM_ID to indicate where the GO term identifer should be substituted. 
-				Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
-    [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/amigo/term/GO_TERM_ID"])
-
 # set contact for website
-AC_ARG_WITH(
-    contact,
-    [  --with-contact=EMAIL		Set email of website administrator. Default is to have no site contact.],
-    [CONTACT=$withval],
-    [CONTACT=""])
+MY_ARG_WITH(
+  contact,
+  [Set email of website administrator.],
+  [],
+  [No website administrator email contact.])
 
 # set developer contact for website
-AC_ARG_WITH(
-    dev_contact,
-    [  --with-dev-contact=EMAIL	Set email of developers. Default is current MEME SUITE email address.],
-    [DEV_CONTACT=$withval],
-    [DEV_CONTACT="$MASTER_CONTACT"])
+MY_ARG_WITH(
+  dev_contact,
+  [Set email of developers.],
+  MASTER_CONTACT,
+  MASTER_CONTACT)
+
+# set GO server url
+MY_ARG_WITH(
+  goserver_url,
+  [Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted.],
+  [http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
+  [http://amigo.geneontology.org/amigo/term/GO_TERM_ID])
 
 # set database location
-AC_ARG_WITH(
-    db,
-    [  --with-db=DBDIR		Set path to databases. Default $prefix/share/meme${version}/db.],
-    [MEME_DB=$withval
-    AC_CHECK_FILE("$MEME_DB", , 
-      AC_MSG_ERROR(user specified database directory $MEME_DB not found!) ) ],
-    [MEME_DB="\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db"])
+MY_ARG_WITH(
+  db,
+  [Set path to databases.],
+  [\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db],
+  [$prefix/share/meme-${version}/db])
+MEME_DB=${DB}
+#AC_CHECK_FILE("$MEME_DB", , 
+#  AC_MSG_ERROR(user specified database directory $MEME_DB not found!) ) ],
 
 # set logs location
-AC_ARG_WITH(
-    logs,
-    [  --with-logs=LOGDIR		Set path to logs. Default $prefix/var/meme${version}/LOGS.],
-    [MEME_LOGS=$withval
-    AC_CHECK_FILE("$MEME_LOGS", , 
-      AC_MSG_ERROR(user specified log directory $MEME_LOGS not found!) ) ],
-    [MEME_LOGS="\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS"])
+MY_ARG_WITH(
+  logs,
+  [Set path to logs.],
+  [\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS],
+  [$prefix/var/meme-${version}/LOGS])
+MEME_LOGS=${LOGS}
+#AC_CHECK_FILE("$MEME_LOGS", , 
+#  AC_MSG_ERROR(user specified log directory $MEME_LOGS not found!) ) ],
 
 # set tempfile location
 AC_ARG_WITH(
     temp,
-    [  --with-temp=TEMPDIR		Set path to create temporary files.],
+    [AS_HELP_STRING(
+      [--with-temp=TEMPDIR],
+      [Set path to create temporary files.]
+    )],
     [MEME_TEMP=$withval
     AC_CHECK_FILE("$MEME_TEMP", , 
       AC_MSG_ERROR(user specified temp directory $MEME_TEMP not found!) ) ],
@@ -615,7 +658,10 @@ AC_ARG_WITH(
 # set path to Perl
 AC_ARG_WITH(
     perl,
-    [  --with-perl=NAME		Set path to Perl. Default is to take from user's PATH.],
+    [AS_HELP_STRING(
+      [--with-perl=NAME],
+      [Set path to Perl. Default is to take from user's PATH.]
+    )],
     [PERL=$withval
     AC_CHECK_FILE("$PERL", , 
       AC_MSG_ERROR(user specified Perl binary $PERL not found!) ) ],
@@ -625,7 +671,10 @@ AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
 # set path to Python
 AC_ARG_WITH(
     python,
-    [  --with-python=NAME		Set path to Python. Default is to take from user's PATH.],
+    [AS_HELP_STRING(
+      [--with-python=NAME],
+      [Set path to Python. Default is to take from user's PATH.]
+    )],
     [PYTHON=$withval
     AC_CHECK_FILE("$PYTHON", , 
       AC_MSG_ERROR(user specified Python binary $PYTHON not found!) ) ],
@@ -638,18 +687,23 @@ AM_CONDITIONAL([HAVE_PYTHON_3], test [ ${PYTHON_VERSION:0:1} -ge 3 ] )
 # set path to convert utility
 AC_ARG_WITH(
     convert,
-    [  --with-convert=NAME		Set path to convert utility. Default is to take from user's PATH.],
+    [AS_HELP_STRING(
+      [--with-convert=NAME],
+      [Set path to convert utility. Default is to take from user's PATH.]
+    )],
     [CONVERT=$withval
     AC_CHECK_FILE("$CONVERT", , 
       AC_MSG_ERROR(user specified convert utility $CONVERT not found!) ) ],
     [AC_PATH_PROG(CONVERT, convert)])
 AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 
-
 # set path to ghostscript utility (to replace convert)
 AC_ARG_WITH(
     gs,
-    [  --with-gs=NAME		Set path to ghostscript utility. Default is to take from user's PATH.],
+    [AS_HELP_STRING(
+      [--with-gs=NAME],
+      [Set path to ghostscript utility. Default is to take from user's PATH.]
+    )],
     [GHOSTSCRIPT=$withval
     AC_CHECK_FILE("$GHOSTSCRIPT", , 
       AC_MSG_ERROR(user specified Ghostscript binary $GHOSTSCRIPT not found!) ) ],
@@ -659,47 +713,60 @@ AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utilit
 # set normal job DRMAA queue qsub command
 AC_ARG_WITH(
     drmaa_queue,
-    [  --with-drmaa-queue=COMMAND	Set the parameters for qsub for the DRMAA queue for normal jobs.
-				The variables @maxtime@ and @maxmemory@ should be used.
-				Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@],
+    [AS_HELP_STRING(
+      [--with-drmaa-queue=COMMAND],
+      [Set the parameters for qsub for the DRMAA queue for normal jobs.  The variables @maxtime@ and @maxmemory@ should be used.  Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@]
+    )],
     [DRMAA_QUEUE=$withval],
     [DRMAA_QUEUE=""])
 
 # set short job DRMAA queue qsub command
 AC_ARG_WITH(
     drmaa_queue_short,
-    [  --with-drmaa-queue-short=COMMAND Set the parameters for qsub for the DRMAA queue for short jobs.
-				The variables @maxtime_short@ and @maxmemory_short@ should be used.
-				This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif).,
-				Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
+    [AS_HELP_STRING(
+      [--with-drmaa-queue-short=COMMAND],
+      [Set the parameters for qsub for the DRMAA queue for short jobs.  The variables @maxtime_short@ and @maxmemory_short@ should be used.  This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif). Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
+    )],
     [DRMAA_QUEUE_SHORT=$withval],
     [DRMAA_QUEUE_SHORT=""])
 
 # set wall time limit for the normal job queue 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME		Set wall time limit (sec) a normal web-submitted job may use. Default 14400.],
+    [AS_HELP_STRING(
+      [--with-maxtime=TIME],
+      [Set wall time limit (sec) a normal web-submitted job may use. Default 14400.]
+    )],
     [MAXTIME=$withval],
     [MAXTIME="14400"])
 
 # set wall time limit for the short job queue 
 AC_ARG_WITH(
     maxtime_short,
-    [  --with-maxtime-short=TIME	Set wall time limit (sec) a short web-submitted job may use. Default 300.],
+    [AS_HELP_STRING(
+      [--with-maxtime-short=TIME],
+      [Set wall time limit (sec) a short web-submitted job may use. Default 300.]
+    )],
     [MAXTIME_SHORT=$withval],
     [MAXTIME_SHORT="300"])
 
 # set memory limit for the normal job queue 
 AC_ARG_WITH(
     maxmemory,
-    [  --with-maxmemory=MEMORY	Set memory limit (GB) a normal web-submitted job may use. Default 4.],
+    [AS_HELP_STRING(
+      [--with-maxmemory=MEMORY],
+      [Set memory limit (GB) a normal web-submitted job may use. Default 4.]
+    )],
     [MAXMEMORY=$withval],
     [MAXMEMORY="4"])
 
 # set memory limit for the short job queue 
 AC_ARG_WITH(
     maxmemory_short,
-    [  --with-maxmemory-short=MEMORY	Set memory limit (GB) a short web-submitted job may use. Default 1.],
+    [AS_HELP_STRING(
+      [--with-maxmemory-short=MEMORY],
+      [Set memory limit (GB) a short web-submitted job may use. Default 1.]
+    )],
     [MAXMEMORY_SHORT=$withval],
     [MAXMEMORY_SHORT="1"])
 
@@ -707,7 +774,10 @@ AC_ARG_WITH(
 # this is needed because STREME is very memory intensive and could overrun core.
 AC_ARG_WITH(
     streme_length_factor,
-    [  --with-streme-length-factor=FACTOR       Set input size limit per GB of MAXMEMORY for STREME. Default 1e6.],
+    [AS_HELP_STRING(
+      [--with-streme-length-factor=FACTOR],
+      [Set input size limit per GB of MAXMEMORY for STREME. Default 1e6.]
+    )],
     [STREME_LENGTH_FACTOR=$withval],
     [STREME_LENGTH_FACTOR="1e6"])
 
@@ -847,7 +917,6 @@ else
   )
 fi
 
-
 echo \
 "
         ========================
@@ -871,9 +940,16 @@ echo \
   WEBSITE URL:                ${URL}
   ALTERNATE WEBSITE URL:      ${ALT_URL}
   PREVIOUS VERSION URL:       ${PREV_URL}
+  PREVIOUS VERSION:           ${PREV_VER}
+  NOTICES URL:                ${NOTICES_URL}
+  NEWS URL:                   ${NEWS_URL}
+  QUOTA:                      ${QUOTA}
+  EXPIRY:                     ${EXPIRY}
   SERVER CONTACT:             ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
+  MEME DB:                    ${MEME_DB}
+  MEME LOGS:                  ${MEME_LOGS}
   XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
@@ -886,11 +962,15 @@ echo \
   BUILD LIBXSLT:              ${build_libxslt}
   LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
   LIBXSLT libs:               ${LIBXSLT_LIBS}
-  MEME DB:                    ${MEME_DB}
-  MEME LOGS:                  ${MEME_LOGS}
   MEME TEMP FILES:            ${MEME_TEMP}
   OPAL URL:                   ${OPAL_URL}
   OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
+  DRMAA_QUEUE:                ${DRMAA_QUEUE}
+  DRMAA_QUEUE_SHORT:          ${DRMAA_QUEUE_SHORT}
+  MAXTIME:                    ${MAXTIME}
+  MAXMEMORY:                  ${MAXMEMORY}
+  MAXMEMORY_SHORT:            ${MAXMEMORY_SHORT}
+  STREME LENGTH FACTOR:       ${STREME_LENGTH_FACTOR}
 
   Run the following commands to compile, test and install meme:
         make   
