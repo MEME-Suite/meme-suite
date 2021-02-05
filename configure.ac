@@ -183,7 +183,10 @@ AC_DEFUN(
   [AC_ARG_WITH(
     [$1],
     [AS_HELP_STRING([--with-$1=MY_UC($1)], [$2 Default: $4])],
-    [MY_UC($1)=$withval],
+    [
+      MY_UC($1)=$withval
+      MY_UC($1)_SET=1
+    ],
     [MY_UC($1)=$3]
   )]
 )
@@ -562,8 +565,8 @@ AC_DEFINE_UNQUOTED(ALT_URL, ["$ALT_URL"], [The alternate site URL])
 MY_ARG_WITH(
   prev-url,
   [Set URL for the previous version link.],
-  [No previous version link.],
-  [])
+  [],
+  [No previous version link.])
 
 # set previous version
 MY_ARG_WITH(
@@ -630,8 +633,9 @@ MY_ARG_WITH(
   [\${datarootdir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/db],
   [$prefix/share/meme-${version}/db])
 MEME_DB=${DB}
-#AC_CHECK_FILE("$MEME_DB", , 
-#  AC_MSG_ERROR(user specified database directory $MEME_DB not found!) ) ],
+if [[ ${DB_SET} == 1 ]]; then
+  AC_CHECK_FILE("$MEME_DB", , AC_MSG_ERROR(User specified database directory $MEME_DB not found!) )
+fi
 
 # set logs location
 MY_ARG_WITH(
@@ -640,20 +644,20 @@ MY_ARG_WITH(
   [\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/LOGS],
   [$prefix/var/meme-${version}/LOGS])
 MEME_LOGS=${LOGS}
-#AC_CHECK_FILE("$MEME_LOGS", , 
-#  AC_MSG_ERROR(user specified log directory $MEME_LOGS not found!) ) ],
+if [[ ${LOGS_SET} == 1 ]]; then
+  AC_CHECK_FILE("$MEME_LOGS", , AC_MSG_ERROR(User specified log directory $MEME_LOGS not found!) )
+fi
 
 # set tempfile location
-AC_ARG_WITH(
-    temp,
-    [AS_HELP_STRING(
-      [--with-temp=TEMPDIR],
-      [Set path to create temporary files.]
-    )],
-    [MEME_TEMP=$withval
-    AC_CHECK_FILE("$MEME_TEMP", , 
-      AC_MSG_ERROR(user specified temp directory $MEME_TEMP not found!) ) ],
-    [MEME_TEMP=""])
+MY_ARG_WITH(
+  temp,
+  [Set path to create temporary files.],
+  [],
+  [])
+MEME_TEMP=${TEMP}
+if [[ ${TEMP_SET} == 1 ]]; then
+  AC_CHECK_FILE("$MEME_TEMP", , AC_MSG_ERROR(User specified temp directory $MEME_TEMP not found!) )
+fi
 
 # set path to Perl
 AC_ARG_WITH(
