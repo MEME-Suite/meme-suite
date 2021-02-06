@@ -591,20 +591,6 @@ MY_ARG_WITH(
   [./news.txt])
 NEWS_URL=${NEWS}
 
-# set website quota
-MY_ARG_WITH(
-  quota,
-  [Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds.],
-  [],
-  [No quota limit.])
-
-# set data lifetime
-MY_ARG_WITH(
-  expiry,
-  [Set the number of days that the website should expect jobs to exist.],
-  [4],
-  [4])
-    
 # set contact for website
 MY_ARG_WITH(
   contact,
@@ -653,7 +639,7 @@ MY_ARG_WITH(
   temp,
   [Set path to create temporary files.],
   [],
-  [])
+  [No temp directory path.])
 MEME_TEMP=${TEMP}
 if [[ ${TEMP_SET} == 1 ]]; then
   AC_CHECK_FILE("$MEME_TEMP", , AC_MSG_ERROR(User specified temp directory $MEME_TEMP not found!) )
@@ -714,76 +700,69 @@ AC_ARG_WITH(
     [AC_PATH_PROG(GHOSTSCRIPT, gs)])
 AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
 
+# set website quota
+MY_ARG_WITH(
+  quota,
+  [Set the quota limit for job submissions through the website as a COUNT of submissions during TIME seconds.],
+  [],
+  [No quota limit.])
+
+# set data lifetime
+MY_ARG_WITH(
+  expiry,
+  [Set the number of days that the website should expect jobs to exist.],
+  [4],
+  [4])
+    
 # set normal job DRMAA queue qsub command
-AC_ARG_WITH(
-    drmaa_queue,
-    [AS_HELP_STRING(
-      [--with-drmaa-queue=COMMAND],
-      [Set the parameters for qsub for the DRMAA queue for normal jobs.  The variables @maxtime@ and @maxmemory@ should be used.  Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@]
-    )],
-    [DRMAA_QUEUE=$withval],
-    [DRMAA_QUEUE=""])
+MY_ARG_WITH(
+  drmaa_queue,
+  [Set the parameters for qsub for the DRMAA queue for normal jobs.  The variables @maxtime@ and @maxmemory@ should be used.  Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@],
+  [],
+  [No DRMAA queue qsub command.])
 
 # set short job DRMAA queue qsub command
-AC_ARG_WITH(
-    drmaa_queue_short,
-    [AS_HELP_STRING(
-      [--with-drmaa-queue-short=COMMAND],
-      [Set the parameters for qsub for the DRMAA queue for short jobs.  The variables @maxtime_short@ and @maxmemory_short@ should be used.  This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif). Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
-    )],
-    [DRMAA_QUEUE_SHORT=$withval],
-    [DRMAA_QUEUE_SHORT=""])
+MY_ARG_WITH(
+  drmaa_queue_short,
+  [Set the parameters for qsub for the DRMAA queue for short jobs.  The variables @maxtime_short@ and @maxmemory_short@ should be used.  This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif). Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
+  [],
+  [No DRMAA short job queue qsub command.])
 
 # set wall time limit for the normal job queue 
-AC_ARG_WITH(
-    maxtime,
-    [AS_HELP_STRING(
-      [--with-maxtime=TIME],
-      [Set wall time limit (sec) a normal web-submitted job may use. Default 14400.]
-    )],
-    [MAXTIME=$withval],
-    [MAXTIME="14400"])
+MY_ARG_WITH(
+  maxtime,
+  [Set wall time limit (sec) a normal web-submitted job may use.],
+  [14400],
+  [14400])
 
 # set wall time limit for the short job queue 
-AC_ARG_WITH(
+MY_ARG_WITH(
     maxtime_short,
-    [AS_HELP_STRING(
-      [--with-maxtime-short=TIME],
-      [Set wall time limit (sec) a short web-submitted job may use. Default 300.]
-    )],
-    [MAXTIME_SHORT=$withval],
-    [MAXTIME_SHORT="300"])
+    [Set wall time limit (sec) a short web-submitted job may use.],
+    [300],
+    [300])
 
 # set memory limit for the normal job queue 
-AC_ARG_WITH(
+MY_ARG_WITH(
     maxmemory,
-    [AS_HELP_STRING(
-      [--with-maxmemory=MEMORY],
-      [Set memory limit (GB) a normal web-submitted job may use. Default 4.]
-    )],
-    [MAXMEMORY=$withval],
-    [MAXMEMORY="4"])
+    [Set memory limit (GB) a normal web-submitted job may use.],
+    [4],
+    [4])
 
 # set memory limit for the short job queue 
-AC_ARG_WITH(
+MY_ARG_WITH(
     maxmemory_short,
-    [AS_HELP_STRING(
-      [--with-maxmemory-short=MEMORY],
-      [Set memory limit (GB) a short web-submitted job may use. Default 1.]
-    )],
-    [MAXMEMORY_SHORT=$withval],
-    [MAXMEMORY_SHORT="1"])
+    [Set memory limit (GB) a short web-submitted job may use.],
+    [1],
+    [1])
 
 # set the maximum number of input characters per GB of MAXMEMORY for STREME.
 # this is needed because STREME is very memory intensive and could overrun core.
-AC_ARG_WITH(
+MY_ARG_WITH(
     streme_length_factor,
-    [AS_HELP_STRING(
-      [--with-streme-length-factor=FACTOR],
-      [Set input size limit per GB of MAXMEMORY for STREME. Default 1e6.]
-    )],
-    [STREME_LENGTH_FACTOR=$withval],
-    [STREME_LENGTH_FACTOR="1e6"])
+    [Set input size limit per GB of MAXMEMORY for STREME.],
+    [1e6],
+    [1e6])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
@@ -940,6 +919,14 @@ echo \
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
+  OPAL URL:                   ${OPAL_URL}
+  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
+  BUILD LIBXML2:              ${build_libxml2}
+  LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
+  LIBXML2 libs:               ${LIBXML2_LIBS}
+  BUILD LIBXSLT:              ${build_libxslt}
+  LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
+  LIBXSLT libs:               ${LIBXSLT_LIBS}
   SOURCE URL:		      ${SOURCE_URL}
   WEBSITE URL:                ${URL}
   ALTERNATE WEBSITE URL:      ${ALT_URL}
@@ -947,31 +934,24 @@ echo \
   PREVIOUS VERSION:           ${PREV_VER}
   NOTICES URL:                ${NOTICES_URL}
   NEWS URL:                   ${NEWS_URL}
-  QUOTA:                      ${QUOTA}
-  EXPIRY:                     ${EXPIRY}
-  SERVER CONTACT:             ${CONTACT}
+  WEBSITE CONTACT:            ${CONTACT}
   DEVELOPER CONTACT:          ${DEV_CONTACT}
   GO-SERVER URL:              ${GOSERVER_URL}
   MEME DB:                    ${MEME_DB}
   MEME LOGS:                  ${MEME_LOGS}
+  MEME TEMP FILES:            ${MEME_TEMP}
   XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
   PYTHON VERSiON:             ${PYTHON_VERSION}
   CONVERT:                    ${CONVERT}
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
-  BUILD LIBXML2:              ${build_libxml2}
-  LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
-  LIBXML2 libs:               ${LIBXML2_LIBS}
-  BUILD LIBXSLT:              ${build_libxslt}
-  LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
-  LIBXSLT libs:               ${LIBXSLT_LIBS}
-  MEME TEMP FILES:            ${MEME_TEMP}
-  OPAL URL:                   ${OPAL_URL}
-  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
+  QUOTA:                      ${QUOTA}
+  EXPIRY:                     ${EXPIRY}
   DRMAA_QUEUE:                ${DRMAA_QUEUE}
   DRMAA_QUEUE_SHORT:          ${DRMAA_QUEUE_SHORT}
   MAXTIME:                    ${MAXTIME}
+  MAXTIME SHORT:              ${MAXTIME_SHORT}
   MAXMEMORY:                  ${MAXMEMORY}
   MAXMEMORY_SHORT:            ${MAXMEMORY_SHORT}
   STREME LENGTH FACTOR:       ${STREME_LENGTH_FACTOR}
