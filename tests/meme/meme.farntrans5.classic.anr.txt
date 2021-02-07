@@ -1,10 +1,10 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.3.2 (Release date: Sat Jan 30 10:15:57 2021 -0800)
+MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
 
-For further information on how to interpret these results please access https://meme-suite.org/meme/.
-To get a copy of the MEME Suite software please access https://meme-suite.org/meme/.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
+To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
 
@@ -273,7 +273,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  0.50 secs.
+Time  0.47 secs.
 
 ********************************************************************************
 
@@ -442,7 +442,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time  0.82 secs.
+Time  0.78 secs.
 
 ********************************************************************************
 

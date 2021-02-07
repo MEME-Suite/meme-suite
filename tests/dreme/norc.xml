@@ -1,8 +1,8 @@
-<dreme version="5.3.2" release="Sat Jan 30 10:15:57 2021 -0800">
+<dreme version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
   <model>
     <command_line>dreme -norc -oc results/dreme4 -verbosity 1 -p common/Klf1-200-100.fa -n common/Klf1-200-100-shuffled.py2.fa</command_line>
     <positives name="Klf1-200-100" count="169" file="common/Klf1-200-100.fa" last_mod_date="Sun Mar 01 14:58:12 PST 2020" />
-    <negatives name="Klf1-200-100-shuffled.py2" count="169" from="file" file="common/Klf1-200-100-shuffled.py2.fa" last_mod_date="Sat Jan 30 16:28:46 PST 2021" />
+    <negatives name="Klf1-200-100-shuffled.py2" count="169" from="file" file="common/Klf1-200-100-shuffled.py2.fa" last_mod_date="Sat Jan 30 16:47:15 PST 2021" />
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -27,7 +27,7 @@
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
     <host>Timothys-Mac-Mini.local</host>
-    <when>Sat Jan 30 16:47:10 PST 2021</when>
+    <when>Fri Feb 05 18:54:24 PST 2021</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="WGATAA" length="6" nsites="34" p="32" n="3" pvalue="5.4e-008" evalue="1.3e-003" unerased_evalue="1.3e-003">
@@ -51,5 +51,5 @@
       <match seq="GGGCGT" p="13" n="1" pvalue="7.5e-004" evalue="1.7e+001"/>
     </motif>
   </motifs>
-  <run_time cpu="3.03" real="3.04" stop="evalue"/>
+  <run_time cpu="1.69" real="1.69" stop="evalue"/>
 </dreme>

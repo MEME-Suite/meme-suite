@@ -8,8 +8,8 @@
       var data = {
         "filter_thresh": "0.05",
         "version": "5.3.2",
-        "revision": "3ac1747c62c31e16eb3256c79e2d8ed415870274",
-        "release": "Sat Jan 30 10:15:57 2021 -0800",
+        "revision": "191fef896ccdac1761a52e5f1b6e0f990e064be2",
+        "release": "Fri Feb 5 17:50:07 2021 -0800",
         "cmd": [
           "meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
           "-db", "JASPAR2018_CORE_non-redundant.meme", "Klf1.fna"
@@ -20,21 +20,21 @@
             "cmd": "getsize memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.024858,
+            "time": 0.024708,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.047571,
+            "time": 0.047915,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.058079,
+            "time": 0.059358,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -46,7 +46,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 memechip_example_output_files/Klf1.fna memechip_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.009177,
+            "time": 0.00926,
             "outputs": [
               {
                 "name": "Background",
@@ -58,7 +58,7 @@
             "cmd": "meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 129.574509,
+            "time": 142.216054,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -76,7 +76,7 @@
             "cmd": "streme -verbosity 1 -oc memechip_example_output_files/streme_out -dna -p memechip_example_output_files/seqs-centered -minw 6 -maxw 15 -kmer 3",
             "status": 0,
             "oot": false,
-            "time": 5.491031,
+            "time": 6.370129,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -94,7 +94,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 12.900625,
+            "time": 13.369821,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -109,7 +109,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 2.678992,
+            "time": 2.744858,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -127,7 +127,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 2.731444,
+            "time": 2.796681,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -145,7 +145,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 2.1823,
+            "time": 2.20149,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -157,7 +157,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.501557,
+            "time": 0.497808,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -169,7 +169,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary NWGATAAG memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.428251,
+            "time": 0.438432,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -181,7 +181,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.38421,
+            "time": 0.381998,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -199,7 +199,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif NWGATAAG memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.374377,
+            "time": 0.37822,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -3953,7 +3953,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme/";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -10958,9 +10958,9 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme//doc/meme-chip-output-format.html">https://meme-suite.org/meme//doc/meme-chip-output-format.html</a>.<br>
+      <a href="https://meme-suite.org/meme/doc/meme-chip-output-format.html">https://meme-suite.org/meme/doc/meme-chip-output-format.html</a>.<br>
       To get a copy of the MEME software please access
-      <a href="https://meme-suite.org/meme/">https://meme-suite.org/meme/</a>.
+      <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>
     <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />

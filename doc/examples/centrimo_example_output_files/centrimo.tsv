@@ -5,6 +5,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    1	UP00020_1	Atf1_primary	DYKRTGACGTCAYMRN	2.3e-6	   4.5e-7	         -14.61	       -52.5	    112.0	        485	         111	        262	  0.23093	3.8e-12	    117852
    1	UP00002_2	Sp4_secondary	BWWAGGCGTGKCYND	1.1e-3	   2.2e-4	          -8.44	       -73.5	    137.0	        486	         295	        775	  0.28189	1.8e-9	    117852
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.3.2 compiled on Jan 30 2021 at 16:26:27
-# The format of this file is described at https://meme-suite.org/meme//doc/centrimo-output-format.html.
+# CentriMo (Local Motif Enrichment Analysis): Version 5.3.2 compiled on Feb  5 2021 at 18:21:02
+# The format of this file is described at https://meme-suite.org/meme/doc/centrimo-output-format.html.
 # centrimo --oc centrimo_example_output_files --local --ethresh 1 mm9_tss_500bp_sampled_1000.fna some_vertebrates.meme

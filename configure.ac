@@ -187,7 +187,10 @@ AC_DEFUN(
       MY_UC($1)=$withval
       MY_UC($1)_SET=1
     ],
-    [MY_UC($1)=$3]
+    [
+      MY_UC($1)=$3
+      MY_UC($1)_SET=0
+    ]
   )]
 )
 
@@ -367,13 +370,10 @@ esac
 
 # set default source and site urls -- change these if the master MEME SUITE website ever moves to a new URL.
 m4_define(MASTER_SOURCE_URL, [https://meme-suite.org])
-MASTER_SOURCE_URL=m4_defn([MASTER_SOURCE_URL])
 m4_define(MASTER_SITE_URL, [https://meme-suite.org/meme])
-MASTER_SITE_URL=m4_defn([MASTER_SITE_URL])
 
 # set default developer contact -- change this if the master MEME SUITE contact email ever changes.
 m4_define(MASTER_CONTACT, [meme-suite@uw.edu])
-MASTER_CONTACT=m4_defn([MASTER_CONTACT])
 
 # Enable optimization by default
 OPT_FLAGS="$ac_cc_opt"
@@ -716,14 +716,14 @@ MY_ARG_WITH(
     
 # set normal job DRMAA queue qsub command
 MY_ARG_WITH(
-  drmaa_queue,
+  drmaa-queue,
   [Set the parameters for qsub for the DRMAA queue for normal jobs.  The variables @maxtime@ and @maxmemory@ should be used.  Example: noble-meme-long.q -l h_rt=@maxtime@,m_mem_free=@maxmemory@],
   [],
   [No DRMAA queue qsub command.])
 
 # set short job DRMAA queue qsub command
 MY_ARG_WITH(
-  drmaa_queue_short,
+  drmaa-queue-short,
   [Set the parameters for qsub for the DRMAA queue for short jobs.  The variables @maxtime_short@ and @maxmemory_short@ should be used.  This queue is intended for run-immediate jobs (e.g., Tomtom with 1 motif). Example: noble-meme-short.q -l h_rt=@maxtime_short@,m_mem_free=@maxmemory_short@],
   [],
   [No DRMAA short job queue qsub command.])
@@ -737,7 +737,7 @@ MY_ARG_WITH(
 
 # set wall time limit for the short job queue 
 MY_ARG_WITH(
-    maxtime_short,
+    maxtime-short,
     [Set wall time limit (sec) a short web-submitted job may use.],
     [300],
     [300])
@@ -751,7 +751,7 @@ MY_ARG_WITH(
 
 # set memory limit for the short job queue 
 MY_ARG_WITH(
-    maxmemory_short,
+    maxmemory-short,
     [Set memory limit (GB) a short web-submitted job may use.],
     [1],
     [1])
@@ -759,7 +759,7 @@ MY_ARG_WITH(
 # set the maximum number of input characters per GB of MAXMEMORY for STREME.
 # this is needed because STREME is very memory intensive and could overrun core.
 MY_ARG_WITH(
-    streme_length_factor,
+    streme-length-factor,
     [Set input size limit per GB of MAXMEMORY for STREME.],
     [1e6],
     [1e6])
@@ -775,7 +775,6 @@ AC_SUBST(MAST_PORT)
 AC_SUBST(DEBUG_FLAGS)
 AC_SUBST(OPT_FLAGS)
 AC_SUBST(LIBS)
-AC_SUBST(XBUILD)
 AC_SUBST(MPICC)
 AC_SUBST(MPIRUN)
 AC_SUBST(MPIINC)
@@ -940,7 +939,6 @@ echo \
   MEME DB:                    ${MEME_DB}
   MEME LOGS:                  ${MEME_LOGS}
   MEME TEMP FILES:            ${MEME_TEMP}
-  XBUILD:                     ${XBUILD}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
   PYTHON VERSiON:             ${PYTHON_VERSION}
@@ -948,12 +946,12 @@ echo \
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
   QUOTA:                      ${QUOTA}
   EXPIRY:                     ${EXPIRY}
-  DRMAA_QUEUE:                ${DRMAA_QUEUE}
-  DRMAA_QUEUE_SHORT:          ${DRMAA_QUEUE_SHORT}
+  DRMAA QUEUE:                ${DRMAA_QUEUE}
+  DRMAA QUEUE SHORT:          ${DRMAA_QUEUE_SHORT}
   MAXTIME:                    ${MAXTIME}
   MAXTIME SHORT:              ${MAXTIME_SHORT}
   MAXMEMORY:                  ${MAXMEMORY}
-  MAXMEMORY_SHORT:            ${MAXMEMORY_SHORT}
+  MAXMEMORY SHORT:            ${MAXMEMORY_SHORT}
   STREME LENGTH FACTOR:       ${STREME_LENGTH_FACTOR}
 
   Run the following commands to compile, test and install meme:

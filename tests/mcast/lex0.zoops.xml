@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.3.2" release="Sat Jan 30 10:15:57 2021 -0800">
+<mcast version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
 <command-line>mcast -oc results/mcast1 /Users/t.bailey/meme_git/meme/tests/meme/meme.lex0.zoops.txt common/lex0.s</command-line>
 <sequence-data num-sequences="16" num-residues="3067" />
 <alphabet>nucleotide</alphabet>

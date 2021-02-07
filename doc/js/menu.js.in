@@ -340,7 +340,8 @@ MemeMenu.make_menu = function () {
   header = document.createElement("a");
   header.className = "menu_header";
   header.appendChild(document.createTextNode(data_header["title"]));
-  header.href = MemeMenu.path_prefix + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
+  //header.href = MemeMenu.path_prefix + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
+  header.href = MemeMenu.is_server ? MemeMenu.online_prefix + data_header["web_url"] : MemeMenu.path_prefix + data_header["doc_url"];
   container.appendChild(header);
   // loop over topics
   data_topics = MemeMenu.data["topics"];
