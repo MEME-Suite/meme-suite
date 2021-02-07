@@ -1,4 +1,19 @@
 #### MEME SUITE NEWS
+* [8 February 2021] Release of MEME Suite 5.3.2
+        <li><b>Bug Fixes</b>
+        <ul>
+          <li>MEME -- fixed problem that prevented downloading block diagram PDFs.</li>
+          <li>MEME -- RNA and Protein motifs may now be submitted to Tomtom via the Submit/Download menu
+                in the MEME HTML output.
+          <li>configure.ac -- changed default SITE URL to "https://meme-suite.org/meme".</li>
+          <li>sample outputs -- updated all sample outputs with new site URL.</li>
+          <li>Installation guide -- Simplified Quick Install instructions.</li>
+          <li>INSTALL -- updated Quick Install instructions.</li>
+          <li>various -- removed hard-coded references to meme-suite.org.
+          <li>menu -- fix URL of menu header when the menu is on a server page
+        </ul>
+      </ul>
+
 * [27 January 2021] Release of MEME Suite 5.3.1
         <li><b>New Features and Enhancements</b>
           <ul>

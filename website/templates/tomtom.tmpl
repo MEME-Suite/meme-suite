@@ -42,10 +42,11 @@
     </div>
 
     <div class="pop_content" id="pop_instant_run">
-      <p>When this option is selected the Tomtom search is run immediately after
-      submission and the result is displayed. No files are stored on the server!</p>
-      <p>As this search must run fast the query is limited to a single motif. If
-      you have input more than one motif then only the first will be used.</p>
+      <p>When this option is selected the Tomtom search is submitted to a special
+      queue so that it can (hopefully) be run immediately.  Only Tomtom jobs
+      are submitted to this queue, and only the <b>first</b> motif in your input will
+      be used as the query.  This restriction helps ensure that these special
+      Tomtom jobs will usually run very quickly after you submit them.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -138,7 +139,7 @@
           <h2 class="meme">Run immediately</h2>
           <div class="subcontent">
             <input type="checkbox" value="1" name="instant_run" id="instant_run" checked>
-            <label class="h4equiv" for="instant_run">Search for one motif without queueing</label>
+            <label class="h4equiv" for="instant_run">Search with one motif (faster queue)</label>
             <div class="help" data-topic="pop_instant_run"></div>
           </div>
 
