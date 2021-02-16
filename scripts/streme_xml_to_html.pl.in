@@ -140,6 +140,7 @@ sub end_model {
   $wr->num_prop("minscore", $info->{model}->{minscore});
   $wr->num_prop("ignore_depth", $info->{model}->{ignore_depth});
   $wr->num_prop("nsubsets", $info->{model}->{nsubsets});
+  $wr->num_prop("mincount", $info->{model}->{mincount});
   $wr->num_prop("min_pal_ratio", $info->{model}->{min_pal_ratio});
   $wr->num_prop("max_pal_ed", $info->{model}->{max_pal_ed});
   $wr->bool_prop("cand", $info->{model}->{cand});
@@ -339,6 +340,10 @@ sub handle_nsubsets{
   $info->{model}->{nsubsets} = $nsubsets;
 }
 
+sub handle_mincount{
+  my ($info, $mincount) = @_;
+  $info->{model}->{mincount} = $mincount;
+}
 sub handle_min_pal_ratio{
   my ($info, $min_pal_ratio) = @_;
   $info->{model}->{min_pal_ratio} = $min_pal_ratio;
@@ -497,6 +502,7 @@ sub transform_data {
     handle_minscore => \&handle_minscore,
     handle_ignore_depth => \&handle_ignore_depth,
     handle_nsubsets => \&handle_nsubsets,
+    handle_mincount => \&handle_mincount,
     handle_min_pal_ratio => \&handle_min_pal_ratio,
     handle_max_pal_ed => \&handle_max_pal_ed,
     handle_cand => \&handle_cand,

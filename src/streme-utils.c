@@ -391,6 +391,8 @@ void score_model_pssm(
   double pos_sites = npos * (avg_poslen - w + 1);
   double neg_sites = nneg * (avg_neglen - w + 1);
   double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
+  // Minimum number of sites to ensure test p-values are accurate above 0.001.
+  Uint mincount = MIN(options->mincount, npos);
 
   // Convert PSPM to PSSM.  
   INIT_PSSM_FROM_PROBS(model, background, bg_order);
@@ -512,8 +514,8 @@ void score_model_pssm(
       unbiased_pos_count = pos_count;
       unbiased_neg_count = neg_count;
       unbiased_dtc_sum = dtc_sum;
-      // See if we have passed the score threshold.
-      if (sites[i].score < score_threshold) break;
+      // Done when we have passed the score threshold AND we have reached mincount.
+      if (i >= mincount && sites[i].score < score_threshold) break;
     }
     // Update the counts.
     if (sites[i].is_positive) {

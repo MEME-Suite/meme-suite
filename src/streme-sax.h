@@ -270,6 +270,11 @@ struct streme_io_xml_callbacks {
   void (*handle_nsubsets) (void *ctx, long nsubsets);
 
 /*****************************************************************************
+ * streme > model > mincount
+ ****************************************************************************/
+  void (*handle_mincount) (void *ctx, double mincount);
+
+/*****************************************************************************
  * streme > model > min_pal_ratio
  ****************************************************************************/
   void (*handle_min_pal_ratio) (void *ctx, double min_pal_ratio);

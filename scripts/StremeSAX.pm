@@ -100,6 +100,7 @@ my $ST_IN_MODEL = [
   {ELE => 'minscore', VAL => $int_trim_re},
   {ELE => 'ignore_depth', VAL => $int_trim_re},
   {ELE => 'nsubsets', VAL => $int_trim_re},
+  {ELE => 'mincount', VAL => $int_trim_re},
   {ELE => 'min_pal_ratio', VAL => $num_trim_re},
   {ELE => 'max_pal_ed', VAL => $num_trim_re},
   {ELE => 'cand', VAL => \&_value_yesno},

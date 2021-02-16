@@ -66,13 +66,16 @@ static void usage(char *format, ...) {
     "     --nmotifs <nmotifs>      stop if <nmotifs> motifs have been output;\n"
     "                              overrides --pvt if > 0;\n"
     "                              default: quit when new motif p-values exceed <pvt>\n"
-    "     --time <t>               quit before <t> CPU seconds consumed;\n"
+    "     --time <t>               quit before <t> seconds have elapsed;\n"
     "                              default: no time limit\n"
     "     --totallength <len>      truncate each sequence set to length <len>;\n"
     "                              default: 0 (do not truncate)\n"
     "     --hofract <hofract>      fraction of sequences in hold-out set;\n"
     "                              default: %g\n"
 #ifdef EXP
+    "     --mincount <mincount>    lower threshold for test set p-value so that\n"
+    "                              at least min(mincount,npos) sites are above it\n"
+    "                              default: %d\n"
     "     --max_pal_ed <mpe>       consider a palindromic model if the edit distance\n"
     "                              between the model and its reverse complement\n"
     "                              is less than <mpe>;\n" 
@@ -117,6 +120,7 @@ static void usage(char *format, ...) {
     DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_PATIENCE,
     DEFAULT_HOFRACT, 
 #ifdef EXP
+    DEFAULT_MINCOUNT,
     DEFAULT_MAX_PAL_ED, DEFAULT_MIN_PAL_RATIO,
     DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
 #endif
@@ -133,7 +137,7 @@ enum Opts {
   OPT_P, OPT_N, OPT_KMER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_WIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
-  OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
+  OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_PATIENCE, OPT_MINCOUNT, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
   OPT_USEER, OPT_USEPV, OPT_CAND, OPT_SEED, OPT_MINSCORE, OPT_IGNORE_DEPTH,
   OPT_NSUBSETS, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION, OPT_HELP
 };
@@ -166,6 +170,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"totallength", required_argument, NULL, OPT_TOTALLENGTH},
     {"pvt", required_argument, NULL, OPT_PVT},
     {"patience", required_argument, NULL, OPT_PATIENCE},
+    {"mincount", required_argument, NULL, OPT_MINCOUNT},
     {"mpr", required_argument, NULL, OPT_MPR},
     {"mpe", required_argument, NULL, OPT_MPE},
     {"hofract", required_argument, NULL, OPT_HOFRACT},
@@ -205,6 +210,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->nmotifs = 0;			// use PVT by default
   options->pvt = DEFAULT_PVT;
   options->patience = DEFAULT_PATIENCE;
+  options->mincount = DEFAULT_MINCOUNT;
   options->min_pal_ratio = DEFAULT_MIN_PAL_RATIO;
   options->max_pal_ed = DEFAULT_MAX_PAL_ED;
   options->time = DEFAULT_TIME;
@@ -312,6 +318,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_HOFRACT:
         options->hofract = atof(optarg);
+        break;
+      case OPT_MINCOUNT:
+	options->mincount = atoi(optarg);
         break;
       case OPT_MPR:
 	options->min_pal_ratio = atof(optarg);
@@ -2638,6 +2647,7 @@ static void print_streme_model_xml(
     "    <minscore>%g</minscore>\n"
     "    <ignore_depth>%d</ignore_depth>\n"
     "    <nsubsets>%d</nsubsets>\n"
+    "    <mincount>%d</mincount>\n"
     "    <min_pal_ratio>%g</min_pal_ratio>\n"
     "    <max_pal_ed>%g</max_pal_ed>\n"
     "    <cand>%s</cand>\n"
@@ -2664,6 +2674,7 @@ static void print_streme_model_xml(
     options->minscore,
     options->ignore_depth,
     options->nsubsets,
+    options->mincount,
     options->min_pal_ratio,
     options->max_pal_ed,
     options->cand ? "yes" : "no",
