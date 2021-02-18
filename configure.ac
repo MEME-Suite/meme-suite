@@ -532,8 +532,8 @@ AC_ARG_ENABLE(
     [AS_HELP_STRING(
       [--enable-build-libxslt], 
       [Build included version of libxslt. Default is to use pre-existing locally installed copy.]
-    build_libxslt=$enableval; \
     )],
+    build_libxslt=$enableval; \
     LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
     LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
 AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
