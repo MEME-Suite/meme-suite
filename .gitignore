@@ -25,6 +25,7 @@ config.status
 configure
 m4
 stamp-h1
+fasta-indexer.jar
 updatedb.jar
 website.mk
 doc/copyright.html
@@ -84,6 +85,9 @@ scripts/__pycache__/
 scripts/ama-qvalues
 scripts/ame_webservice
 scripts/beeml2meme
+scripts/create-png-plots
+scripts/make-usage-reports
+scripts/plot-usage
 scripts/centrimo_webservice
 scripts/chen2meme
 scripts/dreme
