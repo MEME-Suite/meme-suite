@@ -45,7 +45,6 @@ enum parser_state {
   PS_IN_MINSCORE,
   PS_IN_IGNORE_DEPTH,
   PS_IN_NSUBSETS,
-  PS_IN_MINCOUNT,
   PS_IN_MIN_PAL_RATIO,
   PS_IN_MAX_PAL_ED,
   PS_IN_CAND,
@@ -95,7 +94,6 @@ static char const * const state_names[] = {
   "IN_MINSCORE",
   "IN_IGNORE_DEPTH",
   "IN_NSUBSETS",
-  "IN_MINCOUNT",
   "IN_MIN_PAL_RATIO",
   "IN_MAX_PAL_ED",
   "IN_CAND",
@@ -347,7 +345,7 @@ static void st_end_ele_streme(PS_T *ps) {
  *          test_negatives, sequence_db, alphabet, strands, background, 
  *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
  *          niter, patience, seed, useer, minscore, ignore_depth, 
- *	    nsubsets, mincount, min_pal_ratio, max_pal_ed, cand, experimental, 
+ *	    nsubsets, min_pal_ratio, max_pal_ed, cand, experimental, 
  *          totallength, host
  ****************************************************************************/
 static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
@@ -360,7 +358,6 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   streme_push_es(ps, PS_IN_CAND, ES_ONCE);
   streme_push_es(ps, PS_IN_MAX_PAL_ED, ES_ONCE);
   streme_push_es(ps, PS_IN_MIN_PAL_RATIO, ES_ONCE);
-  streme_push_es(ps, PS_IN_MINCOUNT, ES_ZERO_OR_ONE);
   streme_push_es(ps, PS_IN_NSUBSETS, ES_ONCE);
   streme_push_es(ps, PS_IN_IGNORE_DEPTH, ES_ONCE);
   streme_push_es(ps, PS_IN_MINSCORE, ES_ONCE);
@@ -900,21 +897,6 @@ static void st_end_ele_nsubsets(PS_T *ps) {
 }
 
 /*****************************************************************************
- * streme > model > /mincount
- ****************************************************************************/
-static void st_end_ele_mincount(PS_T *ps) {
-  long mincount;
-
-  if (ld_long(ps->characters.buffer, &mincount)) {
-    error(ps, "Bad value \"%s\" for mincount.\n", ps->characters.buffer);
-  }
-
-  if (ps->callbacks->handle_mincount && ps->state != PS_ERROR) {
-    ps->callbacks->handle_mincount(ps->user_data, mincount);
-  }
-}
-
-/*****************************************************************************
  * streme > model > /min_pal_ratio
  ****************************************************************************/
 static void st_end_ele_min_pal_ratio(PS_T *ps) {
@@ -1277,7 +1259,6 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(minscore, PS_IN_MINSCORE, ALL_BUT_SPACE);
         CHECK_START_ELE(ignore_depth, PS_IN_IGNORE_DEPTH, ALL_BUT_SPACE);
         CHECK_START_ELE(nsubsets, PS_IN_NSUBSETS, ALL_BUT_SPACE);
-        CHECK_START_ELE(mincount, PS_IN_MINCOUNT, ALL_BUT_SPACE);
         CHECK_START_ELE(min_pal_ratio, PS_IN_MIN_PAL_RATIO, ALL_BUT_SPACE);
         CHECK_START_ELE(max_pal_ed, PS_IN_MAX_PAL_ED, ALL_BUT_SPACE);
         CHECK_START_ELE(cand, PS_IN_CAND, ALL_BUT_SPACE);
@@ -1374,7 +1355,6 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(minscore, st_end_ele_minscore, PS_IN_MINSCORE, PS_IN_MODEL);
       DO_END_ELE(ignore_depth, st_end_ele_ignore_depth, PS_IN_IGNORE_DEPTH, PS_IN_MODEL);
       DO_END_ELE(nsubsets, st_end_ele_nsubsets, PS_IN_NSUBSETS, PS_IN_MODEL);
-      DO_END_ELE(mincount, st_end_ele_mincount, PS_IN_MINCOUNT, PS_IN_MODEL);
       DO_END_ELE(min_pal_ratio, st_end_ele_min_pal_ratio, PS_IN_MIN_PAL_RATIO, PS_IN_MODEL);
       DO_END_ELE(max_pal_ed, st_end_ele_max_pal_ed, PS_IN_MAX_PAL_ED, PS_IN_MODEL);
       DO_END_ELE(cand, st_end_ele_cand, PS_IN_CAND, PS_IN_MODEL);

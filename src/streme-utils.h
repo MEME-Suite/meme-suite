@@ -120,7 +120,6 @@ DEXTERN(int, DEFAULT_NMOTIFS, 5);		// use pvt by default; kicks in if pvt == 0
 DEXTERN(int, DEFAULT_TIME, 0);			// must be >= 0; 0->no limit
 DEXTERN(double, DEFAULT_PVT, 0.05);
 DEXTERN(int, DEFAULT_PATIENCE, 3);		// quit after this many consecutive non-significant motifs 
-DEXTERN(int, DEFAULT_MINCOUNT, 14);		// ensure p-values are accurate above 0.0001
 DEXTERN(double, DEFAULT_MIN_PAL_RATIO, 0.85);
 DEXTERN(double, DEFAULT_MAX_PAL_ED, 5);
 DEXTERN(double, DEFAULT_HOFRACT, 0.10);
@@ -523,7 +522,6 @@ typedef struct options {
   int ignore_depth;			// ignore minimum score up to this depth
   int nsubsets;				// number of nested subsets
   int seed;				// random seed for choosing hold-out set
-  int mincount;	 			// minimum number of sites for computing test p-value
   double min_pal_ratio;			// minimum log_pvalue ratio for choosing palindromic model
   double max_pal_ed;			// maximum Euclidean distance for choosing palindromic model
   char *description;			// value of --desc or the contents of file named dfile
