@@ -281,7 +281,7 @@
               <td class="popt">--time</td><td><span class="pdat">maxt</span></td>
               <td>STREME will stop searching for motifs if it has found at least
                 one motif and it estimates that finding any more will cause the
-                total running time to exceed <span class="pdat">maxt</span> CPU seconds.
+                total running time to exceed <span class="pdat">maxt</span> seconds.
               </td>
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
             </tr>
@@ -320,7 +320,7 @@
               <td class="popt">--neval</td><td><span class="pdat">neval</span></td>
               <td>The number of seed words of each width from 3 to <span class="pdat">maxw</span>
                 to evaluate for enrichment of approximate matches.</td>
-              <td>20</td>
+              <td>25</td>
             <tr>
               <td class="popt">--nref</td><td><span class="pdat">nref</span></td>
               <td>The number of seed words of each width
@@ -382,35 +382,44 @@
 	<ol>
 	  <li><b>Suffix Tree Creation.</b>
 	    <p>
-	      STREME builds a single suffix tree that includes both
-	      the primary and control sequences (but not the hold-out set
-	      sequences).
+	      STREME builds a generalized suffix tree that includes both the primary and control sequences
+	      (but not the hold-out set sequences).  If the alphabet is complementable, STREME adds
+	      the reverse complement of each primary and control sequence to the tree as well.
+	      For the first round of STREME, the input sequences are used to build the tree.
+	      For subsequent rounds, the sequences from the last step (Step 5, below),
+	      with previous motifs erased, are used.
 	    </p>
 	  </li>
 	  <li><b>Seed Word Evaluation.</b>
-	    <p>
-	      STREME uses the tree to efficiently
-	      evaluate all words of length up the maximum motif width
-	      that occur in the primary sequences, computing the 
-              <i>p</i>-value of each such word's relative enrichment 
-	      in the primary sequences using the chosen objective function. 
+	      For each word of length 3 to the maximum motif width in the primary sequences, 
+	      STREME uses the tree to efficiently count the numbers of <em>exact</em> matches 
+              to the word in the primary and control sequences, 
+              and computes its enrichment <i>p</i>-value using the chosen objective function.
+              For each of the <code>neval</code> (default=25) most signficant words of each width, 
+              STREME then uses the tree to count the number of <em>approximate</em> matches
+	      to it, and computes its enrichment <i>p</i>-value.  
 	      (Note: With the Differential Enrichment objective function,
 	      STREME will use the Binomial test instead of Fisher's exact test 
               if the primary and control sequences have different average 
               lengths.  With the Central Distance objective function, 
-              STREME computes
-	      the cumulative Bates distribution of the average distances of
+              STREME computes the cumulative Bates distribution of the average distances of
 	      the seed word from the centers of the sequences.)
 	    </p>
 	  </li> 
-	  <li><b>Motif Refinement.</b>
+	  <li><b>Motif Refinement.</b>For each word of length 3 to the maximum motif width in the primary sequences,
+              STREME uses the tree to efficiently count the numbers of <em>exact</em> matches
+              to the word in the primary and control sequences,
+              and computes its enrichment <i>p</i>-value using the chosen objective function.
+              For each of the <code>neval</code> (default=25) most signficant words of each width,
+              STREME then uses the tree to count the number of <em>approximate</em> matches
+              to it, and computes its enrichment <i>p</i>-value.
 	    <p>
-	      STREME converts each of the best seed words into a motif,
-	      and iteratively refines each motif, selecting the motif that
+	      STREME converts each of the <code>nref</code> (default=4) most significant 
+	      seed words into a motif, and iteratively refines each motif, selecting the motif that
 	      best discriminates the primary sequences from the control sequences.
 	      At each iteration of refinement, the current motif and the (k-1)-order 
 	      background are used with the suffix tree to efficiently find the best 
-	      site in each sequence.  The primary and control sequences are then sorted
+	      site in each sequence. The primary and control sequences are then sorted
 	      by the log-likelihood score of their best site, and the score threshold
 	      that optimizes the <i>p</i>-value of the statistical test
 	      (which depends on the chosen objective function) is found.
@@ -418,8 +427,8 @@
 	      from the single best site in each primary sequence whose
 	      score is above the optimal threshold.  This new motif is 
 	      used in the next refinement iteration.  Refinement stops
-	      when the <i>p</i>-value fails to improve or the maximum 
-	      allowed number of iterations (20) have been performed.
+	      when the <i>p</i>-value fails to improve, or when 
+	      <code>niter</code> (default=20) iterations have been performed.
 	    </p>
 	  </li> 
 	  <li><b>Motif Significance Computation.</b>
