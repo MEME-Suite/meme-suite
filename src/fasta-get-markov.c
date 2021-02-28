@@ -642,14 +642,31 @@ static int64_t chain_count(FMKV_STATS_T *stats, int **mapping, int len, int *cha
   return count;
 }
 
-static void output_stats(FMKV_OPTIONS_T *opts, ALPH_T *alph, FMKV_STATS_T *stats) {
+static char *output_stats(
+  FMKV_OPTIONS_T *opts, 
+  ALPH_T *alph, 
+  FMKV_STATS_T *stats, 
+  bool tmp_file 	// create a temporary file if true
+) {
   long double avg;
   FILE *bg_fh, *seqc_fh;
   int i, j, len, **mapping, *chain, *chain_rc, *pos;
   int64_t total, count, len_chains;
   long double pseudo, pseudo_frac, prob;
+  char *tmp_filename = NULL;
   
-  if (strcmp(opts->bg, "-") == 0) {
+  if (tmp_file) {
+    // create a temporary file
+    tmp_filename = (char *)malloc(sizeof(char) * 20);
+    sprintf(tmp_filename, "/tmp/bfile.XXXXXX");
+    (void) mkstemp(tmp_filename);			// create temp file
+    unlink(tmp_filename);				// so file will be deleted when closed
+    if ((bg_fh = fopen(tmp_filename, "w")) == NULL) {
+      fprintf(stderr, "Failed to open temporary file \"%s\" for writing: \n", tmp_filename);
+      perror(NULL);
+      exit(EXIT_FAILURE);
+    }
+  } else if (strcmp(opts->bg, "-") == 0) {
     // write to stdout
     bg_fh = stdout;
   } else {
@@ -800,8 +817,10 @@ next_chain:
   }
 
   // Close the output file unless it is stdout.
-  if (strcmp(opts->bg, "-") != 0) fclose(bg_fh);
-}
+  if (tmp_file || strcmp(opts->bg, "-") != 0) fclose(bg_fh);
+
+  return(tmp_filename);
+} // output_stats 
 
 void status_update_alarm(int signum) {
   update_status = true;
@@ -836,27 +855,34 @@ static void stop_status_update_alarm() {
   setitimer(ITIMER_REAL, &msg, NULL);
 }
 
-void fasta_get_markov(int argc, char **argv) {
+// Returns name of temporary file or NULL.
+char *fasta_get_markov(
+  int argc, 
+  char **argv, 
+  bool tmp_file		// create a temporary file
+) {
   FMKV_OPTIONS_T opts;
   FMKV_STATS_T stats;
   ALPH_T *alph;
+  char *tmp_filename = NULL;
   // run
   process_arguments(&opts, argc, argv);
   if (opts.status) start_status_update_alarm();
   process_fasta(&opts, &stats);
   if (opts.status) stop_status_update_alarm();
   alph = determine_alphabet(&opts, &stats);
-  output_stats(&opts, alph, &stats);
+  tmp_filename = output_stats(&opts, alph, &stats, tmp_file);
   // cleanup
   alph_release(alph);
   cleanup_stats(&opts, &stats);
   cleanup_options(&opts);
+  return(tmp_filename);
 }
 
 #ifdef MAIN
 int main(int argc, char **argv) {
   update_status = false;
-  fasta_get_markov(argc, argv);
+  fasta_get_markov(argc, argv, false);
   return EXIT_SUCCESS;
 }
 #endif

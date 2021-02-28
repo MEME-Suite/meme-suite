@@ -48,11 +48,11 @@ struct mhtml2 {
 void mhtml2_verror(void *user_data, char *format, va_list ap) {
   DATA_T *data;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_list ap_copy;
   data = (DATA_T*)user_data;
   va_copy(ap_copy, ap);
-  len = vsnprintf(dummy, 1, format, ap_copy);
+  len = vsnprintf(NULL, 0, format, ap_copy);
   va_end(ap_copy);
   msg = mm_malloc(sizeof(char) * (len + 1));
   vsnprintf(msg, len + 1, format, ap);
@@ -70,10 +70,10 @@ static void warning(void *user_data, char *format, ...) {
   DATA_T *data;
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   data = (DATA_T*)user_data;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);

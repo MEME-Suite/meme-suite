@@ -107,7 +107,7 @@ gb_typ MakeGBlast(long T, e_type E, a_type A)
 	}
         /*** fprintf(stderr,"\nneighborhood time: %ld seconds\n",
 		time(NULL)-time1); ****/
-	for(c=0; c <= nAlpha(A); c++) free(best[c]); free(best);
+	for(c=0; c <= nAlpha(A); c++) { free(best[c]); } free(best);
 	/** fprintf(stderr,"hits = %d\n",hits); 
         fprintf(stderr,"\tcreate time: %ld seconds\n", time(NULL)-time1);
 	****/

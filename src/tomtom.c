@@ -152,10 +152,10 @@ TOMTOM_MATCH_T* new_tomtom_match (MOTIF_DB_T *target_db, MOTIF_T *target,
  **************************************************************************/
 void check_running_time_limit() {
   if (max_time) {
-    double time_check = myclock()/1E6;
+    double time_check = mytime(0)/1E6;
     if (max_time < time_check) {
       fprintf(stderr, "Tomtom exceeded the maximum allowed processing time "
-          "of %f seconds.\n", max_time);
+          "of %.2f seconds.\n", max_time);
       exit(EXIT_FAILURE);
     }
   }
@@ -1458,9 +1458,8 @@ static void print_xml_results(FILE *xml_output,
   if (last_query != -1) fprintf(xml_output, "    </query>\n");
   fprintf(xml_output, "  </matches>\n");
 
-  cycles = myclock(); //measures number of cycles since first call to myclock (unfortunately prone to overflow for large run times).
-
-  fprintf(xml_output, "  <runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles / CLOCKS_PER_SEC);
+  cycles = mytime(0); 
+  fprintf(xml_output, "  <runtime cycles=\"%.0f\" seconds=\"%.3f\"/>\n", cycles, cycles/1E6);
   fprintf(xml_output, "</tomtom>\n");
   // cleanup
   rbtree_destroy(query_index);
@@ -1741,7 +1740,6 @@ static ARRAYLST_T *load_motifs(
     // Don't add a motif if it is too wide.
     for (j=0; j<arraylst_size(db->motifs); j++) {
       MOTIF_T *motif = arraylst_get(j, db->motifs);
-      //arraylst_add(arraylst_get(j, db->motifs), *motifs);
       if (max_width > 0 && motif->length > max_width) {
         fprintf(stderr, "Warning: skipping motif %s (ID %s) because it is too wide (%d > %d)\n", 
           motif->consensus, motif->id, motif->length, max_width);
@@ -1813,8 +1811,8 @@ static void usage(char *format, ...) {
     "  -eps             Create EPS logos; default: don't create EPS logos\n"
     "  -no-ssc          Don't apply small-sample correction to logos;\n"
     "                   default: use small-sample correction\n"
-    "  -time <time>  quit before <time> CPU seconds consumed\n"
-    "                   <time> must be > 0. The Default is unlimited CPU time\n"
+    "  -time <time>     quit before <time> seconds elapsed\n"
+    "                   <time> must be > 0. The Default is unlimited elapsed time\n"
     "  -verbosity [1|2|3|4]\n"
     "                   Set the verbosity of the program; default: 2 (normal)\n"
     "  -version         Print the version and exit\n"
@@ -2093,9 +2091,9 @@ int main(int argc, char *argv[]) {
   char *query_consensus, *target_consensus;
   bool output_error = false;
   // **********************************************
-  // record cpu time
+  // initialize elapsed time
   // **********************************************
-  (void) myclock();
+  (void) mytime(0);
   // **********************************************
   // process options
   // **********************************************
@@ -2200,8 +2198,6 @@ int main(int argc, char *argv[]) {
   // ********************************************
   fprintf(tsv_output, "Query_ID\tTarget_ID\tOptimal_offset\tp-value\tE-value"
       "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\n");
-//FIXME
-//      "\tq-value\tOverlap\tQuery_consensus\tTarget_consensus\tOrientation\tQuery_log10_Evalue\n");
   // ********************************************
   // Setup for the query loop
   // ********************************************
@@ -2369,8 +2365,6 @@ int main(int argc, char *argv[]) {
       // it could be ambiguous.
       fprintf(tsv_output,
           "%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\n",
-//FIXME
-          //"%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\t%g\n",
           get_motif_id(query_motif),
           get_motif_id(match->target),
           match->offset,
@@ -2381,9 +2375,6 @@ int main(int argc, char *argv[]) {
           query_consensus,
           target_consensus,
           get_motif_strand(match->target));
-//FIXME
-          //get_motif_strand(match->target),
-          //get_motif_log_evalue(query_motif));
       if (opts.png || opts.eps) {
 	      create_logo(
             match->db, 

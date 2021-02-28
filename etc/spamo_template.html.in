@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>SpaMo - Spaced Motif Analysis</title>
+    <title>SpaMo Results</title>
     <script src="spamo_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

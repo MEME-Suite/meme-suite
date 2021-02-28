@@ -1,14 +1,4 @@
 #!/bin/csh
-#
-# $Id$
-# $Log$
-# Revision 1.2  2005/10/05 06:18:35  nadya
-# use full path for "rm". Asssume everybody has /bin/rm.
-#
-# Revision 1.1.1.1  2005/07/29 00:01:33  nadya
-# Importing from meme-3.0.14, and adding configure/make
-#
-#
 
 set months = "JanFebMarAprMayJunJulAugSepOctNovDec"
 set min_year = 0;
@@ -197,7 +187,6 @@ NF >= 4 {
       cpu_hrs = sex2-sex1;			# elapsed sconds
       if (cpu_hrs < 0) cpu_hrs += 24*60*60;	# day change
       cpu_hrs /= 3600;			# convert to hours
-      #print $2, cpu_hrs;
     }
   } else {					# mast format
     month = $4;
@@ -244,7 +233,6 @@ NF >= 4 {
     if (year == min_year && imonth < min_month) min_month = imonth;
     # save maximum date
     if (year > max_year) {
-      #print "new year: ", year, " new month:, imonth, NR > "/dev/stderr";
       max_year = year;
       max_month = imonth;
     }
@@ -254,25 +242,19 @@ NF >= 4 {
 
 END {
   # print number of runs/users/cpu_time for each month
-  # print "min", min_year, min_month, "max", max_year, max_month > plotdata
   x = 1;
   ymax = 0;
-  #printf("set xtics (") > com;
   xtics = "set xtics (";
-  #print "max_year", max_year, "max_month", max_month;
   for (year=min_year; year<=max_year; year++) {
     if (year==min_year) { min = min_month; } else { min = 1; }
     if (year==max_year) { max = max_month; } else { max = 12; }
     if (freq=="YEAR") {min=max=-1;}
     for (imonth=min; imonth<=max; imonth++) {
       if (freq=="MONTH") {
-        #printf("'%s' %d", smonth[imonth], x) > com;
         xtics = xtics sprintf("'%s' %d", smonth[imonth], x);
       } else {
-        #printf("'%s' %d", year, x) > com;
         xtics = xtics sprintf("'%s' %d", year, x);
       }
-      #if (! (year==max_year && imonth==max) ) printf(", ") > com;
       if (! (year==max_year && imonth==max) ) xtics = xtics sprintf(", ");
       if (t == 1) {
         y = nusers[year,imonth];
@@ -289,7 +271,6 @@ END {
       x++;
     }
   }
-  #printf(")\n") > com;
   printf("%s )\n", xtics) > com;
   print "set xlabel '", min_year, "-", max_year, "' offset 0,-1 font '0,30'" > com
   if (t == 1) {
@@ -317,14 +298,7 @@ set plotdata = $pgm.$$.plotdata.tmp
 set com = $pgm.$$.com.tmp
 
 # execute script
-#set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=$months -v t=$t -f $gawk $logfile`
 set point = `gawk -v format=$format -v plotdata=$plotdata -v com=$com -v months=$months -v t=$t -v min_year=$min_year -v min_month=$min_month -v max_year=$max_year -v max_month=$max_month -v freq=$freq -f $gawk $logfile`
-
-
-#echo point = $point
-#cat $com
-#echo $plotdata
-#cat $plotdata
 
 # set up for screen or postscript
 if ($?s) then
@@ -333,7 +307,7 @@ else
   set out = "$pgm$ts$name"
 endif
 
-plotgen -f -nocat -color \
+@LIBEXECDIR@/plotgen -f -nocat -color \
   -point $point \
   -file $com \
   -$out_type $out

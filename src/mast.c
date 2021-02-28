@@ -1782,9 +1782,9 @@ void output_mast_xml(
   fprintf(out, "\t</sequences>\n");
   //the run time has to be printed last, or it wouldn't be the run time
   //as it has to be in the xml then it can't include the time to create the html
-  cycles = myclock();
+  cycles = mytime(0);
   fprintf(out, "\t<runtime host=\"%s\" when=\"%s\" cycles=\"%.0f\" seconds=\"%.3f\"/>\n",
-      hostname(), strtok(ctime(&(opts->start_time)),"\n"), cycles, cycles / CLOCKS_PER_SEC);
+      hostname(), strtok(ctime(&(opts->start_time)),"\n"), cycles, cycles/1E6);
   fprintf(out, "</mast>\n");
   rbtree_destroy(idx2pos);
   str_destroy(b, false);
@@ -2091,7 +2091,7 @@ int main(int argc, char *argv[])
   double **pv = NULL; // p-value tables for each motif 
   ARRAY_T *bgfreqs, *motif_bg; // background letter probability distribution 
 
-  (void) myclock(); // record CPU time 
+  (void) mytime(0); // initialize elapsed time
 
   process_arguments(argc, argv, &options);
 

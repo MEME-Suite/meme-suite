@@ -349,6 +349,7 @@
 	      <!--{bfile}-->
 		<!--{prefix}-->background<!--{/prefix}-->
 		<!--{enable_zero_order/}-->
+		<!--{enable_first_order/}-->
 		<!--{enable_high_order/}-->
 		<!--{enable_upload/}-->
 		<!--{selected}-->zero<!--{/selected}-->

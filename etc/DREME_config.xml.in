@@ -64,6 +64,7 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/dreme_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>
 

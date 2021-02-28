@@ -112,7 +112,7 @@ typedef struct evd_set {
   bool negatives_only;		// Distribution from synthetiic sequences.
   double min_e;				// Minimum Evalue.
   double sum_log_e;			// Sum log(Evalue < 1).
-  char msg[100];			// Success/failure message.
+  char msg[300];			// Success/failure message.
   EVD *evds;				// Array of distributions.
 } EVD_SET;
 

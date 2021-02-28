@@ -43,7 +43,7 @@ my $motif_db_dir = '@MEMEDB@/motif_databases';
 my $sequences;
 my @motifs;
 # Optional parameters
-my ($control_type, $control, $xalph_file, $bgfile, $bgformat,
+my ($control_type, $control, $xalph_file, $bgfile,
   $hit_lo_fraction, $evalue_report_threshold, $kmer);
 my $method = "fisher";
 my $scoring = "avg";
@@ -65,7 +65,6 @@ my $opts_ok = do {
   'scoring=s' => opt_choice(\$scoring, 'avg', 'max', 'sum', 'totalhits'),
   'hit-lo-fraction=f' => opt_number(\$hit_lo_fraction, '>', 0, '<=', 1),
   'evalue-report-threshold=f' => opt_number(\$evalue_report_threshold, '>', 0, '<=', 1e300),
-  'bgformat=s' => opt_choice(\$bgformat, '0', '1', '2'),
   'bgfile=s' => opt_uploaded(\$bgfile),
   'xalph=s' => opt_uploaded(\$xalph_file)
   );

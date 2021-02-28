@@ -26,7 +26,8 @@ SOURCE_CONFIG_FILES = \
   SPAMO_config.xml.in \
   STREME_config.xml.in \
   TGENE_config.xml.in \
-  TOMTOM_config.xml.in
+  TOMTOM_config.xml.in \
+  TOMTOM_SHORT_config.xml.in
 
 BUILT_CONFIG_FILES = \
   AME_$(VERSION).xml \
@@ -44,7 +45,8 @@ BUILT_CONFIG_FILES = \
   SPAMO_$(VERSION).xml \
   STREME_$(VERSION).xml \
   TGENE_$(VERSION).xml \
-  TOMTOM_$(VERSION).xml
+  TOMTOM_$(VERSION).xml \
+  TOMTOM_SHORT_$(VERSION).xml
 
 SOURCE_ETC_FILES = \
   ame_template.html.in \
@@ -122,6 +124,7 @@ NORMAL_ETC_FILES = \
   sea_template.css \
   sea_template.js \
   sea_doc.js \
+  set_maxtime.pl \
   simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \
@@ -181,8 +184,10 @@ BUILT_ETC_FILES = \
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@
 
+SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' -e 's%@drmaa_queue@%$(DRMAA_QUEUE)%' -e 's%@drmaa_queue_short@%$(DRMAA_QUEUE_SHORT)%' -e 's%@maxmemory@%$(MAXMEMORY)G%' -e 's%@maxmemory_short@%$(MAXMEMORY_SHORT)G%'
+
 %_$(VERSION).xml: %_config.xml.in
-	$(SED) -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' $? > $@
+	$(SED) $(SED_XML) $? | $(PERL) $(top_srcdir)/etc/set_maxtime.pl $(MAXTIME) $(MAXTIME_SHORT) > $@
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
 

@@ -241,7 +241,6 @@ libcommon_la_SOURCES = \
   xml-util.c \
   inputmultiseq.c \
   st_access.c \
-  st_clock.c \
   st_construct.c \
   st_dfs.c \
   st_mapfile.c \

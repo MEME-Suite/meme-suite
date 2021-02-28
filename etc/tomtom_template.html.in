@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>TOMTOM</title>
+    <title>Tomtom Results</title>
     <script src="tomtom_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -466,7 +466,7 @@
     <div id="program" class="bar">
       <div style="text-align:right;"><a href="#settings">Previous</a> <a href="#">Top</a></div>
       <div class="subsection">
-        <h5>TOMTOM version</h5>
+        <h5>Tomtom version</h5>
         <span id="version"></span> (Release date: <span id="release"></span>)
       </div>
       <div class="subsection" id="reference"> <script>print_citation("reference", "Tomtom");</script></div>

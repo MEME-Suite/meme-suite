@@ -58,6 +58,6 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 57	JASPAR2018_CORE_non-redundant.meme	MA0425.1	YGR067C	VCCCCDCNNNNNNN	14	506	2.8e-002	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0425.1
 58	JASPAR2018_CORE_non-redundant.meme	MA0204.1	Six4	TGAYAC	6	662	4.8e-002	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0204.1
 
-# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.3.0 released on Wed Nov 25 19:19:29 2020 -0800
-# The format of this file is described at http://meme-suite.org/doc/meme-chip-output-format.html
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.3.2 released on Fri Feb 5 17:50:07 2021 -0800
+# The format of this file is described at https://meme-suite.org/meme//doc/meme-chip-output-format.html
 # meme-chip -meme-p 6 -oc memechip_example_output_files -db JASPAR2018_CORE_non-redundant.meme Klf1.fna

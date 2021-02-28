@@ -30,6 +30,8 @@ public class MemeSuiteProperties {
   private int jobExpiry;
   private long quotaDuration;
   private int quotaCount;
+  private String drmaaQueue;
+  private String drmaaQueueShort;
   
   public MemeSuiteProperties() throws BackingStoreException {
     // load the properties file
@@ -48,6 +50,7 @@ public class MemeSuiteProperties {
     } catch (IllegalArgumentException e) {
       throw new BackingStoreException(e);
     }
+
     // get the version property
     if ((version = config.getProperty("version")) == null) {
       throw new BackingStoreException("The MEME Suite version string is " +
@@ -149,6 +152,9 @@ public class MemeSuiteProperties {
             "entry \"quota\".");
       }
     }
+    // Get the Queue properties
+    this.drmaaQueue = config.getProperty("drmaa_queue");
+    this.drmaaQueueShort = config.getProperty("drmaa_queue_short");
   }
 
   public String getVersion() {
@@ -228,5 +234,13 @@ public class MemeSuiteProperties {
 
   public long getQuotaDuration() {
     return quotaDuration;
+  }
+
+  public String getDrmaaQueue() {
+    return drmaaQueue;
+  }
+
+  public String getDrmaaQueueShort() {
+    return drmaaQueueShort;
   }
 }

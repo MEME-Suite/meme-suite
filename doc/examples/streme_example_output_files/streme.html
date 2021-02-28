@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>STREME</title>
+    <title>STREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.3.0",
-        "release": "Wed Nov 25 19:19:29 2020 -0800",
+        "version": "5.3.2",
+        "release": "Fri Feb 5 17:50:07 2021 -0800",
         "cmd": ["streme", "-oc", "streme_example_output_files", "-p", "Klf1.fna"],
         "options": {
           "strands": "both",
@@ -153,7 +153,7 @@
             "test_pvalue": "2.3e-009",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.7,
+            "elapsed_time": 3.9,
             "len": 15,
             "nsites": 325,
             "evalue": "2.3e-009",
@@ -194,7 +194,7 @@
             "test_pvalue": "3.0e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 15.5,
+            "elapsed_time": 16.8,
             "len": 10,
             "nsites": 43,
             "evalue": "3.0e-002",
@@ -230,7 +230,7 @@
             "test_pvalue": "4.5e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 8.2,
+            "elapsed_time": 9.0,
             "len": 12,
             "nsites": 336,
             "evalue": "4.5e-002",
@@ -268,7 +268,7 @@
             "test_pvalue": "4.7e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 12.2,
+            "elapsed_time": 13.2,
             "len": 10,
             "nsites": 378,
             "evalue": "4.7e-002",
@@ -304,7 +304,7 @@
             "test_pvalue": "2.2e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 19.1,
+            "elapsed_time": 20.7,
             "len": 13,
             "nsites": 361,
             "evalue": "2.2e-001",
@@ -343,7 +343,7 @@
             "test_pvalue": "6.0e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 22.1,
+            "elapsed_time": 23.8,
             "len": 9,
             "nsites": 165,
             "evalue": "6.0e-001",
@@ -378,7 +378,7 @@
             "test_pvalue": "1.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 25.3,
+            "elapsed_time": 27.2,
             "len": 13,
             "nsites": 34,
             "evalue": "1.0e+000",
@@ -402,12 +402,12 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 25.52
+          "cpu": 27.47
         }
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -6253,7 +6253,7 @@ tbody.collapsed *.less {
               <div id="outpop_pnl_1">
                 <h4 class="compact">Submit to program</h4>
                 <table id="programs" class="programs">
-                  <tr class="dna_only">
+                  <tr>
                     <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
                     <td><label for="submit_tomtom">Tomtom</label></td>
                     <td><label for="submit_tomtom">Find similar motifs in
@@ -6374,9 +6374,9 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org/doc/streme.html">http://meme-suite.org/doc/streme.html</a>. <br />
+        <a href="https://meme-suite.org/meme/doc/streme.html">https://meme-suite.org/meme/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
-        <a href="http://meme-suite.org">http://meme-suite.org</a>.
+        <a href="https://meme-suite.org">https://meme-suite.org</a>.
       </p>
       <p>
         If you use STREME in your research please cite the following paper:<br />
@@ -6564,7 +6564,7 @@ tbody.collapsed *.less {
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
           "The total length of the sequence set(s) was not limited." : 
-          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(1) + ".";
+          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(3) + ".";
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
           data.options.patience + " consecutive motifs." : "No maximum <i>p</i>-value.";
         $("opt_stop_nmotifs").innerHTML = typeof(data.options.stop.nmotifs) == "number" ? data.options.stop.nmotifs : "No maximum number of motifs.";

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>T-Gene</title>
+    <title>T-Gene Results</title>
     <script src="tgene_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

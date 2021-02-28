@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>STREME</title>
+    <title>STREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.3.0",
-        "release": "Wed Nov 25 19:19:29 2020 -0800",
+        "version": "5.3.2",
+        "release": "Fri Feb 5 17:50:07 2021 -0800",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
           "results/streme8", "-objfun", "de", "-hofract", "0.2", "-kmer", "2",
@@ -216,7 +216,7 @@
             "test_pvalue": "7.4e-011",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 11.2,
+            "elapsed_time": 10.8,
             "len": 12,
             "nsites": 222,
             "evalue": "7.4e-011",
@@ -291,7 +291,7 @@
             "test_pvalue": "4.1e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 22.0,
+            "elapsed_time": 21.4,
             "len": 9,
             "nsites": 1040,
             "evalue": "4.1e-010",
@@ -339,12 +339,12 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 22.64
+          "cpu": 22.06
         }
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -6190,7 +6190,7 @@ tbody.collapsed *.less {
               <div id="outpop_pnl_1">
                 <h4 class="compact">Submit to program</h4>
                 <table id="programs" class="programs">
-                  <tr class="dna_only">
+                  <tr>
                     <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
                     <td><label for="submit_tomtom">Tomtom</label></td>
                     <td><label for="submit_tomtom">Find similar motifs in
@@ -6311,9 +6311,9 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        <a href="https://meme-suite.org/meme/doc/streme.html">https://meme-suite.org/meme/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
-        <a href="http://meme-suite.org">http://meme-suite.org</a>.
+        <a href="https://meme-suite.org">https://meme-suite.org</a>.
       </p>
       <p>
         If you use STREME in your research please cite the following paper:<br />
@@ -6501,7 +6501,7 @@ tbody.collapsed *.less {
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
           "The total length of the sequence set(s) was not limited." : 
-          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(1) + ".";
+          "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(3) + ".";
         $("opt_stop_pvalue").innerHTML = typeof(data.options.stop.pvt) !== "undefined" ? "Stop when the p-value is greater than " + data.options.stop.pvt + " for " + 
           data.options.patience + " consecutive motifs." : "No maximum <i>p</i>-value.";
         $("opt_stop_nmotifs").innerHTML = typeof(data.options.stop.nmotifs) == "number" ? data.options.stop.nmotifs : "No maximum number of motifs.";

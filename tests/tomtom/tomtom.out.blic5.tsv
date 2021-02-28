@@ -11,6 +11,6 @@ V_CMYB_01	V_VMYB_01	-6	1.13436e-05	5.67178e-05	5.67178e-05	10	CCCAACGGCGGTTGGGGG
 V_CMYB_01	V_E47_01	-4	0.169475	0.847377	0.423688	14	CCCAACGGCGGTTGGGGG	ACGGCAGGTGTCCCC	+
 V_AP4_01	V_VMYB_01	-3	0.000576524	0.00288262	0.00312666	10	AGAACCAGCTGCGGTCAG	TTCCGTTATT	-
 
-# Tomtom (Motif Comparison Tool): Version 5.0.1 compiled on Jul  5 2018 at 13:29:13
-# The format of this file is described at http://meme-suite.org/doc/tomtom-output-format.html.
+# Tomtom (Motif Comparison Tool): Version 5.3.2 compiled on Feb  5 2021 at 18:21:12
+# The format of this file is described at https://meme-suite.org/meme/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -dist blic5 -oc results/tomtom8 -incomplete-scores common/sample.meme common/sample.meme

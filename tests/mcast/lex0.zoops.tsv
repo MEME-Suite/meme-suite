@@ -14,6 +14,6 @@ cluster-3	colicin-ia	99	118	12.6379	0.53772	7.528	0.56508	TACTGTATATGTATCCATAT
 cluster-4	colicin-ib	99	118	12.6379	0.55357	7.75	0.56508	TACTGTATATGTATCCATAT
 cluster-2	colicin-e1	97	116	12.2975	0.56508	7.9111	0.56508	TGCTGTATATAAAACCAGTG
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.0.5 compiled on Jul  2 2019 at 18:43:27
-# The format of this file is described at http://meme-suite.org/doc/mcast-output-format.html.
-# mcast -oc results/mcast1 meme/meme.lex0.zoops.txt common/lex0.s
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.3.2 compiled on Feb  5 2021 at 18:20:38
+# The format of this file is described at https://meme-suite.org/meme/doc/mcast-output-format.html.
+# mcast -oc results/mcast1 /Users/t.bailey/meme_git/meme/tests/meme/meme.lex0.zoops.txt common/lex0.s

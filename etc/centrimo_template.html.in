@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>CentriMo</title>
+    <title>CentriMo Results</title>
     <script src="centrimo_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
