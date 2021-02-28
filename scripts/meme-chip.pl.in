@@ -58,7 +58,7 @@ meme-chip [options] <primary sequence file>
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
-  -fdesc            <file>  : file containing plain text description of the job
+  -dfile            <file>  : file containing plain text description of the job
   -old-clustering           : pick cluster seed motifs based only on significance;
                               default: preferentially select discovered motifs as
                               clustering seeds even if there is a library motif
@@ -296,7 +296,7 @@ sub arguments {
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
     'desc=s'          => \$options->{DESCRIPTION},
-    'fdesc=s'         => # slurp the description into a scalar
+    'dfile|fdesc=s'    => # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
       open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
@@ -990,7 +990,7 @@ sub streme {
   
   # try to give STREME 60 seconds to finish before the timeout
   push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
-  push(@args, '-kmer', $opts->{ORDER}+1);
+  push(@args, '-order', $opts->{ORDER});
   push(@args, '-pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
   push(@args, '-nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
 

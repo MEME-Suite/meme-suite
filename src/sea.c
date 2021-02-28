@@ -58,8 +58,10 @@ static void usage(char *format, ...) {
     "                              repeated; default: all motifs are used\n"
     "     --ethresh <thresh>       E-value threshold for reporting enriched motifs;\n"
     "                              default: %g\n"
-    "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
+    "     --desc <desc>            include this description text in HTML\n"
+    "     --dfile <dfile>          include contents of this description file in HTML,\n"
     "     --version                print the program version and exit\n"
+    "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
     "\n"
     ;
   if (format) {
@@ -83,7 +85,7 @@ static void usage(char *format, ...) {
 enum Opts {
   OPT_M, OPT_P, OPT_N, OPT_ORDER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_XALPH, OPT_BFILE, OPT_PSEUDOCOUNT, OPT_INC, OPT_EXC,
-  OPT_HOFRACT, OPT_SEED, OPT_ETHRESH, OPT_VERBOSITY, OPT_VERSION
+  OPT_HOFRACT, OPT_SEED, OPT_ETHRESH, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION
 };
 
 /***********************************************************************
@@ -108,6 +110,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"inc", required_argument, NULL, OPT_INC},
     {"exc", required_argument, NULL, OPT_EXC},
     {"ethresh", required_argument, NULL, OPT_ETHRESH},
+    {"desc", required_argument, NULL, OPT_DESC},
+    {"dfile", required_argument, NULL, OPT_DFILE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -135,6 +139,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->include_patterns = arraylst_create();
   options->exclude_patterns = arraylst_create();
   options->ethresh = DEFAULT_SEA_ETHRESH;
+  options->description = NULL;
+  options->dfile = NULL;
 
   // Process arguments.
   while (1) {
@@ -198,6 +204,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_ETHRESH:
         options->ethresh = atof(optarg);
         break;
+      case OPT_DESC:
+        options->description = optarg;
+        break;
+      case OPT_DFILE:
+        options->dfile = optarg;
+        break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
         break;
@@ -228,6 +240,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   if (arraylst_size(options->motif_sources) == 0) {
     usage("You must provide at least one motif file using --m.");
   }
+  // Get the contents of the description file.
+  if (options->dfile) options->description = get_description_file(options->dfile);
   // Check the verbosity level.
   if (verbosity < 1 || verbosity > 5) {
     usage("The verbosity level must be in the range [1, ..., 5]. verbosity = %d", verbosity);
@@ -488,6 +502,7 @@ static void output_results(
     jsonwr_str_prop(json_output, "revision", REVISION);
     jsonwr_str_prop(json_output, "release", ARCHIVE_DATE);
     jsonwr_str_prop(json_output, "program", "SEA");
+    if (options->description) jsonwr_str_prop(json_output, "description", options->description);
     jsonwr_args_prop(json_output, "cmd", argc, argv);
 
     // options

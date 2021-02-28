@@ -1,6 +1,5 @@
 #!@WHICHPERL@
 
-my $DEFAULT_ORDER = 2;
 my $DEFAULT_MINW = 6;
 my $DEFAULT_MAXW = 15;
 my $DEFAULT_GROUP_THRESH = 0.05;
@@ -31,10 +30,11 @@ xstreme [options] <primary sequence file>
                               default: control sequences will be created by shuffling
 			      the primary sequences for STREME and SEA, and a background
 			      file for MEME will be created from the primary sequences
-  -order            <ord>   : the order of the shuffling for creating negative sequences
-			      (preserve k-mers where k=ord+1) and the order of the
-			      Markov background model to create if none given
-                              default: $DEFAULT_ORDER 
+  -order            <ord>   : the Markov order of the shuffling for creating negative sequences
+			      (preserve k-mers where k=ord+1), and the order of the
+			      Markov background model to create if none given;
+			      <ord> must be in the range: [0,..,4];
+                              default: 2 (DNA and RNA), 0 (Protein and Custom alphabets)
   -bfile            <path>  : background file to use with MEME; overrides creating of the
 			      MEME background file described under -neg
   -dna                        set the alphabet to DNA; this is the default
@@ -54,7 +54,7 @@ xstreme [options] <primary sequence file>
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
-  -fdesc            <file>  : file containing plain text description of the job
+  -dfile            <file>  : file containing plain text description of the job
   -noecho                   : don't echo the commands run
   -help                     : display this help message
   -version                  : print the version and exit
@@ -239,7 +239,7 @@ sub arguments {
     CLOBBER => 1, OUT_DIR => 'xstreme_out',
     DESCRIPTION => undef, SEED => 1,
     NEG_SEQS => undef, ALPH_NAME => 'DNA', ALPH_FILE => undef, XALPH => 0,
-    BFILE => undef, ORDER => $DEFAULT_ORDER, GROUP_WEAK_THRESH => undef,
+    BFILE => undef, ORDER => undef, GROUP_WEAK_THRESH => undef,
     GROUP_THRESH => $DEFAULT_GROUP_THRESH, FILTER_THRESH => $DEFAULT_FILTER_THRESH, 
     TIME => undef,
     MINW => undef, MAXW => undef, MEME_MOD => 'zoops', 
@@ -270,7 +270,7 @@ sub arguments {
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
     'desc=s'          => \$options->{DESCRIPTION},
-    'fdesc=s'         => # slurp the description into a scalar
+    'dfile|fdesc=s'   => # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
       open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
@@ -372,8 +372,20 @@ sub arguments {
     push(@errors, "Value \"$options->{TIME}\" invalid for option time (must be >= 1)");
   }
   # check background Markov order
-  if ($options->{ORDER} < 0) {
-    push(@errors, "Value \"$options->{ORDER}\" invalid for option order (must be >= 0)");
+  if (defined($options->{ORDER})) {
+    if ($options->{ORDER} < 0) {
+      push(@errors, "Value \"$options->{ORDER}\" invalid for option order (must be >= 0)");
+    } elsif ($options->{ORDER} > 4) {
+      push(@errors, "Value \"$options->{ORDER}\" invalid for option order (must be <= 4)");
+    }
+  } else {
+    if (defined($options->{ALPH_FILE}) || $options->{ALPH_NAME} eq 'PROTEIN') {
+      # Protein or Custom alphabet
+      $options->{ORDER} = 0;
+    } else {
+      # DNA or RNA
+      $options->{ORDER} = 2;
+    }
   }
   # check meme mode
   if ($options->{MEME_MOD} !~ m/^(oops|zoops|anr)$/) {

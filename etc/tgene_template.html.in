@@ -10,6 +10,7 @@
     <script src="simple-shared-doc.js"></script>
     <script src="tgene_template.js"></script>
     <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="tgene_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -176,30 +177,12 @@
     <script>
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
+    <!-- description -->
+    <!-- write out the job description -->
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.job_description);</script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
-      <span id="ins_desc"></span>
-      <!-- write out the job description -->
-      <script>
-        if (data['description']) {
-          var node = $("ins_desc");
-          while (node.firstChild) node.removeChild(node.firstChild);
-          var header = document.createElement("h4");
-          header.id = "description";
-          header.appendChild(document.createTextNode("Description"));
-          node.appendChild(header);
-          var paragraphs = data['description'].split("\n\n");
-          for (var i = 0; i < paragraphs.length; i++) {
-            var p = document.createElement("p");
-            var lines = paragraphs[i].split("\n");
-            for (var j = 0; j < lines.length; j++) {
-              if (j != 0) p.appendChild(document.createElement('br'));
-              p.appendChild(document.createTextNode(lines[j]));
-            }
-            node.appendChild(p);
-          }
-        }
-      </script>
       <div>
         <div style="float:left; width:70%">
           <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)

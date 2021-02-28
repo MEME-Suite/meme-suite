@@ -376,29 +376,9 @@
 		0
               </td>
             </tr>
-            <tr>
-              <td class="popt">--desc</td>
-              <td><span class="pdat">text</span></td>
-              <td>
-		Plain text description of this run of T-Gene, which is
-		included in the HTML output file.
-	      </td>
-              <td>
-		No description is included in the HTML output file.
-              </td>
-            </tr>
-            <tr>
-              <td class="popt">--fdesc</td>
-              <td><span class="pdat">file</span></td>
-              <td>
-		A plain text file containing a description of this run of T-Gene.
-		This text will be included in the HTML output file.
-	      </td>
-              <td>
-		No description is included in the HTML output file.
-              </td>
-            </tr>
             <script>
+              wropt("all-desc", {"ddash": true});
+              wropt("all-dfile", {"ddash": true});
 	      wropt("all-verbosity", {"ddash": true});
 	      wropt("all-help", {"ddash": true});
 	      wropt("all-version", {"ddash": true});

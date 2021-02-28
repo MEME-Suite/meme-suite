@@ -377,7 +377,7 @@
         $("ins_pos_seq_count").innerHTML = data.train_positives.count + data.test_positives.count;
         $("ins_pos_total_size").innerHTML = data.train_positives.positions + data.test_positives.positions;
 	if (data.train_negatives.from == "shuffled") {
-	  $("ins_neg_seq_source").innerHTML = data.options.kmer + "-Order Shuffled Positive Sequences";
+	  $("ins_neg_seq_source").innerHTML = data.background.order + "-Order Shuffled Positive Sequences";
 	} else if (data.train_negatives.from == "file") {
 	  $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
         }

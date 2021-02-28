@@ -41,7 +41,7 @@ public class Streme extends SubmitJob<Streme.Data> {
     public Integer maxw;
     public double pvt;
     public Integer nMotifs;
-    public Integer kmer;
+    public Integer order;
     public boolean rna;
 
     @Override
@@ -54,7 +54,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       out.property("maxw", maxw);
       if (pvt > 0) out.property("pvt", pvt);
       if (nMotifs != null) out.property("nMotifs", nMotifs);
-      if (kmer != null) out.property("kmer", kmer);
+      if (order != null) out.property("order", order);
       out.property("rna", rna);
       out.endObject();
     }
@@ -90,7 +90,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       addArgs(args, "-minw", minw, "-maxw", maxw);
       if (pvt > 0) addArgs(args, "-pvt", pvt);
       if (nMotifs != null) addArgs(args, "-nmotifs", nMotifs);
-      if (kmer != null) addArgs(args, "-kmer", kmer);
+      if (order != null) addArgs(args, "-order", order);
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
       addArgs(args, posSeq.getName());
       return args.toString();
@@ -222,8 +222,8 @@ public class Streme extends SubmitJob<Streme.Data> {
 	data.pvt = paramNumber(feedback, "<i>P</i>-value threshold", request,
           "pvt", 0.0, 0.5, 0.05);
       }
-      if (paramBool(request, "kmer_enable")) {
-        data.kmer = paramInteger(feedback, "Size of k", request, "kmer", 1, null, 1);
+      if (paramBool(request, "order_enable")) {
+        data.order = paramInteger(feedback, "Markov order", request, "order", 0, 4, 0);
       }
       // convert DNA to RNA
       data.rna = paramBool(request, "rna");

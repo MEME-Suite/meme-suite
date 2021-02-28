@@ -47,7 +47,7 @@ function options_changed() {
   if (!/^\s*15\s*$/.test($("maxw").value)) return true;
   if (!$("enable_pvt").checked) return true;
   if (!/^\s*0\.05\s*$/.test($("pvt").value)) return true;
-  if ($("kmer_enable").checked) return true;
+  if ($("order_enable").checked) return true;
   return false;
 }
 
@@ -59,9 +59,9 @@ function options_reset(evt) {
   $("pvt").disabled = false;
   $("nmotifs").value = 10;
   $("nmotifs").disabled = true;
-  $("kmer_enable").checked = false;
-  $("kmer").value = 1;
-  $("kmer").disabled = true;
+  $("order_enable").checked = false;
+  $("order").value = 0;
+  $("order").disabled = true;
 }
 
 function fix_reset() {

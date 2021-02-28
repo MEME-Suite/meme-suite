@@ -844,3 +844,50 @@ char *get_single_letter_consensus(
 
   return(motif_id);
 } // get_single_letter_consensus
+
+//
+// Read the contents of a description file.
+//
+char *get_description_file(
+  char *filename			// name of description file
+) {
+  int i, j;
+  FILE *dfile = NULL;
+  char *description = NULL;
+
+  if ((dfile = fopen(filename, "r")) == NULL) {
+    fprintf(stderr, "WARNING: Unable to open description file \"%s\" for reading.\n", filename);
+    exit(EXIT_FAILURE);
+  } else {
+    char *text = malloc(502);			// Room for 500 characters.
+    description = malloc(502);			// Room for 500 characters.
+    int nread = fread(text, sizeof(char), 500, dfile);        // Read up to 500 char.
+    char *c = description;
+    // Convert to Unix newlines and condense multiple newlines.
+    char old_c = '\0';
+    int n_newlines = 0;
+    for (i=0, j=0; i<nread; i++) {
+      char c = text[i];
+      old_c = (j==0) ? '\0' : description[j-1];
+      // convert Microsoft \r\n to Unix \n.
+      if (c == '\r') {
+	description[j++] = '\n';		// convert '\r' to '\n'
+        n_newlines++;
+      } else if (c == '\n') {
+        if (old_c != '\r') {			// condense \r\n
+	  description[j++] = '\n';
+	  n_newlines++;
+        }
+      } else {
+	description[j++] = c;
+        n_newlines = 0;
+      }
+      if (n_newlines > 2) j--;			// condense more than 2 newlines
+    }
+    // Remove trailing newline.
+    if (j > 0 && description[j-1] == '\n') j--;
+    description[j] = '\0';   // Null terminate string.
+    free(text);
+  }
+  return(description);
+} // get_description_file

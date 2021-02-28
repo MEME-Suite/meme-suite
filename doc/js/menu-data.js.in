@@ -38,7 +38,7 @@ MemeMenu.blurbs = {
 
   "dreme": "<dfn>DREME (deprecated; please consider using <em>STREME</em> instead)</dfn> discovers <em>short</em>, <em>ungapped</em> motifs (recurring, fixed-length patterns) that are <em>relatively</em> enriched in your sequences compared with shuffled sequences or your control sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/dreme_example_output_files/dreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/dreme.html?man_type=web\">Manual</a> or this <a href=\"../doc/dreme-tutorial.html\">Tutorial</a> for more information.</span>  <footer><br><br>DREME (Discriminative Regular Expression Motif Elicitation) finds relatively short motifs (up to 8 positions) fast. The input to DREME is one or two sets of sequences.  The control sequences should be approximately the same length as the primary sequences. If you do not provide a control set, the program shuffles the primary set to provide a control set. The program uses Fisher's Exact Test to determine significance of each motif found in the positive set as compared with its representation in the control set, using a significance threshold that may be set on the command line.<br><br>DREME achieves its high speed by restricting its search to regular expressions based on the symbols available in the alphabet, and by using a heuristic estimate of generalized motifs' statistical significance.  <br><br><b>Note:</b> DREME ignores sequence positions that contain ambiguous characters.</footer>",
 
-  "memechip": "<dfn>MEME-ChIP</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on LARGE sets of (typically <em>nucleotide</em>) sequences such as those identified by ChIP-seq or CLIP-seq experiments<span class=\"sample_output\"> (<a href=\"../doc/examples/memechip_example_output_files/meme-chip.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. <em>Note: The input sequences should be centered on a 100 character region expected to contain motifs.</em><span class=\"manual_link\"> See this <a href=\"../doc/meme-chip.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>MEME-ChIP can: <ol> <li>discover novel DNA-binding motifs in the <b>central regions</b> (100 characters by default) of the input sequences (with MEME and STREME),</li> <li>determine which motifs are most centrally enriched (with CentriMo),</li> <li>analyze them for similarity to known binding motifs (with Tomtom), and</li> <li>automatically group significant motifs by similarity,</li><li>perform a motif spacing analysis (with SpaMo), and,</li><li>create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that MEME-ChIP is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
+  "memechip": "<dfn>MEME-ChIP</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites tend to be <em>centrally</em> located, such as ChIP-seq peaks<span class=\"sample_output\"> (<a href=\"../doc/examples/memechip_example_output_files/meme-chip.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences should be <em>centered</em> on a <em>100 character region</em> expected to contain motifs, and each sequence should ideally be around <em>500 letters</em> long. </em><span class=\"manual_link\"> See this <a href=\"../doc/meme-chip.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>MEME-ChIP will: <ol> <li>Discover novel motifs in the <b>central regions</b> (100 characters by default) of the input sequences (with MEME and STREME).</li><li>Determine which motifs are most centrally enriched (with CentriMo).</li><li>Analyze them for similarity to known motifs (with Tomtom).</li><li>Group significant motifs by similarity.</li><li>Perform a motif spacing analysis (with SpaMo).</li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that MEME-ChIP is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
 
   "glam2": "<dfn>GLAM2</dfn> discovers novel, <em>gapped</em> motifs (recurring, variable-length patterns) in your <em>DNA</em> or <em>protein</em> sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/glam2_example_output_files/glam2.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/At.faa'>sequences</a>)</span>.<span class=\"manual_link\"> See this <a href=\"../doc/glam2.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>GLAM2 is a program for finding motifs in sequences, typically amino-acid or nucleotide sequences. The main innovation of GLAM2 is that it allows insertions and deletions in motifs.  <br><br>GLAM2 is a child of <a href=\"http://zlab.bu.edu/glam/\">GLAM</a> and a sibling of <a href=\"http://www.ncbi.nlm.nih.gov/CBBresearch/Spouge/html.ncbi/index/software.html#7\">A-GLAM</a>.  'GLAM' previously to stood for 'Gapless Local Alignment of Multiple sequences', but it now stands for 'Gapped Local Alignment of Motifs'.  <br><br>GLAM2 uses a <a href=\"http://en.wikipedia.org/wiki/Simulated_annealing\">simulated annealing</a> algorithm, with a temperature parameter. At high temperatures, GLAM2 only slightly favors changes that increase the alignment's score, and at low temperatures it strongly favors such changes. Thus, at high temperatures the score will be optimized too slowly, but at low temperatures the algorithm will get frozen in a local optimum. The strategy, then, is to start with a high temperature and reduce it as slowly as possible.  <br><br>Refer to the <a href=\"glam2_tut.html\">GLAM2 tutorial</a>, which uses the command-line version of GLAM2, if you need more information.</footer>",
 
@@ -63,6 +63,8 @@ MemeMenu.blurbs = {
   "glam2scan": "<dfn>GLAM2Scan</dfn> searches sequences for matches to gapped <em>DNA</em> or <em>protein</em> GLAM2 motifs<span class=\"sample_output\"> (<a href=\"../doc/examples/glam2scan_example_output_files/glam2scan.html\">sample output</a> for <a href='@SITE_URL@/doc/examples/example-datasets/At.glam2'>GLAM2 motif</a> and <a href='@SITE_URL@/doc/examples/example-datasets/At.faa'>sequences</a>)</span>.<span class='manual_link'> See this <a href=\"../doc/glam2scan.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>GLAM2Scan finds matches, in a set of sequences, to motifs discovered by GLAM2. Each match receives a score, indicating how well it fits the motif.  The GLAM2 motifs may be in either plain text (<code>glam2.txt</code>) or HTML (<code>glam2.html</code>) format.</footer>",
 
   "tomtom": "<dfn>Tomtom</dfn> compares one or more motifs against a database of known motifs (e.g., JASPAR). Tomtom will rank the motifs in the database and produce an alignment for each significant match<span class=\"sample_output\"> (<a href=\"../doc/examples/tomtom_example_output_files/tomtom.html\">sample output</a> for <a href='@SITE_URL@/doc/examples/example-datasets/STRGGTCAN.meme'>motif</a> and JASPAR CORE 2014 database)</span>.<span class='manual_link'> See this <a href=\"../doc/tomtom.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>Tomtom searches one or more query motifs against one or more databases of target motifs (and their reverse complements when applicable), and reports for each query a list of target motifs, ranked by <i>p</i>-value.  The <i>E</i>-value and the <i>q</i>-value of each match is also reported.  The <i>q</i>-value is the minimal false discovery rate at which the observed similarity would be deemed significant.  The output contains results for each query, in the order that the queries appear in the input file.  <br><br>The web version of Tomtom provides a large number of target motif databases, or you can upload your own motifs in <a href=meme-format.html>MEME Motif Format</a>, or enter them by typing in many additional formats.  <br><br>For a given pair of motifs, the program considers all offsets between the motifs, while requiring a minimum number of overlapping positions. For a given offset, each overlapping position is scored using one of seven column similarity functions defined below. Columns in the query motif that don't overlap the target motif are assigned a score equal to the median score of the set of random matches to that column. <br><br>In order to compute the scores, Tomtom needs to know the frequencies of the letters of the sequence alphabet in the database being searched (the 'background' letter frequencies). By default, the background letter frequencies included in the query motif file are used. The scores of columns that overlap for a given offset are summed. This summed score is then converted to a <i>p</i>-value. The reported <i>p</i>-value is the minimal <i>p</i>-value over all possible offsets.  To compensate for multiple testing, each reported <i>p</i>-value is converted to an <i>E</i>-value by multiplying it by twice the number of target motifs.  As a second type of multiple-testing correction, <i>q</i>-values for each match are computed from the set of <i>p</i>-values and reported.</footer>",
+
+"xstreme": "<dfn>XSTREME</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites can be <em>anywhere</em> in the sequences <span class=\"sample_output\">(<a href=\"../doc/examples/xstreme_example_output_files/xstreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences may be of <em>any length</em>, and their lengths may <em>vary</em>.  <footer><br><br>XSTREME will: <ol> <li>Discover novel motifs in the input sequences (with MEME and STREME).</li> <li>Determine which motifs are most enriched (with SEA).</li> <li>Analyze them for similarity to known motifs (with Tomtom).</li> <li>Group significant motifs by similarity.</li> </li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that XSTREME is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
 
   "annotated_sequences": "The MEME Suite <dfn>Motif Scanning</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the motif scanning tools under <dfn>Motif Scanning</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
 
@@ -110,6 +112,11 @@ MemeMenu.data = {
           "url": "tools/streme",
           "server": true
         }, {
+          "title": "XSTREME",
+          "info": MemeMenu.blurbs["xstreme"],
+          "url": "tools/xstreme",
+          "server": true
+        }, {
           "title": "MEME-ChIP",
           "info": MemeMenu.blurbs["memechip"],
           "url": "tools/meme-chip",
@@ -145,6 +152,11 @@ MemeMenu.data = {
           "title": "AME",
           "info": MemeMenu.blurbs["ame"],
           "url": "tools/ame",
+          "server": true
+        }, {
+          "title": "SEA",
+          "info": MemeMenu.blurbs["sea"],
+          "url": "tools/sea",
           "server": true
         }, {
           "title": "SpaMo",
@@ -229,6 +241,10 @@ MemeMenu.data = {
           "info": "Read documentation on using STREME.",
           "url": "doc/streme.html"
         }, {
+          "title": "XSTREME",
+          "info": "Read documentation on using XSTREME.",
+          "url": "doc/xstreme.html"
+        }, {
           "title": "MEME-ChIP",
           "info": "Read documentation on using MEME-ChIP.",
           "url": "doc/meme-chip.html"
@@ -255,6 +271,10 @@ MemeMenu.data = {
           "title": "AME",
           "info": "Read documentation on using AME.",
           "url": "doc/ame.html"
+        }, {
+          "title": "SEA",
+          "info": "Read documentation on using SEA.",
+          "url": "doc/sea.html"
         }, {
           "title": "SpaMo",
           "info": "Read documentation on using SpaMo.",
@@ -311,14 +331,9 @@ MemeMenu.data = {
           "info": "Learn how to use CentriMo to perform positional motif enrichment analysis on a set of sequences.",
           "url": "doc/centrimo-tutorial.html"
         }, {
-          "title": "T-Gene",
-          "info": "Learn how to use T-Gene to predict regulatory links between regulatory elements and genes.",
-          "url": "doc/tgene-tutorial.html"
-        }, {
           "title": "DREME (deprecated)",
           "info": "Learn how to use DREME to find short nucleotide motifs.",
           "url": "doc/dreme-tutorial.html"
-          //TODO write article
         }, {
           "title": "FIMO",
           "info": "Learn how to use FIMO to find individual matches to each of your motifs in a set of sequences.",
@@ -337,11 +352,15 @@ MemeMenu.data = {
           "info": "Learn how to analyze large DNA or RNA datasets using MEME-ChIP. It can analyze peak regions identified by ChIP-seq, cross-linking sites identified by CLIP-seq and related assays, as well as sets of genomic regions selected using other criteria. MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering, providing a comprehensive picture of the DNA or RNA motifs that are enriched in the input sequences.",
           "url": "http://www.nature.com/nprot/journal/v9/n6/full/nprot.2014.083.html",
           "absolute": true
-        }/*, {
-          "title": "Scan a genome",
-          "info": "This article will tell you how to scan genome-sized sequence sets."
-          //TODO write article
-        }*/
+        }, {
+          "title": "STREME",
+          "info": "Learn how to use STREME to discover motifs that are enriched in the primary dataset that you provide. (If you have fewer than 50 sequences, MEME may work better than STREME.)  STREME accepts sets of sequences in the DNA, RNA, Protein alphabets, or in a custom alphabet designed by you. You can also use STREME to discover motifs that are enriched in the primary dataset relative to a second (control) dataset that you provide.",
+          "url": "doc/streme-tutorial.html"
+        }, {
+          "title": "T-Gene",
+          "info": "Learn how to use T-Gene to predict regulatory links between regulatory elements and genes.",
+          "url": "doc/tgene-tutorial.html"
+        }
       ]
     }, {
       "title": "Sample Outputs",
@@ -358,6 +377,10 @@ MemeMenu.data = {
           "title": "STREME Sample",
           "info": "See sample output from STREME.",
           "url": "doc/examples/streme_example_output_files/streme.html"
+        }, {
+          "title": "XSTREME Sample",
+          "info": "See sample output from XSTREME.",
+          "url": "doc/examples/xstreme_example_output_files/xstreme.html"
         }, {
           "title": "MEME-ChIP Sample",
           "info": "See sample output from MEME-ChIP.",
@@ -385,6 +408,10 @@ MemeMenu.data = {
           "title": "AME Sample",
           "info": "See sample output from AME.",
           "url": "doc/examples/ame_example_output_files/ame.html"
+        }, {
+          "title": "SEA Sample",
+          "info": "See sample output from SEA.",
+          "url": "doc/examples/sea_example_output_files/sea.html"
         }, {
           "title": "SpaMo Sample",
           "info": "See sample output from SpaMo",
@@ -449,6 +476,10 @@ MemeMenu.data = {
           "info": "AME produces an HTML results file, a TSV results file, and a TSV file containing the names of all sequences classified as 'positive'.",
           "url": "doc/ame-output-format.html"
         }, {
+          "title": "SEA output formats",
+          "info": "SEA produces an HTML results file, and a TSV results file.",
+          "url": "doc/ame-output-format.html"
+        }, {
           "title": "CentriMo output formats",
           "info": "CentriMo produces an HTML results file, a TSV results file, and a text file (suitable for plotting) of the number of sites in each window for each motif.",
           "url": "doc/centrimo-output-format.html"
@@ -478,12 +509,16 @@ MemeMenu.data = {
           "url": "doc/spamo-output-format.html"
         }, {
           "title": "T-Gene output formats",
-          "info": "Tomtom produces an HTML results file, a Gene Targets TSV file, a Gene Elements TSV file, a TSS Targets TSV file, a TSS Elements TSV file and a Links TSV file.",
+          "info": "T-Gene produces an HTML results file, a Gene Targets TSV file, a Gene Elements TSV file, a TSS Targets TSV file, a TSS Elements TSV file and a Links TSV file.",
           "url": "doc/tgene-output-format.html"
         }, {
           "title": "Tomtom output formats",
-          "info": "Tomtom produces an HTML results file, a TSV results file and a XML file containing all the significant matches for each motif.",
+          "info": "Tomtom produces an HTML results file, a TSV results file, and a XML file containing all the significant matches for each motif.",
           "url": "doc/tomtom-output-format.html"
+        }, {
+          "title": "XSTREME output formats",
+          "info": "XSTREME produces an HTML results file, a TSV file containing a summary of its results, and a file containing all non-redundant, <i>ab initio</i> motifs discovered by XSTREME in MEME motif format.",
+          "url": "doc/xstreme-output-format.html"
         }, {
           "title": "Peptide-Spectrum Match",
           "info": "Peptides identified from tandem mass spectra.",

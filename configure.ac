@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[5.3.0])
+AC_INIT([meme],[5.4.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -59,22 +59,22 @@ AC_CONFIG_LINKS([ \
  etc/new_icon.png:etc/new_icon.png \
  etc/prior30.plib:etc/prior30.plib \
  etc/sea_doc.js:etc/sea_doc.js \
- etc/sea_template.js:etc/sea_template.js \
  etc/sea_icon.png:etc/sea_icon.png \
  etc/sea_template.css:etc/sea_template.css \
+ etc/sea_template.js:etc/sea_template.js \
  etc/spamo_icon.png:etc/spamo_icon.png \
  etc/spamo_template.css:etc/spamo_template.css \
- etc/streme_template.js:etc/streme_template.js \
  etc/streme_icon.png:etc/streme_icon.png \
  etc/streme_template.css:etc/streme_template.css \
+ etc/streme_template.js:etc/streme_template.js \
  etc/template.eps:etc/template.eps \
  etc/tomtom_template.css:etc/tomtom_template.css \
  etc/tomtom_template.js:etc/tomtom_template.js \
  etc/tomtom_icon.png:etc/tomtom_icon.png \
  etc/xstreme_doc.js:etc/xstreme_doc.js \
- etc/xstreme_template.js:etc/xstreme_template.js \
  etc/xstreme_icon.png:etc/xstreme_icon.png \
  etc/xstreme_template.css:etc/xstreme_template.css \
+ etc/xstreme_template.js:etc/xstreme_template.js \
  scripts/Alphabet.pm:scripts/Alphabet.pm \
  scripts/CheckingSAX.pm:scripts/CheckingSAX.pm \
  scripts/CombDynProg.pm:scripts/CombDynProg.pm \
@@ -569,9 +569,9 @@ AC_ARG_WITH(
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID],
+    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
     [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/term_details?term=GO_TERM_ID"])
+    [GOSERVER_URL="http://amigo.geneontology.org/amigo/term/GO_TERM_ID"])
     
 # set contact for website
 AC_ARG_WITH(
@@ -764,6 +764,7 @@ AC_CONFIG_FILES([Makefile \
     tests/psp-gen/Makefile \
     tests/qvalue/Makefile \
     tests/scaffold/Makefile \
+    tests/sea/Makefile \
     tests/spamo/Makefile \
     tests/streme/Makefile \
     tests/scripts/Makefile \

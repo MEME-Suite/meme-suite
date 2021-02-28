@@ -1,10 +1,10 @@
-<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
+<STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
-    <command_line>streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -maxw 10 -pvt 0.001 -patience 2 -dna -nref 5 -verbosity 1</command_line>
-    <train_positives count="180" positions="90179" file="common/Klf1-200.fa"/>
+    <command_line>streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -maxw 10 -pvt 0.001 -patience 2 -dna -nref 5 -hofract 0.2 -verbosity 1</command_line>
+    <train_positives count="160" positions="80000" file="common/Klf1-200.fa"/>
     <train_negatives count="0" positions="0" from="none"/>
-    <test_positives count="20" positions="10019"/>
-    <test_negatives count="0" positions="0"/>
+    <test_positives count="40" positions="20000"/>
+    <test_negatives count="0" positions="1"/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -24,7 +24,7 @@
     </alphabet>
     <strands>both</strands>
     <sequence_db A="0.256" C="0.244" G="0.244" T="0.256"/>
-    <background_frequencies source="--control--" order="2">
+    <background_frequencies source="--negatives--" order="2">
       <alphabet_array>
         <value letter_id="A">0.256</value>
         <value letter_id="C">0.244</value>
@@ -38,7 +38,7 @@
     <minw>6</minw>
     <maxw>10</maxw>
     <kmer>3</kmer>
-    <hofract>0.1</hofract>
+    <hofract>0.2</hofract>
     <neval>25</neval>
     <nref>5</nref>
     <niter>20</niter>
@@ -56,31 +56,31 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-GATAAGAGAC" alt="STREME-1" width="10" initial_width="7" seed="GATAAGAGAC" score_threshold="6.50872" train_pos_count="123" train_neg_count="0" train_log_pvalue="-69.393" train_pvalue="4.0e-070" train_dtc="9.9" train_bernoulli="-1" test_pos_count="15" test_neg_count="0" test_log_pvalue="-1.56755" test_pvalue="2.7e-002" test_dtc="87.3" test_bernoulli="0" is_palindromic="no" elapsed_time="0.8">
-      <pos A="0.0282995" C="0.00947957" G="0.915105" T="0.0471158"/>
-      <pos A="0.79085" C="0.056431" G="0.105603" T="0.0471158"/>
-      <pos A="7.51343e-05" C="0.0941527" G="0.0354873" T="0.870285"/>
-      <pos A="0.807334" C="0.0565202" G="0.0659283" T="0.0702172"/>
-      <pos A="0.868068" C="0.0565202" G="0.0565202" T="0.0188914"/>
-      <pos A="0.0906102" C="0.0659283" G="0.796346" T="0.0471158"/>
-      <pos A="0.727304" C="0.0791336" G="0.174671" T="0.0188914"/>
-      <pos A="0.151052" C="0.163807" G="0.589253" T="0.0958887"/>
-      <pos A="0.538143" C="0.141327" G="0.167902" T="0.152629"/>
-      <pos A="0.101713" C="0.576792" G="0.168569" T="0.152927"/>
+    <motif id="1-ACACCCAGHT" alt="STREME-1" width="10" initial_width="9" seed="ACACCCAGTT" score_threshold="7.04317" train_pos_count="109" train_neg_count="0" train_log_pvalue="-60.3182" train_pvalue="4.8e-061" train_dtc="11.1" train_bernoulli="-1" test_pos_count="24" test_neg_count="0" test_log_pvalue="-1.14212" test_pvalue="7.2e-002" test_dtc="101.4" test_bernoulli="0" is_palindromic="no" elapsed_time="0.4">
+      <pos A="0.741911" C="0.107515" G="8.15796e-05" T="0.150493"/>
+      <pos A="0.0752892" C="0.799657" G="0.124968" T="8.57975e-05"/>
+      <pos A="0.662191" C="8.15796e-05" G="0.273181" T="0.0645458"/>
+      <pos A="8.57975e-05" C="0.999747" G="8.15796e-05" T="8.57975e-05"/>
+      <pos A="8.57975e-05" C="0.924543" G="0.0108249" T="0.0645458"/>
+      <pos A="0.0538025" C="0.838597" G="0.0645416" T="0.0430592"/>
+      <pos A="0.946034" C="8.15796e-05" G="0.0537983" T="8.57975e-05"/>
+      <pos A="0.104553" C="0.0954021" G="0.606553" T="0.193491"/>
+      <pos A="0.33811" C="0.281672" G="0.0575798" T="0.322638"/>
+      <pos A="0.217998" C="0.189205" G="0.13119" T="0.461607"/>
     </motif>
-    <motif id="2-TGCAAACAGA" alt="STREME-2" width="10" initial_width="4" seed="TGCAAACAGA" score_threshold="6.37693" train_pos_count="111" train_neg_count="0" train_log_pvalue="-64.4079" train_pvalue="3.9e-065" train_dtc="8.4" train_bernoulli="-1" test_pos_count="15" test_neg_count="0" test_log_pvalue="-1.21123" test_pvalue="6.1e-002" test_dtc="94.3" test_bernoulli="0" is_palindromic="no" elapsed_time="0.4">
-      <pos A="0.0938147" C="0.0203982" G="0.0407192" T="0.845068"/>
-      <pos A="0.135134" C="0.0339808" G="0.797129" T="0.0337559"/>
-      <pos A="0.0610442" C="0.79224" G="0.111843" T="0.0348726"/>
-      <pos A="0.814832" C="0.0712008" G="0.020573" T="0.0933939"/>
-      <pos A="0.86326" C="0.0408941" G="0.0305587" T="0.0652872"/>
-      <pos A="0.794302" C="0.0937735" G="0.0407192" T="0.0712047"/>
-      <pos A="0.0915258" C="0.734742" G="0.0813613" T="0.0923709"/>
-      <pos A="0.786394" C="0.0915218" G="0.0712008" T="0.0508837"/>
-      <pos A="0.0712831" C="0.11707" G="0.614838" T="0.196809"/>
-      <pos A="0.598078" C="0.16282" G="0.0967731" T="0.142328"/>
+    <motif id="2-CAGCTCTTGT" alt="STREME-2" width="10" initial_width="3" seed="CAGCTCTTGT" score_threshold="6.40648" train_pos_count="101" train_neg_count="0" train_log_pvalue="-60.7021" train_pvalue="2.0e-061" train_dtc="6.4" train_bernoulli="-1" test_pos_count="28" test_neg_count="0" test_log_pvalue="-0.767669" test_pvalue="1.7e-001" test_dtc="109.8" test_bernoulli="0" is_palindromic="no" elapsed_time="0.8">
+      <pos A="8.3309e-05" C="0.811983" G="0.135692" T="0.052242"/>
+      <pos A="0.756804" C="0.106987" G="0.0209427" T="0.115267"/>
+      <pos A="0.0579806" C="0.0768822" G="0.687714" T="0.177423"/>
+      <pos A="0.118613" C="0.755168" G="0.0626697" T="0.0635494"/>
+      <pos A="0.104401" C="0.0813592" G="0.135692" T="0.678548"/>
+      <pos A="0.093969" C="0.832412" G="0.0109454" T="0.0626738"/>
+      <pos A="0.126243" C="0.114729" G="0.0835332" T="0.675495"/>
+      <pos A="0.115708" C="0.0522379" G="0.0845115" T="0.747543"/>
+      <pos A="0.052242" C="0.0909153" G="0.856759" T="8.3309e-05"/>
+      <pos A="0.052242" C="0.108177" G="0.0834342" T="0.756146"/>
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).</reason_for_stopping>
-  <run_time cpu="0.83"/>
+  <run_time cpu="0.84"/>
 </STREME>

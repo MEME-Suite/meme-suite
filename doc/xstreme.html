@@ -64,8 +64,8 @@
           <a href="meme-format.html">MEME format</a> that XSTREME will 
 	  test for enrichment in the primary sequence.  This argument
           may be <b>repeated</b>, allowing you to simultaneously
-	  analyze motifs in several motif files.  Outputs from MEME and STREME
-	  are supported and you can convert many other motif formats to MEME Motif format
+	  analyze motifs in several motif files.  Outputs from MEME, STREME and DREME
+	  are supported. You can convert many other motif formats to MEME Motif format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.
       </div>
@@ -155,7 +155,7 @@
                   by shuffling a copy of each primary sequence, using an <span class="pdat">m</span>-order 
                   shuffle of each primary sequence.  This preserves the frequencies of words of
                   length <span class="pdat">m</span>+1 in each shuffled sequence.
-                  <span class="pdat">m</span> must be in the range [0,..,5].
+                  <span class="pdat">m</span> must be in the range [0,..,4].
                   <b>Note:</b> If you do not specify control sequences, XSTREME estimates the background
 		  model from the primary sequences instead.  XSTREME uses the 
                   <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>
@@ -163,8 +163,8 @@
 		  <b>Note:</b> If you specify a background model using <span class="popt">-bfile</span> 
                   (see below), XSTREME does not estimate a background model, but passes the 
 	          specified background to MEME and STREME.
-              <td>XSTREME uses <span class="pdat">m</span>=3 (DNA and RNA),
-                  and <span class="pdat">m</span>=1 (Protein and Custom alphabets).
+              <td>XSTREME uses <span class="pdat">m</span>=2 (DNA and RNA),
+                  and <span class="pdat">m</span>=0 (Protein and Custom alphabets).
               </td>
             </tr>
             <tr>
@@ -204,7 +204,7 @@
             </td>
             <tr>
               <td class="popt">-group-thresh</td><td><span class="pdat">gthr</span></td>
-              <td>Main threshold for clustering highly similar motifs in MEME-ChIP output.
+              <td>Main threshold for clustering highly similar motifs in XSTREME output.
               All motifs in a group will have a Tomtom <i>E</i>-value less than or equal to
               <span class="pdat">gthr</span> when compared to the seed motif for the group,
               which is the most significant motif in the group.
@@ -212,7 +212,7 @@
             </tr>
             <tr>
               <td class="popt">-group-weak</td><td><span class="pdat">wthr</span></td>
-              <td>Secondary threshold for clustering highly similar motifs in MEME-ChIP output.
+              <td>Secondary threshold for clustering highly similar motifs in XSTREME output.
               If this is specified by the user, groups will be merged into a more significant
               group if all their motifs are weakly similar to the seed motif of the more significant
               group. <span class="pdat">wthr</span> specifies the Tomtom <i>E</i>-value threshold
@@ -221,24 +221,14 @@
               2 * <span class="pdat">gthr</span>.</td>
             </tr>
               <td class="popt">-time</td><td><span class="pdat">minutes</span></td>
-              <td>The maximum time that MEME-ChIP is allowed to run before terminating
+              <td>The maximum time that XSTREME is allowed to run before terminating
                 itself gracefully.</td>
               <td>There is no time limit</td>
             </tr>
-            <tr>
-              <td class="popt">-desc</td><td><span class="pdat">description</span></td>
-              <td>A description of the MEME-ChIP run which is displayed in the summary file.</td>
-              <td>No description is displayed in the summary file.</td>
-            </tr>
-            <tr>
-              <td class="popt">-fdesc</td><td><span class="pdat">file</span></td>
-              <td>A file containing a description of the MEME-ChIP run which will be included
-                in the summary file. The summary file will try to preserve some of the formatting
-                by presenting blocks of text separated by multiple new lines as different paragraphs
-                and replacing single new line characters with line breaks. Only the first 500
-                characters are used.</td>
-              <td>No description is displayed in the summary file.</td>
-            </tr>
+            <script>
+              wropt("all-desc");
+              wropt("all-dfile");
+            </script>
             <tr>
               <td class="popt">-noecho</td><td>&nbsp;</td>
               <td>Don't echo the commands run.</td>
@@ -314,7 +304,7 @@
                 <span class="pdat">anr</span> - Any Number of Repetitions<br>
               </div>
               See <span class="popt">-mod</span> in the
-              <a href="meme.html?man_type=cmd#site_distribution">MEME command-line documentation</a>.
+              <a href="meme.html?man_type=cmd#site_distribution">MEME command-line documentation</a> for more information.
               </td>
               <td>MEME defaults to using <span class=pdat>zoops</span> mode.</td>
             </tr>

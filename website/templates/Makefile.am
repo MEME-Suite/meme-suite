@@ -13,6 +13,7 @@ dreme.tmpl.in \
 glam2.tmpl.in \
 meme-chip.tmpl.in \
 meme.tmpl.in \
+sea.tmpl.in \
 spamo.tmpl.in \
 streme.tmpl.in
 
@@ -52,6 +53,7 @@ meme_verify.tmpl \
 momo.tmpl \
 momo_verify.tmpl \
 request_redirect.tmpl \
+sea_verify.tmpl \
 show_gomo_dbs.tmpl \
 show_motif_dbs.tmpl \
 show_sequence_dbs.tmpl \
@@ -70,6 +72,7 @@ dreme.tmpl \
 glam2.tmpl \
 meme-chip.tmpl \
 meme.tmpl \
+sea.tmpl \
 spamo.tmpl \
 streme.tmpl
 

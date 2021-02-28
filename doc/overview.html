@@ -50,18 +50,25 @@
 
     <p>
       The MEME Suite supports motif-based analysis of DNA, RNA 
-      and protein sequences.  It provides motif 
-      discovery algorithms using both probabilistic (MEME) and 
-      discrete models (MEME), which have complementary strengths.  
+      and protein sequences.  You can also us it with sequences
+      over novel sequence alphabets that you define.
+      The Suite provides motif discovery algorithms using both probabilistic (MEME) and 
+      discrete models (STREME), which have complementary strengths.  
       It also allows discovery of motifs with arbitrary insertions 
-      and deletions (GLAM2).  In addition to motif discovery, the MEME 
-      Suite provides tools for scanning sequences for matches to motifs
-      (FIMO, MAST and GLAM2Scan), scanning for clusters of motifs (MCAST),
-      comparing motifs to known motifs (Tomtom), finding preferred spacings
-      between motifs (SpaMo), predicting the biological roles of 
-      motifs (GOMo), measuring the positional enrichment of sequences for
-      known motifs (CentriMo), and analyzing ChIP-seq and other large
-      datasets (MEME-ChIP).
+      and deletions (GLAM2).  The MEME Suite provides three tools for 
+      motif enrichment analysis--measuring the enrichment of known motifs 
+      in sets of sequences.  The motif enrichment may be anywhere in the sequences (SEA, AME),
+      or concentrated in the central regions of the sequences (CentriMo).  
+      The Suite also provides an algorithm for measuring the similarity between motifs (Tomtom).
+      These three types of analysis are combined in a pipeline in two 
+      MEME Suite tools--XSTREME and MEME-ChIP--that perform comprehensive motif
+      analysis in general sequences (XSTREME) or in ChIP-seq peaks (MEME-ChIP).
+      In addition to motif discovery, the MEME Suite provides tools for 
+      scanning sequences for matches to motifs (FIMO, MAST and GLAM2Scan), 
+      scanning for clusters of motifs (MCAST),
+      finding preferred spacings between motifs (SpaMo), 
+      predicting the biological roles of motifs (GOMo), and predicting
+      the regulatory targets of transcription factors.
     </p>
 
     <p>The MEME Suite is comprised of a collection of tools that work
@@ -101,15 +108,6 @@
       </tr>
 
       <tr>
-        <td><a href="meme-chip.html">MEME-ChIP</a></td>
-        <td>Comprehensive motif analysis of large nucleotide datasets such as
-        those from ChIP-seq or CLIP-seq experiments.</td>
-        <td>
-          <a href="examples/memechip_example_output_files/meme-chip.html">Sample</a>
-        </td>
-      </tr>
-
-      <tr>
         <td><a href="streme.html">STREME</a></td>
         <td>Find ungapped motifs in <b>large</b> sets of sequences in the
         DNA, RNA, protein or a custom alphabet that are relativel enriched
@@ -117,6 +115,24 @@
         </td>
         <td>
           <a href="examples/streme_example_output_files/streme.html">Sample</a>
+        </td>
+      </tr>
+
+      <tr>
+        <td><a href="xstreme.html">XSTREME</a></td>
+        <td>Comprehensive motif analysis of datasets where the
+	motifs can be anywhere in the sequences.</td>
+        <td>
+          <a href="examples/xstreme/xstreme.html">Sample</a>
+        </td>
+      </tr>
+
+      <tr>
+        <td><a href="meme-chip.html">MEME-ChIP</a></td>
+        <td>Comprehensive motif analysis of datasets where the motifs tend to
+        be centrally located, such as those from ChIP-seq experiments.</td>
+        <td>
+          <a href="examples/memechip_example_output_files/meme-chip.html">Sample</a>
         </td>
       </tr>
 

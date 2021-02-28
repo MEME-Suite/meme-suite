@@ -123,13 +123,13 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_kmer">
+    <div class="pop_content" id="pop_order">
       <p>If you do not specify a set of control sequences, STREME will 
 	create one by shuffling each primary sequences while preserving
-	the frequencies of all k-mers it contains.
-	STREME also creates a Markov model of order k-1 from the control sequences
+	the frequencies of all words of length <i>order</i>+1 that it contains.
+	STREME also creates a Markov model of the given <i>order</i> from the control sequences
 	that you provide, or from the shuffled primary sequences.
-	Check this box and set the value of k if you want to override
+	Check this box and set the value of <i>order</i> if you want to override
 	the default value that STREME uses.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -264,16 +264,16 @@
 	    </span>
             <div class="help" data-topic="pop_srch_limit"></div>
             <!-- /limits -->
-            <!-- kmer -->
-            <h3 class="meme">What value of k should be used for shuffling and Markov model creation?</h3>
+            <!-- order -->
+            <h3 class="meme">What Markov order should be used for shuffling sequences and background model creation?</h3>
             <span class="enabopt">
-            <input type="checkbox" value="1" name="kmer_enable" id="kmer_enable">
-            <label for="kmer">k: </label>
-            <input class="meme intonly sz2" type="number" name="kmer" value="1"
-            step="1" min="1" max="5" size="2" id="kmer">
+            <input type="checkbox" value="1" name="order_enable" id="order_enable">
+            <label for="order">order: </label>
+            <input class="meme intonly sz2" type="number" name="order" value="0"
+            step="1" min="0" max="4" size="2" id="order">
             </span>
-            <div class="help" data-topic="pop_kmer"></div>
-            <!-- /kmer -->
+            <div class="help" data-topic="pop_order"></div>
+            <!-- /order -->
           </div>
 
           <!-- Search and clear buttons -->

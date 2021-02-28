@@ -608,6 +608,11 @@ char *get_single_letter_consensus(
   Model *model
 );
 
+//
+// Read the contents of a description file.
+//
+char *get_description_file(char *filename);
+
 // Imported from st_mapfile.c
 void mmcheckspaceleak(void);
 

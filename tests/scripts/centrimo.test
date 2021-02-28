@@ -2,7 +2,7 @@ my $motif_pseudo = 1;
 &test('centrimo1', 'centrimo with flip, sequence bg (default)',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo1', '--flip',
-    '--motif-pseudo', $motif_pseudo,
+    #'--motif-pseudo', $motif_pseudo,
     'common/Klf1.fa', make_test_src_path('centrimo/dreme-Klf1.xml')
   ],
   [

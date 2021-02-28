@@ -452,33 +452,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->kmer = options->order+1;
 
   // Get the contents of the description file.
-  if (options->dfile) {
-    FILE *dfile = NULL;
-    if ((dfile = fopen(options->dfile, "r")) == NULL) {
-      fprintf(stderr, "WARNING: Unable to open description file \"%s\" for reading.\n", options->dfile);
-      exit(EXIT_FAILURE);
-    } else {
-      char *text = malloc(502);			// Room for 500 characters.
-      options->description = malloc(502);	// Room for 500 characters.
-      int nread = fread(text, sizeof(char), 500, dfile);	// Read up to 500 char.
-      char *c = options->description;
-      // Convert to Unix newlines and condense multiple newlines.
-      char old_c = '\0';
-      for (i=0, j=0; i<nread; i++) { 
-        char c = text[i];
-        old_c = (j==0) ? '\0' : options->description[j-1];
-        if (old_c != '\n') {
-          options->description[j++] = (c == '\r') ? '\n' : c;	// convert \r to \n
-        } else {
-          if (c != '\r' && c != '\n') options->description[j++] = c;	// don't save 2nd newline
-        }
-      }
-      // Remove trailing newline.
-      if (j > 0 && options->description[j-1] == '\n') j--;
-      options->description[j] = '\0';	// Null terminate string.
-      free(text);
-    }
-  }
+  if (options->dfile) options->description = get_description_file(options->dfile);
 
   // Check the verbosity level.
   if (verbosity < 1 || verbosity > 5) {

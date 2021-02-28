@@ -1,10 +1,10 @@
-<STREME version="5.3.0" release="Wed Nov 25 19:19:29 2020 -0800">
+<STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
   <model>
-    <command_line>streme -p common/Puf3p.s -oc results/streme7 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -rna -pvt 1e-10 -verbosity 1</command_line>
-    <train_positives count="989" positions="99888" file="common/Puf3p.s"/>
-    <train_negatives count="989" positions="99888" from="shuffled"/>
-    <test_positives count="247" positions="24946"/>
-    <test_negatives count="247" positions="24946"/>
+    <command_line>streme -p common/Puf3p.s -oc results/streme7 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -rna -pvt 1e-10 -verbosity 1</command_line>
+    <train_positives count="989" positions="98900" file="common/Puf3p.s"/>
+    <train_negatives count="989" positions="98900" from="shuffled"/>
+    <test_positives count="247" positions="24700"/>
+    <test_negatives count="247" positions="24700"/>
     <alphabet name="RNA" like="rna">
       <letter id="A" symbol="A" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" name="Cytosine" colour="0000CC"/>
@@ -24,7 +24,7 @@
     </alphabet>
     <strands>none</strands>
     <sequence_db A="0.333" C="0.171" G="0.145" U="0.352"/>
-    <background_frequencies source="--control--" order="1">
+    <background_frequencies source="--negatives--" order="1">
       <alphabet_array>
         <value letter_id="A">0.333</value>
         <value letter_id="C">0.171</value>
@@ -106,5 +106,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 3 consecutive motifs exceeded the p-value threshold (1e-10).</reason_for_stopping>
-  <run_time cpu="3.73"/>
+  <run_time cpu="3.77"/>
 </STREME>

@@ -8,11 +8,11 @@
       var data = {
         "program": "streme",
         "version": "5.3.0",
-        "release": "Wed Nov 25 19:19:29 2020 -0800",
+        "release": "Fri Jan 1 18:25:37 2021 -0800",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
-          "results/streme8", "-objfun", "de", "-hofract", "0.2", "-kmer", "2",
-          "-nmotifs", "2", "-alph", "common/dna_with_covalent.alph",
+          "results/streme8", "-objfun", "de", "-hofract", "0.2", "-order",
+          "1", "-nmotifs", "2", "-alph", "common/dna_with_covalent.alph",
           "-nmotifs", "2", "-verbosity", "1"
         ],
         "options": {
@@ -164,7 +164,7 @@
           ]
         },
         "background": {
-          "source": "--control--",
+          "source": "--negatives--",
           "order": 1,
           "freqs": [
             0.24, 0.244, 0.244, 0.24, 4.3e-08, 4.3e-08, 0.000222, 0.0156,
@@ -174,20 +174,20 @@
         "train_positives": {
           "file": "common/dna_with_covalent.fa",
           "count": 2000,
-          "positions": 1001999
+          "positions": 1000000
         },
         "train_negatives": {
           "from": "shuffled",
           "count": 2000,
-          "positions": 1001999
+          "positions": 1000000
         },
         "test_positives": {
           "count": 499,
-          "positions": 249998
+          "positions": 249500
         },
         "test_negatives": {
           "count": 499,
-          "positions": 249998
+          "positions": 249500
         },
         "sequence_db": {
           "freqs": [
@@ -216,7 +216,7 @@
             "test_pvalue": "7.4e-011",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 11.2,
+            "elapsed_time": 11.7,
             "len": 12,
             "nsites": 222,
             "evalue": "7.4e-011",
@@ -291,7 +291,7 @@
             "test_pvalue": "4.1e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 22.0,
+            "elapsed_time": 22.8,
             "len": 9,
             "nsites": 1040,
             "evalue": "4.1e-010",
@@ -339,12 +339,12 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 22.64
+          "cpu": 23.49
         }
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "http://localhost:8080/meme_5.3.0";
 </script>
     <script>
 /*
@@ -355,7 +355,6 @@ var site_url = "http://meme-suite.org";
 function $(el) {
   return document.getElementById(el);
 }
-
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -1003,7 +1002,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : (source == "--control--") ? "built from the control (negative) sequences" : ((source == "--negatives--") ? "built from the negative (control) sequences" : "the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -2684,7 +2683,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt, pgm) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -2703,6 +2702,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.ltrim = matrix.ltrim;
     this.rtrim = matrix.rtrim;
     this.pspm = [];
+    this.pgm = matrix.pgm;
     for (row = 0; row < matrix.motif_length; row++) {
       this.pspm[row] = [];
       for (col = 0; col < matrix.alph_length; col++) {
@@ -2758,6 +2758,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.evalue = evalue;
     this.ltrim = ltrim;
     this.rtrim = rtrim;
+    this.pgm = pgm;
     if (typeof matrix === "string") {
       // string constructor
       data = parse_pspm_string(matrix);
@@ -3079,7 +3080,8 @@ Pspm.prototype.as_pspm = function() {
   "use strict";
   return "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
-      " E= " + (typeof this.evalue === "number" ? 
+      (this.pgm === "STREME" ? " P= " : " E= ") + 
+          (typeof this.evalue === "number" ? 
           this.evalue.toExponential() : this.evalue) + "\n" +
       this.as_probability_matrix();
 };
@@ -4396,157 +4398,196 @@ function trim (str) {
   while (ws.test(str.charAt(--i)));
   return str.slice(0, i + 1);
 }
-</script>
-    <script>
-var current_motif = 0;
-var streme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+
+//
+// Delay drawing a logo
+//
+var DelayLogoTask = function(logo, canvas) {
+  "use strict";
+  canvas.width = canvas.width; // clear canvas
+  this.logo = logo;
+  this.canvas = canvas;
+};
+
+DelayLogoTask.prototype.run = function () {
+  "use strict";
+  this.canvas.width = this.canvas.width; // clear canvas
+  draw_logo_on_canvas(this.logo, this.canvas, false);
+};
 
 /*
- * Create a pspm for the given motif data
+ * Make a canvas with the motif logo drawn on it.
  */
-function motif_pspm(m) {
-  return new Pspm(m.pwm, m.id, 0, 0, m.nsites, m.pvalue);
-}
-
-/*
- * Create a count matrix from the given motif data
- */
-function motif_count_matrix(motif) {
-  return motif_pspm(motif).as_count_matrix();
-}
-
-/*
- * Create a probablity matrix from the given motif data
- */
-function motif_prob_matrix(motif) {
-  return motif_pspm(motif).as_probability_matrix();
-}
-
-/*
- * Create a minimal meme format motif from the given motif data
- */
-function motif_minimal_meme(motif) {
-  return motif_pspm(motif).as_meme({
-    "with_header": true, 
-    "with_pspm": true,
-    "with_pssm": false,
-    "version": data["version"],
-    "alphabet": streme_alphabet,
-    "strands": (data.options.strands === "both" ? 2 : 1)
-  });
-}
-
-/*
- * Fill in a template variable
- */
-function set_tvar(template, tvar, value) {
-  var node;
-  node = find_child(template, tvar);
-  if (node === null) {
-    throw new Error("Template does not contain variable " + tvar);
-  }
-  node.innerHTML = "";
-  if (typeof value !== "object") {
-    node.appendChild(document.createTextNode(value));
-  } else {
-    node.appendChild(value);
-  }
-}
-
-/*
- * Make a canvas with the motif logo drawn on it. 
- */
-function make_logo(motif, height, rc) {
-  var pspm = new Pspm(motif["pwm"]);
-  if (rc) pspm = pspm.copy().reverse_complement(streme_alphabet);
-  var logo = new Logo(streme_alphabet);
-  logo.add_pspm(pspm, 0);
+function make_logo(alphabet, pspm, height, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet);
+  logo.add_pspm(pspm, offset);
   var canvas = document.createElement('canvas');
-  canvas.height = height;
+  var sizeit = (height < 0);
+  canvas.height = (sizeit ? -height : height); 
   canvas.width = 0;
-  draw_logo_on_canvas(logo, canvas, false);
+  canvas.className = className;
+  if (sizeit) size_logo_on_canvas(logo, canvas, false);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
   return canvas;
 }
-
-/*
- * Create a button designed to contain a single symbol
- */
-function make_sym_btn(symbol, title, action) {
-  var box, sbox;
-  box = document.createElement("div");
-  box.tabIndex = 0;
-  box.className = "sym_btn";
-  sbox = document.createElement("span");
-  if (typeof symbol === "string") {
-    sbox.appendChild(document.createTextNode(symbol));
-  } else {
-    sbox.appendChild(symbol);
-  }
-  box.appendChild(sbox);
-  box.title = title;
-  box.addEventListener('click', action, false);
-  box.addEventListener('keydown', action, false);
-  return box;
-}
-
-/*
- * Create a pair of text spans with different classes.
- * This is useful when using CSS to only display one of them.
- */
-function text_pair(txt1, cls1, txt2, cls2) {
-  var container, part1, part2;
-  container = document.createElement("span");
-  part1 = document.createElement("span");
-  part1.appendChild(document.createTextNode(txt1));
-  part1.className = cls1;
-  container.appendChild(part1);
-  part2 = document.createElement("span");
-  part2.appendChild(document.createTextNode(txt2));
-  part2.className = cls2;
-  container.appendChild(part2);
-  return container;
-}
-
-/*
- * Make a colourised sequence.
- */
-function make_seq(seq) {
-  var i, j, letter, lbox, sbox;
-  sbox = document.createElement("span");
-  for (i = 0; i < seq.length; i = j) {
-    letter = seq.charAt(i);
-    for (j = i+1; j < seq.length; j++) {
-      if (seq.charAt(j) !== letter) {
-        break;
+</script>
+    <script>
+      // 
+      // return true if any part of the passed element is visible in the viewport
+      //
+      function element_in_viewport(elem) {
+        var rect;
+        try {
+          rect = elem.getBoundingClientRect();
+        } catch (e) {
+          return false;
+        }
+        return (
+            rect.top < (window.innerHeight || document.body.clientHeight) &&
+            rect.bottom > 0 &&
+            rect.left < (window.innerWidth || document.body.clientWidth) &&
+            rect.right > 0
+            );
       }
-    }
-    lbox = document.createElement("span");
-    lbox.style.color = streme_alphabet.get_colour(streme_alphabet.get_index(letter));
-    lbox.appendChild(document.createTextNode(seq.substring(i, j)));
-    sbox.appendChild(lbox);
-  }
-  return sbox;
-}
 
-/*
- * Create a description element taking into account the newlines in the source text.
- */
-function make_description(text) {
-  var i, j, lines, p;
-  var container = document.createElement("div");
-  var paragraphs = text.split(/\n\n+/);
-  for (i = 0; i < paragraphs.length; i++) {
-    lines = paragraphs[i].split(/\n/);
-    p = document.createElement("p");
-    p.appendChild(document.createTextNode(lines[0]));
-    for (j = 1; j < lines.length; j++) {
-      p.appendChild(document.createElement("br"));
-      p.appendChild(document.createTextNode(lines[j]));
-    }
-    container.appendChild(p);
-  }
-  return container;
-}
+      //
+      // Functions to delay a drawing task until it is required or it would not lag the display to do so
+      //
+
+      // a list of items still to be drawn
+      var drawable_list = [];
+      // the delay between drawing objects that are not currently visible
+      var draw_delay = 1;
+      // the delay after a user interaction
+      var user_delay = 300;
+      // the delay after a user has stopped scrolling and is viewing the stuff drawn on the current page
+      var stop_delay = 300;
+      // the timer handle; allows resetting of the timer after user interactions
+      var draw_timer = null;
+
+      //
+      // Drawable
+      //
+      // elem - a page element which defines the position on the page that drawing is to be done
+      // task - an object with the method run which takes care of painting the object
+      //
+      var Drawable = function(elem, task) {
+        this.elem = elem;
+        this.task = task;
+      }
+
+      //
+      // Drawable.is_visible
+      //
+      // Determines if the element is visible in the viewport
+      //
+      Drawable.prototype.is_visible = function() {
+        return element_in_viewport(this.elem);
+      }
+
+      //
+      // Drawable.run
+      //
+      // Run the task held by the drawable
+      Drawable.prototype.run = function() {
+        if (this.task) this.task.run();
+        this.task = null;
+      }
+
+      //
+      // Drawable.run
+      //
+      // Run the task iff visible
+      // returns true if the task ran or has already run
+      Drawable.prototype.run_visible = function() {
+        if (this.task) {
+          if (element_in_viewport(this.elem)) {
+            this.task.run();
+            this.task = null;
+            return true;
+          }
+          return false;
+        } else {
+          return true;
+        }
+      }
+
+      //
+      // draw_on_screen
+      //
+      // Checks each drawable object and draws those on screen.
+      //
+      function draw_on_screen() {
+        var found = false;
+        for (var i = 0; i < drawable_list.length; i++) {
+          if (drawable_list[i].run_visible()) {
+            drawable_list.splice(i--, 1);
+            found = true;
+          }
+        }
+        return found;
+      }
+
+      //
+      // process_draw_tasks
+      //
+      // Called on a delay to process the next available
+      // draw task.
+      //
+      function process_draw_tasks() {
+        var delay = draw_delay;
+        draw_timer = null;
+        if (drawable_list.length == 0) return; //no more tasks
+        if (draw_on_screen()) {
+          delay = stop_delay; //give the user a chance to scroll
+        } else {
+          //get next task
+          var drawable = drawable_list.shift();
+          drawable.task.run();
+        }
+        //allow UI updates between tasks
+        draw_timer = window.setTimeout("process_draw_tasks()", delay);
+      }
+
+      //
+      // delayed_process_draw_tasks
+      //
+      // Call process_draw_tasks after a short delay.
+      // The delay serves to group multiple redundant events.       
+      // Should be set as event handler for onscroll and onresize.
+      //
+      function delayed_process_draw_tasks() {
+        //reset the timer
+        if (drawable_list.length > 0) { 
+          if (draw_timer != null) clearTimeout(draw_timer);
+          draw_timer = window.setTimeout("process_draw_tasks()", user_delay);
+        }
+      }
+
+      //
+      // add_draw_task
+      //
+      // Add a drawing task to be called immediately if it is
+      // visible, or to be called on a delay to reduce stuttering
+      // effect on the web browser.
+      function add_draw_task(elem, task) {
+        drawable = new Drawable(elem, task);
+        if (drawable.is_visible()) {
+          task.run();
+        } else {
+          drawable_list.push(drawable);
+          //reset timer
+          if (draw_timer != null) clearTimeout(draw_timer);
+          draw_timer = window.setTimeout("process_draw_tasks()", user_delay);
+        }
+      }
+
+</script>
+    <script>
+var current_program = "STREME";
+var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
+var current_motif = 0;
 
 /*
  * Make the table header for the discovered motifs.
@@ -4580,10 +4621,12 @@ function make_motif_row(tbody, ordinal, motif) {
   is_test_set = data.test_positives.count > 0;
 
   var row = document.createElement("tr");
+  row.id = motif["id"];
   add_text_cell(row, motif["id"], "motif_word");
-  add_cell(row, make_logo(motif, 50, false), "motif_logo");
+  var pspm = new Pspm(motif["pwm"]);
+  add_cell(row, make_logo(current_alphabet, pspm, 50, false, 0, "normal_logo"), "motif_logo");
   if (data.options.strands === "both") {
-    add_cell(row, make_logo(motif, 50, true), "motif_logo");
+    add_cell(row, make_logo(current_alphabet, pspm, 50, true, 0, "flipped_logo"), "motif_logo");
   }
   if (is_test_set) {
     add_text_cell(row, motif["test_pvalue"], "motif_pvalue");
@@ -4601,15 +4644,14 @@ function make_motif_row(tbody, ordinal, motif) {
  */
 function make_motif_exp(tbody, ordinal, motif) {
   "use strict";
-  var box, pspm, logo_box;
 
-  box = $("tmpl_motif_expanded").cloneNode(true);
-
+  var box = $("tmpl_motif_expanded").cloneNode(true);
   toggle_class(box, "template", false);
   box.id = "";
-  find_child(box, "tvar_logo").appendChild(make_logo(motif, 150, false));
+  var pspm = new Pspm(motif["pwm"]);
+  find_child(box, "tvar_logo").appendChild(make_logo(current_alphabet, pspm, 150, false, 0, "normal_logo"));
   if (data.options.strands === "both") {
-    find_child(box, "tvar_rclogo").appendChild(make_logo(motif, 150, true));
+    find_child(box, "tvar_rclogo").appendChild(make_logo(current_alphabet, pspm, 150, true, 0, "flipped_logo"));
   }
 
   set_tvar(box, "tvar_train_p", motif["train_pos_count"]);
@@ -4644,26 +4686,7 @@ function make_motif_exp(tbody, ordinal, motif) {
   row.className = "more";
   row.appendChild(cell);
 
-
   return row;
-}
-
-/*
- * Convert a string containing a scientific number into the log of that number
- * without having an intermediate representation of the number.
- * This is intended to avoid underflow problems with the tiny pvalues that
- * STREME can create.
- */
-function sci2log(scinum) {
-  "use strict";
-  var ev_re, match, sig, exp;
-  ev_re = /^(.*)e(.*)$/;
-  if (match = ev_re.exec(scinum)) {
-    sig = parseFloat(match[1]);
-    exp = parseInt(match[2]);
-    return Math.log(sig) + (exp * Math.log(10));
-  }
-  return 0;
 }
 
 /*
@@ -4714,11 +4737,113 @@ function make_motifs() {
   ids = no_de_cols ? document.getElementsByClassName("de_col") : [];
   for (i=0; i<ids.length; i++) { toggle_class(ids[i], "hide_col", true); }
 } // make_motifs
+</script>
+    <script>
+//
+// template.js
+//
 
 /*
- * Create a table showing all the alphabet symbols, their names and frequencies.
+ * Fill in a template variable
  */
-function make_alpha_bg(alph, freqs) {
+function set_tvar(template, tvar, value) {
+  var node;
+  node = find_child(template, tvar);
+  if (node === null) {
+    throw new Error("Template does not contain variable " + tvar);
+  }
+  node.innerHTML = "";
+  if (typeof value !== "object") {
+    node.appendChild(document.createTextNode(value));
+  } else {
+    node.appendChild(value);
+  }
+} // set_tvar
+
+/*
+ * Get the text contained within the element.
+ */
+function elem_text(elem, separator) {
+  if (separator === undefined) separator = '';
+  return text_nodes(elem).map(node_text).join(separator);
+}
+
+/*
+ * Get the text out of a specific text node.
+ */
+function node_text(node) {
+  if (node === undefined) {
+    return '';
+  } else if (node.textContent) {
+    return node.textContent;
+  } else if (node.innerText) {
+    return node.innerText;
+  } else {
+    return '';
+  }
+}
+
+/*
+ * Find all text nodes in the given container.
+ */
+function text_nodes(container) {
+  var textNodes = [];
+  var stack = [container];
+  // depth first search to maintain ordering when flattened
+  while (stack.length > 0) {
+    var node = stack.pop();
+    if (node.nodeType == Node.TEXT_NODE) {
+      textNodes.push(node);
+    } else {
+      for (var i = node.childNodes.length-1; i >= 0; i--) {
+        stack.push(node.childNodes[i]);
+      }
+    }
+  }
+  return textNodes;
+}
+
+/*
+ * Create a button designed to contain a single symbol
+ */
+function make_sym_btn(symbol, title, action) {
+  var box, sbox;
+  box = document.createElement("div");
+  box.tabIndex = 0;
+  box.className = "sym_btn";
+  sbox = document.createElement("span");
+  if (typeof symbol === "string") {
+    sbox.appendChild(document.createTextNode(symbol));
+  } else {
+    sbox.appendChild(symbol);
+  }
+  box.appendChild(sbox);
+  box.title = title;
+  box.addEventListener('click', action, false);
+  box.addEventListener('keydown', action, false);
+  return box;
+}
+
+/*
+ * Create a pair of text spans with different classes.
+ * This is useful when using CSS to only display one of them.
+ */
+function text_pair(txt1, cls1, txt2, cls2) {
+  var container, part1, part2;
+  container = document.createElement("span");
+  part1 = document.createElement("span");
+  part1.appendChild(document.createTextNode(txt1));
+  part1.className = cls1;
+  container.appendChild(part1);
+  part2 = document.createElement("span");
+  part2.appendChild(document.createTextNode(txt2));
+  part2.className = cls2;
+  container.appendChild(part2);
+  return container;
+}
+</script>
+    <script>
+function make_alpha_bg_table(alph, freqs) {
   function colour_symbol(index) {
     var span = document.createElement("span");
     span.appendChild(document.createTextNode(alph.get_symbol(index)));
@@ -4729,23 +4854,26 @@ function make_alpha_bg(alph, freqs) {
   var table, thead, tbody, row, th, span, i;
   // create table
   table = document.createElement("table");
-  table.className = "inputs";
+  table.className = "alpha_bg_table";
   // create header
   thead = document.createElement("thead");
   table.appendChild(thead);
   row = thead.insertRow(thead.rows.length);
   if (alph.has_complement()) {
     add_text_header_cell(row, "Name", "pop_alph_name");
-    add_text_header_cell(row, "Bg.", "pop_alph_freqs");
+    if (freqs != null) add_text_header_cell(row, "Freq.", "pop_alph_freq");
+    if (alph.has_bg()) add_text_header_cell(row, "Bg.", "pop_alph_bg");
     add_text_header_cell(row, "");
     add_text_header_cell(row, "");
     add_text_header_cell(row, "");
-    add_text_header_cell(row, "Bg.", "pop_alph_freqs");
+    if (alph.has_bg()) add_text_header_cell(row, "Bg.", "pop_alph_bg");
+    if (freqs != null) add_text_header_cell(row, "Freq.", "pop_alph_freq");
     add_text_header_cell(row, "Name", "pop_alph_name");
   } else {
     add_text_header_cell(row, "");
     add_text_header_cell(row, "Name", "pop_alph_name");
-    add_text_header_cell(row, "Bg.", "pop_alph_freqs");
+    if (freqs != null) add_text_header_cell(row, "Freq.", "pop_alph_freq");
+    if (alph.has_bg()) add_text_header_cell(row, "Bg.", "pop_alph_bg");
   }
   // add alphabet entries
   tbody = document.createElement("tbody");
@@ -4756,11 +4884,13 @@ function make_alpha_bg(alph, freqs) {
       if (i > c) continue;
       row = tbody.insertRow(tbody.rows.length);
       add_text_cell(row, alph.get_name(i));
-      add_text_cell(row, "" + freqs[i].toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, "~");
       add_cell(row, colour_symbol(c)); 
-      add_text_cell(row, "" + freqs[c].toFixed(3));
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(c));
+      if (freqs != null) add_text_cell(row, "" + freqs[c]);
       add_text_cell(row, alph.get_name(c));
     }
   } else {
@@ -4768,61 +4898,260 @@ function make_alpha_bg(alph, freqs) {
       row = tbody.insertRow(tbody.rows.length);
       add_cell(row, colour_symbol(i)); 
       add_text_cell(row, alph.get_name(i));
-      add_text_cell(row, "" + freqs[i].toFixed(3));
+      if (freqs != null) add_text_cell(row, "" + freqs[i]);
+      if (alph.has_bg()) add_text_cell(row, "" + alph.get_bg_freq(i));
     }
   }
   return table;
 }
 
-/*
- * Updates the format download text in the popup.
- * This is called when either the format or current motif changes.
- */
-function update_outpop_format(index) {
-  var motif = data.motifs[index];
-  var fn = [motif_count_matrix, motif_prob_matrix, motif_minimal_meme];
-  var suffix = ["_counts.txt", "_freqs.txt", ".meme"];
-  var format = parseInt($("text_format").value);
-  var text = fn[format](motif);
-  prepare_download(text, "text/plain", motif.id + suffix[format], $("outpop_text_dl"));
-  $("outpop_text").value = text;
-}
+</script>
+    <script>
+//
+// discovery_doc.js
+// Documentation common to motif discovery tools.
+//
 
-/*
- * Updates the motif logos and format download text in the popup.
- * This is called whenever the current motif changes.
- */
-function update_outpop_motif(index) {
-  "use strict";
-  var motifs, motif, pspm, logo, canvas, num;
-  motifs = data["motifs"];
-  if (index < 0 || index >= motifs.length) {return;}
-  current_motif = index;
-  motif = motifs[index];
-  pspm = new Pspm(motif["pwm"]);
-  logo = new Logo(streme_alphabet, "");
-  logo.add_pspm(pspm, 0);
-  canvas = $("outpop_logo");
-  canvas.width = canvas.width; // clear canvas
-  draw_logo_on_canvas(logo, canvas, false);
-  canvas = $("outpop_logo_rc");
-  canvas.width = canvas.width; // clear rc canvas
-  if (data.options.strands === "both") {
-    pspm.reverse_complement(streme_alphabet);
-    logo = new Logo(streme_alphabet, "");
-    logo.add_pspm(pspm, 0);
-    draw_logo_on_canvas(logo, canvas, false);
+//
+// Function to return the HTML text of a given type.
+// This function can be used directly to document the output format (xx-output-format.html)
+// and indirectly via print_doc_para for help pop-ups in the actual output HTML,
+// to prevent duplication of documentation.
+//
+function get_discovery_doc_text(doc_type, url, extra) {
+  if (extra == undefined) {extra = ""};
+
+  switch (doc_type) {
+    case 'motif_logo':
+      return(`
+	<p>The sequence logo of the motif.
+	  The rules for construction logos are given in
+	  the <i>Description</i> section of the documentation for the MEME Suite utility
+          <a href="` + url + `/doc/ceqlogo.html#description">ceqlogo</a>.
+	</p>
+      `);
+    case 'motif_rc_logo':
+      return(`
+	<p>The sequence logo of the reverse complement motif.
+	  The rules for construction logos are given in
+	  the <i>Description</i> section of the documentation for the MEME Suite utility
+          <a href="` + url + `/doc/ceqlogo.html#description">ceqlogo</a>.
+	</p>
+      `);
+    case 'more':
+      return(`
+	<p>Click on the blue symbol below to reveal detailed information about the motif.
+        </p>
+      `);
+    case 'submit_dl':
+      return(`
+	<p>Click on the blue symbol below to reveal options allowing you
+	  to submit this motif to another MEME Suite motif analysis program, to download this
+	  motif in various text formats, or to download a sequence "logo" of
+	  this motif PNG or EPS format.</p>
+	  <h5>Supported Programs</h5>
+	  <dl>
+	    <dt>Tomtom</dt>
+	    <dd>Tomtom is a tool for searching for similar known motifs.
+	      [<a href="` + url + `/doc/tomtom.html?man_type=web">manual</a>]</dd>
+	    <dt>MAST</dt>
+	    <dd>MAST is a tool for searching biological sequence databases for
+	      sequences that contain one or more of a group of known motifs.
+	      [<a href="` + url + `/doc/mast.html?man_type=web">manual</a>]</dd>
+	    <dt>FIMO</dt>
+	    <dd>FIMO is a tool for searching biological sequence databases for
+	      sequences that contain one or more known motifs.
+	      [<a href="` + url + `/doc/fimo.html?man_type=web">manual</a>]</dd>
+	    <dt>GOMo</dt>
+	    <dd>GOMo is a tool for identifying possible roles (Gene Ontology
+	      terms) for DNA binding motifs.
+	      [<a href="` + url + `/doc/gomo.html?man_type=web">manual</a>]</dd>
+	    <dt>SpaMo</dt>
+	    <dd>SpaMo is a tool for inferring possible transcription factor
+	      complexes by finding motifs with enriched spacings.
+	      [<a href="` + url + `/doc/spamo.html?man_type=web">manual</a>]</dd>
+	  </dl>
+      `);
   }
-  num = $("outpop_num");
-  num.innerHTML = "";
-  num.appendChild(document.createTextNode("" + (index + 1)));
-  update_outpop_format(index);
-}
+} // get_discovery_doc_text
 
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'doc_type', which is known to function get_discovery_doc_text.
+// This function can be used in help pop-ups.
+//
+function print_discovery_doc_para(id, doc_type, url, extra) {
+  html = `<p>` + get_discovery_doc_text(doc_type, url, extra) + `</p>`;
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_discovery_doc_para
+</script>
+    <script>
+//
+// submit_or_download_motif.js
+//
 
-/*
- * Initialise and display the download popup.
- */
+function make_submit_or_download_motif_form(id, site_url, program) {
+  var html = `
+    <div class="popup_wrapper">
+      <div class="popup" style="display:none; top: -150px;" id="download">
+	<div>
+	  <div style="float:right; ">
+	    <div id="outpop_close" class="close" tabindex="0">x</div>
+	  </div>
+	  <h2 class="mainh" style="margin:0; padding:0;">Submit or Download</h2>
+	  <div style="clear:both"></div>
+	</div>
+	<div style="height:100px">
+	  <div style="float:right; width: 30px;">
+	    <div id="outpop_prev" class="navarrow" tabindex="0">
+	      <span class="inactive">&#8679;</span><span class="active">&#11014;</span>
+	    </div>
+	    <div id="outpop_num" class="navnum"></div>
+	    <div id="outpop_next" class="navarrow" tabindex="0">
+	      <span class="inactive">&#8681;</span><span class="active">&#11015;</span>
+	    </div>
+	  </div>
+	  <div id="logo_box" style="height: 100px; margin-right: 40px;">
+	    <canvas id="outpop_logo" height="100" width="250"></canvas>
+	    <canvas id="outpop_logo_rc" height="100" width="250"></canvas>
+	  </div>
+	</div>
+	<!-- tabs start -->
+	<div class="tabArea top">
+	  <span id="outpop_tab_1" class="tab">Submit Motif</span><span
+	    id="outpop_tab_2" class="tab middle">Download Motif</span><span
+	    id="outpop_tab_3" class="tab middle">Download Logo</span>
+	</div>
+	<div class="tabMain top">
+	  <!-- Submit to another program -->
+	  <div id="outpop_pnl_1">
+	    <h4 class="compact">Submit to program</h4>
+	    <table id="programs" class="programs">
+	      <tr>
+		<td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
+		<td><label for="submit_tomtom">Tomtom</label></td>
+		<td><label for="submit_tomtom">Find similar motifs in
+		    published libraries or a library you supply.</label></td>
+	      </tr>
+	      <tr>
+		<td><input type="radio" name="program" value="fimo" id="submit_fimo"></td>
+		<td><label for="submit_fimo">FIMO</label></td>
+		<td><label for="submit_fimo">Find motif occurrences in
+		    sequence data.</label></td>
+	      </tr>
+	      <tr>
+		<td><input type="radio" name="program" value="mast" id="submit_mast"></td>
+		<td><label for="submit_mast">MAST</label></td>
+		<td><label for="submit_mast">Rank sequences by affinity to
+		    groups of motifs.</label></td>
+	      </tr>
+	      <tr class="dna_only">
+		<td><input type="radio" name="program" value="gomo" id="submit_gomo"></td>
+		<td><label for="submit_gomo">GOMo</label></td>
+		<td><label for="submit_gomo">Identify possible roles (Gene
+		    Ontology terms) for motifs.</label></td>
+	      </tr>
+	      <tr class="dna_only">
+		<td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
+		<td><label for="submit_spamo">SpaMo</label></td>
+		<td><label for="submit_spamo">Find other motifs that are
+		    enriched at specific close spacings which might imply the existence of a complex.</label></td>
+	      </tr>
+	    </table>
+	  </div>
+	  <!-- download text format  -->
+	  <div id="outpop_pnl_2">
+	    <div>
+	      <label for="text_format">Format:</label>
+	      <select id="text_format">
+		<option value="0">Count Matrix</option>
+		<option value="1">Probability Matrix</option>
+		<option value="2">Minimal MEME</option> ` + 
+		(program == "MEME" ? `
+		<option value="3">FASTA</option>
+		<option value="4">Raw</option> ` : ``) + `
+	      </select>
+	    </div>
+	    <textarea id="outpop_text" name="content"
+	      style="width:99%; white-space: pre; word-wrap: normal; overflow-x: scroll;"
+	      rows="8" readonly="readonly" wrap="off"></textarea>
+	    <a id="outpop_text_dl" download="meme.txt" href=""></a>
+	  </div>
+	  <!-- download logo format -->
+	  <div id="outpop_pnl_3">
+	    <form id="logo_form" method="post" action="">
+	      <input type="hidden" name="program" value=" ` + program + `"/>
+	      <input type="hidden" id="logo_motifs" name="motifs" value=""/>
+	      <input type="hidden" id="logo_id1" name="id1" value=""/>
+	      <table>
+		<tr>
+		  <td><label for="logo_format">Format:</label></td>
+		  <td>
+		    <select id="logo_format" name="png">
+		      <option value="1">PNG (for web)</option>
+		      <option value="0">EPS (for publication)</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_rc">Orientation:</label></td>
+		  <td>
+		    <select id="logo_rc" name="rc1">
+		      <option value="0">Normal</option>
+		      <option value="1" id="logo_rc_option">Reverse Complement</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_ssc">Small Sample Correction:</label></td>
+		  <td>
+		    <input type="hidden" id="logo_err" name="errbars" value="0"/>
+		    <select id="logo_ssc" name="ssc">
+		      <option value="0">Off</option>
+		      <option value="1">On</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_width">Width:</label></td>
+		  <td>
+		    <input type="text" id="logo_width" size="4" placeholder="default" name="width"/>&nbsp;cm
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_height">Height:</label></td>
+		  <td>
+		    <input type="text" id="logo_height" size="4" placeholder="default" name="height"/>&nbsp;cm
+		  </td>
+		</tr>
+	      </table>
+	    </form>
+	  </div>
+	  <!-- Buttons -->
+	  <div>
+	    <div style="float:left;">
+	      <input type="button" id="outpop_do" value="Submit" />
+	    </div>
+	    <div style="float:right;">
+	      <input id="outpop_cancel" type="button" value="Cancel" />
+	    </div>
+	    <div style="clear:both;"></div>
+	  </div>
+	</div>
+      </div>
+    </div>
+  `;
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  $("logo_form").action = site_url + "/utilities/generate_logo";
+} // make_submit_or_download_motif_form
+
+//
+// Functions to update the submit_or_download_motif form.
+//
+
+//
+// Initialise and display the download popup.
+//
 function action_show_outpop(e, ordinal) {
   "use strict";
   function init() {
@@ -4871,18 +5200,18 @@ function action_show_outpop(e, ordinal) {
     // setup program selection
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", streme_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(streme_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo");
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA
-    $("logo_rc_option").disabled = !streme_alphabet.has_complement(); 
+    $("logo_rc_option").disabled = !current_alphabet.has_complement();
     // set errorbars on when ssc is on
     $("logo_ssc").addEventListener("change", action_outpop_ssc, false);
   }
@@ -4908,11 +5237,11 @@ function action_show_outpop(e, ordinal) {
   $("grey_out_page").style.display = "block";
   $("download").style.display = "block";
   $("outpop_close").focus();
-}
+} // action_show_output
 
-/*
- * Hide the download popup.
- */
+//
+// Hide the submit or download popup.
+//
 function action_hide_outpop(e) {
   if (!e) e = window.event;
   if (e.type === "keydown") {
@@ -4927,7 +5256,7 @@ function action_hide_outpop(e) {
   if (typeof action_hide_outpop.last_active !== "undefined") {
     action_hide_outpop.last_active.focus();
   }
-}
+} // action_hide_outpop
 
 /*
  * Show the next motif in the download popup.
@@ -4942,7 +5271,7 @@ function action_outpop_next(e) {
     e.preventDefault();
   }
   update_outpop_motif(current_motif + 1);
-}
+} // action_outpop_next
 
 /*
  * Show the previous motif in the download popup.
@@ -4957,7 +5286,7 @@ function action_outpop_prev(e) {
     e.preventDefault();
   }
   update_outpop_motif(current_motif - 1);
-}
+} // action_outpop_prev
 
 /*
  * Highlight the selected row in the program list.
@@ -4971,15 +5300,7 @@ function action_outpop_program() {
   for (i = 0; i < rows.length; i++) {
     toggle_class(rows[i], "selected", rows[i] === tr);
   }
-}
-
-/*
- * Enable error bars when small sample correction is enabled.
- */
-function action_outpop_ssc() {
-  "use strict";
-  $("logo_err").value = $("logo_ssc").value;
-}
+} // action_outpop_program
 
 /*
  * Submit the motif to the selected program.
@@ -4999,7 +5320,7 @@ function action_outpop_submit(e) {
   form = document.createElement("form");
   form.setAttribute("method", "post");
   form.setAttribute("action", site_url + "/tools/" + program);
-  
+
   input = document.createElement("input");
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
@@ -5009,7 +5330,66 @@ function action_outpop_submit(e) {
   document.body.appendChild(form);
   form.submit();
   document.body.removeChild(form);
-}
+} // action_outpop_submit(e)
+
+/*
+ * Enable error bars when small sample correction is enabled.
+ */
+function action_outpop_ssc() {
+  "use strict";
+  $("logo_err").value = $("logo_ssc").value;
+} // action_outpop_ssc
+
+//
+// Update the motif logos and format download text in the popup.
+// This is called whenever the current motif changes.
+// 
+function update_outpop_motif(index) {
+  "use strict";
+  var motifs, motif, pspm, logo, canvas, num;
+  motifs = data["motifs"];
+  if (index < 0 || index >= motifs.length) {return;}
+  current_motif = index;
+  motif = motifs[index];
+  pspm = new Pspm(motif["pwm"]);
+  logo = new Logo(current_alphabet, "");
+  logo.add_pspm(pspm, 0);
+  canvas = $("outpop_logo");
+  canvas.width = canvas.width; // clear canvas
+  draw_logo_on_canvas(logo, canvas, false);
+  canvas = $("outpop_logo_rc");
+  canvas.width = canvas.width; // clear rc canvas
+  if (data.options.strands === "both" || data.options.revcomp) {
+    pspm.reverse_complement(current_alphabet);
+    logo = new Logo(current_alphabet, "");
+    logo.add_pspm(pspm, 0);
+    draw_logo_on_canvas(logo, canvas, false);
+  }
+  num = $("outpop_num");
+  num.innerHTML = "";
+  num.appendChild(document.createTextNode("" + (index + 1)));
+  update_outpop_format(index);
+} // action_outpop_motif
+
+//
+// Create the download menu.
+//
+function update_outpop_format(index) {
+  var motif = data.motifs[index];
+  var fn = [motif_count_matrix, motif_prob_matrix, motif_minimal_meme, motif_fasta, motif_raw];
+  var suffix = ["_counts.txt", "_freqs.txt", ".meme", "_fasta.txt", "_raw.txt"];
+  var format = parseInt($("text_format").value);
+  var text = fn[format](motif);
+  prepare_download(text, "text/plain", motif.id + suffix[format], $("outpop_text_dl"));
+  $("outpop_text").value = text;
+} // update_outpop_format
+
+/*
+ * Update the text in the download format popup.
+ */
+function action_outpop_format() {
+  update_outpop_format(current_motif);
+} // action_outpop_format
 
 /*
  * Download the format text.
@@ -5018,7 +5398,7 @@ function action_outpop_submit(e) {
  */
 function action_outpop_download_motif(e) {
   $("outpop_text_dl").click();
-}
+} // action_outpop_download_motif
 
 /*
  * Download the motif logo.
@@ -5026,10 +5406,10 @@ function action_outpop_download_motif(e) {
  */
 function action_outpop_download_logo(e) {
   "use strict";
-  var pspm, logo, eps;
-  var logo_rc, logo_ssc, logo_width, logo_height;
   var motif = data.motifs[current_motif];
   if ($("logo_format").value === "0") { // EPS
+    var pspm, logo, eps;
+    var logo_rc, logo_ssc, logo_width, logo_height;
     logo_rc = ($("logo_rc").value === "1");
     logo_ssc = ($("logo_ssc").value === "1");
     logo_width = parseFloat($("logo_width").value);
@@ -5038,16 +5418,17 @@ function action_outpop_download_logo(e) {
     if (isNaN(logo_height) || !isFinite(logo_height) || logo_height <= 0) logo_height = null;
     // create a PSPM from the motif
     pspm = motif_pspm(motif);
-    if (logo_rc) pspm.reverse_complement(streme_alphabet);
-    logo = new Logo(streme_alphabet);
+    if (logo_rc) pspm.reverse_complement(current_alphabet);
+    logo = new Logo(current_alphabet);
     logo.add_pspm(pspm, 0);
     eps = logo.as_eps({"ssc": logo_ssc, "logo_width": logo_width, "logo_height": logo_height});
-    prepare_download(eps, "application/postscript", motif.id + ".eps");
+    prepare_download(eps, "application/postscript", motif.id + (logo_rc ? "_rc" : "") + ".eps");
   } else {
     $("logo_motifs").value = motif_minimal_meme(motif);
+    $("logo_id1").value = motif.id;
     $("logo_form").submit();
   }
-}
+} // action_outpop_download_logo
 
 /*
  * Change the selected tab in the download popup.
@@ -5088,196 +5469,378 @@ function action_outpop_tab(e) {
   } else {
     do_btn.addEventListener("click", action_outpop_download_logo, false);
   }
-}
+} // action_outpop_tab
 
-/*
- * Update the text in the download format popup.
- */
-function action_outpop_format() {
-  update_outpop_format(current_motif);
-}
-
-/*
- * Find all text nodes in the given container.
- */
-function text_nodes(container) {
-  var textNodes = [];
-  var stack = [container];
-  // depth first search to maintain ordering when flattened 
-  while (stack.length > 0) {
-    var node = stack.pop();
-    if (node.nodeType === Node.TEXT_NODE) {
-      textNodes.push(node);
-    } else {
-      for (var i = node.childNodes.length-1; i >= 0; i--) {
-        stack.push(node.childNodes[i]);
-      }
-    }
+function motif_fasta(motif) {
+  "use strict";
+  var sites, site, seq, sequences, sequence, i, num, counter, out;
+  counter = {};
+  sequences = data["sequence_db"]["sequences"];
+  sites = motif["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    site = sites[i];
+    seq = site["seq"];
+    sequence = sequences[seq];
+    counter[seq] = (num = counter[seq]) ? (++num) : (num = 1); // inc counter
+    if (i !== 0) {out += "\n";}
+    out += ">" + sequence["name"] + "_site_" + num + " offset= " + site["pos"] +
+      (site["rc"] ? " RC\n" : "\n");
+    out += site["match"];
   }
-  return textNodes;
-}
+  return out;
+} // motif_fasta
+
+function motif_raw(motif) {
+  "use strict";
+  var sites, i, out;
+  sites = motif["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    if (i !== 0) {out += "\n";}
+    out += sites[i]["match"];
+  }
+  return out;
+} // motif_raw
 
 /*
- * Get the text out of a specific text node.
+ * Create a pspm for the given motif data
  */
-function node_text(node) {
-  if (node === undefined) {
-    return '';
-  } else if (node.textContent) {
-    return node.textContent;
-  } else if (node.innerText) {
-    return node.innerText;
+function motif_pspm(motif) {
+  var pwm = motif.pwm;
+  var name = motif.id;
+  var ltrim = 0;
+  var rtrim = 0;
+  var nsites = motif.nsites;
+  var sig = (current_program === "STREME" ? motif.test_pvalue : motif.evalue);
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, sig, null, motif.alt, current_program);
+} // motif_pspm
+
+/*
+ * Create a count matrix from the given motif data
+ */
+function motif_count_matrix(motif) {
+  return motif_pspm(motif).as_count_matrix();
+} // motif_count_matrix
+
+/*
+ * Create a probablity matrix from the given motif data
+ */
+function motif_prob_matrix(motif) {
+  return motif_pspm(motif).as_probability_matrix();
+} // motif_prob_matrix
+
+function motif_minimal_meme(motif) {
+  var strands;
+  if (current_program === "STREME") {
+    strands = (data.options.strands === "both" ? 2 : 1);
   } else {
-    return '';
+    strands = (data.options.revcomp ? 2 : 1);
   }
+  return motif_pspm(motif).as_meme({
+    "with_header": true,
+    "with_pspm": true,
+    "with_pssm": (current_program === "MEME" ? true : false),
+    "version": data["version"],
+    "alphabet": current_alphabet,
+    "strands": strands
+  });
 }
+</script>
+    <script>
+//
+// citation.js
+//
+function get_citation_text(doc_type, extra) {
+  var html;
 
-/*
- * Get the text contained within the element.
- */
-function elem_text(elem, separator) {
-  if (separator === undefined) separator = '';
-  return text_nodes(elem).map(node_text).join(separator);
-}
+  switch (doc_type) {
+    case 'AMA':
+      return(get_citation_text("GOMo", extra));
+    case 'AME':
+      return(extra + `
+        <span class="citation">
+          Robert C. McLeay and Timothy L. Bailey,
+          &quot;Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>:165, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/165">[full text]</a>
+        </span>
+      `);
+    case 'CentriMo':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Philip Machanick,
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;,
+          <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
+          <a href="http://nar.oxfordjournals.org/content/40/17/e128">[Full Text]</a>
+        </span>
+      `);
+    case 'DREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;DREME: Motif discovery in transcription factor ChIP-seq data&quot;,
+          <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
+        </span>
+      `);
+    case 'FIMO':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant, Timothy L. Bailey and William Stafford Noble,
+          &quot;FIMO: Scanning for occurrences of a given motif&quot;,
+          <i>Bioinformatics</i> <b>27</b>(7):1017-1018, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/7/1017">[full text]</a>
+        </span>
+      `);
+    case 'GLAM2':
+    case 'GLAM2SCAN':
+      return(extra + `
+        <span class="citation">
+          Martin C. Frith, Neil F. W. Saunders, Bostjan Kobe and Timothy L. Bailey,
+          &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;,
+          <i>PLoS Computational Biology</i>, <b>4</b>(5):e1000071, 2008.
+          <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000071">[full text]</a>
+        </span>
+      `);
+    case 'GOMo':
+      return(extra + `
+        <span class="citation">
+          Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
+          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
+          <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
+        </span>
+      `);
+    case 'MAST':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[full text]</a>
+        </span>
+      `);
+    case 'MCAST':
+      return(extra + `
+        <span class="citation">
+          Timothy Bailey and William Stafford Noble,
+          &quot;Searching for statistically significant regulatory modules&quot;,
+          <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
+          <b>19</b>(Suppl. 2):ii16-ii25, 2003.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
+        </span>
+      `);
+    case 'Meta-MEME':
+      return(extra + `
+        <span class="citation">
+	  William N. Grundy, Timothy L. Bailey, Charles P. Elkan and Michael E. Baker.
+	  &quot;Meta-MEME: Motif-based Hidden Markov Models of Protein Families&quot;
+	  <i>Computer Applications in the Biological Sciences (CABIOS)</i>,
+	  <b>13</b>(4):397-406, 1997.
+	  <a href="http://bioinformatics.oxfordjournals.org/content/13/4/397">[full text]</a>
+        </span>
+      `);
+    case 'MEME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Charles Elkan,
+          &quot;Fitting a mixture model by expectation maximization to
+          discover motifs in biopolymers&quot;,
+          <em>Proceedings of the Second International Conference on Intelligent Systems
+          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+          <a href="http://www.aaai.org/Papers/ISMB/1994/ISMB94-004.pdf">[full text]</a>
+        </span>
+      `);
+    case 'MEME-ChIP':
+      return(extra + `
+        <span class="citation">
+          Philip Machanick and Timothy L. Bailey,
+          &quot;MEME-ChIP: motif analysis of large DNA datasets&quot;,
+          <i>Bioinformatics</i> <b>27</b>(12):1696-1697, 2011.
+        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
+        </span>
+      `);
+    case 'MEME_SUITE':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, James Johnson, Charles E. Grant, William S. Noble,
+          &quot;The MEME Suite&quot;,
+          <i>Nucleic Acids Research</i>, <b>43</b>(W1):W39-W49, 2015.
+          <a href="https://academic.oup.com/nar/article/43/W1/W39/2467905">[full text]</a>
+        </span>
+      `);
+    case 'MoMo':
+      return(extra + `
+        <span class="citation">
+          Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, 
+          <i>Bioinformatics</i>, <b>35</b>(16):2774-2782, 2018.
+          <a href="https://doi.org/10.1093/bioinformatics/bty1058">[full text]</a>
+        </span>
+      `);
+    case 'PSPs':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, Mikael Bod&eacute;n, Tom Whitington and Philip Machanick,
+          &quot;The value of position-specific priors in motif discovery using MEME&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>(1):179, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/179">[full text]</a>
+        </span>
+      `);
+    case 'SEA':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, &quot;SEA: Simple enrichment analysis of motifs&quot;,
+          <i>FIXME</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    case 'SpaMo':
+      return(extra + `
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey
+          &quot;Inferring transcription factor complexes from ChIP-seq data&quot;,
+          <i>Nucleic Acids Res.</i> <b>39</b>(15):e98, 2011.
+          <a href="http://nar.oxfordjournals.org/content/39/15/e98">[full text]</a>
+        </span>
+      `);
+    case 'STREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, Nov. 23, 2020.
+          <a href="https://www.biorxiv.org/content/10.1101/2020.11.23.394619v1.full.pdf+html">[full text]</a>
+        </span>
+      `);
+    case 'Tomtom':
+      return(extra + `
+        <span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          &quot;Quantifying similarity between motifs&quot;,
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+          <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
+        </span>
+      `);
+    case 'T-Gene':
+      return(extra + `
+        <span class="citation">
+          Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;T-Gene: Improved target gene prediction&quot;,
+            <i>Bioinformatics</i>, <b>36</b>(12):3902-3904, 2020.
+          <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
+        </span>
+      `);
+    case 'XSTREME':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
+          <i>FIXME</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    default:
+      return("Unknown program: " + doc_type);
+  }
+} // get_citation_text
 
-/*
- * Sort all rows in the first table body based on the column of the given element and the comparison function.
- * The sort is not very fast and is intended for small tables only.
- */
-function sort_table(colEle, compare_function) {
-  //find the parent of colEle that is either a td or th
-  var i, j;
-  var cell = colEle;
-  while (true) {
-    if (cell === null) return;
-    if (cell.nodeType === Node.ELEMENT_NODE && 
-        (cell.tagName.toLowerCase() === "td" || cell.tagName.toLowerCase() === "th")) {
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'program', which is known to function get_citation_text.
+// If "id" is either "citation" or "reference" some extra text is printed.
+//
+function print_citation(id, program) {
+  var extra;
+  switch (id) {
+    case 'citation':
+      extra = "If you use " + program + " in your research, please cite the following paper:<br>";
       break;
-    }
-    cell = cell.parentNode;
-  }
-  //find the parent of cell that is a tr
-  var row = cell;
-  while (true) {
-    if (row === null) return;
-    if (row.nodeType === Node.ELEMENT_NODE && row.tagName.toLowerCase() === "tr") {
+    case 'reference':
+      extra = "<h5>Reference</h5>";
       break;
-    }
-    row = row.parentNode;
-  }
-  //find the parent of row that is a table
-  var table = row;
-  while (true) {
-    if (table === null) return;
-    if (table.nodeType === Node.ELEMENT_NODE && table.tagName.toLowerCase() === "table") {
+    default:
+      extra = "";
       break;
-    }
-    table = table.parentNode;
+  };
+  var html = get_citation_text(program, extra);
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_citation
+
+// 
+// Function to convert a citation for a program to a C #define statement.
+//
+function print_citation_define(pgm) {
+  var citation = get_citation_text(pgm, '');
+  citation = citation.replace(/<[^>]*>/g, '');
+  citation = citation.replace(/\[.*\]/g, '');
+  citation = citation.replace(/\n\s*/g, '\\n');
+  citation = citation.replace(/&quot;/g, '\\"');
+  citation = citation.replace(/&eacute;/g, 'e');
+  citation = citation.replace(/^\\n/, '');
+  pgm = pgm.replace(/-/, '');
+  citation = "If you use this program in your research, please cite:\\n\\n" + citation;
+  citation = "#define " + pgm + '_CITE "' + citation + '"';
+  return(citation);
+} // print_citation_define
+
+//
+// Main program (for use with nodejs "node" javascript engine)
+// to create citation.js.h from citation.js.
+// The command line:
+//   node citation.js > citation.js.h
+// will output the C #define statements for each of the
+// programs listed below.
+// It defines macros <program>_CITE.
+//
+if (typeof process !== 'undefined') {
+  var programs = ['AMA', 'AME', 'CentriMo', 'DREME', 'FIMO', 'GLAM2', 
+    'GLAM2SCAN', 'GOMo', 'MAST', 'MCAST', 'Meta-MEME', 'MEME',
+    'MEME-ChIP', 'MEME_SUITE', 'MoMo', 'PSPs', 'SEA', 'SpaMo',
+    'STREME', 'Tomtom', 'T-Gene', 'XSTREME'];
+  console.log("// Do not edit this file.  It is created from etc/citation.js.");
+  console.log("#ifndef citation_js_h\n#define citation_js_h\n");
+  for (var i=0; i<programs.length; i++) {
+    console.log(print_citation_define(programs[i]));
   }
-  var column_index = cell.cellIndex;
-  // do a bubble sort, because the tables are so small it doesn't matter
-  var change;
-  var trs = table.tBodies[0].getElementsByTagName('tr');
-  var already_sorted = true;
-  var reverse = false;
-  while (true) {
-    do {
-      change = false;
-      for (i = 0; i < trs.length -1; i++) {
-        var v1 = elem_text(trs[i].cells[column_index]);
-        var v2 = elem_text(trs[i+1].cells[column_index]);
-        if (reverse) {
-          var tmp = v1;
-          v1 = v2;
-          v2 = tmp;
-        }
-        if (compare_function(v1, v2) > 0) {
-          exchange(trs[i], trs[i+1], table);
-          change = true;
-          already_sorted = false;
-          trs = table.tBodies[0].getElementsByTagName('tr');
-        }
+  console.log("\n#endif");
+}
+</script>
+    <script>
+//
+// description_section.js
+//
+
+//
+// Create a description element taking into account newlines (line breaks) 
+// and multiple newlines (paragraph breaks) in the source text.
+//
+function make_description(container, description) {
+  "use strict";
+  var header, box, paragraphs, p, lines, i, j;
+  container.innerHTML = "";
+  if (description) {
+    header = document.createElement("h2");
+    header.className = "mainh pad2";
+    header.id = "description";
+    header.appendChild(document.createTextNode("Description"));
+    container.appendChild(header);
+    box = document.createElement("div");
+    box.className = "box";
+    container.appendChild(box);
+    var text = description.replace(/\\n/g, "\n");
+    paragraphs = text.split(/\n\n+/);
+    for (i = 0; i < paragraphs.length; i++) {
+      p = document.createElement("p");
+      lines = paragraphs[i].split("\n");
+      for (j = 0; j < lines.length; j++) {
+        if (j != 0) p.appendChild(document.createElement('br'));
+        p.appendChild(document.createTextNode(lines[j]));
       }
-    } while (change);
-    if (reverse) break;// we've sorted twice so exit
-    if (!already_sorted) break;// sort did something so exit
-    // when it's sorted one way already then sort the opposite way
-    reverse = true;
-  }
-  // put arrows on the headers
-  var headers = table.tHead.getElementsByTagName('tr');
-  for (i = 0; i < headers.length; i++) {
-    for (j = 0; j < headers[i].cells.length; j++) {
-      var cell = headers[i].cells[j];
-      var arrows = cell.getElementsByClassName("sort_arrow");
-      var arrow;
-      if (arrows.length === 0) {
-        arrow = document.createElement("span");
-        arrow.className = "sort_arrow";
-        cell.insertBefore(arrow, cell.firstChild);
-      } else {
-        arrow = arrows[0];
-      }
-      arrow.innerHTML = "";
-      if (j === column_index) {
-        arrow.appendChild(document.createTextNode(reverse ? "\u25B2" : "\u25BC"));
-      }
+      box.appendChild(p);
     }
   }
 }
-
-/*
- * Swap two rows in a table.
- */
-function exchange(oRowI, oRowJ, oTable) {
-  var i = oRowI.rowIndex;
-  var j = oRowJ.rowIndex;
-   if (i === j+1) {
-    oTable.tBodies[0].insertBefore(oRowI, oRowJ);
-  } if (j === i+1) {
-    oTable.tBodies[0].insertBefore(oRowJ, oRowI);
-  } else {
-    var tmpNode = oTable.tBodies[0].replaceChild(oRowI, oRowJ);
-    if(typeof(oRowI) != "undefined") {
-      oTable.tBodies[0].insertBefore(tmpNode, oRowI);
-    } else {
-      oTable.appendChild(tmpNode);
-    }
-  }
-}
-
-/*
- * Compare two P-values which may be very small.
- */
-function compare_pvalues(v1, v2) {
-  var p1 = sci2log(v1);
-  var p2 = sci2log(v2);
-  if (p1 < p2) return -1;
-  else if (p1 > p2) return 1;
-  return 0;
-}
-
-/*
- * Compare two counts.
- */
-function compare_counts(v1, v2) {
-  var re = /(\d+)\s*\/\s*\d+/;
-  var m1 = re.exec(v1);
-  var m2 = re.exec(v2);
-  if (m1 === null && m2 === null) return 0;
-  if (m1 === null) return -1;
-  if (m2 === null) return 1;
-  return parseInt(m2[1]) - parseInt(m1[1]);
-}
-
-/*
- * Compare two sequence words.
- */
-function compare_words(v1, v2) {
-  return v1.localeCompare(v2);
-}
-
-
 </script>
     <style>
 /* The following is the content of meme.css */
@@ -5816,23 +6379,22 @@ table.programs.alphabet_dna tr.dna_only {
   display: table-row;
 }
 
+table.inputs, table.alpha_bg_table {
+  margin-top: 20px;
+  border-collapse:collapse;
+}
+
 table.inputs {
   margin-top: 20px;
   border-collapse:collapse;
 }
-table.inputs * td, table.inputs * th {
+
+table.inputs * td, table.inputs * th, table.alpha_bg_table * td, table.alpha_bg_table * th {
   padding-left: 15px;
   padding-right: 15px;
   padding-top: 1px;
   padding-bottom: 1px;
-}
-
-/* negative sequence input */
-div.have_neg_seqs {
-  display: inline;
-}
-div.no_neg_seqs {
-  display: none;
+  text-align: left;
 }
 
 /* For hiding motif table columns */
@@ -5900,53 +6462,19 @@ tbody.collapsed *.less {
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motifs_logo">
-      <p>The logo of the motif.  
-        The rules for construction logos are given in
-	the Description section of the documentation for the MEME Suite utility
-	<a id="doc_ceqlogo_url" href="#">ceqlogo</a>.
-      </p>
-      <script>$("doc_ceqlogo_url").href = site_url + "/doc/ceqlogo.html";</script>
+      <script>print_discovery_doc_para("pop_motifs_logo", "motif_logo", site_url);</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motifs_rc_logo">
-      <p>The logo of the reverse complement motif.
-        The rules for construction logos are given in
-	the Description section of the documentation for the MEME Suite utility
-	<a id="doc_ceqlogo_url2" href="#">ceqlogo</a>.
-      </p>
-      <script>$("doc_ceqlogo_url2").href = site_url + "/doc/ceqlogo.html";</script>
+      <script>print_discovery_doc_para("pop_motifs_rc_logo", "motif_rc_logo", site_url);</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_more">
-      <p>Show detailed information about the motif.</p>
+      <script>print_discovery_doc_para("pop_more", "more");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <p>Submit your motif to another MEME Suite program (see list below), or Download your motif
-      as a probability matrix, count matrix or MEME formatted motif, or download
-      a Sequence Logo for your motif.</p>
-      <h5>Supported Programs</h5>
-      <dl>
-        <dt>Tomtom</dt>
-        <dd>Tomtom is a tool for searching for similar known motifs. 
-          </dd>
-        <dt>MAST</dt>
-        <dd>MAST is a tool for searching biological sequence databases for 
-          sequences that contain one or more of a group of known motifs.
-          </dd>
-        <dt>FIMO</dt>
-        <dd>FIMO is a tool for searching biological sequence databases for 
-          sequences that contain one or more known motifs.
-          </dd>
-        <dt>GOMo</dt>
-        <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
-          terms) for DNA binding motifs.
-          </dd>
-        <dt>SpaMo</dt>
-        <dd>SpaMo is a tool for inferring possible transcription factor
-          complexes by finding motifs with enriched spacings.
-          </dd>
-      </dl>
+      <script>print_discovery_doc_para("pop_submit_dl", "submit_dl", "http://localhost:8080/meme_5.3.0");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_sites">
@@ -6056,20 +6584,16 @@ tbody.collapsed *.less {
       </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_pos_seq_source">
-      <p>The name of the file containing the (positive) sequences in which STREME will search for
-        enriched motifs.
+    <div class="pop_content" id="pop_seq_source">
+      <p>The names of the files containing the positive (primary)
+	and negative (control) sequences input to STREME.
       </p>
-      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
-    </div>
-    <div class="pop_content" id="pop_neg_seq_source">
-      <p>The name of the file containing the negative (e.g., control)
-      sequences relative to which STREME will look for motifs enriched
-      in the positive sequences, or the words "n-Order Shuffled Sequences" if
-      no negative sequence file was given and the negative sequences are 
-      shuffled copies of the positive sequences.<br><br>
-      0-order shuffling preserves 1-mer frequencies (i.e., the letter frequencies), 
-      1-order shuffling preserves 2-mer frequencies, etc.</p>
+      <p>
+	If you did not provide a file containing the negative (e.g., control)
+        sequences, STREME created them using N-order shuffling.
+        0-order shuffling preserves 1-mer frequencies (i.e., the letter frequencies),
+        1-order shuffling preserves 2-mer frequencies, etc.
+      </p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_alph">
@@ -6080,15 +6604,25 @@ tbody.collapsed *.less {
       <p>The number of sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_total_size">
+      <p>The total length of the sequences.</p>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
 
     <div class="pop_content" id="pop_alph_name">
       <p>The name of the alphabet symbol.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_alph_freqs">
-      <p>The frequency of the alphabet symbol in the positive sequences.</p>
+    <div class="pop_content" id="pop_alph_freq">
+      <p>The frequency of the alphabet symbol in the negative sequences.</p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_alph_bg">
+      <p>The frequency of the alphabet symbol as defined by the background model.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <!-- templates -->
@@ -6154,153 +6688,8 @@ tbody.collapsed *.less {
       </table>
     </div>
 
-    <div class="popup_wrapper">
-      <div class="popup" style="display:none; top: -150px;" id="download">
-        <div>
-          <div style="float:right; ">
-            <div id="outpop_close" class="close" tabindex="0">x</div>
-          </div>
-          <h2 class="mainh" style="margin:0; padding:0;">Submit or Download</h2>
-          <div style="clear:both"></div>
-        </div>
-          <div style="height:100px">
-            <div style="float:right; width: 30px;">
-              <div id="outpop_prev" class="navarrow" tabindex="0">
-                <span class="inactive">&#8679;</span><span class="active">&#11014;</span>
-              </div>
-              <div id="outpop_num" class="navnum"></div>
-              <div id="outpop_next" class="navarrow" tabindex="0">
-                <span class="inactive">&#8681;</span><span class="active">&#11015;</span>
-              </div>
-            </div>
-            <div id="logo_box" style="height: 100px; margin-right: 40px;">
-              <canvas id="outpop_logo" height="100" width="250"></canvas>
-              <canvas id="outpop_logo_rc" height="100" width="250"></canvas>
-            </div>
-          </div>
-          <div>
-            <!-- tabs start -->
-            <div class="tabArea top">
-              <span id="outpop_tab_1" class="tab">Submit Motif</span><span
-                id="outpop_tab_2" class="tab middle">Download Motif</span><span 
-                id="outpop_tab_3" class="tab middle">Download Logo</span>
-            </div>
-            <div class="tabMain top">
-              <!-- Submit to another program -->
-              <div id="outpop_pnl_1">
-                <h4 class="compact">Submit to program</h4>
-                <table id="programs" class="programs">
-                  <tr class="dna_only">
-                    <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
-                    <td><label for="submit_tomtom">Tomtom</label></td>
-                    <td><label for="submit_tomtom">Find similar motifs in
-                        published libraries or a library you supply.</label></td>
-                  </tr>
-                  <tr>
-                    <td><input type="radio" name="program" value="fimo" id="submit_fimo"></td>
-                    <td><label for="submit_fimo">FIMO</label></td>
-                    <td><label for="submit_fimo">Find motif occurrences in
-                        sequence data.</label></td>
-                  </tr>
-                  <tr>
-                    <td><input type="radio" name="program" value="mast" id="submit_mast"></td>
-                    <td><label for="submit_mast">MAST</label></td>
-                    <td><label for="submit_mast">Rank sequences by affinity to
-                        groups of motifs.</label></td>
-                  </tr>
-                  <tr class="dna_only">
-                    <td><input type="radio" name="program" value="gomo" id="submit_gomo"></td>
-                    <td><label for="submit_gomo">GOMo</label></td>
-                    <td><label for="submit_gomo">Identify possible roles (Gene
-                        Ontology terms) for motifs.</label></td>
-                  </tr>
-                  <tr class="dna_only">
-                    <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
-                    <td><label for="submit_spamo">SpaMo</label></td>
-                    <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
-                  </tr>
-                </table>
-              </div>
-              <!-- download text format  -->
-              <div id="outpop_pnl_2">
-                <div>
-                  <label for="text_format">Format:</label>
-                  <select id="text_format">
-                    <option value="0">Count Matrix</option>
-                    <option value="1">Probability Matrix</option>
-                    <option value="2">Minimal MEME</option>
-                  </select>
-                </div>
-                <textarea id="outpop_text" name="content"
-                  style="width:99%; white-space: pre; word-wrap: normal; overflow-x: scroll;" 
-                  rows="8" readonly="readonly" wrap="off"></textarea>
-                <a id="outpop_text_dl" download="meme.txt" href=""></a>
-              </div>
-              <!-- download logo format -->
-              <div id="outpop_pnl_3">
-                <form id="logo_form" method="post" action="">
-                  <script>$("logo_form").action = site_url + "/utilities/generate_logo";</script>
-                  <input type="hidden" name="program" value="STREME"/>
-                  <input type="hidden" id="logo_motifs" name="motifs" value=""/>
-                  <table>
-                    <tr>
-                      <td><label for="logo_format">Format:</label></td>
-                      <td>
-                        <select id="logo_format" name="png">
-                          <option value="1">PNG (for web)</option>
-                          <option value="0">EPS (for publication)</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_rc">Orientation:</label></td>
-                      <td>
-                        <select id="logo_rc" name="rc1">
-                          <option value="0">Normal</option>
-                          <option value="1" id="logo_rc_option">Reverse Complement</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_ssc">Small Sample Correction:</label></td>
-                      <td>
-                        <input type="hidden" id="logo_err" name="errbars" value="0"/>
-                        <select id="logo_ssc" name="ssc">
-                          <option value="0">Off</option>
-                          <option value="1">On</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_width">Width:</label></td>
-                      <td>
-                        <input type="text" id="logo_width" size="4" placeholder="default" name="width"/>&nbsp;cm
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_height">Height:</label></td>
-                      <td>
-                        <input type="text" id="logo_height" size="4" placeholder="default" name="height"/>&nbsp;cm
-                      </td>
-                    </tr>
-                  </table>
-                </form>
-              </div>
-              <!-- Buttons -->
-              <div>
-                <div style="float:left;">
-                  <input type="button" id="outpop_do" value="Submit" />
-                </div>
-                <div style="float:right;">
-                  <input id="outpop_cancel" type="button" value="Cancel" />
-                </div>
-                <div style="clear:both;"></div>
-              </div>
-            </div>
-        </div>
-      </div>
-    </div>
+    <div id="tab_submit_or_download_motif"></div>
+    <script> make_submit_or_download_motif_form("tab_submit_or_download_motif", site_url, "STREME"); </script>
 
     <!-- Page starts here -->
     <div id="top" class="pad1">
@@ -6311,18 +6700,11 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://meme-suite.org">http://meme-suite.org</a>. <br />
+        <a href="http://localhost:8080/meme_5.3.0/doc/streme.html">http://localhost:8080/meme_5.3.0/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="http://meme-suite.org">http://meme-suite.org</a>.
       </p>
-      <p>
-        If you use STREME in your research please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey,
-          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
-          <i>bioRxiv</i>, <b>preprint</b>, 2020.
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "STREME");</script></p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -6347,20 +6729,9 @@ tbody.collapsed *.less {
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
     <!-- description -->
-    <div id="description_section" style="display:none">
-      <div id="description" class="header">
-        <h2>Description</h2>
-      </div>
-      <div id="description_text" class="box">
-      </div>
-    </div>
-    <script>
-      if (data.description) {
-        $("description_text").innerHTML = "";
-        $("description_text").appendChild(make_description(data.description));
-        $("description_section").style.display = "block";
-      }
-    </script>
+    <!-- write out the job description -->
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.description);</script>
     <!-- motifs -->
     <div id="motifs_sec" class="header">
       <h2>Discovered Motifs</h2>
@@ -6376,56 +6747,56 @@ tbody.collapsed *.less {
       <span><a href="#motifs_sec">Previous</a>&nbsp;<a href="#info_sec">Next</a>&nbsp;<a href="#">Top</a></span>
     </div>
     <div class="box">
-      <h4>Positive Sequences</h4>
+      <h4>Sequences</h4>
       <table id="seq_info" class="inputs">
-        <tr><th>Source&nbsp;<div class="help" data-topic="pop_pos_seq_source"></div></th>
+        <tr>
+          <th>Role</th>
+          <th>Source&nbsp;<div class="help" data-topic="pop_seq_source"></div></th>
           <th>Alphabet&nbsp;<div class="help" data-topic="pop_seq_alph"></div></th>
           <th>Sequence Count&nbsp;<div class="help" data-topic="pop_seq_count"></div></th>
+          <th>Total Size&nbsp;<div class="help" data-topic="pop_total_size"></div></th>
         </tr>
         <tr>
+          <td>Positive (primary) Sequences</td>
           <td id="ins_pos_seq_source"></td>
           <td id="ins_pos_seq_alphabet"></td>
           <td id="ins_pos_seq_count"></td>
+          <td id="ins_pos_total_size"></td>
         </tr>
+	<tr>
+          <td>Negative (control) Sequences</td>
+	  <td id="ins_neg_seq_source"></td>
+	  <td id="ins_neg_seq_alphabet"></td>
+	  <td id="ins_neg_seq_count"></td>
+	  <td id="ins_neg_total_size"></td>
+	</tr>
       </table>
       <script>
       {
         $("ins_pos_seq_source").innerHTML = data.train_positives.file;
-        $("ins_pos_seq_alphabet").innerHTML = streme_alphabet.get_alphabet_name();
+        $("ins_pos_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_pos_seq_count").innerHTML = data.train_positives.count + data.test_positives.count;
+        $("ins_pos_total_size").innerHTML = data.train_positives.positions + data.test_positives.positions;
+	if (data.train_negatives.from == "shuffled") {
+	  $("ins_neg_seq_source").innerHTML = data.options.kmer + "-Order Shuffled Positive Sequences";
+	} else if (data.train_negatives.from == "file") {
+	  $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
+        }
+        $("ins_neg_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
+	$("ins_neg_seq_count").innerHTML = data.train_negatives.count + data.test_negatives.count;
+        $("ins_neg_total_size").innerHTML = data.train_negatives.positions + data.test_negatives.positions;
       }
       </script>
-      <div id="opt_neg_seqs">
-	<h4>Negative Sequences</h4>
-	<table id="seq_info" class="inputs">
-	  <tr><th>Source&nbsp;<div class="help" data-topic="pop_neg_seq_source"></div></th>
-	    <th>Sequence Count&nbsp;<div class="help" data-topic="pop_seq_count"></div></th>
-	  </tr>
-	  <tr>
-	    <td id="ins_neg_seq_source"></td>
-	    <td id="ins_neg_seq_count"></td>
-	  </tr>
-	</table>
-	<script>
-	{
-	  if (data.train_negatives.from == "shuffled") {
-	    $("ins_neg_seq_source").innerHTML = data.options.kmer-1 + "-Order Shuffled Positive Sequences";
-            $("opt_neg_seqs").className = "have_neg_seqs";
-	  } else if (data.train_negatives.from == "file") {
-	    $("ins_neg_seq_source").innerHTML = data.train_negatives.file;
-            $("opt_neg_seqs").className = "have_neg_seqs";
-	  } else {
-            $("opt_neg_seqs").className = "no_neg_seqs";
-          }
-	  $("ins_neg_seq_count").innerHTML = data.train_negatives.count + data.test_negatives.count;
-	}
-	</script>
-      </div>
-      <h4>Background</h4>
+      <h4>Background Model</h4>
+      <span id="bg_source"></span>
+      <span id="bg_order"></span>
       <span id="alpha_bg"></span>
       <script>
       {
-        $("alpha_bg").appendChild(make_alpha_bg(streme_alphabet, data.background.freqs));
+        $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
+        $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
+          (data.background.order>0 ? " (only order-0 shown)" : "");
+        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.sequence_db.freqs));
       }
       </script>
       <h4>Other Settings</h4>
@@ -6443,7 +6814,6 @@ tbody.collapsed *.less {
         <tr class="experimental"><th>Motif Selection Criterion</th><td id="opt_useer"></td></tr>
         <tr><th>Minimum Motif Width</th><td id="opt_minw"></td></tr>
         <tr><th>Maximum Motif Width</th><td id="opt_maxw"></td></tr>
-        <tr><th>Background Model</th><td id="opt_background"></td></tr>
         <tr id="shuffling"><th>Sequence Shuffling</th><td id="opt_shuffling"></td></tr>
         <tr><th>Test Set</th><td id="opt_hofract"></td></tr>
         <tr><th>Word Evaluation</th><td id="opt_neval"></td></tr>
@@ -6475,14 +6845,13 @@ tbody.collapsed *.less {
           var element=document.getElementById("shuffling");
           element.style.display="none";
         }
-        $("opt_strand").className = (streme_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
+        $("opt_strand").className = (current_alphabet.has_complement() ? (data.options.strands == "both" ? "both" : "given") : "none");
         $("opt_objfun").innerHTML = data.options.objfun;
         $("opt_test").innerHTML = data.options.test;
         $("opt_useer").innerHTML = data.options.useer ? "Output (significant) motif with the highest enrichment ratio on the training set each round." : 
           "Output motif with the lowest p-value on the training set each round.";
         $("opt_minw").innerHTML = data.options.minw;
         $("opt_maxw").innerHTML = data.options.maxw;
-        $("opt_background").innerHTML = (data.options.kmer-1) + "-order Markov model."
         $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Negative sequences are positives shuffled preserving " + data.options.kmer + "-mer frequencies.";
         $("opt_hofract").innerHTML = (data.options.hofract > 0 && data.test_positives.count > 0) ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the test set." : "There is no test set." ;
         $("opt_neval").innerHTML = "Up to " + data.options.neval + " words of each width from " + data.options.minw + " to " + data.options.maxw + " were evaluated to find seeds.";
@@ -6521,14 +6890,7 @@ tbody.collapsed *.less {
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey,
-          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
-          <i>bioRxiv</i>, <b>preprint</b>, 2020.
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "STREME");</script></div>
       <div class="subsection">
         <h5 id="command">Command line</h5>
         <textarea id="cmd" rows="3" style="width:100%;" readonly="readonly">

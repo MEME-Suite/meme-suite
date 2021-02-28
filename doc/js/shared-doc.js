@@ -9,6 +9,30 @@ var shared_doc = {
 
   /* Fairly common options  */
 
+  "all-desc-opt": ["desc"],
+  "all-desc-itm": ["<span class='pdat'>description</span>"],
+  "all-desc-desc": [
+    "Include the text <span class='pdat'>description</span> in the 'Description' section of the " +
+    "HTML output, taking into account newlines (line breaks) and multiple newlines (paragraph breaks)."
+  ],
+  "all-desc-def": [
+    "No description in the HTML output."
+  ],
+
+  "all-dfile-opt": ["dfile"],
+  "all-dfile-itm": ["<span class='pdat'>dfile</span>"],
+  "all-dfile-desc": [
+    "Include the first 500 characters of text from the file named " + 
+    "<span class='pdat'>dfile</span> in the 'Description' secton of the HTML output, " +
+    "taking into account newlines (line breaks) and multiple newlines (paragraph breaks). " +
+    "This option overrides option <span class='popt'>",
+    {"if": "ddash", "yes": "-"},
+    "-desc</span>."
+  ],
+  "all-dfile-def": [
+    "No description in the HTML output."
+  ],
+
   "all-help-opt": [{"if": "short", "yes": "h", "no": "help"}],
   "all-help-desc": [
     "Display the usage message and exit."

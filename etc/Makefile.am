@@ -23,6 +23,7 @@ SOURCE_CONFIG_FILES = \
   MEMECHIP_config.xml.in \
   MEME_config.xml.in \
   MOMO_config.xml.in \
+  SEA_config.xml.in \
   SPAMO_config.xml.in \
   STREME_config.xml.in \
   TGENE_config.xml.in \
@@ -41,6 +42,7 @@ BUILT_CONFIG_FILES = \
   MEMECHIP_$(VERSION).xml \
   MEME_$(VERSION).xml \
   MOMO_$(VERSION).xml \
+  SEA_$(VERSION).xml \
   SPAMO_$(VERSION).xml \
   STREME_$(VERSION).xml \
   TGENE_$(VERSION).xml \
@@ -48,26 +50,25 @@ BUILT_CONFIG_FILES = \
 
 SOURCE_ETC_FILES = \
   ame_template.html.in \
+  beadstring.xsl.in \
+  constants.js.in \
+  constants.xsl.in \
   centrimo_template.html.in \
-  tgene_template.html.in \
   dreme_template.html.in \
+  gomo-to-html.xsl.in \
+  logging.conf.in \
   mast_template.html.in \
   mcast_template.html.in \
   meme_template.html.in \
-  momo_template.html.in \
   meme-chip_template.html.in \
-  xstreme_template.html.in \
   momo_template.html.in \
   sea_template.html.in \
   spamo_template.html.in \
   streme_template.html.in \
+  tgene_template.html.in \
   tomtom_template.html.in \
-  beadstring.xsl.in \
-  constants.js.in \
-  constants.xsl.in \
-  gomo-to-html.xsl.in \
-  logging.conf.in \
-  xsl-wrapper.in
+  xsl-wrapper.in \
+  xstreme_template.html.in
 
 NORMAL_ETC_FILES = \
   alphabet_utilities.js \
@@ -107,29 +108,29 @@ NORMAL_ETC_FILES = \
   meme_icon.png \
   meme_template.css \
   meme_template.js \
+  memechip_icon.png \
   meme-chip_template.css \
   meme-chip_template.js \
-  memechip_icon.png \
   momo_icon.png \
+  momo_doc.js \
   momo_template.css \
   momo_template.js \
-  momo_doc.js \
   motif_logo.js \
   new_icon.png \
   prior1.plib \
   prior30.plib \
+  sea_doc.js \
   sea_icon.png \
   sea_template.css \
   sea_template.js \
-  sea_doc.js \
   simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \
   spamo_template.css \
   spamo_template.js \
+  streme_icon.png \
   streme_template.css \
   streme_template.js \
-  streme_icon.png \
   submit_or_download_motif.js \
   template.eps \
   template.js \
@@ -141,10 +142,10 @@ NORMAL_ETC_FILES = \
   tomtom_template.css \
   tomtom_template.js \
   utilities.js \
-  xstreme_template.css \
-  xstreme_template.js \
   xstreme_icon.png \
-  xstreme_doc.js 
+  xstreme_doc.js \
+  xstreme_template.css \
+  xstreme_template.js
 
 BUILT_ETC_FILES = \
   ame_template.html \

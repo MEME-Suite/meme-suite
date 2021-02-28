@@ -13,7 +13,7 @@ streme_webservice [options] <positive sequences file>
     -maxw <maxw>	maximum motif width
     -pvt <pvt>        	maximum motif pvalue
     -nmotifs <nmotifs>	maximum motif count
-    -kmer <kmer>	size of kmer to preserve when shuffling
+    -order <order>	Markov order for shuffling and background
     -help             	brief help message
 
 =cut
@@ -40,7 +40,7 @@ my $minw = undef;
 my $maxw = undef;
 my $pvt = undef;
 my $nmotifs = undef;
-my $kmer = undef;
+my $order = undef;
 #status page
 my $status = new StatusPage('STREME', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -57,7 +57,7 @@ my $opts_ok = do {
   'maxw=i' => opt_integer(\$maxw), 
   'pvt=f' => opt_pvalue(\$pvt), 
   'nmotifs=i' => opt_integer(\$nmotifs),
-  'kmer=i' => opt_integer(\$kmer)
+  'order=i' => opt_integer(\$order)
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -98,7 +98,7 @@ push(@streme_args, '--minw', $minw) if defined($minw);
 push(@streme_args, '--maxw', $maxw) if defined($maxw);
 push(@streme_args, '--pvt', $pvt) if defined($pvt);
 push(@streme_args, '--nmotifs', $nmotifs) if defined($nmotifs);
-push(@streme_args, '--kmer', $kmer) if defined($kmer);
+push(@streme_args, '--order', $order) if defined($order);
 push(@streme_args, '--dfile', 'description') if (-e 'description');
 push(@streme_args, '--totallength', $maxtotallength); 
 push(@streme_args, '--time', $status->remaining_time());

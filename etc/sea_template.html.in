@@ -12,6 +12,7 @@
     <script src="citation.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="sea_template.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="sea_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -113,20 +114,11 @@
       if (!window.HTMLCanvasElement)
         document.write("<h1 style=\"color:red\">Your browser does not support canvas!</h1>\n");
     </script>
+    <!-- description -->
     <!-- write out the job description -->
-    <script>
-      if (data['job_description']) {
-        document.write('<h2 id="description">Description</h2>\n');
-        document.write('<div class="box">\n');
-        var paragraphs = data['job_description'].split("\n\n");
-        for (var i = 0; i < paragraphs.length; i++) {
-          document.write('<p>');
-          document.write(paragraphs[i].split("\n").join('<br>'));
-          document.write('</p>\n');
-        }
-        document.write('</div>\n');
-      }
-    </script>
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.description);</script>
+    <!-- enriched motfis -->
     <h2 class="mainh pad2" id="data_sec">Enriched Motifs</h2>
     <div class="box">
       <!-- messages -->
@@ -235,7 +227,7 @@
         <tr><th>Pseudocount</th><td id="opt_pseudo"></td></tr>
         <tr><th>E-value threshold</th><td id="opt_ethresh"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
-        <tr><th>hofract</th><td id="opt_hofract"></td></tr>
+        <tr><th>Hold-out Fraction</th><td id="opt_hofract"></td></tr>
       </table>
     </div>
     <script>

@@ -29,7 +29,9 @@ public class ComponentBfile extends PageComponent {
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
+  private boolean allowControlBackgrounds;
   private boolean allowZeroOrderBackgrounds;
+  private boolean allowFirstOrderBackgrounds;
   private boolean allowHighOrderBackgrounds;
   private boolean allowMemeBackgrounds;
   private boolean allowUniformBackgrounds;
@@ -42,7 +44,9 @@ public class ComponentBfile extends PageComponent {
     prefix = getText(info, "prefix", "bfile");
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
+    allowControlBackgrounds = info.containsSubtemplate("enable_control");
     allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
+    allowFirstOrderBackgrounds = info.containsSubtemplate("enable_first_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
     allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
     allowUniformBackgrounds = info.containsSubtemplate("enable_uniform");
@@ -65,10 +69,20 @@ public class ComponentBfile extends PageComponent {
     boolean selected = false;
     HTMLSub sub = tmplBgFile.getSubtemplate("component").toSub();
     sub.set("prefix", prefix);
+    if (allowControlBackgrounds) {
+      if (bg_selected.equals("control")) sub.getSub("control_bg").set("select", "selected");
+    } else {
+      sub.empty("control_bg");
+    }
     if (allowZeroOrderBackgrounds) {
       if (bg_selected.equals("zero")) sub.getSub("zero_order_bg").set("select", "selected");
     } else {
       sub.empty("zero_order_bg");
+    }
+    if (allowFirstOrderBackgrounds) {
+      if (bg_selected.equals("first")) sub.getSub("first_order_bg").set("select", "selected");
+    } else {
+      sub.empty("first_order_bg");
     }
     if (allowHighOrderBackgrounds) {
       if (bg_selected.equals("high")) sub.getSub("higher_order_bg").set("select", "selected");
@@ -123,6 +137,8 @@ public class ComponentBfile extends PageComponent {
     if (source.equals("file")) {
       bgsrc = Background.Source.FILE;
       file = paramFile(request, prefix + "_file", name);
+    } else if (source.equals("control")) {
+      bgsrc = Background.Source.UNIFORM;
     } else if (source.equals("uniform")) {
       bgsrc = Background.Source.UNIFORM;
     } else if (source.equals("meme")) {
@@ -150,7 +166,7 @@ public class ComponentBfile extends PageComponent {
         }
       } catch (NumberFormatException e) {
         throw new ServletException(
-            "Expected source to be 'file', 'uniform', 'meme', 'nrdb' or a number between 0 and 4", e);
+            "Expected source to be 'file', 'control', 'uniform', 'meme', 'nrdb' or a number between 0 and 4", e);
       }
     }
     return new Background(bgsrc, file);
