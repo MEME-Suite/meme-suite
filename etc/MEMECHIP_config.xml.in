@@ -187,5 +187,6 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/meme-chip_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

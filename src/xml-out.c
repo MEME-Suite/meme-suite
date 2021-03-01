@@ -120,16 +120,20 @@ char* xmlify(const char *input, STR_T *buffer, bool replace_quote) {
       case '>': str_append(buffer, "&gt;", 4); continue;
       case 9: 
         if (!replace_quote) str_append_code(buffer, cp);
-        else str_append(buffer, "&#9;", 4); continue;
+        else str_append(buffer, "&#9;", 4); 
+        continue;
       case 10:
         if (!replace_quote) str_append_code(buffer, cp);
-        else str_append(buffer, "&#10;", 5); continue;
+        else str_append(buffer, "&#10;", 5); 
+        continue;
       case 13:
         if (!replace_quote) str_append_code(buffer, cp);
-        else str_append(buffer, "&#13;", 5); continue;
+        else str_append(buffer, "&#13;", 5); 
+	continue;
       case '"':
         if (!replace_quote) str_append_code(buffer, cp);
-        else str_append(buffer, "&quot;", 6); continue;
+        else str_append(buffer, "&quot;", 6); 
+	continue;
       default:
         // check that the codepoint can be represented in XML 1.0
         // It must be within the allowed ranges:

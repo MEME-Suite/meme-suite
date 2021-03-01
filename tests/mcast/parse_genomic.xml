@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.0.5" release="Mon Jul 01 13:55:00 2019 -0700">
-<command-line>mcast -oc results/mcast2 -parse-genomic-coord fimo/GCN4.meme.txt fimo/GCN4_YPD-genomic.fasta</command-line>
+<mcast version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
+<command-line>mcast -oc results/mcast2 -parse-genomic-coord /Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD-genomic.fasta</command-line>
 <sequence-data num-sequences="58" num-residues="32765" />
 <alphabet>nucleotide</alphabet>
 <motif name="MA0303.1" width="21" best-possible-match="CAAGGGATGAGTCATACTTCA" best-possible-rc-match="TGAAGTATGACTCATCCCTTG"/>

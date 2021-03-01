@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 <STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
+=======
+<STREME version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
+>>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
   <model>
     <command_line>streme -p common/INO_up800.s -oc results/streme4 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -dna -verbosity 1</command_line>
     <train_positives count="7" positions="5600" file="common/INO_up800.s"/>

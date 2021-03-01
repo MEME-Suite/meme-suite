@@ -1,52 +1,41 @@
 #!/bin/csh
-#
-## $Id$
-## $Log$
-## Revision 1.2  2005/10/05 06:18:35  nadya
-## use full path for "rm". Asssume everybody has /bin/rm.
-##
-## Revision 1.1.1.1  2005/07/29 00:00:42  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
-#
-
 set pgm = $0; set pgm = $pgm:t
 if ($#argv < 1) then
   error:
   more << "USAGE"
   USAGE:
-	$pgm [<label> <data>] [-ps|-png <name>] 
-	  [-xlabel <xlab>] [-ylabel <ylab>] 
-	  [-xlaboff <xlaboff>] [-ylaboff <ylaboff>]
-          [-xrange [<x1>] : [<x2>] [-yrange [<y1>] : [<y2>]
-	  [-key <x> <y>] [-misc <whatever>] [-file <file>]
-	  [-size <size>] [-point <psize>] [-rm_] [-big] [-f] [-nocat]
+	$pgm [<label> <data>]+ [options]
 
 	<label>			label for curve  
 	<data>			file of points to plot;
 				if the file does not exist, then <data>
 				is assumed to be a function defined in
 				a -misc or -file command
-	[-ps|-png <name>]	plot to .ps or .png file <name>.ps 
-				or <name>.png, tex file <name>.tex
+	[-eps|-ps|-png|-pdf <name>]	plot to .eps,.ps,.png or .pdf file <name>.[eps|ps|png|pdf]
+				tex file <name>.tex
 				plot to screen if <name> is "_screen_"
 				default is screen
 	[-xlabel <xlab>]	label for x axis
 	[-ylabel <ylab>]	label for y axis
 	[-xlaboff [<xoff>][,<yoff>]]	offset for label for x axis
-	[-ylaboff [<xoff>][,<yoff>]	offset for label for y axis
-	[-xrange [<x1>] : [<x2>]range for x axis
-	[-yrange [<y1>] : [<y2>]range for y axis
+	[-ylaboff [<xoff>][,<yoff>]]	offset for label for y axis
+	[-xrange [<x1>] : [<x2>]]	range for x axis
+	[-yrange [<y1>] : [<y2>]]	range for y axis
 	[-key <x> <y>]  	position key at <x,y>
 	[-title <title>]	title for plot; underscores are blanked
 	[-misc <whatever>]+	any gnuplot command(s) separated by ';'
 	[-file <file>]		file containing gnuplot commands;
+	[-file_first <file>]	file containing gnuplot commands;
+				these commands will be done before -file
+				and -misc commands
 	[-size <xsize> <ysize>]	scale-factor for size of plot
+			        note: use 0.713,0.713 for 9cm wide
 	[-point <psize>]	point size for text on plot; default = 11
 	[-rm_]			replace underscores with blanks in
 				<label>, <xlab> and <ylab>
 	[-big]			make 65in, two column figure
 	[-[no]color]		make a [non-]color figure
+	[-solid]		make all lines solid
 	[-f]			force: overwrite files if they exist
 	[-nocat]		don't print the plot script; default: cat the script to STDOUT
 
@@ -57,8 +46,11 @@ if ($#argv < 1) then
 
 	Underscores in <title> are replaced by blanks.
 
+	Note: to put "<=" in a postscript file, use "{/Symbol \243}".
+	Other symbols are given in file symbol_font_codes.ps.
+
  	Creates files:
-		<name>.[ps|png]
+		<name>.[eps|ps|png|pdf]
 		<name>.tex
 		tmp.tex
 "USAGE"
@@ -72,7 +64,8 @@ onintr cleanup
 set ncurves = 0
 set label = (1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1)
 set data = ""
-set misc = ""; set point = 11
+set misc = ""; 
+set point = 11
 
 set miscfile = $pgm.miscfile.$$.tmp
 
@@ -81,25 +74,41 @@ set ylaboff = ""
 
 set color = ""
 
+set solid = ""
+
 set force = 0
 
 # tex figure parameters
 set col = "" 
 set width = "\widtha"
+set otype = ""
 
 # get input switches
 while  ("$1" != "")
   switch ("$1")
+  case -eps:
   case -ps:
   case -png:
+  case -pdf:
     if ($2 == "_screen_") break
     set name = $2:t; 
-    if ("$1" == "-ps") then
+    if ("$1" == "-ps" || "$1" == "-eps") then
       set otype = "ps"
-      set out = $2.ps; set latex = $2.tex; set latex2 = $latex
+      if ("$1" == "-eps") then
+        set ext = eps 
+      else
+        set ext = ps 
+      endif
+      set out = $2.$ext;
+      set out2 = ""
+    else if ("$1" == "-pdf") then
+      set otype = "pdf"
+      set out = $2.pdf;
+      set out2 = ""
     else 
       set otype = "png"
       set out = $2.png;
+      set out2 = "";
     endif
     shift
     breaksw
@@ -134,7 +143,8 @@ while  ("$1" != "")
   case -misc:
     if !(-e $miscfile) touch $miscfile
     shift; echo "$1" >> $miscfile; breaksw
-    #set misc = ("$misc" "$2" ;); shift; breaksw
+  case -file_first:
+    set gnufile_first = "$2"; shift; breaksw
   case -file:
     set gnufile = "$2"; shift; breaksw
   case -size:
@@ -149,6 +159,8 @@ while  ("$1" != "")
     set color = "color"; breaksw
   case -nocolor:
     set color = ""; breaksw
+  case -solid:
+    set solid = "solid"; breaksw
   case -f
     set force = 1; breaksw
   case -nocat
@@ -167,9 +179,6 @@ while  ("$1" != "")
 #  echo $1
 end
 
-# check that at least one curve to be printed
-#if ($ncurves < 1) goto error
-
 # set up the file which will receive the plot 
 set gnuplot = $pgm.plotscript.$$.tmp
 if ($?out) then
@@ -179,23 +188,21 @@ if ($?out) then
     if (!($ans == "y" || $ans == "Y")) then
       exit
     endif
-    /bin/rm $out
+    rm $out
   endif
-  echo Output will be to $otype file $out | perl -n -e 'print stderr $_'
+  echo 'Output will be to file(s)' $out $out2 | perl -n -e 'print stderr $_'
   if ("$otype" == "ps") then
-    echo "set terminal postscript eps $color $point" > $gnuplot
+    echo "set terminal postscript eps enhanced $color 'Helvetica' $point" > $gnuplot
+  else if ("$otype" == "pdf") then
+    echo "set terminal pdf enhanced $color font 'Helvetica' fontscale $point" > $gnuplot
   else
-    if ($point < 20) then
-      set psize = "small"
-    else if ($point < 30) then
-      set psize = "medium"
-    else 
-      set psize = "large"
-    endif
-    echo "set terminal png $psize" > $gnuplot
+    #set psize = `echo $point | perl -n -e 'printf($_<20 ? "small" : ($_<30 ? "medium" : "large"))'`
+    set fontscale = 1
+    echo "set terminal png enhanced fontscale $fontscale font 'Helvetica'" > $gnuplot
   endif
-  echo "set output '/dev/null'" >> $gnuplot
+  echo "set output '$out'" >> $gnuplot
 else
+  set terminal x11 enhanced nopersist
   echo Output will be to screen | perl -n -e 'print stderr $_'
   echo -n "" > $gnuplot
 endif
@@ -206,7 +213,7 @@ if ($?latex) then
     echo "File $latex already exists.  Overwrite? (n)" | perl -n -e 'print stderr $_'
     set ans = $<
     if ($ans == "y" || $ans == "Y") then
-      /bin/rm $latex
+      rm $latex
     else
       set latex = /dev/null
     endif
@@ -214,8 +221,9 @@ if ($?latex) then
   echo -n "" >! $latex
 
 # print the header for a latex document
-  echo "\documentclass[12pt]{article}" >! tmp.tex
-  echo "\usepackage{times,a4,graphicx}" >> tmp.tex
+  echo "\documentstyle[12pt,named]{article}" >! tmp.tex
+  echo "\input{macros}" >> tmp.tex
+  echo "\input{psfig}" >> tmp.tex
 endif
 
 if ($?title) then
@@ -243,19 +251,16 @@ endif
 if ($?xsize) then
   echo set size $xsize,$ysize >> $gnuplot
 endif
-#foreach com ($misc)
-#  if ($com != ";") then
-#    echo -n "$com " >> $gnuplot
-#  else
-#    echo "" >> $gnuplot
-#  endif
-#end
+if ($?gnufile_first) then
+  cat $gnufile_first >> $gnuplot
+endif
 if (-e $miscfile) cat $miscfile >> $gnuplot
 if ($?gnufile) then
   cat $gnufile >> $gnuplot
 endif
 
 set plotcmd = plot
+set comma = ""
 set i=1
 while ($i <= $ncurves)
 # plot the points
@@ -266,27 +271,26 @@ while ($i <= $ncurves)
   endif
   echo "curve ${i}: $curve_title" | perl -n -e 'print stderr $_'
   if (-e "$data[$i]") then
-    echo "$plotcmd '$data[$i]' title '$curve_title'" >> $gnuplot
+    set plotcmd = "$plotcmd$comma '$data[$i]' title '$curve_title'"
   else
-    echo "$plotcmd $data[$i] title '$curve_title'" >> $gnuplot
+    set plotcmd = "$plotcmd$comma $data[$i] title '$curve_title'"
   endif
 
-  set plotcmd = replot
+  set comma = ","
   @ i++
 end
-#echo "replot" >> $gnuplot
-#echo "replot" >> $gnuplot
+if ($ncurves > 0) then
+  echo $plotcmd >> $gnuplot
+endif
 
 if (!($?out)) then
-  echo "pause 1e6 'Hit ^C to exit: '" >> $gnuplot
+  echo "pause 1e10 'Hit cntrl-C to exit: '" >> $gnuplot
 else
-  echo "set output '$out'" >> $gnuplot
-  echo replot >> $gnuplot
   # make a latex file if required
   if ($?latex) then
     echo "\begin{figure$col}" >> $latex
     echo "\centerline{" >> $latex
-    echo "  \includegraphics[width=$width]{$out}" >> $latex
+    echo "  \psfig{figure=$out,width=$width}" >> $latex
     echo "}" >> $latex
     echo "\caption{$name}" >> $latex
     echo "\label{fig:$name}"  >> $latex
@@ -303,11 +307,13 @@ if ($?latex) then
   echo  "\end{document}" >> tmp.tex
 endif
 
-# execute the gnuplot script
+# print the script if desired
 if (!($?nocat)) then
   cat $gnuplot | perl -n -e 'print stderr $_'
 endif
-gnuplot $gnuplot
+
+# execute the gnuplot script, capturing errors and printing them
+gnuplot -bg white $gnuplot
 
 cleanup:
-/bin/rm $pgm.*.$$.tmp
+rm $pgm.*.$$.tmp

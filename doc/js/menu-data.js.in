@@ -594,11 +594,6 @@ MemeMenu.data = {
           "info": "Find out what was added to the MEME Suite in this and previous releases.",
           "url": "doc/release-notes.html"
         }, {
-          "title": "Release Announcement Group",
-          "info": "Join this GOOGLE group to be notified of new MEME Suite releases and patches.",
-          "url": "https://groups.google.com/forum/#!forum/meme-suite-releases",
-          "absolute": true
-        }, {
           "title": "Commercial Licensing",
           "info": "Acquire a license for commercial use.",
           "url": "http://techtransfer.universityofcalifornia.edu/NCD/20911.html",
@@ -662,11 +657,6 @@ MemeMenu.data = {
           "title": "->View Current Load",
           "info": "View the current load at the alternate MEME Suite site.",
           "url": "@ALT_URL@/opal2/dashboard?command=statistics",
-          "absolute": true
-        },
-        {
-          "title": "GenQuest (France)",
-          "url": "http://tools.genouest.org/tools/meme/",
           "absolute": true
         }
       ]

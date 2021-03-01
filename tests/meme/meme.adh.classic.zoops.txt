@@ -1,10 +1,10 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.0.5 (Release date: Mon Jul 01 13:55:00 2019 -0700)
+MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
 
-For further information on how to interpret please access http://meme-suite.org.
-To get a copy of the MEME software please access http://meme-suite.org.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
+To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
 
@@ -294,7 +294,7 @@ KV[AV][LI][VI]TG[AG][ASG]SG[IL]G[KR]A[IT][AV]KX[LF]A
 
 
 
-Time  0.54 secs.
+Time  0.69 secs.
 
 ********************************************************************************
 
@@ -511,7 +511,7 @@ YSASK[AF][AG][VL]XG[LF][TS][RE][SA][LM][AR]L[ED]LAP
 
 
 
-Time  1.03 secs.
+Time  1.32 secs.
 
 ********************************************************************************
 
@@ -596,6 +596,6 @@ YURA_MYXXA                       1.06e-10  159_[2(2.01e-14)]_78
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-iMac.rd.unr.edu
+CPU: Timothys-Mac-Mini.local
 
 ********************************************************************************

@@ -655,7 +655,7 @@ void
 xsltGenerateIdFunction(xmlXPathParserContextPtr ctxt, int nargs){
     xmlNodePtr cur = NULL;
     unsigned long val;
-    xmlChar str[20];
+    xmlChar str[21];
 
     if (nargs == 0) {
 	cur = ctxt->context->node;

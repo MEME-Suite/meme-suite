@@ -170,7 +170,7 @@ public class JobStatus extends HttpServlet {
 
   protected static boolean urlExists(String url) {
     logger.log(Level.INFO, "Checking URL \"" + url + "\"");
-    url = url.replaceFirst("https", "http");
+    // url = url.replaceFirst("https", "http");
     try {
       URLConnection connection = new URL(url).openConnection();
       if (connection instanceof HttpURLConnection) {

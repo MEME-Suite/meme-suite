@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MCAST</title>
+    <title>MCAST Results</title>
     <script src="mcast_data.js"></script>
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>

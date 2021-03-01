@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>DREME</title>
+    <title>DREME Results</title>
     <script src="dreme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

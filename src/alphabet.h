@@ -708,7 +708,11 @@ static inline __attribute__((always_inline)) int xlate_pos(XLATE_T *xlate, bool 
   return index;
 }
 
-void fasta_get_markov(int argc, char **argv);
+char *fasta_get_markov(
+  int argc,
+  char **argv,
+  bool tmp_file         // create a temporary file and return handle
+);
 
 /***************************************************************************/
 /*

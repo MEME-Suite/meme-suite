@@ -826,8 +826,6 @@ bool init_model(
   int imotif // motif number
 );
 
-//void fasta_get_markov(int argc, char **argv);
-
 void erase(
   DATASET *dataset, // the dataset 
   MODEL *model // the model 

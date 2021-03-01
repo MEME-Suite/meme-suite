@@ -70,6 +70,11 @@ public class Streme extends SubmitJob<Streme.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }

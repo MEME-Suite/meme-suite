@@ -232,7 +232,7 @@ sub transform_data {
   }
   printf($outfile "\n# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version %s released on %s\n", 
     $opts->{VERSION}, $opts->{RELEASE});
-  printf($outfile "# The format of this file is described at %s/%s\n", "@SITE_URL@", "doc/meme-chip-output-format.html");
+  printf($outfile "# The format of this file is described at %s/%s\n", "@SITE_URL@", "/doc/meme-chip-output-format.html");
   printf($outfile "# %s\n", $opts->{COMMAND_LINE});
 
   # Delete the tree.

@@ -500,7 +500,7 @@ void print_streme_header(
   int alen = alph_size_core(alph);
 
   char *program = "STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation"; 
-  char *info = "For further information on how to interpret please access " SITE_URL ".\n" 
+  char *info = "For further information on how to interpret these results please access " SITE_URL ".\n" 
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n"; 
   banner(program, info, STREME_CITE, stream); 
 
@@ -2365,7 +2365,7 @@ Model *find_best_model(
     // Set the seed last character to '*' if it is a separator or it runs off the end
     // of the last positive sequence due to the width increasing by +1 for palindrome.
     if (final_model->is_palindromic && final_model->seed[w-1] == SEPARATOR) final_model->seed[w-1] = '*';
-    final_model->elapsed_time = getruntime();
+    final_model->elapsed_time = mytime(0)/1E6;
 
     // Print progress: final model
     if (verbosity >= NORMAL_VERBOSE) {
@@ -2817,7 +2817,7 @@ static void print_streme_file_xml(
   char *t = stopping_reason;
   while ((t = strchr(t, '\n')) != NULL) { *t = ' '; };
   fprintf(outfile, "  <reason_for_stopping>%s</reason_for_stopping>\n", stopping_reason);
-  fprintf(outfile, "  <run_time cpu=\"%.2f\"/>\n", getruntime());
+  fprintf(outfile, "  <run_time cpu=\"%.2f\"/>\n", mytime(0)/1E6);
   fprintf(outfile, "</STREME>\n");
   fclose(outfile);
 } // print_streme_file_xml
@@ -2876,7 +2876,7 @@ int main(int argc, char *argv[])
   options.commandline = process_command_line(argc, argv, &options);
 
   // Initilize the clock for reporting times.
-  initclock();
+  mytime(0);
 
   srand_mt(options.seed);		// random seed for shuffling sequences
   set_randfunc((randfunc_t) random_mt); // for ushuffle
@@ -2974,8 +2974,8 @@ int main(int argc, char *argv[])
 
     // Check how much time we have left and stop if not enough for another motif.
     if (options.time > 0) {
-      double avg_motif_time = getruntime()/(imotif+1.0);
-      if (options.time - getruntime() < 1.5 * avg_motif_time) {
+      double avg_motif_time = (mytime(0)/1E6)/(imotif+1.0);
+      if (options.time - mytime(0)/1E6 < 1.5 * avg_motif_time) {
         snprintf(stopping_reason, MAX_REASON_LENGTH, 
           "Stopped because STREME would probably exceed the allowed time (%.2f secs) before\nfinding the next motif.", options.time);
         break;

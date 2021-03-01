@@ -78,6 +78,11 @@ public class Glam2 extends SubmitJob<Glam2.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }

@@ -71,5 +71,6 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/glam2scan_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

@@ -164,7 +164,7 @@ int meme_main(
   ieee_handler_setup("common");
 #endif
 
-  (void) myclock(); // record CPU time 
+  (void) mytime(0); 	// start elapsed time clock
 
   // initialize everything from the command line 
   char *output_dirname = NULL;
@@ -264,7 +264,7 @@ int meme_main(
 #endif // PARALLEL 
       S_POINT *s_point = s_points+i_start; // current starting point 
 #ifdef DEBUG
-      double s_point_time = myclock()/1E6;
+      double s_point_time = mytime(0)/1E6;
 #endif // DEBUG 
 
       // initialize the model from the starting point 
@@ -376,7 +376,7 @@ int meme_main(
 
     // stop if out of time 
     if (dataset->max_time && imotif<nmotifs) { // considering another motif 
-      stop_time = myclock()/1E6; // current time 
+      stop_time = mytime(0)/1E6; // current time 
 #ifdef PARALLEL
       // use stop_time from process 0 to avoid it stopping while others continue
 #ifdef DEBUG_PARALLEL

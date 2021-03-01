@@ -85,6 +85,11 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return immediateRun;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -299,7 +304,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
    * @return result dir.
    */
   private File createResultDir(String jobName) {
-	  String catalinaHome = System.getProperty("catalina.home");
+	  String catalinaHome = System.getProperty("catalina.base");
 	  String outputPrefix = 	    
 	    catalinaHome + File.separator + "webapps" + File.separator;
     File tomtomDir = new File(outputPrefix + "/opal-jobs/");
@@ -392,9 +397,12 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
   }
 
   @Override
+  // This code is only needed in case there is no "short" queue for Tomtom jobs.
   protected void submitOpalJob(UUID uuid, Data data, HttpServletResponse response)
       throws ServletException, IOException, QuotaException {
-    if (!data.immediateRun) {
+    String drmaaQueueShort = msp.getDrmaaQueueShort();
+    // Use Opal if not an immediate run job or if there is a queue for short jobs.
+    if (!data.immediateRun || drmaaQueueShort.length() != 0) {
       super.submitOpalJob(uuid, data, response);
     } else {
       // test the job quota
@@ -422,14 +430,14 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         try {
           haveSem = tomtomSem.tryAcquire(100, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-          throw new ServletException("Service interrupted while trying to acquire tomtom semaphore.  " + 
+          throw new ServletException("Service interrupted while trying to acquire tomtom semaphore.  " +
            "Please try Tomtom again later or un-check the 'Run immediately' box.");
         }
         if (haveSem) {
           // Start Tomtom.
           tomtom = pb.start();
         } else {
-          throw new ServletException("Too many Tomtom jobs are running currently.  " + 
+          throw new ServletException("Too many Tomtom jobs are running currently.  " +
            "Please try Tomtom again later or un-check the 'Run immediately' box.");
         }
 
@@ -446,12 +454,12 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         try {
           waiter.join();
           stillAlive = waiter.isAlive();
-          try { 
+          try {
             // Only assign an exit value if the process has stopped running
             if (!stillAlive) {
-              exitValue = tomtom.exitValue(); 
+              exitValue = tomtom.exitValue();
             }
-          } catch (IllegalThreadStateException e) { 
+          } catch (IllegalThreadStateException e) {
             throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
           }
         } catch (InterruptedException e) {
@@ -460,8 +468,8 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
           // Destroy doesn't work on Ubuntu
           tomtom.destroy();
           // Release the semaphore file if we have it.
-          if (haveSem) { 
-            tomtomSem.release(); 
+          if (haveSem) {
+            tomtomSem.release();
             //System.out.println("released lock");
           }
         }
@@ -470,7 +478,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (exitValue == null) {
           throw new ServletException("Tomtom did not complete within time limit for unqueued jobs.");
         } else if (exitValue != 0) {
-          // TLB; Useful error messages will be in the "Error Messages" file 
+          // TLB; Useful error messages will be in the "Error Messages" file
           // so don't throw an exception!
           // throw new ServletException("Tomtom returned non-zero exit status.");
         }
@@ -479,7 +487,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         if (!result.isFile()) {
           throw new ServletException("Tomtom did not create an index.html file.");
         }
-        URL siteURL = new URL(msp.getSiteURL()); 
+        URL siteURL = new URL(msp.getSiteURL());
         String outputURLString = siteURL.getProtocol() +"://" + siteURL.getHost();
         int port = siteURL.getPort();
         if (port > 0) {
@@ -494,5 +502,5 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
       }
     }
   }
-}
 
+}

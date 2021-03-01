@@ -42,7 +42,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   private HTMLTemplate tmplVerify;
   private HTMLTemplate tmplEmail;
   private AppServicePortType appServicePort;
+  private AppServicePortType appServicePortAlt;
   private OpalTrackerFactory jobFactory;
+  private OpalTrackerFactory jobFactoryAlt;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
   protected TimeLimitedJobTable jobTable;
@@ -51,6 +53,7 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   public abstract class JobData implements JsonWr.JsonValue {
     public abstract String email();
     public abstract String description();
+    public abstract boolean immediateRun();
     public abstract String emailTemplate();
     public abstract List<DataSource> files();
     public abstract String cmd();
@@ -113,6 +116,12 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     this.tmplEmail = cache.loadAndCache("/WEB-INF/templates/email.tmpl");
     appServicePort = WebUtils.getOpal(msp, serviceName);
     jobFactory = new OpalTrackerFactory(appServicePort);
+    // For Tomtom we also provide an alternate service port and job factory for short jobs
+    if (serviceName.equals("TOMTOM")) {
+      // The alternate service is named TOMTOM_SHORT
+      appServicePortAlt = WebUtils.getOpal(msp, serviceName + "_SHORT");
+      jobFactoryAlt = new OpalTrackerFactory(appServicePortAlt);
+    }
   }
 
   protected abstract void displayForm(HttpServletRequest request,
@@ -673,8 +682,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
 
   protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
       throws ServletException, IOException, QuotaException {
+    OpalTracker tracker;
     // test if we can submit a job
-    OpalTracker tracker = (OpalTracker)jobTable.addJob(userId.toString(), jobFactory);
+    if (serviceName.equals("TOMTOM") && data.immediateRun()) {
+      // For immediate mode Tomtom jobs we have to use the alternate job factory
+      tracker = (OpalTracker)jobTable.addJob(userId.toString(), jobFactoryAlt);
+    }
+    else {
+      tracker = (OpalTracker)jobTable.addJob(userId.toString(), jobFactory);
+    }
     // store user ID
     storeUniqueId(userId, response);
     // launch job
@@ -723,7 +739,13 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     in.setInputFile(files);
 
     // set up a non-blocking call
-    JobSubOutputType subOut = this.appServicePort.launchJob(in);
+    JobSubOutputType subOut;
+    if (serviceName.equals("TOMTOM") && data.immediateRun()) {
+      subOut = this.appServicePortAlt.launchJob(in);
+    }
+    else {
+      subOut = this.appServicePort.launchJob(in);
+    }
     tracker.setJobId(subOut.getJobID());
 
     response.setContentType("text/html; charset=UTF-8");

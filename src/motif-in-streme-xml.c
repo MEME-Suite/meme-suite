@@ -77,10 +77,10 @@ static void destroy_parser_data(CTX_T *data) {
 void sxml_error(void *ctx, const char *fmt, va_list ap) {
   CTX_T *data = (CTX_T*)ctx;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_list ap_copy;
   va_copy(ap_copy, ap);
-  len = vsnprintf(dummy, 1, fmt, ap_copy);
+  len = vsnprintf(NULL, 0, fmt, ap_copy);
   va_end(ap_copy);
   msg = mm_malloc(sizeof(char) * (len + 1));
   vsnprintf(msg, len + 1, fmt, ap);
@@ -104,9 +104,9 @@ static void local_error(CTX_T *data, char *format, ...) {
 static void local_warning(CTX_T *data, char *format, ...) {
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);

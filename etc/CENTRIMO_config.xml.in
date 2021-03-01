@@ -145,6 +145,7 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/centrimo_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>
 
