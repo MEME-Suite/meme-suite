@@ -4,7 +4,7 @@
 #include "motif-db.h"
 #include "html-monolith.h"
 
-#define DEFAULT_SEA_HOFRACT 0.0
+#define DEFAULT_SEA_HOFRACT 0.1
 #define DEFAULT_SEA_ETHRESH 10.0
 #define DEFAULT_SEA_PSEUDOCOUNT 0.1 
 
@@ -250,6 +250,11 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   if (options->order > MAX_ORDER) {
     usage("The value of --order must be in the range [0,..,%d].  order = %d", MAX_ORDER, options->order);
   }
+  // Check that hofract is not too large.
+  if (options->hofract > 0.5) {
+    usage("The value of --hofract must be in the range [0,..,0.5].  hofract = %d", options->hofract);
+  }
+  
   // make enough space for all the command line options, with one space between each
   int line_length = 0;
   for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
@@ -274,7 +279,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
 //
 void cleanup(
   STREME_OPTIONS_T *options,		// the program options
-  Multiseq *multiseq
+  Multiseq *test_multiseq
 ) {
   // Free the storage used.
   DEBUG_MSG(NORMAL_VERBOSE, "# Freeing storage...\n");
@@ -286,8 +291,8 @@ void cleanup(
   arraylst_destroy(NULL, options->motif_sources);
 
   // free the sequences
-  FREESPACE_TLB(multiseq->sequence);
-  freemultiseq(multiseq);
+  FREESPACE_TLB(test_multiseq->sequence);
+  freemultiseq(test_multiseq);
 
   // Check for leaks.
   mmcheckspaceleak();
@@ -437,12 +442,12 @@ Model *motif2streme(
 
 //
 // Compare function for sorting Model pointers
-// with qsort in increasing order of train_adj_log_pvalue.
+// with qsort in increasing order of test_log_pvalue.
 // Return <0 >0
 // if the second log_pvalue is <, > than the first.
 // Break ties using the motif id.
 //
-static int compare_model_train_adj_pvalue(
+static int compare_model_test_pvalue(
   const void *v1,
   const void *v2
 )
@@ -450,14 +455,14 @@ static int compare_model_train_adj_pvalue(
   const Model *m1 = *(const Model **) v1;
   const Model *m2 = *(const Model **) v2;
 
-  if (m1->train_adj_log_pvalue > m2->train_adj_log_pvalue) {
+  if (m1->test_log_pvalue > m2->test_log_pvalue) {
     return(+1);
-  } else if (m1->train_adj_log_pvalue < m2->train_adj_log_pvalue) {
+  } else if (m1->test_log_pvalue < m2->test_log_pvalue) {
     return(-1);
   } else {
     return(strcmp(m1->motif->id, m2->motif->id));
   }
-} // compare_model_train_adj_pvalue
+} // compare_model_test_pvalue
 
 //
 // Output the HTML and TSV results.
@@ -482,8 +487,8 @@ static void output_results(
   // Print the TSV header.
   fprintf(options->text_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t\%s\t%s\t", 
     "RANK", "DB", "ID", "ALT_ID", "CONSENSUS", "TP", "TP%", "FP", "FP%", "ENR_RATIO", "SCORE_THR");
-  fprintf(options->text_output, "%s\t%s\t%s\t%s\t%s\t%s\n",
-     "PVALUE", "LOG10_PVALUE", "ADJ_PVALUE", "LOG10_ADJ_PVALUE", "EVALUE", "LOG10_EVALUE");
+  fprintf(options->text_output, "%s\t%s\t%s\t%s\n",
+     "PVALUE", "LOG10_PVALUE", "EVALUE", "LOG10_EVALUE");
 
   // setup the HTML output writer
   if ((html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
@@ -567,8 +572,8 @@ static void output_results(
     }
   } // JSON initial section
 
-  // Sort the results by adjusted p-value.
-  qsort(models, num_motifs, sizeof(Model *), compare_model_train_adj_pvalue);
+  // Sort the results by test p-value.
+  qsort(models, num_motifs, sizeof(Model *), compare_model_test_pvalue);
 
   // Print the significant results to JSON and TSV.
   double log_ethresh = log(options->ethresh);
@@ -582,14 +587,13 @@ static void output_results(
     MOTIF_T *motif = model->motif;
     MOTIF_DB_T *db = arraylst_get(model->db_idx, dbs);
     // Done if E-value threshold exceeded.
-    if (model->train_log_evalue > log_ethresh) break;
+    if (model->test_log_evalue > log_ethresh) break;
     // Get the string versions of the p-values etc.
     int prec = 2;
-    char *pvalue = print_log_value(NULL, model->train_log_pvalue, prec);
-    char *adj_pvalue = print_log_value(NULL, model->train_adj_log_pvalue, prec);
-    char *evalue = print_log_value(NULL, model->train_log_evalue, prec);
-    double tp_percent = pos_num_seqs ? 100 * ((double) model->train_pos_count/pos_num_seqs) : 0;
-    double fp_percent = neg_num_seqs ? 100 * ((double) model->train_neg_count/neg_num_seqs) : 0;
+    char *pvalue = print_log_value(NULL, model->test_log_pvalue, prec);
+    char *evalue = print_log_value(NULL, model->test_log_evalue, prec);
+    double tp_percent = pos_num_seqs ? 100 * ((double) model->test_pos_count/pos_num_seqs) : 0;
+    double fp_percent = neg_num_seqs ? 100 * ((double) model->test_neg_count/neg_num_seqs) : 0;
     // Output the motif to TSV.
     fprintf(options->text_output, 
       "%d\t"	// rank
@@ -605,14 +609,11 @@ static void output_results(
       "%.2g\t"	// score threshold
       "%s\t"	// p-value
       "%.2f\t"	// log10(p-value)
-      "%s\t"	// adjusted p-value
-      "%.2f\t"  // log10(adjusted p-value)
       "%s\t"	// E-value
       "%.2f\n",	// log10(E-value)
       i_motif+1, db->source, get_motif_id(motif), get_motif_id2(motif), get_motif_consensus(motif),
-      model->train_pos_count, tp_percent, model->train_neg_count, fp_percent, model->train_ratio, 
-      model->score_threshold, pvalue, model->train_log_pvalue,
-      adj_pvalue, model->train_adj_log_pvalue, evalue, model->train_log_evalue);
+      model->test_pos_count, tp_percent, model->test_neg_count, fp_percent, model->test_ratio, 
+      model->score_threshold, pvalue, model->test_log_pvalue, evalue, model->test_log_evalue);
     // Output the motif to JSON.
     if (json_output) {
       jsonwr_start_object_value(json_output);
@@ -638,19 +639,15 @@ static void output_results(
 	jsonwr_end_array_value(json_output);
       }
       jsonwr_end_array_value(json_output);
-      jsonwr_dbl_prop(json_output, "number_of_tests", model->n_thr_tested);
       jsonwr_str_prop(json_output, "pvalue", pvalue);
-      jsonwr_dbl_prop(json_output, "log10_pvalue", model->train_log_pvalue);
-      jsonwr_str_prop(json_output, "adj_pvalue", adj_pvalue);
-      jsonwr_dbl_prop(json_output, "log10_adj_pvalue", model->train_adj_log_pvalue);
+      jsonwr_dbl_prop(json_output, "log10_pvalue", model->test_log_pvalue);
       jsonwr_str_prop(json_output, "evalue", evalue);
-      jsonwr_dbl_prop(json_output, "log10_evalue", model->train_log_evalue);
-      jsonwr_lng_prop(json_output, "tp", model->train_pos_count);
-      jsonwr_lng_prop(json_output, "fp", model->train_neg_count);
+      jsonwr_dbl_prop(json_output, "log10_evalue", model->test_log_evalue);
+      jsonwr_lng_prop(json_output, "tp", model->test_pos_count);
+      jsonwr_lng_prop(json_output, "fp", model->test_neg_count);
       jsonwr_dbl_prop(json_output, "score_thresh", model->score_threshold);
       jsonwr_end_object_value(json_output);
       myfree(pvalue);
-      myfree(adj_pvalue);
       myfree(evalue);
     } // json_out
   }
@@ -739,9 +736,12 @@ int main(int argc, char *argv[])
 
   // Input the sequences, converting non-core characters to SEPARATOR.
   // Note that this also estimates the background (if NULL) from the control sequences.
-  options.nmotifs = 1;	// supress warning message
-  Multiseq *test_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, back, &test_multiseq);
+  options.nmotifs = 1;	// suppress warning message
+//FIXME
+  // Note that we are swapping the training and hold-out sets here relative to STREME.
+  Multiseq *train_multiseq = NULL;
+  //Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, back, &test_multiseq);
+  Multiseq *test_multiseq = read_pos_neg_seqs(&options, do_rc, back, &train_multiseq);
 
   // Count the number of motifs.
   num_motifs = 0;
@@ -758,26 +758,29 @@ int main(int argc, char *argv[])
     for (motif_i = 0; motif_i < nmotifs; motif_i++) {
       MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // Create the PSSM.
-      Model *model = motif2streme(motif, multiseq);
+      Model *model = motif2streme(motif, test_multiseq);
       models[i++] = model;
       // DB index.
       model->db_idx = db_i;
-      // Score the motif.
-      score_model_pssm(&options, multiseq, model, True, True, NONE, False);
-      // Compute the adjusted p-value and E-value.
-      model->train_adj_log_pvalue = LOGEV(log(model->n_thr_tested), model->train_log_pvalue);
-      model->train_log_evalue = log(num_motifs) + model->train_adj_log_pvalue;
+      // Score the motif on the training set (small) to get score threshold.
+      if (train_multiseq != NULL) score_model_pssm(&options, train_multiseq, model, True, False, NONE, False);
+      // Score the motif on the hold-out set using the computed threshold if there is one.
+      score_model_pssm(&options, test_multiseq, model, (train_multiseq == NULL), True, NONE, True);
+      // Compute the E-value.
+      model->test_log_evalue = log(num_motifs) + model->test_log_pvalue;
+//FIXME
+//fprintf(stderr, "thresh %f log_pvalue %g log_evalue %g\n", model->score_threshold, model->test_log_pvalue, model->test_log_evalue);
       model->motif = motif;
     }
   }
 
   // Output the HTML and TSV results.
-  output_results(argc, argv, &options, multiseq->background, multiseq->npos, multiseq->nneg, 
-    multiseq->use_binomial, num_motifs, models, dbs);
+  output_results(argc, argv, &options, test_multiseq->background, test_multiseq->npos, test_multiseq->nneg, 
+    test_multiseq->use_binomial, num_motifs, models, dbs);
 
   // Clean up.
   for (i=0; i<num_motifs; i++) free(models[i]);
-  cleanup(&options, multiseq);
+  cleanup(&options, test_multiseq);
 
   return(EXIT_SUCCESS);
 } // main

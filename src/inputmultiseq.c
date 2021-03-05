@@ -85,7 +85,7 @@ Sint getseqnum(
   if (numofrecords == UintConst(1) || position < recordseps[0]) return 0;
   if (position > recordseps[numofrecords-2]) {
     if (position < totalwidth) return numofrecords - 1;
-    fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+    fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
     return -1;
   }
   leftptr = recordseps;
@@ -107,7 +107,7 @@ Sint getseqnum(
       rightptr = midptr-1;
     }
   }
-  fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+  fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
   return -1;
 } // getseqnum
 
@@ -343,11 +343,11 @@ Sint read_fasta_to_multiseqs(
     }
   }
   if (train_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   if (ntest > 0 && test_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   train_len += ntrain - 1;

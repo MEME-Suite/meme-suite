@@ -220,15 +220,14 @@
               <td class="popt">--hofract</td>
               <td><span class="pdat">hofract</span></td>
               <td>The fraction of the primary and control sequences that SEA will randomly select
-		  and hold out to simulate exactly how STREME works.  SEA will therefore
-                  report the same statistical significance for motifs found by STREME
-		  as reported by STREME if you specify the same value for 
-                  <span class="pdat">hofract</span> to both programs.
-                  <b>Note:</b> Set this option to zero if you want to measure
-		  the statistical significance of your motifs in the complete set of
-		  input sequences.
+		  for computing the best score threshold for each motif.
+		  SEA uses this threshold when computing the <i>p</i>-value of the
+		  motif in the remaining (non-holdout) sequences.
+                  <br><b>Note:</b> If the hold-out set would contain fewer than 5 sequences,
+                  SEA does not create it, and the motif <i>p</i>-values and <i>E</i>-values 
+		  will be inaccurate.
               </td>
-              <td>SEA sets <span class="pdat">hofract</span> to 0 (0%) of the primary 
+              <td>SEA sets <span class="pdat">hofract</span> to 0.1 (10%) of the primary 
 		  and control sequences.
               </td>
             </tr>
@@ -263,9 +262,8 @@
               <td><span class="pdat">thresh</span></td>
               <td>Limit the results to motifs whose <i>E</i>-value is less than 
               <span class="pdat">thresh</span>.
-              Enrichment <i>E</i>-values are computed by adjusting the
-              <i>p</i>-value of a motif for the number of thresholds tested using the
-              Bonferroni correction, and then multiplying the adjusted <i>p</i>-value
+              The enrichment <i>E</i>-value of a motif is computed by
+              multiplying its <i>p</i>-value
               by the number of motifs in the input to SEA.</td>
               <td>SEA reports motifs with <i>E</i>-values up to 10.</td>
             </tr>

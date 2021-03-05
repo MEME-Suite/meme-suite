@@ -417,9 +417,7 @@ typedef struct {
   double train_log_pvalue;			// best p-value on training set
   double train_ratio;				// ratio of positive to negative counts on training set
   // Only used by SEA 
-  Uint n_thr_tested;				// number of score thresholds tested
-  double train_adj_log_pvalue;			// adjusted p-value on training set
-  double train_log_evalue; 			// E-value on training set
+  double test_log_evalue; 			// E-value on test set
   MOTIF_T *motif;				// the MEME-formatted motif entry
   int db_idx;					// index of DB containing motif
   // hold-out set

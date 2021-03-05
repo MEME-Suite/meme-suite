@@ -5,11 +5,7 @@
 ##
 
 AC_PREREQ([2.69])
-<<<<<<< HEAD
 AC_INIT([meme],[5.4.0])
-=======
-AC_INIT([meme],[5.3.3])
->>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -605,24 +601,6 @@ MY_ARG_WITH(
   [./news.txt])
 NEWS_URL=${NEWS}
 
-<<<<<<< HEAD
-# set previous url
-# set data lifetime
-AC_ARG_WITH(
-   expiry,
-   [  --with-expiry=DAYS		Set the number of days that the website should expect jobs to exist. Default is 4 days.],
-   [EXPIRY=$withvar],
-   [EXPIRY="4"])
-    
-# set go server url
-AC_ARG_WITH(
-    goserver_url,
-    [  --with-goserver-url=URL	Set URL for the Gene Ontology website GO term details page. Use GO_TERM_ID to indicate where the GO term identifer should be substituted. Default http://amigo.geneontology.org/amigo/term/GO_TERM_ID],
-    [GOSERVER_URL=$withval],
-    [GOSERVER_URL="http://amigo.geneontology.org/amigo/term/GO_TERM_ID"])
-    
-=======
->>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
 # set contact for website
 MY_ARG_WITH(
   contact,

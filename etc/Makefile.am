@@ -125,11 +125,7 @@ NORMAL_ETC_FILES = \
   sea_icon.png \
   sea_template.css \
   sea_template.js \
-<<<<<<< HEAD
-=======
-  sea_doc.js \
   set_maxtime.pl \
->>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
   simple-shared-doc.js \
   spamo_graph.js \
   spamo_icon.png \

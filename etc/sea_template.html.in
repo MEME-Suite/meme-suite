@@ -47,8 +47,8 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_adj_pvalue">
-      <script>print_sea_doc_para('pop_adj_pvalue', 'sea-adj_pvalue');
+    <div class="pop_content" id="pop_pvalue">
+      <script>print_sea_doc_para('pop_pvalue', 'sea-pvalue');
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -140,8 +140,8 @@
                 onclick="help_popup(this, 'pop_id')"></div></th>
             <th class="col_name">Alt ID&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_name')"></div></th>
-            <th class="col_adjusted_pvalue">Adjusted<br><i>p</i>-value&nbsp;<div 
-                class="help" onclick="help_popup(this, 'pop_adj_pvalue')"></div></th>
+            <th class="col_pvalue"><i>P</i>-value&nbsp;<div 
+                class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
             <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_evalue')"></div></th>
             <th class="col_tp">TP&nbsp;<div class="help" 
@@ -161,7 +161,7 @@
         if (data['motifs'].length > 0) {
           make_results_table();
         } else {
-          document.write("<br><b>No motifs passed the <i>E</i>-value threshold (" + data['options']['evalue_report_threshold'] + ").</b>");
+          document.write("<br><b>No motifs passed the <i>E</i>-value threshold (" + data['options']['ethresh'] + ").</b>");
         }
       </script>
     </div>

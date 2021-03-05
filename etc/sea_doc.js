@@ -33,8 +33,6 @@ function print_sea_doc(id, doc_type) {
           <tr><td>11</td><td>SCORE_THR</td><td> ` + get_sea_doc_text('sea-score_thr') + `</td><tr>
           <tr><td>12</td><td>PVALUE</td><td> ` + get_sea_doc_text('sea-pvalue') + `</td></tr>
           <tr><td>13</td><td>LOG10_PVALUE</td><td> ` + get_sea_doc_text('sea-log10_pvalue') + `</td></tr>
-          <tr><td>14</td><td>ADJ_PVALUE</td> <td> ` + get_sea_doc_text('sea-adj_pvalue') + `</td></tr>
-          <tr><td>15</td><td>LOG10_ADJ_PVALUE</td> <td> ` + get_sea_doc_text('sea-log10_adj_pvalue') + `</td></tr>
           <tr><td>16</td><td>EVALUE</td> <td> ` + get_sea_doc_text('sea-evalue') + `</td></tr>
           <tr><td>17</td><td>LOG10_EVALUE</td><td> ` + get_sea_doc_text('sea-log10_evalue') + `</td></tr>
         </table>
@@ -100,34 +98,22 @@ function get_sea_doc_text(doc_type, extra) {
       return(`
 	The match score threshold giving the optimal <i>p</i>-value.
         This is the score threshold used by SEA to determine the values of "TP" and "FP".
+        SEA uses the hold-out sequence set to determine the score threshold.
       `);
     case 'sea-pvalue':
       return(`
         The optimal enrichment <i>p</i>-value of the motif according to the statistical test;
-        not adjusted for multiple tests.
+        not adjusted for multiple tests.  SEA uses the main sequence set (non-hold-out) 
+        to determine the <i>p</i>-value.
       `);
     case 'sea-log10_pvalue':
       return(`
 	The base-10 logarithm of PVALUE.
       `);
-    case 'sea-adj_pvalue':
-      return(`
-        The optimal enrichment <i>p</i>-value of the motif according to the statistical test,
-        adjusted for multiple tests using a Bonferroni correction. ` + extra + `
-        If the best <i>p</i>-value is <i>p</i> before adjustment,
-        and the number of multiple tests is <i>n</i>, then the adjusted
-        <i>p</i>-value is <br>&nbsp;&nbsp;&nbsp;&nbsp; 1 - (1-<i>p</i>)<i><sup>n</sup></i>. 
-	<br>
-	(The number of multiple tests is the number of match score thresholds tested.)
-     `);
-    case 'sea-log10_adj_pvalue':
-      return(`
-	The base-10 logarithm of ADJ_PVALUE.
-      `);
     case 'sea-evalue':
       return(`
         The expected number of random motifs that would be as enriched in the
-        (primary) sequences as this one.  The <i>E</i>-value is the adjusted <i>p</i>-value
+        (primary) sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
         multiplied by the number of motifs in the motif file(s).
       `);
     case 'sea-log10_evalue':

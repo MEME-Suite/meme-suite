@@ -525,13 +525,12 @@ void score_model_pssm(
   Uint unbiased_pos_count=0, unbiased_neg_count=0;
   double dtc_sum=0, unbiased_dtc_sum=0, best_dtc_sum=0;
   double best_log_pvalue=0, best_score_threshold=0;
-  Uint n_thr_tested = 0;
   for (i=0; i<nsites; i++) {
     // The score check below favors more specific motifs by requiring
     // that the log-odds score be greater than DEFAULT_OPTSCORE.
     if (sites[i].score <= DEFAULT_OPTSCORE) break;
     // Update if the unbiased count if using a given score threshold.
-    if (find_score_threshold == False) {
+    if (find_score_threshold == False || is_ho) {
       unbiased_pos_count = pos_count;
       unbiased_neg_count = neg_count;
       unbiased_dtc_sum = dtc_sum;
@@ -556,7 +555,6 @@ void score_model_pssm(
       ) {
         GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0.0, dtc_sum, w, avg_poslen, 
           "score_model_pssm", options->pv_cache, options->cache_length);
-        n_thr_tested++;
       }
     } else if (objfun == DE) {
       // DE:
@@ -577,7 +575,6 @@ void score_model_pssm(
         int cache_length = (is_ho) ? 0 : options->cache_length;
 	GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, 
           "score_model_pssm", cache, cache_length);
-        n_thr_tested++;
       }
     } // p-value
 
@@ -604,6 +601,7 @@ void score_model_pssm(
       unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
       unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)", cache, 0);
     model->test_ratio = (objfun == DE) ? (unbiased_pos_count+1.0)/(unbiased_neg_count+1) : -1;
+    if (find_score_threshold) model->score_threshold = best_score_threshold;
   } else {
     model->train_pos_count = best_pos_count;
     model->train_neg_count = best_neg_count;
@@ -613,7 +611,6 @@ void score_model_pssm(
       best_pos_count, best_neg_count, npos, nneg, bernoulli, 
       best_dtc_sum, w, avg_poslen, "score_model_pssm (train)", options->pv_cache, options->cache_length);
     model->train_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1) : -1;
-    model->n_thr_tested = n_thr_tested > 0 ? n_thr_tested : 1;
   }
 
   // Free space.
