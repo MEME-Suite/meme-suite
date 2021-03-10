@@ -80,6 +80,64 @@ void set_multiseq_background(
 } // set_multiseq_background
 
 //
+// Store the log cumulative (higher-order) background probability of each sequence
+// in the multisequence object.
+//
+void set_logcumback(
+  STREME_OPTIONS_T *options,
+  Multiseq *multiseq
+) {
+  int i, j, dir, ndir, seqno, pos;
+  BOOL do_rc = multiseq->do_rc;
+  Uint npos = multiseq->npos;
+  Uint nneg = multiseq->nneg;
+  Uint ntot = npos + nneg;
+  ALPH_T *alph = multiseq->alph; 
+  int bg_order = multiseq->bg_order;
+  double *background = multiseq->background;
+  double *lcbp = multiseq->lcbp;		// (kmer-1)-order log_2 background conditional probabilites Pr(a | w)
+  Uint alen = alph_size_core(alph);		// length of alphabet
+  double *logcumback = (double *) malloc(sizeof(double) * multiseq->totallength);
+  multiseq->logcumback = logcumback;
+
+  // Compute cumulative probability for forward (and possibly reverse) sequences.
+  ndir = do_rc ? 2 : 1;
+  for (dir=0; dir<ndir; dir++) {
+    for (seqno=0; seqno<ntot; seqno++) {
+      Uint seqstart = multiseq->seqstarts[seqno] + (dir==0 ? 0 : multiseq->totallength/2 + 1);
+      Uint seqlen = multiseq->seqlengths[seqno];
+      Uchar *seq = multiseq->sequence + seqstart;
+      double lcb = 0;			// logcumback up to previous character
+      int w = 0;			// width of valid word preceding current character
+					// capped at bg_order
+      for (pos=0; pos<seqlen; pos++) {
+        int lcbp_index=0, a2n=1, offset=0;
+	double log_pwa=0;
+	Uint aindex = A2I(seq[pos]);	// current character
+	if (aindex < alen) {		// not a SEPARATOR
+	  for (j=0; j<=w; j++) {
+	    if (j > 0) {
+	      a2n *= alen;
+	      offset += a2n;
+	      lcbp_index *= alen;
+	    }
+	    lcbp_index += A2I(seq[pos-w+j]);
+	  }
+	  lcbp_index += offset;
+	  log_pwa = lcbp[lcbp_index];
+          if (++w > bg_order) w = bg_order;
+        } else {			// SEPARATOR
+          w = 0;
+	  log_pwa = 0;
+        }
+	lcb = logcumback[seqstart+pos] = lcb + log_pwa;
+      } // pos
+    } // seqno
+  } // dir
+
+} // set_logcumback
+
+//
 // Shuffle the letters of each of the sequences
 // preserving k-mer frequencies and the positions of
 // the fixed character.
@@ -385,9 +443,10 @@ void score_model_pssm(
   SAVE_MATCHES_T save_matches, 		// ZOOPS: save best match (sorted) in every sequence (positive or negative) for nesting
 					// PASSING: save all matches with score >= model->score_threshold for erasing
 					// NONE: don't save matches
-  BOOL is_ho 				// data is the hold-out set
+  BOOL is_ho, 				// data is the hold-out set
+  BOOL use_cache 			// use the p-value cache
 ) {
-  Uint i, j, seqno, pos;
+  Uint i, j, seqno, pos, rc_pos;
   OBJFUN_T objfun = options->objfun;
   double log_pvalue;
   double score_threshold = model->score_threshold;
@@ -401,6 +460,7 @@ void score_model_pssm(
   int bg_order = multiseq->bg_order;
   double *background = multiseq->background;
   double *lcbp = multiseq->lcbp;
+  double *logcumback = multiseq->logcumback;
   Uint w = model->width;
   Uint alen = model->alen;
   // Sites for computing threshold and/or p-value.
@@ -432,13 +492,17 @@ void score_model_pssm(
     Uchar best_strand = '+';
     for (pos=0; pos<seqlen-w+1; pos++) {
       Uchar *word = multiseq->sequence + seqstart + pos;
-      if (do_rc) rc_word = multiseq->sequence + rc_seqstart + (seqlen - pos) - w;
+      if (do_rc) {
+        rc_pos = (seqlen - pos) - w;
+        rc_word = multiseq->sequence + rc_seqstart + rc_pos;
+      }
       double score=0, rc_score=0;
+      double score_adj=0, rc_score_adj=0;
       for (i=0; i<w; i++) {
         Uint aindex = A2I(word[i]);
         if (aindex == alen) break;		// Check for SEPARATOR.
         score += model->pssm[aindex][i];
-        if (bg_order > 0) SUBLCBP(word, i+1, alen, lcbp, bg_order, score);
+        if (bg_order > 0 && !logcumback) SUBLCBP(word, i+1, alen, lcbp, bg_order, score_adj);
         if (do_rc) {
 	  Uint rc_aindex = A2I(rc_word[i]);
           if (rc_aindex == alen) {		// Check for SEPARATOR.
@@ -446,7 +510,7 @@ void score_model_pssm(
             break;
           }
 	  rc_score += model->pssm[rc_aindex][i];
-          if (bg_order > 0) SUBLCBP(rc_word, i+1, alen, lcbp, bg_order, rc_score);
+          if (bg_order > 0 && !logcumback) SUBLCBP(rc_word, i+1, alen, lcbp, bg_order, rc_score_adj);
         }
       } // w
       // See if there was a separator character in the word.
@@ -455,6 +519,15 @@ void score_model_pssm(
         pos += i;
         continue;
       } else {
+        // Finish computing log likelihood ratio(s).
+        if (bg_order > 0) {
+          if (logcumback) {
+            score_adj -= logcumback[seqstart+pos+w-1] - (pos > 0 ? logcumback[seqstart+pos-1] : 0);
+            if (do_rc) rc_score_adj -= logcumback[rc_seqstart+rc_pos+w-1] - (rc_pos > 0 ? logcumback[rc_seqstart+rc_pos-1] : 0);
+          }
+          score += score_adj;
+          if (do_rc) rc_score += rc_score_adj;
+        }
         // Save position if best for sequence so far.
         if (do_rc && rc_score > score) {
           score = rc_score;
@@ -522,21 +595,15 @@ void score_model_pssm(
   // Find the best split point in terms of the objective function
   // or use the given score threshold.
   Uint pos_count=0, neg_count=0, best_pos_count=0, best_neg_count=0;
-  Uint unbiased_pos_count=0, unbiased_neg_count=0;
-  double dtc_sum=0, unbiased_dtc_sum=0, best_dtc_sum=0;
+  Uint n_eff_tests=0;
+  double dtc_sum=0, best_dtc_sum=0;
   double best_log_pvalue=0, best_score_threshold=0;
   for (i=0; i<nsites; i++) {
     // The score check below favors more specific motifs by requiring
     // that the log-odds score be greater than DEFAULT_OPTSCORE.
     if (sites[i].score <= DEFAULT_OPTSCORE) break;
-    // Update if the unbiased count if using a given score threshold.
-    if (find_score_threshold == False || is_ho) {
-      unbiased_pos_count = pos_count;
-      unbiased_neg_count = neg_count;
-      unbiased_dtc_sum = dtc_sum;
-      // See if we have passed the score threshold.
-      if (sites[i].score < score_threshold) break;
-    }
+    // See if we have passed the given score threshold.
+    if (!find_score_threshold && sites[i].score < score_threshold - FLOAT_EPS) break;
     // Update the counts.
     if (sites[i].is_positive) {
       pos_count++;
@@ -545,73 +612,88 @@ void score_model_pssm(
       neg_count++;
     }
     // Compute the p-value and save the state if it is the best so far.
-    log_pvalue = 0;
-    if (objfun == CD) {
-      // CD:
-      // The p-value can't be minimum unless the next site has higher dtc than the current mean.
-      if (
-        i==nsites-1 || // last site
-        sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
-      ) {
-        GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0.0, dtc_sum, w, avg_poslen, 
-          "score_model_pssm", options->pv_cache, options->cache_length);
-      }
-    } else if (objfun == DE) {
-      // DE:
-      // The p-value can't improve unless the site was a positive, and
-      // no need to compute the p-value until the last in a run of positives.
-      // Assume that sites are sorted so that runs of the same score are
-      // sorted with negative sites first. That way p-value is only
-      // computed at the end of a run of positives.
-      if (sites[i].is_positive && 
-	(
-	  i==nsites-1 || // last site
-	  sites[i+1].is_positive == False || // end of positive run
-	  sites[i+1].score <= 0 // next site's log-odds is not greater than 0
-	)
-      ) {
-        // Don't use p-value cache for the hold-out set.
-	double **cache = (is_ho) ? NULL : options->pv_cache;
-        int cache_length = (is_ho) ? 0 : options->cache_length;
-	GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, 
-          "score_model_pssm", cache, cache_length);
-      }
-    } // p-value
-
     if (find_score_threshold) {
+      log_pvalue = 0;
+      if (objfun == CD) {
+	// CD:
+	// The p-value can't be minimum unless the next site has higher dtc than the current mean.
+	if (
+	  i==nsites-1 || // last site
+	  sites[i+1].dtc > dtc_sum/pos_count	// next site's dtc > mean dtc
+	) {
+	  GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, 0, 0, 0, 0.0, dtc_sum, w, avg_poslen, 
+	    "score_model_pssm", options->pv_cache, options->cache_length);
+	}
+      } else if (objfun == DE) {
+	// DE:
+	// The p-value can't improve unless the site was a positive, and
+	// no need to compute the p-value until the last in a run of positives.
+	// Assume that sites are sorted so that runs of the same score are
+	// sorted with negative sites first. That way p-value is only
+	// computed at the end of a run of positives.
+	if (sites[i].is_positive && 
+	  (
+	    i==nsites-1 || // last site
+	    sites[i+1].is_positive == False || // end of positive run
+	    sites[i+1].score <= 0 // next site's log-odds is not greater than 0
+	  )
+	) {
+	  double **cache = (use_cache) ? options->pv_cache : NULL;
+	  int cache_length = (use_cache) ? options->cache_length : 0;
+	  GET_PVALUE(log_pvalue, objfun, use_binomial, pos_count, neg_count, npos, nneg, bernoulli, 0, 0, 0, 
+	    "score_model_pssm", cache, cache_length);
+	}
+      } // p-value
+
+      // Update score threshold if p-value improved.
       if (log_pvalue < best_log_pvalue) {
 	best_score_threshold = sites[i].score;
 	best_log_pvalue = log_pvalue; 
 	best_pos_count = pos_count;
 	best_neg_count = neg_count;
         best_dtc_sum = dtc_sum;
+        n_eff_tests++;
       }
     } // find_score_threshold
   } // site
+
+  // Set the best counts if we were not finding the score threshold.
+  if (find_score_threshold) {
+    model->score_threshold = best_score_threshold;
+  } else {
+    best_pos_count = pos_count;
+    best_neg_count = neg_count;
+    best_dtc_sum = dtc_sum;
+  }
+
+  // Compute the p-value.
+  GET_PVALUE(log_pvalue, objfun, use_binomial, 
+    best_pos_count, best_neg_count, npos, nneg, bernoulli,
+    best_dtc_sum, w, avg_poslen, "score_model_pssm", 
+    (use_cache ? options->pv_cache : NULL), 
+    (use_cache) ? options->cache_length : 0);
+  // Compute the DTC.
+  double dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
+  // Compute the enrichment ratio.
+  double enr_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1.0) : -1;
 
   //
   // Record the counts and the p-value in the model.
   //
   if (is_ho) {
-    model->test_pos_count = unbiased_pos_count;
-    model->test_neg_count = unbiased_neg_count;
-    model->test_dtc = (objfun == CD && unbiased_pos_count > 0) ? unbiased_dtc_sum/unbiased_pos_count : -1;
-    double **cache = NULL;	// Can't use pvalue cache with hold-out set.
-    GET_PVALUE(model->test_log_pvalue, objfun, use_binomial, 
-      unbiased_pos_count, unbiased_neg_count, npos, nneg, bernoulli, 
-      unbiased_dtc_sum, w, avg_poslen, "score_model_pssm (ho)", cache, 0);
-    model->test_ratio = (objfun == DE) ? (unbiased_pos_count+1.0)/(unbiased_neg_count+1) : -1;
-    if (find_score_threshold) model->score_threshold = best_score_threshold;
+    model->test_pos_count = best_pos_count;
+    model->test_neg_count = best_neg_count;
+    model->test_dtc = dtc;
+    model->test_ratio = enr_ratio;
+    model->test_log_pvalue = log_pvalue;
   } else {
     model->train_pos_count = best_pos_count;
     model->train_neg_count = best_neg_count;
-    model->train_dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
-    model->score_threshold = best_score_threshold;
-    GET_PVALUE(model->train_log_pvalue, objfun, use_binomial, 
-      best_pos_count, best_neg_count, npos, nneg, bernoulli, 
-      best_dtc_sum, w, avg_poslen, "score_model_pssm (train)", options->pv_cache, options->cache_length);
-    model->train_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1) : -1;
+    model->train_dtc = dtc;
+    model->train_ratio = enr_ratio;
+    model->train_log_pvalue = log_pvalue;
   }
+  model->n_eff_tests = MAX(1, n_eff_tests);
 
   // Free space.
   free(sites);

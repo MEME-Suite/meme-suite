@@ -112,6 +112,7 @@ typedef struct
   double *freqs;		       // letter frequencies in sequences
   double *background;		       // 0-order background model of sequences (may be from --bfile)
   double *lcbp;			       // (kmer-1)-order log_2 background conditional probabilites Pr(a | w)
+  double *logcumback;		       // log cumulative background probabilies of sequences (and rc)
   int bg_order;			       // Markov order of background model
   Uint *seqstarts;		       // start position of each sequence
   Uint *seqlengths;		       // length of each sequence

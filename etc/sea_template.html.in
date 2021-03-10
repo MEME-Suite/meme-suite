@@ -58,6 +58,11 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_qvalue">
+      <script>print_doc_para("pop_qvalue", "bh-q-value", "SEA");</script>
+      <div style="float:right; bottom:0px;">[ 
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_tp">
       <script>print_sea_doc_para('pop_tp', 'sea-tp');</script> 
       </p>
@@ -126,7 +131,10 @@
       <script>
 	document.write('<b>Found ' + 
           (data['motifs'].length ? data['motifs'].length : 'no') + 
-          ' motifs with <i>E</i>-values &le; ' + data['options']['ethresh'] + '.</b>');
+          (data['options']['qvalue'] ? 
+            ' motifs with q-values &le; ' :
+            ' motifs with <i>E</i>-values &le; '
+          ) + data['options']['thresh'] + '.</b>');
       </script>
 
       </p>
@@ -144,6 +152,8 @@
                 class="help" onclick="help_popup(this, 'pop_pvalue')"></div></th>
             <th class="col_evalue"><i>E</i>-value&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_evalue')"></div></th>
+            <th class="col_qvalue">Q-value&nbsp;<div class="help" 
+                onclick="help_popup(this, 'pop_qvalue')"></div></th>
             <th class="col_tp">TP&nbsp;<div class="help" 
                 onclick="help_popup(this, 'pop_tp')"></div></th>
             <th class="col_fp">FP&nbsp;<div class="help" 
@@ -158,11 +168,7 @@
         </tbody>
       </table>
       <script>
-        if (data['motifs'].length > 0) {
-          make_results_table();
-        } else {
-          document.write("<br><b>No motifs passed the <i>E</i>-value threshold (" + data['options']['ethresh'] + ").</b>");
-        }
+        if (data['motifs'].length > 0) { make_results_table(); }
       </script>
     </div>
     <h2 id="input_sec" class="mainh pad2">Input Files</h2>
@@ -225,7 +231,7 @@
         <tr><th>Background Model</th><td id="opt_background"></td></tr>
         <tr id="shuffling"><th>Sequence Shuffling</th><td id="opt_shuffling"></td></tr>
         <tr><th>Pseudocount</th><td id="opt_pseudo"></td></tr>
-        <tr><th>E-value threshold</th><td id="opt_ethresh"></td></tr>
+        <tr><th>Significance threshold</th><td id="opt_thresh"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
         <tr><th>Hold-out Fraction</th><td id="opt_hofract"></td></tr>
       </table>
@@ -242,7 +248,7 @@
         $("opt_background").innerHTML = data.options.order + "-order Markov model";
         $("opt_shuffling").innerHTML = data.options.objfun == "Central Distance" ? "None." : "Control sequences are primary sequences shuffled preserving " + (data.options.order+1) + "-mer frequencies.";
         $("opt_pseudo").innerHTML = data.options.pseudocount + " times the background frequencies";
-        $("opt_ethresh").innerHTML = data.options.ethresh;
+        $("opt_thresh").innerHTML = "Motifs must have an enrichment " + (data.options.qvalue ? " q-value of " : " E-value of ") + data.options.thresh + " or smaller.";
         $("opt_seed").innerHTML = data.options.seed;
         $("opt_hofract").innerHTML = data.options.hofract;
       }

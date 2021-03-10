@@ -345,6 +345,7 @@ EXTERN int COMPINDEX[MAX_ALENGTH+1];
       exit(EXIT_FAILURE); \
     } \
     RND((log_pvalue), RNDDIG, (log_pvalue)); \
+    (log_pvalue) = MIN(0, (log_pvalue)); \
   }
 
 //
@@ -418,6 +419,8 @@ typedef struct {
   double train_ratio;				// ratio of positive to negative counts on training set
   // Only used by SEA 
   double test_log_evalue; 			// E-value on test set
+  double test_qvalue;	 			// q-value on test set
+  int n_eff_tests;				// number of successful multiple tests (if no hold-out set)
   MOTIF_T *motif;				// the MEME-formatted motif entry
   int db_idx;					// index of DB containing motif
   // hold-out set
@@ -545,7 +548,8 @@ typedef struct options {
   ARRAYLST_T *include_patterns;         // Wildcard patterns of motif names to include
   ARRAYLST_T *exclude_patterns;         // Wildcard patterns of motif names to exclude
   double pseudocount;                   // add to the motif frequency counts
-  double ethresh;			// E-value threshold for reporting enriched motifs
+  double thresh;			// significance threshold for reporting enriched motifs
+  BOOL qvalue;				// use q-value as significance; default E-value
 } STREME_OPTIONS_T;
 
 void shuffle_multiseq(
@@ -570,6 +574,11 @@ void set_multiseq_background(
   ARRAY_T *back                 // MEME-style background model (or NULL)
 );
 
+void set_logcumback(
+  STREME_OPTIONS_T *options,
+  Multiseq *multiseq
+);
+
 void append_to_multiseq(
   Multiseq *multiseq,           // old sequences
   Multiseq *multiseq2,          // sequences to append
@@ -586,7 +595,8 @@ void score_model_pssm(
   BOOL set_pvalue,                      // compute the enrichment p-value of the model
   SAVE_MATCHES_T save_matches,          // ZOOPS: save best match (sorted) in every sequence (positive or negative) for nesting
                                         // PASSING: save all matches with score >= model->score_threshold for erasing
-  BOOL is_ho                            // data is the hold-out set
+  BOOL is_ho,                           // data is the hold-out set
+  BOOL use_cache                        // use the p-value cache
 );
 
 int compare_site_score(

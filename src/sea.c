@@ -1,11 +1,13 @@
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
+#include "qvalue.h"
 #include "red-black-tree.h"
 #include "motif-db.h"
 #include "html-monolith.h"
 
 #define DEFAULT_SEA_HOFRACT 0.1
 #define DEFAULT_SEA_ETHRESH 10.0
+#define DEFAULT_SEA_QTHRESH 0.05 
 #define DEFAULT_SEA_PSEUDOCOUNT 0.1 
 
 static char *DEFAULT_OUTPUT_DIRNAME = "sea_out";
@@ -56,8 +58,9 @@ static void usage(char *format, ...) {
     "                              repeated; default: all motifs are used\n"
     "     --exc <pattern>          name pattern to exclude as motif; may be\n"
     "                              repeated; default: all motifs are used\n"
-    "     --ethresh <thresh>       E-value threshold for reporting enriched motifs;\n"
+    "     --thresh <thresh>        significance threshold for reporting enriched motifs;\n"
     "                              default: %g\n"
+    "     --qvalue                 Use q-value significance threshold; default: E-value\n"
     "     --desc <desc>            include this description text in HTML\n"
     "     --dfile <dfile>          include contents of this description file in HTML,\n"
     "     --version                print the program version and exit\n"
@@ -85,7 +88,7 @@ static void usage(char *format, ...) {
 enum Opts {
   OPT_M, OPT_P, OPT_N, OPT_ORDER, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_XALPH, OPT_BFILE, OPT_PSEUDOCOUNT, OPT_INC, OPT_EXC,
-  OPT_HOFRACT, OPT_SEED, OPT_ETHRESH, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION
+  OPT_HOFRACT, OPT_SEED, OPT_THRESH, OPT_QVALUE, OPT_DESC, OPT_DFILE, OPT_VERBOSITY, OPT_VERSION
 };
 
 /***********************************************************************
@@ -109,7 +112,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     {"pseudocount", required_argument, NULL, OPT_PSEUDOCOUNT},
     {"inc", required_argument, NULL, OPT_INC},
     {"exc", required_argument, NULL, OPT_EXC},
-    {"ethresh", required_argument, NULL, OPT_ETHRESH},
+    {"thresh", required_argument, NULL, OPT_THRESH},
+    {"qvalue", no_argument, NULL, OPT_QVALUE},
     {"desc", required_argument, NULL, OPT_DESC},
     {"dfile", required_argument, NULL, OPT_DFILE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
@@ -138,7 +142,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->pseudocount = DEFAULT_SEA_PSEUDOCOUNT;
   options->include_patterns = arraylst_create();
   options->exclude_patterns = arraylst_create();
-  options->ethresh = DEFAULT_SEA_ETHRESH;
+  options->thresh = DEFAULT_SEA_ETHRESH;
+  options->qvalue = false;
   options->description = NULL;
   options->dfile = NULL;
 
@@ -201,8 +206,11 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
       case OPT_EXC:
         arraylst_add(optarg, options->exclude_patterns);
         break;
-      case OPT_ETHRESH:
-        options->ethresh = atof(optarg);
+      case OPT_THRESH:
+        options->thresh = atof(optarg);
+        break;
+      case OPT_QVALUE:
+        options->qvalue = true;
         break;
       case OPT_DESC:
         options->description = optarg;
@@ -254,6 +262,17 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   if (options->hofract > 0.5) {
     usage("The value of --hofract must be in the range [0,..,0.5].  hofract = %d", options->hofract);
   }
+  // Check the significance threshold.
+  if (options->qvalue) {
+    if (options->thresh == DEFAULT_SEA_ETHRESH) options->thresh = DEFAULT_SEA_QTHRESH;
+    if (options->thresh < 0 || options->thresh > 1) {
+      usage("The value of --thresh must be in the range [0,..1] when you use --qvalue. thresh = %g\n", options->thresh);
+    }
+  } else {
+    if (options->thresh < 0) {
+      usage("The value of --thresh must greater than 0. thresh = %g\n", options->thresh);
+    }
+  }
   
   // make enough space for all the command line options, with one space between each
   int line_length = 0;
@@ -293,6 +312,15 @@ void cleanup(
   // free the sequences
   FREESPACE_TLB(test_multiseq->sequence);
   freemultiseq(test_multiseq);
+
+  // Free the p-value cache.
+  if (options->objfun == DE) {
+    int i, j;
+    for (i=0; i<options->cache_length; i++) {
+      free(options->pv_cache[i]);
+    }
+    free(options->pv_cache);
+  }
 
   // Check for leaks.
   mmcheckspaceleak();
@@ -465,6 +493,44 @@ static int compare_model_test_pvalue(
 } // compare_model_test_pvalue
 
 //
+// Compute q-values.
+//
+static void convert_sea_p_to_q(
+  int num_motifs,		// the number of scored motifs
+  Model **models 		// the scored motifs
+) {
+  ARRAY_T *pvalues;
+  int i;
+
+  // Extract all of the p-values.
+  pvalues = allocate_array(num_motifs);
+  for (i = 0; i < num_motifs; i++) {
+    double pvalue = exp(models[i]->test_log_pvalue);
+    set_array_item(i, pvalue, pvalues);
+  }
+
+  // Convert p-values to q-values.
+  compute_qvalues(
+    false, // Don't stop with FDR.
+    true, // Estimate pi-zero.
+    NULL, // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    num_motifs,
+    pvalues,
+    NULL // No sampled p-values provided
+  );
+
+  // Set q-values
+  for (i = 0; i < num_motifs; i++) models[i]->test_qvalue = get_array_item(i, pvalues);
+
+  // clean up
+  free_array(pvalues);
+} // convert_sea_p_to_q
+
+//
 // Output the HTML and TSV results.
 //
 static void output_results(
@@ -487,8 +553,8 @@ static void output_results(
   // Print the TSV header.
   fprintf(options->text_output, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t\%s\t%s\t", 
     "RANK", "DB", "ID", "ALT_ID", "CONSENSUS", "TP", "TP%", "FP", "FP%", "ENR_RATIO", "SCORE_THR");
-  fprintf(options->text_output, "%s\t%s\t%s\t%s\n",
-     "PVALUE", "LOG10_PVALUE", "EVALUE", "LOG10_EVALUE");
+  fprintf(options->text_output, "%s\t%s\t%s\t%s\t%s\n",
+     "PVALUE", "LOG10_PVALUE", "EVALUE", "LOG10_EVALUE", "QVALUE");
 
   // setup the HTML output writer
   if ((html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
@@ -520,7 +586,8 @@ static void output_results(
     jsonwr_lng_prop(json_output, "order", options->order);
     jsonwr_lng_prop(json_output, "seed", options->seed);
     jsonwr_dbl_prop(json_output, "pseudocount", options->pseudocount);
-    jsonwr_dbl_prop(json_output, "ethresh", options->ethresh);
+    jsonwr_dbl_prop(json_output, "thresh", options->thresh);
+    jsonwr_dbl_prop(json_output, "qvalue", options->qvalue);
     jsonwr_dbl_prop(json_output, "hofract", options->hofract);
     jsonwr_end_object_value(json_output);
 
@@ -575,8 +642,11 @@ static void output_results(
   // Sort the results by test p-value.
   qsort(models, num_motifs, sizeof(Model *), compare_model_test_pvalue);
 
+  // Compute q-values.
+  convert_sea_p_to_q(num_motifs, models);
+
   // Print the significant results to JSON and TSV.
-  double log_ethresh = log(options->ethresh);
+  double thresh = options->qvalue ? options->thresh : log(options->thresh);
   if (json_output) {
     jsonwr_property(json_output, "motifs");
     jsonwr_start_array_value(json_output);
@@ -586,12 +656,14 @@ static void output_results(
     Model *model = models[i_motif];
     MOTIF_T *motif = model->motif;
     MOTIF_DB_T *db = arraylst_get(model->db_idx, dbs);
-    // Done if E-value threshold exceeded.
-    if (model->test_log_evalue > log_ethresh) break;
+    // Done if signficance threshold exceeded.
+    double significance = options->qvalue ? model->test_qvalue : model->test_log_evalue;
+    if (significance > thresh) break;
     // Get the string versions of the p-values etc.
     int prec = 2;
     char *pvalue = print_log_value(NULL, model->test_log_pvalue, prec);
     char *evalue = print_log_value(NULL, model->test_log_evalue, prec);
+    char *qvalue = (model->test_qvalue) ? print_log_value(NULL, log(model->test_qvalue), prec) : "0";
     double tp_percent = pos_num_seqs ? 100 * ((double) model->test_pos_count/pos_num_seqs) : 0;
     double fp_percent = neg_num_seqs ? 100 * ((double) model->test_neg_count/neg_num_seqs) : 0;
     // Output the motif to TSV.
@@ -610,10 +682,13 @@ static void output_results(
       "%s\t"	// p-value
       "%.2f\t"	// log10(p-value)
       "%s\t"	// E-value
-      "%.2f\n",	// log10(E-value)
+      "%.2f\t"	// log10(E-value)
+      "%s\n",	// q-value
       i_motif+1, db->source, get_motif_id(motif), get_motif_id2(motif), get_motif_consensus(motif),
       model->test_pos_count, tp_percent, model->test_neg_count, fp_percent, model->test_ratio, 
-      model->score_threshold, pvalue, model->test_log_pvalue, evalue, model->test_log_evalue);
+      model->score_threshold, pvalue, model->test_log_pvalue, evalue, model->test_log_evalue,
+      qvalue);
+
     // Output the motif to JSON.
     if (json_output) {
       jsonwr_start_object_value(json_output);
@@ -643,8 +718,10 @@ static void output_results(
       jsonwr_dbl_prop(json_output, "log10_pvalue", model->test_log_pvalue);
       jsonwr_str_prop(json_output, "evalue", evalue);
       jsonwr_dbl_prop(json_output, "log10_evalue", model->test_log_evalue);
+      jsonwr_str_prop(json_output, "qvalue", qvalue);
       jsonwr_lng_prop(json_output, "tp", model->test_pos_count);
       jsonwr_lng_prop(json_output, "fp", model->test_neg_count);
+      jsonwr_dbl_prop(json_output, "enr_ratio", model->test_ratio);
       jsonwr_dbl_prop(json_output, "score_thresh", model->score_threshold);
       jsonwr_end_object_value(json_output);
       myfree(pvalue);
@@ -670,7 +747,6 @@ static void output_results(
 
 } // output_results
 
-
 /*
   Compute and print STREME objective function scores for each motif in the input.
 */
@@ -688,6 +764,12 @@ int main(int argc, char *argv[])
   srand_mt(options.seed);		// random seed for shuffling sequences
   set_randfunc((randfunc_t) random_mt); // for ushuffle
   INITPOWER2TABLE();			// needed by get_seqno_list()
+
+  // Initialize the p-value lookup cache if we are using objective function DE.
+  // It is indexed by the pos_count + neg_count, and each sub-cache
+  // is indexed by pos_count.
+  options.cache_length = sqrt(2*MAX_CACHE_SIZE);
+  if (options.objfun == DE) options.pv_cache = (double**) calloc(options.cache_length, sizeof(double*));
 
   // Set up for output.
   if (options.text_only) {
@@ -736,12 +818,12 @@ int main(int argc, char *argv[])
 
   // Input the sequences, converting non-core characters to SEPARATOR.
   // Note that this also estimates the background (if NULL) from the control sequences.
-  options.nmotifs = 1;	// suppress warning message
-//FIXME
   // Note that we are swapping the training and hold-out sets here relative to STREME.
+  options.nmotifs = 1;	// suppress warning message
   Multiseq *train_multiseq = NULL;
-  //Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, back, &test_multiseq);
   Multiseq *test_multiseq = read_pos_neg_seqs(&options, do_rc, back, &train_multiseq);
+  if (train_multiseq) set_logcumback(&options, train_multiseq);
+  set_logcumback(&options, test_multiseq);
 
   // Count the number of motifs.
   num_motifs = 0;
@@ -763,13 +845,15 @@ int main(int argc, char *argv[])
       // DB index.
       model->db_idx = db_i;
       // Score the motif on the training set (small) to get score threshold.
-      if (train_multiseq != NULL) score_model_pssm(&options, train_multiseq, model, True, False, NONE, False);
-      // Score the motif on the hold-out set using the computed threshold if there is one.
-      score_model_pssm(&options, test_multiseq, model, (train_multiseq == NULL), True, NONE, True);
+      // Don't use the cache.
+      if (train_multiseq != NULL) score_model_pssm(&options, train_multiseq, model, True, False, NONE, False, False);
+      // Score the motif on the hold-out set (big) using the computed threshold if there is one.
+      // Use the cache for speed.
+      score_model_pssm(&options, test_multiseq, model, (train_multiseq == NULL), True, NONE, True, True);
+      // Adjust for multiple tests if the score threshold was optimized on the test set.
+      if (train_multiseq == NULL) model->test_log_pvalue = LOGEV(log(model->n_eff_tests), model->test_log_pvalue);
       // Compute the E-value.
       model->test_log_evalue = log(num_motifs) + model->test_log_pvalue;
-//FIXME
-//fprintf(stderr, "thresh %f log_pvalue %g log_evalue %g\n", model->score_threshold, model->test_log_pvalue, model->test_log_evalue);
       model->motif = motif;
     }
   }

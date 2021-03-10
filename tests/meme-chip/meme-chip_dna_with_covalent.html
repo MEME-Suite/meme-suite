@@ -2,14 +2,14 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME-ChIP Results</title>
+    <title>MEME-ChIP</title>
     <script>
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.3.2",
-        "revision": "191fef896ccdac1761a52e5f1b6e0f990e064be2",
-        "release": "Fri Feb 5 17:50:07 2021 -0800",
+        "version": "5.4.0",
+        "revision": "1b4b9e4e0419d84b3ab0f0268aa15e7826bb7dff",
+        "release": "Sun Feb 28 16:01:07 2021 -0800",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip2", "-meme-nmotifs", "1",
           "-meme-p", "4", "-xalph", "common/dna_with_covalent.alph", "-bfile",
@@ -23,21 +23,21 @@
             "cmd": "getsize results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.057822,
+            "time": 0.056382,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.051549,
+            "time": 0.050539,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/meme-chip2/dna_with_covalent.alph -len 100 < results/meme-chip2/dna_with_covalent.fa 1> results/meme-chip2/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.070083,
+            "time": 0.070934,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -49,7 +49,7 @@
             "cmd": "meme results/meme-chip2/seqs-centered -oc results/meme-chip2/meme_out -mod zoops -nmotifs 1 -minw 6 -maxw 15 -bfile results/meme-chip2/dna_with_covalent.bg -alph results/meme-chip2/dna_with_covalent.alph -p 4 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 189.702834,
+            "time": 213.131874,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -64,10 +64,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme -verbosity 1 -oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph -p results/meme-chip2/seqs-centered -minw 6 -maxw 15 -kmer 3",
+            "cmd": "streme -verbosity 1 -oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph -p results/meme-chip2/seqs-centered -minw 6 -maxw 15 -order 2",
             "status": 0,
             "oot": false,
-            "time": 35.02812,
+            "time": 34.344415,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -85,7 +85,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip2/centrimo_out -bfile results/meme-chip2/dna_with_covalent.bg -xalph results/meme-chip2/dna_with_covalent.alph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.892107,
+            "time": 0.893493,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -100,7 +100,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.106981,
+            "time": 0.104397,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -118,7 +118,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.287607,
+            "time": 0.293876,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -136,7 +136,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip2/combined.meme results/meme-chip2/combined.meme 1> results/meme-chip2/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.189534,
+            "time": 0.191914,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -148,7 +148,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_1 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary m1CWGN -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.711877,
+            "time": 0.69094,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -160,7 +160,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_2 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 3-CTGAGGCWGM -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.245686,
+            "time": 0.242686,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -172,7 +172,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_3 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 14-GGTGATGGGm1AGC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.149737,
+            "time": 0.14865,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -184,7 +184,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_4 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 1-CAGAGGACAGGTGTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.162322,
+            "time": 0.161545,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -196,7 +196,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_5 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 2-CAGACAGCm1GCCAC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.168026,
+            "time": 0.1698,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -208,7 +208,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_6 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 11-GCAGTGTTTTGGA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.159924,
+            "time": 0.160364,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -220,7 +220,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_7 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 4-CCATTACTA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.164965,
+            "time": 0.165658,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -232,7 +232,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_8 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 5-CCCAAKCCARK -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.192474,
+            "time": 0.189398,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -244,7 +244,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_9 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 6-1AGATGG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.386275,
+            "time": 0.379212,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -256,7 +256,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_10 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 7-AGTAAACAAG -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.179989,
+            "time": 0.179056,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -268,7 +268,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_11 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 8-CTGTRTTCCACWC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.173154,
+            "time": 0.175986,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -280,7 +280,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_12 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 10-AGAGTGAACTC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.149332,
+            "time": 0.149036,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -292,7 +292,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_1 --bgfile results/meme-chip2/dna_with_covalent.bg --motif m1CWGN results/meme-chip2/meme_out/meme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.762005,
+            "time": 0.766998,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -310,7 +310,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.747575,
+            "time": 0.783778,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -328,7 +328,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 14-GGTGATGGGm1AGC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.754126,
+            "time": 0.757834,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -346,7 +346,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 1-CAGAGGACAGGTGTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.762515,
+            "time": 0.790186,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -364,7 +364,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.764124,
+            "time": 0.771219,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -382,7 +382,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_6 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 11-GCAGTGTTTTGGA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.788549,
+            "time": 0.764355,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -400,7 +400,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_7 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.752589,
+            "time": 0.768451,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -418,7 +418,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_8 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 5-CCCAAKCCARK results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.753905,
+            "time": 0.760519,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -436,7 +436,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_9 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 6-1AGATGG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.747948,
+            "time": 0.750044,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -454,7 +454,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_10 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 7-AGTAAACAAG results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.747674,
+            "time": 0.765436,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -472,7 +472,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_11 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 8-CTGTRTTCCACWC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.753802,
+            "time": 0.762453,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -490,7 +490,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_12 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 10-AGAGTGAACTC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.749302,
+            "time": 0.752674,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -2098,11 +2098,6 @@
                 "id": "MA0309.1",
                 "alt": "GZF3",
                 "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE"
-              }, {
-                "db": 1,
-                "idx": "11",
-                "id": "CCTTCC",
-                "alt": "GGAAGG"
               }
             ],
             "spamo_html": "spamo_out_7/spamo.html",
@@ -2670,7 +2665,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.0";
 </script>
     <script>
 /*
@@ -2681,7 +2676,6 @@ var site_url = "https://meme-suite.org/meme";
 function $(el) {
   return document.getElementById(el);
 }
-
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -3329,7 +3323,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : (source == "--control--") ? "built from the control (negative) sequences" : ((source == "--negatives--") ? "built from the negative (control) sequences" : "the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -4342,7 +4336,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt, pgm) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -4361,6 +4355,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.ltrim = matrix.ltrim;
     this.rtrim = matrix.rtrim;
     this.pspm = [];
+    this.pgm = matrix.pgm;
     for (row = 0; row < matrix.motif_length; row++) {
       this.pspm[row] = [];
       for (col = 0; col < matrix.alph_length; col++) {
@@ -4416,6 +4411,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.evalue = evalue;
     this.ltrim = ltrim;
     this.rtrim = rtrim;
+    this.pgm = pgm;
     if (typeof matrix === "string") {
       // string constructor
       data = parse_pspm_string(matrix);
@@ -4737,7 +4733,8 @@ Pspm.prototype.as_pspm = function() {
   "use strict";
   return "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
-      " E= " + (typeof this.evalue === "number" ? 
+      (this.pgm === "STREME" ? " P= " : " E= ") + 
+          (typeof this.evalue === "number" ? 
           this.evalue.toExponential() : this.evalue) + "\n" +
       this.as_probability_matrix();
 };
@@ -6054,6 +6051,39 @@ function trim (str) {
   while (ws.test(str.charAt(--i)));
   return str.slice(0, i + 1);
 }
+
+//
+// Delay drawing a logo
+//
+var DelayLogoTask = function(logo, canvas) {
+  "use strict";
+  canvas.width = canvas.width; // clear canvas
+  this.logo = logo;
+  this.canvas = canvas;
+};
+
+DelayLogoTask.prototype.run = function () {
+  "use strict";
+  this.canvas.width = this.canvas.width; // clear canvas
+  draw_logo_on_canvas(this.logo, this.canvas, false);
+};
+
+/*
+ * Make a canvas with the motif logo drawn on it.
+ */
+function make_logo(alphabet, pspm, height, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet);
+  logo.add_pspm(pspm, offset);
+  var canvas = document.createElement('canvas');
+  var sizeit = (height < 0);
+  canvas.height = (sizeit ? -height : height); 
+  canvas.width = 0;
+  canvas.className = className;
+  if (sizeit) size_logo_on_canvas(logo, canvas, false);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
+  return canvas;
+}
 </script>
     <script>
 var LEGEND_LINE = 16;
@@ -7110,61 +7140,6 @@ function print_doc(id, doc_type) {
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
 
-    case 'momo-tsv-description':
-      html = `
-        <p>
-          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
-	  contains one line for each motif found and that is suitable 
-	  for parsing by scripts and viewing with Excel.
-          The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the TSV file in a comment line 
-	  starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-          Not all fields are present for all algorithms, and the field numbers are 
-	  indicated for each algorithm in the first three columns of the table.
-        </p>
-        <table class="dark" style="width:100%" border=1>
-          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
-          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
-          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_doc_text('momo-mod') + `</td> </tr>
-          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_doc_text('momo-motif') + `</td> </tr>
-          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_doc_text('momo-regexp') + `</td> </tr>
-          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_doc_text('momo-score') + `</td> </tr>
-          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_doc_text('momo-fg') + `</td> </tr>
-          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_doc_text('momo-fg-size') + `</td> </tr>
-          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo-bg') + `</td> </tr>
-          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo-bg-size') + `</td> </tr>
-          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo-fold') + `</td> </tr>
-          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
-          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo-n-tests') + `</td> </tr>
-          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo-adjusted-p') + `</td> </tr>
-	</table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-meme-output':
-      html = `
-	<p>
-          MoMo outputs a file ('momo.txt') that contains each discovered motif 
-          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
-          that is suitable for use with other MEME Suite programs.
-	  MoMo creates these position-frequency matrix motifs by aligning the foreground 
-	  peptides matching the motif and computing the position-frequency matrix.  
-	  No pseudo-counts are added.  
-	<p>
-	</p>
-          For motif-x motifs where the adjusted
-	  <i>p</i>-value can be accurately calculated (e.g., you did not specify the
-	  <code>--db-background</code> option), MoMo writes the value of 
-	  <code>tests</code> times the <code>unadjusted_p-value</code> 
-	  in the <i>E</i>-value field. In all other cases, MoMo writes
-	  '1' in the <i>E</i>-value field of the motif.
-	</p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
     case 'ame-tsv-description':
       html = `
         <p>
@@ -7896,136 +7871,6 @@ function get_doc_text(doc_type, extra) {
 	in genomic coordinates.
       `);
 
-    // MoMo output fields
-    case 'momo-logo':
-      return(`
-        MoMo creates a sequence logo for each motif it discovers using
-        the <a href="` + site_url + `/doc/ceqlogo.html">ceqlogo</a> utility.
-      `);
-    case 'momo-mod':
-      return(`
-	The post-translationally modified residue located
-        at the center of the motif.
-      `);
-    case 'momo-motif':
-      return(`
-        (A string similar to) a regular expression describing the motif.
-        Lower case 'x' represents a match to any residue the non-central 
-	positions.
-        The central peptide and its modification weight (if any) is surrounded
-        by '_' characters. If option <code>--single-motif-per-mass</code> 
-	was specified, the central peptide will be represented by an uppercase 'X', 
-	which also represents a match to any residue.  With the simple algorithm, 
-	all non-central positions will contain an 'x', regardless of which residues appeared in
-        the input sequences.  (See the Regular Expression column of the output
-        for further information.) Motifs are reported in the order 
-	in which they are found by MoMo, and are not sorted in any way.
-      `);
-    case 'momo-regexp':
-      return(`
-	A PERL regular expression suitable for searching for the motif in
-        protein sequences using 
-	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
-	or PERL scripts. The PERL wildcard character '.' matches any
-	resudue. Groups of residues in square brackets '[ ]' match
-	any of those residues. For the motif-x and MoDL algorithms,
-	this is the regular expression for the motif as output by that
-	algorithm.  For the simple algorithm,
-	this regular expression includes all of the residues 
-	in the motif occurrences that match the motif.
-      `);
-    case 'momo-score':
-      return(` 
-	The algorithm-dependent score of the motif.
-        For algorithm motif-x, this is the sum over the significant 
-	position/residue pairs of -log(p<sub>binomial</sub>);
-        for algorithm MoDL, this is the increase in description length in 
-	bits if the motif were to be removed from the final set of motifs.
-      `);
-    case 'momo-fg':
-      return(`
-	fg_match is the number of foreground peptides that match the motif.
-        <b>Note: </b>For motif-x, the foreground counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-fg-size':
-      return(`
-	fg_size is the total number of foreground peptides with the given 
-	central modification.
-      `);
-    case 'momo-bg':
-      return(`
-	bg_match is the number of background peptides that match the motif.
-        <b>Note: </b>For motif-x, the background counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-bg-size':
-      return(`
-	bg_size is the total number of background peptides with the given 
-	central modification.
-      `);
-    case 'momo-fold':
-      return(`
-	The fold enrichment of the foreground matches vs. the background
-	matches.  This is equal to: <br>
-	&nbsp;&nbsp;(fg_match / fg_size) / (bg_match / bg_size).
-      `);
-    case 'momo-unadjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background peptides.
-	This value does <b>not</b> accurately represent the statistical 
-	significance of the motif, and should be interpreted 
-	as a <b>score</b> only.
-      `);
-    case 'momo-n-tests':
-      return(`
-	The number of independent tests performed in the search for the motif,
-        which is the number of position/residue pairs algorithm motif-x 
-	tested for statistical significance.  <b>Note:</b> This field only appears for
-	motif-x, and only when the <code>--db-background</code> option is <b>not</b> used.
-      `);
-    case 'momo-adjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background 
-	peptides, adjusted for the number of independent tests 
-	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
-	accurately represent the statistical significance of the motif.
-	<b>Note 2:</b> This field only appears for motif-x, and only when the 
-	<span style="white-space: nowrap;"><code>--db-background</code></span>
-	option is <b>not</b> used.
-      `);
-    case 'momo-occurrences':
-      return(`
-	The modified peptides matching the motif.
-        <b>Note: </b>For motif-x, the only the the
-	occurrences that are not covered by a previous
-	motif are shown, so there may be fewer occurrences
-	than indicated by <code>FG</code> unless you
-	specified the <code>--harvard</code> option.
-      `);
-    case 'momo-modl-log':
-      return(`
-	The log of steps taken by the MoDL algorithm in discovering the
-	group of motifs.  The log is only shown on the line for the
-	first motif in a group output by MoDL.  
-	The description length (DL) given the motifs in the group is 
-	reported for each step, followed by the motifs in the group.  
-	The step (e.g., group of motifs) 
-	achieving the lowest description length is preceded by an aserisk ('*').
-	<p>
-	The steps are followed by three lines stating the
-	final step number, the description length of the motifs in 
-	the final group, and the decrease in description length
-	relative to the empty group (Step 0).
-	</p>
-      `);
-
     // AME output fields
     case 'ame-pvalue':
       return(`
@@ -8038,11 +7883,10 @@ function get_doc_text(doc_type, extra) {
         adjusted for multiple tests using a Bonferroni correction. ` + extra + `
 	If the best <i>p</i>-value is <i>p</i> before adjustment,
         and the number of multiple tests is <i>n</i>, then the adjusted
-        <i>p</i>-value is 1 - (1-<i>p</i>)<i><sup>n</sup></i>.
-      `);
+        <i>p</i>-value is <br>&nbsp;&nbsp;&nbsp;&nbsp; 1 - (1-<i>p</i>)<i><sup>n</sup></i>. `);
     case 'ame-evalue':
       return(`
-	The expected number of motifs that would be as enriched in the
+	The expected number of random motifs that would be as enriched in the
         (primary) sequences as this one.  The <i>E</i>-value is the adjusted <i>p</i>-value
         multiplied by the number of motifs in the motif file(s).
       `);
@@ -8334,36 +8178,6 @@ function post_load_setup() {
   delayed_process_draw_tasks();
 }
 
-//function make_help_button(container, help_topic) {
-//  container.appendChild(help_button(help_topic));
-//}
-
-function make_description(container, description) {
-  "use strict";
-  var header, box, paragraphs, p, lines, i, j;
-  container.innerHTML = "";
-  if (description) {
-    header = document.createElement("h2");
-    header.className = "mainh pad2";
-    header.id = "description";
-    header.appendChild(document.createTextNode("Description"));
-    container.appendChild(header);
-    box = document.createElement("div");
-    box.className = "box";
-    container.appendChild(box);
-    paragraphs = data['description'].split("\n\n");
-    for (i = 0; i < paragraphs.length; i++) {
-      p = document.createElement("p");
-      lines = paragraphs[i].split("\n");
-      for (j = 0; j < lines.length; j++) {
-        if (j != 0) p.appendChild(document.createElement('br'));
-        p.appendChild(document.createTextNode(lines[j]));
-      }
-      box.appendChild(p);
-    }
-  }
-}
-
 function make_clustered_motifs(container) {
   var groups = data['groups'];
   var motifs = data['motifs'];
@@ -8472,20 +8286,17 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   if (!more) {// make unaligned logos
     unaligned = document.createElement("span");
     unaligned.className = "unaligned";
-    unaligned.appendChild(make_logo(alphabet, pspm, false, 
-          0, "normal_logo"));
+    unaligned.appendChild(make_logo(alphabet, pspm, -90, false, 0, "normal_logo"));
     if (alphabet.has_complement()) {
-      unaligned.appendChild(make_logo(alphabet, pspm, true, 
-          0, "flipped_logo"));
+      unaligned.appendChild(make_logo(alphabet, pspm, -90, true, 0, "flipped_logo"));
     }
     cell.appendChild(unaligned);
   }
   aligned = document.createElement("span");
   aligned.className = "aligned";
-  aligned.appendChild(make_logo(alphabet, pspm, align["rc"], 
-        align["offset"], "normal_logo"));
+  aligned.appendChild(make_logo(alphabet, pspm, -90, align["rc"], align["offset"], "normal_logo"));
   if (alphabet.has_complement()) {
-    aligned.appendChild(make_logo(alphabet, pspm, !align["rc"], 
+    aligned.appendChild(make_logo(alphabet, pspm, -90, !align["rc"], 
         align_len - (align["offset"] + motif["len"]), "flipped_logo"));
   }
   cell.appendChild(aligned);
@@ -8741,17 +8552,7 @@ function make_motif_db_listing(container) {
   container.appendChild(tbl);
 }
 
-var DelayLogoTask = function(logo, canvas) {
-  this.logo = logo;
-  this.canvas = canvas;
-};
-
-DelayLogoTask.prototype.run = function () {
-  draw_logo_on_canvas(this.logo, this.canvas, false);
-};
-
-
-function make_logo(alphabet, pspm, rc, offset, className) {
+function fred_make_logo(alphabet, pspm, rc, offset, className) {
   if (rc) pspm = pspm.copy().reverse_complement(alphabet);
   var logo = new Logo(alphabet, "");
   logo.add_pspm(pspm, offset);
@@ -9092,6 +8893,301 @@ function sync_table_columns(tables) {
   }
 }
 
+</script>
+    <script>
+//
+// citation.js
+//
+function get_citation_text(doc_type, extra) {
+  var html;
+
+  switch (doc_type) {
+    case 'AMA':
+      return(get_citation_text("GOMo", extra));
+    case 'AME':
+      return(extra + `
+        <span class="citation">
+          Robert C. McLeay and Timothy L. Bailey,
+          &quot;Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>:165, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/165">[full text]</a>
+        </span>
+      `);
+    case 'CentriMo':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Philip Machanick,
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;,
+          <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
+          <a href="http://nar.oxfordjournals.org/content/40/17/e128">[Full Text]</a>
+        </span>
+      `);
+    case 'DREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;DREME: Motif discovery in transcription factor ChIP-seq data&quot;,
+          <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
+        </span>
+      `);
+    case 'FIMO':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant, Timothy L. Bailey and William Stafford Noble,
+          &quot;FIMO: Scanning for occurrences of a given motif&quot;,
+          <i>Bioinformatics</i> <b>27</b>(7):1017-1018, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/7/1017">[full text]</a>
+        </span>
+      `);
+    case 'GLAM2':
+    case 'GLAM2SCAN':
+      return(extra + `
+        <span class="citation">
+          Martin C. Frith, Neil F. W. Saunders, Bostjan Kobe and Timothy L. Bailey,
+          &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;,
+          <i>PLoS Computational Biology</i>, <b>4</b>(5):e1000071, 2008.
+          <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000071">[full text]</a>
+        </span>
+      `);
+    case 'GOMo':
+      return(extra + `
+        <span class="citation">
+          Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
+          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
+          <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
+        </span>
+      `);
+    case 'MAST':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[full text]</a>
+        </span>
+      `);
+    case 'MCAST':
+      return(extra + `
+        <span class="citation">
+          Timothy Bailey and William Stafford Noble,
+          &quot;Searching for statistically significant regulatory modules&quot;,
+          <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
+          <b>19</b>(Suppl. 2):ii16-ii25, 2003.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
+        </span>
+      `);
+    case 'Meta-MEME':
+      return(extra + `
+        <span class="citation">
+	  William N. Grundy, Timothy L. Bailey, Charles P. Elkan and Michael E. Baker.
+	  &quot;Meta-MEME: Motif-based Hidden Markov Models of Protein Families&quot;
+	  <i>Computer Applications in the Biological Sciences (CABIOS)</i>,
+	  <b>13</b>(4):397-406, 1997.
+	  <a href="http://bioinformatics.oxfordjournals.org/content/13/4/397">[full text]</a>
+        </span>
+      `);
+    case 'MEME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Charles Elkan,
+          &quot;Fitting a mixture model by expectation maximization to
+          discover motifs in biopolymers&quot;,
+          <em>Proceedings of the Second International Conference on Intelligent Systems
+          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+          <a href="http://www.aaai.org/Papers/ISMB/1994/ISMB94-004.pdf">[full text]</a>
+        </span>
+      `);
+    case 'MEME-ChIP':
+      return(extra + `
+        <span class="citation">
+          Philip Machanick and Timothy L. Bailey,
+          &quot;MEME-ChIP: motif analysis of large DNA datasets&quot;,
+          <i>Bioinformatics</i> <b>27</b>(12):1696-1697, 2011.
+        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
+        </span>
+      `);
+    case 'MEME_SUITE':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, James Johnson, Charles E. Grant, William S. Noble,
+          &quot;The MEME Suite&quot;,
+          <i>Nucleic Acids Research</i>, <b>43</b>(W1):W39-W49, 2015.
+          <a href="https://academic.oup.com/nar/article/43/W1/W39/2467905">[full text]</a>
+        </span>
+      `);
+    case 'MoMo':
+      return(extra + `
+        <span class="citation">
+          Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, 
+          <i>Bioinformatics</i>, <b>35</b>(16):2774-2782, 2018.
+          <a href="https://doi.org/10.1093/bioinformatics/bty1058">[full text]</a>
+        </span>
+      `);
+    case 'PSPs':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, Mikael Bod&eacute;n, Tom Whitington and Philip Machanick,
+          &quot;The value of position-specific priors in motif discovery using MEME&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>(1):179, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/179">[full text]</a>
+        </span>
+      `);
+    case 'SEA':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, &quot;SEA: Simple enrichment analysis of motifs&quot;,
+          <i>FIXME</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    case 'SpaMo':
+      return(extra + `
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey
+          &quot;Inferring transcription factor complexes from ChIP-seq data&quot;,
+          <i>Nucleic Acids Res.</i> <b>39</b>(15):e98, 2011.
+          <a href="http://nar.oxfordjournals.org/content/39/15/e98">[full text]</a>
+        </span>
+      `);
+    case 'STREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;STREME: Accurate and versatile sequence motif discovery&quot;,
+          <i>bioRxiv</i>, <b>preprint</b>, Nov. 23, 2020.
+          <a href="https://www.biorxiv.org/content/10.1101/2020.11.23.394619v1.full.pdf+html">[full text]</a>
+        </span>
+      `);
+    case 'Tomtom':
+      return(extra + `
+        <span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          &quot;Quantifying similarity between motifs&quot;,
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+          <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
+        </span>
+      `);
+    case 'T-Gene':
+      return(extra + `
+        <span class="citation">
+          Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;T-Gene: Improved target gene prediction&quot;,
+            <i>Bioinformatics</i>, <b>36</b>(12):3902-3904, 2020.
+          <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
+        </span>
+      `);
+    case 'XSTREME':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
+          <i>FIXME</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    default:
+      return("Unknown program: " + doc_type);
+  }
+} // get_citation_text
+
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'program', which is known to function get_citation_text.
+// If "id" is either "citation" or "reference" some extra text is printed.
+//
+function print_citation(id, program) {
+  var extra;
+  switch (id) {
+    case 'citation':
+      extra = "If you use " + program + " in your research, please cite the following paper:<br>";
+      break;
+    case 'reference':
+      extra = "<h5>Reference</h5>";
+      break;
+    default:
+      extra = "";
+      break;
+  };
+  var html = get_citation_text(program, extra);
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_citation
+
+// 
+// Function to convert a citation for a program to a C #define statement.
+//
+function print_citation_define(pgm) {
+  var citation = get_citation_text(pgm, '');
+  citation = citation.replace(/<[^>]*>/g, '');
+  citation = citation.replace(/\[.*\]/g, '');
+  citation = citation.replace(/\n\s*/g, '\\n');
+  citation = citation.replace(/&quot;/g, '\\"');
+  citation = citation.replace(/&eacute;/g, 'e');
+  citation = citation.replace(/^\\n/, '');
+  pgm = pgm.replace(/-/, '');
+  citation = "If you use this program in your research, please cite:\\n\\n" + citation;
+  citation = "#define " + pgm + '_CITE "' + citation + '"';
+  return(citation);
+} // print_citation_define
+
+//
+// Main program (for use with nodejs "node" javascript engine)
+// to create citation.js.h from citation.js.
+// The command line:
+//   node citation.js > citation.js.h
+// will output the C #define statements for each of the
+// programs listed below.
+// It defines macros <program>_CITE.
+//
+if (typeof process !== 'undefined') {
+  var programs = ['AMA', 'AME', 'CentriMo', 'DREME', 'FIMO', 'GLAM2', 
+    'GLAM2SCAN', 'GOMo', 'MAST', 'MCAST', 'Meta-MEME', 'MEME',
+    'MEME-ChIP', 'MEME_SUITE', 'MoMo', 'PSPs', 'SEA', 'SpaMo',
+    'STREME', 'Tomtom', 'T-Gene', 'XSTREME'];
+  console.log("// Do not edit this file.  It is created from etc/citation.js.");
+  console.log("#ifndef citation_js_h\n#define citation_js_h\n");
+  for (var i=0; i<programs.length; i++) {
+    console.log(print_citation_define(programs[i]));
+  }
+  console.log("\n#endif");
+}
+</script>
+    <script>
+//
+// description_section.js
+//
+
+//
+// Create a description element taking into account newlines (line breaks) 
+// and multiple newlines (paragraph breaks) in the source text.
+//
+function make_description(container, description) {
+  "use strict";
+  var header, box, paragraphs, p, lines, i, j;
+  container.innerHTML = "";
+  if (description) {
+    header = document.createElement("h2");
+    header.className = "mainh pad2";
+    header.id = "description";
+    header.appendChild(document.createTextNode("Description"));
+    container.appendChild(header);
+    box = document.createElement("div");
+    box.className = "box";
+    container.appendChild(box);
+    var text = description.replace(/\\n/g, "\n");
+    paragraphs = text.split(/\n\n+/);
+    for (i = 0; i < paragraphs.length; i++) {
+      p = document.createElement("p");
+      lines = paragraphs[i].split("\n");
+      for (j = 0; j < lines.length; j++) {
+        if (j != 0) p.appendChild(document.createElement('br'));
+        p.appendChild(document.createTextNode(lines[j]));
+      }
+      box.appendChild(p);
+    }
+  }
+}
 </script>
     <style>
 table.inputs, table.alpha_bg_table {
@@ -9607,7 +9703,7 @@ table.navigation * td
       sorted in order of significance of the motif according to the 
       particular motif discovery (e.g., MEME) or motif enrichment 
       (e.g., CentriMo) program that reported it.</p>
-      <p>To cluster the motifs MEME ChIP does the following:</p>
+      <p>To cluster the motifs MEME-ChIP does the following:</p>
       <ol>
         <li>Start with no groups and all significant reported motifs.</li>
         <li>Run TOMTOM with all significant reported motifs to determine 
@@ -9675,18 +9771,11 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme/doc/meme-chip-output-format.html">https://meme-suite.org/meme/doc/meme-chip-output-format.html</a>.<br>
+      <a href="http://localhost:8080/meme_5.4.0/doc/meme-chip-output-format.html">http://localhost:8080/meme_5.4.0/doc/meme-chip-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>
-    <p>
-      If you use MEME-ChIP in your research, please cite the following paper:<br />
-      <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
-        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
-      </span>
-    </p>
+    <p id="citation"> <script>print_citation("citation", "MEME-ChIP");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Motifs</a>
@@ -9760,18 +9849,12 @@ table.navigation * td
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MEME-ChIP");</script></div>
       <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
-        </span>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+	<h5 id="command">Command line summary</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>

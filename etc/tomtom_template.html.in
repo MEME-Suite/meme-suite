@@ -107,7 +107,7 @@
     </div>
     
     <div class="pop_content" id="pop_match_qvalue">
-      <script>print_doc_para("pop_match_qvalue", "tomtom-q-value");</script>
+      <script>print_doc_para("pop_match_qvalue", "bh-q-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     

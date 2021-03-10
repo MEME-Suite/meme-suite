@@ -6,16 +6,15 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.3.2",
-        "revision": "191fef896ccdac1761a52e5f1b6e0f990e064be2",
-        "release": "Fri Feb 5 17:50:07 2021 -0800",
+        "version": "5.4.0",
+        "revision": "1b4b9e4e0419d84b3ab0f0268aa15e7826bb7dff",
+        "release": "Sun Feb 28 16:01:07 2021 -0800",
         "program": "AME",
         "cmd": [
           "ame", "--verbose", "1", "--method", "fisher", "--scoring",
           "totalhits", "--oc", "results/ame1", "--evalue-report-threshold",
-          "2", "--hit-lo-fraction", "0.85", "--bgfile", "--uniform--",
-          "common/Klf1-200-100.combined.fa", "common/Jaspar-subset.meme",
-          "common/Jaspar-subset2.meme"
+          "2", "--hit-lo-fraction", "0.85", "common/Klf1-200-100.combined.fa",
+          "common/Jaspar-subset.meme"
         ],
         "options": {
           "scoring": "total_hits",
@@ -36,9 +35,6 @@
           {
             "source": "common/Jaspar-subset.meme",
             "count": 11
-          }, {
-            "source": "common/Jaspar-subset2.meme",
-            "count": 2
           }
         ],
         "alphabet": {
@@ -116,8 +112,9 @@
           ]
         },
         "background": {
-          "source": "--uniform--",
-          "frequencies": [0.25, 0.25, 0.25, 0.25]
+          "source": "--sequences--",
+          "file": "common/Klf1-200-100.combined.fa",
+          "frequencies": [0.248443, 0.251557, 0.251557, 0.248443]
         },
         "sequence_db": {
           "source": "common/Klf1-200-100.combined.fa",
@@ -138,14 +135,14 @@
             "motif_nsites": 4340,
             "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE",
             "pwm": [
-              [0.338559, 0.0186863, 0.235701, 0.407053], 
-              [0.0202813, 0.00207971, 0.97625, 0.00138773], 
-              [0.00322869, 0.00299869, 0.990775, 0.00299869], 
-              [0.00322669, 0.00828757, 0.9848, 0.00368668], 
-              [0.0636973, 0.441937, 0.0025347, 0.491831], 
-              [0.00506964, 0.00345868, 0.983639, 0.00783258], 
-              [0.00967654, 0.0184253, 0.501721, 0.470177], 
-              [0.0608764, 0.0106115, 0.899685, 0.0288271], 
+              [0.338559, 0.0186864, 0.235701, 0.407053], 
+              [0.0202813, 0.00207975, 0.97625, 0.00138769], 
+              [0.00322865, 0.00299873, 0.990775, 0.00299866], 
+              [0.00322665, 0.00828761, 0.9848, 0.00368664], 
+              [0.0636973, 0.441937, 0.00253474, 0.491831], 
+              [0.00506961, 0.00345872, 0.983639, 0.00783254], 
+              [0.0096765, 0.0184254, 0.501721, 0.470177], 
+              [0.0608763, 0.0106116, 0.899685, 0.0288271], 
               [0.0284051, 0.0300211, 0.874842, 0.0667322], 
               [0.0587464, 0.660953, 0.0647593, 0.215542]
             ],
@@ -157,7 +154,7 @@
             "true_positive_thresh": 1,
             "number_of_tests": 337,
             "corrected_pvalue": "1.78e-34",
-            "evalue": "2.31e-33"
+            "evalue": "1.96e-33"
           }, {
             "db": 0,
             "id": "MA0270.1",
@@ -167,24 +164,24 @@
             "motif_nsites": 100,
             "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE",
             "pwm": [
-              [0.0801698, 0.4498, 0.26998, 0.20005], 
-              [0.69955, 0.00024975, 0.29995, 0.00024975], 
-              [0.00024975, 0.999251, 0.00024975, 0.00024975], 
-              [0.999251, 0.00024975, 0.00024975, 0.00024975], 
-              [0.00024975, 0.999251, 0.00024975, 0.00024975], 
-              [0.00024975, 0.999251, 0.00024975, 0.00024975], 
-              [0.00024975, 0.999251, 0.00024975, 0.00024975], 
-              [0.0910679, 0.424068, 0.272704, 0.212159]
+              [0.0801683, 0.449802, 0.269982, 0.200048], 
+              [0.699549, 0.000251306, 0.299952, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.999249, 0.000251306, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.000248194, 0.999252, 0.000251306, 0.000248194], 
+              [0.0910664, 0.424069, 0.272706, 0.212157]
             ],
             "pos": 27,
             "neg": 311,
             "tp": 10,
-            "fp": 13,
+            "fp": 12,
             "positive_thresh": -116.715,
             "true_positive_thresh": 1,
             "number_of_tests": 337,
-            "corrected_pvalue": "3.67e-4",
-            "evalue": "4.77e-3"
+            "corrected_pvalue": "2.18e-4",
+            "evalue": "2.40e-3"
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -194,16 +191,16 @@
             "motif_nsites": 8,
             "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE",
             "pwm": [
-              [0.126543, 0.126543, 0.496914, 0.25], 
-              [0.25, 0.126543, 0.496914, 0.126543], 
-              [0.00308642, 0.00308642, 0.990741, 0.00308642], 
-              [0.00308642, 0.00308642, 0.990741, 0.00308642], 
-              [0.00308642, 0.62037, 0.25, 0.126543], 
-              [0.25, 0.00308642, 0.496914, 0.25], 
-              [0.00308642, 0.126543, 0.62037, 0.25], 
-              [0.00308642, 0.00308642, 0.743827, 0.25], 
-              [0.126543, 0.126543, 0.743827, 0.00308642], 
-              [0.25, 0.00308642, 0.00308642, 0.743827]
+              [0.126524, 0.126562, 0.496933, 0.249981], 
+              [0.249981, 0.126562, 0.496933, 0.126524], 
+              [0.00306719, 0.00310565, 0.99076, 0.00306719], 
+              [0.00306719, 0.00310565, 0.99076, 0.00306719], 
+              [0.00306719, 0.62039, 0.250019, 0.126524], 
+              [0.249981, 0.00310565, 0.496933, 0.249981], 
+              [0.00306719, 0.126562, 0.62039, 0.249981], 
+              [0.00306719, 0.00310565, 0.743846, 0.249981], 
+              [0.126524, 0.126562, 0.743846, 0.00306719], 
+              [0.249981, 0.00310565, 0.00310565, 0.743808]
             ],
             "pos": 57,
             "neg": 281,
@@ -213,13 +210,13 @@
             "true_positive_thresh": 1,
             "number_of_tests": 337,
             "corrected_pvalue": "3.88e-2",
-            "evalue": "5.04e-1"
+            "evalue": "4.26e-1"
           }
         ]
       };
     </script>
     <script type="text/javascript">
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.0";
 
     </script>
     <script type="text/javascript">
@@ -231,7 +228,6 @@ var site_url = "https://meme-suite.org/meme";
 function $(el) {
   return document.getElementById(el);
 }
-
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -879,7 +875,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : (source == "--control--") ? "built from the control (negative) sequences" : ((source == "--negatives--") ? "built from the negative (control) sequences" : "the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -1893,7 +1889,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt, pgm) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -1912,6 +1908,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.ltrim = matrix.ltrim;
     this.rtrim = matrix.rtrim;
     this.pspm = [];
+    this.pgm = matrix.pgm;
     for (row = 0; row < matrix.motif_length; row++) {
       this.pspm[row] = [];
       for (col = 0; col < matrix.alph_length; col++) {
@@ -1967,6 +1964,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.evalue = evalue;
     this.ltrim = ltrim;
     this.rtrim = rtrim;
+    this.pgm = pgm;
     if (typeof matrix === "string") {
       // string constructor
       data = parse_pspm_string(matrix);
@@ -2288,7 +2286,8 @@ Pspm.prototype.as_pspm = function() {
   "use strict";
   return "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
-      " E= " + (typeof this.evalue === "number" ? 
+      (this.pgm === "STREME" ? " P= " : " E= ") + 
+          (typeof this.evalue === "number" ? 
           this.evalue.toExponential() : this.evalue) + "\n" +
       this.as_probability_matrix();
 };
@@ -3606,6 +3605,39 @@ function trim (str) {
   return str.slice(0, i + 1);
 }
 
+//
+// Delay drawing a logo
+//
+var DelayLogoTask = function(logo, canvas) {
+  "use strict";
+  canvas.width = canvas.width; // clear canvas
+  this.logo = logo;
+  this.canvas = canvas;
+};
+
+DelayLogoTask.prototype.run = function () {
+  "use strict";
+  this.canvas.width = this.canvas.width; // clear canvas
+  draw_logo_on_canvas(this.logo, this.canvas, false);
+};
+
+/*
+ * Make a canvas with the motif logo drawn on it.
+ */
+function make_logo(alphabet, pspm, height, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet);
+  logo.add_pspm(pspm, offset);
+  var canvas = document.createElement('canvas');
+  var sizeit = (height < 0);
+  canvas.height = (sizeit ? -height : height); 
+  canvas.width = 0;
+  canvas.className = className;
+  if (sizeit) size_logo_on_canvas(logo, canvas, false);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
+  return canvas;
+}
+
     </script>
     <script type="text/javascript">
 //
@@ -3639,61 +3671,6 @@ function print_doc(id, doc_type) {
 	    <li>Otherwise, the letter with the <b>maximum frequency</b> is used.</li>
 	  </ul>
 	</ol>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-tsv-description':
-      html = `
-        <p>
-          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that 
-	  contains one line for each motif found and that is suitable 
-	  for parsing by scripts and viewing with Excel.
-          The first line in the file contains the (tab-separated) names of the fields.
-	  Your command line is given at the end of the TSV file in a comment line 
-	  starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-          Not all fields are present for all algorithms, and the field numbers are 
-	  indicated for each algorithm in the first three columns of the table.
-        </p>
-        <table class="dark" style="width:100%" border=1>
-          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
-          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
-          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_doc_text('momo-mod') + `</td> </tr>
-          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_doc_text('momo-motif') + `</td> </tr>
-          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_doc_text('momo-regexp') + `</td> </tr>
-          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_doc_text('momo-score') + `</td> </tr>
-          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_doc_text('momo-fg') + `</td> </tr>
-          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_doc_text('momo-fg-size') + `</td> </tr>
-          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo-bg') + `</td> </tr>
-          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo-bg-size') + `</td> </tr>
-          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo-fold') + `</td> </tr>
-          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_doc_text('momo-unadjusted-p') + `</td> </tr>
-          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo-n-tests') + `</td> </tr>
-          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo-adjusted-p') + `</td> </tr>
-	</table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-meme-output':
-      html = `
-	<p>
-          MoMo outputs a file ('momo.txt') that contains each discovered motif 
-          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
-          that is suitable for use with other MEME Suite programs.
-	  MoMo creates these position-frequency matrix motifs by aligning the foreground 
-	  peptides matching the motif and computing the position-frequency matrix.  
-	  No pseudo-counts are added.  
-	<p>
-	</p>
-          For motif-x motifs where the adjusted
-	  <i>p</i>-value can be accurately calculated (e.g., you did not specify the
-	  <code>--db-background</code> option), MoMo writes the value of 
-	  <code>tests</code> times the <code>unadjusted_p-value</code> 
-	  in the <i>E</i>-value field. In all other cases, MoMo writes
-	  '1' in the <i>E</i>-value field of the motif.
-	</p>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
       break;
@@ -4429,136 +4406,6 @@ function get_doc_text(doc_type, extra) {
 	in genomic coordinates.
       `);
 
-    // MoMo output fields
-    case 'momo-logo':
-      return(`
-        MoMo creates a sequence logo for each motif it discovers using
-        the <a href="` + site_url + `/doc/ceqlogo.html">ceqlogo</a> utility.
-      `);
-    case 'momo-mod':
-      return(`
-	The post-translationally modified residue located
-        at the center of the motif.
-      `);
-    case 'momo-motif':
-      return(`
-        (A string similar to) a regular expression describing the motif.
-        Lower case 'x' represents a match to any residue the non-central 
-	positions.
-        The central peptide and its modification weight (if any) is surrounded
-        by '_' characters. If option <code>--single-motif-per-mass</code> 
-	was specified, the central peptide will be represented by an uppercase 'X', 
-	which also represents a match to any residue.  With the simple algorithm, 
-	all non-central positions will contain an 'x', regardless of which residues appeared in
-        the input sequences.  (See the Regular Expression column of the output
-        for further information.) Motifs are reported in the order 
-	in which they are found by MoMo, and are not sorted in any way.
-      `);
-    case 'momo-regexp':
-      return(`
-	A PERL regular expression suitable for searching for the motif in
-        protein sequences using 
-	<a href="` + site_url + `/doc/fasta-grep.html">fasta-grep</a> 
-	or PERL scripts. The PERL wildcard character '.' matches any
-	resudue. Groups of residues in square brackets '[ ]' match
-	any of those residues. For the motif-x and MoDL algorithms,
-	this is the regular expression for the motif as output by that
-	algorithm.  For the simple algorithm,
-	this regular expression includes all of the residues 
-	in the motif occurrences that match the motif.
-      `);
-    case 'momo-score':
-      return(` 
-	The algorithm-dependent score of the motif.
-        For algorithm motif-x, this is the sum over the significant 
-	position/residue pairs of -log(p<sub>binomial</sub>);
-        for algorithm MoDL, this is the increase in description length in 
-	bits if the motif were to be removed from the final set of motifs.
-      `);
-    case 'momo-fg':
-      return(`
-	fg_match is the number of foreground peptides that match the motif.
-        <b>Note: </b>For motif-x, the foreground counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-fg-size':
-      return(`
-	fg_size is the total number of foreground peptides with the given 
-	central modification.
-      `);
-    case 'momo-bg':
-      return(`
-	bg_match is the number of background peptides that match the motif.
-        <b>Note: </b>For motif-x, the background counts are based on
-        <b>all</b> the peptides unless the 
-	<code>--harvard</code> option is specified, in which 
-	case the counts are based on the <b>remaining</b> peptides.
-      `);
-    case 'momo-bg-size':
-      return(`
-	bg_size is the total number of background peptides with the given 
-	central modification.
-      `);
-    case 'momo-fold':
-      return(`
-	The fold enrichment of the foreground matches vs. the background
-	matches.  This is equal to: <br>
-	&nbsp;&nbsp;(fg_match / fg_size) / (bg_match / bg_size).
-      `);
-    case 'momo-unadjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background peptides.
-	This value does <b>not</b> accurately represent the statistical 
-	significance of the motif, and should be interpreted 
-	as a <b>score</b> only.
-      `);
-    case 'momo-n-tests':
-      return(`
-	The number of independent tests performed in the search for the motif,
-        which is the number of position/residue pairs algorithm motif-x 
-	tested for statistical significance.  <b>Note:</b> This field only appears for
-	motif-x, and only when the <code>--db-background</code> option is <b>not</b> used.
-      `);
-    case 'momo-adjusted-p':
-      return(`
-	The <i>p</i>-value of the Fisher Exact test on the
-        enrichment of the motif in the foreground vs. the background 
-	peptides, adjusted for the number of independent tests 
-	(1 - (1-pvalue)<sup>tests</sup>).  <b>Note 1:</b> This value <b>does</b>
-	accurately represent the statistical significance of the motif.
-	<b>Note 2:</b> This field only appears for motif-x, and only when the 
-	<span style="white-space: nowrap;"><code>--db-background</code></span>
-	option is <b>not</b> used.
-      `);
-    case 'momo-occurrences':
-      return(`
-	The modified peptides matching the motif.
-        <b>Note: </b>For motif-x, the only the the
-	occurrences that are not covered by a previous
-	motif are shown, so there may be fewer occurrences
-	than indicated by <code>FG</code> unless you
-	specified the <code>--harvard</code> option.
-      `);
-    case 'momo-modl-log':
-      return(`
-	The log of steps taken by the MoDL algorithm in discovering the
-	group of motifs.  The log is only shown on the line for the
-	first motif in a group output by MoDL.  
-	The description length (DL) given the motifs in the group is 
-	reported for each step, followed by the motifs in the group.  
-	The step (e.g., group of motifs) 
-	achieving the lowest description length is preceded by an aserisk ('*').
-	<p>
-	The steps are followed by three lines stating the
-	final step number, the description length of the motifs in 
-	the final group, and the decrease in description length
-	relative to the empty group (Step 0).
-	</p>
-      `);
-
     // AME output fields
     case 'ame-pvalue':
       return(`
@@ -4571,11 +4418,10 @@ function get_doc_text(doc_type, extra) {
         adjusted for multiple tests using a Bonferroni correction. ` + extra + `
 	If the best <i>p</i>-value is <i>p</i> before adjustment,
         and the number of multiple tests is <i>n</i>, then the adjusted
-        <i>p</i>-value is 1 - (1-<i>p</i>)<i><sup>n</sup></i>.
-      `);
+        <i>p</i>-value is <br>&nbsp;&nbsp;&nbsp;&nbsp; 1 - (1-<i>p</i>)<i><sup>n</sup></i>. `);
     case 'ame-evalue':
       return(`
-	The expected number of motifs that would be as enriched in the
+	The expected number of random motifs that would be as enriched in the
         (primary) sequences as this one.  The <i>E</i>-value is the adjusted <i>p</i>-value
         multiplied by the number of motifs in the motif file(s).
       `);
@@ -5413,17 +5259,12 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="https://meme-suite.org/meme/doc/ame-output-format.html">https://meme-suite.org/meme/doc/ame-output-format.html</a>.<br>
+        <a href="http://localhost:8080/meme_5.4.0/doc/ame-output-format.html">http://localhost:8080/meme_5.4.0/doc/ame-output-format.html</a>.<br>
 	To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>. 
       </p>
-      <p>If you use AME in your research, please cite the following paper:<br />
-        <span class="citation">
-          Robert McLeay and Timothy L. Bailey, 
-          &quot;Motif Enrichment Analysis: A unified framework and method evaluation&quot;, 
-          <i>BMC Bioinformatics</i>, <b>11</b>:165, 2010, doi:10.1186/1471-2105-11-165.
-          <a href="http://www.biomedcentral.com/1471-2105/11/165">[full text]</a>
-        </span>
+      <p id="citation">
+	<script>print_citation("citation", "AME");</script>
       </p>
     <!-- navigation -->
     <div class="pad2">
@@ -5683,8 +5524,11 @@ table.navigation * td
         Copyright &copy; Robert McLeay &amp; Timothy Bailey 
         <a href="mailto:meme-suite@uw.edu">meme-suite@uw.edu</a>, 2009.
       </div>
+      <div class="subsection" id="reference">
+        <script>print_citation("reference", "AME");</script>
+      </div>
       <div class="subsection">
-	<h5 id="command">Command line summary</h5>
+	<h5 id="command">Command line</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
 	</textarea>
 	<script>$("cmd").value = data["cmd"].join(" ");</script>

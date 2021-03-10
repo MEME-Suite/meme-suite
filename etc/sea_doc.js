@@ -35,6 +35,7 @@ function print_sea_doc(id, doc_type) {
           <tr><td>13</td><td>LOG10_PVALUE</td><td> ` + get_sea_doc_text('sea-log10_pvalue') + `</td></tr>
           <tr><td>16</td><td>EVALUE</td> <td> ` + get_sea_doc_text('sea-evalue') + `</td></tr>
           <tr><td>17</td><td>LOG10_EVALUE</td><td> ` + get_sea_doc_text('sea-log10_evalue') + `</td></tr>
+          <tr><td>18</td><td>QVALUE</td> <td> ` + get_doc_text('bh-q-value', 'SEA') + `</td></tr>
         </table>
       `;
       document.getElementById(id).insertAdjacentHTML('beforeend', html);
@@ -113,7 +114,7 @@ function get_sea_doc_text(doc_type, extra) {
     case 'sea-evalue':
       return(`
         The expected number of random motifs that would be as enriched in the
-        (primary) sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
+        primary sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
         multiplied by the number of motifs in the motif file(s).
       `);
     case 'sea-log10_evalue':

@@ -2040,7 +2040,7 @@ void nested_subset_enrichment(
   if (srch_state->test_multiseq) {
     // Score the hold out sequences using the score_threshold in the model
     // to get an unbiased p-value.
-    score_model_pssm(options, srch_state->test_multiseq, model, False, True, NONE, True);
+    score_model_pssm(options, srch_state->test_multiseq, model, False, True, NONE, True, False);
   } else {
     // Set the p-value if there is no hold-out set.
     model->test_log_pvalue = DEFAULT_LOG_PVALUE;
@@ -2185,11 +2185,14 @@ Model *refine_seeds(
 	);
       } else {
         // DE with Fisher Exact test
-	fprintf(stderr, "#   CAND-%d-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_neg %d sd_pv %.2f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f\n",
+//FIXME
+	fprintf(stderr, "#   CAND-%d-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_neg %d sd_pv %.2f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f score_threshold %g\n",
 	  motifno, candno, w, seed->max_width, w, w, search_word, model->consensus,
 	  seed->pos_count, seed->neg_count, seed->log_pvalue,
 	  model->train_pos_count, model->train_neg_count, m2, e2, model->train_ratio,
-	  model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio
+	  model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio,
+//FIXME
+          model->score_threshold
 	);
       }
     } // print progress
@@ -2424,7 +2427,7 @@ void erase_matches(
   int i, j;
 
   // Identify the sites to erase and store them in the model.
-  score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho);
+  score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho, !is_ho);
 
   // Make PSSM using 0-order bacground for use in erasing.
   INIT_PSSM_FROM_PROBS(model, multiseq->background, 0);

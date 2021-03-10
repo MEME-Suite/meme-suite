@@ -50,6 +50,7 @@ void initmultiseq(
   INITARRAY(&multiseq->descspace, Uchar);
   multiseq->sequence = NULL;
   multiseq->rcsequence = NULL;
+  multiseq->logcumback = NULL;
   multiseq->numofsequences = 0;
   multiseq->totallength = 0;
 } // initmultiseq
@@ -66,6 +67,7 @@ void freemultiseq(
     if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
   free(multiseq->sequence);
+  if (multiseq->logcumback) free(multiseq->logcumback);
   FREESPACE_TLB(multiseq->rcsequence);
   if (multiseq->freqs) free(multiseq->freqs);
   if (multiseq->background) free(multiseq->background);

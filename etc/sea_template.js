@@ -111,24 +111,23 @@ function make_results_table() {
     row.id = "db_" + motif['db'] + "_motif_" + motif['id'];
     row['motif'] = motif;
     var canvas = document.createElement('canvas');
-    var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, 
-	motif['motif_nsites'], motif['motif_evalue']);
+    var pspm = new Pspm(motif['pwm'], motif['id'], 0, 0, motif['motif_nsites'], motif['motif_evalue']);
     var logo = logo_1(sea_alphabet, '', pspm);
     draw_logo_on_canvas(logo, canvas, false, 0.5);
     var pos = data['sequence_db']['count'];
     var neg = data['control_db']['count'];
     var tp = motif['tp'];
     var fp = motif['fp'];
-    var ratio = (fp * neg > 0) ? (tp * neg) / (fp * neg) : 'inf';
     add_cell(row, canvas, 'col_logo');
     add_text_cell(row, motif_dbs[motif['db']]['name'], 'col_db');
     add_cell(row, make_link(motif['id'], motif['url']), 'col_id');
     add_text_cell(row, motif['alt'], 'col_name');
     add_text_cell(row, motif['pvalue'], 'col_pvalue');
     add_text_cell(row, motif['evalue'], 'col_evalue');
+    add_text_cell(row, motif['qvalue'], 'col_qvalue');
     add_text_cell(row, tp.toFixed(0) + ' / ' + pos + ' (' + (100*tp/pos).toFixed(1) + "%)", 'col_tp');
     add_text_cell(row, fp.toFixed(0) + ' / ' + neg + ' (' + (100*fp/neg).toFixed(1) + "%)", 'col_fp');
-    add_text_cell(row, (ratio == 'inf') ? ratio : ratio.toFixed(2), 'col_ratio');
+    add_text_cell(row, motif['enr_ratio'].toFixed(2), 'col_ratio');
     add_text_cell(row, (motif['score_thresh']).toFixed(2), 'score_thresh');
   }
 }

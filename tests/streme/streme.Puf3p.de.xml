@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 <STREME version="5.3.0" release="Fri Jan 1 18:25:37 2021 -0800">
-=======
-<STREME version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
->>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
   <model>
     <command_line>streme -p common/Puf3p.s -oc results/streme7 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -rna -pvt 1e-10 -verbosity 1</command_line>
     <train_positives count="989" positions="98900" file="common/Puf3p.s"/>
@@ -110,9 +106,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 3 consecutive motifs exceeded the p-value threshold (1e-10).</reason_for_stopping>
-<<<<<<< HEAD
   <run_time cpu="3.77"/>
-=======
-  <run_time cpu="3.72"/>
->>>>>>> 47fd35789e2c84e372a0a76cc5e94a552cea749c
 </STREME>

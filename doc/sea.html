@@ -258,14 +258,27 @@
               <th colspan="4">Output filtering</th>
             </tr>
             <tr>
-              <td class="popt">--ethresh</td>
+              <td class="popt">--thresh</td>
               <td><span class="pdat">thresh</span></td>
-              <td>Limit the results to motifs whose <i>E</i>-value is less than 
-              <span class="pdat">thresh</span>.
-              The enrichment <i>E</i>-value of a motif is computed by
-              multiplying its <i>p</i>-value
-              by the number of motifs in the input to SEA.</td>
-              <td>SEA reports motifs with <i>E</i>-values up to 10.</td>
+              <td>Limit the results to motifs whose significance is no greater than 
+              <span class="pdat">thresh</span>.  By default, SEA filters motifs
+              on their enrichment <i>E</i>-value, which is computed by
+              multiplying the <i>p</i>-value by the number of motifs in the input to SEA.
+              You can use the <span class="popt">--qvalue</span> option (below)
+              if you want to filter motifs on their enrichment q-value instead.
+              </td>
+              <td>SEA will report motifs with enrichment <i>E</i>-values up to 10.</td>
+            </tr>
+            <tr>
+              <td class="popt">--qvalue</td>
+              <td></td>
+              <td>Filter motifs on their enrichment q-value.
+              The q-value is the minimum False Discovery Rate (FDR) required 
+              to consider the motif significant.
+              </td>
+              <td>If you don't specify a threshold using option <span class="popt">--thresh</span>,
+              SEA will report motifs with enrichment q-values up to 0.05.
+              </td>
             </tr>
           </tbody>
 
