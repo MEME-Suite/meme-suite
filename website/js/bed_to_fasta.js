@@ -1,30 +1,16 @@
 
-var motifs = null;
 var sequences = null;
 
 function register_component(id, element, controler) {
   "use strict";
-  if (id == "motifs") {
-    motifs = controler;
-    element.addEventListener("motifs_loaded", function() {
-      if (sequences != null) {
-        sequences.set_expected_alphabet(motifs.get_alphabet());
-      }
-    }, false);
-  } else if (id == "sequences") {
+  if (id == "sequences") {
     sequences = controler;
-    if (motifs != null) {
-      sequences.set_expected_alphabet(motifs.get_alphabet());
-    }
   }
 }
 
 function check() {
   "use strict";
   var alphs = null;
-  if (motifs != null) {
-    alphs = motifs.get_alphabets();
-  }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;
   }
@@ -33,15 +19,10 @@ function check() {
 }
 
 function options_changed() {
-  var output_pv = +($("output_pv").value);
-  if (typeof output_pv !== "number" || isNaN(output_pv) || output_pv != 1e-4) return true;
-  if ($("norc").checked) return true;
   return false;
 }
 
 function options_reset(evt) {
-  $("output_pv").value = "1e-4";
-  $("norc").checked = false;
 }
 
 function fix_reset() {

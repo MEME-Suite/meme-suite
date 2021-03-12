@@ -343,18 +343,12 @@ public class ComponentSequences extends PageComponent {
       file = File.createTempFile("uploaded_loci_", ".bed");
       file.deleteOnExit();
       out = new BufferedOutputStream(new FileOutputStream(file));
-      //BedParser.parse(in, handler);
-	    // Just copy the input BED file for now; FIXME
       int numBytes;
 	    while ((numBytes = in.read(buffer)) != -1) {
         out.write(buffer, 0, numBytes);
       }
       try {in.close();} finally {in = null;}
       try {out.close();} finally {out = null;}
-      // check the statistics
-      // statistics = handler.getStatsRecorder();
-      // statistics = new LociStats();
-      // success = checkSpec(statistics, feedback);
       success = true;
     } catch (Exception e) {
       // ignore

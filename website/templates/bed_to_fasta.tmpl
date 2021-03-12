@@ -50,8 +50,12 @@
     </div>
   </body>
   <script>
+  // Update heading text for BED files
   var tags = document.querySelector("h4.meme");
   tags.textContent = "Enter the BED file to convert, and select the genome it corresponds to.";
+  // and move it to after the db selectors
+  var target = document.querySelector("div.bed_file_db");
+  target.appendChild(tags);
   </script>
 </html>
 

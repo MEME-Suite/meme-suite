@@ -2,6 +2,8 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.io.fasta.FastaIndexEntry;
+import au.edu.uq.imb.memesuite.io.fasta.FastaIndexParser;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
@@ -53,6 +55,8 @@ public class ShowSequenceDBs extends HttpServlet {
           isShortOnly(request), allowedAlphabets(request));
     } else if (request.getParameter("sequence") != null) {
       outputJsonPriorsOfSequence(response, getId(request, "sequence"));
+    } else if (request.getParameter("sequence_index") != null) {
+      outputJsonIndexOfSequence(response, getIndexPath(request, "sequence_index"));
     } else {
       display(response);
     }
@@ -94,6 +98,14 @@ public class ShowSequenceDBs extends HttpServlet {
       throw new ServletException("Parameter '" + name + "' is not a integer value.", e);
     }
     return id;
+  }
+
+  private String getIndexPath(HttpServletRequest request, String name) throws ServletException {
+    String indexName = request.getParameter(name);
+    if (indexName == null) {
+      throw new ServletException("Parameter '" + name + "' was not set.");
+    }
+    return indexName;
   }
 
   private boolean isShortOnly(HttpServletRequest request) throws ServletException{
@@ -240,6 +252,30 @@ public class ShowSequenceDBs extends HttpServlet {
       out.end();
     } catch (SQLException e) {
       throw new ServletException(e);
+    }
+
+  }
+
+  private void outputJsonIndexOfSequence(HttpServletResponse response, String indexName) throws IOException, ServletException {
+    response.setContentType("application/json; charset=UTF-8");
+    try {
+      FastaIndexParser parser = new FastaIndexParser();
+      ArrayList<FastaIndexEntry> index = parser.parse(indexName);
+      JsonWr out = new JsonWr(response.getWriter());
+      out.start();
+      out.property("sequence_index", indexName);
+      out.property("index_entries");
+      out.startArray();
+      for (FastaIndexEntry indexEntry : index) {
+        out.startObject();
+        out.property("chromosome", indexEntry.chrom);
+        out.property("length", indexEntry.length);
+        out.endObject();
+      }
+      out.endArray();
+      out.end();
+    } catch (IOException e) {
+      throw new IOException(e);
     }
 
   }
