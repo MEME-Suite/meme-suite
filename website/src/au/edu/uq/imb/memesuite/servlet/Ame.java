@@ -81,6 +81,11 @@ public class Ame extends SubmitJob<Ame.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -107,12 +112,11 @@ public class Ame extends SubmitJob<Ame.Data> {
         addArgs(args, "-evalue-report-threshold", evalue_report_threshold);
       }
       if (background.getSource() == Background.Source.FILE) {
-        addArgs(args, "-bgformat", 2);
         addArgs(args, "-bgfile", background.getBfile().getName());
       } else if (background.getSource() == Background.Source.UNIFORM) {
-        addArgs(args, "-bgformat", 0); // Use uniform background
+        addArgs(args, "-bgfile", "--uniform--"); // Use uniform background
       } else if (background.getSource() == Background.Source.MEME) {
-        addArgs(args, "-bgformat", 1); // Use background in motif file
+        addArgs(args, "-bgfile", "--motif--"); // Use background in motif file
       }
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDataSource) {
@@ -259,14 +263,22 @@ public class Ame extends SubmitJob<Ame.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
     data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
-    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the primary sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+        // Get the alphabet from the positive sequences by guessing.
+        alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+        // Custom alphabet given; set its name in the posSeq object.
+        data.sequences.setCustomName(alph.getName());
+      }
+    }
     // get the control sequences
     data.control_type = WebUtils.paramChoice(request, "control_type", "shuffle", "user", "none");
     if (data.control_type == "user") {
       data.control = (SequenceDataSource)control.getSequences(alph, controlName, request, feedback);
+      if (data.sequences.getCustomName() != null) data.control.setCustomName(data.sequences.getCustomName());
     } else {
       data.control = null;
     }

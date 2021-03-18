@@ -1105,7 +1105,10 @@ function more_opts_key(evt, node, fn_changed) {
 function more_opts_reset(evt, node, title, fn_changed, fn_reset) {
   stop_evt(evt);
   if (!fn_changed()) return;
-  if (!confirm("Reset the " + title + " to the defaults?")) return;
+  // Remove anything starting with " &nbsp" from title.
+  // This allows us to put a new icon after the title.
+  var trimmed_title = title.replace(/ &nbsp;.*/, '');
+  if (!confirm("Reset the " + trimmed_title + " to the defaults?")) return;
   fn_reset();
   toggle_class(node, 'modified', false);
 }
@@ -1465,6 +1468,57 @@ function setup_enabopt() {
   }
 }
 
+function setup_selectopt() {
+  "use strict";
+  function _helper(target) {
+    "use strict";
+    var i, j;
+    // check if this has already been activated
+    if (/\bactive\b/.test(target.className)) return;
+    // get the components
+    var radios = target.querySelectorAll("input[type=radio]");
+    var labels = target.querySelectorAll("label");
+    if (radios.length != labels.length) {
+      console.log("selectopt: You must have the same number of labels (input fields) as radio buttons.")
+      return;
+    }
+    for (i=0; i<radios.length; i++) {
+      var radio = radios[i];
+      var label = labels[i];
+      var input = document.getElementById(labels[i].htmlFor);
+      // add listener on the radio button click to update all inputs
+      radio.addEventListener("click", function() {
+        for (j=0; j<radios.length; j++) {
+          var input = document.getElementById(labels[j].htmlFor);
+          if (input != null) { 		// not a checkbox-only?
+	    input.disabled = !radios[j].checked;
+          }
+        }
+      }, false);
+      // handle form resets
+      radio.form.addEventListener("reset", function() {
+        window.setTimeout(function() {
+	  for (j=0; j<radios.length; j++) {
+            var input = document.getElementById(labels[j].htmlFor);
+            if (input != null) {	// not a checkbox-only?
+	      input.disabled = !radios[j].checked;
+            }
+	  }
+        }, 50);
+      }, false);
+      // set to current state
+      if (input != null) { input.disabled = !radios[i].checked; }
+    }
+    // mark this as active
+    target.className += " active";
+  } // _helper()
+  var targets, i;
+  targets = document.querySelectorAll(".selectopt");
+  for (i = 0; i < targets.length; i++) {
+    _helper(targets[i]);
+  }
+} // setup_selectopt()
+
 function setup_intonly() {
   "use strict";
   var targets, i;
@@ -1490,6 +1544,7 @@ function setup_numonly() {
     window.removeEventListener("load", load, false);
     setup_help();
     setup_enabopt();
+    setup_selectopt();
     setup_intonly();
     setup_numonly();
   }, false);

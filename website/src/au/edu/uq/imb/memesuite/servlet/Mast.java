@@ -71,6 +71,11 @@ public class Mast extends SubmitJob<Mast.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -231,8 +236,8 @@ public class Mast extends SubmitJob<Mast.Data> {
     }
     // get the sequences
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
-System.out.printf("\n\ndata.sequences: ");
-System.out.println(data.sequences);
+    //System.out.printf("\n\ndata.sequences: ");
+    //System.out.println(data.sequences);
     // Options
     // strand handling
     data.strands = WebUtils.paramChoice(request, "strands", "combine", "separate", "ignore");

@@ -153,7 +153,7 @@ var MotifInput = function(container, options) {
  * Check for constraint violations.
  * true = Ok, false = invalid.
  ******************************************************************************/
-MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
+MotifInput.prototype.check = function(restrict_alphabets, allow_like, noncomp_dna_rna) {
   "use strict";
   var source, i, j, tmotif, exists, warnings, errors, alphabet, xalph;
   source = this.source.value;
@@ -263,11 +263,12 @@ MotifInput.prototype.check = function(restrict_alphabets, allow_like) {
 	var test_alphabets = restrict_alphabets;
 	if (test_alphabets.length==1 && 
 	    (
-	      (alphabet=="DNA" && test_alphabets[0]=="RNA") 
-	     || (alphabet=="RNA" && test_alphabets[0]=="DNA") 
+	      (!noncomp_dna_rna && alphabet=="DNA" && test_alphabets[0]=="RNA") 
+	     || (alphabet=="RNA" && test_alphabets[0]=="DNA")
+             || (alphabet.name == test_alphabets[0].name) 
 	    )
 	  ) { 
-	  // DNA and RNA are compatible alphabets.
+	  // DNA and RNA are compatible alphabets; alphabet is self-compatible.
 	} else {
 	  alert("The " + this.options.field + " are in the " + 
 	      alphabet + " alphabet but to be compatible " +
@@ -642,7 +643,7 @@ MotifInput.prototype._file_motif_meta = function (info) {
   }
   // TODO this is for debugging, it can be removed later
   if (window.console && console.log) {
-    console.log("version: " + info.version + " alphabet: " + info.alphabet + " norc: " + info.norc + " background: " + JSON.stringify(info.background));
+    //console.log("version: " + info.version + " alphabet: " + info.alphabet + " norc: " + info.norc + " background: " + JSON.stringify(info.background));
   }
 };
 
@@ -655,7 +656,7 @@ MotifInput.prototype._file_motif = function (motif) {
   this.file_motifs.push(motif);
   // TODO this is for debugging, it can be removed later
   if (window.console && console.log) {
-    console.log("motif id: " + motif.id);
+    //console.log("motif id: " + motif.id);
   }
 };
 

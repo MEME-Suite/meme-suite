@@ -750,21 +750,20 @@ PRIORS *create_priors(
 */
 /***************************************************************************/
 void init_meme_background (
-  char *bfile, // background model file 
-  bool rc, // average reverse comps 
-  DATASET *dataset, // the dataset 
-  char *alph_file, // alphabet file
-  char *alph_str, // alphabet name
-  int order, // (maximum) order of Markov model to load or order to create
-  char *seqfile,	// name of a sequence file (required)
-  bool status // print status message
+  char *bfile,			// background model file 
+  bool rc,			// average reverse comps 
+  DATASET *dataset,		// the dataset 
+  char *alph_file,		// alphabet file
+  ALPHABET_T alphabet_type,	// alphabet type
+  int order,			// (maximum) order of Markov model to load or order to create
+  char *seqfile,		// name of a sequence file (required)
+  bool status			// print status message
 )
 {
   int i, j;
   SAMPLE **samples = dataset->samples; // the sequences 
   int n_samples = dataset->n_samples; // # of sequences in dataset 
   ARRAY_T *back; // freq. of tuples 
-  char *tmp_bfile = NULL;
 
   // Get the background Markov model
   if (bfile) {				// -bfile given
@@ -777,35 +776,7 @@ void init_meme_background (
 	order, old_order);
     }
   } else if (order != -1) {		// -markov_order given
-    // use fasta-get-markov to get model of desired order
-    char cmd[100]; 
-    char template[100]; sprintf(template, "/tmp/bfile.XXXXXX");
-    tmp_bfile = mktemp(template);
-    int argc = 0;
-    char *argv[20];
-    argv[argc++] = "fasta-get-markov";
-    argv[argc++] = "-m";
-    char order_str[10]; sprintf(order_str, "%d", order);
-    argv[argc++] = order_str;
-    argv[argc++] = "-pseudo";
-    argv[argc++] = "0.1";
-    if (alph_file) {
-      argv[argc++] = "-alph";
-      argv[argc++] = alph_file;
-    }
-    if (strcmp(alph_str, "DNA") == 0) argv[argc++] = "-dna";
-    if (strcmp(alph_str, "RNA") == 0) argv[argc++] = "-rna";
-    if (strcmp(alph_str, "PROTEIN") == 0) argv[argc++] = "-protein";
-    if (! rc) argv[argc++] = "-norc";
-    argv[argc++] = "-nosummary";
-    argv[argc++] = "-nostatus";
-    argv[argc++] = seqfile;
-    argv[argc++] = tmp_bfile;
-    fasta_get_markov(argc, argv);
-    //sprintf(cmd, "echo tmp_bfile=%s; cat %s\n", tmp_bfile, tmp_bfile); system(cmd);
-    back = load_markov_model(dataset->alph, &order, tmp_bfile);
-    sprintf(cmd, "rm -f %s\n", tmp_bfile); 
-    int dummy = system(cmd);
+    back = get_markov_from_sequences(seqfile, &order, 0.1, dataset->alph, alph_file, alphabet_type, rc);
   } else {			// not -bfile and not -markov_order (old way)
     // use dataset frequencies + 1 as 0-order background model
     double *res_freq, wtr;

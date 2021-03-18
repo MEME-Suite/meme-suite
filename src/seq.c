@@ -764,19 +764,14 @@ SEQ_T *shuffle_seq (
   // Shuffle the  sequence.
   ushuffle(seq->sequence, new_seq->sequence, seq->length, kmer);
 
-  // Create the new name, shortening if necessary.
-  int l_copy = log(i_copy)/log(10) + 1; // number of digits in the copy number
-  char *c_shuf = "_shuf_";
-  int pad = strlen(c_shuf);
-  int max_seq_name = MAX_SEQ_NAME - pad - l_copy;       // leave room for copy number
-  char name[MAX_SEQ_NAME+1];
-  strncpy(name, seq->name, MAX_SEQ_NAME);
-  int len = strlen(seq->name);
-  if (len > max_seq_name) {
-    len = max_seq_name;
-    name[len] = '\0';
-  }
-  sprintf(new_seq->name, "%s%s%-i", name, c_shuf, i_copy);
+  // Create the new name with the added suffix, shortening if necessary.
+  char *c_shuf = "_shuf_";		
+  int suffix_len = strlen(c_shuf);		// length of shuffled suffix
+  suffix_len += 1; 				// length of dash
+  suffix_len += log(i_copy)/log(10) + 1; 	// number of digits in the copy number
+  int len = strlen(seq->name);			// length of original name
+  int suffix_start = (len + suffix_len <= MAX_SEQ_NAME) ? len : MAX_SEQ_NAME - suffix_len;
+  sprintf(&(new_seq->name[suffix_start]), "%s%-i", c_shuf, i_copy);
 
   return(new_seq);
 } // shuffle_seq

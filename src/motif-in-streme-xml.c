@@ -77,10 +77,10 @@ static void destroy_parser_data(CTX_T *data) {
 void sxml_error(void *ctx, const char *fmt, va_list ap) {
   CTX_T *data = (CTX_T*)ctx;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_list ap_copy;
   va_copy(ap_copy, ap);
-  len = vsnprintf(dummy, 1, fmt, ap_copy);
+  len = vsnprintf(NULL, 0, fmt, ap_copy);
   va_end(ap_copy);
   msg = mm_malloc(sizeof(char) * (len + 1));
   vsnprintf(msg, len + 1, fmt, ap);
@@ -104,9 +104,9 @@ static void local_error(CTX_T *data, char *format, ...) {
 static void local_warning(CTX_T *data, char *format, ...) {
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);
@@ -200,10 +200,10 @@ void sxml_handle_background(void *ctx, int nfreqs, double *freqs, STREME_BG_EN s
 }
 
 void sxml_start_motif(void *ctx, 
-  char *id, char *alt, int width, int initial_width, char *seed, double mmr, double score_threshold,
+  char *id, char *alt, int width, int initial_width, char *seed, double score_threshold,
   long train_pos_count, long train_neg_count, double train_log_pvalue, char *train_pvalue, double train_dtc, double train_bernoulli,
   long test_pos_count, long test_neg_count, double test_log_pvalue, char *test_pvalue, double test_dtc, double test_bernoulli,
-  double elapsed_time) 
+  char *is_palindromic, double elapsed_time) 
 {
   CTX_T *data;
   MOTIF_T *motif;

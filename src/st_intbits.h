@@ -76,11 +76,7 @@
 #define INITBITTAB_TLB(TAB,N)\
         {\
           Uint *tabptr, tabsize = 1 + DIVWORDSIZE(N);\
-          TAB = ALLOCSPACE_TLB(NULL,Uint,tabsize);\
-          for(tabptr = TAB; tabptr < (TAB) + tabsize; tabptr++)\
-          {\
-            *tabptr = 0;\
-          }\
+          TAB = (Uint *)calloc(tabsize, sizeof(Uint));\
         }
 
 /*

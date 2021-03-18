@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>DREME</title>
+    <title>DREME Results</title>
     <script src="dreme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -263,7 +263,7 @@
               <div id="outpop_pnl_1">
                 <h4 class="compact">Submit to program</h4>
                 <table id="programs" class="programs">
-                  <tr class="dna_only">
+                  <tr>
                     <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
                     <td><label for="submit_tomtom">Tomtom</label></td>
                     <td><label for="submit_tomtom">Find similar motifs in
@@ -386,7 +386,7 @@
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        <a href="@SITE_URL@/doc/dreme.html">@SITE_URL@/doc/dreme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>

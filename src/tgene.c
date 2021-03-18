@@ -7,6 +7,7 @@
  ********************************************************************/
 
 #define DEFINE_GLOBALS
+#define _GNU_SOURCE // for asprintf
 #include <assert.h>
 #include <getopt.h>
 #include <stdio.h>
@@ -1171,7 +1172,7 @@ static LOCUS_TABLE_T *initialize_locus_table(
   for (i=n_valid=0; i<n_loci; i++) {
     BED_ENTRY_T *reg_el = reg_els[i];
     BED_ENTRY_T *prev_reg_el = (i==0) ? NULL : reg_els[i-1];
-    asprintf(&key, "%s:%ld-%ld", get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el));
+    int dummy=asprintf(&key, "%s:%ld-%ld", get_bed_chrom(reg_el), get_bed_start(reg_el), get_bed_end(reg_el));
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_loci);
     if (hte) {			// key already in hash table
       DEBUG_FMT(NORMAL_VERBOSE, "Removing duplicate regulatory element locus: %s\n", key);
@@ -1511,7 +1512,7 @@ static int update_link_table(
   DEBUG_MSG(NORMAL_VERBOSE, "  Finding the closest loci to each TSS and creating links.\n");
   HASH_TABLE ht_closest_locus = hash_create(MAX(n_transcripts,1000), NULL);
   long *distance_to_locus = mm_malloc(n_transcripts * sizeof(long));
-  long distance;
+  long distance = 0;
   int save_locus_i = 0;
   int first_valid_dist_i = n_loci;
   int closest_locus_i = n_loci;
@@ -1608,7 +1609,7 @@ static int update_link_table(
   HASH_TABLE ht_links = hash_create(MAX(n_links,1000), NULL);
   for (i=first_link_index; i<n_links; i++) {
     LINK_T *link = links[i];
-    asprintf(&key, "%s_%s:%ld-%ld", link_tss_id(link), link_re_chrom(link), link_re_start(link), link_re_end(link));
+    int dummy=asprintf(&key, "%s_%s:%ld-%ld", link_tss_id(link), link_re_chrom(link), link_re_start(link), link_re_end(link));
     HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_links);
     if (hte) {			// key already in hash table
       LINK_T *old_link = (LINK_T *) hash_get_entry_value(hte);
@@ -1668,7 +1669,7 @@ static int update_link_table(
         if (labs(distance) > labs(closest_trans_distance)) break;
         if (!options->no_closest_tss) {			// Include closest TSSes.
 	  // Key is <transcript_id>_<locus>.
-	  asprintf(&key, "%s_%s:%ld-%ld", get_transcript_id(transcript), get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus));
+	  int dummy=asprintf(&key, "%s_%s:%ld-%ld", get_transcript_id(transcript), get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus));
 	  HASH_TABLE_ENTRY *hte = hash_lookup_str(key, ht_links);
 	  if (! hte) {					// Add new link.
 	    LINK_T *link = create_link(link_table, transcript, locus, i_hist, closest_trans_distance);
@@ -1679,7 +1680,7 @@ static int update_link_table(
       }
 
       // Create an entry in the closest TSS hash table; key is <locus>.
-      asprintf(&key, "%s:%ld-%ld", get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus));
+      int dummy=asprintf(&key, "%s:%ld-%ld", get_locus_chrom(locus), get_locus_start(locus), get_locus_end(locus));
       distance_to_tss[locus_i] = closest_trans_distance;
       hash_insert_str_value(key, &distance_to_tss[locus_i], ht_closest_tss);
       free(key);
@@ -1709,7 +1710,7 @@ static int update_link_table(
       exit(1);
     }
     // Get closest distance for this link's locus.
-    asprintf(&key, "%s:%ld-%ld", link_re_chrom(link), link_re_start(link), link_re_end(link));
+    int dummy=asprintf(&key, "%s:%ld-%ld", link_re_chrom(link), link_re_start(link), link_re_end(link));
     hte = hash_lookup_str(key, ht_closest_tss);
     if (hte) {
       long *shortest_distance_ptr = (long *) hash_get_entry_value(hte);
@@ -1820,7 +1821,7 @@ static void get_histone_levels(
         BED_ENTRY_T *bed_entry = bed[bed_i];
 	// Advance locus index until we find the first locus that
 	// overlaps or is downstream of the bed entry.
-	int overlap;
+	int overlap = 0;
 	for ( ; locus_i < n_loci; locus_i++) {
           if (loci[locus_i].used_in_link > 0) {
 	    overlap = locus_to_bed_overlap(&loci[locus_i], bed_entry);

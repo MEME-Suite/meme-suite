@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>AME results</title>
+    <title>AME Results</title>
     <script src="ame_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

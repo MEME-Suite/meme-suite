@@ -40,7 +40,9 @@ SEDSPEC = \
   -e 's%@SITE_URL@%$(URL)%g' \
   -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' \
   -e 's%@MAX_TIME@%$(MAXTIME)%' \
-  -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
+  -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%' \
+  -e 's%@maxmemory@%$(MAXMEMORY)%' \
+  -e 's%@streme_length_factor@%$(STREME_LENGTH_FACTOR)%'
 
 BUILT_PERL_MOD = \
   Globals.pm \
@@ -59,6 +61,7 @@ NORMAL_PERL_MOD = \
   MemeSAX.pm \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
+  MotifInStremeXML.pm \
   MotifUtils.pm \
   PriorUtils.pm \
   ReadFastaFile.pm \
@@ -89,8 +92,6 @@ PYTHON3_LIB = \
   alphabet_py3.py \
   hypergeometric_py3.py \
   sequence_py3.py
-
-
 
 pythonlibdir=$(memelibdir)/python
 pythonlib_SCRIPTS = \
@@ -181,18 +182,23 @@ BUILT_WEBSERVICE_SERVICES = \
   meme-chip_webservice \
   meme_webservice \
   momo_webservice \
-  spamo_webservice
+  spamo_webservice \
+  streme_webservice 
 
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
+  create-png-plots \
+  cron-usage \
   lrun \
+  make-usage-reports \
   texit \
   update-plot-usage \
   update-sequence-db
 
 WEBSITE_WEBUTILS = \
+  combine-meme-logs \
   plot-usage \
-  usage-reports \
+  plotgen \
   $(WEBSITE_BUILT_WEBUTILS)
 
 MEME_SERVICES =
@@ -227,6 +233,11 @@ StatusPage.pm: StatusPage.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
+
+# csh input files
+%: %.csh.in
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
 
 # sh input files
 %: %.sh.in
@@ -328,12 +339,14 @@ EXTRA_DIST = \
   $(OTHER_PERL_MOD) \
   $(PYTHON_LIB) \
   $(PYTHON3_LIB) \
+  combine-meme-logs \
+  create-png-plots \
   dependencies.pl \
   fasta-grep \
+  make-usage-reports \
   obo2dag.jar \
   plotgen \
   plot-usage \
   sd \
-  usage-reports \
   $(INPUT_FILES)
 

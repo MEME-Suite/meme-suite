@@ -44,15 +44,17 @@ function check() {
 }
 
 function options_changed() {
+  if (!$("enable_ethresh").checked) return true;
   if (!/^\s*0\.05\s*$/.test($("ethresh").value)) return true;
-  if ($("nmotifs_enable").checked) return true;
   if ($("norc").checked) return true;
   return false;
 }
 
 function options_reset(evt) {
+  $("enable_ethresh").checked = true;
   $("ethresh").value = 0.05;
-  $("nmotifs_enable").checked = false;
+  $("ethresh").disabled = false;
+  $("enable_nmotifs").checked = false;
   $("nmotifs").value = 10;
   $("nmotifs").disabled = true;
   $("norc").checked = false;

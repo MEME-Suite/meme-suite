@@ -2304,3 +2304,51 @@ int* dhash_seq(ALPH_T *alph, XLATE_T *trans, bool full_alph, char *sequence, lon
   if (trans) return xlate_dhash(trans, full_alph, sequence, length);
   return alph_dhash(alph, full_alph, sequence, length);
 }
+
+/***************************************************************************/
+/*
+	get_markov_from_sequences
+
+	Uses fasta-get-markov program to create a MEME background model from
+	the input sequences.
+*/
+/***************************************************************************/
+ARRAY_T *get_markov_from_sequences(
+  char *seqfile,		// name of a sequence file
+  int *order,			// IN/OUT order of Markov model to create
+  double pseudo,		// pseudocount to use
+  ALPH_T *alph,			// alphabet
+  char *alph_file, 		// name of custom alphabet file (or NULL)
+  ALPHABET_T alphabet_type,	// the enum type of the alphabet
+  bool rc  			// average reverse comps 
+) {
+  ARRAY_T *back; 		// frequencies of tuples 
+
+  char *tmp_bfile = NULL;
+  int bg_fdesc;
+  int argc = 0;
+  char *argv[20];
+  argv[argc++] = "fasta-get-markov";
+  argv[argc++] = "-m";
+  char order_str[10]; sprintf(order_str, "%d", *order);
+  argv[argc++] = order_str;
+  argv[argc++] = "-pseudo";
+  char pseudo_str[20];
+  sprintf(pseudo_str, "%.3g", pseudo);
+  argv[argc++] = pseudo_str;
+  if (alph_file) {
+    argv[argc++] = "-alph";
+    argv[argc++] = alph_file;
+  }
+  if (alphabet_type == Dna) argv[argc++] = "-dna";
+  if (alphabet_type == Rna) argv[argc++] = "-rna";
+  if (alphabet_type == Protein) argv[argc++] = "-protein";
+  if (! rc) argv[argc++] = "-norc";
+  argv[argc++] = "-nosummary";
+  argv[argc++] = "-nostatus";
+  argv[argc++] = seqfile;
+  tmp_bfile = fasta_get_markov(argc, argv, true);
+  back = load_markov_model(alph, order, tmp_bfile);
+  
+  return(back);
+} // get_markov_from_sequences

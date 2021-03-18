@@ -198,10 +198,10 @@ void html_error(void *ctx, const char *format, ...) {
   CTX_T *data;
   va_list  argp;
   int len;
-  char dummy[1], *msg;
+  char *msg;
   data = (CTX_T*)ctx;
   va_start(argp, format);
-  len = vsnprintf(dummy, 1, format, argp);
+  len = vsnprintf(NULL, 0, format, argp);
   va_end(argp);
   msg = mm_malloc(sizeof(char) * (len + 1));
   va_start(argp, format);

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MAST</title>
+    <title>MAST Results</title>
     <script src="mast_data.js"></script>
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
@@ -241,7 +241,7 @@
       </div>
       <p class="spaced">
         For further information on how to interpret these results 
-        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        <a href="@SITE_URL@/doc/mast.html">@SITE_URL@/doc/mast.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>

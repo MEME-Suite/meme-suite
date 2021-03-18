@@ -112,7 +112,7 @@ double betai(double a, double b, double x) {
   double bt;
   
   if (x < 0.0 || x > 1.0) {
-    fprintf(stderr, "Bad x in routine betai");
+    fprintf(stderr, "Bad x in routine betai.\n");
     exit(EXIT_FAILURE);
   }
   if (x == 0.0 || x == 1.0) {
@@ -138,7 +138,7 @@ double log_betai(double a, double b, double x) {
   double log_bt;
 
   if (x < 0.0 || x > 1.0)  {
-    fprintf(stderr, "Bad x in routine betai");
+    fprintf(stderr, "Bad x in routine log_betai.\n");
     exit(EXIT_FAILURE);
   }
   if (x == 0.0 || x == 1.0) {

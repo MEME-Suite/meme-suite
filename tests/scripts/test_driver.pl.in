@@ -68,6 +68,9 @@ test_driver [options] <TEST>+
     --noclean
       Do not remove test files from passing tests.
 
+    --norun
+      Do not run test. Just check the results of previously run test.
+
     --status
       Test status will be reported as an exit code: 0 = success, 1 = failure, 77 = skipped, 99 = error
 
@@ -101,6 +104,7 @@ my $update_all = undef;
 my $comprehensive = 0; # FALSE
 my $valgrind = 0; # FALSE
 my $noclean = 0; # FALSE
+my $norun = 0; # FALSE
 my $report_status = 0; # FALSE
 my $debug = 0; # FALSE
 my $dry_run = 0; # FALSE
@@ -166,7 +170,8 @@ sub setup {
     "dry-run" => sub {$dry_run = 1; $debug = 1; },
     "comprehensive" => \$comprehensive,
     "valgrind" => \$valgrind,
-    "noclean" =>\$noclean,
+    "noclean" => \$noclean,
+    "norun" => \$norun,
     "status" => sub { $report_status = 0; },
     "help|?" => \$help
   ) or pod2usage(2);
@@ -451,7 +456,7 @@ sub test {
   # check if a file should be passed to stdin
   $with_stdin = defined($stdin) && -e $stdin;
   # create file to store stdout
-  if ($with_stdout) {
+  if ($with_stdout && !$norun) {
     # clean out existing files from previous run
     remove_tree($work_dir) if (-e $work_dir);
     # create file to write standard output to
@@ -459,7 +464,7 @@ sub test {
     ($stdout_fh, $stdout_fn) = tempfile(
       $program . '_XXXXX', SUFFIX => '_stdout', DIR => $work_dir, UNLINK => 0);
   } else {
-    if (-e $work_dir) {
+    if (-e $work_dir && !$norun) {
       remove_tree($work_dir);
     } else {
       # make sure the directory that work_dir is created in exists
@@ -502,7 +507,7 @@ sub test {
     goto CLEANUP;
   }
   # Run the command
-  $status = &ExecUtils::invoke(%opts);
+  $status = $norun ? 0 : &ExecUtils::invoke(%opts);
   print $test_log_fh $messages;
   # close stdout file
   close($stdout_fh) if ($with_stdout);
@@ -601,7 +606,7 @@ sub test {
   }
 CLEANUP:
   # remove the result folder
-  if (-e $work_dir && !$failed && !$noclean) {
+  if (-e $work_dir && !$failed && !$noclean && !$norun) {
     remove_tree($work_dir);
   }
   # test result

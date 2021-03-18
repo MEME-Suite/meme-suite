@@ -10,8 +10,8 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
-    <script src="http://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="http://meme-suite.org/meme-software/js/jspdf.min.js"></script>
+    <script src="@SOURCE_URL@/meme-software/js/d3.v5.min.js"></script>
+    <script src="@SOURCE_URL@/meme-software/js/jspdf.min.js"></script>
 <!-- This is an alternate source of jspdf
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 -->
@@ -462,7 +462,7 @@
               <div id="outpop_pnl_1">
                 <h4 class="compact">Submit to program</h4>
                 <table id="programs" class="programs">
-                  <tr class="dna_only">
+                  <tr>
                     <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
                     <td><label for="submit_tomtom">Tomtom</label></td>
                     <td><label for="submit_tomtom">Find similar motifs in
@@ -591,7 +591,7 @@
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="@SITE_URL@">@SITE_URL@</a>. <br />
+        <a href="@SITE_URL@/doc/meme.html">@SITE_URL@/doc/meme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>

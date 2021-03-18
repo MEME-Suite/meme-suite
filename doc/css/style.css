@@ -156,7 +156,7 @@ div.prog_logo, div.memesuitelogo {
 .imtip2 {
   position: relative;
   bottom: 4em;
-  left: 15.5em;
+  left: 15.7em;
 }
 div.memesuitelogo {
   border-bottom-color: #008F8F;
@@ -192,7 +192,18 @@ div.memesuitelogo h2, div.memesuitelogo h2:hover, div.memesuitelogo h2:active, d
   margin:0;
   padding:0;
   font-family: Helvetica, sans-serif;
-  font-size: 0.9em;
+  font-size: 0.87em;
+  line-height: 1em;
+  letter-spacing: -0.06em;
+  color: black;
+}
+div.prog_logo h3, div.prog_logo h3:hover, div.prog_logo h3:active, div.prog_logo h3:visited,
+div.memesuitelogo h3, div.memesuitelogo h3:hover, div.memesuitelogo h3:active, div.memesuitelogo h3:visited {
+  display: block;
+  margin:0;
+  padding:0;
+  font-family: Helvetica, sans-serif;
+  font-size: 0.85em;
   line-height: 1em;
   letter-spacing: -0.06em;
   color: black;
@@ -740,4 +751,8 @@ div.submit_buttons {
 /* These are for centered columns in tables */
 td.ctr {
   text-align: center;
+}
+
+div.deprecated {
+  opacity: 0.5;
 }

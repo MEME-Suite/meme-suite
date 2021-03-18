@@ -21,9 +21,16 @@ PROGRAM_ICONS = \
   memechip_icon.png \
   momo_icon.png \
   spamo_icon.png \
+  streme_icon.png \
   tomtom_icon.png
 
 OTHER_IMAGES = \
+  exp4b.dna.memory.seqlen.png \
+  exp4b.protein.memory.seqlen.png \
+  exp4b.rna.memory.seqlen.png \
+  exp4b.dna.time.seqlen.png \
+  exp4b.protein.time.seqlen.png \
+  exp4b.rna.time.seqlen.png \
   exp28b.1.anr.png \
   exp28b.1.oops.png \
   exp28b.1.zoops.png \

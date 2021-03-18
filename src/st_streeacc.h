@@ -21,7 +21,7 @@
 #include "st_streehuge.h"
 #endif
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define SHOWVAL(S)    fprintf(stderr,"#%s %lu\n",#S,(Showuint) S)
 #define SETVAL(E,VAL) *(E) = VAL;\
                       if((E) > stree->maxset)\
@@ -240,7 +240,7 @@
 
 #define LEADLEVEL 2
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 #define SHOWINDEX(NODE)\
         if((NODE) == UNDEFINEDREFERENCE)\
         {\
@@ -271,7 +271,7 @@
 #define SHOWINDEX(NODE) /* Nothing */
 #endif
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 void showtable(Suffixtree *stree,BOOL final);
 void checkstree(Suffixtree *stree);
 void showstate(Suffixtree *stree);

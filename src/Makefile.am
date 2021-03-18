@@ -57,6 +57,7 @@ USELESS_PROGS = \
 PROGS = \
   ame \
   centrimo \
+  enr \
   fimo \
   glam2 \
   glam2scan \
@@ -82,6 +83,7 @@ UTILITIES = \
   dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
+  fasta-from-bed \
   fisher_exact \
   fitevd \
   gendb \
@@ -90,7 +92,7 @@ UTILITIES = \
   glam2mask \
   gomo_highlight \
   import-html-template \
-	index-fasta-file \
+  index-fasta-file \
   llr \
   meme2alph \
   meme2images \
@@ -223,6 +225,7 @@ libcommon_la_SOURCES = \
   simple-getopt.c \
   spearman-rank-correlation.c \
   streme-sax.c \
+  streme-utils.c \
   string-builder.c \
   string-list.c \
   string-match.c \
@@ -239,7 +242,6 @@ libcommon_la_SOURCES = \
   xml-util.c \
   inputmultiseq.c \
   st_access.c \
-  st_clock.c \
   st_construct.c \
   st_dfs.c \
   st_mapfile.c \
@@ -492,9 +494,9 @@ streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-xstreme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-xstreme_LDADD = libcommon.la $(LIBXML2_LIBS)
-xstreme_SOURCES = streme.c fisher_exact.c 
+enr_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+enr_LDADD = libcommon.la $(LIBXML2_LIBS)
+enr_SOURCES = enr.c fisher_exact.c 
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
@@ -728,10 +730,13 @@ EXTRA_DIST = \
   spamo-matches.h \
   spamo-output.h \
   spamo-scan.h \
+  spearman-rank-correlation.h \
   split.h \
   sp_matrix.h \
+  spearman-rank-correlation.h \
   star.h \
   streme-sax.h \
+  streme-utils.h \
   string-builder.h \
   string-list.h \
   string-match.h \

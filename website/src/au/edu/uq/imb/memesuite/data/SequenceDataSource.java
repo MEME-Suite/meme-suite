@@ -11,6 +11,7 @@ import java.io.IOException;
  */
 public class SequenceDataSource extends NamedFileDataSource implements SequenceInfo {
   private SequenceStats stats;
+  private String customName;
 
   /**
    * Create a sequence data source from a file, the name of the file that the
@@ -20,6 +21,17 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
       SequenceStats stats) {
     super(file, name);
     this.stats = stats;
+    this.customName = null;
+  }
+
+  /* Set the alphabet name because it is a custom alphabet name */
+  public void setCustomName(String customName) {
+    this.customName = customName;
+  }
+
+  /* Get the custom alphabet */
+  public String getCustomName() {
+    return this.customName;
   }
 
   @Override
@@ -73,6 +85,7 @@ public class SequenceDataSource extends NamedFileDataSource implements SequenceI
       out.property("source", "text");
     }
     out.property("alphabet", guessAlphabet().getAlph());
+    out.property("custom_name", this.customName);
     out.property("count", getSequenceCount());
     out.property("min", getMinLength());
     out.property("max", getMaxLength());

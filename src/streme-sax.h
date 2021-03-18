@@ -30,7 +30,7 @@ typedef enum streme_strands STREME_STRANDS_EN;
  ****************************************************************************/
 enum streme_objfun {
   STREME_DIFFERENTIAL_ENRICHMENT,
-  STREME_CENTRAL_ENRICHMENT
+  STREME_CENTRAL_DISTANCE
 };
 typedef enum streme_objfun STREME_OBJFUN_EN;
 
@@ -79,7 +79,7 @@ struct streme_io_xml_callbacks {
  * streme > model
  * contains: command_line, train_positives, train_negatives, test_positives,
  *          test_negatives, sequence_db, alphabet, strands, background,
- *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
+ *          stop, objfun, srch, test, minw, maxw, kmer, hofract, neval, nref,
  *          niter, mmr, seed, host
  ****************************************************************************/
   void (*start_model)(void *ctx);
@@ -240,11 +240,6 @@ struct streme_io_xml_callbacks {
   void (*handle_niter) (void *ctx, int niter);
 
 /*****************************************************************************
- * streme > model > mmr
- ****************************************************************************/
-  void (*handle_mmr) (void *ctx, char *mmr);
-
-/*****************************************************************************
  * streme > model > patience
  ****************************************************************************/
   void (*handle_patience) (void *ctx, long patience);
@@ -260,9 +255,44 @@ struct streme_io_xml_callbacks {
   void (*handle_useer) (void *ctx, int useer);
 
 /*****************************************************************************
+ * streme > model > minscore
+ ****************************************************************************/
+  void (*handle_minscore) (void *ctx, long minscore);
+
+/*****************************************************************************
+ * streme > model > ignore_depth
+ ****************************************************************************/
+  void (*handle_ignore_depth) (void *ctx, long ignore_depth);
+
+/*****************************************************************************
+ * streme > model > nsubsets 
+ ****************************************************************************/
+  void (*handle_nsubsets) (void *ctx, long nsubsets);
+
+/*****************************************************************************
+ * streme > model > min_pal_ratio
+ ****************************************************************************/
+  void (*handle_min_pal_ratio) (void *ctx, double min_pal_ratio);
+
+/*****************************************************************************
+ * streme > model > max_pal_ed
+ ****************************************************************************/
+  void (*handle_max_pal_ed) (void *ctx, double max_pal_ed);
+
+/*****************************************************************************
  * streme > model > cand 
  ****************************************************************************/
   void (*handle_cand) (void *ctx, int cand);
+
+/*****************************************************************************
+ * streme > model > experimental
+ ****************************************************************************/
+  void (*handle_experimental) (void *ctx, int experimental);
+
+/*****************************************************************************
+ * streme > model > totallength
+ ****************************************************************************/
+  void (*handle_totallength) (void *ctx, long totallength);
 
 /*****************************************************************************
  * streme > model > host 
@@ -286,11 +316,9 @@ struct streme_io_xml_callbacks {
  *
  *  id                the identifier used by STREME
  *  alt               alternate identifier used by STREME
- *  seq               the DNA iupac sequence representing the motif.
  *  width             the width of the motif
  *  initial_width     the width of the prefix seed for the motif
  *  seed              the seed word for the motif
- *  mmr               the mismatch rate used to evaluate and refine the motif
  *  score_threshold   the log-odds score threshold for calling sites
  *  train_pos_count   positive training sites
  *  train_neg_count   negative training sites
@@ -304,13 +332,14 @@ struct streme_io_xml_callbacks {
  *  test_pvalue       p-value on test set
  *  test_dtc          CD only: average site distance to center in test set
  *  test_bernoulli    Binomial Test only: Bernoulli prob. in test set
+ *  is_palindromic    is the motif a perfect palindrome?
  *  elapsed time      time elapsed until motif found (seconds)
  ****************************************************************************/
   void (*start_motif)(void *ctx, 
-    char *id, char *alt, int width, int initial_width, char *seed, double mmr, double score_threshold,
+    char *id, char *alt, int width, int initial_width, char *seed, double score_threshold,
     long train_pos_count, long train_neg_count, double train_log_pvalue, char *train_pvalue, double train_dtc, double train_bernoulli,
     long test_pos_count, long test_neg_count, double test_log_pvalue, char *test_pvalue, double test_dtc, double test_bernoulli,
-    double elapsed_time);
+    char *is_palindromic, double elapsed_time);
 
 /*****************************************************************************
  * streme > motifs > /motif

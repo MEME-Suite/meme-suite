@@ -257,7 +257,7 @@ void search_with_model(
     exit(1);
   }
 
-  double start_time = myclock();
+  double start_time = mytime(0);
   double old_loop_time = start_time;
   double seconds_since_last_report = 0.0;
 
@@ -404,7 +404,7 @@ void search_with_model(
 
     // If requested, periodically report progress
     if (options->progress > 0.0) {
-      double new_loop_time = myclock();
+      double new_loop_time = mytime(0);
       seconds_since_last_report = (new_loop_time - old_loop_time) / 1e6;
       if (seconds_since_last_report > options->progress) {
         double elapsed_seconds = (new_loop_time - start_time) / 1e6;
@@ -418,8 +418,6 @@ void search_with_model(
       }
     }
   }
-
-  //double end_time = myclock();
 
   /***********************************************
    * Calculate the E-values and store them as the keys.

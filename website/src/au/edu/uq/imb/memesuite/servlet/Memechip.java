@@ -33,7 +33,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions universalOpts;
   private ComponentAdvancedOptions memeOpts;
-  private ComponentAdvancedOptions dremeOpts;
+  private ComponentAdvancedOptions stremeOpts;
   private ComponentAdvancedOptions centrimoOpts;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
@@ -49,20 +49,20 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public MotifInfo motifs;
     public String disc_mode;
     // universal options
-    public boolean norc;
+    public boolean dna2rna;
+    int minw;
+    int maxw;
     public Background background;
     // MEME options
     String memeOptMode;
     int memeOptNMotifs;
-    int memeOptMinW;
-    int memeOptMaxW;
     Integer memeOptMinSites;
     Integer memeOptMaxSites;
     boolean memeOptPal; 	// look for palindromes
     boolean memeOptNorand;	// MEME won't randomize sequence order
-    // DREME options
-    double dremeOptE;
-    Integer dremeOptM;
+    // STREME options
+    double stremeOptP;
+    Integer stremeOptM;
     // CentriMo options
     double centrimoOptScore;
     Integer centrimoOptMaxReg;
@@ -77,18 +77,18 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("disc_mode", disc_mode);
       out.property("motifs", motifs);
-      out.property("norc", norc);
+      out.property("dna2rna", dna2rna);
+      out.property("minw", minw);
+      out.property("maxw", maxw);
       out.property("background", background);
       out.property("memeOptMode", memeOptMode);
       out.property("memeOptNMotifs", memeOptNMotifs);
-      out.property("memeOptMinW", memeOptMinW);
-      out.property("memeOptMaxW", memeOptMaxW);
       if (memeOptMinSites != null) out.property("memeOptMinSites", memeOptMinSites);
       if (memeOptMaxSites != null) out.property("memeOptMaxSites", memeOptMaxSites);
       out.property("memeOptPal", memeOptPal);
       out.property("memeOptNorand", memeOptNorand);
-      out.property("dremeOptE", dremeOptE);
-      if (dremeOptM != null) out.property("dremeOptM", dremeOptM);
+      if (stremeOptP > 0) out.property("stremeOptP", stremeOptP);
+      if (stremeOptM != null) out.property("stremeOptM", stremeOptM);
       out.property("centrimoOptScore", centrimoOptScore);
       if (centrimoOptMaxReg != null) out.property("centrimoOptMaxReg", centrimoOptMaxReg);
       out.property("centrimoOptEThresh", centrimoOptEThresh);
@@ -108,6 +108,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -120,6 +125,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       } else {
         addArgs(args, "-alpha", sequences.guessAlphabet().name());
       }
+      if (dna2rna) addArgs(args, "-dna2rna");
       if (motifs instanceof MotifDataSource) {
         addArgs(args, "-upmotif", ((MotifDataSource) motifs).getName());
       }
@@ -130,19 +136,18 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       }
       if (disc_mode == "psp") addArgs(args, "-psp-gen");
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
-      if (norc) addArgs(args, "-norc");
+      addArgs(args, "-minw", minw);
+      addArgs(args, "-maxw", maxw);
       // MEME specific arguments
       addArgs(args, "-meme-mod", memeOptMode);
-      addArgs(args, "-meme-minw", memeOptMinW);
-      addArgs(args, "-meme-maxw", memeOptMaxW);
       addArgs(args, "-meme-nmotifs", memeOptNMotifs);
       if (memeOptMinSites != null) addArgs(args, "-meme-minsites", memeOptMinSites);
       if (memeOptMaxSites != null) addArgs(args, "-meme-maxsites", memeOptMaxSites);
       if (memeOptPal) addArgs(args, "-meme-pal");
       if (memeOptNorand) addArgs(args, "-meme-norand");
-      // DREME specific options
-      addArgs(args, "-dreme-e", dremeOptE);
-      if (dremeOptM != null) addArgs(args, "-dreme-m", dremeOptM);
+      // STREME specific options
+      if (stremeOptP > 0) addArgs(args, "-streme-pvt", stremeOptP);
+      if (stremeOptM != null) addArgs(args, "-streme-nmotifs", stremeOptM);
       // CentriMo specific options
       if (centrimoOptLocal) addArgs(args, "-centrimo-local");
       addArgs(args, "-centrimo-score", centrimoOptScore);
@@ -229,7 +234,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     jobDetails = new ComponentJobDetails(cache);
     universalOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("universal_opts"));
     memeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("meme_opts"));
-    dremeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("dreme_opts"));
+    stremeOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("streme_opts"));
     centrimoOpts = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("centrimo_opts"));
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
@@ -270,7 +275,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     main.set("job_details", jobDetails.getComponent());
     main.set("universal_opts", universalOpts.getComponent());
     main.set("meme_opts", memeOpts.getComponent());
-    main.set("dreme_opts", dremeOpts.getComponent());
+    main.set("streme_opts", stremeOpts.getComponent());
     main.set("centrimo_opts", centrimoOpts.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
@@ -300,27 +305,35 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+	// Get the alphabet from the positive sequences by guessing.
+	alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+	// Custom alphabet given; set its name in the posSeq object.
+	data.sequences.setCustomName(alph.getName());
+      }
+    }
     // get the discovery mode
     data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
     // get any negative sequences sequences
     if (data.disc_mode != "classic") {
       data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
-      // if (alph == null && data.negSeq != null) alph = data.negSeq.guessAlphabet().getAlph();
+      if (data.sequences.getCustomName() != null) data.negSeq.setCustomName(data.sequences.getCustomName());
     }
     // get the motifs
-    data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
+    data.motifs = motifs.getMotifs(alph, motifsName, request, feedback);
     // get the universal options
-    data.norc = paramBool(request, "norc");
     data.background = background.getBfile(backgroundName, request, feedback);
+    data.dna2rna = paramBool(request, "dna2rna");
+    data.minw = paramInteger(feedback, "minimum motif width", request, "minw", 3, 30, 6);
+    data.maxw = paramInteger(feedback, "maximum motif width", request, "maxw", 3, 30, 15);
+    if (data.minw > data.maxw) {
+      feedback.whine("The minimum motif width is larger than the maximum motif width.");
+    }
     // get the MEME options
     data.memeOptMode = paramChoice(request, "meme_dist", "zoops", "oops", "anr");
     data.memeOptNMotifs = paramInteger(feedback, "MEME number of motifs", request, "meme_nmotifs", 0, null, 3);
-    data.memeOptMinW = paramInteger(feedback, "MEME minimum motif width", request, "meme_minw", 2, 300, 6);
-    data.memeOptMaxW = paramInteger(feedback, "MEME maximum motif width", request, "meme_maxw", 2, 300, 30);
-    if (data.memeOptMinW > data.memeOptMaxW) {
-      feedback.whine("The MEME minimum motif width is larger than the MEME maximum motif width.");
-    }
     if (paramBool(request, "meme_minsites_enable")) {
       data.memeOptMinSites = paramInteger(feedback, "MEME minimum motif sites", request, "meme_minsites", 2, 600, 2);
     } else {
@@ -336,12 +349,15 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     }
     data.memeOptPal = paramBool(request, "meme_pal");
     data.memeOptNorand = paramBool(request, "meme_norand");
-    // get the DREME options
-    data.dremeOptE = paramNumber(feedback, "DREME E-value threshold", request, "dreme_ethresh", 0.0, null, 0.05);
-    if (paramBool(request, "dreme_nmotifs_enable")) {
-      data.dremeOptM = paramInteger(feedback, "DREME motif count", request, "dreme_nmotifs", 0, null, 10);
+    // get the STREME options
+    if ("streme_enable_nmotifs".equals(paramRequire(request, "streme_srch_limit"))) {
+      // motif count
+      data.stremeOptM = paramInteger(feedback, "STREME motif count", request, "streme_nmotifs", 0, null, 5);
+      data.stremeOptP = 0;
     } else {
-      data.dremeOptM = null;
+      // p-value threshold
+      data.stremeOptP = paramNumber(feedback, "STREME p-value threshold", request, "streme_pthresh", 0.0, null, 0.05);
+      data.stremeOptM = null;
     }
     // get the CentriMo options
     data.centrimoOptScore = paramNumber(feedback, "CentriMo match score threshold", request, "centrimo_score", null, null, 5.0);

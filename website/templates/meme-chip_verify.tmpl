@@ -22,9 +22,25 @@ var verify =
       "key": "negSeq"
     },
     {
+      "type": "flag",
+      "name": "Convert DNA to RNA",
+      "key": "dna2rna",
+      "on": "Input sequences are DNA but will be converted to RNA."
+    },
+    {
       "type": "motifs",
       "name": "Motifs",
       "key": "motifs"
+    },
+    {
+      "type": "range",
+      "name": "Motif Width",
+      "keyLow": "minw",
+      "keyHigh": "maxw",
+      "same": "MEME and STREME will find motifs which are exactly !!LOW!! wide.",
+      "low": "MEME and STREME will find motifs that are at least !!LOW!! wide.",
+      "high": "MEME and STREME will find motifs that are at most !!HIGH!! wide.",
+      "both": "MEME and STREME will find motifs that are between !!LOW!! and !!HIGH!! wide (inclusive)."
     },
     {
       "type": "background",
@@ -40,12 +56,6 @@ var verify =
         "de": "Differential Enrichment: optimizes the significance of the relative enrichment of motif sites",
         "psp": "Discriminative: creates a discriminative position-specific prior (PSP) and applies Classic mode"
       }
-    },
-    {
-      "type": "flag",
-      "name": "No RC",
-      "key": "norc",
-      "on": "Motif sites will only be considered if they are on the given strand."
     },
     {
       "type": "choice",
@@ -75,16 +85,6 @@ var verify =
       "both": "MEME will find motifs with between !!LOW!! and !!HIGH!! sites (inclusive)."
     },
     {
-      "type": "range",
-      "name": "MEME Motif Width",
-      "keyLow": "memeOptMinW",
-      "keyHigh": "memeOptMaxW",
-      "same": "MEME will find motifs which are exactly !!LOW!! wide.",
-      "low": "MEME will find motifs that are at least !!LOW!! wide.",
-      "high": "MEME will find motifs that are at most !!HIGH!! wide.",
-      "both": "MEME will find motifs that are between !!LOW!! and !!HIGH!! wide (inclusive)."
-    },
-    {
       "type": "flag",
       "name": "MEME Palindromes",
       "key": "memeOptPal",
@@ -98,16 +98,16 @@ var verify =
     },
     {
       "type": "number",
-      "name": "DREME Motif <i>E</i>-value",
-      "key": "dremeOptE",
-      "any": "DREME will search for motifs with an <i>E</i>-value &lt; !!VALUE!!."
+      "name": "STREME <i>p</i>-value Threshold",
+      "key": "stremeOptP",
+      "any": "STREME will search for motifs with a <i>p</i>-value &lt; !!VALUE!!."
     },
     {
       "type": "count",
-      "name": "DREME Motif Count",
-      "key": "dremeOptM",
-      "one": "DREME will search for one motif.",
-      "any": "DREME will search for !!VALUE!! motifs."
+      "name": "STREME Motif Count",
+      "key": "stremeOptM",
+      "one": "STREME will search for one motif.",
+      "any": "STREME will search for !!VALUE!! motifs."
     },
     {
       "type": "number",
@@ -170,7 +170,7 @@ var data = {
       "avg": 12.423,
       "total": 9168
     },
-    "norc": false,
+    "dna2rna": false,
     "background": {
       "source": "FILE",
       "file": {

@@ -38,7 +38,7 @@ function options_changed() {
   var motif_pv = +($("motif_pv").value);
   var spacing = +($("max_gap").value);
   var output_ev = +($("output_ev").value);
-  if (! $("hardmasked").checked) return true;
+  if (! $("hardmask").checked) return true;
   if (typeof motif_pv !== "number" || isNaN(motif_pv) || motif_pv != 0.0005) return true;
   if (typeof spacing !== "number" || isNaN(spacing) || spacing != 50) return true;
   if (typeof output_ev !== "number" || isNaN(output_ev) || output_ev != 10.0) return true;
@@ -46,7 +46,7 @@ function options_changed() {
 }
 
 function options_reset(evt) {
-  $("hardmasked").checked = true;
+  $("hardmask").checked = true;
   $("motif_pv").value = 0.0005;
   $("max_gap").value = 50;
   $("output_ev").value = 10.0;

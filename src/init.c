@@ -50,7 +50,7 @@ static bool psp2 = false;		// true if 2-stranded positional priors
 static char *default_output_dirname = "meme_out";  // default name of output directory 
 static bool clobber = false;		// default is not to overwrite existing files 
 static char *mod = "zoops";		// model type input string; default ZOOPS 
-static char *alpha = "PROTEIN";		// default alphabet IUPAC protein 1-letter 
+static ALPHABET_T alphabet_type = Protein;	// default alphabet IUPAC protein 1-letter
 static char *alph_file = NULL;		// default use built-in alphabet
 static bool revcomp = false;		// don't use reverse complement strand of DNA 
 static int pal = 0;   			// = 0, no palindromes
@@ -99,7 +99,7 @@ static double hsfrac = -1; 		// fraction of control sequences to use
 static double cefrac = -1; 		// fraction of sequence length for central region
 static int kmer = 2; 			// size of kmer to preserve frequency of when shuffling 
 static int max_size = 0;		// maximum allowed dataset size; ignore if 0
-static double max_time = 0; 		// maximum allowed CPU time; ignore if 0 
+static double max_time = 0; 		// maximum allowed Wall time; ignore if 0 
 
 /**********************************************************************/
 /*
@@ -132,7 +132,7 @@ void init_meme(
   PTYPE ptype; // type of prior 
   PRIORS *priors; // the prior probabilities model 
   P_POINT *p_point; // previously learned starting points 
-  ALPH_T *alph; // alphabet for dataset 
+  ALPH_T *alph=NULL; // alphabet for dataset
   MODEL *model=NULL, *best_model=NULL, *neg_model=NULL;
   DATASET *dataset=NULL, *neg_dataset=NULL;
   int neg_n_samples=0;	// number of samples in negative dataset
@@ -202,12 +202,11 @@ void init_meme(
        classic_max_nsites = atoi(_OPTION_));
      DATA_OPTN(1, seed, <seed>, \t\trandom seed for shuffling and sampling,
        seed = atoi(_OPTION_));
-     FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alpha = "DNA");
-     FLAG_OPTN(1, rna, \t\t\tsequences use RNA alphabet, alpha = "RNA");
-     FLAG_OPTN(1, protein, \t\tsequences use protein alphabet,
-       alpha = "PROTEIN");
+     FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alphabet_type = Dna);
+     FLAG_OPTN(1, rna, \t\t\tsequences use RNA alphabet, alphabet_type = Rna);
+     FLAG_OPTN(1, protein, \t\tsequences use protein alphabet, alphabet_type = Protein);
      DATA_OPTN(1, alph, <alph file>, \tsequences use custom alphabet,
-       alph_file = _OPTION_; alpha = "CUSTOM");
+       alph_file = _OPTION_; alphabet_type = Custom);
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
        revcomp = true);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
@@ -216,7 +215,7 @@ void init_meme(
        nmotifs = atoi(_OPTION_));
      DATA_OPTN(1, evt, <ev>, \t\tstop if motif E-value greater than <evt>,
        evt = atof(_OPTION_));
-     DATA_OPTN(1, time, <t>, \t\tquit before <t> CPU seconds consumed,
+     DATA_OPTN(1, time, <t>, \t\tquit before <t> seconds have elapsed,
        max_time = atof(_OPTION_));
      DATA_OPTN(1, nsites, <sites>, \tnumber of sites for each motif,
        nsites=atof(_OPTION_));
@@ -467,34 +466,36 @@ void init_meme(
   }
 
   // check the alphabet and set up default mappings and priors 
-  if (strcmp(alpha, "DNA") == 0) {
-    alph = alph_dna(); // builtin DNA alphabet
-    if (!mapname) mapname = "uni"; // uniform prior mapping 
-    if (!prior) prior = "dirichlet"; // simple dirichlet prior 
-  } else if (strcmp(alpha, "RNA") == 0) {
-    alph = alph_rna(); // builtin RNA alphabet
-    if (!mapname) mapname = "uni"; // uniform prior mapping 
-    if (!prior) prior = "dirichlet"; // simple dirichlet prior 
-  } else if (strcmp(alpha, "PROTEIN") == 0) {
-    alph = alph_protein(); // builtin Protein alphabet
-    if (!mapname) mapname = "pam"; // PAM mapping 
-    if (!prior) {
-      switch (mtype) {
-        case Oops: prior = "dmix"; break;
-        case Zoops:
-        case Tcm: prior = "megap"; break;
-        default: prior = "dirichlet"; break;
+  switch(alphabet_type) {
+    case Dna:
+      alph = alph_dna(); // builtin DNA alphabet
+      if (!mapname) mapname = "uni"; // uniform prior mapping 
+      if (!prior) prior = "dirichlet"; // simple dirichlet prior 
+      break;
+    case Rna:
+      alph = alph_rna(); // builtin RNA alphabet
+      if (!mapname) mapname = "uni"; // uniform prior mapping 
+      if (!prior) prior = "dirichlet"; // simple dirichlet prior 
+      break;
+    case Protein:
+      alph = alph_protein(); // builtin Protein alphabet
+      if (!mapname) mapname = "pam"; // PAM mapping 
+      if (!prior) {
+	switch (mtype) {
+	  case Oops: prior = "dmix"; break;
+	  case Zoops:
+	  case Tcm: prior = "megap"; break;
+	  default: prior = "dirichlet"; break;
+	}
       }
-    }
-  } else if (strcmp(alpha, "CUSTOM") == 0) {
-    alph = alph_load(alph_file, !no_print); // load custom alphabet
-    if (alph == NULL) exit(EXIT_FAILURE);
-    if (!mapname) mapname = "uni";// uniform prior mapping
-    if (!prior) prior = "dirichlet"; // simple dirichlet prior
-  } else {
-    fprintf(stderr, "Unknown alphabet type '%s'.\n", alpha);
-    exit(1);
-  }
+      break;
+    case Custom:
+      alph = alph_load(alph_file, !no_print); // load custom alphabet
+      if (alph == NULL) exit(EXIT_FAILURE);
+      if (!mapname) mapname = "uni";// uniform prior mapping
+      if (!prior) prior = "dirichlet"; // simple dirichlet prior
+      break;
+  } // alphabet_type
 
   // check that the alphabet can perform requested features
   if (!alph_has_complement(alph)) {
@@ -634,10 +635,10 @@ void init_meme(
   } 
 
   // initialize the background model 
-  init_meme_background(bfile, revcomp, dataset, alph_file, alpha, markov_order, datafile, 1);
-  // Note: use primary sequences to insure that both background models are the
+  init_meme_background(bfile, revcomp, dataset, alph_file, alphabet_type, markov_order, datafile, 1);
+  // Note: use primary sequences to ensure that both background models are the
   // same or spurious motifs will be found.
-  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alpha, markov_order, datafile, 0);  // not negfile!
+  if (neg_dataset) init_meme_background(bfile, revcomp, neg_dataset, alph_file, alphabet_type, markov_order, datafile, 0);  // not negfile!
 
   // Find out the index of the last sequence where search_size is reached or exceeded.
   // It and all following sequences will be put in groups 1&2 for speed reasons.
@@ -1122,7 +1123,7 @@ void init_meme(
     } else {
       // User did not specify x_branching => Decide based on sequence model:
       // NOTE: branching is the default for oops for DNA only
-      if (mtype == Oops && !strcmp(alpha, "DNA")) {
+      if (mtype == Oops && alphabet_type == Dna) {
 	branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
       } else {
 	branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
@@ -1293,7 +1294,7 @@ void init_meme(
 
   // announce meme 
   char *program = "MEME - Motif discovery tool";
-  char *info = "For further information on how to interpret please access " SITE_URL ".\n"
+  char *info = "For further information on how to interpret these results please access " SITE_URL ".\n"
     "To get a copy of the MEME Suite software please access " SOURCE_URL ".\n";
   char *cite = 
     "If you use this program in your research, please cite:\n"

@@ -39,11 +39,17 @@ enum parser_state {
   PS_IN_NEVAL,
   PS_IN_NREF,
   PS_IN_NITER,
-  PS_IN_MMR,
   PS_IN_PATIENCE,
   PS_IN_SEED,
   PS_IN_USEER,
+  PS_IN_MINSCORE,
+  PS_IN_IGNORE_DEPTH,
+  PS_IN_NSUBSETS,
+  PS_IN_MIN_PAL_RATIO,
+  PS_IN_MAX_PAL_ED,
   PS_IN_CAND,
+  PS_IN_EXPERIMENTAL,
+  PS_IN_TOTALLENGTH,
   PS_IN_HOST,
   PS_IN_MOTIFS,
   PS_IN_MOTIF,
@@ -62,23 +68,42 @@ static char const * const state_names[] = {
   "START",
   "IN_STREME",
   "IN_MODEL",
-  "IN_MOTIFS",
-  "IN_REASON_FOR_STOPPING",
-  "IN_RUN_TIME",
   "IN_COMMAND_LINE",
-  "IN_POSITIVES",
-  "IN_NEGATIVES",
+  "IN_TRAIN_POSITIVES",
+  "IN_TRAIN_NEGATIVES",
+  "IN_TEST_POSITIVES",
+  "IN_TEST_NEGATIVES",
+  "IN_SEQUENCE_DB",
+  "IN_ALPHABET",
+  "IN_ALPHABET_LETTER",
+  "IN_STRANDS",
   "IN_BACKGROUND",
   "IN_STOP",
-  "IN_NGEN",
-  "IN_ADD_PV_THRESH",
+  "IN_OBJFUN",
+  "IN_TEST",
+  "IN_MINW",
+  "IN_MAXW",
+  "IN_KMER",
+  "IN_HOFRACT",
+  "IN_NEVAL",
+  "IN_NREF",
+  "IN_NITER",
+  "IN_PATIENCE",
   "IN_SEED",
+  "IN_USEER",
+  "IN_MINSCORE",
+  "IN_IGNORE_DEPTH",
+  "IN_NSUBSETS",
+  "IN_MIN_PAL_RATIO",
+  "IN_MAX_PAL_ED",
+  "IN_CAND",
+  "IN_EXPERIMENTAL",
   "IN_HOST",
-  "IN_WHEN",
-  "IN_DESCRIPTION",
+  "IN_MOTIFS",
   "IN_MOTIF",
   "IN_POS",
-  "IN_MATCH",
+  "IN_REASON_FOR_STOPPING",
+  "IN_RUN_TIME",
   "END"
 };
 
@@ -319,18 +344,26 @@ static void st_end_ele_streme(PS_T *ps) {
  * contains: command_line, train_positives, train_negatives, test_positives,
  *          test_negatives, sequence_db, alphabet, strands, background, 
  *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
- *          niter, mmr, seed, cand, host
+ *          niter, patience, seed, useer, minscore, ignore_depth, 
+ *	    nsubsets, min_pal_ratio, max_pal_ed, cand, experimental, 
+ *          totallength, host
  ****************************************************************************/
 static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   if (ps->callbacks->start_model && ps->state != PS_ERROR) {
     ps->callbacks->start_model(ps->user_data);
   }
   streme_push_es(ps, PS_IN_HOST, ES_ONCE);
+  streme_push_es(ps, PS_IN_TOTALLENGTH, ES_ONCE);
+  streme_push_es(ps, PS_IN_EXPERIMENTAL, ES_ONCE);
   streme_push_es(ps, PS_IN_CAND, ES_ONCE);
+  streme_push_es(ps, PS_IN_MAX_PAL_ED, ES_ONCE);
+  streme_push_es(ps, PS_IN_MIN_PAL_RATIO, ES_ONCE);
+  streme_push_es(ps, PS_IN_NSUBSETS, ES_ONCE);
+  streme_push_es(ps, PS_IN_IGNORE_DEPTH, ES_ONCE);
+  streme_push_es(ps, PS_IN_MINSCORE, ES_ONCE);
   streme_push_es(ps, PS_IN_USEER, ES_ONCE);
   streme_push_es(ps, PS_IN_SEED, ES_ONCE);
   streme_push_es(ps, PS_IN_PATIENCE, ES_ONCE);
-  streme_push_es(ps, PS_IN_MMR, ES_ONCE);
   streme_push_es(ps, PS_IN_NITER, ES_ONCE);
   streme_push_es(ps, PS_IN_NREF, ES_ONCE);
   streme_push_es(ps, PS_IN_NEVAL, ES_ONCE);
@@ -409,7 +442,8 @@ static void start_ele_train_negatives(PS_T *ps, const xmlChar **attrs) {
   char *file = NULL;
   int from;
 
-  char* from_options[3] = {"file", "shuffled", "none"};
+  // Attributes must be listed alphabetically.
+  char* from_options[3] = {"file", "none", "shuffled"};
   int from_values[3] = {STREME_NEG_FILE, STREME_NEG_SHUFFLED, STREME_NEG_NONE};
   MULTI_T from_multi = {.count = 3, .options = from_options, .outputs = from_values, .target = &(from)};
 
@@ -634,10 +668,10 @@ void st_end_ele_objfun(PS_T *ps) {
   STREME_OBJFUN_EN objfun = STREME_DIFFERENTIAL_ENRICHMENT; // stop compiler complaining
   if (strcmp("Differential Enrichment", ps->characters.buffer) == 0) {
     objfun = STREME_DIFFERENTIAL_ENRICHMENT;
-  } else if (strcmp("Central Enrichment", ps->characters.buffer) == 0) {
-    objfun = STREME_CENTRAL_ENRICHMENT;
+  } else if (strcmp("Central Distance", ps->characters.buffer) == 0) {
+    objfun = STREME_CENTRAL_DISTANCE;
   } else {
-    error(ps, "Objfun value must be Differential Enrichment or Central Enrichment.\n");
+    error(ps, "Objfun value must be Differential Enrichment or Central Distance.\n");
   }
   if (ps->callbacks->handle_objfun && ps->state != PS_ERROR) {
     ps->callbacks->handle_objfun(ps->user_data, objfun);
@@ -769,16 +803,7 @@ static void st_end_ele_niter(PS_T *ps) {
 }
 
 /*****************************************************************************
- * streme > model > mmr\
- ****************************************************************************/
-static void st_end_ele_mmr(PS_T *ps) {
-  if (ps->callbacks->handle_mmr && ps->state != PS_ERROR) {
-    ps->callbacks->handle_mmr(ps->user_data, ps->characters.buffer);
-  }
-}
-
-/*****************************************************************************
- * streme > model > patience\
+ * streme > model > patience
  ****************************************************************************/
 static void st_end_ele_patience(PS_T *ps) {
   long patience;
@@ -811,7 +836,7 @@ static void st_end_ele_seed(PS_T *ps) {
  * streme > model > /useer
  ****************************************************************************/
 static void st_end_ele_useer(PS_T *ps) {
-  bool useer;
+  bool useer = false;
 
   if (strcmp("no", ps->characters.buffer) == 0) {
     useer = false;
@@ -827,10 +852,85 @@ static void st_end_ele_useer(PS_T *ps) {
 }
 
 /*****************************************************************************
+ * streme > model > /minscore
+ ****************************************************************************/
+static void st_end_ele_minscore(PS_T *ps) {
+  double minscore;
+
+  if (ld_double(ps->characters.buffer, &minscore)) {
+    error(ps, "Bad value \"%s\" for minscre.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_minscore && ps->state != PS_ERROR) {
+    ps->callbacks->handle_minscore(ps->user_data, minscore);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /ignore_depth
+ ****************************************************************************/
+static void st_end_ele_ignore_depth(PS_T *ps) {
+  long ignore_depth;
+
+  if (ld_long(ps->characters.buffer, &ignore_depth)) {
+    error(ps, "Bad value \"%s\" for ignore_depth.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_ignore_depth && ps->state != PS_ERROR) {
+    ps->callbacks->handle_ignore_depth(ps->user_data, ignore_depth);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /nsubsets
+ ****************************************************************************/
+static void st_end_ele_nsubsets(PS_T *ps) {
+  long nsubsets;
+
+  if (ld_long(ps->characters.buffer, &nsubsets)) {
+    error(ps, "Bad value \"%s\" for nsubsets.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_nsubsets && ps->state != PS_ERROR) {
+    ps->callbacks->handle_nsubsets(ps->user_data, nsubsets);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /min_pal_ratio
+ ****************************************************************************/
+static void st_end_ele_min_pal_ratio(PS_T *ps) {
+  double min_pal_ratio;
+
+  if (ld_double(ps->characters.buffer, &min_pal_ratio)) {
+    error(ps, "Bad value \"%s\" for min_pal_ratio.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_min_pal_ratio && ps->state != PS_ERROR) {
+    ps->callbacks->handle_min_pal_ratio(ps->user_data, min_pal_ratio);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /max_pal_ed
+ ****************************************************************************/
+static void st_end_ele_max_pal_ed(PS_T *ps) {
+  double max_pal_ed;
+
+  if (ld_double(ps->characters.buffer, &max_pal_ed)) {
+    error(ps, "Bad value \"%s\" for max_pal_ed.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_max_pal_ed && ps->state != PS_ERROR) {
+    ps->callbacks->handle_max_pal_ed(ps->user_data, max_pal_ed);
+  }
+}
+
+/*****************************************************************************
  * streme > model > /cand
  ****************************************************************************/
 static void st_end_ele_cand(PS_T *ps) {
-  bool cand;
+  bool cand = false;
 
   if (strcmp("no", ps->characters.buffer) == 0) {
     cand = false;
@@ -842,6 +942,40 @@ static void st_end_ele_cand(PS_T *ps) {
 
   if (ps->callbacks->handle_cand && ps->state != PS_ERROR) {
     ps->callbacks->handle_cand(ps->user_data, cand);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /experimental
+ ****************************************************************************/
+static void st_end_ele_experimental(PS_T *ps) {
+  bool experimental = false;
+
+  if (strcmp("no", ps->characters.buffer) == 0) {
+    experimental = false;
+  } else if (strcmp("yes", ps->characters.buffer) == 0) {
+    experimental = true;
+  } else {
+    error(ps, "Bad value \"%s\" for experimental.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_experimental && ps->state != PS_ERROR) {
+    ps->callbacks->handle_experimental(ps->user_data, experimental);
+  }
+}
+
+/*****************************************************************************
+ * streme > model > /totallength
+ ****************************************************************************/
+static void st_end_ele_totallength(PS_T *ps) {
+  long totallength;
+
+  if (ld_long(ps->characters.buffer, &totallength)) {
+    error(ps, "Bad value \"%s\" for totallength.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_totallength && ps->state != PS_ERROR) {
+    ps->callbacks->handle_totallength(ps->user_data, totallength);
   }
 }
 
@@ -880,11 +1014,9 @@ static void st_end_ele_motifs(PS_T *ps) {
  *
  *  id                the identifier used by STREME
  *  alt		      alternate identifier used by STREME
- *  seq               the DNA iupac sequence representing the motif.
  *  width	      the width of the motif
  *  initial_width     the width of the prefix seed for the motif
  *  seed 	      the seed word for the motif
- *  mmr               the mismatch rate used to evaluate and refine the motif
  *  score_threshold   the log-odds score threshold for calling sites
  *  train_pos_count   positive training sites
  *  train_neg_count   negative training sites
@@ -898,33 +1030,36 @@ static void st_end_ele_motifs(PS_T *ps) {
  *  test_pvalue       p-value on test set
  *  test_dtc          CD only: average site distance to center in test set
  *  test_bernoulli    Binomial Test only: Bernoulli prob. in test set
+ *  is_palindromic    is the motif a perfect palindrome?
  *  elapsed time      time elapsed until motif found (seconds)
  ****************************************************************************/
 static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
-  char *id, *alt, *seq, *seed;
+  char *id, *alt, *seed;
   int width, initial_width;
-  double mmr, score_threshold, elapsed_time;
+  double score_threshold, elapsed_time;
   long train_pos_count, train_neg_count;
   double train_log_pvalue, train_dtc, train_bernoulli;
   char *train_pvalue;
   long test_pos_count, test_neg_count;
   double test_log_pvalue, test_dtc, test_bernoulli;
   char *test_pvalue;
+  char *is_palindromic;
 
+  // must be listed alphabetically
   char* names[20] = {
-    "alt", "elapsed_time", "id", "initial_width", "mmr", "score_threshold", "seed", 
+    "alt", "elapsed_time", "id", "initial_width", "is_palindromic", "score_threshold", "seed", 
     "test_bernoulli", "test_dtc", "test_log_pvalue", "test_neg_count", "test_pos_count", "test_pvalue", 
     "train_bernoulli", "train_dtc", "train_log_pvalue", "train_neg_count", "train_pos_count", "train_pvalue", 
     "width"
   };
   int (*parsers[20])(char*, void*) = {
-    ld_str, ld_double, ld_str, ld_int, ld_double, ld_double, ld_str,
+    ld_str, ld_double, ld_str, ld_int, ld_str, ld_double, ld_str,
     ld_double, ld_double, ld_double, ld_long, ld_long, ld_str,
     ld_double, ld_double, ld_double, ld_long, ld_long, ld_str,
     ld_int
   };
   void *data[20] = {
-    &alt, &elapsed_time, &id, &initial_width, &mmr, &score_threshold, &seed, 
+    &alt, &elapsed_time, &id, &initial_width, &is_palindromic, &score_threshold, &seed, 
     &test_bernoulli, &test_dtc, &test_log_pvalue, &test_neg_count, &test_pos_count, &test_pvalue, 
     &train_bernoulli, &train_dtc, &train_log_pvalue, &train_neg_count, &train_pos_count, &train_pvalue, 
     &width
@@ -951,10 +1086,10 @@ static void start_ele_motif(PS_T *ps, const xmlChar **attrs) {
 
   if (ps->callbacks->start_motif && ps->state != PS_ERROR) {
     ps->callbacks->start_motif(ps->user_data, 
-      id, alt, width, initial_width, seed, mmr, score_threshold, 
+      id, alt, width, initial_width, seed, score_threshold, 
       train_pos_count, train_neg_count, train_log_pvalue, train_pvalue, train_dtc, train_bernoulli,
       test_pos_count, test_neg_count, test_log_pvalue, test_pvalue, test_dtc, test_bernoulli,
-      elapsed_time);
+      is_palindromic, elapsed_time);
   }
   streme_push_es(ps, PS_IN_POS, ES_ONE_OR_MORE);
 }
@@ -1118,11 +1253,17 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(neval, PS_IN_NEVAL, ALL_BUT_SPACE);
         CHECK_START_ELE(nref, PS_IN_NREF, ALL_BUT_SPACE);
         CHECK_START_ELE(niter, PS_IN_NITER, ALL_BUT_SPACE);
-        CHECK_START_ELE(mmr, PS_IN_MMR, ALL_BUT_SPACE);
         CHECK_START_ELE(patience, PS_IN_PATIENCE, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
         CHECK_START_ELE(useer, PS_IN_USEER, ALL_BUT_SPACE);
+        CHECK_START_ELE(minscore, PS_IN_MINSCORE, ALL_BUT_SPACE);
+        CHECK_START_ELE(ignore_depth, PS_IN_IGNORE_DEPTH, ALL_BUT_SPACE);
+        CHECK_START_ELE(nsubsets, PS_IN_NSUBSETS, ALL_BUT_SPACE);
+        CHECK_START_ELE(min_pal_ratio, PS_IN_MIN_PAL_RATIO, ALL_BUT_SPACE);
+        CHECK_START_ELE(max_pal_ed, PS_IN_MAX_PAL_ED, ALL_BUT_SPACE);
         CHECK_START_ELE(cand, PS_IN_CAND, ALL_BUT_SPACE);
+        CHECK_START_ELE(experimental, PS_IN_EXPERIMENTAL, ALL_BUT_SPACE);
+        CHECK_START_ELE(totallength, PS_IN_TOTALLENGTH, ALL_BUT_SPACE);
         CHECK_START_ELE(host, PS_IN_HOST, ALL_BUT_SPACE);
         break;
       case PS_IN_ALPHABET:
@@ -1208,11 +1349,17 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(neval, st_end_ele_neval, PS_IN_NEVAL, PS_IN_MODEL);
       DO_END_ELE(nref, st_end_ele_nref, PS_IN_NREF, PS_IN_MODEL);
       DO_END_ELE(niter, st_end_ele_niter, PS_IN_NITER, PS_IN_MODEL);
-      DO_END_ELE(mmr, st_end_ele_mmr, PS_IN_MMR, PS_IN_MODEL);
       DO_END_ELE(patience, st_end_ele_patience, PS_IN_PATIENCE, PS_IN_MODEL);
       DO_END_ELE(seed, st_end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
       DO_END_ELE(useer, st_end_ele_useer, PS_IN_USEER, PS_IN_MODEL);
+      DO_END_ELE(minscore, st_end_ele_minscore, PS_IN_MINSCORE, PS_IN_MODEL);
+      DO_END_ELE(ignore_depth, st_end_ele_ignore_depth, PS_IN_IGNORE_DEPTH, PS_IN_MODEL);
+      DO_END_ELE(nsubsets, st_end_ele_nsubsets, PS_IN_NSUBSETS, PS_IN_MODEL);
+      DO_END_ELE(min_pal_ratio, st_end_ele_min_pal_ratio, PS_IN_MIN_PAL_RATIO, PS_IN_MODEL);
+      DO_END_ELE(max_pal_ed, st_end_ele_max_pal_ed, PS_IN_MAX_PAL_ED, PS_IN_MODEL);
       DO_END_ELE(cand, st_end_ele_cand, PS_IN_CAND, PS_IN_MODEL);
+      DO_END_ELE(experimental, st_end_ele_experimental, PS_IN_EXPERIMENTAL, PS_IN_MODEL);
+      DO_END_ELE(totallength, st_end_ele_totallength, PS_IN_TOTALLENGTH, PS_IN_MODEL);
       DO_END_ELE(host, st_end_ele_host, PS_IN_HOST, PS_IN_MODEL);
       DO_END_ELE(motifs, st_end_ele_motifs, PS_IN_MOTIFS, PS_IN_STREME);
       DO_END_ELE(motif, st_end_ele_motif, PS_IN_MOTIF, PS_IN_MOTIFS);

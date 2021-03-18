@@ -35,11 +35,11 @@
 
 //\Ignore{
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "types.h"
+#include "st_types.h"
 
 //}
 

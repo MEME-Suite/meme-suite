@@ -283,27 +283,32 @@ var shared_doc = {
     },
   ],
   "all-stdalph-def": [
-    {"if": "meme",
-      "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters are treated as 'unknown'. ",
+    {"if": "streme",
+      "yes": "The sequences are assumed to be in the DNA alphabet and all ambiguous letters are treated as 'unknown'. ",
       "no": [
-	{"if": "ignore",
-	  "yes": "When no alphabet is specified, the sequence content is ignored. ",
+	{"if": "meme",
+	  "yes": "The sequences are assumed to be in the protein alphabet and all ambiguous letters are treated as 'unknown'. ",
 	  "no": [
-	    {"if": "auto",
-	      "yes": "Autodetect the alphabet (DNA, RNA or protein) from the input sequences.",
-              "no": [
-                {"if": "ambig-distinct",
-	          "yes": "When no alphabet is specified, symbols (including aliases) are treated as distinct symbols while shuffling. ",
-                  "no": [
-		    {"if": "getsize",
-		      "yes": "",
-	              "no": "The sequences are assumed to be in the DNA alphabet. "
+	    {"if": "ignore",
+	      "yes": "When no alphabet is specified, the sequence content is ignored. ",
+	      "no": [
+		{"if": "auto",
+		  "yes": "Autodetect the alphabet (DNA, RNA or protein) from the input sequences.",
+		  "no": [
+		    {"if": "ambig-distinct",
+		      "yes": "When no alphabet is specified, symbols (including aliases) are treated as distinct symbols while shuffling. ",
+		      "no": [
+			{"if": "getsize",
+			  "yes": "",
+			  "no": "The sequences are assumed to be in the DNA alphabet. "
+			}
+		      ]
 		    }
-                  ]
-                }
-              ]
+		  ]
+		}
+	      ]
 	    }
-	  ]
+          ]
 	}
       ]
     }

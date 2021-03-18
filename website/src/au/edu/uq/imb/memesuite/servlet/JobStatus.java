@@ -161,6 +161,7 @@ public class JobStatus extends HttpServlet {
     reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
     reports.put("MOMO", cache.loadAndCache("/WEB-INF/templates/momo_verify.tmpl"));
     reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
+    reports.put("STREME", cache.loadAndCache("/WEB-INF/templates/streme_verify.tmpl"));
     reports.put("TGENE", cache.loadAndCache("/WEB-INF/templates/tgene_verify.tmpl"));
     reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
     reports.put("BEDTOFASTA", cache.loadAndCache("/WEB-INF/templates/bed_to_fasta_verify.tmpl"));
@@ -169,7 +170,7 @@ public class JobStatus extends HttpServlet {
 
   protected static boolean urlExists(String url) {
     logger.log(Level.INFO, "Checking URL \"" + url + "\"");
-    url = url.replaceFirst("https", "http");
+    // url = url.replaceFirst("https", "http");
     try {
       URLConnection connection = new URL(url).openConnection();
       if (connection instanceof HttpURLConnection) {

@@ -60,6 +60,14 @@ double myclock(void);
  ********************************************************************/
 double mysysclock(void);
 
+//
+// Return the elapsed Wall Time in microseconds since
+// the first call to mytime() (or the previous call).
+//
+double mytime(
+  bool previous		// if True, time since previous call, not first call
+);
+
 /************************************************************************
  * char* make_path_to_file
  *

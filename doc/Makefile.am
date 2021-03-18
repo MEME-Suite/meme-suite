@@ -18,12 +18,14 @@ copyright.html: copyright.html.in ../COPYING Makefile
 
 SOURCE_HTML_FILES = \
   download.html.in \
+  download-index.html.in \
   general-faq.html.in \
   install.html.in \
   scripting.html.in 
 
 BUILT_HTML_FILES = \
   download.html \
+  download-index.html \
   general-faq.html \
   install.html \
   scripting.html
@@ -41,6 +43,7 @@ NORMAL_FILES = \
   ame-tutorial.html \
   authors.html \
   beadstring.html \
+  bed-format.html \
   beeml2meme.html \
   bfile-format.html \
   centrimo.html \
@@ -65,6 +68,7 @@ NORMAL_FILES = \
   dreme-tutorial.html \
   dust.html \
   elm2meme.html \
+  enr.html \
   fasta-center.html \
   fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
@@ -126,6 +130,7 @@ NORMAL_FILES = \
   motif-consensus.html \
   motif_conversion.html \
   motiph.html \
+  news.txt \
   nmica2meme.html \
   overview.html \
   pmp_bf.html \
@@ -141,10 +146,13 @@ NORMAL_FILES = \
   remove-alignment-gaps.html \
   rna2meme.html \
   scpd2meme.html \
+  server_down.html \
   shadow.html \
   sites2meme.html \
   spamo.html \
   spamo-output-format.html \
+  streme.html \
+  streme-tutorial.html \
   taipale2meme.html \
   tamo2meme.html \
   tomtom.html \

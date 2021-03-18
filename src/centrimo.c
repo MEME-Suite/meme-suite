@@ -404,7 +404,7 @@ static char *process_command_line(int argc, char* argv[], CENTRIMO_OPTIONS_T *op
     {"cd", no_argument, NULL, OPT_CD},
     {"use-pvalues", no_argument, NULL, OPT_USE_PVALUES},
     {"use-lo-fraction", no_argument, NULL, OPT_USE_LO_FRACTION},
-    {"optimize_score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
+    {"optimize-score", no_argument, NULL, OPT_OPTIMIZE_SCORE},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {"version", no_argument, NULL, OPT_VERSION},
     {NULL, 0, NULL, 0} //boundary indicator

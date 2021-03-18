@@ -12,8 +12,6 @@
 #include "st_types.h"
 #include "st_arraydef.h"
 
-//}
-
 /*
   A \texttt{Reference} consists of an \texttt{address} pointing a leaf,
   or to a branching node. The boolean \texttt{toleaf} is \texttt{True} if
@@ -95,6 +93,8 @@ typedef struct {
   Uint seqpos;			// position within the sequence of the head.
   // The next value is only set if scanning both strands.
   Uchar *rc_head;		// the head of the reverse complement of the string.
+  // The next values are used for score-based matching only.
+  double *scores;		// scores of node for width w; index 0 is scores[w-min_width]
 } Subtreedata;
 
 // Added by TLB
@@ -153,7 +153,7 @@ struct Suffixtreetype
                               // \(\emph{headend}=\emph{NULL}\).
          *tailptr;            // points to the tail
 
-#ifdef DEBUG
+#ifdef ST_DEBUG
   char * (*showsymbolstree)(SYMBOL,Uchar *);
   Uchar *alphabet;
   Uint splitleafedge,

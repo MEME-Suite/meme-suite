@@ -4,12 +4,15 @@
 m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
 })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
 
-ga('create', 'UA-155325101-1', 'auto');
+//ga('create', 'UA-155325101-1', { 'cookieFlags': 'SameSite=none; Secure',  });
+ga('create', 'UA-155325101-1', { 'cookieFlags': 'SameSite=none',  });
 ga('send', 'pageview');
 // End Google analytics
 
-var MemeMenu = function() {
+// Needed to get URL right for menu header in index.html.
+var is_index_html = 0;
 
+var MemeMenu = function() {
 };
 
 // set defaults
@@ -290,7 +293,7 @@ MemeMenu.make_menu = function () {
   if (typeof menu_path_prefix === "string") MemeMenu.path_prefix = menu_path_prefix;
   if (typeof menu_is_server === "boolean") MemeMenu.is_server = menu_is_server;
   // derive some secondary information
-  MemeMenu.online_prefix = (!MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
+  MemeMenu.online_prefix = (MemeMenu.is_server ? MemeMenu.config["URL"] + "/" : MemeMenu.path_prefix);
   allow_server = MemeMenu.is_server;
   // check for data
   if (MemeMenu.data === null) return; 
@@ -339,7 +342,8 @@ MemeMenu.make_menu = function () {
   header = document.createElement("a");
   header.className = "menu_header";
   header.appendChild(document.createTextNode(data_header["title"]));
-  header.href = MemeMenu.path_prefix + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
+  //header.href = MemeMenu.path_prefix + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
+  header.href = (is_index_html ? "./" : MemeMenu.path_prefix) + (MemeMenu.is_server ? data_header["web_url"] : data_header["doc_url"]);
   container.appendChild(header);
   // loop over topics
   data_topics = MemeMenu.data["topics"];
@@ -368,9 +372,15 @@ MemeMenu.make_menu = function () {
       if (data_st["divider"]) {
         measure_box.appendChild(MemeMenu.make_divider(data_st["title"]));
       } else {
-        measure_box.appendChild(MemeMenu.make_subtopic(
-              data_st["title"], data_st["info"],
-              data_st["url"], data_st["absolute"], data_st["server"]));
+        if (data_st["title"] === "Alternate Server" && data_st["url"] === "") {
+          // No alternate given.
+        } else if (data_st["title"] === "->View Current Load" && data_st["url"] === "/opal2/dashboard?command=statistics") {
+          // No alternate given.
+        } else { 
+          measure_box.appendChild(MemeMenu.make_subtopic(
+            data_st["title"], data_st["info"],
+            data_st["url"], data_st["absolute"], data_st["server"]));
+        }
       }
     }
     subtopics.appendChild(measure_box);

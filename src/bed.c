@@ -40,6 +40,6 @@ int compare_bed_coords(
   cmp = p1 - p2;
   if (cmp != 0) return(cmp);
 
-  die("Result of compare_bed_coords() was ambiguous. p1 = %X p2 =%x\n", (int)p1, (int)p2);
+  die("Result of compare_bed_coords() was ambiguous. p1 = %X p2 = %X\n", (long)p1, (long)p2);
   return(cmp);
 } // compare_bed_coords

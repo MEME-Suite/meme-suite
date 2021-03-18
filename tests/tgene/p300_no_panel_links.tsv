@@ -457,6 +457,6 @@ ENSG00000256895.1	C21orf116	ENST00000544664.1	chr21:16422510-16422510	+	0.00	chr
 ENSG00000183421.6	RIPK4	ENST00000544709.1	chr21:43186352-43186352	-	0.00	chr21:43178565-43179104	0.00	7248	F	F		0.00000000	1.000e+00	1.503e-02	1.503e-02	8.442e-01
 ENSG00000183421.6	RIPK4	ENST00000544709.1	chr21:43186352-43186352	-	0.00	chr21:43188588-43189127	0.00	-2236	T	F		0.00000000	1.000e+00	5.008e-03	5.008e-03	6.256e-01
 
-# T-Gene (Prediction of Target Genes): Version 5.1.0 compiled on Sep 16 2019 at 14:14:24 
-# The format of this file is described in http://meme-suite.orgdoc/tgene-output-format.html.
-# tgene -oc results/tgene4 -max-link-distances 500000 -no-closest-locus -desc 'Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel' -verbosity 3 tgene/P300.2x.bed tgene/gencode.v7.transcripts.chr21.gtf
+# T-Gene (Prediction of Target Genes): Version 5.3.2 compiled on Feb  5 2021 at 18:21:12 
+# The format of this file is described in https://meme-suite.org/meme/doc/tgene-output-format.html.
+# tgene -oc results/tgene4 -max-link-distances 500000 -no-closest-locus -desc 'Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel' -verbosity 3 /Users/t.bailey/meme_git/meme/tests/tgene/P300.2x.bed /Users/t.bailey/meme_git/meme/tests/tgene/gencode.v7.transcripts.chr21.gtf

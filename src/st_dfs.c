@@ -71,7 +71,7 @@ Sint depthfirststree(Suffixtree *stree,Reference *startnode,
                             }
 #include "st_dfs_gen.h"
   }
-  FREEARRAY(&stack,Bref);
+  FREEARRAY_TLB(&stack,Bref);
   return 0;
 } // depthfirstsstree
 
@@ -81,7 +81,7 @@ static Sint insertinleaflist(Uint leafindex,/*@unused@*/ Bref lcpnode,
   ArrayUint *leaflist = (ArrayUint *) info;
 
   DEBUG1(3,"insertinleaflist %lu\n",(Showuint) leafindex);
-  CHECKARRAYSPACE(leaflist,Uint,256);
+  CHECKARRAYSPACE_TLB(leaflist,Uint,256);
   leaflist->spaceUint[leaflist->nextfreeUint++] = leafindex;
   return 0;
 }

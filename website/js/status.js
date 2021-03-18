@@ -121,7 +121,10 @@ function create_job_detail_sequence(item, inputs, even) {
   }
   value.appendChild(document.createTextNode(text));
   text = null;
-  if (typeof input["alphabet"] === "string") {
+  // Check to see if the custom name has been set.
+  if (input["custom_name"] != null) {
+    text = input["custom_name"];
+  } else if (typeof input["alphabet"] === "string") {
     if (input["alphabet"] == "DNA") {
       text = "DNA";
     } else if (input["alphabet"] == "RNA") {

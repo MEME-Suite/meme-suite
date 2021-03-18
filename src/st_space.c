@@ -144,7 +144,8 @@ static void subtractspace(Uint space)
   to \texttt{ptr}. If there is none, then the program exits with exit code 1. 
 */
 
-/*@notnull@*/ void *allocandusespaceviaptr(char *file,Uint line, 
+#ifdef TLB
+/*@notnull@*/ void *allocandusespaceviaptr1(char *file,Uint line, 
                                            /*@null@*/ void *ptr,
                                            Uint size,Uint number)
 {
@@ -214,12 +215,14 @@ static void subtractspace(Uint space)
   NOTSUPPOSEDTOBENULL(blocks[blocknum].spaceptr);
   return blocks[blocknum].spaceptr;
 }
+#endif
 
 /*EE
   The following function makes a copy of a 0-terminated string pointed to by 
   \texttt{source}. 
 */
 
+#ifdef TLB
 /*@notnull@*/ char *dynamicstrdup(char *file,Uint line,char *source)
 {
   Uint len;
@@ -232,12 +235,14 @@ static void subtractspace(Uint space)
   strcpy(dest,source);
   return dest;
 }
+#endif
 
 /*EE
   The following function frees the space for the given pointer 
   \texttt{ptr}. This cannot be \texttt{NULL}. 
 */
 
+#ifdef TLB
 void freespaceviaptr(char *file,Uint line,void *ptr)
 {
   Uint blocknum;
@@ -284,6 +289,7 @@ void freespaceviaptr(char *file,Uint line,void *ptr)
   }
   numberofblocks--;
 }
+#endif
 
 //\IgnoreLatex{
 
@@ -418,7 +424,7 @@ Uint getspacepeak(void)
 */
 
 #ifdef WITHSYSCONF
-#ifdef DEBUG
+#ifdef ST_DEBUG
 void showmemsize(void)
 {
   Sint pagesize = (Sint) sysconf((Sysconfargtype) _SC_PAGESIZE);

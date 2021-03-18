@@ -2,14 +2,14 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.0.5",
-        "revision": "d7a4bf6336aad70534016b0f789e30cd3ebb5eb1",
-        "release": "Mon Jul 01 13:55:00 2019 -0700",
+        "version": "5.3.2",
+        "revision": "191fef896ccdac1761a52e5f1b6e0f990e064be2",
+        "release": "Fri Feb 5 17:50:07 2021 -0800",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.010456,
+            "time": 0.010977,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.044387,
+            "time": 0.046374,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.051613,
+            "time": 0.053171,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -43,23 +43,11 @@
               }
             ]
           }, {
-            "name": "shuffle_seqs",
-            "cmd": "fasta-shuffle-letters results/meme-chip1/seqs-centered results/meme-chip1/seqs-shuffled -kmer 2 -tag -dinuc -dna -seed 1",
-            "status": 0,
-            "oot": false,
-            "time": 0.008903,
-            "outputs": [
-              {
-                "name": "seqs-shuffled",
-                "file": "seqs-shuffled"
-              }
-            ]
-          }, {
             "name": "bg",
-            "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
+            "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.008355,
+            "time": 0.008185,
             "outputs": [
               {
                 "name": "Background",
@@ -68,10 +56,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 30 -bfile results/meme-chip1/background -dna -revcomp -nostatus",
+            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile results/meme-chip1/background -dna -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 15.5006,
+            "time": 8.71168,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,29 +73,29 @@
               }
             ]
           }, {
-            "name": "dreme",
-            "cmd": "dreme -verbosity 1 -oc results/meme-chip1/dreme_out -png -dna -p results/meme-chip1/seqs-centered -n results/meme-chip1/seqs-shuffled",
+            "name": "streme",
+            "cmd": "streme -verbosity 1 -oc results/meme-chip1/streme_out -dna -p results/meme-chip1/seqs-centered -minw 6 -maxw 15 -kmer 3",
             "status": 0,
             "oot": false,
-            "time": 1.422371,
+            "time": 0.956055,
             "outputs": [
               {
-                "name": "DREME HTML",
-                "file": "dreme_out/dreme.html"
+                "name": "STREME HTML",
+                "file": "streme_out/streme.html"
               }, {
-                "name": "DREME text",
-                "file": "dreme_out/dreme.txt"
+                "name": "STREME text",
+                "file": "streme_out/streme.txt"
               }, {
-                "name": "DREME XML",
-                "file": "dreme_out/dreme.xml"
+                "name": "STREME XML",
+                "file": "streme_out/streme.xml"
               }
             ]
           }, {
             "name": "centrimo",
-            "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.484527,
+            "time": 0.493532,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -122,7 +110,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.184597,
+            "time": 0.533262,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -136,21 +124,21 @@
               }
             ]
           }, {
-            "name": "dreme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/dreme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "name": "streme_tomtom",
+            "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.181324,
+            "time": 0.493497,
             "outputs": [
               {
                 "name": "Tomtom HTML",
-                "file": "dreme_tomtom_out/tomtom.html"
+                "file": "streme_tomtom_out/tomtom.html"
               }, {
                 "name": "Tomtom TSV",
-                "file": "dreme_tomtom_out/tomtom.tsv"
+                "file": "streme_tomtom_out/tomtom.tsv"
               }, {
                 "name": "Tomtom XML",
-                "file": "dreme_tomtom_out/tomtom.xml"
+                "file": "streme_tomtom_out/tomtom.xml"
               }
             ]
           }, {
@@ -158,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.114005,
+            "time": 0.074999,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -167,10 +155,10 @@
             ]
           }, {
             "name": "spamo1",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGYGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGTGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.463269,
+            "time": 0.076639,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -178,35 +166,11 @@
               }
             ]
           }, {
-            "name": "spamo2",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_2 -bgfile results/meme-chip1/background -keepprimary -primary WGCYYCHBCCCTCYC results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
-            "status": 0,
-            "oot": false,
-            "time": 0.480143,
-            "outputs": [
-              {
-                "name": "SpaMo HTML",
-                "file": "spamo_out_2/spamo.html"
-              }
-            ]
-          }, {
-            "name": "spamo3",
-            "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_3 -bgfile results/meme-chip1/background -keepprimary -primary MA0140.2 results/meme-chip1/Klf1.100.fa meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/meme_out/meme.xml results/meme-chip1/dreme_out/dreme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
-            "status": 0,
-            "oot": false,
-            "time": 0.442933,
-            "outputs": [
-              {
-                "name": "SpaMo HTML",
-                "file": "spamo_out_3/spamo.html"
-              }
-            ]
-          }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGYGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.063317,
+            "time": 0.06186,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -217,42 +181,6 @@
               }, {
                 "name": "FIMO TSV",
                 "file": "fimo_out_1/fimo.tsv"
-              }
-            ]
-          }, {
-            "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_2 --bgfile results/meme-chip1/background --motif WGCYYCHBCCCTCYC results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
-            "status": 0,
-            "oot": false,
-            "time": 0.064975,
-            "outputs": [
-              {
-                "name": "FIMO GFF",
-                "file": "fimo_out_2/fimo.gff"
-              }, {
-                "name": "FIMO HTML",
-                "file": "fimo_out_2/fimo.html"
-              }, {
-                "name": "FIMO TSV",
-                "file": "fimo_out_2/fimo.tsv"
-              }
-            ]
-          }, {
-            "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_3 --bgfile results/meme-chip1/background --motif MA0140.2 meme-chip/JASPAR_CORE_2014_vertebrates.meme results/meme-chip1/Klf1.100.fa",
-            "status": 0,
-            "oot": false,
-            "time": 0.095723,
-            "outputs": [
-              {
-                "name": "FIMO GFF",
-                "file": "fimo_out_3/fimo.gff"
-              }, {
-                "name": "FIMO HTML",
-                "file": "fimo_out_3/fimo.html"
-              }, {
-                "name": "FIMO TSV",
-                "file": "fimo_out_3/fimo.tsv"
               }
             ]
           }
@@ -349,60 +277,60 @@
         ],
         "motif_count": {
           "meme": 3,
-          "dreme": 1
+          "streme": 4
         },
         "motifs": [
           {
             "prog": "meme",
             "db": -1,
-            "id": "WGGGYGTGGY",
+            "id": "WGGGTGTGGY",
             "idx": "2",
             "alt": "MEME-1",
-            "consensus": "WGGGYGTGGY",
+            "consensus": "WGGGTGTGGY",
             "len": 10,
-            "evalue": "1.6e-012",
-            "sites": 29,
-            "sig": "1.6e-012",
+            "evalue": "1.2e-012",
+            "sites": 28,
+            "sig": "1.2e-012",
             "pwm": [
-              [0.448276, 0.034483, 0.000000, 0.517241], 
-              [0.034483, 0.000000, 0.965517, 0.000000], 
+              [0.428571, 0.035714, 0.000000, 0.535714], 
+              [0.035714, 0.000000, 0.964286, 0.000000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.000000, 0.000000, 0.965517, 0.034483], 
-              [0.000000, 0.344828, 0.000000, 0.655172], 
+              [0.000000, 0.000000, 0.964286, 0.035714], 
+              [0.000000, 0.321429, 0.000000, 0.678571], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
-              [0.034483, 0.034483, 0.068966, 0.862069], 
-              [0.000000, 0.034483, 0.965517, 0.000000], 
-              [0.000000, 0.103448, 0.758621, 0.137931], 
-              [0.068966, 0.586207, 0.034483, 0.310345]
+              [0.035714, 0.035714, 0.071429, 0.857143], 
+              [0.000000, 0.035714, 0.964286, 0.000000], 
+              [0.000000, 0.071429, 0.785714, 0.142857], 
+              [0.035714, 0.607143, 0.035714, 0.321429]
             ],
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "14",
+                "idx": "5",
                 "id": "MA0493.1",
                 "alt": "Klf1",
                 "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "1",
+                "idx": "0",
                 "id": "MA0039.2",
                 "alt": "Klf4",
                 "url": "http://jaspar2014.genereg.net?ID=MA0039.2&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "19",
+                "idx": "8",
                 "id": "MA0599.1",
                 "alt": "KLF5",
                 "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "10",
+                "idx": "4",
                 "id": "MA0472.1",
                 "alt": "EGR2",
                 "url": "http://jaspar2014.genereg.net?ID=MA0472.1&rm=present&collection=CORE"
               }
             ],
-            "centrimo_total_sites": 64,
+            "centrimo_total_sites": 63,
             "centrimo_sites": [
               0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
@@ -413,11 +341,11 @@
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 1, 0, 0, 1, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-              1, 1, 0, 1, 2, 0, 0, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0, 2, 0, 1, 0,
+              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+              0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
+              1, 1, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0, 0, 0, 2, 0, 1, 0,
               0, 0, 0, 0, 0, 1, 0, 2, 0, 2, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0,
-              0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+              0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1,
               1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0,
@@ -426,11 +354,86 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0
             ],
             "spamo_html": "spamo_out_1/spamo.html",
             "fimo_gff": "fimo_out_1/fimo.gff"
+          }, {
+            "prog": "centrimo",
+            "db": -2,
+            "id": "1-WGGGYGTG",
+            "idx": "0",
+            "alt": "STREME-1",
+            "consensus": "WGGGYGTG",
+            "len": 8,
+            "evalue": "4.1e-002",
+            "sites": 33,
+            "sig": "1.8e-009",
+            "pwm": [
+              [0.566698, 0.0344997, 0.0344997, 0.364303], 
+              [0.0677258, 0.00122463, 0.929874, 0.00117566], 
+              [0.00117566, 0.00122463, 0.996424, 0.00117566], 
+              [0.00117566, 0.00122463, 0.996424, 0.00117566], 
+              [0.00117566, 0.517965, 0.0344997, 0.44636], 
+              [0.00117566, 0.00122463, 0.996424, 0.00117566], 
+              [0.00117566, 0.00122463, 0.162641, 0.834958], 
+              [0.0814381, 0.00122463, 0.916162, 0.00117566]
+            ],
+            "tomtom_matches": [
+              {
+                "db": 0,
+                "idx": "8",
+                "id": "MA0493.1",
+                "alt": "Klf1",
+                "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "4",
+                "id": "MA0039.2",
+                "alt": "Klf4",
+                "url": "http://jaspar2014.genereg.net?ID=MA0039.2&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "10",
+                "id": "MA0599.1",
+                "alt": "KLF5",
+                "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
+              }, {
+                "db": 0,
+                "idx": "6",
+                "id": "MA0472.1",
+                "alt": "EGR2",
+                "url": "http://jaspar2014.genereg.net?ID=MA0472.1&rm=present&collection=CORE"
+              }
+            ],
+            "centrimo_total_sites": 76,
+            "centrimo_sites": [
+              0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 1, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+              0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+              0, 0, 1, 2, 2, 0, 0.5, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 2, 0,
+              2, 1, 0, 0, 0, 1, 0, 1, 1, 2, 0, 1, 1, 0, 0, 1, 1, 1, 1, 2, 0,
+              0, 0, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1,
+              0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0,
+              1, 0, 0, 0, 0, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+              0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0,
+              0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ]
           }, {
             "prog": "centrimo",
             "db": 0,
@@ -484,86 +487,6 @@
             ]
           }, {
             "prog": "centrimo",
-            "db": -2,
-            "id": "CACRCCC",
-            "idx": "0",
-            "alt": "DREME-1",
-            "consensus": "CACRCCC",
-            "len": 7,
-            "evalue": "3.0e-003",
-            "sites": 27,
-            "sig": "1.9e-006",
-            "pwm": [
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [1.000000, 0.000000, 0.000000, 0.000000], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.666667, 0.000000, 0.333333, 0.000000], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.000000, 1.000000, 0.000000, 0.000000]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0493.1",
-                "alt": "Klf1",
-                "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "1",
-                "id": "MA0039.2",
-                "alt": "Klf4",
-                "url": "http://jaspar2014.genereg.net?ID=MA0039.2&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "4",
-                "id": "MA0599.1",
-                "alt": "KLF5",
-                "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "2",
-                "id": "MA0472.1",
-                "alt": "EGR2",
-                "url": "http://jaspar2014.genereg.net?ID=MA0472.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "0",
-                "id": "MA0009.1",
-                "alt": "T",
-                "url": "http://jaspar2014.genereg.net?ID=MA0009.1&rm=present&collection=CORE"
-              }
-            ],
-            "centrimo_total_sites": 41,
-            "centrimo_sites": [
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 1, 0,
-              0.25, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0.5, 1, 0, 0.5, 0, 0, 0, 1, 0, 1,
-              0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 1, 0, 0, 1,
-              0, 0, 0, 1, 1, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0.25, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-            ]
-          }, {
-            "prog": "centrimo",
             "db": 0,
             "id": "MA0493.1",
             "alt": "Klf1",
@@ -572,7 +495,7 @@
             "evalue": "0.0e+000",
             "sites": 526,
             "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE",
-            "sig": "6.7e-006",
+            "sig": "6.8e-006",
             "pwm": [
               [0.285165, 0.144506, 0.384004, 0.186325], 
               [0.317478, 0.0760784, 0.579785, 0.0266591], 
@@ -624,7 +547,7 @@
             "evalue": "0.0e+000",
             "sites": 13611,
             "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE",
-            "sig": "6.9e-005",
+            "sig": "7.0e-005",
             "pwm": [
               [0.10499, 0.148631, 0.556313, 0.190067], 
               [1.86319e-06, 0.874288, 1.81029e-06, 0.125708], 
@@ -665,120 +588,6 @@
               0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0
             ]
-          }, {
-            "prog": "centrimo",
-            "db": -1,
-            "id": "WGCYYCHBCCCTCYC",
-            "idx": "1",
-            "alt": "MEME-2",
-            "consensus": "WGCYYCHBCCCTCYC",
-            "len": 15,
-            "evalue": "1.2e+002",
-            "sites": 30,
-            "sig": "6.4e-003",
-            "pwm": [
-              [0.433333, 0.000000, 0.166667, 0.400000], 
-              [0.133333, 0.133333, 0.700000, 0.033333], 
-              [0.100000, 0.733333, 0.000000, 0.166667], 
-              [0.166667, 0.400000, 0.033333, 0.400000], 
-              [0.100000, 0.533333, 0.033333, 0.333333], 
-              [0.100000, 0.833333, 0.000000, 0.066667], 
-              [0.300000, 0.266667, 0.100000, 0.333333], 
-              [0.000000, 0.333333, 0.266667, 0.400000], 
-              [0.000000, 1.000000, 0.000000, 0.000000], 
-              [0.000000, 0.866667, 0.000000, 0.133333], 
-              [0.100000, 0.666667, 0.000000, 0.233333], 
-              [0.033333, 0.000000, 0.066667, 0.900000], 
-              [0.200000, 0.566667, 0.233333, 0.000000], 
-              [0.033333, 0.566667, 0.000000, 0.400000], 
-              [0.033333, 0.933333, 0.000000, 0.033333]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "9",
-                "id": "MA0471.1",
-                "alt": "E2F6",
-                "url": "http://jaspar2014.genereg.net?ID=MA0471.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "8",
-                "id": "MA0470.1",
-                "alt": "E2F4",
-                "url": "http://jaspar2014.genereg.net?ID=MA0470.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "16",
-                "id": "MA0516.1",
-                "alt": "SP2",
-                "url": "http://jaspar2014.genereg.net?ID=MA0516.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "17",
-                "id": "MA0528.1",
-                "alt": "ZNF263",
-                "url": "http://jaspar2014.genereg.net?ID=MA0528.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "19",
-                "id": "MA0599.1",
-                "alt": "KLF5",
-                "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0079.3",
-                "alt": "SP1",
-                "url": "http://jaspar2014.genereg.net?ID=MA0079.3&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "0",
-                "id": "MA0024.2",
-                "alt": "E2F1",
-                "url": "http://jaspar2014.genereg.net?ID=MA0024.2&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "2",
-                "id": "MA0068.1",
-                "alt": "Pax4",
-                "url": "http://jaspar2014.genereg.net?ID=MA0068.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "13",
-                "id": "MA0482.1",
-                "alt": "Gata4",
-                "url": "http://jaspar2014.genereg.net?ID=MA0482.1&rm=present&collection=CORE"
-              }
-            ],
-            "centrimo_total_sites": 84,
-            "centrimo_sites": [
-              1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-              0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 1, 2, 2, 0, 1, 1, 0, 1, 1, 2, 0, 0, 1, 1, 0, 0,
-              0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0, 0, 1, 0,
-              0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
-              0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0
-            ],
-            "spamo_html": "spamo_out_2/spamo.html",
-            "fimo_gff": "fimo_out_2/fimo.gff"
           }, {
             "prog": "centrimo",
             "db": 0,
@@ -836,9 +645,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-            ],
-            "spamo_html": "spamo_out_3/spamo.html",
-            "fimo_gff": "fimo_out_3/fimo.gff"
+            ]
           }, {
             "prog": "centrimo",
             "db": 0,
@@ -1012,8 +819,8 @@
               "offset": 1
             }, {
               "motif": 2,
-              "rc": true,
-              "offset": 2
+              "rc": false,
+              "offset": 1
             }, {
               "motif": 3,
               "rc": true,
@@ -1023,7 +830,7 @@
               "rc": true,
               "offset": 1
             }, {
-              "motif": 7,
+              "motif": 6,
               "rc": true,
               "offset": 0
             }
@@ -1031,19 +838,13 @@
             {
               "motif": 5,
               "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
-              "motif": 6,
-              "rc": false,
               "offset": 5
             }, {
-              "motif": 8,
+              "motif": 7,
               "rc": false,
               "offset": 3
             }, {
-              "motif": 9,
+              "motif": 8,
               "rc": false,
               "offset": 0
             }
@@ -1052,7 +853,7 @@
       };
     </script>
     <script>
-var site_url = "http://meme-suite.org";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -6879,10 +6680,10 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
     link.appendChild(document.createTextNode("MEME"));
     link.title = "Click to view the MEME output";
     link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
-  } else if (motif["prog"] == "dreme") {
-    link.appendChild(document.createTextNode("DREME"));
-    link.title = "Click to view the DREME output";
-    link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
+  } else if (motif["prog"] == "streme") {
+    link.appendChild(document.createTextNode("STREME"));
+    link.title = "Click to view the STREME output";
+    link.href = "streme_out/streme.html?more=" + encodeURIComponent(motif["id"]);
   } else { // CentriMo
     links = document.createElement("span");
     link.appendChild(document.createTextNode("CentriMo"));
@@ -6896,12 +6697,12 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       link.title = "Click to view the MEME output";
       link.href = "meme_out/meme.html#motif_" + encodeURIComponent(motif["id"]);
       links.appendChild(link);
-    } else if (motif["db"] == -2) { // from DREME
+    } else if (motif["db"] == -2) { // from STREME
       links.appendChild(document.createTextNode(" from "));
       link = document.createElement("a");
-      link.appendChild(document.createTextNode("DREME"));
-      link.title = "Click to view the DREME output";
-      link.href = "dreme_out/dreme.html?more=" + encodeURIComponent(motif["id"]);
+      link.appendChild(document.createTextNode("STREME"));
+      link.title = "Click to view the STREME output";
+      link.href = "streme_out/streme.html?more=" + encodeURIComponent(motif["id"]);
       links.appendChild(link);
     }
   }
@@ -6911,7 +6712,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // TOMTOM Summary
   cell = document.createElement("td");
   cell.className = "col_known_motifs";
-  if (motif["db"] < 0) { // meme or dreme motif
+  if (motif["db"] < 0) { // meme or streme motif
     matches = motif["tomtom_matches"];
     for (i = 0; i < matches.length && i < 3; i++) {
       match = matches[i];
@@ -6922,7 +6723,7 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
       //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_q_" + 
       //  encodeURIComponent(motif["id"]) + "_t_" + (match["db"] + 1) + "_" + 
       //  encodeURIComponent(match["id"]);
-      prog = (motif["db"]==-1) ? "meme" : "dreme";
+      prog = (motif["db"]==-1) ? "meme" : "streme";
       //link.href = motif["prog"] + "_tomtom_out/tomtom.html#match_" + 
       link.href = prog + "_tomtom_out/tomtom.html#match_" + 
         encodeURIComponent(motif["idx"]) + "_" + 
@@ -7190,17 +6991,17 @@ function centrimo_url(motifs) {
   for (var i = 0; i < motifs.length; i++) {
     var motif = motifs[i];
     var db = motif["db"];
-    // If MEME or DREME were run we have to modify the db as it will be 
+    // If MEME or STREME were run we have to modify the db as it will be 
     // different to the db that CentriMo uses.
     if (db == -1) {
       db = 0; // if meme finds motifs it is always specified first
     } else if (db == -2) {
-      // dreme is normally specified second unless meme finds no motifs
+      // streme is normally specified second unless meme finds no motifs
       db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
     } else { // program is centrimo
-      // other databases always come after meme and dreme databases
+      // other databases always come after meme and streme databases
       if (data["motif_count"]["meme"] > 0) db++;
-      if (data["motif_count"]["dreme"] > 0) db++;
+      if (data["motif_count"]["streme"] > 0) db++;
     }
     url += (i == 0 ? "?" : "&");
     url += "show=db" + db + "+" + encodeURIComponent(motif["id"]);
@@ -7855,7 +7656,7 @@ table.hide_advanced span.show_less {
 div.prog_logo {
   border-bottom: 0.25em solid #0f5f60;
   height: 4.5em;
-  width: 24em;
+  width: 25em;
   display:inline-block;
 }
 div.prog_logo img {
@@ -8029,14 +7830,14 @@ table.navigation * td
     <div class="pop_content" id="pop_other_prog">
       <p>This lists links to related content, which may include:
         <ul>
-          <li>Motif Spacing Analysis--SpaMo results using this motif as
+          <li>Motif Spacing Analysis--SpaMo results using this <b>discovered</b> motif as
 		the "primary" motif, and each of the discovered motifs and
 		motifs in any motif databases specified to MEME-ChIP as 
 		potential "secondary" motifs.  SpaMo reports the secondary
 		motifs whose occurrences are enriched at particular distances relative
 		to the primary motif's occurrences in the input sequences.
 	  <li>Motif Sites in GFF3--FIMO results showing the positions of occurrences
-		of this motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
+		of this <b>discovered</b> motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
 		format.  If the input sequences to MEME-ChIP have FASTA headers following
 		the UCSC style ("chromosome_name:starting_position-ending_position"),
 		and the chromosome names are in UCSC (not ENSEMBL) format,
@@ -8057,15 +7858,15 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="http://meme-suite.org/doc/meme-chip-output-format.html">http://meme-suite.org/doc/meme-chip-output-format.html</a>.<br>
+      <a href="https://meme-suite.org/meme/doc/meme-chip-output-format.html">https://meme-suite.org/meme/doc/meme-chip-output-format.html</a>.<br>
       To get a copy of the MEME software please access
-      <a href="http://meme-suite.org">http://meme-suite.org</a>.
+      <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>
     <p>
       If you use MEME-ChIP in your research, please cite the following paper:<br />
       <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
       </span>
     </p>
@@ -8079,9 +7880,9 @@ table.navigation * td
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>
       <script> 
         make_help_button($("summary_help"), "pop_summary"); 
         make_help_button($("combined_help"), "pop_combined"); 
@@ -8099,7 +7900,7 @@ table.navigation * td
     <div class="box">
       <p><b>The significant motifs 
       (E-value &le; <span id="ins_filter_thresh"></span>)
-      found by the programs MEME, DREME and CentriMo; 
+      found by the programs MEME, STREME and CentriMo; 
       clustered by similarity and ordered by E-value.</b></p>
       <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">
@@ -8146,7 +7947,7 @@ table.navigation * td
         <h5 id="reference">Reference</h5>
         <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         </span>
         <div class="subsection">
           <h5 id="command">Command line summary</h5>

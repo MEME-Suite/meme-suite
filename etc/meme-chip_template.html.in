@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script src="meme-chip_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
@@ -124,14 +124,14 @@
     <div class="pop_content" id="pop_other_prog">
       <p>This lists links to related content, which may include:
         <ul>
-          <li>Motif Spacing Analysis--SpaMo results using this motif as
+          <li>Motif Spacing Analysis--SpaMo results using this <b>discovered</b> motif as
 		the "primary" motif, and each of the discovered motifs and
 		motifs in any motif databases specified to MEME-ChIP as 
 		potential "secondary" motifs.  SpaMo reports the secondary
 		motifs whose occurrences are enriched at particular distances relative
 		to the primary motif's occurrences in the input sequences.
 	  <li>Motif Sites in GFF3--FIMO results showing the positions of occurrences
-		of this motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
+		of this <b>discovered</b> motif in the input sequences in <a href=http://gmod.org/wiki/GFF3>GFF3</a>
 		format.  If the input sequences to MEME-ChIP have FASTA headers following
 		the UCSC style ("chromosome_name:starting_position-ending_position"),
 		and the chromosome names are in UCSC (not ENSEMBL) format,
@@ -160,7 +160,7 @@
       If you use MEME-ChIP in your research, please cite the following paper:<br />
       <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
       </span>
     </p>
@@ -174,9 +174,9 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="summary.tsv">Summary in TSV Format</a>&nbsp;<span id="summary_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <a class="jump" href="combined.meme">Motifs in MEME Text Format</a>&nbsp;<span id="combined_help"></span>
       <script> 
         make_help_button($("summary_help"), "pop_summary"); 
         make_help_button($("combined_help"), "pop_combined"); 
@@ -194,7 +194,7 @@
     <div class="box">
       <p><b>The significant motifs 
       (E-value &le; <span id="ins_filter_thresh"></span>)
-      found by the programs MEME, DREME and CentriMo; 
+      found by the programs MEME, STREME and CentriMo; 
       clustered by similarity and ordered by E-value.</b></p>
       <script>$("ins_filter_thresh").innerHTML = data["filter_thresh"]; </script>
       <div class="motifbox">
@@ -241,7 +241,7 @@
         <h5 id="reference">Reference</h5>
         <span class="citation">
         Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
+        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
         </span>
         <div class="subsection">
           <h5 id="command">Command line summary</h5>

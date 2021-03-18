@@ -41,5 +41,6 @@ momo [options] [-ptm <ptm file>
     </info>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/momo_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

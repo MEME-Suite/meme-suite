@@ -15,12 +15,147 @@
     </div>
       <p>
     <h2>MEME Suite Release Notes</h2>
+    <hr>
+      <b>MEME Suite version 5.3.3 (February, 2021)</b>
+      <ul>
+        <li><b>Bug Fixes</b>
+	<ul>
+	  <li>INSTALL -- fixed bug that prevented building of embedded version of libxslt.</li>
+	</ul>
+      </ul>
+    </p>
+
+    <p>
     <p>
     <hr>
-      <b>MEME version 5.1.2 (??, 2020)</b>
+      <b>MEME Suite version 5.3.2 (February, 2021)</b>
+      <ul>
+        <li><b>Bug Fixes</b>
+	<ul>
+	  <li>MEME -- fixed problem that prevented downloading block diagram PDFs.</li> 
+	  <li>MEME -- RNA and Protein motifs may now be submitted to Tomtom via the Submit/Download menu
+		in the MEME HTML output.
+	  <li>configure.ac -- changed default SITE URL to "https://meme-suite.org/meme".</li>
+	  <li>sample outputs -- updated all sample outputs with new site URL.</li>
+	  <li>Installation guide -- Simplified Quick Install instructions.</li>
+	  <li>INSTALL -- updated Quick Install instructions.</li>
+	  <li>various -- removed hard-coded references to meme-suite.org.
+          <li>menu -- fix URL of menu header when the menu is on a server page
+	</ul>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
+      <b>MEME version 5.3.1 (January, 2021)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+	  <ul>
+	    <li>MEME-CHIP web server: Modified Tomtom to send short jobs to a short job queue, 
+              rather executing them directly</li>
+	    <li>Changed the time outputs from CPU time to ELAPSED time in MEME, STREME, MAST and TOMTOM so that the "-time"
+	      option works even when the job gets less than 100% of CPU time.</li>
+	    <li>Added configure switches for setting the maximum memory and run time of jobs
+	      submitted via the web.</li>
+	    <li>Added --totallength = maximum memory / 1000 to input to STREME when
+	      submitted via the web.  Same for STREME called from MEME-ChIP submitted via the web.
+	      This will prevent STREME from using too much memory.</li>
+	  </ul>
+	</li>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>MEME web application: 1-order model was missing from background model menu.</li>
+	    <li>AME web application: the uniform background was broken,
+    	      and 1-order mode menu choices were being displayed when they should not be.</li>
+          </ul>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
+      <b>MEME version 5.3.0 (November, 2020)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
+	    <li>MEME-CHIP: 
+              <ul>
+                <li>STREME now replaces DREME in the MEME-CHIP pipeline.
+		<li>The maximum allowed motif width is reduced to 30 (from 300).
+		<li>The motif width search range now defaults to [6,15] (from [6,30]).
+		<li>The motif width options are now -minw and -maxw (were -meme-minw and -meme-maxw),
+		and the minimum and maximum widths apply to motifs found by both MEME and STREME.
+		<li>The default for the Markov model order option (-order) is raised from 1 to 2.
+		<li>The Markov model is now created from the control sequences if given, not the primary sequences.
+		<li>The -norc option is replaced by the -dna2rna option, which causes 
+		STREME and MEME to output RNA motifs given DNA sequence given DNA sequences.  CentriMo and SpaMo will display
+		the DNA sequences as RNA; FIMO shows the sequences as DNA even when the motifs are RNA.
+		<li>SpaMo and FIMO are now only run on motifs discovered by MEME and STREME (not on motifs
+		from the motif database(s), which saves lots of time.  
+		The user can perform a separate SpaMo analysis using any motif later, if desired.
+              </ul>
+            </li>
+	    <li>MEME-CHIP web server: 
+              <ul>
+                <li>The default background model order is now 2nd order (was 1st order).
+		<li>The width range option is now under Universal options (was under MEME options).
+		<li>The Universal option "Scan both DNA strands" has been removed, and now a checkbox
+		appears when you input DNA sequences: "Convert DNA sequences to RNA?".
+		<li>You may now specify that MEME find 0 motifs, and STREME find 0 motifs,
+		so only CentriMo will run, followed by a clustering of enriched motifs.
+              </ul>
+            </li>
+	    <li>STREME: Added the "Sites" column to the HTML output to make it more like MEME output.
+            </li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li>STREME: fixed bugs in links to TEXT and XML outputs in the template HTML output.
+	    <li>STREME: fixed rare bug when palindrome went past end of seed.
+	    <li>STREME: fixed globals in header that were not declared extern.
+	    <li>ENR: fixed typo in documentation.
+	    <li>MEME-CHIP webserver: fixed bug where the the control sequence disappeared after page refresh.
+	    <li>General: Added charset=UTF-8 to etc/job_status.tmpl to stop Firefox console warnings.
+	    <li>General: Fixed duplicate variable declarations that caused compile failure with GCC v10.
+	    <li>General: Added -fno-common to CFLAGS so that variables not declared
+		"extern" in .h files will cause an error with MacOS compilers, as
+		the do with GCC v10.
+	    <li>General: Fixed bug in SameSite attribute of Google Analytics cookies.
+          </ul>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
+      <b>MEME version 5.2.0 (October, 2020)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	    <li>STREME: The new <a href="streme.html">STREME</a> motif discovery algorithm is designed to replace DREME 
+		and to complement MEME.  STREME finds more accurate motifs than DREME, finds
+		more subtle motifs, can find much wider motifs (up to 30 wide vs. 8 wide), 
+		and can quickly process very large sequence datasets 
+		(e.g., 4,000,000bp DNA input in 100 seconds/motif).
+		STREME provides <b>accurate estimates</b> of the statistical significance
+		of the motifs it discovers.
+		Like MEME, STREME works with a wide range of sequence alphabets: DNA, RNA,
+		protein and custom (user-specified) alphabets.  Like DREME, STREME can
+		work with a single input set of sequences, or you can provide a set
+		of control sequences for discriminative motif discovery.
+		<br>
+		STREME is available both via its webserver and as a command-line program
+		if you download the MEME Suite software.
+	    <li>ENR: The new <a href="enr.html">ENR</a> (Motif ENRichment Analysis) algorithm applies the same objective 
+                function used by the STREME motif discovery algorithm to measure the enrichment 
+                of motifs large sequence datasets. It is useful for comparing the discriminative 
+		power of motifs found by STREME and other motif discovery tools.
+		The input to ENR is one or two sets of sequences. 
+                The control sequences should have approximately the same length distribution as the 
+                primary sequences. If you do not provide a control set, the program shuffles the 
+                primary set to create a control set. The program uses Fisher's Exact Test to 
+                determine significance of each motif found in the positive set as compared 
+                with its representation in the control set, using a significance threshold 
+                that may be set on the command line.
 	    <li>fasta-grep: Now -erase now works with proteins (as well as DNA) replacing 
 		matching words with 'X's.</li>
 	    <li>fasta-shuffle-letters: New option -fix allows shuffling
@@ -28,22 +163,27 @@
 		This is useful to allow 0-order (-kmer 1) shuffling of masked sequences
 		while preserving runs of the masked character.</li>
             <li>MEME motif text format: Now allows "P= &lt;motif p-value&gt;" in place of
-		"P= &lt;motif p-value&gt;" on the letter-probability matrix line.
+		"E= &lt;motif p-value&gt;" on the letter-probability matrix line.
           </ul>
         </li>
         <li><b>Documentation:</b>
 	  <ul>
+	    <li><a href="streme.html">STREME Manual</a>.</li>
+	    <li><a href="streme-tutorial.html">STREME Tutorial</a>.</li>
+	    <li><a href="enr.html">ENR Manual</a>.</li>
 	  </ul>
         </li>
 	<li><b>Bug fixes:</b>
 	  <ul>
+            <li>CentriMo webserver: fixed the Advanced option "Choose the match score threshold; optimize score" button.
 	    <li>MAST: fixed -mev so that it works.  Also works when the motif file
 		specifies the motif p-value rather than E-value.</li>
 	  </ul>
         </li>
       </ul>
-    <p>
+    </p>
 
+    <p>
     <hr>
       <b>MEME version 5.1.1 (February 1, 2020)</b>
       <ul>
@@ -227,7 +367,7 @@
 	    <li>AME: Checks that there are a total of at least 2 primary and control sequences.</li>
 	    <li>AME webserver: Checks that there are a total of at least 2 primary and control sequences.</li>
 	    <li>CentriMo webserver: Added option to use a uniform background model, or the model in the motif file.</li>
-	    <li>MCAST webserver: Added option to not hard-mask (convert to 'N') lower-case nucleotides.</li>
+	    <li>MCAST webserver: Added option to not hard-mask (convert to 'N') lowercase nucleotides.</li>
 	    <li>MEME webserver: Checks that there are at least 2 primary sequences unless you specify
 		the 'Any Number of Repetitions' site distribution.</li>
 	    <li>SpaMo webserver: Added advanced option to specify the background model.</li>
@@ -562,7 +702,7 @@
 		    </li> 
 		    <li>This objective function is designed for use with sequences from whole 
 			    genome approaches such as ChIP-seq and CLIP-seq, and the sequences should 
-			    include adequate flanking region around the expected motif sites--e.g., 
+			    include adequate flanking region around the expected motif sites&mdash;e.g., 
 			    use sequences of 500bp for ChIP-seq. 
 		    </li> 
 		  </ul>

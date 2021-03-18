@@ -80,6 +80,11 @@ public class Meme extends SubmitJob<Meme.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -216,13 +221,22 @@ public class Meme extends SubmitJob<Meme.Data> {
       if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the input sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
-      if (data.posSeq != null && alph == null) alph = data.posSeq.guessAlphabet().getAlph();
+      if (data.posSeq != null) {
+        if (alph == null) {
+          // Get the alphabet from the positive sequences by guessing.
+          alph = data.posSeq.guessAlphabet().getAlph();
+        } else {
+          // Custom alphabet given; set its name in the posSeq object.
+          data.posSeq.setCustomName(alph.getName());
+        }
+      }
       // get the discovery mode and the objective function
       data.disc_mode = paramChoice(request, "disc_mode", "classic", "de", "psp");
       data.objfun = (data.disc_mode == "psp") ? "classic" : data.disc_mode;
       // get any negative sequences
       if (data.disc_mode != "classic") {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+        if (data.posSeq.getCustomName() != null) data.negSeq.setCustomName(data.posSeq.getCustomName());
       }
       // get the site distribution mode
       data.mode = paramChoice(request, "dist", "zoops", "oops", "anr");

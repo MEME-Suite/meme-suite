@@ -30,6 +30,7 @@ public class ComponentBfile extends PageComponent {
   private String fieldName; // for feedback
   private String registerFn;
   private boolean allowZeroOrderBackgrounds;
+  private boolean allowFirstOrderBackgrounds;
   private boolean allowHighOrderBackgrounds;
   private boolean allowMemeBackgrounds;
   private boolean allowUniformBackgrounds;
@@ -43,6 +44,7 @@ public class ComponentBfile extends PageComponent {
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
     allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
+    allowFirstOrderBackgrounds = info.containsSubtemplate("enable_first_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
     allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
     allowUniformBackgrounds = info.containsSubtemplate("enable_uniform");
@@ -69,6 +71,11 @@ public class ComponentBfile extends PageComponent {
       if (bg_selected.equals("zero")) sub.getSub("zero_order_bg").set("select", "selected");
     } else {
       sub.empty("zero_order_bg");
+    }
+    if (allowFirstOrderBackgrounds) {
+      if (bg_selected.equals("first")) sub.getSub("first_order_bg").set("select", "selected");
+    } else {
+      sub.empty("first_order_bg");
     }
     if (allowHighOrderBackgrounds) {
       if (bg_selected.equals("high")) sub.getSub("higher_order_bg").set("select", "selected");

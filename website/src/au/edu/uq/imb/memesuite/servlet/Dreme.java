@@ -47,7 +47,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       if (alphabet != null) out.property("alphabet", alphabet);
       out.property("posSeq", posSeq);
       if (negSeq != null) out.property("negSeq", negSeq);
-      out.property("ethresh", ethresh);
+      if (ethresh > 0) out.property("ethresh", ethresh);
       if (nMotifs != null) out.property("nMotifs", nMotifs);
       out.property("norc", norc);
       out.endObject();
@@ -64,6 +64,11 @@ public class Dreme extends SubmitJob<Dreme.Data> {
     }
 
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+
+    @Override
     public String emailTemplate() {
       return tmplVerify.getSubtemplate("message").toString();
     }
@@ -77,7 +82,7 @@ public class Dreme extends SubmitJob<Dreme.Data> {
         addArgs(args, "-alpha", posSeq.guessAlphabet().name());
       }
       if (norc) addArgs(args, "-norc");
-      addArgs(args, "-e", ethresh);
+      if (ethresh > 0) addArgs(args, "-e", ethresh);
       if (nMotifs != null) addArgs(args, "-m", nMotifs);
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
       addArgs(args, posSeq.getName());
@@ -183,17 +188,29 @@ public class Dreme extends SubmitJob<Dreme.Data> {
       if (data.alphabet != null) alph = data.alphabet.getAlph();
       // get the positive sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
-      if (alph == null && data.posSeq != null) alph = data.posSeq.guessAlphabet().getAlph();
+      if (data.posSeq != null) {
+	if (alph == null) {
+          // Get the alphabet from the positive sequences by guessing.
+	  alph = data.posSeq.guessAlphabet().getAlph();
+	} else {
+	  // Custom alphabet given; set its name in the posSeq object.
+	  data.posSeq.setCustomName(alph.getName());
+	}
+      }
       // get the discriminative sequences
       if (paramBool(request, "discr")) {
         data.negSeq = (SequenceDataSource)control.getSequences(alph, negSeqName, request, feedback);
+        if (data.posSeq.getCustomName() != null) data.negSeq.setCustomName(data.posSeq.getCustomName());
       }
-      // E-value threshold
-      data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,
-          "ethresh", 0.0, null, 0.05);
-      // motif count
-      if (paramBool(request, "nmotifs_enable")) {
+      // stopping criterion
+      if ("enable_nmotifs".equals(paramRequire(request, "srch_limit"))) {
+        // motif count
         data.nMotifs = paramInteger(feedback, "Motif count", request, "nmotifs", 1, null, 10);
+        data.ethresh = 0;
+      } else {
+        // E-value threshold
+        data.ethresh = paramNumber(feedback, "<i>E</i>-value threshold", request,
+          "ethresh", 0.0, null, 0.05);
       }
       // no reverse complement
       data.norc = paramBool(request, "norc");

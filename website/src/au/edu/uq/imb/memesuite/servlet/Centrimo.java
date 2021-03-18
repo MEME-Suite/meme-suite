@@ -65,7 +65,7 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       out.property("motifs", motifs);
       out.property("strands", strands);
       out.property("minScore", minScore);
-      out.property("optScore", optScore);
+      if (optScore) out.property("optScore", optScore);
       if (maxRegion != null) out.property("maxRegion", maxRegion);
       out.property("evalueThreshold", evalueThreshold);
       out.property("storeIds", storeIds);
@@ -81,6 +81,11 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     @Override
     public String description() {
       return description;
+    }
+
+    @Override
+    public boolean immediateRun() {
+      return false;
     }
 
     @Override
@@ -288,19 +293,35 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
     if (data.alphabet != null) alph = data.alphabet.getAlph();
     // get the motifs
     data.motifs =  motifs.getMotifs(alph, motifsName, request, feedback);
-    if (alph == null && data.motifs != null) alph = data.motifs.getAlphabet();
     // get the sequences
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
-    if (alph == null && data.sequences != null) alph = data.sequences.guessAlphabet().getAlph();
+    if (data.sequences != null) {
+      if (alph == null) {
+	// Get the alphabet from the sequences by guessing.
+	alph = data.sequences.guessAlphabet().getAlph();
+      } else {
+	// Custom alphabet given; set its name in the sequence object.
+	data.sequences.setCustomName(alph.getName());
+      }
+    }
     if (data.compare) {
       data.comparative = (SequenceDataSource)comparative.getSequences(alph, comparativeName, request, feedback);
+      if (data.sequences.getCustomName() != null) data.comparative.setCustomName(data.sequences.getCustomName());
     } else {
       data.comparative = null;
     }
     // get advanced options
     data.strands = paramChoice(request, "strands", "both", "given", "both_separately", "both_flip");
-    data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
-    data.optScore = paramBool(request, "opt_score");
+    if ("enable_min_score".equals(paramRequire(request, "score"))) {
+      // Use min_score
+      data.minScore = paramNumber(feedback, "minimum score", request, "min_score", null, null, 5.0);
+      data.optScore = false;
+    } else {
+      // Optimize score above 0.
+      data.optScore = true;
+      data.minScore = 0.0;
+    }
+
     if (paramBool(request, "use_max_region")) {
       data.maxRegion = paramInteger(feedback, "maximum region size", request, "max_region", 1, null, 200);
     } else {

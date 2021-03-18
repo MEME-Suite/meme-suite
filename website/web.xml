@@ -157,6 +157,17 @@
   </servlet>
 
   <servlet>
+    <servlet-name>SubmitStremeJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Streme</servlet-class>
+    <multipart-config>
+      <location>/tmp</location>
+      <max-file-size>83886080</max-file-size> <!-- 80MB -->
+      <max-request-size>104857600</max-request-size> <!-- 100MB -->
+      <file-size-threshold>5120</file-size-threshold> <!-- 5KB buffer -->
+    </multipart-config>
+  </servlet>
+
+  <servlet>
     <servlet-name>SubmitCentrimoJob</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.Centrimo</servlet-class>
     <multipart-config>
@@ -379,6 +390,11 @@
   <servlet-mapping>
     <servlet-name>SubmitDremeJob</servlet-name>
     <url-pattern>/tools/dreme</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>SubmitStremeJob</servlet-name>
+    <url-pattern>/tools/streme</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

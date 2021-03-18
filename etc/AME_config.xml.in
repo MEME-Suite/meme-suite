@@ -14,5 +14,6 @@ ame_webservice [options] <sequences> <motifs>+
     </info>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/ame_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>
