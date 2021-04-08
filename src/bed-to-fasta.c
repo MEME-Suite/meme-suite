@@ -11,6 +11,7 @@
 #include "hash_table.h"
 #include "io.h"
 #include "simple-getopt.h"
+#include "string-builder.h"
 #include "string-list.h"
 #include "utils.h"
 
@@ -26,6 +27,8 @@ typedef struct {
 typedef struct options {
 
   bool rc;  // Emit reverse complement if feature strand is '-'
+  bool use_bed_name; // Use BED name field and coord. for FASTA header
+  bool use_bed_name_only; // Use BED name only for FASTA header
   char *bed_filename;
   char *genome_filename;
   char *index_filename;
@@ -49,6 +52,64 @@ INDEX_ENTRY *find_index_entry(HASH_TABLE entry_hash_table, char *name) {
   return entry;
 }
 
+char *build_fasta_header(
+  char *chrom, 
+  long chrom_start, 
+  long chrom_end, 
+  char *bed_name, 
+  char strand, 
+  BED_TO_FASTA_OPTIONS_T *options
+) {
+    const int MIN_HEADER_SIZE = 80;
+    STR_T *fasta_header = str_create(MIN_HEADER_SIZE);
+    if (options->use_bed_name) {
+      // Use BED name entry and BED coordinates
+      str_appendf(
+          fasta_header,
+          ">%s::%s:%ld-%ld", 
+          bed_name,
+          chrom,
+          chrom_start,
+          chrom_end
+        );
+    }
+    else if (options->use_bed_name_only) {
+      // Use only the BED name entry and NOT the BED coordinates
+      str_appendf(
+          fasta_header,
+          ">%s", 
+          bed_name
+        );
+    }
+    else {
+      // Use the BED chrom entry
+      str_appendf(
+          fasta_header,
+          ">%s:%ld-%ld", 
+          chrom,
+          chrom_start,
+          chrom_end
+        );
+    }
+    // Include strand info
+    if (options->rc) {
+      if (strand) {
+        str_appendf(
+            fasta_header,
+            "(%c)",
+            strand
+          );
+      }
+      else {
+        str_appendf(
+            fasta_header,
+            "()"
+          );
+      }
+    }
+    return str_destroy(fasta_header, 1);
+}
+
 void print_sequence_data(
   FILE *output, 
   char *data, 
@@ -56,8 +117,9 @@ void print_sequence_data(
   char* chrom,
   long start, 
   long end,
+  char* bed_name,
   char strand,
-  bool rc
+  BED_TO_FASTA_OPTIONS_T *options
 ) {
 
   // Extract sequence
@@ -92,7 +154,7 @@ void print_sequence_data(
   length = end % entry->line_length;
   memmove(seq_position, data+map_position, end % entry->line_length); 
   // fwrite(data+map_position, 1, end % entry->line_length, output);
-  if (rc && strand == '-') {
+  if (options->rc && strand == '-') {
     // Print reverse complement
     ALPH_T *alph = alph_dna();
     invcomp_seq(alph, seq, seq_len, true);
@@ -118,7 +180,10 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
 
   // Define command line options.
   cmdoption const bed_to_fasta_options[] = {
-    {"s", NO_VALUE}
+      {"name", NO_VALUE}, 
+      {"nameOnly", NO_VALUE}, 
+      { "s", NO_VALUE}, 
+      {"version", NO_VALUE}
   };
   const int num_options = sizeof(bed_to_fasta_options) / sizeof(cmdoption);
 
@@ -127,9 +192,14 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
     "Usage: bed-to-fasta [options] <BED file> <Genome filename> <index filename> <FASTA output filename>\n"
     "   Options:\n"
     "     -s	Output reverse complement sequence if feature strand is '-'\n"
+    "     -name	Use the name field and coordinates from the BED file for the FASTA header.\n"
+    "     -nameOnly	Use just the name field from the BED file for the FASTA header.\n"
+    "     -version Print the version number.\n";
     "\n";
 
   options.rc = false;
+  options.use_bed_name = false;
+  options.use_bed_name_only = false;
   options.bed_filename = NULL;
   options.genome_filename = NULL;
   options.index_filename = NULL;
@@ -157,6 +227,12 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
     }
     if (strcmp(option_name, "s") == 0){
       options.rc = true;
+    }
+    else if (strcmp(option_name, "name") == 0){
+      options.use_bed_name = true;
+    }
+    else if (strcmp(option_name, "nameOnly") == 0){
+      options.use_bed_name_only = true;
     }
     else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
@@ -246,7 +322,6 @@ int main(int argc, char *argv[]) {
     entry->line_length_bytes = strtol(get_nth_string(4, entry_values), NULL, 10);
     hash_insert_str_value(entry->name, (void *) entry, entry_hash_table);
     myfree(line);
-    myfree(entry->name);
     free_string_list(entry_values);
   }
 
@@ -256,30 +331,30 @@ int main(int argc, char *argv[]) {
       myfree(line);
       continue;
     }
+    int length = strlen(line);
+    // Trim trailing newline
+    if (line[length - 1] == '\n') line[length - 1] = 0;
     STRING_LIST_T* bed_values  = new_string_list_char_split('\t', line);
     int num_fields = get_num_strings(bed_values);
     char *chrom = get_nth_string(0, bed_values);
     long chrom_start = strtol(get_nth_string(1, bed_values), NULL, 10);
     long chrom_end = strtol(get_nth_string(2, bed_values), NULL, 10);
-    char strand = '+';
-    if (num_fields < 5 && options.rc) {
-      die("Feature with no strand field and -s was specified\n");
-    }
+    char *bed_name = get_nth_string(3, bed_values);
+    char strand = '\0';
     if (num_fields >= 5) {
       strand = get_nth_string(5, bed_values)[0];
       if (strand != '+' && strand != '-') {
         die("Unreognized strand for %s:%ld-%ld: %c\n", chrom, chrom_start, chrom_end);
       }
     }
+    char *fasta_header = build_fasta_header(
+      chrom, chrom_start, chrom_end, 
+      bed_name, strand, &options
+    );
     INDEX_ENTRY *entry = find_index_entry(entry_hash_table, chrom);
     if (entry) {
       if (chrom_end < entry->length) {
-        if (options.rc) {
-          fprintf(fasta_file, ">%s:%ld-%ld(%c)\n", chrom, chrom_start, chrom_end, strand);
-        }
-        else {
-          fprintf(fasta_file, ">%s:%ld-%ld\n", chrom, chrom_start, chrom_end);
-        }
+        fprintf(fasta_file, "%s\n", fasta_header);
         print_sequence_data(
             fasta_file, 
             genome_data, 
@@ -287,8 +362,9 @@ int main(int argc, char *argv[]) {
             chrom,
             chrom_start, 
             chrom_end,
+            bed_name,
             strand,
-            options.rc
+            &options
         );
       }
       else {
@@ -308,6 +384,7 @@ int main(int argc, char *argv[]) {
         );
     }
     myfree(line);
+    myfree(fasta_header);
     free_string_list(bed_values);
   }
 

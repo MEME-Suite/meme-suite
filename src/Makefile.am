@@ -83,7 +83,6 @@ UTILITIES = \
   dtc \
   fasta-get-markov \
   fasta-shuffle-letters \
-  fasta-from-bed \
   fisher_exact \
   fitevd \
   gendb \
