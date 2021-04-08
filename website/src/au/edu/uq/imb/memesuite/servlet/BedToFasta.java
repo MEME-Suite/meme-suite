@@ -77,6 +77,11 @@ public class BedToFasta extends SubmitJob<BedToFasta.Data> {
     }
   
     @Override
+    public boolean immediateRun() {
+      return false;
+    }
+  
+    @Override
     public void cleanUp() {
       if (loci != null) {
         if (!loci.getFile().delete()) {
