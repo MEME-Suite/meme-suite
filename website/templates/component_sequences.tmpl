@@ -213,7 +213,8 @@
               </div>
               <!--{bed_file_section}-->
               <div class="bed_file_db">
-               <p\>Specify the genome your BED file is based on:<p\>
+               <p\>Specify the genome your BED file is based on.<p\>
+               <br/>
                 <select class="bed_file_genome meme" name="${prefix}_bed_file_genome">
                   <!--{genome_options}-->
                   <optgroup class="genome_options" label="Select Genome Category">
@@ -232,7 +233,7 @@
                 </select>
                 <div class="help bed_file_db" data-topic="pop_sequence_databases"></div>
               </div>
-              <div class="bed_file_db">
+              <div class="bed_file_db version">
                 <select class="bed_file_db version meme" name="${prefix}_bed_file_db_version" disabled>
                   <optgroup label="Versions">
                     <option value="">...</option>
@@ -241,6 +242,7 @@
                 <div class="help bed_file_db" data-topic="pop_sequence_database_versions"></div>
               </div>
               <span class="bed_file fasta_debug">
+                <p class="meme">Select the BED file to upload</p>
                 <span class="background"></span>
                 <span class="indicator"></span>
                 <input type="file" class="meme" name="${prefix}_bedfile"/>

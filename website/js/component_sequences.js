@@ -541,8 +541,8 @@ var SequenceInput = function(container, options) {
   this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
   this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
   this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
-    me._fire_sequences_checked_event();
-  });
+      me._fire_sequences_checked_event();
+    });
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
