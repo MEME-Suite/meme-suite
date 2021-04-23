@@ -212,8 +212,8 @@
   </servlet>
 
   <servlet>
-    <servlet-name>SubmitBedToFastaJob</servlet-name>
-    <servlet-class>au.edu.uq.imb.memesuite.servlet.BedToFasta</servlet-class>
+    <servlet-name>SubmitBed2FastaJob</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.Bed2Fasta</servlet-class>
     <multipart-config>
       <location>/tmp</location>
       <max-file-size>83886080</max-file-size> <!-- 80MB -->
@@ -408,8 +408,8 @@
   </servlet-mapping>
 
   <servlet-mapping>
-    <servlet-name>SubmitBedToFastaJob</servlet-name>
-    <url-pattern>/tools/bedtofasta</url-pattern>
+    <servlet-name>SubmitBed2FastaJob</servlet-name>
+    <url-pattern>/tools/bed2fasta</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

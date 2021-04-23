@@ -73,7 +73,7 @@ PROGS = \
 UTILITIES = \
   alphtype \
   ama \
-	bed-to-fasta \
+	bed2fasta \
   ceqlogo \
   clustalw2fasta \
   clustalw2phylip \
@@ -312,9 +312,9 @@ draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
 
-bed_to_fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
-bed_to_fasta_LDADD = libcommon.la
-bed_to_fasta_SOURCES = bed-to-fasta.c
+bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
+bed2fasta_LDADD = libcommon.la
+bed2fasta_SOURCES = bed2fasta.c
 
 fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la

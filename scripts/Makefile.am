@@ -169,7 +169,7 @@ BUILT_DUALUSE_SERVICES = \
 	
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
-	bedtofasta_webservice \
+	bed2fasta_webservice \
   centrimo_webservice \
   tgene_webservice \
   dreme_webservice \
