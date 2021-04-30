@@ -1,5 +1,6 @@
 package au.edu.uq.imb.memesuite.data;
 
+import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.util.FileCoord;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
@@ -9,8 +10,9 @@ import java.io.IOException;
 /**
  * This class describes a loci file as a data source
  */
-public class LociDataSource extends NamedFileDataSource implements LociInfo {
+public class LociDataSource extends NamedFileDataSource implements LociInfo, SequenceInfo {
   private LociStats stats;
+  private SequenceDB fileDB;
 
   /**
    * Create a loci data source from a file, the name of the file that the
@@ -22,7 +24,20 @@ public class LociDataSource extends NamedFileDataSource implements LociInfo {
     this.stats = stats;
   }
 
-  @Override
+  public LociDataSource(File file, FileCoord.Name name, SequenceDB fileDB, LociStats stats) {
+    super(file, name);
+    this.fileDB = fileDB;
+    this.stats = stats;
+  }
+
+  public String getGenomeFileName() {
+    return fileDB.getSequenceName();
+  }
+
+  public String getGenomeIndexFileName() {
+    return fileDB.getSeqIndexName();
+  }
+
   public long getLociCount() {
     if (stats != null) {
       return this.stats.getLociCount();
@@ -30,6 +45,46 @@ public class LociDataSource extends NamedFileDataSource implements LociInfo {
     else {
       return 0;
     }
+  }
+
+  @Override
+  public AlphStd guessAlphabet() {
+    return fileDB.guessAlphabet();
+  }
+
+  @Override
+  public boolean checkAlphabet(Alph alph) {
+    return true;
+  }
+
+  @Override
+  public long getSequenceCount() {
+    return 1;
+  }
+
+  @Override
+  public long getTotalLength() {
+    return 1;
+  }
+
+  @Override
+  public long getMinLength() {
+    return 1;
+  }
+
+  @Override
+  public long getMaxLength() {
+    return 1;
+  }
+
+  @Override
+  public double getAverageLength() {
+    return 1;
+  }
+
+  @Override
+  public double getStandardDeviationLength() {
+    return 1.0;
   }
 
   @Override

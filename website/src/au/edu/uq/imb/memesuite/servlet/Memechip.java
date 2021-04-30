@@ -46,6 +46,10 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource negSeq;
+    public LociDataSource posLoci;
+    public LociDataSource negLoci;
+    public SequenceInfo posBedGenome;
+    public SequenceInfo negBedGenome;
     public MotifInfo motifs;
     public String disc_mode;
     // universal options
@@ -76,6 +80,16 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("sequences", sequences);
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("disc_mode", disc_mode);
+      if (posLoci != null) out.property("bedfile", posLoci);
+      if (posBedGenome != null) {
+        out.property("genome", posBedGenome);
+        out.property("index", posBedGenome);
+      }
+      if (negLoci != null) out.property("controlbedfile", negLoci);
+      if (negBedGenome != null) {
+        out.property("neg_genome", negBedGenome);
+        out.property("neg_index", negBedGenome);
+      }
       out.property("motifs", motifs);
       out.property("dna2rna", dna2rna);
       out.property("minw", minw);
@@ -171,6 +185,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (alphabet != null) list.add(alphabet);
       list.add(sequences);
       if (negSeq != null) list.add(negSeq);
+      if (posLoci != null) list.add(posLoci);
+      if (negLoci != null) list.add(negLoci);
       if (motifs instanceof MotifDataSource) {
         list.add((MotifDataSource) motifs);
       }
@@ -291,6 +307,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
+    FileCoord.Name posBedFileName = namer.createName("posloci.bed");
+    FileCoord.Name negBedFileName = namer.createName("negloci.bed");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
@@ -307,11 +325,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
     if (data.sequences != null) {
       if (alph == null) {
-	// Get the alphabet from the positive sequences by guessing.
-	alph = data.sequences.guessAlphabet().getAlph();
+        // Get the alphabet from the positive sequences by guessing.
+        alph = data.sequences.guessAlphabet().getAlph();
       } else {
-	// Custom alphabet given; set its name in the posSeq object.
-	data.sequences.setCustomName(alph.getName());
+        // Custom alphabet given; set its name in the posSeq object.
+        data.sequences.setCustomName(alph.getName());
       }
     }
     // get the discovery mode

@@ -7,10 +7,4 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
  */
 public interface LociInfo extends JsonWr.JsonValue {
 
-  /**
-   * Return the number of loci in the source.
-   * @return The number of loci
-   */
-  public long getLociCount();
-
 }

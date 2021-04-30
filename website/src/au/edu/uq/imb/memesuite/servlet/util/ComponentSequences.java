@@ -332,7 +332,6 @@ public class ComponentSequences extends PageComponent {
         return null; // no loci submitted
     }
     name.setOriginalName(getPartFilename(part));
-    LociStats statistics = null;
     InputStream in = null;
     File file = null;
     OutputStream out = null;
@@ -359,7 +358,22 @@ public class ComponentSequences extends PageComponent {
         if (!file.delete()) file.deleteOnExit();
       }
     }
-    if (success) return new LociDataSource(file, name, statistics);
+    // Get genome file  and genome index file for loci
+    long listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
+    long edition = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_version"), 10);
+    SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+    if (db == null) {
+        throw new ServletException("Unable to access the sequence database.");
+    }
+    SequenceDB dbFile;
+    try {
+      Set<AlphStd> dbAlphs = type.getStandardAlphabets();
+      dbFile = db.getSequenceFile(listingId, edition, dbAlphs);
+    } catch (SQLException e) {
+      throw new ServletException(e);
+    }
+    LociStats statistics = null;
+    if (success) return new LociDataSource(file, name, dbFile, statistics);
     return null;
   }
 
@@ -440,6 +454,9 @@ public class ComponentSequences extends PageComponent {
       if (success) return new SequenceDataSource(file, name, statistics);
       return null;
     } 
+    else if (source.equals("bedfile")) {
+      return  getLoci(name, request, feedback);
+    }
     else { // database
       long listingId, edition;
       // databases only support standard alphabets so we have to convert any restriction alphabets into standard alphabets
@@ -454,24 +471,10 @@ public class ComponentSequences extends PageComponent {
         dbAlphs = type.getStandardAlphabets();
       }
       try {
-        if (source.equals("bedfile")) {
-          listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
-        } 
-        else {
-          listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
-        }
+        listingId = Long.parseLong(paramRequire(request, prefix + "_db_listing"), 10);
+        edition = Long.parseLong(paramRequire(request, prefix + "_db_version"), 10);
       } catch (NumberFormatException e) {
         throw new ServletException("Expected the listing ID to be a number", e);
-      }
-      try {
-        if (source.equals("bedfile")) {
-          edition = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_version"), 10);
-        }
-        else {
-          edition = Long.parseLong(paramRequire(request, prefix + "_db_version"), 10);
-        }
-      } catch (NumberFormatException e) {
-        throw new ServletException("Expected the version ID to be a number", e);
       }
       // now get a sequence database that matches the listing, version and alphabet
       SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);

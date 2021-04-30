@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>BED To FASTA - Submission form</title>
+    <link rel="shortcut icon" type="image/x-icon" href="../doc/images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="../doc/images/hotel-bed-line.png">
+    <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
+    <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
+    <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
+    <script src="../doc/js/menu-path.js"></script>
+    <script src="../doc/js/menu.js"></script>
+    <script src="../doc/js/motif_logo.js"></script>
+    <script src="../doc/js/utilities.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="../js/fasta-debug.js"></script>
+    <script src="../js/bedchecker.js"></script>
+    <script src="../js/component_sequences.js"></script>
+    <script src="../js/bed2fasta.js"></script>
+  </head>
+  <body>
+    <!--{help/}-->
+    <div class="content_box">
+      <!--{header}-->
+      <p>
+      <!--{title}-->BED2FASTA<!--{/title}--> - <!--{subtitle}-->Convert a BED file to FASTA<!--{/subtitle}--><br>
+      <!--{logo}-->../doc/images/hotel-bed-line.png<!--{/logo}-->: <!--{alt}-->BED2Fasta Logo<!--{/alt}--><br>
+      <!--{blurb}--><span class="blurb" data-id="bed2fasta"></span><!--{/blurb}-->
+      </p>
+      <!--{/header}-->
+      <form enctype="multipart/form-data" accept-charset="utf-8"
+      method="POST" action="bed2fasta" id="bed2fasta_form">
+        <fieldset>
+          <legend>Data Submission Form</legend>
+          <!--{sequences}-->
+          <!--{prefix}-->sequences<!--{/prefix}-->
+          <!--{title}-->Convert a BED file to FASTA<!--{/title}-->
+          <!--{alph_type}-->DNA_ALPHABET<!--{/alph_type}-->
+          <!--{default}-->BED<!--{/default}-->
+          <!--{disable_text/}-->
+          <!--{disable_file/}-->
+          <!--{enable_bed/}-->
+          <!--{register}-->register_component<!--{/register}-->
+          <!--{/sequences}-->
+          <!--{job_details/}-->
+          <!--{submit_reset/}-->
+        </fieldset>
+      </form>
+      <!--{footer/}-->
+    </div>
+  </body>
+</html>
+
