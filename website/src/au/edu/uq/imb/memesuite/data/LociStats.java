@@ -10,7 +10,7 @@ import java.util.Collection;
 /**
  * Calculate statistics on the loci
  */
-public final class LociStats implements LociInfo {
+public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
   private boolean frozen;
   private SampleStats stats;
 
@@ -18,7 +18,7 @@ public final class LociStats implements LociInfo {
    * Class constructor
    */
   public LociStats() {
-    this.stats = new SampleStats(true);
+    super();
   }
 
   /**
@@ -35,6 +35,12 @@ public final class LociStats implements LociInfo {
     out.startObject();
     out.property("type", "loci");
     out.property("count", getLociCount());
+    out.property("alphabet", guessAlphabet().name());
+    out.property("count", getSequenceCount());
+    out.property("min", getMinLength());
+    out.property("max", getMaxLength());
+    out.property("avg", getAverageLength());
+    out.property("total", getTotalLength());
     out.endObject();
   }
 }

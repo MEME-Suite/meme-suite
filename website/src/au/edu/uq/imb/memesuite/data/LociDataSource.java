@@ -10,7 +10,7 @@ import java.io.IOException;
 /**
  * This class describes a loci file as a data source
  */
-public class LociDataSource extends NamedFileDataSource implements LociInfo, SequenceInfo {
+public class LociDataSource extends SequenceDataSource implements LociInfo, SequenceInfo {
   private LociStats stats;
   private SequenceDB fileDB;
 
@@ -20,12 +20,13 @@ public class LociDataSource extends NamedFileDataSource implements LociInfo, Seq
    */
   public LociDataSource(File file, FileCoord.Name name,
       LociStats stats) {
-    super(file, name);
+    super(file, name, stats);
     this.stats = stats;
   }
 
-  public LociDataSource(File file, FileCoord.Name name, SequenceDB fileDB, LociStats stats) {
-    super(file, name);
+  public LociDataSource(File file, FileCoord.Name name, 
+    SequenceDB fileDB, LociStats stats) {
+    super(file, name, stats);
     this.fileDB = fileDB;
     this.stats = stats;
   }
