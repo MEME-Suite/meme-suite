@@ -38,7 +38,7 @@ public class ComponentSequences extends PageComponent {
   private String fieldName; // for feedback
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
-  private boolean enableBED;
+  private boolean disableBed;
   private boolean disableText;
   private boolean disableFile;
   private boolean loadDBs;
@@ -149,7 +149,7 @@ public class ComponentSequences extends PageComponent {
     loadDBs = info.containsSubtemplate("enable_db");
     disableText = info.containsSubtemplate("disable_text");
     disableFile = info.containsSubtemplate("disable_file");
-    enableBED = info.containsSubtemplate("enable_bed");
+    disableBed = info.containsSubtemplate("disable_bed");
     loadPriors = loadDBs && info.containsSubtemplate("enable_priors");
     enableNoSeq = info.containsSubtemplate("enable_noseq");
     defaultOption = getEnum(info, "default", DefaultOption.class, DefaultOption.FILE);
@@ -240,7 +240,7 @@ public class ComponentSequences extends PageComponent {
       sequences.empty("db_section");
     }
 
-    if (enableBED && db != null) {
+    if (!disableBed && db != null) {
       try {
         HTMLTemplate genome_opt = tmplSequences.getSubtemplate("component").
             getSubtemplate("bed_file_section").getSubtemplate("genome_options").getSubtemplate("genome_option");

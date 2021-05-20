@@ -110,9 +110,9 @@ my $memechip_tsv = 'summary.tsv';
 my $memechip_motifs = 'combined.meme';
 
 # option defaults
-my ($alphabet, $alpha, $alphf, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, $pspgen,
-  $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, $meme_norand, 
-  $streme_pvt, $streme_nmotifs,
+my ($alphabet, $alpha, $alphf, $usedbedfile, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
+  $pspgen, $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, 
+  $meme_norand, $streme_pvt, $streme_nmotifs,
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $centrimo_local, 
   $help);
 my $sequences;
@@ -136,6 +136,7 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'alpha=s'         => \$alpha,
   'alphf=s'         => \$alphf,
+  'usedbedfile'      => \$usedbedfile,
   'dna2rna'         => \$dna2rna,
   'upmotif=s'       => \$upmotif,
   'neg=s'           => \$negfile,
@@ -172,6 +173,9 @@ while ($opts_msg = <$err_tmp>) {
 close($err_tmp);
 
 # test the arguments
+if (defined $usedbedfile) {
+  ;
+}
 if (defined $alpha) {
   if ($alpha =~ m/^(?:RNA|DNA|PROTEIN)$/) {
     $alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));

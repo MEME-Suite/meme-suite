@@ -10,6 +10,7 @@ import au.edu.uq.imb.memesuite.util.FileCoord;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
+import java.lang.*;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -46,10 +47,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public AlphabetDataSource alphabet;
     public SequenceDataSource sequences;
     public SequenceDataSource negSeq;
-    public LociDataSource posLoci;
-    public LociDataSource negLoci;
-    public SequenceInfo posBedGenome;
-    public SequenceInfo negBedGenome;
     public MotifInfo motifs;
     public String disc_mode;
     // universal options
@@ -80,16 +77,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       out.property("sequences", sequences);
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("disc_mode", disc_mode);
-      if (posLoci != null) out.property("bedfile", posLoci);
-      if (posBedGenome != null) {
-        out.property("genome", posBedGenome);
-        out.property("index", posBedGenome);
-      }
-      if (negLoci != null) out.property("controlbedfile", negLoci);
-      if (negBedGenome != null) {
-        out.property("neg_genome", negBedGenome);
-        out.property("neg_index", negBedGenome);
-      }
       out.property("motifs", motifs);
       out.property("dna2rna", dna2rna);
       out.property("minw", minw);
@@ -134,6 +121,9 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (sequences instanceof LociDataSource) {
+        addArgs(args, "-usedbedfile");
+      }
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
       } else {
@@ -185,8 +175,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (alphabet != null) list.add(alphabet);
       list.add(sequences);
       if (negSeq != null) list.add(negSeq);
-      if (posLoci != null) list.add(posLoci);
-      if (negLoci != null) list.add(negLoci);
       if (motifs instanceof MotifDataSource) {
         list.add((MotifDataSource) motifs);
       }
@@ -321,8 +309,11 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the alphabet
     data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
     if (data.alphabet != null) alph = data.alphabet.getAlph();
-    // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    // check the type of the sequences
+    data.sequences = (SequenceDataSource) sequences.getSequences(alph, sequencesName, request, feedback);
+    // if (data.sequences.getSource().equals("BEDFILE")) {
+    //   data.sequences = (LociDataSource)data.sequences;
+    // }
     if (data.sequences != null) {
       if (alph == null) {
         // Get the alphabet from the positive sequences by guessing.

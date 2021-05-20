@@ -40,6 +40,12 @@
     <types>
       <flags>
         <flag>
+          <id>AddingBEDfileoptionshere</id>
+          <tag>-AddingBEDfileoptionshere</tag>
+          <default>false</default>
+          <textDesc>Place holder for bed file option</textDesc>
+        </flag>
+        <flag>
           <id>norc</id>
           <tag>-norc</tag>
           <default>false</default>
