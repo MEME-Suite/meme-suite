@@ -1,0 +1,89 @@
+#
+# xstreme.test
+#
+#use File::Which;
+#my %paths;
+
+my @valgrind = &is_valgrind() ? ("-valgrind") : ();
+
+my %xstreme_ignore = (
+  'text' => [
+   '^#'
+  ],
+  'json' => [
+    'data:(revision|release|version)', 
+    'programs@.*:time'
+  ]
+);
+
+&test('xstreme1', 'DNA xstreme',
+  'xstreme', '',
+  [
+    'common/nrmix.nseqs.100.100bp.seed.1.fa',
+    '-db', 'meme-chip/JASPAR_CORE_2014_vertebrates.meme',
+    '-oc', 'results/xstreme1',
+    '-meme-nmotifs', '3',
+    '-meme-searchsize', '50000',
+    '-meme-p', '4',
+    (@valgrind)
+  ],
+  [
+    {
+      output => 'results/xstreme1/xstreme.html', 
+      reference => make_test_src_path('xstreme/xstreme.html'), 
+      type => 'json', 
+      ignore => $xstreme_ignore{'json'}
+    },
+    {
+      output => 'results/xstreme1/xstreme.tsv', 
+      reference => make_test_src_path('xstreme/xstreme.tsv'), 
+      type => 'text', 
+      ignore => $xstreme_ignore{'text'}
+    },
+    {
+      output => 'results/xstreme1/xstreme.txt', 
+      reference => make_test_src_path('xstreme/xstreme.txt'), 
+      type => 'text', 
+      ignore => $xstreme_ignore{'text'}
+    }
+  ], 
+  'results/xstreme1', 'scripts'
+);
+
+if (&is_comprehensive()) {
+  &test('xstreme2', 'DNA xstreme -xalph -db -bfile -meme-nmotifs -meme-p',
+    'xstreme', '',
+    [
+      'common/dna_with_covalent.fa', 
+      '-meme-nmotifs', '1', 
+      '-meme-p', '4',
+      '-xalph', 'common/dna_with_covalent.alph',
+      '-bfile', 'common/dna_with_covalent.bg',
+      '-db', 'common/Jaspar-subset.meme', 
+      '-db', 'common/dna_with_covalent.meme',
+      '-oc', 'results/xstreme2',
+      (@valgrind)
+    ],
+    [
+      {
+	output => 'results/xstreme2/xstreme.html', 
+	reference => make_test_src_path('xstreme/xstreme_dna_with_covalent.html'), 
+	type => 'json', 
+        ignore => $xstreme_ignore{'json'}
+      },
+      {
+        output => 'results/xstreme2/summary.tsv', 
+        reference => make_test_src_path('xstreme/xstreme_dna_with_covalent.tsv'), 
+        type => 'text', 
+        ignore => $xstreme_ignore{'text'}
+      },
+      {
+        output => 'results/xstreme2/combined.meme', 
+        reference => make_test_src_path('xstreme/xstreme_dna_with_covalent.txt'), 
+        type => 'text', 
+        ignore => $xstreme_ignore{'text'}
+    }
+    ], 
+      'results/xstreme2', 'scripts'
+  );
+}

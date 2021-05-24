@@ -1,0 +1,6 @@
+SEA_RANK	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_QVALUE	SQ_ACC	PGM_EVALUE	PE_ACC	SIM_SOURCE	SIM_MOTIF	MOTIF_URL
+1	1	MEME	UMWUCHUGUAAAUA	MEME-1	UMWUCHUGUAAAUA	14	33	3.47e-002	1	2.40e-009	1	MEME	UMWUCHUGUAAAUA	 
+
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.0 released on Tue Mar 9 17:38:20 2021 -0800
+# The format of this file is described at http://localhost:8080/meme_5.4.0/doc/xstreme-output-format.html
+# xstreme common/Puf3p-200.s -oc results/xstreme3 -verbosity 0 -rna -qthresh 0.5 -meme-evt 0.05 -streme-pvt 0.2 -qthresh 0.5

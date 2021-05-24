@@ -1,0 +1,17 @@
+RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	EVALUE	LOG_EVALUE	QVALUE	LOG_QVALUE
+1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	70	45.75	21	13.73	3.23	6.7	4.78e-10	-21.46	6.21e-9	-18.90	6.21e-9	-18.90
+2	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	46	30.07	9	5.88	4.7	5.9	1.48e-8	-18.03	1.92e-7	-15.46	7.16e-8	-16.45
+3	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	38	24.84	5	3.27	6.5	8	1.65e-8	-17.92	2.15e-7	-15.35	7.16e-8	-16.45
+4	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	33	21.57	3	1.96	8.5	9.1	2.25e-8	-17.61	2.92e-7	-15.05	7.31e-8	-16.43
+5	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	56	36.60	18	11.76	3	6.4	2.52e-7	-15.19	3.27e-6	-12.63	6.55e-7	-14.24
+6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	34	22.22	7	4.58	4.38	9.4	3.30e-6	-12.62	4.29e-5	-10.06	7.15e-6	-11.85
+7	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	56	36.60	25	16.34	2.19	6.4	4.41e-5	-10.03	5.74e-4	-7.46	8.19e-5	-9.41
+8	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	29	18.95	14	9.15	2	7.5	1.02e-2	-4.58	1.33e-1	-2.02	1.66e-2	-4.10
+9	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	45	29.41	28	18.30	1.59	3.4	1.57e-2	-4.15	2.04e-1	-1.59	2.04e-2	-3.89
+10	common/Jaspar-subset.meme	MA0443.1	btd	RRGGGGCGKR	45	29.41	28	18.30	1.59	3.4	1.57e-2	-4.15	2.04e-1	-1.59	2.04e-2	-3.89
+11	common/Jaspar-subset2.meme	MA0039.1	Klf4	WARRGRAAGG	26	16.99	16	10.46	1.59	7.5	6.71e-2	-2.70	8.72e-1	-0.14	7.93e-2	-2.53
+12	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	21	13.73	15	9.80	1.37	2.7	1.88e-1	-1.67	2.44e0	0.89	2.03e-1	-1.59
+
+# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on Apr 13 2021 at 10:11:02
+# The format of this file is described at http://localhost:8080/meme_5.4.0/doc/sea-output-format.html.
+# sea --verbosity 1 --oc results/sea2 --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa --m common/Jaspar-subset.meme --m common/Jaspar-subset2.meme --thresh 10

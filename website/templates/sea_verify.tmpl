@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>SEA verification</title>
+<link href="../css/status.css" rel="stylesheet" type="text/css" />
+<script src="../doc/js/utilities.js"></script>
+<script src="../js/status.js"></script>
+<script>
+var verify = 
+<!--{message}-->
+{
+  "items": [
+    {
+      "type": "sequences",
+      "name": "(Primary) Sequences",
+      "key": "posSeq"
+    },
+    {
+      "type": "sequences",
+      "name": "Control Sequences",
+      "key": "negSeq"
+    },
+    {
+      "type": "flag",
+      "name": "RNA",
+      "key": "rna",
+      "on": "SEA will treat the sequences as single-stranded RNA."
+    },
+    {
+      "type": "range",
+      "name": "Motif Width",
+      "keyLow": "minw",
+      "keyHigh": "maxw",
+      "same": "Exactly !!LOW!! wide.",
+      "low": "At least !!LOW!! wide.",
+      "high": "At most !!HIGH!! wide.",
+      "both": "Between !!LOW!! wide and !!HIGH!! wide (inclusive)."
+    },
+    {
+      "type": "number",
+      "name": "<i>E</i>-value Threshold",
+      "key": "evt",
+      "any": "Searching for motifs with a <i>E</i>-value &lt; !!VALUE!!."
+    },
+    {
+      "type": "count",
+      "name": "Markov order",
+      "key": "order",
+      "any": "Using order = !!VALUE!! for shuffling sequences and creating background model."
+    }
+  ]
+}<!--{/message}-->;
+
+var data = {
+  "when":1381207216291,
+  "expiry": 1381812016291,
+  "description": "This is a test of SEA",
+  "inputs": {
+    "posSeq": {
+      "source": "file",
+      "safe-file": "Klf1.fna",
+      "orig-file": "Klf1.fna",
+      "alphabet": "DNA",
+      "count": 904,
+      "min": 500,
+      "max": 500,
+      "avg": 500.0,
+      "total": 452000
+    },
+    "pvt": 0.05,
+    "nMotifs": 10
+  }
+};
+</script>
+</head>
+<body>
+<!--{title}-->SEA<!--{/title}--> - <!--{subtitle}-->Simple Enrichment Analysis<!--{/subtitle}--><br>
+<!--{logo}-->doc/images/sea_icon.png<!--{/logo}-->: <!--{alt}-->SEA Logo<!--{/alt}--><br>
+<div id="info"></div>
+<script>display_job_information($("info"), verify["items"], data);</script>
+</body>
+</html>
+

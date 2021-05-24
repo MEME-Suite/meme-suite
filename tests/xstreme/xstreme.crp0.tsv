@@ -1,0 +1,8 @@
+SEA_RANK	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_QVALUE	SQ_ACC	PGM_EVALUE	PE_ACC	SIM_SOURCE	SIM_MOTIF	MOTIF_URL
+1	1	STREME	1-AAATTVTTTAVATGTV	STREME-1	AAATTVTTTAVATGTV	16	4	4.54e-001	1	1.25e+000	0	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0481.1 (FOXP1)	http://jaspar2014.genereg.net?ID=MA0481.1&rm=present&collection=CORE
+3	2	STREME	3-AMWGYAYTKMAHRKTRMT	STREME-3	AMWGYAYTKMAHRKTRMT	18	3	4.54e-001	1	1.86e+000	0	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0019.1 (Ddit3::Cebpa)	http://jaspar2014.genereg.net?ID=MA0019.1&rm=present&collection=CORE
+2	3	STREME	5-WTAMGKWATKTWTAATCTTT	STREME-5	WTAMGKWATKTWTAATCTTT	20	2	4.54e-001	1	2.67e+000	0	STREME	5-WTAMGKWATKTWTAATCTTT	 
+
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.0 released on Tue Mar 9 17:38:20 2021 -0800
+# The format of this file is described at http://localhost:8080/meme_5.4.0/doc/xstreme-output-format.html
+# xstreme common/crp0.s -oc results/xstreme1 -verbosity 0 -db meme-chip/JASPAR_CORE_2014_vertebrates.meme -minw 16 -maxw 20 -qthresh 0.5

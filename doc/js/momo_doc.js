@@ -1,0 +1,1 @@
+../../etc/momo_doc.js
