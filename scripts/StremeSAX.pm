@@ -21,6 +21,7 @@ my $allowed_sym_re = qr/[!-~]/; # Allow all visible ASCII
 my $sym_re = qr/^($allowed_sym_re)$/;
 my $syms_re = qr/^($allowed_sym_re+)$/;
 my $sym_id_re = qr/^([a-zA-Z]|n[0-9]|x[a-zA-Z0-9]{2})$/;
+my $num_list_re = qr/^\s*((\d+\s+)*(\d+))\s*$/;
 
 my $ST_IN_MOTIF = [
   {ELE => 'pos', RPT => $RPT_ALO, ATRS => [\&_get_alphabet_atrs]}
@@ -44,9 +45,15 @@ my $ST_IN_MOTIFS = [
       {ATR => 'test_neg_count', VAL => $int_re},
       {ATR => 'test_log_pvalue', VAL => $num_re},
       {ATR => 'test_pvalue', VAL => $num_re},
+      {ATR => 'test_log_evalue', VAL => $num_re},
+      {ATR => 'test_evalue', VAL => $num_re},
       {ATR => 'test_dtc', VAL => $num_re},
       {ATR => 'test_bernoulli', VAL => $num_re},
-      {ATR => 'elapsed_time', VAL => $num_re}
+      {ATR => 'elapsed_time', VAL => $num_re},
+      {ATR => 'total_sites', OPT => $int_re},
+      {ATR => 'site_distr', OPT => $num_list_re},
+      {ATR => 'max_sites', OPT => $int_re},
+      {ATR => 'site_hist', OPT => $num_list_re}
     ]
   }
 ];
@@ -56,6 +63,7 @@ my $ST_IN_MODEL = [
   {ELE => 'train_positives', ATRS => [
       {ATR => 'count', VAL => $int_re},
       {ATR => 'positions', VAL => $int_re},
+      {ATR => 'maxlen', OPT => $int_re},
       {ATR => 'file'}
     ]},
   {ELE => 'train_negatives', ATRS => [
@@ -82,7 +90,9 @@ my $ST_IN_MODEL = [
       {ATR => 'order', VAL => $pos_int_trim_re}
     ]),
   {ELE => 'stop', ATRS => [
-      {ATR => 'pvt', OPT => \&_value_pvalue}, 
+      #{ATR => 'pvt', OPT => \&_value_pvalue}, 
+      {ATR => 'thresh_type', OPT => $trim_re}, 
+      {ATR => 'thresh', OPT => \&_value_evalue}, 
       {ATR => 'nmotifs', OPT => $int_re}, 
       {ATR => 'time', OPT => $num_trim_re}
   ]},
@@ -106,6 +116,7 @@ my $ST_IN_MODEL = [
   {ELE => 'cand', VAL => \&_value_yesno},
   {ELE => 'experimental', VAL => \&_value_yesno},
   {ELE => 'totallength', VAL => $pos_int_trim_re},
+  {ELE => 'align', VAL => $trim_re},
   {ELE => 'host', VAL => $trim_re},
   {ELE => 'description', RPT => $RPT_OPT, VAL => qr/^([\S\s]*)$/}
 ];

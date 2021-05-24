@@ -92,6 +92,11 @@ foreach my $obj (@objfuns) {
 	  reference => make_test_src_path($reference_root.'.html'),
 	  type => 'json',
 	  ignore => $streme_ignore{'json'}
+	},
+	{
+	  output => 'results/streme'.$counter.'/sequences.tsv',
+	  reference => make_test_src_path($reference_root.'.sequences.tsv'),
+	  type => 'text', ignore => ['^#']
 	}
       ],
       catdir('results', 'streme' . $counter), $bin

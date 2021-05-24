@@ -4434,8 +4434,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -6298,7 +6297,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -6342,7 +6340,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

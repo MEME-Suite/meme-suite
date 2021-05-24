@@ -1,10 +1,10 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
+MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
-To get a copy of the MEME Suite software please access http://meme-suite.org.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
+To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
 
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, preprint, Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.072 C 0.0288 D 0.0686 E 0.0775 F 0.0432 G 0.0576 H 0.0255 I 0.0476 K 0.0863 L 0.0874 M 0.0177 N 0.0532 P 0.0321 Q 0.0288 R 0.031 S 0.0587 T 0.0476 V 0.0698 W 0.0167 Y 0.0498 
 
 MOTIF 1-AGTWYALAK STREME-1
-letter-probability matrix: alength= 20 w= 9 nsites= 3 P= 1.0e+000
+letter-probability matrix: alength= 20 w= 9 nsites= 3 S= 8.3e-002
  0.937560 0.001939 0.004618 0.005214 0.002907 0.003874 0.001716 0.003204 0.005809 0.005883 0.001194 0.003576 0.002162 0.001939 0.002088 0.003948 0.003204 0.004693 0.001120 0.003353
  0.004842 0.001939 0.004618 0.005214 0.002907 0.936593 0.001716 0.003204 0.005809 0.005883 0.001194 0.003576 0.002162 0.001939 0.002088 0.003948 0.003204 0.004693 0.001120 0.003353
  0.004842 0.001939 0.004618 0.005214 0.002907 0.003874 0.001716 0.003204 0.005809 0.005883 0.001194 0.003576 0.002162 0.001939 0.002088 0.003948 0.935923 0.004693 0.001120 0.003353
@@ -40,7 +40,7 @@ letter-probability matrix: alength= 20 w= 9 nsites= 3 P= 1.0e+000
  0.004842 0.001939 0.004618 0.005214 0.002907 0.003874 0.001716 0.003204 0.472168 0.005883 0.467554 0.003576 0.002162 0.001939 0.002088 0.003948 0.003204 0.004693 0.001120 0.003353
 
 MOTIF 2-YPEGDLEIL STREME-2
-letter-probability matrix: alength= 20 w= 9 nsites= 3 P= 1.0e+000
+letter-probability matrix: alength= 20 w= 9 nsites= 3 S= 8.3e-002
  0.004842 0.001939 0.004618 0.005214 0.002907 0.003874 0.001716 0.003204 0.005809 0.005883 0.001194 0.003576 0.002162 0.001939 0.002088 0.003948 0.469563 0.004693 0.001120 0.469712
  0.004842 0.001939 0.004618 0.005214 0.002907 0.003874 0.001716 0.003204 0.005809 0.005883 0.467554 0.003576 0.468521 0.001939 0.002088 0.003948 0.003204 0.004693 0.001120 0.003353
  0.004842 0.001939 0.004618 0.937932 0.002907 0.003874 0.001716 0.003204 0.005809 0.005883 0.001194 0.003576 0.002162 0.001939 0.002088 0.003948 0.003204 0.004693 0.001120 0.003353
@@ -54,9 +54,9 @@ letter-probability matrix: alength= 20 w= 9 nsites= 3 P= 1.0e+000
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/lipocalin.s -oc results/streme6 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -protein -maxw 20 -verbosity 1
+COMMAND:	streme -p common/lipocalin.s -oc results/streme6 -objfun de -order 1 -nmotifs 2 -protein -maxw 20 -hofract 0.2 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.06 seconds
+FINALTIME:	0.14 seconds
 ********************************************************************************

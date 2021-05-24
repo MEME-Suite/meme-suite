@@ -458,6 +458,6 @@ TTTTYTTTTYTTTYW	MEME-1	7	107652926	107652940	-	9.18667	9.91e-05	0.0767	TTTGTACTT
 TTTTYTTTTYTTTYW	MEME-1	6	28758276	28758290	-	9.17333	9.96e-05	0.0768	TTTTTTTTCTTTCTT
 TTTTYTTTTYTTTYW	MEME-1	4	164201733	164201747	+	9.17333	9.96e-05	0.0768	TTTTTTTGGTTGGCA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 20 2021 at 11:57:50
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 23 2021 at 09:19:18
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa

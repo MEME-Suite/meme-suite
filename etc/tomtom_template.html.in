@@ -7,6 +7,7 @@
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="tomtom_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="delay_draw.js"></script>
     <script src="motif_logo.js"></script>
@@ -19,22 +20,22 @@
     <div id="grey_out_page" class="grey_background" style="display:none;"></div>
     <!-- {{{ help topics -->
     <div class="pop_content" id="pop_results_tsv">
-      <script>print_doc("pop_results_tsv", "tomtom-results-tsv");</script>
+      <script>print_doc("pop_results_tsv", "tomtom", "tomtom-results-tsv");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_db">
-      <script>print_doc_para("pop_query_db", "motif-db", "the query motif(s). Tomtom removes the '.meme' file name extension, if present.");</script>
+      <script>print_doc_para("pop_query_db", "shared", "motif-db", "the query motif(s). Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_query_name">
-      <script>print_doc_para("pop_query_name", "motif-id", "query");</script>
+      <script>print_doc_para("pop_query_name", "shared", "motif-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_query_alt">
-      <script>print_doc_para("pop_query_alt", "motif-alt-id", "query");</script>
+      <script>print_doc_para("pop_query_alt", "shared", "motif-alt-id", "query");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -44,7 +45,7 @@
     </div>
 
     <div class="pop_content" id="pop_motif_consensus">
-      <script>print_doc("pop_motif_consensus", "motif-consensus");</script>
+      <script>print_doc("pop_motif_consensus", "shared", "motif-consensus");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -65,7 +66,7 @@
     </div>
 
     <div class="pop_content" id="pop_db_name">
-      <script>print_doc_para("pop_db_name", "motif-db", "target motifs. Tomtom removes the '.meme' file name extension, if present.");</script>
+      <script>print_doc_para("pop_db_name", "shared", "motif-db", "target motifs. Tomtom removes the '.meme' file name extension, if present.");</script>
     <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -92,37 +93,37 @@
     </div>
     
     <div class="pop_content" id="pop_match_db">
-      <script>print_doc_para("pop_match_db", "motif-db", "the matched motif. Tomtom removes the '.meme' file name extension, if present.");</script>
+      <script>print_doc_para("pop_match_db", "shared", "motif-db", "the matched motif. Tomtom removes the '.meme' file name extension, if present.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_pvalue">
-      <script>print_doc_para("pop_match_pvalue", "tomtom-p-value");</script>
+      <script>print_doc_para("pop_match_pvalue", "tomtom", "tomtom-p-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_evalue">
-      <script>print_doc_para("pop_match_evalue", "tomtom-E-value");</script>
+      <script>print_doc_para("pop_match_evalue", "tomtom", "tomtom-E-value");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_qvalue">
-      <script>print_doc_para("pop_match_qvalue", "bh-q-value");</script>
+      <script>print_doc_para("pop_match_qvalue", "shared", "bh-q-value", "Tomtom");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_overlap">
-      <script>print_doc_para("pop_match_overlap", "tomtom-overlap");</script>
+      <script>print_doc_para("pop_match_overlap", "tomtom", "tomtom-overlap");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_offset">
-      <script>print_doc_para("pop_match_offset", "tomtom-offset");</script>
+      <script>print_doc_para("pop_match_offset", "tomtom", "tomtom-offset");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
     <div class="pop_content" id="pop_match_orientation">
-      <script>print_doc_para("pop_match_orientation", "tomtom-orientation", "<br>A value of 'Normal' means that the target motif is as it appears in the database. A value of 'Reverse Complement' means that the reverse complement of the target motif is shown.");</script>
+      <script>print_doc_para("pop_match_orientation", "tomtom", "tomtom-orientation", "<br>A value of 'Normal' means that the target motif is as it appears in the database. A value of 'Reverse Complement' means that the reverse complement of the target motif is shown.");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     
@@ -175,11 +176,11 @@
     </div>
 
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -270,7 +271,7 @@
         class="jump" href="#matches">Matches</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#settings">Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump" href="tomtom.tsv">Results in TSV Format</a>&nbsp;<span id="results_tsv"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+        class="jump" href="tomtom.tsv">Results in TSV Format</a>&nbsp;<span id="results_tsv"></span>
           &nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="tomtom.xml">Results in XML Format</a>
       <script>

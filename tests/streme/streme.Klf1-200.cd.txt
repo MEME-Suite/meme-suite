@@ -1,10 +1,10 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
+MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
-To get a copy of the MEME Suite software please access http://meme-suite.org.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
+To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
 
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, preprint, Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.256 C 0.244 G 0.244 T 0.256 
 
 MOTIF 1-ACACCCAGHT STREME-1
-letter-probability matrix: alength= 4 w= 10 nsites= 133 P= 7.2e-002
+letter-probability matrix: alength= 4 w= 10 nsites= 133 E= 1.4e-001
  0.741911 0.107515 0.000082 0.150493
  0.075289 0.799657 0.124968 0.000086
  0.662191 0.000082 0.273181 0.064546
@@ -41,7 +41,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 133 P= 7.2e-002
  0.217998 0.189205 0.131190 0.461607
 
 MOTIF 2-CAGCTCTTGT STREME-2
-letter-probability matrix: alength= 4 w= 10 nsites= 129 P= 1.7e-001
+letter-probability matrix: alength= 4 w= 10 nsites= 129 E= 3.4e-001
  0.000083 0.811983 0.135692 0.052242
  0.756804 0.106987 0.020943 0.115267
  0.057981 0.076882 0.687714 0.177423
@@ -60,5 +60,5 @@ COMMAND:	streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -ma
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.84 seconds
+FINALTIME:	0.91 seconds
 ********************************************************************************

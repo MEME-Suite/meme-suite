@@ -494,6 +494,7 @@ void output_tp_fp_sequences(
   if (first_motif) {
     const char *MOTIF_DB = "motif_DB";
     const char *MOTIF_ID = "motif_ID";
+    const char *MOTIF_ALT_ID = "motif_ALT_ID";
     const char *SEQ_ID = "seq_ID";
     const char *FASTA_SCORE = "FASTA_score"; 
     const char *PWM_SCORE = "PWM_score";
@@ -503,6 +504,7 @@ void output_tp_fp_sequences(
     ARRAYLST_T *headers = arraylst_create();
     arraylst_add((char *)MOTIF_DB, headers);
     arraylst_add((char *)MOTIF_ID, headers);
+    arraylst_add((char *)MOTIF_ALT_ID, headers);
     arraylst_add((char *)SEQ_ID, headers);
     if (pos_fasta) {
       arraylst_add((char *)FASTA_SCORE, headers);
@@ -542,9 +544,10 @@ void output_tp_fp_sequences(
     if (class_pos) {
       n_found++;
       if (!first_motif && n_found==1) seqwr("#\n");
-      seqwr("%s\t%s\t%s\t%.6g\t%.6g\t%s\n",
+      seqwr("%s\t%s\t%s\t%s\t%.6g\t%.6g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
+	get_motif_id2(result->motif) ? get_motif_id2(result->motif) : "",
 	get_seq_name(sequences[rankings[i]->seq_idx]),
 	p_score,
 	tp_score,
@@ -855,6 +858,7 @@ void ame_getopt(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
+    {"motif", REQUIRED_VALUE},
     {"inc", REQUIRED_VALUE},
     {"exc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
@@ -892,7 +896,7 @@ void ame_getopt(int argc, char *argv[]) {
   //simple_getopt will return 0 when there are no more options to parse
   while(simple_getopt(&option_name, &option_value, &option_index) > 0) {
     if (options.verbose >= HIGHER_VERBOSE) {
-      fprintf(stderr, "ame Option: %s - %s\n",option_name, option_value);
+      fprintf(stderr, "AME Option: %s - %s\n", option_name, option_value);
     }
     if (strcmp(option_name, "xalph") == 0) {
       options.alph_file = option_value;
@@ -912,7 +916,7 @@ void ame_getopt(int argc, char *argv[]) {
     } else if (strcmp(option_name, "motif-pseudo") == 0
       || strcmp(option_name, "pseudocount") == 0) {
       options.pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "inc") == 0) {
+    } else if (strcmp(option_name, "inc") == 0 || strcmp(option_name, "motif") == 0) {
      arraylst_add(option_value, options.include_patterns);
     } else if (strcmp(option_name, "exc") == 0) {
      arraylst_add(option_value, options.exclude_patterns);

@@ -50,20 +50,20 @@ function get_tomtom_doc_text(doc_type, extra) {
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-          <tr> <td>1</td> <td>Query_ID</td> <td> ` + get_shared_doc_text('motif-id', 'query') + `</td> </tr>
-          <tr> <td>2</td> <td>Target_ID</td> <td> ` + get_shared_doc_text('motif-id', 'target') + `</td> </tr>
-          <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_tomtom_doc_text('tomtom-offset') + `</td> </tr>
-          <tr> <td>4</td> <td>p-value</td> <td> ` + get_tomtom_doc_text('tomtom-p-value') + `</td> </tr>
-          <tr> <td>5</td> <td>E-value</td> <td> ` + get_tomtom_doc_text('tomtom-E-value') + `</td> </tr>
-          <tr> <td>6</td> <td>q-value</td> <td> ` + get_shared_doc_text('bh-q-value', 'Tomtom') + `</td> </tr>
-          <tr> <td>7</td> <td>Overlap</td> <td> ` + get_tomtom_doc_text('tomtom-overlap') + `</td> </tr>
+          <tr> <td>1</td> <td>Query_ID</td> <td> ` + get_doc_text('shared', 'motif-id', 'query') + `</td> </tr>
+          <tr> <td>2</td> <td>Target_ID</td> <td> ` + get_doc_text('shared', 'motif-id', 'target') + `</td> </tr>
+          <tr> <td>3</td> <td>Optimal_offset</td> <td> ` + get_doc_text('tomtom', 'tomtom-offset') + `</td> </tr>
+          <tr> <td>4</td> <td>p-value</td> <td> ` + get_doc_text('tomtom', 'tomtom-p-value') + `</td> </tr>
+          <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('tomtom', 'tomtom-E-value') + `</td> </tr>
+          <tr> <td>6</td> <td>q-value</td> <td> ` + get_doc_text('shared', 'bh-q-value', 'Tomtom') + `</td> </tr>
+          <tr> <td>7</td> <td>Overlap</td> <td> ` + get_doc_text('tomtom', 'tomtom-overlap') + `</td> </tr>
           <tr> <td>8</td> <td>Query_consensus</td> <td>A consensus sequence
                 computed from the letter frequencies in the query motif
                 (as described <a href="#consensus_doc">below</a>).</td> </tr>
           <tr> <td>9</td> <td>Target_consensus</td> <td>A consensus sequence
                 computed from the letter frequencies in the target motif
                 (as described <a href="#consensus_doc">below</a>).</td> </tr>
-          <tr> <td>10</td> <td>Orientation</td> <td> ` + get_tomtom_doc_text('tomtom-orientation', "<br>A value of '+' means that the target motif is as it appears in the database. A value of '-' means that the reverse complement of the target motif is shown.") + `</td> </tr>
+          <tr> <td>10</td> <td>Orientation</td> <td> ` + get_doc_text('tomtom', 'tomtom-orientation', "<br>A value of '+' means that the target motif is as it appears in the database. A value of '-' means that the reverse complement of the target motif is shown.") + `</td> </tr>
         </table>
       `);
     default:

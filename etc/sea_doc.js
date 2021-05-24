@@ -1,47 +1,6 @@
 //
 // sea_doc.js
 //
-// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
-// Easier to read and update than the more flexible approach in shared-doc.js.
-//
-function print_sea_doc(id, doc_type) {
-  var html;
-  switch (doc_type) {
-    case 'sea-tsv-description':
-      html = `
-        <p>
-          SEA outputs a tab-separated values (TSV) file ('sea.tsv') that
-          contains one line for each motif found to be significantly enriched,
-          sorted in order of decreasing statistical significance.
-          The first line in the file contains the (tab-separated) names of the fields.
-          Your command line is given at the end of the TSV file in a comment
-          line starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-        </p>
-        <table class="dark" style="width:100%" border=1>
-          <tr><th>field</th><th>name</th><th>contents</th><tr>
-          <tr><td>1</td><td>RANK</td><td> ` + get_sea_doc_text('sea-rank') + `</td></tr>
-          <tr><td>2</td><td>DB</td><td> ` + get_doc_text('motif-db', 'the motif.') + `</td></tr>
-          <tr><td>3</td><td>ID</td><td> ` + get_doc_text('motif-id') + `</td></tr>
-          <tr><td>4</td><td>ALT_ID</td><td> ` + get_doc_text('motif-alt-id') + `</td></tr>
-          <tr><td>5</td><td>CONSENSUS</td><td> ` + get_doc_text('motif-cons') + `</td></tr>
-          <tr><td>6</td><td>TP</td><td> ` + get_sea_doc_text('sea-tp') + `</td><tr>
-          <tr><td>7</td><td>TP%</td><td> ` + get_sea_doc_text('sea-tp%') + `</td><tr>
-          <tr><td>8</td><td>FP</td><td> ` + get_sea_doc_text('sea-fp') + `</td><tr>
-          <tr><td>9</td><td>FP%</td><td> ` + get_sea_doc_text('sea-fp%') + `</td><tr>
-          <tr><td>10</td><td>ENR_RATIO</td><td> ` + get_sea_doc_text('sea-enr_ratio') + `</td><tr>
-          <tr><td>11</td><td>SCORE_THR</td><td> ` + get_sea_doc_text('sea-score_thr') + `</td><tr>
-          <tr><td>12</td><td>PVALUE</td><td> ` + get_sea_doc_text('sea-pvalue') + `</td></tr>
-          <tr><td>13</td><td>LOG10_PVALUE</td><td> ` + get_sea_doc_text('sea-log10_pvalue') + `</td></tr>
-          <tr><td>16</td><td>EVALUE</td> <td> ` + get_sea_doc_text('sea-evalue') + `</td></tr>
-          <tr><td>17</td><td>LOG10_EVALUE</td><td> ` + get_sea_doc_text('sea-log10_evalue') + `</td></tr>
-          <tr><td>18</td><td>QVALUE</td> <td> ` + get_doc_text('bh-q-value', 'SEA') + `</td></tr>
-        </table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-  }
-} // print_sea_doc
 
 //
 // Function to return the HTML text of a given type.
@@ -50,9 +9,7 @@ function print_sea_doc(id, doc_type) {
 // to prevent duplication of documentation.
 //
 function get_sea_doc_text(doc_type, extra) {
-  var html;
   if (extra == undefined) {extra = ""};
-
   switch (doc_type) {
     // SEA output fields
     case 'sea-rank':
@@ -92,24 +49,30 @@ function get_sea_doc_text(doc_type, extra) {
     case 'sea-enr_ratio':
       return(`
         The relative enrichment ratio of the motif in the primary vs. control sequences, defined as
-        (TP/NPOS) / (FP/NNEG), where NPOS is the numbr of primary sequences in the input, and NNEG is the
-        number of control sequences in the input. If FP is zero, the value of ratio is shown as 'inf'.
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;Ratio = ((TP+1)/(NPOS+1)) / ((FP+1)/(NNEG+1)), 
+        <br>where NPOS is the number of primary sequences in the input, and NNEG is the
+        number of control sequences in the input.
       `);
     case 'sea-score_thr':
       return(`
 	The match score threshold giving the optimal <i>p</i>-value.
         This is the score threshold used by SEA to determine the values of "TP" and "FP".
-        SEA uses the hold-out sequence set to determine the score threshold.
+        SEA uses the hold-out sequence set to determine the score threshold unless there
+	are too few sequences in the input.
       `);
     case 'sea-pvalue':
       return(`
-        The optimal enrichment <i>p</i>-value of the motif according to the statistical test;
-        not adjusted for multiple tests.  SEA uses the main sequence set (non-hold-out) 
-        to determine the <i>p</i>-value.
+        The optimal enrichment <i>p</i>-value of the motif according to the statistical test.
+        Not adjusted for the number of motifs. 
+        <br><br>
+	If there are too few sequences in the input to create a hold-out sequence set,
+	motifs with the same values of TP and FP can have different <i>p</i>-values.
+	This is because a variable correction has been applied to adjust for testing 
+	multiple score thresholds.
       `);
-    case 'sea-log10_pvalue':
+    case 'sea-log_pvalue':
       return(`
-	The base-10 logarithm of PVALUE.
+	The logarithm of PVALUE.
       `);
     case 'sea-evalue':
       return(`
@@ -117,19 +80,74 @@ function get_sea_doc_text(doc_type, extra) {
         primary sequences as this one.  The <i>E</i>-value is the <i>p</i>-value
         multiplied by the number of motifs in the motif file(s).
       `);
-    case 'sea-log10_evalue':
+    case 'sea-log_evalue':
       return(`
-	The base-10 logarithm of EVALUE.
+	The logarithm of EVALUE.
       `);
+    case 'sea-qvalue':
+      return(
+        get_doc_text('shared', 'bh-q-value', 'SEA', 'motif') + `
+        <br><br><b>Note: </b>Motif q-values smaller than the smallest positive double precision
+        number (about 2.2e-308) have been replaced by the motif <i>E</i>-value.
+      `);
+    case 'sea-log_qvalue':
+      return(`
+	The logarithm of QVALUE.
+      `);
+    case 'sea-tsv-description':
+      return(`
+        <p>
+          SEA outputs a tab-separated values (TSV) file ('sea.tsv') that
+          contains one line for each motif found to be significantly enriched,
+          sorted in order of decreasing statistical significance.
+          The first line in the file contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the TSV file in a comment
+          line starting with the character '#'.
+          The names and meanings of each of the fields are described in the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr><th>field</th><th>name</th><th>contents</th><tr>
+          <tr><td>1</td><td>RANK</td><td> ` + get_doc_text('sea', 'sea-rank') + `</td></tr>
+          <tr><td>2</td><td>DB</td><td> ` + get_doc_text('shared', 'motif-db', 'the motif.') + `</td></tr>
+          <tr><td>3</td><td>ID</td><td> ` + get_doc_text('shared', 'motif-id') + `</td></tr>
+          <tr><td>4</td><td>ALT_ID</td><td> ` + get_doc_text('shared', 'motif-alt-id') + `</td></tr>
+          <tr><td>5</td><td>CONSENSUS</td><td> ` + get_doc_text('shared', 'motif-cons') + `</td></tr>
+          <tr><td>6</td><td>TP</td><td> ` + get_doc_text('sea', 'sea-tp') + `</td><tr>
+          <tr><td>7</td><td>TP%</td><td> ` + get_doc_text('sea', 'sea-tp%') + `</td><tr>
+          <tr><td>8</td><td>FP</td><td> ` + get_doc_text('sea', 'sea-fp') + `</td><tr>
+          <tr><td>9</td><td>FP%</td><td> ` + get_doc_text('sea', 'sea-fp%') + `</td><tr>
+          <tr><td>10</td><td>ENR_RATIO</td><td> ` + get_doc_text('sea', 'sea-enr_ratio') + `</td><tr>
+          <tr><td>11</td><td>SCORE_THR</td><td> ` + get_doc_text('sea', 'sea-score_thr') + `</td><tr>
+          <tr><td>12</td><td>PVALUE</td><td> ` + get_doc_text('sea', 'sea-pvalue') + `</td></tr>
+          <tr><td>13</td><td>LOG_PVALUE</td><td> ` + get_doc_text('sea', 'sea-log_pvalue') + `</td></tr>
+          <tr><td>16</td><td>EVALUE</td> <td> ` + get_doc_text('sea', 'sea-evalue') + `</td></tr>
+          <tr><td>17</td><td>LOG_EVALUE</td><td> ` + get_doc_text('sea', 'sea-log_evalue') + `</td></tr>
+          <tr><td>18</td><td>QVALUE</td> <td> ` + get_doc_text('sea', 'sea-qvalue') + `</td></tr>
+          <tr><td>18</td><td>LOG_QVALUE</td> <td> ` + get_doc_text('sea', 'sea-log_qvalue', 'SEA') + `</td></tr>
+        </table>
+      `);
+    case 'sea-sequences-tsv':
+      return(`
+        <p>SEA outputs a tab-separated values (TSV) file ('sequences.tsv') containing one line for
+        each sequence with a site whose score passes the motif's score threshold for each enriched motif 
+        reported by SEA.
+        The lines are grouped by motif, and groups are separated by a line
+        starting with the character "#".
+        The first line in the file contains the (tab-separated) names of the fields.
+        The names and meanings of each of the fields are described in the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
+          <tr> <td>1</td> <td>motif_DB</td> <td>` + get_doc_text('shared', 'motif-db', 'the motif.') + `</td> </tr>
+          <tr> <td>2</td> <td>motif_ID</td> <td>` + get_doc_text('shared', 'motif-id') + `</td> </tr>
+          <tr> <td>3</td> <td>motif_ALT_ID</td> <td>` + get_doc_text('shared', 'motif-alt-id') + `</td> </tr>
+          <tr> <td>4</td> <td>seq_ID</td> <td>The ID of the sequence.</td> </tr>
+          <tr> <td>5</td> <td>seq_Score</td> <td>` + get_doc_text('shared', 'motif-match-score', '', 'The seq_Score of a sequence is its maximum motif match score over all sequence positions.') + `</td> </tr>
+          <tr> <td>6</td> <td>seq_Class</td> <td>Whether the sequence is a true positive, 'tp', or a false positive, 'fp'.</td> </tr>
+          <tr> <td>7</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
+        </table>
+      `);
+    default:
+      return("Error--Unrecognized sea_doc_type: " + doc_type);
   }
 } // get_sea_doc_text
-
-//
-// Function to replace the innerHTML of element "id" with an HTML paragraph
-// containing the text for 'doc_type', which is known to function get_sea_doc_text.
-// This function can be used in help pop-ups.
-//
-function print_sea_doc_para(id, doc_type, extra) {
-  html = `<p>` + get_sea_doc_text(doc_type, extra) + `</p>`;
-  document.getElementById(id).insertAdjacentHTML('beforeend', html);
-} // print_doc_para

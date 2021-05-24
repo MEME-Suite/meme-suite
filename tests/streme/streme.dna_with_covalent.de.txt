@@ -1,10 +1,10 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.0 (Release date: Fri Jan 1 18:25:37 2021 -0800)
+MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
 
-For further information on how to interpret please access http://localhost:8080/meme_5.3.0.
-To get a copy of the MEME Suite software please access http://meme-suite.org.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
+To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
 
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, preprint, Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -55,7 +55,7 @@ Background letter frequencies
 A 0.24 C 0.244 G 0.244 T 0.24 c 4.3e-08 f 4.3e-08 h 0.000222 m 0.0156 1 0.0156 2 0.000222 3 4.3e-08 4 4.3e-08 
 
 MOTIF 1-1CCATCTTRKWW STREME-1
-letter-probability matrix: alength= 12 w= 12 nsites= 222 P= 7.4e-011
+letter-probability matrix: alength= 12 w= 12 nsites= 222 E= 1.5e-010
  0.167896 0.000184 0.278310 0.018064 0.000000 0.000000 0.000000 0.000012 0.530297 0.005236 0.000000 0.000000
  0.000181 0.978485 0.000184 0.010653 0.000000 0.000000 0.000000 0.000012 0.010484 0.000000 0.000000 0.000000
  0.005417 0.973249 0.000184 0.015889 0.000000 0.000000 0.000000 0.000012 0.005248 0.000000 0.000000 0.000000
@@ -70,7 +70,7 @@ letter-probability matrix: alength= 12 w= 12 nsites= 222 P= 7.4e-011
  0.568900 0.010657 0.031612 0.388808 0.000000 0.000000 0.000000 0.000012 0.000012 0.000000 0.000000 0.000000
 
 MOTIF 2-AAKAWAWAD STREME-2
-letter-probability matrix: alength= 12 w= 9 nsites= 1040 P= 4.1e-010
+letter-probability matrix: alength= 12 w= 9 nsites= 1040 E= 8.3e-010
  0.882351 0.000084 0.000084 0.117471 0.000000 0.000000 0.000000 0.000005 0.000005 0.000000 0.000000 0.000000
  0.992599 0.000084 0.000084 0.002462 0.000000 0.000000 0.000000 0.000005 0.004765 0.000000 0.000000 0.000000
  0.063218 0.082321 0.358054 0.496396 0.000000 0.000000 0.000000 0.000005 0.000005 0.000000 0.000000 0.000000
@@ -84,9 +84,9 @@ letter-probability matrix: alength= 12 w= 9 nsites= 1040 P= 4.1e-010
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/dna_with_covalent.fa -oc results/streme8 -objfun de -hofract 0.2 -order 1 -nmotifs 2 -alph common/dna_with_covalent.alph -nmotifs 2 -verbosity 1
+COMMAND:	streme -p common/dna_with_covalent.fa -oc results/streme8 -objfun de -order 1 -nmotifs 2 -alph common/dna_with_covalent.alph -nmotifs 2 -hofract 0.2 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	23.50 seconds
+FINALTIME:	22.78 seconds
 ********************************************************************************

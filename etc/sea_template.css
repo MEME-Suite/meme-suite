@@ -41,6 +41,14 @@ table.other .col_b {
   display: none;
 }
 
+/* program settings */
+span.strand_none, span.strand_given, span.strand_both {
+  display: none;
+}
+td.none span.strand_none, td.given span.strand_given, td.both span.strand_both {
+  display: inline;
+}
+
 div.pop_content {
   position:absolute;
   z-index:1;
@@ -53,4 +61,9 @@ div.pop_content {
   border-width: 3px;
   border-color: #AA2244;
   display:none;
+}
+
+/* For hiding results columns */
+th.hide_col, td.hide_col {
+  display: none;
 }

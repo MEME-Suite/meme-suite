@@ -50,19 +50,19 @@ function get_mcast_doc_text(doc_type, extra) {
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>pattern_name</td> <td>A unique name that MCAST generates for the match. </td> </tr>
-          <tr> <td>2</td> <td>sequence_name</td> <td> ` + get_shared_doc_text('sequence-id') + ` --OR-- the `
-            + get_shared_doc_text('sequence-name') + `</td> </tr>
-          <tr> <td>3</td> <td>start</td> <td> ` + get_shared_doc_text('match-start-seq', 'matched sequence region') + ` --OR-- `
-            + get_shared_doc_text('match-start-genomic', 'motif occurrence')
-            + get_shared_doc_text('parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
-          <tr> <td>4</td> <td>stop</td> <td> ` + get_shared_doc_text('match-stop-seq', 'matched sequence region') + ` --OR-- `
-            + get_shared_doc_text('match-stop-genomic', 'motif occurrence')
-            + get_shared_doc_text('parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
-          <tr> <td>5</td> <td>score</td> <td> ` + get_mcast_doc_text('mcast-cluster-score') + ` </td> </tr>
-          <tr> <td>6</td> <td>p-value</td> <td> ` + get_mcast_doc_text('mcast-cluster-p-value') + ` </td> </tr>
-          <tr> <td>7</td> <td>E-value</td> <td> ` + get_mcast_doc_text('mcast-cluster-E-value') + ` </td> </tr>
-          <tr> <td>8</td> <td>q-value</td> <td> ` + get_shared_doc_text('bh-q-value', 'MCAST') + `
-            <b>Note:</b> This column is empty if you used the <code>--text</code> switch.</td> </tr>
+          <tr> <td>2</td> <td>sequence_name</td> <td> ` + get_doc_text('shared', 'sequence-id') + ` --OR-- the `
+            + get_doc_text('shared', 'sequence-name') + `</td> </tr>
+          <tr> <td>3</td> <td>start</td> <td> ` + get_doc_text('shared', 'match-start-seq', 'matched sequence region') + ` --OR-- `
+            + get_doc_text('shared', 'match-start-genomic', 'motif occurrence')
+            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
+          <tr> <td>4</td> <td>stop</td> <td> ` + get_doc_text('shared', 'match-stop-seq', 'matched sequence region') + ` --OR-- `
+            + get_doc_text('shared', 'match-stop-genomic', 'motif occurrence')
+            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
+          <tr> <td>5</td> <td>score</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-score') + ` </td> </tr>
+          <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-p-value') + ` </td> </tr>
+          <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-E-value') + ` </td> </tr>
+          <tr> <td>8</td> <td>q-value</td> <td> ` + get_doc_text('shared', 'bh-q-value', 'MCAST') + `
+          <br><br><b>Note:</b> This column is empty if you used the <code>--text</code> switch.</td> </tr>
           <tr> <td>9</td> <td>sequence</td> <td>The region of the sequence matched to the motif cluster.</td> </tr>
         </table>
       `);

@@ -147,7 +147,7 @@
             "re": 15.6,
             "llr": 1662,
             "bt": 11.6444,
-            "time": 94.475755,
+            "time": 83.234788,
             "psm": [
               [-509, -78, -1391, 191], [-92, -1391, -103, 175], 
               [23, -542, -1391, 173], [-119, -142, -67, 149], 
@@ -187,7 +187,7 @@
             "re": 14.7,
             "llr": 2135,
             "bt": 12.0454,
-            "time": 186.613896,
+            "time": 164.519337,
             "psm": [
               [-2, -17, 38, -37], [152, -217, 11, -1436], 
               [-1436, -1436, -1436, 217], [-1436, -1436, 183, -396], 
@@ -219,7 +219,7 @@
             "re": 12.9,
             "llr": 2905,
             "bt": 11.2494,
-            "time": 291.291537,
+            "time": 236.814312,
             "psm": [
               [-178, 3, 86, -61], [-208, 140, -1498, -6], 
               [-1498, 152, -217, -68], [-192, 175, -1498, -616], 
@@ -253,7 +253,7 @@
             "re": 15.0,
             "llr": 2219,
             "bt": 11.366,
-            "time": 357.926399,
+            "time": 311.479766,
             "psm": [
               [-187, 167, -1439, -211], [-1439, 184, -1439, -557], 
               [159, -489, -73, -53], [-1439, 113, 50, -1439], 
@@ -293,7 +293,7 @@
             "re": 14.4,
             "llr": 1069,
             "bt": 12.4946,
-            "time": 424.542484,
+            "time": 378.855206,
             "psm": [
               [-1339, 182, -389, -1339], [-1339, -1339, -1339, 217], 
               [-1339, -1339, -1339, 217], [217, -1339, -1339, -1339], 
@@ -321,7 +321,7 @@
             "re": 22.7,
             "llr": 363,
             "bt": 14.4989,
-            "time": 491.604163,
+            "time": 442.911667,
             "psm": [
               [-3, -267, 141, -1117], [204, -168, -1117, -1117], 
               [-235, 178, -1117, -1117], [-1117, -68, -1117, 190], 
@@ -361,7 +361,7 @@
             "re": 26.3,
             "llr": 273,
             "bt": 14.2297,
-            "time": 556.055481,
+            "time": 507.569647,
             "psm": [
               [-1055, -1055, -206, 207], [-1055, -1055, 185, -1055], 
               [-1055, 185, -1055, -1055], [196, -1055, -206, -173], 
@@ -401,7 +401,7 @@
             "re": 14.9,
             "llr": 777,
             "bt": 12.7308,
-            "time": 622.698940,
+            "time": 572.397041,
             "psm": [
               [164, -138, -58, -405], [162, -92, -180, -125], 
               [140, -138, -206, 11], [-1287, 111, 26, -173], 
@@ -435,7 +435,7 @@
             "re": 15.3,
             "llr": 1093,
             "bt": 11.9979,
-            "time": 691.754545,
+            "time": 636.728261,
             "psm": [
               [-6, -1333, 145, -293], [-1333, 185, -1333, -1333], 
               [-1333, -1333, 185, -1333], [-1333, 164, -103, -1333], 
@@ -469,7 +469,7 @@
             "re": 21.8,
             "llr": 302,
             "bt": 13.3919,
-            "time": 760.932802,
+            "time": 701.246661,
             "psm": [
               [155, -1097, 33, -1097], [-1097, -1097, 185, -1097], 
               [-1097, 152, -48, -1097], [-1097, -1097, -1097, 217], 
@@ -5353,8 +5353,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -8113,7 +8112,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -8157,7 +8155,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

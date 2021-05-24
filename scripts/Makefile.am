@@ -42,15 +42,18 @@ SEDSPEC = \
   -e 's%@MAX_TIME@%$(MAXTIME)%' \
   -e 's%@DOCDIR@%$(MEME_DOC_DIR)/%' \
   -e 's%@maxmemory@%$(MAXMEMORY)%' \
-  -e 's%@streme_length_factor@%$(STREME_LENGTH_FACTOR)%'
+  -e 's%@streme_length_factor@%$(STREME_LENGTH_FACTOR)%' \
+  -e 's%@mpi_nprocs@%$(MPI_NPROCS)%'
 
 BUILT_PERL_MOD = \
   Globals.pm \
   MemeWebUtils.pm \
+  MotifUtils.pm \
   StatusPage.pm
 
 NORMAL_PERL_MOD = \
   Alphabet.pm \
+  Citation.pm \
   CheckingSAX.pm \
   DremeSAX.pm \
   ExecUtils.pm \
@@ -105,6 +108,7 @@ INPUT_FILES = $(wildcard *.in)
 BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
+  centrimo-plots \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
@@ -131,7 +135,6 @@ BUILT_UTILS = \
   meme-chip_html_to_tsv \
   meme-rename \
   meme_xml_to_html \
-  xstreme_html_to_tsv \
   nmica2meme \
   priority2meme \
   psp-gen \
@@ -145,12 +148,13 @@ BUILT_UTILS = \
   tamo2meme \
   tomtom_xml_to_html \
   transfac2meme \
-  uniprobe2meme
+  uniprobe2meme \
+  xstreme_html_to_tsv
 
-PROGS = meme-chip \
+PROGS = dreme \
+  meme-chip \
   xstreme
 
-PROGS += dreme
 BUILT_UTILS += \
   fasta-dinucleotide-shuffle \
   fasta-hamming-enrich
@@ -183,8 +187,10 @@ BUILT_WEBSERVICE_SERVICES = \
   meme-chip_webservice \
   meme_webservice \
   momo_webservice \
+  sea_webservice \
   spamo_webservice \
-  streme_webservice 
+  streme_webservice \
+  xstreme_webservice 
 
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
@@ -229,6 +235,8 @@ endif
 
 # input files with unusual build names
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
+MotifUtils.pm: MotifUtils.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 StatusPage.pm: StatusPage.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@

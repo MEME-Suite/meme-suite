@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.4.0" release="Sun Feb 28 16:01:07 2021 -0800">
+<MEME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
 <training_set primary_sequences="common/psp_test.s" primary_count="17" primary_positions="11915" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -263,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="0.819794">
+<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="0.611166">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

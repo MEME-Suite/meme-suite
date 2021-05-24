@@ -10,18 +10,12 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 9	common/dna_with_covalent.meme	TGCmGC	GC1GCA	TGCmGC	6	375	3.5e-009	CENTRIMO	 	 	 
 10	STREME	3-CTGAGGCWGM	STREME-3	CTGAGGCWGM	10	106	3.0e-007	STREME	common/dna_with_covalent.meme	GCAGCA (TGCTGC)	 
 11	STREME	14-GGTGATGGGm1AGC	STREME-14	14-GGTGATGGGm1AGC	14	46	6.1e-007	STREME	common/Jaspar-subset.meme	MA0079.2 (SP1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.2&rm=present&collection=CORE
-12	STREME	1-CAGAGGACAGGTGTC	STREME-1	CAGAGGACAGGTGTC	15	71	2.5e-006	STREME	common/Jaspar-subset.meme	MA0270.1 (AFT2)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE
-13	STREME	2-CAGACAGCm1GCCAC	STREME-2	CAGACAGCm1GCCAC	15	79	6.0e-006	STREME	common/Jaspar-subset.meme	MA0079.1 (SP1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE
+12	STREME	2-CAGACAGCm1GCCAC	STREME-2	CAGACAGCm1GCCAC	15	79	6.0e-006	STREME	common/Jaspar-subset.meme	MA0079.1 (SP1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0079.1&rm=present&collection=CORE
+13	STREME	1-CAGAGGACAGGTGTC	STREME-1	CAGAGGACAGGTGTC	15	71	1.4e-005	STREME	common/Jaspar-subset.meme	MA0270.1 (AFT2)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE
 14	STREME	11-GCAGTGTTTTGGA	STREME-11	11-GCAGTGTTTTGGA	13	32	1.4e-005	STREME	 	 	 
 15	STREME	9-CCTAGTCACTG	STREME-9	CCTAGTCACTG	11	56	4.4e-005	STREME	common/Jaspar-subset.meme	MA0035.2 (Gata1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0035.2&rm=present&collection=CORE
-16	STREME	4-CCATTACTA	STREME-4	CCATTACTA	9	65	1.8e-003	STREME	common/Jaspar-subset.meme	MA0309.1 (GZF3)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE
-17	STREME	5-CCCAAKCCARK	STREME-5	CCCAAKCCARK	11	50	3.6e-003	STREME	common/Jaspar-subset.meme	MA0039.2 (Klf4)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0039.2&rm=present&collection=CORE
-18	STREME	6-1AGATGG	STREME-6	1AGATGG	7	112	5.7e-003	STREME	common/Jaspar-subset.meme	MA0091.1 (TAL1::TCF3)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0091.1&rm=present&collection=CORE
-19	STREME	7-AGTAAACAAG	STREME-7	AGTAAACAAG	10	56	1.5e-002	STREME	common/Jaspar-subset.meme	MA0140.1 (Tal1::Gata1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE
-20	STREME	8-CTGTRTTCCACWC	STREME-8	CTGTRTTCCACWC	13	47	1.5e-002	STREME	common/Jaspar-subset.meme	MA0140.1 (Tal1::Gata1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE
-21	STREME	10-AGAGTGAACTC	STREME-10	10-AGAGTGAACTC	11	43	3.0e-002	STREME	common/Jaspar-subset.meme	MA0035.2 (Gata1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0035.2&rm=present&collection=CORE
-22	STREME	12-CATAGGGAA	STREME-12	12-CATAGGGAA	9	45	3.4e-002	STREME	common/Jaspar-subset.meme	MA0163.1 (PLAG1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0163.1&rm=present&collection=CORE
+16	STREME	4-CCATTACTA	STREME-4	CCATTACTA	9	65	2.7e-002	STREME	common/Jaspar-subset.meme	MA0309.1 (GZF3)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE
 
-# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.4.0 released on Sun Feb 28 16:01:07 2021 -0800
-# The format of this file is described at http://localhost:8080/meme_5.4.0//doc/meme-chip-output-format.html
-# meme-chip -oc results/meme-chip2 -meme-nmotifs 1 -meme-p 4 -xalph common/dna_with_covalent.alph -bfile common/dna_with_covalent.bg -db common/Jaspar-subset.meme -db common/dna_with_covalent.meme common/dna_with_covalent.fa
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.4.0 released on Tue Mar 9 17:38:20 2021 -0800
+# The format of this file is described at https://meme-suite.org/meme//doc/meme-chip-output-format.html
+# meme-chip -oc results/meme-chip2 -meme-nmotifs 1 -xalph common/dna_with_covalent.alph -bfile common/dna_with_covalent.bg -db common/Jaspar-subset.meme -db common/dna_with_covalent.meme common/dna_with_covalent.fa --meme-p 6

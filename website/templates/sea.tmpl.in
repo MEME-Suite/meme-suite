@@ -8,6 +8,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
     <script src="../doc/js/utilities.js"></script>
@@ -47,7 +48,7 @@
       may provide a set of control sequences ("User-provided sequences").
       </p>
       <p><b>IMPORTANT NOTE:</b> If you provide control sequences,
-      they should have the same length distribution as your
+      they should have the same length nistribution as your
       the primary sequences.  For example, all sequences
       in both sets could have the same length, or, for each sequence in
       the primary set there could be exactly <i>N</i> sequences with the 
@@ -118,14 +119,33 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_background">
+      <p>You can use a background model with SEA in order to normalize
+      for biased distribution of letters and groups of letters in your sequences.
+      A 0-order model adjusts for single letter biases, a 1-order model adjusts for
+      dimer biases (e.g., GC content in DNA sequences), etc.</p>
+      <p>By default SEA will use a Markov model it creates (see option "What Markov order...:", below).
+      Alternatively, you may select "Upload background model" and input
+      a file containing a <a href="../doc/bfile-format.html">background model</a>.
+      SEA will use the <i>m</i>-order portion of the background model for log-likelihood 
+      scoring of motif sites, where <i>m</i> is the value you specify in the option below.</p>
+      <p>The downloadable version of the MEME Suite also contains a program named
+      <a href="../doc/fasta-get-markov.html">fasta-get-markov</a> that you can
+      use to create background model files in the correct format from FASTA
+      sequence files.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_order">
       <p>If you do not specify a set of control sequences, SEA will 
 	create one by shuffling each primary sequences while preserving
 	the frequencies of all words of length <i>order</i>+1 that it contains.
-	SEA also creates a Markov model of the given <i>order</i> from the control sequences
+        If you do not provide a background model (see option "What should be used...", above),
+        SEA creates a Markov model of the given <i>order</i> from the control sequences
 	that you provide, or from the shuffled primary sequences.
 	Check this box and set the value of <i>order</i> if you want to override
-	the default value that SEA uses.</p>
+	the default value that SEA uses.
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -141,15 +161,18 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" style="display:none" id="pop_rna">
-      <p>Check this box if you want SEA to treat your DNA
-      sequences as single-stranded RNA.  SEA will convert
-      your sequences from the DNA to the RNA alphabet.
-      If your sequences are already in the RNA alphabet, or if they are neither RNA
-      nor DNA sequences, this box has no effect.
+    <div class="pop_content" style="display:none" id="pop_align">
+      <p>For the site positional distribution diagrams, align the sequences
+         on their left ends, on their centers, or on their right ends.
+         For visualizing motif distributions, center alignment is
+         ideal for ChIP-seq and similar data; right alignment
+         for sequences upstream of transcription start sites; left
+         alignment for many proteins or 3' UTR sequences.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+
     <!-- Content Starts -->
     <div class="content_box">
       <!--{header}-->
@@ -166,6 +189,17 @@
           <p class="meme">Perform motif enrichment analysis in sequence datasets.
           The sequences may be in the DNA, RNA or protein alphabet, or in a custom alphabet.</p>
 
+          <!-- mode -->
+          <h2 class="meme">Select the type of control sequences to use</h2>
+          <div class="subcontent">
+            <input type="radio" name="discr" id="discr_off" value="0" checked>
+            <label for="discr_off">Shuffled input sequences</label>
+            <input type="radio" name="discr" id="discr_on" value="1">
+            <label for="discr_on">User-provided sequences</label>
+            <div class="help" data-topic="pop_discr"></div>
+          </div>
+          <!-- /mode -->
+
           <!--{alphabet}-->
           <p style="border: 1px solid black">
           <!--{prefix}-->alphabet<!--{/prefix}--><br>
@@ -173,11 +207,6 @@
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/alphabet}-->
-          <!-- rna -->
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input class="meme" type="checkbox" id="rna" name="rna" value="1">
-	    <label for="rna">Convert DNA sequences to RNA.</label>
-	    <div class="help" data-topic="pop_rna"></div>
-          <!-- rna -->
 
           <!--{sequences}-->
           <p style="border: 1px solid black">
@@ -194,17 +223,6 @@
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/sequences}-->
-
-          <!-- mode -->
-          <h2 class="meme">Select the type of control sequences to use</h2>
-          <div class="subcontent">
-            <input type="radio" name="discr" id="discr_off" value="0" checked>
-            <label for="discr_off">Shuffled input sequences</label>
-            <input type="radio" name="discr" id="discr_on" value="1">
-            <label for="discr_on">User-provided sequences</label>
-            <div class="help" data-topic="pop_discr"></div>
-          </div>
-          <!-- /mode -->
 
           <div id="discr_sequences_area" style="display:none">
             <!--{control}-->
@@ -239,24 +257,13 @@
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
           <!--{advanced_options/}-->
           <div>
-            <!-- motif width -->
             <!-- limits -->
             <h3 class="meme top">Set the <i>E</i>-value threshold for reporting enriched motifs</h3>
-            <label for="evt"><i>E</i>-value &le;</label>
+            <label for="evt">&nbsp;<i>E</i>-value &le;</label>
             <input class="meme numonly sz5" type="text" id="evt"
-                name="evt" size="5" value="10" min="0" max="1e300" step="any">
+              name="evt" size="5" value="10" min="0" max="1e300" step="any">
             <div class="help" data-topic="pop_evt"></div>
             <!-- /limits -->
-            <!-- order -->
-            <h3 class="meme">What Markov order should be used for shuffling sequences and the background model?</h3>
-            <span class="enabopt">
-            <input type="checkbox" value="1" name="order_enable" id="order_enable">
-            <label for="order">order: </label>
-            <input class="meme intonly sz2" type="number" name="order" value="0"
-            step="1" min="0" max="4" size="2" id="order">
-            </span>
-            <div class="help" data-topic="pop_order"></div>
-            <!-- /order -->
             <!--{bfile}-->
               <!--{prefix}-->background<!--{/prefix}-->
               <!--{enable_control/}-->
@@ -264,6 +271,28 @@
               <!--{selected}-->control<!--{/selected}-->
               <!--{register}-->register_component<!--{/register}-->
             <!--{/bfile}-->
+            <!-- order -->
+            <h3 class="meme">What Markov order should be used for shuffling sequences and the background model?</h3>
+	    <span class="enabopt">
+	      <input type="checkbox" value="1" name="order_enable" id="order_enable">
+	      <label for="order">order: </label>
+	      <input class="meme intonly sz2" type="number" name="order" value="0"
+	        step="1" min="0" max="4" size="2" id="order">
+            </span>
+            <div class="help" data-topic="pop_order"></div>
+            <!-- /order -->
+
+            <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
+            <span class="pad">
+              <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
+              <input type="radio" name="align" id="align_left" value="left">
+              <label for="left"><b>Left Ends</b></label>
+              <input type="radio" name="align" id="align_center" value="center" checked>
+              <label for="left"><b>Centers</b></label>
+              <input type="radio" name="align" id="align_right" value="right">
+              <label for="right"><b>Right Ends</b></label>
+              <div class="help" data-topic="pop_align"></div>
+            </span>
           </div>
 
           <!-- Search and clear buttons -->

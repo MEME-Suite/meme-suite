@@ -76,14 +76,14 @@ function get_centrimo_doc_text(doc_type, extra) {
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>db_index</td> <td>The index of the motif file that contains the motif.  Motif
               files are numbered in the order the appeared in the command line.</td> </tr>
-          <tr> <td>2</td> <td>motif_id</td> <td> ` + get_shared_doc_text('motif-id') + `
+          <tr> <td>2</td> <td>motif_id</td> <td> ` + get_doc_text('shared', 'motif-id') + `
               If more than one motif has the same ID, CentriMo uses only the first such motif.
               The name is single-quoted and preceded with '+' or '-' if you scanned separately with
               the reverse complement motif (using the <code>--sep</code> option).</td> </tr>
-          <tr> <td>3</td> <td>motif_alt_id</td> <td> ` + get_shared_doc_text('motif-alt-id') + `</td> </tr>
-          <tr> <td>4</td> <td>consensus</td> <td> ` + get_shared_doc_text('motif-cons') + `</td> </tr>
-          <tr> <td>5</td> <td>E-value</td> <td> ` + get_centrimo_doc_text('centrimo-evalue') + `</td> </tr>
-          <tr> <td>6</td> <td>adj_p-value</td> <td> ` + get_centrimo_doc_text('centrimo-adj-pvalue') + `
+          <tr> <td>3</td> <td>motif_alt_id</td> <td> ` + get_doc_text('shared', 'motif-alt-id') + `</td> </tr>
+          <tr> <td>4</td> <td>consensus</td> <td> ` + get_doc_text('shared', 'motif-cons') + `</td> </tr>
+          <tr> <td>5</td> <td>E-value</td> <td> ` + get_doc_text('centrimo', 'centrimo-evalue') + `</td> </tr>
+          <tr> <td>6</td> <td>adj_p-value</td> <td> ` + get_doc_text('centrimo', 'centrimo-adj-pvalue') + `
               By default, a <i>p</i>-value is calculated by using the one-tailed binomial
               test on the number of sequences with a match to the motif
               that have their best match in the reported region;
@@ -97,12 +97,12 @@ function get_centrimo_doc_text(doc_type, extra) {
           <tr> <td>7</td> <td>log_adj_p-value</td> <td>Log of adjusted <i>p</i>-value.</td> </tr>
           <tr> <td>8</td> <td>bin_location</td> <td>Location of the center of the most enriched region, or
                 0 if you used the <code>--cd</code> option.
-          <tr> <td>9</td> <td>bin_width</td> <td> ` + get_centrimo_doc_text('centrimo-bin-width') + `</td> </tr>
+          <tr> <td>9</td> <td>bin_width</td> <td> ` + get_doc_text('centrimo', 'centrimo-bin-width') + `</td> </tr>
           <tr> <td>10</td> <td>total_width</td> <td>The maximum number of regions possible for this motif
               <br>&nbsp;&nbsp;
               round(sequence_length - motif_length + 1)/2,<br>
               or the number of places the motif will fit if you used the <code>--cd</code> option.</td> </tr>
-          <tr> <td>11</td> <td>sites_in_bin</td> <td> ` + get_centrimo_doc_text('centrimo-sites-in-bin') + `</td> </tr>
+          <tr> <td>11</td> <td>sites_in_bin</td> <td> ` + get_doc_text('centrimo', 'centrimo-sites-in-bin') + `</td> </tr>
           <tr> <td>12</td> <td>total_sites</td> <td>The number of sequences containing a match to the motif
               above the score threshold.
           <tr> <td>13</td> <td>p_success</td> <td>The probability of a random match falling into the enriched region:
@@ -110,7 +110,7 @@ function get_centrimo_doc_text(doc_type, extra) {
               bin_width / total_width</td> </tr>
           <tr> <td>14</td> <td>p-value</td> <td>The uncorrected <i>p</i>-value before it gets adjusted for the
               number of multiple tests to give the adjusted <i>p</i>-value.</td> </tr>
-          <tr> <td>15</td> <td>mult_tests</td> <td> ` + get_centrimo_doc_text('centrimo-mult-tests') + `</td> </tr>
+          <tr> <td>15</td> <td>mult_tests</td> <td> ` + get_doc_text('centrimo', 'centrimo-mult-tests') + `</td> </tr>
           <tr> <th colspan=3>The following additional columns are present when you provide control sequences to CentriMo
           (using the <code>--neg</code> option).</th> </tr>
           <tr> <td>16</td> <td>neg_sites_in_bin</td> <td>The number of negative sequences where the best

@@ -7,6 +7,7 @@ EXAMPLE_DATASETS = \
   example-datasets/some_vertebrates.meme \
   example-datasets/Klf1.meme \
   example-datasets/dpinteract_subset.meme \
+  example-datasets/nrmix.nseqs.100.100bp.seed.1.fa \
   example-datasets/mm9_tss_500bp_sampled_1000.fna \
   example-datasets/P300.chr21.bed \
   example-datasets/adh.meme \

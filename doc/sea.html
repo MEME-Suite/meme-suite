@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <style>
       div.example {
         font-family: monospace;
@@ -80,7 +81,14 @@
             a <a href=sea-output-format.html#tsv_results>TSV (tab-separated values)</a> 
             file that provides the results in a format suitable for parsing by 
 	    scripts and viewing with Excel 
+          <li><a href=examples/sea_example_output_files/sequences.tsv><code>sequences.tsv</code></a> -
+            (optional) a <a href=sea-output-format.html#tsv_sequences>TSV (tab-separated values)</a> 
+            file that lists the true- and false-positive sequences identified by SEA
         </ul>
+
+        <p><b>Note: </b> All options may be preceded by a single dash (<span class="popt">-</span>)
+          instead of a double dash (<span class="popt">--</span>) if desired.
+        </p>
       </div>
       <br>
 
@@ -112,6 +120,7 @@
             </tr>
           </tbody>
 
+<!--
 	  <tbody>
             <tr>
               <th colspan="4">Objective Function</th>
@@ -156,6 +165,7 @@
               </td>
               <td>SEA uses the Differential Enrichment (de) function.</td>
 	  </tbody>
+-->
 
           <tbody>
             <tr>
@@ -211,12 +221,6 @@
               </td>
             </tr>
             <tr>
-              <td class="popt">--seed</td>
-              <td><span class="pdat">seed</span></td>
-	      <td>Random seed for shuffling and sampling the hold-out set sequences.</td>
-	      <td>SEA uses a random seed of 0.</td>
-            </tr>
-            <tr>
               <td class="popt">--hofract</td>
               <td><span class="pdat">hofract</span></td>
               <td>The fraction of the primary and control sequences that SEA will randomly select
@@ -225,11 +229,17 @@
 		  motif in the remaining (non-holdout) sequences.
                   <br><b>Note:</b> If the hold-out set would contain fewer than 5 sequences,
                   SEA does not create it, and the motif <i>p</i>-values and <i>E</i>-values 
-		  will be inaccurate.
+		  will be less accurate.
               </td>
               <td>SEA sets <span class="pdat">hofract</span> to 0.1 (10%) of the primary 
 		  and control sequences.
               </td>
+            </tr>
+            <tr>
+              <td class="popt">--seed</td>
+              <td><span class="pdat">seed</span></td>
+	      <td>Random seed for shuffling and sampling the hold-out set sequences.</td>
+	      <td>SEA uses a random seed of 0.</td>
             </tr>
           </tbody>
 
@@ -247,7 +257,7 @@
               <th colspan="4">Motif Scoring and Selection</th>
             </tr>
             <script>
-              wropt("all-pseudo", {"ddash": true, "legacy": true});
+              wropt("all-pseudo", {"ddash": true, "legacy": false});
               wropt("all-inc", {"inc": true, "ddash": true, "centrimo": true});
               wropt("all-inc", {"inc": false, "ddash": true, "centrimo": true});
             </script>
@@ -264,10 +274,10 @@
               <span class="pdat">thresh</span>.  By default, SEA filters motifs
               on their enrichment <i>E</i>-value, which is computed by
               multiplying the <i>p</i>-value by the number of motifs in the input to SEA.
-              You can use the <span class="popt">--qvalue</span> option (below)
-              if you want to filter motifs on their enrichment q-value instead.
+              You can use the <span class="popt">--qvalue</span> or <span class="popt">--pvalue</span> 
+              option (below) if you want to filter motifs on their enrichment q-value or <i>p</i>-value instead.
               </td>
-              <td>SEA will report motifs with enrichment <i>E</i>-values up to 10.</td>
+              <td>SEA will report motifs with enrichment <i>E</i>-values up to 10 (or with q-values up to 0.05 if <span class="popt">--qvalue</span> or <span class="popt">--pvalue</span> given).</td>
             </tr>
             <tr>
               <td class="popt">--qvalue</td>
@@ -276,8 +286,15 @@
               The q-value is the minimum False Discovery Rate (FDR) required 
               to consider the motif significant.
               </td>
-              <td>If you don't specify a threshold using option <span class="popt">--thresh</span>,
-              SEA will report motifs with enrichment q-values up to 0.05.
+              <td>Filter motifs on the enrichment <i>E</i>-value.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">--pvalue</td>
+              <td></td>
+              <td>Filter motifs on their enrichment <i>p</i>-value.
+              </td>
+              <td>Filter motifs on the enrichment <i>E</i>-value.
               </td>
             </tr>
           </tbody>
@@ -285,7 +302,38 @@
           <tbody>
             <tr>
               <th colspan="4">Misc</th>
+            </tr>
+            <tr>
+              <td class="popt">--align</td>
+              <td>
+                 <span class="popt">left</span> |
+                 <span class="popt">center</span> |
+                 <span class="popt">right</span>
+              </td>
+              <td>For the site positional distribution diagrams, align the sequences
+		on their left ends (<span class="popt">left</span>),
+		on their centers (<span class="popt">center</span>),
+		or on their right ends (<span class="popt">right</span>).
+		For visualizing motif distributions, center alignment is 
+		ideal for ChIP-seq and similar data; right alignment
+		for sequences upstream of transcription start sites; left
+		alignment for many proteins or 3' UTR sequences.
+              </td>
+              <td>Align the sequences on their centers.</td>
+            </tr>
+            <tr>
+              <td class="popt">--noseqs</td>
+              <td></td>
+              <td>Do not output a TSV file (<code>sequences.tsv</code>) containing the matching sequences
+		for each significant motif.  This file can be quite large,
+		so suppressing its output can be useful if it is not needed.
+              </td>
+              <td>Output a TSV file containing the matching sequences.
+              </td>
+            </tr>
 	    <script>
+              wropt("all-desc", {"ddash": true});
+              wropt("all-dfile", {"ddash": true});
 	      wropt("all-help", {"ddash": true});
 	      wropt("all-version", {"ddash": true});
 	    </script>
@@ -293,7 +341,7 @@
               <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
               <td>A number that regulates the verbosity level of the output
 		information messages. If set to 1 (quiet) then SEA will only
-		output error messages, whereas the other extreme 5 (dump)
+		output warning and error messages, whereas the other extreme 5 (dump)
 		outputs lots of information intended for debugging.
               </td>
               <td>The verbosity level is set to 2 (normal).</td>
@@ -327,14 +375,30 @@
 	  </li>
 	  <li id="significance"><b>Motif Significance Computation.</b>
 	    <p>
-	      SEA computes the unbiased statistical significance of the of
-	      the motif by using the motif and the optimal discriminative score threshold (based on the
-	      primary and control sequences) to classify the hold-out set sequences,
-	      and then applying the statistical test (Fisher's exact test, Binomial test,
-	      or the cumulative Bates distribution) to the classification.
+	      SEA estimates motif enrichment using Fisher's exact test if the 
+	      primary and control sequences have the same average length (within 0.01%), 
+	      otherwise it uses the Binomial test.
+	      SEA first uses the motif to classify the sequences in the hold-out set.  
 	      Classification is based on the best match to the motif in each
 	      sequence (on either strand when the alphabet is complementable).
-	    </p>
+              SEA chooses the score threshold that gives the most significant <i>p</i>-value
+	      on the hold-out set.
+	      Using that score threshold, SEA then classifies the remaining (non-hold-out)
+	      sequences and computes the statistical significance of the 
+	      classification.  
+            </p>
+            <p id="qvalues">
+              If there are not enough input sequences to construct a hold-out set with
+	      at least 5 primary and 5 control sequences, SEA optimizes the score threshold
+	      over all the input sequences.  It adjusts the optimal <i>p</i>-value for
+	      <i>N</i> multiple tests using the formula<br>
+		&nbsp;&nbsp;&nbsp; <i>p</i>' = 1 - (1 - <i>p</i>)<sup><i>N</i></sup>,<br>
+	      where <i>N</i> is the number of score thresholds tested during the 
+	      optimization of <i>p</i>. <br>
+              <script>print_doc("qvalues", "shared", "bh-q-value-method", 
+              `SEA converts each <i>p</i>-value to an <i>E</i>-value by multiplying by it 
+              by the number of motifs in its input.  SEA`);</script>
+            </p>
 	  </li> 
 	</ol>
       </div>

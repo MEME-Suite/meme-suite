@@ -13,13 +13,13 @@ static void usage(char *format, ...) {
   va_list argp;
   char *usage =
     "\n"
-    "Usage: fasta-holdout-set [options]\n"
+    "Usage: fasta-holdout-set [options] --p <primary sequences>\n"
     "\n"
     "   Options:\n"
-    "     --p <filename>           positive sequence file name (required)\n"
-    "     --n <filename>           negative sequence file name;\n"
+    "     --p <filename>           primary (positive) sequence file name (required)\n"
+    "     --n <filename>           control (negative) sequence file name;\n"
     "     --order <m>              use an m-order shuffle if creating\n"
-    "                              negative sequences from positive sequences;\n"
+    "                              control sequences from primary sequences;\n"
     "                              default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
     "     --o <output_dir>         output directory; default: '%s'\n"
     "     --oc <output_dir>        allow overwriting; default: '%s'\n"
@@ -32,6 +32,8 @@ static void usage(char *format, ...) {
     "     --protein                sequences use standard protein alphabet\n"
     "     --alph <alph_file>       sequences use alphabet defined in <alph_file>;\n"
     "                              converts to uppercase unless both cases in core\n"
+    "     --ccut <size>            centrally trim primary sequences to this maximum size;\n"
+    "                              default: 0 (no trimming)\n"
     "     --help                   print this message and exit\n"
     "     --verbosity 1|2|3|4|5    level of diagnostic output (default: %d)\n"
     "                              1: none 2: helpful 3: debug 4: tons 5: ludicrous\n"
@@ -59,7 +61,7 @@ static void usage(char *format, ...) {
 enum Opts {
   OPT_P, OPT_N, OPT_O, OPT_OC, OPT_ORDER, 
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
-  OPT_HOFRACT, OPT_SEED, OPT_HELP, OPT_VERBOSITY
+  OPT_HOFRACT, OPT_SEED, OPT_CCUT, OPT_HELP, OPT_VERBOSITY
 };
 
 /***********************************************************************
@@ -79,6 +81,7 @@ static void process_command_line(int argc, char* argv[], STREME_OPTIONS_T *optio
     {"alph", required_argument, NULL, OPT_ALPH},
     {"hofract", required_argument, NULL, OPT_HOFRACT},
     {"seed", required_argument, NULL, OPT_SEED},
+    {"ccut", required_argument, NULL, OPT_CCUT},
     {"help", no_argument, NULL, OPT_HELP},
     {"verbosity", required_argument, NULL, OPT_VERBOSITY},
     {NULL, 0, NULL, 0} //boundary indicator
@@ -96,6 +99,7 @@ static void process_command_line(int argc, char* argv[], STREME_OPTIONS_T *optio
   options->alph_file = NULL;
   options->hofract = DEFAULT_HOFRACT;
   options->seed = DEFAULT_SEED;
+  options->ccut = DEFAULT_CCUT;
 
   // Process arguments.
   while (1) {
@@ -140,6 +144,9 @@ static void process_command_line(int argc, char* argv[], STREME_OPTIONS_T *optio
       case OPT_SEED:
         options->seed = atof(optarg);
         break;
+      case OPT_CCUT:
+        options->ccut = atoi(optarg);
+        break;
       case OPT_VERBOSITY:
         verbosity = atoi(optarg);
         break;
@@ -154,7 +161,7 @@ static void process_command_line(int argc, char* argv[], STREME_OPTIONS_T *optio
 
   // Check that the input is valid.
   if (options->posfile == NULL) {
-    usage("You must supply a FASTA file with the positive sequences.");
+    usage("You must supply a FASTA file with the primary sequences.");
   }
 
   // Set the negfile = posfile if it is null and we need it.
@@ -192,32 +199,36 @@ static void process_command_line(int argc, char* argv[], STREME_OPTIONS_T *optio
 } // process_command_line
 
 //
-// Print FASTA files.
+// Print FASTA files.  
+// Files will be empty if multiseq is NULL.
 //
 static void print_pos_neg_fasta(
-  Multiseq *multiseq,		// multiseq object
+  Multiseq *multiseq,		// multiseq object (or NULL)
   char *output_dirname,		// directory for output files
   char *pos_filename,		// file name for positive sequences
-  char *neg_filename		// file name for negative sequences
+  char *neg_filename,		// file name for negative sequences
+  BOOL shuffled_neg,		// negative file is shuffled sequences
+  int ccut			// centrally trim positive sequences to this (maximum) length
 ) {
   int i, seqno;
   FILE *pos_fasta;
   FILE *neg_fasta;
-  Uint npos = multiseq->npos;
-  Uint nneg = multiseq->nneg;
+  Uint npos = multiseq ? multiseq->npos : 0;
+  Uint nneg = multiseq ? multiseq->nneg : 0;
   Uint ntot = npos + nneg;
 
   // Create the path of the positive FASTA output file and open it.
   char *path = make_path_to_file(output_dirname, pos_filename);
   if ((pos_fasta = fopen(path, "w")) == NULL) {
-    fprintf(stderr, "ERROR: Unable to open positive FASTA file '%s' for writing.\n", path);
+    fprintf(stderr, "ERROR: Unable to open primary sequence FASTA file '%s' for writing.\n", path);
     exit(EXIT_FAILURE);
   }
   myfree(path);
+
   // Create the path of the negative FASTA output file and open it.
   path = make_path_to_file(output_dirname, neg_filename);
   if ((neg_fasta = fopen(path, "w")) == NULL) {
-    fprintf(stderr, "ERROR: Unable to open negative FASTA file '%s' for writing.\n", path);
+    fprintf(stderr, "ERROR: Unable to open control sequence FASTA file '%s' for writing.\n", path);
     exit(EXIT_FAILURE);
   }
   myfree(path);
@@ -226,11 +237,16 @@ static void print_pos_neg_fasta(
   for (seqno=0; seqno<ntot; seqno++) {
     // Print the FASTA header
     Uchar *desc = DESCRIPTIONPTR(multiseq, seqno);
-    int desclen = DESCRIPTIONLENGTH(multiseq, seqno) - 1;
-    fprintf(seqno < npos ? pos_fasta : neg_fasta, ">%*.*s\n", desclen, desclen, desc);
+    fprintf(seqno < npos ? pos_fasta : neg_fasta, ">%s%s\n", 
+      desc, (shuffled_neg && seqno >= npos) ? "_shuf" : "");
     // Print the FASTA sequence in lines of 50 characters.
     Uint seqstart = multiseq->seqstarts[seqno];
     Uint seqlen = multiseq->seqlengths[seqno];
+    // Trim positive sequences to central region of size ccut.
+    if (seqno < npos && ccut > 0 && seqlen > ccut) {
+      seqstart += (seqlen - ccut) / 2;		// rounds down
+      seqlen = ccut;
+    }
     for (i=0; i<seqlen; i+=50) {
       int len = MIN(50, seqlen - i);
       fprintf(seqno < npos ? pos_fasta : neg_fasta, "%*.*s\n", len, len, multiseq->sequence + seqstart + i);
@@ -245,8 +261,8 @@ static void print_pos_neg_fasta(
 int main(int argc, char *argv[])
 {
   STREME_OPTIONS_T options;
-  char *main_pos = "main_pos.fa";
-  char *main_neg = "main_neg.fa";
+  char *train_pos = "train_pos.fa";
+  char *train_neg = "train_neg.fa";
   char *holdout_pos = "holdout_pos.fa";
   char *holdout_neg = "holdout_neg.fa";
 
@@ -267,19 +283,19 @@ int main(int argc, char *argv[])
   options.objfun = NO_OBJFUN;			// create negatives if not given
   options.minwidth = 0;				// minimum allowed sequence length
   BOOL do_rc = False;				// don't create reverse complements
+  BOOL no_trim = True;				// don't trim the sequences to average length
   BOOL set_back = False;			// don't set the background in the objects
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *holdout_multiseq = NULL;
-  Multiseq *main_multiseq = read_pos_neg_seqs(&options, do_rc, set_back, back, &holdout_multiseq);
+  Multiseq *train_multiseq = read_pos_neg_seqs(&options, do_rc, True, no_trim, set_back, back, &holdout_multiseq);
   free_array(back);
 
   // 
   // Output the FASTA sequences.
   //
-  print_pos_neg_fasta(main_multiseq, options.output_dirname, main_pos, main_neg);
-  if (holdout_multiseq) {
-    print_pos_neg_fasta(holdout_multiseq, options.output_dirname, main_pos, main_neg);
-  }
+  BOOL shuffled_neg = options.negfile == options.posfile;
+  print_pos_neg_fasta(train_multiseq, options.output_dirname, train_pos, train_neg, shuffled_neg, options.ccut);
+  if (options.hofract>0) print_pos_neg_fasta(holdout_multiseq, options.output_dirname, holdout_pos, holdout_neg, shuffled_neg, options.ccut);
 
   return(EXIT_SUCCESS);
 } // main

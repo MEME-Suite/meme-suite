@@ -66,7 +66,7 @@
       motifs.</p>
       <p>There are two flavors of MEME Motif Format:
          <ul>
-           <li><b>MEME and DREME Output Formats</b></li>
+           <li><b>MEME, STREME and DREME Output Formats</b></li>
            <li><b>Minimal MEME Motif Format</b></li>
          </ul>
        </p>
@@ -74,10 +74,10 @@
         into Minimal MEME Motif Format are provided by the downloadable version of MEME Suite.
     </div>
 
-    <h3>MEME and DREME Output Formats</h3>
+    <h3>MEME, STREME and DREME Output Formats</h3>
     <div class="indent">
       <p>The HTML (<code>.html</code>) and text (<code>.txt</code>) output files 
-        from the motif discovery tools MEME and DREME are accepted as input by the
+        from the motif discovery tools MEME, STREME and DREME are accepted as input by the
         programs in the MEME Suite that require MEME Motif Format. You can use
         these files <b>directly as input</b> (without any need to edit them) to other MEME
         Suite programs.
@@ -254,15 +254,13 @@
         following the letter probability matrix. The &quot;nsites= 
         <span class="meme_var">source sites</span>&quot; will default to 20 if it 
         is not provided and the &quot;E= 
-        <span class="meme_var">source <i>E</i>-value</span>&quot; will default to 
-        zero. (Note: &quot;P=
-        <span class="meme_var">source <i>P</i>-value</span>&quot; may replace
-	&quot;E=
-        <span class="meme_var">source <i>E</i>-value</span>&quot;.)
+        <span class="meme_var">source <i>E</i>-value</span>&quot; will default to zero. 
+        (Note: &quot;S= <span class="meme_var">source Score</span>&quot;
+        may replace &quot;E= <span class="meme_var">source <i>E</i>-value</span>&quot;.)
         The <span class="meme_var">source sites</span> is used to apply 
         pseudocounts to the motif and the 
         <span class="meme_var">source <i>E</i>-value</span> 
-        (or <span class="meme_var">source <i>P</i>-value</span>) 
+        (or <span class="meme_var">source <i>P</i>-value</span> or <span class="meme_var">source Score</span>) 
         is used for filtering the motifs input to some MEME Suite programs (see MAST's 
         <span class="popt">-mev</span> option).</p>
         <p>An example of a DNA motif's letter-probability matrix:</p>
@@ -313,6 +311,9 @@
         <li>the <a href="examples/meme_example_output_files/meme.txt">Example original MEME text output</a>,</li>
         <li>the <a href="examples/meme_example_output_files/meme.html">Example MEME HTML output</a>,</li>
         <li>the <a href="examples/meme_example_output_files/meme.xml">Example MEME XML output</a>,</li>
+        <li>the <a href="examples/streme_example_output_files/streme.txt">Example STREME text output</a>,</a>
+        <li>the <a href="examples/streme_example_output_files/streme.html">Example STREME HTML output</a> and
+        <li>the <a href="examples/streme_example_output_files/streme.xml">Example STREME XML output</a>.</li>
         <li>the <a href="examples/dreme_example_output_files/dreme.txt">Example DREME text output</a>,</a>
         <li>the <a href="examples/dreme_example_output_files/dreme.html">Example DREME HTML output</a> and
         <li>the <a href="examples/dreme_example_output_files/dreme.xml">Example DREME XML output</a>.</li>

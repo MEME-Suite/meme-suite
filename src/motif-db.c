@@ -189,7 +189,7 @@ MOTIF_DB_T *read_motifs_and_background(
 	switch(alph_core_subset(db_alph, alphabet)) {
 	  case 0:
 	    die("The motifs in '%s' have the '%s' alphabet which is not "
-	      "a subset of the '%s' alphabet.", 
+	      "a subset of the '%s' alphabet.\n", 
 	      motif_source, alph_name(db_alph), alph_name(alphabet));
 	    break;
 	  case -1:

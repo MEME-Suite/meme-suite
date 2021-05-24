@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.4.0" release="Sun Feb 28 16:01:07 2021 -0800">
+<MEME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
 <training_set primary_sequences="common/lipocalin.s" primary_count="5" primary_positions="903" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -292,7 +292,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="HDGRCPDVKPVDNFDWSRFAGKWYEIAK" alt="MEME-1" width="28" sites="3" ic="94.8" re="94.0" llr="196" p_value="2.0e-012" e_value="1.5e-004" bayes_threshold="7.65181" elapsed_time="0.241072">
+<motif id="motif_1" name="HDGRCPDVKPVDNFDWSRFAGKWYEIAK" alt="MEME-1" width="28" sites="3" ic="94.8" re="94.0" llr="196" p_value="2.0e-012" e_value="1.5e-004" bayes_threshold="7.65181" elapsed_time="0.243334">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1641,7 +1641,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VFWVLATDNKNYIIGYNCDYDPDKKGHQDFVWILSKSKVLEG" alt="MEME-2" width="42" sites="2" ic="163.5" re="157.6" llr="218" p_value="4.1e-009" e_value="9.9e-004" bayes_threshold="8.44294" elapsed_time="0.455347">
+<motif id="motif_2" name="VFWVLATDNKNYIIGYNCDYDPDKKGHQDFVWILSKSKVLEG" alt="MEME-2" width="42" sites="2" ic="163.5" re="157.6" llr="218" p_value="4.1e-009" e_value="9.9e-004" bayes_threshold="8.44294" elapsed_time="0.452991">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

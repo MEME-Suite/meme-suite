@@ -24,10 +24,10 @@
     <strands>both</strands>
     <background from="--query--" A="0.222" C="0.278" G="0.278" T="0.222"/>
     <host>Timothys-Mac-Mini.local</host>
-    <when>Sat May 22 16:42:11 2021</when>
+    <when>Sun May 23 17:44:09 2021</when>
   </model>
   <query_dbs>
-    <db source="xstreme_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="10" excluded="0" last_mod_date="Sat May 22 16:41:45 2021"/>
+    <db source="xstreme_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="10" excluded="0" last_mod_date="Sun May 23 17:43:42 2021"/>
   </query_dbs>
   <target_dbs>
     <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Sun Feb 28 16:39:39 2021"/>
@@ -2391,5 +2391,5 @@
       <target idx="25" rc="y" off="-4" pv="5.93e-04" ev="8.32e-01" qv="2.77e-01"/>
     </query>
   </matches>
-  <runtime cycles="8915355" seconds="8.915"/>
+  <runtime cycles="9033992" seconds="9.034"/>
 </tomtom>

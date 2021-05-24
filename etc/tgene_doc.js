@@ -1,53 +1,6 @@
 //
-// tgene-doc.js
+// tgene_doc.js
 //
-// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
-// If "id" is the empty string, the HTML text is just returned.
-//
-function print_tgene_doc(id, doc_type) {
-  var html;
-  switch (doc_type) {
-    case 'html-file-short':
-      html = `
-	T-Gene outputs an HTML file that provides the results in a human-readable format; 
-	this file allows interactive selection, filtering and sorting of the potential regulatory links. 
-      `;
-      break;
-    case 'html-file':
-      html = `<p>` + print_tgene_doc("", 'html-file-short') + `</p>`;
-      break;
-    case 'tsv-general':
-      html = `
-	The first line in the file contains the (tab-separated) names of the fields.
-	Your command line and other program information is given at the end of the file in 
-	comment lines starting with the character '#'.
-	The names and meanings of each of the fields are described in the table below.
-      `;
-      break;
-    case 'links-tsv-short':
-      html = `
-	T-Gene outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
-	that contains one line for each potential regulatory link that was found.
-	The lines are sorted in order of increasing (unadjusted) <i>p</i>-value.
-      `;
-      break;
-    case 'links-tsv':
-      html = `
-	<p>` + 
-          print_tgene_doc("", 'links-tsv-short') + 
-	  print_tgene_doc("", 'tsv-general') + 
-	  get_tgene_doc_text('links-table') + `
-	</p>`;
-      break;
-  } // switch
-
-  // Return the text or insert it in the element.
-  if (id == "") {
-    return(html);
-  } else {
-    document.getElementById(id).insertAdjacentHTML('beforeend', html);
-  }
-} // print_tgene_doc
 
 //
 // Function to return the HTML text of a given type.
@@ -56,9 +9,7 @@ function print_tgene_doc(id, doc_type) {
 // to prevent duplication of documentation.
 //
 function get_tgene_doc_text(doc_type, extra) {
-  var html;
   if (extra == undefined) {extra = ""};
-
   switch (doc_type) {
     case 'gene-id':
       return(`
@@ -188,33 +139,53 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	<table class="dark" style="width:100%" border=1>
 	  <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_tgene_doc_text('gene-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_tgene_doc_text('gene-name') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_tgene_doc_text('tss-id') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_tgene_doc_text('tss-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_tgene_doc_text('strand') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Max_Expr</td> <td>` + get_tgene_doc_text('max-expr') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_tgene_doc_text('re-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Max_Hist</td> <td>` + get_tgene_doc_text('max-hist') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_tgene_doc_text('distance') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_tgene_doc_text('closest-locus') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_tgene_doc_text('closest-tss') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_tgene_doc_text('histone') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_tgene_doc_text('correlation') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Correlation_P_Value</td> <td>` + get_tgene_doc_text('corr-pvalue') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Distance_P_Value</td> <td>` + get_tgene_doc_text('dist-pvalue') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>CnD_P_Value</td> <td>` + get_tgene_doc_text('cnd-pvalue') + `</td> </tr>
-	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_tgene_doc_text('qvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_ID</td> <td>` + get_doc_text('tgene', 'gene-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Gene_Name</td> <td>` + get_doc_text('tgene', 'gene-name') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_ID</td> <td>` + get_doc_text('tgene', 'tss-id') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>TSS_Locus</td> <td>` + get_doc_text('tgene', 'tss-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Strand</td> <td>` + get_doc_text('tgene', 'strand') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Expr</td> <td>` + get_doc_text('tgene', 'max-expr') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>RE_Locus</td> <td>` + get_doc_text('tgene', 're-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Max_Hist</td> <td>` + get_doc_text('tgene', 'max-hist') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance</td> <td>` + get_doc_text('tgene', 'distance') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_Locus</td> <td>` + get_doc_text('tgene', 'closest-locus') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Closest_TSS</td> <td>` + get_doc_text('tgene', 'closest-tss') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Histone</td> <td>` + get_doc_text('tgene', 'histone') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation</td> <td>` + get_doc_text('tgene', 'correlation') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Correlation_P_Value</td> <td>` + get_doc_text('tgene', 'corr-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Distance_P_Value</td> <td>` + get_doc_text('tgene', 'dist-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>CnD_P_Value</td> <td>` + get_doc_text('tgene', 'cnd-pvalue') + `</td> </tr>
+	  <tr> <td>` + i++ + `</td> <td>Q_Value</td> <td>` + get_doc_text('tgene', 'qvalue') + `</td> </tr>
       `);
+    case 'html-file-short':
+      return(`
+	T-Gene outputs an HTML file that provides the results in a human-readable format; 
+	this file allows interactive selection, filtering and sorting of the potential regulatory links. 
+      `);
+    case 'html-file':
+      return(`<p>` + get_tgene_doc("", 'html-file-short') + `</p>`);
+    case 'tsv-general':
+      return(`
+	The first line in the file contains the (tab-separated) names of the fields.
+	Your command line and other program information is given at the end of the file in 
+	comment lines starting with the character '#'.
+	The names and meanings of each of the fields are described in the table below.
+      `);
+    case 'links-tsv-short':
+      return(`
+	T-Gene outputs a comprehensive tab-separated values (TSV) file ('links.tsv') 
+	that contains one line for each potential regulatory link that was found.
+	The lines are sorted in order of increasing (unadjusted) <i>p</i>-value.
+      `);
+    case 'links-tsv':
+      return(`
+	<p>` + 
+        get_doc_text('tgene', 'links-tsv-short') + 
+	get_doc_text('tgene', 'tsv-general') + 
+	get_doc_text('tgene', 'links-table') + `
+	</p>`
+      );
+    default:
+      return("Error--Unrecognized tgene doc_type: " + doc_type);
   } // switch
 } // get_tgene_doc_text
-
-//
-// Function to replace the innerHTML of element "id" with an HTML paragraph
-// containing the text for 'doc_type', which is known to function get_tgene_doc_text.
-// This function can be used in help pop-ups.
-//
-function print_tgene_doc_para(id, doc_type, extra) {
-  html = `<p>` + get_tgene_doc_text(doc_type, extra) + `</p>`;
-  document.getElementById(id).insertAdjacentHTML('beforeend', html);
-} // print_tgene_doc_para

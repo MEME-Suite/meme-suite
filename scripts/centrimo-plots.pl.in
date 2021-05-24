@@ -107,7 +107,7 @@ USAGE: $PGM [options]
 
     Creates central enrichment plots in both PNG and PDF formats.
 
-    Reads CentriMo' text output (site_counts.txt) and creates
+    Reads CentriMo text output (site_counts.txt) and creates
     a plot with the site-probability curves for the motifs
     with the lowest central enrichment p-values named 'combined.[png,pdf]'.
 

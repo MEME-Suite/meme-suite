@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/constants.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/momo_doc.js"></script>
   </head>
   <body>
@@ -48,13 +49,13 @@
     <div id="tsv_results">
       <h3>MoMo Results TSV Format</h3>
       <p>See this <a href="examples/momo_example_output_files/momo.tsv">sample TSV results file</a>.</p>
-      <script>print_momo_doc("tsv_results", "momo-tsv-description");</script>
+      <script>print_doc("tsv_results", "momo", "momo-tsv-description");</script>
     </div>
 
     <div id="txt_motifs">
       <h3>MoMo Results Text Format</h3>
       <p>See this <a href="examples/momo_example_output_files/momo.txt">sample motifs file</a>.</p>
-      <script>print_momo_doc("txt_motifs", "momo-meme-output");</script>
+      <script>print_doc("txt_motifs", "momo", "momo-meme-output");</script>
     </div>
 
   </body>

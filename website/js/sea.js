@@ -54,6 +54,7 @@ function options_changed() {
   if (!/^\s*10\s*$/.test($("evt").value)) return true;
   if ($("order_enable").checked) return true;
   if (background != null && background.changed()) return true;
+  if (!$("align_center").checked) return true;
   return false;
 }
 
@@ -63,10 +64,14 @@ function options_reset(evt) {
   $("order").value = 0;
   $("order").disabled = true;
   if (background != null) background.reset();
+  $("align_center").checked = true;
 }
 
 function fix_reset() {
   $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
+  // Make sure "Hidden Modifications" gets turned off on form reset.
+  var i, more_opts = document.getElementsByClassName("more_opts");
+  for (i=0; i<more_opts.length; i++) { toggle_class(more_opts[i], 'modified', false); }
 }
 
 function on_form_submit(evt) {
@@ -102,6 +107,7 @@ function on_load() {
   $("sea_form").addEventListener("submit", on_form_submit, false);
   $("sea_form").addEventListener("reset", on_form_reset, false);
   window.addEventListener('pageshow', on_pageshow, false);
+  fix_reset();
 }
 
 // add a load

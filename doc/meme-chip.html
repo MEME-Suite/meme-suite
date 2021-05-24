@@ -158,17 +158,12 @@
 	      objective function, and no position-specific prior is created.</td>
             </tr>
 	    <script>
-	      wropt("all-xalph", {"ddash": false});
-	      wropt("all-alph", {"ddash": false});
 	      wropt("all-stdalph", {"ddash": false, "dna": true});
 	      wropt("all-stdalph", {"ddash": false, "rna": true});
 	      wropt("all-stdalph", {"ddash": false, "experimental": true, "protein": true});
+              wropt("all-x_alph", {"ddash": false});
+              wropt("all-dna2rna", {"ddash": false, "memechip": true});
 	    </script>
-            <tr>
-              <td class="popt">-dna2rna</td><td>&nbsp;</td>
-              <td>Convert DNA sequences to RNA.</td>
-              <td>Do not convert DNA to RNA.</td>
-            </tr>
             <tr>
               <td class="popt">-bfile</td><td><span class="pdat">file</span></td>
               <td>Pass the <span class="pdat">file</span> specifying a background

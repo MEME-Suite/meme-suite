@@ -11,6 +11,7 @@
     <script src="motif_logo_template.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="spamo_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="spamo_graph.js"></script>
     <script src="spamo_template.js"></script>
@@ -21,14 +22,14 @@
   <body data-scrollpad="true">
     <!-- {{{ help topics -->
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
     </div>
     <div class="pop_content" id="pop_results">
-      <script>print_doc("pop_results", "spamo-results-tsv");</script>
-      <script>print_doc("pop_results", "motif-consensus");</script>
+      <script>print_doc("pop_results", "spamo", "spamo-results-tsv");</script>
+      <script>print_doc("pop_results", 'shared', "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -458,8 +459,8 @@
         class="jump" href="#spacings">Spacing Analysis</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#inputs_sec">Inputs and Settings</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
         class="jump" href="#program">Program information</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a
-	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<div class="help" data-topic="pop_results"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">&nbsp;&nbsp;|&nbsp;&nbsp;<a
-        class="jump">Contributing Sequence IDs</a> <a class="jump" href="#" onclick="download_all_contr_seqs('txt');">[Download Plain]</a>&nbsp;<a class="jump" href="#" onclick="download_all_contr_seqs('bed');">[Download BED]</a>&nbsp;<div class="help" data-topic="pop_download_seqs"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2" />
+	class="jump" href="spamo.tsv">Results in TSV Format</a>&nbsp;<div class="help" data-topic="pop_results"></div>&nbsp;&nbsp;|&nbsp;&nbsp;<a
+        class="jump">Contributing Sequence IDs</a> <a class="jump" href="#" onclick="download_all_contr_seqs('txt');">[Download Plain]</a>&nbsp;<a class="jump" href="#" onclick="download_all_contr_seqs('bed');">[Download BED]</a>&nbsp;<div class="help" data-topic="pop_download_seqs"></div>
     </div>
 
     <div id="primary_motifs" class="header">

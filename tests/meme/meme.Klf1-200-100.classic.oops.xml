@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.4.0" release="Sun Feb 28 16:01:07 2021 -0800">
+<MEME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
 <training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="16900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -246,7 +246,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="VAGMRRCMAGR" alt="MEME-1" width="11" sites="169" ic="6.6" re="6.6" llr="772" p_value="7.0e-055" e_value="3.2e+013" bayes_threshold="7.83298" elapsed_time="0.477486">
+<motif id="motif_1" name="VAGMRRCMAGR" alt="MEME-1" width="11" sites="169" ic="6.6" re="6.6" llr="772" p_value="7.0e-055" e_value="3.2e+013" bayes_threshold="7.83298" elapsed_time="0.474544">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -393,7 +393,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="MCACCCWG" alt="MEME-2" width="8" sites="169" ic="6.5" re="6.5" llr="757" p_value="7.2e-045" e_value="8.7e+023" bayes_threshold="7.88744" elapsed_time="0.869490">
+<motif id="motif_2" name="MCACCCWG" alt="MEME-2" width="8" sites="169" ic="6.5" re="6.5" llr="757" p_value="7.2e-045" e_value="8.7e+023" bayes_threshold="7.88744" elapsed_time="0.859796">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

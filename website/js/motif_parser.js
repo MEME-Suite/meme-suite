@@ -921,8 +921,8 @@ HtmlMotifParser.prototype._html_data = function (data) {
   if (version == null || !/^\d+(?:\.\d+){0,2}$/.test(version)) {
     throw new MotifError("Invalid version string \"" + version + "\".");
   }
-  var program = data.program;
-  if (program == null || (program != "MEME" && program != "dreme" && program != "STREME")) {
+  var program = data.program.toUpperCase();
+  if (program == null || (program != "MEME" && program != "DREME" && program != "STREME")) {
     throw new MotifError("Unrecognized program, expected MEME, STREME or DREME.");
   }
   this.rating = 3;
@@ -1860,7 +1860,7 @@ XmlMotifParser.prototype._streme_motif = function (motif_node, alph_ids) {
   var nsites = motif_node.getAttribute("train_pos_count");
   if (nsites == null || !/^\d+$/.test(nsites)) throw new MotifError("STREME XML motif train_pos_count attribute is not a number.");
   nsites = +nsites;
-  if (nsites < 1) throw new MotifError("DREME XML motif train_pos_count attribute should be at least 1.");
+  if (nsites < 1) throw new MotifError("STREME XML motif train_pos_count attribute should be at least 1.");
   // read the evalue
   var pvalue = motif_node.getAttribute("test_pvalue");
   if (pvalue == null || !/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(pvalue)) {
@@ -2058,7 +2058,7 @@ XmlMotifParser.prototype.process_streme_doc = function (doc) {
     if (background_ele != null) {
       background = this._streme_probability_array(background_ele, alphabet_ids);
     } else {
-      throw new MotifError("MEME XML missing /STREME/model/background_frequencies/alphabet_array .");
+      throw new MotifError("STREME XML missing /STREME/model/background_frequencies/alphabet_array .");
     }
   }
   this.rating = 5;

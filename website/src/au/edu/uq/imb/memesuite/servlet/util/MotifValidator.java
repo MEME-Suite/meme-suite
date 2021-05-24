@@ -467,7 +467,7 @@ public class MotifValidator {
     while (!(cursor.isEndElement() && cursor.getLocalName().equals("motifs"))) {
       cursor.require(START_ELEMENT, null, "motif");
       Attr aMotifWidth = new AttrRegex("width", "^(\\d+)$");
-      tagAtrs(cursor, true, feedback, new Attr("id"), new Attr("name"), new Attr("alt", true), aMotifWidth, new Attr("sites"), new Attr("ic"), new Attr("re"), new Attr("llr"), new Attr("p_value", true), new Attr("e_value"), new Attr("bayes_threshold"), new Attr("elapsed_time"), new Attr("url", true));
+      tagAtrs(cursor, true, feedback, new Attr("id"), new Attr("name"), new Attr("alt", true), aMotifWidth, new Attr("sites"), new Attr("ic"), new Attr("re"), new Attr("llr"), new Attr("p_value", true), new Attr("e_value"), new Attr("bayes_threshold"), new Attr("elapsed_time"), new Attr("url", true), new Attr("total_sites", true), new Attr("site_distr", true));
       int motifWidth;
       try {
         motifWidth = Integer.parseInt(aMotifWidth.getValue());
@@ -814,10 +814,18 @@ public class MotifValidator {
     nextTag(cursor, feedback); cursor.require(START_ELEMENT, null, "cand"); cursor.getElementText(); cursor.require(END_ELEMENT, null, "cand");
     nextTag(cursor, feedback); cursor.require(START_ELEMENT, null, "experimental"); cursor.getElementText(); cursor.require(END_ELEMENT, null, "experimental");
     nextTag(cursor, feedback); cursor.require(START_ELEMENT, null, "totallength"); cursor.getElementText(); cursor.require(END_ELEMENT, null, "totallength");
+    nextTag(cursor, feedback); 
+    if (cursor.getLocalName().equals("align")) {		// added in 5.4.0 
+      cursor.require(START_ELEMENT, null, "align"); 
+      cursor.getElementText(); 
+      cursor.require(END_ELEMENT, null, "align");
+    }
     nextTag(cursor, feedback); cursor.require(START_ELEMENT, null, "host"); cursor.getElementText(); cursor.require(END_ELEMENT, null, "host");
     nextTag(cursor, feedback); 
     if (cursor.getLocalName().equals("description")) {		// optional
-      cursor.require(START_ELEMENT, null, "description"); cursor.getElementText(); cursor.require(END_ELEMENT, null, "description");
+      cursor.require(START_ELEMENT, null, "description"); 
+      cursor.getElementText(); 
+      cursor.require(END_ELEMENT, null, "description");
       nextTag(cursor, feedback);
     }
     cursor.require(END_ELEMENT, null, "model");
@@ -1016,9 +1024,27 @@ public class MotifValidator {
         cursor.nextNumberProperty("test_neg_count");
         cursor.nextNumberProperty("test_log_pvalue");
         cursor.nextStringProperty("test_pvalue");
+        if (cursor.isProperty("test_log_evalue")) {	// post 5.4
+          cursor.skipProperty("test_log_evalue");
+        }
+        if (cursor.isProperty("test_evalue")) {		// post 5.4
+          cursor.skipProperty("test_evalue");
+        }
         cursor.nextNumberProperty("test_dtc");
         cursor.nextNumberProperty("test_bernoulli");
         cursor.nextNumberProperty("elapsed_time");
+	if (cursor.isProperty("total_sites")) {		// post 5.4
+	  cursor.skipProperty("total_sites");
+	}
+	if (cursor.isProperty("site_distr")) {		// post 5.4
+	  cursor.skipProperty("site_distr");
+	}
+	if (cursor.isProperty("max_sites")) {		// post 5.4
+	  cursor.skipProperty("max_sites");
+	}
+	if (cursor.isProperty("site_hist")) {		// post 5.4
+	  cursor.skipProperty("site_hist");
+	}
         cursor.nextNumberProperty("len");
         cursor.nextNumberProperty("nsites");
         cursor.nextStringProperty("evalue");

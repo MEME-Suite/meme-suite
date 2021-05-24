@@ -1,5 +1,3 @@
-//var counts = [0, 23, 10, 5, 3, 2, 0, 0, 1];
-
 var SiteHistogramGraphMetrics = function(top_edge, bottom_edge,
     left_mark, left_val, right_mark, right_val) {
   this.top_edge = top_edge;
@@ -15,12 +13,17 @@ var SiteHistogramGraphMetrics = function(top_edge, bottom_edge,
  */
 var SiteHistogramGraph = function(counts) {
   "use strict";
-  this.counts = counts;
+  this.counts = [];
   this.start = 0;
   this.end = counts.length;
   this.ymax = 100;
-  this.yinc = 10;
+  this.yinc = 20;
   this.ydigits = 0
+
+  // Normalize the counts.
+  var i, total=0;
+  for (i=0; i<counts.length; i++) total += counts[i];
+  for (i=0; i<counts.length; i++) this.counts[i] =  counts[i] *= 100/total;
 } // SiteHistogramGraph
 
 /*
@@ -28,13 +31,12 @@ var SiteHistogramGraph = function(counts) {
  *
  * Draws a site count histogram.
  */
-SiteHistogramGraph.prototype.draw_graph = function (ctx, w, h, color) {
+SiteHistogramGraph.prototype.draw_graph = function (ctx, w, h, x_label, y_label, color) {
   "use strict";
-console.log("draw_graph");
   var gap = 10;
-  var l_margin = gap + 30 + 10 * (2 + this.ydigits);
-  var t_margin = 20;
-  var b_margin = 60;
+  var l_margin = gap + 15 + 10 * (2 + this.ydigits);
+  var t_margin = 10;
+  var b_margin = 40;
   var r_margin = 30;
 
   // draw graph
@@ -55,7 +57,7 @@ console.log("draw_graph");
   // draw y labels
   ctx.save();
   ctx.translate(gap, t_margin);
-  this.draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin));
+  this.draw_y_axis_label(ctx, l_margin, h - (t_margin + b_margin), y_label);
   ctx.restore();
   // draw x axis
   ctx.save();
@@ -70,7 +72,7 @@ console.log("draw_graph");
   // draw x axis labels
   ctx.save();
   ctx.translate(l_margin, h - b_margin);
-  this.draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap);
+  this.draw_x_axis_label(ctx, w - (l_margin + r_margin), b_margin - gap, x_label);
   ctx.restore();
   // draw bars
   ctx.save();
@@ -113,7 +115,7 @@ SiteHistogramGraph.prototype.draw_x_axis = function(ctx, w, h) {
   }
   // draw the tics
   ctx.save();
-  ctx.font = "14pt Helvetica";
+  ctx.font = (length > 10) ? "7pt Helvetica" : "9pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   for (i = tic_min; i <= tic_max; i+= tic_inc) {
@@ -139,7 +141,6 @@ SiteHistogramGraph.prototype.draw_top_axis = function(ctx, w, h) {
   scale_x = w / (this.end - this.start);
   // calculate a good tic increment
   length = this.end - this.start;
-console.log(' start ' , this.start, ' end ', this.end);
   if (length > 50) {
     // multiple of 10
     tic_inc = Math.max(1, Math.round(length / 100)) * 10;
@@ -159,7 +160,7 @@ console.log(' start ' , this.start, ' end ', this.end);
   }
   // draw the tics
   ctx.save();
-  ctx.font = "14pt Helvetica";
+  ctx.font = "9pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
   for (i = tic_min; i <= tic_max; i+= tic_inc) {
@@ -176,13 +177,13 @@ console.log(' start ' , this.start, ' end ', this.end);
 /*
  * draw_x_axis_label
  */
-SiteHistogramGraph.prototype.draw_x_axis_label = function(ctx, w, h) {
+SiteHistogramGraph.prototype.draw_x_axis_label = function(ctx, w, h, label) {
   "use strict";
   ctx.save();
-  ctx.font = "14pt Helvetica";
+  ctx.font = "9pt Helvetica";
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
-  ctx.fillText("Number of Sites per Sequence", w/2, h);
+  ctx.fillText(label, w/2, h);
   ctx.restore();
 };
 
@@ -194,7 +195,7 @@ SiteHistogramGraph.prototype.draw_y_axis = function(ctx, w, h) {
   "use strict";
   var y_scale, p, y;
   ctx.save();
-  ctx.font = "14pt Helvetica";
+  ctx.font = "9pt Helvetica";
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
 
@@ -223,15 +224,15 @@ SiteHistogramGraph.prototype.draw_y_tic = function(ctx, digits, y, p) {
 /*
  * draw_y_axis_label
  */
-SiteHistogramGraph.prototype.draw_y_axis_label = function(ctx, w, h) {
+SiteHistogramGraph.prototype.draw_y_axis_label = function(ctx, w, h, label) {
   "use strict";
   ctx.save();
   ctx.translate(0, h/2);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = "14pt Helvetica";
+  ctx.font = "9pt Helvetica";
   ctx.textBaseline = "top";
   ctx.textAlign = "center";
-  ctx.fillText("Percentage of Sequences", 0, 0);
+  ctx.fillText(label, 0, 0);
   ctx.restore();
 };
 

@@ -62,6 +62,7 @@ sub _init {
     'handle_alphabet' => \&_handle_alphabet,
     'handle_strands' => \&_handle_strands,
     'handle_background' => \&_handle_background,
+    'handle_test_positives' => \&_handle_test_positives,
     'start_motif' => \&_start_motif,
     'end_motif' => \&_end_motif,
     'handle_pos' => \&_handle_pos
@@ -72,6 +73,7 @@ sub _init {
   $self->{alph} = undef;
   $self->{strands} = undef;
   $self->{bg} = {};
+  $self->{test_positives} = undef;
 
 }
 
@@ -98,12 +100,17 @@ sub _handle_background {
   }
 }
 
+sub _handle_test_positives{
+  my ($self, $test_positives) = @_;
+  $self->{test_positives} = $test_positives;
+}
+
 sub _start_motif {
   my $self = shift;
   my ($id, $alt, $width, $initial_width, $seed, $score_threshold, 
     $train_pos_count, $train_neg_count, $train_log_pvalue, $train_pvalue, $train_dtc, $train_bernoulli,
-    $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_dtc, $test_bernoulli,
-    $elapsed_time) = @_;
+    $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_log_evalue, $test_evalue,
+    $test_dtc, $test_bernoulli, $elapsed_time, $total_sites, $site_distr) = @_;
 
   my %pspm = ();
   my $alph = $self->{alph};
@@ -112,6 +119,7 @@ sub _start_motif {
     $pspm{$sym} = [];
   }
 
+  my $evalue_accurate = ($self->{test_positives} > 0);
   my $motif = {
     bg => $self->{bg},
     strands => $self->{strands},
@@ -120,8 +128,11 @@ sub _start_motif {
     width => $width, 
     sites => $train_pos_count + $test_pos_count,
     pseudo => 0,
-    evalue => $test_pvalue,
-    pspm => \%pspm,
+    log_evalue_accurate => $evalue_accurate,
+    log_evalue => $evalue_accurate ? $test_log_evalue : $train_log_pvalue,
+    evalue => $evalue_accurate ? $test_evalue : $train_pvalue,
+    log_pvalue => $evalue_accurate ? $test_log_pvalue : $train_log_pvalue,
+    pspm => \%pspm
   };
 
   $self->{motif} = $motif;

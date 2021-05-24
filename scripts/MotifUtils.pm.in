@@ -422,7 +422,10 @@ sub intern_to_iupac {
 #   $motif,
 #   $add_pssm,
 #   $add_pspm,
-#   $add_header
+#   $add_header,
+#   $program,
+#   $info, 
+#   $reference
 #   );
 #
 #   Returns a motif in minimal meme format with the header optimal so multiple motifs can be concatenated.
@@ -430,7 +433,7 @@ sub intern_to_iupac {
 #            this approach does not do!
 #
 sub intern_to_meme {
-  my ($motif, $add_pssm, $add_pspm, $add_header) = @_;
+  my ($motif, $add_pssm, $add_pspm, $add_header, $program, $info, $reference) = @_;
 
   my %bg = %{$motif->{bg}};
   my $alph = $bg{alph};
@@ -468,7 +471,7 @@ sub intern_to_meme {
   $log_odds .= "\n";
 
   # Print the motif.
-  $output .= meme_header($motif->{bg}, $motif->{strands}) if $add_header;
+  $output .= meme_header($motif->{bg}, $motif->{strands}, $program, $info, $reference) if $add_header;
   $output .= "MOTIF ".$motif->{id}.(defined($motif->{alt}) ? " ".$motif->{alt} : "")."\n\n";
   $output .= $log_odds if ($add_pssm);
   $output .= $letter_prob if ($add_pspm);
@@ -558,19 +561,43 @@ sub read_background_file {
 #   $strands
 #   );
 #
-#   Returns the header part of minimal meme format.
+#   Returns the header part of minimal meme format, possibly with
+#   program information.
 #   Strands is only used if the alphabet is complementable and defaults to 2.
 #
 #
 sub meme_header {
-  my ($bg, $strands) = @_;
+  my ($bg, $strands, $program, $info, $reference) = @_;
   my $alph = $bg->{alph};
   $strands = 2 unless defined $strands;
-  # Print the file MEME header.
-  my $output;
-  $output = "MEME version 4\n\n";
+  my $output = "";
+
+  # Program name
+  if (defined $program) {
+    $output .= "********************************************************************************\n";
+    $output .= "$program";
+    $output .= "********************************************************************************\n";
+  }
+  
+  # Required Header
+  $output .= "MEME version @ARCHIVE_VERSION@ (@ARCHIVE_DATE@)\n\n";
+
+  # Information on results
+  if (defined $info) {
+    $output .= "$info";
+    $output .= "********************************************************************************\n\n\n";
+  }
+
+  # Reference
+  if (defined $reference) {
+    $output .= "********************************************************************************\n";
+    $output .= "REFERENCE\n";
+    $output .= "********************************************************************************\n";
+    $output .= "$reference";
+    $output .= "********************************************************************************\n\n\n";
+  }
+
   if ($alph->is_dna() || $alph->is_rna() || $alph->is_protein()) {
-    #$output .= $alph->to_text() . "\n";	// not necessary to use full alphabet defn
     my $core = $alph->get_core();
     $output .= "ALPHABET= $core\n\n";
   } else {

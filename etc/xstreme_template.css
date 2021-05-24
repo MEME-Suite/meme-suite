@@ -185,6 +185,32 @@ td.col_outputs ul {
   margin-bottom: 0px;
 }
 
+th.inaccurate_sig {
+  text-align: right;
+  padding-right: 10px;
+  color: rgb(150,150,150);
+}
+
+td.inaccurate_sig {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 20px;
+  color: rgb(150,150,150);
+}
+
+a.inaccurate_sig:link{
+  opacity: 0.5;
+}
+a.inaccurate_sig:visited {
+  opacity: 0.3;
+}
+
+
 p.tar {
   font-size: larger;
+}
+
+/* For hiding motif table columns */
+th.hide_col, td.hide_col {
+  display: none;
 }

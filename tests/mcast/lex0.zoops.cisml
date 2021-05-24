@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>mcast</program-name>
 <parameters>
-<pattern-file>/Users/t.bailey/meme_git/meme/tests/meme/meme.lex0.zoops.txt</pattern-file>
+<pattern-file>/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.lex0.zoops.txt</pattern-file>
 <sequence-file>common/lex0.s</sequence-file>
 <pattern-pvalue-cutoff>0.0005</pattern-pvalue-cutoff>
 <sequence-pvalue-cutoff>1</sequence-pvalue-cutoff>

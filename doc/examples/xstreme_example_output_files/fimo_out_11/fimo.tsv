@@ -78,6 +78,6 @@ TGCACTCCAGCCTGG	MEME-7	5	172215433	172215447	+	-2.61224	9.31e-05	0.437	TGGTGTGCA
 TGCACTCCAGCCTGG	MEME-7	1	32405431	32405445	-	-2.73469	9.86e-05	0.453	TGCTAGCCAGCCTTG
 TGCACTCCAGCCTGG	MEME-7	7	99036229	99036243	+	-2.77551	9.89e-05	0.453	GACTCACGCGGCTGG
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 20 2021 at 11:57:50
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 23 2021 at 09:19:18
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa

@@ -22,6 +22,7 @@
   <xsl:include href="constants.js.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
   <xsl:include href="simple-shared-doc.js.xsl" />
+  <xsl:include href="gomo_doc.js.xsl" />
   <xsl:include href="citation.js.xsl" />
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
   <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
@@ -123,23 +124,24 @@
       <xsl:call-template name="constants.js" />
       <xsl:call-template name="utilities.js" />
       <xsl:call-template name="simple-shared-doc.js" />
+      <xsl:call-template name="gomo_doc.js" />
       <xsl:call-template name="citation.js" />
     </script>
   </xsl:template>
 
   <xsl:template name="help-popups">
     <div class="pop_content" id="pop_results_tsv">
-      <script>print_doc("pop_results_tsv", "gomo-results-tsv");</script>
+      <script>print_doc("pop_results_tsv", "gomo", "gomo-results-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_results_xml">
-      <script>print_doc("pop_results_xml", "gomo-results-xml");</script>
+      <script>print_doc("pop_results_xml", "gomo", "gomo-results-xml");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif">
-      <script type="text/javascript">print_doc_para('pop_motif', 'motif-id');</script>
+      <script type="text/javascript">print_doc_para('pop_motif', 'shared', 'motif-id');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_logo">
@@ -156,19 +158,19 @@
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_goterm">
-      <script type="text/javascript">print_doc_para('pop_goterm', 'gomo-go-term');</script>
+      <script type="text/javascript">print_doc_para('pop_goterm', 'gomo', 'gomo-go-term');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gscore">
-      <script type="text/javascript">print_doc_para('pop_gscore', 'gomo-score');</script>
+      <script type="text/javascript">print_doc_para('pop_gscore', 'gomo', 'gomo-score');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_epvalue">
-      <script type="text/javascript">print_doc_para('pop_epvalue', 'gomo-p-value');</script>
+      <script type="text/javascript">print_doc_para('pop_epvalue', 'gomo', 'gomo-p-value');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_eqvalue">
-      <script type="text/javascript">print_doc_para('pop_eqvalue', 'gomo-q-value');</script>
+      <script type="text/javascript">print_doc_para('pop_eqvalue', 'shared', 'bh-q-value', 'GOMo');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_specif">

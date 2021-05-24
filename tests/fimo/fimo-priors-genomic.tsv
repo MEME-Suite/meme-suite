@@ -69,6 +69,6 @@ MA0303.1	GCN4	iYOR301W	229	249	-	0.951613	8.95e-05	0.0844	GCGATGATGAGTCAAACACCC
 MA0303.1	GCN4	iYOL064C	246	266	-	0.870968	9.33e-05	0.0867	GCGCGAATGACTCAGACGAGC
 MA0303.1	GCN4	iYBR115C	263	283	+	0.741935	9.98e-05	0.0914	TCGACATTGAGTCACACGCGA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Mar  4 2021 at 13:57:49
-# The format of this file is described at http://localhost:8080/meme_5.4.0/doc/fimo-output-format.html.
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 20 2021 at 11:57:50
+# The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --oc results/fimo4 --parse-genomic-coord --psp /Users/t.bailey/meme_git/meme-xstreme/tests/fimo/GCN4_YPD-genomic.psp --prior-dist /Users/t.bailey/meme_git/meme-xstreme/tests/fimo/prior.dist.txt /Users/t.bailey/meme_git/meme-xstreme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme-xstreme/tests/fimo/GCN4_YPD-genomic.fasta

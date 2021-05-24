@@ -19,6 +19,6 @@ V_AP4_01	V_E47_01	0	0.0027037	0.0135185	0.0135185	15	AGAACCAGCTGCGGTCAG	GCGGACAC
 V_AP4_01	V_MYOD_01	-2	0.00952046	0.0476023	0.0317349	12	AGAACCAGCTGCGGTCAG	CAACAGGTGGTG	+
 V_AP4_01	V_CMYB_01	-1	0.19791	0.989552	0.3152	17	AGAACCAGCTGCGGTCAG	CCCCCAACCGCCATTGGG	-
 
-# Tomtom (Motif Comparison Tool): Version 5.3.2 compiled on Feb  5 2021 at 18:21:12
+# Tomtom (Motif Comparison Tool): Version 5.4.0 compiled on May 20 2021 at 11:57:59
 # The format of this file is described at https://meme-suite.org/meme/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -dist sandelin -oc results/tomtom6 -incomplete-scores common/sample.meme common/sample.meme

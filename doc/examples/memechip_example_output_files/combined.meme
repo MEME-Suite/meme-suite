@@ -1,4 +1,4 @@
-MEME version 4
+MEME version 5.4.0 (Tue Mar 9 17:38:20 2021 -0800)
 
 ALPHABET= ACGT
 
@@ -40,7 +40,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 526 E= 0.0e+000
 
 MOTIF 3 1-RCCACACCCWD-STREME-1
 
-letter-probability matrix: alength= 4 w= 11 nsites= 262 E= 6.3e-007
+letter-probability matrix: alength= 4 w= 11 nsites= 262 E= 3.8e-006
   0.366786	  0.030294	  0.585545	  0.017376	
   0.081964	  0.793562	  0.070863	  0.053611	
   0.013067	  0.896927	  0.000156	  0.089849	
@@ -186,7 +186,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 101 E= 0.0e+000
 
 MOTIF 13 2-ACWGATAAS-STREME-2
 
-letter-probability matrix: alength= 4 w= 9 nsites= 278 E= 5.7e-003
+letter-probability matrix: alength= 4 w= 9 nsites= 278 E= 3.4e-002
   0.525002	  0.190881	  0.078308	  0.205809	
   0.184886	  0.457866	  0.136828	  0.220419	
   0.347390	  0.019632	  0.002290	  0.630688	
@@ -571,7 +571,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 4471 E= 0.0e+000
 
 MOTIF 39 3-CCCCKCCC-STREME-3
 
-letter-probability matrix: alength= 4 w= 8 nsites= 64 E= 3.2e-002
+letter-probability matrix: alength= 4 w= 8 nsites= 64 E= 1.9e-001
   0.000878	  0.772803	  0.025406	  0.200913	
   0.165125	  0.791937	  0.000890	  0.042047	
   0.025395	  0.938154	  0.035574	  0.000878	
@@ -651,7 +651,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 30 E= 0.0e+000
 
 MOTIF 44 6-AAACGCCCW-STREME-6
 
-letter-probability matrix: alength= 4 w= 9 nsites= 24 E= 1.0e+000
+letter-probability matrix: alength= 4 w= 9 nsites= 24 E= 6.0e+000
   0.693041	  0.131085	  0.174329	  0.001546	
   0.995320	  0.001567	  0.001567	  0.001546	
   0.779250	  0.217636	  0.001567	  0.001546	

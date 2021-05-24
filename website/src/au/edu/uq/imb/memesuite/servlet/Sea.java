@@ -1,9 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.*;
-import au.edu.uq.imb.memesuite.data.Alph;
-import au.edu.uq.imb.memesuite.data.AlphabetDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
 import au.edu.uq.imb.memesuite.db.MotifDB;
 import au.edu.uq.imb.memesuite.db.MotifDBFile;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -20,7 +17,6 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
-
 
 public class Sea extends SubmitJob<Sea.Data> {
   private HTMLTemplate tmplMain;
@@ -40,25 +36,25 @@ public class Sea extends SubmitJob<Sea.Data> {
     public String email;
     public String description;
     public AlphabetDataSource alphabet;
-    public boolean rna;
     public SequenceDataSource posSeq;
     public SequenceDataSource negSeq;
     public MotifInfo motifs;
     public Background background;
     public double evt;
     public Integer order;
+    public String align;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       if (alphabet != null) out.property("alphabet", alphabet);
       out.property("posSeq", posSeq);
-      out.property("rna", rna);
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("motifs", motifs);
       out.property("background", background);
       if (evt > 0) out.property("evt", evt);
       if (order != null) out.property("order", order);
+      out.property("align", align);
       out.endObject();
     }
 
@@ -85,30 +81,22 @@ public class Sea extends SubmitJob<Sea.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
-      if (alphabet != null) {
-        addArgs(args, "-alphf", alphabet.getName());
-      } else {
-        String guess_alph = posSeq.guessAlphabet().name();
-        if (rna && (guess_alph.equals("RNA") || guess_alph.equals("DNA"))) {
-          addArgs(args, "-alpha", "RNA");
-        } else {
-	  addArgs(args, "-alpha", guess_alph);
-        }
-      }
-      if (motifs instanceof MotifDataSource) {
-        addArgs(args, ((MotifDataSource) motifs).getName());
-      } else if (motifs instanceof MotifDB){
-        for (MotifDBFile file : ((MotifDB) motifs).getMotifFiles()) {
-          addArgs(args, "db/" + file.getFileName());
-        }
-      }
-      if (evt > 0) addArgs(args, "-evt", evt);
+      addArgs(args, "-p", posSeq.getName());
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
+      if (alphabet != null) { addArgs(args, "-xalph", alphabet.getName()); }
+      if (evt > 0) addArgs(args, "-thresh", evt);
       if (order != null) addArgs(args, "-order", order);
+      if (align != null) addArgs(args, "-align", align);
+      if (motifs instanceof MotifDataSource) {
+        addArgs(args, "-m", ((MotifDataSource) motifs).getName());
+      } else if (motifs instanceof MotifDB) {
+        for (MotifDBFile file : ((MotifDB) motifs).getMotifFiles()) {
+          addArgs(args, "-m", "db/" + file.getFileName());
+        }
+      }
       if (background.getSource() == Background.Source.FILE) {
         addArgs(args, "-bfile", background.getBfile().getName());	// use bfile
       }
-      addArgs(args, posSeq.getName());
       return args.toString();
     }
   
@@ -219,8 +207,6 @@ public class Sea extends SubmitJob<Sea.Data> {
       // get the alphabet
       data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
       if (data.alphabet != null) alph = data.alphabet.getAlph();
-      // convert DNA to RNA?
-      data.rna = paramBool(request, "rna");
       // get the positive sequences
       data.posSeq = (SequenceDataSource)sequences.getSequences(alph, posSeqName, request, feedback);
       if (data.posSeq != null) {
@@ -249,6 +235,8 @@ public class Sea extends SubmitJob<Sea.Data> {
       // Background model
       data.background = background.getBfile(backgroundName, request, feedback);
       error = false;
+      // Align
+      data.align = paramChoice(request, "align", "left", "center", "right");
     } finally {
       if (error) data.cleanUp();
     }

@@ -13,7 +13,7 @@ foreach my $cntrl (@controls) {
     $cntrl_str = 'control';
     push(@args, '--p', $primary);
     push(@args, '--n', $control);
-    push(@args, '--bfile', '--motif--', '-motif-pseudo', '0') if ($counter eq 1);
+    push(@args, '--motif-pseudo', '0', '--hofract', '0');
   } elsif ($cntrl eq 'no') {
     $cntrl_str = 'no_control';
     push(@args, '--p', $primary_only);
@@ -28,15 +28,13 @@ foreach my $cntrl (@controls) {
     }
     push(@args, '--thresh', '10');
   }
-  my $out = 'sea.'.$method.'.'.$scoring.'.'.$cntrl_str;
+  my $out = 'sea.'.$cntrl_str;
   my $check_html =
     {
       output => 'results/sea'.$counter.'/sea.html',
       reference => make_test_src_path('sea/'.$out.'.html'),
       type => 'json', ignore => [
-	'data:(version|revision|release|cmd)',
-	'data:sequence_db:source',
-	'data:motif_dbs'
+	'data:(version|revision|release|cmd)'
       ]
     };
   my $check_tsv =

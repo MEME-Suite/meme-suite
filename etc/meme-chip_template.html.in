@@ -10,6 +10,7 @@
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="meme-chip_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="meme-chip_template.js"></script>
     <script src="citation.js"></script>
@@ -21,21 +22,21 @@
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_summary">
-      <script>print_doc("pop_summary", "meme-chip-results-tsv");</script>
-      <script>print_doc("pop_summary", "motif-consensus");</script>
+      <script>print_doc("pop_summary", "meme-chip", "meme-chip-results-tsv");</script>
+      <script>print_doc("pop_summary", 'shared', "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <script>print_doc("pop_combined", "meme-chip-combined-motifs");</script>
+      <script>print_doc("pop_combined", "meme-chip", "meme-chip-combined-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>

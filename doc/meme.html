@@ -545,15 +545,19 @@
             <tr>
               <td class="popt">-evt</td><td><span class="pdat">ev</span></td>
               <td>MEME will stop searching for motifs if the last motif found
-                has an <i>E</i>-value &gt; <span class="pdat">ev</span>.</td>
+                has an <i>E</i>-value &gt; <span class="pdat">ev</span>, or when
+		1000 motifs have been found.  If you also specify option 
+		<span class="popt">-nmotifs</span> (above),
+		MEME will stop searching if <span class="pdat">nmotifs</span> have been found.
+	      </td>
               <td>MEME will rely on other limits to decide when to stop
                 searching for motifs.</td>
             </tr>
             <tr>
-              <td class="popt">-time</td><td><span class="pdat">t</span></td>
+              <td class="popt">-time</td><td><span class="pdat">secs</span></td>
               <td>MEME will stop searching for motifs if it has found at least
                 1 motif and it estimates that finding any more will cause the
-                total running time to exceed <span class="pdat">t</span> seconds.</td>
+                total running time to exceed <span class="pdat">secs</span> seconds.</td>
               <td>MEME will rely on other limits to decide when to stop
                 searching for motifs.</td>
             </tr>

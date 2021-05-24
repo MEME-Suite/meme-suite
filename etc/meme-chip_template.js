@@ -450,19 +450,6 @@ function make_motif_db_listing(container) {
   container.appendChild(tbl);
 }
 
-function fred_make_logo(alphabet, pspm, rc, offset, className) {
-  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
-  logo.add_pspm(pspm, offset);
-  var canvas = document.createElement('canvas');
-  canvas.height = 90;
-  canvas.width = 0;
-  canvas.className = className;
-  size_logo_on_canvas(logo, canvas, false);
-  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
-  return canvas;
-}
-
 var DelayCentrimoPlotTask = function(graph, canvas) {
   this.graph = graph;
   this.canvas = canvas;
@@ -757,7 +744,6 @@ function logos_end_transition(e) {
   }
 }
 
-
 /*
  * sync_table_columns
  *
@@ -790,4 +776,3 @@ function sync_table_columns(tables) {
     }
   }
 }
-

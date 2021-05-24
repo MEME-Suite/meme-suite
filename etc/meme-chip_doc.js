@@ -27,10 +27,9 @@ function get_meme_chip_doc_text(doc_type, extra) {
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>MOTIF_INDEX</td> <td>The index of the motif in the "Motifs in MEME text format" file ('combined.meme')
                 output by MEME-ChIP.</td> </tr>
-          <tr> <td>2</td> <td>MOTIF_SOURCE</td> <td>The name of the program that found the <i>de novo</i> motif, or the
-                name of the motif file containing the known motif.</td> </tr>
-          <tr> <td>3</td> <td>MOTIF_ID</td> <td> ` + get_shared_doc_text('motif-id') + `</td> </tr>
-          <tr> <td>4</td> <td>ALT_ID</td> <td> ` + get_shared_doc_text('motif-alt-id') + `</td> </tr>
+          <tr> <td>2</td> <td>MOTIF_SOURCE</td> <td> ` + get_doc_text('shared', 'motif-db', 'the motif.', 'of the program that found the <i>de novo</i> motif, or the name of') + `</td> </tr>
+          <tr> <td>3</td> <td>MOTIF_ID</td> <td> ` + get_doc_text('shared', 'motif-id', '', 'in the motif discovery program output or ') + `</td> </tr>
+          <tr> <td>4</td> <td>ALT_ID</td> <td> ` + get_doc_text('shared', 'motif-alt-id', '', 'in the motif discovery program output or ') + `</td> </tr>
           <tr> <td>5</td> <td>CONSENSUS</td> <td>The ID of the <i>de novo</i> motif, or a consensus sequence
                 computed from the letter frequencies in the known motif
                 (as described <a href="#consensus_doc">below</a>).</td> </tr>

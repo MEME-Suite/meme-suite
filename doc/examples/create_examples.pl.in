@@ -33,14 +33,17 @@ create_examples [options] [list of examples to generate]
     meme-chip
     momo
     motiph
+    sea
     spamo
     streme
     tgene
     tomtom
+    xstreme
 
   Options:
     -not              generate examples not in the list
     -tar              generates examples.tgz for uploading
+    -p <np>	      run meme with <np> cpus
     -debug            skip various cleanup related functions to help with debugging
     -help             displays this help message.
 =cut
@@ -48,7 +51,6 @@ create_examples [options] [list of examples to generate]
 my @example_dirs = (
   'ame_example_output_files',
   'centrimo_example_output_files',
-  'tgene_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
   'glam2_example_output_files',
@@ -60,17 +62,21 @@ my @example_dirs = (
   'memechip_example_output_files',
   'momo_example_output_files',
   'motiph_example_output_files',
+  'sea_example_output_files',
   'spamo_example_output_files',
   'streme_example_output_files',
-  'tomtom_example_output_files'
+  'tgene_example_output_files',
+  'tomtom_example_output_files',
+  'xstreme_example_output_files'
 );
+my $np = 1;
 my $negate_list = 0; #FALSE
 my $tar = 0; #FALSE
 my $debug = 0; #FALSE
 my $help = 0; #FALSE
 my %listed_examples = ();
 
-GetOptions("not" => \$negate_list, "tar" => \$tar, "debug" => \$debug, "help|?" => \$help) or pod2usage(2);
+GetOptions("p=i" => \$np, "not" => \$negate_list, "tar" => \$tar, "debug" => \$debug, "help|?" => \$help) or pod2usage(2);
 pod2usage(1) if $help;
 if (@ARGV) {
   for (my $i = 0; $i < scalar(@ARGV); $i++) {
@@ -234,7 +240,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme"}) {
     print "Creating MEME example\n";
     create_example(
-      ["meme", "lex0.fna", "-oc", "meme_example_output_files",
+      ["meme", "lex0.fna", "-oc", "meme_example_output_files", "-p", $np,
         "-dna", "-mod", "zoops", "-nmotifs", "3", "-revcomp"],
       "meme_example_output_files",
       ["example-datasets/lex0.fna"],
@@ -244,7 +250,7 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"meme-chip"}) {
     print "Creating MEME-ChIP example\n";
     create_example(
-      ["meme-chip", "-meme-p", "6", "-oc", "memechip_example_output_files",
+      ["meme-chip", "-meme-p", $np, "-oc", "memechip_example_output_files",
         "-db", "JASPAR2018_CORE_non-redundant.meme", "Klf1.fna"],
       "memechip_example_output_files",
       [ "example-datasets/JASPAR2018_CORE_non-redundant.meme",
@@ -292,11 +298,27 @@ sub create_examples {
         "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "spamo.html", \&test_exists, "spamo.tsv"]);
   }
+  # sea
+  if ($negate_list xor $listed_examples->{"sea"}) {
+    print "Creating SEA example\n";
+    create_example(
+      ["sea", "--oc", "sea_example_output_files", 
+        "--p", "nrmix.100bp.fa",
+        "--m", "JASPAR2018_CORE_non-redundant.meme",
+        "--m", "xstreme.nrmix.100bp.txt",
+        "--qvalue"
+      ],
+      "sea_example_output_files",
+      ["../../tests/common/nrmix.100bp.fa",
+        "example-datasets/JASPAR2018_CORE_non-redundant.meme",
+        "../../tests/xstreme/xstreme.nrmix.100bp.txt"],
+      [\&test_html, "sea.html", \&test_exists, "sea.tsv", \&test_exists, "sequences.tsv"]);
+  }
   # streme
   if ($negate_list xor $listed_examples->{"streme"}) {
     print "Creating STREME example\n";
     create_example(
-      ["streme", "-oc", "streme_example_output_files", "-p", "Klf1.fna"],
+      ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna"],
       "streme_example_output_files",
       ["example-datasets/Klf1.fna"],
       [\&test_html, "streme.html", \&test_exists, "streme.txt",
@@ -314,6 +336,19 @@ sub create_examples {
         "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "tomtom.html", \&test_exists, "tomtom.tsv", \&test_exists, "tomtom.xml"]);
   }
+  # xstreme
+  if ($negate_list xor $listed_examples->{"xstreme"}) {
+    print "Creating XSTREME example\n";
+    create_example(
+      ["xstreme", "-oc", "xstreme_example_output_files", "--meme-p", $np, "--p", "nrmix.nseqs.100.100bp.seed.1.fa",
+       "--m", "JASPAR2018_CORE_non-redundant.meme"],
+      "xstreme_example_output_files",
+      ["example-datasets/nrmix.nseqs.100.100bp.seed.1.fa",
+       "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
+      [\&test_html, "xstreme.html", \&test_exists, "xstreme.txt",
+        \&test_exists, "xstreme.tsv"]);
+  }
+
 }
 
 sub create_example {

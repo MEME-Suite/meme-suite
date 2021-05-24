@@ -217,8 +217,9 @@ void sxml_start_motif(void *ctx,
   set_motif_strand('+', motif);
   motif->length = width;
   motif->num_sites = train_pos_count + test_pos_count;
-  motif->log_evalue = test_log_pvalue;
-  motif->evalue = pow(10.0, test_log_pvalue);
+  // Use the test p-value unless there was no test set.
+  motif->log_evalue = (test_pos_count+test_neg_count > 0) ? test_log_pvalue : train_log_pvalue;
+  motif->evalue = (test_pos_count+test_neg_count > 0) ? pow(10, test_log_pvalue) : pow(10, train_log_pvalue);
   // calculate alphabet size
   motif->alph = alph_hold(data->fscope.alphabet);
   motif->flags = (data->fscope.strands == 2 ? MOTIF_BOTH_STRANDS : 0);

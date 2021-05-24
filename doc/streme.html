@@ -76,9 +76,12 @@
           <li><a href=examples/streme_example_output_files/streme.html><code>streme.html</code></a> -
 	    an HTML file that provides the results in an interactive, human-readable format
           <li><a href=examples/streme_example_output_files/streme.txt><code>streme.txt</code></a> -
-	    a plain text file of the results
+	    a text file containing the motifs discovered by STREME in <a href="meme-format.html">MEME format</a>
           <li><a href=examples/streme_example_output_files/streme.xml><code>streme.xml</code></a> -
 	    an XML file that provides the results in a format designed for machine processing
+          <li><a href=examples/streme_example_output_files/sequences.tsv><code>sequences.tsv</code></a> -
+            a <a href=streme-output-format.html#tsv_sequences>TSV (tab-separated values)</a>
+            file that lists the true- and false-positive sequences identified by STREME for each motif
         </ul>
         
         <p>STREME gives each motif it discovers a <b>name</b>, which is a 
@@ -89,6 +92,11 @@
 	  intended to be used for searching sequences for matches; to
 	  search for matches to STREME motifs, use a STREME output file
           as input to a motif scanning program such as FIMO and MAST.  
+        </p>
+
+        <p><b>Note: </b> All options may be preceded by a single dash (<span class="popt">-</span>)
+          instead of a double dash (<span class="popt">--</span>) if desired.
+        </p>
         </p>
 
       </div>
@@ -115,7 +123,7 @@
             </script>
             <tr>
               <td class="popt">--text</td><td></td>
-              <td>Output in text format only to standard output.</td>
+              <td>Output the motifs discovered by STREME in MEME text format only to standard output.</td>
               <td>The program behaves as if <code>--oc&nbsp;streme_out</code> had
               been specified.</td>
             </tr>
@@ -168,7 +176,7 @@
 
           <tbody>
             <tr>
-              <th colspan="4">Control Sequences and Hold-out Set</th>
+              <th colspan="4">Control Sequences, Background Model and Hold-out Set</th>
             </tr>
             <tr>
               <td class="popt">--n</td>
@@ -177,7 +185,7 @@
 		  <a href="fasta-format.html">FASTA format</a>.
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
 		  If the average length of the control sequences is longer than that of
-		  the positive sequences, STREME trims the control sequences so that both
+		  the primary sequences, STREME trims the control sequences so that both
 		  sets have the same average length.
               </td>
               <td>If you do not provide control sequences, STREME creates them by shuffling a copy
@@ -224,7 +232,7 @@
                   Preserve the frequencies of words (k-mers) of this size when shuffling primary sequences
 		  to create control sequences. <span class="pdat">k</span> 
 		  must be in the range [1,..,6].  STREME also estimates a background
-		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
+		  model of order <span class="pdat">k</span>-1 from the primary
 	          sequences for use in log-likelihood scoring of motif sites.
               <td>STREME preserves the frequencies of words of length 3 (DNA and RNA),
 		  and 1 (Protein and Custom alphabets), and constructs background models 
@@ -245,7 +253,7 @@
 		  estimating the significance of motifs.
               </td>
             </tr>
-            <tr>
+            <tr id="totallength">
               <td class="popt">--totallength</td>
               <td><span class="pdat">len</span></td>
               <td>Restrict the maximum total length of the sequences used by STREME
@@ -288,12 +296,23 @@
               <th colspan="4">Number of Motifs</th>
             </tr>
             <tr>
-              <td class="popt">--pvt</td><td><span class="pdat">pvt</span></td>
+              <td class="popt">--thresh</td><td><span class="pdat">thresh</span></td>
               <td>STREME will stop searching for motifs when too many consecutive
-		motifs have <i>p</i>-values greater than <span class="pdat">pvt</span>.
-                (See option <span class="popt">--patience</span>, below.)
+		motifs have <i>p</i>-values greater than <span class="pdat">thresh</span>
+                (or <i>E</i>-values greater than <span class="pdat">thresh</span> if you 
+		specify option <span class="popt">--evalue</span>, below). 
+                For the definition of "too many", see option <span class="popt">--patience</span>, 
+		below.
               </td>
               <td>0.05</td>
+            </tr>
+            <tr>
+              <td class="popt">--evalue</td>
+              <td></td>
+              <td>Stop searching for motifs based on their <i>E</i>-values.
+              </td>
+              <td>Stop searching for motifs based on their <i>p</i>-values.
+              </td>
             </tr>
             <tr>
               <td class="popt">--patience</td><td><span class="pdat">patience</span></td>
@@ -312,10 +331,10 @@
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
             </tr>
             <tr>
-              <td class="popt">--time</td><td><span class="pdat">maxt</span></td>
+              <td class="popt">--time</td><td><span class="pdat">secs</span></td>
               <td>STREME will stop searching for motifs if it has found at least
                 one motif and it estimates that finding any more will cause the
-                total running time to exceed <span class="pdat">maxt</span> seconds.
+                total running time to exceed <span class="pdat">secs</span> seconds.
               </td>
               <td>STREME stops when too many consecutive, non-significant motifs have been found.</td>
             </tr>
@@ -375,6 +394,24 @@
             <tr>
               <th colspan="4">Misc</th>
             </tr>
+            <tr>
+              <td class="popt">--align</td>
+              <td>
+                 <span class="popt">left</span> |
+                 <span class="popt">center</span> |
+                 <span class="popt">right</span>
+              </td>
+              <td>For the site positional distribution diagrams, align the sequences
+                on their left ends (<span class="popt">left</span>),
+                on their centers (<span class="popt">center</span>),
+                or on their right ends (<span class="popt">right</span>).
+                For visualizing motif distributions, center alignment is
+                ideal for ChIP-seq and similar data; right alignment
+                for sequences upstream of transcription start sites; left
+                alignment for many proteins or 3' UTR sequences.
+              </td>
+              <td>Align the sequences on their centers.</td>
+            </tr>
 	    <script>
 	      wropt("all-desc", {"ddash": true});
 	      wropt("all-dfile", {"ddash": true});
@@ -385,7 +422,7 @@
               <td class="popt">--verbosity</td><td>1|2|3|4|5</td>
               <td>A number that regulates the verbosity level of the output
 		information messages. If set to 1 (quiet) then STREME will only
-		output error messages, whereas the other extreme 5 (dump)
+		output warning and error messages, whereas the other extreme 5 (dump)
 		outputs lots of information intended for debugging.
               </td>
               <td>The verbosity level is set to 2 (normal).</td>
@@ -455,13 +492,23 @@
 	  </li> 
 	  <li id="significance"><b>Motif Significance Computation.</b>
 	    <p>
-	      STREME computes the unbiased statistical significance of the of
+	      STREME computes the statistical significance of the of
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
 	      primary and control sequences) to classify the hold-out set sequences,
 	      and then applying the statistical test (Fisher's exact test, Binomial test,
 	      or the cumulative Bates distribution) to the classification.
 	      Classification is based on the best match to the motif in each
 	      sequence (on either strand when the alphabet is complementable).
+	      If the primary or control hold-out set would contain fewer than 5 sequences,
+	      STREME does not create a hold-out set, and the value of the statistical
+	      test will <b>not</b> be an accurate measure of the statistical significance of
+	      the motif.  In that case STREME will label the test output as a 'score'
+	      rather than as a <i>p</i>-value.  If there is a hold-out set, STREME
+	      also reports an <i>E</i>-value that accounts for the number of motifs
+	      tested by STREME.  The <i>E</i>-value is the <i>p</i>-value multiplied
+	      by the number of motifs reported by STREME, and is an estimate of how many
+	      equally enriched (or better) motifs would be found in shuffled versions of the
+	      primary sequences.
 	    </p>
 	  </li> 
 	  <li><b>Motif Erasing.</b>

@@ -21,17 +21,17 @@ void set_multiseq_background(
     DEBUG_FMT(NORMAL_VERBOSE, "# Background model from %s.\n", options->bfile);
   } else if (options->bfile) {
     // Read in the MEME-style background model.
-    DEBUG_FMT(NORMAL_VERBOSE, "# Background model by --bfile %s\n", options->bfile);
+    DEBUG_FMT(NORMAL_VERBOSE, "# Background model by --bfile %s.\n", options->bfile);
     back = load_markov_model(options->alph, &order, options->bfile);
     if (order < options->order) {
-       DEBUG_FMT(NORMAL_VERBOSE, "# Warning: Background order %d requested but the given --bfile is only order %d;\n",
-        options->order, order);
-      DEBUG_FMT(NORMAL_VERBOSE,  "#          Setting --order to %d\n", order);
+      DEBUG_FMT(QUIET_VERBOSE,
+        "# Warning: Background order %d requested but the given --bfile is only order %d.\n"
+        "#          Setting --order to %d.\n", options->order, order, order);
       options->order = order;
     }
   } else {
     // Create a MEME-style higher-order background from the control sequences.
-    // Rereads the negative sequence file.
+    // Rereads the negative sequence file (or the posfile if no negfile).
     DEBUG_MSG(NORMAL_VERBOSE, "# Estimating background model from control sequences.\n");
     back = get_markov_from_sequences(
       options->negfile ? options->negfile : options->posfile,	// all the negative sequences
@@ -203,13 +203,15 @@ Multiseq *read_pos_neg_seqs(
   STREME_OPTIONS_T *options,
   BOOL do_rc,				// append reverse complement of pos+neg sequences
 					// negative sequences by shuffling positive sequences
+  BOOL allow_ambigs,			// don't convert ambiguous characters to SEPARATOR
+  BOOL no_trim,				// don't trim sequences to average length
+  BOOL set_back,			// set the background in the multiseq objects
   ARRAY_T *background,                  // IN MEME-style background model
   Multiseq **test_multiseq_ptr		// OUT hold-out set
 ) {
   char *posfile = options->posfile;	// name of FASTA file with positive sequences
   char *negfile = options->negfile; 	// name of FASTA file with negative sequences or NULL
   ALPH_T *alph = options->alph;		// the sequence alphabet
-  Uint alen = alph_size_core(alph);	// length of alphabet
   ALPHABET_T alphabet_type = options->alphabet_type;
   int order = options->order;		// shuffle using m-order shuffle
   double hofract = options->hofract;	// size of test set
@@ -222,51 +224,56 @@ Multiseq *read_pos_neg_seqs(
   if (is_rna) DEBUG_MSG(NORMAL_VERBOSE, "# NOTE: Will convert any DNA sequences to RNA.\n");
 
   // Read in the positive sequences.
-  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
-    fprintf(stderr, "ERROR: There was a problem reading the positive sequence file '%s'.\n", posfile); 
+  if (read_fasta_to_multiseqs(&multiseq, &test_multiseq, hofract, MIN_HO_SIZE, do_rc, is_rna, allow_ambigs, posfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
+    DEBUG_FMT(QUIET_VERBOSE, "ERROR: There was a problem reading the primary sequence file '%s'.\n", posfile); 
     exit(EXIT_FAILURE);
   }
 
   // Check that there are enough positive sequences.
   if (multiseq->numofsequences < MIN_SEQUENCES) {
-    fprintf(stderr, "ERROR: There are too few (valid) positive sequences (%d < %d).\n", multiseq->numofsequences, MIN_SEQUENCES); 
+    DEBUG_FMT(QUIET_VERBOSE, "ERROR: There are too few (valid) primary sequences (%d < %d).\n", 
+      multiseq->numofsequences, MIN_SEQUENCES); 
     exit(EXIT_FAILURE);
   }
 
   // Check that the positive hold-out set was created if needed.
   if (hofract > 0 && test_multiseq == NULL) {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the positive hold-out set \n"
-      "#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
+    DEBUG_FMT(QUIET_VERBOSE, 
+      "# Warning: No hold-out set was created because the primary hold-out set \n"
+      "#          would have had fewer than %d sequences.\n", MIN_HO_SIZE);
   }
 
   // Read in the negative sequences if needed.
-  if (options->objfun == DE) {
-    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
-      fprintf(stderr, "ERROR: There was a problem reading the negative sequence file '%s'.\n", negfile); 
+  if (options->objfun == DE || options->objfun == NO_OBJFUN) {
+    if (read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : hofract), MIN_HO_SIZE, do_rc, is_rna, allow_ambigs, negfile, alph, COMPALPH, minwidth, maxtotallength) != 0) { 
+      DEBUG_FMT(QUIET_VERBOSE, "ERROR: There was a problem reading the control sequence file '%s'.\n", negfile); 
       exit(EXIT_FAILURE);
     }
     // Check that the negative hold-out set was created if needed and
     // redo without hold-out sets if not.
     if (hofract > 0 && test_multiseq != NULL && test_negmultiseq == NULL) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Warning: No hold-out set was created because the negative hold-out set \n"
-	"#   would have had fewer than %d sequences.\n", MIN_HO_SIZE);
+      DEBUG_FMT(QUIET_VERBOSE, 
+        "# Warning: No hold-out set was created because the control hold-out set\n"
+	"#          would have had fewer than %d sequences.\n", MIN_HO_SIZE);
       // Reread both sets with hofract=0.
       freemultiseq(multiseq);
       freemultiseq(test_multiseq);
       freemultiseq(negmultiseq);
-      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, posfile, alph, COMPALPH, minwidth, maxtotallength);
-      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, negfile, alph, COMPALPH, minwidth, maxtotallength);
+      (void) read_fasta_to_multiseqs(&multiseq, &test_multiseq, 0, MIN_HO_SIZE, do_rc, is_rna, allow_ambigs, posfile, alph, COMPALPH, minwidth, maxtotallength);
+      (void) read_fasta_to_multiseqs(&negmultiseq, &test_negmultiseq, (test_multiseq==NULL ? 0 : 0), MIN_HO_SIZE, do_rc, is_rna, allow_ambigs, negfile, alph, COMPALPH, minwidth, maxtotallength);
     }
   }
 
   // Finish up the multiseq objects.
-  DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", posfile, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences :0);
+  DEBUG_FMT(NORMAL_VERBOSE, "# Positive sequences \"%s\" - training: %d hold-out: %d\n", 
+    posfile, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
   multiseq->npos = multiseq->numofsequences;
   multiseq->pos_length = multiseq->totallength;
   if (negmultiseq) multiseq->nneg = negmultiseq->numofsequences;
   // Check that there are enough negative sequences.
   if (options->objfun != CD && multiseq->nneg < MIN_SEQUENCES) {
-    fprintf(stderr, "ERROR: There are too few (valid) negative sequences (%d < %d).\n", multiseq->nneg, MIN_SEQUENCES); 
+    DEBUG_FMT(QUIET_VERBOSE, "ERROR: There are too few (valid) control sequences (%d < %d).\n", 
+      multiseq->nneg, MIN_SEQUENCES); 
     exit(EXIT_FAILURE);
   }
   if (test_multiseq) {
@@ -279,7 +286,7 @@ Multiseq *read_pos_neg_seqs(
       DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences \"%s\" - training: %d hold-out: %d\n", 
 	negfile, negmultiseq->numofsequences, test_negmultiseq ? test_negmultiseq->numofsequences : 0);
     } else {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled positive sequences (%d-order) - training: %d hold-out: %d\n",
+      DEBUG_FMT(NORMAL_VERBOSE, "# Negative sequences are shuffled primary sequences (%d-order) - training: %d hold-out: %d\n",
 	order, multiseq->numofsequences, test_multiseq ? test_multiseq->numofsequences : 0);
     }
   }
@@ -291,21 +298,23 @@ Multiseq *read_pos_neg_seqs(
   }
 
   // Create background model from ALL the control sequences unless it was passed in.
-  set_multiseq_background(options, multiseq, alph, do_rc, background);
-  if (test_multiseq) {
-    test_multiseq->bg_order = multiseq->bg_order;
-    test_multiseq->background = multiseq->background;
-    test_multiseq->lcbp = multiseq->lcbp;
-  } 
+  if (set_back) {
+    set_multiseq_background(options, multiseq, alph, do_rc, background);
+    if (test_multiseq) {
+      test_multiseq->bg_order = multiseq->bg_order;
+      test_multiseq->background = multiseq->background;
+      test_multiseq->lcbp = multiseq->lcbp;
+    } 
+  }
 
   // Append the training negative sequences to the training positive sequences
   // trimming the negatives if they have longer average length.
   if (negmultiseq) {
-    append_to_multiseq(multiseq, negmultiseq, False);
+    append_to_multiseq(multiseq, negmultiseq, no_trim, false);
     freemultiseq(negmultiseq);
     // Append the hold-out negative sequences to the hold-out training positive sequences.
     if (test_multiseq) {
-      append_to_multiseq(test_multiseq, test_negmultiseq, True);
+      append_to_multiseq(test_multiseq, test_negmultiseq, no_trim, true);
       freemultiseq(test_negmultiseq);
     }
   } else {
@@ -319,19 +328,22 @@ Multiseq *read_pos_neg_seqs(
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
   if (test_multiseq == NULL && options->nmotifs == 0) {
-    DEBUG_FMT(NORMAL_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n",
-      options->pvt, DEFAULT_NMOTIFS);
+//FIXME
+    //DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n", options->pvt, DEFAULT_NMOTIFS);
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <thresh> (%g) and setting <nmotifs> to %d.\n", options->thresh, DEFAULT_NMOTIFS);
     options->nmotifs = DEFAULT_NMOTIFS;
-    options->pvt = DEFAULT_PVT;
+//FIXME
+    //options->pvt = DEFAULT_PVT;
+    options->thresh = DEFAULT_EVT;
   }
   
   // Append the reverse complement sequences to the positive (and negative sequences).
   if (do_rc) {
     append_rc_to_multiseq(multiseq);
-    multiseq->do_rc = True;
+    multiseq->do_rc = true;
     if (test_multiseq) {
       append_rc_to_multiseq(test_multiseq);
-      test_multiseq->do_rc = True;
+      test_multiseq->do_rc = true;
     }
   }
 
@@ -339,7 +351,7 @@ Multiseq *read_pos_neg_seqs(
   // minimum and maximum lengths.
   Uint seqno;
   int i;
-  multiseq->use_binomial = False;
+  multiseq->use_binomial = false;
   multiseq->bernoulli = -1;
   for (i=0; i<2; i++) {
     Multiseq *mseq = (i==0) ? multiseq : test_multiseq;
@@ -378,11 +390,11 @@ Multiseq *read_pos_neg_seqs(
       if (mseq == multiseq) {
 	double diff = fabs(mseq->avg_poslen - mseq->avg_neglen)/mseq->avg_poslen;
 	if (diff >= 0.0001) {
-          multiseq->use_binomial = True;
+          multiseq->use_binomial = true;
 	  // Note: this is a compromise over all motif widths.
 	  double avg_w = (options->minwidth + options->maxwidth) / 2.0;
-	  double pos_sites = mseq->npos * (mseq->avg_poslen - avg_w + 1);
-	  double neg_sites = mseq->nneg * (mseq->avg_neglen - avg_w + 1);
+	  double pos_sites = mseq->npos * MAX(1, (mseq->avg_poslen - avg_w + 1));
+	  double neg_sites = mseq->nneg * MAX(1, (mseq->avg_neglen - avg_w + 1));
 	  multiseq->bernoulli = pos_sites / (pos_sites + neg_sites);
         }
       } else {
@@ -400,23 +412,26 @@ Multiseq *read_pos_neg_seqs(
       (test_multiseq && test_multiseq->min_poslen != test_multiseq->max_poslen)
     )
   ) {
-    fprintf(stderr, "ERROR: All sequences must be the same length with --objfun cd.\n");
+    DEBUG_MSG(QUIET_VERBOSE, "ERROR: All sequences must be the same length with --objfun cd.\n");
     exit(EXIT_FAILURE);
   }
 
   // Announce how p-values are computed.
   if (options->objfun == DE) {
     if (multiseq->use_binomial) {
-      DEBUG_FMT(NORMAL_VERBOSE, "# Using Binomial test for p-values because positive and negative sequences\n"
-                      "# have different average lengths: %g vs. %g. Bernoulli = %f\n",
+      DEBUG_FMT(NORMAL_VERBOSE, 
+        "# Using Binomial test for p-values because primary and control sequences\n"
+        "# have different average lengths: %g vs. %g. Bernoulli = %f\n",
         multiseq->avg_poslen, multiseq->avg_neglen, multiseq->bernoulli);
-      DEBUG_MSG(NORMAL_VERBOSE, "# WARNING: p-values will be inaccurate if positive and negative\n"
-                      "#          sequences have different length distributions.\n");
+      DEBUG_MSG(QUIET_VERBOSE, 
+        "# Warning: p-values will be inaccurate if primary and control\n"
+        "#          sequences have different length distributions.\n");
     } else {
       DEBUG_MSG(NORMAL_VERBOSE, "# Using Fisher Exact test for p-values.\n");
       if (test_multiseq && (test_multiseq->avg_poslen > test_multiseq->avg_neglen)) {
-        DEBUG_FMT(NORMAL_VERBOSE, "# WARNING: p-values may be too small because positive hold-out sequences\n"
-                        "#          are longer on average than negative hold-out sequences: %g > %g.\n",
+        DEBUG_FMT(QUIET_VERBOSE, 
+          "# Warning: p-values may be too small because primary hold-out sequences\n"
+          "#          are longer on average than control hold-out sequences: %g > %g.\n",
           test_multiseq->avg_poslen, test_multiseq->avg_neglen);
       }
     }
@@ -440,11 +455,11 @@ void score_model_pssm(
   Model *model,				// the model
   BOOL find_score_threshold, 		// find the best score threshold and set in model
   BOOL set_pvalue,			// compute the enrichment p-value of the model
-  SAVE_MATCHES_T save_matches, 		// ZOOPS: save best match (sorted) in every sequence (positive or negative) for nesting
+  SAVE_MATCHES_T save_matches, 		// ZOOPS: save best match in every sequence (positive or negative) for nesting
 					// PASSING: save all matches with score >= model->score_threshold for erasing
 					// NONE: don't save matches
   BOOL is_ho, 				// data is the hold-out set
-  BOOL use_cache 			// use the p-value cache
+  BOOL use_cache  			// use the p-value cache
 ) {
   Uint i, j, seqno, pos, rc_pos;
   OBJFUN_T objfun = options->objfun;
@@ -470,14 +485,14 @@ void score_model_pssm(
   // Matches to be returned in model.
   Uint nmatches = 0;
   Site *matches = NULL;
-  double pos_sites = npos * (avg_poslen - w + 1);
-  double neg_sites = nneg * (avg_neglen - w + 1);
+  double pos_sites = npos * MAX(1, (avg_poslen - w + 1));
+  double neg_sites = nneg * MAX(1, (avg_neglen - w + 1));
   double bernoulli = use_binomial ? pos_sites / (pos_sites + neg_sites) : -1;
 
   // Convert PSPM to PSSM.  
   INIT_PSSM_FROM_PROBS(model, background, bg_order);
 
-  // Find the best site in each input sequence on either strand.
+  // Find the matching sites in each input sequence on either strand.
   // Seqno is always an input sequence, not a reverse complement.
   Uint rc_seqstart = 0;
   Uchar *rc_word = NULL;
@@ -540,7 +555,7 @@ void score_model_pssm(
           best_score = score;
           best_strand = strand;
         }
-        // Save the site if it is a MATCH and we are returning all PASSING matches for erasing.
+        // Save the site if it is a MATCH and we are returning all PASSING matches.
 	if (save_matches==PASSING && score >= score_threshold) {
           if (nmatches % RCHUNK == 0) Resize(matches, nmatches+RCHUNK, Site);
 	  matches[nmatches].seqno = seqno;
@@ -579,13 +594,12 @@ void score_model_pssm(
   if (save_matches==ZOOPS || save_matches==PASSING) {
     model->matches = matches;
     model->nmatches = nmatches;
-    if (save_matches==ZOOPS) {
-      qsort(matches, nmatches, sizeof(Site), compare_site_score);
-    }
   }
 
   // Done if not computing the threshold or p-value.
-  if (!find_score_threshold && !set_pvalue) return;
+  if (!find_score_threshold && !set_pvalue) {
+    return;
+  }
 
   // Sort the sites by decreasing score
   // breaking ties by placing negative sites first
@@ -603,7 +617,7 @@ void score_model_pssm(
     // that the log-odds score be greater than DEFAULT_OPTSCORE.
     if (sites[i].score <= DEFAULT_OPTSCORE) break;
     // See if we have passed the given score threshold.
-    if (!find_score_threshold && sites[i].score < score_threshold - FLOAT_EPS) break;
+    if (!find_score_threshold && sites[i].score < score_threshold) break;
     // Update the counts.
     if (sites[i].is_positive) {
       pos_count++;
@@ -634,7 +648,7 @@ void score_model_pssm(
 	if (sites[i].is_positive && 
 	  (
 	    i==nsites-1 || // last site
-	    sites[i+1].is_positive == False || // end of positive run
+	    sites[i+1].is_positive == false || // end of positive run
 	    sites[i+1].score <= 0 // next site's log-odds is not greater than 0
 	  )
 	) {
@@ -659,7 +673,8 @@ void score_model_pssm(
 
   // Set the best counts if we were not finding the score threshold.
   if (find_score_threshold) {
-    model->score_threshold = best_score_threshold;
+    // Nudge score down in case of roundoff later.
+    model->score_threshold = best_score_threshold - FLOAT_EPS;
   } else {
     best_pos_count = pos_count;
     best_neg_count = neg_count;
@@ -675,7 +690,9 @@ void score_model_pssm(
   // Compute the DTC.
   double dtc = (objfun == CD && best_pos_count > 0) ? best_dtc_sum/best_pos_count : -1;
   // Compute the enrichment ratio.
-  double enr_ratio = (objfun == DE) ? (best_pos_count+1.0)/(best_neg_count+1.0) : -1;
+  double enr_ratio = (objfun == DE) ? 
+    ((best_pos_count+1.0)/(npos+1.0)) / ((best_neg_count+1.0)/(nneg+1.0)) :
+    -1;
 
   //
   // Record the counts and the p-value in the model.
@@ -726,6 +743,30 @@ int compare_site_score(
     return(s1-s2);
   }
 } // compare_site_score
+
+//
+// For sorting sequences by decreasing score.
+//
+int compare_sequence_score(
+  const void *v1,
+  const void *v2
+)
+{
+  const Passing_seq *s1 = (const Passing_seq *) v1;
+  const Passing_seq *s2 = (const Passing_seq *) v2;
+
+  if (fabs(s1->score - s2->score) > FLOAT_EPS) {
+    if (s1->score < s2->score) {
+      return(+1);
+    } else {
+      return(-1);
+    }
+  } else if (s1->dbno != s2->dbno) {
+   return(s1->dbno - s2->dbno);
+  } else {
+   return(s1->seqno - s2->seqno);
+  } 
+} // compare_sequence_score
 
 //
 // Initialize the alphabet lookup table.
@@ -806,7 +847,8 @@ void append_rc_to_multiseq (Multiseq *multiseq)
 void append_to_multiseq(
   Multiseq *multiseq, 		// old sequences
   Multiseq *multiseq2,		// sequences to append
-  BOOL is_ho
+  BOOL no_trim,			// don't trim sequences to average length
+  BOOL is_ho			// this is the hold-out set
 ) {
   int i;
   Uint numofsequences = multiseq->numofsequences + multiseq2->numofsequences;
@@ -816,9 +858,9 @@ void append_to_multiseq(
   // Trim the second set of sequences if they are longer (on average).
   double avglen = (multiseq->totallength - multiseq->numofsequences + 1.0) / multiseq->numofsequences;
   double avglen2 = (multiseq2->totallength - multiseq2->numofsequences + 1.0) / multiseq2->numofsequences;
-  double trim_fraction = (avglen2 > avglen) ? avglen/avglen2 : 1;
+  double trim_fraction = no_trim ? 1 : ((avglen2 > avglen) ? avglen/avglen2 : 1);
   if (trim_fraction != 1) 
-    DEBUG_FMT(NORMAL_VERBOSE, "# Trimming negative %ssequences by %.2f%% to average positive length (%.1f).\n", 
+    DEBUG_FMT(NORMAL_VERBOSE, "# Trimming control %ssequences by %.2f%% to average primary sequence length (%.1f).\n", 
       is_ho ? "holdout " : "", 100*(1-trim_fraction), avglen);
 
   // Append the new sequence descriptions.
@@ -831,7 +873,7 @@ void append_to_multiseq(
   multiseq->startdesc = ALLOCSPACE_TLB(multiseq->startdesc,Uint,numofsequences+1);
   Uint *startdesc = multiseq->startdesc;
   startdesc += multiseq->numofsequences;
-  for (i=0; i<multiseq2->numofsequences; i++) {
+  for (i=0; i<=multiseq2->numofsequences; i++) {
     *startdesc++ = multiseq2->startdesc[i] + index_offset;
   }
 
@@ -905,7 +947,7 @@ char *get_single_letter_consensus(
       for(c=0; c<w; c++)
         set_matrix_cell(c, r, model->probs[r][c], probs);
   } else {
-    fprintf(stderr, "ERROR: Unable to allocate matrix get_single_letter_consensus");
+    DEBUG_MSG(QUIET_VERBOSE, "ERROR: Unable to allocate matrix get_single_letter_consensus.");
     exit(EXIT_FAILURE);
   }
   MOTIF_T *motif = allocate_motif("", "", alphabet, probs, NULL);
@@ -913,9 +955,9 @@ char *get_single_letter_consensus(
   // Get a string representing the motif consensus.
   STR_T *id_buf = str_create(10);
   str_clear(id_buf);
-  motif2consensus(motif, id_buf, True);
+  motif2consensus(motif, id_buf, true);
   char *motif_id = str_internal(id_buf);
-  str_destroy(id_buf, True);
+  str_destroy(id_buf, true);
 
   // Free space.
   free_matrix(probs);
@@ -935,7 +977,7 @@ char *get_description_file(
   char *description = NULL;
 
   if ((dfile = fopen(filename, "r")) == NULL) {
-    fprintf(stderr, "WARNING: Unable to open description file \"%s\" for reading.\n", filename);
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open description file \"%s\" for reading.\n", filename);
     exit(EXIT_FAILURE);
   } else {
     char *text = malloc(502);			// Room for 500 characters.
@@ -970,3 +1012,154 @@ char *get_description_file(
   }
   return(description);
 } // get_description_file
+
+//
+// Get the sequences with sites passing the threshold and store in model.
+//
+void get_passing_sequences(
+  STREME_OPTIONS_T *options,	// STREME options
+  Model *model,			// the model, including its PASSING sites (see score_model_pssm)
+  Multiseq *multiseq, 		// the sequences
+  BOOL append,			// append passing sites to model if true
+  BOOL sort			// sort the passing sequences by score if true
+) {
+  int i, j, seqno;
+
+  // Get the best score for each sequence from the matches in the model.
+  int npos = multiseq->npos;
+  int nneg = multiseq->nneg;
+  int nseqs = npos + nneg;
+  double *best_score = malloc(nseqs * sizeof(double));
+  double score_threshold = model->score_threshold;
+  int npassing = 0;
+  for (seqno=0; seqno<nseqs; seqno++) best_score[seqno] = score_threshold-1;
+  for (i=0; i<model->nmatches; i++) {
+    seqno = model->matches[i].seqno;
+    double score = model->matches[i].score;
+    if (score >= score_threshold && score > best_score[seqno]) {
+      if (best_score[seqno] < score_threshold) npassing++;
+      best_score[seqno] = score;
+    }
+  }
+
+  // Add each sequence with a passing site to the list of passing sequences
+  Passing_seq *sequences = append ? 
+    (Passing_seq *) realloc(model->passing_seqs, (npassing+model->npassing) * sizeof(Passing_seq)) :
+    (Passing_seq *) malloc(npassing * sizeof(Passing_seq));
+  npassing = append ? model->npassing : 0;
+  for (seqno=0; seqno<nseqs; seqno++) {
+    if (best_score[seqno] >= score_threshold) {
+      sequences[npassing].dbno = append ? 1 : 0;		// present to allow unique sort order
+      sequences[npassing].seqno = seqno;		// present to allow unique sort order
+      sequences[npassing].desc = DESCRIPTIONPTR(multiseq, seqno);
+      sequences[npassing].score = best_score[seqno];
+      sequences[npassing].is_tp = (seqno < npos);
+      npassing++;
+    }
+  }
+
+  // Resize the array before sorting.
+  sequences = (Passing_seq *) realloc(sequences, npassing * sizeof(Passing_seq));
+
+  // Sort the passing sequences.
+  if (sort) qsort(sequences, npassing, sizeof(Passing_seq), compare_sequence_score);
+
+  // Set the passing sequences in the model.
+  model->passing_seqs = sequences;
+  model->npassing = npassing;
+} // get_passing_sequences
+
+//
+// Get the positional site distribution and site count histogram 
+// in the positive sequences and save in model.
+//
+void get_site_distr(
+  Model *model,			// The model, including its PASSING sites (see score_model_pssm)
+  Multiseq *multiseq,		// The sequences
+  SEQ_ALIGN_T align		// Align sequences left, center or right.
+) {
+  int i, offset;
+  int w = model->width;		// width of motif
+  int npos = multiseq->npos;	// number of positive sequences
+  int maxlen = multiseq->max_poslen; 	// maximum length of positive sequences
+  double score_threshold = model->score_threshold;
+
+  // Create the array of best score for each seqno, set to score_threshold-1.
+  double *best_score = (double *) malloc(npos * sizeof(double));
+  for (i=0; i<npos; i++) best_score[i] = score_threshold - 1;
+
+  // Create the array of the numbers of sites and numbers of
+  // of best sites for each seqno, set to 0.
+  int *n_sites = (int *) calloc(npos, sizeof(int));
+  int *n_best_sites = (int *) calloc(npos, sizeof(int));
+
+  // Set the best score and number of passing sites for each seqno.
+  for (i=0; i<model->nmatches; i++) {
+    // Sequence is positive?
+    int seqno = model->matches[i].seqno;
+    if (seqno >= npos) continue;
+    // Site is passing?
+    double score = model->matches[i].score;
+    if (score < score_threshold) continue;		
+    // Increment the number of passing sites in this sequence.
+    n_sites[seqno]++;
+    // Increment the number of (tied) best sites in this sequence.
+    if (score > best_score[seqno]) {
+      best_score[seqno] = score;
+      n_best_sites[seqno] = 1;
+    } else if (score == best_score[seqno]) {
+      n_best_sites[seqno]++;
+    }
+  }
+
+  // Create the array of positional site counts, set to zero.
+  model->site_distr = (int *) calloc(maxlen, sizeof(int));
+
+  // Update the positional site counts, spreading ties.
+  for (i=0; i<model->nmatches; i++) {
+    // Sequence is positive?
+    int seqno = model->matches[i].seqno;
+    if (seqno >= npos) continue;
+    // Sequence has a passing site?
+    if (n_best_sites[seqno] == 0) continue;
+    // Site has the best score for sequence?
+    double score = model->matches[i].score;
+    if (score < best_score[seqno]) continue;
+    int pos = model->matches[i].pos;
+    int seqlen = multiseq->seqlengths[seqno];
+    switch (align) {
+      case LEFT:
+	// align sequence left edges; position site at its left edge
+	offset = 0;
+	break;
+      case CENTER:
+	// align sequence centers; position site at its left edge
+	offset = (maxlen - seqlen)/2.0;
+	break;
+      case RIGHT:
+	// align sequence right edges; position site at its left edge
+	offset = (maxlen - seqlen);
+	break;
+    }
+    // Update the count of sites at this position.
+    model->site_distr[pos+offset] += 1.0/n_best_sites[seqno];
+  }
+
+  // Get the total number of sequences with passing sites.
+  model->total_sites = 0;
+  for (i=0; i<npos; i++) if (n_best_sites[i] > 0) model->total_sites++;
+
+  // Create the histogram of the number of sequences with each
+  // number of matching sites.
+  model->max_sites = 0;
+  model->site_hist = (int *) calloc(maxlen+1, sizeof(int));
+  for (i=0; i<npos; i++) { 
+    int count = n_sites[i];
+    if (count > 0) {
+      model->site_hist[count]++;
+      if (count > model->max_sites) model->max_sites = count;
+    }
+  }
+  model->site_hist = realloc(model->site_hist, (model->max_sites + 1) * sizeof(int));
+
+} // get_site_distr

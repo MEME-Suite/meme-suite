@@ -23,20 +23,20 @@ function get_spamo_doc_text(doc_type, extra) {
         </p>
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
-          <tr> <td>1</td> <td>prim_db</td> <td> ` + get_shared_doc_text('motif-db', 'the primary motif.') + `</td> </tr>
-          <tr> <td>2</td> <td>prim_id</td> <td> ` + get_shared_doc_text('motif-id', 'primary') + `</td> </tr>
-          <tr> <td>3</td> <td>prim_alt</td> <td> ` + get_shared_doc_text('motif-alt-id', 'primary') + `</td> </tr>
-          <tr> <td>4</td> <td>prim_cons</td> <td> ` + get_shared_doc_text('motif-cons', 'primary') + `</td> </tr>
-          <tr> <td>5</td> <td>sec_db</td> <td> ` + get_shared_doc_text('motif-db', 'the secondary motif.') + `</td> </tr>
-          <tr> <td>6</td> <td>sec_id</td> <td> ` + get_shared_doc_text('motif-id', 'secondary') + `</td> </tr>
-          <tr> <td>7</td> <td>sec_alt</td> <td> ` + get_shared_doc_text('motif-alt-id', 'secondary') + `</td> </tr>
-          <tr> <td>8</td> <td>sec_cons</td> <td> ` + get_shared_doc_text('motif-cons', 'secondary') + `</td> </tr>
+          <tr> <td>1</td> <td>prim_db</td> <td> ` + get_doc_text('shared', 'motif-db', 'the primary motif.') + `</td> </tr>
+          <tr> <td>2</td> <td>prim_id</td> <td> ` + get_doc_text('shared', 'motif-id', 'primary') + `</td> </tr>
+          <tr> <td>3</td> <td>prim_alt</td> <td> ` + get_doc_text('shared', 'motif-alt-id', 'primary') + `</td> </tr>
+          <tr> <td>4</td> <td>prim_cons</td> <td> ` + get_doc_text('shared', 'motif-cons', 'primary') + `</td> </tr>
+          <tr> <td>5</td> <td>sec_db</td> <td> ` + get_doc_text('shared', 'motif-db', 'the secondary motif.') + `</td> </tr>
+          <tr> <td>6</td> <td>sec_id</td> <td> ` + get_doc_text('shared', 'motif-id', 'secondary') + `</td> </tr>
+          <tr> <td>7</td> <td>sec_alt</td> <td> ` + get_doc_text('shared', 'motif-alt-id', 'secondary') + `</td> </tr>
+          <tr> <td>8</td> <td>sec_cons</td> <td> ` + get_doc_text('shared', 'motif-cons', 'secondary') + `</td> </tr>
           <tr> <td>9</td> <td>trim_left</td> <td>Number of positions trimmed from left of secondary motif.</td> </tr>
           <tr> <td>10</td> <td>trim_right</td> <td>Number of positions trimmed from right of secondary motif.</td> </tr>
           <tr> <th colspan=3>If the next three fields are not blank, the motif is redundant with a more significant ('parent') motif.</th> </tr>
-          <tr> <td>11</td> <td>red_db</td> <td> ` + get_shared_doc_text('motif-db', 'the parent motif.') + `</td> </tr>
-          <tr> <td>12</td> <td>red_id</td> <td> ` + get_shared_doc_text('motif-id', 'parent') + `</td> </tr>
-          <tr> <td>13</td> <td>red_alt</td> <td> ` + get_shared_doc_text('motif-alt-id', 'parent') + `</td> </tr>
+          <tr> <td>11</td> <td>red_db</td> <td> ` + get_doc_text('shared', 'motif-db', 'the parent motif.') + `</td> </tr>
+          <tr> <td>12</td> <td>red_id</td> <td> ` + get_doc_text('shared', 'motif-id', 'parent') + `</td> </tr>
+          <tr> <td>13</td> <td>red_alt</td> <td> ` + get_doc_text('shared', 'motif-alt-id', 'parent') + `</td> </tr>
           <tr> <td>14</td> <td>E-value</td> <td>The expected number motifs that would have least one spacing as enriched as the best spacing for this secondary.
             The <i>E</i>-value is the best spacing <i>p</i>-value multiplied by the number of motifs in the input database(s).</td> </tr>
           <tr> <td>15</td> <td>gap</td> <td>The distance between the edge of the primary and the (trimmed) secondary motif.</td> </tr>
