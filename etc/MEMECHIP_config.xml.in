@@ -40,8 +40,8 @@
     <types>
       <flags>
         <flag>
-          <id>AddingBEDfileoptionshere</id>
-          <tag>-AddingBEDfileoptionshere</tag>
+          <id>bedfile</id>
+          <tag>-bedfile</tag>
           <default>false</default>
           <textDesc>Place holder for bed file option</textDesc>
         </flag>

@@ -31,7 +31,6 @@ typedef struct options {
   bool use_bed_name_only; // Use BED name only for FASTA header
   char *bed_filename;
   char *genome_filename;
-  char *index_filename;
   char *fasta_filename;
 
   const char* usage; // Usage statment
@@ -154,7 +153,7 @@ void print_sequence_data(
   length = end % entry->line_length;
   memmove(seq_position, data+map_position, end % entry->line_length); 
   // fwrite(data+map_position, 1, end % entry->line_length, output);
-  if (options->rc && strand == '-') {
+  if (options->rc && (strand == '-' || strand == '.')) {
     // Print reverse complement
     ALPH_T *alph = alph_dna();
     invcomp_seq(alph, seq, seq_len, true);
@@ -182,6 +181,7 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
   cmdoption const bed_to_fasta_options[] = {
       {"name", NO_VALUE}, 
       {"nameOnly", NO_VALUE}, 
+      { "o", REQUIRED_VALUE}, 
       { "s", NO_VALUE}, 
       {"version", NO_VALUE}
   };
@@ -189,8 +189,9 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
 
   // Define the usage message.
   options.usage =
-    "Usage: bed2fasta [options] <BED file> <Genome filename> <index filename> <FASTA output filename>\n"
+    "Usage: bed2fasta [options] <BED file> <Genome filename>\n"
     "   Options:\n"
+    "     -o  <file nanme> Write output to the named file. Default is to write to standard output\n"
     "     -s	Output reverse complement sequence if feature strand is '-'\n"
     "     -name	Use the name field and coordinates from the BED file for the FASTA header.\n"
     "     -nameOnly	Use just the name field from the BED file for the FASTA header.\n"
@@ -202,7 +203,6 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
   options.use_bed_name_only = false;
   options.bed_filename = NULL;
   options.genome_filename = NULL;
-  options.index_filename = NULL;
   options.fasta_filename = NULL;
 
   simple_setopt(argc, argv, num_options, bed_to_fasta_options);
@@ -228,6 +228,9 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
     if (strcmp(option_name, "s") == 0){
       options.rc = true;
     }
+    if (strcmp(option_name, "o") == 0){
+      options.fasta_filename =  option_value;
+    }
     else if (strcmp(option_name, "name") == 0){
       options.use_bed_name = true;
     }
@@ -240,7 +243,7 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
     }
   }
 
-  if (argc != option_index + 4) {
+  if (argc != option_index + 2) {
     fprintf(stderr, "%s", options.usage);
     exit(EXIT_FAILURE);
   }
@@ -248,10 +251,6 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
   options.bed_filename = argv[option_index];
   option_index++;
   options.genome_filename = argv[option_index];
-  option_index++;
-  options.index_filename = argv[option_index];
-  option_index++;
-  options.fasta_filename = argv[option_index];
   option_index++;
 
   return options;
@@ -261,7 +260,6 @@ int main(int argc, char *argv[]) {
 
   const char *bed_file_name = argv[1];
   const char *genome_file_name = argv[2];
-  const char *index_file_name = argv[3];
   const char *fasta_file_name = argv[4];
 
   BED_TO_FASTA_OPTIONS_T options = process_bed_to_fasta_command_line(argc, argv);
@@ -294,19 +292,29 @@ int main(int argc, char *argv[]) {
   }
 
   // Open index file for reading
+  const int MIN_FILENAME_SIZE = 80;
+  const char* INDEX_FILENAME_SUFFIX = ".fai";
+  STR_T *index_filename_builder = str_create(MIN_FILENAME_SIZE);
+  str_append2(index_filename_builder, options.genome_filename);
+  str_append2(index_filename_builder, ".fai");
+  char * index_filename = str_destroy(index_filename_builder, 1);
   errno = 0;
-  FILE *index_file = fopen(options.index_filename, "r");
+  FILE *index_file = fopen(index_filename, "r");
   if (index_file == NULL) {
+    // TODO changes to create index file on the fly
     perror("Error:");
-    die("Unable to open the index file %s\n", options.index_filename);
+    die("Unable to open the index file %s\n", index_filename);
   }
 
   // Open FASTA file for writing
-  errno = 0;
-  FILE *fasta_file = fopen(options.fasta_filename, "w");
-  if (fasta_file == NULL) {
-    perror("Error:");
-    die("Unable to open the FASTA file %s\n", options.fasta_filename);
+  FILE *fasta_file = stdout;
+  if (options.fasta_filename != NULL) {
+    errno = 0;
+    fasta_file = fopen(options.fasta_filename, "w");
+    if (fasta_file == NULL) {
+      perror("Error:");
+      die("Unable to open the FASTA file %s\n", options.fasta_filename);
+    }
   }
 
   // Read the index into memory
@@ -343,8 +351,8 @@ int main(int argc, char *argv[]) {
     char strand = '\0';
     if (num_fields >= 5) {
       strand = get_nth_string(5, bed_values)[0];
-      if (strand != '+' && strand != '-') {
-        die("Unreognized strand for %s:%ld-%ld: %c\n", chrom, chrom_start, chrom_end);
+      if (strand != '+' && strand != '-' && strand != '.') {
+        die("Unreognized strand for %s:%ld-%ld: %c\n", chrom, chrom_start, chrom_end, strand);
       }
     }
     char *fasta_header = build_fasta_header(

@@ -122,7 +122,8 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public String cmd() {
       StringBuilder args = new StringBuilder();
       if (sequences instanceof LociDataSource) {
-        addArgs(args, "-usedbedfile");
+        addArgs(args, "-bedfile");
+        addArgs(args, "-genome", ((LociDataSource)sequences).getGenomeFileName());
       }
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());

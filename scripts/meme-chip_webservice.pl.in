@@ -10,6 +10,8 @@ meme-chip_webservice [options] <sequences file> <motif databases>
   Options:
     -alpha [DNA|PROTEIN|RNA]    standard alphabet
     -alphf <file>               alphabet definition file
+    -bedfile                    Sequence file is a BED file of loci
+    -genome  <file>             Genome file corresponding to BED file of loci
     -upmotif <file>             uploaded motifs
     -bfile <bg file>            specifiy a background file
     -order <bg order>           specifiy the order of the background
@@ -84,7 +86,7 @@ $logger->trace("Starting meme-chip service") if $logger;
 my $tempdir = '@TMP_DIR@';
 # use the perl default if none is supplied or the replace fails
 $tempdir = tmpdir() if ($tempdir eq '' || $tempdir =~ m/^\@TMP[_]DIR\@$/);
-my $dbdir = '@MEMEDB@/motif_databases';
+my $dbdir = '@MEMEDB@';
 my $workdir = getcwd;
 
 # variables for the service invocation log
@@ -110,7 +112,7 @@ my $memechip_tsv = 'summary.tsv';
 my $memechip_motifs = 'combined.meme';
 
 # option defaults
-my ($alphabet, $alpha, $alphf, $usedbedfile, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
+my ($alphabet, $alpha, $alphf, $bedfile, $genome, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
   $pspgen, $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, 
   $meme_norand, $streme_pvt, $streme_nmotifs,
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $centrimo_local, 
@@ -136,7 +138,8 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'alpha=s'         => \$alpha,
   'alphf=s'         => \$alphf,
-  'usedbedfile'      => \$usedbedfile,
+  'bedfile'         => \$bedfile,
+  'genome=s'        => \$genome,
   'dna2rna'         => \$dna2rna,
   'upmotif=s'       => \$upmotif,
   'neg=s'           => \$negfile,
@@ -173,9 +176,6 @@ while ($opts_msg = <$err_tmp>) {
 close($err_tmp);
 
 # test the arguments
-if (defined $usedbedfile) {
-  ;
-}
 if (defined $alpha) {
   if ($alpha =~ m/^(?:RNA|DNA|PROTEIN)$/) {
     $alphabet = ($alpha eq 'RNA' ? rna() : ($alpha eq 'DNA' ? dna() : protein()));
@@ -194,6 +194,12 @@ if (defined $alpha) {
   }
 } else {
   $alphabet = dna();
+}
+# Check bedfile related arguments
+if (defined $bedfile || defined $genome) {
+  if (! (defined $bedfile && defined $genome)) {
+    push(@arg_errors, "The -bedfile, -genome arguments must always be used together.");
+  }
 }
 # remove any path from the files to ensure they are in this directory
 unless (defined($sequences)) {
@@ -219,7 +225,7 @@ if (defined($upmotif)) {
 } 
 
 if (@dbmotifs) {
-  push(@motifs, find_in_dir($dbdir, join(' ', @dbmotifs), 'db'));
+  push(@motifs, find_in_dir($dbdir . "/motif_databases/", join(' ', @dbmotifs), 'db/motif_databases'));
 }
 
 unless (@motifs) {
@@ -284,7 +290,7 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 
-# make a symbolic link to the motif databases
+# make a symbolic link to the databases
 symlink($dbdir, 'db');
 
 # take a listing of all the files in the current directory
@@ -293,6 +299,18 @@ my $before = &dir_listing_set($workdir);
 # Set the maximum total sequence length parameter for STREME.
 # Allow streme_length_factor characters of total sequence per 1GB or core memory.
 my $maxtotallength = @maxmemory@ * @streme_length_factor@;
+
+# If invoked with the bedfile option the sequence file is in BED format
+# and we need to generate a FASTA file before passing it to MEME-ChIP
+if (defined $bedfile) {
+  my @bedargs = ();
+
+  push(@bedargs, '-o');
+  push(@bedargs, $sequences . '.fa');
+  push(@bedargs, $sequences);
+  push(@bedargs, $dbdir . '/fasta_databases/' . $genome); 
+  &run_bed2fasta(@bedargs);
+}
 
 # prepare meme-chip arguments
 # nb. MAXTIME is in seconds but -time is minutes
@@ -329,7 +347,12 @@ push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
 push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);
 push(@args, '-centrimo-noseq') if $centrimo_noseq;
-push(@args, $sequences);
+if (defined $bedfile) {
+  push(@args, $sequences . ".fa");
+}
+else {
+  push(@args, $sequences);
+}
 
 # run MEME-ChIP
 &run_memechip(@args);
@@ -349,6 +372,52 @@ update_status($page, $program, 0, $file_list, $msg_list, "Done");
 write_invocation_log($log_file, $log_date, $log_args);
 exit(0);
 1;
+
+sub run_bed2fasta {
+  my @args = @_;
+  my ($status, $t0, $t1, $time, $child_pid);
+  &report_start('Bed2Fasta', 'bed2fasta', $msg_list, $page, $program, $refresh, $file_list, @args);
+  $t0 = [&gettimeofday()];
+  $child_pid = open READER, '-|';
+  die("pipe/fork: $!\n") unless defined $child_pid;
+  if ($child_pid == 0) { # child process
+    # send stderr to file
+    open(STDERR, ">", $messages) or die("Can't redirect STDERR: $!");
+    # start meme-chip process, this will replace the current process and should not return
+    exec(catfile('@LIBEXECDIR@', 'bed2fasta'), @args);
+    exit(1); #should not get here
+  }
+  # read the status updates from the child and update the index
+  my ($line, $prog, $cmd, $run_time, $signal, $with_coredump, $error_code, $msg);
+  while ($line = <READER>) {
+    chomp($line);
+    if ($line =~ /^(\S+) failed to run/) {
+      $prog = $1;
+      $msg = '<span style="color: #800000">MEME-ChIP failed to start <b>'.$prog.'</b></span>';
+    } elsif ($line =~ /^(\S+) process died with signal (\d+), (with|without) coredump$/) {
+      $prog = $1;
+      $signal = $2;
+      $with_coredump = ($3 eq 'with');
+      $msg = '<span style="color: #800000">MEME-ChIP subprocess <b>'.$prog.'</b> exited with signal '.$signal.'</span>';
+    } elsif ($line =~ /^(\S+) exited with error code (\d+)$/) {
+      $prog = $1;
+      $error_code = $2;
+      $msg = '<span style="color: #800000">MEME-ChIP subprocess <b>'.$prog.'</b> exited with error code '.$error_code.'</span>';
+    } elsif ($line =~ /^Ran out of time! Stopping (\S+)$/) {
+      $prog = $1;
+      $msg = 'MEME-ChIP is stopping subprocess <b>'.$prog.'</b> because it used all the alloted time';
+    } else {
+      next;
+    }
+    add_status_msg($msg, $msg_list);
+    update_status($page, $program, $refresh, $file_list, $msg_list, "Running Bed2Fasta");
+  }
+  waitpid($child_pid, 0); # wait for the child process to exit
+  $status = $?;
+  $t1 = [&gettimeofday()];
+  $time = &tv_interval($t0, $t1);
+  &report_status('Bed2Fasta', $status, $time, $msg_list, $page, $program, $file_list, $log_file, $log_date, $log_args);
+} # run_bed2fasta
 
 sub run_memechip {
   my @args = @_;
